@@ -3,6 +3,7 @@ dist
 .env
 .session-secret
 data/*.local.json
+.cursor/
 
 # Launcher: artefatos gerados pelo build.ps1
 launcher/MaisPedido AI.exe

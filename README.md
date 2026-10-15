@@ -1,103 +1,146 @@
-# MaisPedido AI · V0.1
+# MaisPedido AI
 
-Protótipo funcional de inteligência para delivery. O usuário cria a conta, informa os dados básicos do estabelecimento e recebe um Delivery Score determinístico com gargalo e recomendações personalizadas.
+Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos, cardápio, clientes, áreas de entrega e indicadores do negócio em um único painel, com diagnóstico operacional e recomendações baseadas nos dados cadastrados.
 
-## Stack
+## Funcionalidades
 
-React, Vite, TypeScript, React Router, Express e arquivos JSON locais.
+- cadastro e autenticação de usuários;
+- onboarding do estabelecimento;
+- painel com faturamento, ticket médio, volume de pedidos e recompra;
+- Delivery Score com análise de marketing, vendas, tráfego, oferta e fidelização;
+- gestão de cardápio, disponibilidade e preços;
+- PDV para entrega, retirada e atendimento em mesa;
+- acompanhamento e importação de pedidos;
+- configuração de áreas e taxas de entrega no mapa;
+- impressão de pedidos;
+- integração com WhatsApp Cloud API;
+- integração com Meta Pixel, Conversions API e Lead Ads;
+- controle de planos, permissões e limites de uso.
 
-## Executar
+## Tecnologias
+
+- React 18, TypeScript e Vite;
+- React Router;
+- Express;
+- Vitest;
+- Electron para distribuição no Windows;
+- arquivos JSON para persistência local.
+
+## Requisitos
+
+- Node.js 20 ou superior;
+- npm;
+- Windows 10 ou 11 para gerar e executar a versão desktop.
+
+## Instalação
+
+Clone o repositório e instale as dependências:
 
 ```bash
 npm install
+```
+
+Para desenvolvimento, inicie a interface e a API juntas:
+
+```bash
 npm run dev
 ```
 
-Acesse `http://localhost:5173`. A API local atende em `http://localhost:3001`. Para demonstração, use `marina@burgerhouse.com` e senha `123456`.
+A interface ficará disponível em `http://localhost:5173` e a API em `http://localhost:3001`.
 
-## Apresentar o sistema
+## Conta de demonstração
 
-Duplo clique em **`launcher\MaisPedido AI.exe`** (ou em `Apresentar MaisPedido.cmd`, na raiz).
+O ambiente local cria uma conta de demonstração no primeiro início:
 
-O executável é um aplicativo Windows nativo: abre **a janela de login**, sobe a API e a interface sozinho por trás e, depois de entrar, mostra o sistema **dentro da mesma janela** (WebView2). Não abre navegador e não pede terminal.
+| Campo | Valor |
+| --- | --- |
+| E-mail | `demo@maispedido.ai` |
+| Senha | `maispedido2026` |
 
-- Errou a senha? A mensagem aparece na própria tela.
-- Fechou a janela? Os serviços que ele subiu são encerrados junto.
-- Reabriu depois de já ter entrado? A sessão fica guardada no perfil do WebView2 e o sistema abre direto no painel.
-- Botão **"Usar acesso de demonstração"**: entra com a conta de demonstração em um clique.
+As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta.
 
-Se preferir o modo sem janela nativa (útil em servidor ou para depurar), existe a versão em Node:
+## Scripts
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia frontend e API em modo de desenvolvimento |
+| `npm run dev:client` | Inicia somente o frontend |
+| `npm run dev:server` | Inicia somente a API |
+| `npm run build` | Valida o TypeScript e gera o frontend de produção |
+| `npm start` | Inicia a API |
+| `npm test` | Executa a suíte de testes |
+| `npm run desktop:prepare` | Gera o frontend e empacota a API para o Electron |
+| `npm run desktop:package` | Gera os executáveis do Windows |
+
+## Launcher de apresentação
+
+No Windows, execute `Apresentar MaisPedido.cmd` para iniciar o ambiente de apresentação. Também é possível usar o launcher pelo terminal:
 
 ```bash
-node launcher/painel.mjs                  # sobe tudo e abre no navegador padrão
+node launcher/painel.mjs
 node launcher/painel.mjs --sem-navegador
-node launcher/painel.mjs --producao       # só a API, servindo o build de dist/
 ```
 
-### Recompilar o executável
+## Aplicativo para Windows
 
-Não precisa de Visual Studio completo: o script usa o compilador C# (Roslyn) das Build Tools e as bibliotecas do WebView2 já guardadas em `launcher\deps`.
+Prepare e empacote a aplicação com:
+
+```bash
+npm run desktop:package
+```
+
+Os instaladores são gerados em uma pasta temporária informada ao final do comando. O pacote inclui a interface, a API e o banco local, sem exigir uma instalação separada do Node.js na máquina de destino.
+
+Para recompilar apenas o launcher nativo:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 ```
 
-### Conta de demonstração
+## Configuração
 
-| Campo | Valor |
-|---|---|
-| Email | `demo@maispedido.ai` |
-| Senha | `maispedido2026` |
+As variáveis disponíveis estão documentadas em `.env.example` e devem ser definidas no ambiente que inicia a aplicação. As principais são:
 
-A conta é definida em [`data/demo-account.json`](data/demo-account.json) (versionado, sem dados de cliente) e **criada automaticamente** no primeiro boot do servidor — sobrevive a restaurações dos dados. Na tela de login do navegador ela aparece com o botão "Preencher automaticamente", exibido apenas quando o servidor roda com `MOSTRAR_CREDENCIAIS_DEMO=1` (os dois launchers já ligam essa flag). `DESATIVAR_DEMO=1` desliga o provisionamento e `DEMO_EMAIL` troca o email.
+| Variável | Finalidade |
+| --- | --- |
+| `PORT` | Porta da API |
+| `SESSION_SECRET` | Segredo usado para assinar sessões |
+| `SESSION_TTL_DAYS` | Validade da sessão em dias |
+| `WHATSAPP_*` | Credenciais e configuração da WhatsApp Cloud API |
+| `META_*` | Credenciais de Pixel, Lead Ads e Conversions API |
 
-## Sessão
+Em desenvolvimento, se `SESSION_SECRET` não estiver definido, a aplicação cria o arquivo local `.session-secret`. Em ambientes publicados, configure um segredo longo e aleatório.
 
-O login devolve um token assinado (HMAC-SHA256) com validade padrão de 30 dias, então a sessão **sobrevive ao reinício da API**. Defina o segredo antes de publicar:
+## Estrutura do projeto
 
-```bash
-# .env (não versionado)
-SESSION_SECRET=<openssl rand -hex 32>
-SESSION_TTL_DAYS=30
+```text
+src/                    interface React
+  agents/diagnostic/    cálculo do score e recomendações
+  components/           componentes e módulos do painel
+  pages/                páginas da aplicação
+  services/             cliente da API e sessão
+server/                 API Express
+  auth/                 senha e sessão
+  database/             persistência em JSON
+  routes/               endpoints HTTP
+  services/             regras de negócio e integrações
+data/                   dados locais e conta de demonstração
+desktop/                arquivos usados pelo pacote Electron
+launcher/               inicialização e ferramentas de apresentação
+scripts/                rotinas de build e empacotamento
 ```
 
-Sem `SESSION_SECRET`, o servidor gera um `.session-secret` local (também fora do controle de versão) e avisa no console. Se nem isso for possível, o segredo passa a valer só até o próximo reinício — e o console informa.
+## Dados e segurança
 
+Os dados são armazenados em arquivos JSON. Essa abordagem atende ao uso local e à demonstração, mas não substitui um banco transacional em instalações com múltiplas instâncias ou alta concorrência.
+
+Senhas são protegidas com `scrypt` e salt aleatório. Tokens das integrações são criptografados quando a chave correspondente está configurada. Nunca versione o arquivo `.env`, o `.session-secret` ou credenciais reais de serviços externos.
+
+## Testes e build
+
+Antes de publicar uma alteração, execute:
 
 ```bash
 npm test
 npm run build
 ```
-
-## Estrutura
-
-- `src/agents/diagnostic`: regras, pesos, score e recomendações.
-- `src/pages`: landing, autenticação, onboarding, dashboard e placeholder de planos.
-- `src/services/api`: cliente HTTP que isola o frontend da persistência.
-- `server/database`: repositório JSON substituível por PostgreSQL/Supabase no futuro.
-- `server/services`: coleta, cálculo e persistência do diagnóstico.
-- `data`: usuários, negócios, produtos, clientes, pedidos, diagnósticos, campanhas e conversas.
-
-## Planos e permissões
-
-Os contratos ficam em `data/subscriptions.json` (criado automaticamente na primeira alteração) e são avaliados no backend a cada requisição. O plano `traffic_management` representa clientes `traffic_client` com contrato ativo e libera as versões básicas de Diagnóstico, Bia e Leo. O `crm_ai` custa R$ 99,99/mês, é independente e libera o acesso ampliado a Diagnóstico, Leo, Bia, Nina e Max, com limites mensais configuráveis por agente.
-
-O botão de CRM AI registra somente interesse (`202 Accepted`): não cria nem confirma pagamento. A integração de cobrança deve atualizar contratos reais pela rota administrativa protegida `PUT /api/access/admin/users/:userId/subscriptions/:planId`, autenticada por um usuário com `role: "admin"`. Status `pending`, `past_due`, `cancelled` e `expired` nunca liberam recursos. Não existe provedor de pagamentos configurado nesta versão.
-
-O endpoint pago atual, `POST /api/businesses/:id/diagnostics`, é protegido no servidor e retorna `403` sem plano elegível ou `429` ao atingir o limite. A leitura normal do painel preserva o diagnóstico gratuito já existente. Bia, Leo, Nina e Max continuam preparados no catálogo de permissões, aguardando as rotas/serviços de IA já existentes em uma integração futura; Lia, Dante e Bruno permanecem bloqueados para planos superiores.
-
-## Diagnóstico
-
-As categorias marketing, ticket, vendas, fidelização, tráfego e oferta recebem notas de 0 a 100. O score é uma média ponderada centralizada em `src/agents/diagnostic/config.ts`. O menor indicador torna-se o gargalo principal, e as três menores áreas produzem recomendações práticas. Não há chamada de LLM nesta versão; `LLM_API_KEY` está apenas documentada em `.env.example` para evolução futura.
-
-## Dados e novos agentes
-
-Os mocks podem ser alterados diretamente em `data/*.json`. Para incluir um agente futuro, adicione sua definição à interface de agentes e conecte a nova capacidade por um serviço no backend, preservando o contrato da API.
-
-## Limitações da V0.1
-
-Autenticação e senhas são exclusivamente demonstrativas. Não há pagamentos, integrações externas, automações, banco externo ou aplicativo mobile. Os arquivos JSON não são apropriados para uso concorrente em produção.
-
-## Próximos passos
-
-Migrar a camada de repositório para banco transacional, usar autenticação real, adicionar importação de dados e conectar agentes a LLMs no backend.

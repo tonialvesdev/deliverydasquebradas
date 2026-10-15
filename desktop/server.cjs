@@ -24800,23 +24800,6 @@ function checkBusinessCoherence(business, products = [], customers = [], orders 
   return problemas;
 }
 
-// server/services/llm/context.ts
-function buildDiagnosticContext(business, products, customers) {
-  return { business: { name: business.name, segment: business.segment, averageTicket: business.averageTicket, monthlyRevenue: business.monthlyRevenue, monthlyOrders: business.monthlyOrders, monthlyAdsInvestment: business.monthlyAdsInvestment, mainSalesChannel: business.mainSalesChannel, secondarySalesChannels: business.secondarySalesChannels, goal: business.goal }, productCount: products.filter((product) => product.active).length, returningCustomerRate: customers.length ? customers.filter((customer) => customer.totalOrders >= 2).length / customers.length : 0 };
-}
-
-// server/services/llm/prompt.ts
-function buildDiagnosticPrompt(context) {
-  return `Voc\xEA \xE9 um consultor de delivery. Analise somente os dados abaixo e responda com recomenda\xE7\xF5es pr\xE1ticas, sem inventar m\xE9tricas.
-${JSON.stringify(context)}`;
-}
-
-// server/services/llm/client.ts
-async function requestLlmInsight(_prompt) {
-  if (!process.env.LLM_API_KEY) return null;
-  return null;
-}
-
 // server/services/diagnosticService.ts
 async function runDiagnostic(business) {
   const products = (await readCollection("products")).filter((item) => item.businessId === business.id);
@@ -24825,9 +24808,6 @@ async function runDiagnostic(business) {
   const categories = calculateCategories(business, products, customers);
   const ordersInsights = analyzeOrders(orders, customers);
   const issues = checkBusinessCoherence(business, products, customers, orders);
-  const context = buildDiagnosticContext(business, products, customers);
-  const insight = await requestLlmInsight(buildDiagnosticPrompt(context));
-  if (insight) console.info("[maispedido] insight do LLM ignorado nesta vers\xE3o:", insight.slice(0, 80));
   const diagnostic = {
     id: (0, import_node_crypto4.randomUUID)(),
     businessId: business.id,

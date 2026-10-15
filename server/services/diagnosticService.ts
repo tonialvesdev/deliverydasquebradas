@@ -5,9 +5,6 @@ import { analyzeOrders } from '../../src/agents/diagnostic/orders';
 import { checkBusinessCoherence } from '../../src/agents/diagnostic/coherence';
 import type { Business, Customer, Diagnostic, Order, Product } from '../../src/types';
 import { mutateCollection, readCollection } from '../database/jsonRepository';
-import { buildDiagnosticContext } from './llm/context';
-import { buildDiagnosticPrompt } from './llm/prompt';
-import { requestLlmInsight } from './llm/client';
 
 export async function runDiagnostic(business: Business): Promise<Diagnostic> {
   const products = (await readCollection<Product>('products')).filter((item) => item.businessId === business.id);
@@ -19,10 +16,6 @@ export async function runDiagnostic(business: Business): Promise<Diagnostic> {
   const ordersInsights = analyzeOrders(orders, customers);
   // Dados que não batem entre si entram como aviso no diagnóstico.
   const issues = checkBusinessCoherence(business, products, customers, orders);
-
-  const context = buildDiagnosticContext(business, products, customers);
-  const insight = await requestLlmInsight(buildDiagnosticPrompt(context));
-  if (insight) console.info('[maispedido] insight do LLM ignorado nesta versão:', insight.slice(0, 80));
 
   const diagnostic: Diagnostic = {
     id: randomUUID(),
