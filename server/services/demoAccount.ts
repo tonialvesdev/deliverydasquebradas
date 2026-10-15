@@ -1,0 +1,100 @@
+import { randomUUID } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import type { Business, Subscription, User } from '../../src/types';
+import { defaultDataDirectoryPath, mutateCollection, readCollection, writeCollection } from '../database/jsonRepository';
+import { hashPassword } from '../auth/password';
+
+/**
+ * Conta de demonstração.
+ *
+ * Fica em `data/demo-account.json` (versionado, sem dados de cliente) e é
+ * garantida no primeiro boot do servidor. Assim o ambiente de apresentação
+ * sempre tem um login que funciona, mesmo depois de restaurar os dados.
+ *
+ * DESATIVAR_DEMO=1 desliga esse provisionamento.
+ */
+const seedFile = path.resolve(
+  process.env.MAISPEDIDO_DEMO_SEED_FILE || path.join(defaultDataDirectoryPath, 'demo-account.json')
+);
+
+interface DemoSeed {
+  userName: string;
+  email: string;
+  password: string;
+  business: Omit<Business, 'id' | 'userId' | 'createdAt' | 'updatedAt'>;
+}
+
+function readSeed(): DemoSeed | null {
+  if (!existsSync(seedFile)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(seedFile, 'utf8')) as DemoSeed;
+    if (!parsed?.email || !parsed?.password || !parsed?.business) return null;
+    return parsed;
+  } catch (error) {
+    console.warn('[maispedido] data/demo-account.json inválido:', (error as Error).message);
+    return null;
+  }
+}
+
+/** Credenciais da demonstração em uso (o email pode vir de DEMO_EMAIL). */
+export function demoCredentials() {
+  const seed = readSeed();
+  if (!seed) return null;
+  return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
+}
+
+/** Garante usuário, negócio e CRM AI PRO da demonstração. */
+export async function ensureDemoAccount(): Promise<void> {
+  if (process.env.DESATIVAR_DEMO === '1') return;
+  const seed = readSeed();
+  if (!seed) return;
+
+  const email = (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase();
+  const now = () => new Date().toISOString();
+
+  const users = await readCollection<User>('users');
+  const existente = users.find((user) => user.email === email);
+  let demoUser = existente;
+
+  if (!demoUser) {
+    const userId = randomUUID();
+    const businessId = randomUUID();
+    // A senha conhecida da demonstração existe no seed para permitir o primeiro
+    // acesso, mas nunca é gravada em texto puro na base local do computador.
+    const user: User = { id: userId, name: seed.userName, email, password: hashPassword(seed.password), businessId, createdAt: now() };
+    const business: Business = { ...seed.business, id: businessId, userId, createdAt: now(), updatedAt: now() };
+
+    // A checagem de duplicidade acontece dentro da seção crítica da coleção de usuários.
+    const criado = await mutateCollection<User, boolean>('users', (atual) => {
+      if (atual.some((item) => item.email === email)) return null;
+      return { items: [...atual, user], result: true };
+    });
+
+    if (criado) {
+      const businesses = await readCollection<Business>('businesses');
+      await writeCollection('businesses', [...businesses, business]);
+      demoUser = user;
+    } else {
+      demoUser = (await readCollection<User>('users')).find((item) => item.email === email);
+    }
+  }
+
+  if (!demoUser) return;
+  await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
+    const index = items.findIndex((item) => item.userId === demoUser!.id && item.planId === 'crm_ai');
+    const base: Subscription = {
+      id: index >= 0 ? items[index].id : `demo-crm-ai-${demoUser!.id}`,
+      userId: demoUser!.id,
+      planId: 'crm_ai',
+      status: 'active',
+      createdAt: index >= 0 ? items[index].createdAt : now(),
+      updatedAt: now()
+    };
+    if (index < 0) return { items: [...items, base], result: undefined };
+    const next = [...items];
+    next[index] = base;
+    return { items: next, result: undefined };
+  });
+  console.log(`[maispedido] conta de demonstração pronta: ${email}`);
+}

@@ -1,0 +1,82 @@
+import type { AccessSummary, Business, DashboardData, Diagnostic, MetaIntegrationStatus, MetaLead, OrderImportResult, SalesPeriodSummary, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
+
+/** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function request<T>(url: string, options?: RequestInit, handlesSessionExpiration = true): Promise<T> {
+  const token = getStoredToken();
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'x-session-token': token } : {}),
+        ...options?.headers,
+      },
+    });
+  } catch {
+    throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
+  }
+
+  // Sessão inválida (servidor reiniciou, token expirado): limpa o estado local
+  // uma única vez para que a aplicação redirecione em vez de travar numa tela sem saída.
+  if (response.status === 401 && handlesSessionExpiration) {
+    clearStoredSession();
+    markSessionExpired();
+    throw new ApiError('Sua sessão expirou. Entre novamente.', 401);
+  }
+
+  const body = (await response.json().catch(() => null)) as { message?: string } | null;
+
+  if (!response.ok) {
+    throw new ApiError(body?.message || 'Não foi possível concluir a solicitação.', response.status);
+  }
+
+  return body as T;
+}
+
+type AuthResponse = { user: User; business?: Business; token: string };
+
+export const api = {
+  register: (payload: Record<string, string>) =>
+    request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  login: (email: string, password: string) =>
+    request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
+  dashboard: () => request<DashboardData>('/api/dashboard'),
+  access: () => request<{ plans: { id: SubscriptionPlanId; name: string; price: number; interval: string; includes: string[]; note: string }[]; access: AccessSummary }>('/api/access'),
+  registerCrmAiInterest: () => request<{ message: string }>('/api/access/interest', { method: 'POST' }),
+  updateBusiness: (id: string, payload: Partial<Business>) =>
+    request<{ business: Business; diagnostic: Diagnostic }>(`/api/businesses/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  updateProfile: (payload: { avatarUrl: string }) =>
+    request<{ user: User }>('/api/profile', { method: 'PUT', body: JSON.stringify(payload) }),
+  importOrders: (id: string, csv: string) => request<OrderImportResult>(`/api/businesses/${id}/orders/import`, { method: 'POST', body: JSON.stringify({ csv }) }),
+  salesPeriod: (id: string, from: string, to: string) => request<SalesPeriodSummary>(`/api/businesses/${id}/sales-period?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+  /** Credenciais da demonstração; indisponível quando o servidor não as expõe. */
+  demoCredentials: () => request<{ email: string; password: string }>('/api/demo'),
+  whatsappStatus: () => request<WhatsAppStatus>('/api/whatsapp/status'),
+  whatsappSignupConfig: () => request<{ ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] }>('/api/whatsapp/embedded-signup/config'),
+  completeWhatsAppSignup: (code: string, phoneNumberId: string, businessAccountId: string) => request<WhatsAppStatus>('/api/whatsapp/embedded-signup/complete', { method: 'POST', body: JSON.stringify({ code, phoneNumberId, businessAccountId }) }),
+  whatsappMessages: () => request<WhatsAppMessage[]>('/api/whatsapp/messages'),
+  sendWhatsAppMessage: (to: string, text: string) => request<WhatsAppMessage>('/api/whatsapp/messages', { method: 'POST', body: JSON.stringify({ to, text }) }),
+  metaStatus: () => request<MetaIntegrationStatus>('/api/meta/status'),
+  connectMeta: (payload: { pixelId: string; pageId: string; accessToken: string }) => request<MetaIntegrationStatus>('/api/meta/connect', { method: 'POST', body: JSON.stringify(payload) }),
+  disconnectMeta: () => request<MetaIntegrationStatus>('/api/meta/connection', { method: 'DELETE' }),
+  metaLeads: () => request<MetaLead[]>('/api/meta/leads'),
+  sendMetaEvent: (payload: { eventName: string; leadId: string; value?: number; currency?: string }) => request<{ events_received?: number }>('/api/meta/events', { method: 'POST', body: JSON.stringify(payload) }),
+  geocodeAddress: (payload: { cep: string; street: string; number: string; neighborhood: string; city: string; state: string }) =>
+    request<{ latitude: number; longitude: number; precision: 'house' | 'street'; displayName: string }>('/api/geocoding/address', { method: 'POST', body: JSON.stringify(payload) }),
+};

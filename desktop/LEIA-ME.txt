@@ -1,0 +1,31 @@
+MAISPEDIDO AI — INSTALAÇÃO PARA WINDOWS
+
+Arquivos
+1. MaisPedido AI Setup 0.1.1.exe
+   Instalador recomendado. Cria atalhos no Menu Iniciar e, se escolhido, na Área de Trabalho.
+
+2. MaisPedido AI 0.1.1.exe
+   Versão portátil. Pode ser executada sem instalar.
+
+Requisitos
+- Windows 10 ou Windows 11, 64 bits.
+- Internet para mapas e integrações externas, como WhatsApp e Meta.
+- Não é necessário instalar Node.js, npm ou servidor adicional.
+
+Privacidade e separação de dados
+- O pacote não contém o banco, o arquivo .env nem o segredo de sessão da máquina onde foi gerado.
+- No primeiro uso, o sistema cria um banco local isolado, a conta de demonstração e um segredo exclusivo no perfil do usuário do Windows.
+- Os dados ficam em: %APPDATA%\maispedido-ai\private
+- Pedidos e configurações locais são vinculados ao identificador do estabelecimento autenticado.
+- A opção “Lembrar meus dados” guarda somente o e-mail; a senha não é armazenada no navegador.
+- Senhas cadastradas no banco local são protegidas com hash scrypt e salt aleatório.
+
+Acesso de demonstração
+- Email: demo@maispedido.ai
+- Senha: maispedido2026
+- Essa conta é criada separadamente em cada computador e não compartilha pedidos ou configurações com outras instalações.
+
+Importante
+- Cada computador mantém seu próprio banco local. Esta edição não sincroniza dados automaticamente entre computadores.
+- Tokens e credenciais de integrações externas não acompanham o instalador e devem ser configurados no computador de destino.
+- O desinstalador preserva os dados locais para evitar perda acidental.

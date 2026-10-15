@@ -1,0 +1,607 @@
+[
+  {
+    "id": "73e14f65-5dfa-4297-9db5-dacd5c11b256",
+    "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
+    "score": 82,
+    "categories": {
+      "marketing": 100,
+      "ticket": 75,
+      "sales": 75,
+      "loyalty": 60,
+      "traffic": 85,
+      "offer": 100
+    },
+    "mainProblem": "loyalty",
+    "secondaryProblems": [
+      "ticket",
+      "sales"
+    ],
+    "recommendations": [
+      {
+        "category": "loyalty",
+        "title": "Aumente a recompra de quem já pediu",
+        "description": "Só 36.7% dos seus 633 clientes pediram mais de uma vez em 30 dias. Trabalhar a segunda compra custa menos que conquistar cliente novo."
+      },
+      {
+        "category": "ticket",
+        "title": "Suba o ticket com combo do item campeão",
+        "description": "Seu ticket real nos pedidos é R$ 50. Apenas 10% de aumento nesse valor representaria cerca de R$ 4.531 a mais nos 911 pedidos analisados."
+      },
+      {
+        "category": "sales",
+        "title": "Recupere terça-feira",
+        "description": "terça-feira responde por apenas 8.8% dos seus pedidos, contra 18.9% de sábado. Uma oferta exclusiva nesse dia tende a render mais que um desconto geral."
+      }
+    ],
+    "issues": [],
+    "orders": {
+      "from": "2026-09-10",
+      "to": "2026-10-09",
+      "days": 30,
+      "totalOrders": 911,
+      "usableOrders": 911,
+      "revenue": 45312.22,
+      "averageTicket": 49.74,
+      "ordersPerDay": 30.4,
+      "weekdays": [
+        {
+          "weekday": 0,
+          "label": "domingo",
+          "short": "dom",
+          "orders": 160,
+          "share": 17.6,
+          "index": 1.23
+        },
+        {
+          "weekday": 1,
+          "label": "segunda-feira",
+          "short": "seg",
+          "orders": 84,
+          "share": 9.2,
+          "index": 0.65
+        },
+        {
+          "weekday": 2,
+          "label": "terça-feira",
+          "short": "ter",
+          "orders": 80,
+          "share": 8.8,
+          "index": 0.61
+        },
+        {
+          "weekday": 3,
+          "label": "quarta-feira",
+          "short": "qua",
+          "orders": 104,
+          "share": 11.4,
+          "index": 0.8
+        },
+        {
+          "weekday": 4,
+          "label": "quinta-feira",
+          "short": "qui",
+          "orders": 155,
+          "share": 17,
+          "index": 1.19
+        },
+        {
+          "weekday": 5,
+          "label": "sexta-feira",
+          "short": "sex",
+          "orders": 156,
+          "share": 17.1,
+          "index": 1.2
+        },
+        {
+          "weekday": 6,
+          "label": "sábado",
+          "short": "sáb",
+          "orders": 172,
+          "share": 18.9,
+          "index": 1.32
+        }
+      ],
+      "busiest": {
+        "weekday": 6,
+        "label": "sábado",
+        "short": "sáb",
+        "orders": 172,
+        "share": 18.9,
+        "index": 1.32
+      },
+      "quietest": {
+        "weekday": 2,
+        "label": "terça-feira",
+        "short": "ter",
+        "orders": 80,
+        "share": 8.8,
+        "index": 0.61
+      },
+      "peakHour": "20h",
+      "peakHourShare": 18.7,
+      "lunchShare": 23.5,
+      "dinnerShare": 63.7,
+      "channels": [
+        {
+          "channel": "iFood",
+          "orders": 455,
+          "share": 49.9
+        },
+        {
+          "channel": "WhatsApp",
+          "orders": 270,
+          "share": 29.6
+        },
+        {
+          "channel": "Instagram",
+          "orders": 103,
+          "share": 11.3
+        },
+        {
+          "channel": "Site",
+          "orders": 83,
+          "share": 9.1
+        }
+      ],
+      "mainChannelShare": 49.9,
+      "returningCustomers": 232,
+      "totalCustomers": 633,
+      "returningRate": 36.7,
+      "lowVolume": false
+    },
+    "createdAt": "2026-10-08T22:59:42.167Z"
+  },
+  {
+    "id": "88a4e66e-a63e-4993-8fc8-f29fb3b586e6",
+    "businessId": "business-acai",
+    "score": 59,
+    "categories": {
+      "marketing": 60,
+      "ticket": 35,
+      "sales": 75,
+      "loyalty": 89,
+      "traffic": 45,
+      "offer": 51
+    },
+    "mainProblem": "ticket",
+    "secondaryProblems": [
+      "traffic",
+      "offer"
+    ],
+    "recommendations": [
+      {
+        "category": "ticket",
+        "title": "Suba o ticket com combo do item campeão",
+        "description": "Seu ticket real nos pedidos é R$ 28. Apenas 10% de aumento nesse valor representaria cerca de R$ 1.587 a mais nos 572 pedidos analisados."
+      },
+      {
+        "category": "traffic",
+        "title": "Menos dependência de iFood",
+        "description": "78.5% dos pedidos chegam por iFood. Cada ponto de participação que migra para um canal direto reduz taxa e aumenta a margem."
+      },
+      {
+        "title": "Destaque produtos de maior margem",
+        "description": "Organize o cardápio para tornar os itens mais rentáveis fáceis de escolher.",
+        "category": "offer"
+      }
+    ],
+    "issues": [
+      {
+        "field": "mainSalesChannel",
+        "severity": "atencao",
+        "message": "100% dos pedidos passam por um único canal (iFood).",
+        "suggestion": "Uma mudança de taxa ou de política desse canal afeta todo o faturamento. Um canal direto reduz esse risco."
+      },
+      {
+        "severity": "atencao",
+        "message": "Sem Instagram nem site informados.",
+        "suggestion": "Quem procura seu delivery na internet não encontra uma vitrine sua."
+      }
+    ],
+    "orders": {
+      "from": "2026-09-10",
+      "to": "2026-10-08",
+      "days": 29,
+      "totalOrders": 572,
+      "usableOrders": 572,
+      "revenue": 15867.69,
+      "averageTicket": 27.74,
+      "ordersPerDay": 19.7,
+      "weekdays": [
+        {
+          "weekday": 0,
+          "label": "domingo",
+          "short": "dom",
+          "orders": 88,
+          "share": 15.4,
+          "index": 1.08
+        },
+        {
+          "weekday": 1,
+          "label": "segunda-feira",
+          "short": "seg",
+          "orders": 68,
+          "share": 11.9,
+          "index": 0.83
+        },
+        {
+          "weekday": 2,
+          "label": "terça-feira",
+          "short": "ter",
+          "orders": 64,
+          "share": 11.2,
+          "index": 0.78
+        },
+        {
+          "weekday": 3,
+          "label": "quarta-feira",
+          "short": "qua",
+          "orders": 72,
+          "share": 12.6,
+          "index": 0.88
+        },
+        {
+          "weekday": 4,
+          "label": "quinta-feira",
+          "short": "qui",
+          "orders": 100,
+          "share": 17.5,
+          "index": 1.22
+        },
+        {
+          "weekday": 5,
+          "label": "sexta-feira",
+          "short": "sex",
+          "orders": 88,
+          "share": 15.4,
+          "index": 1.08
+        },
+        {
+          "weekday": 6,
+          "label": "sábado",
+          "short": "sáb",
+          "orders": 92,
+          "share": 16.1,
+          "index": 1.13
+        }
+      ],
+      "busiest": {
+        "weekday": 4,
+        "label": "quinta-feira",
+        "short": "qui",
+        "orders": 100,
+        "share": 17.5,
+        "index": 1.22
+      },
+      "quietest": {
+        "weekday": 2,
+        "label": "terça-feira",
+        "short": "ter",
+        "orders": 64,
+        "share": 11.2,
+        "index": 0.78
+      },
+      "peakHour": "15h",
+      "peakHourShare": 17.3,
+      "lunchShare": 37.1,
+      "dinnerShare": 18.2,
+      "channels": [
+        {
+          "channel": "iFood",
+          "orders": 449,
+          "share": 78.5
+        },
+        {
+          "channel": "WhatsApp",
+          "orders": 123,
+          "share": 21.5
+        }
+      ],
+      "mainChannelShare": 78.5,
+      "returningCustomers": 222,
+      "totalCustomers": 280,
+      "returningRate": 79.3,
+      "lowVolume": false
+    },
+    "createdAt": "2026-10-08T06:12:01.072Z"
+  },
+  {
+    "id": "70d378b6-bf56-4b4c-ac19-6aad273cb01d",
+    "businessId": "business-pizza",
+    "score": 83,
+    "categories": {
+      "marketing": 100,
+      "ticket": 92,
+      "sales": 75,
+      "loyalty": 89,
+      "traffic": 85,
+      "offer": 51
+    },
+    "mainProblem": "offer",
+    "secondaryProblems": [
+      "sales",
+      "traffic"
+    ],
+    "recommendations": [
+      {
+        "category": "offer",
+        "title": "Oferta fora do pico das 19h",
+        "description": "As 19h concentram 22.3% dos pedidos. Promover os horários vizinhos aumenta o volume sem sobrecarregar a cozinha no pico."
+      },
+      {
+        "category": "sales",
+        "title": "Recupere terça-feira",
+        "description": "terça-feira responde por apenas 8.1% dos seus pedidos, contra 19.1% de sábado. Uma oferta exclusiva nesse dia tende a render mais que um desconto geral."
+      },
+      {
+        "category": "traffic",
+        "title": "Menos dependência de WhatsApp",
+        "description": "60.5% dos pedidos chegam por WhatsApp. Cada ponto de participação que migra para um canal direto reduz taxa e aumenta a margem."
+      }
+    ],
+    "issues": [],
+    "orders": {
+      "from": "2026-09-10",
+      "to": "2026-10-09",
+      "days": 30,
+      "totalOrders": 837,
+      "usableOrders": 837,
+      "revenue": 61424.81,
+      "averageTicket": 73.39,
+      "ordersPerDay": 27.9,
+      "weekdays": [
+        {
+          "weekday": 0,
+          "label": "domingo",
+          "short": "dom",
+          "orders": 148,
+          "share": 17.7,
+          "index": 1.24
+        },
+        {
+          "weekday": 1,
+          "label": "segunda-feira",
+          "short": "seg",
+          "orders": 68,
+          "share": 8.1,
+          "index": 0.57
+        },
+        {
+          "weekday": 2,
+          "label": "terça-feira",
+          "short": "ter",
+          "orders": 68,
+          "share": 8.1,
+          "index": 0.57
+        },
+        {
+          "weekday": 3,
+          "label": "quarta-feira",
+          "short": "qua",
+          "orders": 91,
+          "share": 10.9,
+          "index": 0.76
+        },
+        {
+          "weekday": 4,
+          "label": "quinta-feira",
+          "short": "qui",
+          "orders": 150,
+          "share": 17.9,
+          "index": 1.25
+        },
+        {
+          "weekday": 5,
+          "label": "sexta-feira",
+          "short": "sex",
+          "orders": 152,
+          "share": 18.2,
+          "index": 1.27
+        },
+        {
+          "weekday": 6,
+          "label": "sábado",
+          "short": "sáb",
+          "orders": 160,
+          "share": 19.1,
+          "index": 1.34
+        }
+      ],
+      "busiest": {
+        "weekday": 6,
+        "label": "sábado",
+        "short": "sáb",
+        "orders": 160,
+        "share": 19.1,
+        "index": 1.34
+      },
+      "quietest": {
+        "weekday": 2,
+        "label": "terça-feira",
+        "short": "ter",
+        "orders": 68,
+        "share": 8.1,
+        "index": 0.57
+      },
+      "peakHour": "19h",
+      "peakHourShare": 22.3,
+      "lunchShare": 10,
+      "dinnerShare": 75.1,
+      "channels": [
+        {
+          "channel": "WhatsApp",
+          "orders": 506,
+          "share": 60.5
+        },
+        {
+          "channel": "Site",
+          "orders": 169,
+          "share": 20.2
+        },
+        {
+          "channel": "Instagram",
+          "orders": 162,
+          "share": 19.4
+        }
+      ],
+      "mainChannelShare": 60.5,
+      "returningCustomers": 329,
+      "totalCustomers": 402,
+      "returningRate": 81.8,
+      "lowVolume": false
+    },
+    "createdAt": "2026-10-08T06:11:59.283Z"
+  },
+  {
+    "id": "85f3bbaa-3c05-46c6-b09f-9453d17690dd",
+    "businessId": "business-burger",
+    "score": 82,
+    "categories": {
+      "marketing": 95,
+      "ticket": 75,
+      "sales": 75,
+      "loyalty": 89,
+      "traffic": 85,
+      "offer": 77
+    },
+    "mainProblem": "ticket",
+    "secondaryProblems": [
+      "sales",
+      "offer"
+    ],
+    "recommendations": [
+      {
+        "category": "ticket",
+        "title": "Suba o ticket com combo do item campeão",
+        "description": "Seu ticket real nos pedidos é R$ 50. Apenas 10% de aumento nesse valor representaria cerca de R$ 4.536 a mais nos 911 pedidos analisados."
+      },
+      {
+        "category": "sales",
+        "title": "Recupere terça-feira",
+        "description": "terça-feira responde por apenas 8.9% dos seus pedidos, contra 18.9% de sábado. Uma oferta exclusiva nesse dia tende a render mais que um desconto geral."
+      },
+      {
+        "title": "Destaque produtos de maior margem",
+        "description": "Organize o cardápio para tornar os itens mais rentáveis fáceis de escolher.",
+        "category": "offer"
+      }
+    ],
+    "issues": [],
+    "orders": {
+      "from": "2026-09-10",
+      "to": "2026-10-09",
+      "days": 30,
+      "totalOrders": 911,
+      "usableOrders": 911,
+      "revenue": 45356.4,
+      "averageTicket": 49.79,
+      "ordersPerDay": 30.4,
+      "weekdays": [
+        {
+          "weekday": 0,
+          "label": "domingo",
+          "short": "dom",
+          "orders": 156,
+          "share": 17.1,
+          "index": 1.2
+        },
+        {
+          "weekday": 1,
+          "label": "segunda-feira",
+          "short": "seg",
+          "orders": 88,
+          "share": 9.7,
+          "index": 0.68
+        },
+        {
+          "weekday": 2,
+          "label": "terça-feira",
+          "short": "ter",
+          "orders": 81,
+          "share": 8.9,
+          "index": 0.62
+        },
+        {
+          "weekday": 3,
+          "label": "quarta-feira",
+          "short": "qua",
+          "orders": 104,
+          "share": 11.4,
+          "index": 0.8
+        },
+        {
+          "weekday": 4,
+          "label": "quinta-feira",
+          "short": "qui",
+          "orders": 150,
+          "share": 16.5,
+          "index": 1.15
+        },
+        {
+          "weekday": 5,
+          "label": "sexta-feira",
+          "short": "sex",
+          "orders": 160,
+          "share": 17.6,
+          "index": 1.23
+        },
+        {
+          "weekday": 6,
+          "label": "sábado",
+          "short": "sáb",
+          "orders": 172,
+          "share": 18.9,
+          "index": 1.32
+        }
+      ],
+      "busiest": {
+        "weekday": 6,
+        "label": "sábado",
+        "short": "sáb",
+        "orders": 172,
+        "share": 18.9,
+        "index": 1.32
+      },
+      "quietest": {
+        "weekday": 2,
+        "label": "terça-feira",
+        "short": "ter",
+        "orders": 81,
+        "share": 8.9,
+        "index": 0.62
+      },
+      "peakHour": "20h",
+      "peakHourShare": 18.7,
+      "lunchShare": 23.9,
+      "dinnerShare": 64.1,
+      "channels": [
+        {
+          "channel": "iFood",
+          "orders": 535,
+          "share": 58.7
+        },
+        {
+          "channel": "WhatsApp",
+          "orders": 230,
+          "share": 25.2
+        },
+        {
+          "channel": "Instagram",
+          "orders": 93,
+          "share": 10.2
+        },
+        {
+          "channel": "Site",
+          "orders": 53,
+          "share": 5.8
+        }
+      ],
+      "mainChannelShare": 58.7,
+      "returningCustomers": 353,
+      "totalCustomers": 440,
+      "returningRate": 80.2,
+      "lowVolume": false
+    },
+    "createdAt": "2026-10-08T06:11:57.514Z"
+  }
+]

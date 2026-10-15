@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.session-secret
+data/*.local.json
+
+# Launcher: artefatos gerados pelo build.ps1
+launcher/MaisPedido AI.exe
+launcher/WebView2Loader.dll
+launcher/Microsoft.Web.WebView2.*.dll
+launcher/deps/

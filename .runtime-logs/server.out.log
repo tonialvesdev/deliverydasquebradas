@@ -1,0 +1,7 @@
+
+> maispedido-ai@0.1.0 dev:server
+> tsx watch server/index.ts
+
+MaisPedido API on port 3001
+[maispedido] acesso de demonstração: demo@maispedido.ai / maispedido2026
+[maispedido] conta de demonstração pronta: demo@maispedido.ai

@@ -1,0 +1,178 @@
+
+/* ==========================================================================
+   Movimento e interação
+   Tudo aqui é decorativo: se o navegador ou o usuário não quiserem animação,
+   a interface continua idêntica — só aparece sem transição.
+   ========================================================================== */
+
+/* --- 1. Entrada entre rotas ------------------------------------------------- */
+.page-transition{animation:page-in var(--t-slow) var(--ease-out) both}
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* --- 2. Revelação ao rolar (landing) --------------------------------------- */
+.reveal-root>section{transition:opacity var(--t-reveal) var(--ease-out),transform var(--t-reveal) var(--ease-out)}
+.reveal-root>section:not(.is-visible){opacity:0;transform:translateY(22px)}
+/* Os filhos entram em cascata, o que dá a sensação de conteúdo se montando. */
+.three>*,.analysis-list>*,.agents>*{transition:opacity var(--t-base) var(--ease-out),transform var(--t-base) var(--ease-out),box-shadow var(--t-base) var(--ease),border-color var(--t-base) var(--ease)}
+.reveal-root>section:not(.is-visible) .three>*,
+.reveal-root>section:not(.is-visible) .analysis-list>*,
+.reveal-root>section:not(.is-visible) .agents>*{opacity:0;transform:translateY(14px)}
+.is-visible .three>*:nth-child(1),.is-visible .analysis-list>*:nth-child(1),.is-visible .agents>*:nth-child(1){transition-delay:.06s}
+.is-visible .three>*:nth-child(2),.is-visible .analysis-list>*:nth-child(2),.is-visible .agents>*:nth-child(2){transition-delay:.14s}
+.is-visible .three>*:nth-child(3),.is-visible .analysis-list>*:nth-child(3),.is-visible .agents>*:nth-child(3){transition-delay:.22s}
+.is-visible .analysis-list>*:nth-child(4),.is-visible .agents>*:nth-child(4){transition-delay:.30s}
+.is-visible .analysis-list>*:nth-child(5),.is-visible .agents>*:nth-child(5){transition-delay:.38s}
+.is-visible .analysis-list>*:nth-child(6),.is-visible .agents>*:nth-child(6){transition-delay:.46s}
+.is-visible .agents>*:nth-child(7){transition-delay:.54s}
+
+/* --- 3. Botões, campos e cartões ------------------------------------------- */
+.button{transition:background var(--t-base) var(--ease),color var(--t-base) var(--ease),border-color var(--t-base) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-base) var(--ease)}
+.button:hover:not(:disabled){transform:translateY(var(--lift));box-shadow:0 8px 20px rgba(21,32,25,.13)}
+.button.secondary:hover:not(:disabled){background:#eef1e7;box-shadow:0 6px 16px rgba(21,32,25,.08)}
+.button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+.logout,.mini-cta,.landing-header nav a,.app-shell aside nav a{transition:background var(--t-base) var(--ease),color var(--t-base) var(--ease),transform var(--t-fast) var(--ease)}
+.logout:hover{color:#152019;background:#f1f4ea}
+.mini-cta:hover{transform:translateY(var(--lift))}
+.landing-header nav a:not(.mini-cta):hover,.app-shell aside nav a:hover{color:#40531a}
+.field input,.field select{transition:border-color var(--t-base) var(--ease),box-shadow var(--t-base) var(--ease),background var(--t-base) var(--ease)}
+.field input:hover,.field select:hover{border-color:#c4cfba}
+.field input:focus-visible,.field select:focus-visible{outline:none;border-color:#9aaf5e;box-shadow:0 0 0 3px rgba(154,175,94,.22)}
+.card{transition:transform var(--t-base) var(--ease),box-shadow var(--t-base) var(--ease),border-color var(--t-base) var(--ease)}
+/* Foco visível de teclado em tudo que é clicável. */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid #718543;outline-offset:2px;border-radius:4px}
+.metric-grid .card:hover,.agents .card:hover,.three .card:hover{transform:translateY(var(--lift));box-shadow:0 10px 24px rgba(21,32,25,.08);border-color:#d6dcc9}
+
+/* --- 4. Botão de mostrar/ocultar senha ------------------------------------- */
+.field-control{position:relative;display:flex;align-items:center;gap:8px}
+.field-control input{flex:1;min-width:0}
+.field-toggle{border:0;background:none;padding:6px 2px;color:#54682a;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:color var(--t-fast) var(--ease)}
+.field-toggle:hover{color:#152019;text-decoration:underline}
+
+/* --- 4b. Campo de dinheiro, erro de validação e carregamento de rota ------- */
+.money-control{position:relative;display:flex;align-items:center}
+.money-control i{position:absolute;left:12px;font-style:normal;font-size:13px;font-weight:700;color:#7c8977;pointer-events:none}
+.money-control input{padding-left:38px;text-align:right}
+[data-invalid="true"] input,[data-invalid="true"] select{border-color:#c2604f;box-shadow:0 0 0 3px rgba(194,96,79,.16)}
+.field-error{margin:12px 0 0;padding:10px 12px;border-radius:6px;border:1px solid #e6c3bc;background:#fdf4f2;color:#9a3b2a}
+.route-fallback{display:flex;flex-direction:column;align-items:center;gap:14px}
+.route-fallback p{margin:0;color:#63705f}
+.route-fallback-mark{width:34px;height:34px;border-radius:50%;border:3px solid #dbe3c9;border-top-color:#7d9330;animation:route-spin .8s linear infinite}
+@keyframes route-spin{to{transform:rotate(360deg)}}
+.edit-line{grid-column:1 / -1;display:flex;gap:12px;align-items:center}
+.edit-cancel{border:0;background:none;padding:13px 6px;color:#63705f;font-weight:600;cursor:pointer;transition:color var(--t-fast) var(--ease)}
+.edit-cancel:hover{color:#152019;text-decoration:underline}
+.edit-hint{margin:0 0 14px;padding:10px 12px;border-radius:6px;border:1px dashed #d8b26a;background:#fdf8ec;color:#6b5116;font-size:13px;line-height:1.5}
+
+/* --- 4d. Conferência de dados e leitura dos pedidos ------------------------ */
+.warnings{margin:0 0 26px;padding:22px;border:1px solid #d8dccf;border-radius:8px;background:#fff}
+.warnings.has-error{border-color:#e6c3bc;background:#fdf7f6}
+.warnings>header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+.warnings>header h2{font-size:26px}
+.warnings-count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 10px;border-radius:50%;background:#eef2e2;color:#4d5f22;font-weight:700}
+.warnings.has-error .warnings-count{background:#f3ded9;color:#8f3524}
+.warnings ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.warnings li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:#f7f8f4;border:1px solid #e6e9e0}
+.warnings li.erro{background:#fdf4f2;border-color:#e6c3bc}
+.warnings-tag{flex:0 0 auto;padding:3px 8px;border-radius:4px;background:#e7ecda;color:#4d5f22;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.warnings li.erro .warnings-tag{background:#f0d9d3;color:#8f3524}
+.warnings li p{margin:0;line-height:1.55}
+.warnings li small{display:block;margin-top:5px;color:#63705f;line-height:1.5}
+
+.orders-section{padding:60px 0;border-top:1px solid #e0e5db}
+.orders-period{margin:10px 0 26px;color:#63705f;font-size:14px}
+.orders-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.orders-card{padding:18px;border:1px solid #e3e7dd;border-radius:7px;background:#fff}
+.orders-card.is-quiet{background:#fbf7ee;border-color:#e8dcc0}
+.orders-card.is-plain{display:flex;flex-direction:column;gap:6px}
+.orders-label{display:block;font-size:10px;letter-spacing:1px;font-weight:700;color:#718543;margin-bottom:8px}
+.orders-card strong{display:block;font-size:22px;color:#152019}
+.orders-card small{display:block;margin-top:6px;color:#7c8977;font-size:12px;line-height:1.45}
+.orders-split{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.orders-chart{padding:22px;border:1px solid #e3e7dd;border-radius:7px;background:#fff}
+.orders-chart h3{margin:0 0 18px}
+.orders-chart ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.orders-chart li{display:grid;grid-template-columns:96px 1fr 44px 52px;gap:10px;align-items:center;font-size:13px}
+.orders-chart li.is-best .orders-day,.orders-chart li.is-best .orders-value{color:#4f6b12;font-weight:700}
+.orders-chart li.is-worst .orders-day,.orders-chart li.is-worst .orders-value{color:#a4551f;font-weight:700}
+.orders-day{color:#5a6659}
+.orders-bar{height:8px;background:#eef1e8;border-radius:4px;overflow:hidden}
+.orders-bar i{display:block;height:100%;background:#90ad42;border-radius:inherit;transition:width var(--t-slow) var(--ease-out)}
+.orders-chart li.is-worst .orders-bar i{background:#d8a24a}
+.orders-value{text-align:right;font-weight:700;color:#152019}
+.orders-abs{text-align:right;color:#8b968a;font-size:12px}
+.orders-hint{margin:18px 0 0;padding-top:14px;border-top:1px solid #eef1e8;color:#63705f;font-size:13px;line-height:1.5}
+.orders-side{display:grid;gap:12px;align-content:start}
+.orders-channels{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.orders-channels li{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#5a6659;padding-bottom:6px;border-bottom:1px solid #eef1e8}
+.orders-channels li b{color:#152019}
+.orders-warning{margin:18px 0 0;padding:12px 14px;border-radius:6px;border:1px dashed #d8b26a;background:#fdf8ec;color:#6b5116;font-size:13px;line-height:1.5}
+
+/* --- 4c. Tela de recuperação de erro e credenciais de demonstração ---------- */
+.error-details{margin-top:22px;text-align:left;font-size:13px;color:#63705f}
+.error-details summary{cursor:pointer;font-weight:600;color:#54682a;transition:color var(--t-fast) var(--ease)}
+.error-details summary:hover{color:#152019}
+.error-details pre{margin:8px 0 0;padding:10px 12px;background:#f6f7f3;border:1px solid #e3e7dd;border-radius:6px;overflow-x:auto;font-size:11px;line-height:1.5;color:#59665a}
+.demo-hint{margin:20px 0 0;padding:14px;border:1px dashed #cfe08a;border-radius:7px;background:#f7faf0;text-align:left;font-size:13px;color:#4a5a2a}
+.demo-hint strong{display:block;margin-bottom:6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#718543}
+.demo-hint code{display:inline-block;margin-top:2px;padding:3px 7px;border-radius:4px;background:#fff;border:1px solid #e0e6d2;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#31401a}
+.demo-hint .demo-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.demo-fill{margin-top:10px;border:1px solid #152019;background:transparent;border-radius:5px;padding:9px 12px;font-weight:600;font-size:13px;cursor:pointer;transition:background var(--t-base) var(--ease),transform var(--t-fast) var(--ease)}
+.demo-fill:hover{background:#152019;color:#fff;transform:translateY(var(--lift))}
+
+/* --- 5. Indicadores que preenchem ------------------------------------------ */
+.score-line i,.bar i b{transition:width 1s var(--ease-out)}
+.bar i b{width:0}
+.bar i b.is-filled{width:var(--bar-width,0%)}
+.progress i{transition:width var(--t-slow) var(--ease-out)}
+
+/* --- 6. Skeleton de carregamento ------------------------------------------- */
+.skeleton{display:block;background:linear-gradient(90deg,#eceee7 25%,#f6f7f3 50%,#eceee7 75%);background-size:200% 100%;border-radius:5px;animation:skeleton-sweep 1.4s linear infinite}
+@keyframes skeleton-sweep{from{background-position:200% 0}to{background-position:-200% 0}}
+.skeleton-card{display:flex;flex-direction:column;gap:12px}
+.skeleton-logo{width:150px;height:22px;border-radius:6px}
+.skeleton-nav{display:grid;gap:10px;margin-top:52px}
+.skeleton-line{height:12px;border-radius:4px}
+.skeleton-line-sm{width:38%}
+.skeleton-line-md{width:62%}
+.skeleton-line-lg{width:84%}
+.skeleton-title{width:74%;height:30px;border-radius:6px}
+.skeleton-score{width:52%;height:56px;border-radius:8px}
+.skeleton-button{width:150px;height:46px;border-radius:5px}
+.skeleton-block{height:150px}
+.skeleton-bar{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;margin:16px 0}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* --- 7. Menu do dashboard no celular --------------------------------------- */
+.nav-toggle{display:none;align-items:center;gap:8px;border:1px solid #dbe1d5;background:#fff;border-radius:5px;padding:11px 14px;font-weight:600;cursor:pointer;transition:background var(--t-base) var(--ease),border-color var(--t-base) var(--ease),transform var(--t-fast) var(--ease)}
+.nav-toggle:hover{background:#f1f4ea;border-color:#c4cfba}
+.header-actions{display:flex;gap:10px;align-items:flex-start}
+.nav-backdrop{display:none;position:fixed;inset:0;border:0;padding:0;background:rgba(21,32,25,.42);opacity:0;pointer-events:none;transition:opacity var(--t-base) var(--ease);z-index:20}
+
+@media(max-width:760px){
+  .nav-toggle{display:inline-flex}
+  .nav-backdrop{display:block}
+  .nav-backdrop.is-visible{opacity:1;pointer-events:auto}
+  .app-shell aside{position:fixed;top:0;left:0;bottom:0;width:250px;height:100%;padding:24px 18px;flex-direction:column;align-items:stretch;background:#fff;border-right:1px solid #e0e5db;box-shadow:0 12px 40px rgba(21,32,25,.18);transform:translateX(-102%);transition:transform var(--t-base) var(--ease-out);z-index:30;overflow-y:auto}
+  .app-shell.nav-open aside{transform:none}
+  .app-shell aside nav{display:grid;margin-top:32px}
+  .logout{margin:auto 0 0}
+  .header-actions{margin-left:auto}
+  /* No celular a cascata some: são muitas seções para animar em tela pequena. */
+  .agents>*{transition-delay:0s!important}
+  /* Painéis de dados: uma coluna, para não espremer as barras. */
+  .orders-grid{grid-template-columns:repeat(2,1fr)}
+  .orders-split{grid-template-columns:1fr}
+  .orders-chart li{grid-template-columns:78px 1fr 40px;font-size:12px}
+  .orders-abs{display:none}
+}
+
+/* --- 8. Quem pediu menos movimento recebe menos movimento ------------------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .reveal-root>section:not(.is-visible),
+  .reveal-root>section:not(.is-visible) .three>*,
+  .reveal-root>section:not(.is-visible) .analysis-list>*,
+  .reveal-root>section:not(.is-visible) .agents>*{opacity:1;transform:none}
+  .bar i b{width:var(--bar-width,auto)}
+  .button:hover:not(:disabled),.metric-grid .card:hover,.agents .card:hover,.three .card:hover{transform:none}
+}
