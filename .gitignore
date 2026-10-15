@@ -1,5 +1,8 @@
 node_modules
 dist
+release-desktop/
+release-desktop-v2/
+.obsolete-builds/
 .env
 .session-secret
 data/*.local.json
