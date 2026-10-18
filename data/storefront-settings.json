@@ -1,0 +1,17 @@
+[
+  {
+    "id": "2fb19e8f-c457-44e1-8f74-d46525deea97",
+    "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
+    "slug": "burger-demo-2fb19e",
+    "enabled": true,
+    "acceptingOrders": true,
+    "deliveryEnabled": true,
+    "pickupEnabled": true,
+    "defaultDeliveryFee": 6,
+    "minimumOrder": 0,
+    "estimatedDeliveryMinutes": 50,
+    "estimatedPickupMinutes": 25,
+    "updatedAt": "2026-10-18T01:43:04.891Z",
+    "autoAcceptOrders": true
+  }
+]

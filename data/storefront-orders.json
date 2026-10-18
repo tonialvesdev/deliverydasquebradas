@@ -1,0 +1,117 @@
+[
+  {
+    "id": "aca09580-f942-4756-896d-954f7d92a173",
+    "publicToken": "07e7751dcf3f4c9c928648c6b6d5c238",
+    "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
+    "orderNumber": 2001,
+    "customerName": "Antonio",
+    "customerPhone": "21970316482",
+    "fulfillment": "delivery",
+    "address": {
+      "cep": "22710240",
+      "street": "Rua dom maurício",
+      "number": "95",
+      "complement": "apt 202",
+      "neighborhood": "Curicica",
+      "city": "Rio de janeiro",
+      "state": "RJ"
+    },
+    "items": [
+      {
+        "productId": "2fb19e8f-c457-44e1-8f74-d46525deea97-combo-casal",
+        "name": "Combo casal",
+        "quantity": 1,
+        "unitPrice": 74.9,
+        "total": 74.9
+      },
+      {
+        "productId": "2fb19e8f-c457-44e1-8f74-d46525deea97-especial",
+        "name": "Especial da casa",
+        "quantity": 1,
+        "unitPrice": 49.9,
+        "total": 49.9
+      }
+    ],
+    "subtotal": 124.80000000000001,
+    "deliveryFee": 6,
+    "total": 130.8,
+    "payment": "pix",
+    "status": "finished",
+    "createdAt": "2026-10-16T02:32:16.927Z",
+    "updatedAt": "2026-10-16T02:33:12.345Z"
+  },
+  {
+    "id": "38bc5ea9-15e8-42ab-98dc-9b68b3ddb3be",
+    "publicToken": "9be30f837b804932b3bf41ce1e0e3f4a",
+    "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
+    "orderNumber": 2002,
+    "customerName": "Toni",
+    "customerPhone": "21970316482",
+    "fulfillment": "delivery",
+    "address": {
+      "cep": "22710240",
+      "street": "Rua Dom Maurício",
+      "number": "95",
+      "complement": "",
+      "neighborhood": "Curicica",
+      "city": "Rio de Janeiro",
+      "state": "RJ",
+      "latitude": -22.9451686,
+      "longitude": -43.382391
+    },
+    "zoneId": "37ad6759-a21a-4f35-9de3-2d23f1e61cb8",
+    "items": [
+      {
+        "productId": "2fb19e8f-c457-44e1-8f74-d46525deea97-combo-casal",
+        "name": "Combo casal",
+        "quantity": 1,
+        "unitPrice": 74.9,
+        "total": 74.9
+      }
+    ],
+    "subtotal": 74.9,
+    "deliveryFee": 10,
+    "total": 84.9,
+    "payment": "pix",
+    "status": "delivery",
+    "createdAt": "2026-10-17T23:36:45.007Z",
+    "updatedAt": "2026-10-18T01:41:03.087Z"
+  },
+  {
+    "id": "496dd7bf-eec5-48ca-85d3-5cc0ee0b4822",
+    "publicToken": "02dfdf4f14de461eb7e7df924cd4f61f",
+    "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
+    "orderNumber": 2003,
+    "customerName": "Toni",
+    "customerPhone": "21970316482",
+    "fulfillment": "delivery",
+    "address": {
+      "cep": "22710240",
+      "street": "Rua Dom Maurício",
+      "number": "95",
+      "complement": "",
+      "neighborhood": "Curicica",
+      "city": "Rio de Janeiro",
+      "state": "RJ",
+      "latitude": -22.9451686,
+      "longitude": -43.382391
+    },
+    "zoneId": "37ad6759-a21a-4f35-9de3-2d23f1e61cb8",
+    "items": [
+      {
+        "productId": "984031e8-94c3-4fad-96ac-6fc58b5cf311",
+        "name": "Frango C/Catupiry",
+        "quantity": 1,
+        "unitPrice": 46.9,
+        "total": 46.9
+      }
+    ],
+    "subtotal": 46.9,
+    "deliveryFee": 10,
+    "total": 56.9,
+    "payment": "pix",
+    "status": "preparing",
+    "createdAt": "2026-10-18T01:39:00.300Z",
+    "updatedAt": "2026-10-18T01:42:04.020Z"
+  }
+]

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import QRCode from 'qrcode';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, Field, Logo, WindowChrome } from '../components/ui';
 import { MoneyInput } from '../components/MoneyInput';
@@ -8,16 +10,18 @@ import { WhatsAppPanel } from '../components/WhatsAppPanel';
 import { PdvPanel } from '../components/PdvPanel';
 import { DeliveryAreasPanel } from '../components/DeliveryAreasPanel';
 import { PrinterPanel } from '../components/PrinterPanel';
+import { OrderNotificationMonitor } from '../components/OrderNotificationMonitor';
 import { OperationsModulePanel, type OperationsModule } from '../components/OperationsModulePanel';
 import { MetaIntegrationPanel } from '../components/MetaIntegrationPanel';
 import { AnimatedNumber } from '../components/motion';
 import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { useAppSession } from '../context/session';
 import { api, ApiError } from '../services/api/client';
-import type { AgentAccess, AgentId, Business, CoherenceIssue, DashboardData, SalesPeriodSummary } from '../types';
+import type { AgentAccess, AgentId, Business, CoherenceIssue, DashboardData, SalesPeriodSummary, StorefrontSettings } from '../types';
 import { CATEGORY_LABELS } from '../agents/diagnostic/config';
 import { getScoreClassification } from '../agents/diagnostic/scoring';
 import { smoothScrollTo } from '../utils/scroll';
+import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value);
 const percentChange = (current: number, previous: number) => previous > 0 ? ((current - previous) / previous) * 100 : null;
@@ -240,7 +244,7 @@ function EditForm({
 
 type AccountSection = 'profile' | 'security' | 'billing' | 'integrations';
 
-function AccountSettings({ data, initials, onBack, onEditDelivery, onAvatarChange, onLocationChange }: { data: DashboardData; initials: string; onBack: () => void; onEditDelivery: () => void; onAvatarChange: (avatarUrl: string) => Promise<void>; onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void> }) {
+function AccountSettings({ data, initials, onBack, onAvatarChange, onLocationChange, onIntegrationsChange }: { data: DashboardData; initials: string; onBack: () => void; onAvatarChange: (avatarUrl: string) => Promise<void>; onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>; onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void> }) {
   const [section, setSection] = useState<AccountSection>('profile');
   const [avatarSaving, setAvatarSaving] = useState(false);
   const [avatarFeedback, setAvatarFeedback] = useState('');
@@ -249,6 +253,10 @@ function AccountSettings({ data, initials, onBack, onEditDelivery, onAvatarChang
   const [locationFeedback, setLocationFeedback] = useState('');
   const [city, setCity] = useState(data.business.city || '');
   const [state, setState] = useState(data.business.state || '');
+  const [instagram, setInstagram] = useState(data.business.instagram || '');
+  const [whatsapp, setWhatsapp] = useState(data.business.whatsapp || '');
+  const [integrationSaving, setIntegrationSaving] = useState<'instagram' | 'whatsapp' | null>(null);
+  const [integrationFeedback, setIntegrationFeedback] = useState<Partial<Record<'instagram' | 'whatsapp', string>>>({});
   const planName = data.access.currentPlans.length ? data.access.currentPlans.map((plan) => plan === 'crm_ai' ? 'CRM AI PRO' : 'Gestão de tráfego').join(' + ') : 'Plano gratuito';
 
   const changeAvatar = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -306,6 +314,44 @@ function AccountSettings({ data, initials, onBack, onEditDelivery, onAvatarChang
     setState(data.business.state || '');
     setLocationFeedback('');
     setLocationEditing(false);
+  };
+
+  const saveIntegration = async (event: React.FormEvent<HTMLFormElement>, channel: 'instagram' | 'whatsapp') => {
+    event.preventDefault();
+    let value = channel === 'instagram' ? instagram.trim() : whatsapp.trim();
+
+    if (channel === 'instagram' && value) {
+      value = value
+        .replace(/^https?:\/\/(?:www\.)?instagram\.com\//i, '')
+        .replace(/^@/, '')
+        .replace(/[/?#].*$/, '');
+      if (!/^[a-zA-Z0-9._]{1,30}$/.test(value)) {
+        setIntegrationFeedback((current) => ({ ...current, instagram: 'Informe um usuário ou link válido do Instagram.' }));
+        return;
+      }
+      value = `@${value}`;
+    }
+
+    if (channel === 'whatsapp' && value) {
+      const digits = value.replace(/\D/g, '');
+      if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 10 || digits.length > 15) {
+        setIntegrationFeedback((current) => ({ ...current, whatsapp: 'Informe um número válido com DDD.' }));
+        return;
+      }
+    }
+
+    setIntegrationSaving(channel);
+    setIntegrationFeedback((current) => ({ ...current, [channel]: '' }));
+    try {
+      await onIntegrationsChange({ [channel]: value });
+      if (channel === 'instagram') setInstagram(value);
+      else setWhatsapp(value);
+      setIntegrationFeedback((current) => ({ ...current, [channel]: channel === 'instagram' ? 'Instagram atualizado.' : 'WhatsApp atualizado.' }));
+    } catch (error) {
+      setIntegrationFeedback((current) => ({ ...current, [channel]: error instanceof Error ? error.message : 'Não foi possível salvar.' }));
+    } finally {
+      setIntegrationSaving(null);
+    }
   };
 
   return (
@@ -375,8 +421,18 @@ function AccountSettings({ data, initials, onBack, onEditDelivery, onAvatarChang
             <header><h2>Integrações</h2><p>Canais e fontes de dados ligados ao diagnóstico.</p></header>
             <MetaIntegrationPanel />
             <div className="settings-row"><span>Canal principal</span><div className="settings-value"><strong>{data.business.mainSalesChannel || 'Ainda não conectado'}</strong><small>Origem principal dos pedidos</small></div><span className="settings-badge verified">Configurado</span></div>
-            <div className="settings-row"><span>Instagram</span><div className="settings-value"><strong>{data.business.instagram || 'Não informado'}</strong><small>Perfil público do estabelecimento</small></div><button type="button" onClick={onEditDelivery}>Configurar</button></div>
-            <div className="settings-row"><span>WhatsApp</span><div className="settings-value"><strong>{data.business.whatsapp || 'Não informado'}</strong><small>Canal de relacionamento com clientes</small></div><button type="button" onClick={onEditDelivery}>Configurar</button></div>
+            <form className="settings-row integration-channel-row" onSubmit={(event) => saveIntegration(event, 'instagram')}>
+              <span>Instagram</span>
+              <label className="integration-channel-field"><span>Usuário ou link do perfil</span><input value={instagram} maxLength={160} autoComplete="url" placeholder="@seuperfil" onChange={(event) => { setInstagram(event.target.value); setIntegrationFeedback((current) => ({ ...current, instagram: '' })); }} /></label>
+              <button type="submit" disabled={integrationSaving !== null}>{integrationSaving === 'instagram' ? 'Salvando…' : 'Salvar'}</button>
+              {integrationFeedback.instagram && <small className="integration-channel-feedback" role="status">{integrationFeedback.instagram}</small>}
+            </form>
+            <form className="settings-row integration-channel-row" onSubmit={(event) => saveIntegration(event, 'whatsapp')}>
+              <span>WhatsApp</span>
+              <label className="integration-channel-field"><span>Número com DDD</span><input value={whatsapp} maxLength={24} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" onChange={(event) => { setWhatsapp(event.target.value); setIntegrationFeedback((current) => ({ ...current, whatsapp: '' })); }} /></label>
+              <button type="submit" disabled={integrationSaving !== null}>{integrationSaving === 'whatsapp' ? 'Salvando…' : 'Salvar'}</button>
+              {integrationFeedback.whatsapp && <small className="integration-channel-feedback" role="status">{integrationFeedback.whatsapp}</small>}
+            </form>
           </div>
         )}
       </div>
@@ -410,6 +466,15 @@ export function Dashboard() {
   const [salesPeriod, setSalesPeriod] = useState<SalesPeriodSummary | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
   const [periodError, setPeriodError] = useState('');
+  const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
+  const [storefrontPreviewOpen, setStorefrontPreviewOpen] = useState(false);
+  const [storefrontPreviewKey, setStorefrontPreviewKey] = useState(0);
+  const [localNetworks, setLocalNetworks] = useState<{ name: string; address: string; origin: string }[]>([]);
+  const [selectedLocalOrigin, setSelectedLocalOrigin] = useState('');
+  const [localNetworkLoading, setLocalNetworkLoading] = useState(false);
+  const [localNetworkError, setLocalNetworkError] = useState('');
+  const [localQrCode, setLocalQrCode] = useState('');
+  const [localLinkCopied, setLocalLinkCopied] = useState(false);
   // Só anima as barras depois que o negócio apareceu: a largura sai de 0 para o valor real.
   const [barsReady, setBarsReady] = useState(false);
 
@@ -436,6 +501,30 @@ export function Dashboard() {
   }, [user]);
 
   // Mensagem de confirmação vinda do processamento do diagnóstico.
+  useEffect(() => {
+    if (!user || !data) return;
+    let active = true;
+    api.storefrontAdmin()
+      .then(async ({ settings, products }) => {
+        if (!active) return;
+        setStorefront(settings);
+
+        if (products.length) {
+          saveMenuCatalog(data.business.id, products);
+          return;
+        }
+
+        const published = await api.saveStorefrontCatalog(loadMenuCatalog(data.business.id));
+        if (active) saveMenuCatalog(data.business.id, published);
+      })
+      .catch(() => {
+        // O painel continua utilizável mesmo se o link público estiver indisponível.
+      });
+    return () => {
+      active = false;
+    };
+  }, [data?.business.id, user]);
+
   useEffect(() => {
     const state = location.state as { notice?: string } | null;
     if (state?.notice) setNotice(state.notice);
@@ -474,6 +563,53 @@ export function Dashboard() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [accountOpen]);
 
+  useEffect(() => {
+    if (!storefrontPreviewOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setStorefrontPreviewOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [storefrontPreviewOpen]);
+
+  useEffect(() => {
+    if (!storefrontPreviewOpen || !storefront) return;
+    let active = true;
+    setLocalNetworkLoading(true);
+    setLocalNetworkError('');
+    setLocalLinkCopied(false);
+    api.localNetwork().then(({ enabled, networks }) => {
+      if (!active) return;
+      setLocalNetworks(networks);
+      setSelectedLocalOrigin(networks[0]?.origin || '');
+      if (!enabled) setLocalNetworkError('Ative o modo de teste local para acessar o cardápio pelo celular.');
+      else if (!networks.length) setLocalNetworkError('Não encontramos uma rede local ativa neste computador.');
+    }).catch((reason) => {
+      if (active) setLocalNetworkError(reason instanceof Error ? reason.message : 'Não foi possível preparar o acesso pelo celular.');
+    }).finally(() => {
+      if (active) setLocalNetworkLoading(false);
+    });
+    return () => { active = false; };
+  }, [storefront, storefrontPreviewOpen]);
+
+  useEffect(() => {
+    if (!selectedLocalOrigin || !storefront) {
+      setLocalQrCode('');
+      return;
+    }
+    let active = true;
+    const localUrl = `${selectedLocalOrigin}/pedido/${storefront.slug}`;
+    QRCode.toDataURL(localUrl, { width: 240, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17203A', light: '#FFFFFFFF' } })
+      .then((value) => { if (active) setLocalQrCode(value); })
+      .catch(() => { if (active) setLocalNetworkError('Não foi possível gerar o QR Code deste endereço.'); });
+    return () => { active = false; };
+  }, [selectedLocalOrigin, storefront]);
+
   const save = async (payload: Partial<Business>) => {
     if (!data) return;
     setError('');
@@ -503,6 +639,12 @@ export function Dashboard() {
     setData((current) => current ? { ...current, business: next.business, diagnostic: next.diagnostic } : current);
   };
 
+  const updateIntegrations = async (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => {
+    if (!data) return;
+    const next = await api.updateBusiness(data.business.id, channels);
+    setData((current) => current ? { ...current, business: next.business, diagnostic: next.diagnostic } : current);
+  };
+
   const toggleEditing = () => {
     setError('');
     setEditing((current) => !current);
@@ -518,12 +660,6 @@ export function Dashboard() {
     setPrinterView(false);
     setOperationsModule(null);
     setSelectedAgentId(null);
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-  };
-
-  const editDeliveryFromSettings = () => {
-    setAccountView(false);
-    setEditing(true);
     window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
   };
 
@@ -652,9 +788,21 @@ export function Dashboard() {
     ['Meta', business.goal, null]
   ];
   const selectedAgent = selectedAgentId ? access.agents.find((agent) => agent.id === selectedAgentId) : undefined;
+  const storefrontUrl = storefront
+    ? `${String(import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/pedido/${storefront.slug}`
+    : '';
+  // A prévia usa a origem atual para continuar funcionando dentro do aplicativo
+  // desktop. O link público acima continua sendo o endereço compartilhável.
+  const storefrontPreviewUrl = storefront
+    ? `${window.location.origin}/pedido/${storefront.slug}`
+    : '';
+  const localStorefrontUrl = storefront && selectedLocalOrigin
+    ? `${selectedLocalOrigin}/pedido/${storefront.slug}`
+    : '';
 
   return (
     <div className="system-desktop">
+      <OrderNotificationMonitor businessId={business.id} onOpenOrders={() => openOperationalView('pdv')} />
       <div className="system-window">
         <WindowChrome title="MaisPedido" context={business.name} />
     <div className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''}`}>
@@ -765,7 +913,7 @@ export function Dashboard() {
       )}
       <main className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''}`}>
         {accountView ? (
-          <AccountSettings data={data} initials={initials} onBack={() => setAccountView(false)} onEditDelivery={editDeliveryFromSettings} onAvatarChange={updateAvatar} onLocationChange={updateLocation} />
+          <AccountSettings data={data} initials={initials} onBack={() => setAccountView(false)} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
         ) : whatsappView ? (
           <WhatsAppPanel />
         ) : pdvView ? (
@@ -796,6 +944,16 @@ export function Dashboard() {
             >
               <span aria-hidden="true">☰</span> Menu
             </button>
+            {storefrontUrl && (
+              <>
+                <button type="button" className="button secondary dashboard-storefront-test" onClick={() => setStorefrontPreviewOpen(true)}>
+                  <span aria-hidden="true">▯</span> Teste no celular
+                </button>
+                <a className="button dashboard-storefront-button" href={storefrontUrl} target="_blank" rel="noreferrer">
+                  <span aria-hidden="true">↗</span> Abrir cardápio digital
+                </a>
+              </>
+            )}
             <Button secondary onClick={toggleEditing}>{editing ? 'Cancelar' : 'Atualizar dados'}</Button>
           </div>
         </header>
@@ -874,6 +1032,42 @@ export function Dashboard() {
       </main>
     </div>
       </div>
+      {storefrontPreviewOpen && storefrontPreviewUrl && createPortal(
+        <div className="storefront-preview-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setStorefrontPreviewOpen(false); }}>
+          <section className="storefront-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="storefront-preview-title">
+            <header>
+              <div><strong id="storefront-preview-title">Simulador do celular</strong><span>Use o mouse para navegar, adicionar itens e testar o pedido.</span></div>
+              <div>
+                <button type="button" className="storefront-preview-reload" onClick={() => setStorefrontPreviewKey((current) => current + 1)}>Recarregar</button>
+                <a href={storefrontUrl} target="_blank" rel="noreferrer">Abrir link público</a>
+                <button type="button" aria-label="Fechar simulador" onClick={() => setStorefrontPreviewOpen(false)}>×</button>
+              </div>
+            </header>
+            <div className="storefront-phone-stage">
+              <div className="storefront-phone-preview">
+                <div className="storefront-phone-frame">
+                  <span className="storefront-phone-speaker" aria-hidden="true" />
+                  <iframe key={storefrontPreviewKey} src={storefrontPreviewUrl} title="Simulador interativo do cardápio digital no celular" />
+                </div>
+                <p><i aria-hidden="true" /> Prévia interativa em tela de celular</p>
+              </div>
+              <aside className="storefront-lan-test" aria-label="Testar no celular real">
+                <header><span aria-hidden="true">⌁</span><div><strong>Testar no celular real</strong><small>Disponível enquanto este aplicativo estiver aberto</small></div></header>
+                {localNetworkLoading && <div className="storefront-lan-loading"><i /> Preparando acesso local…</div>}
+                {!localNetworkLoading && localNetworkError && <div className="storefront-lan-error"><strong>Acesso local indisponível</strong><span>{localNetworkError}</span></div>}
+                {!localNetworkLoading && localStorefrontUrl && <>
+                  <div className="storefront-qr-shell">{localQrCode ? <img src={localQrCode} alt="QR Code para abrir o cardápio no celular" /> : <span>Gerando QR Code…</span>}</div>
+                  <strong className="storefront-lan-address">{localStorefrontUrl}</strong>
+                  {localNetworks.length > 1 && <label className="storefront-network-select"><span>Rede do computador</span><select value={selectedLocalOrigin} onChange={(event) => { setSelectedLocalOrigin(event.target.value); setLocalLinkCopied(false); }}>{localNetworks.map((network) => <option value={network.origin} key={`${network.name}-${network.address}`}>{network.name} · {network.address}</option>)}</select></label>}
+                  <button type="button" className="storefront-copy-local" onClick={() => { void navigator.clipboard.writeText(localStorefrontUrl).then(() => setLocalLinkCopied(true)); }}>{localLinkCopied ? 'Endereço copiado' : 'Copiar endereço local'}</button>
+                  <ol><li>Conecte o celular ao mesmo Wi‑Fi do computador.</li><li>Leia o QR Code com a câmera do celular.</li><li>Se o Windows perguntar, permita o acesso em redes privadas.</li></ol>
+                  <p>Este endereço não funciona fora da sua rede Wi‑Fi.</p>
+                </>}
+              </aside>
+            </div>
+          </section>
+        </div>
+      , document.body)}
     </div>
   );
 }

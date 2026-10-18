@@ -6,10 +6,18 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRouter } from './router';
 import './styles.css';
 import './motion.css';
-import './theme.css';
 // CSS da tela de processamento junto do bundle principal: são poucas regras e
 // evita um <link> extra quando a rota é dividida em outro pedaço.
 import './processing.css';
+// O tema final vem por último para que os tokens e acabamentos do produto
+// prevaleçam também nas telas menores e carregadas sob demanda.
+import './theme.css';
+
+// Mantém a interface em 100% quando Ctrl/Cmd é pressionado durante a rolagem.
+// A roda do mouse sem modificadores continua rolando a página normalmente.
+window.addEventListener('wheel', (event) => {
+  if (event.ctrlKey || event.metaKey) event.preventDefault();
+}, { passive: false });
 
 /**
  * Conteúdo da aplicação. Fica separado do ErrorBoundary de propósito:

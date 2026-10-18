@@ -12,6 +12,8 @@ const Onboarding = lazy(() => import('../pages/Onboarding').then((module) => ({ 
 const Processing = lazy(() => import('../pages/Processing').then((module) => ({ default: module.Processing })));
 const Dashboard = lazy(() => import('../pages/Dashboard').then((module) => ({ default: module.Dashboard })));
 const Plans = lazy(() => import('../pages/Plans').then((module) => ({ default: module.Plans })));
+const Storefront = lazy(() => import('../pages/Storefront').then((module) => ({ default: module.Storefront })));
+const StorefrontOrderTracking = lazy(() => import('../pages/Storefront').then((module) => ({ default: module.StorefrontOrderTracking })));
 
 export function AppRouter() {
   return (
@@ -19,6 +21,8 @@ export function AppRouter() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/pedido/status/:token" element={<StorefrontOrderTracking />} />
+          <Route path="/pedido/:slug" element={<Storefront />} />
           <Route
             path="/cadastro"
             element={

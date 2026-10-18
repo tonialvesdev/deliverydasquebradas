@@ -14,6 +14,8 @@ import profileRoutes from './routes/profile';
 import metaRoutes from './routes/meta';
 import metaWebhookRoutes from './routes/metaWebhook';
 import geocodingRoutes from './routes/geocoding';
+import storefrontRoutes from './routes/storefront';
+import runtimeRoutes from './routes/runtime';
 import { ensureDemoAccount } from './services/demoAccount';
 
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
@@ -27,6 +29,9 @@ export function createApp() {
   app.use(cors());
   app.use('/api/whatsapp/webhook', whatsappWebhookRoutes);
   app.use('/api/meta/webhook', metaWebhookRoutes);
+  // Fotos do catálogo são enviadas em data URL; somente esta rota autenticada
+  // recebe um limite maior. As rotas públicas continuam limitadas a 2 MB.
+  app.use('/api/storefront/catalog', express.json({ limit: '25mb' }));
   app.use(express.json({ limit: '2mb' }));
   app.use('/api/auth', authRoutes);
   app.use('/api/dashboard', dashboardRoutes);
@@ -37,6 +42,8 @@ export function createApp() {
   app.use('/api/profile', profileRoutes);
   app.use('/api/meta', metaRoutes);
   app.use('/api/geocoding', geocodingRoutes);
+  app.use('/api/storefront', storefrontRoutes);
+  app.use('/api/runtime', runtimeRoutes);
 
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim();
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
@@ -45,6 +52,16 @@ export function createApp() {
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       res.sendFile(webIndex);
+    });
+  } else if (process.env.NODE_ENV !== 'production') {
+    // Se alguém abrir pela porta da API durante o desenvolvimento (por QR
+    // antigo ou endereço digitado), encaminha para o servidor da interface.
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/')) return next();
+      const hostname = req.hostname;
+      if (!/^[a-z\d.:-]+$/i.test(hostname)) return next();
+      const clientPort = Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+      res.redirect(307, `http://${hostname}:${clientPort}${req.originalUrl}`);
     });
   }
 

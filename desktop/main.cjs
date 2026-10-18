@@ -2,6 +2,8 @@ const { app, BrowserWindow, dialog, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 let mainWindow = null;
 let localServer = null;
 
@@ -15,6 +17,7 @@ function configurePrivateStorage() {
   process.env.MAISPEDIDO_SESSION_SECRET_FILE = path.join(privateRoot, 'session-secret');
   process.env.MAISPEDIDO_WEB_DIR = path.join(app.getAppPath(), 'dist');
   process.env.MAISPEDIDO_DEMO_SEED_FILE = path.join(app.getAppPath(), 'desktop', 'demo-account.json');
+  process.env.MAISPEDIDO_LAN_TEST_ENABLED = 'true';
   delete process.env.MOSTRAR_CREDENCIAIS_DEMO;
   delete process.env.DEMO_EMAIL;
 }
@@ -25,7 +28,7 @@ async function startLocalApplication() {
   await initializeApplication();
   const expressApp = createApp();
   await new Promise((resolve, reject) => {
-    localServer = expressApp.listen(0, '127.0.0.1', resolve);
+    localServer = expressApp.listen(0, '0.0.0.0', resolve);
     localServer.once('error', reject);
   });
   const address = localServer.address();
@@ -54,11 +57,25 @@ async function createWindow() {
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https:\/\//i.test(url)) void shell.openExternal(url);
+    if (/^https:\/\//i.test(url) || url.startsWith(localOrigin)) void shell.openExternal(url);
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(localOrigin)) event.preventDefault();
+  });
+  const lockApplicationZoom = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.webContents.setZoomFactor(1);
+    void mainWindow.webContents.setVisualZoomLevelLimits(1, 1);
+  };
+  mainWindow.webContents.on('did-finish-load', lockApplicationZoom);
+  mainWindow.webContents.on('zoom-changed', (event) => {
+    event.preventDefault();
+    lockApplicationZoom();
+  });
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    const zoomShortcut = (input.control || input.meta) && ['+', '-', '=', '0', 'Add', 'Subtract'].includes(input.key);
+    if (zoomShortcut) event.preventDefault();
   });
   mainWindow.once('ready-to-show', () => mainWindow?.show());
   await mainWindow.loadURL(localOrigin);

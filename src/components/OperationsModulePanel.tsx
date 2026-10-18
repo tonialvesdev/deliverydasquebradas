@@ -1,6 +1,7 @@
-import { useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
-import type { Business } from '../types';
+import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
+import type { Business, StorefrontSettings } from '../types';
 import { loadMenuCatalog, saveMenuCatalog, type MenuCatalogProduct } from '../services/menuCatalog';
+import { api } from '../services/api/client';
 
 export type OperationsModule =
   | 'scheduled'
@@ -35,12 +36,38 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [draft, setDraft] = useState(emptyProduct);
   const [message, setMessage] = useState('');
+  const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
+  const storefrontUrl = storefront ? `${String(import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/pedido/${storefront.slug}` : '';
+
+  useEffect(() => {
+    let active = true;
+    const localProducts = loadMenuCatalog(business.id);
+    api.storefrontAdmin().then(async ({ products, settings }) => {
+      if (!active) return;
+      setStorefront(settings);
+      if (products.length) {
+        setProducts(products);
+        saveMenuCatalog(business.id, products);
+        return;
+      }
+      const migrated = await api.saveStorefrontCatalog(localProducts);
+      if (active) setProducts(migrated);
+    }).catch((error) => {
+      if (active) setMessage(error instanceof Error ? error.message : 'Não foi possível sincronizar o cardápio.');
+    });
+    return () => { active = false; };
+  }, [business.id]);
 
   const persistProducts = (next: MenuCatalogProduct[]) => {
     setProducts(next);
     try {
       saveMenuCatalog(business.id, next);
-      setMessage('');
+      setMessage('Salvando cardápio…');
+      void api.saveStorefrontCatalog(next).then((saved) => {
+        setProducts(saved);
+        saveMenuCatalog(business.id, saved);
+        setMessage('Cardápio publicado e atualizado.');
+      }).catch((error) => setMessage(error instanceof Error ? error.message : 'Não foi possível publicar o cardápio.'));
     } catch {
       setMessage('O item foi adicionado, mas a foto é grande demais para ficar salva neste computador.');
     }
@@ -148,6 +175,11 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
         <article><span>Disponíveis</span><strong>{activeProducts}</strong><small>Prontos para receber pedidos</small></article>
         <article><span>Indisponíveis</span><strong>{products.length - activeProducts}</strong><small>Ocultos temporariamente</small></article>
       </div>
+
+      {storefront && <section className="menu-publish-card">
+        <div><span>Link público do cardápio</span><strong>{storefrontUrl}</strong><small>{storefront.acceptingOrders ? 'Loja aberta para novos pedidos' : 'Loja pausada para novos pedidos'}</small></div>
+        <div><button type="button" onClick={() => { void navigator.clipboard.writeText(storefrontUrl); setMessage('Link do cardápio copiado.'); }}>Copiar link</button><a href={storefrontUrl} target="_blank" rel="noreferrer">Abrir cardápio</a><button type="button" className={storefront.acceptingOrders ? 'is-pause' : ''} onClick={() => { void api.saveStorefrontSettings({ acceptingOrders: !storefront.acceptingOrders }).then(setStorefront).catch((error) => setMessage(error instanceof Error ? error.message : 'Não foi possível alterar a loja.')); }}>{storefront.acceptingOrders ? 'Pausar pedidos' : 'Receber pedidos'}</button></div>
+      </section>}
 
       {message && <div className="menu-form-message" role="status">{message}</div>}
 

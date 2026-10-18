@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text2;
-    function text2(options) {
+    module2.exports = text3;
+    function text3(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router12(req, res, next) {
-        router12.handle(req, res, next);
+      function router14(req, res, next) {
+        router14.handle(req, res, next);
       }
-      setPrototypeOf(router12, proto);
-      router12.params = {};
-      router12._params = [];
-      router12.caseSensitive = opts.caseSensitive;
-      router12.mergeParams = opts.mergeParams;
-      router12.strict = opts.strict;
-      router12.stack = [];
-      return router12;
+      setPrototypeOf(router14, proto);
+      router14.params = {};
+      router14._params = [];
+      router14.caseSensitive = opts.caseSensitive;
+      router14.mergeParams = opts.mergeParams;
+      router14.strict = opts.strict;
+      router14.stack = [];
+      return router14;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router12 = require_router();
+    var Router14 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router12({
+        this._router = new Router14({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,17 +22047,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router12 = this._router;
+      var router14 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router12) {
+      if (!router14) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router12.handle(req, res, done);
+      router14.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router12 = this._router;
+      var router14 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router12.use(path5, fn2);
+          return router14.use(path5, fn2);
         }
         debug(".use app under %s", path5);
         fn2.mountpath = path5;
         fn2.parent = this;
-        router12.use(path5, function mounted_app(req, res, next) {
+        router14.use(path5, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router12 = require_router();
+    var Router14 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router12;
+    exports2.Router = Router14;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,7 +24255,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express12 = __toESM(require_express2(), 1);
+var import_express14 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path4 = __toESM(require("node:path"), 1);
 var import_node_fs4 = require("node:fs");
@@ -25020,8 +25020,8 @@ function findColumn(headers, key2) {
   return headers.findIndex((header) => HEADER_ALIASES[key2].includes(normalizeHeader(header)));
 }
 function parseAmount(value) {
-  const amount = Number(value.trim().replace(/R\$\s?/gi, "").replace(/\./g, "").replace(",", "."));
-  return Number.isFinite(amount) ? amount : Number.NaN;
+  const amount2 = Number(value.trim().replace(/R\$\s?/gi, "").replace(/\./g, "").replace(",", "."));
+  return Number.isFinite(amount2) ? amount2 : Number.NaN;
 }
 function parseDate(value) {
   const normalized = value.trim();
@@ -25076,9 +25076,9 @@ var dayKey = (value) => {
   const parts = Object.fromEntries(dayFormatter.formatToParts(date).map((part) => [part.type, part.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
-var shiftDay = (day, amount) => {
+var shiftDay = (day, amount2) => {
   const date = /* @__PURE__ */ new Date(`${day}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + amount);
+  date.setUTCDate(date.getUTCDate() + amount2);
   return date.toISOString().slice(0, 10);
 };
 var daysBetween = (from, to) => Math.floor((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 864e5) + 1;
@@ -25410,12 +25410,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text2) {
+async function sendWhatsAppText(businessId, to, text3) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text2 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text3 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -25453,14 +25453,14 @@ router6.get("/messages", requireAuth, wrap(async (req, res) => {
 }));
 router6.post("/messages", requireAuth, wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text2 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text3 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text2 || text2.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text3 || text3.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text2);
-    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text2, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text3);
+    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text3, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     res.status(201).json(message);
   } catch (error) {
@@ -25813,8 +25813,8 @@ var metaWebhook_default = router10;
 
 // server/routes/geocoding.ts
 var import_express11 = __toESM(require_express2(), 1);
-var router11 = (0, import_express11.Router)();
-var text = (value, max = 140) => typeof value === "string" ? value.trim().slice(0, max) : "";
+
+// server/services/geocoding.ts
 var normalizeNumber = (value) => value.toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]/g, "");
 async function searchNominatim(parameters) {
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
@@ -25827,6 +25827,41 @@ async function searchNominatim(parameters) {
   if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
   return await response.json();
 }
+async function geocodeAddress(address) {
+  const postalcode = address.cep.replace(/\D/g, "");
+  const common = { format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "br" };
+  let results = await searchNominatim(new URLSearchParams({
+    ...common,
+    street: `${address.number} ${address.street}`,
+    city: address.city,
+    state: address.state,
+    country: "Brasil",
+    ...postalcode ? { postalcode } : {}
+  }));
+  if (!results.length) {
+    results = await searchNominatim(new URLSearchParams({
+      ...common,
+      q: [address.street, address.number, address.neighborhood, address.city, address.state, postalcode, "Brasil"].filter(Boolean).join(", ")
+    }));
+  }
+  if (!results.length) return null;
+  const expectedNumber = normalizeNumber(address.number);
+  const exact = results.find((item) => normalizeNumber(item.address?.house_number || "") === expectedNumber);
+  const selected = exact || results[0];
+  const latitude = Number(selected.lat);
+  const longitude = Number(selected.lon);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return {
+    latitude,
+    longitude,
+    precision: exact ? "house" : "street",
+    displayName: selected.display_name
+  };
+}
+
+// server/routes/geocoding.ts
+var router11 = (0, import_express11.Router)();
+var text = (value, max = 140) => typeof value === "string" ? value.trim().slice(0, max) : "";
 router11.post(
   "/address",
   requireAuth,
@@ -25838,49 +25873,363 @@ router11.post(
     const state = text(req.body?.state, 2).toUpperCase();
     const postalcode = text(req.body?.cep, 9).replace(/\D/g, "");
     if (!street || !number || !city || !state) return res.status(400).json({ message: "Informe rua, n\xFAmero, cidade e estado." });
-    const common = { format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "br" };
-    let results = await searchNominatim(new URLSearchParams({
-      ...common,
-      street: `${number} ${street}`,
-      city,
-      state,
-      country: "Brasil",
-      ...postalcode ? { postalcode } : {}
-    }));
-    if (!results.length) {
-      results = await searchNominatim(new URLSearchParams({
-        ...common,
-        q: [street, number, neighborhood, city, state, postalcode, "Brasil"].filter(Boolean).join(", ")
-      }));
-    }
-    if (!results.length) return res.status(404).json({ message: "Endere\xE7o n\xE3o localizado. Ajuste o ponto manualmente no mapa." });
-    const expectedNumber = normalizeNumber(number);
-    const exact = results.find((item) => normalizeNumber(item.address?.house_number || "") === expectedNumber);
-    const selected = exact || results[0];
-    const latitude = Number(selected.lat);
-    const longitude = Number(selected.lon);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return res.status(502).json({ message: "O servi\xE7o de mapas retornou coordenadas inv\xE1lidas." });
-    res.json({
-      latitude,
-      longitude,
-      precision: exact ? "house" : "street",
-      displayName: selected.display_name
-    });
+    const result = await geocodeAddress({ cep: postalcode, street, number, neighborhood, city, state });
+    if (!result) return res.status(404).json({ message: "Endere\xE7o n\xE3o localizado. Ajuste o ponto manualmente no mapa." });
+    res.json(result);
   })
 );
 var geocoding_default = router11;
+
+// server/routes/storefront.ts
+var import_node_crypto12 = require("node:crypto");
+var import_express12 = __toESM(require_express2(), 1);
+var router12 = (0, import_express12.Router)();
+var orderStatuses = ["waiting", "preparing", "delivery", "finished", "cancelled"];
+var requestWindows = /* @__PURE__ */ new Map();
+var text2 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var amount = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
+var slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
+var publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
+var defaultProducts = (businessId) => [
+  { id: "frango-catupiry", businessId, name: "Frango C/Catupiry", description: "", category: "Pizzas tradicionais", price: 46.9, available: true },
+  { id: "combo-casal", businessId, name: "Combo casal", description: "Pizza m\xE9dia, bebida e acompanhamento", category: "Combos", price: 74.9, available: true },
+  { id: "pizza-calabresa", businessId, name: "Pizza Calabresa", description: "Calabresa, cebola e azeitonas", category: "Pizzas tradicionais", price: 49.9, available: true },
+  { id: "frango-especial", businessId, name: "Frango especial", description: "Frango, catupiry e milho", category: "Pizzas especiais", price: 59.9, available: true },
+  { id: "suco-natural", businessId, name: "Suco natural", description: "Laranja, lim\xE3o ou maracuj\xE1", category: "Bebidas", price: 11.9, available: false }
+];
+function defaultSettings(business) {
+  return {
+    id: business.id,
+    businessId: business.id,
+    slug: publicSlug(business),
+    enabled: true,
+    acceptingOrders: true,
+    autoAcceptOrders: false,
+    deliveryEnabled: true,
+    pickupEnabled: true,
+    defaultDeliveryFee: 6,
+    minimumOrder: 0,
+    estimatedDeliveryMinutes: 50,
+    estimatedPickupMinutes: 25,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+async function currentBusiness(userId) {
+  const user = (await readCollection("users")).find((item) => item.id === userId);
+  if (!user) return null;
+  return (await readCollection("businesses")).find((item) => item.id === user.businessId) ?? null;
+}
+async function settingsFor(business, persist = false) {
+  const existing = (await readCollection("storefront-settings")).find((item) => item.businessId === business.id);
+  if (existing) return existing;
+  const created = defaultSettings(business);
+  if (persist) await mutateCollection("storefront-settings", (items) => ({ items: [...items, created], result: created }));
+  return created;
+}
+async function resolvePublicStore(slug) {
+  const businesses = await readCollection("businesses");
+  const settings = await readCollection("storefront-settings");
+  const saved = settings.find((item) => item.slug === slug);
+  const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
+  if (!business) return null;
+  return { business, settings: saved ?? defaultSettings(business) };
+}
+function validPoint(value) {
+  return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+}
+function publicDeliveryAddress(value) {
+  const input = value && typeof value === "object" ? value : {};
+  const address = {
+    cep: text2(input.cep, 9).replace(/\D/g, ""),
+    street: text2(input.street),
+    number: text2(input.number, 20),
+    complement: text2(input.complement, 80),
+    neighborhood: text2(input.neighborhood, 80),
+    city: text2(input.city, 80),
+    state: text2(input.state, 2).toUpperCase()
+  };
+  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
+}
+async function addressPoint(address) {
+  const result = await geocodeAddress(address);
+  return result ? [result.latitude, result.longitude] : void 0;
+}
+function pointInsidePolygon(point, polygon) {
+  const [latitude, longitude] = point;
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
+    const [yi, xi] = polygon[index];
+    const [yj, xj] = polygon[previous];
+    if (yi > latitude !== yj > latitude && longitude < (xj - xi) * (latitude - yi) / (yj - yi || Number.EPSILON) + xi) inside = !inside;
+  }
+  return inside;
+}
+function distanceKm(first, second) {
+  const radians = (value2) => value2 * Math.PI / 180;
+  const deltaLatitude = radians(second[0] - first[0]);
+  const deltaLongitude = radians(second[1] - first[1]);
+  const value = Math.sin(deltaLatitude / 2) ** 2 + Math.cos(radians(first[0])) * Math.cos(radians(second[0])) * Math.sin(deltaLongitude / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+function matchingZone(zones, point) {
+  if (!point) return void 0;
+  return zones.filter((zone) => zone.active).find((zone) => zone.points && zone.points.length >= 3 ? pointInsidePolygon(point, zone.points) : zone.radiusKm > 0 && distanceKm(point, zone.center) <= zone.radiusKm);
+}
+function deliveryQuote(settings, delivery, fulfillment, subtotal, point) {
+  if (fulfillment === "pickup") {
+    if (!settings.pickupEnabled) return { error: "A retirada n\xE3o est\xE1 dispon\xEDvel no momento." };
+    return { fee: 0, minimumOrder: settings.minimumOrder, zoneId: void 0 };
+  }
+  if (!settings.deliveryEnabled) return { error: "A entrega n\xE3o est\xE1 dispon\xEDvel no momento." };
+  const activeZones = delivery?.zones.filter((zone2) => zone2.active) ?? [];
+  if (!activeZones.length || !point) return { error: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" };
+  const zone = matchingZone(activeZones, point);
+  if (!zone) return { error: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" };
+  const minimumOrder = Math.max(settings.minimumOrder, zone?.minimumOrder ?? 0);
+  if (subtotal < minimumOrder) return { error: `O pedido m\xEDnimo para este endere\xE7o \xE9 R$ ${minimumOrder.toFixed(2).replace(".", ",")}.` };
+  return { fee: zone.fee, minimumOrder, zoneId: zone.id };
+}
+function initialStorefrontOrderStatus(settings) {
+  return settings.autoAcceptOrders ? "preparing" : "waiting";
+}
+function limitPublicRequest(key2) {
+  const now2 = Date.now();
+  const recent = (requestWindows.get(key2) ?? []).filter((time) => now2 - time < 6e4);
+  if (recent.length >= 12) return false;
+  recent.push(now2);
+  requestWindows.set(key2, recent);
+  return true;
+}
+router12.get("/public/:slug", wrap(async (req, res) => {
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+  const savedProducts = (await readCollection("menu-products")).filter((item) => item.businessId === resolved.business.id);
+  const response = {
+    business: {
+      name: resolved.business.name,
+      description: resolved.business.description,
+      city: resolved.business.city,
+      state: resolved.business.state,
+      whatsapp: resolved.business.whatsapp,
+      instagram: resolved.business.instagram
+    },
+    settings: resolved.settings,
+    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available)
+  };
+  res.json(response);
+}));
+router12.post("/public/:slug/quote", wrap(async (req, res) => {
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+  const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
+  const subtotal = amount(req.body?.subtotal);
+  const delivery = (await readCollection("storefront-delivery")).find((item) => item.businessId === resolved.business.id);
+  const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
+  if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
+  if (fulfillment === "delivery" && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
+  let point;
+  try {
+    point = address ? await addressPoint(address) : void 0;
+  } catch {
+    return res.status(503).json({ message: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." });
+  }
+  const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+  if ("error" in quote) return res.status(422).json({ message: quote.error });
+  res.json({ ...quote, total: subtotal + quote.fee });
+}));
+router12.post("/public/:slug/orders", wrap(async (req, res) => {
+  if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: "A loja n\xE3o est\xE1 aceitando pedidos agora." });
+  const customerName = text2(req.body?.customerName, 80);
+  const customerPhone = text2(req.body?.customerPhone, 24);
+  const phoneDigits = customerPhone.replace(/\D/g, "");
+  if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
+  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
+  const products = (await readCollection("menu-products")).filter((item) => item.businessId === resolved.business.id);
+  const catalog = products.length ? products : defaultProducts(resolved.business.id);
+  const items = requested.flatMap((requestedItem) => {
+    const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
+    const quantity = Math.floor(amount(requestedItem.quantity));
+    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price, total: product.price * quantity }] : [];
+  });
+  if (!items.length || items.length !== requested.length) return res.status(400).json({ message: "Revise os itens do carrinho." });
+  const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+  const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
+  let address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
+  if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para entrega." });
+  const delivery = (await readCollection("storefront-delivery")).find((item) => item.businessId === resolved.business.id);
+  if (fulfillment === "delivery" && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
+  let point;
+  try {
+    point = address ? await addressPoint(address) : void 0;
+  } catch {
+    return res.status(503).json({ message: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." });
+  }
+  if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
+  const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+  if ("error" in quote) return res.status(422).json({ message: quote.error });
+  const payment = req.body?.payment === "cash" || req.body?.payment === "card" ? req.body.payment : "pix";
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const created = await mutateCollection("storefront-orders", (orders) => {
+    const orderNumber = Math.max(2e3, ...orders.filter((item) => item.businessId === resolved.business.id).map((item) => item.orderNumber)) + 1;
+    const order = {
+      id: (0, import_node_crypto12.randomUUID)(),
+      publicToken: (0, import_node_crypto12.randomUUID)().replace(/-/g, ""),
+      businessId: resolved.business.id,
+      orderNumber,
+      customerName,
+      customerPhone,
+      fulfillment,
+      address,
+      zoneId: quote.zoneId,
+      items,
+      subtotal,
+      deliveryFee: quote.fee,
+      total: subtotal + quote.fee,
+      payment,
+      changeFor: payment === "cash" ? amount(req.body?.changeFor) || void 0 : void 0,
+      note: text2(req.body?.note, 500) || void 0,
+      status: initialStorefrontOrderStatus(resolved.settings),
+      createdAt: now2,
+      updatedAt: now2
+    };
+    return { items: [...orders, order], result: order };
+  });
+  if (!created) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel criar o pedido." });
+  const customerId = `site-${resolved.business.id}-${phoneDigits}`;
+  await mutateCollection("customers", (customers) => {
+    const index = customers.findIndex((item) => item.id === customerId);
+    const previous = index >= 0 ? customers[index] : void 0;
+    const customer = { id: customerId, businessId: resolved.business.id, name: customerName, phone: customerPhone, totalOrders: (previous?.totalOrders ?? 0) + 1, totalSpent: (previous?.totalSpent ?? 0) + created.total, averageTicket: ((previous?.totalSpent ?? 0) + created.total) / ((previous?.totalOrders ?? 0) + 1), lastOrderAt: now2, createdAt: previous?.createdAt ?? now2 };
+    const next = [...customers];
+    if (index >= 0) next[index] = customer;
+    else next.push(customer);
+    return { items: next, result: void 0 };
+  });
+  await mutateCollection("orders", (orders) => ({ items: [...orders, { id: created.id, businessId: created.businessId, customerId, total: created.total, items: created.items.map((item) => `${item.quantity}x ${item.name}`), channel: "Card\xE1pio digital", status: created.status, createdAt: created.createdAt }], result: void 0 }));
+  res.status(201).json(created);
+}));
+router12.get("/public/orders/:token", wrap(async (req, res) => {
+  const order = (await readCollection("storefront-orders")).find((item) => item.publicToken === req.params.token);
+  if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  res.json(order);
+}));
+router12.use(requireAuth);
+router12.get("/", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const settings = await settingsFor(business, true);
+  const products = (await readCollection("menu-products")).filter((item) => item.businessId === business.id);
+  const delivery = (await readCollection("storefront-delivery")).find((item) => item.businessId === business.id) ?? null;
+  res.json({ settings, products, delivery });
+}));
+router12.put("/catalog", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: "Cat\xE1logo inv\xE1lido." });
+  const products = req.body.products.map((item) => ({
+    id: text2(item.id, 100) || (0, import_node_crypto12.randomUUID)(),
+    businessId: business.id,
+    name: text2(item.name, 100),
+    description: text2(item.description, 500),
+    category: text2(item.category, 80),
+    price: amount(item.price),
+    available: item.available !== false,
+    image: text2(item.image, 7e5) || void 0
+  }));
+  if (products.some((item) => !item.name || !item.category || item.price <= 0)) return res.status(400).json({ message: "Preencha nome, categoria e pre\xE7o de todos os produtos." });
+  await mutateCollection("menu-products", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: void 0 }));
+  res.json(products);
+}));
+router12.put("/delivery", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
+  const zones = rawZones.map((zone, index) => ({
+    id: text2(zone.id, 100) || (0, import_node_crypto12.randomUUID)(),
+    name: text2(zone.name, 80) || `\xC1rea ${index + 1}`,
+    center: validPoint(zone.center) ? zone.center : [0, 0],
+    radiusKm: amount(zone.radiusKm),
+    fee: amount(zone.fee),
+    minimumOrder: amount(zone.minimumOrder),
+    active: zone.active !== false,
+    color: text2(zone.color, 20) || "#3273ff",
+    points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : void 0
+  }));
+  const address = req.body?.address && validPoint(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
+  const delivery = { id: business.id, businessId: business.id, address, zones, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  await mutateCollection("storefront-delivery", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), delivery], result: void 0 }));
+  res.json(delivery);
+}));
+router12.put("/settings", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const previous = await settingsFor(business);
+  const slug = text2(req.body?.slug, 80) ? slugify(text2(req.body.slug, 80)) : previous.slug;
+  const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
+  if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
+  res.json(settings);
+}));
+router12.get("/orders", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  res.json((await readCollection("storefront-orders")).filter((item) => item.businessId === business.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+}));
+router12.patch("/orders/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  const status = req.body?.status;
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  if (!orderStatuses.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o do pedido inv\xE1lida." });
+  const updated = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const order = { ...orders[index], status, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const next = [...orders];
+    next[index] = order;
+    return { items: next, result: order };
+  });
+  if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  await mutateCollection("orders", (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: void 0 }));
+  res.json(updated);
+}));
+var storefront_default = router12;
+
+// server/routes/runtime.ts
+var import_node_os = require("node:os");
+var import_express13 = __toESM(require_express2(), 1);
+var router13 = (0, import_express13.Router)();
+function interfacePriority(name) {
+  return /wi-?fi|wireless|wlan/i.test(name) ? 0 : /ethernet/i.test(name) ? 1 : /virtual|vethernet|vmware|virtualbox|docker|wsl|loopback/i.test(name) ? 3 : 2;
+}
+router13.get("/local-network", requireAuth, (req, res) => {
+  const enabled = process.env.MAISPEDIDO_LAN_TEST_ENABLED === "true" || false;
+  if (!enabled) {
+    res.json({ enabled: false, networks: [] });
+    return;
+  }
+  const servesBuiltInterface = Boolean(process.env.MAISPEDIDO_WEB_DIR?.trim());
+  const port = servesBuiltInterface ? req.socket.localPort : Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+  const networks = Object.entries((0, import_node_os.networkInterfaces)()).flatMap(([name, addresses]) => (addresses || []).filter((item) => item.family === "IPv4" && !item.internal && !item.address.startsWith("169.254.")).map((item) => ({ name, address: item.address, origin: `http://${item.address}:${port}` }))).sort((a, b) => interfacePriority(a.name) - interfacePriority(b.name));
+  res.json({ enabled: true, networks });
+});
+var runtime_default = router13;
 
 // server/app.ts
 async function initializeApplication() {
   await ensureDemoAccount();
 }
 function createApp() {
-  const app = (0, import_express12.default)();
+  const app = (0, import_express14.default)();
   app.disable("x-powered-by");
   app.use((0, import_cors.default)());
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use(import_express12.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express14.default.json({ limit: "25mb" }));
+  app.use(import_express14.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -25890,13 +26239,23 @@ function createApp() {
   app.use("/api/profile", profile_default);
   app.use("/api/meta", meta_default);
   app.use("/api/geocoding", geocoding_default);
+  app.use("/api/storefront", storefront_default);
+  app.use("/api/runtime", runtime_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim();
   const webIndex = webDirectory ? import_node_path4.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs4.existsSync)(webIndex)) {
-    app.use(import_express12.default.static(webDirectory, { index: false, maxAge: "1d" }));
+    app.use(import_express14.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);
+    });
+  } else if (false) {
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api/")) return next();
+      const hostname = req.hostname;
+      if (!/^[a-z\d.:-]+$/i.test(hostname)) return next();
+      const clientPort = Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+      res.redirect(307, `http://${hostname}:${clientPort}${req.originalUrl}`);
     });
   }
   app.use((_req, res) => res.status(404).json({ message: "Rota n\xE3o encontrada." }));

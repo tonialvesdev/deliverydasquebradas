@@ -1,4 +1,4 @@
-import type { AccessSummary, Business, DashboardData, Diagnostic, MetaIntegrationStatus, MetaLead, OrderImportResult, SalesPeriodSummary, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type { AccessSummary, Business, DashboardData, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -54,6 +54,7 @@ export const api = {
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
   dashboard: () => request<DashboardData>('/api/dashboard'),
+  localNetwork: () => request<{ enabled: boolean; networks: { name: string; address: string; origin: string }[] }>('/api/runtime/local-network'),
   access: () => request<{ plans: { id: SubscriptionPlanId; name: string; price: number; interval: string; includes: string[]; note: string }[]; access: AccessSummary }>('/api/access'),
   registerCrmAiInterest: () => request<{ message: string }>('/api/access/interest', { method: 'POST' }),
   updateBusiness: (id: string, payload: Partial<Business>) =>
@@ -79,4 +80,14 @@ export const api = {
   sendMetaEvent: (payload: { eventName: string; leadId: string; value?: number; currency?: string }) => request<{ events_received?: number }>('/api/meta/events', { method: 'POST', body: JSON.stringify(payload) }),
   geocodeAddress: (payload: { cep: string; street: string; number: string; neighborhood: string; city: string; state: string }) =>
     request<{ latitude: number; longitude: number; precision: 'house' | 'street'; displayName: string }>('/api/geocoding/address', { method: 'POST', body: JSON.stringify(payload) }),
+  storefrontAdmin: () => request<{ settings: StorefrontSettings; products: MenuProduct[]; delivery: StorefrontDelivery | null }>('/api/storefront'),
+  saveStorefrontCatalog: (products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>) => request<MenuProduct[]>('/api/storefront/catalog', { method: 'PUT', body: JSON.stringify({ products }) }),
+  saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) => request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
+  saveStorefrontSettings: (settings: Partial<StorefrontSettings>) => request<StorefrontSettings>('/api/storefront/settings', { method: 'PUT', body: JSON.stringify(settings) }),
+  storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),
+  updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  publicStorefront: (slug: string) => request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
+  storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  createStorefrontOrder: (slug: string, payload: Record<string, unknown>) => request<StorefrontOrder>(`/api/storefront/public/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  publicStorefrontOrder: (token: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
 };

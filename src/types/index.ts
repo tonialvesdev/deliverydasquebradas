@@ -45,6 +45,96 @@ export interface Product { id: string; businessId: string; name: string; categor
 export interface Customer { id: string; businessId: string; name: string; phone: string; totalOrders: number; totalSpent: number; averageTicket: number; lastOrderAt: string; createdAt: string; }
 export interface Order { id: string; businessId: string; customerId: string; total: number; items: string[]; channel: string; status: string; createdAt: string; }
 
+export interface MenuProduct {
+  id: string;
+  businessId: string;
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  available: boolean;
+  image?: string;
+}
+
+export interface StoreAddress {
+  cep: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  center: [number, number];
+  geocodingPrecision?: 'house' | 'street' | 'manual';
+}
+
+export interface DeliveryZone {
+  id: string;
+  name: string;
+  center: [number, number];
+  radiusKm: number;
+  fee: number;
+  minimumOrder: number;
+  active: boolean;
+  color: string;
+  points?: [number, number][];
+}
+
+export interface StorefrontSettings {
+  id: string;
+  businessId: string;
+  slug: string;
+  enabled: boolean;
+  acceptingOrders: boolean;
+  autoAcceptOrders?: boolean;
+  deliveryEnabled: boolean;
+  pickupEnabled: boolean;
+  defaultDeliveryFee: number;
+  minimumOrder: number;
+  estimatedDeliveryMinutes: number;
+  estimatedPickupMinutes: number;
+  updatedAt: string;
+}
+
+export interface StorefrontDelivery {
+  id: string;
+  businessId: string;
+  address: StoreAddress | null;
+  zones: DeliveryZone[];
+  updatedAt: string;
+}
+
+export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'delivery' | 'finished' | 'cancelled';
+export interface StorefrontOrderItem { productId: string; name: string; quantity: number; unitPrice: number; total: number; }
+export interface StorefrontCustomerAddress { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number; }
+export interface StorefrontOrder {
+  id: string;
+  publicToken: string;
+  businessId: string;
+  orderNumber: number;
+  customerName: string;
+  customerPhone: string;
+  fulfillment: 'delivery' | 'pickup';
+  address?: StorefrontCustomerAddress;
+  zoneId?: string;
+  items: StorefrontOrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  payment: 'pix' | 'cash' | 'card';
+  changeFor?: number;
+  note?: string;
+  status: StorefrontOrderStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublicStorefront {
+  business: Pick<Business, 'name' | 'description' | 'city' | 'state' | 'whatsapp' | 'instagram'>;
+  settings: StorefrontSettings;
+  products: MenuProduct[];
+}
+
 export interface Recommendation { title: string; description: string; category: ScoreCategory; }
 
 /** Aviso sobre dado informado que não bate com o resto — ver coherence.ts. */

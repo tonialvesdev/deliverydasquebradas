@@ -1,14 +1,9 @@
-export type MenuCatalogProduct = {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  price: number;
-  available: boolean;
-  image?: string;
-};
+import type { MenuProduct } from '../types';
+
+export type MenuCatalogProduct = Omit<MenuProduct, 'businessId'> & { businessId?: string };
 
 export const DEFAULT_MENU_PRODUCTS: MenuCatalogProduct[] = [
+  { id: 'frango-catupiry', name: 'Frango C/Catupiry', description: '', category: 'Pizzas tradicionais', price: 46.9, available: true },
   { id: 'combo-casal', name: 'Combo casal', description: 'Pizza média, bebida e acompanhamento', category: 'Combos', price: 74.9, available: true },
   { id: 'pizza-calabresa', name: 'Pizza Calabresa', description: 'Calabresa, cebola e azeitonas', category: 'Pizzas tradicionais', price: 49.9, available: true },
   { id: 'frango-especial', name: 'Frango especial', description: 'Frango, catupiry e milho', category: 'Pizzas especiais', price: 59.9, available: true },

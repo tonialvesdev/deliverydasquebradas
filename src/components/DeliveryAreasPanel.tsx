@@ -4,30 +4,7 @@ import { divIcon } from 'leaflet';
 import type { LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { api } from '../services/api/client';
-
-type DeliveryZone = {
-  id: string;
-  name: string;
-  center: LatLngTuple;
-  radiusKm: number;
-  fee: number;
-  minimumOrder: number;
-  active: boolean;
-  color: string;
-  points?: LatLngTuple[];
-};
-
-type StoreAddress = {
-  cep: string;
-  street: string;
-  number: string;
-  complement: string;
-  neighborhood: string;
-  city: string;
-  state: string;
-  center: LatLngTuple;
-  geocodingPrecision?: 'house' | 'street' | 'manual';
-};
+import type { DeliveryZone, StoreAddress } from '../types';
 
 type CepResponse = {
   cep: string;
@@ -140,6 +117,28 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const [minimumOrder, setMinimumOrder] = useState(0);
   const [message, setMessage] = useState('Use o lápis para desenhar a nova área no mapa.');
 
+  useEffect(() => {
+    let active = true;
+    const localZones = loadZones(businessId);
+    const localAddress = loadStoreAddress(businessId);
+    api.storefrontAdmin().then(async ({ delivery }) => {
+      if (!active) return;
+      if (delivery) {
+        setZones(delivery.zones);
+        setStoreAddress(delivery.address);
+        if (delivery.address) {
+          setCep(delivery.address.cep); setStreet(delivery.address.street); setNumber(delivery.address.number); setComplement(delivery.address.complement);
+          setNeighborhood(delivery.address.neighborhood); setCity(delivery.address.city); setState(delivery.address.state); setAddressCenter(delivery.address.center);
+        }
+        return;
+      }
+      if (localZones.length || localAddress) await api.saveStorefrontDelivery({ zones: localZones, address: localAddress });
+    }).catch((error) => {
+      if (active) setMessage(error instanceof Error ? error.message : 'Não foi possível sincronizar as áreas de entrega.');
+    });
+    return () => { active = false; };
+  }, [businessId]);
+
   const activeZones = useMemo(() => zones.filter((zone) => zone.active).length, [zones]);
   const mapCenter = addressCenter ?? storeAddress?.center ?? DEFAULT_CENTER;
   const storeAddressLabel = storeAddress
@@ -149,6 +148,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const saveZones = (next: DeliveryZone[]) => {
     setZones(next);
     window.localStorage.setItem(storageKey(businessId), JSON.stringify(next));
+    void api.saveStorefrontDelivery({ zones: next, address: storeAddress }).catch((error) => setMessage(error instanceof Error ? error.message : 'Não foi possível publicar as áreas de entrega.'));
   };
 
   const searchCep = async () => {
@@ -194,11 +194,12 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       }
       const nextAddress: StoreAddress = {
         cep: cep.replace(/\D/g, ''), street: street.trim(), number: number.trim(), complement: complement.trim(),
-        neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim().toUpperCase(), center: finalCenter, geocodingPrecision: precision
+        neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim().toUpperCase(), center: [finalCenter[0], finalCenter[1]], geocodingPrecision: precision
       };
       setStoreAddress(nextAddress);
       setAddressCenter(finalCenter);
       window.localStorage.setItem(addressStorageKey(businessId), JSON.stringify(nextAddress));
+      await api.saveStorefrontDelivery({ zones, address: nextAddress });
       if (precision === 'street') {
         setAddressMessage('A rua foi localizada, mas o número não consta no mapa. Clique no ponto exato para ajustar.');
         setAddressOpen(true);
@@ -220,13 +221,13 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     const zone: DeliveryZone = {
       id: crypto.randomUUID(),
       name: name.trim(),
-      center,
+      center: [center[0], center[1]],
       radiusKm: 0,
       fee: Math.max(0, fee),
       minimumOrder: Math.max(0, minimumOrder),
       active: true,
       color: ZONE_COLORS[zones.length % ZONE_COLORS.length],
-      points: draftPolygon
+      points: draftPolygon.map((point) => [point[0], point[1]])
     };
     saveZones([...zones, zone]);
     setSelectedZoneId(zone.id);

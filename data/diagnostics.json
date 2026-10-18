@@ -1,6 +1,6 @@
 [
   {
-    "id": "73e14f65-5dfa-4297-9db5-dacd5c11b256",
+    "id": "f5830bca-051b-46a9-a542-35e9b05e4699",
     "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
     "score": 82,
     "categories": {
@@ -149,7 +149,7 @@
       "returningRate": 36.7,
       "lowVolume": false
     },
-    "createdAt": "2026-10-08T22:59:42.167Z"
+    "createdAt": "2026-10-16T01:19:18.959Z"
   },
   {
     "id": "88a4e66e-a63e-4993-8fc8-f29fb3b586e6",
