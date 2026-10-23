@@ -1,0 +1,23 @@
+/*
+ * Ponto de entrada do CSS. A ordem dos imports é a ordem da cascata: base primeiro,
+ * telas depois, acabamento e tema noturno por último. O gerador do tema noturno
+ * (scripts/generate-dark-theme.mjs) lê esta mesma lista.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import './animacoes.css';
+@import './base.css';
+@import './landing.css';
+@import './autenticacao.css';
+@import './onboarding-e-planos.css';
+@import './painel.css';
+@import './conta.css';
+@import './agentes-ia.css';
+@import './notificacoes.css';
+@import './simulador-celular.css';
+@import './pdv.css';
+@import './integracoes.css';
+@import './entregas.css';
+@import './impressora.css';
+@import './cardapio-e-modulos.css';
+@import './acabamento.css';
+@import './dark.generated.css';

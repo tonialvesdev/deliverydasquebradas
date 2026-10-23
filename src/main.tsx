@@ -4,14 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import { SessionProvider } from './context/session';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRouter } from './router';
-import './styles.css';
-import './motion.css';
-// CSS da tela de processamento junto do bundle principal: são poucas regras e
-// evita um <link> extra quando a rota é dividida em outro pedaço.
-import './processing.css';
-// O tema final vem por último para que os tokens e acabamentos do produto
-// prevaleçam também nas telas menores e carregadas sob demanda.
-import './theme.css';
+// Todo o CSS global, na ordem da cascata: ver src/styles/index.css.
+import './styles/index.css';
 
 // Mantém a interface em 100% quando Ctrl/Cmd é pressionado durante a rolagem.
 // A roda do mouse sem modificadores continua rolando a página normalmente.

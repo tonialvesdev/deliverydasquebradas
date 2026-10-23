@@ -1290,8 +1290,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs = require("fs");
+          stream2 = new fs.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -1342,7 +1342,7 @@ var require_src = __commonJS({
 var require_destroy = __commonJS({
   "node_modules/destroy/index.js"(exports2, module2) {
     "use strict";
-    var EventEmitter = require("events").EventEmitter;
+    var EventEmitter2 = require("events").EventEmitter;
     var ReadStream = require("fs").ReadStream;
     var Stream = require("stream");
     var Zlib = require("zlib");
@@ -1404,7 +1404,7 @@ var require_destroy = __commonJS({
       return stream instanceof Stream && typeof stream.destroy === "function";
     }
     function isEventEmitter(val) {
-      return val instanceof EventEmitter;
+      return val instanceof EventEmitter2;
     }
     function isFsReadStream(stream) {
       return stream instanceof ReadStream;
@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text3;
-    function text3(options) {
+    module2.exports = text4;
+    function text4(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -17735,8 +17735,8 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs = require("fs");
+          stream2 = new fs.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -18454,8 +18454,8 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs = require("fs");
+          stream2 = new fs.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19349,7 +19349,7 @@ var require_view = __commonJS({
     "use strict";
     var debug = require_src3()("express:view");
     var path5 = require("path");
-    var fs2 = require("fs");
+    var fs = require("fs");
     var dirname = path5.dirname;
     var basename = path5.basename;
     var extname = path5.extname;
@@ -19415,7 +19415,7 @@ var require_view = __commonJS({
     function tryStat(path6) {
       debug('stat "%s"', path6);
       try {
-        return fs2.statSync(path6);
+        return fs.statSync(path6);
       } catch (e) {
         return void 0;
       }
@@ -20020,8 +20020,8 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs = require("fs");
+          stream2 = new fs.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -20194,7 +20194,7 @@ var require_types = __commonJS({
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
     var path5 = require("path");
-    var fs2 = require("fs");
+    var fs = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -20215,7 +20215,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs2.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -20453,7 +20453,7 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs2 = require("fs");
+    var fs = require("fs");
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
@@ -20786,7 +20786,7 @@ var require_send = __commonJS({
       var i = 0;
       var self = this;
       debug('stat "%s"', path6);
-      fs2.stat(path6, function onstat(err, stat) {
+      fs.stat(path6, function onstat(err, stat) {
         if (err && err.code === "ENOENT" && !extname(path6) && path6[path6.length - 1] !== sep) {
           return next(err);
         }
@@ -20801,7 +20801,7 @@ var require_send = __commonJS({
         }
         var p = path6 + "." + self._extensions[i++];
         debug('stat "%s"', p);
-        fs2.stat(p, function(err2, stat) {
+        fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self.emit("file", p, stat);
@@ -20819,7 +20819,7 @@ var require_send = __commonJS({
         }
         var p = join(path6, self._index[i]);
         debug('stat "%s"', p);
-        fs2.stat(p, function(err2, stat) {
+        fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self.emit("file", p, stat);
@@ -20831,7 +20831,7 @@ var require_send = __commonJS({
     SendStream.prototype.stream = function stream(path6, options) {
       var self = this;
       var res = this.res;
-      var stream2 = fs2.createReadStream(path6, options);
+      var stream2 = fs.createReadStream(path6, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -23012,7 +23012,7 @@ var require_cookie = __commonJS({
   "node_modules/cookie/index.js"(exports2) {
     "use strict";
     exports2.parse = parse;
-    exports2.serialize = serialize;
+    exports2.serialize = serialize2;
     var __toString = Object.prototype.toString;
     var __hasOwnProperty = Object.prototype.hasOwnProperty;
     var cookieNameRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
@@ -23071,7 +23071,7 @@ var require_cookie = __commonJS({
       }
       return min;
     }
-    function serialize(name, val, opt) {
+    function serialize2(name, val, opt) {
       var enc = opt && opt.encode || encodeURIComponent;
       if (typeof enc !== "function") {
         throw new TypeError("option encode is invalid");
@@ -23898,7 +23898,7 @@ var require_express = __commonJS({
   "node_modules/express/lib/express.js"(exports2, module2) {
     "use strict";
     var bodyParser = require_body_parser();
-    var EventEmitter = require("events").EventEmitter;
+    var EventEmitter2 = require("events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
@@ -23910,7 +23910,7 @@ var require_express = __commonJS({
       var app = function(req2, res2, next) {
         app.handle(req2, res2, next);
       };
-      mixin(app, EventEmitter.prototype, false);
+      mixin(app, EventEmitter2.prototype, false);
       mixin(app, proto, false);
       app.request = Object.create(req, {
         app: { configurable: true, enumerable: true, writable: true, value: app }
@@ -24264,73 +24264,144 @@ var import_node_fs4 = require("node:fs");
 var import_express = __toESM(require_express2(), 1);
 var import_node_crypto3 = require("node:crypto");
 
-// server/database/jsonRepository.ts
+// server/database/repository.ts
 var import_node_fs = require("node:fs");
 var import_node_path = __toESM(require("node:path"), 1);
+var { DatabaseSync } = process.getBuiltinModule("node:sqlite");
 var defaultDataDirectory = import_node_path.default.resolve(process.cwd(), "data");
 var dataDirectory = () => import_node_path.default.resolve(process.env.MAISPEDIDO_DATA_DIR || defaultDataDirectory);
-var filePath = (name) => import_node_path.default.join(dataDirectory(), `${name}.json`);
 var defaultDataDirectoryPath = defaultDataDirectory;
-var isNotFound = (error) => typeof error === "object" && error !== null && error.code === "ENOENT";
-var queues = /* @__PURE__ */ new Map();
-function enqueue(file, task) {
-  const previous = queues.get(file) ?? Promise.resolve();
-  const run = previous.then(task, task);
-  queues.set(
-    file,
-    run.catch(() => void 0)
-  );
-  return run;
-}
-async function readFileCollection(name) {
+var DATABASE_FILE = "maispedido.db";
+var NON_COLLECTION_FILES = /* @__PURE__ */ new Set(["demo-account.json"]);
+var databases = /* @__PURE__ */ new Map();
+function openDatabase(directory) {
+  const existing = databases.get(directory);
+  if (existing) return existing;
+  (0, import_node_fs.mkdirSync)(directory, { recursive: true });
+  const db = new DatabaseSync(import_node_path.default.join(directory, DATABASE_FILE));
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS records (
+      collection TEXT NOT NULL,
+      position   INTEGER NOT NULL,
+      data       TEXT NOT NULL,
+      PRIMARY KEY (collection, position)
+    ) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS records_by_id       ON records (collection, json_extract(data, '$.id'));
+    CREATE INDEX IF NOT EXISTS records_by_business ON records (collection, json_extract(data, '$.businessId'));
+    CREATE INDEX IF NOT EXISTS records_by_user     ON records (collection, json_extract(data, '$.userId'));
+    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  `);
   try {
-    const raw3 = await import_node_fs.promises.readFile(filePath(name), "utf8");
-    const parsed = JSON.parse(raw3);
-    if (!Array.isArray(parsed)) throw new Error(`A cole\xE7\xE3o "${name}" n\xE3o cont\xE9m uma lista.`);
-    return parsed;
+    importLegacyJson(db, directory);
+    db.exec("ANALYZE");
   } catch (error) {
-    if (isNotFound(error)) return [];
-    throw new Error(`Falha ao ler ${name}.json: ${error.message}`);
+    db.close();
+    throw error;
   }
+  databases.set(directory, db);
+  return db;
 }
-var temporaryCounter = 0;
-async function writeFileCollection(name, data) {
-  await import_node_fs.promises.mkdir(dataDirectory(), { recursive: true });
-  const target = filePath(name);
-  temporaryCounter += 1;
-  const temporary = `${target}.${process.pid}.${Date.now()}.${temporaryCounter}.tmp`;
+function inTransaction(db, work) {
+  db.exec("BEGIN IMMEDIATE");
   try {
-    await import_node_fs.promises.writeFile(temporary, JSON.stringify(data, null, 2), "utf8");
+    const result = work();
+    db.exec("COMMIT");
+    return result;
   } catch (error) {
-    await import_node_fs.promises.rm(temporary, { force: true }).catch(() => void 0);
-    throw new Error(`Falha ao gravar ${name}.json: ${error.message}`);
-  }
-  try {
-    await import_node_fs.promises.rename(temporary, target);
-  } catch {
     try {
-      await import_node_fs.promises.rm(target, { force: true });
-      await import_node_fs.promises.rename(temporary, target);
-    } catch (error) {
-      await import_node_fs.promises.rm(temporary, { force: true }).catch(() => void 0);
-      throw new Error(`Falha ao publicar ${name}.json: ${error.message}`);
+      db.exec("ROLLBACK");
+    } catch {
     }
+    throw error;
   }
 }
-function readCollection(name) {
-  return enqueue(name, () => readFileCollection(name));
+function serialize(name, items) {
+  try {
+    return items.map((item) => {
+      const text4 = JSON.stringify(item);
+      if (text4 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text4;
+    });
+  } catch (error) {
+    throw new Error(`Falha ao gravar ${name}: ${error.message}`);
+  }
 }
-function writeCollection(name, data) {
-  return enqueue(name, () => writeFileCollection(name, data));
+function loadRows(db, name) {
+  return db.prepare("SELECT data FROM records WHERE collection = ? ORDER BY position").all(name).map((row) => row.data);
 }
-function mutateCollection(name, mutate) {
-  return enqueue(name, async () => {
-    const items = await readFileCollection(name);
-    const outcome = mutate(items);
+function parseRows(name, rows) {
+  try {
+    return rows.map((row) => JSON.parse(row));
+  } catch (error) {
+    throw new Error(`Falha ao ler ${name}: ${error.message}`);
+  }
+}
+function replaceRows(db, name, previous, next) {
+  const upsert = db.prepare("INSERT INTO records (collection, position, data) VALUES (?, ?, ?) ON CONFLICT (collection, position) DO UPDATE SET data = excluded.data");
+  for (let position = 0; position < next.length; position++) {
+    if (previous[position] !== next[position]) upsert.run(name, position, next[position]);
+  }
+  if (previous.length > next.length) db.prepare("DELETE FROM records WHERE collection = ? AND position >= ?").run(name, next.length);
+}
+function importLegacyJson(db, directory) {
+  const files = (0, import_node_fs.readdirSync)(directory).filter((file) => file.endsWith(".json") && !file.endsWith(".local.json") && !NON_COLLECTION_FILES.has(file));
+  for (const file of files) {
+    const name = file.slice(0, -".json".length);
+    const marker = `imported:${name}`;
+    if (db.prepare("SELECT 1 FROM meta WHERE key = ?").get(marker)) continue;
+    let items;
+    try {
+      const parsed = JSON.parse((0, import_node_fs.readFileSync)(import_node_path.default.join(directory, file), "utf8"));
+      if (!Array.isArray(parsed)) throw new Error(`A cole\xE7\xE3o "${name}" n\xE3o cont\xE9m uma lista.`);
+      items = parsed;
+    } catch (error) {
+      throw new Error(`Falha ao ler ${file}: ${error.message}`);
+    }
+    const rows = serialize(name, items);
+    inTransaction(db, () => {
+      if (loadRows(db, name).length === 0) replaceRows(db, name, [], rows);
+      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").run(marker, (/* @__PURE__ */ new Date()).toISOString());
+    });
+  }
+}
+async function readCollection(name) {
+  const db = openDatabase(dataDirectory());
+  return parseRows(name, loadRows(db, name));
+}
+async function readCollectionBy(name, field, value) {
+  const db = openDatabase(dataDirectory());
+  const rows = db.prepare(`SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.${field}') = ? ORDER BY position`).all(name, value);
+  return parseRows(name, rows.map((row) => row.data));
+}
+async function writeCollection(name, data) {
+  const db = openDatabase(dataDirectory());
+  const next = serialize(name, data);
+  inTransaction(db, () => replaceRows(db, name, loadRows(db, name), next));
+}
+async function mutateCollection(name, mutate) {
+  const db = openDatabase(dataDirectory());
+  return inTransaction(db, () => {
+    const previous = loadRows(db, name);
+    const outcome = mutate(parseRows(name, previous));
     if (!outcome) return null;
-    await writeFileCollection(name, outcome.items);
+    replaceRows(db, name, previous, serialize(name, outcome.items));
     return outcome.result;
   });
+}
+var BACKUP_DIRECTORY = "backups";
+var BACKUPS_TO_KEEP = 7;
+function backupDatabase(now2 = /* @__PURE__ */ new Date()) {
+  const directory = dataDirectory();
+  const db = openDatabase(directory);
+  const backups = import_node_path.default.join(directory, BACKUP_DIRECTORY);
+  (0, import_node_fs.mkdirSync)(backups, { recursive: true });
+  const target = import_node_path.default.join(backups, `maispedido-${now2.toISOString().slice(0, 10)}.db`);
+  if ((0, import_node_fs.existsSync)(target)) return null;
+  db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+  const old = (0, import_node_fs.readdirSync)(backups).filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.db$/.test(file)).sort().reverse().slice(BACKUPS_TO_KEEP);
+  old.forEach((file) => (0, import_node_fs.rmSync)(import_node_path.default.join(backups, file), { force: true }));
+  return target;
 }
 
 // server/auth/session.ts
@@ -24802,9 +24873,9 @@ function checkBusinessCoherence(business, products = [], customers = [], orders 
 
 // server/services/diagnosticService.ts
 async function runDiagnostic(business) {
-  const products = (await readCollection("products")).filter((item) => item.businessId === business.id);
-  const customers = (await readCollection("customers")).filter((item) => item.businessId === business.id);
-  const orders = (await readCollection("orders")).filter((item) => item.businessId === business.id);
+  const products = await readCollectionBy("products", "businessId", business.id);
+  const customers = await readCollectionBy("customers", "businessId", business.id);
+  const orders = await readCollectionBy("orders", "businessId", business.id);
   const categories = calculateCategories(business, products, customers);
   const ordersInsights = analyzeOrders(orders, customers);
   const issues = checkBusinessCoherence(business, products, customers, orders);
@@ -24864,13 +24935,13 @@ var currentPeriod = (date = /* @__PURE__ */ new Date()) => {
   return { start: start.toISOString(), end: end.toISOString() };
 };
 async function getAccessSummary(user) {
-  const subscriptions = (await readCollection("subscriptions")).filter((item) => item.userId === user.id);
+  const subscriptions = await readCollectionBy("subscriptions", "userId", user.id);
   const trafficSubscription = latestPlan(subscriptions, "traffic_management");
   const crmSubscription = latestPlan(subscriptions, "crm_ai");
   const trafficActive = activeStatus(trafficSubscription);
   const crmActive = activeStatus(crmSubscription);
   const period = currentPeriod();
-  const usage = (await readCollection("agent-usage")).filter((item) => item.userId === user.id && item.periodStart === period.start);
+  const usage = (await readCollectionBy("agent-usage", "userId", user.id)).filter((item) => item.periodStart === period.start);
   const agents = AGENTS.map((agent) => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
     const limit = crmActive && agent.crm ? crmSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id] : null;
@@ -25122,7 +25193,7 @@ router3.get(
     if (days > 366) return res.status(400).json({ message: "Escolha um per\xEDodo de at\xE9 366 dias." });
     const business = (await readCollection("businesses")).find((item) => item.id === req.params.id && item.userId === req.userId);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const orders = (await readCollection("orders")).filter((order) => order.businessId === business.id);
+    const orders = await readCollectionBy("orders", "businessId", business.id);
     res.json(getSalesPeriodSummary(orders, from, to));
   })
 );
@@ -25315,6 +25386,24 @@ var access_default = router5;
 var import_node_crypto9 = require("node:crypto");
 var import_express6 = __toESM(require_express2(), 1);
 
+// server/services/liveEvents.ts
+var import_node_events = require("node:events");
+var bus = new import_node_events.EventEmitter();
+bus.setMaxListeners(0);
+function publishLiveEvent(businessId, event) {
+  if (!businessId) return;
+  try {
+    bus.emit(businessId, event);
+  } catch {
+  }
+}
+function subscribeLiveEvents(businessId, listener) {
+  bus.on(businessId, listener);
+  return () => {
+    bus.off(businessId, listener);
+  };
+}
+
 // server/services/whatsapp.ts
 var import_node_crypto8 = require("node:crypto");
 var env = (name) => process.env[name]?.trim() || "";
@@ -25359,7 +25448,7 @@ function getEmbeddedSignupConfig() {
   return { ready: missing.length === 0, appId: config.appId, configId: config.configId, graphVersion: config.graphVersion, missing };
 }
 async function getConnectionForBusiness(businessId) {
-  return (await readCollection("whatsapp-connections")).find((item) => item.businessId === businessId) || null;
+  return (await readCollectionBy("whatsapp-connections", "businessId", businessId))[0] || null;
 }
 async function findConnectionByPhoneNumberId(phoneNumberId) {
   return (await readCollection("whatsapp-connections")).find((item) => item.phoneNumberId === phoneNumberId) || null;
@@ -25410,12 +25499,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text3) {
+async function sendWhatsAppText(businessId, to, text4) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text3 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text4 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -25448,20 +25537,21 @@ router6.post("/embedded-signup/complete", requireAuth, wrap(async (req, res) => 
 }));
 router6.get("/messages", requireAuth, wrap(async (req, res) => {
   const businessId = await businessIdFor(req);
-  const messages = await readCollection("whatsapp-messages");
-  res.json(messages.filter((message) => message.businessId === businessId).slice(-100));
+  const messages = await readCollectionBy("whatsapp-messages", "businessId", businessId);
+  res.json(messages.slice(-100));
 }));
 router6.post("/messages", requireAuth, wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text3 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text4 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text3 || text3.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text4 || text4.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text3);
-    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text3, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text4);
+    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text4, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
+    publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
   } catch (error) {
     res.status(502).json({ message: error instanceof Error ? error.message : "N\xE3o foi poss\xEDvel enviar pela WhatsApp Cloud API." });
@@ -25500,7 +25590,10 @@ router7.post("/", (0, import_express7.raw)({ type: "application/json", limit: "2
       received.push({ id: (0, import_node_crypto10.randomUUID)(), businessId: connection.businessId, providerId: item.id, direction: "incoming", from: item.from, to: value.metadata?.display_phone_number || "business", contactName: names.get(String(item.from)) || void 0, text: item.text.body, status: "received", createdAt: new Date(Number(item.timestamp) * 1e3).toISOString() });
     }
   }
-  if (received.length) await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, ...received], result: true }));
+  if (received.length) {
+    await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, ...received], result: true }));
+    new Set(received.map((message) => message.businessId)).forEach((businessId) => publishLiveEvent(businessId, "whatsapp"));
+  }
   res.sendStatus(200);
 }));
 var whatsappWebhook_default = router7;
@@ -25583,7 +25676,7 @@ async function graph2(path5, accessToken, options) {
   return body;
 }
 async function connectionForBusiness(businessId) {
-  return (await readCollection("meta-connections")).find((item) => item.businessId === businessId) || null;
+  return (await readCollectionBy("meta-connections", "businessId", businessId))[0] || null;
 }
 async function findMetaConnectionByPageId(pageId) {
   return (await readCollection("meta-connections")).find((item) => item.pageId === pageId) || null;
@@ -25591,7 +25684,7 @@ async function findMetaConnectionByPageId(pageId) {
 async function getMetaIntegrationStatus(businessId) {
   const missing = getMetaServerMissing();
   const connection = await connectionForBusiness(businessId);
-  const leads = (await readCollection("meta-leads")).filter((item) => item.businessId === businessId);
+  const leads = await readCollectionBy("meta-leads", "businessId", businessId);
   const lastLeadAt = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.receivedAt;
   return {
     configured: Boolean(connection),
@@ -25883,10 +25976,97 @@ var geocoding_default = router11;
 // server/routes/storefront.ts
 var import_node_crypto12 = require("node:crypto");
 var import_express12 = __toESM(require_express2(), 1);
+
+// server/validation/staffOrders.ts
+var text2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var finite = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
+var money = (value) => Math.round(value * 100) / 100;
+var PAYMENT_LABELS = ["Pix", "Dinheiro", "Cart\xE3o", "Cart\xE3o na entrega", "Cart\xE3o online", "Pagamento a confirmar"];
+function paymentKind(label) {
+  if (/dinheiro/i.test(label)) return "cash";
+  if (/cart[aã]o/i.test(label)) return "card";
+  return "pix";
+}
+function parseAddress(value) {
+  const input = value && typeof value === "object" ? value : {};
+  const address = {
+    cep: text2(input.cep, 9).replace(/\D/g, ""),
+    street: text2(input.street, 160),
+    number: text2(input.number, 20),
+    complement: text2(input.complement, 80),
+    neighborhood: text2(input.neighborhood, 80),
+    city: text2(input.city, 80),
+    state: text2(input.state, 2).toUpperCase()
+  };
+  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
+}
+function parseItems(value, catalog) {
+  if (!Array.isArray(value) || !value.length) return { error: "Adicione pelo menos um item ao pedido." };
+  if (value.length > 60) return { error: "O pedido pode ter no m\xE1ximo 60 itens." };
+  const items = [];
+  for (const raw3 of value) {
+    const input = raw3 && typeof raw3 === "object" ? raw3 : {};
+    const name = text2(input.name, 120);
+    const quantity = finite(input.quantity);
+    const unitPrice = finite(input.unitPrice);
+    if (!name) return { error: "Todos os itens precisam de nome." };
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return { error: `Quantidade inv\xE1lida em "${name}".` };
+    if (!(unitPrice >= 0) || unitPrice > 1e5) return { error: `Pre\xE7o inv\xE1lido em "${name}".` };
+    const productId = text2(input.productId, 100);
+    const known = productId && catalog.some((product) => product.id === productId) ? productId : "";
+    items.push({ productId: known, name, quantity, unitPrice: money(unitPrice), total: money(unitPrice * quantity) });
+  }
+  return { value: items };
+}
+function parseStaffOrder(body, catalog, options = {}) {
+  const input = body && typeof body === "object" ? body : {};
+  const customerName = text2(input.customerName, 80);
+  if (!customerName) return { error: "Informe o nome do cliente." };
+  const customerPhone = text2(input.customerPhone, 24);
+  const fulfillment = input.fulfillment === "pickup" || input.fulfillment === "table" ? input.fulfillment : "delivery";
+  const tableNumber = fulfillment === "table" ? finite(input.tableNumber) : void 0;
+  if (fulfillment === "table" && (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 200)) return { error: "Escolha uma mesa v\xE1lida." };
+  const address = fulfillment === "delivery" ? parseAddress(input.address) : void 0;
+  const addressText = fulfillment === "delivery" && !address ? text2(input.addressText, 240) : void 0;
+  if (fulfillment === "delivery" && !address && !addressText) return { error: "Informe CEP, rua, n\xFAmero, cidade e UF." };
+  const items = parseItems(input.items, catalog);
+  if ("error" in items) return items;
+  const fee = fulfillment === "delivery" ? finite(input.deliveryFee ?? 0) : 0;
+  if (!(fee >= 0) || fee > 1e3) return { error: "Taxa de entrega inv\xE1lida." };
+  const subtotal = money(items.value.reduce((sum, item) => sum + item.total, 0));
+  const totalPending = Boolean(options.allowPendingTotal && input.totalPending === true && subtotal === 0);
+  if (subtotal <= 0 && !totalPending) return { error: "O pedido precisa ter valor maior que zero." };
+  const requestedLabel = text2(input.paymentLabel, 60);
+  const paymentLabel = PAYMENT_LABELS.includes(requestedLabel) ? requestedLabel : "Pagamento a confirmar";
+  return {
+    value: {
+      customerName,
+      customerPhone,
+      fulfillment,
+      tableNumber,
+      address,
+      addressText: addressText || void 0,
+      items: items.value,
+      subtotal,
+      deliveryFee: money(fee),
+      total: money(subtotal + fee),
+      payment: paymentKind(paymentLabel),
+      paymentLabel,
+      note: text2(input.note, 500) || void 0,
+      totalPending: totalPending || void 0
+    }
+  };
+}
+
+// server/routes/storefront.ts
 var router12 = (0, import_express12.Router)();
+var CLOSED_ORDERS_ON_BOARD = 100;
+var LIVE_HEARTBEAT_MS = 15e3;
 var orderStatuses = ["waiting", "preparing", "delivery", "finished", "cancelled"];
 var requestWindows = /* @__PURE__ */ new Map();
-var text2 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var MAX_PRODUCT_IMAGE_LENGTH = 7e5;
+var validImage = (value) => typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_PRODUCT_IMAGE_LENGTH ? value : void 0;
+var text3 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
 var amount = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
 var slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
 var publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
@@ -25940,13 +26120,13 @@ function validPoint(value) {
 function publicDeliveryAddress(value) {
   const input = value && typeof value === "object" ? value : {};
   const address = {
-    cep: text2(input.cep, 9).replace(/\D/g, ""),
-    street: text2(input.street),
-    number: text2(input.number, 20),
-    complement: text2(input.complement, 80),
-    neighborhood: text2(input.neighborhood, 80),
-    city: text2(input.city, 80),
-    state: text2(input.state, 2).toUpperCase()
+    cep: text3(input.cep, 9).replace(/\D/g, ""),
+    street: text3(input.street),
+    number: text3(input.number, 20),
+    complement: text3(input.complement, 80),
+    neighborhood: text3(input.neighborhood, 80),
+    city: text3(input.city, 80),
+    state: text3(input.state, 2).toUpperCase()
   };
   return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
 }
@@ -25992,6 +26172,37 @@ function deliveryQuote(settings, delivery, fulfillment, subtotal, point) {
 function initialStorefrontOrderStatus(settings) {
   return settings.autoAcceptOrders ? "preparing" : "waiting";
 }
+function nextOrderNumber(orders, businessId) {
+  return Math.max(2e3, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
+}
+var ORDER_CHANNELS = { site: "Card\xE1pio digital", pdv: "PDV", whatsapp: "WhatsApp" };
+var customerIdFor = (businessId, phoneDigits) => `site-${businessId}-${phoneDigits}`;
+async function recordOrderEffects(order, previous) {
+  const phoneDigits = order.customerPhone.replace(/\D/g, "");
+  const customerId = phoneDigits.length >= 10 ? customerIdFor(order.businessId, phoneDigits) : "";
+  const counted = (item) => Boolean(item && !item.totalPending && item.customerPhone.replace(/\D/g, "") === phoneDigits);
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  if (customerId && !order.totalPending) {
+    const addedOrders = counted(previous) ? 0 : 1;
+    const addedSpent = order.total - (counted(previous) ? previous.total : 0);
+    await mutateCollection("customers", (customers) => {
+      const index = customers.findIndex((item) => item.id === customerId);
+      const before = index >= 0 ? customers[index] : void 0;
+      const totalOrders = (before?.totalOrders ?? 0) + addedOrders;
+      const totalSpent = Math.max(0, (before?.totalSpent ?? 0) + addedSpent);
+      const customer = { id: customerId, businessId: order.businessId, name: order.customerName, phone: order.customerPhone, totalOrders, totalSpent, averageTicket: totalOrders ? totalSpent / totalOrders : 0, lastOrderAt: now2, createdAt: before?.createdAt ?? now2 };
+      const next = [...customers];
+      if (index >= 0) next[index] = customer;
+      else next.push(customer);
+      return { items: next, result: void 0 };
+    });
+  }
+  const analytics = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${item.name}`), channel: ORDER_CHANNELS[order.source ?? "site"], status: order.status, createdAt: order.createdAt };
+  await mutateCollection("orders", (orders) => {
+    const rest = orders.filter((item) => item.id !== order.id);
+    return { items: order.totalPending ? rest : [...rest, analytics], result: void 0 };
+  });
+}
 function limitPublicRequest(key2) {
   const now2 = Date.now();
   const recent = (requestWindows.get(key2) ?? []).filter((time) => now2 - time < 6e4);
@@ -26003,7 +26214,7 @@ function limitPublicRequest(key2) {
 router12.get("/public/:slug", wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-  const savedProducts = (await readCollection("menu-products")).filter((item) => item.businessId === resolved.business.id);
+  const savedProducts = await readCollectionBy("menu-products", "businessId", resolved.business.id);
   const response = {
     business: {
       name: resolved.business.name,
@@ -26023,7 +26234,7 @@ router12.post("/public/:slug/quote", wrap(async (req, res) => {
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
   const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
   const subtotal = amount(req.body?.subtotal);
-  const delivery = (await readCollection("storefront-delivery")).find((item) => item.businessId === resolved.business.id);
+  const delivery = (await readCollectionBy("storefront-delivery", "businessId", resolved.business.id))[0];
   const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
   if (fulfillment === "delivery" && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
@@ -26042,12 +26253,12 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
   if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: "A loja n\xE3o est\xE1 aceitando pedidos agora." });
-  const customerName = text2(req.body?.customerName, 80);
-  const customerPhone = text2(req.body?.customerPhone, 24);
+  const customerName = text3(req.body?.customerName, 80);
+  const customerPhone = text3(req.body?.customerPhone, 24);
   const phoneDigits = customerPhone.replace(/\D/g, "");
   if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
-  const products = (await readCollection("menu-products")).filter((item) => item.businessId === resolved.business.id);
+  const products = await readCollectionBy("menu-products", "businessId", resolved.business.id);
   const catalog = products.length ? products : defaultProducts(resolved.business.id);
   const items = requested.flatMap((requestedItem) => {
     const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
@@ -26059,7 +26270,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
   let address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para entrega." });
-  const delivery = (await readCollection("storefront-delivery")).find((item) => item.businessId === resolved.business.id);
+  const delivery = (await readCollectionBy("storefront-delivery", "businessId", resolved.business.id))[0];
   if (fulfillment === "delivery" && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
   let point;
   try {
@@ -26073,12 +26284,14 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   const payment = req.body?.payment === "cash" || req.body?.payment === "card" ? req.body.payment : "pix";
   const now2 = (/* @__PURE__ */ new Date()).toISOString();
   const created = await mutateCollection("storefront-orders", (orders) => {
-    const orderNumber = Math.max(2e3, ...orders.filter((item) => item.businessId === resolved.business.id).map((item) => item.orderNumber)) + 1;
+    const orderNumber = nextOrderNumber(orders, resolved.business.id);
+    const status = initialStorefrontOrderStatus(resolved.settings);
     const order = {
       id: (0, import_node_crypto12.randomUUID)(),
       publicToken: (0, import_node_crypto12.randomUUID)().replace(/-/g, ""),
       businessId: resolved.business.id,
       orderNumber,
+      source: "site",
       customerName,
       customerPhone,
       fulfillment,
@@ -26090,25 +26303,17 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       total: subtotal + quote.fee,
       payment,
       changeFor: payment === "cash" ? amount(req.body?.changeFor) || void 0 : void 0,
-      note: text2(req.body?.note, 500) || void 0,
-      status: initialStorefrontOrderStatus(resolved.settings),
+      note: text3(req.body?.note, 500) || void 0,
+      status,
+      acceptedAt: status === "preparing" ? now2 : void 0,
       createdAt: now2,
       updatedAt: now2
     };
     return { items: [...orders, order], result: order };
   });
   if (!created) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel criar o pedido." });
-  const customerId = `site-${resolved.business.id}-${phoneDigits}`;
-  await mutateCollection("customers", (customers) => {
-    const index = customers.findIndex((item) => item.id === customerId);
-    const previous = index >= 0 ? customers[index] : void 0;
-    const customer = { id: customerId, businessId: resolved.business.id, name: customerName, phone: customerPhone, totalOrders: (previous?.totalOrders ?? 0) + 1, totalSpent: (previous?.totalSpent ?? 0) + created.total, averageTicket: ((previous?.totalSpent ?? 0) + created.total) / ((previous?.totalOrders ?? 0) + 1), lastOrderAt: now2, createdAt: previous?.createdAt ?? now2 };
-    const next = [...customers];
-    if (index >= 0) next[index] = customer;
-    else next.push(customer);
-    return { items: next, result: void 0 };
-  });
-  await mutateCollection("orders", (orders) => ({ items: [...orders, { id: created.id, businessId: created.businessId, customerId, total: created.total, items: created.items.map((item) => `${item.quantity}x ${item.name}`), channel: "Card\xE1pio digital", status: created.status, createdAt: created.createdAt }], result: void 0 }));
+  await recordOrderEffects(created);
+  publishLiveEvent(created.businessId, "orders");
   res.status(201).json(created);
 }));
 router12.get("/public/orders/:token", wrap(async (req, res) => {
@@ -26121,8 +26326,8 @@ router12.get("/", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const settings = await settingsFor(business, true);
-  const products = (await readCollection("menu-products")).filter((item) => item.businessId === business.id);
-  const delivery = (await readCollection("storefront-delivery")).find((item) => item.businessId === business.id) ?? null;
+  const products = await readCollectionBy("menu-products", "businessId", business.id);
+  const delivery = (await readCollectionBy("storefront-delivery", "businessId", business.id))[0] ?? null;
   res.json({ settings, products, delivery });
 }));
 router12.put("/catalog", wrap(async (req, res) => {
@@ -26130,16 +26335,17 @@ router12.put("/catalog", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: "Cat\xE1logo inv\xE1lido." });
   const products = req.body.products.map((item) => ({
-    id: text2(item.id, 100) || (0, import_node_crypto12.randomUUID)(),
+    id: text3(item.id, 100) || (0, import_node_crypto12.randomUUID)(),
     businessId: business.id,
-    name: text2(item.name, 100),
-    description: text2(item.description, 500),
-    category: text2(item.category, 80),
+    name: text3(item.name, 100),
+    description: text3(item.description, 500),
+    category: text3(item.category, 80),
     price: amount(item.price),
     available: item.available !== false,
-    image: text2(item.image, 7e5) || void 0
+    image: validImage(item.image)
   }));
   if (products.some((item) => !item.name || !item.category || item.price <= 0)) return res.status(400).json({ message: "Preencha nome, categoria e pre\xE7o de todos os produtos." });
+  if (req.body.products.some((item) => typeof item.image === "string" && item.image.length > MAX_PRODUCT_IMAGE_LENGTH)) return res.status(413).json({ message: "Uma das fotos \xE9 grande demais. Envie a foto de novo pelo gestor de card\xE1pio para ela ser reduzida." });
   await mutateCollection("menu-products", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: void 0 }));
   res.json(products);
 }));
@@ -26148,14 +26354,14 @@ router12.put("/delivery", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
   const zones = rawZones.map((zone, index) => ({
-    id: text2(zone.id, 100) || (0, import_node_crypto12.randomUUID)(),
-    name: text2(zone.name, 80) || `\xC1rea ${index + 1}`,
+    id: text3(zone.id, 100) || (0, import_node_crypto12.randomUUID)(),
+    name: text3(zone.name, 80) || `\xC1rea ${index + 1}`,
     center: validPoint(zone.center) ? zone.center : [0, 0],
     radiusKm: amount(zone.radiusKm),
     fee: amount(zone.fee),
     minimumOrder: amount(zone.minimumOrder),
     active: zone.active !== false,
-    color: text2(zone.color, 20) || "#3273ff",
+    color: text3(zone.color, 20) || "#3273ff",
     points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : void 0
   }));
   const address = req.body?.address && validPoint(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
@@ -26167,17 +26373,98 @@ router12.put("/settings", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const previous = await settingsFor(business);
-  const slug = text2(req.body?.slug, 80) ? slugify(text2(req.body.slug, 80)) : previous.slug;
+  const slug = text3(req.body?.slug, 80) ? slugify(text3(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
   const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));
+router12.get("/events", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  res.status(200).set({
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    // Evita que um proxy (nginx) segure os avisos em buffer.
+    "X-Accel-Buffering": "no"
+  });
+  res.flushHeaders();
+  res.write("retry: 3000\n: conectado\n\n");
+  const unsubscribe = subscribeLiveEvents(business.id, (event) => res.write(`event: ${event}
+data: {}
+
+`));
+  const heartbeat = setInterval(() => res.write(": ping\n\n"), LIVE_HEARTBEAT_MS);
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    unsubscribe();
+  });
+}));
 router12.get("/orders", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-  res.json((await readCollection("storefront-orders")).filter((item) => item.businessId === business.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+  const all = (await readCollectionBy("storefront-orders", "businessId", business.id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  let closed = 0;
+  res.json(all.filter((order) => order.status === "finished" || order.status === "cancelled" ? ++closed <= CLOSED_ORDERS_ON_BOARD : true));
+}));
+async function businessCatalog(businessId) {
+  const products = await readCollectionBy("menu-products", "businessId", businessId);
+  return products.length ? products : defaultProducts(businessId);
+}
+router12.post("/orders", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const source = req.body?.source === "whatsapp" ? "whatsapp" : "pdv";
+  const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), { allowPendingTotal: source === "whatsapp" });
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const externalId = text3(req.body?.externalId, 120) || void 0;
+  const status = req.body?.status === "preparing" ? "preparing" : "waiting";
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const outcome = await mutateCollection("storefront-orders", (orders) => {
+    const existing = externalId ? orders.find((item) => item.businessId === business.id && item.externalId === externalId) : void 0;
+    if (existing) return { items: orders, result: { order: existing, created: false } };
+    const order = {
+      ...parsed.value,
+      id: (0, import_node_crypto12.randomUUID)(),
+      publicToken: (0, import_node_crypto12.randomUUID)().replace(/-/g, ""),
+      businessId: business.id,
+      orderNumber: nextOrderNumber(orders, business.id),
+      source,
+      externalId,
+      status,
+      acceptedAt: status === "preparing" ? now2 : void 0,
+      createdAt: now2,
+      updatedAt: now2
+    };
+    return { items: [...orders, order], result: { order, created: true } };
+  });
+  if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel registrar o pedido." });
+  if (outcome.created) {
+    await recordOrderEffects(outcome.order);
+    publishLiveEvent(business.id, "orders");
+  }
+  res.status(outcome.created ? 201 : 200).json(outcome.order);
+}));
+router12.put("/orders/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const outcome = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const previous = orders[index];
+    const order = { ...previous, address: void 0, addressText: void 0, tableNumber: void 0, zoneId: void 0, totalPending: void 0, changeFor: void 0, ...parsed.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const next = [...orders];
+    next[index] = order;
+    return { items: next, result: { order, previous } };
+  });
+  if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  await recordOrderEffects(outcome.order, outcome.previous);
+  publishLiveEvent(business.id, "orders");
+  res.json(outcome.order);
 }));
 router12.patch("/orders/:id", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
@@ -26187,13 +26474,16 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   const updated = await mutateCollection("storefront-orders", (orders) => {
     const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;
-    const order = { ...orders[index], status, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const now2 = (/* @__PURE__ */ new Date()).toISOString();
+    const acceptedAt = orders[index].acceptedAt ?? (status === "preparing" ? now2 : void 0);
+    const order = { ...orders[index], status, acceptedAt, updatedAt: now2 };
     const next = [...orders];
     next[index] = order;
     return { items: next, result: order };
   });
   if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
   await mutateCollection("orders", (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: void 0 }));
+  publishLiveEvent(business.id, "orders");
   res.json(updated);
 }));
 var storefront_default = router12;
@@ -26221,6 +26511,11 @@ var runtime_default = router13;
 // server/app.ts
 async function initializeApplication() {
   await ensureDemoAccount();
+  try {
+    backupDatabase();
+  } catch (error) {
+    console.warn("[maispedido] n\xE3o foi poss\xEDvel criar a c\xF3pia de seguran\xE7a:", error.message);
+  }
 }
 function createApp() {
   const app = (0, import_express14.default)();

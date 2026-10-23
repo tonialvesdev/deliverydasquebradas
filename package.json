@@ -4,10 +4,15 @@
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",
+    "theme:dark": "node scripts/generate-dark-theme.mjs",
+    "prebuild": "npm run theme:dark",
     "build": "tsc -b && vite build",
     "start": "tsx server/index.ts",
     "test": "vitest run",
@@ -52,6 +57,9 @@
     "files": [
       "dist/**/*",
       "desktop/main.cjs",
+      "desktop/app-preload.cjs",
+      "desktop/titlebar-preload.cjs",
+      "desktop/titlebar.html",
       "desktop/server.cjs",
       "desktop/demo-account.json",
       "launcher/maispedido.ico",

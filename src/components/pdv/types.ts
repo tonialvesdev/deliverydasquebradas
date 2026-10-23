@@ -1,0 +1,62 @@
+import type { StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
+
+export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
+export type PdvView = 'board' | 'new-order' | 'order-detail';
+export type PdvFulfillment = 'delivery' | 'pickup' | 'table';
+
+/** Pedido como o quadro do PDV o exibe (derivado do pedido do servidor). */
+export type PdvOrder = {
+  /** Número do pedido, igual para todas as origens. */
+  id: number;
+  customer: string;
+  customerOrders: number;
+  phone: string;
+  address: string;
+  items: string[];
+  total: string;
+  payment: string;
+  time: string;
+  stage: OrderStage;
+  tableNumber?: number;
+  source?: 'PDV' | 'WhatsApp' | 'Site';
+  subtotal?: number;
+  deliveryFee?: number;
+  fulfillment?: PdvFulfillment;
+  preparingStartedAt?: number;
+  prepDeadlineAt?: number;
+  complement?: string;
+  note?: string;
+  /** Id do pedido no servidor (diferente do número exibido). */
+  storefrontOrderId?: string;
+  deliveryAddress?: StorefrontCustomerAddress;
+  lineItems?: StorefrontOrderItem[];
+  totalPending?: boolean;
+};
+
+export type PrepTimes = { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };
+
+export type DraftExtraItem = { id: string; name: string; price: number };
+
+/** Tudo o que o formulário de novo pedido guarda; também serve de rascunho e de ponto de partida da edição. */
+export type PdvDraft = {
+  cart: Record<string, number>;
+  extraItems: DraftExtraItem[];
+  customer: string;
+  phone: string;
+  address: string;
+  addressNumber: string;
+  cep: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  complement: string;
+  fulfillment: PdvFulfillment;
+  selectedTable: number | null;
+  payment: string;
+  note: string;
+  deliveryFee: number | null;
+  deliveryFeedback: string;
+  savedAt: string;
+};
+
+export const DEFAULT_PREP_TIMES: PrepTimes = { counterMin: 20, counterMax: 40, deliveryMin: 30, deliveryMax: 90 };

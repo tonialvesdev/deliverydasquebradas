@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { MetaIntegrationStatus } from '../types';
 import { api } from '../services/api/client';
+import { Icon } from './Icon';
 
 const emptyStatus: MetaIntegrationStatus = {
   configured: false,
@@ -135,7 +136,7 @@ export function MetaIntegrationPanel() {
           <label><span>ID da Página <small>opcional</small></span><input inputMode="numeric" autoComplete="off" placeholder="Para receber Lead Ads" value={pageId} onChange={(event) => setPageId(event.target.value.replace(/\D/g, ''))} /></label>
           <label className="meta-token-field"><span>Token de acesso da Meta</span><input type="password" autoComplete="new-password" placeholder={status.configured ? 'Informe um novo token para atualizar' : 'Nunca será exibido novamente'} value={accessToken} onChange={(event) => setAccessToken(event.target.value)} required /></label>
           <div className="meta-form-actions"><button type="submit" disabled={saving || !status.serverReady}>{saving ? 'Verificando…' : 'Verificar e conectar'}</button>{editing && <button type="button" className="secondary" disabled={saving} onClick={() => { setEditing(false); setAccessToken(''); setFeedback(''); }}>Cancelar</button>}</div>
-          <p className="meta-security-note"><span aria-hidden="true">◆</span> O token é enviado diretamente ao servidor, criptografado e nunca retorna ao navegador.</p>
+          <p className="meta-security-note"><span aria-hidden="true"><Icon name="shield" /></span> O token é enviado diretamente ao servidor, criptografado e nunca retorna ao navegador.</p>
         </form>
       )}
 

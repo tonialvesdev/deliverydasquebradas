@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { MetaLead, User } from '../../src/types';
-import { readCollection } from '../database/jsonRepository';
+import { readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { connectMetaIntegration, disconnectMetaIntegration, getMetaIntegrationStatus, normalizeMetaId, sendMetaCrmEvent } from '../services/meta';
 import { wrap } from '../utils/asyncHandler';

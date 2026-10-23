@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../services/api/client';
+import { useLiveFeed } from '../services/liveFeed';
+import { useDraggablePosition } from '../hooks/useDraggablePosition';
 import type { StorefrontOrder, WhatsAppMessage } from '../types';
+import { Icon } from './Icon';
 
 export const ORDER_RECEIVED_EVENT = 'maispedido:order-received';
 
@@ -22,6 +24,7 @@ export function notifyOrderReceived(detail: OrderReceivedDetail = {}) {
 
 const seenStorageKey = (businessId: string) => `maispedido_order_alerts_${businessId}`;
 const notificationStorageKey = (businessId: string) => `maispedido_order_notifications_${businessId}`;
+const positionStorageKey = (businessId: string) => `maispedido_order_notification_position_${businessId}`;
 const settingsStorageKey = (businessId: string) => `maispedido_order_notification_settings_${businessId}`;
 const originLabel: Record<OrderOrigin, string> = { site: 'Site', whatsapp: 'WhatsApp', pdv: 'PDV' };
 
@@ -76,6 +79,14 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState(Date.now());
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const mover = useDraggablePosition(positionStorageKey(businessId), triggerRef);
+  const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
+  useEffect(() => {
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const settingsRef = useRef(settings);
   const pendingPlaybackRef = useRef(false);
@@ -178,30 +189,35 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     return () => window.clearInterval(timer);
   }, [muted, playNotification, settings.repeat, unread.length]);
 
+  // Pedidos e mensagens chegam pelo feed compartilhado (o mesmo do PDV): nenhuma consulta própria.
+  const feed = useLiveFeed();
+  const seenAlerts = useRef<Set<string> | null>(null);
+  const firstLoad = useRef({ orders: true, messages: true });
+
   useEffect(() => {
-    let active = true;
-    let firstSync = true;
-    const seen = storedSeenOrders(businessId);
+    if (!feed.orders && !feed.messages) return;
+    const seen = seenAlerts.current ??= storedSeenOrders(businessId);
+    const now = Date.now();
+    const received: OrderAlert[] = [];
 
-    const syncOrders = async () => {
-      const [storefrontResult, whatsappResult] = await Promise.allSettled([api.storefrontOrders(), api.whatsappMessages()]);
-      if (!active) return;
-      const received: OrderAlert[] = [];
-      if (storefrontResult.status === 'fulfilled') storefrontResult.value.forEach((order) => received.push(storefrontAlert(order)));
-      if (whatsappResult.status === 'fulfilled') whatsappResult.value.filter(looksLikeOrder).forEach((message) => received.push(whatsappAlert(message)));
-
-      const now = Date.now();
-      const fresh = received.filter((item) => !seen.has(item.id) && (!firstSync || now - new Date(item.createdAt).getTime() <= 15 * 60_000));
-      received.forEach((item) => seen.add(item.id));
-      try { window.localStorage.setItem(seenStorageKey(businessId), JSON.stringify([...seen].slice(-1_000))); } catch { /* sincronização continua */ }
-      firstSync = false;
-      addAlerts(fresh.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    // Na primeira leitura de cada lista só os pedidos dos últimos 15 minutos viram aviso: o histórico não é "novidade".
+    const collect = (kind: 'orders' | 'messages', alerts: OrderAlert[]) => {
+      const first = firstLoad.current[kind];
+      firstLoad.current[kind] = false;
+      alerts.forEach((alert) => {
+        const isNew = !seen.has(alert.id) && (!first || now - new Date(alert.createdAt).getTime() <= 15 * 60_000);
+        seen.add(alert.id);
+        if (isNew) received.push(alert);
+      });
     };
 
-    void syncOrders();
-    const timer = window.setInterval(syncOrders, 8_000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [addAlerts, businessId]);
+    // A lista traz pedidos de todas as origens; PDV e WhatsApp já são avisados pelo evento local e pelas mensagens.
+    if (feed.orders) collect('orders', feed.orders.filter((order) => (order.source ?? 'site') === 'site').map(storefrontAlert));
+    if (feed.messages) collect('messages', feed.messages.filter(looksLikeOrder).map(whatsappAlert));
+
+    try { window.localStorage.setItem(seenStorageKey(businessId), JSON.stringify([...seen].slice(-1_000))); } catch { /* o aviso continua valendo nesta sessão */ }
+    addAlerts(received.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+  }, [addAlerts, businessId, feed.messages, feed.orders]);
 
   useEffect(() => {
     if (!open) return;
@@ -216,25 +232,34 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
 
   const mutedMinutes = Math.max(1, Math.ceil((settings.mutedUntil - clock) / 60_000));
 
-  return <div className="order-notification-center" ref={panelRef}>
-    <button type="button" className={`order-notification-trigger ${unread.length ? 'has-unread' : ''}`} aria-label={`Notificações de pedidos${unread.length ? `, ${unread.length} novas` : ''}`} aria-expanded={open} onClick={() => open ? setOpen(false) : openCenter()}>
+  // Perto da borda direita/inferior, o painel abre para o lado/cima para nunca sair da tela.
+  const opensUp = Boolean(mover.position && mover.position.y > viewport.height / 2);
+  const placement = mover.position
+    ? `${mover.position.x > viewport.width / 2 ? 'is-right' : 'is-left'} ${opensUp ? 'is-up' : 'is-down'}`
+    : 'is-right is-down';
+  // Altura que sobra para o painel do lado em que ele abre (34 = ícone, 8 = respiro, 8 = margem).
+  const panelRoom = mover.position ? (opensUp ? mover.position.y - 16 : viewport.height - mover.position.y - 50) : undefined;
+  const centerStyle = mover.position ? { left: mover.position.x, top: mover.position.y, right: 'auto', '--notification-room': `${Math.max(200, panelRoom ?? 0)}px` } as React.CSSProperties : undefined;
+
+  return <div className={`order-notification-center ${placement}${mover.position ? ' is-moved' : ''}${mover.dragging ? ' is-dragging' : ''}`} style={centerStyle} ref={panelRef}>
+    <button type="button" ref={triggerRef} {...mover.handlers} className={`order-notification-trigger ${unread.length ? 'has-unread' : ''}`} aria-label={`Notificações de pedidos${unread.length ? `, ${unread.length} novas` : ''}`} aria-expanded={open} aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown" title="Arraste para mover o ícone (ou use Shift + setas)" onClick={() => { if (mover.wasDragged()) return; if (open) setOpen(false); else openCenter(); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
       {unread.length > 0 && <b>{unread.length > 99 ? '99+' : unread.length}</b>}
     </button>
 
-    {!open && newestUnread && <button type="button" className="order-notification-toast" onClick={openCenter}>
+    {!open && !mover.dragging && newestUnread && <button type="button" className="order-notification-toast" onClick={openCenter}>
       <i className={`origin-${newestUnread.origin}`} aria-hidden="true" />
       <span><small>Novo pedido · {originLabel[newestUnread.origin]}</small><strong>{newestUnread.title}</strong><em>{newestUnread.summary}</em></span>
       <b>Ver</b>
     </button>}
 
-    {open && <section className="order-notification-panel" role="dialog" aria-label="Central de notificações de pedidos">
+    {open && !mover.dragging && <section className="order-notification-panel" role="dialog" aria-label="Central de notificações de pedidos">
       <header><div><span className="notification-live-dot" aria-hidden="true" /><span><strong>Pedidos recebidos</strong><small>{alerts.length ? `${alerts.length} registro${alerts.length === 1 ? '' : 's'} recente${alerts.length === 1 ? '' : 's'}` : 'Nenhum pedido recebido'}</small></span></div><button type="button" aria-label="Fechar notificações" onClick={() => setOpen(false)}>×</button></header>
 
       <div className="order-notification-controls">
         <label><span><strong>Volume do alerta</strong><small>{Math.round(settings.volume * 100)}%</small></span><input type="range" min="0" max="100" value={Math.round(settings.volume * 100)} onChange={(event) => setSettings((current) => ({ ...current, volume: Number(event.target.value) / 100 }))} /></label>
         <div className="notification-control-actions">
-          <button type="button" onClick={() => playNotification(true)}><span aria-hidden="true">▶</span> Testar som</button>
+          <button type="button" onClick={() => playNotification(true)}><span aria-hidden="true"><Icon name="play" /></span> Testar som</button>
           <button type="button" className={muted ? 'is-muted' : ''} onClick={() => setSettings((current) => ({ ...current, mutedUntil: muted ? 0 : Date.now() + 30 * 60_000 }))}>{muted ? `Retomar som (${mutedMinutes} min)` : 'Silenciar por 30 min'}</button>
         </div>
         <label className="notification-repeat"><span><strong>Repetir até visualizar</strong><small>A cada 25 segundos</small></span><input type="checkbox" checked={settings.repeat} onChange={(event) => setSettings((current) => ({ ...current, repeat: event.target.checked }))} /></label>
@@ -249,6 +274,7 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
       </div>
 
       <footer>
+        {mover.position && <button type="button" onClick={mover.reset}>Restaurar posição do ícone</button>}
         {alerts.length > 0 && <button type="button" onClick={() => setAlerts([])}>Limpar histórico</button>}
         <button type="button" className="notification-open-orders" onClick={() => { markAllViewed(); setOpen(false); onOpenOrders?.(); }}>Abrir central de pedidos</button>
       </footer>

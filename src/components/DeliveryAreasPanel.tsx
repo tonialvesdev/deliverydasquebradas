@@ -5,6 +5,7 @@ import type { LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { api } from '../services/api/client';
 import type { DeliveryZone, StoreAddress } from '../types';
+import { Icon } from './Icon';
 
 type CepResponse = {
   cep: string;
@@ -17,7 +18,7 @@ type CepResponse = {
 
 const DEFAULT_CENTER: LatLngTuple = [-23.55052, -46.633308];
 const ZONE_COLORS = ['#3273ff', '#20b486', '#cc53d3', '#f59e0b'];
-const STORE_ICON = divIcon({ className: 'store-map-marker', html: '<span aria-hidden="true">⌂</span>', iconSize: [38, 42], iconAnchor: [19, 38] });
+const STORE_ICON = divIcon({ className: 'store-map-marker', html: '<span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V20h13v-7.5"/></svg></span>', iconSize: [38, 42], iconAnchor: [19, 38] });
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const storageKey = (businessId: string) => `maispedido_delivery_areas_${businessId}`;
 const addressStorageKey = (businessId: string) => `maispedido_store_address_${businessId}`;
@@ -295,7 +296,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
         <div className="delivery-map-card">
           <div className="delivery-map-toolbar"><div><strong>Mapa de atendimento</strong><span>{storeAddressLabel}</span></div><small>{drawing ? 'Clique para adicionar os pontos' : 'Use o lápis para desenhar uma área'}</small></div>
           <div className={`delivery-drawing-tools ${drawing ? 'is-active' : ''}`}>
-            <button type="button" className="delivery-pencil" onClick={() => drawing ? cancelDrawing() : startDrawing()} aria-pressed={drawing} aria-label={drawing ? 'Cancelar desenho da área' : 'Desenhar área personalizada'} title="Desenhar área personalizada"><span aria-hidden="true">✎</span></button>
+            <button type="button" className="delivery-pencil" onClick={() => drawing ? cancelDrawing() : startDrawing()} aria-pressed={drawing} aria-label={drawing ? 'Cancelar desenho da área' : 'Desenhar área personalizada'} title="Desenhar área personalizada"><span aria-hidden="true"><Icon name="pencil" /></span></button>
             {drawing && <div className="delivery-drawing-actions"><span>{drawingPoints.length} {drawingPoints.length === 1 ? 'ponto' : 'pontos'}</span><button type="button" onClick={() => { setDrawingPoints((points) => points.slice(0, -1)); setNearDrawingStart(false); }} disabled={!drawingPoints.length}>Desfazer</button></div>}
           </div>
           <MapContainer center={mapCenter} zoom={storeAddress ? 15 : 12} scrollWheelZoom className="delivery-map" aria-label="Mapa das áreas de entrega">

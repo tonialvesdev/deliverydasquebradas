@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useReveal } from '../components/motion';
 import { smoothScrollTo } from '../utils/scroll';
 
@@ -24,6 +25,7 @@ export function Landing() {
           <a href="#diagnostico" onClick={goto('diagnostico')}>Diagnóstico</a>
           <Link to="/login">Entrar</Link>
           <Link className="mini-cta" to="/cadastro">Começar agora</Link>
+          <ThemeToggle />
         </nav>
       </header>
       <main ref={mainRef}>

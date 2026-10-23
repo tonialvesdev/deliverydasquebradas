@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api/client';
 import type { MenuProduct, PublicStorefront, StorefrontOrder } from '../types';
 import './storefront.css';
+import { ProductArt } from '../components/ProductArt';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -16,7 +17,7 @@ const emptyAddress: AddressDraft = { cep: '', street: '', number: '', complement
 
 function ProductVisual({ product }: { product: MenuProduct }) {
   if (product.image) return <img src={product.image} alt="" />;
-  return <span aria-hidden="true">{product.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span>;
+  return <ProductArt category={product.category} name={product.name} />;
 }
 
 export function Storefront() {
@@ -174,7 +175,7 @@ export function Storefront() {
       <section className="storefront-products" aria-label="Produtos">{visibleProducts.map((product) => <article key={product.id}>
         <div className="storefront-product-visual"><ProductVisual product={product} /></div>
         <div className="storefront-product-copy"><small>{product.category}</small><h2>{product.name}</h2><p>{product.description}</p><strong>{money(product.price)}</strong></div>
-        {cart[product.id] ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remover ${product.name}`}>−</button><b>{cart[product.id]}</b><button type="button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Adicionar ${product.name}`}>＋</button></div> : <button className="storefront-add" type="button" onClick={() => changeQuantity(product.id, 1)}>Adicionar</button>}
+        {cart[product.id] ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remover ${product.name}`}>−</button><b>{cart[product.id]}</b><button type="button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Adicionar ${product.name}`}>+</button></div> : <button className="storefront-add" type="button" onClick={() => changeQuantity(product.id, 1)}>Adicionar</button>}
       </article>)}</section>
       {!visibleProducts.length && <div className="storefront-empty">Nenhum produto disponível nesta categoria.</div>}
     </> : <form className="storefront-checkout" onSubmit={finishOrder}>

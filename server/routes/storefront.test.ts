@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import type { Business, StorefrontDelivery, StorefrontSettings } from '../../src/types';
-import { deliveryQuote, initialStorefrontOrderStatus, pointInsidePolygon, publicSlug } from './storefront';
+import { deliveryQuote, initialStorefrontOrderStatus, pointInsidePolygon, publicSlug, validImage } from './storefront';
+
+describe('foto do produto', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+  it('aceita data URL de imagem', () => {
+    expect(validImage(png)).toBe(png);
+    expect(validImage(png.replace('image/png', 'image/jpeg'))).toBeTruthy();
+  });
+
+  it('recusa texto qualquer, outro tipo de arquivo e foto grande demais', () => {
+    expect(validImage('https://exemplo.com/foto.png')).toBeUndefined();
+    expect(validImage('data:text/html;base64,PHNjcmlwdD4=')).toBeUndefined();
+    expect(validImage(`data:image/png;base64,${'A'.repeat(700_001)}`)).toBeUndefined();
+    expect(validImage(undefined)).toBeUndefined();
+  });
+});
 
 const settings: StorefrontSettings = {
   id: 'business-123456', businessId: 'business-123456', slug: 'pizzaria-123456', enabled: true, acceptingOrders: true,

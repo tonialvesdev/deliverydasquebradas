@@ -107,15 +107,35 @@ export interface StorefrontDelivery {
 export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'delivery' | 'finished' | 'cancelled';
 export interface StorefrontOrderItem { productId: string; name: string; quantity: number; unitPrice: number; total: number; }
 export interface StorefrontCustomerAddress { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number; }
+/** De onde o pedido entrou. Pedidos antigos, sem o campo, vieram do cardápio digital. */
+export type OrderSource = 'site' | 'pdv' | 'whatsapp';
+export type OrderFulfillment = 'delivery' | 'pickup' | 'table';
+
+/**
+ * Pedido da loja, qualquer que seja a origem (cardápio digital, PDV ou WhatsApp).
+ * Todos compartilham a mesma numeração por estabelecimento.
+ */
 export interface StorefrontOrder {
   id: string;
   publicToken: string;
   businessId: string;
   orderNumber: number;
+  source?: OrderSource;
+  /** Identificador na origem (id da mensagem do WhatsApp): evita registrar o mesmo pedido duas vezes. */
+  externalId?: string;
   customerName: string;
   customerPhone: string;
-  fulfillment: 'delivery' | 'pickup';
+  fulfillment: OrderFulfillment;
+  tableNumber?: number;
   address?: StorefrontCustomerAddress;
+  /** Endereço em texto livre, quando não há endereço estruturado (pedidos do WhatsApp). */
+  addressText?: string;
+  /** Forma de pagamento como o atendente registrou (ex.: "Cartão na entrega"). */
+  paymentLabel?: string;
+  /** Valor ainda não confirmado com o cliente. */
+  totalPending?: boolean;
+  /** Momento em que o pedido foi aceito e entrou em preparo. */
+  acceptedAt?: string;
   zoneId?: string;
   items: StorefrontOrderItem[];
   subtotal: number;

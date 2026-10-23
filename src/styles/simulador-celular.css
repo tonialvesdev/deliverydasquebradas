@@ -1,0 +1,60 @@
+/* Simulador do cardápio no celular e teste na rede local. */
+.storefront-preview-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:12px;background:rgba(18,27,52,.68);backdrop-filter:blur(10px);isolation:isolate;animation:storefront-preview-fade .18s ease-out both}
+.storefront-preview-dialog{height:min(1010px,calc(100dvh - 24px));min-height:520px;border:1px solid rgba(255,255,255,.7);border-radius:24px}
+.storefront-preview-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px;padding:13px 15px 13px 20px;border-bottom:1px solid #dfe4ed;background:#fff}
+.storefront-preview-dialog>header>div:first-child{display:grid;min-width:0;gap:3px}
+.storefront-preview-dialog>header strong{color:#23304d;font-size:14px}
+.storefront-preview-dialog>header span{color:#7b859a;font-size:11px}
+.storefront-preview-dialog>header>div:last-child{display:flex;align-items:center;gap:8px}
+.storefront-preview-dialog>header a,.storefront-preview-dialog>header .storefront-preview-reload{display:inline-flex;width:auto;height:34px;align-items:center;padding:0 10px;border:1px solid #cbd8ef;border-radius:9px;background:#fff;color:#245fd8;font:800 11px/1 var(--body);text-decoration:none;white-space:nowrap}
+.storefront-preview-dialog>header button{display:grid;width:34px;height:34px;place-items:center;border:0;border-radius:10px;background:#edf1f7;color:#526078;font:500 24px/1 var(--body);cursor:pointer}
+.storefront-preview-dialog>header a:hover,.storefront-preview-dialog>header button:hover{background:#e5edff;color:#174fae}
+.storefront-phone-stage{padding:18px}
+.storefront-phone-preview{display:grid;width:100%;height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:9px}
+.storefront-phone-preview>p{display:flex;align-items:center;gap:7px;margin:0;color:#66728a;font-size:11px;font-weight:750}
+.storefront-phone-preview>p i{width:7px;height:7px;border-radius:50%;background:#18ad79;box-shadow:0 0 0 3px rgba(24,173,121,.14)}
+.storefront-phone-frame{position:relative;width:min(408px,100%);height:100%;max-height:862px;border:9px solid #17203a;border-radius:42px;background:#fff;box-shadow:0 24px 50px rgba(35,48,78,.24);overflow:hidden}
+.storefront-phone-frame::after{content:'';position:absolute;inset:0;border:1px solid rgba(255,255,255,.22);border-radius:32px;pointer-events:none}
+.storefront-phone-speaker{position:absolute;z-index:2;top:7px;left:50%;width:82px;height:20px;border-radius:0 0 13px 13px;background:#17203a;transform:translateX(-50%);pointer-events:none}
+.storefront-phone-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff;touch-action:pan-y}
+@media (max-width:600px){
+  .storefront-preview-backdrop{padding:0}
+  .storefront-preview-dialog{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}
+  .storefront-preview-dialog>header{min-height:64px;padding:10px 12px}
+  .storefront-preview-dialog>header span,.storefront-preview-dialog>header .storefront-preview-reload{display:none}
+  .storefront-phone-stage{padding:10px}
+  .storefront-phone-frame{border-width:7px;border-radius:34px}
+}
+.storefront-preview-dialog{display:flex;flex-direction:column;background:#f5f7fb;box-shadow:0 35px 90px rgba(8,16,39,.38);overflow:hidden;animation:storefront-preview-rise .24s var(--ease-spring) both;width:min(100%,880px)}
+.storefront-phone-stage{display:grid;min-height:0;flex:1;place-items:center;background:radial-gradient(circle at 50% 42%,#fff 0,#edf1f8 63%,#e3e8f1 100%);overflow:auto;grid-template-columns:minmax(300px,408px) 300px;gap:28px}
+.storefront-lan-test{display:grid;align-content:start;gap:14px;width:100%;padding:20px;border:1px solid #d8e1f1;border-radius:18px;background:#fff;box-shadow:0 14px 34px rgba(38,54,88,.1)}
+.storefront-lan-test>header{display:flex;align-items:center;gap:11px}
+.storefront-lan-test>header>span{display:grid;width:38px;height:38px;place-items:center;border-radius:11px;background:#eaf1ff;color:#2867ea;font-size:24px;font-weight:800}
+.storefront-lan-test>header>div{display:grid;gap:3px}
+.storefront-lan-test>header strong{color:#24314d;font-size:14px}
+.storefront-lan-test>header small{color:#7a859b;font-size:10px;line-height:1.35}
+.storefront-qr-shell{display:grid;width:210px;height:210px;place-items:center;justify-self:center;padding:9px;border:1px solid #e0e5ed;border-radius:13px;background:#fff}
+.storefront-qr-shell img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.storefront-qr-shell>span{color:#7c879c;font-size:11px}
+.storefront-lan-address{overflow:hidden;padding:9px 10px;border-radius:8px;background:#f1f5fc;color:#315077;font-size:10px;line-height:1.35;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.storefront-network-select{display:grid;gap:5px;color:#64718b;font-size:11px;font-weight:750}
+.storefront-network-select select{width:100%;height:36px;padding:0 9px;border:1px solid #d6deeb;border-radius:8px;background:#fff;color:#33415e;font:inherit;font-size:11px}
+.storefront-copy-local{min-height:38px;border:0;border-radius:9px;background:#3273ff;color:#fff;font:800 12px/1 var(--body);cursor:pointer}
+.storefront-copy-local:hover{background:#245fd8}
+.storefront-lan-test ol{display:grid;gap:8px;margin:0;padding-left:21px;color:#59667f;font-size:11px;line-height:1.4}
+.storefront-lan-test>p{margin:0;padding-top:11px;border-top:1px solid #e5e9f0;color:#8a5260;font-size:10px;font-weight:750;text-align:center}
+.storefront-lan-loading{display:flex;align-items:center;gap:9px;padding:18px 4px;color:#68758d;font-size:12px}
+.storefront-lan-loading i{width:16px;height:16px;border:2px solid #cbd8ef;border-top-color:#3273ff;border-radius:50%;animation:spin .8s linear infinite}
+.storefront-lan-error{display:grid;gap:5px;padding:13px;border:1px solid #f0cfd5;border-radius:10px;background:#fff5f6;color:#9c3d4e}
+.storefront-lan-error strong{font-size:12px}
+.storefront-lan-error span{font-size:11px;line-height:1.45}
+@media (max-width:780px){
+  .storefront-preview-dialog{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}
+  .storefront-phone-stage{grid-template-columns:1fr;place-items:start center;overflow:auto}
+  .storefront-phone-preview{width:min(408px,100%);height:720px}
+  .storefront-lan-test{width:min(408px,100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .storefront-preview-backdrop,.storefront-preview-dialog{animation:none!important}
+}
+.storefront-phone-stage{background:var(--surface-muted)}

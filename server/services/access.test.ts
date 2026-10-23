@@ -8,13 +8,18 @@ let directory = '';
 const user: User = { id: 'user-1', name: 'Cliente', email: 'cliente@teste.com', businessId: 'business-1', createdAt: '2026-01-01T00:00:00.000Z' };
 
 async function services() {
-  const repository = await import('../database/jsonRepository');
+  const repository = await import('../database/repository');
   const access = await import('./access');
   return { ...repository, ...access };
 }
 
 beforeEach(() => { directory = mkdtempSync(path.join(tmpdir(), 'maispedido-access-')); process.env.MAISPEDIDO_DATA_DIR = directory; });
-afterEach(() => { delete process.env.MAISPEDIDO_DATA_DIR; rmSync(directory, { recursive: true, force: true }); });
+afterEach(async () => {
+  // No Windows o arquivo do banco não pode ser apagado enquanto estiver aberto.
+  (await import('../database/repository')).closeDatabases();
+  delete process.env.MAISPEDIDO_DATA_DIR;
+  rmSync(directory, { recursive: true, force: true });
+});
 
 function subscription(planId: Subscription['planId'], status: Subscription['status'] = 'active'): Subscription {
   const now = new Date().toISOString();

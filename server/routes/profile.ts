@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { User } from '../../src/types';
-import { mutateCollection } from '../database/jsonRepository';
+import { mutateCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
 

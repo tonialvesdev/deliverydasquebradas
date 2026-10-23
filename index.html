@@ -5,7 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MaisPedido AI</title>
     <meta name="description" content="Diagnóstico inteligente para delivery: descubra o que está segurando seus pedidos, seu ticket médio e sua recompra." />
-    <meta name="theme-color" content="#152019" />
+    <meta name="theme-color" content="#f4f7ff" />
+    <script>
+      // Aplica o tema salvo (ou o do sistema) antes da primeira pintura, sem piscar.
+      (function () {
+        try {
+          var saved = localStorage.getItem('maispedido-theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e1424');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

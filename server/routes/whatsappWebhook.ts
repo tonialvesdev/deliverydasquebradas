@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { Router, raw } from 'express';
 import type { WhatsAppMessage } from '../../src/types';
-import { mutateCollection } from '../database/jsonRepository';
+import { mutateCollection } from '../database/repository';
+import { publishLiveEvent } from '../services/liveEvents';
 import { findConnectionByPhoneNumberId, getMetaConfig } from '../services/whatsapp';
 import { wrap } from '../utils/asyncHandler';
 
@@ -36,7 +37,10 @@ router.post('/', raw({ type: 'application/json', limit: '2mb' }), wrap(async (re
       received.push({ id: randomUUID(), businessId: connection.businessId, providerId: item.id, direction: 'incoming', from: item.from, to: value.metadata?.display_phone_number || 'business', contactName: names.get(String(item.from)) || undefined, text: item.text.body, status: 'received', createdAt: new Date(Number(item.timestamp) * 1000).toISOString() });
     }
   }
-  if (received.length) await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, ...received], result: true }));
+  if (received.length) {
+    await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, ...received], result: true }));
+    new Set(received.map((message) => message.businessId)).forEach((businessId) => publishLiveEvent(businessId, 'whatsapp'));
+  }
   res.sendStatus(200);
 }));
 

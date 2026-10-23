@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Icon } from './Icon';
 
 type PrinterSettings = {
   model: string;
@@ -76,7 +77,7 @@ export function PrinterPanel({ businessId, businessName, phone }: { businessId: 
 
       <div className="printer-workspace">
         <form className="printer-settings" onSubmit={(event) => { event.preventDefault(); save(); }}>
-          <div className="printer-intro"><span className="printer-symbol" aria-hidden="true">▤</span><div><strong>Impressora da operação</strong><small>O cupom será preparado no padrão ESC/POS para bobinas térmicas.</small></div></div>
+          <div className="printer-intro"><span className="printer-symbol" aria-hidden="true"><Icon name="printer" /></span><div><strong>Impressora da operação</strong><small>O cupom será preparado no padrão ESC/POS para bobinas térmicas.</small></div></div>
 
           <label><span>Impressora *</span><select value={settings.model} onChange={(event) => update('model', event.target.value)}>{PRINTERS.map((printer) => <option key={printer}>{printer}</option>)}</select><small>Selecione apenas um equipamento térmico conectado ao computador.</small></label>
           <label><span>Largura da impressão</span><select value={settings.characters} onChange={(event) => update('characters', Number(event.target.value) as PrinterSettings['characters'])}><option value={32}>32 caracteres · bobina 58 mm</option><option value={42}>42 caracteres · bobina 80 mm</option><option value={48}>48 caracteres · bobina 80 mm ampla</option></select><small>A prévia respeita a largura útil escolhida.</small></label>

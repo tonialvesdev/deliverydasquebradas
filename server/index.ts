@@ -1,6 +1,6 @@
-import { createApp } from './app';
+import { createApp, initializeApplication } from './app';
 import { getSessionConfigWarning } from './auth/session';
-import { demoCredentials, ensureDemoAccount } from './services/demoAccount';
+import { demoCredentials } from './services/demoAccount';
 
 const app = createApp();
 
@@ -14,6 +14,6 @@ app.listen(port, () => {
   if (credentials) console.log(`[maispedido] acesso de demonstração: ${credentials.email} / ${credentials.password}`);
 });
 
-// A conta de demonstração é garantida em segundo plano: o servidor já aceita
-// requisições enquanto isso, sem atrasar a subida.
-ensureDemoAccount().catch((error) => console.warn('[maispedido] não foi possível preparar a conta de demonstração:', (error as Error).message));
+// Conta de demonstração e cópia de segurança diária rodam em segundo plano: o servidor
+// já aceita requisições enquanto isso, sem atrasar a subida.
+initializeApplication().catch((error) => console.warn('[maispedido] não foi possível preparar o ambiente:', (error as Error).message));

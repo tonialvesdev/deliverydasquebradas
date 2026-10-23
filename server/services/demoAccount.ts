@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Business, Subscription, User } from '../../src/types';
-import { defaultDataDirectoryPath, mutateCollection, readCollection, writeCollection } from '../database/jsonRepository';
+import { defaultDataDirectoryPath, mutateCollection, readCollection, writeCollection } from '../database/repository';
 import { hashPassword } from '../auth/password';
 
 /**

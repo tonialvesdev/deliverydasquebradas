@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { User, WhatsAppMessage } from '../../src/types';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { publishLiveEvent } from '../services/liveEvents';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { completeEmbeddedSignup, getEmbeddedSignupConfig, getWhatsAppStatus, sendWhatsAppText } from '../services/whatsapp';
 import { wrap } from '../utils/asyncHandler';
@@ -36,8 +37,8 @@ router.post('/embedded-signup/complete', requireAuth, wrap(async (req: Authentic
 
 router.get('/messages', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
-  const messages = await readCollection<WhatsAppMessage>('whatsapp-messages');
-  res.json(messages.filter((message) => message.businessId === businessId).slice(-100));
+  const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', businessId);
+  res.json(messages.slice(-100));
 }));
 
 router.post('/messages', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
@@ -52,6 +53,7 @@ router.post('/messages', requireAuth, wrap(async (req: AuthenticatedRequest, res
     const providerId = await sendWhatsAppText(businessId, to, text);
     const message: WhatsAppMessage = { id: randomUUID(), businessId, providerId, direction: 'outgoing', from: 'business', to, text, status: 'sent', createdAt: new Date().toISOString() };
     await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, message], result: true }));
+    publishLiveEvent(businessId, 'whatsapp');
     res.status(201).json(message);
   } catch (error) {
     res.status(502).json({ message: error instanceof Error ? error.message : 'Não foi possível enviar pela WhatsApp Cloud API.' });

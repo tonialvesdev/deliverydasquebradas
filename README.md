@@ -24,11 +24,12 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - Express;
 - Vitest;
 - Electron para distribuição no Windows;
-- arquivos JSON para persistência local.
+- SQLite (módulo `node:sqlite` do Node.js) para persistência local;
+- Server-Sent Events para atualizar o painel em tempo real.
 
 ## Requisitos
 
-- Node.js 20 ou superior;
+- Node.js 22.5 ou superior (o banco usa o SQLite embutido no Node);
 - npm;
 - Windows 10 ou 11 para gerar e executar a versão desktop.
 
@@ -66,7 +67,8 @@ As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento aut
 | `npm run dev` | Inicia frontend e API em modo de desenvolvimento |
 | `npm run dev:client` | Inicia somente o frontend |
 | `npm run dev:server` | Inicia somente a API |
-| `npm run build` | Valida o TypeScript e gera o frontend de produção |
+| `npm run build` | Gera o tema noturno, valida o TypeScript e gera o frontend de produção |
+| `npm run theme:dark` | Regenera `src/styles/dark.generated.css` a partir do CSS claro (rode depois de editar qualquer CSS) |
 | `npm start` | Inicia a API |
 | `npm test` | Executa a suíte de testes |
 | `npm run desktop:prepare` | Gera o frontend e empacota a API para o Electron |
@@ -88,6 +90,8 @@ Prepare e empacote a aplicação com:
 ```bash
 npm run desktop:package
 ```
+
+A janela do aplicativo usa uma barra de título no estilo macOS (`desktop/titlebar.html`): botões de fechar, minimizar e maximizar, arraste pela barra e duplo clique para maximizar. Ela acompanha o tema claro/noite do sistema.
 
 Os instaladores são gerados em uma pasta temporária informada ao final do comando. O pacote inclui a interface, a API e o banco local, sem exigir uma instalação separada do Node.js na máquina de destino.
 
@@ -117,14 +121,17 @@ Em desenvolvimento, se `SESSION_SECRET` não estiver definido, a aplicação cri
 src/                    interface React
   agents/diagnostic/    cálculo do score e recomendações
   components/           componentes e módulos do painel
+    pdv/                PDV: quadro, detalhe, formulário e hooks de pedidos
   pages/                páginas da aplicação
-  services/             cliente da API e sessão
+    dashboard/          partes do painel (menu lateral, conta, chat de IA, simulador)
+  services/             cliente da API, sessão e feed de pedidos em tempo real
+  styles/               CSS global: index.css define a ordem; um arquivo por tela (pdv.css, painel.css…) e base.css para o que é compartilhado
 server/                 API Express
   auth/                 senha e sessão
-  database/             persistência em JSON
+  database/             repositório SQLite (coleções de documentos, índices, backup)
   routes/               endpoints HTTP
   services/             regras de negócio e integrações
-data/                   dados locais e conta de demonstração
+data/                   banco local (maispedido.db), dados iniciais em JSON e conta de demonstração
 desktop/                arquivos usados pelo pacote Electron
 launcher/               inicialização e ferramentas de apresentação
 scripts/                rotinas de build e empacotamento
@@ -132,7 +139,15 @@ scripts/                rotinas de build e empacotamento
 
 ## Dados e segurança
 
-Os dados são armazenados em arquivos JSON. Essa abordagem atende ao uso local e à demonstração, mas não substitui um banco transacional em instalações com múltiplas instâncias ou alta concorrência.
+Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da pasta indicada em `MAISPEDIDO_DATA_DIR`). Cada gravação é uma transação: entra inteira ou não entra, mesmo que o programa seja fechado no meio, e vários processos podem usar o mesmo banco sem se corromper.
+
+- **Dados iniciais:** na primeira abertura, os arquivos `data/*.json` são importados automaticamente e permanecem como cópia. Para reimportar, apague `maispedido.db`.
+- **Cópia de segurança:** a cada dia de uso o sistema guarda uma cópia consistente em `backups/maispedido-AAAA-MM-DD.db` (as 7 mais recentes). Para restaurar, feche o sistema e substitua `maispedido.db` por uma delas.
+- **Escala:** o SQLite atende bem uma loja ou um conjunto pequeno de lojas num mesmo computador. Para várias instâncias do servidor em máquinas diferentes, migre para um banco de rede.
+
+## Pedidos em tempo real
+
+Pedidos do cardápio digital, do WhatsApp e do PDV compartilham a mesma numeração e ficam no servidor. O painel mantém uma conexão de eventos (`GET /api/storefront/events`) e busca os pedidos assim que algo muda; se a conexão cair, volta sozinho a consultar de tempos em tempos até reconectar.
 
 Senhas são protegidas com `scrypt` e salt aleatório. Tokens das integrações são criptografados quando a chave correspondente está configurada. Nunca versione o arquivo `.env`, o `.session-secret` ou credenciais reais de serviços externos.
 

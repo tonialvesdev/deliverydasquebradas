@@ -1,0 +1,208 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MetaIntegrationPanel } from '../../components/MetaIntegrationPanel';
+import { squareImage } from '../../utils/image';
+import { ProfileAvatar } from './Avatars';
+import type { Business, DashboardData } from '../../types';
+import { Icon } from '../../components/Icon';
+
+/** Foto de perfil: quadrada, 320 px. */
+const resizeAvatar = (file: File) => squareImage(file, { size: 320, maxBytes: 5 * 1024 * 1024 });
+
+type AccountSection = 'profile' | 'security' | 'billing' | 'integrations';
+
+export function AccountSettings({ data, initials, onBack, onAvatarChange, onLocationChange, onIntegrationsChange }: { data: DashboardData; initials: string; onBack: () => void; onAvatarChange: (avatarUrl: string) => Promise<void>; onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>; onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void> }) {
+  const [section, setSection] = useState<AccountSection>('profile');
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarFeedback, setAvatarFeedback] = useState('');
+  const [locationEditing, setLocationEditing] = useState(false);
+  const [locationSaving, setLocationSaving] = useState(false);
+  const [locationFeedback, setLocationFeedback] = useState('');
+  const [city, setCity] = useState(data.business.city || '');
+  const [state, setState] = useState(data.business.state || '');
+  const [instagram, setInstagram] = useState(data.business.instagram || '');
+  const [whatsapp, setWhatsapp] = useState(data.business.whatsapp || '');
+  const [integrationSaving, setIntegrationSaving] = useState<'instagram' | 'whatsapp' | null>(null);
+  const [integrationFeedback, setIntegrationFeedback] = useState<Partial<Record<'instagram' | 'whatsapp', string>>>({});
+  const planName = data.access.currentPlans.length ? data.access.currentPlans.map((plan) => plan === 'crm_ai' ? 'CRM AI PRO' : 'Gestão de tráfego').join(' + ') : 'Plano gratuito';
+
+  const changeAvatar = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setAvatarSaving(true);
+    setAvatarFeedback('');
+    try {
+      await onAvatarChange(await resizeAvatar(file));
+      setAvatarFeedback('Foto atualizada.');
+    } catch (error) {
+      setAvatarFeedback(error instanceof Error ? error.message : 'Não foi possível atualizar a foto.');
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
+
+  const removeAvatar = async () => {
+    setAvatarSaving(true);
+    setAvatarFeedback('');
+    try {
+      await onAvatarChange('');
+      setAvatarFeedback('Foto removida.');
+    } catch (error) {
+      setAvatarFeedback(error instanceof Error ? error.message : 'Não foi possível remover a foto.');
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
+
+  const saveLocation = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextCity = city.trim();
+    const nextState = state.trim().toUpperCase();
+    if (!nextCity) return setLocationFeedback('Informe a cidade.');
+    if (!/^[A-Z]{2}$/.test(nextState)) return setLocationFeedback('Informe a UF com duas letras.');
+    setLocationSaving(true);
+    setLocationFeedback('');
+    try {
+      await onLocationChange({ city: nextCity, state: nextState });
+      setCity(nextCity);
+      setState(nextState);
+      setLocationEditing(false);
+      setLocationFeedback('Localização atualizada.');
+    } catch (error) {
+      setLocationFeedback(error instanceof Error ? error.message : 'Não foi possível atualizar a localização.');
+    } finally {
+      setLocationSaving(false);
+    }
+  };
+
+  const cancelLocation = () => {
+    setCity(data.business.city || '');
+    setState(data.business.state || '');
+    setLocationFeedback('');
+    setLocationEditing(false);
+  };
+
+  const saveIntegration = async (event: React.FormEvent<HTMLFormElement>, channel: 'instagram' | 'whatsapp') => {
+    event.preventDefault();
+    let value = channel === 'instagram' ? instagram.trim() : whatsapp.trim();
+
+    if (channel === 'instagram' && value) {
+      value = value
+        .replace(/^https?:\/\/(?:www\.)?instagram\.com\//i, '')
+        .replace(/^@/, '')
+        .replace(/[/?#].*$/, '');
+      if (!/^[a-zA-Z0-9._]{1,30}$/.test(value)) {
+        setIntegrationFeedback((current) => ({ ...current, instagram: 'Informe um usuário ou link válido do Instagram.' }));
+        return;
+      }
+      value = `@${value}`;
+    }
+
+    if (channel === 'whatsapp' && value) {
+      const digits = value.replace(/\D/g, '');
+      if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 10 || digits.length > 15) {
+        setIntegrationFeedback((current) => ({ ...current, whatsapp: 'Informe um número válido com DDD.' }));
+        return;
+      }
+    }
+
+    setIntegrationSaving(channel);
+    setIntegrationFeedback((current) => ({ ...current, [channel]: '' }));
+    try {
+      await onIntegrationsChange({ [channel]: value });
+      if (channel === 'instagram') setInstagram(value);
+      else setWhatsapp(value);
+      setIntegrationFeedback((current) => ({ ...current, [channel]: channel === 'instagram' ? 'Instagram atualizado.' : 'WhatsApp atualizado.' }));
+    } catch (error) {
+      setIntegrationFeedback((current) => ({ ...current, [channel]: error instanceof Error ? error.message : 'Não foi possível salvar.' }));
+    } finally {
+      setIntegrationSaving(null);
+    }
+  };
+
+  return (
+    <section className="account-settings">
+      <div className="account-settings-nav">
+        <button type="button" className="account-back" onClick={onBack}>‹ Voltar ao painel</button>
+        <div><h1>Conta</h1><p>Gerencie sua conta e seu delivery.</p></div>
+        <nav aria-label="Configurações da conta">
+          <button type="button" className={section === 'profile' ? 'active' : ''} onClick={() => setSection('profile')}><span><Icon name="user" /></span> Perfil</button>
+          <button type="button" className={section === 'security' ? 'active' : ''} onClick={() => setSection('security')}><span><Icon name="shield" /></span> Segurança</button>
+          <button type="button" className={section === 'billing' ? 'active' : ''} onClick={() => setSection('billing')}><span><Icon name="card" /></span> Plano e cobrança</button>
+          <button type="button" className={section === 'integrations' ? 'active' : ''} onClick={() => setSection('integrations')}><span><Icon name="plug" /></span> Integrações</button>
+        </nav>
+      </div>
+
+      <div className="account-settings-content">
+        {section === 'profile' && (
+          <div className="settings-page">
+            <header><h2>Detalhes do perfil</h2><p>Informações da sua conta e do estabelecimento.</p></header>
+            <div className="settings-row profile-row">
+              <span>Perfil</span>
+              <div className="settings-value"><ProfileAvatar src={data.user.avatarUrl} initials={initials} large /><div><strong>{data.user.name}</strong><small>{avatarFeedback || data.business.name}</small></div></div>
+              <div className="profile-photo-actions">
+                <label className={`settings-photo-button${avatarSaving ? ' is-disabled' : ''}`}>
+                  {avatarSaving ? 'Salvando…' : 'Alterar foto'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarSaving} onChange={changeAvatar} />
+                </label>
+                {data.user.avatarUrl && <button type="button" disabled={avatarSaving} onClick={removeAvatar}>Remover</button>}
+              </div>
+            </div>
+            <div className="settings-row"><span>Endereço de e-mail</span><div className="settings-value"><strong>{data.user.email}</strong><small>Usado para entrar no MaisPedido</small></div><span className="settings-badge verified">Verificado</span></div>
+            <div className={`settings-row location-row${locationEditing ? ' is-editing' : ''}`}>
+              <span>Localização</span>
+              {locationEditing ? (
+                <form className="location-editor" onSubmit={saveLocation}>
+                  <label><span>Cidade</span><input value={city} maxLength={80} autoFocus onChange={(event) => { setCity(event.target.value); setLocationFeedback(''); }} /></label>
+                  <label className="location-state"><span>UF</span><input value={state} maxLength={2} onChange={(event) => { setState(event.target.value.toUpperCase()); setLocationFeedback(''); }} /></label>
+                  <div className="location-actions"><button type="submit" disabled={locationSaving}>{locationSaving ? 'Salvando…' : 'Salvar'}</button><button type="button" disabled={locationSaving} onClick={cancelLocation}>Cancelar</button></div>
+                  {locationFeedback && <small className="location-feedback" role="alert">{locationFeedback}</small>}
+                </form>
+              ) : (
+                <>
+                  <div className="settings-value"><strong>{data.business.city || 'Não informada'}{data.business.state ? `, ${data.business.state}` : ''}</strong><small>{locationFeedback || data.business.segment || 'Segmento não informado'}</small></div>
+                  <button type="button" onClick={() => { setLocationFeedback(''); setLocationEditing(true); }}>Atualizar</button>
+                </>
+              )}
+            </div>
+            <div className="settings-row"><span>Canais conectados</span><div className="settings-value"><strong>{data.business.mainSalesChannel || 'Nenhum canal principal'}</strong><small>{data.business.secondarySalesChannels.length ? data.business.secondarySalesChannels.join(', ') : 'Sem canais secundários'}</small></div><span className="settings-badge">Delivery</span></div>
+          </div>
+        )}
+        {section === 'security' && (
+          <div className="settings-page">
+            <header><h2>Segurança</h2><p>Controle como sua conta acessa o sistema.</p></header>
+            <div className="settings-row"><span>Sessão atual</span><div className="settings-value"><strong>Aplicativo MaisPedido</strong><small>Sessão protegida por token autenticado</small></div><span className="settings-badge verified">Ativa</span></div>
+            <div className="settings-row"><span>Senha</span><div className="settings-value"><strong>••••••••••••</strong><small>A senha não é exibida pelo sistema</small></div><span className="settings-badge">Protegida</span></div>
+          </div>
+        )}
+        {section === 'billing' && (
+          <div className="settings-page">
+            <header><h2>Plano e cobrança</h2><p>Confira os recursos liberados para sua conta.</p></header>
+            <div className="settings-row"><span>Plano atual</span><div className="settings-value"><strong>{planName}</strong><small>CRM AI PRO: {data.access.crmAiStatus === 'active' ? 'ativo' : 'não contratado'} · Tráfego: {data.access.trafficStatus === 'active' ? 'ativo' : 'não contratado'}</small></div><Link className="settings-link" to="/planos">Ver planos</Link></div>
+            <div className="settings-row"><span>Ciclo atual</span><div className="settings-value"><strong>{new Date(data.access.periodStart).toLocaleDateString('pt-BR')} – {new Date(data.access.periodEnd).toLocaleDateString('pt-BR')}</strong><small>Período de utilização dos agentes</small></div><span className="settings-badge verified">Em dia</span></div>
+          </div>
+        )}
+        {section === 'integrations' && (
+          <div className="settings-page">
+            <header><h2>Integrações</h2><p>Canais e fontes de dados ligados ao diagnóstico.</p></header>
+            <MetaIntegrationPanel />
+            <div className="settings-row"><span>Canal principal</span><div className="settings-value"><strong>{data.business.mainSalesChannel || 'Ainda não conectado'}</strong><small>Origem principal dos pedidos</small></div><span className="settings-badge verified">Configurado</span></div>
+            <form className="settings-row integration-channel-row" onSubmit={(event) => saveIntegration(event, 'instagram')}>
+              <span>Instagram</span>
+              <label className="integration-channel-field"><span>Usuário ou link do perfil</span><input value={instagram} maxLength={160} autoComplete="url" placeholder="@seuperfil" onChange={(event) => { setInstagram(event.target.value); setIntegrationFeedback((current) => ({ ...current, instagram: '' })); }} /></label>
+              <button type="submit" disabled={integrationSaving !== null}>{integrationSaving === 'instagram' ? 'Salvando…' : 'Salvar'}</button>
+              {integrationFeedback.instagram && <small className="integration-channel-feedback" role="status">{integrationFeedback.instagram}</small>}
+            </form>
+            <form className="settings-row integration-channel-row" onSubmit={(event) => saveIntegration(event, 'whatsapp')}>
+              <span>WhatsApp</span>
+              <label className="integration-channel-field"><span>Número com DDD</span><input value={whatsapp} maxLength={24} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" onChange={(event) => { setWhatsapp(event.target.value); setIntegrationFeedback((current) => ({ ...current, whatsapp: '' })); }} /></label>
+              <button type="submit" disabled={integrationSaving !== null}>{integrationSaving === 'whatsapp' ? 'Salvando…' : 'Salvar'}</button>
+              {integrationFeedback.whatsapp && <small className="integration-channel-feedback" role="status">{integrationFeedback.whatsapp}</small>}
+            </form>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

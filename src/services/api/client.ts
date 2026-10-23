@@ -1,4 +1,4 @@
-import type { AccessSummary, Business, DashboardData, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type { AccessSummary, Business, DashboardData, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -48,6 +48,24 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
 
 type AuthResponse = { user: User; business?: Business; token: string };
 
+/** Pedido lançado pelo PDV ou importado do WhatsApp; o servidor recalcula os totais. */
+export type StaffOrderPayload = {
+  source?: 'pdv' | 'whatsapp';
+  externalId?: string;
+  status?: 'waiting' | 'preparing';
+  customerName: string;
+  customerPhone: string;
+  fulfillment: OrderFulfillment;
+  tableNumber?: number;
+  address?: StorefrontCustomerAddress;
+  addressText?: string;
+  items: { productId?: string; name: string; quantity: number; unitPrice: number }[];
+  deliveryFee: number;
+  paymentLabel: string;
+  note?: string;
+  totalPending?: boolean;
+};
+
 export const api = {
   register: (payload: Record<string, string>) =>
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
@@ -85,6 +103,8 @@ export const api = {
   saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) => request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
   saveStorefrontSettings: (settings: Partial<StorefrontSettings>) => request<StorefrontSettings>('/api/storefront/settings', { method: 'PUT', body: JSON.stringify(settings) }),
   storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),
+  createStaffOrder: (payload: StaffOrderPayload) => request<StorefrontOrder>('/api/storefront/orders', { method: 'POST', body: JSON.stringify(payload) }),
+  updateStaffOrder: (id: string, payload: StaffOrderPayload) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   publicStorefront: (slug: string) => request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
   storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),

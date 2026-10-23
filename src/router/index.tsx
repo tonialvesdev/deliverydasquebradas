@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Landing } from '../pages/Landing';
 import { RedirectIfAuthenticated, RequireAuth } from './RequireAuth';
 import { PageTransition } from './PageTransition';
@@ -15,9 +16,14 @@ const Plans = lazy(() => import('../pages/Plans').then((module) => ({ default: m
 const Storefront = lazy(() => import('../pages/Storefront').then((module) => ({ default: module.Storefront })));
 const StorefrontOrderTracking = lazy(() => import('../pages/Storefront').then((module) => ({ default: module.StorefrontOrderTracking })));
 
+// Landing e painel já têm o botão de tema no próprio cabeçalho.
+const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/dashboard']);
+
 export function AppRouter() {
+  const { pathname } = useLocation();
   return (
     <PageTransition>
+      {!ROUTES_WITH_OWN_THEME_TOGGLE.has(pathname) && <ThemeToggle floating />}
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />

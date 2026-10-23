@@ -1,10 +1,18 @@
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BaseWindow, WebContentsView, dialog, ipcMain, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
+// Pasta de dados alternativa (testes e desenvolvimento), para não misturar com o app instalado.
+if (process.env.MAISPEDIDO_USER_DATA_DIR) app.setPath('userData', process.env.MAISPEDIDO_USER_DATA_DIR);
+
+/** Altura da barra de título no estilo macOS (desktop/titlebar.html). */
+const TITLEBAR_HEIGHT = 38;
+
 let mainWindow = null;
+let titleView = null;
+let appView = null;
 let localServer = null;
 
 function configurePrivateStorage() {
@@ -36,49 +44,95 @@ async function startLocalApplication() {
   return `http://127.0.0.1:${address.port}`;
 }
 
+/**
+ * A janela não tem moldura do Windows: em cima fica a barra no estilo macOS
+ * (titlebar.html) e, logo abaixo, o sistema. São duas áreas separadas, então o
+ * sistema continua com a altura e a rolagem de sempre.
+ */
 async function createWindow() {
   const localOrigin = await startLocalApplication();
-  mainWindow = new BrowserWindow({
+  const isMac = process.platform === 'darwin';
+  mainWindow = new BaseWindow({
     title: 'MaisPedido AI',
     width: 1440,
     height: 920,
     minWidth: 1024,
     minHeight: 700,
     show: false,
+    frame: false,
     backgroundColor: '#f4f7ff',
-    autoHideMenuBar: true,
     icon: path.join(app.getAppPath(), 'launcher', 'maispedido.ico'),
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      devTools: !app.isPackaged
-    }
+    // No Mac, os botões são os do próprio sistema, posicionados dentro da nossa barra.
+    ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 13 } } : {})
   });
 
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+  const secure = { contextIsolation: true, nodeIntegration: false, sandbox: true };
+  titleView = new WebContentsView({ webPreferences: { ...secure, preload: path.join(__dirname, 'titlebar-preload.cjs'), devTools: !app.isPackaged } });
+  appView = new WebContentsView({ webPreferences: { ...secure, preload: path.join(__dirname, 'app-preload.cjs'), devTools: !app.isPackaged } });
+  mainWindow.contentView.addChildView(titleView);
+  mainWindow.contentView.addChildView(appView);
+
+  const layout = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    const { width, height } = mainWindow.getContentBounds();
+    titleView.setBounds({ x: 0, y: 0, width, height: TITLEBAR_HEIGHT });
+    appView.setBounds({ x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) });
+  };
+  layout();
+  mainWindow.on('resize', layout);
+
+  // Estado da janela para a barra: botão verde (maximizar/restaurar) e aparência sem foco.
+  const sendState = () => {
+    if (!mainWindow || mainWindow.isDestroyed() || titleView.webContents.isDestroyed()) return;
+    titleView.webContents.send('janela:estado', { maximizada: mainWindow.isMaximized(), focada: mainWindow.isFocused() });
+  };
+  ['maximize', 'unmaximize', 'focus', 'blur', 'restore'].forEach((event) => mainWindow.on(event, sendState));
+  titleView.webContents.on('did-finish-load', sendState);
+
+  // Comandos aceitos só da barra de título; o tema, só do sistema.
+  const fromTitle = (event) => Boolean(titleView) && event.sender.id === titleView.webContents.id;
+  ipcMain.on('janela:minimizar', (event) => { if (fromTitle(event)) mainWindow.minimize(); });
+  ipcMain.on('janela:alternar-maximizar', (event) => {
+    if (!fromTitle(event)) return;
+    if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize();
+  });
+  ipcMain.on('janela:fechar', (event) => { if (fromTitle(event)) mainWindow.close(); });
+  ipcMain.on('janela:tema', (event, tema) => {
+    if (!appView || !titleView || event.sender.id !== appView.webContents.id || titleView.webContents.isDestroyed()) return;
+    titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
+  });
+
+  const contents = appView.webContents;
+  contents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//i.test(url) || url.startsWith(localOrigin)) void shell.openExternal(url);
     return { action: 'deny' };
   });
-  mainWindow.webContents.on('will-navigate', (event, url) => {
+  contents.on('will-navigate', (event, url) => {
     if (!url.startsWith(localOrigin)) event.preventDefault();
   });
   const lockApplicationZoom = () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    mainWindow.webContents.setZoomFactor(1);
-    void mainWindow.webContents.setVisualZoomLevelLimits(1, 1);
+    if (contents.isDestroyed()) return;
+    contents.setZoomFactor(1);
+    void contents.setVisualZoomLevelLimits(1, 1);
   };
-  mainWindow.webContents.on('did-finish-load', lockApplicationZoom);
-  mainWindow.webContents.on('zoom-changed', (event) => {
+  contents.on('did-finish-load', lockApplicationZoom);
+  contents.on('zoom-changed', (event) => {
     event.preventDefault();
     lockApplicationZoom();
   });
-  mainWindow.webContents.on('before-input-event', (event, input) => {
+  contents.on('before-input-event', (event, input) => {
     const zoomShortcut = (input.control || input.meta) && ['+', '-', '=', '0', 'Add', 'Subtract'].includes(input.key);
     if (zoomShortcut) event.preventDefault();
   });
-  mainWindow.once('ready-to-show', () => mainWindow?.show());
-  await mainWindow.loadURL(localOrigin);
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+    titleView = null;
+    appView = null;
+  });
+
+  await titleView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
+  contents.once('did-finish-load', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show(); });
+  await contents.loadURL(localOrigin);
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();

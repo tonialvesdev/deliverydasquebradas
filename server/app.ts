@@ -16,11 +16,18 @@ import metaWebhookRoutes from './routes/metaWebhook';
 import geocodingRoutes from './routes/geocoding';
 import storefrontRoutes from './routes/storefront';
 import runtimeRoutes from './routes/runtime';
+import { backupDatabase } from './database/repository';
 import { ensureDemoAccount } from './services/demoAccount';
 
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
 export async function initializeApplication() {
   await ensureDemoAccount();
+  try {
+    // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
+    backupDatabase();
+  } catch (error) {
+    console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message);
+  }
 }
 
 export function createApp() {

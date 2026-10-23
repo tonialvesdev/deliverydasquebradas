@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { MetaIntegrationStatus, MetaLead } from '../../src/types';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 
 type MetaServerConfig = {
   appSecret: string;
@@ -89,7 +89,7 @@ async function graph<T>(path: string, accessToken: string, options?: RequestInit
 }
 
 async function connectionForBusiness(businessId: string) {
-  return (await readCollection<MetaConnection>('meta-connections')).find((item) => item.businessId === businessId) || null;
+  return (await readCollectionBy<MetaConnection>('meta-connections', 'businessId', businessId))[0] || null;
 }
 
 export async function findMetaConnectionByPageId(pageId: string) {
@@ -99,7 +99,7 @@ export async function findMetaConnectionByPageId(pageId: string) {
 export async function getMetaIntegrationStatus(businessId: string): Promise<MetaIntegrationStatus> {
   const missing = getMetaServerMissing();
   const connection = await connectionForBusiness(businessId);
-  const leads = (await readCollection<MetaLead>('meta-leads')).filter((item) => item.businessId === businessId);
+  const leads = (await readCollectionBy<MetaLead>('meta-leads', 'businessId', businessId));
   const lastLeadAt = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.receivedAt;
   return {
     configured: Boolean(connection),

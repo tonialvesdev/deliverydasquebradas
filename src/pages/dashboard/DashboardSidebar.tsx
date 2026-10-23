@@ -1,0 +1,139 @@
+import { Logo } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import type { OperationsModule } from '../../components/OperationsModulePanel';
+import type { AgentId, DashboardData } from '../../types';
+import { SECTIONS } from './agents';
+import { AgentAvatar, ProfileAvatar } from './Avatars';
+
+type Props = {
+  data: DashboardData;
+  initials: string;
+  /** Há pedidos importados: libera o atalho "Seus pedidos". */
+  hasOrders: boolean;
+  activeSection: string;
+  accountView: boolean;
+  whatsappView: boolean;
+  pdvView: boolean;
+  deliveryAreasView: boolean;
+  printerView: boolean;
+  operationsModule: OperationsModule | null;
+  selectedAgentId: AgentId | null;
+  aiTeamOpen: boolean;
+  accountOpen: boolean;
+  onToggleAiTeam: () => void;
+  onToggleAccount: () => void;
+  onGoToSection: (id: string) => void;
+  onOpenOperationalView: (view: 'whatsapp' | 'pdv' | 'delivery' | 'printer') => void;
+  onOpenOperationsModule: (module: OperationsModule) => void;
+  onOpenAgent: (agentId: AgentId) => void;
+  onOpenPlans: () => void;
+  onEditFromAccount: () => void;
+  onLeave: () => void;
+};
+
+/** Menu lateral: seções do painel, central de operações, equipe de IA e conta. */
+export function DashboardSidebar({
+  data, initials, hasOrders, activeSection, accountView, whatsappView, pdvView, deliveryAreasView, printerView, operationsModule, selectedAgentId,
+  aiTeamOpen, accountOpen, onToggleAiTeam, onToggleAccount, onGoToSection: goToSection, onOpenOperationalView: openOperationalView,
+  onOpenOperationsModule: openOperationsModule, onOpenAgent: openAgent, onOpenPlans, onEditFromAccount: editFromAccount, onLeave: leaveAccount
+}: Props) {
+  const { access } = data;
+  return (
+      <aside id="dashboard-nav">
+        <Logo />
+        <nav>
+          {SECTIONS.filter((section) => section.id !== 'pedidos' || hasOrders).map((section) => section.id === 'equipe' ? (
+            <button
+              type="button"
+              key={section.id}
+              className={`ai-team-toggle ${aiTeamOpen ? 'active' : ''}`}
+              aria-expanded={aiTeamOpen}
+              aria-controls="sidebar-ai-agents"
+              onClick={onToggleAiTeam}
+            >
+              <span>{section.label}</span><i aria-hidden="true" />
+            </button>
+          ) : (
+            <a
+              key={section.id}
+            className={!accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && activeSection === section.id ? 'active' : ''}
+              href={`#${section.id}`}
+              onClick={(event) => {
+                event.preventDefault();
+                goToSection(section.id);
+              }}
+            >
+              {section.label}
+            </a>
+          ))}
+          <div className="sidebar-operations" aria-label="Central de operações">
+            <span className="operation-group-title">Seu dia a dia</span>
+            <button type="button" className={`sidebar-operation-item whatsapp-nav ${whatsappView ? 'active' : ''}`} onClick={() => openOperationalView('whatsapp')}><span className="operation-icon" aria-hidden="true"><Icon name="chat" /></span><span className="operation-label">WhatsApp</span></button>
+            <button type="button" className={`sidebar-operation-item pdv-nav ${pdvView ? 'active' : ''}`} onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="receipt" /></span><span className="operation-label">Pedidos balcão (PDV)</span></button>
+            <button type="button" className="operation-credit" onClick={onOpenPlans}><span aria-hidden="true"><Icon name="sparkles" /></span><span><strong>Mais crédito para você</strong><small>Confira agora</small></span></button>
+            <button type="button" className="sidebar-operation-item salon-orders-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="table" /></span><span className="operation-label">Pedidos salão</span></button>
+            <button type="button" className={`sidebar-operation-item scheduled-nav ${operationsModule === 'scheduled' ? 'active' : ''}`} onClick={() => openOperationsModule('scheduled')}><span className="operation-icon" aria-hidden="true"><Icon name="calendar" /></span><span className="operation-label">Pedidos agendados</span></button>
+            <button type="button" className={`sidebar-operation-item menu-manager-nav ${operationsModule === 'menu' ? 'active' : ''}`} onClick={() => openOperationsModule('menu')}><span className="operation-icon" aria-hidden="true"><Icon name="list" /></span><span className="operation-label">Gestor de cardápio</span><span className="operation-chevron" aria-hidden="true">›</span></button>
+            <button type="button" className={`sidebar-operation-item delivery-areas-nav ${deliveryAreasView ? 'active' : ''}`} onClick={() => openOperationalView('delivery')}><span className="operation-icon" aria-hidden="true"><Icon name="pin" /></span><span className="operation-label">Entregas</span><span className="operation-chevron" aria-hidden="true">›</span></button>
+            <button type="button" className="sidebar-operation-item performance-nav" onClick={() => goToSection('diagnostico')}><span className="operation-icon" aria-hidden="true"><Icon name="trend" /></span><span className="operation-label">Meu desempenho</span></button>
+            <button type="button" className={`sidebar-operation-item kitchen-nav ${operationsModule === 'kds' ? 'active' : ''}`} onClick={() => openOperationsModule('kds')}><span className="operation-icon" aria-hidden="true"><Icon name="flame" /></span><span className="operation-label">Cozinha · KDS</span></button>
+            <button type="button" className={`sidebar-operation-item invoice-nav ${operationsModule === 'invoices' ? 'active' : ''}`} onClick={() => openOperationsModule('invoices')}><span className="operation-icon" aria-hidden="true"><Icon name="doc" /></span><span className="operation-label">Notas fiscais</span><span className="operation-tag is-new">Novo</span></button>
+            <button type="button" className={`sidebar-operation-item management-nav ${operationsModule === 'advanced' ? 'active' : ''}`} onClick={() => openOperationsModule('advanced')}><span className="operation-icon" aria-hidden="true"><Icon name="gauge" /></span><span className="operation-label">Gestão avançada</span><span className="operation-chevron" aria-hidden="true">›</span></button>
+            <button type="button" className={`sidebar-operation-item payment-nav ${operationsModule === 'payment' ? 'active' : ''}`} onClick={() => openOperationsModule('payment')}><span className="operation-icon" aria-hidden="true"><Icon name="card" /></span><span className="operation-label">Pagamento online</span></button>
+            <button type="button" className={`sidebar-operation-item robot-nav ${operationsModule === 'robot' ? 'active' : ''}`} onClick={() => openOperationsModule('robot')}><span className="operation-icon" aria-hidden="true"><Icon name="bot" /></span><span className="operation-label">Robô</span><span className="operation-chevron" aria-hidden="true">›</span></button>
+
+            <span className="operation-group-title operation-group-divider">Meu salão</span>
+            <button type="button" className="sidebar-operation-item salon-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="store" /></span><span className="operation-label">Gestão de salão</span><span className="operation-tag is-free">Grátis</span></button>
+            <button type="button" className={`sidebar-operation-item salon-settings-nav ${operationsModule === 'salon-settings' ? 'active' : ''}`} onClick={() => openOperationsModule('salon-settings')}><span className="operation-icon" aria-hidden="true"><Icon name="gear" /></span><span className="operation-label">Configurações salão</span><span className="operation-chevron" aria-hidden="true">›</span></button>
+
+            <span className="operation-group-title operation-group-divider">Configurações</span>
+            <button type="button" className={`sidebar-operation-item delivery-areas-nav ${deliveryAreasView ? 'active' : ''}`} onClick={() => openOperationalView('delivery')}><span className="operation-icon" aria-hidden="true"><Icon name="pin" /></span><span className="operation-label">Áreas de entrega</span></button>
+            <button type="button" className={`sidebar-operation-item printer-nav ${printerView ? 'active' : ''}`} onClick={() => openOperationalView('printer')}><span className="operation-icon" aria-hidden="true"><Icon name="printer" /></span><span className="operation-label">Impressora</span></button>
+          </div>
+        </nav>
+        <section id="sidebar-ai-agents" className={`sidebar-ai-team ${aiTeamOpen ? 'is-open' : ''}`} aria-label="Equipe de inteligência artificial" aria-hidden={!aiTeamOpen}>
+          <div className="sidebar-ai-team-inner">
+            <span className="sidebar-ai-title">Suas IAs</span>
+            <div>
+            {access.agents.filter((agent) => agent.id !== 'delivery_diagnostic').map((agent) => {
+              const [name, role = 'Assistente'] = agent.name.split(/\s+—\s+/);
+              return (
+                <button type="button" tabIndex={aiTeamOpen ? 0 : -1} className={`${agent.available ? '' : 'is-locked'}${selectedAgentId === agent.id ? ' is-selected' : ''}`} key={agent.id} onClick={() => openAgent(agent.id)} title={agent.description}>
+                  <AgentAvatar id={agent.id} />
+                  <span><strong>{name}</strong><small>{role}</small></span>
+                  <i className={agent.available ? 'is-online' : ''} aria-label={agent.available ? 'Disponível' : 'Indisponível'} />
+                </button>
+              );
+            })}
+            </div>
+          </div>
+        </section>
+        <div className={`account-menu ${accountOpen ? 'is-open' : ''}`}>
+          {accountOpen && (
+            <div className="account-popover" role="dialog" aria-label="Opções da conta">
+              <header>
+                <ProfileAvatar src={data.user.avatarUrl} initials={initials} large />
+                <div><strong>{data.user.name}</strong><small>{data.user.email}</small></div>
+              </header>
+              <div className="account-actions">
+                <button type="button" onClick={editFromAccount}><span aria-hidden="true"><Icon name="gear" /></span> Editar delivery</button>
+                <button type="button" onClick={leaveAccount}><span aria-hidden="true"><Icon name="logout" /></span> Sair</button>
+              </div>
+              <button type="button" className="account-switch" onClick={leaveAccount}><span aria-hidden="true"><Icon name="plus" /></span> Entrar com outra conta</button>
+            </div>
+          )}
+          <button
+            type="button"
+            className="account-trigger"
+            aria-expanded={accountOpen}
+            aria-haspopup="dialog"
+            onClick={onToggleAccount}
+          >
+            <ProfileAvatar src={data.user.avatarUrl} initials={initials} />
+            <span className="account-identity"><strong>{data.user.name}</strong><small>{data.user.email}</small></span>
+            <span className="account-chevron" aria-hidden="true"><Icon name="chevronUp" /></span>
+          </button>
+        </div>
+      </aside>
+  );
+}

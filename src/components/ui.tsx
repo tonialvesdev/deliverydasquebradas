@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
+import { ThemeToggle } from './ThemeToggle';
 
 export const Logo = () => (
   <div className="logo">
@@ -7,12 +8,16 @@ export const Logo = () => (
   </div>
 );
 
-export function WindowChrome({ title = 'MaisPedido AI', context }: { title?: string; context?: string }) {
+export function WindowChrome({ title = 'MaisPedido AI', context, themeToggle = false, children }: { title?: string; context?: string; themeToggle?: boolean; children?: ReactNode }) {
   return (
-    <div className="window-chrome" aria-hidden="true">
-      <div className="window-lights"><i /><i /><i /></div>
-      <div className="window-title"><span className="window-app-dot" />{title}<b>/</b>{context || 'Início'}</div>
-      <span className="window-status">Sistema online</span>
+    <div className="window-chrome">
+      <div className="window-lights" aria-hidden="true"><i /><i /><i /></div>
+      <div className="window-title" aria-hidden="true"><span className="window-app-dot" />{title}<b>/</b>{context || 'Início'}</div>
+      <div className="window-end">
+        <span className="window-status" aria-hidden="true">Sistema online</span>
+        {themeToggle && <ThemeToggle />}
+        {children}
+      </div>
     </div>
   );
 }

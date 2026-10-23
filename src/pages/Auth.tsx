@@ -4,6 +4,7 @@ import { Button, Field, Logo, WindowChrome } from '../components/ui';
 import { api } from '../services/api/client';
 import { useAppSession } from '../context/session';
 import { clearSessionExpired, wasSessionExpired } from '../services/session/store';
+import { Icon } from '../components/Icon';
 
 const REMEMBERED_LOGIN_KEY = 'maispedido.remembered-login';
 
@@ -77,7 +78,7 @@ function AuthProductPreview() {
         <div className="demo-screen" key={scene}>
           {scene === 'funnel' && (
             <div className="demo-funnel">
-              <header><strong>Funil · Pré-venda</strong><span>⌕ Buscar lead</span></header>
+              <header><strong>Funil · Pré-venda</strong><span><Icon name="search" /> Buscar lead</span></header>
               <main>
                 {[['Entrada', '13'], ['Contato iniciado', '6'], ['Agendado', '6']].map(([label, count]) => (
                   <section key={label}>

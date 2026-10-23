@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import type { Business, User } from '../../src/types';
-import { mutateCollection, readCollection, writeCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollection, writeCollection } from '../database/repository';
 import { createSession } from '../auth/session';
 import { hashPassword, passwordNeedsUpgrade, verifyPassword } from '../auth/password';
 import { wrap } from '../utils/asyncHandler';

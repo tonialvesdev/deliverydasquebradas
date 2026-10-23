@@ -58,8 +58,12 @@ export function AnimatedNumber({ value, start = 0, duration = DURATION }: { valu
 /**
  * Marca os filhos diretos com `.is-visible` quando entram na viewport.
  * Se o navegador não tiver IntersectionObserver, tudo aparece imediatamente.
+ *
+ * O gatilho é o topo do bloco passar da parte de baixo da tela (e não uma
+ * porcentagem do bloco visível): numa seção mais alta que várias telas — comum
+ * no celular — a porcentagem nunca seria alcançada e o conteúdo ficaria invisível.
  */
-export function useReveal<T extends HTMLElement>(selector = ':scope > *', threshold = 0.16) {
+export function useReveal<T extends HTMLElement>(selector = ':scope > *') {
   const ref = useRef<T | null>(null);
 
   useEffect(() => {
@@ -86,12 +90,14 @@ export function useReveal<T extends HTMLElement>(selector = ':scope > *', thresh
           }
         });
       },
-      { threshold, rootMargin: '0px 0px -8% 0px' }
+      { threshold: 0, rootMargin: '0px 0px -12% 0px' }
     );
 
     targets.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [selector, threshold]);
+    // Imprimir ou salvar a página mostra tudo, mesmo o que ainda não passou pela tela.
+    window.addEventListener('beforeprint', showAll);
+    return () => { observer.disconnect(); window.removeEventListener('beforeprint', showAll); };
+  }, [selector]);
 
   return ref;
 }

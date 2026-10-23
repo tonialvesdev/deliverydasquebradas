@@ -4,12 +4,12 @@ import { getRecommendations } from '../../src/agents/diagnostic/recommendations'
 import { analyzeOrders } from '../../src/agents/diagnostic/orders';
 import { checkBusinessCoherence } from '../../src/agents/diagnostic/coherence';
 import type { Business, Customer, Diagnostic, Order, Product } from '../../src/types';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollectionBy } from '../database/repository';
 
 export async function runDiagnostic(business: Business): Promise<Diagnostic> {
-  const products = (await readCollection<Product>('products')).filter((item) => item.businessId === business.id);
-  const customers = (await readCollection<Customer>('customers')).filter((item) => item.businessId === business.id);
-  const orders = (await readCollection<Order>('orders')).filter((item) => item.businessId === business.id);
+  const products = await readCollectionBy<Product>('products', 'businessId', business.id);
+  const customers = await readCollectionBy<Customer>('customers', 'businessId', business.id);
+  const orders = await readCollectionBy<Order>('orders', 'businessId', business.id);
 
   const categories = calculateCategories(business, products, customers);
   // Padrões dos pedidos reais: dia forte, dia fraco, horário de pico e canais.

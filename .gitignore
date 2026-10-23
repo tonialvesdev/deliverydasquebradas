@@ -6,6 +6,11 @@ release-desktop-v2/
 .env
 .session-secret
 data/*.local.json
+# Banco de dados e cópias de segurança (os data/*.json versionados servem de dados iniciais)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/
 .cursor/
 
 # Launcher: artefatos gerados pelo build.ps1
@@ -13,3 +18,9 @@ launcher/MaisPedido AI.exe
 launcher/WebView2Loader.dll
 launcher/Microsoft.Web.WebView2.*.dll
 launcher/deps/
+launcher/*_MaisPedido AI.exe
+launcher/window-*.png
+
+# Logs e caches gerados ao rodar ou compilar
+.runtime-logs/
+*.tsbuildinfo

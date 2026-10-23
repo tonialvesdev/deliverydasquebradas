@@ -1,5 +1,5 @@
 import type { AccessSummary, AgentAccess, AgentId, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollectionBy } from '../database/repository';
 
 type AgentDefinition = Pick<AgentAccess, 'id' | 'name' | 'description'> & { traffic: boolean; crm: boolean; free?: boolean; future?: boolean };
 
@@ -41,13 +41,13 @@ export const currentPeriod = (date = new Date()) => {
 };
 
 export async function getAccessSummary(user: User): Promise<AccessSummary> {
-  const subscriptions = (await readCollection<Subscription>('subscriptions')).filter((item) => item.userId === user.id);
+  const subscriptions = await readCollectionBy<Subscription>('subscriptions', 'userId', user.id);
   const trafficSubscription = latestPlan(subscriptions, 'traffic_management');
   const crmSubscription = latestPlan(subscriptions, 'crm_ai');
   const trafficActive = activeStatus(trafficSubscription);
   const crmActive = activeStatus(crmSubscription);
   const period = currentPeriod();
-  const usage = (await readCollection<AgentUsage>('agent-usage')).filter((item) => item.userId === user.id && item.periodStart === period.start);
+  const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', user.id)).filter((item) => item.periodStart === period.start);
 
   const agents = AGENTS.map((agent): AgentAccess => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;

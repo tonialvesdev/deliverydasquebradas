@@ -11,7 +11,7 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  target: 'node20',
+  target: 'node22',
   sourcemap: false,
   minify: false,
   define: { 'process.env.NODE_ENV': '"production"' }

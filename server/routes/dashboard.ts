@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { Business, Diagnostic, User } from '../../src/types';
-import { readCollection } from '../database/jsonRepository';
+import { readCollection } from '../database/repository';
 import { runDiagnostic } from '../services/diagnosticService';
 import { getAccessSummary } from '../services/access';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';

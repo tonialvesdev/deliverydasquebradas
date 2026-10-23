@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { Business, Order, User } from '../../src/types';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { runDiagnostic } from '../services/diagnosticService';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { validateBusinessUpdate } from '../validation/business';
@@ -28,7 +28,7 @@ router.get(
 
     const business = (await readCollection<Business>('businesses')).find((item) => item.id === req.params.id && item.userId === req.userId);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-    const orders = (await readCollection<Order>('orders')).filter((order) => order.businessId === business.id);
+    const orders = await readCollectionBy<Order>('orders', 'businessId', business.id);
     res.json(getSalesPeriodSummary(orders, from, to));
   })
 );

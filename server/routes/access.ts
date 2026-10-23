@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { AgentId, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
 import { randomUUID } from 'node:crypto';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { getAccessSummary, planDetails } from '../services/access';
 import { wrap } from '../utils/asyncHandler';

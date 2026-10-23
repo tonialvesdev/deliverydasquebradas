@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import type { WhatsAppStatus } from '../../src/types';
-import { mutateCollection, readCollection } from '../database/jsonRepository';
+import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 
 type MetaConfig = {
   appId: string;
@@ -66,7 +66,7 @@ export function getEmbeddedSignupConfig() {
 }
 
 export async function getConnectionForBusiness(businessId: string) {
-  return (await readCollection<WhatsAppConnection>('whatsapp-connections')).find((item) => item.businessId === businessId) || null;
+  return (await readCollectionBy<WhatsAppConnection>('whatsapp-connections', 'businessId', businessId))[0] || null;
 }
 
 export async function findConnectionByPhoneNumberId(phoneNumberId: string) {

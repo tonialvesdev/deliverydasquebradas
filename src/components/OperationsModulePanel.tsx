@@ -2,6 +2,10 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type
 import type { Business, StorefrontSettings } from '../types';
 import { loadMenuCatalog, saveMenuCatalog, type MenuCatalogProduct } from '../services/menuCatalog';
 import { api } from '../services/api/client';
+import { squareImage } from '../utils/image';
+import { ProductArt } from './ProductArt';
+import { CategoryIcon } from './pdv/CategoryIcon';
+import { Icon } from './Icon';
 
 export type OperationsModule =
   | 'scheduled'
@@ -76,22 +80,17 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   const handleImage = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setMessage('Selecione um arquivo de imagem.');
-      event.target.value = '';
-      return;
-    }
-    if (file.size > 1_500_000) {
-      setMessage('A foto deve ter no máximo 1,5 MB.');
-      event.target.value = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setDraft((current) => ({ ...current, image: String(reader.result ?? '') }));
-      setMessage('');
-    };
-    reader.readAsDataURL(file);
+    // A foto é recortada e reduzida aqui: uma foto de celular de vários MB vira ~100 KB,
+    // que cabe no banco e abre rápido no cardápio do cliente.
+    squareImage(file, { size: 640 })
+      .then((image) => {
+        setDraft((current) => ({ ...current, image }));
+        setMessage('');
+      })
+      .catch((error) => {
+        setMessage(error instanceof Error ? error.message : 'Não foi possível usar essa foto.');
+        event.target.value = '';
+      });
   };
 
   const openNewProduct = () => {
@@ -167,7 +166,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
           <h1>Gestor de cardápio</h1>
           <span>Cadastre produtos, fotos, preços e disponibilidade em um só lugar.</span>
         </div>
-        <button className="menu-add-button" type="button" onClick={openNewProduct}>＋ Adicionar item</button>
+        <button className="menu-add-button" type="button" onClick={openNewProduct}><Icon name="plus" /> Adicionar item</button>
       </header>
 
       <div className="operations-metrics menu-catalog-metrics">
@@ -189,7 +188,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
           <nav className="menu-category-filter" aria-label="Filtrar itens por categoria">
             {categoryFilters.map((category) => {
               const count = category === 'Todas' ? products.length : products.filter((product) => product.category === category).length;
-              return <button type="button" className={selectedCategory === category ? 'active' : ''} aria-pressed={selectedCategory === category} key={category} onClick={() => setSelectedCategory(category)}><span aria-hidden="true">{category === 'Todas' ? '≡' : category.slice(0, 2).toUpperCase()}</span><strong>{category}</strong><small>{count} {count === 1 ? 'item' : 'itens'}</small></button>;
+              return <button type="button" className={selectedCategory === category ? 'active' : ''} aria-pressed={selectedCategory === category} key={category} onClick={() => setSelectedCategory(category)}><span aria-hidden="true" className="menu-category-icon"><CategoryIcon category={category === 'Todas' ? 'Todos' : category} /></span><strong>{category}</strong><small>{count} {count === 1 ? 'item' : 'itens'}</small></button>;
             })}
           </nav>
           <div className="menu-items-heading"><div><h3>{selectedCategory === 'Todas' ? 'Todos os itens' : selectedCategory}</h3><span>Use o controle para pausar ou publicar um produto.</span></div><b>{visibleProducts.length}</b></div>
@@ -197,14 +196,14 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
             {visibleProducts.map((product) => (
               <article className="menu-product-card" key={product.id}>
                 <div className={`menu-product-photo${product.image ? ' has-image' : ''}`}>
-                  {product.image ? <img src={product.image} alt={`Foto de ${product.name}`} /> : <span aria-hidden="true">{product.name.slice(0, 2).toUpperCase()}</span>}
+                  {product.image ? <img src={product.image} alt={`Foto de ${product.name}`} /> : <ProductArt category={product.category} name={product.name} />}
                 </div>
                 <div className="menu-product-copy"><small>{product.category}</small><strong>{product.name}</strong><p>{product.description || 'Sem descrição cadastrada'}</p><b>{money(product.price)}</b></div>
                 <div className="menu-product-actions">
                   <button className={`menu-product-status${product.available ? ' is-available' : ''}`} type="button" onClick={() => toggleAvailability(product.id)} aria-pressed={product.available}>
                     <i />{product.available ? 'Disponível' : 'Indisponível'}
                   </button>
-                  <button className="menu-product-edit" type="button" onClick={() => openProductEditor(product)} aria-label={`Editar ${product.name}`}><span aria-hidden="true">✎</span> Editar</button>
+                  <button className="menu-product-edit" type="button" onClick={() => openProductEditor(product)} aria-label={`Editar ${product.name}`}><span aria-hidden="true"><Icon name="pencil" /></span> Editar</button>
                 </div>
               </article>
             ))}
@@ -217,7 +216,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
             <header><div><span>{editingProductId ? 'Produto existente' : 'Novo produto'}</span><h2>{editingProductId ? 'Editar produto' : 'Adicionar item'}</h2></div><button type="button" aria-label="Fechar formulário" onClick={closeProductForm}>×</button></header>
             <form onSubmit={addProduct}>
               <div className={`menu-photo-upload${draft.image ? ' has-image' : ''}`} onClick={() => fileInputRef.current?.click()}>
-                {draft.image ? <img src={draft.image} alt="Pré-visualização do produto" /> : <div><b aria-hidden="true">▧</b><strong>Adicionar foto</strong><span>JPG, PNG ou WebP · até 1,5 MB</span></div>}
+                {draft.image ? <img src={draft.image} alt="Pré-visualização do produto" /> : <div><b aria-hidden="true"><Icon name="camera" /></b><strong>Adicionar foto</strong><span>JPG, PNG ou WebP · até 10 MB</span></div>}
                 <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
                 {draft.image && <button type="button" onClick={(event) => { event.stopPropagation(); setDraft((current) => ({ ...current, image: '' })); if (fileInputRef.current) fileInputRef.current.value = ''; }}>Trocar foto</button>}
               </div>
