@@ -1077,19 +1077,156 @@ namespace MaisPedidoLauncher
                 "(function(){var avisar=function(){try{window.chrome.webview.postMessage('tema:'+(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'))}catch(e){}};" +
                 "var iniciar=function(){avisar();new MutationObserver(avisar).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});};" +
                 "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();})();");
-            navegador.CoreWebView2.WebMessageReceived += (s, e) =>
+            // Impressão direta: a página ganha window.maispedidoDesktop (a mesma ponte do app
+            // Electron) para listar as impressoras do Windows e imprimir a comanda sem a janela de impressão.
+            await navegador.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(ScriptPonteImpressao);
+            navegador.CoreWebView2.WebMessageReceived += async (s, e) =>
             {
                 string mensagem;
                 try { mensagem = e.TryGetWebMessageAsString(); } catch { return; }
-                if (mensagem != "tema:dark" && mensagem != "tema:light") return;
-                barra.Escuro = mensagem == "tema:dark";
-                AtualizarMoldura();
+                if (mensagem == "tema:dark" || mensagem == "tema:light")
+                {
+                    barra.Escuro = mensagem == "tema:dark";
+                    AtualizarMoldura();
+                    return;
+                }
+                if (mensagem.StartsWith("{") && OrigemLocal(e.Source)) await ResponderImpressaoAsync(mensagem);
             };
             navegador.CoreWebView2.NewWindowRequested += (s, e) =>
             {
                 e.Handled = true;
                 try { Process.Start(e.Uri); } catch { }
             };
+        }
+
+        /// <summary>
+        /// Ponte de impressão para a página. Cada pedido leva um id; a resposta volta pelo
+        /// canal de mensagens do WebView2. Sem resposta em 60 s, a página recebe um erro.
+        /// </summary>
+        private const string ScriptPonteImpressao =
+            "(function(){if(window.maispedidoDesktop||!window.chrome||!window.chrome.webview)return;var pendentes={},seq=0;" +
+            "function pedir(tipo,dados,falha){return new Promise(function(resolver){var id=String(++seq);pendentes[id]=resolver;" +
+            "var pedido={canal:'maispedido',tipo:tipo,id:id};for(var k in dados)pedido[k]=dados[k];window.chrome.webview.postMessage(JSON.stringify(pedido));" +
+            "setTimeout(function(){if(pendentes[id]){delete pendentes[id];resolver(falha);}},60000);});}" +
+            "window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(!d||d.canal!=='maispedido'||!pendentes[d.id])return;var r=pendentes[d.id];delete pendentes[d.id];r(d.resultado);});" +
+            "window.maispedidoDesktop={avisarTema:function(){}," +
+            "listarImpressoras:function(){return pedir('listar',{},[]);}," +
+            "imprimir:function(html,impressora){return pedir('imprimir',{html:String(html),deviceName:impressora?String(impressora):''},{ok:false,message:'O aplicativo não respondeu à impressão.'});}};})();";
+
+        private WebView2 navegadorImpressao;
+        private readonly System.Threading.SemaphoreSlim filaImpressao = new System.Threading.SemaphoreSlim(1, 1);
+
+        /// <summary>Só a página do próprio sistema (servidor local) pode pedir impressão.</summary>
+        private static bool OrigemLocal(string endereco)
+        {
+            Uri uri;
+            return Uri.TryCreate(endereco, UriKind.Absolute, out uri) && (uri.Host == "127.0.0.1" || uri.Host == "localhost");
+        }
+
+        private async Task ResponderImpressaoAsync(string json)
+        {
+            var serializador = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            Dictionary<string, object> pedido;
+            try { pedido = serializador.Deserialize<Dictionary<string, object>>(json); } catch { return; }
+            object canal, tipo, id;
+            if (pedido == null || !pedido.TryGetValue("canal", out canal) || (canal as string) != "maispedido" || !pedido.TryGetValue("tipo", out tipo) || !pedido.TryGetValue("id", out id)) return;
+
+            object resultado;
+            if ((tipo as string) == "listar")
+            {
+                resultado = ImpressorasInstaladas();
+            }
+            else if ((tipo as string) == "imprimir")
+            {
+                object html, impressora;
+                pedido.TryGetValue("html", out html);
+                pedido.TryGetValue("deviceName", out impressora);
+                resultado = await ImprimirDiretoAsync(html as string ?? "", impressora as string ?? "");
+            }
+            else return;
+
+            if (navegador == null || navegador.CoreWebView2 == null) return;
+            navegador.CoreWebView2.PostWebMessageAsJson(serializador.Serialize(new Dictionary<string, object> { { "canal", "maispedido" }, { "id", id }, { "resultado", resultado } }));
+        }
+
+        /// <summary>Impressoras instaladas no Windows, no formato da ponte do app desktop.</summary>
+        private static List<Dictionary<string, object>> ImpressorasInstaladas()
+        {
+            var lista = new List<Dictionary<string, object>>();
+            try
+            {
+                foreach (string nome in System.Drawing.Printing.PrinterSettings.InstalledPrinters)
+                    lista.Add(new Dictionary<string, object> { { "name", nome }, { "displayName", nome } });
+            }
+            catch { }
+            return lista;
+        }
+
+        /// <summary>
+        /// Imprime a comanda sem a janela de impressão: o HTML vai para um WebView2 escondido
+        /// (sem scripts) e de lá direto para a impressora escolhida, ou a padrão do Windows.
+        /// Uma impressão por vez, na ordem em que chegam.
+        /// </summary>
+        private async Task<Dictionary<string, object>> ImprimirDiretoAsync(string html, string impressora)
+        {
+            if (string.IsNullOrEmpty(html) || html.Length > 2000000) return ResultadoImpressao(false, "Pedido de impressão inválido.");
+            await filaImpressao.WaitAsync();
+            try
+            {
+                if (navegadorImpressao == null)
+                {
+                    // Fora da área visível: precisa estar na janela para o WebView2 montar a página.
+                    navegadorImpressao = new WebView2 { Size = new Size(480, 900), Location = new Point(-6000, -6000), TabStop = false };
+                    Controls.Add(navegadorImpressao);
+                    navegadorImpressao.SendToBack();
+                    await navegadorImpressao.EnsureCoreWebView2Async(navegador.CoreWebView2.Environment);
+                    navegadorImpressao.CoreWebView2.Settings.IsScriptEnabled = false;
+                    navegadorImpressao.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+                }
+
+                var carregou = new TaskCompletionSource<bool>();
+                EventHandler<CoreWebView2NavigationCompletedEventArgs> aoCarregar = (s, e) => carregou.TrySetResult(e.IsSuccess);
+                navegadorImpressao.CoreWebView2.NavigationCompleted += aoCarregar;
+                try
+                {
+                    navegadorImpressao.CoreWebView2.NavigateToString(html);
+                    var terminou = await Task.WhenAny(carregou.Task, Task.Delay(15000));
+                    if (terminou != carregou.Task || !carregou.Task.Result) return ResultadoImpressao(false, "Não foi possível preparar a comanda para impressão.");
+                }
+                finally
+                {
+                    navegadorImpressao.CoreWebView2.NavigationCompleted -= aoCarregar;
+                }
+
+                var configuracao = navegadorImpressao.CoreWebView2.Environment.CreatePrintSettings();
+                if (!string.IsNullOrEmpty(impressora)) configuracao.PrinterName = impressora;
+                configuracao.ShouldPrintBackgrounds = true;
+                configuracao.ShouldPrintHeaderAndFooter = false;
+                configuracao.MarginTop = 0;
+                configuracao.MarginBottom = 0;
+                configuracao.MarginLeft = 0;
+                configuracao.MarginRight = 0;
+
+                var situacao = await navegadorImpressao.CoreWebView2.PrintAsync(configuracao);
+                if (situacao == CoreWebView2PrintStatus.Succeeded) return ResultadoImpressao(true, null);
+                if (situacao == CoreWebView2PrintStatus.PrinterUnavailable) return ResultadoImpressao(false, "Impressora não encontrada ou desligada. Confira a impressora escolhida na tela Impressora.");
+                return ResultadoImpressao(false, "A impressora não imprimiu. Confira se ela está ligada e com papel.");
+            }
+            catch (Exception erro)
+            {
+                return ResultadoImpressao(false, "Não foi possível imprimir: " + erro.Message);
+            }
+            finally
+            {
+                filaImpressao.Release();
+            }
+        }
+
+        private static Dictionary<string, object> ResultadoImpressao(bool ok, string mensagem)
+        {
+            var resultado = new Dictionary<string, object> { { "ok", ok } };
+            if (mensagem != null) resultado["message"] = mensagem;
+            return resultado;
         }
 
         /// <summary>Abre sempre o login web com uma sessão limpa.</summary>

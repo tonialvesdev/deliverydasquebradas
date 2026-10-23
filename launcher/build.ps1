@@ -58,7 +58,9 @@ $referencias = @(
     'System.Core.dll',
     'System.Drawing.dll',
     'System.Windows.Forms.dll',
-    'System.Net.Http.dll'
+    'System.Net.Http.dll',
+    # JavaScriptSerializer: mensagens de impressão trocadas com a página.
+    'System.Web.Extensions.dll'
 ) | ForEach-Object { "/reference:$_" }
 
 $argumentos = @(
