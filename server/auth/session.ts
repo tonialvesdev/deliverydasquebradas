@@ -69,12 +69,19 @@ const encode = (value: string) => Buffer.from(value, 'utf8').toString('base64url
 const decode = (value: string) => Buffer.from(value, 'base64url').toString('utf8');
 
 export function createSession(userId: string) {
-  const payload = encode(JSON.stringify({ sub: userId, exp: Math.floor(Date.now() / 1000) + ttlSeconds() }));
+  const now = Date.now();
+  // `iat` (em milissegundos): quando a sessão começou, para derrubá-la se a senha for trocada depois.
+  const payload = encode(JSON.stringify({ sub: userId, iat: now, exp: Math.floor(now / 1000) + ttlSeconds() }));
   return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
 }
 
 /** Devolve o id do usuário, ou null se o token for inválido, adulterado ou expirado. */
 export function getSessionUserId(token: string | undefined): string | null {
+  return getSession(token)?.userId ?? null;
+}
+
+/** Usuário e início da sessão em milissegundos. */
+export function getSession(token: string | undefined): { userId: string; issuedAt: number } | null {
   if (!token) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -87,10 +94,11 @@ export function getSessionUserId(token: string | undefined): string | null {
   if (expected.length !== received.length || !timingSafeEqual(expected, received)) return null;
 
   try {
-    const data = JSON.parse(decode(payload)) as { sub?: unknown; exp?: unknown };
+    const data = JSON.parse(decode(payload)) as { sub?: unknown; exp?: unknown; iat?: unknown };
     if (typeof data.sub !== 'string' || !data.sub) return null;
     if (typeof data.exp !== 'number' || data.exp * 1000 < Date.now()) return null;
-    return data.sub;
+    // Sessões criadas antes do `iat` não têm o campo e contam como antigas (0).
+    return { userId: data.sub, issuedAt: typeof data.iat === 'number' ? data.iat : 0 };
   } catch {
     return null;
   }

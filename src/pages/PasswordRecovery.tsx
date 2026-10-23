@@ -1,0 +1,85 @@
+import { FormEvent, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Button, Field, Logo } from '../components/ui';
+import { contatoSuporte } from '../config/empresa';
+import { api } from '../services/api/client';
+
+/** "Esqueci minha senha": envia o link por e-mail (ou orienta a falar com o suporte). */
+export function ForgotPassword() {
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{ emailSent: boolean; message: string } | null>(null);
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get('email') ?? '');
+    setLoading(true); setError('');
+    try { setResult(await api.forgotPassword(email)); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível enviar o link.'); }
+    finally { setLoading(false); }
+  }
+
+  return (
+    <main className="auth auth-split auth-single">
+      <section className="auth-side">
+        <Link className="auth-home" to="/"><Logo /></Link>
+        <form className="auth-box" onSubmit={submit}>
+          <p className="eyebrow">Recuperar acesso</p>
+          <h1>Esqueceu a senha?</h1>
+          {result ? (
+            <>
+              <p className={result.emailSent ? 'notice' : 'notice is-warning'} role="status">{result.message}</p>
+              {!result.emailSent && <p className="auth-help">Fale com {contatoSuporte()} e peça o link de redefinição.</p>}
+            </>
+          ) : (
+            <>
+              <p className="auth-help">Informe o e-mail da sua conta. Enviaremos um link para você criar uma senha nova.</p>
+              <Field label="Email" name="email" type="email" autoComplete="email" required placeholder="voce@negocio.com" />
+              {error && <p className="error" role="alert">{error}</p>}
+              <Button type="submit" disabled={loading}>{loading ? 'Enviando…' : 'Enviar link'}</Button>
+            </>
+          )}
+          <p className="auth-switch"><Link to="/login">Voltar para o login</Link></p>
+        </form>
+      </section>
+    </main>
+  );
+}
+
+/** Página aberta pelo link: cria a senha nova. */
+export function ResetPassword() {
+  const { token = '' } = useParams();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get('password') ?? '');
+    if (password !== String(data.get('confirm') ?? '')) return setError('As duas senhas não são iguais.');
+    setLoading(true); setError('');
+    try {
+      const { message } = await api.resetPassword(token, password);
+      navigate('/login', { replace: true, state: { notice: message } });
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível alterar a senha.'); }
+    finally { setLoading(false); }
+  }
+
+  return (
+    <main className="auth auth-split auth-single">
+      <section className="auth-side">
+        <Link className="auth-home" to="/"><Logo /></Link>
+        <form className="auth-box" onSubmit={submit}>
+          <p className="eyebrow">Recuperar acesso</p>
+          <h1>Crie uma senha nova.</h1>
+          <Field label="Senha nova" name="password" type="password" autoComplete="new-password" required minLength={6} placeholder="Mínimo 6 caracteres" />
+          <Field label="Repita a senha nova" name="confirm" type="password" autoComplete="new-password" required minLength={6} />
+          {error && <p className="error" role="alert">{error}</p>}
+          <Button type="submit" disabled={loading}>{loading ? 'Salvando…' : 'Salvar senha nova'}</Button>
+          <p className="auth-switch"><Link to="/esqueci-senha">Pedir outro link</Link></p>
+        </form>
+      </section>
+    </main>
+  );
+}

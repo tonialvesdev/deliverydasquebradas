@@ -62,7 +62,7 @@ O ambiente local cria uma conta de demonstração no primeiro início:
 | E-mail | `demo@maispedido.ai` |
 | Senha | `maispedido2026` |
 
-As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta.
+As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta. Com `NODE_ENV=production` a conta **não** é criada (a senha está no repositório), exceto no app desktop ou com `HABILITAR_DEMO=1`.
 
 ## Scripts
 
@@ -151,8 +151,14 @@ Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da past
   - escolher uma **pasta extra** (ex.: uma pasta do OneDrive ou do Google Drive), que recebe uma cópia a cada nova cópia: é o jeito de ter backup fora do computador sem pagar servidor;
   - **restaurar** uma cópia guardada ou um arquivo `.db` enviado. O arquivo é conferido antes (precisa ser uma cópia íntegra do MaisPedido), a troca é feita numa única transação e os dados de antes ficam em `backups/antes-de-restaurar-…`, para desfazer.
 
-  Copiar e restaurar funcionam só no computador onde o sistema está instalado: pedidos vindos da rede local, do proxy do Vite ou de um túnel (Cloudflare) recebem 403.
+  Copiar e restaurar mexem nos dados de todas as lojas: funcionam no computador onde o sistema está instalado (app desktop) ou para administradores (`ADMIN_EMAILS`). Pedidos vindos da rede local, do proxy do Vite ou de um túnel (Cloudflare) de quem não é administrador recebem 403.
 - **Escala:** o SQLite atende bem uma loja ou um conjunto pequeno de lojas num mesmo computador. Para várias instâncias do servidor em máquinas diferentes, migre para um banco de rede.
+
+- **Contas e acesso:** senhas com scrypt; limite de tentativas no login, no cadastro e na recuperação de senha; "Esqueci minha senha" por e-mail (Resend, opcional) ou por link gerado pelo administrador em `/admin`; trocar a senha encerra as outras sessões.
+- **Administração (`/admin`):** para os e-mails de `ADMIN_EMAILS`: lista de clientes, ativação e renovação manual de planos com data de vencimento e links de redefinição de senha.
+- **Termos e privacidade:** `/termos` e `/privacidade`, com os dados da empresa vindos das variáveis `VITE_EMPRESA_*` e `VITE_SUPORTE_*`.
+
+Para colocar no ar, siga [docs/PUBLICAR-NO-SERVIDOR.md](docs/PUBLICAR-NO-SERVIDOR.md). Para o cliente começar a usar, envie [docs/GUIA-DO-CLIENTE.md](docs/GUIA-DO-CLIENTE.md).
 
 ## Pedidos em tempo real
 

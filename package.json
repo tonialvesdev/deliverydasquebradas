@@ -17,7 +17,9 @@
     "start": "tsx server/index.ts",
     "test": "vitest run",
     "desktop:prepare": "node scripts/build-desktop.mjs",
-    "desktop:package": "node scripts/package-desktop.mjs"
+    "desktop:package": "node scripts/package-desktop.mjs",
+    "build:server": "node scripts/build-server.mjs",
+    "start:prod": "node dist-server/index.cjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

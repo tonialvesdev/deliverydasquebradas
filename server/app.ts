@@ -21,6 +21,7 @@ import couponRoutes from './routes/coupons';
 import courierRoutes from './routes/couriers';
 import { runDailyBackup } from './services/backups';
 import { ensureDemoAccount } from './services/demoAccount';
+import { ensureAdmins } from './services/admins';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
 let dailyBackupTimer: NodeJS.Timeout | undefined;
@@ -37,6 +38,7 @@ function dailyBackup() {
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
 export async function initializeApplication() {
   await ensureDemoAccount();
+  await ensureAdmins();
   dailyBackup();
   // O PDV costuma ficar aberto dias seguidos: confere de hora em hora se o dia virou.
   dailyBackupTimer ??= setInterval(dailyBackup, DAILY_BACKUP_CHECK_MS);
@@ -46,7 +48,22 @@ export async function initializeApplication() {
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.use(cors());
+  // Atrás de um proxy (Nginx, Cloudflare, Render…), o IP real vem no X-Forwarded-For.
+  // Sem isto, todos os visitantes pareceriam o mesmo IP e o limite de tentativas valeria para todos juntos.
+  const trustProxy = process.env.TRUST_PROXY?.trim();
+  if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === 'true' ? true : trustProxy);
+  // Com PUBLIC_APP_URL (ou CORS_ORIGINS) definido, só o próprio sistema chama a API pelo navegador.
+  const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || '').split(',').map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean);
+  app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
+  app.use((_req, res, next) => {
+    // Cabeçalhos básicos de segurança: o navegador não "adivinha" tipos de arquivo,
+    // o sistema não pode ser embutido em sites de terceiros e o endereço completo não vaza em links.
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
   app.use('/api/whatsapp/webhook', whatsappWebhookRoutes);
   app.use('/api/meta/webhook', metaWebhookRoutes);
   // Fotos do catálogo são enviadas em data URL; somente esta rota autenticada
@@ -68,7 +85,8 @@ export function createApp() {
   app.use('/api/coupons', couponRoutes);
   app.use('/api/couriers', courierRoutes);
 
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim();
+  // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
+  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
   if (webDirectory && existsSync(webIndex)) {
     app.use(express.static(webDirectory, { index: false, maxAge: '1d' }));

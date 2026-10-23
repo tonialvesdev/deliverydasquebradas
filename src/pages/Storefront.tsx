@@ -182,6 +182,7 @@ export function Storefront() {
       </section>}
       <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.id}><span>{item.quantity}× {item.name}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong></section>
       {error && <p className="storefront-error" role="alert">{error}</p>}
+      <p className="storefront-privacy">Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este pedido. <Link to="/privacidade" target="_blank">Política de privacidade</Link></p>
       <button className="storefront-finish" disabled={submitting || !store.settings.acceptingOrders || !deliveryReady}>{submitting ? 'Enviando pedido…' : deliveryReady ? `Fazer pedido · ${money(orderTotal)}` : quote.status === 'loading' ? 'Calculando a entrega…' : quote.status === 'error' ? 'Entrega indisponível para este endereço' : 'Informe o endereço para continuar'}</button>
     </form>}
 

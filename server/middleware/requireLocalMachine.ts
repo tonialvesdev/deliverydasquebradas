@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { Request } from 'express';
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
@@ -15,12 +15,4 @@ export function isLocalMachineRequest(req: Request) {
     if (header !== 'x-forwarded-for') return false;
     return value.split(',').every((address) => LOOPBACK.has(address.trim()));
   });
-}
-
-/** Operações sobre o banco inteiro (cópia, restauração) só valem para quem está no computador do sistema. */
-export function requireLocalMachine(req: Request, res: Response, next: NextFunction) {
-  if (!isLocalMachineRequest(req)) {
-    return res.status(403).json({ message: 'Disponível somente no computador onde o MaisPedido está instalado.' });
-  }
-  next();
 }

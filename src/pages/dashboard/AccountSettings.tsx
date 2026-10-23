@@ -4,8 +4,56 @@ import { MetaIntegrationPanel } from '../../components/MetaIntegrationPanel';
 import { squareImage } from '../../utils/image';
 import { ProfileAvatar } from './Avatars';
 import { BackupSettings } from './BackupSettings';
+import { api } from '../../services/api/client';
+import { useAppSession } from '../../context/session';
 import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
+
+/** Troca de senha de quem está logado. Ao trocar, as outras sessões abertas deixam de valer. */
+function ChangePasswordRow() {
+  const { user, signIn } = useAppSession();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const next = String(data.get('newPassword') ?? '');
+    if (next !== String(data.get('confirm') ?? '')) return setFeedback('As duas senhas novas não são iguais.');
+    setSaving(true); setFeedback('');
+    try {
+      const result = await api.changePassword(String(data.get('currentPassword') ?? ''), next);
+      if (user) signIn({ ...user, token: result.token });
+      form.reset();
+      setOpen(false);
+      setFeedback(result.message);
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Não foi possível alterar a senha.');
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <div className={`settings-row location-row${open ? ' is-editing' : ''}`}>
+      <span>Senha</span>
+      {open ? (
+        <form className="location-editor password-editor" onSubmit={submit}>
+          <label><span>Senha atual</span><input name="currentPassword" type="password" autoComplete="current-password" required autoFocus /></label>
+          <label><span>Senha nova</span><input name="newPassword" type="password" autoComplete="new-password" minLength={6} required /></label>
+          <label><span>Repita a senha nova</span><input name="confirm" type="password" autoComplete="new-password" minLength={6} required /></label>
+          <div className="location-actions"><button type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button><button type="button" disabled={saving} onClick={() => { setOpen(false); setFeedback(''); }}>Cancelar</button></div>
+          {feedback && <small className="location-feedback" role="alert">{feedback}</small>}
+        </form>
+      ) : (
+        <>
+          <div className="settings-value"><strong>••••••••••••</strong><small>{feedback || 'Guardada com criptografia; nem o suporte consegue ver'}</small></div>
+          <button type="button" onClick={() => { setFeedback(''); setOpen(true); }}>Alterar senha</button>
+        </>
+      )}
+    </div>
+  );
+}
 
 /** Foto de perfil: quadrada, 320 px. */
 const resizeAvatar = (file: File) => squareImage(file, { size: 320, maxBytes: 5 * 1024 * 1024 });
@@ -175,7 +223,8 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
           <div className="settings-page">
             <header><h2>Segurança</h2><p>Controle como sua conta acessa o sistema.</p></header>
             <div className="settings-row"><span>Sessão atual</span><div className="settings-value"><strong>Aplicativo MaisPedido</strong><small>Sessão protegida por token autenticado</small></div><span className="settings-badge verified">Ativa</span></div>
-            <div className="settings-row"><span>Senha</span><div className="settings-value"><strong>••••••••••••</strong><small>A senha não é exibida pelo sistema</small></div><span className="settings-badge">Protegida</span></div>
+            <ChangePasswordRow />
+            {data.access.isAdmin && <div className="settings-row"><span>Administração</span><div className="settings-value"><strong>Clientes e planos</strong><small>Ative planos, veja as contas e gere links de redefinição de senha.</small></div><Link className="settings-link" to="/admin">Abrir</Link></div>}
           </div>
         )}
         {section === 'billing' && (

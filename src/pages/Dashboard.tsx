@@ -377,7 +377,7 @@ export function Dashboard() {
         ) : printerView ? (
           <PrinterPanel businessId={business.id} businessName={business.name} phone={business.whatsapp} />
         ) : operationsModule ? (
-          <OperationsModulePanel module={operationsModule} business={business} totalOrders={diagnostic.orders?.totalOrders ?? business.monthlyOrders ?? 0} onBack={() => { setOperationsModule(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
+          <OperationsModulePanel module={operationsModule} business={business} onBack={() => { setOperationsModule(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
         ) : selectedAgent ? (
           <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={() => { setSelectedAgentId(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
         ) : (

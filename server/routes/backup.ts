@@ -2,10 +2,10 @@ import { createWriteStream, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { Router, type Response } from 'express';
-import type { Business } from '../../src/types';
-import { InvalidBackupError, readCollection } from '../database/repository';
-import { requireAuth } from '../middleware/requireAuth';
-import { requireLocalMachine } from '../middleware/requireLocalMachine';
+import type { Business, User } from '../../src/types';
+import { findOne, InvalidBackupError, readCollection } from '../database/repository';
+import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
+import { isLocalMachineRequest } from '../middleware/requireLocalMachine';
 import { createManualBackup, exportBackup, listBackups, readBackupSettings, restoreFromBackup, restoreFromFile, setExtraDirectory, uploadPath, type RestoreResult } from '../services/backups';
 import { publishLiveEvent } from '../services/liveEvents';
 import { wrap } from '../utils/asyncHandler';
@@ -15,7 +15,18 @@ const router = Router();
 /** Maior arquivo aceito na restauração (o banco guarda as fotos do cardápio). */
 export const MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
 
-router.use(requireAuth, requireLocalMachine);
+/**
+ * Copiar e restaurar mexem no banco de todas as lojas: valem no computador onde o
+ * sistema está instalado (versão desktop) ou para o administrador (servidor).
+ */
+const requireBackupAccess = wrap(async (req: AuthenticatedRequest, res, next) => {
+  if (isLocalMachineRequest(req)) return next();
+  const user = await findOne<User & { id: string }>('users', req.userId!);
+  if (user?.role === 'admin') return next();
+  res.status(403).json({ message: 'Disponível só no computador onde o MaisPedido está instalado ou para o administrador do sistema.' });
+});
+
+router.use(requireAuth, requireBackupAccess);
 
 function refuse(res: Response, error: unknown) {
   if (error instanceof InvalidBackupError) {

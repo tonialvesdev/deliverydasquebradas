@@ -5,7 +5,7 @@ export type SubscriptionPlanId = 'traffic_management' | 'crm_ai';
 export type SubscriptionStatus = 'pending' | 'active' | 'past_due' | 'cancelled' | 'expired';
 export type AgentId = 'delivery_diagnostic' | 'leo' | 'bia' | 'nina' | 'max' | 'lia' | 'dante' | 'bruno';
 
-export interface User { id: string; name: string; email: string; password?: string; businessId: string; createdAt: string; role?: UserRole; avatarUrl?: string; }
+export interface User { id: string; name: string; email: string; password?: string; businessId: string; createdAt: string; role?: UserRole; avatarUrl?: string; /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string; }
 export interface SessionUser extends User { token: string; }
 export interface Subscription {
   id: string;

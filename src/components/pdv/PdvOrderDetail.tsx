@@ -25,7 +25,7 @@ export function PdvOrderDetail({ order: selectedOrder, prepTimes, businessId, bu
     return <section className="pdv-panel pdv-order-detail">
       <header className="pdv-detail-topbar">
         <div className="pdv-detail-identity"><button type="button" className="pdv-back" onClick={() => onBack()} aria-label="Voltar ao painel">‹</button><div><span>Pedido</span><strong>#{selectedOrder.id}</strong></div><b className={`stage-${selectedOrder.stage}`}>{stage.shortLabel}</b></div>
-        <div className="pdv-detail-actions"><time>{selectedOrder.time}</time><button type="button" onClick={() => printOrderReceipt(selectedOrder, businessId, businessName)} aria-label="Imprimir comanda térmica">Imprimir</button><button type="button" onClick={() => onEdit(selectedOrder)}>Editar</button>{stage.action && <button type="button" className="primary" onClick={() => { onAdvance(selectedOrder.id, selectedOrder.stage); onBack(); }}>{stage.action} <span>›</span></button>}</div>
+        <div className="pdv-detail-actions"><time>{selectedOrder.time}</time><button type="button" onClick={() => void printOrderReceipt(selectedOrder, businessId, businessName).then((problem) => { if (problem) window.alert(problem); })} aria-label="Imprimir comanda térmica">Imprimir</button><button type="button" onClick={() => onEdit(selectedOrder)}>Editar</button>{stage.action && <button type="button" className="primary" onClick={() => { onAdvance(selectedOrder.id, selectedOrder.stage); onBack(); }}>{stage.action} <span>›</span></button>}</div>
       </header>
       <div className={`pdv-detail-deadline stage-${selectedOrder.stage}`}><i aria-hidden="true" />{stageMessage}</div>
       <div className="pdv-detail-workspace">

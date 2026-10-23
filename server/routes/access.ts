@@ -5,6 +5,7 @@ import { mutateCollection, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { getAccessSummary, planDetails } from '../services/access';
 import { wrap } from '../utils/asyncHandler';
+import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -60,6 +61,16 @@ router.put('/admin/users/:userId/subscriptions/:planId', requireAuth, wrap(async
     }));
   }
   res.json({ subscription });
+}));
+
+/** Suporte: link de redefinição de senha para enviar ao cliente (WhatsApp, e-mail). Vale 1 hora. */
+router.post('/admin/users/:userId/password-link', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+  const admin = await currentUser(req.userId!);
+  if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+  const user = await currentUser(String(req.params.userId));
+  if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+  const token = await createPasswordReset(user.id);
+  res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 60_000 });
 }));
 
 export default router;

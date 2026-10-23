@@ -193,6 +193,8 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   // "expired" cobre tanto o redirect do guard quanto o 401 que chega depois do
   // formulário já estar na tela — nos dois casos o usuário precisa entender o motivo.
   const reason = (location.state as { reason?: string } | null)?.reason;
+  // Mensagem vinda de outra tela (ex.: "Senha alterada" depois da redefinição).
+  const passedNotice = (location.state as { notice?: string } | null)?.notice;
   const [notice] = useState(() => (reason === 'expired' || wasSessionExpired() ? 'expired' : reason === 'auth' ? 'auth' : ''));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -226,7 +228,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
       ? 'Sua sessão expirou por segurança. Entre novamente para continuar de onde parou.'
       : notice === 'auth'
         ? 'Entre na sua conta para continuar o diagnóstico do seu delivery.'
-        : '';
+        : passedNotice ?? '';
 
   return (
     <main className="auth auth-split">
@@ -244,6 +246,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
           </>
         )}
         <Field label="Senha" name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={6} placeholder="Mínimo 6 caracteres" />
+        {!register && <Link className="auth-forgot" to="/esqueci-senha">Esqueci minha senha</Link>}
         {!register && (
           <label className="auth-remember">
             <input
@@ -268,7 +271,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
           <Link to={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar conta'}</Link>
         </p>
       </form>
-      <p className="auth-legal">Ao continuar, você concorda com os termos e a política de privacidade.</p>
+      <p className="auth-legal">Ao continuar, você concorda com os <Link to="/termos">Termos de uso</Link> e a <Link to="/privacidade">Política de privacidade</Link>.</p>
       </section>
       <AuthProductPreview />
     </main>

@@ -1,3 +1,5 @@
+// Primeiro: as configurações do .env precisam existir antes dos outros módulos carregarem.
+import './env';
 import { createApp, initializeApplication } from './app';
 import { getSessionConfigWarning } from './auth/session';
 import { demoCredentials } from './services/demoAccount';

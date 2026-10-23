@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-server
 release-desktop/
 release-desktop-v2/
 .obsolete-builds/

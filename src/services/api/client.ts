@@ -1,4 +1,4 @@
-import type { AccessSummary, Business, Coupon, Courier, DashboardData, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type { AccessSummary, Business, Coupon, Courier, DashboardData, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -48,7 +48,9 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
 
 type AuthResponse = { user: User; business?: Business; token: string };
 
-export type CouponWithUses = Coupon & { uses: number };
+export type AdminUser = Omit<User, 'password'> & { subscriptions: Subscription[] };
+
+export type CouponWithUses =Coupon & { uses: number };
 export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & { maxUses?: number | null; expiresOn?: string };
 export type CourierPayload = Pick<Courier, 'name' | 'phone' | 'vehicle' | 'paymentPerDelivery' | 'active'>;
 export type CourierReport = { rows: { courierId: string; name: string; deliveries: number; deliveryFees: number; ordersTotal: number; payout: number }[]; unassigned: number };
@@ -118,6 +120,13 @@ export const api = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
+  forgotPassword: (email: string) => request<{ emailSent: boolean; message: string }>('/api/auth/password/forgot', { method: 'POST', body: JSON.stringify({ email }) }, false),
+  resetPassword: (token: string, password: string) => request<{ message: string }>('/api/auth/password/reset', { method: 'POST', body: JSON.stringify({ token, password }) }, false),
+  changePassword: (currentPassword: string, newPassword: string) => request<{ message: string; token: string }>('/api/auth/password/change', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),
+  adminUsers: () => request<{ users: AdminUser[] }>('/api/access/admin/users'),
+  adminSetSubscription: (userId: string, planId: SubscriptionPlanId, status: SubscriptionStatus, currentPeriodEndsAt?: string) =>
+    request<{ subscription: Subscription }>(`/api/access/admin/users/${userId}/subscriptions/${planId}`, { method: 'PUT', body: JSON.stringify({ status, currentPeriodEndsAt }) }),
+  adminPasswordLink: (userId: string) => request<{ link: string; expiresInMinutes: number }>(`/api/access/admin/users/${userId}/password-link`, { method: 'POST' }),
   dashboard: () => request<DashboardData>('/api/dashboard'),
   localNetwork: () => request<{ enabled: boolean; networks: { name: string; address: string; origin: string }[] }>('/api/runtime/local-network'),
   access: () => request<{ plans: { id: SubscriptionPlanId; name: string; price: number; interval: string; includes: string[]; note: string }[]; access: AccessSummary }>('/api/access'),

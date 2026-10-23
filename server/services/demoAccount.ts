@@ -14,6 +14,17 @@ import { hashPassword } from '../auth/password';
  *
  * DESATIVAR_DEMO=1 desliga esse provisionamento.
  */
+
+/**
+ * A senha da demonstração está no repositório: num servidor público ela daria
+ * acesso a qualquer um. Por isso, em produção a conta só é criada no app desktop
+ * (que indica o próprio arquivo de demonstração) ou com HABILITAR_DEMO=1.
+ */
+export function demoEnabled() {
+  if (process.env.DESATIVAR_DEMO === '1') return false;
+  if (process.env.NODE_ENV !== 'production') return true;
+  return Boolean(process.env.MAISPEDIDO_DEMO_SEED_FILE) || process.env.HABILITAR_DEMO === '1';
+}
 const seedFile = path.resolve(
   process.env.MAISPEDIDO_DEMO_SEED_FILE || path.join(defaultDataDirectoryPath, 'demo-account.json')
 );
@@ -39,6 +50,7 @@ function readSeed(): DemoSeed | null {
 
 /** Credenciais da demonstração em uso (o email pode vir de DEMO_EMAIL). */
 export function demoCredentials() {
+  if (!demoEnabled()) return null;
   const seed = readSeed();
   if (!seed) return null;
   return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
@@ -46,7 +58,7 @@ export function demoCredentials() {
 
 /** Garante usuário, negócio e CRM AI PRO da demonstração. */
 export async function ensureDemoAccount(): Promise<void> {
-  if (process.env.DESATIVAR_DEMO === '1') return;
+  if (!demoEnabled()) return;
   const seed = readSeed();
   if (!seed) return;
 

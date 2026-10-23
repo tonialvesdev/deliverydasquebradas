@@ -17802,8 +17802,8 @@ var require_escape_html = __commonJS({
   "node_modules/escape-html/index.js"(exports2, module2) {
     "use strict";
     var matchHtmlRegExp = /["'&<>]/;
-    module2.exports = escapeHtml;
-    function escapeHtml(string) {
+    module2.exports = escapeHtml2;
+    function escapeHtml2(string) {
       var str = "" + string;
       var match = matchHtmlRegExp.exec(str);
       if (!match) {
@@ -17934,7 +17934,7 @@ var require_finalhandler = __commonJS({
     "use strict";
     var debug = require_src2()("finalhandler");
     var encodeUrl = require_encodeurl();
-    var escapeHtml = require_escape_html();
+    var escapeHtml2 = require_escape_html();
     var onFinished = require_on_finished();
     var parseUrl = require_parseurl();
     var statuses2 = require_statuses();
@@ -17946,7 +17946,7 @@ var require_finalhandler = __commonJS({
     };
     var isFinished = onFinished.isFinished;
     function createHtmlDocument(message) {
-      var body = escapeHtml(message).replace(NEWLINE_REGEXP, "<br>").replace(DOUBLE_SPACE_REGEXP, " &nbsp;");
+      var body = escapeHtml2(message).replace(NEWLINE_REGEXP, "<br>").replace(DOUBLE_SPACE_REGEXP, " &nbsp;");
       return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>' + body + "</pre>\n</body>\n</html>\n";
     }
     module2.exports = finalhandler;
@@ -20450,7 +20450,7 @@ var require_send = __commonJS({
     var deprecate = require_depd()("send");
     var destroy = require_destroy();
     var encodeUrl = require_encodeurl();
-    var escapeHtml = require_escape_html();
+    var escapeHtml2 = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
     var fs = require("fs");
@@ -20550,7 +20550,7 @@ var require_send = __commonJS({
       }
       var res = this.res;
       var msg = statuses2.message[status] || String(status);
-      var doc = createHtmlDocument("Error", escapeHtml(msg));
+      var doc = createHtmlDocument("Error", escapeHtml2(msg));
       clearHeaders(res);
       if (err && err.headers) {
         setHeaders(res, err.headers);
@@ -20650,7 +20650,7 @@ var require_send = __commonJS({
         return;
       }
       var loc = encodeUrl(collapseLeadingSlashes(this.path + "/"));
-      var doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
+      var doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml2(loc));
       res.statusCode = 301;
       res.setHeader("Content-Type", "text/html; charset=UTF-8");
       res.setHeader("Content-Length", Buffer.byteLength(doc));
@@ -23255,7 +23255,7 @@ var require_response = __commonJS({
     var createError = require_http_errors();
     var deprecate = require_depd()("express");
     var encodeUrl = require_encodeurl();
-    var escapeHtml = require_escape_html();
+    var escapeHtml2 = require_escape_html();
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
@@ -23661,7 +23661,7 @@ var require_response = __commonJS({
           body = statuses2.message[status] + ". Redirecting to " + address;
         },
         html: function() {
-          var u = escapeHtml(address);
+          var u = escapeHtml2(address);
           body = "<p>" + statuses2.message[status] + ". Redirecting to " + u + "</p>";
         },
         default: function() {
@@ -23793,7 +23793,7 @@ var require_serve_static = __commonJS({
   "node_modules/serve-static/index.js"(exports2, module2) {
     "use strict";
     var encodeUrl = require_encodeurl();
-    var escapeHtml = require_escape_html();
+    var escapeHtml2 = require_escape_html();
     var parseUrl = require_parseurl();
     var resolve = require("path").resolve;
     var send = require_send();
@@ -23880,7 +23880,7 @@ var require_serve_static = __commonJS({
         originalUrl.path = null;
         originalUrl.pathname = collapseLeadingSlashes(originalUrl.pathname + "/");
         var loc = encodeUrl(url.format(originalUrl));
-        var doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
+        var doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml2(loc));
         res.statusCode = 301;
         res.setHeader("Content-Type", "text/html; charset=UTF-8");
         res.setHeader("Content-Length", Buffer.byteLength(doc));
@@ -24262,7 +24262,7 @@ var import_node_fs6 = require("node:fs");
 
 // server/routes/auth.ts
 var import_express = __toESM(require_express2(), 1);
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto4 = require("node:crypto");
 
 // server/database/repository.ts
 var import_node_fs = require("node:fs");
@@ -24379,6 +24379,11 @@ async function writeCollection(name, data) {
   const db = openDatabase(dataDirectory());
   const next = serialize(name, data);
   inTransaction(db, () => replaceRows(db, name, loadRows(db, name), next));
+}
+async function findOne(name, id) {
+  const db = openDatabase(dataDirectory());
+  const row = db.prepare("SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.id') = ? ORDER BY position LIMIT 1").get(name, id);
+  return row ? parseRows(name, [row.data])[0] : void 0;
 }
 async function mutateCollection(name, mutate) {
   const db = openDatabase(dataDirectory());
@@ -24506,10 +24511,11 @@ var sign = (payload) => (0, import_node_crypto.createHmac)("sha256", getSecret()
 var encode = (value) => Buffer.from(value, "utf8").toString("base64url");
 var decode = (value) => Buffer.from(value, "base64url").toString("utf8");
 function createSession(userId) {
-  const payload = encode(JSON.stringify({ sub: userId, exp: Math.floor(Date.now() / 1e3) + ttlSeconds() }));
+  const now2 = Date.now();
+  const payload = encode(JSON.stringify({ sub: userId, iat: now2, exp: Math.floor(now2 / 1e3) + ttlSeconds() }));
   return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
 }
-function getSessionUserId(token) {
+function getSession(token) {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
@@ -24522,7 +24528,7 @@ function getSessionUserId(token) {
     const data = JSON.parse(decode(payload));
     if (typeof data.sub !== "string" || !data.sub) return null;
     if (typeof data.exp !== "number" || data.exp * 1e3 < Date.now()) return null;
-    return data.sub;
+    return { userId: data.sub, issuedAt: typeof data.iat === "number" ? data.iat : 0 };
   } catch {
     return null;
   }
@@ -24553,6 +24559,144 @@ function passwordNeedsUpgrade(stored) {
   return Boolean(stored && !stored.startsWith(`${PREFIX}$`));
 }
 
+// server/auth/attempts.ts
+var AttemptLimiter = class {
+  constructor(max, windowMs) {
+    this.max = max;
+    this.windowMs = windowMs;
+  }
+  attempts = /* @__PURE__ */ new Map();
+  recent(key2, now2) {
+    const list = (this.attempts.get(key2) ?? []).filter((time) => now2 - time < this.windowMs);
+    if (list.length) this.attempts.set(key2, list);
+    else this.attempts.delete(key2);
+    return list;
+  }
+  /** Milissegundos até poder tentar de novo, ou 0 se está liberado. */
+  blockedFor(key2, now2 = Date.now()) {
+    const list = this.recent(key2, now2);
+    return list.length >= this.max ? this.windowMs - (now2 - list[0]) : 0;
+  }
+  record(key2, now2 = Date.now()) {
+    const list = this.recent(key2, now2);
+    list.push(now2);
+    this.attempts.set(key2, list);
+    if (this.attempts.size > 1e4) this.attempts.delete(this.attempts.keys().next().value);
+  }
+  reset(key2) {
+    this.attempts.delete(key2);
+  }
+};
+var minutesText = (ms) => {
+  const minutes = Math.max(1, Math.ceil(ms / 6e4));
+  return `${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
+};
+
+// server/auth/passwordReset.ts
+var import_node_crypto3 = require("node:crypto");
+var RESET_TTL_MS = 60 * 60 * 1e3;
+var MIN_PASSWORD_LENGTH = 6;
+var hashToken = (token) => (0, import_node_crypto3.createHash)("sha256").update(token).digest("hex");
+async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date()) {
+  const token = (0, import_node_crypto3.randomBytes)(32).toString("base64url");
+  const reset = { id: (0, import_node_crypto3.randomUUID)(), userId, tokenHash: hashToken(token), expiresAt: new Date(now2.getTime() + RESET_TTL_MS).toISOString(), createdAt: now2.toISOString() };
+  await mutateCollection("password-resets", (items) => ({
+    // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
+    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), reset],
+    result: void 0
+  }));
+  return token;
+}
+async function redeemPasswordReset(token, newPassword, now2 = /* @__PURE__ */ new Date()) {
+  if (newPassword.length < MIN_PASSWORD_LENGTH) return { error: `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` };
+  const tokenHash = hashToken(token);
+  const reset = await mutateCollection("password-resets", (items) => {
+    const found = items.find((item) => item.tokenHash === tokenHash);
+    if (!found || new Date(found.expiresAt) <= now2) return { items: items.filter((item) => new Date(item.expiresAt) > now2), result: "invalid" };
+    return { items: items.filter((item) => item.userId !== found.userId), result: found };
+  });
+  if (!reset || reset === "invalid") return { error: "Este link de redefini\xE7\xE3o \xE9 inv\xE1lido ou j\xE1 venceu. Pe\xE7a um link novo." };
+  const user = await setPassword(reset.userId, newPassword, now2);
+  return user ? { user } : { error: "Conta n\xE3o encontrada." };
+}
+async function setPassword(userId, newPassword, now2 = /* @__PURE__ */ new Date()) {
+  return mutateCollection("users", (users) => {
+    const index = users.findIndex((item) => item.id === userId);
+    if (index < 0) return null;
+    const user = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now2.toISOString() };
+    const next = [...users];
+    next[index] = user;
+    return { items: next, result: user };
+  });
+}
+function publicOrigin(req) {
+  const configured = process.env.PUBLIC_APP_URL?.trim() || process.env.VITE_PUBLIC_APP_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  const origin = req.header("origin");
+  if (origin && /^https?:\/\/[^/]+$/.test(origin)) return origin;
+  return `${req.protocol}://${req.get("host")}`;
+}
+var resetLink = (req, token) => `${publicOrigin(req)}/redefinir-senha/${token}`;
+
+// server/middleware/requireAuth.ts
+var expired = (res) => res.status(401).json({ message: "Sua sess\xE3o expirou. Entre novamente." });
+function requireAuth(req, res, next) {
+  const session = getSession(req.header("x-session-token"));
+  if (!session) return expired(res);
+  findOne("users", session.userId).then((user) => {
+    if (!user) return expired(res);
+    if (user.passwordChangedAt && session.issuedAt < Date.parse(user.passwordChangedAt)) return expired(res);
+    req.userId = session.userId;
+    next();
+  }).catch(next);
+}
+
+// server/services/email.ts
+var emailConfigured = () => Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
+async function sendEmail(message) {
+  if (!emailConfigured()) throw new Error("Envio de e-mail n\xE3o configurado.");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.EMAIL_FROM.trim(), to: [message.to], subject: message.subject, text: message.text, html: message.html }),
+    signal: AbortSignal.timeout(1e4)
+  });
+  if (!response.ok) throw new Error(`O servi\xE7o de e-mail respondeu ${response.status}.`);
+}
+var escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character]);
+function passwordResetEmail(name, link) {
+  const first = name.trim().split(/\s+/)[0] || "ol\xE1";
+  return {
+    subject: "Redefinir sua senha do MaisPedido",
+    text: `Ol\xE1, ${first}!
+
+Recebemos um pedido para redefinir a senha da sua conta no MaisPedido.
+Abra o link abaixo em at\xE9 1 hora para criar uma senha nova:
+
+${link}
+
+Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#17203a;line-height:1.5"><p>Ol\xE1, ${escapeHtml(first)}!</p><p>Recebemos um pedido para redefinir a senha da sua conta no MaisPedido.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#3273ff;color:#fff;text-decoration:none;font-weight:bold">Criar senha nova</a></p><p style="color:#6f7890;font-size:13px">O link vale por 1 hora. Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.</p></div>`
+  };
+}
+
+// server/services/admins.ts
+var adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(/[,;\s]+/).map((email) => email.trim().toLowerCase()).filter(Boolean);
+var isAdminEmail = (email) => adminEmails().includes(email.trim().toLowerCase());
+async function ensureAdmins() {
+  const emails = adminEmails();
+  if (!emails.length) return;
+  await mutateCollection("users", (users) => {
+    let changed = false;
+    const next = users.map((user) => {
+      if (!emails.includes(user.email) || user.role === "admin") return user;
+      changed = true;
+      return { ...user, role: "admin" };
+    });
+    return changed ? { items: next, result: void 0 } : null;
+  });
+}
+
 // server/utils/asyncHandler.ts
 function wrap(handler) {
   return (req, res, next) => {
@@ -24565,16 +24709,26 @@ var router = (0, import_express.Router)();
 var now = () => (/* @__PURE__ */ new Date()).toISOString();
 var clean = (value) => typeof value === "string" ? value.trim() : "";
 var publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, businessId: user.businessId, createdAt: user.createdAt, role: user.role, avatarUrl: user.avatarUrl });
+var loginByEmail = new AttemptLimiter(8, 15 * 6e4);
+var loginByIp = new AttemptLimiter(30, 15 * 6e4);
+var registerByIp = new AttemptLimiter(10, 60 * 6e4);
+var forgotByIp = new AttemptLimiter(5, 15 * 6e4);
+var forgotByEmail = new AttemptLimiter(3, 60 * 6e4);
+var tooMany = (ms) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 router.post(
   "/register",
   wrap(async (req, res) => {
+    const ipKey = req.ip ?? "";
+    const blocked = registerByIp.blockedFor(ipKey);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    registerByIp.record(ipKey);
     const { name, email, password, businessName } = req.body ?? {};
     const normalizedEmail = clean(email).toLowerCase();
     if (![name, normalizedEmail, password, businessName].every(clean) || !normalizedEmail.includes("@") || String(password).length < 6) {
       return res.status(400).json({ message: "Preencha nome, email v\xE1lido, senha de 6 caracteres e estabelecimento." });
     }
-    const businessId = (0, import_node_crypto3.randomUUID)();
-    const user = { id: (0, import_node_crypto3.randomUUID)(), name: clean(name), email: normalizedEmail, password: hashPassword(String(password)), businessId, createdAt: now() };
+    const businessId = (0, import_node_crypto4.randomUUID)();
+    const user = { id: (0, import_node_crypto4.randomUUID)(), name: clean(name), email: normalizedEmail, password: hashPassword(String(password)), businessId, createdAt: now(), ...isAdminEmail(normalizedEmail) ? { role: "admin" } : {} };
     const business = {
       id: businessId,
       userId: user.id,
@@ -24611,8 +24765,17 @@ router.post(
   wrap(async (req, res) => {
     const email = clean(req.body?.email).toLowerCase();
     const password = req.body?.password;
+    const emailKey = email;
+    const ipKey = req.ip ?? "";
+    const blocked = Math.max(loginByEmail.blockedFor(emailKey), loginByIp.blockedFor(ipKey));
+    if (blocked) return res.status(429).json(tooMany(blocked));
     const user = (await readCollection("users")).find((item) => item.email === email);
-    if (!user || !verifyPassword(String(password ?? ""), user.password)) return res.status(401).json({ message: "Email ou senha inv\xE1lidos." });
+    if (!user || !verifyPassword(String(password ?? ""), user.password)) {
+      loginByEmail.record(emailKey);
+      loginByIp.record(ipKey);
+      return res.status(401).json({ message: "Email ou senha inv\xE1lidos." });
+    }
+    loginByEmail.reset(emailKey);
     if (passwordNeedsUpgrade(user.password)) {
       await mutateCollection("users", (users) => ({
         items: users.map((item) => item.id === user.id ? { ...item, password: hashPassword(String(password)) } : item),
@@ -24622,13 +24785,71 @@ router.post(
     res.json({ user: publicUser(user), token: createSession(user.id) });
   })
 );
+router.post(
+  "/password/forgot",
+  wrap(async (req, res) => {
+    const email = clean(req.body?.email).toLowerCase();
+    const ipKey = req.ip ?? "";
+    const blocked = Math.max(forgotByIp.blockedFor(ipKey), forgotByEmail.blockedFor(email));
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    forgotByIp.record(ipKey);
+    if (!email.includes("@")) return res.status(400).json({ message: "Informe o e-mail da sua conta." });
+    forgotByEmail.record(email);
+    if (!emailConfigured()) {
+      return res.json({ emailSent: false, message: "O envio autom\xE1tico de e-mail n\xE3o est\xE1 ativo. Fale com o suporte para receber um link de redefini\xE7\xE3o." });
+    }
+    const user = (await readCollection("users")).find((item) => item.email === email);
+    if (user) {
+      const token = await createPasswordReset(user.id);
+      try {
+        await sendEmail({ to: user.email, ...passwordResetEmail(user.name, resetLink(req, token)) });
+      } catch (error) {
+        console.warn("[maispedido] n\xE3o foi poss\xEDvel enviar o e-mail de redefini\xE7\xE3o:", error.message);
+      }
+    }
+    res.json({ emailSent: true, message: "Se este e-mail estiver cadastrado, enviamos um link para criar uma senha nova. Ele vale por 1 hora." });
+  })
+);
+router.post(
+  "/password/reset",
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? "";
+    const blocked = forgotByIp.blockedFor(`reset:${ipKey}`);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    const result = await redeemPasswordReset(clean(req.body?.token), String(req.body?.password ?? ""));
+    if ("error" in result) {
+      forgotByIp.record(`reset:${ipKey}`);
+      return res.status(400).json({ message: result.error });
+    }
+    loginByEmail.reset(result.user.email);
+    res.json({ message: "Senha alterada. Entre com a senha nova." });
+  })
+);
+router.post(
+  "/password/change",
+  requireAuth,
+  wrap(async (req, res) => {
+    const user = (await readCollection("users")).find((item) => item.id === req.userId);
+    if (!user) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
+    const blocked = loginByEmail.blockedFor(user.email);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    if (!verifyPassword(String(req.body?.currentPassword ?? ""), user.password)) {
+      loginByEmail.record(user.email);
+      return res.status(400).json({ message: "A senha atual n\xE3o confere." });
+    }
+    const next = String(req.body?.newPassword ?? "");
+    if (next.length < MIN_PASSWORD_LENGTH) return res.status(400).json({ message: `A senha nova precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` });
+    await setPassword(user.id, next);
+    res.json({ message: "Senha alterada. As outras sess\xF5es abertas foram encerradas.", token: createSession(user.id) });
+  })
+);
 var auth_default = router;
 
 // server/routes/dashboard.ts
 var import_express2 = __toESM(require_express2(), 1);
 
 // server/services/diagnosticService.ts
-var import_node_crypto4 = require("node:crypto");
+var import_node_crypto5 = require("node:crypto");
 
 // src/agents/diagnostic/config.ts
 var SCORING = {
@@ -24935,7 +25156,7 @@ async function runDiagnostic(business) {
   const ordersInsights = analyzeOrders(orders, customers);
   const issues = checkBusinessCoherence(business, products, customers, orders);
   const diagnostic = {
-    id: (0, import_node_crypto4.randomUUID)(),
+    id: (0, import_node_crypto5.randomUUID)(),
     businessId: business.id,
     score: calculateDeliveryScore(categories),
     categories,
@@ -25047,14 +25268,6 @@ var planDetails = [
   { id: "crm_ai", name: "CRM AI PRO", price: 99.99, interval: "m\xEAs", includes: ["Diagn\xF3stico aprofundado", "Todos os 7 agentes de IA", "Limites configur\xE1veis por IA"], note: "Contrata\xE7\xE3o opcional e independente." }
 ];
 
-// server/middleware/requireAuth.ts
-function requireAuth(req, res, next) {
-  const userId = getSessionUserId(req.header("x-session-token"));
-  if (!userId) return res.status(401).json({ message: "Sua sess\xE3o expirou. Entre novamente." });
-  req.userId = userId;
-  next();
-}
-
 // server/routes/dashboard.ts
 var router2 = (0, import_express2.Router)();
 router2.get(
@@ -25103,7 +25316,7 @@ function validateBusinessUpdate(input) {
 }
 
 // server/validation/orders.ts
-var import_node_crypto5 = require("node:crypto");
+var import_node_crypto6 = require("node:crypto");
 var MAX_ROWS = 5e3;
 var normalizeHeader = (value) => value.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 var HEADER_ALIASES = {
@@ -25188,7 +25401,7 @@ function validateOrdersCsv(csv, businessId) {
       issues.push({ line, message: "Total inv\xE1lido. Informe um valor maior que zero." });
       return;
     }
-    orders.push({ id: (0, import_node_crypto5.randomUUID)(), businessId, customerId: (customerIdIndex >= 0 ? row[customerIdIndex] : "")?.trim() || "", total: Number(total.toFixed(2)), items: (itemsIndex >= 0 ? row[itemsIndex] : "")?.split("|").map((item) => item.trim()).filter(Boolean) ?? [], channel: (channelIndex >= 0 ? row[channelIndex] : "")?.trim() || "N\xE3o informado", status: (statusIndex >= 0 ? row[statusIndex] : "")?.trim().toLowerCase() || "delivered", createdAt: createdAt.toISOString() });
+    orders.push({ id: (0, import_node_crypto6.randomUUID)(), businessId, customerId: (customerIdIndex >= 0 ? row[customerIdIndex] : "")?.trim() || "", total: Number(total.toFixed(2)), items: (itemsIndex >= 0 ? row[itemsIndex] : "")?.split("|").map((item) => item.trim()).filter(Boolean) ?? [], channel: (channelIndex >= 0 ? row[channelIndex] : "")?.trim() || "N\xE3o informado", status: (statusIndex >= 0 ? row[statusIndex] : "")?.trim().toLowerCase() || "delivered", createdAt: createdAt.toISOString() });
   });
   return { orders, issues };
 }
@@ -25303,9 +25516,14 @@ var businesses_default = router3;
 var import_express4 = __toESM(require_express2(), 1);
 
 // server/services/demoAccount.ts
-var import_node_crypto6 = require("node:crypto");
+var import_node_crypto7 = require("node:crypto");
 var import_node_fs3 = require("node:fs");
 var import_node_path3 = __toESM(require("node:path"), 1);
+function demoEnabled() {
+  if (process.env.DESATIVAR_DEMO === "1") return false;
+  if (false) return true;
+  return Boolean(process.env.MAISPEDIDO_DEMO_SEED_FILE) || process.env.HABILITAR_DEMO === "1";
+}
 var seedFile = import_node_path3.default.resolve(
   process.env.MAISPEDIDO_DEMO_SEED_FILE || import_node_path3.default.join(defaultDataDirectoryPath, "demo-account.json")
 );
@@ -25321,12 +25539,13 @@ function readSeed() {
   }
 }
 function demoCredentials() {
+  if (!demoEnabled()) return null;
   const seed = readSeed();
   if (!seed) return null;
   return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
 }
 async function ensureDemoAccount() {
-  if (process.env.DESATIVAR_DEMO === "1") return;
+  if (!demoEnabled()) return;
   const seed = readSeed();
   if (!seed) return;
   const email = (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase();
@@ -25335,8 +25554,8 @@ async function ensureDemoAccount() {
   const existente = users.find((user) => user.email === email);
   let demoUser = existente;
   if (!demoUser) {
-    const userId = (0, import_node_crypto6.randomUUID)();
-    const businessId = (0, import_node_crypto6.randomUUID)();
+    const userId = (0, import_node_crypto7.randomUUID)();
+    const businessId = (0, import_node_crypto7.randomUUID)();
     const user = { id: userId, name: seed.userName, email, password: hashPassword(seed.password), businessId, createdAt: now2() };
     const business = { ...seed.business, id: businessId, userId, createdAt: now2(), updatedAt: now2() };
     const criado = await mutateCollection("users", (atual) => {
@@ -25384,7 +25603,7 @@ var demo_default = router4;
 
 // server/routes/access.ts
 var import_express5 = __toESM(require_express2(), 1);
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var router5 = (0, import_express5.Router)();
 var statuses = ["pending", "active", "past_due", "cancelled", "expired"];
 var planIds = ["traffic_management", "crm_ai"];
@@ -25420,7 +25639,7 @@ router5.put("/admin/users/:userId/subscriptions/:planId", requireAuth, wrap(asyn
     const limits = req.body?.limits && typeof req.body.limits === "object" ? req.body.limits : void 0;
     const base = { userId, planId, status, limits, currentPeriodEndsAt: req.body?.currentPeriodEndsAt, updatedAt: now2 };
     if (index < 0) {
-      const created = { id: (0, import_node_crypto7.randomUUID)(), ...base, createdAt: now2, startedAt: status === "active" ? now2 : void 0 };
+      const created = { id: (0, import_node_crypto8.randomUUID)(), ...base, createdAt: now2, startedAt: status === "active" ? now2 : void 0 };
       return { items: [...items, created], result: created };
     }
     const next = [...items];
@@ -25435,10 +25654,18 @@ router5.put("/admin/users/:userId/subscriptions/:planId", requireAuth, wrap(asyn
   }
   res.json({ subscription });
 }));
+router5.post("/admin/users/:userId/password-link", requireAuth, wrap(async (req, res) => {
+  const admin = await currentUser(req.userId);
+  if (admin?.role !== "admin") return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
+  const user = await currentUser(String(req.params.userId));
+  if (!user) return res.status(404).json({ message: "Usu\xE1rio n\xE3o encontrado." });
+  const token = await createPasswordReset(user.id);
+  res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 6e4 });
+}));
 var access_default = router5;
 
 // server/routes/whatsapp.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 var import_express6 = __toESM(require_express2(), 1);
 
 // server/services/liveEvents.ts
@@ -25460,7 +25687,7 @@ function subscribeLiveEvents(businessId, listener) {
 }
 
 // server/services/whatsapp.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 var env = (name) => process.env[name]?.trim() || "";
 function getMetaConfig() {
   return {
@@ -25472,16 +25699,16 @@ function getMetaConfig() {
     encryptionKey: env("WHATSAPP_TOKEN_ENCRYPTION_KEY")
   };
 }
-var key = () => (0, import_node_crypto8.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
+var key = () => (0, import_node_crypto9.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
 var encrypt = (plain) => {
-  const iv = (0, import_node_crypto8.randomBytes)(12);
-  const cipher = (0, import_node_crypto8.createCipheriv)("aes-256-gcm", key(), iv);
+  const iv = (0, import_node_crypto9.randomBytes)(12);
+  const cipher = (0, import_node_crypto9.createCipheriv)("aes-256-gcm", key(), iv);
   const encrypted = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
 };
 var decrypt = (value) => {
   const [iv, tag, encrypted] = value.split(".");
-  const decipher = (0, import_node_crypto8.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
+  const decipher = (0, import_node_crypto9.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
 };
@@ -25604,7 +25831,7 @@ router6.post("/messages", requireAuth, wrap(async (req, res) => {
   if (!text5 || text5.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
     const providerId = await sendWhatsAppText(businessId, to, text5);
-    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text5, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text5, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
@@ -25615,7 +25842,7 @@ router6.post("/messages", requireAuth, wrap(async (req, res) => {
 var whatsapp_default = router6;
 
 // server/routes/whatsappWebhook.ts
-var import_node_crypto10 = require("node:crypto");
+var import_node_crypto11 = require("node:crypto");
 var import_express7 = __toESM(require_express2(), 1);
 var router7 = (0, import_express7.Router)();
 router7.get("/", (req, res) => {
@@ -25630,8 +25857,8 @@ router7.post("/", (0, import_express7.raw)({ type: "application/json", limit: "2
   const config = getMetaConfig();
   const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
   const signature = req.header("x-hub-signature-256") || "";
-  const expected = `sha256=${(0, import_node_crypto10.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
-  const valid = Boolean(config.appSecret && signature.length === expected.length && (0, import_node_crypto10.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected)));
+  const expected = `sha256=${(0, import_node_crypto11.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
+  const valid = Boolean(config.appSecret && signature.length === expected.length && (0, import_node_crypto11.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected)));
   if (!valid) return res.sendStatus(401);
   const payload = JSON.parse(body.toString("utf8"));
   const received = [];
@@ -25642,7 +25869,7 @@ router7.post("/", (0, import_express7.raw)({ type: "application/json", limit: "2
     if (!connection) continue;
     for (const item of value.messages || []) {
       if (item.type !== "text" || !item.text?.body) continue;
-      received.push({ id: (0, import_node_crypto10.randomUUID)(), businessId: connection.businessId, providerId: item.id, direction: "incoming", from: item.from, to: value.metadata?.display_phone_number || "business", contactName: names.get(String(item.from)) || void 0, text: item.text.body, status: "received", createdAt: new Date(Number(item.timestamp) * 1e3).toISOString() });
+      received.push({ id: (0, import_node_crypto11.randomUUID)(), businessId: connection.businessId, providerId: item.id, direction: "incoming", from: item.from, to: value.metadata?.display_phone_number || "business", contactName: names.get(String(item.from)) || void 0, text: item.text.body, status: "received", createdAt: new Date(Number(item.timestamp) * 1e3).toISOString() });
     }
   }
   if (received.length) {
@@ -25683,7 +25910,7 @@ var profile_default = router8;
 var import_express9 = __toESM(require_express2(), 1);
 
 // server/services/meta.ts
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 var env2 = (name) => process.env[name]?.trim() || "";
 function getMetaServerConfig() {
   return {
@@ -25706,17 +25933,17 @@ function getMetaServerMissing() {
   return required.filter(([key2]) => !config[key2]).map(([, name]) => name);
 }
 var normalizeMetaId = (value) => typeof value === "string" ? value.replace(/\D/g, "") : "";
-var encryptionKey = () => (0, import_node_crypto11.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
+var encryptionKey = () => (0, import_node_crypto12.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
 function encryptSecret(value) {
-  const iv = (0, import_node_crypto11.randomBytes)(12);
-  const cipher = (0, import_node_crypto11.createCipheriv)("aes-256-gcm", encryptionKey(), iv);
+  const iv = (0, import_node_crypto12.randomBytes)(12);
+  const cipher = (0, import_node_crypto12.createCipheriv)("aes-256-gcm", encryptionKey(), iv);
   const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
 }
 function decryptSecret(value) {
   const [iv, tag, encrypted] = value.split(".");
   if (!iv || !tag || !encrypted) throw new Error("A credencial Meta armazenada est\xE1 inv\xE1lida. Reconecte a integra\xE7\xE3o.");
-  const decipher = (0, import_node_crypto11.createDecipheriv)("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
+  const decipher = (0, import_node_crypto12.createDecipheriv)("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
 }
@@ -25818,8 +26045,8 @@ async function disconnectMetaIntegration(businessId) {
 function verifyMetaSignature(body, signature) {
   const secret = getMetaServerConfig().appSecret;
   if (!secret || !signature) return false;
-  const expected = `sha256=${(0, import_node_crypto11.createHmac)("sha256", secret).update(body).digest("hex")}`;
-  return signature.length === expected.length && (0, import_node_crypto11.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
+  const expected = `sha256=${(0, import_node_crypto12.createHmac)("sha256", secret).update(body).digest("hex")}`;
+  return signature.length === expected.length && (0, import_node_crypto12.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
 }
 function mapMetaLeadFields(fieldData) {
   return Object.fromEntries((fieldData || []).flatMap((field) => {
@@ -26046,7 +26273,7 @@ router11.post(
 var geocoding_default = router11;
 
 // server/routes/storefront.ts
-var import_node_crypto12 = require("node:crypto");
+var import_node_crypto13 = require("node:crypto");
 var import_express12 = __toESM(require_express2(), 1);
 
 // src/utils/coupons.ts
@@ -26461,8 +26688,8 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
     const status = initialStorefrontOrderStatus(resolved.settings);
     const order = {
-      id: (0, import_node_crypto12.randomUUID)(),
-      publicToken: (0, import_node_crypto12.randomUUID)().replace(/-/g, ""),
+      id: (0, import_node_crypto13.randomUUID)(),
+      publicToken: (0, import_node_crypto13.randomUUID)().replace(/-/g, ""),
       businessId: resolved.business.id,
       orderNumber,
       source: "site",
@@ -26533,7 +26760,7 @@ router12.put("/catalog", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: "Cat\xE1logo inv\xE1lido." });
   const products = req.body.products.map((item) => ({
-    id: text3(item.id, 100) || (0, import_node_crypto12.randomUUID)(),
+    id: text3(item.id, 100) || (0, import_node_crypto13.randomUUID)(),
     businessId: business.id,
     name: text3(item.name, 100),
     description: text3(item.description, 500),
@@ -26552,7 +26779,7 @@ router12.put("/delivery", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
   const zones = rawZones.map((zone, index) => ({
-    id: text3(zone.id, 100) || (0, import_node_crypto12.randomUUID)(),
+    id: text3(zone.id, 100) || (0, import_node_crypto13.randomUUID)(),
     name: text3(zone.name, 80) || `\xC1rea ${index + 1}`,
     center: validPoint(zone.center) ? zone.center : [0, 0],
     radiusKm: amount(zone.radiusKm),
@@ -26625,8 +26852,8 @@ router12.post("/orders", wrap(async (req, res) => {
     if (existing) return { items: orders, result: { order: existing, created: false } };
     const order = {
       ...parsed.value,
-      id: (0, import_node_crypto12.randomUUID)(),
-      publicToken: (0, import_node_crypto12.randomUUID)().replace(/-/g, ""),
+      id: (0, import_node_crypto13.randomUUID)(),
+      publicToken: (0, import_node_crypto13.randomUUID)().replace(/-/g, ""),
       businessId: business.id,
       orderNumber: nextOrderNumber(orders, business.id),
       source,
@@ -26752,16 +26979,10 @@ function isLocalMachineRequest(req) {
     return value.split(",").every((address) => LOOPBACK.has(address.trim()));
   });
 }
-function requireLocalMachine(req, res, next) {
-  if (!isLocalMachineRequest(req)) {
-    return res.status(403).json({ message: "Dispon\xEDvel somente no computador onde o MaisPedido est\xE1 instalado." });
-  }
-  next();
-}
 
 // server/services/backups.ts
 var import_node_fs4 = require("node:fs");
-var import_node_crypto13 = require("node:crypto");
+var import_node_crypto14 = require("node:crypto");
 var import_node_path4 = __toESM(require("node:path"), 1);
 var KINDS = [
   { kind: "daily", pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.db$/, keep: 7 },
@@ -26799,7 +27020,7 @@ function setExtraDirectory(value) {
   }
   if (!import_node_path4.default.isAbsolute(directory)) throw new InvalidBackupError("Informe o caminho completo da pasta, por exemplo C:\\Users\\voce\\OneDrive\\Backups.");
   if (!(0, import_node_fs4.existsSync)(directory) || !(0, import_node_fs4.statSync)(directory).isDirectory()) throw new InvalidBackupError("Pasta n\xE3o encontrada. Crie a pasta antes e confira o caminho.");
-  const probe = import_node_path4.default.join(directory, `.maispedido-teste-${(0, import_node_crypto13.randomUUID)()}`);
+  const probe = import_node_path4.default.join(directory, `.maispedido-teste-${(0, import_node_crypto14.randomUUID)()}`);
   try {
     (0, import_node_fs4.writeFileSync)(probe, "ok");
     (0, import_node_fs4.rmSync)(probe, { force: true });
@@ -26855,14 +27076,14 @@ function createManualBackup(now2 = /* @__PURE__ */ new Date()) {
 function exportBackup() {
   const directory = backupDirectoryPath();
   (0, import_node_fs4.mkdirSync)(directory, { recursive: true });
-  const file = import_node_path4.default.join(directory, `exportacao-${(0, import_node_crypto13.randomUUID)()}.tmp`);
+  const file = import_node_path4.default.join(directory, `exportacao-${(0, import_node_crypto14.randomUUID)()}.tmp`);
   snapshotDatabase(file);
   return file;
 }
 function uploadPath() {
   const directory = backupDirectoryPath();
   (0, import_node_fs4.mkdirSync)(directory, { recursive: true });
-  return import_node_path4.default.join(directory, `envio-${(0, import_node_crypto13.randomUUID)()}.tmp`);
+  return import_node_path4.default.join(directory, `envio-${(0, import_node_crypto14.randomUUID)()}.tmp`);
 }
 function restoreFromFile(file, now2 = /* @__PURE__ */ new Date()) {
   const summary = inspectBackup(file);
@@ -26886,7 +27107,13 @@ function restoreFromBackup(name, now2 = /* @__PURE__ */ new Date()) {
 // server/routes/backup.ts
 var router14 = (0, import_express14.Router)();
 var MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
-router14.use(requireAuth, requireLocalMachine);
+var requireBackupAccess = wrap(async (req, res, next) => {
+  if (isLocalMachineRequest(req)) return next();
+  const user = await findOne("users", req.userId);
+  if (user?.role === "admin") return next();
+  res.status(403).json({ message: "Dispon\xEDvel s\xF3 no computador onde o MaisPedido est\xE1 instalado ou para o administrador do sistema." });
+});
+router14.use(requireAuth, requireBackupAccess);
 function refuse(res, error) {
   if (error instanceof InvalidBackupError) {
     res.status(400).json({ message: error.message });
@@ -26953,7 +27180,7 @@ router14.put("/settings", (req, res) => {
 var backup_default = router14;
 
 // server/routes/coupons.ts
-var import_node_crypto14 = require("node:crypto");
+var import_node_crypto15 = require("node:crypto");
 var import_express15 = __toESM(require_express2(), 1);
 
 // server/validation/coupons.ts
@@ -26997,7 +27224,7 @@ router15.post("/", wrap(async (req, res) => {
   const now2 = (/* @__PURE__ */ new Date()).toISOString();
   const created = await mutateCollection("coupons", (coupons) => {
     if (coupons.some((item) => item.businessId === business.id && item.code === parsed.value.code)) return { items: coupons, result: null };
-    const coupon = { id: (0, import_node_crypto14.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
+    const coupon = { id: (0, import_node_crypto15.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
     return { items: [...coupons, coupon], result: coupon };
   });
   if (!created) return res.status(409).json({ message: duplicateMessage });
@@ -27035,7 +27262,7 @@ router15.delete("/:id", wrap(async (req, res) => {
 var coupons_default = router15;
 
 // server/routes/couriers.ts
-var import_node_crypto15 = require("node:crypto");
+var import_node_crypto16 = require("node:crypto");
 var import_express16 = __toESM(require_express2(), 1);
 
 // server/services/couriers.ts
@@ -27105,7 +27332,7 @@ router16.post("/", wrap(async (req, res) => {
   const parsed = parseCourier(req.body);
   if ("error" in parsed) return res.status(400).json({ message: parsed.error });
   const now2 = (/* @__PURE__ */ new Date()).toISOString();
-  const courier = { id: (0, import_node_crypto15.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
+  const courier = { id: (0, import_node_crypto16.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
   await mutateCollection("couriers", (couriers) => ({ items: [...couriers, courier], result: void 0 }));
   res.status(201).json(courier);
 }));
@@ -27149,6 +27376,7 @@ function dailyBackup() {
 }
 async function initializeApplication() {
   await ensureDemoAccount();
+  await ensureAdmins();
   dailyBackup();
   dailyBackupTimer ??= setInterval(dailyBackup, DAILY_BACKUP_CHECK_MS);
   dailyBackupTimer.unref();
@@ -27156,7 +27384,17 @@ async function initializeApplication() {
 function createApp() {
   const app = (0, import_express17.default)();
   app.disable("x-powered-by");
-  app.use((0, import_cors.default)());
+  const trustProxy = process.env.TRUST_PROXY?.trim();
+  if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
+  const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || "").split(",").map((origin) => origin.trim().replace(/\/$/, "")).filter(Boolean);
+  app.use((0, import_cors.default)(allowedOrigins.length ? { origin: allowedOrigins } : void 0));
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    next();
+  });
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
   app.use("/api/storefront/catalog", import_express17.default.json({ limit: "25mb" }));
@@ -27175,7 +27413,7 @@ function createApp() {
   app.use("/api/backup", backup_default);
   app.use("/api/coupons", coupons_default);
   app.use("/api/couriers", couriers_default);
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim();
+  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
     app.use(import_express17.default.static(webDirectory, { index: false, maxAge: "1d" }));

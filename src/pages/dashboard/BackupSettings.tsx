@@ -118,7 +118,7 @@ export function BackupSettings() {
     return (
       <div className="settings-page">
         {header}
-        <div className="settings-row"><span>Indisponível aqui</span><div className="settings-value"><strong>{unavailable}</strong><small>Por segurança, copiar e restaurar o banco só funciona no computador do sistema, não pelo celular ou pela internet.</small></div></div>
+        <div className="settings-row"><span>Indisponível aqui</span><div className="settings-value"><strong>{unavailable}</strong><small>Copiar e restaurar mexem nos dados de todas as lojas. Por segurança, só funcionam no computador onde o sistema está instalado ou para o administrador do sistema.</small></div></div>
       </div>
     );
   }

@@ -1,4 +1,4 @@
-const { app, BaseWindow, WebContentsView, dialog, ipcMain, shell } = require('electron');
+const { app, BaseWindow, BrowserWindow, WebContentsView, dialog, ipcMain, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -101,9 +101,37 @@ async function createWindow() {
     if (!appView || !titleView || event.sender.id !== appView.webContents.id || titleView.webContents.isDestroyed()) return;
     titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
   });
+  const fromApp = (event) => Boolean(appView) && event.sender.id === appView.webContents.id;
+
+  // Impressoras instaladas no computador, para escolher onde sai a comanda.
+  ipcMain.handle('impressao:listar', async (event) => {
+    if (!fromApp(event)) return [];
+    const printers = await appView.webContents.getPrintersAsync();
+    return printers.map((printer) => ({ name: printer.name, displayName: printer.displayName || printer.name }));
+  });
+
+  // Impressão direta (sem a janela de impressão): a comanda vai numa janela invisível, sem scripts.
+  ipcMain.handle('impressao:imprimir', async (event, pedido) => {
+    if (!fromApp(event) || !pedido || typeof pedido.html !== 'string' || pedido.html.length > 2_000_000) return { ok: false, message: 'Pedido de impressão inválido.' };
+    const deviceName = typeof pedido.deviceName === 'string' && pedido.deviceName ? pedido.deviceName : undefined;
+    const janela = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
+    try {
+      await janela.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(pedido.html)}`);
+      return await new Promise((resolve) => {
+        janela.webContents.print({ silent: true, printBackground: true, deviceName, margins: { marginType: 'none' } }, (ok, motivo) => {
+          resolve(ok ? { ok: true } : { ok: false, message: motivo ? `A impressora não imprimiu (${motivo}).` : 'A impressora não respondeu.' });
+        });
+      });
+    } catch (error) {
+      return { ok: false, message: error instanceof Error ? error.message : 'Não foi possível imprimir.' };
+    } finally {
+      setTimeout(() => { if (!janela.isDestroyed()) janela.destroy(); }, 1500);
+    }
+  });
+
   // Pasta extra das cópias de segurança: seletor nativo do Windows/Mac. Devolve '' se cancelar.
   ipcMain.handle('sistema:escolher-pasta', async (event) => {
-    if (!appView || event.sender.id !== appView.webContents.id) return '';
+    if (!fromApp(event)) return '';
     const escolha = await dialog.showOpenDialog(mainWindow, { title: 'Pasta para as cópias de segurança', properties: ['openDirectory', 'createDirectory'] });
     return escolha.canceled ? '' : escolha.filePaths[0] || '';
   });

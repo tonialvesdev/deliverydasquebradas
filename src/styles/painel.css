@@ -347,6 +347,7 @@
 .invoice-nav .operation-label,.salon-nav .operation-label{grid-column:2/4}
 .operation-tag.is-new{background:#fff0df!important;color:#c56a09!important}
 .operation-tag.is-free{background:#e7f8cb!important;color:#4f790d!important}
+.operation-tag.is-soon{background:#eef0f5!important;color:#6b7590!important}
 .operation-credit{padding:8px 9px}
 .operation-credit>span:first-child{display:grid;flex:0 0 21px!important;place-items:center;width:21px;height:21px;border-radius:50%;background:#fff4cb;color:#a66700;font-size:12px}
 .operation-credit>span:last-child{display:grid!important;flex:1 1 auto!important;gap:1px}

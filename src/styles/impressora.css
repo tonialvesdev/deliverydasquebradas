@@ -81,3 +81,4 @@
 }
 .thermal-receipt{position:relative;width:236px;min-height:520px;padding:18px 13px 30px;background:#fff9df;color:#161616;font:9px/1.16 "Courier New",Courier,monospace;filter:drop-shadow(0 14px 16px rgba(40,45,58,.16));font-size:12px;line-height:1.2}
 .receipt-stage{background:var(--surface-muted)}
+.printer-driver-note{margin:0 0 6px;padding:9px 11px;border-radius:9px;background:#f5f7fb;color:#5d6880;font-size:12px;line-height:1.5}

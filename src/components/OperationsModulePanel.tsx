@@ -24,15 +24,6 @@ export type OperationsModule =
   | 'couriers'
   | 'satisfaction';
 
-type ModuleDefinition = {
-  eyebrow: string;
-  title: string;
-  description: string;
-  accent: string;
-  metrics: { label: string; value: string; detail: string }[];
-  columns: { title: string; rows: { title: string; detail: string; value?: string; status?: string }[] }[];
-};
-
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
 const emptyProduct = { name: '', description: '', category: 'Combos', price: '', available: true, image: '' };
@@ -251,107 +242,52 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-function definitions(business: Business, totalOrders: number): Record<Exclude<OperationsModule, 'robot' | 'kds' | 'coupons' | 'couriers' | 'satisfaction'>, ModuleDefinition> {
-  const ticket = business.averageTicket || 49.9;
-  return {
-    scheduled: {
-      eyebrow: 'Agenda de pedidos', title: 'Pedidos agendados', description: 'Organize retiradas e entregas programadas sem misturar com a fila imediata.', accent: '#3273ff',
-      metrics: [
-        { label: 'Agendados hoje', value: '4', detail: '3 entregas e 1 retirada' },
-        { label: 'Próximos 7 dias', value: '18', detail: `Previsão de ${money(ticket * 18)}` },
-        { label: 'Próximo pedido', value: '18:30', detail: 'Separar em 42 minutos' }
-      ],
-      columns: [{ title: 'Agenda de hoje', rows: [
-        { title: '#1058 · Mariana Costa', detail: '18:30 · Entrega · 3 itens', value: money(86.9), status: 'Confirmado' },
-        { title: '#1059 · Lucas Mendes', detail: '19:10 · Retirada · 2 itens', value: money(58), status: 'Confirmado' },
-        { title: '#1060 · Carla Nunes', detail: '20:00 · Entrega · 5 itens', value: money(142.5), status: 'Aguardando' },
-        { title: '#1061 · Renata Lima', detail: '21:15 · Entrega · 2 itens', value: money(64.9), status: 'Confirmado' }
-      ] }]
-    },
-    menu: {
-      eyebrow: 'Catálogo de vendas', title: 'Gestor de cardápio', description: 'Acompanhe disponibilidade, preços e desempenho dos itens vendidos.', accent: '#58677c',
-      metrics: [
-        { label: 'Produtos ativos', value: '48', detail: '6 categorias publicadas' },
-        { label: 'Indisponíveis', value: '3', detail: 'Precisam de revisão' },
-        { label: 'Mais vendido', value: 'Combo casal', detail: '126 unidades no mês' }
-      ],
-      columns: [
-        { title: 'Categorias', rows: [
-          { title: 'Combos', detail: '8 produtos', status: 'Ativa' }, { title: 'Pizzas tradicionais', detail: '14 produtos', status: 'Ativa' }, { title: 'Pizzas especiais', detail: '10 produtos', status: 'Ativa' }, { title: 'Bebidas', detail: '9 produtos', status: 'Ativa' }
-        ] },
-        { title: 'Atenção no cardápio', rows: [
-          { title: 'Suco natural', detail: 'Estoque baixo', value: money(11.9), status: 'Revisar' }, { title: 'Combo família', detail: 'Foto desatualizada', value: money(129.9), status: 'Revisar' }, { title: 'Chocolate crocante', detail: 'Disponível novamente', value: money(44.9), status: 'Publicado' }
-        ] }
-      ]
-    },
-    invoices: {
-      eyebrow: 'Controle fiscal', title: 'Notas fiscais', description: 'Acompanhe emissões vinculadas aos pedidos e pendências da operação.', accent: '#16806d',
-      metrics: [
-        { label: 'Emitidas no mês', value: '84', detail: money(ticket * 84) },
-        { label: 'Aguardando emissão', value: '3', detail: 'Pedidos finalizados hoje' },
-        { label: 'Com falha', value: '1', detail: 'Cadastro fiscal incompleto' }
-      ],
-      columns: [{ title: 'Emissões recentes', rows: [
-        { title: 'NF #000084 · Pedido #1050', detail: 'Emitida hoje às 23:24', value: money(210.6), status: 'Autorizada' },
-        { title: 'NF #000083 · Pedido #1049', detail: 'Emitida hoje às 23:16', value: money(49.9), status: 'Autorizada' },
-        { title: 'Pedido #1047', detail: 'Aguardando dados do cliente', value: money(78.4), status: 'Pendente' },
-        { title: 'Pedido #1046', detail: 'Rejeição: CPF inválido', value: money(63.9), status: 'Revisar' }
-      ] }]
-    },
-    advanced: {
-      eyebrow: 'Saúde da operação', title: 'Gestão avançada', description: 'Reúna os sinais importantes do delivery para decidir onde agir primeiro.', accent: '#7653bd',
-      metrics: [
-        { label: 'Pedidos analisados', value: String(totalOrders || business.monthlyOrders || 0), detail: 'Base operacional atual' },
-        { label: 'Ticket médio', value: money(ticket), detail: 'Referência do negócio' },
-        { label: 'Eficiência', value: '87%', detail: 'Operação dentro da meta' }
-      ],
-      columns: [
-        { title: 'Indicadores', rows: [
-          { title: 'Tempo de preparo', detail: 'Média de 18 minutos', status: 'Saudável' }, { title: 'Pedidos cancelados', detail: '1,8% no período', status: 'Atenção' }, { title: 'Recompra', detail: '32% dos clientes', status: 'Saudável' }
-        ] },
-        { title: 'Próximas ações', rows: [
-          { title: 'Revisar tempo do delivery', detail: 'Pico entre 19h e 21h', status: 'Hoje' }, { title: 'Ativar campanha de recompra', detail: '126 clientes elegíveis', status: 'Oportunidade' }, { title: 'Atualizar itens sem foto', detail: '3 produtos encontrados', status: 'Esta semana' }
-        ] }
-      ]
-    },
-    payment: {
-      eyebrow: 'Recebimentos', title: 'Pagamento online', description: 'Concilie pagamentos do delivery e acompanhe os valores a receber.', accent: '#218154',
-      metrics: [
-        { label: 'Recebido hoje', value: money(1842.7), detail: '24 transações aprovadas' },
-        { label: 'A receber', value: money(638.4), detail: 'Liquidação em até 2 dias' },
-        { label: 'Taxa média', value: '1,72%', detail: 'Pix e cartões' }
-      ],
-      columns: [{ title: 'Transações recentes', rows: [
-        { title: 'Pedido #1051 · Pix', detail: 'Hoje às 23:45', value: money(49.9), status: 'Pago' },
-        { title: 'Pedido #1050 · Crédito', detail: 'Hoje às 23:20', value: money(210.6), status: 'Pago' },
-        { title: 'Pedido #1049 · Pix', detail: 'Hoje às 23:14', value: money(49.9), status: 'Pago' },
-        { title: 'Pedido #1047 · Débito', detail: 'Hoje às 19:38', value: money(78.4), status: 'A conciliar' }
-      ] }]
-    },
-    'salon-settings': {
-      eyebrow: 'Atendimento presencial', title: 'Configurações do salão', description: 'Defina mesas, capacidade e regras usadas nos pedidos presenciais.', accent: '#d46b1d',
-      metrics: [
-        { label: 'Mesas cadastradas', value: '14', detail: '11 livres e 3 ocupadas' },
-        { label: 'Capacidade', value: '56', detail: 'Lugares configurados' },
-        { label: 'Atendimento médio', value: '52 min', detail: 'Da abertura ao fechamento' }
-      ],
-      columns: [
-        { title: 'Organização das mesas', rows: [
-          { title: 'Mesas 1 a 6', detail: '4 lugares por mesa', status: 'Salão principal' }, { title: 'Mesas 7 a 10', detail: '2 lugares por mesa', status: 'Varanda' }, { title: 'Mesas 11 a 14', detail: '6 lugares por mesa', status: 'Famílias' }
-        ] },
-        { title: 'Regras do atendimento', rows: [
-          { title: 'Taxa de serviço', detail: '10% sugeridos no fechamento', status: 'Ativa' }, { title: 'Unir mesas', detail: 'Permitido para o operador', status: 'Ativo' }, { title: 'Tempo de alerta', detail: 'Avisar após 90 minutos', status: 'Configurado' }
-        ] }
-      ]
-    }
-  };
-}
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'couriers' | 'satisfaction'>;
 
-export function OperationsModulePanel({ module, business, totalOrders, onBack }: { module: OperationsModule; business: Business; totalOrders: number; onBack: () => void }) {
-  if (module === 'robot') {
-    return <section className="operations-module operations-module-empty"><header><button type="button" onClick={onBack}>‹ Voltar</button><p>Automação</p><h1>Robô</h1></header><div aria-label="Robô ainda vazio" /></section>;
+/**
+ * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
+ * sem números de exemplo: o cliente não pode achar que a função já existe.
+ */
+const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; description: string; accent: string; planned: string[]; meanwhile: string }> = {
+  scheduled: {
+    eyebrow: 'Agenda de pedidos', title: 'Pedidos agendados', accent: '#3273ff',
+    description: 'Retiradas e entregas marcadas para um dia e horário, sem misturar com a fila imediata.',
+    planned: ['O cliente escolhe dia e horário no cardápio digital', 'O pedido entra no quadro do PDV na hora de começar o preparo', 'Lista dos agendados do dia e da semana'],
+    meanwhile: 'registre o horário combinado na observação do pedido, no PDV.'
+  },
+  invoices: {
+    eyebrow: 'Controle fiscal', title: 'Notas fiscais', accent: '#16806d',
+    description: 'Emissão de nota fiscal ao consumidor (NFC-e) a partir dos pedidos.',
+    planned: ['Cadastro fiscal do estabelecimento (CNPJ, regime tributário e certificado digital)', 'Emissão da NFC-e quando o pedido é finalizado', 'Cancelamento e reenvio de notas'],
+    meanwhile: 'o MaisPedido ainda não emite nota fiscal. Continue usando o emissor que você já tem.'
+  },
+  advanced: {
+    eyebrow: 'Saúde da operação', title: 'Gestão avançada', accent: '#7653bd',
+    description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
+    planned: ['Financeiro: entradas, saídas e fechamento de caixa', 'Estoque com baixa automática pelos pedidos', 'Compras e fornecedores'],
+    meanwhile: 'faturamento, ticket médio e recompra estão na Visão geral e no Diagnóstico.'
+  },
+  payment: {
+    eyebrow: 'Recebimentos', title: 'Pagamento online', accent: '#218154',
+    description: 'Cobrança no próprio cardápio digital, antes de o pedido sair.',
+    planned: ['Pix com QR Code e confirmação automática do pagamento', 'Cartão de crédito online', 'Relatório dos valores recebidos'],
+    meanwhile: 'o cliente escolhe Pix, cartão na entrega ou dinheiro, e paga na entrega ou no balcão.'
+  },
+  'salon-settings': {
+    eyebrow: 'Atendimento presencial', title: 'Configurações do salão', accent: '#d46b1d',
+    description: 'Regras do atendimento nas mesas.',
+    planned: ['Nome e capacidade de cada mesa', 'Taxa de serviço no fechamento da conta', 'Alerta de mesa aberta há muito tempo'],
+    meanwhile: 'a quantidade de mesas pode ser ajustada no PDV, ao lançar um pedido de mesa.'
+  },
+  robot: {
+    eyebrow: 'Automação', title: 'Robô de atendimento', accent: '#3273ff',
+    description: 'Respostas automáticas no WhatsApp para o cliente pedir sem esperar.',
+    planned: ['Responder as dúvidas mais comuns', 'Enviar o link do cardápio digital', 'Avisar o cliente quando o pedido sair para entrega'],
+    meanwhile: 'as mensagens chegam na aba WhatsApp e podem virar pedido no PDV.'
   }
+};
 
+export function OperationsModulePanel({ module, business, onBack }: { module: OperationsModule; business: Business; onBack: () => void }) {
   if (module === 'menu') {
     return <MenuManager business={business} onBack={onBack} />;
   }
@@ -364,20 +300,19 @@ export function OperationsModulePanel({ module, business, totalOrders, onBack }:
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
 
-  const content = definitions(business, totalOrders)[module];
+  const content = COMING_SOON[module];
   return (
-    <section className="operations-module" style={{ '--module-accent': content.accent } as CSSProperties}>
+    <section className="operations-module operations-coming-soon" style={{ '--module-accent': content.accent } as CSSProperties}>
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>‹ Visão geral</button>
         <p>{content.eyebrow}</p>
-        <h1>{content.title}</h1>
+        <h1>{content.title} <em className="coming-soon-tag">Em breve</em></h1>
         <span>{content.description}</span>
       </header>
-      <div className="operations-metrics">
-        {content.metrics.map((metric) => <article key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.detail}</small></article>)}
-      </div>
-      <div className={`operations-columns${content.columns.length === 1 ? ' single' : ''}`}>
-        {content.columns.map((column) => <section key={column.title}><header><h2>{column.title}</h2><span>{column.rows.length}</span></header><div>{column.rows.map((row) => <article key={`${column.title}-${row.title}`}><i /><div><strong>{row.title}</strong><small>{row.detail}</small></div>{row.value && <b>{row.value}</b>}{row.status && <em>{row.status}</em>}</article>)}</div></section>)}
+      <div className="coming-soon-card">
+        <h2>O que vem nesta área</h2>
+        <ul>{content.planned.map((item) => <li key={item}>{item}</li>)}</ul>
+        <p><b>Enquanto isso:</b> {content.meanwhile}</p>
       </div>
     </section>
   );
