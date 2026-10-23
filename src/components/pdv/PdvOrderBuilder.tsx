@@ -2,12 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type StaffOrderPayload } from '../../services/api/client';
 import { menuProductTone, type MenuCatalogProduct } from '../../services/menuCatalog';
 import { ProductArt } from '../ProductArt';
-import type { StorefrontCustomerAddress, StorefrontOrder } from '../../types';
+import type { StorefrontOrder } from '../../types';
+import { completeAddress, useAutoCep, useDeliveryQuote } from '../../hooks/useDeliveryQuote';
 import { CategoryIcon } from './CategoryIcon';
 import { money, occupiedTables as findOccupiedTables } from './orders';
 import { draftKey, removeStoredValue, storedValue } from './storage';
 import type { DraftExtraItem, PdvDraft, PdvFulfillment, PdvOrder } from './types';
 import { Icon } from '../Icon';
+
+/** Partes do endereço que mudam a taxa de entrega. */
+const addressKey = (cep: string, street: string, number: string, city: string, state: string) =>
+  [cep.replace(/\D/g, ''), street.trim(), number.trim(), city.trim(), state.trim().toUpperCase()].join('|');
 
 type Props = {
   businessId: string;
@@ -50,11 +55,10 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
   const [selectedTable, setSelectedTable] = useState<number | null>(initial.selectedTable);
   const [payment, setPayment] = useState(initial.payment);
   const [note, setNote] = useState(initial.note);
-  const [deliveryFee, setDeliveryFee] = useState<number | null>(initial.deliveryFee);
-  const [deliveryFeedback, setDeliveryFeedback] = useState(initial.deliveryFeedback);
-  const [deliveryQuoteLoading, setDeliveryQuoteLoading] = useState(false);
-  const [cepLoading, setCepLoading] = useState(false);
+  const [cepFeedback, setCepFeedback] = useState('');
   const [formError, setFormError] = useState('');
+  // Endereço de quando o formulário abriu, para saber se a taxa já cobrada ainda vale.
+  const [initialAddressKey] = useState(() => addressKey(initial.cep, initial.address, initial.addressNumber, initial.city, initial.state));
   const [savingOrder, setSavingOrder] = useState(false);
   const [hasSavedDraft, setHasSavedDraft] = useState(() => storedValue<PdvDraft | null>(draftKey(businessId), null) !== null);
 
@@ -64,7 +68,7 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
     enabled: editingOrderId === null,
     meaningful,
     businessId,
-    draft: { cart, extraItems, customer, phone, address, addressNumber, cep, neighborhood, city, state, complement, fulfillment, selectedTable, payment, note, deliveryFee, deliveryFeedback, savedAt: '' },
+    draft: { cart, extraItems, customer, phone, address, addressNumber, cep, neighborhood, city, state, complement, fulfillment, selectedTable, payment, note, deliveryFee: null, deliveryFeedback: '', savedAt: '' },
     onSaved: setHasSavedDraft,
     onError: () => setFormError('Não foi possível salvar este rascunho neste computador.')
   });
@@ -80,16 +84,33 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) + extraItems.reduce((sum, item) => sum + item.price, 0);
   const hasDraftItems = cartItems.length > 0 || extraItems.length > 0;
   const draftItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0) + extraItems.length;
+  const deliveryAddress = completeAddress({ cep, street: address, number: addressNumber, complement, neighborhood, city, state });
+  const deliveryAddressComplete = Boolean(deliveryAddress);
+  // Ao editar um pedido, a taxa já cobrada continua valendo enquanto o endereço não mudar.
+  const keepChargedFee = editingOrderId !== null && initial.deliveryFee !== null && addressKey(cep, address, addressNumber, city, state) === initialAddressKey;
+  // Sem botão: a taxa é calculada sozinha assim que o endereço fica completo.
+  const quote = useDeliveryQuote({ slug: storefrontSlug, address: deliveryAddress, subtotal, enabled: fulfillment === 'delivery' && hasDraftItems && !keepChargedFee });
+  const deliveryFee = keepChargedFee ? initial.deliveryFee : quote.status === 'ready' ? quote.fee : null;
+  const cepLoading = useAutoCep(cep, (found) => {
+    setCep(found.cep);
+    setAddress(found.street);
+    setNeighborhood(found.neighborhood);
+    setCity(found.city);
+    setState(found.state);
+    setCepFeedback(found.street ? 'Endereço encontrado. Falta só o número.' : 'CEP encontrado. Complete a rua e o número.');
+  }, (message) => setCepFeedback(message));
   const appliedDeliveryFee = fulfillment === 'delivery' ? deliveryFee ?? 0 : 0;
   const orderTotal = subtotal + appliedDeliveryFee;
-  const deliveryAddressComplete = cep.replace(/\D/g, '').length === 8
-    && Boolean(address.trim() && addressNumber.trim() && city.trim() && state.trim().length === 2);
+  const deliveryStatus = !deliveryAddressComplete ? cepFeedback
+    : keepChargedFee ? `Taxa de entrega: ${money(initial.deliveryFee ?? 0)}`
+      : !hasDraftItems ? 'Adicione os itens para calcular a entrega.'
+        : quote.status === 'loading' ? 'Calculando a taxa de entrega…'
+          : quote.status === 'ready' ? `Taxa de entrega: ${money(quote.fee)}`
+            : quote.status === 'error' ? quote.message : '';
   const occupiedTables = useMemo(() => findOccupiedTables(orders), [orders]);
   const tables = Array.from({ length: tableCount }, (_, index) => index + 1);
 
   const changeQuantity = (id: string, delta: number) => {
-    setDeliveryFee(null);
-    setDeliveryFeedback('');
     setCart((current) => {
       const quantity = (current[id] ?? 0) + delta;
       const next = { ...current };
@@ -98,57 +119,8 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
     });
   };
 
-  const invalidateDeliveryQuote = () => {
-    setDeliveryFee(null);
-    setDeliveryFeedback('');
-    setFormError('');
-  };
-
-  const searchDeliveryCep = async () => {
-    const normalizedCep = cep.replace(/\D/g, '');
-    if (normalizedCep.length !== 8) return setFormError('Informe um CEP com 8 números.');
-    setCepLoading(true);
-    setFormError('');
-    invalidateDeliveryQuote();
-    try {
-      const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${normalizedCep}`);
-      if (!response.ok) throw new Error('CEP não encontrado.');
-      const result = await response.json() as { cep: string; street?: string; neighborhood?: string; city?: string; state?: string };
-      setCep(result.cep || normalizedCep);
-      setAddress(result.street || '');
-      setNeighborhood(result.neighborhood || '');
-      setCity(result.city || '');
-      setState(result.state || '');
-      setDeliveryFeedback('CEP localizado. Informe o número e calcule a entrega.');
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Não foi possível consultar o CEP.');
-    } finally {
-      setCepLoading(false);
-    }
-  };
-
-  const calculatePdvDelivery = async () => {
-    if (!hasDraftItems) return setFormError('Adicione pelo menos um item antes de calcular a entrega.');
-    if (!deliveryAddressComplete) return setFormError('Informe CEP, rua, número, cidade e UF.');
-    if (!storefrontSlug) return setFormError('O cardápio digital ainda não foi carregado.');
-    setDeliveryQuoteLoading(true);
-    setFormError('');
-    setDeliveryFeedback('');
-    try {
-      const deliveryAddress: StorefrontCustomerAddress = {
-        cep: cep.replace(/\D/g, ''), street: address.trim(), number: addressNumber.trim(), complement: complement.trim(),
-        neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim().toUpperCase()
-      };
-      const quote = await api.storefrontQuote(storefrontSlug, { fulfillment: 'delivery', subtotal, address: deliveryAddress });
-      setDeliveryFee(quote.fee);
-      setDeliveryFeedback(`Sua taxa de entrega fica em ${money(quote.fee)}`);
-    } catch (error) {
-      setDeliveryFee(null);
-      setFormError(error instanceof Error ? error.message : 'Não foi possível calcular a entrega.');
-    } finally {
-      setDeliveryQuoteLoading(false);
-    }
-  };
+  /** Mudou o endereço: a taxa é recalculada sozinha; só limpa o aviso de erro. */
+  const invalidateDeliveryQuote = () => setFormError('');
 
   const handleClose = () => onClose();
 
@@ -157,7 +129,7 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
     if (!hasDraftItems) return setFormError('Adicione pelo menos um item ao pedido.');
     if (!customer.trim()) return setFormError('Informe o nome do cliente.');
     if (fulfillment === 'delivery' && !deliveryAddressComplete) return setFormError('Informe CEP, rua, número, cidade e UF.');
-    if (fulfillment === 'delivery' && deliveryFee === null) return setFormError('Calcule a taxa de entrega antes de gerar o pedido.');
+    if (fulfillment === 'delivery' && deliveryFee === null) return setFormError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da taxa de entrega.');
     if (fulfillment === 'table' && !selectedTable) return setFormError('Escolha uma mesa disponível.');
     const tableOccupant = selectedTable ? occupiedTables.get(selectedTable) : undefined;
     if (fulfillment === 'table' && tableOccupant && tableOccupant.id !== editingOrderId) return setFormError('Esta mesa acabou de ser ocupada. Escolha outra.');
@@ -249,9 +221,9 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
               </div>
               <button type="button" className="pdv-add-table" onClick={() => setTableCount((current) => Math.min(current + 1, 50))} disabled={tableCount >= 50}><span>+</span> Adicionar mesa</button>
             </section>}
-            <div className="pdv-customer-fields"><label><span>Nome do cliente</span><input value={customer} onChange={(event) => setCustomer(event.target.value)} placeholder="Ex.: Maria Silva" /></label><label><span>Telefone</span><input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" /></label>{fulfillment === 'delivery' && <><label className="wide pdv-cep"><span>CEP obrigatório</span><span><input value={cep} maxLength={9} inputMode="numeric" autoComplete="postal-code" onChange={(event) => { setCep(event.target.value); invalidateDeliveryQuote(); }} placeholder="00000-000" /><button type="button" onClick={searchDeliveryCep} disabled={cepLoading}>{cepLoading ? 'Buscando…' : 'Buscar'}</button></span></label><label className="wide"><span>Rua</span><input value={address} onChange={(event) => { setAddress(event.target.value); invalidateDeliveryQuote(); }} placeholder="Ex.: Rua Reverência" /></label><label><span>Número</span><input value={addressNumber} onChange={(event) => { setAddressNumber(event.target.value); invalidateDeliveryQuote(); }} placeholder="400" /></label><label><span>Bairro</span><input value={neighborhood} onChange={(event) => { setNeighborhood(event.target.value); invalidateDeliveryQuote(); }} placeholder="Curicica" /></label><label><span>Cidade</span><input value={city} onChange={(event) => { setCity(event.target.value); invalidateDeliveryQuote(); }} placeholder="Rio de Janeiro" /></label><label><span>UF</span><input value={state} maxLength={2} onChange={(event) => { setState(event.target.value.toUpperCase()); invalidateDeliveryQuote(); }} placeholder="RJ" /></label><label className="wide"><span>Complemento</span><input value={complement} onChange={(event) => { setComplement(event.target.value); invalidateDeliveryQuote(); }} placeholder="Ex.: Apto. 42, bloco B ou fundos" /></label><button type="button" className="pdv-calculate-delivery" onClick={calculatePdvDelivery} disabled={deliveryQuoteLoading || !deliveryAddressComplete || !hasDraftItems}>{deliveryQuoteLoading ? 'Calculando…' : 'Calcular taxa de entrega'}</button>{deliveryFeedback && <p className="pdv-delivery-feedback" role="status">{deliveryFeedback}</p>}</>}<label className="wide"><span>Observação do pedido</span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola" /></label></div>
+            <div className="pdv-customer-fields"><label><span>Nome do cliente</span><input value={customer} onChange={(event) => setCustomer(event.target.value)} placeholder="Ex.: Maria Silva" /></label><label><span>Telefone</span><input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" /></label>{fulfillment === 'delivery' && <><label className="wide pdv-cep"><span>CEP obrigatório</span><span><input value={cep} maxLength={9} inputMode="numeric" autoComplete="postal-code" onChange={(event) => { setCep(event.target.value); setCepFeedback(''); invalidateDeliveryQuote(); }} placeholder="00000-000" />{cepLoading && <em className="pdv-cep-status" role="status">Buscando…</em>}</span></label><label className="wide"><span>Rua</span><input value={address} onChange={(event) => { setAddress(event.target.value); invalidateDeliveryQuote(); }} placeholder="Ex.: Rua Reverência" /></label><label><span>Número</span><input value={addressNumber} onChange={(event) => { setAddressNumber(event.target.value); invalidateDeliveryQuote(); }} placeholder="400" /></label><label><span>Bairro</span><input value={neighborhood} onChange={(event) => { setNeighborhood(event.target.value); invalidateDeliveryQuote(); }} placeholder="Curicica" /></label><label><span>Cidade</span><input value={city} onChange={(event) => { setCity(event.target.value); invalidateDeliveryQuote(); }} placeholder="Rio de Janeiro" /></label><label><span>UF</span><input value={state} maxLength={2} onChange={(event) => { setState(event.target.value.toUpperCase()); invalidateDeliveryQuote(); }} placeholder="RJ" /></label><label className="wide"><span>Complemento</span><input value={complement} onChange={(event) => setComplement(event.target.value)} placeholder="Ex.: Apto. 42, bloco B ou fundos" /></label>{deliveryStatus && <p className={`pdv-delivery-feedback${quote.status === 'error' && deliveryAddressComplete && !keepChargedFee ? ' is-error' : ''}${quote.status === 'loading' && !keepChargedFee ? ' is-loading' : ''}`} role="status">{deliveryStatus}</p>}</>}<label className="wide"><span>Observação do pedido</span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola" /></label></div>
             <label className="pdv-payment"><span>Forma de pagamento</span><select value={payment} onChange={(event) => setPayment(event.target.value)}><option>Pix</option><option>Cartão na entrega</option><option>Cartão online</option><option>Cartão</option><option>Dinheiro</option><option>Pagamento a confirmar</option></select></label>
-            <div className="pdv-totals"><span>Subtotal <b>{money(subtotal)}</b></span><span>{fulfillment === 'delivery' ? 'Entrega' : fulfillment === 'table' ? 'Mesa' : 'Retirada'} <b>{fulfillment === 'delivery' ? (deliveryFee === null ? 'A calcular' : money(deliveryFee)) : fulfillment === 'table' ? (selectedTable ? `Nº ${selectedTable}` : 'Não selecionada') : 'Balcão'}</b></span><strong>Total <b>{money(orderTotal)}</b></strong></div>
+            <div className="pdv-totals"><span>Subtotal <b>{money(subtotal)}</b></span><span>{fulfillment === 'delivery' ? 'Entrega' : fulfillment === 'table' ? 'Mesa' : 'Retirada'} <b>{fulfillment === 'delivery' ? (deliveryFee !== null ? money(deliveryFee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular') : fulfillment === 'table' ? (selectedTable ? `Nº ${selectedTable}` : 'Não selecionada') : 'Balcão'}</b></span><strong>Total <b>{money(orderTotal)}</b></strong></div>
             {formError && <p className="pdv-form-error" role="alert">{formError}</p>}
             <button type="button" className="pdv-create-order" onClick={() => void submit()} disabled={savingOrder || (fulfillment === 'delivery' && deliveryFee === null)}>{savingOrder ? 'Salvando…' : editingOrderId ? 'Atualizar pedido' : 'Gerar pedido'} <span>›</span></button>
           </div>

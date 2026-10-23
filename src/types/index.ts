@@ -145,6 +145,54 @@ export interface StorefrontOrder {
   changeFor?: number;
   note?: string;
   status: StorefrontOrderStatus;
+  /** Cupom usado no cardápio digital e o desconto que ele deu (já descontado do total). */
+  couponCode?: string;
+  discount?: number;
+  /** Entregador escolhido no PDV; o nome fica gravado para o histórico mesmo se o cadastro mudar. */
+  courierId?: string;
+  courierName?: string;
+  courierAssignedAt?: string;
+  /** Avaliação deixada pelo cliente na página de acompanhamento. */
+  review?: OrderReview;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrderReview { rating: number; comment?: string; createdAt: string; }
+
+export type CouponKind = 'percent' | 'fixed' | 'free_delivery';
+
+/** Cupom de desconto do cardápio digital. */
+export interface Coupon {
+  id: string;
+  businessId: string;
+  /** Sempre em maiúsculas, sem espaços. */
+  code: string;
+  kind: CouponKind;
+  /** Percentual (1–100) ou valor em reais; ignorado em entrega grátis. */
+  value: number;
+  minimumOrder: number;
+  /** Limite de usos no total; sem limite quando ausente. */
+  maxUses?: number;
+  onePerCustomer: boolean;
+  active: boolean;
+  /** Último dia válido (AAAA-MM-DD), inclusive. */
+  expiresOn?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CourierVehicle = 'moto' | 'bike' | 'carro' | 'outro';
+
+export interface Courier {
+  id: string;
+  businessId: string;
+  name: string;
+  phone: string;
+  vehicle: CourierVehicle;
+  /** Quanto a loja paga ao entregador por entrega (para o relatório). */
+  paymentPerDelivery: number;
+  active: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -153,7 +201,12 @@ export interface PublicStorefront {
   business: Pick<Business, 'name' | 'description' | 'city' | 'state' | 'whatsapp' | 'instagram'>;
   settings: StorefrontSettings;
   products: MenuProduct[];
+  /** Há cupom ativo: o checkout mostra o campo de cupom. */
+  couponsAvailable?: boolean;
 }
+
+/** Cupom como o cliente vê no checkout (sem limites nem contagem de uso). */
+export type PublicCoupon = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder'> & { description: string };
 
 export interface Recommendation { title: string; description: string; category: ScoreCategory; }
 

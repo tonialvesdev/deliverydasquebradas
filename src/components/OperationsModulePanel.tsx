@@ -6,6 +6,10 @@ import { squareImage } from '../utils/image';
 import { ProductArt } from './ProductArt';
 import { CategoryIcon } from './pdv/CategoryIcon';
 import { Icon } from './Icon';
+import { KitchenDisplay } from './kds/KitchenDisplay';
+import { CouponsPanel } from './vendas/CouponsPanel';
+import { CouriersPanel } from './entregadores/CouriersPanel';
+import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
 
 export type OperationsModule =
   | 'scheduled'
@@ -15,7 +19,10 @@ export type OperationsModule =
   | 'advanced'
   | 'payment'
   | 'salon-settings'
-  | 'robot';
+  | 'robot'
+  | 'coupons'
+  | 'couriers'
+  | 'satisfaction';
 
 type ModuleDefinition = {
   eyebrow: string;
@@ -244,7 +251,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-function definitions(business: Business, totalOrders: number): Record<Exclude<OperationsModule, 'robot'>, ModuleDefinition> {
+function definitions(business: Business, totalOrders: number): Record<Exclude<OperationsModule, 'robot' | 'kds' | 'coupons' | 'couriers' | 'satisfaction'>, ModuleDefinition> {
   const ticket = business.averageTicket || 49.9;
   return {
     scheduled: {
@@ -274,22 +281,6 @@ function definitions(business: Business, totalOrders: number): Record<Exclude<Op
         ] },
         { title: 'Atenção no cardápio', rows: [
           { title: 'Suco natural', detail: 'Estoque baixo', value: money(11.9), status: 'Revisar' }, { title: 'Combo família', detail: 'Foto desatualizada', value: money(129.9), status: 'Revisar' }, { title: 'Chocolate crocante', detail: 'Disponível novamente', value: money(44.9), status: 'Publicado' }
-        ] }
-      ]
-    },
-    kds: {
-      eyebrow: 'Produção em tempo real', title: 'Cozinha · KDS', description: 'Veja prioridades, tempo de preparo e pedidos prontos para expedição.', accent: '#dd8a12',
-      metrics: [
-        { label: 'Na fila', value: '7', detail: '2 pedidos prioritários' },
-        { label: 'Tempo médio', value: '18 min', detail: 'Meta configurada: 25 min' },
-        { label: 'Prontos', value: '3', detail: 'Aguardando retirada' }
-      ],
-      columns: [
-        { title: 'Preparar agora', rows: [
-          { title: '#1051 · 2 pizzas', detail: 'Entrou há 14 min', status: 'Prioridade' }, { title: '#1053 · Combo família', detail: 'Entrou há 9 min', status: 'Em preparo' }, { title: '#1054 · 1 calabresa', detail: 'Entrou há 6 min', status: 'Em preparo' }
-        ] },
-        { title: 'Expedição', rows: [
-          { title: '#1048 · Entrega', detail: 'Conferido e embalado', status: 'Pronto' }, { title: '#1049 · Retirada', detail: 'Cliente avisado', status: 'Pronto' }, { title: '#1050 · Mesa 4', detail: 'Levar ao salão', status: 'Pronto' }
         ] }
       ]
     },
@@ -364,6 +355,14 @@ export function OperationsModulePanel({ module, business, totalOrders, onBack }:
   if (module === 'menu') {
     return <MenuManager business={business} onBack={onBack} />;
   }
+
+  if (module === 'kds') {
+    return <KitchenDisplay business={business} onBack={onBack} />;
+  }
+
+  if (module === 'coupons') return <CouponsPanel onBack={onBack} />;
+  if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
+  if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
 
   const content = definitions(business, totalOrders)[module];
   return (

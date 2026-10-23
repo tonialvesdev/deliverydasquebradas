@@ -1,0 +1,109 @@
+/* Cupons, Entregadores e Satisfação: telas de gestão com formulário, lista e relatório. */
+.store-tool{max-width:1180px}
+.store-tool-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:18px}
+.store-tool-primary{padding:11px 16px;border:1px solid var(--module-accent);border-radius:10px;background:var(--module-accent);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.store-tool-primary:hover:not(:disabled){filter:brightness(.93)}
+.store-tool-primary:disabled{opacity:.55;cursor:not-allowed}
+.store-tool-message{margin:0;color:#3d4a66;font-size:14px;font-weight:600}
+.store-tool-error{margin:0;padding:10px 13px;border-radius:10px;background:#fff1f1;color:#b8252c;font-size:14px;font-weight:600}
+.store-tool-empty{margin:0 0 16px;padding:34px 22px;border:2px dashed #dbe1ec;border-radius:14px;color:#6f7b94;font-size:15px;text-align:center}
+.store-tool-empty strong{display:block;margin-bottom:4px;color:#2c3754;font-size:16px}
+.store-tool-hint{margin:14px 0 0;color:#7a849b;font-size:13px}
+
+.store-tool-form{display:grid;gap:16px;margin-bottom:22px;padding:22px;border:1px solid #e1e6ef;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(28,39,68,.05)}
+.store-tool-form h2{margin:0;font-size:18px}
+.store-tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.store-tool-grid label{display:grid;gap:6px;color:#5d6880;font-size:13px;font-weight:700}
+.store-tool-grid input,.store-tool-grid select,.store-tool-dates input{box-sizing:border-box;width:100%;height:42px;padding:9px 11px;border:1px solid #d8e0ef;border-radius:10px;background:#fbfcff;color:var(--ink);font:inherit;font-size:14px;outline:0}
+.store-tool-grid input:focus,.store-tool-grid select:focus,.store-tool-dates input:focus{border-color:var(--module-accent);background:#fff;box-shadow:0 0 0 3px rgba(50,115,255,.12)}
+.store-tool-segmented{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;grid-column:span 2}
+.store-tool-segmented legend{width:100%;margin-bottom:6px;color:#5d6880;font-size:13px;font-weight:700}
+.store-tool-segmented label{display:inline-flex;align-items:center;padding:10px 13px;border:1px solid #d8e0ef;border-radius:10px;background:#fff;color:#3d4a66;font-size:14px;font-weight:700;cursor:pointer}
+.store-tool-segmented label.active{border-color:var(--module-accent);background:var(--module-accent);color:#fff}
+.store-tool-segmented input{position:absolute;opacity:0;pointer-events:none}
+.store-tool-segmented label:focus-within{outline:3px solid rgba(50,115,255,.25);outline-offset:2px}
+.store-tool-checks{display:flex;flex-wrap:wrap;gap:10px 22px;color:#3d4a66;font-size:14px;font-weight:600}
+.store-tool-checks label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.store-tool-checks input{width:17px;height:17px;accent-color:var(--module-accent)}
+.store-tool-actions{display:flex;justify-content:flex-end;gap:8px}
+.store-tool-actions button:not(.store-tool-primary),.store-tool-row-actions button,.store-tool-confirm button,.store-tool-periods button,.store-tool-tabs button{padding:9px 13px;border:1px solid #d8e0ef;border-radius:10px;background:#fff;color:#3d4a66;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.store-tool-row-actions button:hover:not(:disabled),.store-tool-periods button:hover,.store-tool-tabs button:hover{border-color:#9db9ff;color:var(--blue)}
+.store-tool-row-actions button:disabled{opacity:.5;cursor:not-allowed}
+.store-tool-row-actions .danger-text{color:#c42f37}
+.store-tool-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid #f1c4c6;border-radius:10px;background:#fff6f6;color:#6d3b3e;font-size:13px}
+.store-tool-confirm span{flex:1 1 220px}
+.store-tool-confirm .danger{border-color:#d9363e;background:#d9363e;color:#fff}
+.store-tool-badge{padding:4px 9px;border-radius:999px;font-size:12px;font-style:normal;font-weight:800;white-space:nowrap}
+.store-tool-badge.is-ok{background:#e7f7ee;color:#1f7a45}
+.store-tool-badge.is-paused{background:#fff3dc;color:#9a6200}
+.store-tool-badge.is-muted{background:#eef0f4;color:#6c7488}
+.store-tool-tabs,.store-tool-periods{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:20px}
+.store-tool-tabs button.active,.store-tool-periods button.active{border-color:var(--module-accent);background:var(--module-accent);color:#fff}
+.store-tool-dates{display:inline-flex;align-items:center;gap:8px;color:#5d6880;font-size:13px}
+.store-tool-dates input{width:auto}
+.store-tool-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.store-tool-metrics article{display:grid;gap:4px;padding:16px 18px;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.store-tool-metrics span{color:#6f7b94;font-size:13px;font-weight:700}
+.store-tool-metrics strong{font-size:26px;letter-spacing:-.02em}
+.store-tool-metrics strong small{color:#8a93a8;font-size:14px;font-weight:600}
+.store-tool-metrics article>small{color:#8a93a8;font-size:12px}
+.store-tool-table-wrap{overflow-x:auto;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.store-tool-table{width:100%;min-width:560px;border-collapse:collapse;font-size:14px}
+.store-tool-table th{padding:12px 16px;border-bottom:1px solid #e9edf3;color:#6f7b94;font-size:12px;font-weight:800;text-align:left;text-transform:uppercase;letter-spacing:.03em}
+.store-tool-table td{padding:13px 16px;border-bottom:1px solid #f0f2f6}
+.store-tool-table tr:last-child td{border-bottom:0}
+
+/* cupons */
+.coupon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.coupon-card{display:grid;gap:12px;padding:18px;border:1px solid #e1e6ef;border-radius:16px;background:#fff}
+.coupon-card.is-paused,.coupon-card.is-muted{background:#fafbfc}
+.coupon-code{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.coupon-code strong{padding:6px 11px;border:2px dashed var(--module-accent);border-radius:10px;color:var(--module-accent);font-size:17px;letter-spacing:.06em}
+.coupon-card.is-muted .coupon-code strong{border-color:#b9c0cf;color:#8a93a8}
+.coupon-card>p{margin:0;color:#3d4a66;font-size:14px;line-height:1.45}
+.coupon-card dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.coupon-card dt{color:#8a93a8;font-size:11px;font-weight:800;text-transform:uppercase}
+.coupon-card dd{margin:2px 0 0;font-size:14px;font-weight:700}
+.store-tool-row-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+/* entregadores */
+.courier-list{display:grid;gap:10px}
+.courier-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:14px 16px;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.courier-card.is-paused{background:#fafbfc}
+.courier-card .store-tool-row-actions,.courier-card .store-tool-confirm{grid-column:2/-1}
+.courier-avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e8f0ff;color:#2457c5;font-weight:800}
+.courier-info{display:grid;gap:3px;min-width:0}
+.courier-info strong{font-size:15px}
+.courier-info small{overflow:hidden;color:#7a849b;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+
+/* satisfação */
+.satisfaction-stars{color:#f5a623;font-size:17px;letter-spacing:1px}
+.satisfaction-stars i{color:#d9dee8;font-style:normal}
+.satisfaction-layout{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start}
+.satisfaction-distribution,.satisfaction-comments{padding:18px;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.satisfaction-layout h2{margin:0 0 12px;font-size:16px}
+.satisfaction-distribution div{display:grid;grid-template-columns:38px 1fr 30px;align-items:center;gap:10px;margin:9px 0;font-size:13px;font-weight:700}
+.satisfaction-distribution i{height:10px;border-radius:999px;background:#eef1f6;overflow:hidden}
+.satisfaction-distribution b{display:block;height:100%;border-radius:999px;background:#f5a623}
+.satisfaction-distribution em{color:#6f7b94;font-style:normal;text-align:right}
+.satisfaction-comments article{padding:12px 0;border-top:1px solid #eef1f6}
+.satisfaction-comments article:first-of-type{border-top:0;padding-top:0}
+.satisfaction-comments article.is-low{margin:0 -10px;padding:12px 10px;border-radius:10px;background:#fff6f6}
+.satisfaction-comments header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.satisfaction-comments small{color:#7a849b;font-size:12px}
+.satisfaction-comments p{margin:6px 0 0;color:#2c3754;font-size:14px;line-height:1.5}
+.satisfaction-comments p.is-empty{color:#9aa3b5;font-style:italic}
+
+/* PDV: entregador e desconto no detalhe do pedido */
+.pdv-courier-picker select{width:100%;margin-top:6px;padding:8px 10px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.pdv-courier-picker small{display:block;margin-top:4px}
+.pdv-detail-totals .pdv-detail-discount,.pdv-detail-totals .pdv-detail-discount b{color:#1f7a45}
+
+@media (max-width:760px){
+  .store-tool-segmented{grid-column:auto}
+  .satisfaction-layout{grid-template-columns:1fr}
+  .courier-card{grid-template-columns:auto minmax(0,1fr)}
+  .courier-card .store-tool-badge{grid-column:2;justify-self:start}
+  .courier-card .store-tool-row-actions,.courier-card .store-tool-confirm{grid-column:1/-1}
+  .store-tool-dates{flex-wrap:wrap}
+}

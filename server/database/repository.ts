@@ -1,5 +1,5 @@
 import type { DatabaseSync as Database } from 'node:sqlite';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 // Carregado em tempo de execução (e não por `import`) porque alguns empacotadores — Vite/Vitest —
@@ -217,25 +217,92 @@ export async function mutateCollection<T extends { id: string }, R>(
 
 /* ---------- cópia de segurança ---------- */
 
-const BACKUP_DIRECTORY = 'backups';
+export const BACKUP_DIRECTORY = 'backups';
 const BACKUPS_TO_KEEP = 7;
+
+/** Pasta das cópias de segurança dentro do diretório de dados. */
+export const backupDirectoryPath = () => path.join(dataDirectory(), BACKUP_DIRECTORY);
+
+/** Cópia consistente do banco inteiro em `target` (o arquivo não pode existir), mesmo com gravações em andamento. */
+export function snapshotDatabase(target: string) {
+  const db = openDatabase(dataDirectory());
+  db.prepare('VACUUM INTO ?').run(target);
+}
 
 /**
  * Faz uma cópia consistente do banco por dia (`backups/maispedido-AAAA-MM-DD.db`) e
  * mantém as últimas 7. Devolve o caminho da cópia nova, ou null se hoje já existe.
  */
 export function backupDatabase(now = new Date()): string | null {
-  const directory = dataDirectory();
-  const db = openDatabase(directory);
-  const backups = path.join(directory, BACKUP_DIRECTORY);
+  const backups = backupDirectoryPath();
   mkdirSync(backups, { recursive: true });
 
   const target = path.join(backups, `maispedido-${now.toISOString().slice(0, 10)}.db`);
   if (existsSync(target)) return null;
-  // VACUUM INTO não aceita parâmetro: o caminho é gerado aqui (data ISO), nunca vem do usuário.
-  db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+  snapshotDatabase(target);
 
   const old = readdirSync(backups).filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.db$/.test(file)).sort().reverse().slice(BACKUPS_TO_KEEP);
   old.forEach((file) => rmSync(path.join(backups, file), { force: true }));
   return target;
+}
+
+export type BackupSummary = { records: number; collections: number };
+
+const SQLITE_HEADER = 'SQLite format 3\0';
+
+/** Arquivo recusado para restauração; a mensagem é para o usuário. */
+export class InvalidBackupError extends Error {}
+
+const notABackup = () => new InvalidBackupError('O arquivo não é uma cópia de segurança do MaisPedido.');
+const damagedBackup = () => new InvalidBackupError('A cópia de segurança está danificada e não pode ser usada.');
+
+/** Confere se o arquivo é uma cópia do MaisPedido íntegra antes de qualquer restauração. */
+export function inspectBackup(file: string): BackupSummary {
+  const header = Buffer.alloc(SQLITE_HEADER.length);
+  const handle = openSync(file, 'r');
+  try { readSync(handle, header, 0, header.length, 0); } finally { closeSync(handle); }
+  if (header.toString('latin1') !== SQLITE_HEADER) throw notABackup();
+
+  let db: Database;
+  try {
+    db = new DatabaseSync(file, { readOnly: true });
+  } catch {
+    throw damagedBackup();
+  }
+  try {
+    // Nomes de tabela fixos, nunca vindos do arquivo.
+    const columns = (table: 'records' | 'meta') => (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((column) => column.name);
+    const records = columns('records');
+    if (!['collection', 'position', 'data'].every((name) => records.includes(name)) || !columns('meta').includes('key')) throw notABackup();
+    const check = db.prepare('PRAGMA quick_check').get() as { quick_check?: string } | undefined;
+    if (check?.quick_check !== 'ok') throw damagedBackup();
+    const totals = db.prepare('SELECT COUNT(*) AS records, COUNT(DISTINCT collection) AS collections FROM records').get() as BackupSummary;
+    return { records: Number(totals.records), collections: Number(totals.collections) };
+  } catch (error) {
+    throw error instanceof InvalidBackupError ? error : damagedBackup();
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Substitui todos os dados pelos da cópia `source`, numa única transação: se algo
+ * falhar no meio, o banco continua exatamente como estava. Use `inspectBackup` antes.
+ */
+export function restoreDatabase(source: string) {
+  const db = openDatabase(dataDirectory());
+  db.prepare('ATTACH DATABASE ? AS origem').run(source);
+  try {
+    inTransaction(db, () => {
+      db.exec(`
+        DELETE FROM records;
+        INSERT INTO records (collection, position, data) SELECT collection, position, data FROM origem.records;
+        DELETE FROM meta;
+        INSERT INTO meta (key, value) SELECT key, value FROM origem.meta;
+      `);
+    });
+  } finally {
+    db.exec('DETACH DATABASE origem');
+  }
+  db.exec('ANALYZE');
 }

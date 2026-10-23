@@ -35,7 +35,36 @@ async function searchNominatim(parameters: URLSearchParams) {
   return await response.json() as NominatimResult[];
 }
 
-export async function geocodeAddress(address: GeocodingAddress): Promise<GeocodingResult | null> {
+/**
+ * A taxa de entrega é recalculada sozinha enquanto o cliente monta o pedido (mudou a
+ * quantidade, mudou o mínimo). O mesmo endereço não precisa ir ao mapa de novo: o
+ * resultado fica guardado por um dia, e consultas iguais ao mesmo tempo viram uma só.
+ * Isso também respeita o limite de uso do Nominatim (1 consulta por segundo).
+ */
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 1000;
+const cache = new Map<string, { expiresAt: number; result: Promise<GeocodingResult | null> }>();
+
+const cacheKey = (address: GeocodingAddress) => [address.cep.replace(/\D/g, ''), address.street, address.number, address.city, address.state]
+  .map((part) => part.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim()).join('|');
+
+export function geocodeAddress(address: GeocodingAddress): Promise<GeocodingResult | null> {
+  const key = cacheKey(address);
+  const now = Date.now();
+  const saved = cache.get(key);
+  if (saved && saved.expiresAt > now) return saved.result;
+  const result = lookupAddress(address);
+  cache.set(key, { expiresAt: now + CACHE_TTL_MS, result });
+  // Falha do serviço (fora do ar, limite) não fica guardada: a próxima tentativa consulta de novo.
+  result.catch(() => { if (cache.get(key)?.result === result) cache.delete(key); });
+  if (cache.size > CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value!);
+  return result;
+}
+
+/** Só para testes. */
+export const clearGeocodingCache = () => cache.clear();
+
+async function lookupAddress(address: GeocodingAddress): Promise<GeocodingResult | null> {
   const postalcode = address.cep.replace(/\D/g, '');
   const common = { format: 'jsonv2', addressdetails: '1', limit: '5', countrycodes: 'br' };
   let results = await searchNominatim(new URLSearchParams({

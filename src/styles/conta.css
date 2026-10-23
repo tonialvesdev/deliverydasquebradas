@@ -55,6 +55,24 @@
 .integration-channel-field input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(50,115,255,.12)}
 .integration-channel-row>button:disabled{cursor:wait;opacity:.6}
 .integration-channel-feedback{grid-column:2/-1;margin-top:-18px;color:var(--violet);font-size:13px}
+/* cópias de segurança */
+.backup-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.backup-actions button,.backup-item button{padding:10px 13px;border:1px solid #d8e0ef;border-radius:10px;background:#fff;color:#344064;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.backup-actions button:hover:not(:disabled),.backup-item button:hover:not(:disabled){border-color:#9db9ff;background:#f5f8ff;color:var(--blue)}
+.backup-actions button:disabled,.backup-item button:disabled{cursor:not-allowed;opacity:.55}
+.backup-actions button.danger{border-color:#d9363e;background:#d9363e;color:#fff}
+.backup-actions button.danger:hover:not(:disabled){border-color:#b8252c;background:#b8252c;color:#fff}
+.backup-feedback{margin:18px 0 0;padding:11px 14px;border-radius:10px;background:#f5f8ff;color:#344064;font-size:14px;font-weight:600}
+.backup-confirm{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:22px;padding:18px 20px;border:1px solid #f1c4c6;border-radius:12px;background:#fff6f6}
+.backup-confirm strong{font-size:15px}
+.backup-confirm p{margin:6px 0 0;color:#6d5a5c;font-size:13px;line-height:1.5}
+.backup-list{padding-top:26px}
+.backup-list h3{margin:0 0 10px;color:#525c77;font-size:15px}
+.backup-empty{color:#838ca2;font-size:14px}
+.backup-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eef1f6}
+.backup-item>div{display:flex;flex-direction:column;gap:3px}
+.backup-item strong{font-size:14px}
+.backup-item small{color:#838ca2;font-size:13px}
 @media (max-width:900px){
   .account-settings{grid-template-columns:190px minmax(0,1fr)}
   .account-settings-content{padding:30px 24px}
@@ -81,6 +99,9 @@
   .integration-channel-field{grid-column:1}
   .integration-channel-row>button{grid-column:2;grid-row:2;align-self:end}
   .integration-channel-feedback{grid-column:1/-1;margin-top:0}
+  .backup-actions{grid-column:1/-1;justify-content:stretch}
+  .backup-actions button{flex:1}
+  .backup-confirm{flex-direction:column;align-items:stretch}
 }
 @media (prefers-reduced-motion:reduce){
   .account-settings{animation:none}

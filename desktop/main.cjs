@@ -101,6 +101,12 @@ async function createWindow() {
     if (!appView || !titleView || event.sender.id !== appView.webContents.id || titleView.webContents.isDestroyed()) return;
     titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
   });
+  // Pasta extra das cópias de segurança: seletor nativo do Windows/Mac. Devolve '' se cancelar.
+  ipcMain.handle('sistema:escolher-pasta', async (event) => {
+    if (!appView || event.sender.id !== appView.webContents.id) return '';
+    const escolha = await dialog.showOpenDialog(mainWindow, { title: 'Pasta para as cópias de segurança', properties: ['openDirectory', 'createDirectory'] });
+    return escolha.canceled ? '' : escolha.filePaths[0] || '';
+  });
 
   const contents = appView.webContents;
   contents.setWindowOpenHandler(({ url }) => {

@@ -1,4 +1,4 @@
-import type { AccessSummary, Business, DashboardData, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type { AccessSummary, Business, Coupon, Courier, DashboardData, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, SubscriptionPlanId, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -47,6 +47,53 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
 }
 
 type AuthResponse = { user: User; business?: Business; token: string };
+
+export type CouponWithUses = Coupon & { uses: number };
+export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & { maxUses?: number | null; expiresOn?: string };
+export type CourierPayload = Pick<Courier, 'name' | 'phone' | 'vehicle' | 'paymentPerDelivery' | 'active'>;
+export type CourierReport = { rows: { courierId: string; name: string; deliveries: number; deliveryFees: number; ordersTotal: number; payout: number }[]; unassigned: number };
+export type ReviewSummary = {
+  count: number;
+  average: number | null;
+  distribution: [number, number, number, number, number];
+  recent: { orderNumber: number; customerName: string; rating: number; comment?: string; createdAt: string }[];
+};
+
+/** Para rotas que respondem 204 (sem corpo), como as exclusões. */
+async function requestNoContent(url: string): Promise<void> {
+  const token = getStoredToken();
+  let response: Response;
+  try {
+    response = await fetch(url, { method: 'DELETE', headers: token ? { 'x-session-token': token } : {} });
+  } catch {
+    throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new ApiError(body?.message || 'Não foi possível concluir a solicitação.', response.status);
+  }
+}
+
+export type BackupFile ={ name: string; kind: 'daily' | 'manual' | 'before-restore'; createdAt: string; size: number };
+export type BackupSettings = { extraDirectory: string; lastExtraCopyAt?: string; lastExtraError?: string };
+export type BackupRestoreResult = { records: number; collections: number; safetyBackup: string };
+
+/** Baixa o banco inteiro como arquivo (a resposta é binária, não JSON). */
+async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
+  const token = getStoredToken();
+  let response: Response;
+  try {
+    response = await fetch('/api/backup/download', { headers: token ? { 'x-session-token': token } : {} });
+  } catch {
+    throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new ApiError(body?.message || 'Não foi possível baixar a cópia.', response.status);
+  }
+  const fileName = /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') || '')?.[1] || 'maispedido-backup.db';
+  return { blob: await response.blob(), fileName };
+}
 
 /** Pedido lançado pelo PDV ou importado do WhatsApp; o servidor recalcula os totais. */
 export type StaffOrderPayload = {
@@ -107,7 +154,26 @@ export const api = {
   updateStaffOrder: (id: string, payload: StaffOrderPayload) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   publicStorefront: (slug: string) => request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
-  storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress; couponCode?: string; customerPhone?: string }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string; discount: number; couponError?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  checkStorefrontCoupon: (slug: string, payload: { code: string; subtotal: number; fulfillment: 'delivery' | 'pickup'; customerPhone: string }) => request<PublicCoupon>(`/api/storefront/public/${encodeURIComponent(slug)}/coupon`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  reviewStorefrontOrder: (token: string, rating: number, comment: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}/review`, { method: 'POST', body: JSON.stringify({ rating, comment }) }, false),
+  reviews: (days: number) => request<ReviewSummary>(`/api/storefront/reviews?days=${days}`),
+  coupons: () => request<CouponWithUses[]>('/api/coupons'),
+  createCoupon: (payload: CouponPayload) => request<CouponWithUses>('/api/coupons', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCoupon: (id: string, payload: CouponPayload) => request<CouponWithUses>(`/api/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteCoupon: (id: string) => requestNoContent(`/api/coupons/${id}`),
+  couriers: () => request<Courier[]>('/api/couriers'),
+  createCourier: (payload: CourierPayload) => request<Courier>('/api/couriers', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCourier: (id: string, payload: CourierPayload) => request<Courier>(`/api/couriers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteCourier: (id: string) => requestNoContent(`/api/couriers/${id}`),
+  courierReport: (from: string, to: string) => request<CourierReport>(`/api/couriers/report?from=${from}&to=${to}`),
+  assignCourier: (orderId: string, courierId: string) => request<StorefrontOrder>(`/api/storefront/orders/${orderId}/courier`, { method: 'PATCH', body: JSON.stringify({ courierId }) }),
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) => request<StorefrontOrder>(`/api/storefront/public/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(payload) }, false),
   publicStorefrontOrder: (token: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
+  backups: () => request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
+  createBackup: () => request<{ backup: BackupFile }>('/api/backup', { method: 'POST' }),
+  downloadBackup,
+  restoreBackup: (name: string) => request<BackupRestoreResult>('/api/backup/restore', { method: 'POST', body: JSON.stringify({ name }) }),
+  restoreBackupFile: (file: File) => request<BackupRestoreResult>('/api/backup/restore/upload', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
+  saveBackupSettings: (extraDirectory: string) => request<{ settings: BackupSettings }>('/api/backup/settings', { method: 'PUT', body: JSON.stringify({ extraDirectory }) }),
 };

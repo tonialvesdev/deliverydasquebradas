@@ -10,7 +10,11 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - Delivery Score com análise de marketing, vendas, tráfego, oferta e fidelização;
 - gestão de cardápio, disponibilidade e preços;
 - PDV para entrega, retirada e atendimento em mesa;
+- tela da cozinha (KDS) com prazos, itens para riscar e pedidos prontos;
 - acompanhamento e importação de pedidos;
+- cupons de desconto no cardápio digital (percentual, valor ou entrega grátis, com pedido mínimo, limite de usos, validade e uso único por cliente);
+- cadastro de entregadores, escolha do entregador no pedido e relatório de entregas e valores a pagar;
+- avaliação do pedido pelo cliente (1 a 5 estrelas) e painel de satisfação;
 - configuração de áreas e taxas de entrega no mapa;
 - impressão de pedidos;
 - integração com WhatsApp Cloud API;
@@ -142,7 +146,12 @@ scripts/                rotinas de build e empacotamento
 Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da pasta indicada em `MAISPEDIDO_DATA_DIR`). Cada gravação é uma transação: entra inteira ou não entra, mesmo que o programa seja fechado no meio, e vários processos podem usar o mesmo banco sem se corromper.
 
 - **Dados iniciais:** na primeira abertura, os arquivos `data/*.json` são importados automaticamente e permanecem como cópia. Para reimportar, apague `maispedido.db`.
-- **Cópia de segurança:** a cada dia de uso o sistema guarda uma cópia consistente em `backups/maispedido-AAAA-MM-DD.db` (as 7 mais recentes). Para restaurar, feche o sistema e substitua `maispedido.db` por uma delas.
+- **Cópia de segurança:** a cada dia de uso (conferido de hora em hora, para o PDV que fica aberto dias seguidos) o sistema guarda uma cópia consistente em `backups/maispedido-AAAA-MM-DD.db`, mantendo as 7 mais recentes. Em **Conta → Cópias de segurança** dá para:
+  - fazer uma cópia na hora (`backups/manual-…`, as 10 mais recentes) ou baixar o banco inteiro como arquivo `.db`;
+  - escolher uma **pasta extra** (ex.: uma pasta do OneDrive ou do Google Drive), que recebe uma cópia a cada nova cópia: é o jeito de ter backup fora do computador sem pagar servidor;
+  - **restaurar** uma cópia guardada ou um arquivo `.db` enviado. O arquivo é conferido antes (precisa ser uma cópia íntegra do MaisPedido), a troca é feita numa única transação e os dados de antes ficam em `backups/antes-de-restaurar-…`, para desfazer.
+
+  Copiar e restaurar funcionam só no computador onde o sistema está instalado: pedidos vindos da rede local, do proxy do Vite ou de um túnel (Cloudflare) recebem 403.
 - **Escala:** o SQLite atende bem uma loja ou um conjunto pequeno de lojas num mesmo computador. Para várias instâncias do servidor em máquinas diferentes, migre para um banco de rede.
 
 ## Pedidos em tempo real

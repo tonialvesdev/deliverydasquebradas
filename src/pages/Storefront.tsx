@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api/client';
-import type { MenuProduct, PublicStorefront, StorefrontOrder } from '../types';
+import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
+import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
+import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
 import { ProductArt } from '../components/ProductArt';
 
@@ -38,9 +40,11 @@ export function Storefront() {
   const [payment, setPayment] = useState<'pix' | 'cash' | 'card'>('pix');
   const [changeFor, setChangeFor] = useState('');
   const [note, setNote] = useState('');
-  const [cepLoading, setCepLoading] = useState(false);
-  const [quote, setQuote] = useState<{ fee: number; minimumOrder: number; total: number } | null>(null);
-  const [deliveryFeedback, setDeliveryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [cepError, setCepError] = useState('');
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState<PublicCoupon | null>(null);
+  const [couponFeedback, setCouponFeedback] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -80,12 +84,39 @@ export function Storefront() {
   const cartItems = products.filter((product) => cart[product.id]).map((product) => ({ ...product, quantity: cart[product.id] }));
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryAddressComplete = address.cep.replace(/\D/g, '').length === 8
-    && Boolean(address.street.trim() && address.number.trim() && address.city.trim() && address.state.trim().length === 2);
+  const deliveryAddress = completeAddress(address);
+  const deliveryAddressComplete = Boolean(deliveryAddress);
+  // A taxa é calculada sozinha assim que o endereço fica completo (e recalculada se ele ou os itens mudarem).
+  const quote = useDeliveryQuote({ slug, address: deliveryAddress, subtotal, enabled: checkout && fulfillment === 'delivery' && cartItems.length > 0 });
+  const cepLoading = useAutoCep(address.cep, (found) => {
+    setCepError('');
+    setAddress((current) => ({ ...current, cep: found.cep, street: found.street || current.street, neighborhood: found.neighborhood || current.neighborhood, city: found.city || current.city, state: found.state || current.state }));
+  }, setCepError);
+  const deliveryReady = fulfillment === 'pickup' || quote.status === 'ready';
+  const fee = fulfillment === 'delivery' ? quote.fee ?? 0 : 0;
+  // Prévia do desconto; o servidor confere tudo de novo ao criar o pedido.
+  const couponIssue = !coupon ? '' : subtotal < coupon.minimumOrder ? `O cupom ${coupon.code} vale a partir de ${money(coupon.minimumOrder)} em produtos.` : coupon.kind === 'free_delivery' && fulfillment !== 'delivery' ? `O cupom ${coupon.code} é de entrega grátis e não vale para retirada.` : '';
+  const discount = coupon && !couponIssue ? couponDiscount(coupon, subtotal, fee) : 0;
+  const orderTotal = Math.max(0, subtotal + fee - discount);
+
+  const applyCoupon = async () => {
+    const code = normalizeCouponCode(couponInput);
+    if (!code) return setCouponFeedback('Digite o código do cupom.');
+    setCouponLoading(true); setCouponFeedback('');
+    try {
+      const result = await api.checkStorefrontCoupon(slug, { code, subtotal, fulfillment, customerPhone });
+      setCoupon(result);
+      setCouponInput(result.code);
+      setCouponFeedback('');
+    } catch (reason) {
+      setCoupon(null);
+      setCouponFeedback(reason instanceof Error ? reason.message : 'Não foi possível conferir o cupom.');
+    } finally { setCouponLoading(false); }
+  };
+
+  const removeCoupon = () => { setCoupon(null); setCouponInput(''); setCouponFeedback(''); };
 
   const changeQuantity = (id: string, delta: number) => {
-    setQuote(null);
-    setDeliveryFeedback(null);
     setCart((current) => {
       const next = { ...current };
       const quantity = (next[id] ?? 0) + delta;
@@ -96,59 +127,18 @@ export function Storefront() {
 
   const updateAddress = (changes: Partial<AddressDraft>) => {
     setAddress((current) => ({ ...current, ...changes }));
-    setQuote(null);
-    setDeliveryFeedback(null);
-  };
-
-  const searchCep = async () => {
-    const cep = address.cep.replace(/\D/g, '');
-    if (cep.length !== 8) return setError('Informe um CEP com 8 números.');
-    setCepLoading(true); setError(''); setQuote(null); setDeliveryFeedback(null);
-    try {
-      const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`);
-      if (!response.ok) throw new Error('CEP não encontrado.');
-      const result = await response.json() as { cep: string; street: string; neighborhood: string; city: string; state: string; location?: { coordinates?: { latitude?: string; longitude?: string } } };
-      const latitudeText = result.location?.coordinates?.latitude?.trim();
-      const longitudeText = result.location?.coordinates?.longitude?.trim();
-      const latitude = latitudeText ? Number(latitudeText) : Number.NaN;
-      const longitude = longitudeText ? Number(longitudeText) : Number.NaN;
-      setAddress((current) => ({ ...current, cep: result.cep, street: result.street || current.street, neighborhood: result.neighborhood || current.neighborhood, city: result.city || current.city, state: result.state || current.state, latitude: Number.isFinite(latitude) ? latitude : undefined, longitude: Number.isFinite(longitude) ? longitude : undefined }));
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível consultar o CEP.'); }
-    finally { setCepLoading(false); }
-  };
-
-  const calculateQuote = async () => {
-    setError('');
-    setDeliveryFeedback(null);
-    if (fulfillment === 'delivery' && !deliveryAddressComplete) {
-      setQuote(null);
-      setDeliveryFeedback({ kind: 'error', text: 'Informe o CEP e o endereço completo para calcular a entrega.' });
-      return null;
-    }
-    try {
-      const result = await api.storefrontQuote(slug, { fulfillment, subtotal, address: fulfillment === 'delivery' ? address : undefined });
-      setQuote(result);
-      if (fulfillment === 'delivery') setDeliveryFeedback({ kind: 'success', text: `Sua taxa de entrega fica em ${money(result.fee)}` });
-      return result;
-    } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Sinto muito, não entregamos na sua região';
-      setQuote(null);
-      if (fulfillment === 'delivery') setDeliveryFeedback({ kind: 'error', text: message });
-      else setError(message);
-      return null;
-    }
   };
 
   const finishOrder = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!cartItems.length) return setError('Seu carrinho está vazio.');
     if (fulfillment === 'delivery' && !deliveryAddressComplete) return setError('Informe o CEP e o endereço completo para continuar.');
+    if (fulfillment === 'delivery' && quote.status !== 'ready') return setError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da entrega.');
     setSubmitting(true); setError('');
     try {
-      const currentQuote = quote ?? await calculateQuote();
-      if (!currentQuote) return;
       const order = await api.createStorefrontOrder(slug, {
         customerName, customerPhone, fulfillment, address, payment, changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined, note,
+        couponCode: coupon && !couponIssue ? coupon.code : undefined,
         items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity }))
       });
       setCart({});
@@ -181,13 +171,18 @@ export function Storefront() {
     </> : <form className="storefront-checkout" onSubmit={finishOrder}>
       <header><button type="button" onClick={() => setCheckout(false)}>‹ Voltar ao cardápio</button><div><small>Finalização</small><h2>Onde entregamos seu pedido?</h2></div></header>
       <section className="storefront-checkout-card"><h3>Seus dados</h3><div className="storefront-form-grid"><label><span>Nome</span><input value={customerName} onChange={(event) => setCustomerName(event.target.value)} autoComplete="name" required /></label><label><span>WhatsApp</span><input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" required /></label></div></section>
-      <section className="storefront-checkout-card"><h3>Como você quer receber?</h3><div className="storefront-choice-grid"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} disabled={!store.settings.deliveryEnabled} onClick={() => { setFulfillment('delivery'); setQuote(null); setDeliveryFeedback(null); }}>Entrega <small>Receba no seu endereço</small></button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} disabled={!store.settings.pickupEnabled} onClick={() => { setFulfillment('pickup'); setQuote(null); setDeliveryFeedback(null); }}>Retirada <small>Busque no balcão</small></button></div>
-        {fulfillment === 'delivery' && <div className="storefront-address"><label className="storefront-cep"><span>CEP obrigatório</span><span><input value={address.cep} onChange={(event) => updateAddress({ cep: event.target.value, latitude: undefined, longitude: undefined })} inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" required /><button type="button" onClick={searchCep} disabled={cepLoading}>{cepLoading ? 'Buscando…' : 'Buscar'}</button></span></label><label><span>Rua</span><input value={address.street} onChange={(event) => updateAddress({ street: event.target.value })} autoComplete="address-line1" required /></label><div><label><span>Número</span><input value={address.number} onChange={(event) => updateAddress({ number: event.target.value })} required /></label><label><span>Complemento</span><input value={address.complement} onChange={(event) => updateAddress({ complement: event.target.value })} autoComplete="address-line2" /></label></div><label><span>Bairro</span><input value={address.neighborhood} onChange={(event) => updateAddress({ neighborhood: event.target.value })} /></label><div><label><span>Cidade</span><input value={address.city} onChange={(event) => updateAddress({ city: event.target.value, latitude: undefined, longitude: undefined })} autoComplete="address-level2" required /></label><label className="storefront-state-field"><span>UF</span><input value={address.state} maxLength={2} onChange={(event) => updateAddress({ state: event.target.value.toUpperCase(), latitude: undefined, longitude: undefined })} autoComplete="address-level1" required /></label></div>{!deliveryAddressComplete && <p className="storefront-address-requirement">Preencha CEP, rua, número, cidade e UF para consultar a taxa.</p>}<button className="storefront-quote-button" type="button" onClick={calculateQuote} disabled={cepLoading || !deliveryAddressComplete}>{deliveryAddressComplete ? 'Calcular entrega' : 'Preencha o endereço para calcular'}</button>{deliveryFeedback && <p className={`storefront-delivery-feedback is-${deliveryFeedback.kind}`} role={deliveryFeedback.kind === 'error' ? 'alert' : 'status'}>{deliveryFeedback.text}</p>}</div>}
+      <section className="storefront-checkout-card"><h3>Como você quer receber?</h3><div className="storefront-choice-grid"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} disabled={!store.settings.deliveryEnabled} onClick={() => setFulfillment('delivery')}>Entrega <small>Receba no seu endereço</small></button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} disabled={!store.settings.pickupEnabled} onClick={() => setFulfillment('pickup')}>Retirada <small>Busque no balcão</small></button></div>
+        {fulfillment === 'delivery' && <div className="storefront-address"><label className="storefront-cep"><span>CEP obrigatório</span><span><input value={address.cep} onChange={(event) => { updateAddress({ cep: event.target.value }); setCepError(''); }} inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" required />{cepLoading && <em className="storefront-cep-status" role="status">Buscando endereço…</em>}</span></label>{cepError && <p className="storefront-delivery-feedback is-error" role="alert">{cepError}</p>}<label><span>Rua</span><input value={address.street} onChange={(event) => updateAddress({ street: event.target.value })} autoComplete="address-line1" required /></label><div><label><span>Número</span><input value={address.number} onChange={(event) => updateAddress({ number: event.target.value })} required /></label><label><span>Complemento</span><input value={address.complement} onChange={(event) => updateAddress({ complement: event.target.value })} autoComplete="address-line2" /></label></div><label><span>Bairro</span><input value={address.neighborhood} onChange={(event) => updateAddress({ neighborhood: event.target.value })} /></label><div><label><span>Cidade</span><input value={address.city} onChange={(event) => updateAddress({ city: event.target.value })} autoComplete="address-level2" required /></label><label className="storefront-state-field"><span>UF</span><input value={address.state} maxLength={2} onChange={(event) => updateAddress({ state: event.target.value.toUpperCase() })} autoComplete="address-level1" required /></label></div>{!deliveryAddressComplete && <p className="storefront-address-requirement">Digite o CEP: rua, bairro e cidade são preenchidos sozinhos. A taxa de entrega aparece assim que você informar o número.</p>}{deliveryAddressComplete && <DeliveryQuoteFeedback quote={quote} />}</div>}
       </section>
       <section className="storefront-checkout-card"><h3>Pagamento</h3><div className="storefront-payment">{([['pix', 'Pix'], ['card', 'Cartão na entrega'], ['cash', 'Dinheiro']] as const).map(([value, label]) => <label key={value}><input type="radio" name="payment" value={value} checked={payment === value} onChange={() => setPayment(value)} /><span>{label}</span></label>)}</div>{payment === 'cash' && <label className="storefront-change"><span>Troco para quanto?</span><input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} inputMode="decimal" placeholder="100,00" /></label>}<label className="storefront-note"><span>Observações</span><textarea value={note} maxLength={500} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola, tocar o interfone…" /></label></section>
-      <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.id}><span>{item.quantity}× {item.name}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{quote ? money(quote.fee) : fulfillment === 'pickup' ? money(0) : 'A calcular'}</b></div><strong><span>Total</span><b>{money(quote?.total ?? subtotal)}</b></strong></section>
+      {store.couponsAvailable && <section className="storefront-checkout-card storefront-coupon"><h3>Cupom de desconto</h3>
+        {coupon ? <div className="storefront-coupon-applied"><div><strong>{coupon.code}</strong><small>{coupon.description}</small></div><button type="button" onClick={removeCoupon}>Remover</button></div>
+          : <div className="storefront-coupon-field"><input value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setCouponFeedback(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void applyCoupon(); } }} placeholder="Digite o código" maxLength={24} autoCapitalize="characters" aria-label="Código do cupom" /><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading}>{couponLoading ? 'Conferindo…' : 'Aplicar'}</button></div>}
+        {(couponIssue || (!coupon && couponFeedback)) && <p className="storefront-coupon-feedback is-error" role="status">{couponIssue || couponFeedback}</p>}
+      </section>}
+      <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.id}><span>{item.quantity}× {item.name}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong></section>
       {error && <p className="storefront-error" role="alert">{error}</p>}
-      <button className="storefront-finish" disabled={submitting || !store.settings.acceptingOrders || (fulfillment === 'delivery' && !quote)}>{submitting ? 'Enviando pedido…' : fulfillment === 'delivery' && !quote ? 'Calcule a entrega para continuar' : `Fazer pedido · ${money(quote?.total ?? subtotal)}`}</button>
+      <button className="storefront-finish" disabled={submitting || !store.settings.acceptingOrders || !deliveryReady}>{submitting ? 'Enviando pedido…' : deliveryReady ? `Fazer pedido · ${money(orderTotal)}` : quote.status === 'loading' ? 'Calculando a entrega…' : quote.status === 'error' ? 'Entrega indisponível para este endereço' : 'Informe o endereço para continuar'}</button>
     </form>}
 
     {!checkout && itemCount > 0 && <button className="storefront-cart-bar" type="button" onClick={() => setCartOpen(true)}><b>{itemCount}</b><span>Ver carrinho</span><strong>{money(subtotal)}</strong></button>}
@@ -195,7 +190,15 @@ export function Storefront() {
   </main>;
 }
 
-const trackingSteps: Array<{ status: StorefrontOrder['status']; label: string }> = [
+/** Situação do cálculo automático da taxa de entrega. */
+function DeliveryQuoteFeedback({ quote }: { quote: DeliveryQuoteState }) {
+  if (quote.status === 'loading') return <p className="storefront-delivery-feedback is-loading" role="status">Calculando a taxa de entrega…</p>;
+  if (quote.status === 'ready') return <p className="storefront-delivery-feedback is-success" role="status">{quote.fee > 0 ? `Taxa de entrega: ${money(quote.fee)}` : 'Entrega grátis para este endereço'}</p>;
+  if (quote.status === 'error') return <p className="storefront-delivery-feedback is-error" role="alert">{quote.message}</p>;
+  return null;
+}
+
+const trackingSteps:Array<{ status: StorefrontOrder['status']; label: string }> = [
   { status: 'waiting', label: 'Pedido recebido' }, { status: 'preparing', label: 'Em preparo' }, { status: 'delivery', label: 'Saiu para entrega' }, { status: 'finished', label: 'Concluído' }
 ];
 
@@ -211,5 +214,42 @@ export function StorefrontOrderTracking() {
   }, [token]);
   if (!order) return <main className="storefront-state"><div className="storefront-loader" /><strong>{error || 'Buscando seu pedido…'}</strong></main>;
   const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
-  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado. Entre em contato com a loja.</p>}<div className="storefront-tracking-items">{order.items.map((item) => <div key={item.productId}><span>{item.quantity}× {item.name}</span><b>{money(item.total)}</b></div>)}</div><Link to="/">Conheça o MaisPedido</Link></section></main>;
+  const canReview = order.status === 'delivery' || order.status === 'finished';
+  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado. Entre em contato com a loja.</p>}
+    {canReview && <OrderReviewForm order={order} token={token} onReviewed={setOrder} />}
+    <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}</div><Link to="/">Conheça o MaisPedido</Link></section></main>;
+}
+
+const RATING_LABELS = ['Muito ruim', 'Ruim', 'Regular', 'Bom', 'Excelente'];
+
+/** Avaliação do pedido: estrelas de 1 a 5 e um comentário opcional, uma vez por pedido. */
+function OrderReviewForm({ order, token, onReviewed }: { order: StorefrontOrder; token: string; onReviewed: (order: StorefrontOrder) => void }) {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  if (order.review) {
+    return <div className="storefront-review is-done"><strong>Obrigado pela avaliação!</strong><span className="storefront-stars" aria-label={`${order.review.rating} de 5 estrelas`}>{'★'.repeat(order.review.rating)}<i>{'★'.repeat(5 - order.review.rating)}</i></span>{order.review.comment && <p>“{order.review.comment}”</p>}</div>;
+  }
+
+  const send = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!rating) return setError('Escolha de 1 a 5 estrelas.');
+    setSending(true); setError('');
+    try { onReviewed(await api.reviewStorefrontOrder(token, rating, comment)); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível enviar a avaliação.'); }
+    finally { setSending(false); }
+  };
+
+  return <form className="storefront-review" onSubmit={send}>
+    <strong>Como foi o seu pedido?</strong>
+    <div className="storefront-star-picker" role="radiogroup" aria-label="Nota do pedido">
+      {RATING_LABELS.map((label, index) => <button key={label} type="button" role="radio" aria-checked={rating === index + 1} aria-label={`${index + 1} — ${label}`} className={index < rating ? 'active' : ''} onClick={() => { setRating(index + 1); setError(''); }}>★</button>)}
+    </div>
+    {rating > 0 && <small>{RATING_LABELS[rating - 1]}</small>}
+    <textarea value={comment} maxLength={500} rows={3} onChange={(event) => setComment(event.target.value)} placeholder="Conte o que achou (opcional)" aria-label="Comentário" />
+    {error && <p className="storefront-error" role="alert">{error}</p>}
+    <button type="submit" disabled={sending}>{sending ? 'Enviando…' : 'Enviar avaliação'}</button>
+  </form>;
 }

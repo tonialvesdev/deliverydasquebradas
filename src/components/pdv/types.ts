@@ -31,6 +31,11 @@ export type PdvOrder = {
   deliveryAddress?: StorefrontCustomerAddress;
   lineItems?: StorefrontOrderItem[];
   totalPending?: boolean;
+  /** Desconto do cupom do cardápio digital, já abatido do total. */
+  discount?: number;
+  couponCode?: string;
+  courierId?: string;
+  courierName?: string;
 };
 
 export type PrepTimes = { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };

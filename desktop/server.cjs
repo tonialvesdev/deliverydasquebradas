@@ -4492,7 +4492,7 @@ var require_streams = __commonJS({
   "node_modules/iconv-lite/lib/streams.js"(exports2, module2) {
     "use strict";
     var Buffer2 = require("buffer").Buffer;
-    var Transform = require("stream").Transform;
+    var Transform2 = require("stream").Transform;
     module2.exports = function(iconv) {
       iconv.encodeStream = function encodeStream(encoding, options) {
         return new IconvLiteEncoderStream(iconv.getEncoder(encoding, options), options);
@@ -4509,9 +4509,9 @@ var require_streams = __commonJS({
       this.conv = conv;
       options = options || {};
       options.decodeStrings = false;
-      Transform.call(this, options);
+      Transform2.call(this, options);
     }
-    IconvLiteEncoderStream.prototype = Object.create(Transform.prototype, {
+    IconvLiteEncoderStream.prototype = Object.create(Transform2.prototype, {
       constructor: { value: IconvLiteEncoderStream }
     });
     IconvLiteEncoderStream.prototype._transform = function(chunk, encoding, done) {
@@ -4549,9 +4549,9 @@ var require_streams = __commonJS({
       this.conv = conv;
       options = options || {};
       options.encoding = this.encoding = "utf8";
-      Transform.call(this, options);
+      Transform2.call(this, options);
     }
-    IconvLiteDecoderStream.prototype = Object.create(Transform.prototype, {
+    IconvLiteDecoderStream.prototype = Object.create(Transform2.prototype, {
       constructor: { value: IconvLiteDecoderStream }
     });
     IconvLiteDecoderStream.prototype._transform = function(chunk, encoding, done) {
@@ -14078,11 +14078,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path5) {
-      if (!path5 || typeof path5 !== "string") {
+    function lookup(path6) {
+      if (!path6 || typeof path6 !== "string") {
         return false;
       }
-      var extension2 = extname("x." + path5).toLowerCase().substr(1);
+      var extension2 = extname("x." + path6).toLowerCase().substr(1);
       if (!extension2) {
         return false;
       }
@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text4;
-    function text4(options) {
+    module2.exports = text5;
+    function text5(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -15238,11 +15238,11 @@ var require_sign = __commonJS({
   "node_modules/math-intrinsics/sign.js"(exports2, module2) {
     "use strict";
     var $isNaN = require_isNaN();
-    module2.exports = function sign2(number) {
-      if ($isNaN(number) || number === 0) {
-        return number;
+    module2.exports = function sign2(number2) {
+      if ($isNaN(number2) || number2 === 0) {
+        return number2;
       }
-      return number < 0 ? -1 : 1;
+      return number2 < 0 ? -1 : 1;
     };
   }
 });
@@ -15822,8 +15822,8 @@ var require_get_intrinsic = __commonJS({
         throw new $SyntaxError("invalid intrinsic syntax, expected opening `%`");
       }
       var result = [];
-      $replace(string, rePropName, function(match, number, quote, subString) {
-        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number || match;
+      $replace(string, rePropName, function(match, number2, quote, subString) {
+        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number2 || match;
       });
       return result;
     };
@@ -18543,7 +18543,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports2, module2) {
     module2.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-    function pathToRegexp(path5, keys, options) {
+    function pathToRegexp(path6, keys, options) {
       options = options || {};
       keys = keys || [];
       var strict = options.strict;
@@ -18557,8 +18557,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-      if (path5 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path5.source)) {
+      if (path6 instanceof RegExp) {
+        while (m = MATCHING_GROUP_REGEXP.exec(path6.source)) {
           if (m[0][0] === "\\") continue;
           keys.push({
             name: m[1] || name++,
@@ -18566,18 +18566,18 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-        return path5;
+        return path6;
       }
-      if (Array.isArray(path5)) {
-        path5 = path5.map(function(value) {
+      if (Array.isArray(path6)) {
+        path6 = path6.map(function(value) {
           return pathToRegexp(value, keys, options).source;
         });
-        return new RegExp(path5.join("|"), flags);
+        return new RegExp(path6.join("|"), flags);
       }
-      if (typeof path5 !== "string") {
+      if (typeof path6 !== "string") {
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
-      path5 = path5.replace(
+      path6 = path6.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key2, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -18594,7 +18594,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-            backtrack += path5.slice(pos, offset);
+            backtrack += path6.slice(pos, offset);
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -18624,7 +18624,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-      while (m = MATCHING_GROUP_REGEXP.exec(path5)) {
+      while (m = MATCHING_GROUP_REGEXP.exec(path6)) {
         if (m[0][0] === "\\") continue;
         if (keysOffset + i === keys.length || keys[keysOffset + i].offset > m.index) {
           keys.splice(keysOffset + i, 0, {
@@ -18636,13 +18636,13 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-      path5 += strict ? "" : path5[path5.length - 1] === "/" ? "?" : "/?";
+      path6 += strict ? "" : path6[path6.length - 1] === "/" ? "?" : "/?";
       if (end) {
-        path5 += "$";
-      } else if (path5[path5.length - 1] !== "/") {
-        path5 += lookahead ? "(?=/|$)" : "(?:/|$)";
+        path6 += "$";
+      } else if (path6[path6.length - 1] !== "/") {
+        path6 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
-      return new RegExp("^" + path5, flags);
+      return new RegExp("^" + path6, flags);
     }
   }
 });
@@ -18655,19 +18655,19 @@ var require_layer = __commonJS({
     var debug = require_src3()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module2.exports = Layer;
-    function Layer(path5, options, fn) {
+    function Layer(path6, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path5, options, fn);
+        return new Layer(path6, options, fn);
       }
-      debug("new %o", path5);
+      debug("new %o", path6);
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.regexp = pathRegexp(path5, this.keys = [], opts);
-      this.regexp.fast_star = path5 === "*";
-      this.regexp.fast_slash = path5 === "/" && opts.end === false;
+      this.regexp = pathRegexp(path6, this.keys = [], opts);
+      this.regexp.fast_star = path6 === "*";
+      this.regexp.fast_slash = path6 === "/" && opts.end === false;
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -18691,20 +18691,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path5) {
+    Layer.prototype.match = function match(path6) {
       var match2;
-      if (path5 != null) {
+      if (path6 != null) {
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-          this.params = { "0": decode_param(path5) };
-          this.path = path5;
+          this.params = { "0": decode_param(path6) };
+          this.path = path6;
           return true;
         }
-        match2 = this.regexp.exec(path5);
+        match2 = this.regexp.exec(path6);
       }
       if (!match2) {
         this.params = void 0;
@@ -18797,10 +18797,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module2.exports = Route;
-    function Route(path5) {
-      this.path = path5;
+    function Route(path6) {
+      this.path = path6;
       this.stack = [];
-      debug("new %o", path5);
+      debug("new %o", path6);
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router14(req, res, next) {
-        router14.handle(req, res, next);
+      function router17(req, res, next) {
+        router17.handle(req, res, next);
       }
-      setPrototypeOf(router14, proto);
-      router14.params = {};
-      router14._params = [];
-      router14.caseSensitive = opts.caseSensitive;
-      router14.mergeParams = opts.mergeParams;
-      router14.strict = opts.strict;
-      router14.stack = [];
-      return router14;
+      setPrototypeOf(router17, proto);
+      router17.params = {};
+      router17._params = [];
+      router17.caseSensitive = opts.caseSensitive;
+      router17.mergeParams = opts.mergeParams;
+      router17.strict = opts.strict;
+      router17.stack = [];
+      return router17;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -19012,8 +19012,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        var path5 = getPathname(req);
-        if (path5 == null) {
+        var path6 = getPathname(req);
+        if (path6 == null) {
           return done(layerError);
         }
         var layer;
@@ -19021,7 +19021,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path5);
+          match = matchLayer(layer, path6);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -19059,18 +19059,18 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-            trim_prefix(layer, layerError, layerPath, path5);
+            trim_prefix(layer, layerError, layerPath, path6);
           }
           sync = 0;
         });
       }
-      function trim_prefix(layer, layerError, layerPath, path5) {
+      function trim_prefix(layer, layerError, layerPath, path6) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path5.slice(0, layerPath.length)) {
+          if (layerPath !== path6.slice(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          var c = path5[layerPath.length];
+          var c = path6[layerPath.length];
           if (c && c !== "/" && c !== ".") return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
           removed = layerPath;
@@ -19148,7 +19148,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-      var path5 = "/";
+      var path6 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -19156,7 +19156,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path5 = fn;
+          path6 = fn;
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -19168,8 +19168,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-        debug("use %o %s", path5, fn.name || "<anonymous>");
-        var layer = new Layer(path5, {
+        debug("use %o %s", path6, fn.name || "<anonymous>");
+        var layer = new Layer(path6, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -19179,9 +19179,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    proto.route = function route(path5) {
-      var route2 = new Route(path5);
-      var layer = new Layer(path5, {
+    proto.route = function route(path6) {
+      var route2 = new Route(path6);
+      var layer = new Layer(path6, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -19191,8 +19191,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      proto[method] = function(path5) {
-        var route = this.route(path5);
+      proto[method] = function(path6) {
+        var route = this.route(path6);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -19228,9 +19228,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-    function matchLayer(layer, path5) {
+    function matchLayer(layer, path6) {
       try {
-        return layer.match(path5);
+        return layer.match(path6);
       } catch (err) {
         return err;
       }
@@ -19348,13 +19348,13 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports2, module2) {
     "use strict";
     var debug = require_src3()("express:view");
-    var path5 = require("path");
+    var path6 = require("path");
     var fs = require("fs");
-    var dirname = path5.dirname;
-    var basename = path5.basename;
-    var extname = path5.extname;
-    var join = path5.join;
-    var resolve = path5.resolve;
+    var dirname = path6.dirname;
+    var basename = path6.basename;
+    var extname = path6.extname;
+    var join = path6.join;
+    var resolve = path6.resolve;
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -19383,17 +19383,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-      var path6;
+      var path7;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path6; i++) {
+      for (var i = 0; i < roots.length && !path7; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-        path6 = this.resolve(dir, file);
+        path7 = this.resolve(dir, file);
       }
-      return path6;
+      return path7;
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -19401,21 +19401,21 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-      var path6 = join(dir, file);
-      var stat = tryStat(path6);
+      var path7 = join(dir, file);
+      var stat = tryStat(path7);
       if (stat && stat.isFile()) {
-        return path6;
+        return path7;
       }
-      path6 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path6);
+      path7 = join(dir, basename(file, ext), "index" + ext);
+      stat = tryStat(path7);
       if (stat && stat.isFile()) {
-        return path6;
+        return path7;
       }
     };
-    function tryStat(path6) {
-      debug('stat "%s"', path6);
+    function tryStat(path7) {
+      debug('stat "%s"', path7);
       try {
-        return fs.statSync(path6);
+        return fs.statSync(path7);
       } catch (e) {
         return void 0;
       }
@@ -20193,7 +20193,7 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
-    var path5 = require("path");
+    var path6 = require("path");
     var fs = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
@@ -20223,8 +20223,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-    Mime.prototype.lookup = function(path6, fallback) {
-      var ext = path6.replace(/^.*[\.\/\\]/, "").toLowerCase();
+    Mime.prototype.lookup = function(path7, fallback) {
+      var ext = path7.replace(/^.*[\.\/\\]/, "").toLowerCase();
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -20458,28 +20458,28 @@ var require_send = __commonJS({
     var ms = require_ms5();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path5 = require("path");
+    var path6 = require("path");
     var statuses2 = require_statuses();
     var Stream = require("stream");
     var util = require("util");
-    var extname = path5.extname;
-    var join = path5.join;
-    var normalize = path5.normalize;
-    var resolve = path5.resolve;
-    var sep = path5.sep;
+    var extname = path6.extname;
+    var join = path6.join;
+    var normalize = path6.normalize;
+    var resolve = path6.resolve;
+    var sep = path6.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module2.exports = send;
     module2.exports.mime = mime;
-    function send(req, path6, options) {
-      return new SendStream(req, path6, options);
+    function send(req, path7, options) {
+      return new SendStream(req, path7, options);
     }
-    function SendStream(req, path6, options) {
+    function SendStream(req, path7, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path6;
+      this.path = path7;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -20525,8 +20525,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-    SendStream.prototype.root = function root(path6) {
-      this._root = resolve(String(path6));
+    SendStream.prototype.root = function root(path7) {
+      this._root = resolve(String(path7));
       debug("root %s", this._root);
       return this;
     };
@@ -20639,10 +20639,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path6) {
+    SendStream.prototype.redirect = function redirect(path7) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path6);
+        this.emit("directory", res, path7);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -20662,42 +20662,42 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-      var path6 = decode2(this.path);
-      if (path6 === -1) {
+      var path7 = decode2(this.path);
+      if (path7 === -1) {
         this.error(400);
         return res;
       }
-      if (~path6.indexOf("\0")) {
+      if (~path7.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path6) {
-          path6 = normalize("." + sep + path6);
+        if (path7) {
+          path7 = normalize("." + sep + path7);
         }
-        if (UP_PATH_REGEXP.test(path6)) {
-          debug('malicious path "%s"', path6);
+        if (UP_PATH_REGEXP.test(path7)) {
+          debug('malicious path "%s"', path7);
           this.error(403);
           return res;
         }
-        parts = path6.split(sep);
-        path6 = normalize(join(root, path6));
+        parts = path7.split(sep);
+        path7 = normalize(join(root, path7));
       } else {
-        if (UP_PATH_REGEXP.test(path6)) {
-          debug('malicious path "%s"', path6);
+        if (UP_PATH_REGEXP.test(path7)) {
+          debug('malicious path "%s"', path7);
           this.error(403);
           return res;
         }
-        parts = normalize(path6).split(sep);
-        path6 = resolve(path6);
+        parts = normalize(path7).split(sep);
+        path7 = resolve(path7);
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-        debug('%s dotfile "%s"', access, path6);
+        debug('%s dotfile "%s"', access, path7);
         switch (access) {
           case "allow":
             break;
@@ -20711,13 +20711,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path6);
+        this.sendIndex(path7);
         return res;
       }
-      this.sendFile(path6);
+      this.sendFile(path7);
       return res;
     };
-    SendStream.prototype.send = function send2(path6, stat) {
+    SendStream.prototype.send = function send2(path7, stat) {
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -20729,9 +20729,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug('pipe "%s"', path6);
-      this.setHeader(path6, stat);
-      this.type(path6);
+      debug('pipe "%s"', path7);
+      this.setHeader(path7, stat);
+      this.type(path7);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -20780,26 +20780,26 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path6, opts);
+      this.stream(path7, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path6) {
+    SendStream.prototype.sendFile = function sendFile(path7) {
       var i = 0;
       var self = this;
-      debug('stat "%s"', path6);
-      fs.stat(path6, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path6) && path6[path6.length - 1] !== sep) {
+      debug('stat "%s"', path7);
+      fs.stat(path7, function onstat(err, stat) {
+        if (err && err.code === "ENOENT" && !extname(path7) && path7[path7.length - 1] !== sep) {
           return next(err);
         }
         if (err) return self.onStatError(err);
-        if (stat.isDirectory()) return self.redirect(path6);
-        self.emit("file", path6, stat);
-        self.send(path6, stat);
+        if (stat.isDirectory()) return self.redirect(path7);
+        self.emit("file", path7, stat);
+        self.send(path7, stat);
       });
       function next(err) {
         if (self._extensions.length <= i) {
           return err ? self.onStatError(err) : self.error(404);
         }
-        var p = path6 + "." + self._extensions[i++];
+        var p = path7 + "." + self._extensions[i++];
         debug('stat "%s"', p);
         fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
@@ -20809,7 +20809,7 @@ var require_send = __commonJS({
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path6) {
+    SendStream.prototype.sendIndex = function sendIndex(path7) {
       var i = -1;
       var self = this;
       function next(err) {
@@ -20817,7 +20817,7 @@ var require_send = __commonJS({
           if (err) return self.onStatError(err);
           return self.error(404);
         }
-        var p = join(path6, self._index[i]);
+        var p = join(path7, self._index[i]);
         debug('stat "%s"', p);
         fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
@@ -20828,10 +20828,10 @@ var require_send = __commonJS({
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path6, options) {
+    SendStream.prototype.stream = function stream(path7, options) {
       var self = this;
       var res = this.res;
-      var stream2 = fs.createReadStream(path6, options);
+      var stream2 = fs.createReadStream(path7, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -20846,10 +20846,10 @@ var require_send = __commonJS({
         self.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path6) {
+    SendStream.prototype.type = function type(path7) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
-      var type2 = mime.lookup(path6);
+      var type2 = mime.lookup(path7);
       if (!type2) {
         debug("no content-type");
         return;
@@ -20858,9 +20858,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-    SendStream.prototype.setHeader = function setHeader(path6, stat) {
+    SendStream.prototype.setHeader = function setHeader(path7, stat) {
       var res = this.res;
-      this.emit("headers", res, path6, stat);
+      this.emit("headers", res, path7, stat);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -20919,9 +20919,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode2(path6) {
+    function decode2(path7) {
       try {
-        return decodeURIComponent(path6);
+        return decodeURIComponent(path7);
       } catch (err) {
         return -1;
       }
@@ -21846,10 +21846,10 @@ var require_utils2 = __commonJS({
     var querystring = require("querystring");
     exports2.etag = createETagGenerator({ weak: false });
     exports2.wetag = createETagGenerator({ weak: true });
-    exports2.isAbsolute = function(path5) {
-      if ("/" === path5[0]) return true;
-      if (":" === path5[1] && ("\\" === path5[2] || "/" === path5[2])) return true;
-      if ("\\\\" === path5.substring(0, 2)) return true;
+    exports2.isAbsolute = function(path6) {
+      if ("/" === path6[0]) return true;
+      if (":" === path6[1] && ("\\" === path6[2] || "/" === path6[2])) return true;
+      if ("\\\\" === path6.substring(0, 2)) return true;
     };
     exports2.flatten = deprecate.function(
       flatten,
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router14 = require_router();
+    var Router17 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router14({
+        this._router = new Router17({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,21 +22047,21 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router14 = this._router;
+      var router17 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router14) {
+      if (!router17) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router14.handle(req, res, done);
+      router17.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
-      var path5 = "/";
+      var path6 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -22069,7 +22069,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path5 = fn;
+          path6 = fn;
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router14 = this._router;
+      var router17 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router14.use(path5, fn2);
+          return router17.use(path6, fn2);
         }
-        debug(".use app under %s", path5);
-        fn2.mountpath = path5;
+        debug(".use app under %s", path6);
+        fn2.mountpath = path6;
         fn2.parent = this;
-        router14.use(path5, function mounted_app(req, res, next) {
+        router17.use(path6, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -22097,9 +22097,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app.route = function route(path5) {
+    app.route = function route(path6) {
       this.lazyrouter();
-      return this._router.route(path5);
+      return this._router.route(path6);
     };
     app.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -22150,7 +22150,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app.path = function path5() {
+    app.path = function path6() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app.enabled = function enabled(setting) {
@@ -22166,19 +22166,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app[method] = function(path5) {
+      app[method] = function(path6) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path5);
+          return this.set(path6);
         }
         this.lazyrouter();
-        var route = this._router.route(path5);
+        var route = this._router.route(path6);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app.all = function all(path5) {
+    app.all = function all(path6) {
       this.lazyrouter();
-      var route = this._router.route(path5);
+      var route = this._router.route(path6);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -22187,7 +22187,7 @@ var require_application = __commonJS({
     };
     app.del = deprecate.function(app.delete, "app.del: Use app.delete instead");
     app.render = function render(name, options, callback) {
-      var cache = this.cache;
+      var cache2 = this.cache;
       var done = callback;
       var engines = this.engines;
       var opts = options;
@@ -22206,7 +22206,7 @@ var require_application = __commonJS({
         renderOptions.cache = this.enabled("view cache");
       }
       if (renderOptions.cache) {
-        view = cache[name];
+        view = cache2[name];
       }
       if (!view) {
         var View2 = this.get("view");
@@ -22222,7 +22222,7 @@ var require_application = __commonJS({
           return done(err);
         }
         if (renderOptions.cache) {
-          cache[name] = view;
+          cache2[name] = view;
         }
       }
       tryRender(view, renderOptions, done);
@@ -22937,7 +22937,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path5() {
+    defineGetter(req, "path", function path6() {
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -23259,7 +23259,7 @@ var require_response = __commonJS({
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path5 = require("path");
+    var path6 = require("path");
     var statuses2 = require_statuses();
     var merge = require_utils_merge();
     var sign2 = require_cookie_signature().sign;
@@ -23268,9 +23268,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path5.extname;
+    var extname = path6.extname;
     var mime = send.mime;
-    var resolve = path5.resolve;
+    var resolve = path6.resolve;
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module2.exports = res;
@@ -23447,26 +23447,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path6, options, callback) {
+    res.sendFile = function sendFile(path7, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path6) {
+      if (!path7) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path6 !== "string") {
+      if (typeof path7 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !isAbsolute(path6)) {
+      if (!opts.root && !isAbsolute(path7)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path6);
+      var pathname = encodeURI(path7);
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
@@ -23476,7 +23476,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.sendfile = function(path6, options, callback) {
+    res.sendfile = function(path7, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -23486,7 +23486,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-      var file = send(req, path6, opts);
+      var file = send(req, path7, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
         if (err && err.code === "EISDIR") return next();
@@ -23499,7 +23499,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-    res.download = function download(path6, filename, options, callback) {
+    res.download = function download(path7, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -23516,7 +23516,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path6)
+        "Content-Disposition": contentDisposition(name || path7)
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -23529,7 +23529,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path6) : path6;
+      var fullPath = !opts.root ? resolve(path7) : path7;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -23830,11 +23830,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path5 = parseUrl(req).pathname;
-        if (path5 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path5 = "";
+        var path6 = parseUrl(req).pathname;
+        if (path6 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path6 = "";
         }
-        var stream = send(req, path5, opts);
+        var stream = send(req, path6, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router14 = require_router();
+    var Router17 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router14;
+    exports2.Router = Router17;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,10 +24255,10 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express14 = __toESM(require_express2(), 1);
+var import_express17 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
-var import_node_path4 = __toESM(require("node:path"), 1);
-var import_node_fs4 = require("node:fs");
+var import_node_path5 = __toESM(require("node:path"), 1);
+var import_node_fs6 = require("node:fs");
 
 // server/routes/auth.ts
 var import_express = __toESM(require_express2(), 1);
@@ -24271,6 +24271,7 @@ var { DatabaseSync } = process.getBuiltinModule("node:sqlite");
 var defaultDataDirectory = import_node_path.default.resolve(process.cwd(), "data");
 var dataDirectory = () => import_node_path.default.resolve(process.env.MAISPEDIDO_DATA_DIR || defaultDataDirectory);
 var defaultDataDirectoryPath = defaultDataDirectory;
+var dataDirectoryPath = dataDirectory;
 var DATABASE_FILE = "maispedido.db";
 var NON_COLLECTION_FILES = /* @__PURE__ */ new Set(["demo-account.json"]);
 var databases = /* @__PURE__ */ new Map();
@@ -24319,9 +24320,9 @@ function inTransaction(db, work) {
 function serialize(name, items) {
   try {
     return items.map((item) => {
-      const text4 = JSON.stringify(item);
-      if (text4 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
-      return text4;
+      const text5 = JSON.stringify(item);
+      if (text5 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text5;
     });
   } catch (error) {
     throw new Error(`Falha ao gravar ${name}: ${error.message}`);
@@ -24391,17 +24392,71 @@ async function mutateCollection(name, mutate) {
 }
 var BACKUP_DIRECTORY = "backups";
 var BACKUPS_TO_KEEP = 7;
+var backupDirectoryPath = () => import_node_path.default.join(dataDirectory(), BACKUP_DIRECTORY);
+function snapshotDatabase(target) {
+  const db = openDatabase(dataDirectory());
+  db.prepare("VACUUM INTO ?").run(target);
+}
 function backupDatabase(now2 = /* @__PURE__ */ new Date()) {
-  const directory = dataDirectory();
-  const db = openDatabase(directory);
-  const backups = import_node_path.default.join(directory, BACKUP_DIRECTORY);
+  const backups = backupDirectoryPath();
   (0, import_node_fs.mkdirSync)(backups, { recursive: true });
   const target = import_node_path.default.join(backups, `maispedido-${now2.toISOString().slice(0, 10)}.db`);
   if ((0, import_node_fs.existsSync)(target)) return null;
-  db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+  snapshotDatabase(target);
   const old = (0, import_node_fs.readdirSync)(backups).filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.db$/.test(file)).sort().reverse().slice(BACKUPS_TO_KEEP);
   old.forEach((file) => (0, import_node_fs.rmSync)(import_node_path.default.join(backups, file), { force: true }));
   return target;
+}
+var SQLITE_HEADER = "SQLite format 3\0";
+var InvalidBackupError = class extends Error {
+};
+var notABackup = () => new InvalidBackupError("O arquivo n\xE3o \xE9 uma c\xF3pia de seguran\xE7a do MaisPedido.");
+var damagedBackup = () => new InvalidBackupError("A c\xF3pia de seguran\xE7a est\xE1 danificada e n\xE3o pode ser usada.");
+function inspectBackup(file) {
+  const header = Buffer.alloc(SQLITE_HEADER.length);
+  const handle = (0, import_node_fs.openSync)(file, "r");
+  try {
+    (0, import_node_fs.readSync)(handle, header, 0, header.length, 0);
+  } finally {
+    (0, import_node_fs.closeSync)(handle);
+  }
+  if (header.toString("latin1") !== SQLITE_HEADER) throw notABackup();
+  let db;
+  try {
+    db = new DatabaseSync(file, { readOnly: true });
+  } catch {
+    throw damagedBackup();
+  }
+  try {
+    const columns = (table) => db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
+    const records = columns("records");
+    if (!["collection", "position", "data"].every((name) => records.includes(name)) || !columns("meta").includes("key")) throw notABackup();
+    const check = db.prepare("PRAGMA quick_check").get();
+    if (check?.quick_check !== "ok") throw damagedBackup();
+    const totals = db.prepare("SELECT COUNT(*) AS records, COUNT(DISTINCT collection) AS collections FROM records").get();
+    return { records: Number(totals.records), collections: Number(totals.collections) };
+  } catch (error) {
+    throw error instanceof InvalidBackupError ? error : damagedBackup();
+  } finally {
+    db.close();
+  }
+}
+function restoreDatabase(source) {
+  const db = openDatabase(dataDirectory());
+  db.prepare("ATTACH DATABASE ? AS origem").run(source);
+  try {
+    inTransaction(db, () => {
+      db.exec(`
+        DELETE FROM records;
+        INSERT INTO records (collection, position, data) SELECT collection, position, data FROM origem.records;
+        DELETE FROM meta;
+        INSERT INTO meta (key, value) SELECT key, value FROM origem.meta;
+      `);
+    });
+  } finally {
+    db.exec("DETACH DATABASE origem");
+  }
+  db.exec("ANALYZE");
 }
 
 // server/auth/session.ts
@@ -25463,9 +25518,9 @@ async function getWhatsAppStatus(businessId) {
     ...connection ? { phoneNumberId: connection.phoneNumberId, businessAccountId: connection.businessAccountId, displayPhoneNumber: connection.displayPhoneNumber, verifiedName: connection.verifiedName } : {}
   };
 }
-async function graph(path5, accessToken, options) {
+async function graph(path6, accessToken, options) {
   const config = getMetaConfig();
-  const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${path5}`, {
+  const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${path6}`, {
     ...options,
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", ...options?.headers }
   });
@@ -25499,12 +25554,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text4) {
+async function sendWhatsAppText(businessId, to, text5) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text4 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text5 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -25542,14 +25597,14 @@ router6.get("/messages", requireAuth, wrap(async (req, res) => {
 }));
 router6.post("/messages", requireAuth, wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text4 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text5 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text4 || text4.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text5 || text5.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text4);
-    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text4, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text5);
+    const message = { id: (0, import_node_crypto9.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text5, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
@@ -25665,9 +25720,9 @@ function decryptSecret(value) {
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
 }
-async function graph2(path5, accessToken, options) {
+async function graph2(path6, accessToken, options) {
   const { graphVersion } = getMetaServerConfig();
-  const response = await fetch(`https://graph.facebook.com/${graphVersion}/${path5}`, {
+  const response = await fetch(`https://graph.facebook.com/${graphVersion}/${path6}`, {
     ...options,
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", ...options?.headers }
   });
@@ -25920,7 +25975,24 @@ async function searchNominatim(parameters) {
   if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
   return await response.json();
 }
-async function geocodeAddress(address) {
+var CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
+var CACHE_MAX_ENTRIES = 1e3;
+var cache = /* @__PURE__ */ new Map();
+var cacheKey = (address) => [address.cep.replace(/\D/g, ""), address.street, address.number, address.city, address.state].map((part) => part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim()).join("|");
+function geocodeAddress(address) {
+  const key2 = cacheKey(address);
+  const now2 = Date.now();
+  const saved = cache.get(key2);
+  if (saved && saved.expiresAt > now2) return saved.result;
+  const result = lookupAddress(address);
+  cache.set(key2, { expiresAt: now2 + CACHE_TTL_MS, result });
+  result.catch(() => {
+    if (cache.get(key2)?.result === result) cache.delete(key2);
+  });
+  if (cache.size > CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value);
+  return result;
+}
+async function lookupAddress(address) {
   const postalcode = address.cep.replace(/\D/g, "");
   const common = { format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "br" };
   let results = await searchNominatim(new URLSearchParams({
@@ -25960,13 +26032,13 @@ router11.post(
   requireAuth,
   wrap(async (req, res) => {
     const street = text(req.body?.street);
-    const number = text(req.body?.number, 20);
+    const number2 = text(req.body?.number, 20);
     const neighborhood = text(req.body?.neighborhood);
     const city = text(req.body?.city);
     const state = text(req.body?.state, 2).toUpperCase();
     const postalcode = text(req.body?.cep, 9).replace(/\D/g, "");
-    if (!street || !number || !city || !state) return res.status(400).json({ message: "Informe rua, n\xFAmero, cidade e estado." });
-    const result = await geocodeAddress({ cep: postalcode, street, number, neighborhood, city, state });
+    if (!street || !number2 || !city || !state) return res.status(400).json({ message: "Informe rua, n\xFAmero, cidade e estado." });
+    const result = await geocodeAddress({ cep: postalcode, street, number: number2, neighborhood, city, state });
     if (!result) return res.status(404).json({ message: "Endere\xE7o n\xE3o localizado. Ajuste o ponto manualmente no mapa." });
     res.json(result);
   })
@@ -25976,6 +26048,78 @@ var geocoding_default = router11;
 // server/routes/storefront.ts
 var import_node_crypto12 = require("node:crypto");
 var import_express12 = __toESM(require_express2(), 1);
+
+// src/utils/coupons.ts
+var cents = (value) => Math.round(value * 100) / 100;
+var brl = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+var normalizeCouponCode = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+function describeCoupon(coupon) {
+  const benefit = coupon.kind === "free_delivery" ? "Entrega gr\xE1tis" : coupon.kind === "percent" ? `${coupon.value}% de desconto` : `${brl(coupon.value)} de desconto`;
+  return coupon.minimumOrder > 0 ? `${benefit} em pedidos a partir de ${brl(coupon.minimumOrder)}` : benefit;
+}
+var publicCoupon = (coupon) => ({ code: coupon.code, kind: coupon.kind, value: coupon.value, minimumOrder: coupon.minimumOrder, description: describeCoupon(coupon) });
+function couponDiscount(coupon, subtotal, deliveryFee) {
+  if (coupon.kind === "free_delivery") return cents(deliveryFee);
+  if (coupon.kind === "percent") return cents(Math.min(subtotal, subtotal * Math.min(100, coupon.value) / 100));
+  return cents(Math.min(subtotal, coupon.value));
+}
+var localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+function couponProblem(coupon, context) {
+  if (!coupon.active) return "Este cupom n\xE3o est\xE1 mais ativo.";
+  if (coupon.expiresOn && localDay(context.now) > coupon.expiresOn) return "Este cupom expirou.";
+  if (coupon.maxUses !== void 0 && context.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
+  if (coupon.onePerCustomer && context.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
+  if (context.subtotal < coupon.minimumOrder) return `Este cupom vale para pedidos a partir de ${brl(coupon.minimumOrder)}.`;
+  if (coupon.kind === "free_delivery" && context.fulfillment !== "delivery") return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
+  return null;
+}
+
+// server/services/currentBusiness.ts
+async function currentBusiness(userId) {
+  const user = (await readCollection("users")).find((item) => item.id === userId);
+  if (!user) return null;
+  return (await readCollection("businesses")).find((item) => item.id === user.businessId) ?? null;
+}
+
+// server/services/couponUsage.ts
+var digits2 = (value) => value.replace(/\D/g, "");
+function couponUsage(orders, businessId, code, customerPhone = "") {
+  const phone = digits2(customerPhone);
+  const used = orders.filter((order) => order.businessId === businessId && order.couponCode === code && order.status !== "cancelled");
+  return {
+    uses: used.length,
+    customerUses: phone.length >= 10 ? used.filter((order) => digits2(order.customerPhone) === phone).length : 0
+  };
+}
+
+// server/services/satisfaction.ts
+function summarizeReviews(orders, since, recentLimit = 50) {
+  const reviewed = orders.filter((order) => order.review && new Date(order.review.createdAt) >= since).sort((a, b) => b.review.createdAt.localeCompare(a.review.createdAt));
+  const distribution = [0, 0, 0, 0, 0];
+  reviewed.forEach((order) => {
+    distribution[order.review.rating - 1] += 1;
+  });
+  const total = reviewed.reduce((sum, order) => sum + order.review.rating, 0);
+  return {
+    count: reviewed.length,
+    average: reviewed.length ? Math.round(total / reviewed.length * 10) / 10 : null,
+    distribution,
+    recent: reviewed.slice(0, recentLimit).map((order) => ({
+      orderNumber: order.orderNumber,
+      customerName: order.customerName,
+      rating: order.review.rating,
+      comment: order.review.comment,
+      createdAt: order.review.createdAt
+    }))
+  };
+}
+function parseReview(body) {
+  const input = body && typeof body === "object" ? body : {};
+  const rating = input.rating;
+  if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Escolha de 1 a 5 estrelas." };
+  const comment = typeof input.comment === "string" ? input.comment.trim().slice(0, 500) : "";
+  return { rating, comment: comment || void 0 };
+}
 
 // server/validation/staffOrders.ts
 var text2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -26093,11 +26237,6 @@ function defaultSettings(business) {
     estimatedPickupMinutes: 25,
     updatedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-}
-async function currentBusiness(userId) {
-  const user = (await readCollection("users")).find((item) => item.id === userId);
-  if (!user) return null;
-  return (await readCollection("businesses")).find((item) => item.id === user.businessId) ?? null;
 }
 async function settingsFor(business, persist = false) {
   const existing = (await readCollection("storefront-settings")).find((item) => item.businessId === business.id);
@@ -26225,9 +26364,31 @@ router12.get("/public/:slug", wrap(async (req, res) => {
       instagram: resolved.business.instagram
     },
     settings: resolved.settings,
-    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available)
+    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available),
+    couponsAvailable: (await readCollectionBy("coupons", "businessId", resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(/* @__PURE__ */ new Date())))
   };
   res.json(response);
+}));
+async function findCoupon(businessId, rawCode) {
+  const code = normalizeCouponCode(text3(rawCode, 40));
+  if (!code) return null;
+  return (await readCollectionBy("coupons", "businessId", businessId)).find((coupon) => coupon.code === code) ?? null;
+}
+router12.post("/public/:slug/coupon", wrap(async (req, res) => {
+  if (!limitPublicRequest(`cupom:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+  const coupon = await findCoupon(resolved.business.id, req.body?.code);
+  if (!coupon) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
+  const orders = await readCollectionBy("storefront-orders", "businessId", resolved.business.id);
+  const problem = couponProblem(coupon, {
+    subtotal: amount(req.body?.subtotal),
+    fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
+    now: /* @__PURE__ */ new Date(),
+    ...couponUsage(orders, resolved.business.id, coupon.code, text3(req.body?.customerPhone, 24))
+  });
+  if (problem) return res.status(422).json({ message: problem });
+  res.json(publicCoupon(coupon));
 }));
 router12.post("/public/:slug/quote", wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
@@ -26246,7 +26407,15 @@ router12.post("/public/:slug/quote", wrap(async (req, res) => {
   }
   const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ("error" in quote) return res.status(422).json({ message: quote.error });
-  res.json({ ...quote, total: subtotal + quote.fee });
+  let discount = 0;
+  let couponError;
+  if (req.body?.couponCode) {
+    const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
+    const orders = coupon ? await readCollectionBy("storefront-orders", "businessId", resolved.business.id) : [];
+    couponError = !coupon ? "Cupom n\xE3o encontrado." : couponProblem(coupon, { subtotal, fulfillment, now: /* @__PURE__ */ new Date(), ...couponUsage(orders, resolved.business.id, coupon.code, text3(req.body?.customerPhone, 24)) }) ?? void 0;
+    if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
+  }
+  res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
 }));
 router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
@@ -26282,8 +26451,13 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ("error" in quote) return res.status(422).json({ message: quote.error });
   const payment = req.body?.payment === "cash" || req.body?.payment === "card" ? req.body.payment : "pix";
-  const now2 = (/* @__PURE__ */ new Date()).toISOString();
-  const created = await mutateCollection("storefront-orders", (orders) => {
+  const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
+  if (req.body?.couponCode && !coupon) return res.status(422).json({ message: "Cupom n\xE3o encontrado. Remova o cupom para continuar." });
+  const now2 = /* @__PURE__ */ new Date();
+  const outcome = await mutateCollection("storefront-orders", (orders) => {
+    const problem = coupon ? couponProblem(coupon, { subtotal, fulfillment, now: now2, ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone) }) : null;
+    if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
+    const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
     const status = initialStorefrontOrderStatus(resolved.settings);
     const order = {
@@ -26300,18 +26474,22 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       items,
       subtotal,
       deliveryFee: quote.fee,
-      total: subtotal + quote.fee,
+      total: Math.max(0, subtotal + quote.fee - discount),
+      couponCode: coupon?.code,
+      discount: discount || void 0,
       payment,
       changeFor: payment === "cash" ? amount(req.body?.changeFor) || void 0 : void 0,
       note: text3(req.body?.note, 500) || void 0,
       status,
-      acceptedAt: status === "preparing" ? now2 : void 0,
-      createdAt: now2,
-      updatedAt: now2
+      acceptedAt: status === "preparing" ? now2.toISOString() : void 0,
+      createdAt: now2.toISOString(),
+      updatedAt: now2.toISOString()
     };
-    return { items: [...orders, order], result: order };
+    return { items: [...orders, order], result: { order } };
   });
-  if (!created) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel criar o pedido." });
+  if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel criar o pedido." });
+  if ("error" in outcome) return res.status(422).json({ message: outcome.error });
+  const created = outcome.order;
   await recordOrderEffects(created);
   publishLiveEvent(created.businessId, "orders");
   res.status(201).json(created);
@@ -26320,6 +26498,26 @@ router12.get("/public/orders/:token", wrap(async (req, res) => {
   const order = (await readCollection("storefront-orders")).find((item) => item.publicToken === req.params.token);
   if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
   res.json(order);
+}));
+router12.post("/public/orders/:token/review", wrap(async (req, res) => {
+  if (!limitPublicRequest(`avaliacao:${req.ip}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+  const parsed = parseReview(req.body);
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const outcome = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.publicToken === req.params.token);
+    if (index < 0) return { items: orders, result: { status: 404, message: "Pedido n\xE3o encontrado." } };
+    const order = orders[index];
+    if (order.review) return { items: orders, result: { status: 409, message: "Este pedido j\xE1 foi avaliado. Obrigado!" } };
+    if (order.status !== "delivery" && order.status !== "finished") return { items: orders, result: { status: 409, message: "Voc\xEA poder\xE1 avaliar assim que o pedido sair para entrega ou for conclu\xEDdo." } };
+    const reviewed = { ...order, review: { ...parsed, createdAt: (/* @__PURE__ */ new Date()).toISOString() } };
+    const next = [...orders];
+    next[index] = reviewed;
+    return { items: next, result: { order: reviewed } };
+  });
+  if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel salvar a avalia\xE7\xE3o." });
+  if ("status" in outcome) return res.status(outcome.status).json({ message: outcome.message });
+  publishLiveEvent(outcome.order.businessId, "orders");
+  res.status(201).json(outcome.order);
 }));
 router12.use(requireAuth);
 router12.get("/", wrap(async (req, res) => {
@@ -26457,6 +26655,7 @@ router12.put("/orders/:id", wrap(async (req, res) => {
     if (index < 0) return null;
     const previous = orders[index];
     const order = { ...previous, address: void 0, addressText: void 0, tableNumber: void 0, zoneId: void 0, totalPending: void 0, changeFor: void 0, ...parsed.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    if (previous.discount) order.total = Math.max(0, Math.round((order.total - previous.discount) * 100) / 100);
     const next = [...orders];
     next[index] = order;
     return { items: next, result: { order, previous } };
@@ -26486,6 +26685,33 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   publishLiveEvent(business.id, "orders");
   res.json(updated);
 }));
+router12.patch("/orders/:id/courier", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const courierId = text3(req.body?.courierId, 100);
+  const courier = courierId ? (await readCollectionBy("couriers", "businessId", business.id)).find((item) => item.id === courierId) : void 0;
+  if (courierId && !courier) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
+  const outcome = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    if (orders[index].fulfillment !== "delivery") return { items: orders, result: { message: "S\xF3 pedidos de entrega t\xEAm entregador." } };
+    const order = { ...orders[index], courierId: courier?.id, courierName: courier?.name, courierAssignedAt: courier ? (/* @__PURE__ */ new Date()).toISOString() : void 0, updatedAt: orders[index].updatedAt };
+    const next = [...orders];
+    next[index] = order;
+    return { items: next, result: order };
+  });
+  if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  if ("message" in outcome) return res.status(400).json({ message: outcome.message });
+  publishLiveEvent(business.id, "orders");
+  res.json(outcome);
+}));
+router12.get("/reviews", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1e3);
+  res.json(summarizeReviews(await readCollectionBy("storefront-orders", "businessId", business.id), since));
+}));
 var storefront_default = router12;
 
 // server/routes/runtime.ts
@@ -26508,23 +26734,433 @@ router13.get("/local-network", requireAuth, (req, res) => {
 });
 var runtime_default = router13;
 
-// server/app.ts
-async function initializeApplication() {
-  await ensureDemoAccount();
+// server/routes/backup.ts
+var import_node_fs5 = require("node:fs");
+var import_node_stream = require("node:stream");
+var import_promises = require("node:stream/promises");
+var import_express14 = __toESM(require_express2(), 1);
+
+// server/middleware/requireLocalMachine.ts
+var LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+var FORWARDING_HEADERS = ["x-forwarded-for", "x-real-ip", "cf-connecting-ip", "forwarded"];
+function isLocalMachineRequest(req) {
+  if (!LOOPBACK.has(req.socket.remoteAddress ?? "")) return false;
+  return FORWARDING_HEADERS.every((header) => {
+    const value = req.header(header);
+    if (!value) return true;
+    if (header !== "x-forwarded-for") return false;
+    return value.split(",").every((address) => LOOPBACK.has(address.trim()));
+  });
+}
+function requireLocalMachine(req, res, next) {
+  if (!isLocalMachineRequest(req)) {
+    return res.status(403).json({ message: "Dispon\xEDvel somente no computador onde o MaisPedido est\xE1 instalado." });
+  }
+  next();
+}
+
+// server/services/backups.ts
+var import_node_fs4 = require("node:fs");
+var import_node_crypto13 = require("node:crypto");
+var import_node_path4 = __toESM(require("node:path"), 1);
+var KINDS = [
+  { kind: "daily", pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.db$/, keep: 7 },
+  { kind: "manual", pattern: /^manual-\d{4}-\d{2}-\d{2}-\d{6}\.db$/, keep: 10 },
+  { kind: "before-restore", pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.db$/, keep: 5 }
+];
+var SETTINGS_FILE = "backup-settings.local.json";
+var kindOf = (name) => KINDS.find((item) => item.pattern.test(name))?.kind;
+var stamp = (now2) => now2.toISOString().slice(0, 19).replace("T", "-").replace(/:/g, "");
+function prune(directory) {
+  const files = (0, import_node_fs4.readdirSync)(directory);
+  for (const { pattern, keep } of KINDS) {
+    files.filter((file) => pattern.test(file)).sort().reverse().slice(keep).forEach((file) => (0, import_node_fs4.rmSync)(import_node_path4.default.join(directory, file), { force: true }));
+  }
+}
+var settingsPath = () => import_node_path4.default.join(dataDirectoryPath(), SETTINGS_FILE);
+function readBackupSettings() {
   try {
-    backupDatabase();
+    const saved = JSON.parse((0, import_node_fs4.readFileSync)(settingsPath(), "utf8"));
+    return { extraDirectory: typeof saved.extraDirectory === "string" ? saved.extraDirectory : "", lastExtraCopyAt: saved.lastExtraCopyAt, lastExtraError: saved.lastExtraError };
+  } catch {
+    return { extraDirectory: "" };
+  }
+}
+function writeBackupSettings(settings) {
+  (0, import_node_fs4.mkdirSync)(dataDirectoryPath(), { recursive: true });
+  (0, import_node_fs4.writeFileSync)(settingsPath(), `${JSON.stringify(settings, null, 2)}
+`, "utf8");
+}
+function setExtraDirectory(value) {
+  const directory = value.trim();
+  if (!directory) {
+    writeBackupSettings({ extraDirectory: "" });
+    return readBackupSettings();
+  }
+  if (!import_node_path4.default.isAbsolute(directory)) throw new InvalidBackupError("Informe o caminho completo da pasta, por exemplo C:\\Users\\voce\\OneDrive\\Backups.");
+  if (!(0, import_node_fs4.existsSync)(directory) || !(0, import_node_fs4.statSync)(directory).isDirectory()) throw new InvalidBackupError("Pasta n\xE3o encontrada. Crie a pasta antes e confira o caminho.");
+  const probe = import_node_path4.default.join(directory, `.maispedido-teste-${(0, import_node_crypto13.randomUUID)()}`);
+  try {
+    (0, import_node_fs4.writeFileSync)(probe, "ok");
+    (0, import_node_fs4.rmSync)(probe, { force: true });
+  } catch {
+    throw new InvalidBackupError("O sistema n\xE3o tem permiss\xE3o para gravar nessa pasta.");
+  }
+  if (import_node_path4.default.resolve(directory) === import_node_path4.default.resolve(backupDirectoryPath())) throw new InvalidBackupError("Escolha uma pasta diferente da pasta interna de c\xF3pias.");
+  writeBackupSettings({ extraDirectory: directory });
+  const newest = listBackups()[0];
+  if (newest) copyToExtraDirectory(import_node_path4.default.join(backupDirectoryPath(), newest.name));
+  return readBackupSettings();
+}
+function copyToExtraDirectory(file) {
+  const settings = readBackupSettings();
+  if (!settings.extraDirectory) return;
+  try {
+    (0, import_node_fs4.copyFileSync)(file, import_node_path4.default.join(settings.extraDirectory, import_node_path4.default.basename(file)));
+    prune(settings.extraDirectory);
+    writeBackupSettings({ extraDirectory: settings.extraDirectory, lastExtraCopyAt: (/* @__PURE__ */ new Date()).toISOString() });
+  } catch (error) {
+    writeBackupSettings({ ...settings, lastExtraError: `N\xE3o foi poss\xEDvel copiar para a pasta extra: ${error.message}` });
+  }
+}
+function listBackups() {
+  const directory = backupDirectoryPath();
+  if (!(0, import_node_fs4.existsSync)(directory)) return [];
+  return (0, import_node_fs4.readdirSync)(directory).flatMap((name) => {
+    const kind = kindOf(name);
+    if (!kind) return [];
+    const info = (0, import_node_fs4.statSync)(import_node_path4.default.join(directory, name));
+    return [{ name, kind, createdAt: info.mtime.toISOString(), size: info.size }];
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+function runDailyBackup(now2 = /* @__PURE__ */ new Date()) {
+  const file = backupDatabase(now2);
+  if (file) copyToExtraDirectory(file);
+  return file;
+}
+function snapshot(prefix, now2) {
+  const directory = backupDirectoryPath();
+  (0, import_node_fs4.mkdirSync)(directory, { recursive: true });
+  const name = `${prefix}-${stamp(now2)}.db`;
+  const file = import_node_path4.default.join(directory, name);
+  if (!(0, import_node_fs4.existsSync)(file)) snapshotDatabase(file);
+  prune(directory);
+  return file;
+}
+function createManualBackup(now2 = /* @__PURE__ */ new Date()) {
+  const file = snapshot("manual", now2);
+  copyToExtraDirectory(file);
+  return listBackups().find((item) => item.name === import_node_path4.default.basename(file));
+}
+function exportBackup() {
+  const directory = backupDirectoryPath();
+  (0, import_node_fs4.mkdirSync)(directory, { recursive: true });
+  const file = import_node_path4.default.join(directory, `exportacao-${(0, import_node_crypto13.randomUUID)()}.tmp`);
+  snapshotDatabase(file);
+  return file;
+}
+function uploadPath() {
+  const directory = backupDirectoryPath();
+  (0, import_node_fs4.mkdirSync)(directory, { recursive: true });
+  return import_node_path4.default.join(directory, `envio-${(0, import_node_crypto13.randomUUID)()}.tmp`);
+}
+function restoreFromFile(file, now2 = /* @__PURE__ */ new Date()) {
+  const summary = inspectBackup(file);
+  const safety = snapshot("antes-de-restaurar", now2);
+  restoreDatabase(file);
+  return { ...summary, safetyBackup: import_node_path4.default.basename(safety) };
+}
+function restoreFromBackup(name, now2 = /* @__PURE__ */ new Date()) {
+  if (!kindOf(name)) throw new InvalidBackupError("C\xF3pia de seguran\xE7a n\xE3o encontrada.");
+  const file = import_node_path4.default.join(backupDirectoryPath(), name);
+  if (!(0, import_node_fs4.existsSync)(file)) throw new InvalidBackupError("C\xF3pia de seguran\xE7a n\xE3o encontrada.");
+  const temporary = uploadPath();
+  (0, import_node_fs4.copyFileSync)(file, temporary);
+  try {
+    return restoreFromFile(temporary, now2);
+  } finally {
+    (0, import_node_fs4.rmSync)(temporary, { force: true });
+  }
+}
+
+// server/routes/backup.ts
+var router14 = (0, import_express14.Router)();
+var MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
+router14.use(requireAuth, requireLocalMachine);
+function refuse(res, error) {
+  if (error instanceof InvalidBackupError) {
+    res.status(400).json({ message: error.message });
+    return true;
+  }
+  return false;
+}
+async function announceRestore(result) {
+  const businesses = await readCollection("businesses").catch(() => []);
+  businesses.forEach((business) => publishLiveEvent(business.id, "orders"));
+  return result;
+}
+router14.get("/", (_req, res) => {
+  res.json({ backups: listBackups(), settings: readBackupSettings() });
+});
+router14.post("/", (_req, res) => {
+  res.status(201).json({ backup: createManualBackup() });
+});
+router14.get("/download", (_req, res, next) => {
+  const file = exportBackup();
+  const name = `maispedido-backup-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.db`;
+  res.download(file, name, (error) => {
+    (0, import_node_fs5.rmSync)(file, { force: true });
+    if (error && !res.headersSent) next(error);
+  });
+});
+router14.post("/restore", wrap(async (req, res) => {
+  const name = typeof req.body?.name === "string" ? req.body.name : "";
+  try {
+    res.json(await announceRestore(restoreFromBackup(name)));
+  } catch (error) {
+    if (!refuse(res, error)) throw error;
+  }
+}));
+router14.post("/restore/upload", wrap(async (req, res) => {
+  const declared = Number(req.header("content-length"));
+  if (declared > MAX_RESTORE_BYTES) return res.status(413).json({ message: "Arquivo grande demais para uma c\xF3pia do MaisPedido." });
+  const file = uploadPath();
+  let received = 0;
+  const limit = new import_node_stream.Transform({
+    transform(chunk, _encoding, done) {
+      received += chunk.length;
+      done(received > MAX_RESTORE_BYTES ? new InvalidBackupError("Arquivo grande demais para uma c\xF3pia do MaisPedido.") : null, chunk);
+    }
+  });
+  try {
+    await (0, import_promises.pipeline)(req, limit, (0, import_node_fs5.createWriteStream)(file));
+    if (received === 0) throw new InvalidBackupError("Escolha um arquivo de c\xF3pia de seguran\xE7a.");
+    res.json(await announceRestore(restoreFromFile(file)));
+  } catch (error) {
+    if (!refuse(res, error)) throw error;
+  } finally {
+    (0, import_node_fs5.rmSync)(file, { force: true });
+  }
+}));
+router14.put("/settings", (req, res) => {
+  const extraDirectory = typeof req.body?.extraDirectory === "string" ? req.body.extraDirectory : "";
+  try {
+    res.json({ settings: setExtraDirectory(extraDirectory) });
+  } catch (error) {
+    if (!refuse(res, error)) throw error;
+  }
+});
+var backup_default = router14;
+
+// server/routes/coupons.ts
+var import_node_crypto14 = require("node:crypto");
+var import_express15 = __toESM(require_express2(), 1);
+
+// server/validation/coupons.ts
+var KINDS2 = ["percent", "fixed", "free_delivery"];
+var number = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
+var cents2 = (value) => Math.round(value * 100) / 100;
+function parseCoupon(body) {
+  const input = body && typeof body === "object" ? body : {};
+  const code = normalizeCouponCode(typeof input.code === "string" ? input.code : "");
+  if (code.length < 3) return { error: "O c\xF3digo precisa ter pelo menos 3 letras ou n\xFAmeros." };
+  const kind = KINDS2.includes(input.kind) ? input.kind : null;
+  if (!kind) return { error: "Escolha o tipo de desconto." };
+  const value = kind === "free_delivery" ? 0 : number(input.value);
+  if (kind === "percent" && !(value >= 1 && value <= 100)) return { error: "O percentual precisa ficar entre 1% e 100%." };
+  if (kind === "fixed" && !(value > 0 && value <= 1e4)) return { error: "Informe o valor do desconto." };
+  const minimumOrder = input.minimumOrder === void 0 || input.minimumOrder === null ? 0 : number(input.minimumOrder);
+  if (!(minimumOrder >= 0 && minimumOrder <= 1e5)) return { error: "Pedido m\xEDnimo inv\xE1lido." };
+  const maxUses = input.maxUses === void 0 || input.maxUses === null || input.maxUses === "" ? void 0 : number(input.maxUses);
+  if (maxUses !== void 0 && !(Number.isInteger(maxUses) && maxUses >= 1 && maxUses <= 1e6)) return { error: "O limite de usos precisa ser um n\xFAmero inteiro a partir de 1." };
+  const expiresOn = typeof input.expiresOn === "string" && input.expiresOn ? input.expiresOn : void 0;
+  if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || Number.isNaN(Date.parse(`${expiresOn}T00:00:00`)))) return { error: "Data de validade inv\xE1lida." };
+  return { value: { code, kind, value: cents2(value), minimumOrder: cents2(minimumOrder), maxUses, onePerCustomer: input.onePerCustomer === true, active: input.active !== false, expiresOn } };
+}
+
+// server/routes/coupons.ts
+var router15 = (0, import_express15.Router)();
+router15.use(requireAuth);
+var duplicateMessage = "J\xE1 existe um cupom com este c\xF3digo.";
+router15.get("/", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const coupons = await readCollectionBy("coupons", "businessId", business.id);
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  res.json(coupons.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((coupon) => ({ ...coupon, uses: couponUsage(orders, business.id, coupon.code).uses })));
+}));
+router15.post("/", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const parsed = parseCoupon(req.body);
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const created = await mutateCollection("coupons", (coupons) => {
+    if (coupons.some((item) => item.businessId === business.id && item.code === parsed.value.code)) return { items: coupons, result: null };
+    const coupon = { id: (0, import_node_crypto14.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
+    return { items: [...coupons, coupon], result: coupon };
+  });
+  if (!created) return res.status(409).json({ message: duplicateMessage });
+  res.status(201).json({ ...created, uses: 0 });
+}));
+router15.put("/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const parsed = parseCoupon(req.body);
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const outcome = await mutateCollection("coupons", (coupons) => {
+    const index = coupons.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    if (coupons.some((item) => item.businessId === business.id && item.id !== req.params.id && item.code === parsed.value.code)) return { items: coupons, result: "duplicate" };
+    const coupon = { ...coupons[index], ...parsed.value, maxUses: parsed.value.maxUses, expiresOn: parsed.value.expiresOn, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const next = [...coupons];
+    next[index] = coupon;
+    return { items: next, result: coupon };
+  });
+  if (!outcome) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
+  if (outcome === "duplicate") return res.status(409).json({ message: duplicateMessage });
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  res.json({ ...outcome, uses: couponUsage(orders, business.id, outcome.code).uses });
+}));
+router15.delete("/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const removed = await mutateCollection("coupons", (coupons) => {
+    const next = coupons.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
+    return next.length === coupons.length ? null : { items: next, result: true };
+  });
+  if (!removed) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
+  res.status(204).end();
+}));
+var coupons_default = router15;
+
+// server/routes/couriers.ts
+var import_node_crypto15 = require("node:crypto");
+var import_express16 = __toESM(require_express2(), 1);
+
+// server/services/couriers.ts
+var VEHICLES = ["moto", "bike", "carro", "outro"];
+var text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var cents3 = (value) => Math.round(value * 100) / 100;
+function parseCourier(body) {
+  const input = body && typeof body === "object" ? body : {};
+  const name = text4(input.name, 80);
+  if (name.length < 2) return { error: "Informe o nome do entregador." };
+  const phone = text4(input.phone, 24);
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (phone && (phoneDigits.length < 10 || phoneDigits.length > 15)) return { error: "Informe um telefone v\xE1lido com DDD." };
+  const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
+  const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
+  if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
+  return { value: { name, phone, vehicle, paymentPerDelivery: cents3(payment), active: input.active !== false } };
+}
+function courierReport(orders, couriers, from, to) {
+  const inPeriod = orders.filter((order) => {
+    const created = new Date(order.createdAt);
+    return order.fulfillment === "delivery" && order.status !== "cancelled" && created >= from && created < to;
+  });
+  const rows = /* @__PURE__ */ new Map();
+  for (const order of inPeriod) {
+    if (!order.courierId) continue;
+    const courier = couriers.find((item) => item.id === order.courierId);
+    const row = rows.get(order.courierId) ?? { courierId: order.courierId, name: courier?.name ?? order.courierName ?? "Entregador removido", deliveries: 0, deliveryFees: 0, ordersTotal: 0, payout: 0 };
+    row.deliveries += 1;
+    row.deliveryFees = cents3(row.deliveryFees + order.deliveryFee);
+    row.ordersTotal = cents3(row.ordersTotal + order.total);
+    row.payout = cents3(row.deliveries * (courier?.paymentPerDelivery ?? 0));
+    rows.set(order.courierId, row);
+  }
+  return {
+    rows: [...rows.values()].sort((a, b) => b.deliveries - a.deliveries || a.name.localeCompare(b.name)),
+    unassigned: inPeriod.filter((order) => !order.courierId).length
+  };
+}
+
+// server/routes/couriers.ts
+var router16 = (0, import_express16.Router)();
+router16.use(requireAuth);
+var DAY = /^\d{4}-\d{2}-\d{2}$/;
+router16.get("/", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const couriers = await readCollectionBy("couriers", "businessId", business.id);
+  res.json(couriers.sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)));
+}));
+router16.get("/report", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const from = String(req.query.from ?? "");
+  const to = String(req.query.to ?? "");
+  if (!DAY.test(from) || !DAY.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
+  const start = /* @__PURE__ */ new Date(`${from}T00:00:00`);
+  const end = /* @__PURE__ */ new Date(`${to}T00:00:00`);
+  end.setDate(end.getDate() + 1);
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  const couriers = await readCollectionBy("couriers", "businessId", business.id);
+  res.json(courierReport(orders, couriers, start, end));
+}));
+router16.post("/", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const parsed = parseCourier(req.body);
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const courier = { id: (0, import_node_crypto15.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
+  await mutateCollection("couriers", (couriers) => ({ items: [...couriers, courier], result: void 0 }));
+  res.status(201).json(courier);
+}));
+router16.put("/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const parsed = parseCourier(req.body);
+  if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+  const updated = await mutateCollection("couriers", (couriers) => {
+    const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const courier = { ...couriers[index], ...parsed.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const next = [...couriers];
+    next[index] = courier;
+    return { items: next, result: courier };
+  });
+  if (!updated) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
+  res.json(updated);
+}));
+router16.delete("/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const removed = await mutateCollection("couriers", (couriers) => {
+    const next = couriers.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
+    return next.length === couriers.length ? null : { items: next, result: true };
+  });
+  if (!removed) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
+  res.status(204).end();
+}));
+var couriers_default = router16;
+
+// server/app.ts
+var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
+var dailyBackupTimer;
+function dailyBackup() {
+  try {
+    runDailyBackup();
   } catch (error) {
     console.warn("[maispedido] n\xE3o foi poss\xEDvel criar a c\xF3pia de seguran\xE7a:", error.message);
   }
 }
+async function initializeApplication() {
+  await ensureDemoAccount();
+  dailyBackup();
+  dailyBackupTimer ??= setInterval(dailyBackup, DAILY_BACKUP_CHECK_MS);
+  dailyBackupTimer.unref();
+}
 function createApp() {
-  const app = (0, import_express14.default)();
+  const app = (0, import_express17.default)();
   app.disable("x-powered-by");
   app.use((0, import_cors.default)());
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express14.default.json({ limit: "25mb" }));
-  app.use(import_express14.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express17.default.json({ limit: "25mb" }));
+  app.use(import_express17.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -26536,10 +27172,13 @@ function createApp() {
   app.use("/api/geocoding", geocoding_default);
   app.use("/api/storefront", storefront_default);
   app.use("/api/runtime", runtime_default);
+  app.use("/api/backup", backup_default);
+  app.use("/api/coupons", coupons_default);
+  app.use("/api/couriers", couriers_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim();
-  const webIndex = webDirectory ? import_node_path4.default.join(webDirectory, "index.html") : "";
-  if (webDirectory && (0, import_node_fs4.existsSync)(webIndex)) {
-    app.use(import_express14.default.static(webDirectory, { index: false, maxAge: "1d" }));
+  const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
+  if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
+    app.use(import_express17.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);

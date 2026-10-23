@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { MetaIntegrationPanel } from '../../components/MetaIntegrationPanel';
 import { squareImage } from '../../utils/image';
 import { ProfileAvatar } from './Avatars';
+import { BackupSettings } from './BackupSettings';
 import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
 
 /** Foto de perfil: quadrada, 320 px. */
 const resizeAvatar = (file: File) => squareImage(file, { size: 320, maxBytes: 5 * 1024 * 1024 });
 
-type AccountSection = 'profile' | 'security' | 'billing' | 'integrations';
+type AccountSection = 'profile' | 'security' | 'billing' | 'integrations' | 'backup';
 
 export function AccountSettings({ data, initials, onBack, onAvatarChange, onLocationChange, onIntegrationsChange }: { data: DashboardData; initials: string; onBack: () => void; onAvatarChange: (avatarUrl: string) => Promise<void>; onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>; onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void> }) {
   const [section, setSection] = useState<AccountSection>('profile');
@@ -131,6 +132,7 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
           <button type="button" className={section === 'security' ? 'active' : ''} onClick={() => setSection('security')}><span><Icon name="shield" /></span> Segurança</button>
           <button type="button" className={section === 'billing' ? 'active' : ''} onClick={() => setSection('billing')}><span><Icon name="card" /></span> Plano e cobrança</button>
           <button type="button" className={section === 'integrations' ? 'active' : ''} onClick={() => setSection('integrations')}><span><Icon name="plug" /></span> Integrações</button>
+          <button type="button" className={section === 'backup' ? 'active' : ''} onClick={() => setSection('backup')}><span><Icon name="database" /></span> Cópias de segurança</button>
         </nav>
       </div>
 
@@ -202,6 +204,7 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
             </form>
           </div>
         )}
+        {section === 'backup' && <BackupSettings />}
       </div>
     </section>
   );

@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api/client';
+import type { Courier } from '../../types';
+import { Icon } from '../Icon';
+import type { PdvOrder } from './types';
+
+/** Escolha do entregador no detalhe de um pedido de entrega. */
+export function CourierPicker({ order }: { order: PdvOrder }) {
+  const [couriers, setCouriers] = useState<Courier[] | null>(null);
+  const [selected, setSelected] = useState(order.courierId ?? '');
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api.couriers().then((value) => { if (active) setCouriers(value); }).catch(() => { if (active) setCouriers([]); });
+    return () => { active = false; };
+  }, []);
+
+  // O pedido pode mudar por outro computador (feed em tempo real).
+  useEffect(() => { setSelected(order.courierId ?? ''); }, [order.courierId]);
+
+  const choose = async (courierId: string) => {
+    setSelected(courierId);
+    setSaving(true); setFeedback('');
+    try {
+      await api.assignCourier(order.storefrontOrderId!, courierId);
+      setFeedback(courierId ? 'Entregador definido.' : 'Entregador removido.');
+    } catch (error) {
+      setSelected(order.courierId ?? '');
+      setFeedback(error instanceof Error ? error.message : 'Não foi possível salvar.');
+    } finally { setSaving(false); }
+  };
+
+  // Um entregador pausado continua aparecendo se já estiver neste pedido.
+  const options = (couriers ?? []).filter((courier) => courier.active || courier.id === selected);
+
+  return (
+    <article className="pdv-courier-picker">
+      <span className="pdv-detail-icon" aria-hidden="true"><Icon name="scooter" /></span>
+      <div>
+        <h2>Entregador</h2>
+        {couriers === null ? <small>Carregando…</small> : couriers.length === 0 ? <small>Cadastre os entregadores em “Entregadores”, no menu.</small> : (
+          <select value={selected} disabled={saving} onChange={(event) => void choose(event.target.value)} aria-label="Entregador do pedido">
+            <option value="">Sem entregador</option>
+            {options.map((courier) => <option key={courier.id} value={courier.id}>{courier.name}</option>)}
+            {selected && !options.some((courier) => courier.id === selected) && <option value={selected}>{order.courierName ?? 'Entregador removido'}</option>}
+          </select>
+        )}
+        {feedback && <small role="status">{feedback}</small>}
+      </div>
+    </article>
+  );
+}

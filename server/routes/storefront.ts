@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { Business, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, User } from '../../src/types';
+import type { Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
+import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
+import { currentBusiness } from '../services/currentBusiness';
 import { geocodeAddress } from '../services/geocoding';
+import { couponUsage } from '../services/couponUsage';
+import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 
@@ -49,12 +53,6 @@ function defaultSettings(business: Business): StorefrontSettings {
     estimatedPickupMinutes: 25,
     updatedAt: new Date().toISOString()
   };
-}
-
-async function currentBusiness(userId: string) {
-  const user = (await readCollection<User>('users')).find((item) => item.id === userId);
-  if (!user) return null;
-  return (await readCollection<Business>('businesses')).find((item) => item.id === user.businessId) ?? null;
 }
 
 async function settingsFor(business: Business, persist = false) {
@@ -205,9 +203,32 @@ router.get('/public/:slug', wrap(async (req, res) => {
       instagram: resolved.business.instagram
     },
     settings: resolved.settings,
-    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available)
+    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available),
+    couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date())))
   };
   res.json(response);
+}));
+
+async function findCoupon(businessId: string, rawCode: unknown) {
+  const code = normalizeCouponCode(text(rawCode, 40));
+  if (!code) return null;
+  return (await readCollectionBy<Coupon>('coupons', 'businessId', businessId)).find((coupon) => coupon.code === code) ?? null;
+}
+
+/** Confere o cupom digitado no checkout. O desconto final é recalculado ao criar o pedido. */
+router.post('/public/:slug/coupon', wrap(async (req, res) => {
+  if (!limitPublicRequest(`cupom:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+  const coupon = await findCoupon(resolved.business.id, req.body?.code);
+  if (!coupon) return res.status(404).json({ message: 'Cupom não encontrado.' });
+  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
+  const problem = couponProblem(coupon, {
+    subtotal: amount(req.body?.subtotal), fulfillment: req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery', now: new Date(),
+    ...couponUsage(orders, resolved.business.id, coupon.code, text(req.body?.customerPhone, 24)),
+  });
+  if (problem) return res.status(422).json({ message: problem });
+  res.json(publicCoupon(coupon));
 }));
 
 router.post('/public/:slug/quote', wrap(async (req, res) => {
@@ -227,7 +248,16 @@ router.post('/public/:slug/quote', wrap(async (req, res) => {
   }
   const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ('error' in quote) return res.status(422).json({ message: quote.error });
-  res.json({ ...quote, total: subtotal + quote.fee });
+  // Cupom inválido não impede a cotação da entrega: volta sem desconto e com o motivo.
+  let discount = 0;
+  let couponError: string | undefined;
+  if (req.body?.couponCode) {
+    const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
+    const orders = coupon ? await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id) : [];
+    couponError = !coupon ? 'Cupom não encontrado.' : couponProblem(coupon, { subtotal, fulfillment, now: new Date(), ...couponUsage(orders, resolved.business.id, coupon.code, text(req.body?.customerPhone, 24)) }) ?? undefined;
+    if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
+  }
+  res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
 }));
 
 router.post('/public/:slug/orders', wrap(async (req, res) => {
@@ -265,19 +295,28 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ('error' in quote) return res.status(422).json({ message: quote.error });
   const payment = req.body?.payment === 'cash' || req.body?.payment === 'card' ? req.body.payment : 'pix';
-  const now = new Date().toISOString();
-  const created = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
+  const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
+  if (req.body?.couponCode && !coupon) return res.status(422).json({ message: 'Cupom não encontrado. Remova o cupom para continuar.' });
+  const now = new Date();
+  const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder } | { error: string }>('storefront-orders', (orders) => {
+    // Limite de usos conferido dentro da transação: dois pedidos ao mesmo tempo não passam do limite.
+    const problem = coupon ? couponProblem(coupon, { subtotal, fulfillment, now, ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone) }) : null;
+    if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
+    const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
     const status = initialStorefrontOrderStatus(resolved.settings);
     const order: StorefrontOrder = {
       id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: resolved.business.id, orderNumber, source: 'site',
-      customerName, customerPhone, fulfillment, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: subtotal + quote.fee,
+      customerName, customerPhone, fulfillment, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, subtotal + quote.fee - discount),
+      couponCode: coupon?.code, discount: discount || undefined,
       payment, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
-      status, acceptedAt: status === 'preparing' ? now : undefined, createdAt: now, updatedAt: now
+      status, acceptedAt: status === 'preparing' ? now.toISOString() : undefined, createdAt: now.toISOString(), updatedAt: now.toISOString()
     };
-    return { items: [...orders, order], result: order };
+    return { items: [...orders, order], result: { order } };
   });
-  if (!created) return res.status(500).json({ message: 'Não foi possível criar o pedido.' });
+  if (!outcome) return res.status(500).json({ message: 'Não foi possível criar o pedido.' });
+  if ('error' in outcome) return res.status(422).json({ message: outcome.error });
+  const created = outcome.order;
 
   await recordOrderEffects(created);
   publishLiveEvent(created.businessId, 'orders');
@@ -288,6 +327,27 @@ router.get('/public/orders/:token', wrap(async (req, res) => {
   const order = (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === req.params.token);
   if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
   res.json(order);
+}));
+
+/** Avaliação do cliente, uma por pedido, depois que o pedido saiu ou foi concluído. */
+router.post('/public/orders/:token/review', wrap(async (req, res) => {
+  if (!limitPublicRequest(`avaliacao:${req.ip}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+  const parsed = parseReview(req.body);
+  if ('error' in parsed) return res.status(400).json({ message: parsed.error });
+  const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder } | { status: number; message: string }>('storefront-orders', (orders) => {
+    const index = orders.findIndex((item) => item.publicToken === req.params.token);
+    if (index < 0) return { items: orders, result: { status: 404, message: 'Pedido não encontrado.' } };
+    const order = orders[index];
+    if (order.review) return { items: orders, result: { status: 409, message: 'Este pedido já foi avaliado. Obrigado!' } };
+    if (order.status !== 'delivery' && order.status !== 'finished') return { items: orders, result: { status: 409, message: 'Você poderá avaliar assim que o pedido sair para entrega ou for concluído.' } };
+    const reviewed = { ...order, review: { ...parsed, createdAt: new Date().toISOString() } };
+    const next = [...orders]; next[index] = reviewed;
+    return { items: next, result: { order: reviewed } };
+  });
+  if (!outcome) return res.status(500).json({ message: 'Não foi possível salvar a avaliação.' });
+  if ('status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
+  publishLiveEvent(outcome.order.businessId, 'orders');
+  res.status(201).json(outcome.order);
 }));
 
 router.use(requireAuth);
@@ -423,6 +483,8 @@ router.put('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
     const previous = orders[index];
     // Endereço, mesa e troco da forma de atendimento anterior não valem mais depois da edição.
     const order: StorefrontOrder = { ...previous, address: undefined, addressText: undefined, tableNumber: undefined, zoneId: undefined, totalPending: undefined, changeFor: undefined, ...parsed.value, updatedAt: new Date().toISOString() };
+    // O desconto do cupom continua valendo depois da edição feita pela equipe.
+    if (previous.discount) order.total = Math.max(0, Math.round((order.total - previous.discount) * 100) / 100);
     const next = [...orders]; next[index] = order;
     return { items: next, result: { order, previous } };
   });
@@ -450,6 +512,36 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
   await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: undefined }));
   publishLiveEvent(business.id, 'orders');
   res.json(updated);
+}));
+
+/** Escolhe (ou tira, com courierId vazio) o entregador de um pedido de entrega. */
+router.patch('/orders/:id/courier', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await currentBusiness(req.userId!);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const courierId = text(req.body?.courierId, 100);
+  const courier = courierId ? (await readCollectionBy<Courier>('couriers', 'businessId', business.id)).find((item) => item.id === courierId) : undefined;
+  if (courierId && !courier) return res.status(404).json({ message: 'Entregador não encontrado.' });
+  const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>('storefront-orders', (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    if (orders[index].fulfillment !== 'delivery') return { items: orders, result: { message: 'Só pedidos de entrega têm entregador.' } };
+    const order: StorefrontOrder = { ...orders[index], courierId: courier?.id, courierName: courier?.name, courierAssignedAt: courier ? new Date().toISOString() : undefined, updatedAt: orders[index].updatedAt };
+    const next = [...orders]; next[index] = order;
+    return { items: next, result: order };
+  });
+  if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
+  if ('message' in outcome) return res.status(400).json({ message: outcome.message });
+  publishLiveEvent(business.id, 'orders');
+  res.json(outcome);
+}));
+
+/** Avaliações dos clientes nos últimos `days` dias (padrão 30, até 365). */
+router.get('/reviews', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await currentBusiness(req.userId!);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  res.json(summarizeReviews(await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id), since));
 }));
 
 export default router;

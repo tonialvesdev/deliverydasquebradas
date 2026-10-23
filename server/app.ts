@@ -16,18 +16,31 @@ import metaWebhookRoutes from './routes/metaWebhook';
 import geocodingRoutes from './routes/geocoding';
 import storefrontRoutes from './routes/storefront';
 import runtimeRoutes from './routes/runtime';
-import { backupDatabase } from './database/repository';
+import backupRoutes from './routes/backup';
+import couponRoutes from './routes/coupons';
+import courierRoutes from './routes/couriers';
+import { runDailyBackup } from './services/backups';
 import { ensureDemoAccount } from './services/demoAccount';
+
+const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
+let dailyBackupTimer: NodeJS.Timeout | undefined;
+
+function dailyBackup() {
+  try {
+    // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
+    runDailyBackup();
+  } catch (error) {
+    console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message);
+  }
+}
 
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
 export async function initializeApplication() {
   await ensureDemoAccount();
-  try {
-    // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
-    backupDatabase();
-  } catch (error) {
-    console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message);
-  }
+  dailyBackup();
+  // O PDV costuma ficar aberto dias seguidos: confere de hora em hora se o dia virou.
+  dailyBackupTimer ??= setInterval(dailyBackup, DAILY_BACKUP_CHECK_MS);
+  dailyBackupTimer.unref();
 }
 
 export function createApp() {
@@ -51,6 +64,9 @@ export function createApp() {
   app.use('/api/geocoding', geocodingRoutes);
   app.use('/api/storefront', storefrontRoutes);
   app.use('/api/runtime', runtimeRoutes);
+  app.use('/api/backup', backupRoutes);
+  app.use('/api/coupons', couponRoutes);
+  app.use('/api/couriers', courierRoutes);
 
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim();
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';

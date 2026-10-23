@@ -1,0 +1,94 @@
+import { createWriteStream, rmSync } from 'node:fs';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { Router, type Response } from 'express';
+import type { Business } from '../../src/types';
+import { InvalidBackupError, readCollection } from '../database/repository';
+import { requireAuth } from '../middleware/requireAuth';
+import { requireLocalMachine } from '../middleware/requireLocalMachine';
+import { createManualBackup, exportBackup, listBackups, readBackupSettings, restoreFromBackup, restoreFromFile, setExtraDirectory, uploadPath, type RestoreResult } from '../services/backups';
+import { publishLiveEvent } from '../services/liveEvents';
+import { wrap } from '../utils/asyncHandler';
+
+const router = Router();
+
+/** Maior arquivo aceito na restauração (o banco guarda as fotos do cardápio). */
+export const MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
+
+router.use(requireAuth, requireLocalMachine);
+
+function refuse(res: Response, error: unknown) {
+  if (error instanceof InvalidBackupError) {
+    res.status(400).json({ message: error.message });
+    return true;
+  }
+  return false;
+}
+
+/** Os painéis abertos (PDV, notificações) de todas as lojas buscam os dados de novo. */
+async function announceRestore(result: RestoreResult) {
+  const businesses = await readCollection<Business>('businesses').catch(() => []);
+  businesses.forEach((business) => publishLiveEvent(business.id, 'orders'));
+  return result;
+}
+
+router.get('/', (_req, res) => {
+  res.json({ backups: listBackups(), settings: readBackupSettings() });
+});
+
+router.post('/', (_req, res) => {
+  res.status(201).json({ backup: createManualBackup() });
+});
+
+router.get('/download', (_req, res, next) => {
+  const file = exportBackup();
+  const name = `maispedido-backup-${new Date().toISOString().slice(0, 10)}.db`;
+  res.download(file, name, (error) => {
+    rmSync(file, { force: true });
+    if (error && !res.headersSent) next(error);
+  });
+});
+
+router.post('/restore', wrap(async (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name : '';
+  try {
+    res.json(await announceRestore(restoreFromBackup(name)));
+  } catch (error) {
+    if (!refuse(res, error)) throw error;
+  }
+}));
+
+/** Restaura um arquivo .db enviado pelo navegador (corpo binário, sem JSON). */
+router.post('/restore/upload', wrap(async (req, res) => {
+  const declared = Number(req.header('content-length'));
+  if (declared > MAX_RESTORE_BYTES) return res.status(413).json({ message: 'Arquivo grande demais para uma cópia do MaisPedido.' });
+
+  const file = uploadPath();
+  let received = 0;
+  const limit = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      received += chunk.length;
+      done(received > MAX_RESTORE_BYTES ? new InvalidBackupError('Arquivo grande demais para uma cópia do MaisPedido.') : null, chunk);
+    },
+  });
+  try {
+    await pipeline(req, limit, createWriteStream(file));
+    if (received === 0) throw new InvalidBackupError('Escolha um arquivo de cópia de segurança.');
+    res.json(await announceRestore(restoreFromFile(file)));
+  } catch (error) {
+    if (!refuse(res, error)) throw error;
+  } finally {
+    rmSync(file, { force: true });
+  }
+}));
+
+router.put('/settings', (req, res) => {
+  const extraDirectory = typeof req.body?.extraDirectory === 'string' ? req.body.extraDirectory : '';
+  try {
+    res.json({ settings: setExtraDirectory(extraDirectory) });
+  } catch (error) {
+    if (!refuse(res, error)) throw error;
+  }
+});
+
+export default router;
