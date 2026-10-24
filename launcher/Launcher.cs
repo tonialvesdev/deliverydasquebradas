@@ -604,6 +604,7 @@ namespace MaisPedidoLauncher
         /// <summary>Só "Sair" na bandeja (ou o Windows desligando) encerra de verdade.</summary>
         private bool saindo;
         private bool avisoBandejaMostrado;
+        private bool fechouPeloBotao;
         /// <summary>A janela já apareceu uma vez (antes disso o sistema ainda está carregando).</summary>
         private bool jaExibida;
 
@@ -725,7 +726,8 @@ namespace MaisPedidoLauncher
             barra = new BarraTituloMac { Text = Text };
             // Fechar: WM_CLOSE posto na fila, como o Windows faz no Alt+F4. Fechar de dentro do clique
             // (Close() ou SC_CLOSE) travava a janela se o foco tinha passado pelo WebView antes de minimizar.
-            barra.Fechar += (s, e) => PostMessage(Handle, WmClose, IntPtr.Zero, IntPtr.Zero);
+            // O WinForms trata esse WM_CLOSE como "fechado pelo Gerenciador de Tarefas": a marca diz que foi o botão.
+            barra.Fechar += (s, e) => { fechouPeloBotao = true; PostMessage(Handle, WmClose, IntPtr.Zero, IntPtr.Zero); };
             // Minimizar pelo comando de sistema, o mesmo caminho do botão nativo.
             barra.Minimizar += (s, e) => SendMessage(Handle, WmSysCommand, (IntPtr)ScMinimize, IntPtr.Zero);
             barra.AlternarMaximizar += (s, e) => AlternarMaximizacao();
@@ -1415,7 +1417,9 @@ namespace MaisPedidoLauncher
         {
             // Fechar (botão vermelho, Alt+F4, barra de tarefas) com o sistema aberto só esconde a janela:
             // os serviços continuam no ar e os pedidos seguem chegando. Na tela de login, fecha de verdade.
-            if (!saindo && e.CloseReason == CloseReason.UserClosing && abas.SelectedTab == paginaSistema)
+            var peloUsuario = e.CloseReason == CloseReason.UserClosing || (fechouPeloBotao && e.CloseReason == CloseReason.TaskManagerClosing);
+            fechouPeloBotao = false;
+            if (!saindo && peloUsuario && abas.SelectedTab == paginaSistema)
             {
                 e.Cancel = true;
                 EsconderNaBandeja();
