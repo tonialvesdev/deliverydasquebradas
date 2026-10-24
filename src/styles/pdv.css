@@ -149,7 +149,7 @@
 .pdv-totals b{color:#3a4662}
 .pdv-create-order:hover{background:#245fd8}
 .pdv-create-order span{font-size:17px}
-.pdv-cep>span:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.pdv-cep>span:last-child{display:flex;align-items:center;gap:7px}.pdv-cep>span:last-child input{flex:1;min-width:0}
 .pdv-cep-status{align-self:center;color:#5d6880;font-size:12px;font-style:normal;font-weight:700}
 
 .pdv-create-order:disabled{opacity:.5;cursor:not-allowed}

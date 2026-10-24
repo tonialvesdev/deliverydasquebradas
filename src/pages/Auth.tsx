@@ -5,6 +5,7 @@ import { api } from '../services/api/client';
 import { useAppSession } from '../context/session';
 import { clearSessionExpired, wasSessionExpired } from '../services/session/store';
 import { Icon } from '../components/Icon';
+import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
 
 const REMEMBERED_LOGIN_KEY = 'maispedido.remembered-login';
 
@@ -205,13 +206,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
     try {
       const result = register ? await api.register(data as Record<string, string>) : await api.login(String(data.email), String(data.password));
       if (!register) {
-        if (rememberLogin) {
-          window.localStorage.setItem(REMEMBERED_LOGIN_KEY, JSON.stringify({
-            email: String(data.email)
-          }));
-        } else {
-          window.localStorage.removeItem(REMEMBERED_LOGIN_KEY);
-        }
+        // Lembrar o e-mail é conveniência: se o navegador não deixar gravar, o login segue.
+        if (rememberLogin) saveStoredValue(REMEMBERED_LOGIN_KEY, { email: String(data.email) });
+        else removeStoredValue(REMEMBERED_LOGIN_KEY);
       }
       clearSessionExpired();
       signIn({ ...result.user, token: result.token });
@@ -255,7 +252,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
               onChange={(event) => {
                 const checked = event.currentTarget.checked;
                 setRememberLogin(checked);
-                if (!checked) window.localStorage.removeItem(REMEMBERED_LOGIN_KEY);
+                if (!checked) removeStoredValue(REMEMBERED_LOGIN_KEY);
               }}
             />
             <span>

@@ -6,6 +6,7 @@ import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
 import { ProductArt } from '../components/ProductArt';
+import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -76,7 +77,7 @@ export function Storefront() {
     };
   }, [slug]);
 
-  useEffect(() => { window.localStorage.setItem(cartKey(slug), JSON.stringify(cart)); }, [cart, slug]);
+  useEffect(() => { saveStoredValue(cartKey(slug), cart); }, [cart, slug]);
 
   const products = store?.products ?? [];
   const categories = useMemo(() => ['Todos', ...Array.from(new Set(products.map((product) => product.category)))], [products]);
@@ -142,7 +143,7 @@ export function Storefront() {
         items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity }))
       });
       setCart({});
-      window.localStorage.removeItem(cartKey(slug));
+      removeStoredValue(cartKey(slug));
       navigate(`/pedido/status/${order.publicToken}`, { replace: true });
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível finalizar o pedido.'); }
     finally { setSubmitting(false); }
@@ -167,7 +168,7 @@ export function Storefront() {
         <div className="storefront-product-copy"><small>{product.category}</small><h2>{product.name}</h2><p>{product.description}</p><strong>{money(product.price)}</strong></div>
         {cart[product.id] ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remover ${product.name}`}>−</button><b>{cart[product.id]}</b><button type="button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Adicionar ${product.name}`}>+</button></div> : <button className="storefront-add" type="button" onClick={() => changeQuantity(product.id, 1)}>Adicionar</button>}
       </article>)}</section>
-      {!visibleProducts.length && <div className="storefront-empty">Nenhum produto disponível nesta categoria.</div>}
+      {!visibleProducts.length && <div className="storefront-empty">{products.length ? 'Nenhum produto disponível nesta categoria.' : 'O cardápio está sendo montado. Volte em breve!'}</div>}
     </> : <form className="storefront-checkout" onSubmit={finishOrder}>
       <header><button type="button" onClick={() => setCheckout(false)}>‹ Voltar ao cardápio</button><div><small>Finalização</small><h2>Onde entregamos seu pedido?</h2></div></header>
       <section className="storefront-checkout-card"><h3>Seus dados</h3><div className="storefront-form-grid"><label><span>Nome</span><input value={customerName} onChange={(event) => setCustomerName(event.target.value)} autoComplete="name" required /></label><label><span>WhatsApp</span><input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" required /></label></div></section>

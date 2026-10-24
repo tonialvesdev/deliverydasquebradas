@@ -16,7 +16,6 @@ const moeda = (valor: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(valor).replace(/\u00a0/g, ' ');
 
 const TOLERANCIA_TICKET = 0.15;
-const TOLERANCIA_RECEITA = 0.12;
 const PISO_INVESTIMENTO_MENSAL = 800;
 const PISO_RECEITA_ANUNCIO = 25000;
 const MINIMO_PEDIDOS_PARA_PADRAO = 30;

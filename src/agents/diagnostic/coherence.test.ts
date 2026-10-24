@@ -28,7 +28,6 @@ const produto = (): Product => ({ id: 'p1', businessId: 'b1', name: 'Combo', cat
 const cliente = (): Customer => ({ id: 'c1', businessId: 'b1', name: 'A', phone: '1', totalOrders: 3, totalSpent: 150, averageTicket: 50, lastOrderAt: '', createdAt: '' });
 const pedido = (): Order => ({ id: 'o1', businessId: 'b1', customerId: 'c1', total: 50, items: ['x'], channel: 'iFood', status: 'delivered', createdAt: new Date().toISOString() });
 
-const campos = (negocio: Business) => checkBusinessCoherence(negocio, [produto()], [cliente()], [pedido()]).map((problema) => problema.field);
 /** Avisos de coerência entre números — separados do aviso de pouco movimento. */
 const deNumeros = (negocio: Business) =>
   checkBusinessCoherence(negocio, [produto()], [cliente()], [pedido()]).filter((problema) => !problema.message.includes('pedido'));

@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import { api } from '../services/api/client';
 import type { DeliveryZone, StoreAddress } from '../types';
 import { Icon } from './Icon';
+import { saveStoredValue } from './pdv/storage';
 
 type CepResponse = {
   cep: string;
@@ -148,7 +149,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
 
   const saveZones = (next: DeliveryZone[]) => {
     setZones(next);
-    window.localStorage.setItem(storageKey(businessId), JSON.stringify(next));
+    saveStoredValue(storageKey(businessId), next);
     void api.saveStorefrontDelivery({ zones: next, address: storeAddress }).catch((error) => setMessage(error instanceof Error ? error.message : 'Não foi possível publicar as áreas de entrega.'));
   };
 
@@ -199,7 +200,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       };
       setStoreAddress(nextAddress);
       setAddressCenter(finalCenter);
-      window.localStorage.setItem(addressStorageKey(businessId), JSON.stringify(nextAddress));
+      saveStoredValue(addressStorageKey(businessId), nextAddress);
       await api.saveStorefrontDelivery({ zones, address: nextAddress });
       if (precision === 'street') {
         setAddressMessage('A rua foi localizada, mas o número não consta no mapa. Clique no ponto exato para ajustar.');

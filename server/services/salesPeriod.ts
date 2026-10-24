@@ -1,14 +1,7 @@
 import type { Order, SalesPeriodMetrics, SalesPeriodSummary } from '../../src/types';
+import { isCompletedOrderStatus, saoPauloDay } from '../../src/utils/orderStatus';
 
-const validStatuses = new Set(['delivered', 'entregue', 'completed', 'concluido', 'concluído']);
-const dayFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
-
-const dayKey = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const parts = Object.fromEntries(dayFormatter.formatToParts(date).map((part) => [part.type, part.value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
-};
+const dayKey = saoPauloDay;
 
 const shiftDay = (day: string, amount: number) => {
   const date = new Date(`${day}T12:00:00Z`);
@@ -21,8 +14,7 @@ const daysBetween = (from: string, to: string) => Math.floor((Date.parse(`${to}T
 function summarize(orders: Order[], from: string, to: string): SalesPeriodMetrics {
   const selected = orders.filter((order) => {
     const date = dayKey(order.createdAt);
-    const status = String(order.status || '').toLowerCase();
-    return date >= from && date <= to && Number.isFinite(order.total) && (!status || validStatuses.has(status));
+    return date >= from && date <= to && Number.isFinite(order.total) && isCompletedOrderStatus(order.status);
   });
   const revenue = selected.reduce((total, order) => total + order.total, 0);
   return {

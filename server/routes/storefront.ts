@@ -29,13 +29,7 @@ const amount = (value: unknown, fallback = 0) => typeof value === 'number' && Nu
 const slugify = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'delivery';
 export const publicSlug = (business: Business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
 
-const defaultProducts = (businessId: string): MenuProduct[] => [
-  { id: 'frango-catupiry', businessId, name: 'Frango C/Catupiry', description: '', category: 'Pizzas tradicionais', price: 46.9, available: true },
-  { id: 'combo-casal', businessId, name: 'Combo casal', description: 'Pizza média, bebida e acompanhamento', category: 'Combos', price: 74.9, available: true },
-  { id: 'pizza-calabresa', businessId, name: 'Pizza Calabresa', description: 'Calabresa, cebola e azeitonas', category: 'Pizzas tradicionais', price: 49.9, available: true },
-  { id: 'frango-especial', businessId, name: 'Frango especial', description: 'Frango, catupiry e milho', category: 'Pizzas especiais', price: 59.9, available: true },
-  { id: 'suco-natural', businessId, name: 'Suco natural', description: 'Laranja, limão ou maracujá', category: 'Bebidas', price: 11.9, available: false }
-];
+
 
 function defaultSettings(business: Business): StorefrontSettings {
   return {
@@ -148,29 +142,46 @@ export function nextOrderNumber(orders: StorefrontOrder[], businessId: string) {
 const ORDER_CHANNELS: Record<OrderSource, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp' };
 const customerIdFor = (businessId: string, phoneDigits: string) => `site-${businessId}-${phoneDigits}`;
 
+const digitsOf = (phone: string) => phone.replace(/\D/g, '');
+
+/**
+ * Recalcula o cadastro do cliente (pedidos, total gasto, ticket, último pedido) a partir
+ * dos pedidos dele que valem: sem cancelados e sem os de valor ainda a confirmar. Recalcular
+ * em vez de somar garante que cancelar ou editar um pedido corrija os números.
+ * Devolve o id do cliente, ou '' quando o telefone não identifica ninguém.
+ */
+export async function refreshCustomer(order: Pick<StorefrontOrder, 'businessId' | 'customerName' | 'customerPhone'>) {
+  const phoneDigits = digitsOf(order.customerPhone);
+  if (phoneDigits.length < 10) return '';
+  const customerId = customerIdFor(order.businessId, phoneDigits);
+  const counted = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', order.businessId))
+    .filter((item) => digitsOf(item.customerPhone) === phoneDigits && item.status !== 'cancelled' && !item.totalPending)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  await mutateCollection<Customer, undefined>('customers', (customers) => {
+    const index = customers.findIndex((item) => item.id === customerId);
+    if (index < 0 && !counted.length) return null;
+    const before = index >= 0 ? customers[index] : undefined;
+    const totalSpent = Math.round(counted.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+    const latest = counted[counted.length - 1];
+    const customer: Customer = {
+      id: customerId, businessId: order.businessId, name: latest?.customerName ?? order.customerName, phone: latest?.customerPhone ?? order.customerPhone,
+      totalOrders: counted.length, totalSpent, averageTicket: counted.length ? Math.round((totalSpent / counted.length) * 100) / 100 : 0,
+      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? '', createdAt: before?.createdAt ?? counted[0]?.createdAt ?? new Date().toISOString()
+    };
+    const next = [...customers]; if (index >= 0) next[index] = customer; else next.push(customer);
+    return { items: next, result: undefined };
+  });
+  return customerId;
+}
+
 /**
  * Mantém o cadastro do cliente e a base de análise ('orders') em dia com um
  * pedido novo ou editado. `previous` é a versão anterior, quando é uma edição.
  */
 async function recordOrderEffects(order: StorefrontOrder, previous?: StorefrontOrder) {
-  const phoneDigits = order.customerPhone.replace(/\D/g, '');
-  const customerId = phoneDigits.length >= 10 ? customerIdFor(order.businessId, phoneDigits) : '';
-  const counted = (item?: StorefrontOrder) => Boolean(item && !item.totalPending && item.customerPhone.replace(/\D/g, '') === phoneDigits);
-  const now = new Date().toISOString();
-
-  if (customerId && !order.totalPending) {
-    const addedOrders = counted(previous) ? 0 : 1;
-    const addedSpent = order.total - (counted(previous) ? previous!.total : 0);
-    await mutateCollection<Customer, undefined>('customers', (customers) => {
-      const index = customers.findIndex((item) => item.id === customerId);
-      const before = index >= 0 ? customers[index] : undefined;
-      const totalOrders = (before?.totalOrders ?? 0) + addedOrders;
-      const totalSpent = Math.max(0, (before?.totalSpent ?? 0) + addedSpent);
-      const customer: Customer = { id: customerId, businessId: order.businessId, name: order.customerName, phone: order.customerPhone, totalOrders, totalSpent, averageTicket: totalOrders ? totalSpent / totalOrders : 0, lastOrderAt: now, createdAt: before?.createdAt ?? now };
-      const next = [...customers]; if (index >= 0) next[index] = customer; else next.push(customer);
-      return { items: next, result: undefined };
-    });
-  }
+  const customerId = await refreshCustomer(order);
+  // Na edição, o pedido pode ter mudado de telefone: o cliente antigo perde esse pedido.
+  if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
 
   // Pedido sem valor confirmado não entra nos indicadores de faturamento e ticket.
   const analytics: Order = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${item.name}`), channel: ORDER_CHANNELS[order.source ?? 'site'], status: order.status, createdAt: order.createdAt };
@@ -203,7 +214,7 @@ router.get('/public/:slug', wrap(async (req, res) => {
       instagram: resolved.business.instagram
     },
     settings: resolved.settings,
-    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available),
+    products: savedProducts.filter((item) => item.available),
     couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date())))
   };
   res.json(response);
@@ -272,7 +283,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: 'Informe nome e WhatsApp válidos.' });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown }[] : [];
   const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
-  const catalog = products.length ? products : defaultProducts(resolved.business.id);
+  const catalog = products;
   const items = requested.flatMap((requestedItem) => {
     const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
     const quantity = Math.floor(amount(requestedItem.quantity));
@@ -438,7 +449,7 @@ router.get('/orders', wrap(async (req: AuthenticatedRequest, res) => {
 
 async function businessCatalog(businessId: string) {
   const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId);
-  return products.length ? products : defaultProducts(businessId);
+  return products;
 }
 
 /** Pedido lançado no PDV ou importado do WhatsApp. */
@@ -510,6 +521,8 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
   });
   if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
   await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: undefined }));
+  // Cancelar (ou desfazer o cancelamento) muda os números do cliente.
+  await refreshCustomer(updated);
   publishLiveEvent(business.id, 'orders');
   res.json(updated);
 }));

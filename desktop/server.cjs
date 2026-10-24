@@ -24892,7 +24892,7 @@ var library = {
   sales: [{ title: "Crie uma meta semanal de pedidos", description: "Divida a meta mensal em blocos menores para acompanhar a evolu\xE7\xE3o com anteced\xEAncia." }, { title: "Aproveite hor\xE1rios de menor movimento", description: "Fa\xE7a uma oferta pontual para transformar per\xEDodos ociosos em novos pedidos." }]
 };
 var moeda = (valor) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(valor);
-function porDados(categories, contexto) {
+function porDados(contexto) {
   const { orders } = contexto;
   if (!orders) return {};
   const dados = {};
@@ -24949,7 +24949,7 @@ function porDados(categories, contexto) {
 }
 function getRecommendations(business, categories, contexto = {}) {
   void business;
-  const guiadas = porDados(categories, contexto);
+  const guiadas = porDados(contexto);
   const issues = contexto.issues ?? [];
   const maisFracas = Object.entries(categories).sort((a, b) => a[1] - b[1]).map(([categoria]) => categoria);
   const escolhidas = [];
@@ -24971,19 +24971,27 @@ function getRecommendations(business, categories, contexto = {}) {
   return escolhidas.slice(0, 3);
 }
 
+// src/utils/orderStatus.ts
+var COMPLETED = /* @__PURE__ */ new Set(["finished", "delivered", "entregue", "completed", "concluido", "conclu\xEDdo", "finalizado"]);
+var isCompletedOrderStatus = (status) => !status || COMPLETED.has(String(status).trim().toLowerCase());
+var saoPauloFormatter = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
+function saoPauloDay(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = Object.fromEntries(saoPauloFormatter.formatToParts(date).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
 // src/agents/diagnostic/orders.ts
 var DIAS = ["domingo", "segunda-feira", "ter\xE7a-feira", "quarta-feira", "quinta-feira", "sexta-feira", "s\xE1bado"];
 var DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "s\xE1b"];
 var JANELA_DIAS = 30;
-var PEDIDOS_VALIDOS = /* @__PURE__ */ new Set(["delivered", "entregue", "completed", "concluido", "conclu\xEDdo"]);
 var MINIMO_PARA_CONCLUSAO = 60;
 var arredondar = (valor, casas = 1) => Number(valor.toFixed(casas));
 var porcentagem = (parte, todo) => todo > 0 ? arredondar(parte / todo * 100) : 0;
-function isoDoDia(data) {
-  return data.toISOString().slice(0, 10);
-}
+var isoDoDia = (data) => saoPauloDay(data);
 function analyzeOrders(orders, customers = []) {
-  const validos = (orders ?? []).filter((pedido) => pedido && pedido.createdAt && Number.isFinite(pedido.total)).filter((pedido) => !pedido.status || PEDIDOS_VALIDOS.has(String(pedido.status).toLowerCase())).map((pedido) => ({ ...pedido, data: new Date(pedido.createdAt) })).filter((pedido) => !Number.isNaN(pedido.data.getTime())).sort((a, b) => a.data.getTime() - b.data.getTime());
+  const validos = (orders ?? []).filter((pedido) => pedido && pedido.createdAt && Number.isFinite(pedido.total)).filter((pedido) => isCompletedOrderStatus(pedido.status)).map((pedido) => ({ ...pedido, data: new Date(pedido.createdAt) })).filter((pedido) => !Number.isNaN(pedido.data.getTime())).sort((a, b) => a.data.getTime() - b.data.getTime());
   if (validos.length === 0) return null;
   const ultimo = validos[validos.length - 1].data;
   const inicio = new Date(ultimo.getTime() - (JANELA_DIAS - 1) * 24 * 60 * 60 * 1e3);
@@ -25148,8 +25156,23 @@ function checkBusinessCoherence(business, products = [], customers = [], orders 
 }
 
 // server/services/diagnosticService.ts
+async function productsFor(businessId) {
+  const detailed = await readCollectionBy("products", "businessId", businessId);
+  if (detailed.length) return detailed;
+  return (await readCollectionBy("menu-products", "businessId", businessId)).map((item) => ({
+    id: item.id,
+    businessId,
+    name: item.name,
+    category: item.category,
+    price: item.price,
+    cost: 0,
+    active: item.available,
+    salesVolume: 0,
+    createdAt: ""
+  }));
+}
 async function runDiagnostic(business) {
-  const products = await readCollectionBy("products", "businessId", business.id);
+  const products = await productsFor(business.id);
   const customers = await readCollectionBy("customers", "businessId", business.id);
   const orders = await readCollectionBy("orders", "businessId", business.id);
   const categories = calculateCategories(business, products, customers);
@@ -25407,14 +25430,7 @@ function validateOrdersCsv(csv, businessId) {
 }
 
 // server/services/salesPeriod.ts
-var validStatuses = /* @__PURE__ */ new Set(["delivered", "entregue", "completed", "concluido", "conclu\xEDdo"]);
-var dayFormatter = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
-var dayKey = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const parts = Object.fromEntries(dayFormatter.formatToParts(date).map((part) => [part.type, part.value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
-};
+var dayKey = saoPauloDay;
 var shiftDay = (day, amount2) => {
   const date = /* @__PURE__ */ new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + amount2);
@@ -25424,8 +25440,7 @@ var daysBetween = (from, to) => Math.floor((Date.parse(`${to}T12:00:00Z`) - Date
 function summarize(orders, from, to) {
   const selected = orders.filter((order) => {
     const date = dayKey(order.createdAt);
-    const status = String(order.status || "").toLowerCase();
-    return date >= from && date <= to && Number.isFinite(order.total) && (!status || validStatuses.has(status));
+    return date >= from && date <= to && Number.isFinite(order.total) && isCompletedOrderStatus(order.status);
   });
   const revenue = selected.reduce((total, order) => total + order.total, 0);
   return {
@@ -25544,6 +25559,13 @@ function demoCredentials() {
   if (!seed) return null;
   return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
 }
+var DEMO_PRODUCTS = [
+  { id: "frango-catupiry", name: "Frango C/Catupiry", description: "", category: "Pizzas tradicionais", price: 46.9, available: true },
+  { id: "combo-casal", name: "Combo casal", description: "Pizza m\xE9dia, bebida e acompanhamento", category: "Combos", price: 74.9, available: true },
+  { id: "pizza-calabresa", name: "Pizza Calabresa", description: "Calabresa, cebola e azeitonas", category: "Pizzas tradicionais", price: 49.9, available: true },
+  { id: "frango-especial", name: "Frango especial", description: "Frango, catupiry e milho", category: "Pizzas especiais", price: 59.9, available: true },
+  { id: "suco-natural", name: "Suco natural", description: "Laranja, lim\xE3o ou maracuj\xE1", category: "Bebidas", price: 11.9, available: false }
+];
 async function ensureDemoAccount() {
   if (!demoEnabled()) return;
   const seed = readSeed();
@@ -25571,6 +25593,8 @@ async function ensureDemoAccount() {
     }
   }
   if (!demoUser) return;
+  const demoBusinessId = demoUser.businessId;
+  await mutateCollection("menu-products", (items) => items.some((item) => item.businessId === demoBusinessId) ? null : { items: [...items, ...DEMO_PRODUCTS.map((product) => ({ ...product, businessId: demoBusinessId }))], result: void 0 });
   await mutateCollection("subscriptions", (items) => {
     const index = items.findIndex((item) => item.userId === demoUser.id && item.planId === "crm_ai");
     const base = {
@@ -26441,13 +26465,6 @@ var text3 = (value, max = 160) => typeof value === "string" ? value.trim().slice
 var amount = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
 var slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
 var publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
-var defaultProducts = (businessId) => [
-  { id: "frango-catupiry", businessId, name: "Frango C/Catupiry", description: "", category: "Pizzas tradicionais", price: 46.9, available: true },
-  { id: "combo-casal", businessId, name: "Combo casal", description: "Pizza m\xE9dia, bebida e acompanhamento", category: "Combos", price: 74.9, available: true },
-  { id: "pizza-calabresa", businessId, name: "Pizza Calabresa", description: "Calabresa, cebola e azeitonas", category: "Pizzas tradicionais", price: 49.9, available: true },
-  { id: "frango-especial", businessId, name: "Frango especial", description: "Frango, catupiry e milho", category: "Pizzas especiais", price: 59.9, available: true },
-  { id: "suco-natural", businessId, name: "Suco natural", description: "Laranja, lim\xE3o ou maracuj\xE1", category: "Bebidas", price: 11.9, available: false }
-];
 function defaultSettings(business) {
   return {
     id: business.id,
@@ -26543,26 +26560,39 @@ function nextOrderNumber(orders, businessId) {
 }
 var ORDER_CHANNELS = { site: "Card\xE1pio digital", pdv: "PDV", whatsapp: "WhatsApp" };
 var customerIdFor = (businessId, phoneDigits) => `site-${businessId}-${phoneDigits}`;
+var digitsOf = (phone) => phone.replace(/\D/g, "");
+async function refreshCustomer(order) {
+  const phoneDigits = digitsOf(order.customerPhone);
+  if (phoneDigits.length < 10) return "";
+  const customerId = customerIdFor(order.businessId, phoneDigits);
+  const counted = (await readCollectionBy("storefront-orders", "businessId", order.businessId)).filter((item) => digitsOf(item.customerPhone) === phoneDigits && item.status !== "cancelled" && !item.totalPending).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  await mutateCollection("customers", (customers) => {
+    const index = customers.findIndex((item) => item.id === customerId);
+    if (index < 0 && !counted.length) return null;
+    const before = index >= 0 ? customers[index] : void 0;
+    const totalSpent = Math.round(counted.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+    const latest = counted[counted.length - 1];
+    const customer = {
+      id: customerId,
+      businessId: order.businessId,
+      name: latest?.customerName ?? order.customerName,
+      phone: latest?.customerPhone ?? order.customerPhone,
+      totalOrders: counted.length,
+      totalSpent,
+      averageTicket: counted.length ? Math.round(totalSpent / counted.length * 100) / 100 : 0,
+      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? "",
+      createdAt: before?.createdAt ?? counted[0]?.createdAt ?? (/* @__PURE__ */ new Date()).toISOString()
+    };
+    const next = [...customers];
+    if (index >= 0) next[index] = customer;
+    else next.push(customer);
+    return { items: next, result: void 0 };
+  });
+  return customerId;
+}
 async function recordOrderEffects(order, previous) {
-  const phoneDigits = order.customerPhone.replace(/\D/g, "");
-  const customerId = phoneDigits.length >= 10 ? customerIdFor(order.businessId, phoneDigits) : "";
-  const counted = (item) => Boolean(item && !item.totalPending && item.customerPhone.replace(/\D/g, "") === phoneDigits);
-  const now2 = (/* @__PURE__ */ new Date()).toISOString();
-  if (customerId && !order.totalPending) {
-    const addedOrders = counted(previous) ? 0 : 1;
-    const addedSpent = order.total - (counted(previous) ? previous.total : 0);
-    await mutateCollection("customers", (customers) => {
-      const index = customers.findIndex((item) => item.id === customerId);
-      const before = index >= 0 ? customers[index] : void 0;
-      const totalOrders = (before?.totalOrders ?? 0) + addedOrders;
-      const totalSpent = Math.max(0, (before?.totalSpent ?? 0) + addedSpent);
-      const customer = { id: customerId, businessId: order.businessId, name: order.customerName, phone: order.customerPhone, totalOrders, totalSpent, averageTicket: totalOrders ? totalSpent / totalOrders : 0, lastOrderAt: now2, createdAt: before?.createdAt ?? now2 };
-      const next = [...customers];
-      if (index >= 0) next[index] = customer;
-      else next.push(customer);
-      return { items: next, result: void 0 };
-    });
-  }
+  const customerId = await refreshCustomer(order);
+  if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
   const analytics = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${item.name}`), channel: ORDER_CHANNELS[order.source ?? "site"], status: order.status, createdAt: order.createdAt };
   await mutateCollection("orders", (orders) => {
     const rest = orders.filter((item) => item.id !== order.id);
@@ -26591,7 +26621,7 @@ router12.get("/public/:slug", wrap(async (req, res) => {
       instagram: resolved.business.instagram
     },
     settings: resolved.settings,
-    products: (savedProducts.length ? savedProducts : defaultProducts(resolved.business.id)).filter((item) => item.available),
+    products: savedProducts.filter((item) => item.available),
     couponsAvailable: (await readCollectionBy("coupons", "businessId", resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(/* @__PURE__ */ new Date())))
   };
   res.json(response);
@@ -26655,7 +26685,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
   const products = await readCollectionBy("menu-products", "businessId", resolved.business.id);
-  const catalog = products.length ? products : defaultProducts(resolved.business.id);
+  const catalog = products;
   const items = requested.flatMap((requestedItem) => {
     const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
     const quantity = Math.floor(amount(requestedItem.quantity));
@@ -26836,7 +26866,7 @@ router12.get("/orders", wrap(async (req, res) => {
 }));
 async function businessCatalog(businessId) {
   const products = await readCollectionBy("menu-products", "businessId", businessId);
-  return products.length ? products : defaultProducts(businessId);
+  return products;
 }
 router12.post("/orders", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
@@ -26909,6 +26939,7 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   });
   if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
   await mutateCollection("orders", (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: void 0 }));
+  await refreshCustomer(updated);
   publishLiveEvent(business.id, "orders");
   res.json(updated);
 }));

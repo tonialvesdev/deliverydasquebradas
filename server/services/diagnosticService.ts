@@ -3,11 +3,24 @@ import { calculateCategories, calculateDeliveryScore, findMainProblem } from '..
 import { getRecommendations } from '../../src/agents/diagnostic/recommendations';
 import { analyzeOrders } from '../../src/agents/diagnostic/orders';
 import { checkBusinessCoherence } from '../../src/agents/diagnostic/coherence';
-import type { Business, Customer, Diagnostic, Order, Product } from '../../src/types';
+import type { Business, Customer, Diagnostic, MenuProduct, Order, Product } from '../../src/types';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 
+/**
+ * Produtos para o diagnóstico. A coleção 'products' (com custo e volume) só existe em
+ * dados importados; o cardápio real fica em 'menu-products'. Sem a primeira, o
+ * diagnóstico usa o cardápio, para não dizer "nenhum produto" a quem tem cardápio cheio.
+ */
+async function productsFor(businessId: string): Promise<Product[]> {
+  const detailed = await readCollectionBy<Product>('products', 'businessId', businessId);
+  if (detailed.length) return detailed;
+  return (await readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId)).map((item) => ({
+    id: item.id, businessId, name: item.name, category: item.category, price: item.price, cost: 0, active: item.available, salesVolume: 0, createdAt: ''
+  }));
+}
+
 export async function runDiagnostic(business: Business): Promise<Diagnostic> {
-  const products = await readCollectionBy<Product>('products', 'businessId', business.id);
+  const products = await productsFor(business.id);
   const customers = await readCollectionBy<Customer>('customers', 'businessId', business.id);
   const orders = await readCollectionBy<Order>('orders', 'businessId', business.id);
 

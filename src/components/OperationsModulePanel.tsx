@@ -32,6 +32,8 @@ const productCategories = ['Combos', 'Pizzas tradicionais', 'Pizzas especiais', 
 function MenuManager({ business, onBack }: { business: Business; onBack: () => void }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [products, setProducts] = useState<MenuCatalogProduct[]>(() => loadMenuCatalog(business.id));
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const saveRequest = useRef(0);
   const [formOpen, setFormOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('Todas');
@@ -62,17 +64,19 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
 
   const persistProducts = (next: MenuCatalogProduct[]) => {
     setProducts(next);
-    try {
-      saveMenuCatalog(business.id, next);
-      setMessage('Salvando cardápio…');
-      void api.saveStorefrontCatalog(next).then((saved) => {
-        setProducts(saved);
-        saveMenuCatalog(business.id, saved);
-        setMessage('Cardápio publicado e atualizado.');
-      }).catch((error) => setMessage(error instanceof Error ? error.message : 'Não foi possível publicar o cardápio.'));
-    } catch {
-      setMessage('O item foi adicionado, mas a foto é grande demais para ficar salva neste computador.');
-    }
+    saveMenuCatalog(business.id, next);
+    setMessage('Salvando cardápio…');
+    // Cada envio leva o cardápio inteiro: em fila, o servidor recebe na ordem certa,
+    // e só a resposta do último envio atualiza a tela (uma resposta antiga não desfaz a edição nova).
+    const request = ++saveRequest.current;
+    saveQueue.current = saveQueue.current.catch(() => undefined).then(() => api.saveStorefrontCatalog(next)).then((saved) => {
+      if (request !== saveRequest.current) return;
+      setProducts(saved);
+      saveMenuCatalog(business.id, saved);
+      setMessage('Cardápio publicado e atualizado.');
+    }, (error) => {
+      if (request === saveRequest.current) setMessage(error instanceof Error ? error.message : 'Não foi possível publicar o cardápio.');
+    });
   };
 
   const handleImage = (event: ChangeEvent<HTMLInputElement>) => {

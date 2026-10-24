@@ -1,4 +1,5 @@
 import type { Customer, Order } from '../../types';
+import { isCompletedOrderStatus, saoPauloDay } from '../../utils/orderStatus';
 
 const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -52,15 +53,13 @@ export interface OrdersInsights {
 
 /** Considera apenas os últimos N dias com movimento, para a leitura ser atual. */
 const JANELA_DIAS = 30;
-const PEDIDOS_VALIDOS = new Set(['delivered', 'entregue', 'completed', 'concluido', 'concluído']);
 const MINIMO_PARA_CONCLUSAO = 60;
 
 const arredondar = (valor: number, casas = 1) => Number(valor.toFixed(casas));
 const porcentagem = (parte: number, todo: number) => (todo > 0 ? arredondar((parte / todo) * 100) : 0);
 
-function isoDoDia(data: Date) {
-  return data.toISOString().slice(0, 10);
-}
+/** Dia no horário de Brasília (um pedido das 22h não passa para o dia seguinte). */
+const isoDoDia = (data: Date) => saoPauloDay(data);
 
 /**
  * Lê os pedidos entregues e devolve os padrões que um dono de delivery não
@@ -70,7 +69,7 @@ function isoDoDia(data: Date) {
 export function analyzeOrders(orders: Order[], customers: Customer[] = []): OrdersInsights | null {
   const validos = (orders ?? [])
     .filter((pedido) => pedido && pedido.createdAt && Number.isFinite(pedido.total))
-    .filter((pedido) => !pedido.status || PEDIDOS_VALIDOS.has(String(pedido.status).toLowerCase()))
+    .filter((pedido) => isCompletedOrderStatus(pedido.status))
     .map((pedido) => ({ ...pedido, data: new Date(pedido.createdAt) }))
     .filter((pedido) => !Number.isNaN(pedido.data.getTime()))
     .sort((a, b) => a.data.getTime() - b.data.getTime());

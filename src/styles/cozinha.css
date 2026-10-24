@@ -1,6 +1,6 @@
 /* Cozinha · KDS: fila de preparo pensada para ser lida de longe, numa TV ou tablet. */
-.kitchen-display{display:flex;flex-direction:column;gap:18px;min-height:calc(100vh - 140px);padding:28px 32px;background:#f4f6fa}
-.kitchen-display.is-fullscreen{min-height:100vh;overflow:auto}
+.kitchen-display{display:flex;flex-direction:column;gap:18px;min-height:calc(100vh - 140px);padding:28px 32px}
+.kitchen-display.is-fullscreen{min-height:100vh;overflow:auto;background:#f4f6fa}
 .kitchen-header{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
 .kitchen-header>div:first-child{flex:1 1 220px}
 .kitchen-back{margin-bottom:8px;padding:0;border:0;background:none;color:#5d6880;font-size:14px;font-weight:700;cursor:pointer}

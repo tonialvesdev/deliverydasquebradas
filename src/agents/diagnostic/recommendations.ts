@@ -22,7 +22,7 @@ interface Contexto {
  * A leitura de dia fraco, concentração de canal e horário de pico vale mais que
  * qualquer conselho genérico — é o que o dono não enxerga sozinho.
  */
-function porDados(categories: ScoreCategories, contexto: Contexto): Partial<Record<ScoreCategory, Recommendation>> {
+function porDados(contexto: Contexto): Partial<Record<ScoreCategory, Recommendation>> {
   const { orders } = contexto;
   if (!orders) return {};
 
@@ -92,7 +92,7 @@ function porDados(categories: ScoreCategories, contexto: Contexto): Partial<Reco
 
 export function getRecommendations(business: Business, categories: ScoreCategories, contexto: Contexto = {}): Recommendation[] {
   void business;
-  const guiadas = porDados(categories, contexto);
+  const guiadas = porDados(contexto);
   const issues = contexto.issues ?? [];
 
   const maisFracas = (Object.entries(categories) as [ScoreCategory, number][])

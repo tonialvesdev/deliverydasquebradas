@@ -99,6 +99,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
 export function ordersByPhone(orders: StorefrontOrder[]) {
   const counts = new Map<string, number>();
   orders.forEach((order) => {
+    if (order.status === 'cancelled') return;
     const digits = order.customerPhone.replace(/\D/g, '');
     if (digits.length >= 10) counts.set(digits, (counts.get(digits) ?? 0) + 1);
   });

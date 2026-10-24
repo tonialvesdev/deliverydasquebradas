@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, WindowChrome } from '../components/ui';
 import { CoherenceWarnings, OrdersInsightsPanel } from '../components/OrdersInsights';
@@ -123,7 +124,7 @@ export function Dashboard() {
 
   useEffect(() => {
     if (!data || periodFrom || periodTo) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = saoPauloDay(new Date());
     const initialTo = data.diagnostic.orders?.to || today;
     const initialFrom = data.diagnostic.orders?.from || `${initialTo.slice(0, 8)}01`;
     setPeriodFrom(initialFrom);

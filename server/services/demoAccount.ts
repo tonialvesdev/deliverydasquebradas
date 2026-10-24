@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Business, Subscription, User } from '../../src/types';
+import type { Business, MenuProduct, Subscription, User } from '../../src/types';
 import { defaultDataDirectoryPath, mutateCollection, readCollection, writeCollection } from '../database/repository';
 import { hashPassword } from '../auth/password';
 
@@ -56,7 +56,15 @@ export function demoCredentials() {
   return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
 }
 
-/** Garante usuário, negócio e CRM AI PRO da demonstração. */
+const DEMO_PRODUCTS: Omit<MenuProduct, 'businessId'>[] = [
+  { id: 'frango-catupiry', name: 'Frango C/Catupiry', description: '', category: 'Pizzas tradicionais', price: 46.9, available: true },
+  { id: 'combo-casal', name: 'Combo casal', description: 'Pizza média, bebida e acompanhamento', category: 'Combos', price: 74.9, available: true },
+  { id: 'pizza-calabresa', name: 'Pizza Calabresa', description: 'Calabresa, cebola e azeitonas', category: 'Pizzas tradicionais', price: 49.9, available: true },
+  { id: 'frango-especial', name: 'Frango especial', description: 'Frango, catupiry e milho', category: 'Pizzas especiais', price: 59.9, available: true },
+  { id: 'suco-natural', name: 'Suco natural', description: 'Laranja, limão ou maracujá', category: 'Bebidas', price: 11.9, available: false }
+];
+
+/** Garante usuário, negócio, cardápio de exemplo e CRM AI PRO da demonstração. */
 export async function ensureDemoAccount(): Promise<void> {
   if (!demoEnabled()) return;
   const seed = readSeed();
@@ -93,6 +101,11 @@ export async function ensureDemoAccount(): Promise<void> {
   }
 
   if (!demoUser) return;
+  const demoBusinessId = demoUser.businessId;
+  // Só a demonstração ganha cardápio de exemplo; contas reais começam vazias.
+  await mutateCollection<MenuProduct, undefined>('menu-products', (items) => items.some((item) => item.businessId === demoBusinessId)
+    ? null
+    : { items: [...items, ...DEMO_PRODUCTS.map((product) => ({ ...product, businessId: demoBusinessId }))], result: undefined });
   await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
     const index = items.findIndex((item) => item.userId === demoUser!.id && item.planId === 'crm_ai');
     const base: Subscription = {
