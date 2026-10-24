@@ -1,4 +1,4 @@
-const { app, BaseWindow, BrowserWindow, WebContentsView, dialog, ipcMain, shell } = require('electron');
+const { app, BaseWindow, BrowserWindow, Menu, Notification, Tray, WebContentsView, dialog, ipcMain, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -14,6 +14,35 @@ let mainWindow = null;
 let titleView = null;
 let appView = null;
 let localServer = null;
+let tray = null;
+/** Só "Sair" (bandeja) ou o desligamento do Windows encerram de verdade; fechar a janela esconde. */
+let quitting = false;
+let trayHintShown = false;
+
+const iconPath = () => path.join(app.getAppPath(), 'launcher', 'maispedido.ico');
+
+function showWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+/**
+ * Ícone na bandeja do Windows (perto do relógio). Fechar a janela só a esconde:
+ * o servidor local, os avisos de pedido e a impressão continuam funcionando.
+ */
+function createTray() {
+  tray = new Tray(iconPath());
+  tray.setToolTip('MaisPedido AI');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Abrir MaisPedido AI', click: showWindow },
+    { type: 'separator' },
+    { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+  ]));
+  tray.on('click', showWindow);
+  tray.on('balloon-click', showWindow);
+}
 
 function configurePrivateStorage() {
   const privateRoot = path.join(app.getPath('userData'), 'private');
@@ -61,14 +90,14 @@ async function createWindow() {
     show: false,
     frame: false,
     backgroundColor: '#f4f7ff',
-    icon: path.join(app.getAppPath(), 'launcher', 'maispedido.ico'),
+    icon: iconPath(),
     // No Mac, os botões são os do próprio sistema, posicionados dentro da nossa barra.
     ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 13 } } : {})
   });
 
   const secure = { contextIsolation: true, nodeIntegration: false, sandbox: true };
   titleView = new WebContentsView({ webPreferences: { ...secure, preload: path.join(__dirname, 'titlebar-preload.cjs'), devTools: !app.isPackaged } });
-  appView = new WebContentsView({ webPreferences: { ...secure, preload: path.join(__dirname, 'app-preload.cjs'), devTools: !app.isPackaged } });
+  appView = new WebContentsView({ webPreferences: { ...secure, backgroundThrottling: false, preload: path.join(__dirname, 'app-preload.cjs'), devTools: !app.isPackaged } });
   mainWindow.contentView.addChildView(titleView);
   mainWindow.contentView.addChildView(appView);
 
@@ -136,6 +165,28 @@ async function createWindow() {
     return escolha.canceled ? '' : escolha.filePaths[0] || '';
   });
 
+  // Pedido novo com a janela escondida ou minimizada: aviso do Windows; clicar abre o sistema.
+  ipcMain.on('sistema:avisar-pedido', (event, aviso) => {
+    if (!fromApp(event) || !mainWindow || (mainWindow.isVisible() && !mainWindow.isMinimized())) return;
+    const title = typeof aviso?.titulo === 'string' ? aviso.titulo.slice(0, 120) : 'Novo pedido';
+    const body = typeof aviso?.texto === 'string' ? aviso.texto.slice(0, 200) : '';
+    if (Notification.isSupported()) {
+      const notification = new Notification({ title, body, icon: iconPath() });
+      notification.on('click', showWindow);
+      notification.show();
+    } else if (tray) tray.displayBalloon({ title, content: body || title, iconType: 'info' });
+  });
+
+  mainWindow.on('close', (event) => {
+    if (quitting) return;
+    event.preventDefault();
+    mainWindow.hide();
+    if (!trayHintShown && tray) {
+      trayHintShown = true;
+      tray.displayBalloon({ title: 'O MaisPedido AI continua aberto', content: 'Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.', iconType: 'info' });
+    }
+  });
+
   const contents = appView.webContents;
   contents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//i.test(url) || url.startsWith(localOrigin)) void shell.openExternal(url);
@@ -171,18 +222,17 @@ async function createWindow() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => {
-    if (!mainWindow) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.focus();
-  });
-  app.whenReady().then(createWindow).catch((error) => {
+  // Abrir o app de novo (atalho, menu Iniciar) mostra a janela que estava na bandeja.
+  app.on('second-instance', showWindow);
+  if (process.platform === 'win32') app.setAppUserModelId('ai.maispedido.desktop');
+  app.whenReady().then(() => { createTray(); return createWindow(); }).catch((error) => {
     dialog.showErrorBox('MaisPedido AI', `Não foi possível iniciar o sistema.\n\n${error instanceof Error ? error.message : String(error)}`);
     app.quit();
   });
 }
 
-app.on('window-all-closed', () => app.quit());
+app.on('window-all-closed', () => { if (quitting) app.quit(); });
 app.on('before-quit', () => {
+  quitting = true;
   if (localServer) localServer.close();
 });

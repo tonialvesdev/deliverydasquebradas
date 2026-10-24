@@ -1,10 +1,12 @@
 // Ponte mínima entre o sistema (React) e o app desktop: o tema claro/noite para a barra de título,
-// o seletor de pasta das cópias de segurança e a impressão direta das comandas.
+// o seletor de pasta das cópias de segurança, a impressão direta das comandas e o aviso de
+// pedido novo quando a janela está escondida na bandeja.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('maispedidoDesktop', {
   avisarTema: (tema) => ipcRenderer.send('janela:tema', tema === 'dark' ? 'dark' : 'light'),
   escolherPasta: () => ipcRenderer.invoke('sistema:escolher-pasta'),
   listarImpressoras: () => ipcRenderer.invoke('impressao:listar'),
+  avisarPedido: (titulo, texto) => ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
   imprimir: (html, deviceName) => ipcRenderer.invoke('impressao:imprimir', { html: String(html), deviceName: deviceName ? String(deviceName) : '' })
 });

@@ -599,9 +599,18 @@ namespace MaisPedidoLauncher
         private BarraTituloMac barra;
         private bool ocupado;
 
+        // Bandeja do Windows: fechar a janela só a esconde e o sistema segue rodando.
+        private NotifyIcon bandeja;
+        /// <summary>Só "Sair" na bandeja (ou o Windows desligando) encerra de verdade.</summary>
+        private bool saindo;
+        private bool avisoBandejaMostrado;
+        /// <summary>A janela já apareceu uma vez (antes disso o sistema ainda está carregando).</summary>
+        private bool jaExibida;
+
         public JanelaPrincipal()
         {
             Montar();
+            CriarBandeja();
             StartPosition = FormStartPosition.CenterScreen;
             // Não exibe a antiga superfície WinForms durante o boot. A janela só
             // aparece quando o login React já terminou de carregar no WebView.
@@ -611,6 +620,7 @@ namespace MaisPedidoLauncher
 
         private void ExibirJanela()
         {
+            jaExibida = true;
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             if (!Screen.AllScreens.Any(tela => tela.WorkingArea.IntersectsWith(Bounds)))
             {
@@ -622,6 +632,58 @@ namespace MaisPedidoLauncher
             Show();
             BringToFront();
             Activate();
+        }
+
+        /// <summary>Ícone perto do relógio, com "Abrir" e "Sair". Clicar no ícone mostra a janela.</summary>
+        private void CriarBandeja()
+        {
+            var menu = new ContextMenuStrip();
+            var abrir = new ToolStripMenuItem("Abrir MaisPedido AI", null, (s, e) => MostrarDaBandeja());
+            abrir.Font = new Font(abrir.Font, FontStyle.Bold);
+            menu.Items.Add(abrir);
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(new ToolStripMenuItem("Sair", null, (s, e) => SairDeVez()));
+            bandeja = new NotifyIcon
+            {
+                Icon = Icon ?? SystemIcons.Application,
+                Text = "MaisPedido AI",
+                ContextMenuStrip = menu,
+                Visible = true
+            };
+            bandeja.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) MostrarDaBandeja(); };
+            bandeja.BalloonTipClicked += (s, e) => MostrarDaBandeja();
+        }
+
+        /// <summary>Volta a janela que estava escondida (ou minimizada). Durante o carregamento não faz nada.</summary>
+        public void MostrarDaBandeja()
+        {
+            if (!jaExibida) return;
+            ExibirJanela();
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        }
+
+        private void EsconderNaBandeja()
+        {
+            Hide();
+            if (avisoBandejaMostrado) return;
+            avisoBandejaMostrado = true;
+            bandeja.ShowBalloonTip(6000, "O MaisPedido AI continua aberto",
+                "Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.", ToolTipIcon.Info);
+        }
+
+        private void SairDeVez()
+        {
+            saindo = true;
+            Close();
+        }
+
+        /// <summary>Pedido novo com a janela escondida ou minimizada: aviso do Windows na bandeja.</summary>
+        private void AvisarPedido(string titulo, string texto)
+        {
+            if (Visible && WindowState != FormWindowState.Minimized) return;
+            titulo = string.IsNullOrEmpty(titulo) ? "Novo pedido" : (titulo.Length > 60 ? titulo.Substring(0, 60) : titulo);
+            texto = string.IsNullOrEmpty(texto) ? "Abra o MaisPedido AI para ver." : (texto.Length > 200 ? texto.Substring(0, 200) : texto);
+            bandeja.ShowBalloonTip(8000, titulo, texto, ToolTipIcon.Info);
         }
 
         private void Montar()
@@ -1063,7 +1125,10 @@ namespace MaisPedidoLauncher
             var pastaDados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaisPedidoAI", "WebView");
             Directory.CreateDirectory(pastaDados);
 
-            var ambiente = await CoreWebView2Environment.CreateAsync(null, pastaDados);
+            // Escondido na bandeja, o sistema não pode ficar lento: sem isto o navegador
+            // desacelera a página e o som e o aviso de pedido novo atrasam.
+            var opcoes = new CoreWebView2EnvironmentOptions("--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
+            var ambiente = await CoreWebView2Environment.CreateAsync(null, pastaDados, opcoes);
             navegador = new WebView2 { Dock = DockStyle.Fill };
             paginaSistema.Controls.Add(navegador);
             await navegador.EnsureCoreWebView2Async(ambiente);
@@ -1111,7 +1176,8 @@ namespace MaisPedidoLauncher
             "window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(!d||d.canal!=='maispedido'||!pendentes[d.id])return;var r=pendentes[d.id];delete pendentes[d.id];r(d.resultado);});" +
             "window.maispedidoDesktop={avisarTema:function(){}," +
             "listarImpressoras:function(){return pedir('listar',{},[]);}," +
-            "imprimir:function(html,impressora){return pedir('imprimir',{html:String(html),deviceName:impressora?String(impressora):''},{ok:false,message:'O aplicativo não respondeu à impressão.'});}};})();";
+            "imprimir:function(html,impressora){return pedir('imprimir',{html:String(html),deviceName:impressora?String(impressora):''},{ok:false,message:'O aplicativo não respondeu à impressão.'});}," +
+            "avisarPedido:function(titulo,texto){try{window.chrome.webview.postMessage(JSON.stringify({canal:'maispedido',tipo:'pedido',id:'0',titulo:String(titulo),texto:String(texto)}));}catch(e){}}};})();";
 
         private WebView2 navegadorImpressao;
         private readonly System.Threading.SemaphoreSlim filaImpressao = new System.Threading.SemaphoreSlim(1, 1);
@@ -1130,6 +1196,15 @@ namespace MaisPedidoLauncher
             try { pedido = serializador.Deserialize<Dictionary<string, object>>(json); } catch { return; }
             object canal, tipo, id;
             if (pedido == null || !pedido.TryGetValue("canal", out canal) || (canal as string) != "maispedido" || !pedido.TryGetValue("tipo", out tipo) || !pedido.TryGetValue("id", out id)) return;
+
+            if ((tipo as string) == "pedido")
+            {
+                object titulo, texto;
+                pedido.TryGetValue("titulo", out titulo);
+                pedido.TryGetValue("texto", out texto);
+                AvisarPedido(titulo as string, texto as string);
+                return;
+            }
 
             object resultado;
             if ((tipo as string) == "listar")
@@ -1338,6 +1413,16 @@ namespace MaisPedidoLauncher
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            // Fechar (botão vermelho, Alt+F4, barra de tarefas) com o sistema aberto só esconde a janela:
+            // os serviços continuam no ar e os pedidos seguem chegando. Na tela de login, fecha de verdade.
+            if (!saindo && e.CloseReason == CloseReason.UserClosing && abas.SelectedTab == paginaSistema)
+            {
+                e.Cancel = true;
+                EsconderNaBandeja();
+                return;
+            }
+            bandeja.Visible = false;
+            bandeja.Dispose();
             Servicos.Encerrar();
             base.OnFormClosing(e);
         }
@@ -1352,9 +1437,26 @@ namespace MaisPedidoLauncher
             Application.SetCompatibleTextRenderingDefault(false);
             ServicePointManager.DefaultConnectionLimit = 20;
 
-            var janela = new JanelaPrincipal();
-            janela.Shown += async (s, e) => await janela.IniciarAsync();
-            Application.Run(janela);
+            // Uma instância só: abrir o launcher de novo mostra a janela que estava na bandeja.
+            bool primeira;
+            using (var unica = new System.Threading.Mutex(true, "MaisPedidoAI.Launcher", out primeira))
+            {
+                if (!primeira)
+                {
+                    try { System.Threading.EventWaitHandle.OpenExisting("MaisPedidoAI.Mostrar").Set(); } catch { }
+                    return;
+                }
+                using (var sinal = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "MaisPedidoAI.Mostrar"))
+                {
+                    var janela = new JanelaPrincipal();
+                    janela.Shown += async (s, e) => await janela.IniciarAsync();
+                    System.Threading.ThreadPool.RegisterWaitForSingleObject(sinal, (estado, expirou) =>
+                    {
+                        if (janela.IsHandleCreated && !janela.IsDisposed) janela.BeginInvoke((MethodInvoker)janela.MostrarDaBandeja);
+                    }, null, -1, false);
+                    Application.Run(janela);
+                }
+            }
         }
     }
 }

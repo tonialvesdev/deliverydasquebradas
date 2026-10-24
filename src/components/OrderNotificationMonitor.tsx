@@ -115,6 +115,8 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     if (!fresh.length) return;
     setAlerts((current) => [...fresh, ...current].slice(0, 80));
     window.setTimeout(() => playNotification(), 0);
+    // No app desktop com a janela na bandeja, o aviso também aparece no Windows.
+    window.maispedidoDesktop?.avisarPedido?.(fresh.length === 1 ? fresh[0].title : `${fresh.length} pedidos novos`, fresh.length === 1 ? fresh[0].summary : fresh.map((alert) => alert.title).slice(0, 3).join(' · '));
   }, [playNotification]);
 
   const markAllViewed = useCallback(() => {

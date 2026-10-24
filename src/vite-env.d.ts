@@ -10,5 +10,7 @@ interface Window {
     listarImpressoras?: () => Promise<{ name: string; displayName: string }[]>;
     /** Imprime o HTML direto na impressora, sem a janela de impressão. */
     imprimir?: (html: string, deviceName?: string) => Promise<{ ok: boolean; message?: string }>;
+    /** Aviso do Windows de pedido novo; o app só mostra se a janela estiver escondida ou minimizada. */
+    avisarPedido?: (titulo: string, texto: string) => void;
   };
 }
