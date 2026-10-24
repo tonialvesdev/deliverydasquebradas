@@ -1,6 +1,7 @@
 import type { AccessSummary, Business, Coupon, Courier, CrmCustomer, CrmCustomerProfile, CrmLead, DashboardData, WhatsappLeadSuggestion, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 import type { AbandonedCheckout } from '../../types';
+import type { CancelReasonId } from '../../utils/cancelamento';
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -171,6 +172,7 @@ export const api = {
   storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),
   createStaffOrder: (payload: StaffOrderPayload) => request<StorefrontOrder>('/api/storefront/orders', { method: 'POST', body: JSON.stringify(payload) }),
   updateStaffOrder: (id: string, payload: StaffOrderPayload) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  cancelStorefrontOrder: (id: string, payload: { reason: CancelReasonId; message: string; notify: boolean }) => request<{ order: StorefrontOrder; notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped'; notificationError?: string }>(`/api/storefront/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify(payload) }),
   updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   publicStorefront: (slug: string) => request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
   storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress; couponCode?: string; customerPhone?: string }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string; discount: number; couponError?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),

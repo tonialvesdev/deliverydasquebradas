@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { AbandonedCheckout, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
+import type { AbandonedCheckout, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
-import { phoneKey } from '../../src/utils/crm';
+import { phoneKey, whatsappNumber } from '../../src/utils/crm';
+import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
+import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
 import { cashbackBalance, cashbackConfig, cashbackEarning, cashbackToUse } from '../../src/utils/cashback';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
@@ -619,6 +621,8 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
     const now = new Date().toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === 'preparing' ? now : undefined);
     const order: StorefrontOrder = { ...orders[index], status, acceptedAt, updatedAt: now };
+    // Reabrir um pedido cancelado apaga o cancelamento.
+    if (status !== 'cancelled') Object.assign(order, { cancelReason: undefined, cancelMessage: undefined, cancelledAt: undefined, cancelNotifiedAt: undefined });
     // Cashback: o crédito nasce quando o pedido é concluído e some se ele deixar de estar concluído.
     if (status === 'finished' && !order.cashbackEarned) {
       const earning = cashbackEarning(order, cashback);
@@ -635,6 +639,62 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
   await refreshCustomer(updated);
   publishLiveEvent(business.id, 'orders');
   res.json(updated);
+}));
+
+/**
+ * Cancela o pedido com um motivo e avisa o cliente. Com o WhatsApp oficial conectado,
+ * a mensagem sai sozinha; sem ele, a resposta diz isso e o painel abre o WhatsApp
+ * com a mensagem pronta para a equipe enviar.
+ */
+router.post('/orders/:id/cancel', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await currentBusiness(req.userId!);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const reason = req.body?.reason;
+  if (!isCancelReason(reason)) return res.status(400).json({ message: 'Escolha o motivo do cancelamento.' });
+  const notify = req.body?.notify === true;
+  const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>('storefront-orders', (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    if (orders[index].status === 'cancelled') return { items: orders, result: { message: 'Este pedido já está cancelado.' } };
+    const now = new Date().toISOString();
+    const message = text(req.body?.message, 1000) || cancelMessage(reason, { customer: orders[index].customerName, orderNumber: orders[index].orderNumber, store: business.name });
+    const order: StorefrontOrder = { ...orders[index], status: 'cancelled', cancelReason: reason, cancelMessage: message, cancelledAt: now, cancelNotifiedAt: undefined, cashbackEarned: undefined, cashbackEarnedAt: undefined, cashbackExpiresAt: undefined, updatedAt: now };
+    const next = [...orders]; next[index] = order;
+    return { items: next, result: order };
+  });
+  if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
+  if ('message' in outcome) return res.status(409).json({ message: outcome.message });
+  let order = outcome;
+  await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === order.id ? { ...item, status: 'cancelled' } : item), result: undefined }));
+  await refreshCustomer(order);
+
+  // Aviso ao cliente pelo WhatsApp automático.
+  let notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped' = 'skipped';
+  let notificationError: string | undefined;
+  const to = whatsappNumber(order.customerPhone);
+  if (notify && !to) notification = 'no_phone';
+  else if (notify && !(await getConnectionForBusiness(business.id))) notification = 'whatsapp_off';
+  else if (notify) {
+    try {
+      const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage!);
+      const sentAt = new Date().toISOString();
+      const message: WhatsAppMessage = { id: randomUUID(), businessId: business.id, providerId, direction: 'outgoing', from: 'business', to, text: order.cancelMessage!, status: 'sent', createdAt: sentAt };
+      await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, message], result: true }));
+      order = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
+        const index = orders.findIndex((item) => item.id === order.id);
+        if (index < 0) return null;
+        const next = [...orders]; next[index] = { ...orders[index], cancelNotifiedAt: sentAt };
+        return { items: next, result: next[index] };
+      }) ?? order;
+      notification = 'sent';
+      publishLiveEvent(business.id, 'whatsapp');
+    } catch (error) {
+      notification = 'failed';
+      notificationError = error instanceof Error ? error.message : 'Não foi possível enviar pelo WhatsApp.';
+    }
+  }
+  publishLiveEvent(business.id, 'orders');
+  res.json({ order, notification, notificationError });
 }));
 
 /** Escolhe (ou tira, com courierId vazio) o entregador de um pedido de entrega. */

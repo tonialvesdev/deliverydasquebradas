@@ -9,6 +9,7 @@ import { ProductArt } from '../components/ProductArt';
 import { removeStoredValue, saveStoredValue, storedValue } from '../components/pdv/storage';
 import { cashbackConfig, cashbackEarning, cashbackToUse, type CashbackBalance } from '../utils/cashback';
 import { phoneKey } from '../utils/crm';
+import { cancelReasonLabel } from '../utils/cancelamento';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -255,7 +256,7 @@ export function StorefrontOrderTracking() {
   if (!order) return <main className="storefront-state"><div className="storefront-loader" /><strong>{error || 'Buscando seu pedido…'}</strong></main>;
   const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
   const canReview = order.status === 'delivery' || order.status === 'finished';
-  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado. Entre em contato com a loja.</p>}
+  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
     {canReview && <OrderReviewForm order={order} token={token} onReviewed={setOrder} />}
     <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
     {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}<Link to="/">Conheça o MaisPedido</Link></section></main>;

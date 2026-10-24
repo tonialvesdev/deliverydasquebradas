@@ -900,6 +900,27 @@
 :root[data-theme="dark"] .pdv-order:hover{box-shadow:0 1px 2px rgba(20,28,50,0.085),0 6px 20px rgba(20,28,50,0.102)}
 :root[data-theme="dark"] .pdv-column{border:1px solid transparent}
 :root[data-theme="dark"] .pdv-tabs{background:#1c2432}
+:root[data-theme="dark"] .pdv-detail-actions button.danger{border-color:#5b3033;color:#e4777c}
+:root[data-theme="dark"] .pdv-detail-actions button.danger:hover{border-color:#d9363e;background:#421313;color:#e4777c}
+:root[data-theme="dark"] .pdv-detail-identity>b.stage-cancelled{background:#301213;color:#e4777c}
+:root[data-theme="dark"] .pdv-detail-deadline.stage-cancelled{background:#351515;color:#e4777c}
+:root[data-theme="dark"] .pdv-detail-cancel{border-color:#5a2c2f!important;background:#461414!important}
+:root[data-theme="dark"] .pdv-detail-cancel p{color:#979daa}
+:root[data-theme="dark"] .pdv-detail-cancel a{color:#7ae1a5!important}
+:root[data-theme="dark"] .pdv-order-cancelled{background:#301213;color:#e4777c}
+:root[data-theme="dark"] .pdv-cancel-reasons{border:0}
+:root[data-theme="dark"] .pdv-cancel-reasons legend,:root[data-theme="dark"] .pdv-cancel-message>span{color:#9198a5}
+:root[data-theme="dark"] .pdv-cancel-reasons label{border:1px solid #343d4c;color:#adb5c5}
+:root[data-theme="dark"] .pdv-cancel-reasons label.active{border-color:#d9363e;background:#421313}
+:root[data-theme="dark"] .pdv-cancel-reasons input{accent-color:#e5767b}
+:root[data-theme="dark"] .pdv-cancel-message textarea{border:1px solid #37404d;background:#282c38;color:#bbc2d2}
+:root[data-theme="dark"] .pdv-cancel-restore{border:0;background:none;color:#749ce7}
+:root[data-theme="dark"] .pdv-cancel-notify{color:#adb5c5}
+:root[data-theme="dark"] .pdv-cancel-error{background:#3e1212;color:#e4777c!important}
+:root[data-theme="dark"] .pdv-cancel-actions button,:root[data-theme="dark"] .pdv-cancel-whatsapp{border:1px solid #37404d;background:#282c38;color:#9198a5}
+:root[data-theme="dark"] .pdv-cancel-actions button.danger{border-color:#d9363e;background:#d9363e;color:#ffffff}
+:root[data-theme="dark"] .pdv-cancel-whatsapp{border-color:#1fa855;background:#1fa855;color:#ffffff}
+:root[data-theme="dark"] .pdv-cancel-preview{border-left:4px solid #1fa855;background:#1b3123;color:#adb5c5}
 :root[data-theme="dark"] .kitchen-display.is-fullscreen{background:#1f242f}
 :root[data-theme="dark"] .kitchen-back{border:0;background:none;color:#9196a1}
 :root[data-theme="dark"] .kitchen-back:hover{color:#6493f7}

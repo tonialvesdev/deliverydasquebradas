@@ -69,10 +69,16 @@ export const daysSince = (iso: string, now = Date.now()) => Math.max(0, Math.flo
 
 /** Link que abre a conversa no WhatsApp (grátis, sem API). Números sem DDI recebem o 55 do Brasil. */
 export function whatsappLink(phone: string, message = '') {
+  const number = whatsappNumber(phone);
+  if (!number) return '';
+  return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+}
+
+/** Número no formato do WhatsApp (com DDI), ou '' se não der para usar. */
+export function whatsappNumber(phone: string) {
   const digits = phoneDigits(phone);
   if (digits.length < 10) return '';
-  const number = digits.length <= 11 ? `55${digits}` : digits;
-  return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+  return digits.length <= 11 ? `55${digits}` : digits;
 }
 
 const pick = (fields: Record<string, string>, names: string[]) => {

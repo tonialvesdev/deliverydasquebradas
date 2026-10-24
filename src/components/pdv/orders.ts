@@ -91,7 +91,8 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), stage: order.status === 'cancelled' ? 'finished' : order.status,
     source: SOURCE_LABELS[order.source ?? 'site'], subtotal: order.subtotal, deliveryFee: order.deliveryFee, fulfillment: order.fulfillment, tableNumber: order.tableNumber,
     note: order.note, deliveryAddress: order.address,
-    discount: order.discount, couponCode: order.couponCode, cashbackUsed: order.cashbackUsed, courierId: order.courierId, courierName: order.courierName,
+    discount: order.discount, couponCode: order.couponCode, cashbackUsed: order.cashbackUsed,
+    cancelled: order.status === 'cancelled' || undefined, cancelReason: order.cancelReason, cancelMessage: order.cancelMessage, cancelNotifiedAt: order.cancelNotifiedAt, courierId: order.courierId, courierName: order.courierName,
     preparingStartedAt: acceptedAt, prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
   };
 }

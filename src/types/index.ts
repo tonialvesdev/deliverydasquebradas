@@ -272,6 +272,12 @@ export interface StorefrontOrder {
   cashbackExpiresAt?: string;
   /** Checkout do cardápio digital que virou este pedido (recuperador de vendas). */
   checkoutId?: string;
+  /** Cancelamento: motivo, mensagem enviada ao cliente e quando. */
+  cancelReason?: import('../utils/cancelamento').CancelReasonId;
+  cancelMessage?: string;
+  cancelledAt?: string;
+  /** Se o cliente foi avisado pelo WhatsApp automático. */
+  cancelNotifiedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

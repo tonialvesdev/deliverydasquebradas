@@ -26451,6 +26451,11 @@ function phoneKey(phone) {
   const digits3 = phoneDigits(phone);
   return digits3.length >= 12 && digits3.startsWith("55") ? digits3.slice(2) : digits3;
 }
+function whatsappNumber(phone) {
+  const digits3 = phoneDigits(phone);
+  if (digits3.length < 10) return "";
+  return digits3.length <= 11 ? `55${digits3}` : digits3;
+}
 var pick = (fields, names) => {
   const entries = Object.entries(fields).map(([key2, value]) => [key2.toLowerCase().replace(/[\s-]+/g, "_"), value]);
   for (const name of names) {
@@ -26481,6 +26486,23 @@ function cleanTags(value) {
     if (tags.length === 10) break;
   }
   return tags;
+}
+
+// src/utils/cancelamento.ts
+var CANCEL_REASONS = [
+  { id: "customer_gave_up", label: "Cliente desistiu", template: "Ol\xE1, {cliente}! Seu pedido #{pedido} foi cancelado, como voc\xEA pediu. Quando quiser, \xE9 s\xF3 pedir de novo. At\xE9 a pr\xF3xima! \u2014 {loja}" },
+  { id: "out_of_stock", label: "Produto em falta", template: "Ol\xE1, {cliente}! Infelizmente um dos itens do seu pedido #{pedido} acabou e precisamos cancelar o pedido. Pedimos desculpas! Se quiser, responda esta mensagem que passamos outras op\xE7\xF5es. \u2014 {loja}" },
+  { id: "out_of_area", label: "Endere\xE7o fora da \xE1rea de entrega", template: "Ol\xE1, {cliente}! Infelizmente ainda n\xE3o entregamos no seu endere\xE7o, por isso o pedido #{pedido} foi cancelado. Se puder retirar no balc\xE3o, \xE9 s\xF3 nos chamar por aqui. \u2014 {loja}" },
+  { id: "store_busy", label: "Loja sem condi\xE7\xF5es de atender agora", template: "Ol\xE1, {cliente}! No momento n\xE3o conseguimos preparar o seu pedido #{pedido} e precisamos cancel\xE1-lo. Pedimos desculpas pelo transtorno e esperamos te atender em breve. \u2014 {loja}" },
+  { id: "payment_not_confirmed", label: "Pagamento n\xE3o confirmado", template: "Ol\xE1, {cliente}! N\xE3o conseguimos confirmar o pagamento do pedido #{pedido}, por isso ele foi cancelado. Se voc\xEA j\xE1 pagou, responda esta mensagem com o comprovante que resolvemos na hora. \u2014 {loja}" },
+  { id: "duplicate", label: "Pedido duplicado", template: "Ol\xE1, {cliente}! Recebemos o seu pedido duas vezes, ent\xE3o cancelamos a c\xF3pia #{pedido}. O outro pedido segue normalmente. \u2014 {loja}" },
+  { id: "other", label: "Outro motivo", template: "Ol\xE1, {cliente}! Precisamos cancelar o seu pedido #{pedido}. Pedimos desculpas pelo transtorno. \u2014 {loja}" }
+];
+var isCancelReason = (value) => CANCEL_REASONS.some((reason) => reason.id === value);
+function cancelMessage(id, values) {
+  const template = CANCEL_REASONS.find((reason) => reason.id === id)?.template ?? CANCEL_REASONS[CANCEL_REASONS.length - 1].template;
+  const firstName = values.customer.trim().split(/\s+/)[0] || "";
+  return template.replace("Ol\xE1, {cliente}!", firstName ? `Ol\xE1, ${firstName}!` : "Ol\xE1!").replaceAll("{cliente}", firstName).replaceAll("{pedido}", String(values.orderNumber)).replaceAll("{loja}", values.store.trim() || "Equipe");
 }
 
 // src/utils/cashback.ts
@@ -27235,6 +27257,7 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === "preparing" ? now2 : void 0);
     const order = { ...orders[index], status, acceptedAt, updatedAt: now2 };
+    if (status !== "cancelled") Object.assign(order, { cancelReason: void 0, cancelMessage: void 0, cancelledAt: void 0, cancelNotifiedAt: void 0 });
     if (status === "finished" && !order.cashbackEarned) {
       const earning = cashbackEarning(order, cashback);
       if (earning) Object.assign(order, { cashbackEarned: earning.amount, cashbackEarnedAt: earning.earnedAt, cashbackExpiresAt: earning.expiresAt });
@@ -27250,6 +27273,56 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   await refreshCustomer(updated);
   publishLiveEvent(business.id, "orders");
   res.json(updated);
+}));
+router12.post("/orders/:id/cancel", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const reason = req.body?.reason;
+  if (!isCancelReason(reason)) return res.status(400).json({ message: "Escolha o motivo do cancelamento." });
+  const notify = req.body?.notify === true;
+  const outcome = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    if (orders[index].status === "cancelled") return { items: orders, result: { message: "Este pedido j\xE1 est\xE1 cancelado." } };
+    const now2 = (/* @__PURE__ */ new Date()).toISOString();
+    const message = text3(req.body?.message, 1e3) || cancelMessage(reason, { customer: orders[index].customerName, orderNumber: orders[index].orderNumber, store: business.name });
+    const order2 = { ...orders[index], status: "cancelled", cancelReason: reason, cancelMessage: message, cancelledAt: now2, cancelNotifiedAt: void 0, cashbackEarned: void 0, cashbackEarnedAt: void 0, cashbackExpiresAt: void 0, updatedAt: now2 };
+    const next = [...orders];
+    next[index] = order2;
+    return { items: next, result: order2 };
+  });
+  if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  if ("message" in outcome) return res.status(409).json({ message: outcome.message });
+  let order = outcome;
+  await mutateCollection("orders", (orders) => ({ items: orders.map((item) => item.id === order.id ? { ...item, status: "cancelled" } : item), result: void 0 }));
+  await refreshCustomer(order);
+  let notification = "skipped";
+  let notificationError;
+  const to = whatsappNumber(order.customerPhone);
+  if (notify && !to) notification = "no_phone";
+  else if (notify && !await getConnectionForBusiness(business.id)) notification = "whatsapp_off";
+  else if (notify) {
+    try {
+      const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage);
+      const sentAt = (/* @__PURE__ */ new Date()).toISOString();
+      const message = { id: (0, import_node_crypto13.randomUUID)(), businessId: business.id, providerId, direction: "outgoing", from: "business", to, text: order.cancelMessage, status: "sent", createdAt: sentAt };
+      await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
+      order = await mutateCollection("storefront-orders", (orders) => {
+        const index = orders.findIndex((item) => item.id === order.id);
+        if (index < 0) return null;
+        const next = [...orders];
+        next[index] = { ...orders[index], cancelNotifiedAt: sentAt };
+        return { items: next, result: next[index] };
+      }) ?? order;
+      notification = "sent";
+      publishLiveEvent(business.id, "whatsapp");
+    } catch (error) {
+      notification = "failed";
+      notificationError = error instanceof Error ? error.message : "N\xE3o foi poss\xEDvel enviar pelo WhatsApp.";
+    }
+  }
+  publishLiveEvent(business.id, "orders");
+  res.json({ order, notification, notificationError });
 }));
 router12.patch("/orders/:id/courier", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);

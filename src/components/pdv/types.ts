@@ -1,4 +1,5 @@
 import type { StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
+import type { CancelReasonId } from '../../utils/cancelamento';
 
 export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
 export type PdvView = 'board' | 'new-order' | 'order-detail';
@@ -36,6 +37,11 @@ export type PdvOrder = {
   couponCode?: string;
   /** Saldo de cashback usado pelo cliente, já abatido do total. */
   cashbackUsed?: number;
+  /** Pedido cancelado (fica na coluna de finalizados, marcado). */
+  cancelled?: boolean;
+  cancelReason?: CancelReasonId;
+  cancelMessage?: string;
+  cancelNotifiedAt?: string;
   courierId?: string;
   courierName?: string;
 };

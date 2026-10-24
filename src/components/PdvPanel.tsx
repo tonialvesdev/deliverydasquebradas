@@ -11,6 +11,7 @@ import type { OrderStage, PdvDraft, PdvOrder, PdvView } from './pdv/types';
 import { usePdvCatalog } from './pdv/usePdvCatalog';
 import { usePdvOrders } from './pdv/usePdvOrders';
 import { usePdvSettings } from './pdv/usePdvSettings';
+import { api } from '../services/api/client';
 
 /** O que o formulário de pedido recebe ao abrir: de onde partir e, se for edição, qual pedido. */
 type BuilderStart = { initial: PdvDraft; editingOrder?: PdvOrder };
@@ -106,6 +107,13 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
       onBack={() => setView('board')}
       onEdit={openOrderEditor}
       onAdvance={advanceOrder}
+      onCancelled={(order, notice) => { pdv.upsertRemoteOrders([order]); pdv.setSyncNotice(notice); }}
+      onReopen={(order) => {
+        if (!order.storefrontOrderId) return;
+        void api.updateStorefrontOrder(order.storefrontOrderId, 'waiting')
+          .then((saved) => { pdv.upsertRemoteOrders([saved]); pdv.setSyncNotice(`Pedido #${saved.orderNumber} reaberto`); pdv.setActiveStage('waiting'); setView('board'); })
+          .catch((error) => pdv.setSyncNotice(error instanceof Error ? error.message : 'Não foi possível reabrir o pedido.'));
+      }}
     />;
   }
 
