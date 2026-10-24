@@ -201,3 +201,6 @@
 .coming-soon-card li{position:relative;padding-left:22px;color:#3d4a66;font-size:15px;line-height:1.45}
 .coming-soon-card li::before{content:"";position:absolute;top:7px;left:4px;width:8px;height:8px;border-radius:50%;background:var(--module-accent)}
 .coming-soon-card p{margin:0;padding:12px 14px;border-radius:10px;background:#f5f7fb;color:#3d4a66;font-size:14px;line-height:1.5}
+.coming-soon-tag.is-plan{background:#eef3ff;color:#2457c5}
+.plan-locked-cta{display:inline-flex;align-items:center;min-height:42px;margin-top:16px;padding:0 18px;border-radius:11px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none}
+.plan-locked-cta:hover{filter:brightness(.95)}

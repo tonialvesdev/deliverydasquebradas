@@ -22,7 +22,7 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - impressão de pedidos;
 - integração com WhatsApp Cloud API;
 - integração com Meta Pixel, Conversions API e Lead Ads;
-- controle de planos, permissões e limites de uso.
+- planos Essencial, CRM e CRM AI (cada um inclui o anterior) mais a gestão de tráfego pago à parte, com teste grátis de 14 dias, liberação dos módulos pelo plano e limites de uso das IAs. Com `COBRAR_PLANOS=1` (servidor hospedado) a cobrança vale; sem ela tudo fica liberado. Preços e itens em `src/config/planos.ts`.
 
 ## Tecnologias
 

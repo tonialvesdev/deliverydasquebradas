@@ -64,7 +64,7 @@ const DEMO_PRODUCTS: Omit<MenuProduct, 'businessId'>[] = [
   { id: 'suco-natural', name: 'Suco natural', description: 'Laranja, limão ou maracujá', category: 'Bebidas', price: 11.9, available: false }
 ];
 
-/** Garante usuário, negócio, cardápio de exemplo e CRM AI PRO da demonstração. */
+/** Garante usuário, negócio, cardápio de exemplo e plano CRM AI da demonstração. */
 export async function ensureDemoAccount(): Promise<void> {
   if (!demoEnabled()) return;
   const seed = readSeed();

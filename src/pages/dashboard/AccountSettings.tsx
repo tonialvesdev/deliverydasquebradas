@@ -8,6 +8,7 @@ import { api } from '../../services/api/client';
 import { useAppSession } from '../../context/session';
 import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
+import { describePlan } from '../../config/planos';
 
 /** Troca de senha de quem está logado. Ao trocar, as outras sessões abertas deixam de valer. */
 function ChangePasswordRow() {
@@ -73,7 +74,7 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
   const [whatsapp, setWhatsapp] = useState(data.business.whatsapp || '');
   const [integrationSaving, setIntegrationSaving] = useState<'instagram' | 'whatsapp' | null>(null);
   const [integrationFeedback, setIntegrationFeedback] = useState<Partial<Record<'instagram' | 'whatsapp', string>>>({});
-  const planName = data.access.currentPlans.length ? data.access.currentPlans.map((plan) => plan === 'crm_ai' ? 'CRM AI PRO' : 'Gestão de tráfego').join(' + ') : 'Plano gratuito';
+  const planSituation = describePlan(data.access);
 
   const changeAvatar = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -230,7 +231,7 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
         {section === 'billing' && (
           <div className="settings-page">
             <header><h2>Plano e cobrança</h2><p>Confira os recursos liberados para sua conta.</p></header>
-            <div className="settings-row"><span>Plano atual</span><div className="settings-value"><strong>{planName}</strong><small>CRM AI PRO: {data.access.crmAiStatus === 'active' ? 'ativo' : 'não contratado'} · Tráfego: {data.access.trafficStatus === 'active' ? 'ativo' : 'não contratado'}</small></div><Link className="settings-link" to="/planos">Ver planos</Link></div>
+            <div className="settings-row"><span>Plano atual</span><div className="settings-value"><strong>{planSituation.title}</strong><small>{planSituation.detail}</small></div><Link className="settings-link" to="/planos">Ver planos</Link></div>
             <div className="settings-row"><span>Ciclo atual</span><div className="settings-value"><strong>{new Date(data.access.periodStart).toLocaleDateString('pt-BR')} – {new Date(data.access.periodEnd).toLocaleDateString('pt-BR')}</strong><small>Período de utilização dos agentes</small></div><span className="settings-badge verified">Em dia</span></div>
           </div>
         )}

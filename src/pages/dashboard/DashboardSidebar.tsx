@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import type { OperationsModule } from '../../components/OperationsModulePanel';
 import type { AgentId, DashboardData } from '../../types';
 import { SECTIONS } from './agents';
+import { daysLeft, PLAN_NAMES } from '../../config/planos';
 import { AgentAvatar, ProfileAvatar } from './Avatars';
 
 type Props = {
@@ -31,6 +32,17 @@ type Props = {
   onLeave: () => void;
 };
 
+/** Resumo curto do plano para o atalho do menu. */
+function sidebarPlan(access: DashboardData['access']) {
+  if (!access.enforced) return { label: 'Conheça os planos', tone: 'info' };
+  if (access.planStatus === 'trial' && access.trialEndsAt) {
+    const left = daysLeft(access.trialEndsAt);
+    return { label: `Teste grátis · ${left === 1 ? '1 dia' : `${left} dias`}`, tone: left <= 3 ? 'warn' : 'info' };
+  }
+  if (access.plan) return { label: `Plano ${PLAN_NAMES[access.plan]}`, tone: 'ok' };
+  return { label: 'Sem plano ativo', tone: 'danger' };
+}
+
 /** Menu lateral: seções do painel, central de operações, equipe de IA e conta. */
 export function DashboardSidebar({
   data, initials, hasOrders, activeSection, accountView, whatsappView, pdvView, deliveryAreasView, printerView, operationsModule, selectedAgentId,
@@ -38,6 +50,8 @@ export function DashboardSidebar({
   onOpenOperationsModule: openOperationsModule, onOpenAgent: openAgent, onOpenPlans, onEditFromAccount: editFromAccount, onLeave: leaveAccount
 }: Props) {
   const { access } = data;
+  const crmLocked = !access.features.includes('crm');
+  const planChip = sidebarPlan(access);
   return (
       <aside id="dashboard-nav">
         <Logo />
@@ -70,7 +84,7 @@ export function DashboardSidebar({
             <span className="operation-group-title">Seu dia a dia</span>
             <button type="button" className={`sidebar-operation-item whatsapp-nav ${whatsappView ? 'active' : ''}`} onClick={() => openOperationalView('whatsapp')}><span className="operation-icon" aria-hidden="true"><Icon name="chat" /></span><span className="operation-label">WhatsApp</span></button>
             <button type="button" className={`sidebar-operation-item pdv-nav ${pdvView ? 'active' : ''}`} onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="receipt" /></span><span className="operation-label">Pedidos balcão (PDV)</span></button>
-            <button type="button" className="operation-credit" onClick={onOpenPlans}><span aria-hidden="true"><Icon name="sparkles" /></span><span><strong>Mais crédito para você</strong><small>Confira agora</small></span></button>
+            <button type="button" className={`operation-credit is-${planChip.tone}`} onClick={onOpenPlans}><span aria-hidden="true"><Icon name="sparkles" /></span><span><strong>{planChip.label}</strong><small>Ver planos</small></span></button>
             <button type="button" className="sidebar-operation-item salon-orders-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="table" /></span><span className="operation-label">Pedidos salão</span></button>
             <button type="button" className={`sidebar-operation-item scheduled-nav ${operationsModule === 'scheduled' ? 'active' : ''}`} onClick={() => openOperationsModule('scheduled')}><span className="operation-icon" aria-hidden="true"><Icon name="calendar" /></span><span className="operation-label">Pedidos agendados</span><span className="operation-tag is-soon">Em breve</span></button>
             <button type="button" className={`sidebar-operation-item menu-manager-nav ${operationsModule === 'menu' ? 'active' : ''}`} onClick={() => openOperationsModule('menu')}><span className="operation-icon" aria-hidden="true"><Icon name="list" /></span><span className="operation-label">Gestor de cardápio</span><span className="operation-chevron" aria-hidden="true">›</span></button>
@@ -84,18 +98,18 @@ export function DashboardSidebar({
             <button type="button" className={`sidebar-operation-item robot-nav ${operationsModule === 'robot' ? 'active' : ''}`} onClick={() => openOperationsModule('robot')}><span className="operation-icon" aria-hidden="true"><Icon name="bot" /></span><span className="operation-label">Robô</span><span className="operation-tag is-soon">Em breve</span><span className="operation-chevron" aria-hidden="true">›</span></button>
 
             <span className="operation-group-title operation-group-divider">Meu salão</span>
-            <button type="button" className="sidebar-operation-item salon-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="store" /></span><span className="operation-label">Gestão de salão</span><span className="operation-tag is-free">Grátis</span></button>
+            <button type="button" className="sidebar-operation-item salon-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="store" /></span><span className="operation-label">Gestão de salão</span></button>
             <button type="button" className={`sidebar-operation-item salon-settings-nav ${operationsModule === 'salon-settings' ? 'active' : ''}`} onClick={() => openOperationsModule('salon-settings')}><span className="operation-icon" aria-hidden="true"><Icon name="gear" /></span><span className="operation-label">Configurações salão</span><span className="operation-tag is-soon">Em breve</span><span className="operation-chevron" aria-hidden="true">›</span></button>
 
             <span className="operation-group-title operation-group-divider">CRM</span>
-            <button type="button" className={`sidebar-operation-item crm-customers-nav ${operationsModule === 'crm-customers' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-customers')}><span className="operation-icon" aria-hidden="true"><Icon name="users" /></span><span className="operation-label">Clientes</span></button>
-            <button type="button" className={`sidebar-operation-item crm-relationship-nav ${operationsModule === 'crm-relationship' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-relationship')}><span className="operation-icon" aria-hidden="true"><Icon name="repeat" /></span><span className="operation-label">Relacionamento</span></button>
-            <button type="button" className={`sidebar-operation-item crm-funnel-nav ${operationsModule === 'crm-funnel' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-funnel')}><span className="operation-icon" aria-hidden="true"><Icon name="funnel" /></span><span className="operation-label">Funil de vendas</span></button>
+            <button type="button" className={`sidebar-operation-item crm-customers-nav ${operationsModule === 'crm-customers' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-customers')}><span className="operation-icon" aria-hidden="true"><Icon name="users" /></span><span className="operation-label">Clientes</span>{crmLocked && <span className="operation-tag is-plan">CRM</span>}</button>
+            <button type="button" className={`sidebar-operation-item crm-relationship-nav ${operationsModule === 'crm-relationship' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-relationship')}><span className="operation-icon" aria-hidden="true"><Icon name="repeat" /></span><span className="operation-label">Relacionamento</span>{crmLocked && <span className="operation-tag is-plan">CRM</span>}</button>
+            <button type="button" className={`sidebar-operation-item crm-funnel-nav ${operationsModule === 'crm-funnel' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-funnel')}><span className="operation-icon" aria-hidden="true"><Icon name="funnel" /></span><span className="operation-label">Funil de vendas</span>{crmLocked && <span className="operation-tag is-plan">CRM</span>}</button>
 
             <span className="operation-group-title operation-group-divider">Venda mais</span>
             <button type="button" className={`sidebar-operation-item coupons-nav ${operationsModule === 'coupons' ? 'active' : ''}`} onClick={() => openOperationsModule('coupons')}><span className="operation-icon" aria-hidden="true"><Icon name="tag" /></span><span className="operation-label">Cupons</span></button>
-            <button type="button" className={`sidebar-operation-item recovery-nav ${operationsModule === 'recovery' ? 'active' : ''}`} onClick={() => openOperationsModule('recovery')}><span className="operation-icon" aria-hidden="true"><Icon name="cart" /></span><span className="operation-label">Recuperador de vendas</span></button>
-            <button type="button" className={`sidebar-operation-item cashback-nav ${operationsModule === 'cashback' ? 'active' : ''}`} onClick={() => openOperationsModule('cashback')}><span className="operation-icon" aria-hidden="true"><Icon name="coins" /></span><span className="operation-label">Cashback</span></button>
+            <button type="button" className={`sidebar-operation-item recovery-nav ${operationsModule === 'recovery' ? 'active' : ''}`} onClick={() => openOperationsModule('recovery')}><span className="operation-icon" aria-hidden="true"><Icon name="cart" /></span><span className="operation-label">Recuperador de vendas</span>{crmLocked && <span className="operation-tag is-plan">CRM</span>}</button>
+            <button type="button" className={`sidebar-operation-item cashback-nav ${operationsModule === 'cashback' ? 'active' : ''}`} onClick={() => openOperationsModule('cashback')}><span className="operation-icon" aria-hidden="true"><Icon name="coins" /></span><span className="operation-label">Cashback</span>{crmLocked && <span className="operation-tag is-plan">CRM</span>}</button>
 
             <span className="operation-group-title operation-group-divider">Análises</span>
             <button type="button" className={`sidebar-operation-item satisfaction-nav ${operationsModule === 'satisfaction' ? 'active' : ''}`} onClick={() => openOperationsModule('satisfaction')}><span className="operation-icon" aria-hidden="true"><Icon name="star" /></span><span className="operation-label">Satisfação</span></button>

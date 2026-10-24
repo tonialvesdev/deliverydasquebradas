@@ -40,7 +40,7 @@ export const DATABASE_FILE = 'maispedido.db';
 const NON_COLLECTION_FILES = new Set(['demo-account.json']);
 
 /** Campos pelos quais é seguro filtrar no banco (têm índice e não vêm do usuário). */
-export type IndexedField = 'businessId' | 'userId';
+export type IndexedField = 'businessId' | 'userId' | 'id';
 
 type Row = { data: string };
 

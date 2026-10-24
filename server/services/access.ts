@@ -1,5 +1,8 @@
-import type { AccessSummary, AgentAccess, AgentId, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
+import type { NextFunction, Response } from 'express';
+import type { AccessSummary, AgentAccess, AgentId, Business, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
+import { FEATURE_PLAN, PLAN_FEATURES, SOFTWARE_PLANS, TRIAL_DAYS, TRIAL_PLAN, type PlanFeature, type SoftwarePlanId } from '../../src/config/planos';
 import { mutateCollection, readCollectionBy } from '../database/repository';
+import type { AuthenticatedRequest } from '../middleware/requireAuth';
 
 type AgentDefinition = Pick<AgentAccess, 'id' | 'name' | 'description'> & { traffic: boolean; crm: boolean; free?: boolean; future?: boolean };
 
@@ -40,31 +43,91 @@ export const currentPeriod = (date = new Date()) => {
   return { start: start.toISOString(), end: end.toISOString() };
 };
 
+/**
+ * Cobrança de planos ligada nesta instalação (COBRAR_PLANOS=1 no servidor hospedado).
+ * Desligada (app desktop, launcher, desenvolvimento), a operação e o CRM ficam
+ * liberados; os agentes de IA continuam dependendo da assinatura.
+ */
+export const plansEnforced = () => /^(1|true|sim)$/i.test(process.env.COBRAR_PLANOS ?? '');
+
+const DAY = 86_400_000;
+
+/** Plano do sistema em uso: o maior plano ativo, senão o teste grátis da conta nova. */
+export function softwarePlan(subscriptions: Subscription[], user: Pick<User, 'createdAt' | 'role'>, now = Date.now()) {
+  if (user.role === 'admin') return { plan: 'crm_ai' as SoftwarePlanId, status: 'active' as const, subscription: undefined };
+  for (const id of [...SOFTWARE_PLANS].reverse()) {
+    const subscription = latestPlan(subscriptions, id);
+    if (activeStatus(subscription)) return { plan: id, status: 'active' as const, subscription };
+  }
+  const trialEndsAt = Date.parse(user.createdAt) + TRIAL_DAYS * DAY;
+  if (now < trialEndsAt) return { plan: TRIAL_PLAN, status: 'trial' as const, trialEndsAt: new Date(trialEndsAt).toISOString(), subscription: undefined };
+  const last = subscriptions.filter((item) => SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  return { plan: null, status: effectiveStatus(last), subscription: undefined };
+}
+
 export async function getAccessSummary(user: User): Promise<AccessSummary> {
   const subscriptions = await readCollectionBy<Subscription>('subscriptions', 'userId', user.id);
   const trafficSubscription = latestPlan(subscriptions, 'traffic_management');
-  const crmSubscription = latestPlan(subscriptions, 'crm_ai');
-  const trafficActive = activeStatus(trafficSubscription);
-  const crmActive = activeStatus(crmSubscription);
+  const software = softwarePlan(subscriptions, user);
+  const enforced = plansEnforced();
+  const aiActive = software.status === 'active' && software.plan === 'crm_ai';
+  const aiSubscription = latestPlan(subscriptions, 'crm_ai');
   const period = currentPeriod();
   const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', user.id)).filter((item) => item.periodStart === period.start);
 
   const agents = AGENTS.map((agent): AgentAccess => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
-    const limit = crmActive && agent.crm ? (crmSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id]) : null;
-    const access = crmActive && agent.crm ? 'advanced' : trafficActive && agent.traffic ? 'basic' : agent.free ? 'free' : agent.future ? 'future' : 'free';
-    const available = access === 'free' ? Boolean(agent.free) : access === 'basic' || access === 'advanced';
+    const advanced = aiActive && agent.crm;
+    const limit = advanced ? (aiSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id]) : null;
+    const access = advanced ? 'advanced' : agent.free ? 'free' : agent.future ? 'future' : 'free';
+    const available = access === 'free' ? Boolean(agent.free) : access === 'advanced';
     return {
       id: agent.id, name: agent.name, description: agent.description, access, available, limit,
       used: limit === null ? 0 : used, remaining: limit === null ? null : Math.max(limit - used),
-      upgradeMessage: available ? undefined : agent.future ? 'Disponível em planos futuros.' : 'Disponível com o CRM AI PRO.',
+      upgradeMessage: available ? undefined : agent.future ? 'Disponível em planos futuros.' : 'Disponível no plano CRM AI.',
     };
   });
 
+  const activePlans = [...SOFTWARE_PLANS, 'traffic_management' as const].filter((id) => activeStatus(latestPlan(subscriptions, id)));
   return {
-    currentPlans: [trafficActive && 'traffic_management', crmActive && 'crm_ai'].filter(Boolean) as SubscriptionPlanId[],
-    trafficStatus: effectiveStatus(trafficSubscription), crmAiStatus: effectiveStatus(crmSubscription),
+    currentPlans: activePlans,
+    plan: software.plan,
+    planStatus: software.status,
+    trialEndsAt: software.trialEndsAt,
+    planEndsAt: software.subscription?.currentPeriodEndsAt,
+    features: enforced ? (software.plan ? PLAN_FEATURES[software.plan] : []) : (aiActive ? PLAN_FEATURES.crm_ai : PLAN_FEATURES.crm),
+    enforced,
+    trafficStatus: effectiveStatus(trafficSubscription),
     isAdmin: user.role === 'admin', periodStart: period.start, periodEnd: period.end, agents,
+  };
+}
+
+/** Recursos liberados para o dono do estabelecimento (rotas públicas do cardápio). */
+export async function businessFeatures(businessId: string): Promise<PlanFeature[]> {
+  if (!plansEnforced()) return PLAN_FEATURES.crm_ai;
+  const [business] = await readCollectionBy<Business>('businesses', 'id', businessId);
+  const [owner] = business ? await readCollectionBy<User>('users', 'id', business.userId) : [];
+  if (!owner) return [];
+  const software = softwarePlan(await readCollectionBy<Subscription>('subscriptions', 'userId', owner.id), owner);
+  return software.plan ? PLAN_FEATURES[software.plan] : [];
+}
+
+export const FEATURE_MESSAGES: Record<PlanFeature, string> = {
+  operations: 'Sua assinatura está inativa. Escolha um plano para voltar a receber pedidos; seus dados continuam guardados.',
+  crm: 'Este recurso faz parte do plano CRM.',
+  ai: 'Este recurso faz parte do plano CRM AI.',
+};
+
+/** Middleware: só segue se o plano da conta libera o recurso (responde 402 se não). */
+export function requireFeature(feature: PlanFeature) {
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const [user] = await readCollectionBy<User>('users', 'id', req.userId!);
+      if (!user) return res.status(401).json({ message: 'Sessão inválida.' });
+      const summary = await getAccessSummary(user);
+      if (summary.features.includes(feature)) return next();
+      res.status(402).json({ message: FEATURE_MESSAGES[feature], code: 'plan_required', feature, plan: FEATURE_PLAN[feature] });
+    } catch (error) { next(error); }
   };
 }
 
@@ -88,7 +151,3 @@ export async function consumeAgentUsage(userId: string, agentId: AgentId) {
   });
 }
 
-export const planDetails = [
-  { id: 'traffic_management', name: 'Gestão de tráfego pago', price: 1500, interval: 'mês', includes: ['Diagnóstico do Delivery básico', 'Bia básica', 'Leo básico'], note: 'A verba de anúncios não está incluída.' },
-  { id: 'crm_ai', name: 'CRM AI PRO', price: 99.99, interval: 'mês', includes: ['Diagnóstico aprofundado', 'Todos os 7 agentes de IA', 'Limites configuráveis por IA'], note: 'Contratação opcional e independente.' },
-];

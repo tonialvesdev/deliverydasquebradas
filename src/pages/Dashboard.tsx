@@ -23,6 +23,8 @@ import { AccountSettings } from './dashboard/AccountSettings';
 import { AgentChat } from './dashboard/AgentChat';
 import { SECTIONS } from './dashboard/agents';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
+import { PlanBanner } from './dashboard/PlanBanner';
+import { describePlan } from '../config/planos';
 import { EditForm } from './dashboard/EditForm';
 import { money, percentChange } from './dashboard/format';
 import { StorefrontPreviewDialog } from './dashboard/StorefrontPreviewDialog';
@@ -315,7 +317,7 @@ export function Dashboard() {
 
   const { business, diagnostic, access } = data;
   const initials = data.user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-  const plansLabel = access.currentPlans.length === 0 ? 'Plano gratuito' : access.currentPlans.map((plan) => plan === 'crm_ai' ? 'CRM AI PRO' : 'Gestão de tráfego').join(' + ');
+  const planSituation = describePlan(access);
   const metrics: [string, string, number | null][] = [
     ['Faturamento', salesPeriod ? money(salesPeriod.current.revenue) : money(business.monthlyRevenue), salesPeriod ? percentChange(salesPeriod.current.revenue, salesPeriod.previous.revenue) : null],
     ['Pedidos', salesPeriod ? String(salesPeriod.current.orders) : `${business.monthlyOrders}/mês`, salesPeriod ? percentChange(salesPeriod.current.orders, salesPeriod.previous.orders) : null],
@@ -367,6 +369,7 @@ export function Dashboard() {
         />
       )}
       <main className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''}`}>
+        <PlanBanner access={access} />
         {accountView ? (
           <AccountSettings data={data} initials={initials} onBack={() => setAccountView(false)} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
         ) : whatsappView ? (
@@ -378,7 +381,7 @@ export function Dashboard() {
         ) : printerView ? (
           <PrinterPanel businessId={business.id} businessName={business.name} phone={business.whatsapp} />
         ) : operationsModule ? (
-          <OperationsModulePanel module={operationsModule} business={business} onBack={() => { setOperationsModule(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
+          <OperationsModulePanel module={operationsModule} business={business} access={access} onBack={() => { setOperationsModule(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
         ) : selectedAgent ? (
           <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={() => { setSelectedAgentId(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
         ) : (
@@ -414,7 +417,7 @@ export function Dashboard() {
         </header>
         {notice && <p className="notice" role="status">{notice}</p>}
         {error && <p className="error" role="alert">{error}</p>}
-        <section className="access-overview card"><div><p className="eyebrow">SEU PLANO</p><h2>{plansLabel}</h2><span>Tráfego: {access.trafficStatus === 'active' ? 'ativo' : access.trafficStatus === 'none' ? 'não contratado' : access.trafficStatus} · CRM AI PRO: {access.crmAiStatus === 'active' ? 'ativo' : access.crmAiStatus === 'none' ? 'não contratado' : access.crmAiStatus}</span></div><Link className="button secondary" to="/planos">Ver planos e acessos</Link></section>
+        <section className="access-overview card"><div><p className="eyebrow">SEU PLANO</p><h2>{planSituation.title}</h2><span>{planSituation.detail}</span></div><Link className="button secondary" to="/planos">Ver planos</Link></section>
         {editing && <EditForm business={business} issues={diagnostic.issues} saving={saving} onCancel={toggleEditing} onSubmit={save} />}
         <CoherenceWarnings issues={diagnostic.issues} />
         <OrdersImport onImport={importOrders} />

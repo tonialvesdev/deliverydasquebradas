@@ -25197,6 +25197,55 @@ async function runDiagnostic(business) {
   return diagnostic;
 }
 
+// src/config/planos.ts
+var SOFTWARE_PLANS = ["essential", "crm", "crm_ai"];
+var PLAN_FEATURES = {
+  essential: ["operations"],
+  crm: ["operations", "crm"],
+  crm_ai: ["operations", "crm", "ai"]
+};
+var TRIAL_DAYS = 14;
+var TRIAL_PLAN = "crm";
+var PLAN_NAMES = {
+  essential: "Essencial",
+  crm: "CRM",
+  crm_ai: "CRM AI",
+  traffic_management: "Gest\xE3o de tr\xE1fego pago"
+};
+var FEATURE_PLAN = { operations: "essential", crm: "crm", ai: "crm_ai" };
+var PLAN_CATALOG = [
+  {
+    id: "essential",
+    name: PLAN_NAMES.essential,
+    price: 99.9,
+    tagline: "Para receber e entregar pedidos sem complica\xE7\xE3o.",
+    highlights: ["Card\xE1pio digital com taxa de entrega autom\xE1tica", "PDV, pedidos de sal\xE3o e cozinha (KDS)", "Impress\xE3o direta da comanda", "Entregadores, cupons e avalia\xE7\xF5es", "Relat\xF3rios de vendas e backup"]
+  },
+  {
+    id: "crm",
+    name: PLAN_NAMES.crm,
+    price: 169.9,
+    recommended: true,
+    tagline: "Para fazer o cliente voltar a pedir.",
+    highlights: ["Tudo do Essencial", "Base de clientes com hist\xF3rico, etiquetas e anota\xE7\xF5es", "Funil de relacionamento e funil de vendas", "Recuperador de vendas", "Cashback (programa de fidelidade)"]
+  },
+  {
+    id: "crm_ai",
+    name: PLAN_NAMES.crm_ai,
+    price: 299.9,
+    tagline: "Para ter uma equipe de IA trabalhando com voc\xEA.",
+    highlights: ["Tudo do CRM", "Os 7 agentes de IA: marketing, vendas, fideliza\xE7\xE3o, tr\xE1fego, criativos, gest\xE3o e financeiro", "Diagn\xF3stico aprofundado do delivery", "Atendente de IA no WhatsApp (em breve)"]
+  }
+];
+var TRAFFIC_PLAN = {
+  id: "traffic_management",
+  name: PLAN_NAMES.traffic_management,
+  price: 1500,
+  tagline: "Nossa equipe cuida dos seus an\xFAncios no Instagram e no Facebook.",
+  highlights: ["Cria\xE7\xE3o e gest\xE3o das campanhas na Meta", "Criativos (artes e v\xEDdeos curtos) para os an\xFAncios", "Acompanhamento dos pedidos e contatos que vieram dos an\xFAncios", "Relat\xF3rio mensal com reuni\xE3o de resultados"],
+  note: "A verba dos an\xFAncios \xE9 paga direto \xE0 Meta e n\xE3o est\xE1 inclu\xEDda. Precisa de um plano do sistema ativo (a partir do Essencial) para medir os resultados. Quer que o cliente volte depois do primeiro pedido? Some o plano CRM ou CRM AI."
+};
+
 // server/services/access.ts
 var AGENTS = [
   { id: "delivery_diagnostic", name: "Diagn\xF3stico do Delivery", description: "An\xE1lise do momento e oportunidades de melhoria.", traffic: true, crm: true, free: true },
@@ -25233,19 +25282,34 @@ var currentPeriod = (date = /* @__PURE__ */ new Date()) => {
   const end = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
   return { start: start.toISOString(), end: end.toISOString() };
 };
+var plansEnforced = () => /^(1|true|sim)$/i.test(process.env.COBRAR_PLANOS ?? "");
+var DAY = 864e5;
+function softwarePlan(subscriptions, user, now2 = Date.now()) {
+  if (user.role === "admin") return { plan: "crm_ai", status: "active", subscription: void 0 };
+  for (const id of [...SOFTWARE_PLANS].reverse()) {
+    const subscription = latestPlan(subscriptions, id);
+    if (activeStatus(subscription)) return { plan: id, status: "active", subscription };
+  }
+  const trialEndsAt = Date.parse(user.createdAt) + TRIAL_DAYS * DAY;
+  if (now2 < trialEndsAt) return { plan: TRIAL_PLAN, status: "trial", trialEndsAt: new Date(trialEndsAt).toISOString(), subscription: void 0 };
+  const last = subscriptions.filter((item) => SOFTWARE_PLANS.includes(item.planId)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  return { plan: null, status: effectiveStatus(last), subscription: void 0 };
+}
 async function getAccessSummary(user) {
   const subscriptions = await readCollectionBy("subscriptions", "userId", user.id);
   const trafficSubscription = latestPlan(subscriptions, "traffic_management");
-  const crmSubscription = latestPlan(subscriptions, "crm_ai");
-  const trafficActive = activeStatus(trafficSubscription);
-  const crmActive = activeStatus(crmSubscription);
+  const software = softwarePlan(subscriptions, user);
+  const enforced = plansEnforced();
+  const aiActive = software.status === "active" && software.plan === "crm_ai";
+  const aiSubscription = latestPlan(subscriptions, "crm_ai");
   const period = currentPeriod();
   const usage = (await readCollectionBy("agent-usage", "userId", user.id)).filter((item) => item.periodStart === period.start);
   const agents = AGENTS.map((agent) => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
-    const limit = crmActive && agent.crm ? crmSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id] : null;
-    const access = crmActive && agent.crm ? "advanced" : trafficActive && agent.traffic ? "basic" : agent.free ? "free" : agent.future ? "future" : "free";
-    const available = access === "free" ? Boolean(agent.free) : access === "basic" || access === "advanced";
+    const advanced = aiActive && agent.crm;
+    const limit = advanced ? aiSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id] : null;
+    const access = advanced ? "advanced" : agent.free ? "free" : agent.future ? "future" : "free";
+    const available = access === "free" ? Boolean(agent.free) : access === "advanced";
     return {
       id: agent.id,
       name: agent.name,
@@ -25255,17 +25319,49 @@ async function getAccessSummary(user) {
       limit,
       used: limit === null ? 0 : used,
       remaining: limit === null ? null : Math.max(limit - used),
-      upgradeMessage: available ? void 0 : agent.future ? "Dispon\xEDvel em planos futuros." : "Dispon\xEDvel com o CRM AI PRO."
+      upgradeMessage: available ? void 0 : agent.future ? "Dispon\xEDvel em planos futuros." : "Dispon\xEDvel no plano CRM AI."
     };
   });
+  const activePlans = [...SOFTWARE_PLANS, "traffic_management"].filter((id) => activeStatus(latestPlan(subscriptions, id)));
   return {
-    currentPlans: [trafficActive && "traffic_management", crmActive && "crm_ai"].filter(Boolean),
+    currentPlans: activePlans,
+    plan: software.plan,
+    planStatus: software.status,
+    trialEndsAt: software.trialEndsAt,
+    planEndsAt: software.subscription?.currentPeriodEndsAt,
+    features: enforced ? software.plan ? PLAN_FEATURES[software.plan] : [] : aiActive ? PLAN_FEATURES.crm_ai : PLAN_FEATURES.crm,
+    enforced,
     trafficStatus: effectiveStatus(trafficSubscription),
-    crmAiStatus: effectiveStatus(crmSubscription),
     isAdmin: user.role === "admin",
     periodStart: period.start,
     periodEnd: period.end,
     agents
+  };
+}
+async function businessFeatures(businessId) {
+  if (!plansEnforced()) return PLAN_FEATURES.crm_ai;
+  const [business] = await readCollectionBy("businesses", "id", businessId);
+  const [owner] = business ? await readCollectionBy("users", "id", business.userId) : [];
+  if (!owner) return [];
+  const software = softwarePlan(await readCollectionBy("subscriptions", "userId", owner.id), owner);
+  return software.plan ? PLAN_FEATURES[software.plan] : [];
+}
+var FEATURE_MESSAGES = {
+  operations: "Sua assinatura est\xE1 inativa. Escolha um plano para voltar a receber pedidos; seus dados continuam guardados.",
+  crm: "Este recurso faz parte do plano CRM.",
+  ai: "Este recurso faz parte do plano CRM AI."
+};
+function requireFeature(feature) {
+  return async (req, res, next) => {
+    try {
+      const [user] = await readCollectionBy("users", "id", req.userId);
+      if (!user) return res.status(401).json({ message: "Sess\xE3o inv\xE1lida." });
+      const summary = await getAccessSummary(user);
+      if (summary.features.includes(feature)) return next();
+      res.status(402).json({ message: FEATURE_MESSAGES[feature], code: "plan_required", feature, plan: FEATURE_PLAN[feature] });
+    } catch (error) {
+      next(error);
+    }
   };
 }
 async function authorizeAgent(user, agentId) {
@@ -25286,10 +25382,6 @@ async function consumeAgentUsage(userId, agentId) {
     return { items: next, result: void 0 };
   });
 }
-var planDetails = [
-  { id: "traffic_management", name: "Gest\xE3o de tr\xE1fego pago", price: 1500, interval: "m\xEAs", includes: ["Diagn\xF3stico do Delivery b\xE1sico", "Bia b\xE1sica", "Leo b\xE1sico"], note: "A verba de an\xFAncios n\xE3o est\xE1 inclu\xEDda." },
-  { id: "crm_ai", name: "CRM AI PRO", price: 99.99, interval: "m\xEAs", includes: ["Diagn\xF3stico aprofundado", "Todos os 7 agentes de IA", "Limites configur\xE1veis por IA"], note: "Contrata\xE7\xE3o opcional e independente." }
-];
 
 // server/routes/dashboard.ts
 var router2 = (0, import_express2.Router)();
@@ -25630,24 +25722,31 @@ var import_express5 = __toESM(require_express2(), 1);
 var import_node_crypto8 = require("node:crypto");
 var router5 = (0, import_express5.Router)();
 var statuses = ["pending", "active", "past_due", "cancelled", "expired"];
-var planIds = ["traffic_management", "crm_ai"];
+var planIds = [...SOFTWARE_PLANS, "traffic_management"];
 async function currentUser(userId) {
   return (await readCollection("users")).find((item) => item.id === userId);
 }
 router5.get("/", requireAuth, wrap(async (req, res) => {
   const user = await currentUser(req.userId);
   if (!user) return res.status(404).json({ message: "Usu\xE1rio n\xE3o encontrado." });
-  res.json({ plans: planDetails, access: await getAccessSummary(user) });
+  res.json({ access: await getAccessSummary(user) });
 }));
-router5.post("/interest", requireAuth, wrap(async (_req, res) => {
-  res.status(202).json({ message: "Recebemos seu interesse no CRM AI. A contrata\xE7\xE3o ser\xE1 confirmada ap\xF3s a integra\xE7\xE3o de pagamentos." });
+router5.post("/interest", requireAuth, wrap(async (req, res) => {
+  const planId = req.body?.planId;
+  if (!planIds.includes(planId)) return res.status(400).json({ message: "Plano inv\xE1lido." });
+  await mutateCollection("plan-interests", (items) => ({
+    items: [...items.filter((item) => item.userId !== req.userId || item.planId !== planId), { id: (0, import_node_crypto8.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }],
+    result: void 0
+  }));
+  res.status(202).json({ message: "Pedido recebido! Nossa equipe vai falar com voc\xEA para combinar o pagamento e ativar o plano." });
 }));
 router5.get("/admin/users", requireAuth, wrap(async (req, res) => {
   const admin = await currentUser(req.userId);
   if (admin?.role !== "admin") return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
   const users = await readCollection("users");
   const subscriptions = await readCollection("subscriptions");
-  res.json({ users: users.map(({ password, ...user }) => ({ ...user, subscriptions: subscriptions.filter((item) => item.userId === user.id) })) });
+  const interests = await readCollection("plan-interests");
+  res.json({ users: users.map(({ password, ...user }) => ({ ...user, subscriptions: subscriptions.filter((item) => item.userId === user.id), interests: interests.filter((item) => item.userId === user.id) })) });
 }));
 router5.put("/admin/users/:userId/subscriptions/:planId", requireAuth, wrap(async (req, res) => {
   const admin = await currentUser(req.userId);
@@ -25670,6 +25769,13 @@ router5.put("/admin/users/:userId/subscriptions/:planId", requireAuth, wrap(asyn
     next[index] = { ...next[index], ...base, limits: limits ?? next[index].limits, cancelledAt: status === "cancelled" ? now2 : next[index].cancelledAt };
     return { items: next, result: next[index] };
   });
+  if (status === "active" && SOFTWARE_PLANS.includes(planId)) {
+    await mutateCollection("subscriptions", (items) => {
+      const others = items.some((item) => item.userId === userId && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId) && item.status === "active");
+      return others ? { items: items.map((item) => item.userId === userId && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId) && item.status === "active" ? { ...item, status: "cancelled", cancelledAt: now2, updatedAt: now2 } : item), result: void 0 } : null;
+    });
+  }
+  await mutateCollection("plan-interests", (items) => items.some((item) => item.userId === userId && item.planId === planId) ? { items: items.filter((item) => item.userId !== userId || item.planId !== planId), result: void 0 } : null);
   if (planId === "traffic_management") {
     await mutateCollection("users", (items) => ({
       items: items.map((user) => user.id !== userId || user.role === "admin" ? user : { ...user, role: status === "active" ? "traffic_client" : "user" }),
@@ -26328,16 +26434,16 @@ function couponProblem(coupon, context) {
 // src/utils/crm.ts
 var AT_RISK_AFTER_DAYS = 30;
 var INACTIVE_AFTER_DAYS = 60;
-var DAY = 864e5;
+var DAY2 = 864e5;
 function lifecycleStage(orderDates, now2 = /* @__PURE__ */ new Date()) {
   const times = orderDates.map((value) => Date.parse(value)).filter(Number.isFinite).sort((a, b) => a - b);
   if (!times.length) return { stage: "inactive", daysSinceLast: Infinity };
   const last = times[times.length - 1];
-  const daysSinceLast = Math.max(0, Math.floor((now2.getTime() - last) / DAY));
+  const daysSinceLast = Math.max(0, Math.floor((now2.getTime() - last) / DAY2));
   if (daysSinceLast > INACTIVE_AFTER_DAYS) return { stage: "inactive", daysSinceLast };
   if (daysSinceLast > AT_RISK_AFTER_DAYS) return { stage: "at_risk", daysSinceLast };
   if (times.length === 1) return { stage: "first", daysSinceLast };
-  const gapBeforeLast = (last - times[times.length - 2]) / DAY;
+  const gapBeforeLast = (last - times[times.length - 2]) / DAY2;
   return { stage: gapBeforeLast > INACTIVE_AFTER_DAYS ? "recovered" : "recurring", daysSinceLast };
 }
 var phoneDigits = (phone) => phone.replace(/\D/g, "");
@@ -26380,7 +26486,7 @@ function cleanTags(value) {
 // src/utils/cashback.ts
 var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
 var cents2 = (value) => Math.round(value * 100) / 100;
-var DAY2 = 864e5;
+var DAY3 = 864e5;
 function cashbackConfig(settings) {
   return {
     enabled: Boolean(settings?.cashbackEnabled),
@@ -26397,7 +26503,7 @@ function cashbackEarning(order, config, now2 = /* @__PURE__ */ new Date()) {
   if (base <= 0 || base < config.minimumOrder) return null;
   const amount2 = cents2(base * config.percent / 100);
   if (amount2 < 0.01) return null;
-  return { amount: amount2, earnedAt: now2.toISOString(), expiresAt: new Date(now2.getTime() + config.validityDays * DAY2).toISOString() };
+  return { amount: amount2, earnedAt: now2.toISOString(), expiresAt: new Date(now2.getTime() + config.validityDays * DAY3).toISOString() };
 }
 function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
   const events = [];
@@ -26596,11 +26702,14 @@ async function settingsFor(business, persist = false) {
 }
 async function resolvePublicStore(slug) {
   const businesses = await readCollection("businesses");
-  const settings = await readCollection("storefront-settings");
-  const saved = settings.find((item) => item.slug === slug);
+  const allSettings = await readCollection("storefront-settings");
+  const saved = allSettings.find((item) => item.slug === slug);
   const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
   if (!business) return null;
-  return { business, settings: saved ?? defaultSettings(business) };
+  const features = await businessFeatures(business.id);
+  const base = saved ?? defaultSettings(business);
+  const settings = { ...base, acceptingOrders: base.acceptingOrders && features.includes("operations"), cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes("crm") };
+  return { business, settings, features };
 }
 function validPoint(value) {
   return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number" && Number.isFinite(part));
@@ -26896,6 +27005,7 @@ router12.post("/public/:slug/checkouts", wrap(async (req, res) => {
   const customerName = text3(req.body?.customerName, 80);
   const customerPhone = text3(req.body?.customerPhone, 24);
   if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: "Checkout incompleto." });
+  if (!resolved.features.includes("crm")) return res.status(204).end();
   const catalog = await readCollectionBy("menu-products", "businessId", resolved.business.id);
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
   const items = requested.flatMap((requestedItem) => {
@@ -27057,7 +27167,7 @@ async function businessCatalog(businessId) {
   const products = await readCollectionBy("menu-products", "businessId", businessId);
   return products;
 }
-router12.post("/orders", wrap(async (req, res) => {
+router12.post("/orders", requireFeature("operations"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const source = req.body?.source === "whatsapp" ? "whatsapp" : "pdv";
@@ -27117,7 +27227,8 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   const status = req.body?.status;
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!orderStatuses.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o do pedido inv\xE1lida." });
-  const cashback = cashbackConfig(await settingsFor(business));
+  const features = await businessFeatures(business.id);
+  const cashback = cashbackConfig(features.includes("crm") ? await settingsFor(business) : null);
   const updated = await mutateCollection("storefront-orders", (orders) => {
     const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;
@@ -27534,7 +27645,7 @@ function courierReport(orders, couriers, from, to) {
 // server/routes/couriers.ts
 var router16 = (0, import_express16.Router)();
 router16.use(requireAuth);
-var DAY3 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY4 = /^\d{4}-\d{2}-\d{2}$/;
 router16.get("/", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -27546,7 +27657,7 @@ router16.get("/report", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const from = String(req.query.from ?? "");
   const to = String(req.query.to ?? "");
-  if (!DAY3.test(from) || !DAY3.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
+  if (!DAY4.test(from) || !DAY4.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
   const start = /* @__PURE__ */ new Date(`${from}T00:00:00`);
   const end = /* @__PURE__ */ new Date(`${to}T00:00:00`);
   end.setDate(end.getDate() + 1);
@@ -27686,7 +27797,7 @@ function whatsappSuggestions(messages, customers, leads, now2 = /* @__PURE__ */ 
 
 // server/routes/crm.ts
 var router17 = (0, import_express17.Router)();
-router17.use(requireAuth);
+router17.use(requireAuth, requireFeature("crm"));
 var STATUSES = ["new", "contacted", "qualified", "won", "lost"];
 var text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 async function businessFor(req) {
@@ -27821,7 +27932,7 @@ var import_express18 = __toESM(require_express2(), 1);
 
 // server/services/retention.ts
 var ABANDONED_AFTER_MS = 20 * 6e4;
-var DAY4 = 864e5;
+var DAY5 = 864e5;
 function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
   const valid = orders.filter((order) => order.status !== "cancelled");
   const carts = [];
@@ -27868,7 +27979,7 @@ function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
     customers.push({ name: latest.customerName, phone: latest.customerPhone, balance, nextExpiry });
   }
   customers.sort((a, b) => b.balance - a.balance);
-  const since = now2.getTime() - 30 * DAY4;
+  const since = now2.getTime() - 30 * DAY5;
   const earned = orders.filter((order) => order.status === "finished" && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? "") >= since).reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
   const used = orders.filter((order) => order.status !== "cancelled" && order.cashbackUsed && Date.parse(order.createdAt) >= since).reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
   const cents5 = (value) => Math.round(value * 100) / 100;
@@ -27880,7 +27991,7 @@ function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
 
 // server/routes/retention.ts
 var router18 = (0, import_express18.Router)();
-router18.use(requireAuth);
+router18.use(requireAuth, requireFeature("crm"));
 var STATUSES2 = ["open", "contacted", "dismissed"];
 router18.get("/recovery", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);

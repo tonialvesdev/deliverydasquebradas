@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
-import type { Business, StorefrontSettings } from '../types';
+import { Link } from 'react-router-dom';
+import type { AccessSummary, Business, StorefrontSettings } from '../types';
+import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
 import { loadMenuCatalog, saveMenuCatalog, type MenuCatalogProduct } from '../services/menuCatalog';
 import { api } from '../services/api/client';
 import { squareImage } from '../utils/image';
@@ -301,7 +303,39 @@ const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; de
   }
 };
 
-export function OperationsModulePanel({ module, business, onBack }: { module: OperationsModule; business: Business; onBack: () => void }) {
+/** Módulos do plano CRM, com o que cada um faz (para quem ainda não tem o plano). */
+const CRM_MODULES: Partial<Record<OperationsModule, { title: string; description: string; benefits: string[] }>> = {
+  'crm-customers': { title: 'Clientes', description: 'Todos os seus clientes num lugar, com histórico de pedidos, etiquetas e anotações.', benefits: ['Ficha de cada cliente com o que ele pede e quanto gasta', 'Etiquetas (VIP, sem cebola…) e anotações da equipe', 'Busca e filtros por etapa'] },
+  'crm-relationship': { title: 'Relacionamento', description: 'Saiba quem está pedindo sempre, quem sumiu e quem precisa de um empurrão.', benefits: ['Clientes separados sozinhos: primeiro pedido, recorrentes, em risco e inativos', 'Mensagem pronta no WhatsApp para cada etapa', 'Quem volta a pedir aparece como recuperado'] },
+  'crm-funnel': { title: 'Funil de vendas', description: 'Os contatos que ainda não pediram, do anúncio até o primeiro pedido.', benefits: ['Leads dos formulários da Meta e das conversas do WhatsApp', 'Etapas de contato e negociação', 'O lead que faz pedido vai sozinho para "Ganhou"'] },
+  recovery: { title: 'Recuperador de vendas', description: 'Clientes que começaram o pedido no cardápio digital e não finalizaram.', benefits: ['Lista dos checkouts abandonados há mais de 20 minutos', 'Mensagem pronta no WhatsApp, com cupom se você quiser', 'Mostra quanto foi recuperado'] },
+  cashback: { title: 'Cashback', description: 'Parte do valor volta como crédito para o cliente usar no próximo pedido.', benefits: ['Você escolhe o percentual, o pedido mínimo e a validade', 'O cliente vê o saldo no cardápio digital', 'Clientes com saldo e quanto foi usado no mês'] },
+};
+
+function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack: () => void }) {
+  const content = CRM_MODULES[module]!;
+  const crm = PLAN_CATALOG.find((plan) => plan.id === 'crm')!;
+  return (
+    <section className="operations-module operations-coming-soon plan-locked" style={{ '--module-accent': '#3273ff' } as CSSProperties}>
+      <header className="operations-module-header">
+        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <p>Plano CRM</p>
+        <h1>{content.title} <em className="coming-soon-tag is-plan">Plano CRM</em></h1>
+        <span>{content.description}</span>
+      </header>
+      <div className="coming-soon-card">
+        <h2>O que você ganha</h2>
+        <ul>{content.benefits.map((item) => <li key={item}>{item}</li>)}</ul>
+        <p>Faz parte do plano <b>CRM</b> ({formatPlanPrice(crm.price)}/mês), junto com clientes, funis, recuperador de vendas e cashback.</p>
+        <Link className="plan-locked-cta" to="/planos">Conhecer o plano CRM</Link>
+      </div>
+    </section>
+  );
+}
+
+export function OperationsModulePanel({ module, business, access, onBack }: { module: OperationsModule; business: Business; access: AccessSummary; onBack: () => void }) {
+  if (CRM_MODULES[module] && !access.features.includes('crm')) return <PlanLockedPanel module={module} onBack={onBack} />;
+
   if (module === 'menu') {
     return <MenuManager business={business} onBack={onBack} />;
   }

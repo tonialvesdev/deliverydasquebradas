@@ -3,13 +3,14 @@ import type { AbandonedCheckout, StorefrontOrder, StorefrontSettings } from '../
 import { cashbackConfig } from '../../src/utils/cashback';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
+import { requireFeature } from '../services/access';
 import { currentBusiness } from '../services/currentBusiness';
 import { cashbackSummary, recoverySummary } from '../services/retention';
 import { wrap } from '../utils/asyncHandler';
 
 /** Recuperador de vendas e cashback (painel da loja). */
 const router = Router();
-router.use(requireAuth);
+router.use(requireAuth, requireFeature('crm'));
 
 const STATUSES: AbandonedCheckout['status'][] = ['open', 'contacted', 'dismissed'];
 

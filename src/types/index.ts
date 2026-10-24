@@ -1,7 +1,8 @@
 export type ScoreCategory = 'marketing' | 'ticket' | 'sales' | 'loyalty' | 'traffic' | 'offer';
 export type ScoreCategories = Record<ScoreCategory, number>;
 export type UserRole = 'user' | 'traffic_client' | 'admin';
-export type SubscriptionPlanId = 'traffic_management' | 'crm_ai';
+/** Planos do sistema (essential, crm, crm_ai) e o serviço de tráfego pago. Ver src/config/planos.ts. */
+export type SubscriptionPlanId = 'essential' | 'crm' | 'crm_ai' | 'traffic_management';
 export type SubscriptionStatus = 'pending' | 'active' | 'past_due' | 'cancelled' | 'expired';
 export type AgentId = 'delivery_diagnostic' | 'leo' | 'bia' | 'nina' | 'max' | 'lia' | 'dante' | 'bruno';
 
@@ -32,9 +33,19 @@ export interface AgentAccess {
   upgradeMessage?: string;
 }
 export interface AccessSummary {
+  /** Assinaturas ativas agora (sem contar o teste grátis). */
   currentPlans: SubscriptionPlanId[];
+  /** Plano do sistema em uso (o do teste grátis, se for o caso); null quando não há nenhum. */
+  plan: 'essential' | 'crm' | 'crm_ai' | null;
+  planStatus: SubscriptionStatus | 'none' | 'trial';
+  trialEndsAt?: string;
+  /** Data até quando o plano atual está pago. */
+  planEndsAt?: string;
+  /** Recursos liberados para esta conta. */
+  features: ('operations' | 'crm' | 'ai')[];
+  /** false quando esta instalação não cobra planos (tudo liberado, como no app local). */
+  enforced: boolean;
   trafficStatus: SubscriptionStatus | 'none';
-  crmAiStatus: SubscriptionStatus | 'none';
   isAdmin: boolean;
   periodStart: string;
   periodEnd: string;

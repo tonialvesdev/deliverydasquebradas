@@ -54,3 +54,7 @@
 .auth-single .auth-side{align-items:center}
 .auth-single .auth-home{align-self:flex-start}
 .auth-single .auth-box{margin:auto 0}
+.admin-interest{margin:0;padding:9px 12px;border-radius:10px;background:#eef3ff;color:#2457c5;font-size:13px;font-weight:700}
+.admin-plan-fields{display:flex;flex-wrap:wrap;gap:8px 14px}
+.admin-plan select{height:36px;padding:6px 9px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.admin-plan.is-trial{border-left-color:#3273ff}

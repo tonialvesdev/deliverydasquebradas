@@ -8,6 +8,7 @@ import { mutateCollection, readCollection, readCollectionBy } from '../database/
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
 import { currentBusiness } from '../services/currentBusiness';
+import { businessFeatures, requireFeature } from '../services/access';
 import { geocodeAddress } from '../services/geocoding';
 import { couponUsage } from '../services/couponUsage';
 import { parseReview, summarizeReviews } from '../services/satisfaction';
@@ -61,11 +62,15 @@ async function settingsFor(business: Business, persist = false) {
 
 async function resolvePublicStore(slug: string) {
   const businesses = await readCollection<Business>('businesses');
-  const settings = await readCollection<StorefrontSettings>('storefront-settings');
-  const saved = settings.find((item) => item.slug === slug);
+  const allSettings = await readCollection<StorefrontSettings>('storefront-settings');
+  const saved = allSettings.find((item) => item.slug === slug);
   const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
   if (!business) return null;
-  return { business, settings: saved ?? defaultSettings(business) };
+  // O plano do dono decide: sem plano ativo a loja não recebe pedidos; sem CRM, não há cashback.
+  const features = await businessFeatures(business.id);
+  const base = saved ?? defaultSettings(business);
+  const settings: StorefrontSettings = { ...base, acceptingOrders: base.acceptingOrders && features.includes('operations'), cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm') };
+  return { business, settings, features };
 }
 
 function validPoint(value: unknown): value is [number, number] {
@@ -388,6 +393,8 @@ router.post('/public/:slug/checkouts', wrap(async (req, res) => {
   const customerName = text(req.body?.customerName, 80);
   const customerPhone = text(req.body?.customerPhone, 24);
   if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: 'Checkout incompleto.' });
+  // O recuperador de vendas é do plano CRM: sem ele, nada é guardado.
+  if (!resolved.features.includes('crm')) return res.status(204).end();
   const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown }[] : [];
   const items = requested.flatMap((requestedItem) => {
@@ -546,7 +553,7 @@ async function businessCatalog(businessId: string) {
 }
 
 /** Pedido lançado no PDV ou importado do WhatsApp. */
-router.post('/orders', wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/orders', requireFeature('operations'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const source: OrderSource = req.body?.source === 'whatsapp' ? 'whatsapp' : 'pdv';
@@ -604,7 +611,8 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
   const status = req.body?.status as StorefrontOrderStatus;
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   if (!orderStatuses.includes(status)) return res.status(400).json({ message: 'Situação do pedido inválida.' });
-  const cashback = cashbackConfig(await settingsFor(business));
+  const features = await businessFeatures(business.id);
+  const cashback = cashbackConfig(features.includes('crm') ? await settingsFor(business) : null);
   const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
     const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;

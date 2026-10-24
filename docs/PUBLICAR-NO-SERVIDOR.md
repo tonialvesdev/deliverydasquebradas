@@ -22,6 +22,7 @@ Preencha o `.env`. Obrigatório para vender:
 | `PUBLIC_APP_URL` e `VITE_PUBLIC_APP_URL` | o endereço do sistema, ex.: `https://app.seudominio.com.br` |
 | `TRUST_PROXY` | `1` se houver Nginx, Cloudflare ou o proxy do provedor na frente |
 | `ADMIN_EMAILS` | o seu e-mail (cadastre-se no sistema com ele) |
+| `COBRAR_PLANOS` | `1` para cobrar os planos: contas novas testam o CRM por 14 dias e, sem plano ativo, param de receber pedidos novos |
 | `VITE_EMPRESA_*` e `VITE_SUPORTE_*` | razão social, CNPJ, cidade e contatos do suporte |
 
 Recomendado: `RESEND_API_KEY` e `EMAIL_FROM` para a recuperação de senha por e-mail.
@@ -55,6 +56,10 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    via `rclone`). Uma cópia que só existe no mesmo disco não protege contra a perda do servidor.
 4. Abra `/termos` e `/privacidade` e confira os dados da empresa.
 5. Teste "Esqueci minha senha" com uma conta sua.
+6. Planos: quando um cliente pagar, abra **/admin**, escolha o plano (Essencial, CRM
+   ou CRM AI) e ative até a data paga. Os pedidos de contratação feitos na tela de
+   planos aparecem no cartão do cliente. Preços e o que cada plano inclui ficam em
+   `src/config/planos.ts`.
 
 ## 5. Atualizar
 

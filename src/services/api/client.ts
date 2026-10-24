@@ -50,7 +50,7 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
 
 type AuthResponse = { user: User; business?: Business; token: string };
 
-export type AdminUser = Omit<User, 'password'> & { subscriptions: Subscription[] };
+export type AdminUser = Omit<User, 'password'> & { subscriptions: Subscription[]; interests: { planId: SubscriptionPlanId; createdAt: string }[] };
 
 export type CouponWithUses =Coupon & { uses: number };
 export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & { maxUses?: number | null; expiresOn?: string };
@@ -139,8 +139,8 @@ export const api = {
   adminPasswordLink: (userId: string) => request<{ link: string; expiresInMinutes: number }>(`/api/access/admin/users/${userId}/password-link`, { method: 'POST' }),
   dashboard: () => request<DashboardData>('/api/dashboard'),
   localNetwork: () => request<{ enabled: boolean; networks: { name: string; address: string; origin: string }[] }>('/api/runtime/local-network'),
-  access: () => request<{ plans: { id: SubscriptionPlanId; name: string; price: number; interval: string; includes: string[]; note: string }[]; access: AccessSummary }>('/api/access'),
-  registerCrmAiInterest: () => request<{ message: string }>('/api/access/interest', { method: 'POST' }),
+  access: () => request<{ access: AccessSummary }>('/api/access'),
+  requestPlan: (planId: SubscriptionPlanId) => request<{ message: string }>('/api/access/interest', { method: 'POST', body: JSON.stringify({ planId }) }),
   updateBusiness: (id: string, payload: Partial<Business>) =>
     request<{ business: Business; diagnostic: Diagnostic }>(`/api/businesses/${id}`, {
       method: 'PUT',

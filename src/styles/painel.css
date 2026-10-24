@@ -397,3 +397,15 @@
 .system-window{width:min(100%,1600px);background:#fff;overflow:hidden;display:flex;flex-direction:column;border-radius:var(--radius-lg);border-color:var(--line-soft);box-shadow:var(--shadow)}
 .account-chevron svg.icon{width:14px;height:14px}
 .operation-icon{background:transparent!important;color:inherit!important;width:19px;height:19px}
+.operation-tag.is-plan{background:#eef3ff!important;color:#2457c5!important}
+.operation-credit.is-ok{background:#1f7a45}
+.operation-credit.is-info{background:#2457c5}
+.operation-credit.is-warn{background:#b86b00}
+.operation-credit.is-danger{background:#b8252c}
+.plan-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:18px;padding:13px 18px;border:1px solid #f3dfae;border-left:5px solid #e8a317;border-radius:14px;background:#fffaf0}
+.plan-banner div{display:grid;gap:2px}
+.plan-banner strong{font-size:15px}
+.plan-banner span{color:#5d5a4d;font-size:13.5px}
+.plan-banner.is-danger{border-color:#f5c9cc;border-left-color:#d9363e;background:#fff5f5}
+.plan-banner.is-danger span{color:#6b3a3d}
+.plan-banner a{flex:none;padding:9px 15px;border-radius:10px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:800;text-decoration:none}

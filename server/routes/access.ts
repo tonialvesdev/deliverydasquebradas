@@ -3,13 +3,17 @@ import type { AgentId, Subscription, SubscriptionPlanId, SubscriptionStatus, Use
 import { randomUUID } from 'node:crypto';
 import { mutateCollection, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
-import { getAccessSummary, planDetails } from '../services/access';
+import { getAccessSummary } from '../services/access';
+import { SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { wrap } from '../utils/asyncHandler';
 import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
-const planIds: SubscriptionPlanId[] = ['traffic_management', 'crm_ai'];
+const planIds: SubscriptionPlanId[] = [...SOFTWARE_PLANS, 'traffic_management'];
+
+/** Pedido de contratação feito pela tela de planos (a cobrança ainda é manual). */
+export interface PlanInterest { id: string; userId: string; planId: SubscriptionPlanId; createdAt: string; }
 
 async function currentUser(userId: string) {
   return (await readCollection<User>('users')).find((item) => item.id === userId);
@@ -18,12 +22,18 @@ async function currentUser(userId: string) {
 router.get('/', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
   const user = await currentUser(req.userId!);
   if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
-  res.json({ plans: planDetails, access: await getAccessSummary(user) });
+  res.json({ access: await getAccessSummary(user) });
 }));
 
-router.post('/interest', requireAuth, wrap(async (_req, res) => {
-  // Integração de pagamento ainda não existe: não cria nem ativa assinatura.
-  res.status(202).json({ message: 'Recebemos seu interesse no CRM AI. A contratação será confirmada após a integração de pagamentos.' });
+router.post('/interest', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+  // Sem pagamento integrado: registra o pedido para o administrador ativar depois de receber.
+  const planId = req.body?.planId as SubscriptionPlanId;
+  if (!planIds.includes(planId)) return res.status(400).json({ message: 'Plano inválido.' });
+  await mutateCollection<PlanInterest, undefined>('plan-interests', (items) => ({
+    items: [...items.filter((item) => item.userId !== req.userId || item.planId !== planId), { id: randomUUID(), userId: req.userId!, planId, createdAt: new Date().toISOString() }],
+    result: undefined,
+  }));
+  res.status(202).json({ message: 'Pedido recebido! Nossa equipe vai falar com você para combinar o pagamento e ativar o plano.' });
 }));
 
 router.get('/admin/users', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
@@ -31,7 +41,8 @@ router.get('/admin/users', requireAuth, wrap(async (req: AuthenticatedRequest, r
   if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
   const users = await readCollection<User>('users');
   const subscriptions = await readCollection<Subscription>('subscriptions');
-  res.json({ users: users.map(({ password, ...user }) => ({ ...user, subscriptions: subscriptions.filter((item) => item.userId === user.id) })) });
+  const interests = await readCollection<PlanInterest>('plan-interests');
+  res.json({ users: users.map(({ password, ...user }) => ({ ...user, subscriptions: subscriptions.filter((item) => item.userId === user.id), interests: interests.filter((item) => item.userId === user.id) })) });
 }));
 
 router.put('/admin/users/:userId/subscriptions/:planId', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
@@ -54,6 +65,14 @@ router.put('/admin/users/:userId/subscriptions/:planId', requireAuth, wrap(async
     const next = [...items]; next[index] = { ...next[index], ...base, limits: limits ?? next[index].limits, cancelledAt: status === 'cancelled' ? now : next[index].cancelledAt };
     return { items: next, result: next[index] };
   });
+  // Os planos do sistema são um só por vez: ativar um encerra os outros.
+  if (status === 'active' && SOFTWARE_PLANS.includes(planId as SoftwarePlanId)) {
+    await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
+      const others = items.some((item) => item.userId === userId && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) && item.status === 'active');
+      return others ? { items: items.map((item) => item.userId === userId && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) && item.status === 'active' ? { ...item, status: 'cancelled' as const, cancelledAt: now, updatedAt: now } : item), result: undefined } : null;
+    });
+  }
+  await mutateCollection<PlanInterest, undefined>('plan-interests', (items) => items.some((item) => item.userId === userId && item.planId === planId) ? { items: items.filter((item) => item.userId !== userId || item.planId !== planId), result: undefined } : null);
   if (planId === 'traffic_management') {
     await mutateCollection<User, undefined>('users', (items) => ({
       items: items.map((user) => user.id !== userId || user.role === 'admin' ? user : { ...user, role: status === 'active' ? 'traffic_client' : 'user' }),

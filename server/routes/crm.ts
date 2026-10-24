@@ -5,13 +5,14 @@ import { cashbackBalance } from '../../src/utils/cashback';
 import { cleanTags, type LeadStatus, phoneDigits, phoneKey } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
+import { requireFeature } from '../services/access';
 import { crmCustomers, crmLeads, customerHistory, whatsappSuggestions } from '../services/crm';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
 
 /** CRM: clientes, relacionamento e funil de vendas (painel da loja). */
 const router = Router();
-router.use(requireAuth);
+router.use(requireAuth, requireFeature('crm'));
 
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';

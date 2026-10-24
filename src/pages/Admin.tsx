@@ -4,14 +4,16 @@ import { Logo } from '../components/ui';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
 import { localDay } from '../utils/coupons';
+import { PLAN_NAMES, SOFTWARE_PLANS, TRIAL_DAYS, type SoftwarePlanId } from '../config/planos';
 
-const PLANS: { id: SubscriptionPlanId; name: string }[] = [
-  { id: 'crm_ai', name: 'CRM AI PRO' },
-  { id: 'traffic_management', name: 'Gestão de tráfego' },
+/** Blocos de cada conta: o plano do sistema (um por vez) e o serviço de tráfego. */
+const SLOTS: { id: 'software' | 'traffic_management'; name: string }[] = [
+  { id: 'software', name: 'Plano do sistema' },
+  { id: 'traffic_management', name: PLAN_NAMES.traffic_management },
 ];
 
-const STATUS_LABEL: Record<SubscriptionStatus | 'none', string> = {
-  none: 'Não contratado', pending: 'Aguardando pagamento', active: 'Ativo', past_due: 'Pagamento atrasado', cancelled: 'Cancelado', expired: 'Vencido',
+const STATUS_LABEL: Record<SubscriptionStatus | 'none' | 'trial', string> = {
+  none: 'Não contratado', trial: 'Teste grátis', pending: 'Aguardando pagamento', active: 'Ativo', past_due: 'Pagamento atrasado', cancelled: 'Cancelado', expired: 'Vencido',
 };
 
 const formatDay = (iso?: string) => iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
@@ -22,6 +24,18 @@ function planStatus(subscriptions: Subscription[], planId: SubscriptionPlanId) {
   if (!latest) return { status: 'none' as const, latest };
   const expired = latest.status === 'active' && latest.currentPeriodEndsAt && new Date(latest.currentPeriodEndsAt).getTime() < Date.now();
   return { status: expired ? 'expired' as const : latest.status, latest };
+}
+
+/** Plano do sistema da conta: o ativo, senão o teste grátis, senão o último. */
+function softwareStatus(user: AdminUser) {
+  const software = user.subscriptions.filter((item) => SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId));
+  const active = SOFTWARE_PLANS.map((id) => ({ id, ...planStatus(software, id) })).find((item) => item.status === 'active');
+  if (active) return { planId: active.id as SoftwarePlanId | undefined, status: 'active' as SubscriptionStatus | 'none' | 'trial', latest: active.latest, trialEnds: undefined as number | undefined };
+  const latest = [...software].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const trialEnds = Date.parse(user.createdAt) + TRIAL_DAYS * 86_400_000;
+  if (Date.now() < trialEnds) return { planId: undefined, status: 'trial' as const, latest: undefined, trialEnds };
+  const last = latest ? planStatus(software, latest.planId) : { status: 'none' as const, latest: undefined };
+  return { planId: latest?.planId as SoftwarePlanId | undefined, status: last.status as SubscriptionStatus | 'none' | 'trial', latest: last.latest, trialEnds: undefined };
 }
 
 function in30Days() {
@@ -39,6 +53,7 @@ export function Admin() {
   const [busy, setBusy] = useState('');
   const [links, setLinks] = useState<Record<string, string>>({});
   const [until, setUntil] = useState<Record<string, string>>({});
+  const [chosen, setChosen] = useState<Record<string, SoftwarePlanId>>({});
 
   const load = () => api.adminUsers().then(({ users: list }) => setUsers(list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)))).catch((reason) => {
     if (reason instanceof ApiError && reason.status === 403) setForbidden('Esta área é só para administradores do sistema.');
@@ -52,8 +67,7 @@ export function Admin() {
     return (users ?? []).filter((user) => !term || `${user.name} ${user.email}`.toLocaleLowerCase('pt-BR').includes(term));
   }, [search, users]);
 
-  const setPlan = async (user: AdminUser, planId: SubscriptionPlanId, status: SubscriptionStatus) => {
-    const key = `${user.id}:${planId}`;
+  const setPlan = async (user: AdminUser, planId: SubscriptionPlanId, status: SubscriptionStatus, key = `${user.id}:${planId}`) => {
     const day = until[key] || in30Days();
     setBusy(key); setError('');
     try {
@@ -86,7 +100,7 @@ export function Admin() {
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente" />
           {users && <span>{visible.length} de {users.length} contas</span>}
         </div>
-        <p className="admin-hint">Cobrança manual: depois de receber o pagamento (Pix, boleto), ative o plano até a data paga. Ao vencer, o plano para sozinho.</p>
+        <p className="admin-hint">Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga. Cada conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte. Ao vencer, o plano para sozinho e os pedidos novos da loja ficam pausados.</p>
         {error && <p className="admin-error" role="alert">{error}</p>}
         {!users && !error && <p className="admin-empty">Carregando…</p>}
 
@@ -97,18 +111,41 @@ export function Admin() {
                 <div><strong>{user.name}</strong><small>{user.email} · desde {formatDay(user.createdAt)}</small></div>
                 {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
               </header>
+              {user.interests.length > 0 && <p className="admin-interest">Pediu para contratar: {user.interests.map((item) => `${PLAN_NAMES[item.planId]} (${formatDay(item.createdAt)})`).join(', ')}</p>}
               <div className="admin-plans">
-                {PLANS.map((plan) => {
-                  const { status, latest } = planStatus(user.subscriptions, plan.id);
-                  const key = `${user.id}:${plan.id}`;
+                {SLOTS.map((slot) => {
+                  const key = `${user.id}:${slot.id}`;
+                  if (slot.id === 'software') {
+                    const current = softwareStatus(user);
+                    const requested = user.interests.find((item) => item.planId !== 'traffic_management')?.planId as SoftwarePlanId | undefined;
+                    const selected = chosen[user.id] ?? requested ?? current.planId ?? 'essential';
+                    const label = current.status === 'trial' && current.trialEnds
+                      ? `Teste grátis até ${formatDay(new Date(current.trialEnds).toISOString())}`
+                      : `${current.planId ? `${PLAN_NAMES[current.planId]} · ` : ''}${STATUS_LABEL[current.status]}${current.status === 'active' && current.latest?.currentPeriodEndsAt ? ` até ${formatDay(current.latest.currentPeriodEndsAt)}` : ''}`;
+                    return (
+                      <section key={slot.id} className={`admin-plan is-${current.status}`}>
+                        <div><b>{slot.name}</b><span>{label}</span></div>
+                        <div className="admin-plan-fields">
+                          <label><span>Plano</span><select value={selected} onChange={(event) => setChosen((items) => ({ ...items, [user.id]: event.target.value as SoftwarePlanId }))}>{SOFTWARE_PLANS.map((id) => <option key={id} value={id}>{PLAN_NAMES[id]}</option>)}</select></label>
+                          <label><span>Ativo até</span><input type="date" value={until[key] ?? in30Days()} min={localDay(new Date())} onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))} /></label>
+                        </div>
+                        <div className="admin-actions">
+                          <button type="button" className="primary" disabled={busy === key} onClick={() => void setPlan(user, selected, 'active', key)}>{current.status === 'active' && current.planId === selected ? 'Renovar' : 'Ativar'}</button>
+                          {current.status === 'active' && current.planId && <button type="button" disabled={busy === key} onClick={() => void setPlan(user, current.planId!, 'past_due', key)}>Em atraso</button>}
+                          {current.status === 'active' && current.planId && <button type="button" disabled={busy === key} onClick={() => void setPlan(user, current.planId!, 'cancelled', key)}>Cancelar</button>}
+                        </div>
+                      </section>
+                    );
+                  }
+                  const { status, latest } = planStatus(user.subscriptions, slot.id);
                   return (
-                    <section key={plan.id} className={`admin-plan is-${status}`}>
-                      <div><b>{plan.name}</b><span>{STATUS_LABEL[status]}{status === 'active' && latest?.currentPeriodEndsAt ? ` até ${formatDay(latest.currentPeriodEndsAt)}` : ''}</span></div>
-                      <label><span>Ativo até</span><input type="date" value={until[key] ?? in30Days()} min={localDay(new Date())} onChange={(event) => setUntil((current) => ({ ...current, [key]: event.target.value }))} /></label>
+                    <section key={slot.id} className={`admin-plan is-${status}`}>
+                      <div><b>{slot.name}</b><span>{STATUS_LABEL[status]}{status === 'active' && latest?.currentPeriodEndsAt ? ` até ${formatDay(latest.currentPeriodEndsAt)}` : ''}</span></div>
+                      <label><span>Ativo até</span><input type="date" value={until[key] ?? in30Days()} min={localDay(new Date())} onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))} /></label>
                       <div className="admin-actions">
-                        <button type="button" className="primary" disabled={busy === key} onClick={() => void setPlan(user, plan.id, 'active')}>{status === 'active' ? 'Renovar' : 'Ativar'}</button>
-                        {status !== 'none' && status !== 'cancelled' && <button type="button" disabled={busy === key} onClick={() => void setPlan(user, plan.id, 'past_due')}>Em atraso</button>}
-                        {status !== 'none' && status !== 'cancelled' && <button type="button" disabled={busy === key} onClick={() => void setPlan(user, plan.id, 'cancelled')}>Cancelar</button>}
+                        <button type="button" className="primary" disabled={busy === key} onClick={() => void setPlan(user, 'traffic_management', 'active', key)}>{status === 'active' ? 'Renovar' : 'Ativar'}</button>
+                        {status !== 'none' && status !== 'cancelled' && <button type="button" disabled={busy === key} onClick={() => void setPlan(user, 'traffic_management', 'past_due', key)}>Em atraso</button>}
+                        {status !== 'none' && status !== 'cancelled' && <button type="button" disabled={busy === key} onClick={() => void setPlan(user, 'traffic_management', 'cancelled', key)}>Cancelar</button>}
                       </div>
                     </section>
                   );
