@@ -25,3 +25,6 @@ launcher/window-*.png
 # Logs e caches gerados ao rodar ou compilar
 .runtime-logs/
 *.tsbuildinfo
+
+# Prints soltos na raiz
+/.png
