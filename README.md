@@ -13,6 +13,8 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - tela da cozinha (KDS) com prazos, itens para riscar e pedidos prontos;
 - acompanhamento e importação de pedidos;
 - cupons de desconto no cardápio digital (percentual, valor ou entrega grátis, com pedido mínimo, limite de usos, validade e uso único por cliente);
+- recuperador de vendas: checkouts do cardápio digital com nome e WhatsApp que não viraram pedido em 20 minutos, com mensagem pronta no WhatsApp (e cupom opcional) e marcação automática quando o cliente volta e pede;
+- cashback: percentual dos produtos volta como crédito quando o pedido é concluído, com pedido mínimo e validade, saldo pelo WhatsApp do cliente e uso no checkout do cardápio;
 - cadastro de entregadores, escolha do entregador no pedido e relatório de entregas e valores a pagar;
 - avaliação do pedido pelo cliente (1 a 5 estrelas) e painel de satisfação;
 - CRM: base de clientes com ficha (histórico, etiquetas, anotações e WhatsApp), funil de relacionamento automático (primeiro pedido, recorrente, recuperado, em risco, inativo) e funil de vendas com os leads da Meta, conversas do WhatsApp sem pedido e cadastro manual;

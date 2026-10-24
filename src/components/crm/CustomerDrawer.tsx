@@ -86,6 +86,7 @@ export function CustomerDrawer({ customerId, businessName, onClose, onSaved }: {
             <div><dt>Cliente desde</dt><dd>{day(customer.firstOrderAt)}</dd></div>
           </dl>
           {profile.lastAddress && <p className="crm-address"><b>Último endereço:</b> {profile.lastAddress}</p>}
+          {profile.cashback && profile.cashback.balance > 0 && <p className="crm-address"><b>Cashback:</b> {money(profile.cashback.balance)} de saldo{profile.cashback.nextExpiry ? ` · ${money(profile.cashback.nextExpiry.amount)} vence em ${new Date(profile.cashback.nextExpiry.expiresAt).toLocaleDateString('pt-BR')}` : ''}</p>}
 
           <form className="crm-notes" onSubmit={save}>
             <label><span>Etiquetas</span></label>

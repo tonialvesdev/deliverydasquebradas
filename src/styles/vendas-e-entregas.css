@@ -107,3 +107,27 @@
   .courier-card .store-tool-row-actions,.courier-card .store-tool-confirm{grid-column:1/-1}
   .store-tool-dates{flex-wrap:wrap}
 }
+
+/* Recuperador de vendas e cashback */
+.store-tool-subtitle{margin:26px 0 12px;font-size:17px}
+.recovery-toolbar{align-items:flex-start;justify-content:space-between}
+.recovery-toolbar .store-tool-tabs{margin-bottom:0}
+.recovery-coupon{display:grid;gap:5px;min-width:min(100%,260px)}
+.recovery-coupon span{color:#6f7b94;font-size:12px;font-weight:800}
+.recovery-coupon select{min-height:38px;padding:0 10px;border:1px solid #d8e0ef;border-radius:10px;background:#fff;color:inherit;font:inherit}
+.recovery-live{margin:0 0 14px;color:#a3530f}
+.recovery-live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#e0702b;vertical-align:1px}
+.recovery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-bottom:16px}
+.recovery-card{display:grid;align-content:start;gap:10px;padding:16px 18px;border:1px solid #e1e6ef;border-radius:16px;background:#fff}
+.recovery-card header{display:flex;justify-content:space-between;gap:12px}
+.recovery-card header div{display:grid;gap:3px;min-width:0}
+.recovery-card header div:last-child{text-align:right}
+.recovery-card header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recovery-card small{color:#7a8499;font-size:12px}
+.recovery-card ul{margin:0;padding:0;list-style:none;color:#3d4a66;font-size:13.5px;line-height:1.6}
+.recovery-converted,.recovery-contacted{margin:0;font-size:12.5px;font-weight:700}
+.recovery-converted{color:#087a57}.recovery-contacted{color:#6f7b94}
+.recovery-card.is-converted{border-color:#a9dfc9;background:#f6fcf9}
+.recovery-card.is-dismissed{opacity:.72}
+.recovery-whatsapp{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:9px;background:#1fa855;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
+.recovery-whatsapp:hover{background:#178a45}

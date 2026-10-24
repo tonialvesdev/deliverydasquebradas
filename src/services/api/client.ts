@@ -1,5 +1,7 @@
 import type { AccessSummary, Business, Coupon, Courier, CrmCustomer, CrmCustomerProfile, CrmLead, DashboardData, WhatsappLeadSuggestion, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
+import type { AbandonedCheckout } from '../../types';
+import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
 export class ApiError extends Error {
@@ -59,6 +61,14 @@ export type ReviewSummary = {
   average: number | null;
   distribution: [number, number, number, number, number];
   recent: { orderNumber: number; customerName: string; rating: number; comment?: string; createdAt: string }[];
+};
+
+export type RecoveryCheckout = AbandonedCheckout & { idleMinutes: number };
+export type RecoverySummary = { carts: RecoveryCheckout[]; inProgress: number; stats: { abandoned: number; contacted: number; recovered: number; recoveredValue: number } };
+export type CashbackOverview = {
+  config: CashbackConfig;
+  customers: { name: string; phone: string; balance: number; nextExpiry: CashbackBalance['nextExpiry'] }[];
+  totals: { openBalance: number; customersWithBalance: number; earned30d: number; used30d: number };
 };
 
 /** Para rotas que respondem 204 (sem corpo), como as exclusões. */
@@ -186,6 +196,11 @@ export const api = {
   createCrmLead: (payload: { name: string; phone: string; email?: string; notes?: string; source?: 'manual' | 'whatsapp' }) => request<CrmLead>('/api/crm/leads', { method: 'POST', body: JSON.stringify(payload) }),
   updateCrmLead: (id: string, changes: { status?: CrmLead['status']; notes?: string }) => request<CrmLead>(`/api/crm/leads/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(changes) }),
   deleteCrmLead: (id: string) => requestNoContent(`/api/crm/leads/${encodeURIComponent(id)}`),
+  storefrontCashback: (slug: string, customerPhone: string) => request<CashbackBalance & { enabled: boolean }>(`/api/storefront/public/${encodeURIComponent(slug)}/cashback`, { method: 'POST', body: JSON.stringify({ customerPhone }) }, false),
+  saveStorefrontCheckout: (slug: string, payload: Record<string, unknown>) => request<null>(`/api/storefront/public/${encodeURIComponent(slug)}/checkouts`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  retentionRecovery: () => request<RecoverySummary>('/api/retention/recovery'),
+  updateRecovery: (id: string, status: 'open' | 'contacted' | 'dismissed') => request<AbandonedCheckout>(`/api/retention/recovery/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
   backups: () =>request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
   createBackup: () => request<{ backup: BackupFile }>('/api/backup', { method: 'POST' }),
   downloadBackup,

@@ -34,6 +34,8 @@ export type PdvOrder = {
   /** Desconto do cupom do cardápio digital, já abatido do total. */
   discount?: number;
   couponCode?: string;
+  /** Saldo de cashback usado pelo cliente, já abatido do total. */
+  cashbackUsed?: number;
   courierId?: string;
   courierName?: string;
 };

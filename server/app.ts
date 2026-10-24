@@ -20,6 +20,7 @@ import backupRoutes from './routes/backup';
 import couponRoutes from './routes/coupons';
 import courierRoutes from './routes/couriers';
 import crmRoutes from './routes/crm';
+import retentionRoutes from './routes/retention';
 import { runDailyBackup } from './services/backups';
 import { ensureDemoAccount } from './services/demoAccount';
 import { ensureAdmins } from './services/admins';
@@ -86,6 +87,7 @@ export function createApp() {
   app.use('/api/coupons', couponRoutes);
   app.use('/api/couriers', courierRoutes);
   app.use('/api/crm', crmRoutes);
+  app.use('/api/retention', retentionRoutes);
 
   // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';

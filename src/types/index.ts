@@ -78,6 +78,8 @@ export interface CrmCustomerProfile {
   orders: CrmCustomerOrder[];
   /** Último endereço de entrega usado. */
   lastAddress: string;
+  /** Saldo de cashback do cliente (pelo telefone). */
+  cashback?: { balance: number; nextExpiry: { amount: number; expiresAt: string } | null };
 }
 
 /** Lead no funil de vendas: dos formulários da Meta, de uma conversa do WhatsApp ou cadastrado à mão. */
@@ -163,6 +165,31 @@ export interface StorefrontSettings {
   minimumOrder: number;
   estimatedDeliveryMinutes: number;
   estimatedPickupMinutes: number;
+  /** Cashback: % do valor dos produtos que volta como crédito quando o pedido é concluído. */
+  cashbackEnabled?: boolean;
+  cashbackPercent?: number;
+  /** Valor mínimo em produtos para o pedido gerar cashback. */
+  cashbackMinimumOrder?: number;
+  /** Dias até o crédito vencer. */
+  cashbackValidityDays?: number;
+  updatedAt: string;
+}
+
+/** Pedido começado no cardápio digital: o cliente informou o WhatsApp mas pode não ter finalizado. */
+export interface AbandonedCheckout {
+  id: string;
+  businessId: string;
+  /** Identificador gerado no navegador do cliente: o mesmo checkout é atualizado, não duplicado. */
+  checkoutId: string;
+  customerName: string;
+  customerPhone: string;
+  items: { productId: string; name: string; quantity: number; unitPrice: number }[];
+  subtotal: number;
+  fulfillment: 'delivery' | 'pickup';
+  status: 'open' | 'contacted' | 'converted' | 'dismissed';
+  contactedAt?: string;
+  convertedOrderNumber?: number;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -218,12 +245,22 @@ export interface StorefrontOrder {
   /** Cupom usado no cardápio digital e o desconto que ele deu (já descontado do total). */
   couponCode?: string;
   discount?: number;
+  /** Tipo do cupom usado: o de entrega grátis desconta a taxa, não os produtos. */
+  discountKind?: CouponKind;
   /** Entregador escolhido no PDV; o nome fica gravado para o histórico mesmo se o cadastro mudar. */
   courierId?: string;
   courierName?: string;
   courierAssignedAt?: string;
   /** Avaliação deixada pelo cliente na página de acompanhamento. */
   review?: OrderReview;
+  /** Cashback usado para pagar parte deste pedido (já descontado do total). */
+  cashbackUsed?: number;
+  /** Cashback ganho quando o pedido foi concluído, e até quando vale. */
+  cashbackEarned?: number;
+  cashbackEarnedAt?: string;
+  cashbackExpiresAt?: string;
+  /** Checkout do cardápio digital que virou este pedido (recuperador de vendas). */
+  checkoutId?: string;
   createdAt: string;
   updatedAt: string;
 }

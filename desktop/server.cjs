@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router18(req, res, next) {
-        router18.handle(req, res, next);
+      function router19(req, res, next) {
+        router19.handle(req, res, next);
       }
-      setPrototypeOf(router18, proto);
-      router18.params = {};
-      router18._params = [];
-      router18.caseSensitive = opts.caseSensitive;
-      router18.mergeParams = opts.mergeParams;
-      router18.strict = opts.strict;
-      router18.stack = [];
-      return router18;
+      setPrototypeOf(router19, proto);
+      router19.params = {};
+      router19._params = [];
+      router19.caseSensitive = opts.caseSensitive;
+      router19.mergeParams = opts.mergeParams;
+      router19.strict = opts.strict;
+      router19.stack = [];
+      return router19;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router18 = require_router();
+    var Router19 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router18({
+        this._router = new Router19({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,17 +22047,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router18 = this._router;
+      var router19 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router18) {
+      if (!router19) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router18.handle(req, res, done);
+      router19.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router18 = this._router;
+      var router19 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router18.use(path6, fn2);
+          return router19.use(path6, fn2);
         }
         debug(".use app under %s", path6);
         fn2.mountpath = path6;
         fn2.parent = this;
-        router18.use(path6, function mounted_app(req, res, next) {
+        router19.use(path6, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router18 = require_router();
+    var Router19 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router18;
+    exports2.Router = Router19;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,7 +24255,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express18 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs6 = require("node:fs");
@@ -26377,6 +26377,59 @@ function cleanTags(value) {
   return tags;
 }
 
+// src/utils/cashback.ts
+var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
+var cents2 = (value) => Math.round(value * 100) / 100;
+var DAY2 = 864e5;
+function cashbackConfig(settings) {
+  return {
+    enabled: Boolean(settings?.cashbackEnabled),
+    percent: settings?.cashbackPercent ?? DEFAULT_CASHBACK.percent,
+    minimumOrder: settings?.cashbackMinimumOrder ?? DEFAULT_CASHBACK.minimumOrder,
+    validityDays: settings?.cashbackValidityDays ?? DEFAULT_CASHBACK.validityDays
+  };
+}
+var productDiscount = (order) => order.discountKind === "free_delivery" ? 0 : Math.min(order.discount ?? 0, order.subtotal);
+var cashbackBase = (order) => Math.max(0, cents2(order.subtotal - productDiscount(order) - (order.cashbackUsed ?? 0)));
+function cashbackEarning(order, config, now2 = /* @__PURE__ */ new Date()) {
+  if (!config.enabled || order.totalPending || config.percent <= 0) return null;
+  const base = cashbackBase(order);
+  if (base <= 0 || base < config.minimumOrder) return null;
+  const amount2 = cents2(base * config.percent / 100);
+  if (amount2 < 0.01) return null;
+  return { amount: amount2, earnedAt: now2.toISOString(), expiresAt: new Date(now2.getTime() + config.validityDays * DAY2).toISOString() };
+}
+function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
+  const events = [];
+  for (const order of orders) {
+    if (order.status === "finished" && order.cashbackEarned && order.cashbackEarnedAt && order.cashbackExpiresAt) {
+      events.push({ kind: "earn", at: Date.parse(order.cashbackEarnedAt), amount: order.cashbackEarned, expiresAt: Date.parse(order.cashbackExpiresAt) });
+    }
+    if (order.status !== "cancelled" && order.cashbackUsed) events.push({ kind: "use", at: Date.parse(order.createdAt), amount: order.cashbackUsed });
+  }
+  events.sort((a, b) => a.at - b.at || (a.kind === "earn" ? -1 : 1));
+  const lots = [];
+  for (const event of events) {
+    if (event.kind === "earn") {
+      lots.push({ remaining: event.amount, expiresAt: event.expiresAt });
+      continue;
+    }
+    let toUse = event.amount;
+    for (const lot of [...lots].sort((a, b) => a.expiresAt - b.expiresAt)) {
+      if (toUse <= 0) break;
+      if (lot.expiresAt <= event.at || lot.remaining <= 0) continue;
+      const taken = Math.min(lot.remaining, toUse);
+      lot.remaining = cents2(lot.remaining - taken);
+      toUse = cents2(toUse - taken);
+    }
+  }
+  const valid = lots.filter((lot) => lot.remaining > 0 && lot.expiresAt > now2.getTime()).sort((a, b) => a.expiresAt - b.expiresAt);
+  const balance = cents2(valid.reduce((sum, lot) => sum + lot.remaining, 0));
+  const first = valid[0];
+  return { balance, nextExpiry: first ? { amount: first.remaining, expiresAt: new Date(first.expiresAt).toISOString() } : null };
+}
+var cashbackToUse = (balance, order) => cents2(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
+
 // server/services/currentBusiness.ts
 async function currentBusiness(userId) {
   const user = (await readCollection("users")).find((item) => item.id === userId);
@@ -26771,6 +26824,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
     const problem = coupon ? couponProblem(coupon, { subtotal, fulfillment, now: now2, ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone) }) : null;
     if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
     const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
+    const cashbackUsed = req.body?.useCashback === true && cashbackConfig(resolved.settings).enabled ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now2).balance, { subtotal, discount, discountKind: coupon?.kind }) : 0;
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
     const status = initialStorefrontOrderStatus(resolved.settings);
     const order = {
@@ -26787,9 +26841,12 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       items,
       subtotal,
       deliveryFee: quote.fee,
-      total: Math.max(0, subtotal + quote.fee - discount),
+      total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
       couponCode: coupon?.code,
       discount: discount || void 0,
+      discountKind: coupon?.kind,
+      cashbackUsed: cashbackUsed || void 0,
+      checkoutId: text3(req.body?.checkoutId, 64) || void 0,
       payment,
       changeFor: payment === "cash" ? amount(req.body?.changeFor) || void 0 : void 0,
       note: text3(req.body?.note, 500) || void 0,
@@ -26803,9 +26860,74 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel criar o pedido." });
   if ("error" in outcome) return res.status(422).json({ message: outcome.error });
   const created = outcome.order;
+  if (created.checkoutId) await markCheckoutConverted(created);
   await recordOrderEffects(created);
   publishLiveEvent(created.businessId, "orders");
   res.status(201).json(created);
+}));
+function customerOrders(orders, businessId, phone) {
+  const key2 = phoneKey(phone);
+  if (key2.length < 10) return [];
+  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key2);
+}
+async function markCheckoutConverted(order) {
+  await mutateCollection("abandoned-checkouts", (items) => {
+    const index = items.findIndex((item) => item.businessId === order.businessId && item.checkoutId === order.checkoutId);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = { ...items[index], status: "converted", convertedOrderNumber: order.orderNumber, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    return { items: next, result: void 0 };
+  });
+}
+router12.post("/public/:slug/cashback", wrap(async (req, res) => {
+  if (!limitPublicRequest(`cashback:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+  const config = cashbackConfig(resolved.settings);
+  if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
+  const orders = await readCollectionBy("storefront-orders", "businessId", resolved.business.id);
+  res.json({ enabled: true, ...cashbackBalance(customerOrders(orders, resolved.business.id, text3(req.body?.customerPhone, 24))) });
+}));
+router12.post("/public/:slug/checkouts", wrap(async (req, res) => {
+  if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas." });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+  const checkoutId = text3(req.body?.checkoutId, 64);
+  const customerName = text3(req.body?.customerName, 80);
+  const customerPhone = text3(req.body?.customerPhone, 24);
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: "Checkout incompleto." });
+  const catalog = await readCollectionBy("menu-products", "businessId", resolved.business.id);
+  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
+  const items = requested.flatMap((requestedItem) => {
+    const product = catalog.find((item) => item.id === requestedItem.productId);
+    const quantity = Math.floor(amount(requestedItem.quantity));
+    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price }] : [];
+  });
+  if (!items.length) return res.status(400).json({ message: "Carrinho vazio." });
+  const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  await mutateCollection("abandoned-checkouts", (all) => {
+    const index = all.findIndex((item) => item.businessId === resolved.business.id && item.checkoutId === checkoutId);
+    if (index >= 0 && all[index].status === "converted") return null;
+    const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 864e5);
+    const before = index >= 0 ? all[index] : void 0;
+    const checkout = {
+      id: before?.id ?? (0, import_node_crypto13.randomUUID)(),
+      businessId: resolved.business.id,
+      checkoutId,
+      customerName,
+      customerPhone,
+      items,
+      subtotal,
+      fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
+      status: before?.status ?? "open",
+      contactedAt: before?.contactedAt,
+      createdAt: before?.createdAt ?? now2,
+      updatedAt: now2
+    };
+    return { items: [...recent.filter((item) => item.id !== checkout.id), checkout], result: void 0 };
+  });
+  res.status(204).end();
 }));
 router12.get("/public/orders/:token", wrap(async (req, res) => {
   const order = (await readCollection("storefront-orders")).find((item) => item.publicToken === req.params.token);
@@ -26880,6 +27002,17 @@ router12.put("/delivery", wrap(async (req, res) => {
   await mutateCollection("storefront-delivery", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), delivery], result: void 0 }));
   res.json(delivery);
 }));
+function cashbackSettings(body, previous) {
+  const input = body ?? {};
+  const percent = typeof input.cashbackPercent === "number" && Number.isFinite(input.cashbackPercent) ? Math.min(50, Math.max(0.5, Math.round(input.cashbackPercent * 10) / 10)) : previous.cashbackPercent;
+  const days = typeof input.cashbackValidityDays === "number" && Number.isFinite(input.cashbackValidityDays) ? Math.min(365, Math.max(7, Math.round(input.cashbackValidityDays))) : previous.cashbackValidityDays;
+  return {
+    cashbackEnabled: typeof input.cashbackEnabled === "boolean" ? input.cashbackEnabled : previous.cashbackEnabled,
+    cashbackPercent: percent,
+    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
+    cashbackValidityDays: days
+  };
+}
 router12.put("/settings", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -26887,7 +27020,7 @@ router12.put("/settings", wrap(async (req, res) => {
   const slug = text3(req.body?.slug, 80) ? slugify(text3(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));
@@ -26968,7 +27101,8 @@ router12.put("/orders/:id", wrap(async (req, res) => {
     if (index < 0) return null;
     const previous = orders[index];
     const order = { ...previous, address: void 0, addressText: void 0, tableNumber: void 0, zoneId: void 0, totalPending: void 0, changeFor: void 0, ...parsed.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-    if (previous.discount) order.total = Math.max(0, Math.round((order.total - previous.discount) * 100) / 100);
+    const alreadyPaid = (previous.discount ?? 0) + (previous.cashbackUsed ?? 0);
+    if (alreadyPaid) order.total = Math.max(0, Math.round((order.total - alreadyPaid) * 100) / 100);
     const next = [...orders];
     next[index] = order;
     return { items: next, result: { order, previous } };
@@ -26983,12 +27117,19 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   const status = req.body?.status;
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!orderStatuses.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o do pedido inv\xE1lida." });
+  const cashback = cashbackConfig(await settingsFor(business));
   const updated = await mutateCollection("storefront-orders", (orders) => {
     const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === "preparing" ? now2 : void 0);
     const order = { ...orders[index], status, acceptedAt, updatedAt: now2 };
+    if (status === "finished" && !order.cashbackEarned) {
+      const earning = cashbackEarning(order, cashback);
+      if (earning) Object.assign(order, { cashbackEarned: earning.amount, cashbackEarnedAt: earning.earnedAt, cashbackExpiresAt: earning.expiresAt });
+    } else if (status !== "finished" && order.cashbackEarned) {
+      Object.assign(order, { cashbackEarned: void 0, cashbackEarnedAt: void 0, cashbackExpiresAt: void 0 });
+    }
     const next = [...orders];
     next[index] = order;
     return { items: next, result: order };
@@ -27273,7 +27414,7 @@ var import_express15 = __toESM(require_express2(), 1);
 // server/validation/coupons.ts
 var KINDS2 = ["percent", "fixed", "free_delivery"];
 var number = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
-var cents2 = (value) => Math.round(value * 100) / 100;
+var cents3 = (value) => Math.round(value * 100) / 100;
 function parseCoupon(body) {
   const input = body && typeof body === "object" ? body : {};
   const code = normalizeCouponCode(typeof input.code === "string" ? input.code : "");
@@ -27289,7 +27430,7 @@ function parseCoupon(body) {
   if (maxUses !== void 0 && !(Number.isInteger(maxUses) && maxUses >= 1 && maxUses <= 1e6)) return { error: "O limite de usos precisa ser um n\xFAmero inteiro a partir de 1." };
   const expiresOn = typeof input.expiresOn === "string" && input.expiresOn ? input.expiresOn : void 0;
   if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || Number.isNaN(Date.parse(`${expiresOn}T00:00:00`)))) return { error: "Data de validade inv\xE1lida." };
-  return { value: { code, kind, value: cents2(value), minimumOrder: cents2(minimumOrder), maxUses, onePerCustomer: input.onePerCustomer === true, active: input.active !== false, expiresOn } };
+  return { value: { code, kind, value: cents3(value), minimumOrder: cents3(minimumOrder), maxUses, onePerCustomer: input.onePerCustomer === true, active: input.active !== false, expiresOn } };
 }
 
 // server/routes/coupons.ts
@@ -27355,7 +27496,7 @@ var import_express16 = __toESM(require_express2(), 1);
 // server/services/couriers.ts
 var VEHICLES = ["moto", "bike", "carro", "outro"];
 var text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var cents3 = (value) => Math.round(value * 100) / 100;
+var cents4 = (value) => Math.round(value * 100) / 100;
 function parseCourier(body) {
   const input = body && typeof body === "object" ? body : {};
   const name = text4(input.name, 80);
@@ -27366,7 +27507,7 @@ function parseCourier(body) {
   const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
   const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
   if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
-  return { value: { name, phone, vehicle, paymentPerDelivery: cents3(payment), active: input.active !== false } };
+  return { value: { name, phone, vehicle, paymentPerDelivery: cents4(payment), active: input.active !== false } };
 }
 function courierReport(orders, couriers, from, to) {
   const inPeriod = orders.filter((order) => {
@@ -27379,9 +27520,9 @@ function courierReport(orders, couriers, from, to) {
     const courier = couriers.find((item) => item.id === order.courierId);
     const row = rows.get(order.courierId) ?? { courierId: order.courierId, name: courier?.name ?? order.courierName ?? "Entregador removido", deliveries: 0, deliveryFees: 0, ordersTotal: 0, payout: 0 };
     row.deliveries += 1;
-    row.deliveryFees = cents3(row.deliveryFees + order.deliveryFee);
-    row.ordersTotal = cents3(row.ordersTotal + order.total);
-    row.payout = cents3(row.deliveries * (courier?.paymentPerDelivery ?? 0));
+    row.deliveryFees = cents4(row.deliveryFees + order.deliveryFee);
+    row.ordersTotal = cents4(row.ordersTotal + order.total);
+    row.payout = cents4(row.deliveries * (courier?.paymentPerDelivery ?? 0));
     rows.set(order.courierId, row);
   }
   return {
@@ -27393,7 +27534,7 @@ function courierReport(orders, couriers, from, to) {
 // server/routes/couriers.ts
 var router16 = (0, import_express16.Router)();
 router16.use(requireAuth);
-var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY3 = /^\d{4}-\d{2}-\d{2}$/;
 router16.get("/", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -27405,7 +27546,7 @@ router16.get("/report", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const from = String(req.query.from ?? "");
   const to = String(req.query.to ?? "");
-  if (!DAY2.test(from) || !DAY2.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
+  if (!DAY3.test(from) || !DAY3.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
   const start = /* @__PURE__ */ new Date(`${from}T00:00:00`);
   const end = /* @__PURE__ */ new Date(`${to}T00:00:00`);
   end.setDate(end.getDate() + 1);
@@ -27578,7 +27719,9 @@ router17.get("/customers/:id", wrap(async (req, res) => {
   const customer = customers.find((item) => item.id === req.params.id);
   if (!customer) return res.status(404).json({ message: "Cliente n\xE3o encontrado." });
   const [summary] = crmCustomers([customer], orders);
-  res.json({ customer: summary, ...customerHistory(customer, orders) });
+  const key2 = phoneKey(customer.phone);
+  const cashback = cashbackBalance(orders.filter((order) => phoneKey(order.customerPhone) === key2));
+  res.json({ customer: summary, ...customerHistory(customer, orders), cashback });
 }));
 router17.put("/customers/:id", wrap(async (req, res) => {
   const business = await businessFor(req);
@@ -27673,6 +27816,108 @@ router17.delete("/leads/:id", wrap(async (req, res) => {
 }));
 var crm_default = router17;
 
+// server/routes/retention.ts
+var import_express18 = __toESM(require_express2(), 1);
+
+// server/services/retention.ts
+var ABANDONED_AFTER_MS = 20 * 6e4;
+var DAY4 = 864e5;
+function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
+  const valid = orders.filter((order) => order.status !== "cancelled");
+  const carts = [];
+  let inProgress = 0;
+  for (const checkout of checkouts) {
+    const idleMs = now2.getTime() - Date.parse(checkout.updatedAt);
+    let current = checkout;
+    if (checkout.status !== "converted") {
+      const key2 = phoneKey(checkout.customerPhone);
+      const order = valid.filter((item) => phoneKey(item.customerPhone) === key2 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+      if (order) current = { ...checkout, status: "converted", convertedOrderNumber: order.orderNumber };
+    }
+    if (current.status === "converted" && !current.contactedAt) continue;
+    if (current.status === "open" && idleMs < ABANDONED_AFTER_MS) {
+      inProgress += 1;
+      continue;
+    }
+    carts.push({ ...current, idleMinutes: Math.floor(idleMs / 6e4) });
+  }
+  carts.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const recovered = carts.filter((cart) => cart.status === "converted");
+  return {
+    carts,
+    inProgress,
+    stats: {
+      abandoned: carts.length,
+      contacted: carts.filter((cart) => cart.contactedAt).length,
+      recovered: recovered.length,
+      recoveredValue: Math.round(recovered.reduce((sum, cart) => sum + cart.subtotal, 0) * 100) / 100
+    }
+  };
+}
+function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
+  const byPhone = /* @__PURE__ */ new Map();
+  for (const order of orders) {
+    const key2 = phoneKey(order.customerPhone);
+    if (key2.length >= 10) byPhone.set(key2, [...byPhone.get(key2) ?? [], order]);
+  }
+  const customers = [];
+  for (const own of byPhone.values()) {
+    const { balance, nextExpiry } = cashbackBalance(own, now2);
+    if (balance <= 0) continue;
+    const latest = [...own].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    customers.push({ name: latest.customerName, phone: latest.customerPhone, balance, nextExpiry });
+  }
+  customers.sort((a, b) => b.balance - a.balance);
+  const since = now2.getTime() - 30 * DAY4;
+  const earned = orders.filter((order) => order.status === "finished" && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? "") >= since).reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
+  const used = orders.filter((order) => order.status !== "cancelled" && order.cashbackUsed && Date.parse(order.createdAt) >= since).reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
+  const cents5 = (value) => Math.round(value * 100) / 100;
+  return {
+    customers: customers.slice(0, 100),
+    totals: { openBalance: cents5(customers.reduce((sum, customer) => sum + customer.balance, 0)), customersWithBalance: customers.length, earned30d: cents5(earned), used30d: cents5(used) }
+  };
+}
+
+// server/routes/retention.ts
+var router18 = (0, import_express18.Router)();
+router18.use(requireAuth);
+var STATUSES2 = ["open", "contacted", "dismissed"];
+router18.get("/recovery", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [checkouts, orders] = await Promise.all([
+    readCollectionBy("abandoned-checkouts", "businessId", business.id),
+    readCollectionBy("storefront-orders", "businessId", business.id)
+  ]);
+  res.json(recoverySummary(checkouts, orders));
+}));
+router18.patch("/recovery/:id", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const status = req.body?.status;
+  if (!STATUSES2.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o inv\xE1lida." });
+  const updated = await mutateCollection("abandoned-checkouts", (items) => {
+    const index = items.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const before = items[index];
+    if (before.status === "converted") return { items, result: before };
+    const checkout = { ...before, status, contactedAt: status === "contacted" ? before.contactedAt ?? (/* @__PURE__ */ new Date()).toISOString() : status === "open" ? void 0 : before.contactedAt };
+    const next = [...items];
+    next[index] = checkout;
+    return { items: next, result: checkout };
+  });
+  if (!updated) return res.status(404).json({ message: "Checkout n\xE3o encontrado." });
+  res.json(updated);
+}));
+router18.get("/cashback", wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [settings] = await readCollectionBy("storefront-settings", "businessId", business.id);
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  res.json({ config: cashbackConfig(settings), ...cashbackSummary(orders) });
+}));
+var retention_default = router18;
+
 // server/app.ts
 var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
@@ -27691,7 +27936,7 @@ async function initializeApplication() {
   dailyBackupTimer.unref();
 }
 function createApp() {
-  const app = (0, import_express18.default)();
+  const app = (0, import_express19.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
@@ -27706,8 +27951,8 @@ function createApp() {
   });
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express18.default.json({ limit: "25mb" }));
-  app.use(import_express18.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express19.default.json({ limit: "25mb" }));
+  app.use(import_express19.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -27723,10 +27968,11 @@ function createApp() {
   app.use("/api/coupons", coupons_default);
   app.use("/api/couriers", couriers_default);
   app.use("/api/crm", crm_default);
+  app.use("/api/retention", retention_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
-    app.use(import_express18.default.static(webDirectory, { index: false, maxAge: "1d" }));
+    app.use(import_express19.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);

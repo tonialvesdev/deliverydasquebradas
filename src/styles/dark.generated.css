@@ -961,6 +961,18 @@
 :root[data-theme="dark"] .satisfaction-comments p.is-empty{color:#9196a1}
 :root[data-theme="dark"] .pdv-courier-picker select{border:1px solid #333d4e;background:#282c38;color:#bbc2d7}
 :root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount,:root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount b{color:#9ac8ad}
+:root[data-theme="dark"] .recovery-coupon span{color:#8a91a8}
+:root[data-theme="dark"] .recovery-coupon select{border:1px solid #333d4e;background:#282c38;color:inherit}
+:root[data-theme="dark"] .recovery-live{color:#f1a86a}
+:root[data-theme="dark"] .recovery-live::before{background:#e0702b}
+:root[data-theme="dark"] .recovery-card{border:1px solid #353c48;background:#282c38}
+:root[data-theme="dark"] .recovery-card small{color:#8a91a8}
+:root[data-theme="dark"] .recovery-card ul{color:#a3a9b7}
+:root[data-theme="dark"] .recovery-converted{color:#9dd9c7}
+:root[data-theme="dark"] .recovery-contacted{color:#8a91a8}
+:root[data-theme="dark"] .recovery-card.is-converted{border-color:#3e6354;background:#1e3529}
+:root[data-theme="dark"] .recovery-whatsapp{background:#1fa855;color:#ffffff!important}
+:root[data-theme="dark"] .recovery-whatsapp:hover{background:#178a45}
 :root[data-theme="dark"] .crm-muted{color:#8a91a8}
 :root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}
@@ -1448,6 +1460,13 @@
 :root[data-theme="dark"] .storefront-stars{color:#f7c064}
 :root[data-theme="dark"] .storefront-stars i{color:#d3d9e4}
 :root[data-theme="dark"] .storefront-privacy{color:#8a91a8}
+:root[data-theme="dark"] .storefront-field-hint{color:#8a91a8}
+:root[data-theme="dark"] .storefront-estimates .storefront-cashback-badge{border-color:#3e6354;background:#1a2e25;color:#9dd9c7}
+:root[data-theme="dark"] .storefront-cashback label{border:1px dashed #8fd3b6;background:#1a2e25}
+:root[data-theme="dark"] .storefront-cashback input{accent-color:#9dd9c7}
+:root[data-theme="dark"] .storefront-cashback strong{color:#afe0d1}
+:root[data-theme="dark"] .storefront-cashback small{color:#9eb0a9}
+:root[data-theme="dark"] .storefront-cashback-earn{background:#1a2e25;color:#9dd9c7}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0e1424;color:#e6ebf8}
 :root[data-theme="dark"] ::selection{background:#3273ff;color:#fff}

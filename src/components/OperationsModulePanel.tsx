@@ -8,6 +8,8 @@ import { CategoryIcon } from './pdv/CategoryIcon';
 import { Icon } from './Icon';
 import { KitchenDisplay } from './kds/KitchenDisplay';
 import { CouponsPanel } from './vendas/CouponsPanel';
+import { RecoveryPanel } from './vendas/RecoveryPanel';
+import { CashbackPanel } from './vendas/CashbackPanel';
 import { CouriersPanel } from './entregadores/CouriersPanel';
 import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
 import { CustomersPanel } from './crm/CustomersPanel';
@@ -24,6 +26,8 @@ export type OperationsModule =
   | 'salon-settings'
   | 'robot'
   | 'coupons'
+  | 'recovery'
+  | 'cashback'
   | 'couriers'
   | 'satisfaction'
   | 'crm-customers'
@@ -252,7 +256,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -307,6 +311,8 @@ export function OperationsModulePanel({ module, business, onBack }: { module: Op
   }
 
   if (module === 'coupons') return <CouponsPanel onBack={onBack} />;
+  if (module === 'recovery') return <RecoveryPanel onBack={onBack} />;
+  if (module === 'cashback') return <CashbackPanel onBack={onBack} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;

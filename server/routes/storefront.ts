@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
+import type { AbandonedCheckout, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
 import { phoneKey } from '../../src/utils/crm';
+import { cashbackBalance, cashbackConfig, cashbackEarning, cashbackToUse } from '../../src/utils/cashback';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
@@ -320,12 +321,17 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
     const problem = coupon ? couponProblem(coupon, { subtotal, fulfillment, now, ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone) }) : null;
     if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
     const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
+    // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
+    const cashbackUsed = req.body?.useCashback === true && cashbackConfig(resolved.settings).enabled
+      ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now).balance, { subtotal, discount, discountKind: coupon?.kind })
+      : 0;
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
     const status = initialStorefrontOrderStatus(resolved.settings);
     const order: StorefrontOrder = {
       id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: resolved.business.id, orderNumber, source: 'site',
-      customerName, customerPhone, fulfillment, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, subtotal + quote.fee - discount),
-      couponCode: coupon?.code, discount: discount || undefined,
+      customerName, customerPhone, fulfillment, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
+      couponCode: coupon?.code, discount: discount || undefined, discountKind: coupon?.kind, cashbackUsed: cashbackUsed || undefined,
+      checkoutId: text(req.body?.checkoutId, 64) || undefined,
       payment, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
       status, acceptedAt: status === 'preparing' ? now.toISOString() : undefined, createdAt: now.toISOString(), updatedAt: now.toISOString()
     };
@@ -335,9 +341,77 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   if ('error' in outcome) return res.status(422).json({ message: outcome.error });
   const created = outcome.order;
 
+  if (created.checkoutId) await markCheckoutConverted(created);
   await recordOrderEffects(created);
   publishLiveEvent(created.businessId, 'orders');
   res.status(201).json(created);
+}));
+
+/** Pedidos do mesmo cliente (telefone com ou sem 55) nesta loja. */
+function customerOrders(orders: StorefrontOrder[], businessId: string, phone: string) {
+  const key = phoneKey(phone);
+  if (key.length < 10) return [];
+  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key);
+}
+
+/** O checkout que virou pedido sai da lista do recuperador de vendas. */
+async function markCheckoutConverted(order: StorefrontOrder) {
+  await mutateCollection<AbandonedCheckout, undefined>('abandoned-checkouts', (items) => {
+    const index = items.findIndex((item) => item.businessId === order.businessId && item.checkoutId === order.checkoutId);
+    if (index < 0) return null;
+    const next = [...items]; next[index] = { ...items[index], status: 'converted', convertedOrderNumber: order.orderNumber, updatedAt: new Date().toISOString() };
+    return { items: next, result: undefined };
+  });
+}
+
+/** Saldo de cashback do cliente no checkout. Só informa o valor; o uso é conferido ao criar o pedido. */
+router.post('/public/:slug/cashback', wrap(async (req, res) => {
+  if (!limitPublicRequest(`cashback:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+  const config = cashbackConfig(resolved.settings);
+  if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
+  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
+  res.json({ enabled: true, ...cashbackBalance(customerOrders(orders, resolved.business.id, text(req.body?.customerPhone, 24))) });
+}));
+
+/**
+ * Checkout em andamento no cardápio digital (recuperador de vendas). O navegador
+ * envia nome, WhatsApp e itens enquanto o cliente preenche; se ele não finalizar,
+ * a loja vê o pedido abandonado e pode chamá-lo.
+ */
+router.post('/public/:slug/checkouts', wrap(async (req, res) => {
+  if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas.' });
+  const resolved = await resolvePublicStore(String(req.params.slug));
+  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+  const checkoutId = text(req.body?.checkoutId, 64);
+  const customerName = text(req.body?.customerName, 80);
+  const customerPhone = text(req.body?.customerPhone, 24);
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: 'Checkout incompleto.' });
+  const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
+  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown }[] : [];
+  const items = requested.flatMap((requestedItem) => {
+    const product = catalog.find((item) => item.id === requestedItem.productId);
+    const quantity = Math.floor(amount(requestedItem.quantity));
+    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price }] : [];
+  });
+  if (!items.length) return res.status(400).json({ message: 'Carrinho vazio.' });
+  const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
+  const now = new Date().toISOString();
+  await mutateCollection<AbandonedCheckout, undefined>('abandoned-checkouts', (all) => {
+    const index = all.findIndex((item) => item.businessId === resolved.business.id && item.checkoutId === checkoutId);
+    if (index >= 0 && all[index].status === 'converted') return null;
+    // Mantém só os últimos 30 dias de checkouts.
+    const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 86_400_000);
+    const before = index >= 0 ? all[index] : undefined;
+    const checkout: AbandonedCheckout = {
+      id: before?.id ?? randomUUID(), businessId: resolved.business.id, checkoutId, customerName, customerPhone, items, subtotal,
+      fulfillment: req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery', status: before?.status ?? 'open', contactedAt: before?.contactedAt,
+      createdAt: before?.createdAt ?? now, updatedAt: now,
+    };
+    return { items: [...recent.filter((item) => item.id !== checkout.id), checkout], result: undefined };
+  });
+  res.status(204).end();
 }));
 
 router.get('/public/orders/:token', wrap(async (req, res) => {
@@ -407,6 +481,19 @@ router.put('/delivery', wrap(async (req: AuthenticatedRequest, res) => {
   res.json(delivery);
 }));
 
+/** Campos do cashback enviados pelo painel; os que não vieram continuam como estavam. */
+function cashbackSettings(body: Record<string, unknown> | undefined, previous: StorefrontSettings): Pick<StorefrontSettings, 'cashbackEnabled' | 'cashbackPercent' | 'cashbackMinimumOrder' | 'cashbackValidityDays'> {
+  const input = body ?? {};
+  const percent = typeof input.cashbackPercent === 'number' && Number.isFinite(input.cashbackPercent) ? Math.min(50, Math.max(0.5, Math.round(input.cashbackPercent * 10) / 10)) : previous.cashbackPercent;
+  const days = typeof input.cashbackValidityDays === 'number' && Number.isFinite(input.cashbackValidityDays) ? Math.min(365, Math.max(7, Math.round(input.cashbackValidityDays))) : previous.cashbackValidityDays;
+  return {
+    cashbackEnabled: typeof input.cashbackEnabled === 'boolean' ? input.cashbackEnabled : previous.cashbackEnabled,
+    cashbackPercent: percent,
+    cashbackMinimumOrder: input.cashbackMinimumOrder === undefined ? previous.cashbackMinimumOrder : amount(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
+    cashbackValidityDays: days,
+  };
+}
+
 router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
@@ -414,7 +501,7 @@ router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   const slug = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
-  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), updatedAt: new Date().toISOString() };
+  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), updatedAt: new Date().toISOString() };
   await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: undefined }));
   res.json(settings);
 }));
@@ -500,8 +587,9 @@ router.put('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
     const previous = orders[index];
     // Endereço, mesa e troco da forma de atendimento anterior não valem mais depois da edição.
     const order: StorefrontOrder = { ...previous, address: undefined, addressText: undefined, tableNumber: undefined, zoneId: undefined, totalPending: undefined, changeFor: undefined, ...parsed.value, updatedAt: new Date().toISOString() };
-    // O desconto do cupom continua valendo depois da edição feita pela equipe.
-    if (previous.discount) order.total = Math.max(0, Math.round((order.total - previous.discount) * 100) / 100);
+    // O desconto do cupom e o cashback usado continuam valendo depois da edição feita pela equipe.
+    const alreadyPaid = (previous.discount ?? 0) + (previous.cashbackUsed ?? 0);
+    if (alreadyPaid) order.total = Math.max(0, Math.round((order.total - alreadyPaid) * 100) / 100);
     const next = [...orders]; next[index] = order;
     return { items: next, result: { order, previous } };
   });
@@ -516,12 +604,20 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
   const status = req.body?.status as StorefrontOrderStatus;
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   if (!orderStatuses.includes(status)) return res.status(400).json({ message: 'Situação do pedido inválida.' });
+  const cashback = cashbackConfig(await settingsFor(business));
   const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
     const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;
     const now = new Date().toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === 'preparing' ? now : undefined);
-    const order = { ...orders[index], status, acceptedAt, updatedAt: now };
+    const order: StorefrontOrder = { ...orders[index], status, acceptedAt, updatedAt: now };
+    // Cashback: o crédito nasce quando o pedido é concluído e some se ele deixar de estar concluído.
+    if (status === 'finished' && !order.cashbackEarned) {
+      const earning = cashbackEarning(order, cashback);
+      if (earning) Object.assign(order, { cashbackEarned: earning.amount, cashbackEarnedAt: earning.earnedAt, cashbackExpiresAt: earning.expiresAt });
+    } else if (status !== 'finished' && order.cashbackEarned) {
+      Object.assign(order, { cashbackEarned: undefined, cashbackEarnedAt: undefined, cashbackExpiresAt: undefined });
+    }
     const next = [...orders]; next[index] = order;
     return { items: next, result: order };
   });

@@ -94,6 +94,8 @@ export function DashboardSidebar({
 
             <span className="operation-group-title operation-group-divider">Venda mais</span>
             <button type="button" className={`sidebar-operation-item coupons-nav ${operationsModule === 'coupons' ? 'active' : ''}`} onClick={() => openOperationsModule('coupons')}><span className="operation-icon" aria-hidden="true"><Icon name="tag" /></span><span className="operation-label">Cupons</span></button>
+            <button type="button" className={`sidebar-operation-item recovery-nav ${operationsModule === 'recovery' ? 'active' : ''}`} onClick={() => openOperationsModule('recovery')}><span className="operation-icon" aria-hidden="true"><Icon name="cart" /></span><span className="operation-label">Recuperador de vendas</span></button>
+            <button type="button" className={`sidebar-operation-item cashback-nav ${operationsModule === 'cashback' ? 'active' : ''}`} onClick={() => openOperationsModule('cashback')}><span className="operation-icon" aria-hidden="true"><Icon name="coins" /></span><span className="operation-label">Cashback</span></button>
 
             <span className="operation-group-title operation-group-divider">Análises</span>
             <button type="button" className={`sidebar-operation-item satisfaction-nav ${operationsModule === 'satisfaction' ? 'active' : ''}`} onClick={() => openOperationsModule('satisfaction')}><span className="operation-icon" aria-hidden="true"><Icon name="star" /></span><span className="operation-label">Satisfação</span></button>

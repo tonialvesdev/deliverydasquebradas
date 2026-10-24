@@ -6,10 +6,14 @@ import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
 import { ProductArt } from '../components/ProductArt';
-import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
+import { removeStoredValue, saveStoredValue, storedValue } from '../components/pdv/storage';
+import { cashbackConfig, cashbackEarning, cashbackToUse, type CashbackBalance } from '../utils/cashback';
+import { phoneKey } from '../utils/crm';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
+const checkoutIdKey = (slug: string) => `maispedido:checkout:${slug}`;
+const newCheckoutId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
 
 function storedCart(slug: string): Record<string, number> {
   try { return JSON.parse(window.localStorage.getItem(cartKey(slug)) || '{}') as Record<string, number>; } catch { return {}; }
@@ -98,7 +102,38 @@ export function Storefront() {
   // Prévia do desconto; o servidor confere tudo de novo ao criar o pedido.
   const couponIssue = !coupon ? '' : subtotal < coupon.minimumOrder ? `O cupom ${coupon.code} vale a partir de ${money(coupon.minimumOrder)} em produtos.` : coupon.kind === 'free_delivery' && fulfillment !== 'delivery' ? `O cupom ${coupon.code} é de entrega grátis e não vale para retirada.` : '';
   const discount = coupon && !couponIssue ? couponDiscount(coupon, subtotal, fee) : 0;
-  const orderTotal = Math.max(0, subtotal + fee - discount);
+  const phoneReady = phoneKey(customerPhone).length >= 10;
+
+  // Cashback: com o WhatsApp preenchido, mostra o saldo do cliente e deixa usar no pedido.
+  const cashbackOn = Boolean(store?.settings.cashbackEnabled);
+  const [cashback, setCashback] = useState<CashbackBalance | null>(null);
+  const [useCashback, setUseCashback] = useState(true);
+  const phoneLookup = checkout && cashbackOn && phoneReady ? phoneKey(customerPhone) : '';
+  useEffect(() => {
+    if (!phoneLookup) { setCashback(null); return; }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      api.storefrontCashback(slug, phoneLookup).then((value) => { if (active) setCashback(value.enabled ? value : null); }).catch(() => { if (active) setCashback(null); });
+    }, 700);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [phoneLookup, slug]);
+  const cashbackUsable = cashback ? cashbackToUse(cashback.balance, { subtotal, discount, discountKind: coupon?.kind }) : 0;
+  const cashbackApplied = useCashback ? cashbackUsable : 0;
+  const cashbackPreview = store ? cashbackEarning({ subtotal, discount, discountKind: coupon?.kind, cashbackUsed: cashbackApplied }, cashbackConfig(store.settings)) : null;
+  const orderTotal = Math.max(0, Math.round((subtotal + fee - discount - cashbackApplied) * 100) / 100);
+
+  // Recuperador de vendas: com nome, WhatsApp e itens, o checkout em andamento fica salvo para a
+  // loja poder ajudar se o cliente não finalizar. Um id por checkout, guardado neste navegador.
+  const [checkoutId, setCheckoutId] = useState(() => storedValue<string>(checkoutIdKey(slug), '') || newCheckoutId());
+  useEffect(() => { saveStoredValue(checkoutIdKey(slug), checkoutId); }, [checkoutId, slug]);
+  const checkoutDraft = checkout && phoneReady && customerName.trim().length >= 2 && cartItems.length
+    ? JSON.stringify({ checkoutId, customerName: customerName.trim(), customerPhone, fulfillment, items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity })) })
+    : '';
+  useEffect(() => {
+    if (!checkoutDraft) return;
+    const timer = window.setTimeout(() => { void api.saveStorefrontCheckout(slug, JSON.parse(checkoutDraft)).catch(() => undefined); }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [checkoutDraft, slug]);
 
   const applyCoupon = async () => {
     const code = normalizeCouponCode(couponInput);
@@ -140,10 +175,12 @@ export function Storefront() {
       const order = await api.createStorefrontOrder(slug, {
         customerName, customerPhone, fulfillment, address, payment, changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined, note,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
+        useCashback: cashbackApplied > 0, checkoutId,
         items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity }))
       });
       setCart({});
       removeStoredValue(cartKey(slug));
+      setCheckoutId(newCheckoutId());
       navigate(`/pedido/status/${order.publicToken}`, { replace: true });
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível finalizar o pedido.'); }
     finally { setSubmitting(false); }
@@ -158,7 +195,7 @@ export function Storefront() {
       <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}><i />{store.settings.acceptingOrders ? 'Aceitando pedidos' : 'Fechado agora'}</div>
       <h1>Seu pedido, do seu jeito.</h1>
       <p>{store.business.description || `Cardápio de ${store.business.name}`} · {store.business.city}/{store.business.state}</p>
-      <div className="storefront-estimates"><span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span><span>Retirada em {store.settings.estimatedPickupMinutes} min</span></div>
+      <div className="storefront-estimates"><span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span><span>Retirada em {store.settings.estimatedPickupMinutes} min</span>{cashbackOn && <span className="storefront-cashback-badge">Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback</span>}</div>
     </header>
 
     {!checkout ? <>
@@ -171,7 +208,8 @@ export function Storefront() {
       {!visibleProducts.length && <div className="storefront-empty">{products.length ? 'Nenhum produto disponível nesta categoria.' : 'O cardápio está sendo montado. Volte em breve!'}</div>}
     </> : <form className="storefront-checkout" onSubmit={finishOrder}>
       <header><button type="button" onClick={() => setCheckout(false)}>‹ Voltar ao cardápio</button><div><small>Finalização</small><h2>Onde entregamos seu pedido?</h2></div></header>
-      <section className="storefront-checkout-card"><h3>Seus dados</h3><div className="storefront-form-grid"><label><span>Nome</span><input value={customerName} onChange={(event) => setCustomerName(event.target.value)} autoComplete="name" required /></label><label><span>WhatsApp</span><input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" required /></label></div></section>
+      <section className="storefront-checkout-card"><h3>Seus dados</h3><div className="storefront-form-grid"><label><span>Nome</span><input value={customerName} onChange={(event) => setCustomerName(event.target.value)} autoComplete="name" required /></label><label><span>WhatsApp</span><input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" required /></label></div><p className="storefront-field-hint">Se o pedido não for concluído, {store.business.name} pode te chamar no WhatsApp para ajudar.</p></section>
+      {cashback && cashback.balance > 0 && <section className="storefront-checkout-card storefront-cashback"><label><input type="checkbox" checked={useCashback} onChange={(event) => setUseCashback(event.target.checked)} /><span><strong>Você tem {money(cashback.balance)} de cashback</strong><small>{cashbackUsable > 0 ? `Usar ${money(cashbackUsable)} neste pedido` : 'Nada a descontar neste pedido'}{cashback.nextExpiry ? ` · ${money(cashback.nextExpiry.amount)} vence em ${new Date(cashback.nextExpiry.expiresAt).toLocaleDateString('pt-BR')}` : ''}</small></span></label></section>}
       <section className="storefront-checkout-card"><h3>Como você quer receber?</h3><div className="storefront-choice-grid"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} disabled={!store.settings.deliveryEnabled} onClick={() => setFulfillment('delivery')}>Entrega <small>Receba no seu endereço</small></button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} disabled={!store.settings.pickupEnabled} onClick={() => setFulfillment('pickup')}>Retirada <small>Busque no balcão</small></button></div>
         {fulfillment === 'delivery' && <div className="storefront-address"><label className="storefront-cep"><span>CEP obrigatório</span><span><input value={address.cep} onChange={(event) => { updateAddress({ cep: event.target.value }); setCepError(''); }} inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" required />{cepLoading && <em className="storefront-cep-status" role="status">Buscando endereço…</em>}</span></label>{cepError && <p className="storefront-delivery-feedback is-error" role="alert">{cepError}</p>}<label><span>Rua</span><input value={address.street} onChange={(event) => updateAddress({ street: event.target.value })} autoComplete="address-line1" required /></label><div><label><span>Número</span><input value={address.number} onChange={(event) => updateAddress({ number: event.target.value })} required /></label><label><span>Complemento</span><input value={address.complement} onChange={(event) => updateAddress({ complement: event.target.value })} autoComplete="address-line2" /></label></div><label><span>Bairro</span><input value={address.neighborhood} onChange={(event) => updateAddress({ neighborhood: event.target.value })} /></label><div><label><span>Cidade</span><input value={address.city} onChange={(event) => updateAddress({ city: event.target.value })} autoComplete="address-level2" required /></label><label className="storefront-state-field"><span>UF</span><input value={address.state} maxLength={2} onChange={(event) => updateAddress({ state: event.target.value.toUpperCase() })} autoComplete="address-level1" required /></label></div>{!deliveryAddressComplete && <p className="storefront-address-requirement">Digite o CEP: rua, bairro e cidade são preenchidos sozinhos. A taxa de entrega aparece assim que você informar o número.</p>}{deliveryAddressComplete && <DeliveryQuoteFeedback quote={quote} />}</div>}
       </section>
@@ -181,7 +219,7 @@ export function Storefront() {
           : <div className="storefront-coupon-field"><input value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setCouponFeedback(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void applyCoupon(); } }} placeholder="Digite o código" maxLength={24} autoCapitalize="characters" aria-label="Código do cupom" /><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading}>{couponLoading ? 'Conferindo…' : 'Aplicar'}</button></div>}
         {(couponIssue || (!coupon && couponFeedback)) && <p className="storefront-coupon-feedback is-error" role="status">{couponIssue || couponFeedback}</p>}
       </section>}
-      <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.id}><span>{item.quantity}× {item.name}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong></section>
+      <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.id}><span>{item.quantity}× {item.name}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}{cashbackApplied > 0 && <div className="storefront-discount"><span>Cashback</span><b>− {money(cashbackApplied)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong>{cashbackPreview && <p className="storefront-cashback-earn">Você ganha {money(cashbackPreview.amount)} de cashback quando o pedido for concluído.</p>}</section>
       {error && <p className="storefront-error" role="alert">{error}</p>}
       <p className="storefront-privacy">Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este pedido. <Link to="/privacidade" target="_blank">Política de privacidade</Link></p>
       <button className="storefront-finish" disabled={submitting || !store.settings.acceptingOrders || !deliveryReady}>{submitting ? 'Enviando pedido…' : deliveryReady ? `Fazer pedido · ${money(orderTotal)}` : quote.status === 'loading' ? 'Calculando a entrega…' : quote.status === 'error' ? 'Entrega indisponível para este endereço' : 'Informe o endereço para continuar'}</button>
@@ -219,7 +257,8 @@ export function StorefrontOrderTracking() {
   const canReview = order.status === 'delivery' || order.status === 'finished';
   return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado. Entre em contato com a loja.</p>}
     {canReview && <OrderReviewForm order={order} token={token} onReviewed={setOrder} />}
-    <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}</div><Link to="/">Conheça o MaisPedido</Link></section></main>;
+    <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
+    {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}<Link to="/">Conheça o MaisPedido</Link></section></main>;
 }
 
 const RATING_LABELS = ['Muito ruim', 'Ruim', 'Regular', 'Bom', 'Excelente'];

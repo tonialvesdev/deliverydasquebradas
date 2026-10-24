@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Customer, MetaLead, StorefrontOrder, StoredLead, WhatsAppMessage } from '../../src/types';
-import { cleanTags, type LeadStatus, phoneDigits } from '../../src/utils/crm';
+import { cashbackBalance } from '../../src/utils/cashback';
+import { cleanTags, type LeadStatus, phoneDigits, phoneKey } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { crmCustomers, crmLeads, customerHistory, whatsappSuggestions } from '../services/crm';
@@ -48,7 +49,9 @@ router.get('/customers/:id', wrap(async (req: AuthenticatedRequest, res) => {
   const customer = customers.find((item) => item.id === req.params.id);
   if (!customer) return res.status(404).json({ message: 'Cliente não encontrado.' });
   const [summary] = crmCustomers([customer], orders);
-  res.json({ customer: summary, ...customerHistory(customer, orders) });
+  const key = phoneKey(customer.phone);
+  const cashback = cashbackBalance(orders.filter((order) => phoneKey(order.customerPhone) === key));
+  res.json({ customer: summary, ...customerHistory(customer, orders), cashback });
 }));
 
 /** Etiquetas e anotações do cliente. */
