@@ -93,7 +93,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="operations-module store-tool" style={{ '--module-accent': '#2f7de1' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>Entregas</p>
         <h1>Entregadores</h1>
         <span>Cadastre quem faz as entregas, escolha o entregador de cada pedido no PDV e veja quanto cada um entregou e tem a receber.</span>

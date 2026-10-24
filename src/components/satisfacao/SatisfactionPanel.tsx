@@ -24,7 +24,7 @@ export function SatisfactionPanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="operations-module store-tool" style={{ '--module-accent': '#e0a100' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>Análises</p>
         <h1>Satisfação dos clientes</h1>
         <span>Depois que o pedido sai para entrega ou é concluído, o cliente pode dar de 1 a 5 estrelas e deixar um comentário pela página de acompanhamento.</span>

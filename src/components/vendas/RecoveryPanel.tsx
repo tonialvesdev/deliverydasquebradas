@@ -70,7 +70,7 @@ export function RecoveryPanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="operations-module store-tool recovery-panel" style={{ '--module-accent': '#e0702b' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>Venda mais</p>
         <h1>Recuperador de vendas</h1>
         <span>Clientes que preencheram nome e WhatsApp no cardápio digital e não finalizaram o pedido em 20 minutos. Chame no WhatsApp com o pedido já escrito e, se quiser, um cupom.</span>

@@ -4,6 +4,7 @@ import type { OperationsModule } from '../../components/OperationsModulePanel';
 import type { AgentId, DashboardData } from '../../types';
 import { SECTIONS } from './agents';
 import { daysLeft, PLAN_NAMES } from '../../config/planos';
+import { MODULES, usePinnedModules, type ModuleEntry } from './moduleCatalog';
 import { AgentAvatar, ProfileAvatar } from './Avatars';
 
 type Props = {
@@ -27,6 +28,9 @@ type Props = {
   onOpenOperationalView: (view: 'whatsapp' | 'pdv' | 'delivery' | 'printer') => void;
   onOpenOperationsModule: (module: OperationsModule) => void;
   onOpenAgent: (agentId: AgentId) => void;
+  homeView: boolean;
+  onGoHome: () => void;
+  onOpenModuleEntry: (entry: ModuleEntry) => void;
   onOpenPlans: () => void;
   onEditFromAccount: () => void;
   onLeave: () => void;
@@ -47,15 +51,19 @@ function sidebarPlan(access: DashboardData['access']) {
 export function DashboardSidebar({
   data, initials, hasOrders, activeSection, accountView, whatsappView, pdvView, deliveryAreasView, printerView, operationsModule, selectedAgentId,
   aiTeamOpen, accountOpen, onToggleAiTeam, onToggleAccount, onGoToSection: goToSection, onOpenOperationalView: openOperationalView,
-  onOpenOperationsModule: openOperationsModule, onOpenAgent: openAgent, onOpenPlans, onEditFromAccount: editFromAccount, onLeave: leaveAccount
+  onOpenOperationsModule: openOperationsModule, onOpenAgent: openAgent, homeView, onGoHome, onOpenModuleEntry, onOpenPlans, onEditFromAccount: editFromAccount, onLeave: leaveAccount
 }: Props) {
   const { access } = data;
   const crmLocked = !access.features.includes('crm');
   const planChip = sidebarPlan(access);
+  const { pins } = usePinnedModules(data.user.id);
+  const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter((entry): entry is ModuleEntry => Boolean(entry));
+  const onHome = homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgentId;
   return (
       <aside id="dashboard-nav">
         <Logo />
         <nav>
+          <a href="#inicio" className={`sidebar-home ${onHome ? 'active' : ''}`} onClick={(event) => { event.preventDefault(); onGoHome(); }}>Início</a>
           {SECTIONS.filter((section) => section.id !== 'pedidos' || hasOrders).map((section) => section.id === 'equipe' ? (
             <button
               type="button"
@@ -70,7 +78,7 @@ export function DashboardSidebar({
           ) : (
             <a
               key={section.id}
-            className={!accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && activeSection === section.id ? 'active' : ''}
+            className={!onHome && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && activeSection === section.id ? 'active' : ''}
               href={`#${section.id}`}
               onClick={(event) => {
                 event.preventDefault();
@@ -81,7 +89,11 @@ export function DashboardSidebar({
             </a>
           ))}
           <div className="sidebar-operations" aria-label="Central de operações">
-            <span className="operation-group-title">Seu dia a dia</span>
+            {pinned.length > 0 && <>
+              <span className="operation-group-title">Fixados</span>
+              {pinned.map((entry) => <button type="button" key={entry.id} className="sidebar-operation-item sidebar-pinned-item" onClick={() => onOpenModuleEntry(entry)}><span className="operation-icon" aria-hidden="true"><Icon name={entry.icon} /></span><span className="operation-label">{entry.label}</span></button>)}
+            </>}
+            <span className={`operation-group-title${pinned.length ? ' operation-group-divider' : ''}`}>Seu dia a dia</span>
             <button type="button" className={`sidebar-operation-item whatsapp-nav ${whatsappView ? 'active' : ''}`} onClick={() => openOperationalView('whatsapp')}><span className="operation-icon" aria-hidden="true"><Icon name="chat" /></span><span className="operation-label">WhatsApp</span></button>
             <button type="button" className={`sidebar-operation-item pdv-nav ${pdvView ? 'active' : ''}`} onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="receipt" /></span><span className="operation-label">Pedidos balcão (PDV)</span></button>
             <button type="button" className={`operation-credit is-${planChip.tone}`} onClick={onOpenPlans}><span aria-hidden="true"><Icon name="sparkles" /></span><span><strong>{planChip.label}</strong><small>Ver planos</small></span></button>

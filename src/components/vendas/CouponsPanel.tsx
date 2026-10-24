@@ -88,7 +88,7 @@ export function CouponsPanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="operations-module store-tool" style={{ '--module-accent': '#d4447c' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>Venda mais</p>
         <h1>Cupons de desconto</h1>
         <span>Crie códigos para o cliente digitar no cardápio digital. O campo de cupom só aparece no checkout enquanto houver algum cupom ativo.</span>

@@ -86,7 +86,7 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="operations-module store-tool crm crm-board-page" style={{ '--module-accent': '#7653bd' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>CRM</p>
         <h1>Funil de vendas</h1>
         <span>Pessoas interessadas que ainda não pediram: leads dos anúncios da Meta, conversas do WhatsApp e contatos que você cadastrar. Arraste os cards entre as etapas.</span>

@@ -175,7 +175,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
     <section className="operations-module menu-catalog" style={{ '--module-accent': '#58677c' } as CSSProperties}>
       <header className="operations-module-header menu-catalog-header">
         <div>
-          <button type="button" onClick={onBack}>‹ Visão geral</button>
+          <button type="button" onClick={onBack}>‹ Início</button>
           <p>Catálogo de vendas</p>
           <h1>Gestor de cardápio</h1>
           <span>Cadastre produtos, fotos, preços e disponibilidade em um só lugar.</span>
@@ -318,7 +318,7 @@ function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack:
   return (
     <section className="operations-module operations-coming-soon plan-locked" style={{ '--module-accent': '#3273ff' } as CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>Plano CRM</p>
         <h1>{content.title} <em className="coming-soon-tag is-plan">Plano CRM</em></h1>
         <span>{content.description}</span>
@@ -357,7 +357,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   return (
     <section className="operations-module operations-coming-soon" style={{ '--module-accent': content.accent } as CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>{content.eyebrow}</p>
         <h1>{content.title} <em className="coming-soon-tag">Em breve</em></h1>
         <span>{content.description}</span>

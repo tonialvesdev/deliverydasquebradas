@@ -1377,6 +1377,28 @@
 :root[data-theme="dark"] .coming-soon-tag.is-plan{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .plan-locked-cta{background:#3273ff;color:#ffffff}
 :root[data-theme="dark"] .plan-locked-cta:hover{filter:brightness(.95)}
+:root[data-theme="dark"] .home-header p:not(.eyebrow){color:#9196a1}
+:root[data-theme="dark"] .home-search{border:1px solid #333d4e;background:#282c38}
+:root[data-theme="dark"] .home-search:focus-within{border-color:#3273ff;box-shadow:0 0 0 3px rgba(255,255,255,0.012)}
+:root[data-theme="dark"] .home-search span{color:#8a91a8}
+:root[data-theme="dark"] .home-search input{border:0;outline:0;background:transparent;color:#bbc2d7}
+:root[data-theme="dark"] .home-group h2{color:#9196a1}
+:root[data-theme="dark"] .home-card{border:1px solid #353c48;background:linear-gradient(160deg,color-mix(in srgb,var(--card-color) 7%,#282c38),#282c38 60%)}
+:root[data-theme="dark"] .home-card:hover{border-color:color-mix(in srgb,var(--card-color) 45%,#353c48);box-shadow:0 10px 26px rgba(20,28,50,0.136)}
+:root[data-theme="dark"] .home-card-open{border:0;background:transparent;color:#bbc2d7}
+:root[data-theme="dark"] .home-card-open:focus-visible{outline:3px solid rgba(50,115,255,0.35)}
+:root[data-theme="dark"] .home-card-icon{background:var(--card-color);color:#ffffff}
+:root[data-theme="dark"] .home-card-text{color:#9196a1}
+:root[data-theme="dark"] .home-card-status.is-ok{background:#15251c;color:#9ac8ad}
+:root[data-theme="dark"] .home-card-status.is-plan{background:#111e3b;color:#7599e6}
+:root[data-theme="dark"] .home-card-status.is-soon{background:#1c1e25;color:#8a91a8}
+:root[data-theme="dark"] .home-card-count{background:var(--card-color);color:#ffffff}
+:root[data-theme="dark"] .home-card.is-soon{background:#1e283c}
+:root[data-theme="dark"] .home-card-pin{border:0;background:transparent;color:#9196a1}
+:root[data-theme="dark"] .home-card-pin:hover{background:#1b212c;color:#bbc2d7}
+:root[data-theme="dark"] .home-card-pin.is-pinned{color:var(--card-color)}
+:root[data-theme="dark"] .home-card-pin.is-pinned svg{fill:currentColor}
+:root[data-theme="dark"] .home-empty{border:2px dashed #373e4b;color:#8a91a8}
 :root[data-theme="dark"] .three p,:root[data-theme="dark"] .agents p{color:#8b93a9}
 :root[data-theme="dark"] .problem p{color:#949bb0}
 :root[data-theme="dark"] .agents .card:hover,:root[data-theme="dark"] .three .card:hover{box-shadow:0 10px 24px rgba(21,32,25,0.136);border-color:#4c5141}

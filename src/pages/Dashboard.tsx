@@ -24,6 +24,8 @@ import { AgentChat } from './dashboard/AgentChat';
 import { SECTIONS } from './dashboard/agents';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { PlanBanner } from './dashboard/PlanBanner';
+import { HomeLauncher } from './dashboard/HomeLauncher';
+import type { ModuleEntry } from './dashboard/moduleCatalog';
 import { describePlan } from '../config/planos';
 import { EditForm } from './dashboard/EditForm';
 import { money, percentChange } from './dashboard/format';
@@ -57,6 +59,8 @@ export function Dashboard() {
   const [salesPeriod, setSalesPeriod] = useState<SalesPeriodSummary | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
   const [periodError, setPeriodError] = useState('');
+  // Tela Início (cartões com todos os módulos): a primeira depois do login.
+  const [homeView, setHomeView] = useState(true);
   const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
   const preview = useStorefrontPreview(storefront);
   // Só anima as barras depois que o negócio apareceu: a largura sai de 0 para o valor real.
@@ -192,6 +196,7 @@ export function Dashboard() {
     setAccountOpen(false);
     setNavOpen(false);
     setAccountView(true);
+    setHomeView(false);
     setWhatsAppView(false);
     setPdvView(false);
     setDeliveryAreasView(false);
@@ -199,6 +204,31 @@ export function Dashboard() {
     setOperationsModule(null);
     setSelectedAgentId(null);
     window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+  };
+
+  const goHome = () => {
+    setHomeView(true);
+    setAccountView(false);
+    setWhatsAppView(false);
+    setPdvView(false);
+    setDeliveryAreasView(false);
+    setPrinterView(false);
+    setOperationsModule(null);
+    setSelectedAgentId(null);
+    setAiTeamOpen(false);
+    setNavOpen(false);
+    setActiveSection('visao-geral');
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+  };
+
+  const openModuleEntry = (entry: ModuleEntry) => {
+    const { action } = entry;
+    if (action.kind === 'view') openOperationalView(action.view);
+    else if (action.kind === 'module') openOperationsModule(action.module);
+    else if (action.kind === 'section') goToSection(action.id);
+    else if (action.kind === 'agent') openAgent(action.agent);
+    else if (action.kind === 'account') editFromAccount();
+    else navigate('/planos');
   };
 
   const leaveAccount = () => {
@@ -225,7 +255,9 @@ export function Dashboard() {
     setAiTeamOpen(false);
     setActiveSection(id);
     setNavOpen(false);
-    smoothScrollTo(id);
+    setHomeView(false);
+    // Vindo do Início, a seção ainda não está na tela: rola depois de desenhar.
+    window.setTimeout(() => smoothScrollTo(id), 0);
   };
 
   const openOperationalView = (view: 'whatsapp' | 'pdv' | 'delivery' | 'printer') => {
@@ -233,6 +265,7 @@ export function Dashboard() {
     setPdvView(view === 'pdv');
     setDeliveryAreasView(view === 'delivery');
     setPrinterView(view === 'printer');
+    setHomeView(false);
     setOperationsModule(null);
     setAccountView(false);
     setSelectedAgentId(null);
@@ -243,6 +276,7 @@ export function Dashboard() {
 
   const openOperationsModule = (module: OperationsModule) => {
     setOperationsModule(module);
+    setHomeView(false);
     setWhatsAppView(false);
     setPdvView(false);
     setDeliveryAreasView(false);
@@ -262,6 +296,7 @@ export function Dashboard() {
     }
     setActiveSection('equipe');
     setSelectedAgentId(agentId);
+    setHomeView(false);
     setAiTeamOpen(true);
     setAccountView(false);
     setWhatsAppView(false);
@@ -363,15 +398,18 @@ export function Dashboard() {
           onOpenOperationalView={openOperationalView}
           onOpenOperationsModule={openOperationsModule}
           onOpenAgent={openAgent}
+          homeView={homeView}
+          onGoHome={goHome}
+          onOpenModuleEntry={openModuleEntry}
           onOpenPlans={() => navigate('/planos')}
           onEditFromAccount={editFromAccount}
           onLeave={leaveAccount}
         />
       )}
-      <main className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''}`}>
+      <main className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}>
         <PlanBanner access={access} />
         {accountView ? (
-          <AccountSettings data={data} initials={initials} onBack={() => setAccountView(false)} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
+          <AccountSettings data={data} initials={initials} onBack={goHome} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
         ) : whatsappView ? (
           <WhatsAppPanel />
         ) : pdvView ? (
@@ -381,9 +419,11 @@ export function Dashboard() {
         ) : printerView ? (
           <PrinterPanel businessId={business.id} businessName={business.name} phone={business.whatsapp} />
         ) : operationsModule ? (
-          <OperationsModulePanel module={operationsModule} business={business} access={access} onBack={() => { setOperationsModule(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
+          <OperationsModulePanel module={operationsModule} business={business} access={access} onBack={goHome} />
         ) : selectedAgent ? (
-          <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={() => { setSelectedAgentId(null); setActiveSection('visao-geral'); window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0); }} />
+          <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={goHome} />
+        ) : homeView ? (
+          <HomeLauncher userId={data.user.id} firstName={data.user.name.split(' ')[0]} businessName={business.name} access={access} onOpen={openModuleEntry} onOpenMenu={() => setNavOpen((current) => !current)} />
         ) : (
         <>
         <header>

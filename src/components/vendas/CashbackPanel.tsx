@@ -49,7 +49,7 @@ export function CashbackPanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="operations-module store-tool" style={{ '--module-accent': '#0f9f6e' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>Venda mais</p>
         <h1>Cashback</h1>
         <span>Quando o pedido do cardápio digital é concluído, parte do valor dos produtos volta para o cliente como crédito no próximo pedido. O saldo é pelo WhatsApp do cliente.</span>

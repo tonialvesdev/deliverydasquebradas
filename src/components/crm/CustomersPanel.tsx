@@ -53,7 +53,7 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
   return (
     <section className="operations-module store-tool crm" style={{ '--module-accent': '#3273ff' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>CRM</p>
         <h1>Clientes</h1>
         <span>Todos que já pediram, com a etapa de cada um. Abra a ficha para ver o histórico, chamar no WhatsApp e anotar preferências.</span>

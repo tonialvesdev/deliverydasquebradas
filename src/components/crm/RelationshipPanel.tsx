@@ -31,7 +31,7 @@ export function RelationshipPanel({ businessName, onBack }: { businessName: stri
   return (
     <section className="operations-module store-tool crm crm-board-page" style={{ '--module-accent': '#2f9e5b' } as React.CSSProperties}>
       <header className="operations-module-header">
-        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <button type="button" onClick={onBack}>‹ Início</button>
         <p>CRM</p>
         <h1>Relacionamento</h1>
         <span>O funil do ciclo de vida dos seus clientes, montado sozinho a partir dos pedidos. Foque em quem está em risco: trazer de volta custa menos que conquistar um cliente novo.</span>

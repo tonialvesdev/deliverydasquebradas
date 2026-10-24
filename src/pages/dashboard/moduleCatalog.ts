@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { IconName } from '../../components/Icon';
+import type { OperationsModule } from '../../components/OperationsModulePanel';
+import type { AgentId } from '../../types';
+
+/** O que acontece ao abrir um módulo da tela Início. */
+export type ModuleAction =
+  | { kind: 'view'; view: 'whatsapp' | 'pdv' | 'delivery' | 'printer' }
+  | { kind: 'module'; module: OperationsModule }
+  | { kind: 'section'; id: string }
+  | { kind: 'agent'; agent: AgentId }
+  | { kind: 'account' }
+  | { kind: 'plans' };
+
+/** Números ao vivo mostrados no cartão. */
+export type ModuleCounter = 'waiting' | 'preparing' | 'recovery' | 'atRisk';
+
+export type ModuleEntry = {
+  id: string;
+  label: string;
+  description: string;
+  icon: IconName;
+  color: string;
+  group: string;
+  action: ModuleAction;
+  /** Recurso do plano que o módulo exige. */
+  requires?: 'crm' | 'ai';
+  soon?: boolean;
+  counter?: ModuleCounter;
+};
+
+export const MODULE_GROUPS = ['Pedidos e operação', 'Salão', 'CRM', 'Venda mais', 'Análises', 'Inteligência artificial', 'Configurações'];
+
+export const MODULES: ModuleEntry[] = [
+  { id: 'pdv', label: 'Pedidos (PDV)', description: 'Balcão, delivery e pedidos do cardápio digital num quadro só.', icon: 'receipt', color: '#3273ff', group: 'Pedidos e operação', action: { kind: 'view', view: 'pdv' }, counter: 'waiting' },
+  { id: 'whatsapp', label: 'WhatsApp', description: 'Conversas com os clientes, que podem virar pedido.', icon: 'chat', color: '#1fa855', group: 'Pedidos e operação', action: { kind: 'view', view: 'whatsapp' } },
+  { id: 'kds', label: 'Cozinha · KDS', description: 'A fila de preparo na tela da cozinha.', icon: 'flame', color: '#e0702b', group: 'Pedidos e operação', action: { kind: 'module', module: 'kds' }, counter: 'preparing' },
+  { id: 'menu', label: 'Gestor de cardápio', description: 'Produtos, preços, fotos e o que está disponível.', icon: 'list', color: '#7653bd', group: 'Pedidos e operação', action: { kind: 'module', module: 'menu' } },
+  { id: 'delivery', label: 'Áreas de entrega', description: 'Onde você entrega e quanto custa a taxa.', icon: 'pin', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'view', view: 'delivery' } },
+  { id: 'couriers', label: 'Entregadores', description: 'Equipe de entrega e o acerto de cada um.', icon: 'scooter', color: '#d46b1d', group: 'Pedidos e operação', action: { kind: 'module', module: 'couriers' } },
+  { id: 'scheduled', label: 'Pedidos agendados', description: 'Entregas e retiradas marcadas para depois.', icon: 'calendar', color: '#3273ff', group: 'Pedidos e operação', action: { kind: 'module', module: 'scheduled' }, soon: true },
+  { id: 'payment', label: 'Pagamento online', description: 'Pix com confirmação automática no cardápio.', icon: 'card', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'payment' }, soon: true },
+  { id: 'invoices', label: 'Notas fiscais', description: 'Emissão de NFC-e a partir dos pedidos.', icon: 'doc', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'module', module: 'invoices' }, soon: true },
+  { id: 'salon', label: 'Gestão de salão', description: 'Mesas e comandas do atendimento presencial.', icon: 'store', color: '#d46b1d', group: 'Salão', action: { kind: 'view', view: 'pdv' } },
+  { id: 'salon-settings', label: 'Configurações do salão', description: 'Mesas, taxa de serviço e alertas.', icon: 'gear', color: '#6b7590', group: 'Salão', action: { kind: 'module', module: 'salon-settings' }, soon: true },
+  { id: 'crm-customers', label: 'Clientes', description: 'Ficha de cada cliente com histórico, etiquetas e anotações.', icon: 'users', color: '#2457c5', group: 'CRM', action: { kind: 'module', module: 'crm-customers' }, requires: 'crm' },
+  { id: 'crm-relationship', label: 'Relacionamento', description: 'Quem pede sempre, quem sumiu e quem está em risco.', icon: 'repeat', color: '#cc53d3', group: 'CRM', action: { kind: 'module', module: 'crm-relationship' }, requires: 'crm', counter: 'atRisk' },
+  { id: 'crm-funnel', label: 'Funil de vendas', description: 'Contatos da Meta e do WhatsApp até o primeiro pedido.', icon: 'funnel', color: '#7653bd', group: 'CRM', action: { kind: 'module', module: 'crm-funnel' }, requires: 'crm' },
+  { id: 'coupons', label: 'Cupons', description: 'Códigos de desconto para o cardápio digital.', icon: 'tag', color: '#d4447c', group: 'Venda mais', action: { kind: 'module', module: 'coupons' } },
+  { id: 'recovery', label: 'Recuperador de vendas', description: 'Pedidos começados no cardápio e não finalizados.', icon: 'cart', color: '#e0702b', group: 'Venda mais', action: { kind: 'module', module: 'recovery' }, requires: 'crm', counter: 'recovery' },
+  { id: 'cashback', label: 'Cashback', description: 'Crédito de volta para o cliente pedir de novo.', icon: 'coins', color: '#0f9f6e', group: 'Venda mais', action: { kind: 'module', module: 'cashback' }, requires: 'crm' },
+  { id: 'overview', label: 'Visão geral', description: 'Faturamento, ticket médio e a nota do seu delivery.', icon: 'gauge', color: '#3273ff', group: 'Análises', action: { kind: 'section', id: 'visao-geral' } },
+  { id: 'diagnostic', label: 'Diagnóstico', description: 'Onde o delivery pode ganhar mais força.', icon: 'trend', color: '#16806d', group: 'Análises', action: { kind: 'section', id: 'diagnostico' } },
+  { id: 'satisfaction', label: 'Satisfação', description: 'Notas e comentários dos pedidos.', icon: 'star', color: '#e8a317', group: 'Análises', action: { kind: 'module', module: 'satisfaction' } },
+  { id: 'ai-team', label: 'Equipe de IA', description: 'Bia, Leo e os agentes de fidelização, tráfego, criativos, gestão e financeiro.', icon: 'sparkles', color: '#cc53d3', group: 'Inteligência artificial', action: { kind: 'agent', agent: 'bia' } },
+  { id: 'robot', label: 'Robô de atendimento', description: 'Respostas automáticas no WhatsApp.', icon: 'bot', color: '#3273ff', group: 'Inteligência artificial', action: { kind: 'module', module: 'robot' }, requires: 'ai', soon: true },
+  { id: 'printer', label: 'Impressora', description: 'Comanda impressa direto, sem janela de impressão.', icon: 'printer', color: '#6b7590', group: 'Configurações', action: { kind: 'view', view: 'printer' } },
+  { id: 'account', label: 'Conta e delivery', description: 'Dados do estabelecimento, equipe, senha e cópias de segurança.', icon: 'user', color: '#6b7590', group: 'Configurações', action: { kind: 'account' } },
+  { id: 'plans', label: 'Planos', description: 'Seu plano e o que cada um libera.', icon: 'shield', color: '#2457c5', group: 'Configurações', action: { kind: 'plans' } },
+];
+
+const PIN_EVENT = 'maispedido:fixados';
+const pinKey = (userId: string) => `maispedido:fixados:${userId}`;
+
+function readPins(userId: string): string[] {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(pinKey(userId)) || '[]');
+    return Array.isArray(value) ? value.filter((id) => MODULES.some((entry) => entry.id === id)) : [];
+  } catch { return []; }
+}
+
+/** Módulos fixados pelo usuário (neste navegador), em sincronia entre o Início e o menu. */
+export function usePinnedModules(userId: string) {
+  const [pins, setPins] = useState<string[]>(() => readPins(userId));
+  useEffect(() => {
+    const sync = () => setPins(readPins(userId));
+    sync();
+    window.addEventListener(PIN_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => { window.removeEventListener(PIN_EVENT, sync); window.removeEventListener('storage', sync); };
+  }, [userId]);
+  const toggle = useCallback((id: string) => {
+    const current = readPins(userId);
+    const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+    try { window.localStorage.setItem(pinKey(userId), JSON.stringify(next)); } catch { /* sem armazenamento: só nesta tela */ }
+    setPins(next);
+    window.dispatchEvent(new Event(PIN_EVENT));
+  }, [userId]);
+  return { pins, toggle };
+}

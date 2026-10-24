@@ -82,7 +82,7 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
     <section className={`kitchen-display${fullscreen ? ' is-fullscreen' : ''}`} ref={rootRef}>
       <header className="kitchen-header">
         <div>
-          {!fullscreen && <button type="button" className="kitchen-back" onClick={onBack}>‹ Visão geral</button>}
+          {!fullscreen && <button type="button" className="kitchen-back" onClick={onBack}>‹ Início</button>}
           <h1>Cozinha</h1>
           <p>{feed.connected ? 'Atualizando em tempo real' : 'Reconectando… os pedidos continuam sendo consultados'}</p>
         </div>
