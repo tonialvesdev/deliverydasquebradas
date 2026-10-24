@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text5;
-    function text5(options) {
+    module2.exports = text6;
+    function text6(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router17(req, res, next) {
-        router17.handle(req, res, next);
+      function router18(req, res, next) {
+        router18.handle(req, res, next);
       }
-      setPrototypeOf(router17, proto);
-      router17.params = {};
-      router17._params = [];
-      router17.caseSensitive = opts.caseSensitive;
-      router17.mergeParams = opts.mergeParams;
-      router17.strict = opts.strict;
-      router17.stack = [];
-      return router17;
+      setPrototypeOf(router18, proto);
+      router18.params = {};
+      router18._params = [];
+      router18.caseSensitive = opts.caseSensitive;
+      router18.mergeParams = opts.mergeParams;
+      router18.strict = opts.strict;
+      router18.stack = [];
+      return router18;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router17 = require_router();
+    var Router18 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router17({
+        this._router = new Router18({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,17 +22047,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router17 = this._router;
+      var router18 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router17) {
+      if (!router18) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router17.handle(req, res, done);
+      router18.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router17 = this._router;
+      var router18 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router17.use(path6, fn2);
+          return router18.use(path6, fn2);
         }
         debug(".use app under %s", path6);
         fn2.mountpath = path6;
         fn2.parent = this;
-        router17.use(path6, function mounted_app(req, res, next) {
+        router18.use(path6, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router17 = require_router();
+    var Router18 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router17;
+    exports2.Router = Router18;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,7 +24255,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express17 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs6 = require("node:fs");
@@ -24320,9 +24320,9 @@ function inTransaction(db, work) {
 function serialize(name, items) {
   try {
     return items.map((item) => {
-      const text5 = JSON.stringify(item);
-      if (text5 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
-      return text5;
+      const text6 = JSON.stringify(item);
+      if (text6 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text6;
     });
   } catch (error) {
     throw new Error(`Falha ao gravar ${name}: ${error.message}`);
@@ -25805,12 +25805,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text5) {
+async function sendWhatsAppText(businessId, to, text6) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text5 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text6 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -25848,14 +25848,14 @@ router6.get("/messages", requireAuth, wrap(async (req, res) => {
 }));
 router6.post("/messages", requireAuth, wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text5 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text6 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text5 || text5.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text6 || text6.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text5);
-    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text5, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text6);
+    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text6, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
@@ -26325,6 +26325,58 @@ function couponProblem(coupon, context) {
   return null;
 }
 
+// src/utils/crm.ts
+var AT_RISK_AFTER_DAYS = 30;
+var INACTIVE_AFTER_DAYS = 60;
+var DAY = 864e5;
+function lifecycleStage(orderDates, now2 = /* @__PURE__ */ new Date()) {
+  const times = orderDates.map((value) => Date.parse(value)).filter(Number.isFinite).sort((a, b) => a - b);
+  if (!times.length) return { stage: "inactive", daysSinceLast: Infinity };
+  const last = times[times.length - 1];
+  const daysSinceLast = Math.max(0, Math.floor((now2.getTime() - last) / DAY));
+  if (daysSinceLast > INACTIVE_AFTER_DAYS) return { stage: "inactive", daysSinceLast };
+  if (daysSinceLast > AT_RISK_AFTER_DAYS) return { stage: "at_risk", daysSinceLast };
+  if (times.length === 1) return { stage: "first", daysSinceLast };
+  const gapBeforeLast = (last - times[times.length - 2]) / DAY;
+  return { stage: gapBeforeLast > INACTIVE_AFTER_DAYS ? "recovered" : "recurring", daysSinceLast };
+}
+var phoneDigits = (phone) => phone.replace(/\D/g, "");
+function phoneKey(phone) {
+  const digits3 = phoneDigits(phone);
+  return digits3.length >= 12 && digits3.startsWith("55") ? digits3.slice(2) : digits3;
+}
+var pick = (fields, names) => {
+  const entries = Object.entries(fields).map(([key2, value]) => [key2.toLowerCase().replace(/[\s-]+/g, "_"), value]);
+  for (const name of names) {
+    const found = entries.find(([key2]) => key2 === name);
+    if (found && found[1].trim()) return found[1].trim();
+  }
+  return "";
+};
+function metaLeadContact(fields) {
+  const name = pick(fields, ["full_name", "nome_completo", "nome", "name"]) || [pick(fields, ["first_name", "primeiro_nome"]), pick(fields, ["last_name", "sobrenome"])].filter(Boolean).join(" ");
+  return {
+    name: name || "Lead sem nome",
+    phone: pick(fields, ["phone_number", "telefone", "celular", "whatsapp", "phone"]),
+    email: pick(fields, ["email", "e_mail"])
+  };
+}
+function cleanTags(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = /* @__PURE__ */ new Set();
+  const tags = [];
+  for (const raw3 of value) {
+    if (typeof raw3 !== "string") continue;
+    const tag = raw3.trim().replace(/\s+/g, " ").slice(0, 24);
+    const key2 = tag.toLocaleLowerCase("pt-BR");
+    if (!tag || seen.has(key2)) continue;
+    seen.add(key2);
+    tags.push(tag);
+    if (tags.length === 10) break;
+  }
+  return tags;
+}
+
 // server/services/currentBusiness.ts
 async function currentBusiness(userId) {
   const user = (await readCollection("users")).find((item) => item.id === userId);
@@ -26333,7 +26385,7 @@ async function currentBusiness(userId) {
 }
 
 // server/services/couponUsage.ts
-var digits2 = (value) => value.replace(/\D/g, "");
+var digits2 = phoneKey;
 function couponUsage(orders, businessId, code, customerPhone = "") {
   const phone = digits2(customerPhone);
   const used = orders.filter((order) => order.businessId === businessId && order.couponCode === code && order.status !== "cancelled");
@@ -26559,15 +26611,16 @@ function nextOrderNumber(orders, businessId) {
   return Math.max(2e3, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
 }
 var ORDER_CHANNELS = { site: "Card\xE1pio digital", pdv: "PDV", whatsapp: "WhatsApp" };
-var customerIdFor = (businessId, phoneDigits) => `site-${businessId}-${phoneDigits}`;
-var digitsOf = (phone) => phone.replace(/\D/g, "");
+var customerIdFor = (businessId, phoneDigits2) => `site-${businessId}-${phoneDigits2}`;
+var digitsOf = phoneKey;
 async function refreshCustomer(order) {
-  const phoneDigits = digitsOf(order.customerPhone);
-  if (phoneDigits.length < 10) return "";
-  const customerId = customerIdFor(order.businessId, phoneDigits);
-  const counted = (await readCollectionBy("storefront-orders", "businessId", order.businessId)).filter((item) => digitsOf(item.customerPhone) === phoneDigits && item.status !== "cancelled" && !item.totalPending).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const phoneDigits2 = digitsOf(order.customerPhone);
+  if (phoneDigits2.length < 10) return "";
+  const customerId = customerIdFor(order.businessId, phoneDigits2);
+  const counted = (await readCollectionBy("storefront-orders", "businessId", order.businessId)).filter((item) => digitsOf(item.customerPhone) === phoneDigits2 && item.status !== "cancelled" && !item.totalPending).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   await mutateCollection("customers", (customers) => {
-    const index = customers.findIndex((item) => item.id === customerId);
+    let index = customers.findIndex((item) => item.id === customerId);
+    if (index < 0) index = customers.findIndex((item) => item.businessId === order.businessId && item.id.startsWith("site-") && digitsOf(item.phone) === phoneDigits2);
     if (index < 0 && !counted.length) return null;
     const before = index >= 0 ? customers[index] : void 0;
     const totalSpent = Math.round(counted.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
@@ -26581,7 +26634,10 @@ async function refreshCustomer(order) {
       totalSpent,
       averageTicket: counted.length ? Math.round(totalSpent / counted.length * 100) / 100 : 0,
       lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? "",
-      createdAt: before?.createdAt ?? counted[0]?.createdAt ?? (/* @__PURE__ */ new Date()).toISOString()
+      createdAt: before?.createdAt ?? counted[0]?.createdAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+      // Etiquetas e anotações são do CRM: o recálculo dos números não as apaga.
+      tags: before?.tags,
+      notes: before?.notes
     };
     const next = [...customers];
     if (index >= 0) next[index] = customer;
@@ -26681,8 +26737,8 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: "A loja n\xE3o est\xE1 aceitando pedidos agora." });
   const customerName = text3(req.body?.customerName, 80);
   const customerPhone = text3(req.body?.customerPhone, 24);
-  const phoneDigits = customerPhone.replace(/\D/g, "");
-  if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
+  const phoneDigits2 = customerPhone.replace(/\D/g, "");
+  if (customerName.length < 2 || phoneDigits2.length < 10 || phoneDigits2.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
   const products = await readCollectionBy("menu-products", "businessId", resolved.business.id);
   const catalog = products;
@@ -27305,8 +27361,8 @@ function parseCourier(body) {
   const name = text4(input.name, 80);
   if (name.length < 2) return { error: "Informe o nome do entregador." };
   const phone = text4(input.phone, 24);
-  const phoneDigits = phone.replace(/\D/g, "");
-  if (phone && (phoneDigits.length < 10 || phoneDigits.length > 15)) return { error: "Informe um telefone v\xE1lido com DDD." };
+  const phoneDigits2 = phone.replace(/\D/g, "");
+  if (phone && (phoneDigits2.length < 10 || phoneDigits2.length > 15)) return { error: "Informe um telefone v\xE1lido com DDD." };
   const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
   const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
   if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
@@ -27337,7 +27393,7 @@ function courierReport(orders, couriers, from, to) {
 // server/routes/couriers.ts
 var router16 = (0, import_express16.Router)();
 router16.use(requireAuth);
-var DAY = /^\d{4}-\d{2}-\d{2}$/;
+var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
 router16.get("/", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -27349,7 +27405,7 @@ router16.get("/report", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const from = String(req.query.from ?? "");
   const to = String(req.query.to ?? "");
-  if (!DAY.test(from) || !DAY.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
+  if (!DAY2.test(from) || !DAY2.test(to) || from > to) return res.status(400).json({ message: "Per\xEDodo inv\xE1lido." });
   const start = /* @__PURE__ */ new Date(`${from}T00:00:00`);
   const end = /* @__PURE__ */ new Date(`${to}T00:00:00`);
   end.setDate(end.getDate() + 1);
@@ -27395,6 +27451,228 @@ router16.delete("/:id", wrap(async (req, res) => {
 }));
 var couriers_default = router16;
 
+// server/routes/crm.ts
+var import_node_crypto17 = require("node:crypto");
+var import_express17 = __toESM(require_express2(), 1);
+
+// server/services/crm.ts
+var counts = (order) => order.status !== "cancelled" && !order.totalPending;
+function ordersByPhone(orders) {
+  const map = /* @__PURE__ */ new Map();
+  for (const order of orders) {
+    const digits3 = phoneKey(order.customerPhone);
+    if (digits3.length < 10 || !counts(order)) continue;
+    map.set(digits3, [...map.get(digits3) ?? [], order]);
+  }
+  return map;
+}
+function crmCustomers(customers, orders, now2 = /* @__PURE__ */ new Date()) {
+  const byPhone = ordersByPhone(orders);
+  return customers.filter((customer) => customer.totalOrders > 0).map((customer) => {
+    const own = byPhone.get(phoneKey(customer.phone)) ?? [];
+    const dates = own.length ? own.map((order) => order.createdAt) : [customer.lastOrderAt].filter(Boolean);
+    const { stage, daysSinceLast } = lifecycleStage(dates, now2);
+    const sorted = [...dates].sort();
+    return {
+      id: customer.id,
+      name: customer.name,
+      phone: customer.phone,
+      totalOrders: customer.totalOrders,
+      totalSpent: customer.totalSpent,
+      averageTicket: customer.averageTicket,
+      firstOrderAt: sorted[0] ?? customer.createdAt,
+      lastOrderAt: sorted[sorted.length - 1] ?? customer.lastOrderAt,
+      stage,
+      daysSinceLast: Number.isFinite(daysSinceLast) ? daysSinceLast : null,
+      tags: customer.tags ?? [],
+      notes: customer.notes ?? ""
+    };
+  }).sort((a, b) => b.lastOrderAt.localeCompare(a.lastOrderAt));
+}
+function customerHistory(customer, orders) {
+  const digits3 = phoneKey(customer.phone);
+  const own = orders.filter((order) => phoneKey(order.customerPhone) === digits3).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const history = own.map((order) => ({
+    id: order.id,
+    orderNumber: order.orderNumber,
+    createdAt: order.createdAt,
+    total: order.total,
+    status: order.status,
+    source: order.source ?? "site",
+    fulfillment: order.fulfillment,
+    items: order.items.map((item) => `${item.quantity}x ${item.name}`).join(", "),
+    couponCode: order.couponCode,
+    review: order.review
+  }));
+  const withAddress = own.find((order) => order.address || order.addressText);
+  const address = withAddress?.address;
+  const lastAddress = address ? `${address.street}, ${address.number}${address.complement ? ` (${address.complement})` : ""} \xB7 ${address.neighborhood} \xB7 ${address.city}/${address.state}` : withAddress?.addressText ?? "";
+  return { orders: history, lastAddress };
+}
+function crmLeads(stored, metaLeads, orders) {
+  const byPhone = ordersByPhone(orders);
+  const wonBy = (phone, since) => {
+    const digits3 = phoneKey(phone);
+    if (digits3.length < 10) return void 0;
+    return (byPhone.get(digits3) ?? []).filter((order) => order.createdAt >= since).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+  };
+  const withWin = (lead) => {
+    if (lead.status === "lost") return lead;
+    const order = wonBy(lead.phone, lead.createdAt);
+    return order ? { ...lead, status: "won", wonOrderNumber: order.orderNumber } : lead;
+  };
+  const own = stored.map((lead) => ({ id: lead.id, source: lead.source, name: lead.name, phone: lead.phone, email: lead.email, status: lead.status, notes: lead.notes, createdAt: lead.createdAt, updatedAt: lead.updatedAt }));
+  const meta = metaLeads.map((lead) => {
+    const contact = metaLeadContact(lead.fields);
+    return { id: `meta:${lead.id}`, source: "meta", ...contact, status: lead.status, notes: "", createdAt: lead.createdAt || lead.receivedAt, updatedAt: lead.receivedAt, details: lead.fields };
+  });
+  return [...own, ...meta].map(withWin).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+function whatsappSuggestions(messages, customers, leads, now2 = /* @__PURE__ */ new Date(), days = 7) {
+  const known = new Set([...customers.map((customer) => phoneKey(customer.phone)), ...leads.map((lead) => phoneKey(lead.phone))].filter((digits3) => digits3.length >= 10));
+  const since = now2.getTime() - days * 864e5;
+  const latest = /* @__PURE__ */ new Map();
+  for (const message of messages) {
+    if (message.direction !== "incoming" || Date.parse(message.createdAt) < since) continue;
+    const digits3 = phoneKey(message.from);
+    if (digits3.length < 10 || known.has(digits3)) continue;
+    const current = latest.get(digits3);
+    if (current && current.lastMessageAt >= message.createdAt) continue;
+    latest.set(digits3, { phone: message.from, name: message.contactName || "", lastMessageAt: message.createdAt, preview: message.text.slice(0, 120) });
+  }
+  return [...latest.values()].sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)).slice(0, 20);
+}
+
+// server/routes/crm.ts
+var router17 = (0, import_express17.Router)();
+router17.use(requireAuth);
+var STATUSES = ["new", "contacted", "qualified", "won", "lost"];
+var text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+async function businessFor(req) {
+  return currentBusiness(req.userId);
+}
+async function leadsOf(businessId) {
+  const [stored, meta, orders] = await Promise.all([
+    readCollectionBy("crm-leads", "businessId", businessId),
+    readCollectionBy("meta-leads", "businessId", businessId),
+    readCollectionBy("storefront-orders", "businessId", businessId)
+  ]);
+  return crmLeads(stored, meta, orders);
+}
+router17.get("/customers", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [customers, orders] = await Promise.all([
+    readCollectionBy("customers", "businessId", business.id),
+    readCollectionBy("storefront-orders", "businessId", business.id)
+  ]);
+  res.json(crmCustomers(customers, orders));
+}));
+router17.get("/customers/:id", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [customers, orders] = await Promise.all([
+    readCollectionBy("customers", "businessId", business.id),
+    readCollectionBy("storefront-orders", "businessId", business.id)
+  ]);
+  const customer = customers.find((item) => item.id === req.params.id);
+  if (!customer) return res.status(404).json({ message: "Cliente n\xE3o encontrado." });
+  const [summary] = crmCustomers([customer], orders);
+  res.json({ customer: summary, ...customerHistory(customer, orders) });
+}));
+router17.put("/customers/:id", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const tags = cleanTags(req.body?.tags);
+  const notes = text5(req.body?.notes, 1e3);
+  const updated = await mutateCollection("customers", (customers) => {
+    const index = customers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const customer = { ...customers[index], tags, notes };
+    const next = [...customers];
+    next[index] = customer;
+    return { items: next, result: customer };
+  });
+  if (!updated) return res.status(404).json({ message: "Cliente n\xE3o encontrado." });
+  res.json({ tags: updated.tags ?? [], notes: updated.notes ?? "" });
+}));
+router17.get("/leads", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const leads = await leadsOf(business.id);
+  const [messages, customers] = await Promise.all([
+    readCollectionBy("whatsapp-messages", "businessId", business.id),
+    readCollectionBy("customers", "businessId", business.id)
+  ]);
+  res.json({ leads, whatsappSuggestions: whatsappSuggestions(messages, customers, leads) });
+}));
+router17.post("/leads", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const name = text5(req.body?.name, 80);
+  const phone = text5(req.body?.phone, 24);
+  if (name.length < 2) return res.status(400).json({ message: "Informe o nome do lead." });
+  if (phone && (phoneDigits(phone).length < 10 || phoneDigits(phone).length > 15)) return res.status(400).json({ message: "Informe um WhatsApp v\xE1lido com DDD." });
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const lead = {
+    id: (0, import_node_crypto17.randomUUID)(),
+    businessId: business.id,
+    source: req.body?.source === "whatsapp" ? "whatsapp" : "manual",
+    name,
+    phone,
+    email: text5(req.body?.email, 120),
+    status: "new",
+    notes: text5(req.body?.notes, 1e3),
+    createdAt: now2,
+    updatedAt: now2
+  };
+  await mutateCollection("crm-leads", (items) => ({ items: [...items, lead], result: void 0 }));
+  res.status(201).json((await leadsOf(business.id)).find((item) => item.id === lead.id));
+}));
+router17.patch("/leads/:id", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const status = req.body?.status;
+  if (status !== void 0 && !STATUSES.includes(status)) return res.status(400).json({ message: "Etapa inv\xE1lida." });
+  const notes = req.body?.notes === void 0 ? void 0 : text5(req.body.notes, 1e3);
+  const id = String(req.params.id);
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  if (id.startsWith("meta:")) {
+    if (notes !== void 0) return res.status(400).json({ message: "Leads da Meta guardam s\xF3 a etapa." });
+    const metaId = id.slice("meta:".length);
+    const ok = await mutateCollection("meta-leads", (items) => {
+      const index = items.findIndex((item) => item.id === metaId && item.businessId === business.id);
+      if (index < 0) return null;
+      const next = [...items];
+      next[index] = { ...items[index], status: status ?? items[index].status };
+      return { items: next, result: true };
+    });
+    if (!ok) return res.status(404).json({ message: "Lead n\xE3o encontrado." });
+  } else {
+    const ok = await mutateCollection("crm-leads", (items) => {
+      const index = items.findIndex((item) => item.id === id && item.businessId === business.id);
+      if (index < 0) return null;
+      const next = [...items];
+      next[index] = { ...items[index], status: status ?? items[index].status, notes: notes ?? items[index].notes, updatedAt: now2 };
+      return { items: next, result: true };
+    });
+    if (!ok) return res.status(404).json({ message: "Lead n\xE3o encontrado." });
+  }
+  res.json((await leadsOf(business.id)).find((item) => item.id === id));
+}));
+router17.delete("/leads/:id", wrap(async (req, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  if (String(req.params.id).startsWith("meta:")) return res.status(400).json({ message: "Leads da Meta n\xE3o podem ser exclu\xEDdos; marque como perdido." });
+  const removed = await mutateCollection("crm-leads", (items) => {
+    const next = items.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
+    return next.length === items.length ? null : { items: next, result: true };
+  });
+  if (!removed) return res.status(404).json({ message: "Lead n\xE3o encontrado." });
+  res.status(204).end();
+}));
+var crm_default = router17;
+
 // server/app.ts
 var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
@@ -27413,7 +27691,7 @@ async function initializeApplication() {
   dailyBackupTimer.unref();
 }
 function createApp() {
-  const app = (0, import_express17.default)();
+  const app = (0, import_express18.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
@@ -27428,8 +27706,8 @@ function createApp() {
   });
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express17.default.json({ limit: "25mb" }));
-  app.use(import_express17.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express18.default.json({ limit: "25mb" }));
+  app.use(import_express18.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -27444,10 +27722,11 @@ function createApp() {
   app.use("/api/backup", backup_default);
   app.use("/api/coupons", coupons_default);
   app.use("/api/couriers", couriers_default);
+  app.use("/api/crm", crm_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
-    app.use(import_express17.default.static(webDirectory, { index: false, maxAge: "1d" }));
+    app.use(import_express18.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);

@@ -42,7 +42,77 @@ export interface AccessSummary {
 }
 export interface Business { id: string; userId: string; name: string; segment: string; city: string; state: string; description: string; averageTicket: number; monthlyRevenue: number; monthlyOrders: number; monthlyAdsInvestment: number; mainSalesChannel: string; secondarySalesChannels: string[]; instagram: string; whatsapp: string; website: string; goal: string; createdAt: string; updatedAt: string; }
 export interface Product { id: string; businessId: string; name: string; category: string; price: number; cost: number; active: boolean; salesVolume: number; createdAt: string; }
-export interface Customer { id: string; businessId: string; name: string; phone: string; totalOrders: number; totalSpent: number; averageTicket: number; lastOrderAt: string; createdAt: string; }
+export interface Customer { id: string; businessId: string; name: string; phone: string; totalOrders: number; totalSpent: number; averageTicket: number; lastOrderAt: string; createdAt: string; /** Etiquetas e anotações do CRM. */ tags?: string[]; notes?: string; }
+
+/** Cliente como o CRM mostra: números, etapa no relacionamento e anotações. */
+export interface CrmCustomer {
+  id: string;
+  name: string;
+  phone: string;
+  totalOrders: number;
+  totalSpent: number;
+  averageTicket: number;
+  firstOrderAt: string;
+  lastOrderAt: string;
+  stage: import('../utils/crm').LifecycleStage;
+  daysSinceLast: number | null;
+  tags: string[];
+  notes: string;
+}
+
+export interface CrmCustomerOrder {
+  id: string;
+  orderNumber: number;
+  createdAt: string;
+  total: number;
+  status: StorefrontOrderStatus;
+  source: OrderSource;
+  fulfillment: OrderFulfillment;
+  items: string;
+  couponCode?: string;
+  review?: OrderReview;
+}
+
+export interface CrmCustomerProfile {
+  customer: CrmCustomer;
+  orders: CrmCustomerOrder[];
+  /** Último endereço de entrega usado. */
+  lastAddress: string;
+}
+
+/** Lead no funil de vendas: dos formulários da Meta, de uma conversa do WhatsApp ou cadastrado à mão. */
+export interface CrmLead {
+  /** "meta:<id>" para leads da Meta; id próprio para os demais. */
+  id: string;
+  source: 'meta' | 'whatsapp' | 'manual';
+  name: string;
+  phone: string;
+  email: string;
+  status: import('../utils/crm').LeadStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Pedido que transformou o lead em cliente (marcado sozinho como "Ganhou"). */
+  wonOrderNumber?: number;
+  /** Respostas do formulário da Meta. */
+  details?: Record<string, string>;
+}
+
+/** Lead guardado pelo CRM (os da Meta continuam na coleção da integração). */
+export interface StoredLead {
+  id: string;
+  businessId: string;
+  source: 'whatsapp' | 'manual';
+  name: string;
+  phone: string;
+  email: string;
+  status: import('../utils/crm').LeadStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhatsappLeadSuggestion { phone: string; name: string; lastMessageAt: string; preview: string; }
 export interface Order { id: string; businessId: string; customerId: string; total: number; items: string[]; channel: string; status: string; createdAt: string; }
 
 export interface MenuProduct {

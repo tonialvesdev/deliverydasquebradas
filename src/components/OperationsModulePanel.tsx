@@ -10,6 +10,9 @@ import { KitchenDisplay } from './kds/KitchenDisplay';
 import { CouponsPanel } from './vendas/CouponsPanel';
 import { CouriersPanel } from './entregadores/CouriersPanel';
 import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
+import { CustomersPanel } from './crm/CustomersPanel';
+import { RelationshipPanel } from './crm/RelationshipPanel';
+import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
 
 export type OperationsModule =
   | 'scheduled'
@@ -22,7 +25,10 @@ export type OperationsModule =
   | 'robot'
   | 'coupons'
   | 'couriers'
-  | 'satisfaction';
+  | 'satisfaction'
+  | 'crm-customers'
+  | 'crm-relationship'
+  | 'crm-funnel';
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -246,7 +252,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'couriers' | 'satisfaction'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -303,6 +309,9 @@ export function OperationsModulePanel({ module, business, onBack }: { module: Op
   if (module === 'coupons') return <CouponsPanel onBack={onBack} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
+  if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;
+  if (module === 'crm-relationship') return <RelationshipPanel businessName={business.name} onBack={onBack} />;
+  if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} />;
 
   const content = COMING_SOON[module];
   return (

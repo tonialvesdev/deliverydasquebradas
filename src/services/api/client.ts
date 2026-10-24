@@ -1,4 +1,4 @@
-import type { AccessSummary, Business, Coupon, Courier, DashboardData, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type { AccessSummary, Business, Coupon, Courier, CrmCustomer, CrmCustomerProfile, CrmLead, DashboardData, WhatsappLeadSuggestion, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -179,7 +179,14 @@ export const api = {
   assignCourier: (orderId: string, courierId: string) => request<StorefrontOrder>(`/api/storefront/orders/${orderId}/courier`, { method: 'PATCH', body: JSON.stringify({ courierId }) }),
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) => request<StorefrontOrder>(`/api/storefront/public/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(payload) }, false),
   publicStorefrontOrder: (token: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
-  backups: () => request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
+  crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
+  crmCustomer: (id: string) => request<CrmCustomerProfile>(`/api/crm/customers/${encodeURIComponent(id)}`),
+  saveCrmCustomer: (id: string, tags: string[], notes: string) => request<{ tags: string[]; notes: string }>(`/api/crm/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ tags, notes }) }),
+  crmLeads: () => request<{ leads: CrmLead[]; whatsappSuggestions: WhatsappLeadSuggestion[] }>('/api/crm/leads'),
+  createCrmLead: (payload: { name: string; phone: string; email?: string; notes?: string; source?: 'manual' | 'whatsapp' }) => request<CrmLead>('/api/crm/leads', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCrmLead: (id: string, changes: { status?: CrmLead['status']; notes?: string }) => request<CrmLead>(`/api/crm/leads/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(changes) }),
+  deleteCrmLead: (id: string) => requestNoContent(`/api/crm/leads/${encodeURIComponent(id)}`),
+  backups: () =>request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
   createBackup: () => request<{ backup: BackupFile }>('/api/backup', { method: 'POST' }),
   downloadBackup,
   restoreBackup: (name: string) => request<BackupRestoreResult>('/api/backup/restore', { method: 'POST', body: JSON.stringify({ name }) }),

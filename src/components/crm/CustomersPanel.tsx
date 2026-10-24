@@ -1,0 +1,108 @@
+import { useEffect, useMemo, useState } from 'react';
+import { api } from '../../services/api/client';
+import type { CrmCustomer } from '../../types';
+import { AT_RISK_AFTER_DAYS, daysAgoText, INACTIVE_AFTER_DAYS, LIFECYCLE_LABEL, phoneDigits, type LifecycleStage } from '../../utils/crm';
+import { CustomerDrawer } from './CustomerDrawer';
+
+const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const comparable = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
+const STAGES: LifecycleStage[] = ['first', 'recurring', 'recovered', 'at_risk', 'inactive'];
+type Sort = 'recent' | 'spent' | 'orders';
+
+/** Clientes da loja carregados do CRM, compartilhados pelas telas Clientes e Relacionamento. */
+export function useCrmCustomers() {
+  const [customers, setCustomers] = useState<CrmCustomer[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    api.crmCustomers().then((value) => { if (active) setCustomers(value); }).catch((reason) => {
+      if (!active) return;
+      setCustomers([]);
+      setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os clientes.');
+    });
+    return () => { active = false; };
+  }, []);
+  const replace = (customer: CrmCustomer) => setCustomers((current) => current?.map((item) => item.id === customer.id ? customer : item) ?? current);
+  return { customers, error, replace };
+}
+
+/** CRM · Clientes: base de clientes com etapa, busca, filtros e ficha. */
+export function CustomersPanel({ businessName, onBack }: { businessName: string; onBack: () => void }) {
+  const { customers, error, replace } = useCrmCustomers();
+  const [stage, setStage] = useState<LifecycleStage | 'all'>('all');
+  const [tag, setTag] = useState('');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<Sort>('recent');
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const counts = useMemo(() => Object.fromEntries(STAGES.map((item) => [item, (customers ?? []).filter((customer) => customer.stage === item).length])) as Record<LifecycleStage, number>, [customers]);
+  const allTags = useMemo(() => [...new Set((customers ?? []).flatMap((customer) => customer.tags))].sort((a, b) => a.localeCompare(b, 'pt-BR')), [customers]);
+  const visible = useMemo(() => {
+    const term = comparable(search.trim());
+    const digits = phoneDigits(search);
+    return (customers ?? [])
+      .filter((customer) => stage === 'all' || customer.stage === stage)
+      .filter((customer) => !tag || customer.tags.includes(tag))
+      .filter((customer) => !term || comparable(customer.name).includes(term) || (digits.length >= 3 && phoneDigits(customer.phone).includes(digits)) || customer.tags.some((item) => comparable(item).includes(term)))
+      .sort((a, b) => sort === 'spent' ? b.totalSpent - a.totalSpent : sort === 'orders' ? b.totalOrders - a.totalOrders : b.lastOrderAt.localeCompare(a.lastOrderAt));
+  }, [customers, search, sort, stage, tag]);
+
+  const total = customers?.length ?? 0;
+  const returning = total ? Math.round(((counts.recurring + counts.recovered) / total) * 100) : 0;
+
+  return (
+    <section className="operations-module store-tool crm" style={{ '--module-accent': '#3273ff' } as React.CSSProperties}>
+      <header className="operations-module-header">
+        <button type="button" onClick={onBack}>‹ Visão geral</button>
+        <p>CRM</p>
+        <h1>Clientes</h1>
+        <span>Todos que já pediram, com a etapa de cada um. Abra a ficha para ver o histórico, chamar no WhatsApp e anotar preferências.</span>
+      </header>
+
+      {error && <p className="store-tool-error" role="alert">{error}</p>}
+      <div className="store-tool-metrics">
+        <article><span>Clientes</span><strong>{total}</strong></article>
+        <article><span>Voltam a pedir</span><strong>{returning}%</strong><small>recorrentes e recuperados</small></article>
+        <article><span>Em risco</span><strong>{counts.at_risk ?? 0}</strong><small>sem pedir há mais de {AT_RISK_AFTER_DAYS} dias</small></article>
+        <article><span>Inativos</span><strong>{counts.inactive ?? 0}</strong><small>sem pedir há mais de {INACTIVE_AFTER_DAYS} dias</small></article>
+      </div>
+
+      <div className="crm-filters">
+        <div className="store-tool-periods" role="group" aria-label="Filtrar por etapa">
+          <button type="button" className={stage === 'all' ? 'active' : ''} onClick={() => setStage('all')}>Todos <b>{total}</b></button>
+          {STAGES.map((item) => <button key={item} type="button" className={stage === item ? 'active' : ''} onClick={() => setStage(item)}>{LIFECYCLE_LABEL[item]} <b>{counts[item] ?? 0}</b></button>)}
+        </div>
+        <div className="crm-search">
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome, telefone ou etiqueta" aria-label="Buscar cliente" />
+          {allTags.length > 0 && <select value={tag} onChange={(event) => setTag(event.target.value)} aria-label="Filtrar por etiqueta"><option value="">Todas as etiquetas</option>{allTags.map((item) => <option key={item} value={item}>{item}</option>)}</select>}
+          <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label="Ordenar"><option value="recent">Pedido mais recente</option><option value="spent">Quem mais gastou</option><option value="orders">Mais pedidos</option></select>
+        </div>
+      </div>
+
+      {customers === null && <p className="store-tool-empty">Carregando clientes…</p>}
+      {customers?.length === 0 && !error && <p className="store-tool-empty"><strong>Nenhum cliente ainda.</strong> Cada pedido com telefone (cardápio digital, PDV ou WhatsApp) cria ou atualiza o cliente aqui.</p>}
+      {customers && customers.length > 0 && visible.length === 0 && <p className="store-tool-empty">Nenhum cliente com esses filtros.</p>}
+
+      {visible.length > 0 && (
+        <div className="store-tool-table-wrap">
+          <table className="store-tool-table crm-table">
+            <thead><tr><th>Cliente</th><th>Etapa</th><th>Pedidos</th><th>Total gasto</th><th>Último pedido</th></tr></thead>
+            <tbody>
+              {visible.map((customer) => (
+                <tr key={customer.id} tabIndex={0} onClick={() => setOpenId(customer.id)} onKeyDown={(event) => { if (event.key === 'Enter') setOpenId(customer.id); }}>
+                  <td><strong>{customer.name}</strong><small>{customer.phone}</small>{customer.tags.length > 0 && <span className="crm-row-tags">{customer.tags.slice(0, 3).map((item) => <i key={item}>{item}</i>)}</span>}</td>
+                  <td><span className={`crm-stage is-${customer.stage}`}>{LIFECYCLE_LABEL[customer.stage]}</span></td>
+                  <td>{customer.totalOrders}</td>
+                  <td>{money(customer.totalSpent)}</td>
+                  <td>{daysAgoText(customer.daysSinceLast)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {openId && <CustomerDrawer customerId={openId} businessName={businessName} onClose={() => setOpenId(null)} onSaved={replace} />}
+    </section>
+  );
+}

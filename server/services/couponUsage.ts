@@ -1,6 +1,8 @@
 import type { StorefrontOrder } from '../../src/types';
+import { phoneKey } from '../../src/utils/crm';
 
-const digits = (value: string) => value.replace(/\D/g, '');
+/** Com ou sem o 55 do Brasil, é o mesmo telefone. */
+const digits = phoneKey;
 
 /**
  * Quantas vezes o cupom já foi usado na loja e por este telefone. Conta direto dos

@@ -87,6 +87,11 @@ export function DashboardSidebar({
             <button type="button" className="sidebar-operation-item salon-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="store" /></span><span className="operation-label">Gestão de salão</span><span className="operation-tag is-free">Grátis</span></button>
             <button type="button" className={`sidebar-operation-item salon-settings-nav ${operationsModule === 'salon-settings' ? 'active' : ''}`} onClick={() => openOperationsModule('salon-settings')}><span className="operation-icon" aria-hidden="true"><Icon name="gear" /></span><span className="operation-label">Configurações salão</span><span className="operation-tag is-soon">Em breve</span><span className="operation-chevron" aria-hidden="true">›</span></button>
 
+            <span className="operation-group-title operation-group-divider">CRM</span>
+            <button type="button" className={`sidebar-operation-item crm-customers-nav ${operationsModule === 'crm-customers' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-customers')}><span className="operation-icon" aria-hidden="true"><Icon name="users" /></span><span className="operation-label">Clientes</span></button>
+            <button type="button" className={`sidebar-operation-item crm-relationship-nav ${operationsModule === 'crm-relationship' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-relationship')}><span className="operation-icon" aria-hidden="true"><Icon name="repeat" /></span><span className="operation-label">Relacionamento</span></button>
+            <button type="button" className={`sidebar-operation-item crm-funnel-nav ${operationsModule === 'crm-funnel' ? 'active' : ''}`} onClick={() => openOperationsModule('crm-funnel')}><span className="operation-icon" aria-hidden="true"><Icon name="funnel" /></span><span className="operation-label">Funil de vendas</span></button>
+
             <span className="operation-group-title operation-group-divider">Venda mais</span>
             <button type="button" className={`sidebar-operation-item coupons-nav ${operationsModule === 'coupons' ? 'active' : ''}`} onClick={() => openOperationsModule('coupons')}><span className="operation-icon" aria-hidden="true"><Icon name="tag" /></span><span className="operation-label">Cupons</span></button>
 

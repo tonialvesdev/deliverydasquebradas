@@ -2,6 +2,7 @@ import type { StaffOrderPayload } from '../../services/api/client';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { StorefrontOrder, WhatsAppMessage } from '../../types';
 import { findBrlAmount } from '../../utils/money';
+import { phoneKey } from '../../utils/crm';
 import type { DraftExtraItem, OrderStage, PdvDraft, PdvFulfillment, PdvOrder, PrepTimes } from './types';
 
 /** Regras do PDV que não dependem de tela: formatação, conversão de pedidos e rascunhos. */
@@ -100,10 +101,10 @@ export function ordersByPhone(orders: StorefrontOrder[]) {
   const counts = new Map<string, number>();
   orders.forEach((order) => {
     if (order.status === 'cancelled') return;
-    const digits = order.customerPhone.replace(/\D/g, '');
+    const digits = phoneKey(order.customerPhone);
     if (digits.length >= 10) counts.set(digits, (counts.get(digits) ?? 0) + 1);
   });
-  return (order: StorefrontOrder) => counts.get(order.customerPhone.replace(/\D/g, '')) ?? 1;
+  return (order: StorefrontOrder) => counts.get(phoneKey(order.customerPhone)) ?? 1;
 }
 
 /* ---------- WhatsApp ---------- */

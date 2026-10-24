@@ -961,6 +961,75 @@
 :root[data-theme="dark"] .satisfaction-comments p.is-empty{color:#9196a1}
 :root[data-theme="dark"] .pdv-courier-picker select{border:1px solid #333d4e;background:#282c38;color:#bbc2d7}
 :root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount,:root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount b{color:#9ac8ad}
+:root[data-theme="dark"] .crm-muted{color:#8a91a8}
+:root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
+:root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}
+:root[data-theme="dark"] .crm-stage.is-recovered{background:#1c1038;color:#a389d2}
+:root[data-theme="dark"] .crm-stage.is-at_risk{background:#2b200c;color:#f7c164}
+:root[data-theme="dark"] .crm-stage.is-inactive{background:#1c1e23;color:#9196a1}
+:root[data-theme="dark"] .crm-search input{border:1px solid #333d4e;background:#282c38;color:#bbc2d7}
+:root[data-theme="dark"] .crm-search select{border:1px solid #333d4e;background:#282c38;color:#bbc2d7}
+:root[data-theme="dark"] .crm-table tbody tr:hover,:root[data-theme="dark"] .crm-table tbody tr:focus-visible{background:#132142;outline:0}
+:root[data-theme="dark"] .crm-table td small{color:#8a91a8}
+:root[data-theme="dark"] .crm-row-tags i{background:#1e222a;color:#9a9fac}
+:root[data-theme="dark"] .crm-column{border:1px solid #353c48;border-top:4px solid #444954;background:#212634}
+:root[data-theme="dark"] .crm-column.is-first,:root[data-theme="dark"] .crm-column.is-lead-new{border-top-color:#3273ff}
+:root[data-theme="dark"] .crm-column.is-recurring,:root[data-theme="dark"] .crm-column.is-lead-won{border-top-color:#2f9e5b}
+:root[data-theme="dark"] .crm-column.is-recovered,:root[data-theme="dark"] .crm-column.is-lead-qualified{border-top-color:#8c64d7}
+:root[data-theme="dark"] .crm-column.is-at_risk,:root[data-theme="dark"] .crm-column.is-lead-contacted{border-top-color:#e8a317}
+:root[data-theme="dark"] .crm-column.is-inactive,:root[data-theme="dark"] .crm-column.is-lead-lost{border-top-color:#494d55}
+:root[data-theme="dark"] .crm-column.is-over{border-color:var(--module-accent);background:#1e1931}
+:root[data-theme="dark"] .crm-column>header{border-bottom:1px solid #333946}
+:root[data-theme="dark"] .crm-column>header b{background:#282c38;border:1px solid #353c48}
+:root[data-theme="dark"] .crm-column>header small{color:#8a91a8}
+:root[data-theme="dark"] .crm-column>header em{color:#9a9fac}
+:root[data-theme="dark"] .crm-card{border:1px solid #343c47;background:#282c38;box-shadow:0 2px 6px rgba(28,39,68,0.068)}
+:root[data-theme="dark"] .crm-card-open{border:0;background:none;color:inherit}
+:root[data-theme="dark"] .crm-card-open small,:root[data-theme="dark"] .crm-card-open span{color:#8a91a8}
+:root[data-theme="dark"] .crm-card-note{color:#9a9fac!important}
+:root[data-theme="dark"] .crm-card-whatsapp,:root[data-theme="dark"] .crm-card-actions a{background:#15251c;color:#9ac8ad}
+:root[data-theme="dark"] .crm-card-whatsapp:hover,:root[data-theme="dark"] .crm-card-actions a:hover{background:#2e503e}
+:root[data-theme="dark"] .crm-card-actions select{border:1px solid #333d4e;background:#222937;color:#bbc2d7}
+:root[data-theme="dark"] .crm-source{background:#1c1e25;color:#9a9fac!important}
+:root[data-theme="dark"] .crm-source.is-meta{background:#111e3b;color:#7599e6!important}
+:root[data-theme="dark"] .crm-source.is-whatsapp{background:#15251c;color:#9ac8ad!important}
+:root[data-theme="dark"] .crm-won{color:#9ac8ad!important}
+:root[data-theme="dark"] .crm-more{border:1px dashed #3f4652;background:transparent;color:#9a9fac}
+:root[data-theme="dark"] .crm-suggestions{border:1px solid #385144;background:#1d3226}
+:root[data-theme="dark"] .crm-suggestions h2 small{color:#8a91a8}
+:root[data-theme="dark"] .crm-suggestions article{border-top:1px solid #344c3e}
+:root[data-theme="dark"] .crm-suggestions article small{color:#8a91a8}
+:root[data-theme="dark"] .crm-suggestions button{border:1px solid #456654;background:#282c38;color:#9ac8ad}
+:root[data-theme="dark"] .crm-drawer-backdrop{background:rgba(14,20,36,0.35)}
+:root[data-theme="dark"] .crm-drawer{background:#282c38;box-shadow:-12px 0 40px rgba(14,20,36,0.306)}
+:root[data-theme="dark"] .crm-drawer>header small{color:#8a91a8}
+:root[data-theme="dark"] .crm-drawer>header p{color:#9196a1}
+:root[data-theme="dark"] .crm-drawer-close{border:1px solid #333d4e;background:#282c38;color:#9a9fac}
+:root[data-theme="dark"] .crm-whatsapp-button{background:#25a35a;color:#ffffff}
+:root[data-theme="dark"] .crm-whatsapp-button:hover{background:#1f8c4d}
+:root[data-theme="dark"] .crm-drawer-stats div{border:1px solid #333946;background:#222937}
+:root[data-theme="dark"] .crm-drawer-stats dt{color:#8a91a8}
+:root[data-theme="dark"] .crm-address{color:#9a9fac}
+:root[data-theme="dark"] .crm-notes label{color:#9196a1}
+:root[data-theme="dark"] .crm-notes textarea{border:1px solid #333d4e;background:#152147;color:#bbc2d7}
+:root[data-theme="dark"] .crm-notes-actions small{color:#9196a1}
+:root[data-theme="dark"] .crm-tags{border:1px solid #333d4e;background:#152147}
+:root[data-theme="dark"] .crm-tag{background:#111e3b;color:#7599e6}
+:root[data-theme="dark"] .crm-tag button{border:0;background:transparent;color:inherit}
+:root[data-theme="dark"] .crm-tag button:hover{background:#0c152a}
+:root[data-theme="dark"] .crm-tags input{border:0;background:transparent;color:#bbc2d7;outline:0}
+:root[data-theme="dark"] .crm-history article{border:1px solid #333946}
+:root[data-theme="dark"] .crm-history article small{color:#8a91a8}
+:root[data-theme="dark"] .crm-history article p{color:#a3a9b7}
+:root[data-theme="dark"] .crm-history footer em{background:#351522;color:#e476a2}
+:root[data-theme="dark"] .crm-history blockquote{color:#9196a1}
+:root[data-theme="dark"] .crm-review{color:#f7c064}
+:root[data-theme="dark"] .crm-review i{color:#d9dee8}
+:root[data-theme="dark"] .crm-won-banner{background:#15251c;color:#9ac8ad}
+:root[data-theme="dark"] .crm-lead-details div{border-bottom:1px solid #313742}
+:root[data-theme="dark"] .crm-lead-details dt{color:#8a91a8}
+:root[data-theme="dark"] .crm-lead-details dd{color:#b1b7c6}
+:root[data-theme="dark"] .crm-delete{border:1px solid #5b3032;background:#282c38;color:#df7b81}
 :root[data-theme="dark"] .admin-page{color:#bbc2d7}
 :root[data-theme="dark"] .admin-back{color:#9196a1}
 :root[data-theme="dark"] .admin-back:hover{color:#6493f7}

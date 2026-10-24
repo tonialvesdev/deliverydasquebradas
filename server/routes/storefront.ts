@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
+import { phoneKey } from '../../src/utils/crm';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
@@ -142,7 +143,8 @@ export function nextOrderNumber(orders: StorefrontOrder[], businessId: string) {
 const ORDER_CHANNELS: Record<OrderSource, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp' };
 const customerIdFor = (businessId: string, phoneDigits: string) => `site-${businessId}-${phoneDigits}`;
 
-const digitsOf = (phone: string) => phone.replace(/\D/g, '');
+/** Telefone comparável: com ou sem o 55 do Brasil, é o mesmo cliente. */
+const digitsOf = phoneKey;
 
 /**
  * Recalcula o cadastro do cliente (pedidos, total gasto, ticket, último pedido) a partir
@@ -158,7 +160,9 @@ export async function refreshCustomer(order: Pick<StorefrontOrder, 'businessId' 
     .filter((item) => digitsOf(item.customerPhone) === phoneDigits && item.status !== 'cancelled' && !item.totalPending)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   await mutateCollection<Customer, undefined>('customers', (customers) => {
-    const index = customers.findIndex((item) => item.id === customerId);
+    // Cadastros antigos podem ter o 55 no id: são reaproveitados (com etiquetas e anotações) em vez de duplicados.
+    let index = customers.findIndex((item) => item.id === customerId);
+    if (index < 0) index = customers.findIndex((item) => item.businessId === order.businessId && item.id.startsWith('site-') && digitsOf(item.phone) === phoneDigits);
     if (index < 0 && !counted.length) return null;
     const before = index >= 0 ? customers[index] : undefined;
     const totalSpent = Math.round(counted.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
@@ -166,7 +170,9 @@ export async function refreshCustomer(order: Pick<StorefrontOrder, 'businessId' 
     const customer: Customer = {
       id: customerId, businessId: order.businessId, name: latest?.customerName ?? order.customerName, phone: latest?.customerPhone ?? order.customerPhone,
       totalOrders: counted.length, totalSpent, averageTicket: counted.length ? Math.round((totalSpent / counted.length) * 100) / 100 : 0,
-      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? '', createdAt: before?.createdAt ?? counted[0]?.createdAt ?? new Date().toISOString()
+      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? '', createdAt: before?.createdAt ?? counted[0]?.createdAt ?? new Date().toISOString(),
+      // Etiquetas e anotações são do CRM: o recálculo dos números não as apaga.
+      tags: before?.tags, notes: before?.notes
     };
     const next = [...customers]; if (index >= 0) next[index] = customer; else next.push(customer);
     return { items: next, result: undefined };
