@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { AbandonedCheckout, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
+import type { AbandonedCheckout, StorefrontOrderItem, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
+import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
 import { cashbackBalance, cashbackConfig, cashbackEarning, cashbackToUse } from '../../src/utils/cashback';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
@@ -198,7 +199,7 @@ async function recordOrderEffects(order: StorefrontOrder, previous?: StorefrontO
   if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
 
   // Pedido sem valor confirmado não entra nos indicadores de faturamento e ticket.
-  const analytics: Order = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${item.name}`), channel: ORDER_CHANNELS[order.source ?? 'site'], status: order.status, createdAt: order.createdAt };
+  const analytics: Order = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), channel: ORDER_CHANNELS[order.source ?? 'site'], status: order.status, createdAt: order.createdAt };
   await mutateCollection<Order, undefined>('orders', (orders) => {
     const rest = orders.filter((item) => item.id !== order.id);
     return { items: order.totalPending ? rest : [...rest, analytics], result: undefined };
@@ -295,16 +296,21 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   const customerPhone = text(req.body?.customerPhone, 24);
   const phoneDigits = customerPhone.replace(/\D/g, '');
   if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: 'Informe nome e WhatsApp válidos.' });
-  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown }[] : [];
-  const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
-  const catalog = products;
-  const items = requested.flatMap((requestedItem) => {
+  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown; note?: unknown }[] : [];
+  const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
+  const items: StorefrontOrderItem[] = [];
+  for (const requestedItem of requested) {
     const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
     const quantity = Math.floor(amount(requestedItem.quantity));
-    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price, total: product.price * quantity }] : [];
-  });
-  if (!items.length || items.length !== requested.length) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
-  const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+    if (!product || quantity < 1 || quantity > 50) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
+    // O preço sai do cardápio e dos complementos escolhidos, nunca do navegador.
+    const chosen = resolveSelection(product, requestedItem.options);
+    if ('error' in chosen) return res.status(400).json({ message: chosen.error });
+    const note = text(requestedItem.note, 140);
+    items.push({ productId: product.id, name: product.name, quantity, unitPrice: chosen.unitPrice, total: Math.round(chosen.unitPrice * quantity * 100) / 100, ...(chosen.options.length ? { options: chosen.options } : {}), ...(note ? { note } : {}) });
+  }
+  if (!items.length) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
+  const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
   const fulfillment = req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
   let address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
   if (fulfillment === 'delivery' && !address) return res.status(400).json({ message: 'Preencha o endereço completo para entrega.' });
@@ -398,11 +404,13 @@ router.post('/public/:slug/checkouts', wrap(async (req, res) => {
   // O recuperador de vendas é do plano CRM: sem ele, nada é guardado.
   if (!resolved.features.includes('crm')) return res.status(204).end();
   const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
-  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown }[] : [];
+  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown }[] : [];
   const items = requested.flatMap((requestedItem) => {
     const product = catalog.find((item) => item.id === requestedItem.productId);
     const quantity = Math.floor(amount(requestedItem.quantity));
-    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price }] : [];
+    if (!product || quantity < 1 || quantity > 50) return [];
+    const chosen = resolveSelection(product, requestedItem.options);
+    return [{ productId: product.id, name: product.name, quantity, unitPrice: 'error' in chosen ? product.price : chosen.unitPrice }];
   });
   if (!items.length) return res.status(400).json({ message: 'Carrinho vazio.' });
   const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
@@ -467,9 +475,11 @@ router.put('/catalog', wrap(async (req: AuthenticatedRequest, res) => {
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: 'Catálogo inválido.' });
   const products: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => ({
     id: text(item.id, 100) || randomUUID(), businessId: business.id, name: text(item.name, 100), description: text(item.description, 500), category: text(item.category, 80),
-    price: amount(item.price), available: item.available !== false, image: validImage(item.image)
+    price: amount(item.price), available: item.available !== false, image: validImage(item.image),
+    optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID)
   }));
-  if (products.some((item) => !item.name || !item.category || item.price <= 0)) return res.status(400).json({ message: 'Preencha nome, categoria e preço de todos os produtos.' });
+  // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
+  if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item)))) return res.status(400).json({ message: 'Preencha nome, categoria e preço de todos os produtos.' });
   // Cortar o texto da imagem a corromperia; o painel já reduz as fotos antes de enviar.
   if (req.body.products.some((item: Record<string, unknown>) => typeof item.image === 'string' && item.image.length > MAX_PRODUCT_IMAGE_LENGTH)) return res.status(413).json({ message: 'Uma das fotos é grande demais. Envie a foto de novo pelo gestor de cardápio para ela ser reduzida.' });
   await mutateCollection<MenuProduct, undefined>('menu-products', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: undefined }));

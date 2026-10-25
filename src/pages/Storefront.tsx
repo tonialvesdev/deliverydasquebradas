@@ -10,14 +10,25 @@ import { removeStoredValue, saveStoredValue, storedValue } from '../components/p
 import { cashbackConfig, cashbackEarning, cashbackToUse, type CashbackBalance } from '../utils/cashback';
 import { phoneKey } from '../utils/crm';
 import { cancelReasonLabel } from '../utils/cancelamento';
+import { itemDetails, lineKey, resolveSelection, startingPrice, type OptionSelection } from '../utils/productOptions';
+import { ProductOptionsDialog, type OptionsChoice } from '../components/ProductOptionsDialog';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
 const checkoutIdKey = (slug: string) => `maispedido:checkout:${slug}`;
 const newCheckoutId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
 
-function storedCart(slug: string): Record<string, number> {
-  try { return JSON.parse(window.localStorage.getItem(cartKey(slug)) || '{}') as Record<string, number>; } catch { return {}; }
+/** Linha do carrinho: o mesmo produto com complementos ou observação diferentes é outra linha. */
+type CartLine = { key: string; productId: string; quantity: number; options: OptionSelection[]; note: string };
+
+function storedCart(slug: string): CartLine[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(cartKey(slug)) || '[]') as unknown;
+    if (Array.isArray(saved)) return saved.filter((line): line is CartLine => Boolean(line && typeof line.key === 'string' && typeof line.productId === 'string' && line.quantity > 0)).map((line) => ({ ...line, options: Array.isArray(line.options) ? line.options : [], note: typeof line.note === 'string' ? line.note : '' }));
+    // Carrinho de versões anteriores: { idDoProduto: quantidade }.
+    if (saved && typeof saved === 'object') return Object.entries(saved as Record<string, number>).filter(([, quantity]) => Number(quantity) > 0).map(([productId, quantity]) => ({ key: lineKey(productId), productId, quantity: Number(quantity), options: [], note: '' }));
+  } catch { /* carrinho ilegível: começa vazio */ }
+  return [];
 }
 
 type AddressDraft = { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number };
@@ -32,7 +43,9 @@ export function Storefront() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const [store, setStore] = useState<PublicStorefront | null>(null);
-  const [cart, setCart] = useState<Record<string, number>>(() => storedCart(slug));
+  const [cart, setCart] = useState<CartLine[]>(() => storedCart(slug));
+  /** Produto com complementos aberto para escolher (ou item do carrinho sendo editado). */
+  const [choosing, setChoosing] = useState<{ product: MenuProduct; editKey?: string } | null>(null);
   const [category, setCategory] = useState('Todos');
   const [cartOpen, setCartOpen] = useState(false);
   const [checkout, setCheckout] = useState(false);
@@ -87,7 +100,15 @@ export function Storefront() {
   const products = store?.products ?? [];
   const categories = useMemo(() => ['Todos', ...Array.from(new Set(products.map((product) => product.category)))], [products]);
   const visibleProducts = category === 'Todos' ? products : products.filter((product) => product.category === category);
-  const cartItems = products.filter((product) => cart[product.id]).map((product) => ({ ...product, quantity: cart[product.id] }));
+  // Itens do carrinho com o preço dos complementos. Se o cardápio mudou e a escolha não vale mais, o item sai.
+  const cartItems = cart.flatMap((line) => {
+    const product = products.find((item) => item.id === line.productId);
+    if (!product) return [];
+    const chosen = resolveSelection(product, line.options);
+    if ('error' in chosen) return [];
+    return [{ key: line.key, id: product.id, name: product.name, product, quantity: line.quantity, price: chosen.unitPrice, options: chosen.options, selection: line.options, note: line.note }];
+  });
+  const quantityOf = (productId: string) => cart.filter((line) => line.productId === productId).reduce((sum, line) => sum + line.quantity, 0);
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryAddress = completeAddress(address);
@@ -128,7 +149,7 @@ export function Storefront() {
   const [checkoutId, setCheckoutId] = useState(() => storedValue<string>(checkoutIdKey(slug), '') || newCheckoutId());
   useEffect(() => { saveStoredValue(checkoutIdKey(slug), checkoutId); }, [checkoutId, slug]);
   const checkoutDraft = checkout && phoneReady && customerName.trim().length >= 2 && cartItems.length
-    ? JSON.stringify({ checkoutId, customerName: customerName.trim(), customerPhone, fulfillment, items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity })) })
+    ? JSON.stringify({ checkoutId, customerName: customerName.trim(), customerPhone, fulfillment, items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity, options: item.selection })) })
     : '';
   useEffect(() => {
     if (!checkoutDraft) return;
@@ -153,13 +174,28 @@ export function Storefront() {
 
   const removeCoupon = () => { setCoupon(null); setCouponInput(''); setCouponFeedback(''); };
 
-  const changeQuantity = (id: string, delta: number) => {
+  /** Muda a quantidade de uma linha do carrinho (some com zero). */
+  const changeQuantity = (key: string, delta: number) => {
+    setCart((current) => current.flatMap((line) => line.key !== key ? [line] : line.quantity + delta <= 0 ? [] : [{ ...line, quantity: Math.min(50, line.quantity + delta) }]));
+  };
+
+  /** Produto sem complementos entra direto; com complementos, abre a escolha. */
+  const addProduct = (product: MenuProduct) => {
+    if (product.optionGroups?.length) return setChoosing({ product });
+    const key = lineKey(product.id);
+    setCart((current) => current.some((line) => line.key === key) ? current.map((line) => line.key === key ? { ...line, quantity: Math.min(50, line.quantity + 1) } : line) : [...current, { key, productId: product.id, quantity: 1, options: [], note: '' }]);
+  };
+
+  const confirmChoice = (product: MenuProduct, choice: OptionsChoice, editKey?: string) => {
+    const key = lineKey(product.id, choice.selection, choice.note);
     setCart((current) => {
-      const next = { ...current };
-      const quantity = (next[id] ?? 0) + delta;
-      if (quantity <= 0) delete next[id]; else next[id] = Math.min(50, quantity);
-      return next;
+      const rest = editKey ? current.filter((line) => line.key !== editKey) : current;
+      const same = rest.find((line) => line.key === key);
+      return same
+        ? rest.map((line) => line.key === key ? { ...line, quantity: Math.min(50, line.quantity + choice.quantity) } : line)
+        : [...rest, { key, productId: product.id, quantity: choice.quantity, options: choice.selection, note: choice.note }];
     });
+    setChoosing(null);
   };
 
   const updateAddress = (changes: Partial<AddressDraft>) => {
@@ -177,9 +213,9 @@ export function Storefront() {
         customerName, customerPhone, fulfillment, address, payment, changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined, note,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
         useCashback: cashbackApplied > 0, checkoutId,
-        items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity }))
+        items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity, options: item.selection, note: item.note || undefined }))
       });
-      setCart({});
+      setCart([]);
       removeStoredValue(cartKey(slug));
       setCheckoutId(newCheckoutId());
       navigate(`/pedido/status/${order.publicToken}`, { replace: true });
@@ -203,8 +239,10 @@ export function Storefront() {
       <nav className="storefront-categories" aria-label="Categorias">{categories.map((item) => <button key={item} type="button" className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</nav>
       <section className="storefront-products" aria-label="Produtos">{visibleProducts.map((product) => <article key={product.id}>
         <div className="storefront-product-visual"><ProductVisual product={product} /></div>
-        <div className="storefront-product-copy"><small>{product.category}</small><h2>{product.name}</h2><p>{product.description}</p><strong>{money(product.price)}</strong></div>
-        {cart[product.id] ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remover ${product.name}`}>−</button><b>{cart[product.id]}</b><button type="button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Adicionar ${product.name}`}>+</button></div> : <button className="storefront-add" type="button" onClick={() => changeQuantity(product.id, 1)}>Adicionar</button>}
+        <div className="storefront-product-copy"><small>{product.category}</small><h2>{product.name}</h2><p>{product.description}</p><strong>{product.optionGroups?.length ? `A partir de ${money(startingPrice(product))}` : money(product.price)}</strong></div>
+        {product.optionGroups?.length
+          ? <button className="storefront-add" type="button" onClick={() => addProduct(product)}>{quantityOf(product.id) ? `Escolher · ${quantityOf(product.id)} no carrinho` : 'Escolher'}</button>
+          : quantityOf(product.id) ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(lineKey(product.id), -1)} aria-label={`Remover ${product.name}`}>−</button><b>{quantityOf(product.id)}</b><button type="button" onClick={() => addProduct(product)} aria-label={`Adicionar ${product.name}`}>+</button></div> : <button className="storefront-add" type="button" onClick={() => addProduct(product)}>Adicionar</button>}
       </article>)}</section>
       {!visibleProducts.length && <div className="storefront-empty">{products.length ? 'Nenhum produto disponível nesta categoria.' : 'O cardápio está sendo montado. Volte em breve!'}</div>}
     </> : <form className="storefront-checkout" onSubmit={finishOrder}>
@@ -220,14 +258,18 @@ export function Storefront() {
           : <div className="storefront-coupon-field"><input value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setCouponFeedback(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void applyCoupon(); } }} placeholder="Digite o código" maxLength={24} autoCapitalize="characters" aria-label="Código do cupom" /><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading}>{couponLoading ? 'Conferindo…' : 'Aplicar'}</button></div>}
         {(couponIssue || (!coupon && couponFeedback)) && <p className="storefront-coupon-feedback is-error" role="status">{couponIssue || couponFeedback}</p>}
       </section>}
-      <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.id}><span>{item.quantity}× {item.name}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}{cashbackApplied > 0 && <div className="storefront-discount"><span>Cashback</span><b>− {money(cashbackApplied)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong>{cashbackPreview && <p className="storefront-cashback-earn">Você ganha {money(cashbackPreview.amount)} de cashback quando o pedido for concluído.</p>}</section>
+      <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.key}><span>{item.quantity}× {item.name}{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}{cashbackApplied > 0 && <div className="storefront-discount"><span>Cashback</span><b>− {money(cashbackApplied)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong>{cashbackPreview && <p className="storefront-cashback-earn">Você ganha {money(cashbackPreview.amount)} de cashback quando o pedido for concluído.</p>}</section>
       {error && <p className="storefront-error" role="alert">{error}</p>}
       <p className="storefront-privacy">Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este pedido. <Link to="/privacidade" target="_blank">Política de privacidade</Link></p>
       <button className="storefront-finish" disabled={submitting || !store.settings.acceptingOrders || !deliveryReady}>{submitting ? 'Enviando pedido…' : deliveryReady ? `Fazer pedido · ${money(orderTotal)}` : quote.status === 'loading' ? 'Calculando a entrega…' : quote.status === 'error' ? 'Entrega indisponível para este endereço' : 'Informe o endereço para continuar'}</button>
     </form>}
 
     {!checkout && itemCount > 0 && <button className="storefront-cart-bar" type="button" onClick={() => setCartOpen(true)}><b>{itemCount}</b><span>Ver carrinho</span><strong>{money(subtotal)}</strong></button>}
-    {cartOpen && <div className="storefront-cart-backdrop" role="presentation" onMouseDown={() => setCartOpen(false)}><aside className="storefront-cart" role="dialog" aria-modal="true" aria-label="Carrinho" onMouseDown={(event) => event.stopPropagation()}><header><div><small>Seu pedido</small><h2>Carrinho</h2></div><button type="button" onClick={() => setCartOpen(false)} aria-label="Fechar">×</button></header><div className="storefront-cart-items">{cartItems.map((item) => <article key={item.id}><div><strong>{item.name}</strong><span>{money(item.price * item.quantity)}</span></div><div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(item.id, -1)}>−</button><b>{item.quantity}</b><button type="button" onClick={() => changeQuantity(item.id, 1)}>＋</button></div></article>)}</div><footer><div><span>Subtotal</span><strong>{money(subtotal)}</strong></div><button type="button" onClick={() => { setCartOpen(false); setCheckout(true); window.scrollTo({ top: 0 }); }}>Continuar</button></footer></aside></div>}
+    {choosing && (() => {
+      const editing = choosing.editKey ? cart.find((line) => line.key === choosing.editKey) : undefined;
+      return <ProductOptionsDialog product={choosing.product} initial={editing ? { selection: editing.options, quantity: editing.quantity, note: editing.note } : undefined} confirmLabel={editing ? 'Salvar' : 'Adicionar'} onClose={() => setChoosing(null)} onConfirm={(choice) => confirmChoice(choosing.product, choice, choosing.editKey)} />;
+    })()}
+    {cartOpen && <div className="storefront-cart-backdrop" role="presentation" onMouseDown={() => setCartOpen(false)}><aside className="storefront-cart" role="dialog" aria-modal="true" aria-label="Carrinho" onMouseDown={(event) => event.stopPropagation()}><header><div><small>Seu pedido</small><h2>Carrinho</h2></div><button type="button" onClick={() => setCartOpen(false)} aria-label="Fechar">×</button></header><div className="storefront-cart-items">{cartItems.map((item) => <article key={item.key}><div><strong>{item.name}</strong>{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}{item.product.optionGroups?.length ? <button type="button" className="storefront-item-edit" onClick={() => setChoosing({ product: item.product, editKey: item.key })}>Alterar</button> : null}<span>{money(item.price * item.quantity)}</span></div><div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(item.key, -1)} aria-label={`Diminuir ${item.name}`}>−</button><b>{item.quantity}</b><button type="button" onClick={() => changeQuantity(item.key, 1)} aria-label={`Aumentar ${item.name}`}>＋</button></div></article>)}</div><footer><div><span>Subtotal</span><strong>{money(subtotal)}</strong></div><button type="button" onClick={() => { setCartOpen(false); setCheckout(true); window.scrollTo({ top: 0 }); }}>Continuar</button></footer></aside></div>}
   </main>;
 }
 
@@ -258,7 +300,7 @@ export function StorefrontOrderTracking() {
   const canReview = order.status === 'delivery' || order.status === 'finished';
   return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
     {canReview && <OrderReviewForm order={order} token={token} onReviewed={setOrder} />}
-    <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
+    <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
     {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}<Link to="/">Conheça o MaisPedido</Link></section></main>;
 }
 

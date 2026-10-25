@@ -1420,6 +1420,45 @@
 :root[data-theme="dark"] .home-card-pin.is-pinned{color:var(--card-color)}
 :root[data-theme="dark"] .home-card-pin.is-pinned svg{fill:currentColor}
 :root[data-theme="dark"] .home-empty{border:2px dashed #373e4b;color:#8a91a8}
+:root[data-theme="dark"] .options-backdrop{background:rgba(18,27,52,0.55)}
+:root[data-theme="dark"] .options-dialog{background:#282c38;color:#bbc2d2;box-shadow:0 30px 80px rgba(18,31,62,0.544);outline:0}
+:root[data-theme="dark"] .options-header{border-bottom:1px solid #303743}
+:root[data-theme="dark"] .options-photo{background:#1c2432}
+:root[data-theme="dark"] .options-header p{color:#8a91a8}
+:root[data-theme="dark"] .options-header b{color:#749ce7}
+:root[data-theme="dark"] .options-close{border:0;background:#1e222a;color:#9198a5}
+:root[data-theme="dark"] .options-group{border:0}
+:root[data-theme="dark"] .options-group legend{background:#1f242f}
+:root[data-theme="dark"] .options-rule{background:#171b23;color:#9198a5}
+:root[data-theme="dark"] .options-rule.is-pending{background:#2d1f0d;color:#f7af64}
+:root[data-theme="dark"] .options-option{border:1px solid #333b48}
+:root[data-theme="dark"] .options-option.is-checked{border-color:#3273ff;background:#132240}
+:root[data-theme="dark"] .options-option input{accent-color:#6493f7}
+:root[data-theme="dark"] .options-option span small{color:#e4777c}
+:root[data-theme="dark"] .options-option b{color:#9198a5}
+:root[data-theme="dark"] .options-hint{color:#8a91a8}
+:root[data-theme="dark"] .options-note textarea{border:1px solid #37404d}
+:root[data-theme="dark"] .options-footer{border-top:1px solid #303743;background:#282c38}
+:root[data-theme="dark"] .options-quantity{border:1px solid #343d4c}
+:root[data-theme="dark"] .options-quantity button{border:0;background:#1e222a;color:#bbc2d2}
+:root[data-theme="dark"] .options-confirm{border:0;background:#3273ff;color:#ffffff}
+:root[data-theme="dark"] .options-confirm:disabled{background:#3a4352}
+:root[data-theme="dark"] .menu-options{border:1px dashed #3a4251;background:#222937}
+:root[data-theme="dark"] .menu-options>header small{color:#8a91a8}
+:root[data-theme="dark"] .menu-option-group{border:1px solid #353c48;background:#282c38}
+:root[data-theme="dark"] .menu-option-remove{border:0;background:none;color:#e4777c}
+:root[data-theme="dark"] .menu-option-rules label{color:#8a91a8}
+:root[data-theme="dark"] .menu-option-rules em{color:#749ce7}
+:root[data-theme="dark"] .menu-option-row>button{border:0;background:#1f242f;color:#8a91a8}
+:root[data-theme="dark"] .menu-option-available{color:#8a91a8}
+:root[data-theme="dark"] .menu-option-group input:not([type=checkbox]),:root[data-theme="dark"] .menu-option-group select{border:1px solid #333d4e;background:#282c38;color:inherit}
+:root[data-theme="dark"] .menu-option-add{border:0;background:none;color:#749ce7}
+:root[data-theme="dark"] .menu-option-templates span{color:#8a91a8}
+:root[data-theme="dark"] .menu-option-templates button{border:1px solid #374052;background:#282c38;color:#adb5c5}
+:root[data-theme="dark"] .menu-option-templates button:hover{border-color:#3273ff;color:#749ce7}
+:root[data-theme="dark"] .menu-option-tip{color:#8a91a8}
+:root[data-theme="dark"] .menu-product-options-tag{color:#749ce7}
+:root[data-theme="dark"] .kitchen-item-details{color:#9198a5}
 :root[data-theme="dark"] .three p,:root[data-theme="dark"] .agents p{color:#8b93a9}
 :root[data-theme="dark"] .problem p{color:#949bb0}
 :root[data-theme="dark"] .agents .card:hover,:root[data-theme="dark"] .three .card:hover{box-shadow:0 10px 24px rgba(21,32,25,0.136);border-color:#4c5141}
@@ -1550,6 +1589,8 @@
 :root[data-theme="dark"] .storefront-cashback strong{color:#afe0d1}
 :root[data-theme="dark"] .storefront-cashback small{color:#9eb0a9}
 :root[data-theme="dark"] .storefront-cashback-earn{background:#1a2e25;color:#9dd9c7}
+:root[data-theme="dark"] .storefront-item-details{color:#8a91a8}
+:root[data-theme="dark"] .storefront-item-edit{border:0;background:none;color:#7399e8}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0e1424;color:#e6ebf8}
 :root[data-theme="dark"] ::selection{background:#3273ff;color:#fff}

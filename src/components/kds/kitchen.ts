@@ -1,4 +1,5 @@
 import type { StorefrontOrder } from '../../types';
+import { itemDetails } from '../../utils/productOptions';
 import type { PrepTimes } from '../pdv/types';
 
 /** Regras da tela da cozinha (KDS) que não dependem de tela: fila, prazos e prontos. */
@@ -10,7 +11,7 @@ export type KitchenTicket = {
   /** "Delivery", "Retirada" ou "Mesa 4". */
   service: string;
   fulfillment: StorefrontOrder['fulfillment'];
-  items: { quantity: number; name: string }[];
+  items: { quantity: number; name: string; details?: string }[];
   note?: string;
   startedAt: number;
   deadline: number;
@@ -44,7 +45,7 @@ export function kitchenQueue(orders: StorefrontOrder[], prepTimes: PrepTimes): K
         customer: order.customerName,
         service: serviceOf(order),
         fulfillment: order.fulfillment,
-        items: order.items.map((item) => ({ quantity: item.quantity, name: item.name })),
+        items: order.items.map((item) => ({ quantity: item.quantity, name: item.name, details: itemDetails(item) || undefined })),
         note: order.note?.trim() || undefined,
         startedAt,
         deadline: startedAt + prepMinutes(order, prepTimes) * 60_000,

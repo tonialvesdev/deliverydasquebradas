@@ -53,3 +53,21 @@ describe('pedidos da equipe', () => {
     expect(nextOrderNumber(orders, 'b3')).toBe(2001);
   });
 });
+
+describe('pedido da equipe com complementos', () => {
+  it('guarda as escolhas e a observação de cada item, sem lixo', () => {
+    const parsed = parseStaffOrder({
+      customerName: 'João', customerPhone: '', fulfillment: 'pickup', deliveryFee: 0, paymentLabel: 'Pix',
+      items: [{ productId: 'calabresa', name: 'Pizza Calabresa', quantity: 1, unitPrice: 59.9, note: ' sem cebola ',
+        options: [{ groupId: 'tam', group: 'Tamanho', optionId: 'g', name: 'Grande', price: 10 }, { name: '' }, 'lixo', { name: 'Bacon', price: -4 }] }],
+    }, catalog);
+    expect('value' in parsed).toBe(true);
+    if ('value' in parsed) {
+      expect(parsed.value.items[0]).toMatchObject({ unitPrice: 59.9, total: 59.9, note: 'sem cebola' });
+      expect(parsed.value.items[0].options).toEqual([
+        { groupId: 'tam', group: 'Tamanho', optionId: 'g', name: 'Grande', price: 10 },
+        { groupId: '', group: '', optionId: '', name: 'Bacon', price: 0 },
+      ]);
+    }
+  });
+});

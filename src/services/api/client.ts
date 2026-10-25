@@ -119,7 +119,7 @@ export type StaffOrderPayload = {
   tableNumber?: number;
   address?: StorefrontCustomerAddress;
   addressText?: string;
-  items: { productId?: string; name: string; quantity: number; unitPrice: number }[];
+  items: { productId?: string; name: string; quantity: number; unitPrice: number; options?: import('../../types').OrderItemOption[]; note?: string }[];
   deliveryFee: number;
   paymentLabel: string;
   note?: string;

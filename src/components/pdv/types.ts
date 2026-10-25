@@ -1,4 +1,4 @@
-import type { StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
+import type { OrderItemOption, StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 
 export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
@@ -48,7 +48,11 @@ export type PdvOrder = {
 
 export type PrepTimes = { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };
 
-export type DraftExtraItem = { id: string; name: string; price: number };
+/**
+ * Item que não é um simples "produto x quantidade": produto com complementos (preço por
+ * unidade + escolhas) ou item preservado de um pedido editado (preço total, quantidade 1).
+ */
+export type DraftExtraItem = { id: string; name: string; price: number; productId?: string; quantity?: number; options?: OrderItemOption[]; note?: string };
 
 /** Tudo o que o formulário de novo pedido guarda; também serve de rascunho e de ponto de partida da edição. */
 export type PdvDraft = {

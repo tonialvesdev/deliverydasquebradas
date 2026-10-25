@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text6;
-    function text6(options) {
+    module2.exports = text7;
+    function text7(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -24320,9 +24320,9 @@ function inTransaction(db, work) {
 function serialize(name, items) {
   try {
     return items.map((item) => {
-      const text6 = JSON.stringify(item);
-      if (text6 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
-      return text6;
+      const text7 = JSON.stringify(item);
+      if (text7 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text7;
     });
   } catch (error) {
     throw new Error(`Falha ao gravar ${name}: ${error.message}`);
@@ -25474,8 +25474,8 @@ function findColumn(headers, key2) {
   return headers.findIndex((header) => HEADER_ALIASES[key2].includes(normalizeHeader(header)));
 }
 function parseAmount(value) {
-  const amount2 = Number(value.trim().replace(/R\$\s?/gi, "").replace(/\./g, "").replace(",", "."));
-  return Number.isFinite(amount2) ? amount2 : Number.NaN;
+  const amount3 = Number(value.trim().replace(/R\$\s?/gi, "").replace(/\./g, "").replace(",", "."));
+  return Number.isFinite(amount3) ? amount3 : Number.NaN;
 }
 function parseDate(value) {
   const normalized = value.trim();
@@ -25523,9 +25523,9 @@ function validateOrdersCsv(csv, businessId) {
 
 // server/services/salesPeriod.ts
 var dayKey = saoPauloDay;
-var shiftDay = (day, amount2) => {
+var shiftDay = (day, amount3) => {
   const date = /* @__PURE__ */ new Date(`${day}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + amount2);
+  date.setUTCDate(date.getUTCDate() + amount3);
   return date.toISOString().slice(0, 10);
 };
 var daysBetween = (from, to) => Math.floor((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 864e5) + 1;
@@ -25911,12 +25911,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text6) {
+async function sendWhatsAppText(businessId, to, text7) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text6 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text7 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -25954,14 +25954,14 @@ router6.get("/messages", requireAuth, wrap(async (req, res) => {
 }));
 router6.post("/messages", requireAuth, wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text6 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text7 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text6 || text6.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text7 || text7.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text6);
-    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text6, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text7);
+    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text7, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
@@ -26505,9 +26505,73 @@ function cancelMessage(id, values) {
   return template.replace("Ol\xE1, {cliente}!", firstName ? `Ol\xE1, ${firstName}!` : "Ol\xE1!").replaceAll("{cliente}", firstName).replaceAll("{pedido}", String(values.orderNumber)).replaceAll("{loja}", values.store.trim() || "Equipe");
 }
 
+// src/utils/productOptions.ts
+var cents2 = (value) => Math.round(value * 100) / 100;
+var text2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var amount = (value) => {
+  const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
+  return Number.isFinite(parsed) && parsed >= 0 ? cents2(Math.min(parsed, 1e5)) : 0;
+};
+function sanitizeOptionGroups(value, newId) {
+  if (!Array.isArray(value)) return void 0;
+  const groups = value.slice(0, 12).flatMap((raw3) => {
+    const input = raw3 && typeof raw3 === "object" ? raw3 : {};
+    const name = text2(input.name, 60);
+    const options = (Array.isArray(input.options) ? input.options : []).slice(0, 40).flatMap((rawOption) => {
+      const option = rawOption && typeof rawOption === "object" ? rawOption : {};
+      const optionName = text2(option.name, 80);
+      return optionName ? [{ id: text2(option.id, 100) || newId(), name: optionName, price: amount(option.price), ...option.available === false ? { available: false } : {} }] : [];
+    });
+    if (!name || !options.length) return [];
+    const max = Math.max(1, Math.min(options.length, Math.floor(Number(input.max) || 1)));
+    const min = Math.max(0, Math.min(max, Math.floor(Number(input.min) || 0)));
+    const pricing = input.pricing === "highest" || input.pricing === "average" ? input.pricing : "sum";
+    return [{ id: text2(input.id, 100) || newId(), name, min, max, pricing, options }];
+  });
+  return groups.length ? groups : void 0;
+}
+function groupPrice(group, prices) {
+  if (!prices.length) return 0;
+  if (group.pricing === "highest") return Math.max(...prices);
+  if (group.pricing === "average") return cents2(prices.reduce((sum, price) => sum + price, 0) / prices.length);
+  return cents2(prices.reduce((sum, price) => sum + price, 0));
+}
+function resolveSelection(product, selection) {
+  const chosen = Array.isArray(selection) ? selection : [];
+  const options = [];
+  let unitPrice = product.price;
+  for (const group of product.optionGroups ?? []) {
+    const picked = chosen.find((item) => item && item.groupId === group.id);
+    const ids = Array.isArray(picked?.optionIds) ? [...new Set(picked.optionIds.filter((id) => typeof id === "string"))] : [];
+    const found = ids.map((id) => group.options.find((option) => option.id === id));
+    if (found.some((option) => !option || option.available === false)) return { error: `Uma op\xE7\xE3o de "${group.name}" em ${product.name} n\xE3o est\xE1 mais dispon\xEDvel.` };
+    if (found.length < group.min) return { error: `${product.name}: ${group.min === 1 ? "escolha uma op\xE7\xE3o" : `escolha ${group.min} op\xE7\xF5es`} em "${group.name}".` };
+    if (found.length > group.max) return { error: `${product.name}: escolha no m\xE1ximo ${group.max} em "${group.name}".` };
+    const valid = found;
+    unitPrice += groupPrice(group, valid.map((option) => option.price));
+    valid.forEach((option) => options.push({ groupId: group.id, group: group.name, optionId: option.id, name: option.name, price: option.price }));
+  }
+  if (chosen.some((item) => item && item.groupId && !(product.optionGroups ?? []).some((group) => group.id === item.groupId))) {
+    return { error: `As op\xE7\xF5es de ${product.name} mudaram. Escolha de novo.` };
+  }
+  return { options, unitPrice: cents2(unitPrice) };
+}
+function itemDetails(item) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const option of item.options ?? []) groups.set(option.group, [...groups.get(option.group) ?? [], option.name]);
+  const parts = [...groups].map(([group, names]) => `${group}: ${names.join(names.length === 2 && /sabor/i.test(group) ? " / " : ", ")}`);
+  if (item.note) parts.push(`Obs.: ${item.note}`);
+  return parts.join(" \xB7 ");
+}
+var itemLabel = (item) => {
+  const details = itemDetails(item);
+  return details ? `${item.name} (${details})` : item.name;
+};
+var hasRequiredChoice = (product) => (product.optionGroups ?? []).some((group) => group.min >= 1);
+
 // src/utils/cashback.ts
 var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
-var cents2 = (value) => Math.round(value * 100) / 100;
+var cents3 = (value) => Math.round(value * 100) / 100;
 var DAY3 = 864e5;
 function cashbackConfig(settings) {
   return {
@@ -26518,14 +26582,14 @@ function cashbackConfig(settings) {
   };
 }
 var productDiscount = (order) => order.discountKind === "free_delivery" ? 0 : Math.min(order.discount ?? 0, order.subtotal);
-var cashbackBase = (order) => Math.max(0, cents2(order.subtotal - productDiscount(order) - (order.cashbackUsed ?? 0)));
+var cashbackBase = (order) => Math.max(0, cents3(order.subtotal - productDiscount(order) - (order.cashbackUsed ?? 0)));
 function cashbackEarning(order, config, now2 = /* @__PURE__ */ new Date()) {
   if (!config.enabled || order.totalPending || config.percent <= 0) return null;
   const base = cashbackBase(order);
   if (base <= 0 || base < config.minimumOrder) return null;
-  const amount2 = cents2(base * config.percent / 100);
-  if (amount2 < 0.01) return null;
-  return { amount: amount2, earnedAt: now2.toISOString(), expiresAt: new Date(now2.getTime() + config.validityDays * DAY3).toISOString() };
+  const amount3 = cents3(base * config.percent / 100);
+  if (amount3 < 0.01) return null;
+  return { amount: amount3, earnedAt: now2.toISOString(), expiresAt: new Date(now2.getTime() + config.validityDays * DAY3).toISOString() };
 }
 function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
   const events = [];
@@ -26547,16 +26611,16 @@ function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
       if (toUse <= 0) break;
       if (lot.expiresAt <= event.at || lot.remaining <= 0) continue;
       const taken = Math.min(lot.remaining, toUse);
-      lot.remaining = cents2(lot.remaining - taken);
-      toUse = cents2(toUse - taken);
+      lot.remaining = cents3(lot.remaining - taken);
+      toUse = cents3(toUse - taken);
     }
   }
   const valid = lots.filter((lot) => lot.remaining > 0 && lot.expiresAt > now2.getTime()).sort((a, b) => a.expiresAt - b.expiresAt);
-  const balance = cents2(valid.reduce((sum, lot) => sum + lot.remaining, 0));
+  const balance = cents3(valid.reduce((sum, lot) => sum + lot.remaining, 0));
   const first = valid[0];
   return { balance, nextExpiry: first ? { amount: first.remaining, expiresAt: new Date(first.expiresAt).toISOString() } : null };
 }
-var cashbackToUse = (balance, order) => cents2(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
+var cashbackToUse = (balance, order) => cents3(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
 
 // server/services/currentBusiness.ts
 async function currentBusiness(userId) {
@@ -26606,7 +26670,7 @@ function parseReview(body) {
 }
 
 // server/validation/staffOrders.ts
-var text2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 var finite = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
 var money = (value) => Math.round(value * 100) / 100;
 var PAYMENT_LABELS = ["Pix", "Dinheiro", "Cart\xE3o", "Cart\xE3o na entrega", "Cart\xE3o online", "Pagamento a confirmar"];
@@ -26618,15 +26682,24 @@ function paymentKind(label) {
 function parseAddress(value) {
   const input = value && typeof value === "object" ? value : {};
   const address = {
-    cep: text2(input.cep, 9).replace(/\D/g, ""),
-    street: text2(input.street, 160),
-    number: text2(input.number, 20),
-    complement: text2(input.complement, 80),
-    neighborhood: text2(input.neighborhood, 80),
-    city: text2(input.city, 80),
-    state: text2(input.state, 2).toUpperCase()
+    cep: text3(input.cep, 9).replace(/\D/g, ""),
+    street: text3(input.street, 160),
+    number: text3(input.number, 20),
+    complement: text3(input.complement, 80),
+    neighborhood: text3(input.neighborhood, 80),
+    city: text3(input.city, 80),
+    state: text3(input.state, 2).toUpperCase()
   };
   return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
+}
+function parseOptions(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 40).flatMap((raw3) => {
+    const input = raw3 && typeof raw3 === "object" ? raw3 : {};
+    const name = text3(input.name, 80);
+    const price = finite(input.price);
+    return name ? [{ groupId: text3(input.groupId, 100), group: text3(input.group, 60), optionId: text3(input.optionId, 100), name, price: price >= 0 && price <= 1e5 ? money(price) : 0 }] : [];
+  });
 }
 function parseItems(value, catalog) {
   if (!Array.isArray(value) || !value.length) return { error: "Adicione pelo menos um item ao pedido." };
@@ -26634,28 +26707,30 @@ function parseItems(value, catalog) {
   const items = [];
   for (const raw3 of value) {
     const input = raw3 && typeof raw3 === "object" ? raw3 : {};
-    const name = text2(input.name, 120);
+    const name = text3(input.name, 120);
     const quantity = finite(input.quantity);
     const unitPrice = finite(input.unitPrice);
     if (!name) return { error: "Todos os itens precisam de nome." };
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return { error: `Quantidade inv\xE1lida em "${name}".` };
     if (!(unitPrice >= 0) || unitPrice > 1e5) return { error: `Pre\xE7o inv\xE1lido em "${name}".` };
-    const productId = text2(input.productId, 100);
+    const productId = text3(input.productId, 100);
     const known = productId && catalog.some((product) => product.id === productId) ? productId : "";
-    items.push({ productId: known, name, quantity, unitPrice: money(unitPrice), total: money(unitPrice * quantity) });
+    const options = parseOptions(input.options);
+    const note = text3(input.note, 140);
+    items.push({ productId: known, name, quantity, unitPrice: money(unitPrice), total: money(unitPrice * quantity), ...options.length ? { options } : {}, ...note ? { note } : {} });
   }
   return { value: items };
 }
 function parseStaffOrder(body, catalog, options = {}) {
   const input = body && typeof body === "object" ? body : {};
-  const customerName = text2(input.customerName, 80);
+  const customerName = text3(input.customerName, 80);
   if (!customerName) return { error: "Informe o nome do cliente." };
-  const customerPhone = text2(input.customerPhone, 24);
+  const customerPhone = text3(input.customerPhone, 24);
   const fulfillment = input.fulfillment === "pickup" || input.fulfillment === "table" ? input.fulfillment : "delivery";
   const tableNumber = fulfillment === "table" ? finite(input.tableNumber) : void 0;
   if (fulfillment === "table" && (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 200)) return { error: "Escolha uma mesa v\xE1lida." };
   const address = fulfillment === "delivery" ? parseAddress(input.address) : void 0;
-  const addressText = fulfillment === "delivery" && !address ? text2(input.addressText, 240) : void 0;
+  const addressText = fulfillment === "delivery" && !address ? text3(input.addressText, 240) : void 0;
   if (fulfillment === "delivery" && !address && !addressText) return { error: "Informe CEP, rua, n\xFAmero, cidade e UF." };
   const items = parseItems(input.items, catalog);
   if ("error" in items) return items;
@@ -26664,7 +26739,7 @@ function parseStaffOrder(body, catalog, options = {}) {
   const subtotal = money(items.value.reduce((sum, item) => sum + item.total, 0));
   const totalPending = Boolean(options.allowPendingTotal && input.totalPending === true && subtotal === 0);
   if (subtotal <= 0 && !totalPending) return { error: "O pedido precisa ter valor maior que zero." };
-  const requestedLabel = text2(input.paymentLabel, 60);
+  const requestedLabel = text3(input.paymentLabel, 60);
   const paymentLabel = PAYMENT_LABELS.includes(requestedLabel) ? requestedLabel : "Pagamento a confirmar";
   return {
     value: {
@@ -26680,7 +26755,7 @@ function parseStaffOrder(body, catalog, options = {}) {
       total: money(subtotal + fee),
       payment: paymentKind(paymentLabel),
       paymentLabel,
-      note: text2(input.note, 500) || void 0,
+      note: text3(input.note, 500) || void 0,
       totalPending: totalPending || void 0
     }
   };
@@ -26694,8 +26769,8 @@ var orderStatuses = ["waiting", "preparing", "delivery", "finished", "cancelled"
 var requestWindows = /* @__PURE__ */ new Map();
 var MAX_PRODUCT_IMAGE_LENGTH = 7e5;
 var validImage = (value) => typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_PRODUCT_IMAGE_LENGTH ? value : void 0;
-var text3 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var amount = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
+var text4 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var amount2 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
 var slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
 var publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
 function defaultSettings(business) {
@@ -26739,13 +26814,13 @@ function validPoint(value) {
 function publicDeliveryAddress(value) {
   const input = value && typeof value === "object" ? value : {};
   const address = {
-    cep: text3(input.cep, 9).replace(/\D/g, ""),
-    street: text3(input.street),
-    number: text3(input.number, 20),
-    complement: text3(input.complement, 80),
-    neighborhood: text3(input.neighborhood, 80),
-    city: text3(input.city, 80),
-    state: text3(input.state, 2).toUpperCase()
+    cep: text4(input.cep, 9).replace(/\D/g, ""),
+    street: text4(input.street),
+    number: text4(input.number, 20),
+    complement: text4(input.complement, 80),
+    neighborhood: text4(input.neighborhood, 80),
+    city: text4(input.city, 80),
+    state: text4(input.state, 2).toUpperCase()
   };
   return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
 }
@@ -26833,7 +26908,7 @@ async function refreshCustomer(order) {
 async function recordOrderEffects(order, previous) {
   const customerId = await refreshCustomer(order);
   if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
-  const analytics = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${item.name}`), channel: ORDER_CHANNELS[order.source ?? "site"], status: order.status, createdAt: order.createdAt };
+  const analytics = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), channel: ORDER_CHANNELS[order.source ?? "site"], status: order.status, createdAt: order.createdAt };
   await mutateCollection("orders", (orders) => {
     const rest = orders.filter((item) => item.id !== order.id);
     return { items: order.totalPending ? rest : [...rest, analytics], result: void 0 };
@@ -26867,7 +26942,7 @@ router12.get("/public/:slug", wrap(async (req, res) => {
   res.json(response);
 }));
 async function findCoupon(businessId, rawCode) {
-  const code = normalizeCouponCode(text3(rawCode, 40));
+  const code = normalizeCouponCode(text4(rawCode, 40));
   if (!code) return null;
   return (await readCollectionBy("coupons", "businessId", businessId)).find((coupon) => coupon.code === code) ?? null;
 }
@@ -26879,10 +26954,10 @@ router12.post("/public/:slug/coupon", wrap(async (req, res) => {
   if (!coupon) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
   const orders = await readCollectionBy("storefront-orders", "businessId", resolved.business.id);
   const problem = couponProblem(coupon, {
-    subtotal: amount(req.body?.subtotal),
+    subtotal: amount2(req.body?.subtotal),
     fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
     now: /* @__PURE__ */ new Date(),
-    ...couponUsage(orders, resolved.business.id, coupon.code, text3(req.body?.customerPhone, 24))
+    ...couponUsage(orders, resolved.business.id, coupon.code, text4(req.body?.customerPhone, 24))
   });
   if (problem) return res.status(422).json({ message: problem });
   res.json(publicCoupon(coupon));
@@ -26891,7 +26966,7 @@ router12.post("/public/:slug/quote", wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
   const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
-  const subtotal = amount(req.body?.subtotal);
+  const subtotal = amount2(req.body?.subtotal);
   const delivery = (await readCollectionBy("storefront-delivery", "businessId", resolved.business.id))[0];
   const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
@@ -26909,7 +26984,7 @@ router12.post("/public/:slug/quote", wrap(async (req, res) => {
   if (req.body?.couponCode) {
     const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
     const orders = coupon ? await readCollectionBy("storefront-orders", "businessId", resolved.business.id) : [];
-    couponError = !coupon ? "Cupom n\xE3o encontrado." : couponProblem(coupon, { subtotal, fulfillment, now: /* @__PURE__ */ new Date(), ...couponUsage(orders, resolved.business.id, coupon.code, text3(req.body?.customerPhone, 24)) }) ?? void 0;
+    couponError = !coupon ? "Cupom n\xE3o encontrado." : couponProblem(coupon, { subtotal, fulfillment, now: /* @__PURE__ */ new Date(), ...couponUsage(orders, resolved.business.id, coupon.code, text4(req.body?.customerPhone, 24)) }) ?? void 0;
     if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
   }
   res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
@@ -26919,20 +26994,24 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
   if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: "A loja n\xE3o est\xE1 aceitando pedidos agora." });
-  const customerName = text3(req.body?.customerName, 80);
-  const customerPhone = text3(req.body?.customerPhone, 24);
+  const customerName = text4(req.body?.customerName, 80);
+  const customerPhone = text4(req.body?.customerPhone, 24);
   const phoneDigits2 = customerPhone.replace(/\D/g, "");
   if (customerName.length < 2 || phoneDigits2.length < 10 || phoneDigits2.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
-  const products = await readCollectionBy("menu-products", "businessId", resolved.business.id);
-  const catalog = products;
-  const items = requested.flatMap((requestedItem) => {
+  const catalog = await readCollectionBy("menu-products", "businessId", resolved.business.id);
+  const items = [];
+  for (const requestedItem of requested) {
     const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
-    const quantity = Math.floor(amount(requestedItem.quantity));
-    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price, total: product.price * quantity }] : [];
-  });
-  if (!items.length || items.length !== requested.length) return res.status(400).json({ message: "Revise os itens do carrinho." });
-  const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+    const quantity = Math.floor(amount2(requestedItem.quantity));
+    if (!product || quantity < 1 || quantity > 50) return res.status(400).json({ message: "Revise os itens do carrinho." });
+    const chosen = resolveSelection(product, requestedItem.options);
+    if ("error" in chosen) return res.status(400).json({ message: chosen.error });
+    const note = text4(requestedItem.note, 140);
+    items.push({ productId: product.id, name: product.name, quantity, unitPrice: chosen.unitPrice, total: Math.round(chosen.unitPrice * quantity * 100) / 100, ...chosen.options.length ? { options: chosen.options } : {}, ...note ? { note } : {} });
+  }
+  if (!items.length) return res.status(400).json({ message: "Revise os itens do carrinho." });
+  const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
   const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
   let address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para entrega." });
@@ -26977,10 +27056,10 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       discount: discount || void 0,
       discountKind: coupon?.kind,
       cashbackUsed: cashbackUsed || void 0,
-      checkoutId: text3(req.body?.checkoutId, 64) || void 0,
+      checkoutId: text4(req.body?.checkoutId, 64) || void 0,
       payment,
-      changeFor: payment === "cash" ? amount(req.body?.changeFor) || void 0 : void 0,
-      note: text3(req.body?.note, 500) || void 0,
+      changeFor: payment === "cash" ? amount2(req.body?.changeFor) || void 0 : void 0,
+      note: text4(req.body?.note, 500) || void 0,
       status,
       acceptedAt: status === "preparing" ? now2.toISOString() : void 0,
       createdAt: now2.toISOString(),
@@ -27017,23 +27096,25 @@ router12.post("/public/:slug/cashback", wrap(async (req, res) => {
   const config = cashbackConfig(resolved.settings);
   if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
   const orders = await readCollectionBy("storefront-orders", "businessId", resolved.business.id);
-  res.json({ enabled: true, ...cashbackBalance(customerOrders(orders, resolved.business.id, text3(req.body?.customerPhone, 24))) });
+  res.json({ enabled: true, ...cashbackBalance(customerOrders(orders, resolved.business.id, text4(req.body?.customerPhone, 24))) });
 }));
 router12.post("/public/:slug/checkouts", wrap(async (req, res) => {
   if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas." });
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-  const checkoutId = text3(req.body?.checkoutId, 64);
-  const customerName = text3(req.body?.customerName, 80);
-  const customerPhone = text3(req.body?.customerPhone, 24);
+  const checkoutId = text4(req.body?.checkoutId, 64);
+  const customerName = text4(req.body?.customerName, 80);
+  const customerPhone = text4(req.body?.customerPhone, 24);
   if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: "Checkout incompleto." });
   if (!resolved.features.includes("crm")) return res.status(204).end();
   const catalog = await readCollectionBy("menu-products", "businessId", resolved.business.id);
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
   const items = requested.flatMap((requestedItem) => {
     const product = catalog.find((item) => item.id === requestedItem.productId);
-    const quantity = Math.floor(amount(requestedItem.quantity));
-    return product && quantity >= 1 && quantity <= 50 ? [{ productId: product.id, name: product.name, quantity, unitPrice: product.price }] : [];
+    const quantity = Math.floor(amount2(requestedItem.quantity));
+    if (!product || quantity < 1 || quantity > 50) return [];
+    const chosen = resolveSelection(product, requestedItem.options);
+    return [{ productId: product.id, name: product.name, quantity, unitPrice: "error" in chosen ? product.price : chosen.unitPrice }];
   });
   if (!items.length) return res.status(400).json({ message: "Carrinho vazio." });
   const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
@@ -27100,16 +27181,17 @@ router12.put("/catalog", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: "Cat\xE1logo inv\xE1lido." });
   const products = req.body.products.map((item) => ({
-    id: text3(item.id, 100) || (0, import_node_crypto13.randomUUID)(),
+    id: text4(item.id, 100) || (0, import_node_crypto13.randomUUID)(),
     businessId: business.id,
-    name: text3(item.name, 100),
-    description: text3(item.description, 500),
-    category: text3(item.category, 80),
-    price: amount(item.price),
+    name: text4(item.name, 100),
+    description: text4(item.description, 500),
+    category: text4(item.category, 80),
+    price: amount2(item.price),
     available: item.available !== false,
-    image: validImage(item.image)
+    image: validImage(item.image),
+    optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto13.randomUUID)
   }));
-  if (products.some((item) => !item.name || !item.category || item.price <= 0)) return res.status(400).json({ message: "Preencha nome, categoria e pre\xE7o de todos os produtos." });
+  if (products.some((item) => !item.name || !item.category || item.price <= 0 && !hasRequiredChoice(item))) return res.status(400).json({ message: "Preencha nome, categoria e pre\xE7o de todos os produtos." });
   if (req.body.products.some((item) => typeof item.image === "string" && item.image.length > MAX_PRODUCT_IMAGE_LENGTH)) return res.status(413).json({ message: "Uma das fotos \xE9 grande demais. Envie a foto de novo pelo gestor de card\xE1pio para ela ser reduzida." });
   await mutateCollection("menu-products", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: void 0 }));
   res.json(products);
@@ -27119,14 +27201,14 @@ router12.put("/delivery", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
   const zones = rawZones.map((zone, index) => ({
-    id: text3(zone.id, 100) || (0, import_node_crypto13.randomUUID)(),
-    name: text3(zone.name, 80) || `\xC1rea ${index + 1}`,
+    id: text4(zone.id, 100) || (0, import_node_crypto13.randomUUID)(),
+    name: text4(zone.name, 80) || `\xC1rea ${index + 1}`,
     center: validPoint(zone.center) ? zone.center : [0, 0],
-    radiusKm: amount(zone.radiusKm),
-    fee: amount(zone.fee),
-    minimumOrder: amount(zone.minimumOrder),
+    radiusKm: amount2(zone.radiusKm),
+    fee: amount2(zone.fee),
+    minimumOrder: amount2(zone.minimumOrder),
     active: zone.active !== false,
-    color: text3(zone.color, 20) || "#3273ff",
+    color: text4(zone.color, 20) || "#3273ff",
     points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : void 0
   }));
   const address = req.body?.address && validPoint(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
@@ -27141,7 +27223,7 @@ function cashbackSettings(body, previous) {
   return {
     cashbackEnabled: typeof input.cashbackEnabled === "boolean" ? input.cashbackEnabled : previous.cashbackEnabled,
     cashbackPercent: percent,
-    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
+    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount2(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
     cashbackValidityDays: days
   };
 }
@@ -27149,10 +27231,10 @@ router12.put("/settings", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const previous = await settingsFor(business);
-  const slug = text3(req.body?.slug, 80) ? slugify(text3(req.body.slug, 80)) : previous.slug;
+  const slug = text4(req.body?.slug, 80) ? slugify(text4(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));
@@ -27195,7 +27277,7 @@ router12.post("/orders", requireFeature("operations"), wrap(async (req, res) => 
   const source = req.body?.source === "whatsapp" ? "whatsapp" : "pdv";
   const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), { allowPendingTotal: source === "whatsapp" });
   if ("error" in parsed) return res.status(400).json({ message: parsed.error });
-  const externalId = text3(req.body?.externalId, 120) || void 0;
+  const externalId = text4(req.body?.externalId, 120) || void 0;
   const status = req.body?.status === "preparing" ? "preparing" : "waiting";
   const now2 = (/* @__PURE__ */ new Date()).toISOString();
   const outcome = await mutateCollection("storefront-orders", (orders) => {
@@ -27285,7 +27367,7 @@ router12.post("/orders/:id/cancel", wrap(async (req, res) => {
     if (index < 0) return null;
     if (orders[index].status === "cancelled") return { items: orders, result: { message: "Este pedido j\xE1 est\xE1 cancelado." } };
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
-    const message = text3(req.body?.message, 1e3) || cancelMessage(reason, { customer: orders[index].customerName, orderNumber: orders[index].orderNumber, store: business.name });
+    const message = text4(req.body?.message, 1e3) || cancelMessage(reason, { customer: orders[index].customerName, orderNumber: orders[index].orderNumber, store: business.name });
     const order2 = { ...orders[index], status: "cancelled", cancelReason: reason, cancelMessage: message, cancelledAt: now2, cancelNotifiedAt: void 0, cashbackEarned: void 0, cashbackEarnedAt: void 0, cashbackExpiresAt: void 0, updatedAt: now2 };
     const next = [...orders];
     next[index] = order2;
@@ -27327,7 +27409,7 @@ router12.post("/orders/:id/cancel", wrap(async (req, res) => {
 router12.patch("/orders/:id/courier", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-  const courierId = text3(req.body?.courierId, 100);
+  const courierId = text4(req.body?.courierId, 100);
   const courier = courierId ? (await readCollectionBy("couriers", "businessId", business.id)).find((item) => item.id === courierId) : void 0;
   if (courierId && !courier) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
   const outcome = await mutateCollection("storefront-orders", (orders) => {
@@ -27598,7 +27680,7 @@ var import_express15 = __toESM(require_express2(), 1);
 // server/validation/coupons.ts
 var KINDS2 = ["percent", "fixed", "free_delivery"];
 var number = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
-var cents3 = (value) => Math.round(value * 100) / 100;
+var cents4 = (value) => Math.round(value * 100) / 100;
 function parseCoupon(body) {
   const input = body && typeof body === "object" ? body : {};
   const code = normalizeCouponCode(typeof input.code === "string" ? input.code : "");
@@ -27614,7 +27696,7 @@ function parseCoupon(body) {
   if (maxUses !== void 0 && !(Number.isInteger(maxUses) && maxUses >= 1 && maxUses <= 1e6)) return { error: "O limite de usos precisa ser um n\xFAmero inteiro a partir de 1." };
   const expiresOn = typeof input.expiresOn === "string" && input.expiresOn ? input.expiresOn : void 0;
   if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || Number.isNaN(Date.parse(`${expiresOn}T00:00:00`)))) return { error: "Data de validade inv\xE1lida." };
-  return { value: { code, kind, value: cents3(value), minimumOrder: cents3(minimumOrder), maxUses, onePerCustomer: input.onePerCustomer === true, active: input.active !== false, expiresOn } };
+  return { value: { code, kind, value: cents4(value), minimumOrder: cents4(minimumOrder), maxUses, onePerCustomer: input.onePerCustomer === true, active: input.active !== false, expiresOn } };
 }
 
 // server/routes/coupons.ts
@@ -27679,19 +27761,19 @@ var import_express16 = __toESM(require_express2(), 1);
 
 // server/services/couriers.ts
 var VEHICLES = ["moto", "bike", "carro", "outro"];
-var text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var cents4 = (value) => Math.round(value * 100) / 100;
+var text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var cents5 = (value) => Math.round(value * 100) / 100;
 function parseCourier(body) {
   const input = body && typeof body === "object" ? body : {};
-  const name = text4(input.name, 80);
+  const name = text5(input.name, 80);
   if (name.length < 2) return { error: "Informe o nome do entregador." };
-  const phone = text4(input.phone, 24);
+  const phone = text5(input.phone, 24);
   const phoneDigits2 = phone.replace(/\D/g, "");
   if (phone && (phoneDigits2.length < 10 || phoneDigits2.length > 15)) return { error: "Informe um telefone v\xE1lido com DDD." };
   const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
   const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
   if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
-  return { value: { name, phone, vehicle, paymentPerDelivery: cents4(payment), active: input.active !== false } };
+  return { value: { name, phone, vehicle, paymentPerDelivery: cents5(payment), active: input.active !== false } };
 }
 function courierReport(orders, couriers, from, to) {
   const inPeriod = orders.filter((order) => {
@@ -27704,9 +27786,9 @@ function courierReport(orders, couriers, from, to) {
     const courier = couriers.find((item) => item.id === order.courierId);
     const row = rows.get(order.courierId) ?? { courierId: order.courierId, name: courier?.name ?? order.courierName ?? "Entregador removido", deliveries: 0, deliveryFees: 0, ordersTotal: 0, payout: 0 };
     row.deliveries += 1;
-    row.deliveryFees = cents4(row.deliveryFees + order.deliveryFee);
-    row.ordersTotal = cents4(row.ordersTotal + order.total);
-    row.payout = cents4(row.deliveries * (courier?.paymentPerDelivery ?? 0));
+    row.deliveryFees = cents5(row.deliveryFees + order.deliveryFee);
+    row.ordersTotal = cents5(row.ordersTotal + order.total);
+    row.payout = cents5(row.deliveries * (courier?.paymentPerDelivery ?? 0));
     rows.set(order.courierId, row);
   }
   return {
@@ -27825,7 +27907,7 @@ function customerHistory(customer, orders) {
     status: order.status,
     source: order.source ?? "site",
     fulfillment: order.fulfillment,
-    items: order.items.map((item) => `${item.quantity}x ${item.name}`).join(", "),
+    items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`).join(", "),
     couponCode: order.couponCode,
     review: order.review
   }));
@@ -27872,7 +27954,7 @@ function whatsappSuggestions(messages, customers, leads, now2 = /* @__PURE__ */ 
 var router17 = (0, import_express17.Router)();
 router17.use(requireAuth, requireFeature("crm"));
 var STATUSES = ["new", "contacted", "qualified", "won", "lost"];
-var text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text6 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 async function businessFor(req) {
   return currentBusiness(req.userId);
 }
@@ -27911,7 +27993,7 @@ router17.put("/customers/:id", wrap(async (req, res) => {
   const business = await businessFor(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const tags = cleanTags(req.body?.tags);
-  const notes = text5(req.body?.notes, 1e3);
+  const notes = text6(req.body?.notes, 1e3);
   const updated = await mutateCollection("customers", (customers) => {
     const index = customers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;
@@ -27936,8 +28018,8 @@ router17.get("/leads", wrap(async (req, res) => {
 router17.post("/leads", wrap(async (req, res) => {
   const business = await businessFor(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-  const name = text5(req.body?.name, 80);
-  const phone = text5(req.body?.phone, 24);
+  const name = text6(req.body?.name, 80);
+  const phone = text6(req.body?.phone, 24);
   if (name.length < 2) return res.status(400).json({ message: "Informe o nome do lead." });
   if (phone && (phoneDigits(phone).length < 10 || phoneDigits(phone).length > 15)) return res.status(400).json({ message: "Informe um WhatsApp v\xE1lido com DDD." });
   const now2 = (/* @__PURE__ */ new Date()).toISOString();
@@ -27947,9 +28029,9 @@ router17.post("/leads", wrap(async (req, res) => {
     source: req.body?.source === "whatsapp" ? "whatsapp" : "manual",
     name,
     phone,
-    email: text5(req.body?.email, 120),
+    email: text6(req.body?.email, 120),
     status: "new",
-    notes: text5(req.body?.notes, 1e3),
+    notes: text6(req.body?.notes, 1e3),
     createdAt: now2,
     updatedAt: now2
   };
@@ -27961,7 +28043,7 @@ router17.patch("/leads/:id", wrap(async (req, res) => {
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const status = req.body?.status;
   if (status !== void 0 && !STATUSES.includes(status)) return res.status(400).json({ message: "Etapa inv\xE1lida." });
-  const notes = req.body?.notes === void 0 ? void 0 : text5(req.body.notes, 1e3);
+  const notes = req.body?.notes === void 0 ? void 0 : text6(req.body.notes, 1e3);
   const id = String(req.params.id);
   const now2 = (/* @__PURE__ */ new Date()).toISOString();
   if (id.startsWith("meta:")) {
@@ -28055,10 +28137,10 @@ function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
   const since = now2.getTime() - 30 * DAY5;
   const earned = orders.filter((order) => order.status === "finished" && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? "") >= since).reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
   const used = orders.filter((order) => order.status !== "cancelled" && order.cashbackUsed && Date.parse(order.createdAt) >= since).reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
-  const cents5 = (value) => Math.round(value * 100) / 100;
+  const cents6 = (value) => Math.round(value * 100) / 100;
   return {
     customers: customers.slice(0, 100),
-    totals: { openBalance: cents5(customers.reduce((sum, customer) => sum + customer.balance, 0)), customersWithBalance: customers.length, earned30d: cents5(earned), used30d: cents5(used) }
+    totals: { openBalance: cents6(customers.reduce((sum, customer) => sum + customer.balance, 0)), customersWithBalance: customers.length, earned30d: cents6(earned), used30d: cents6(used) }
   };
 }
 

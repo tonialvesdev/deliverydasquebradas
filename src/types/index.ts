@@ -137,7 +137,23 @@ export interface MenuProduct {
   price: number;
   available: boolean;
   image?: string;
+  /** Complementos: tamanho, sabores, adicionais (ver src/utils/productOptions.ts). */
+  optionGroups?: ProductOptionGroup[];
 }
+
+export interface ProductOption { id: string; name: string; price: number; available?: boolean; }
+export interface ProductOptionGroup {
+  id: string;
+  name: string;
+  /** Mínimo e máximo de escolhas (mínimo 0 = opcional). */
+  min: number;
+  max: number;
+  /** Como as escolhas entram no preço: soma, a mais cara ou a média. */
+  pricing: 'sum' | 'highest' | 'average';
+  options: ProductOption[];
+}
+/** Complemento escolhido num item do pedido (com nome e preço da época do pedido). */
+export interface OrderItemOption { groupId: string; group: string; optionId: string; name: string; price: number; }
 
 export interface StoreAddress {
   cep: string;
@@ -213,7 +229,7 @@ export interface StorefrontDelivery {
 }
 
 export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'delivery' | 'finished' | 'cancelled';
-export interface StorefrontOrderItem { productId: string; name: string; quantity: number; unitPrice: number; total: number; }
+export interface StorefrontOrderItem { productId: string; name: string; quantity: number; unitPrice: number; total: number; options?: OrderItemOption[]; note?: string; }
 export interface StorefrontCustomerAddress { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number; }
 /** De onde o pedido entrou. Pedidos antigos, sem o campo, vieram do cardápio digital. */
 export type OrderSource = 'site' | 'pdv' | 'whatsapp';

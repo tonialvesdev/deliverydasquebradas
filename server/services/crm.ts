@@ -1,4 +1,5 @@
 import type { CrmCustomer, CrmCustomerOrder, CrmLead, Customer, MetaLead, StorefrontOrder, StoredLead, WhatsAppMessage, WhatsappLeadSuggestion } from '../../src/types';
+import { itemLabel } from '../../src/utils/productOptions';
 import { lifecycleStage, metaLeadContact, phoneKey } from '../../src/utils/crm';
 
 /**
@@ -48,7 +49,7 @@ export function customerHistory(customer: Customer, orders: StorefrontOrder[]) {
   const own = orders.filter((order) => phoneKey(order.customerPhone) === digits).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const history: CrmCustomerOrder[] = own.map((order) => ({
     id: order.id, orderNumber: order.orderNumber, createdAt: order.createdAt, total: order.total, status: order.status,
-    source: order.source ?? 'site', fulfillment: order.fulfillment, items: order.items.map((item) => `${item.quantity}x ${item.name}`).join(', '),
+    source: order.source ?? 'site', fulfillment: order.fulfillment, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`).join(', '),
     couponCode: order.couponCode, review: order.review,
   }));
   const withAddress = own.find((order) => order.address || order.addressText);

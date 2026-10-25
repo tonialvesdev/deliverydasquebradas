@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type
 import { Link } from 'react-router-dom';
 import type { AccessSummary, Business, StorefrontSettings } from '../types';
 import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
+import { fromDraftGroups, OptionGroupsEditor, toDraftGroups, type DraftOptionGroup } from './menu/OptionGroupsEditor';
+import { hasRequiredChoice, startingPrice } from '../utils/productOptions';
 import { loadMenuCatalog, saveMenuCatalog, type MenuCatalogProduct } from '../services/menuCatalog';
 import { api } from '../services/api/client';
 import { squareImage } from '../utils/image';
@@ -38,7 +40,7 @@ export type OperationsModule =
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
-const emptyProduct = { name: '', description: '', category: 'Combos', price: '', available: true, image: '' };
+const emptyProduct = { name: '', description: '', category: 'Combos', price: '', available: true, image: '', optionGroups: [] as DraftOptionGroup[] };
 const productCategories = ['Combos', 'Pizzas tradicionais', 'Pizzas especiais', 'Bebidas', 'Sobremesas'];
 
 function MenuManager({ business, onBack }: { business: Business; onBack: () => void }) {
@@ -123,7 +125,8 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
       category: product.category,
       price: product.price.toFixed(2).replace('.', ','),
       available: product.available,
-      image: product.image ?? ''
+      image: product.image ?? '',
+      optionGroups: toDraftGroups(product.optionGroups)
     });
     setCategoryOpen(false);
     setMessage('');
@@ -140,9 +143,13 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
 
   const addProduct = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const price = Number(String(draft.price).replace(',', '.'));
-    if (!draft.name.trim() || !draft.category.trim() || !Number.isFinite(price) || price <= 0) {
-      setMessage('Preencha nome, categoria e um preço válido.');
+    const price = Number(String(draft.price || '0').replace(',', '.'));
+    const parsedGroups = fromDraftGroups(draft.optionGroups);
+    if ('error' in parsedGroups) { setMessage(parsedGroups.error); return; }
+    // Preço base zero só com escolha obrigatória (o preço vem do tamanho, por exemplo).
+    const zeroAllowed = hasRequiredChoice({ optionGroups: parsedGroups.groups });
+    if (!draft.name.trim() || !draft.category.trim() || !Number.isFinite(price) || price < 0 || (price === 0 && !zeroAllowed)) {
+      setMessage(zeroAllowed ? 'Preencha nome, categoria e um preço válido.' : 'Preencha nome, categoria e um preço válido. Para preço zero, crie uma escolha obrigatória (ex.: Tamanho).');
       return;
     }
     const product: MenuCatalogProduct = {
@@ -152,7 +159,8 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
       category: draft.category.trim(),
       price,
       available: draft.available,
-      image: draft.image || undefined
+      image: draft.image || undefined,
+      optionGroups: parsedGroups.groups.length ? parsedGroups.groups : undefined
     };
     persistProducts(editingProductId ? products.map((current) => current.id === editingProductId ? product : current) : [product, ...products]);
     setSelectedCategory(product.category);
@@ -212,7 +220,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
                 <div className={`menu-product-photo${product.image ? ' has-image' : ''}`}>
                   {product.image ? <img src={product.image} alt={`Foto de ${product.name}`} /> : <ProductArt category={product.category} name={product.name} />}
                 </div>
-                <div className="menu-product-copy"><small>{product.category}</small><strong>{product.name}</strong><p>{product.description || 'Sem descrição cadastrada'}</p><b>{money(product.price)}</b></div>
+                <div className="menu-product-copy"><small>{product.category}</small><strong>{product.name}</strong><p>{product.description || 'Sem descrição cadastrada'}</p><b>{product.optionGroups?.length ? `a partir de ${money(startingPrice(product))}` : money(product.price)}</b>{product.optionGroups?.length ? <em className="menu-product-options-tag">{product.optionGroups.map((group) => group.name).join(' · ')}</em> : null}</div>
                 <div className="menu-product-actions">
                   <button className={`menu-product-status${product.available ? ' is-available' : ''}`} type="button" onClick={() => toggleAvailability(product.id)} aria-pressed={product.available}>
                     <i />{product.available ? 'Disponível' : 'Indisponível'}
@@ -246,8 +254,9 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
                     {categoryOpen && <div role="listbox" aria-label="Categorias do produto">{productCategories.map((category) => <button type="button" role="option" aria-selected={draft.category === category} key={category} onClick={() => { setDraft({ ...draft, category }); setCategoryOpen(false); }}>{category}<span aria-hidden="true">✓</span></button>)}</div>}
                   </div>
                 </div>
-                <label>Preço (R$)<input required inputMode="decimal" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="0,00" /></label>
+                <label>{draft.optionGroups.some((group) => group.min >= 1) ? 'Preço base (R$)' : 'Preço (R$)'}<input required={!draft.optionGroups.some((group) => group.min >= 1)} inputMode="decimal" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="0,00" /></label>
               </div>
+              <OptionGroupsEditor groups={draft.optionGroups} onChange={(optionGroups) => setDraft((current) => ({ ...current, optionGroups }))} />
               <label className="menu-availability"><input type="checkbox" checked={draft.available} onChange={(event) => setDraft({ ...draft, available: event.target.checked })} /><span><strong>Produto disponível</strong><small>O item poderá ser usado em novos pedidos.</small></span></label>
               <div className="menu-form-actions"><button type="button" onClick={closeProductForm}>Cancelar</button><button type="submit">{editingProductId ? 'Salvar alterações' : 'Salvar produto'}</button></div>
             </form>

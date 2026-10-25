@@ -117,7 +117,7 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
                   {ticket.items.map((item, index) => (
                     <li key={`${item.name}-${index}`}>
                       <button type="button" className={done.has(index) ? 'is-done' : ''} aria-pressed={done.has(index)} onClick={() => toggleItem(ticket.id, index)}>
-                        <b>{item.quantity}x</b> {item.name}
+                        <b>{item.quantity}x</b> {item.name}{item.details && <small className="kitchen-item-details">{item.details}</small>}
                       </button>
                     </li>
                   ))}

@@ -1,4 +1,5 @@
 import type { StaffOrderPayload } from '../../services/api/client';
+import { itemLabel } from '../../utils/productOptions';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { StorefrontOrder, WhatsAppMessage } from '../../types';
 import { findBrlAmount } from '../../utils/money';
@@ -86,7 +87,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
   const prepDuration = order.fulfillment === 'delivery' ? prepTimes.deliveryMax : prepTimes.counterMax;
   return {
     id: order.orderNumber, storefrontOrderId: order.id, customer: order.customerName, customerOrders, phone: order.customerPhone || 'Telefone não informado', address,
-    complement: order.address?.complement || undefined, items: order.items.map((item) => `${item.quantity}x ${item.name}`), lineItems: order.items,
+    complement: order.address?.complement || undefined, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), lineItems: order.items,
     total: order.totalPending ? 'A confirmar' : money(order.total), totalPending: order.totalPending, payment,
     time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), stage: order.status === 'cancelled' ? 'finished' : order.status,
     source: SOURCE_LABELS[order.source ?? 'site'], subtotal: order.subtotal, deliveryFee: order.deliveryFee, fulfillment: order.fulfillment, tableNumber: order.tableNumber,
@@ -207,7 +208,9 @@ export function draftFromOrder(order: PdvOrder, catalog: MenuCatalogProduct[]): 
   const extraItems: DraftExtraItem[] = [];
   (order.lineItems ?? []).forEach((item, index) => {
     const product = item.productId ? catalog.find((candidate) => candidate.id === item.productId) : undefined;
-    if (product && product.price === item.unitPrice) cart[product.id] = (cart[product.id] || 0) + item.quantity;
+    if (product && product.price === item.unitPrice && !item.options?.length && !item.note) cart[product.id] = (cart[product.id] || 0) + item.quantity;
+    // Produto com complementos ou observação: volta como item com as mesmas escolhas.
+    else if (item.options?.length || item.note) extraItems.push({ id: `existing-${order.id}-${index}`, name: item.name, price: item.unitPrice, productId: item.productId || undefined, quantity: item.quantity, options: item.options, note: item.note });
     else extraItems.push({ id: `existing-${order.id}-${index}`, name: item.quantity > 1 ? `${item.quantity}x ${item.name}` : item.name, price: item.total });
   });
 

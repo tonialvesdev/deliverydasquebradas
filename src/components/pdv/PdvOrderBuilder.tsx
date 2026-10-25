@@ -9,6 +9,9 @@ import { money, occupiedTables as findOccupiedTables } from './orders';
 import { draftKey, removeStoredValue, storedValue } from './storage';
 import type { DraftExtraItem, PdvDraft, PdvFulfillment, PdvOrder } from './types';
 import { Icon } from '../Icon';
+import { ProductOptionsDialog } from '../ProductOptionsDialog';
+import { itemDetails, startingPrice } from '../../utils/productOptions';
+import type { MenuProduct } from '../../types';
 
 /** Partes do endereço que mudam a taxa de entrega. */
 const addressKey = (cep: string, street: string, number: string, city: string, state: string) =>
@@ -60,6 +63,7 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
   // Endereço de quando o formulário abriu, para saber se a taxa já cobrada ainda vale.
   const [initialAddressKey] = useState(() => addressKey(initial.cep, initial.address, initial.addressNumber, initial.city, initial.state));
   const [savingOrder, setSavingOrder] = useState(false);
+  const [choosing, setChoosing] = useState<MenuCatalogProduct | null>(null);
   const [hasSavedDraft, setHasSavedDraft] = useState(() => storedValue<PdvDraft | null>(draftKey(businessId), null) !== null);
 
   // O rascunho é gravado a cada alteração; só pedidos novos têm rascunho (editar não deve sobrescrevê-lo).
@@ -81,9 +85,9 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
     return inCategory && (!term || `${product.name} ${product.description}`.toLocaleLowerCase('pt-BR').includes(term));
   }), [activeCategory, availableProducts, search]);
   const cartItems = catalogProducts.filter((product) => cart[product.id]).map((product) => ({ ...product, quantity: cart[product.id] }));
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) + extraItems.reduce((sum, item) => sum + item.price, 0);
+  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) + extraItems.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
   const hasDraftItems = cartItems.length > 0 || extraItems.length > 0;
-  const draftItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0) + extraItems.length;
+  const draftItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0) + extraItems.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
   const deliveryAddress = completeAddress({ cep, street: address, number: addressNumber, complement, neighborhood, city, state });
   const deliveryAddressComplete = Boolean(deliveryAddress);
   // Ao editar um pedido, a taxa já cobrada continua valendo enquanto o endereço não mudar.
@@ -144,7 +148,7 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
       address: fulfillment === 'delivery' ? { cep: cep.replace(/\D/g, ''), street: address.trim(), number: addressNumber.trim(), complement: complement.trim(), neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim().toUpperCase() } : undefined,
       items: [
         ...cartItems.map((item) => ({ productId: item.id, name: item.name, quantity: item.quantity, unitPrice: item.price })),
-        ...extraItems.map((item) => ({ name: item.name, quantity: 1, unitPrice: item.price }))
+        ...extraItems.map((item) => ({ productId: item.productId, name: item.name, quantity: item.quantity ?? 1, unitPrice: item.price, options: item.options, note: item.note }))
       ],
       deliveryFee: appliedDeliveryFee,
       paymentLabel: payment,
@@ -189,10 +193,10 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
           <div className="pdv-products-heading"><div><h2>{activeCategory === 'Todos' ? 'Cardápio' : activeCategory}</h2><span>{filteredProducts.length} {/pizza/i.test(activeCategory) ? (filteredProducts.length === 1 ? 'sabor' : 'sabores') : (filteredProducts.length === 1 ? 'opção' : 'opções')}</span></div><small>Selecione um item para adicionar ao pedido</small></div>
           <div className="pdv-product-grid">
             {filteredProducts.map((product) => (
-              <button type="button" className="pdv-product-card" key={product.id} onClick={() => changeQuantity(product.id, 1)}>
+              <button type="button" className="pdv-product-card" key={product.id} onClick={() => product.optionGroups?.length ? setChoosing(product) : changeQuantity(product.id, 1)}>
                 <span className={`pdv-product-symbol tone-${menuProductTone(product.id)} ${product.image ? 'has-image' : ''}`}>{product.image ? <img src={product.image} alt="" /> : <ProductArt category={product.category} name={product.name} />}</span>
                 <span className="pdv-product-copy"><strong>{product.name}</strong><small>{product.description}</small></span>
-                <span className="pdv-product-price">{money(product.price)} <i aria-hidden="true"><Icon name="plus" /></i></span>
+                <span className="pdv-product-price">{product.optionGroups?.length ? `a partir de ${money(startingPrice(product))}` : money(product.price)} <i aria-hidden="true"><Icon name="plus" /></i></span>
               </button>
             ))}
             {!filteredProducts.length && <div className="pdv-product-empty"><strong>Nenhum item encontrado</strong><span>Tente outro nome ou escolha uma categoria.</span></div>}
@@ -203,7 +207,7 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
           <div className="pdv-cart-items">
             {!hasDraftItems ? <div className="pdv-cart-empty"><span aria-hidden="true"><Icon name="plus" /></span><strong>Comece pelo cardápio</strong><p>Os itens selecionados aparecem aqui para você revisar.</p></div> : <>{cartItems.map((item) => (
               <article key={item.id}><div><strong>{item.name}</strong><small>{money(item.price)} cada</small></div><div className="pdv-quantity"><button type="button" onClick={() => changeQuantity(item.id, -1)} aria-label={`Diminuir ${item.name}`}>−</button><b>{item.quantity}</b><button type="button" onClick={() => changeQuantity(item.id, 1)} aria-label={`Aumentar ${item.name}`}>+</button></div><strong>{money(item.price * item.quantity)}</strong></article>
-            ))}{extraItems.map((item) => <article key={item.id} className="pdv-extra-item"><div><strong>{item.name}</strong><small>Item preservado do pedido</small></div><button type="button" onClick={() => { setExtraItems((current) => current.filter((candidate) => candidate.id !== item.id)); invalidateDeliveryQuote(); }}>Remover</button><strong>{money(item.price)}</strong></article>)}</>}
+            ))}{extraItems.map((item) => <article key={item.id} className="pdv-extra-item"><div><strong>{item.quantity && item.quantity > 1 ? `${item.quantity}x ` : ''}{item.name}</strong><small>{item.options?.length || item.note ? itemDetails(item) : 'Item preservado do pedido'}</small></div><button type="button" onClick={() => { setExtraItems((current) => current.filter((candidate) => candidate.id !== item.id)); invalidateDeliveryQuote(); }}>Remover</button><strong>{money(item.price * (item.quantity ?? 1))}</strong></article>)}</>}
           </div>
           <div className="pdv-checkout">
             <div className="pdv-fulfillment"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} onClick={() => { setFulfillment('delivery'); invalidateDeliveryQuote(); }}>Entrega</button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} onClick={() => { setFulfillment('pickup'); invalidateDeliveryQuote(); }}>Retirada</button><button type="button" className={fulfillment === 'table' ? 'active' : ''} onClick={() => { setFulfillment('table'); invalidateDeliveryQuote(); }}>Mesa</button></div>
@@ -229,6 +233,11 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
           </div>
         </aside>
       </div>
+      {choosing && <ProductOptionsDialog product={choosing as MenuProduct} onClose={() => setChoosing(null)} onConfirm={(choice) => {
+        setExtraItems((current) => [...current, { id: `opcoes-${Date.now()}-${current.length}`, name: choosing.name, price: choice.unitPrice, productId: choosing.id, quantity: choice.quantity, options: choice.options, note: choice.note || undefined }]);
+        setChoosing(null);
+        invalidateDeliveryQuote();
+      }} />}
     </section>
   );
 }

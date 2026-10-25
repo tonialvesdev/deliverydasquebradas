@@ -1,4 +1,4 @@
-import type { MenuProduct, OrderFulfillment, StorefrontCustomerAddress, StorefrontOrder, StorefrontOrderItem } from '../../src/types';
+import type { MenuProduct, OrderFulfillment, OrderItemOption, StorefrontCustomerAddress, StorefrontOrder, StorefrontOrderItem } from '../../src/types';
 
 /**
  * Validação dos pedidos lançados pela equipe (PDV) ou importados do WhatsApp.
@@ -40,6 +40,17 @@ function parseAddress(value: unknown): StorefrontCustomerAddress | undefined {
   return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : undefined;
 }
 
+/** Complementos escolhidos no PDV: só o formato é conferido (o preço do item já vem da equipe). */
+function parseOptions(value: unknown): OrderItemOption[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 40).flatMap((raw) => {
+    const input = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+    const name = text(input.name, 80);
+    const price = finite(input.price);
+    return name ? [{ groupId: text(input.groupId, 100), group: text(input.group, 60), optionId: text(input.optionId, 100), name, price: price >= 0 && price <= 100_000 ? money(price) : 0 }] : [];
+  });
+}
+
 function parseItems(value: unknown, catalog: MenuProduct[]): Parsed<StorefrontOrderItem[]> {
   if (!Array.isArray(value) || !value.length) return { error: 'Adicione pelo menos um item ao pedido.' };
   if (value.length > 60) return { error: 'O pedido pode ter no máximo 60 itens.' };
@@ -55,7 +66,9 @@ function parseItems(value: unknown, catalog: MenuProduct[]): Parsed<StorefrontOr
     const productId = text(input.productId, 100);
     // Só referencia produtos que existem no cardápio; o resto é item avulso.
     const known = productId && catalog.some((product) => product.id === productId) ? productId : '';
-    items.push({ productId: known, name, quantity, unitPrice: money(unitPrice), total: money(unitPrice * quantity) });
+    const options = parseOptions(input.options);
+    const note = text(input.note, 140);
+    items.push({ productId: known, name, quantity, unitPrice: money(unitPrice), total: money(unitPrice * quantity), ...(options.length ? { options } : {}), ...(note ? { note } : {}) });
   }
   return { value: items };
 }
