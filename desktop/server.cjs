@@ -27207,10 +27207,15 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (schedule && "error" in schedule) return res.status(400).json({ message: schedule.error });
   const scheduledFor = schedule?.scheduledFor;
   if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open || !resolved.orderable ? "A loja n\xE3o est\xE1 aceitando pedidos agora." : `Estamos fechados agora. ${resolved.opening.text}. Voc\xEA pode agendar o pedido.` });
+  const tableOrdering = resolved.settings.tableOrdering;
+  const tableNumber = req.body?.fulfillment === "table" ? Math.floor(Number(req.body?.tableNumber)) : void 0;
+  if (tableNumber !== void 0 && (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables))) return res.status(400).json({ message: "Esta mesa n\xE3o est\xE1 dispon\xEDvel para pedidos pelo QR Code. Chame o atendente." });
+  if (tableNumber !== void 0 && scheduledFor) return res.status(400).json({ message: "Pedido na mesa n\xE3o pode ser agendado." });
   const customerName = text4(req.body?.customerName, 80);
   const customerPhone = text4(req.body?.customerPhone, 24);
   const phoneDigits2 = customerPhone.replace(/\D/g, "");
-  if (customerName.length < 2 || phoneDigits2.length < 10 || phoneDigits2.length > 15) return res.status(400).json({ message: "Informe nome e WhatsApp v\xE1lidos." });
+  const phoneOk = phoneDigits2.length >= 10 && phoneDigits2.length <= 15;
+  if (customerName.length < 2 || (tableNumber === void 0 ? !phoneOk : phoneDigits2.length > 0 && !phoneOk)) return res.status(400).json({ message: tableNumber === void 0 ? "Informe nome e WhatsApp v\xE1lidos." : "Informe seu nome (e um WhatsApp v\xE1lido, se quiser informar)." });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
   const catalog = await readCollectionBy("menu-products", "businessId", resolved.business.id);
   const items = [];
@@ -27225,7 +27230,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   }
   if (!items.length) return res.status(400).json({ message: "Revise os itens do carrinho." });
   const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
-  const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
+  const fulfillment = tableNumber !== void 0 ? "table" : req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
   let address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para entrega." });
   const delivery = (await readCollectionBy("storefront-delivery", "businessId", resolved.business.id))[0];
@@ -27237,7 +27242,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
     return res.status(503).json({ message: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." });
   }
   if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
-  const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+  const quote = fulfillment === "table" ? { fee: 0, minimumOrder: 0, zoneId: void 0 } : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ("error" in quote) return res.status(422).json({ message: quote.error });
   const payment = req.body?.payment === "cash" || req.body?.payment === "card" ? req.body.payment : "pix";
   const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
@@ -27259,6 +27264,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       customerName,
       customerPhone,
       fulfillment,
+      tableNumber,
       address,
       zoneId: quote.zoneId,
       items,
@@ -27487,7 +27493,7 @@ router12.put("/settings", wrap(async (req, res) => {
   if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, scheduling: req.body?.scheduling === void 0 ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, tableOrdering: req.body?.tableOrdering === void 0 ? previous.tableOrdering : { enabled: req.body.tableOrdering?.enabled === true, tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10))) }, scheduling: req.body?.scheduling === void 0 ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));

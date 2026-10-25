@@ -1077,6 +1077,10 @@
 :root[data-theme="dark"] .scheduled-order time{color:#7599e6}
 :root[data-theme="dark"] .scheduled-order small{color:#8a91a8}
 :root[data-theme="dark"] .scheduled-order .store-tool-badge{background:#1c1e23;color:#9198a5}
+:root[data-theme="dark"] .table-card{border:2px solid #5b4331;background:#282c38}
+:root[data-theme="dark"] .table-card span{color:#a3a9b7}
+:root[data-theme="dark"] .table-card small{color:#8a91a8}
+:root[data-theme="dark"] .table-card-link{color:#eba46f}
 :root[data-theme="dark"] .crm-muted{color:#8a91a8}
 :root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}
@@ -1655,6 +1659,8 @@
 :root[data-theme="dark"] .storefront-schedule-days button,:root[data-theme="dark"] .storefront-schedule-slots button{border:1px solid #333b4a;background:#282c38;color:#adb5c5}
 :root[data-theme="dark"] .storefront-schedule-days button.active,:root[data-theme="dark"] .storefront-schedule-slots button.active{border-color:#245ed7;background:#245ed7;color:#ffffff}
 :root[data-theme="dark"] .storefront-schedule-chosen,:root[data-theme="dark"] .storefront-scheduled-for{background:#111e3b;color:#7599e6}
+:root[data-theme="dark"] .storefront-table-banner{background:#382310;color:#eaa870}
+:root[data-theme="dark"] .storefront-table-banner b{background:#d46b1d;color:#ffffff}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0e1424;color:#e6ebf8}
 :root[data-theme="dark"] ::selection{background:#3273ff;color:#fff}

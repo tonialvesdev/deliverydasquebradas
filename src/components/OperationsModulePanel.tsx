@@ -18,6 +18,7 @@ import { HoursPanel } from './configuracoes/HoursPanel';
 import { TeamPanel } from './configuracoes/TeamPanel';
 import { PaymentPanel } from './configuracoes/PaymentPanel';
 import { ScheduledPanel } from './pedidos/ScheduledPanel';
+import { TablesPanel } from './configuracoes/TablesPanel';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { CouriersPanel } from './entregadores/CouriersPanel';
 import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
@@ -274,7 +275,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -292,12 +293,6 @@ const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; de
     description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
     planned: ['Financeiro: entradas, saídas e fechamento de caixa', 'Estoque com baixa automática pelos pedidos', 'Compras e fornecedores'],
     meanwhile: 'faturamento, ticket médio e recompra estão na Visão geral e no Diagnóstico.'
-  },
-  'salon-settings': {
-    eyebrow: 'Atendimento presencial', title: 'Configurações do salão', accent: '#d46b1d',
-    description: 'Regras do atendimento nas mesas.',
-    planned: ['Nome e capacidade de cada mesa', 'Taxa de serviço no fechamento da conta', 'Alerta de mesa aberta há muito tempo'],
-    meanwhile: 'a quantidade de mesas pode ser ajustada no PDV, ao lançar um pedido de mesa.'
   },
   robot: {
     eyebrow: 'Automação', title: 'Robô de atendimento', accent: '#3273ff',
@@ -359,6 +354,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'hours') return <HoursPanel onBack={onBack} />;
   if (module === 'team') return <TeamPanel onBack={onBack} />;
   if (module === 'payment') return <PaymentPanel onBack={onBack} />;
+  if (module === 'salon-settings') return <TablesPanel onBack={onBack} businessName={business.name} />;
   if (module === 'scheduled') return <ScheduledPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;

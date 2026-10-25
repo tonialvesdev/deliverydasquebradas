@@ -71,6 +71,7 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Cardápio digital com link próprio', from: 'essential' },
       { label: 'Taxa de entrega calculada sozinha pelo endereço', from: 'essential' },
       { label: 'PDV: balcão, delivery e salão', from: 'essential' },
+      { label: 'Cardápio na mesa por QR Code', from: 'essential' },
       { label: 'Cozinha (KDS)', from: 'essential' },
       { label: 'Impressão direta da comanda', from: 'essential' },
       { label: 'Áreas de entrega e entregadores', from: 'essential' },

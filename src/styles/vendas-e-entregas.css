@@ -189,3 +189,19 @@
 .scheduled-order small{overflow:hidden;color:#6f7b94;text-overflow:ellipsis;white-space:nowrap}
 .scheduled-order .store-tool-badge{grid-column:auto;background:#eef0f4;color:#52607b}
 @media (max-width:640px){.scheduled-order{grid-template-columns:56px minmax(0,1fr)}.scheduled-order b,.scheduled-order em{grid-column:2}}
+
+/* Mesas e QR Code */
+.tables-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
+.table-card{display:grid;justify-items:center;gap:6px;padding:16px 12px;border:2px solid #f0d6c2;border-radius:16px;background:#fff;text-align:center;break-inside:avoid}
+.table-card strong{font-size:22px}
+.table-card img{width:160px;height:160px}
+.table-card span{color:#3d4a66;font-size:13px;font-weight:700}
+.table-card small{color:#8a93a8;font-size:11px}
+.table-card-link{color:#d46b1d;font-size:12px;font-weight:800}
+@media print{
+  body.printing-tables *{visibility:hidden!important}
+  body.printing-tables .tables-sheet,body.printing-tables .tables-sheet *{visibility:visible!important}
+  body.printing-tables .tables-sheet{position:absolute;inset:0 auto auto 0;width:100%;grid-template-columns:repeat(3,1fr);margin:0}
+  body.printing-tables .table-card{border-color:#000}
+  body.printing-tables .table-card-link{display:none}
+}

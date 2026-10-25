@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { AbandonedCheckout, StorefrontOrderItem, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
+import type { AbandonedCheckout, OrderFulfillment, StorefrontOrderItem, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
@@ -307,10 +307,15 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   const scheduledFor = schedule?.scheduledFor;
   if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open || !resolved.orderable ? 'A loja não está aceitando pedidos agora.' : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.` });
 
+  const tableOrdering = resolved.settings.tableOrdering;
+  const tableNumber = req.body?.fulfillment === 'table' ? Math.floor(Number(req.body?.tableNumber)) : undefined;
+  if (tableNumber !== undefined && (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables))) return res.status(400).json({ message: 'Esta mesa não está disponível para pedidos pelo QR Code. Chame o atendente.' });
+  if (tableNumber !== undefined && scheduledFor) return res.status(400).json({ message: 'Pedido na mesa não pode ser agendado.' });
   const customerName = text(req.body?.customerName, 80);
   const customerPhone = text(req.body?.customerPhone, 24);
   const phoneDigits = customerPhone.replace(/\D/g, '');
-  if (customerName.length < 2 || phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ message: 'Informe nome e WhatsApp válidos.' });
+  const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+  if (customerName.length < 2 || (tableNumber === undefined ? !phoneOk : phoneDigits.length > 0 && !phoneOk)) return res.status(400).json({ message: tableNumber === undefined ? 'Informe nome e WhatsApp válidos.' : 'Informe seu nome (e um WhatsApp válido, se quiser informar).' });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown; note?: unknown }[] : [];
   const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
   const items: StorefrontOrderItem[] = [];
@@ -326,7 +331,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   }
   if (!items.length) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
   const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
-  const fulfillment = req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
+  const fulfillment: OrderFulfillment = tableNumber !== undefined ? 'table' : req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
   let address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
   if (fulfillment === 'delivery' && !address) return res.status(400).json({ message: 'Preencha o endereço completo para entrega.' });
   const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id))[0];
@@ -338,7 +343,8 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
     return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
   }
   if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
-  const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+  // Mesa: sem taxa e sem pedido mínimo de entrega.
+  const quote = fulfillment === 'table' ? { fee: 0, minimumOrder: 0, zoneId: undefined } : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ('error' in quote) return res.status(422).json({ message: quote.error });
   const payment = req.body?.payment === 'cash' || req.body?.payment === 'card' ? req.body.payment : 'pix';
   const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
@@ -358,7 +364,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
     const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
     const order: StorefrontOrder = {
       id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: resolved.business.id, orderNumber, source: 'site',
-      customerName, customerPhone, fulfillment, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
+      customerName, customerPhone, fulfillment, tableNumber, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
       couponCode: coupon?.code, discount: discount || undefined, discountKind: coupon?.kind, cashbackUsed: cashbackUsed || undefined,
       checkoutId: text(req.body?.checkoutId, 64) || undefined,
       scheduledFor, payment, pixOnline: payment === 'pix' && resolved.settings.pix?.enabled ? true : undefined, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
@@ -580,7 +586,7 @@ router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   if ('error' in pixSettings) return res.status(400).json({ message: pixSettings.error });
   const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
-  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, scheduling: req.body?.scheduling === undefined ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: new Date().toISOString() };
+  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, tableOrdering: req.body?.tableOrdering === undefined ? previous.tableOrdering : { enabled: req.body.tableOrdering?.enabled === true, tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10))) }, scheduling: req.body?.scheduling === undefined ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: new Date().toISOString() };
   await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: undefined }));
   res.json(settings);
 }));

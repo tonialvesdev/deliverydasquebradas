@@ -33,7 +33,7 @@ export const localDay = (date: Date) => `${date.getFullYear()}-${String(date.get
  * Motivo para recusar o cupom, ou null se ele vale para este pedido.
  * `uses` são os pedidos (não cancelados) que já usaram o cupom; `customerUses`, os deste cliente.
  */
-export function couponProblem(coupon: Coupon, context: { subtotal: number; fulfillment: 'delivery' | 'pickup'; now: Date; uses: number; customerUses: number }) {
+export function couponProblem(coupon: Coupon, context: { subtotal: number; fulfillment: 'delivery' | 'pickup' | 'table'; now: Date; uses: number; customerUses: number }) {
   if (!coupon.active) return 'Este cupom não está mais ativo.';
   if (coupon.expiresOn && localDay(context.now) > coupon.expiresOn) return 'Este cupom expirou.';
   if (coupon.maxUses !== undefined && context.uses >= coupon.maxUses) return 'Este cupom já atingiu o limite de usos.';

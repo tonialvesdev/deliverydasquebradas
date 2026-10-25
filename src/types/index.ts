@@ -216,6 +216,8 @@ export interface StorefrontSettings {
   pix?: StorePix;
   /** Pedidos agendados no cardápio digital. */
   scheduling?: { enabled: boolean; minLeadMinutes: number; maxDays: number };
+  /** Pedido na mesa pelo QR Code: o cardápio aberto com ?mesa=N pede só o nome. */
+  tableOrdering?: { enabled: boolean; tables: number };
   updatedAt: string;
 }
 

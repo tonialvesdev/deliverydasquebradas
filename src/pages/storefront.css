@@ -39,3 +39,5 @@
 .storefront-schedule-days button,.storefront-schedule-slots button{flex:none;padding:9px 13px;border:1px solid #dfe5f0;border-radius:10px;background:#fff;color:#2c3a5a;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .storefront-schedule-days button.active,.storefront-schedule-slots button.active{border-color:#245ed7;background:#245ed7;color:#fff}
 .storefront-schedule-chosen,.storefront-scheduled-for{margin:0;padding:9px 12px;border-radius:10px;background:#eef3ff;color:#2457c5;font-size:13px;font-weight:800}
+.storefront-table-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff4ea;color:#8a4a14;font-size:13.5px;font-weight:700}
+.storefront-table-banner b{padding:3px 9px;border-radius:999px;background:#d46b1d;color:#fff}
