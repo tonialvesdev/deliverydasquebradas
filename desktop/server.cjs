@@ -26504,6 +26504,13 @@ function couponProblem(coupon, context3) {
 var AT_RISK_AFTER_DAYS = 30;
 var INACTIVE_AFTER_DAYS = 60;
 var DAY2 = 864e5;
+var LIFECYCLE_LABEL = {
+  first: "Primeiro pedido",
+  recurring: "Recorrente",
+  recovered: "Recuperado",
+  at_risk: "Em risco",
+  inactive: "Inativo"
+};
 function lifecycleStage(orderDates, now2 = /* @__PURE__ */ new Date()) {
   const times = orderDates.map((value) => Date.parse(value)).filter(Number.isFinite).sort((a, b) => a - b);
   if (!times.length) return { stage: "inactive", daysSinceLast: Infinity };
@@ -28226,6 +28233,40 @@ var couriers_default = router16;
 var import_node_crypto17 = require("node:crypto");
 var import_express17 = __toESM(require_express2(), 1);
 
+// src/utils/campanhas.ts
+var NO_CAMPAIGN_TAG = "sem campanhas";
+var MAX_RECIPIENTS = 500;
+var RESULT_WINDOW_DAYS = 15;
+function selectRecipients(customers, filter) {
+  const tag = filter.tag?.trim().toLowerCase();
+  const seen = /* @__PURE__ */ new Set();
+  return customers.filter((customer) => {
+    const key2 = phoneKey(customer.phone);
+    if (key2.length < 10 || seen.has(key2)) return false;
+    const tags = customer.tags.map((item) => item.toLowerCase());
+    if (tags.includes(NO_CAMPAIGN_TAG)) return false;
+    if (filter.stages.length && !filter.stages.includes(customer.stage)) return false;
+    if (tag && !tags.includes(tag)) return false;
+    seen.add(key2);
+    return true;
+  });
+}
+function campaignResults(campaign, orders) {
+  const sent = campaign.recipients.filter((item) => item.sentAt);
+  const byPhone = new Map(sent.map((item) => [phoneKey(item.phone), item.sentAt]));
+  const buyers = /* @__PURE__ */ new Set();
+  let revenue = 0;
+  for (const order of orders) {
+    if (order.status === "cancelled" || order.totalPending) continue;
+    const key2 = phoneKey(order.customerPhone ?? "");
+    const sentAt = byPhone.get(key2);
+    if (!sentAt || order.createdAt < sentAt || Date.parse(order.createdAt) - Date.parse(sentAt) > RESULT_WINDOW_DAYS * 864e5) continue;
+    buyers.add(key2);
+    revenue += order.total;
+  }
+  return { sent: sent.length, ordered: buyers.size, revenue: Math.round(revenue * 100) / 100 };
+}
+
 // server/services/crm.ts
 var counts = (order) => order.status !== "cancelled" && !order.totalPending;
 function ordersByPhone(orders) {
@@ -28442,6 +28483,90 @@ router17.delete("/leads/:id", wrap(async (req, res) => {
     return next.length === items.length ? null : { items: next, result: true };
   });
   if (!removed) return res.status(404).json({ message: "Lead n\xE3o encontrado." });
+  res.status(204).end();
+}));
+var MAX_CAMPAIGNS = 100;
+var isStage = (value) => typeof value === "string" && value in LIFECYCLE_LABEL;
+var campaignView = (campaign, orders) => ({ ...campaign, results: campaignResults(campaign, orders) });
+router17.get("/campaigns", wrap(async (req, res) => {
+  const business = await businessFor2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [campaigns, orders] = await Promise.all([
+    readCollectionBy("crm-campaigns", "businessId", business.id),
+    readCollectionBy("storefront-orders", "businessId", business.id)
+  ]);
+  res.json(campaigns.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((campaign) => campaignView(campaign, orders)));
+}));
+router17.post("/campaigns", wrap(async (req, res) => {
+  const business = await businessFor2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const name = text6(req.body?.name, 60);
+  const message = text6(req.body?.message, 700);
+  const stages = Array.isArray(req.body?.stages) ? [...new Set(req.body.stages.filter(isStage))] : [];
+  const tag = text6(req.body?.tag, 30) || void 0;
+  const couponCode = text6(req.body?.couponCode, 30).toUpperCase() || void 0;
+  if (!name) return res.status(400).json({ message: "D\xEA um nome para a campanha." });
+  if (message.length < 5) return res.status(400).json({ message: "Escreva a mensagem da campanha." });
+  if (!stages.length && !tag) return res.status(400).json({ message: "Escolha pelo menos uma etapa ou uma etiqueta." });
+  if (couponCode) {
+    const coupon = (await readCollectionBy("coupons", "businessId", business.id)).find((item) => item.code === couponCode);
+    if (!coupon || !coupon.active) return res.status(400).json({ message: "Esse cupom n\xE3o existe ou est\xE1 pausado." });
+  }
+  const [customers, orders, users] = await Promise.all([
+    readCollectionBy("customers", "businessId", business.id),
+    readCollectionBy("storefront-orders", "businessId", business.id),
+    readCollectionBy("users", "id", req.userId)
+  ]);
+  const recipients = selectRecipients(crmCustomers(customers, orders), { stages, tag });
+  if (!recipients.length) return res.status(400).json({ message: "Nenhum cliente com telefone neste segmento." });
+  if (recipients.length > MAX_RECIPIENTS) return res.status(400).json({ message: `O segmento tem ${recipients.length} clientes. O limite por campanha \xE9 ${MAX_RECIPIENTS}: use uma etiqueta para dividir.` });
+  const campaign = {
+    id: (0, import_node_crypto17.randomUUID)(),
+    businessId: business.id,
+    name,
+    message,
+    stages,
+    tag,
+    couponCode,
+    recipients: recipients.map((customer) => ({ customerId: customer.id, name: customer.name, phone: customer.phone })),
+    createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+    createdBy: users[0]?.name?.trim() || "Equipe"
+  };
+  const saved = await mutateCollection("crm-campaigns", (items) => {
+    if (items.filter((item) => item.businessId === business.id).length >= MAX_CAMPAIGNS) return { items, result: false };
+    return { items: [...items, campaign], result: true };
+  });
+  if (!saved) return res.status(400).json({ message: `Limite de ${MAX_CAMPAIGNS} campanhas. Exclua as antigas para criar novas.` });
+  res.status(201).json(campaignView(campaign, orders));
+}));
+router17.patch("/campaigns/:id/recipients/:customerId", wrap(async (req, res) => {
+  const business = await businessFor2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const sent = req.body?.sent !== false;
+  const updated = await mutateCollection("crm-campaigns", (items) => {
+    const index = items.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const recipientIndex = items[index].recipients.findIndex((item) => item.customerId === req.params.customerId);
+    if (recipientIndex < 0) return null;
+    const recipients = [...items[index].recipients];
+    const { sentAt: _old, ...rest } = recipients[recipientIndex];
+    recipients[recipientIndex] = sent ? { ...rest, sentAt: recipients[recipientIndex].sentAt ?? (/* @__PURE__ */ new Date()).toISOString() } : rest;
+    const next = [...items];
+    next[index] = { ...items[index], recipients };
+    return { items: next, result: next[index] };
+  });
+  if (!updated) return res.status(404).json({ message: "Campanha ou cliente n\xE3o encontrado." });
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  res.json(campaignView(updated, orders));
+}));
+router17.delete("/campaigns/:id", wrap(async (req, res) => {
+  const business = await businessFor2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const removed = await mutateCollection("crm-campaigns", (items) => {
+    const next = items.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
+    return next.length === items.length ? null : { items: next, result: true };
+  });
+  if (!removed) return res.status(404).json({ message: "Campanha n\xE3o encontrada." });
   res.status(204).end();
 }));
 var crm_default = router17;

@@ -120,3 +120,42 @@
   .crm .store-tool-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .crm .store-tool-metrics strong{font-size:22px}
 }
+
+/* Campanhas no WhatsApp */
+.campaign-list{display:grid;gap:10px}
+.campaign-card{display:grid;gap:8px;padding:14px 16px;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.campaign-card-open{display:grid;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.campaign-card-open strong{font-size:16px}
+.campaign-card-open small{color:#6f7b94}
+.campaign-card-open span{color:#3d4a66;font-size:14px}
+.campaign-card-open b{color:#1f7a45}
+.campaign-progress{display:block;height:6px;border-radius:999px;background:#eef0f4;overflow:hidden}
+.campaign-progress i{display:block;height:100%;border-radius:inherit;background:var(--module-accent)}
+.campaign-presets{margin-bottom:0}
+.campaign-stages{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;border:0;color:#3d4a66;font-size:14px;font-weight:600}
+.campaign-stages legend{width:100%;margin-bottom:8px;color:#5d6880;font-size:13px;font-weight:700}
+.campaign-stages label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.campaign-stages input{width:17px;height:17px;accent-color:var(--module-accent)}
+.campaign-stages small{padding:1px 7px;border-radius:999px;background:#eef0f4;color:#52607b;font-size:12px;font-weight:800}
+.campaign-message{display:grid;gap:6px;color:#5d6880;font-size:13px;font-weight:700}
+.campaign-message textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #d8e0ef;border-radius:10px;background:#fbfcff;color:var(--ink);font:inherit;font-size:14px;line-height:1.45;resize:vertical}
+.campaign-message textarea:focus{border-color:var(--module-accent);outline:0}
+.campaign-message + .store-tool-hint{margin-top:-8px}
+.campaign-preview{padding:12px 14px;border-radius:12px;background:#e7f7ee}
+.campaign-preview small{color:#1f7a45;font-weight:800}
+.campaign-preview p{margin:4px 0 0;color:#17331f;white-space:pre-wrap;overflow-wrap:anywhere}
+.campaign-audience{margin:0;color:#3d4a66;font-size:14px}
+.campaign-audience.is-over{color:#b8252c}
+.campaign-next{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:12px;padding:16px 18px;border:1px solid #bfe6cd;border-radius:14px;background:#f2fbf5}
+.campaign-next div{flex:1 1 260px;display:grid;gap:3px;min-width:0}
+.campaign-next small{color:#1f7a45;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.campaign-next p{margin:0;color:#3d4a66;font-size:14px;overflow-wrap:anywhere}
+.campaign-next a{text-decoration:none}
+.campaign-done{margin-bottom:12px}
+.campaign-recipients{display:grid;gap:8px;margin-top:14px}
+.campaign-recipients article{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid #e1e6ef;border-radius:12px;background:#fff}
+.campaign-recipients article>div:first-child{display:grid;gap:2px;min-width:0}
+.campaign-recipients small{color:#6f7b94}
+.campaign-recipients article.is-sent{opacity:.7}
+.campaign-recipients article.is-sent strong::after{content:' ✓';color:#1f7a45}
+.campaign-recipients .store-tool-row-actions a{padding:9px 13px;border:1px solid #bfe6cd;border-radius:10px;background:#f2fbf5;color:#1f7a45;font-size:13px;font-weight:700;text-decoration:none}

@@ -3,6 +3,8 @@ import { clearStoredSession, getStoredToken, markSessionExpired } from '../sessi
 import type { AbandonedCheckout } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 import type { CashSession, CashSummary } from '../../utils/caixa';
+import type { Campaign, CampaignResults } from '../../utils/campanhas';
+import type { LifecycleStage } from '../../utils/crm';
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -77,6 +79,9 @@ export type CashbackOverview = {
 export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number } };
 
 /** O que o entregador vê pelo link pessoal. */
+export type CampaignView = Campaign & { results: CampaignResults };
+export type CampaignPayload = { name: string; message: string; stages: LifecycleStage[]; tag?: string; couponCode?: string };
+
 export type CashSessionView = CashSession & { summary: CashSummary };
 
 export type CourierView = {
@@ -211,6 +216,10 @@ export const api = {
   setOrderPaid: (id: string, paid: boolean) => request<StorefrontOrder>(`/api/storefront/orders/${encodeURIComponent(id)}/payment`, { method: 'PATCH', body: JSON.stringify({ paid }) }),
   publicStorefrontOrder: (token: string) => request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
+  campaigns: () => request<CampaignView[]>('/api/crm/campaigns'),
+  createCampaign: (payload: CampaignPayload) => request<CampaignView>('/api/crm/campaigns', { method: 'POST', body: JSON.stringify(payload) }),
+  markCampaignSent: (id: string, customerId: string, sent = true) => request<CampaignView>(`/api/crm/campaigns/${encodeURIComponent(id)}/recipients/${encodeURIComponent(customerId)}`, { method: 'PATCH', body: JSON.stringify({ sent }) }),
+  deleteCampaign: (id: string) => requestNoContent(`/api/crm/campaigns/${encodeURIComponent(id)}`),
   crmCustomer: (id: string) => request<CrmCustomerProfile>(`/api/crm/customers/${encodeURIComponent(id)}`),
   saveCrmCustomer: (id: string, tags: string[], notes: string) => request<{ tags: string[]; notes: string }>(`/api/crm/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ tags, notes }) }),
   crmLeads: () => request<{ leads: CrmLead[]; whatsappSuggestions: WhatsappLeadSuggestion[] }>('/api/crm/leads'),

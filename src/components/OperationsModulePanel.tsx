@@ -26,6 +26,7 @@ import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
 import { CustomersPanel } from './crm/CustomersPanel';
 import { RelationshipPanel } from './crm/RelationshipPanel';
 import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
+import { CampaignsPanel } from './crm/CampaignsPanel';
 
 export type OperationsModule =
   | 'scheduled'
@@ -46,7 +47,8 @@ export type OperationsModule =
   | 'satisfaction'
   | 'crm-customers'
   | 'crm-relationship'
-  | 'crm-funnel';
+  | 'crm-funnel'
+  | 'crm-campaigns';
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -277,7 +279,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -309,6 +311,7 @@ const CRM_MODULES: Partial<Record<OperationsModule, { title: string; description
   'crm-customers': { title: 'Clientes', description: 'Todos os seus clientes num lugar, com histórico de pedidos, etiquetas e anotações.', benefits: ['Ficha de cada cliente com o que ele pede e quanto gasta', 'Etiquetas (VIP, sem cebola…) e anotações da equipe', 'Busca e filtros por etapa'] },
   'crm-relationship': { title: 'Relacionamento', description: 'Saiba quem está pedindo sempre, quem sumiu e quem precisa de um empurrão.', benefits: ['Clientes separados sozinhos: primeiro pedido, recorrentes, em risco e inativos', 'Mensagem pronta no WhatsApp para cada etapa', 'Quem volta a pedir aparece como recuperado'] },
   'crm-funnel': { title: 'Funil de vendas', description: 'Os contatos que ainda não pediram, do anúncio até o primeiro pedido.', benefits: ['Leads dos formulários da Meta e das conversas do WhatsApp', 'Etapas de contato e negociação', 'O lead que faz pedido vai sozinho para "Ganhou"'] },
+  'crm-campaigns': { title: 'Campanhas no WhatsApp', description: 'Mensagem pronta para um grupo de clientes, como quem está em risco, com cupom e o link do cardápio.', benefits: ['Segmentos prontos: quem sumiu, segundo pedido e clientes fiéis', 'Mensagem com o nome de cada cliente, o cupom e o link do cardápio', 'Mostra quantos voltaram a pedir e quanto gastaram'] },
   recovery: { title: 'Recuperador de vendas', description: 'Clientes que começaram o pedido no cardápio digital e não finalizaram.', benefits: ['Lista dos checkouts abandonados há mais de 20 minutos', 'Mensagem pronta no WhatsApp, com cupom se você quiser', 'Mostra quanto foi recuperado'] },
   cashback: { title: 'Cashback', description: 'Parte do valor volta como crédito para o cliente usar no próximo pedido.', benefits: ['Você escolhe o percentual, o pedido mínimo e a validade', 'O cliente vê o saldo no cardápio digital', 'Clientes com saldo e quanto foi usado no mês'] },
 };
@@ -364,6 +367,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-relationship') return <RelationshipPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} />;
+  if (module === 'crm-campaigns') return <CampaignsPanel businessName={business.name} onBack={onBack} />;
 
   const content = COMING_SOON[module];
   return (

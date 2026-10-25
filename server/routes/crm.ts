@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { Customer, MetaLead, StorefrontOrder, StoredLead, WhatsAppMessage } from '../../src/types';
+import type { Coupon, Customer, MetaLead, StorefrontOrder, StoredLead, User, WhatsAppMessage } from '../../src/types';
+import { campaignResults, MAX_RECIPIENTS, selectRecipients, type Campaign } from '../../src/utils/campanhas';
 import { cashbackBalance } from '../../src/utils/cashback';
-import { cleanTags, type LeadStatus, phoneDigits, phoneKey } from '../../src/utils/crm';
+import { cleanTags, LIFECYCLE_LABEL, type LeadStatus, type LifecycleStage, phoneDigits, phoneKey } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { requireFeature } from '../services/access';
@@ -141,6 +142,91 @@ router.delete('/leads/:id', wrap(async (req: AuthenticatedRequest, res) => {
     return next.length === items.length ? null : { items: next, result: true };
   });
   if (!removed) return res.status(404).json({ message: 'Lead não encontrado.' });
+  res.status(204).end();
+}));
+
+// ---------- Campanhas por segmento ----------
+
+const MAX_CAMPAIGNS = 100;
+const isStage = (value: unknown): value is LifecycleStage => typeof value === 'string' && value in LIFECYCLE_LABEL;
+const campaignView = (campaign: Campaign, orders: StorefrontOrder[]) => ({ ...campaign, results: campaignResults(campaign, orders) });
+
+router.get('/campaigns', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const [campaigns, orders] = await Promise.all([
+    readCollectionBy<Campaign>('crm-campaigns', 'businessId', business.id),
+    readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
+  ]);
+  res.json(campaigns.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((campaign) => campaignView(campaign, orders)));
+}));
+
+router.post('/campaigns', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const name = text(req.body?.name, 60);
+  const message = text(req.body?.message, 700);
+  const stages = Array.isArray(req.body?.stages) ? [...new Set((req.body.stages as unknown[]).filter(isStage))] : [];
+  const tag = text(req.body?.tag, 30) || undefined;
+  const couponCode = text(req.body?.couponCode, 30).toUpperCase() || undefined;
+  if (!name) return res.status(400).json({ message: 'Dê um nome para a campanha.' });
+  if (message.length < 5) return res.status(400).json({ message: 'Escreva a mensagem da campanha.' });
+  if (!stages.length && !tag) return res.status(400).json({ message: 'Escolha pelo menos uma etapa ou uma etiqueta.' });
+  if (couponCode) {
+    const coupon = (await readCollectionBy<Coupon>('coupons', 'businessId', business.id)).find((item) => item.code === couponCode);
+    if (!coupon || !coupon.active) return res.status(400).json({ message: 'Esse cupom não existe ou está pausado.' });
+  }
+  const [customers, orders, users] = await Promise.all([
+    readCollectionBy<Customer>('customers', 'businessId', business.id),
+    readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
+    readCollectionBy<User>('users', 'id', req.userId!),
+  ]);
+  const recipients = selectRecipients(crmCustomers(customers, orders), { stages, tag });
+  if (!recipients.length) return res.status(400).json({ message: 'Nenhum cliente com telefone neste segmento.' });
+  if (recipients.length > MAX_RECIPIENTS) return res.status(400).json({ message: `O segmento tem ${recipients.length} clientes. O limite por campanha é ${MAX_RECIPIENTS}: use uma etiqueta para dividir.` });
+  const campaign: Campaign = {
+    id: randomUUID(), businessId: business.id, name, message, stages, tag, couponCode,
+    recipients: recipients.map((customer) => ({ customerId: customer.id, name: customer.name, phone: customer.phone })),
+    createdAt: new Date().toISOString(), createdBy: users[0]?.name?.trim() || 'Equipe',
+  };
+  const saved = await mutateCollection<Campaign, boolean>('crm-campaigns', (items) => {
+    if (items.filter((item) => item.businessId === business.id).length >= MAX_CAMPAIGNS) return { items, result: false };
+    return { items: [...items, campaign], result: true };
+  });
+  if (!saved) return res.status(400).json({ message: `Limite de ${MAX_CAMPAIGNS} campanhas. Exclua as antigas para criar novas.` });
+  res.status(201).json(campaignView(campaign, orders));
+}));
+
+/** Marca (ou desmarca) a mensagem como enviada para um cliente da campanha. */
+router.patch('/campaigns/:id/recipients/:customerId', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const sent = req.body?.sent !== false;
+  const updated = await mutateCollection<Campaign, Campaign>('crm-campaigns', (items) => {
+    const index = items.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const recipientIndex = items[index].recipients.findIndex((item) => item.customerId === req.params.customerId);
+    if (recipientIndex < 0) return null;
+    const recipients = [...items[index].recipients];
+    const { sentAt: _old, ...rest } = recipients[recipientIndex];
+    recipients[recipientIndex] = sent ? { ...rest, sentAt: recipients[recipientIndex].sentAt ?? new Date().toISOString() } : rest;
+    const next = [...items];
+    next[index] = { ...items[index], recipients };
+    return { items: next, result: next[index] };
+  });
+  if (!updated) return res.status(404).json({ message: 'Campanha ou cliente não encontrado.' });
+  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
+  res.json(campaignView(updated, orders));
+}));
+
+router.delete('/campaigns/:id', wrap(async (req: AuthenticatedRequest, res) => {
+  const business = await businessFor(req);
+  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const removed = await mutateCollection<Campaign, boolean>('crm-campaigns', (items) => {
+    const next = items.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
+    return next.length === items.length ? null : { items: next, result: true };
+  });
+  if (!removed) return res.status(404).json({ message: 'Campanha não encontrada.' });
   res.status(204).end();
 }));
 
