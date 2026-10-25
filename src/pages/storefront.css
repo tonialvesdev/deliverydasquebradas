@@ -17,3 +17,9 @@
 .storefront-cashback-earn{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#effaf5;color:#087a57;font-size:12.5px;font-weight:700;line-height:1.45}
 .storefront-item-details{display:block;margin-top:3px;color:#6f7890;font-size:12px;font-weight:500;line-height:1.4}
 .storefront-item-edit{justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#245ed7;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.storefront-estimates .storefront-closed-badge{border-color:#f5c9cc;background:#fff5f5;color:#b8252c;white-space:nowrap}
+.storefront-hours{margin-top:12px;color:#536079;font-size:13px}
+.storefront-hours summary{width:max-content;font-weight:800;cursor:pointer}
+.storefront-hours ul{display:grid;gap:4px;max-width:320px;margin:8px 0 0;padding:10px 12px;border:1px solid #dfe5f0;border-radius:10px;background:#fbfcff;list-style:none}
+.storefront-hours li{display:flex;justify-content:space-between;gap:12px}
+

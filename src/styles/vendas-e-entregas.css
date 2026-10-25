@@ -131,3 +131,20 @@
 .recovery-card.is-dismissed{opacity:.72}
 .recovery-whatsapp{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:9px;background:#1fa855;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
 .recovery-whatsapp:hover{background:#178a45}
+
+/* Horário de funcionamento */
+.hours-now{margin:0 0 4px;padding:10px 14px;border-radius:10px;background:#fff5f5;color:#8a2c31;font-size:14px}
+.hours-now.is-open{background:#e9f7ef;color:#1f6b3f}
+.hours-week{display:grid;gap:6px}
+.hours-day{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px;padding:10px 12px;border:1px solid #e6eaf2;border-radius:12px;background:#fff}
+.hours-day.is-closed{background:#fafbfd}
+.hours-day-name{display:flex;align-items:center;gap:8px;font-weight:800}
+.hours-shifts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hours-shift{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px;border:1px solid #e1e6ef;border-radius:10px;background:#f7f9fc}
+.hours-shift input{height:34px;padding:0 8px;border:1px solid #d8e0ef;border-radius:8px;background:#fff;color:inherit;font:inherit}
+.hours-shift>span{color:#6f7b94;font-size:13px}
+.hours-shift small{color:#b45f06;font-size:11px;font-weight:800}
+.hours-shift button{width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:#8a93a8;font-size:16px;cursor:pointer}
+.hours-closed{color:#8a93a8;font-size:13px}
+.hours-add{border:0;background:none;color:#16806d;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+@media (max-width:640px){.hours-day{grid-template-columns:1fr}}

@@ -12,6 +12,7 @@ import { phoneKey } from '../utils/crm';
 import { cancelReasonLabel } from '../utils/cancelamento';
 import { itemDetails, lineKey, resolveSelection, startingPrice, type OptionSelection } from '../utils/productOptions';
 import { ProductOptionsDialog, type OptionsChoice } from '../components/ProductOptionsDialog';
+import { weekSummary } from '../utils/horario';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -229,10 +230,11 @@ export function Storefront() {
   return <main className="storefront-shell">
     <header className="storefront-hero">
       <div className="storefront-brand"><span>MP</span><div><small>Pedido direto</small><strong>{store.business.name}</strong></div></div>
-      <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}><i />{store.settings.acceptingOrders ? 'Aceitando pedidos' : 'Fechado agora'}</div>
+      <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}><i />{store.settings.acceptingOrders ? (store.opening?.text || 'Aceitando pedidos') : 'Fechado agora'}</div>
       <h1>Seu pedido, do seu jeito.</h1>
       <p>{store.business.description || `Cardápio de ${store.business.name}`} · {store.business.city}/{store.business.state}</p>
-      <div className="storefront-estimates"><span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span><span>Retirada em {store.settings.estimatedPickupMinutes} min</span>{cashbackOn && <span className="storefront-cashback-badge">Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback</span>}</div>
+      <div className="storefront-estimates"><span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span><span>Retirada em {store.settings.estimatedPickupMinutes} min</span>{store.opening && !store.opening.open && <span className="storefront-closed-badge">{store.opening.text}</span>}{cashbackOn && <span className="storefront-cashback-badge">Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback</span>}</div>
+      {store.settings.openingHours?.enabled && <details className="storefront-hours"><summary>Horário de funcionamento</summary><ul>{weekSummary(store.settings.openingHours).map((line) => <li key={line.days}><span>{line.days}</span><b>{line.hours}</b></li>)}</ul></details>}
     </header>
 
     {!checkout ? <>

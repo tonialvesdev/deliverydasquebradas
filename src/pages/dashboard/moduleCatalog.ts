@@ -54,6 +54,7 @@ export const MODULES: ModuleEntry[] = [
   { id: 'satisfaction', label: 'Satisfação', description: 'Notas e comentários dos pedidos.', icon: 'star', color: '#e8a317', group: 'Análises', action: { kind: 'module', module: 'satisfaction' } },
   { id: 'ai-team', label: 'Equipe de IA', description: 'Bia, Leo e os agentes de fidelização, tráfego, criativos, gestão e financeiro.', icon: 'sparkles', color: '#cc53d3', group: 'Inteligência artificial', action: { kind: 'agent', agent: 'bia' } },
   { id: 'robot', label: 'Robô de atendimento', description: 'Respostas automáticas no WhatsApp.', icon: 'bot', color: '#3273ff', group: 'Inteligência artificial', action: { kind: 'module', module: 'robot' }, requires: 'ai', soon: true },
+  { id: 'hours', label: 'Horário de funcionamento', description: 'O cardápio digital abre e fecha sozinho nos seus horários.', icon: 'calendar', color: '#16806d', group: 'Configurações', action: { kind: 'module', module: 'hours' } },
   { id: 'printer', label: 'Impressora', description: 'Comanda impressa direto, sem janela de impressão.', icon: 'printer', color: '#6b7590', group: 'Configurações', action: { kind: 'view', view: 'printer' } },
   { id: 'account', label: 'Conta e delivery', description: 'Dados do estabelecimento, equipe, senha e cópias de segurança.', icon: 'user', color: '#6b7590', group: 'Configurações', action: { kind: 'account' } },
   { id: 'plans', label: 'Planos', description: 'Seu plano e o que cada um libera.', icon: 'shield', color: '#2457c5', group: 'Configurações', action: { kind: 'plans' } },

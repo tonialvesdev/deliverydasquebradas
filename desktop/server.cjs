@@ -24588,8 +24588,8 @@ var AttemptLimiter = class {
   }
 };
 var minutesText = (ms) => {
-  const minutes = Math.max(1, Math.ceil(ms / 6e4));
-  return `${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
+  const minutes2 = Math.max(1, Math.ceil(ms / 6e4));
+  return `${minutes2} ${minutes2 === 1 ? "minuto" : "minutos"}`;
 };
 
 // server/auth/passwordReset.ts
@@ -25988,8 +25988,8 @@ router7.post("/", (0, import_express7.raw)({ type: "application/json", limit: "2
   const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
   const signature = req.header("x-hub-signature-256") || "";
   const expected = `sha256=${(0, import_node_crypto11.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
-  const valid = Boolean(config.appSecret && signature.length === expected.length && (0, import_node_crypto11.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected)));
-  if (!valid) return res.sendStatus(401);
+  const valid2 = Boolean(config.appSecret && signature.length === expected.length && (0, import_node_crypto11.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected)));
+  if (!valid2) return res.sendStatus(401);
   const payload = JSON.parse(body.toString("utf8"));
   const received = [];
   for (const entry of payload.entry || []) for (const change of entry.changes || []) {
@@ -26547,9 +26547,9 @@ function resolveSelection(product, selection) {
     if (found.some((option) => !option || option.available === false)) return { error: `Uma op\xE7\xE3o de "${group.name}" em ${product.name} n\xE3o est\xE1 mais dispon\xEDvel.` };
     if (found.length < group.min) return { error: `${product.name}: ${group.min === 1 ? "escolha uma op\xE7\xE3o" : `escolha ${group.min} op\xE7\xF5es`} em "${group.name}".` };
     if (found.length > group.max) return { error: `${product.name}: escolha no m\xE1ximo ${group.max} em "${group.name}".` };
-    const valid = found;
-    unitPrice += groupPrice(group, valid.map((option) => option.price));
-    valid.forEach((option) => options.push({ groupId: group.id, group: group.name, optionId: option.id, name: option.name, price: option.price }));
+    const valid2 = found;
+    unitPrice += groupPrice(group, valid2.map((option) => option.price));
+    valid2.forEach((option) => options.push({ groupId: group.id, group: group.name, optionId: option.id, name: option.name, price: option.price }));
   }
   if (chosen.some((item) => item && item.groupId && !(product.optionGroups ?? []).some((group) => group.id === item.groupId))) {
     return { error: `As op\xE7\xF5es de ${product.name} mudaram. Escolha de novo.` };
@@ -26568,6 +26568,57 @@ var itemLabel = (item) => {
   return details ? `${item.name} (${details})` : item.name;
 };
 var hasRequiredChoice = (product) => (product.optionGroups ?? []).some((group) => group.min >= 1);
+
+// src/utils/horario.ts
+var DAY_NAMES = ["Domingo", "Segunda", "Ter\xE7a", "Quarta", "Quinta", "Sexta", "S\xE1bado"];
+var WEEK_MINUTES = 7 * 24 * 60;
+var zone = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+var WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function weekMinute(now2) {
+  const parts = Object.fromEntries(zone.formatToParts(now2).map((part) => [part.type, part.value]));
+  return WEEKDAYS[parts.weekday] * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
+}
+var valid = (time) => typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+var minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+function sanitizeOpeningHours(value, previous) {
+  if (value === void 0) return previous;
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const rawWeek = Array.isArray(input.week) ? input.week : [];
+  const week = Array.from({ length: 7 }, (_, day) => (Array.isArray(rawWeek[day]) ? rawWeek[day] : []).slice(0, 3).flatMap((raw3) => {
+    const shift = raw3 && typeof raw3 === "object" ? raw3 : {};
+    return valid(shift.start) && valid(shift.end) && shift.start !== shift.end ? [{ start: shift.start, end: shift.end }] : [];
+  }));
+  return { enabled: input.enabled === true, week };
+}
+function intervals(hours) {
+  return hours.week.flatMap((shifts, day) => shifts.map((shift) => {
+    const start = day * 1440 + minutes(shift.start);
+    let end = day * 1440 + minutes(shift.end);
+    if (end <= start) end += 1440;
+    return { start, end };
+  }));
+}
+var clock = (minute) => `${String(Math.floor(minute % 1440 / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+function openingStatus(hours, now2 = /* @__PURE__ */ new Date()) {
+  if (!hours?.enabled) return { open: true, text: "" };
+  const list = intervals(hours);
+  if (!list.length) return { open: false, text: "Sem hor\xE1rio de funcionamento cadastrado." };
+  const current = weekMinute(now2);
+  for (const { start, end } of list) {
+    for (const shift of [0, -WEEK_MINUTES]) {
+      if (current >= start + shift && current < end + shift) return { open: true, text: `Aberto at\xE9 ${clock(end)}` };
+    }
+  }
+  const next = list.map(({ start }) => (start - current + WEEK_MINUTES) % WEEK_MINUTES).sort((a, b) => a - b)[0];
+  const opensAt = current + next;
+  const daysAhead = Math.floor(opensAt / 1440) - Math.floor(current / 1440);
+  const day = Math.floor(opensAt / 1440) % 7;
+  const nome = DAY_NAMES[day].toLowerCase();
+  const when = daysAhead === 0 ? "hoje" : daysAhead === 1 ? "amanh\xE3" : daysAhead >= 7 ? `${day === 0 || day === 6 ? "no pr\xF3ximo" : "na pr\xF3xima"} ${nome}` : nome;
+  return { open: false, text: `Abrimos ${when} \xE0s ${clock(opensAt)}` };
+}
+var DEFAULT_OPENING_HOURS = { enabled: false, week: Array.from({ length: 7 }, () => [{ start: "18:00", end: "23:00" }]) };
 
 // src/utils/cashback.ts
 var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
@@ -26615,9 +26666,9 @@ function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
       toUse = cents3(toUse - taken);
     }
   }
-  const valid = lots.filter((lot) => lot.remaining > 0 && lot.expiresAt > now2.getTime()).sort((a, b) => a.expiresAt - b.expiresAt);
-  const balance = cents3(valid.reduce((sum, lot) => sum + lot.remaining, 0));
-  const first = valid[0];
+  const valid2 = lots.filter((lot) => lot.remaining > 0 && lot.expiresAt > now2.getTime()).sort((a, b) => a.expiresAt - b.expiresAt);
+  const balance = cents3(valid2.reduce((sum, lot) => sum + lot.remaining, 0));
+  const first = valid2[0];
   return { balance, nextExpiry: first ? { amount: first.remaining, expiresAt: new Date(first.expiresAt).toISOString() } : null };
 }
 var cashbackToUse = (balance, order) => cents3(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
@@ -26805,8 +26856,9 @@ async function resolvePublicStore(slug) {
   if (!business) return null;
   const features = await businessFeatures(business.id);
   const base = saved ?? defaultSettings(business);
-  const settings = { ...base, acceptingOrders: base.acceptingOrders && features.includes("operations"), cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes("crm") };
-  return { business, settings, features };
+  const opening = openingStatus(base.openingHours);
+  const settings = { ...base, acceptingOrders: base.acceptingOrders && features.includes("operations") && opening.open, cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes("crm") };
+  return { business, settings, features, opening };
 }
 function validPoint(value) {
   return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number" && Number.isFinite(part));
@@ -26847,7 +26899,7 @@ function distanceKm(first, second) {
 }
 function matchingZone(zones, point) {
   if (!point) return void 0;
-  return zones.filter((zone) => zone.active).find((zone) => zone.points && zone.points.length >= 3 ? pointInsidePolygon(point, zone.points) : zone.radiusKm > 0 && distanceKm(point, zone.center) <= zone.radiusKm);
+  return zones.filter((zone2) => zone2.active).find((zone2) => zone2.points && zone2.points.length >= 3 ? pointInsidePolygon(point, zone2.points) : zone2.radiusKm > 0 && distanceKm(point, zone2.center) <= zone2.radiusKm);
 }
 function deliveryQuote(settings, delivery, fulfillment, subtotal, point) {
   if (fulfillment === "pickup") {
@@ -26855,13 +26907,13 @@ function deliveryQuote(settings, delivery, fulfillment, subtotal, point) {
     return { fee: 0, minimumOrder: settings.minimumOrder, zoneId: void 0 };
   }
   if (!settings.deliveryEnabled) return { error: "A entrega n\xE3o est\xE1 dispon\xEDvel no momento." };
-  const activeZones = delivery?.zones.filter((zone2) => zone2.active) ?? [];
+  const activeZones = delivery?.zones.filter((zone3) => zone3.active) ?? [];
   if (!activeZones.length || !point) return { error: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" };
-  const zone = matchingZone(activeZones, point);
-  if (!zone) return { error: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" };
-  const minimumOrder = Math.max(settings.minimumOrder, zone?.minimumOrder ?? 0);
+  const zone2 = matchingZone(activeZones, point);
+  if (!zone2) return { error: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" };
+  const minimumOrder = Math.max(settings.minimumOrder, zone2?.minimumOrder ?? 0);
   if (subtotal < minimumOrder) return { error: `O pedido m\xEDnimo para este endere\xE7o \xE9 R$ ${minimumOrder.toFixed(2).replace(".", ",")}.` };
-  return { fee: zone.fee, minimumOrder, zoneId: zone.id };
+  return { fee: zone2.fee, minimumOrder, zoneId: zone2.id };
 }
 function initialStorefrontOrderStatus(settings) {
   return settings.autoAcceptOrders ? "preparing" : "waiting";
@@ -26936,6 +26988,7 @@ router12.get("/public/:slug", wrap(async (req, res) => {
       instagram: resolved.business.instagram
     },
     settings: resolved.settings,
+    opening: resolved.opening.text ? resolved.opening : void 0,
     products: savedProducts.filter((item) => item.available),
     couponsAvailable: (await readCollectionBy("coupons", "businessId", resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(/* @__PURE__ */ new Date())))
   };
@@ -26970,7 +27023,7 @@ router12.post("/public/:slug/quote", wrap(async (req, res) => {
   const delivery = (await readCollectionBy("storefront-delivery", "businessId", resolved.business.id))[0];
   const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
-  if (fulfillment === "delivery" && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
+  if (fulfillment === "delivery" && !delivery?.zones.some((zone2) => zone2.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
   let point;
   try {
     point = address ? await addressPoint(address) : void 0;
@@ -26993,7 +27046,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: "A loja n\xE3o est\xE1 aceitando pedidos agora." });
+  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open ? "A loja n\xE3o est\xE1 aceitando pedidos agora." : `Estamos fechados agora. ${resolved.opening.text}.` });
   const customerName = text4(req.body?.customerName, 80);
   const customerPhone = text4(req.body?.customerPhone, 24);
   const phoneDigits2 = customerPhone.replace(/\D/g, "");
@@ -27016,7 +27069,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   let address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
   if (fulfillment === "delivery" && !address) return res.status(400).json({ message: "Preencha o endere\xE7o completo para entrega." });
   const delivery = (await readCollectionBy("storefront-delivery", "businessId", resolved.business.id))[0];
-  if (fulfillment === "delivery" && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
+  if (fulfillment === "delivery" && !delivery?.zones.some((zone2) => zone2.active)) return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
   let point;
   try {
     point = address ? await addressPoint(address) : void 0;
@@ -27200,16 +27253,16 @@ router12.put("/delivery", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
-  const zones = rawZones.map((zone, index) => ({
-    id: text4(zone.id, 100) || (0, import_node_crypto13.randomUUID)(),
-    name: text4(zone.name, 80) || `\xC1rea ${index + 1}`,
-    center: validPoint(zone.center) ? zone.center : [0, 0],
-    radiusKm: amount2(zone.radiusKm),
-    fee: amount2(zone.fee),
-    minimumOrder: amount2(zone.minimumOrder),
-    active: zone.active !== false,
-    color: text4(zone.color, 20) || "#3273ff",
-    points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : void 0
+  const zones = rawZones.map((zone2, index) => ({
+    id: text4(zone2.id, 100) || (0, import_node_crypto13.randomUUID)(),
+    name: text4(zone2.name, 80) || `\xC1rea ${index + 1}`,
+    center: validPoint(zone2.center) ? zone2.center : [0, 0],
+    radiusKm: amount2(zone2.radiusKm),
+    fee: amount2(zone2.fee),
+    minimumOrder: amount2(zone2.minimumOrder),
+    active: zone2.active !== false,
+    color: text4(zone2.color, 20) || "#3273ff",
+    points: Array.isArray(zone2.points) ? zone2.points.filter(validPoint).slice(0, 200) : void 0
   }));
   const address = req.body?.address && validPoint(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
   const delivery = { id: business.id, businessId: business.id, address, zones, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
@@ -27234,7 +27287,7 @@ router12.put("/settings", wrap(async (req, res) => {
   const slug = text4(req.body?.slug, 80) ? slugify(text4(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));
@@ -28089,7 +28142,7 @@ var import_express18 = __toESM(require_express2(), 1);
 var ABANDONED_AFTER_MS = 20 * 6e4;
 var DAY5 = 864e5;
 function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
-  const valid = orders.filter((order) => order.status !== "cancelled");
+  const valid2 = orders.filter((order) => order.status !== "cancelled");
   const carts = [];
   let inProgress = 0;
   for (const checkout of checkouts) {
@@ -28097,7 +28150,7 @@ function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
     let current = checkout;
     if (checkout.status !== "converted") {
       const key2 = phoneKey(checkout.customerPhone);
-      const order = valid.filter((item) => phoneKey(item.customerPhone) === key2 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+      const order = valid2.filter((item) => phoneKey(item.customerPhone) === key2 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
       if (order) current = { ...checkout, status: "converted", convertedOrderNumber: order.orderNumber };
     }
     if (current.status === "converted" && !current.contactedAt) continue;

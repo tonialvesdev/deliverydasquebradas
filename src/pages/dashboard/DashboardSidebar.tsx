@@ -128,6 +128,7 @@ export function DashboardSidebar({
 
             <span className="operation-group-title operation-group-divider">Configurações</span>
             <button type="button" className={`sidebar-operation-item delivery-areas-nav ${deliveryAreasView ? 'active' : ''}`} onClick={() => openOperationalView('delivery')}><span className="operation-icon" aria-hidden="true"><Icon name="pin" /></span><span className="operation-label">Áreas de entrega</span></button>
+            <button type="button" className={`sidebar-operation-item hours-nav ${operationsModule === 'hours' ? 'active' : ''}`} onClick={() => openOperationsModule('hours')}><span className="operation-icon" aria-hidden="true"><Icon name="calendar" /></span><span className="operation-label">Horário de funcionamento</span></button>
             <button type="button" className={`sidebar-operation-item printer-nav ${printerView ? 'active' : ''}`} onClick={() => openOperationalView('printer')}><span className="operation-icon" aria-hidden="true"><Icon name="printer" /></span><span className="operation-label">Impressora</span></button>
           </div>
         </nav>

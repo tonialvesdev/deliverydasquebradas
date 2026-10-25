@@ -1028,6 +1028,17 @@
 :root[data-theme="dark"] .recovery-card.is-converted{border-color:#3e6354;background:#1e3529}
 :root[data-theme="dark"] .recovery-whatsapp{background:#1fa855;color:#ffffff!important}
 :root[data-theme="dark"] .recovery-whatsapp:hover{background:#178a45}
+:root[data-theme="dark"] .hours-now{background:#421313;color:#d88388}
+:root[data-theme="dark"] .hours-now.is-open{background:#17261d;color:#a4cbb4}
+:root[data-theme="dark"] .hours-day{border:1px solid #333946;background:#282c38}
+:root[data-theme="dark"] .hours-day.is-closed{background:#222937}
+:root[data-theme="dark"] .hours-shift{border:1px solid #353c48;background:#1f2834}
+:root[data-theme="dark"] .hours-shift input{border:1px solid #333d4e;background:#282c38;color:inherit}
+:root[data-theme="dark"] .hours-shift>span{color:#8a91a8}
+:root[data-theme="dark"] .hours-shift small{color:#f7af64}
+:root[data-theme="dark"] .hours-shift button{border:0;background:transparent;color:#8a91a8}
+:root[data-theme="dark"] .hours-closed{color:#8a91a8}
+:root[data-theme="dark"] .hours-add{border:0;background:none;color:#97cec4}
 :root[data-theme="dark"] .crm-muted{color:#8a91a8}
 :root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}
@@ -1591,6 +1602,9 @@
 :root[data-theme="dark"] .storefront-cashback-earn{background:#1a2e25;color:#9dd9c7}
 :root[data-theme="dark"] .storefront-item-details{color:#8a91a8}
 :root[data-theme="dark"] .storefront-item-edit{border:0;background:none;color:#7399e8}
+:root[data-theme="dark"] .storefront-estimates .storefront-closed-badge{border-color:#5a2c2f;background:#421313;color:#e4777c}
+:root[data-theme="dark"] .storefront-hours{color:#9299a5}
+:root[data-theme="dark"] .storefront-hours ul{border:1px solid #333b4a;background:#152147}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0e1424;color:#e6ebf8}
 :root[data-theme="dark"] ::selection{background:#3273ff;color:#fff}

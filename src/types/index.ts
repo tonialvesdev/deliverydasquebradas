@@ -199,7 +199,17 @@ export interface StorefrontSettings {
   cashbackMinimumOrder?: number;
   /** Dias até o crédito vencer. */
   cashbackValidityDays?: number;
+  /** Horário de funcionamento: fora dele o cardápio digital fecha sozinho. */
+  openingHours?: OpeningHours;
   updatedAt: string;
+}
+
+/** Turno de funcionamento ("18:00" às "02:00" passa da meia-noite). */
+export interface OpeningShift { start: string; end: string; }
+export interface OpeningHours {
+  enabled: boolean;
+  /** Turnos de cada dia, de domingo (0) a sábado (6). Dia sem turno = fechado. */
+  week: OpeningShift[][];
 }
 
 /** Pedido começado no cardápio digital: o cliente informou o WhatsApp mas pode não ter finalizado. */
@@ -343,6 +353,8 @@ export interface PublicStorefront {
   products: MenuProduct[];
   /** Há cupom ativo: o checkout mostra o campo de cupom. */
   couponsAvailable?: boolean;
+  /** Situação pelo horário de funcionamento (só quando ele está ligado). */
+  opening?: { open: boolean; text: string };
 }
 
 /** Cupom como o cliente vê no checkout (sem limites nem contagem de uso). */

@@ -5,6 +5,7 @@ import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCou
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
+import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
 import { cashbackBalance, cashbackConfig, cashbackEarning, cashbackToUse } from '../../src/utils/cashback';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
@@ -72,8 +73,10 @@ async function resolvePublicStore(slug: string) {
   // O plano do dono decide: sem plano ativo a loja não recebe pedidos; sem CRM, não há cashback.
   const features = await businessFeatures(business.id);
   const base = saved ?? defaultSettings(business);
-  const settings: StorefrontSettings = { ...base, acceptingOrders: base.acceptingOrders && features.includes('operations'), cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm') };
-  return { business, settings, features };
+  // Fora do horário de funcionamento a loja também fica fechada (a pausa manual continua valendo).
+  const opening = openingStatus(base.openingHours);
+  const settings: StorefrontSettings = { ...base, acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open, cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm') };
+  return { business, settings, features, opening };
 }
 
 function validPoint(value: unknown): value is [number, number] {
@@ -229,6 +232,7 @@ router.get('/public/:slug', wrap(async (req, res) => {
       instagram: resolved.business.instagram
     },
     settings: resolved.settings,
+    opening: resolved.opening.text ? resolved.opening : undefined,
     products: savedProducts.filter((item) => item.available),
     couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date())))
   };
@@ -290,7 +294,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: 'A loja não está aceitando pedidos agora.' });
+  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open ? 'A loja não está aceitando pedidos agora.' : `Estamos fechados agora. ${resolved.opening.text}.` });
 
   const customerName = text(req.body?.customerName, 80);
   const customerPhone = text(req.body?.customerPhone, 24);
@@ -520,7 +524,7 @@ router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   const slug = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
-  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), updatedAt: new Date().toISOString() };
+  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), updatedAt: new Date().toISOString() };
   await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: undefined }));
   res.json(settings);
 }));
