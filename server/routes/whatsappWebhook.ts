@@ -3,6 +3,8 @@ import { Router, raw } from 'express';
 import type { WhatsAppMessage } from '../../src/types';
 import { mutateCollection } from '../database/repository';
 import { publishLiveEvent } from '../services/liveEvents';
+import { handleIncomingMessages } from '../services/atendente';
+import { publicOrigin } from '../auth/passwordReset';
 import { findConnectionByPhoneNumberId, getMetaConfig } from '../services/whatsapp';
 import { wrap } from '../utils/asyncHandler';
 
@@ -37,11 +39,16 @@ router.post('/', raw({ type: 'application/json', limit: '2mb' }), wrap(async (re
       received.push({ id: randomUUID(), businessId: connection.businessId, providerId: item.id, direction: 'incoming', from: item.from, to: value.metadata?.display_phone_number || 'business', contactName: names.get(String(item.from)) || undefined, text: item.text.body, status: 'received', createdAt: new Date(Number(item.timestamp) * 1000).toISOString() });
     }
   }
-  if (received.length) {
-    await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, ...received], result: true }));
-    new Set(received.map((message) => message.businessId)).forEach((businessId) => publishLiveEvent(businessId, 'whatsapp'));
-  }
+  // A Meta reenvia o mesmo aviso quando não recebe resposta a tempo: mensagem repetida não entra (nem é respondida) de novo.
+  const fresh = received.length ? await mutateCollection<WhatsAppMessage, WhatsAppMessage[]>('whatsapp-messages', (items) => {
+    const known = new Set(items.map((item) => item.providerId));
+    const added = received.filter((message, index) => !known.has(message.providerId) && received.findIndex((other) => other.providerId === message.providerId) === index);
+    return added.length ? { items: [...items, ...added], result: added } : null;
+  }) ?? [] : [];
+  new Set(fresh.map((message) => message.businessId)).forEach((businessId) => publishLiveEvent(businessId, 'whatsapp'));
   res.sendStatus(200);
+  // O atendente de IA responde depois: a Meta espera o 200 em poucos segundos.
+  if (fresh.length) void handleIncomingMessages(fresh, publicOrigin(req));
 }));
 
 export default router;

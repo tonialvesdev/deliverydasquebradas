@@ -472,6 +472,10 @@ export interface WhatsAppMessage {
   text: string;
   status: 'received' | 'sent' | 'delivered' | 'read' | 'failed';
   createdAt: string;
+  /** Resposta do atendente de IA. */
+  bot?: boolean;
+  /** A IA passou a conversa para a equipe. */
+  handoff?: boolean;
 }
 
 export interface MetaIntegrationStatus {

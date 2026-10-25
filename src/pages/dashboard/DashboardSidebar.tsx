@@ -55,6 +55,7 @@ export function DashboardSidebar({
 }: Props) {
   const { access } = data;
   const crmLocked = !access.features.includes('crm');
+  const aiLocked = !access.features.includes('ai');
   const allowed = (area: string) => allowedArea(access.permissions, area);
   const planChip = sidebarPlan(access);
   const { pins } = usePinnedModules(data.user.id);
@@ -109,7 +110,7 @@ export function DashboardSidebar({
             {allowed('invoices') && <button type="button" className={`sidebar-operation-item invoice-nav ${operationsModule === 'invoices' ? 'active' : ''}`} onClick={() => openOperationsModule('invoices')}><span className="operation-icon" aria-hidden="true"><Icon name="doc" /></span><span className="operation-label">Notas fiscais</span><span className="operation-tag is-soon">Em breve</span></button>}
             {allowed('advanced') && <button type="button" className={`sidebar-operation-item management-nav ${operationsModule === 'advanced' ? 'active' : ''}`} onClick={() => openOperationsModule('advanced')}><span className="operation-icon" aria-hidden="true"><Icon name="gauge" /></span><span className="operation-label">Gestão avançada</span><span className="operation-tag is-soon">Em breve</span><span className="operation-chevron" aria-hidden="true">›</span></button>}
             {allowed('payment') && <button type="button" className={`sidebar-operation-item payment-nav ${operationsModule === 'payment' ? 'active' : ''}`} onClick={() => openOperationsModule('payment')}><span className="operation-icon" aria-hidden="true"><Icon name="card" /></span><span className="operation-label">Pagamento online (Pix)</span></button>}
-            {allowed('robot') && <button type="button" className={`sidebar-operation-item robot-nav ${operationsModule === 'robot' ? 'active' : ''}`} onClick={() => openOperationsModule('robot')}><span className="operation-icon" aria-hidden="true"><Icon name="bot" /></span><span className="operation-label">Robô</span><span className="operation-tag is-soon">Em breve</span><span className="operation-chevron" aria-hidden="true">›</span></button>}
+            {allowed('robot') && <button type="button" className={`sidebar-operation-item robot-nav ${operationsModule === 'robot' ? 'active' : ''}`} onClick={() => openOperationsModule('robot')}><span className="operation-icon" aria-hidden="true"><Icon name="bot" /></span><span className="operation-label">Atendente de IA</span>{aiLocked && <span className="operation-tag is-plan">CRM AI</span>}<span className="operation-chevron" aria-hidden="true">›</span></button>}
 
             {["pdv","salon-settings"].some(allowed) && <span className="operation-group-title operation-group-divider">Meu salão</span>}
             {allowed('pdv') && <button type="button" className="sidebar-operation-item salon-nav" onClick={() => openOperationalView('pdv')}><span className="operation-icon" aria-hidden="true"><Icon name="store" /></span><span className="operation-label">Gestão de salão</span></button>}

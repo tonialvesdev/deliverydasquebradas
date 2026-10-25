@@ -19,6 +19,7 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - Pix no cardápio digital: QR Code e copia e cola (BR Code do Banco Central) com o valor e o número do pedido, aviso "Já paguei" do cliente e confirmação do recebimento no PDV;
 - pedidos agendados: o cliente escolhe dia e horário (dentro do horário de funcionamento, inclusive com a loja fechada agora); o pedido espera em "Novos" e o aceite automático o manda para a cozinha perto da hora;
 - cardápio na mesa por QR Code: um QR por mesa (pronto para imprimir); o cliente pede só com o nome e o pedido entra no PDV e na cozinha como pedido da mesa;
+- atendente de IA no WhatsApp (plano CRM AI, com a API do Claude): responde dúvidas sobre cardápio, preços, horário e entrega com as informações da loja, manda o link do cardápio e passa reclamações para a equipe; tela de teste e lista das conversas passadas para a equipe;
 - campanhas no WhatsApp por segmento do CRM (quem sumiu, segundo pedido, clientes fiéis ou por etiqueta), com mensagem personalizada, cupom e link do cardápio, fila de envio pelo WhatsApp da loja e quantos voltaram a pedir;
 - controle de caixa: abertura com troco, sangrias e reforços, vendas do caixa por forma de pagamento e fechamento com o dinheiro contado (mostra sobra ou falta), com histórico para quem vê relatórios;
 - link do entregador: cada entregador recebe um link pessoal (enviado pelo WhatsApp) com as entregas dele, rota no Google Maps, contato do cliente, o que cobrar e os botões "Saí para entrega" e "Entreguei";

@@ -27,6 +27,7 @@ import { ensureAdmins } from './services/admins';
 import teamRoutes from './routes/team';
 import billingRoutes from './routes/billing';
 import cashRoutes from './routes/cash';
+import attendantRoutes from './routes/atendente';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
 let dailyBackupTimer: NodeJS.Timeout | undefined;
@@ -94,6 +95,7 @@ export function createApp() {
   app.use('/api/team', teamRoutes);
   app.use('/api/billing', billingRoutes);
   app.use('/api/cash', cashRoutes);
+  app.use('/api/ai-attendant', attendantRoutes);
 
   // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';

@@ -42,7 +42,7 @@ export const publicSlug = (business: Business) => `${slugify(business.name)}-${b
 
 
 
-function defaultSettings(business: Business): StorefrontSettings {
+export function defaultSettings(business: Business): StorefrontSettings {
   return {
     id: business.id,
     businessId: business.id,

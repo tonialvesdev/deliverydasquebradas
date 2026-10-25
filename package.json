@@ -22,6 +22,7 @@
     "start:prod": "node dist-server/index.cjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "0.133.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "leaflet": "^1.9.4",

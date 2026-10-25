@@ -126,7 +126,7 @@ export function WhatsAppPanel() {
             <header><div><i /><strong>{status.verifiedName || 'WhatsApp conectado'}</strong></div><small>{status.displayPhoneNumber || `Phone ID ${status.phoneNumberId}`}</small></header>
             <div className="whatsapp-messages" aria-live="polite">
               {messages.length === 0 && <div className="whatsapp-empty"><strong>Nenhuma conversa ainda</strong><span>As mensagens recebidas pelo webhook aparecerão aqui.</span></div>}
-              {messages.map((message) => <article key={message.id} className={message.direction}><div><strong>{message.direction === 'incoming' ? message.contactName || message.from : `Para ${message.to}`}</strong><small>{time(message.createdAt)}</small></div><p>{message.text}</p><span>{message.status}</span></article>)}
+              {messages.map((message) => <article key={message.id} className={message.direction}><div><strong>{message.direction === 'incoming' ? message.contactName || message.from : `Para ${message.to}`}{message.bot && <em className="whatsapp-bot-tag">{message.handoff ? 'IA · passou para a equipe' : 'Atendente de IA'}</em>}</strong><small>{time(message.createdAt)}</small></div><p>{message.text}</p><span>{message.status}</span></article>)}
             </div>
           </div>
           <form className="whatsapp-composer" onSubmit={send}>

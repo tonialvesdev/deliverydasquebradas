@@ -79,6 +79,8 @@ export type CashbackOverview = {
 export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number } };
 
 /** O que o entregador vê pelo link pessoal. */
+export type AttendantStatus = { enabled: boolean; instructions: string; configured: boolean; whatsappConnected: boolean; repliesWeek: number; handoffs: { contact: string; name: string; lastText: string; lastAt: string; until: string }[] };
+
 export type CampaignView = Campaign & { results: CampaignResults };
 export type CampaignPayload = { name: string; message: string; stages: LifecycleStage[]; tag?: string; couponCode?: string };
 
@@ -216,6 +218,10 @@ export const api = {
   setOrderPaid: (id: string, paid: boolean) => request<StorefrontOrder>(`/api/storefront/orders/${encodeURIComponent(id)}/payment`, { method: 'PATCH', body: JSON.stringify({ paid }) }),
   publicStorefrontOrder: (token: string) => request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
+  attendant: () => request<AttendantStatus>('/api/ai-attendant'),
+  saveAttendant: (payload: { enabled: boolean; instructions: string }) => request<{ enabled: boolean; instructions: string }>('/api/ai-attendant', { method: 'PUT', body: JSON.stringify(payload) }),
+  testAttendant: (messages: { role: 'user' | 'assistant'; content: string }[], instructions: string) => request<{ reply: string; handoff: boolean }>('/api/ai-attendant/test', { method: 'POST', body: JSON.stringify({ messages, instructions }) }),
+  releaseAttendantHandoff: (contact: string) => requestNoContent(`/api/ai-attendant/handoffs/${encodeURIComponent(contact)}`),
   campaigns: () => request<CampaignView[]>('/api/crm/campaigns'),
   createCampaign: (payload: CampaignPayload) => request<CampaignView>('/api/crm/campaigns', { method: 'POST', body: JSON.stringify(payload) }),
   markCampaignSent: (id: string, customerId: string, sent = true) => request<CampaignView>(`/api/crm/campaigns/${encodeURIComponent(id)}/recipients/${encodeURIComponent(customerId)}`, { method: 'PATCH', body: JSON.stringify({ sent }) }),

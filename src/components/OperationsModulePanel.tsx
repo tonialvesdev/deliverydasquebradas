@@ -27,6 +27,7 @@ import { CustomersPanel } from './crm/CustomersPanel';
 import { RelationshipPanel } from './crm/RelationshipPanel';
 import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
 import { CampaignsPanel } from './crm/CampaignsPanel';
+import { AttendantPanel } from './ia/AttendantPanel';
 
 export type OperationsModule =
   | 'scheduled'
@@ -279,7 +280,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -298,40 +299,35 @@ const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; de
     planned: ['Financeiro: contas a pagar e a receber', 'Estoque com baixa automática pelos pedidos', 'Compras e fornecedores'],
     meanwhile: 'faturamento, ticket médio e recompra estão na Visão geral e no Diagnóstico.'
   },
-  robot: {
-    eyebrow: 'Automação', title: 'Robô de atendimento', accent: '#3273ff',
-    description: 'Respostas automáticas no WhatsApp para o cliente pedir sem esperar.',
-    planned: ['Responder as dúvidas mais comuns', 'Enviar o link do cardápio digital', 'Avisar o cliente quando o pedido sair para entrega'],
-    meanwhile: 'as mensagens chegam na aba WhatsApp e podem virar pedido no PDV.'
-  }
 };
 
 /** Módulos do plano CRM, com o que cada um faz (para quem ainda não tem o plano). */
-const CRM_MODULES: Partial<Record<OperationsModule, { title: string; description: string; benefits: string[] }>> = {
+const CRM_MODULES: Partial<Record<OperationsModule, { title: string; description: string; benefits: string[]; plan?: 'crm_ai' }>> = {
   'crm-customers': { title: 'Clientes', description: 'Todos os seus clientes num lugar, com histórico de pedidos, etiquetas e anotações.', benefits: ['Ficha de cada cliente com o que ele pede e quanto gasta', 'Etiquetas (VIP, sem cebola…) e anotações da equipe', 'Busca e filtros por etapa'] },
   'crm-relationship': { title: 'Relacionamento', description: 'Saiba quem está pedindo sempre, quem sumiu e quem precisa de um empurrão.', benefits: ['Clientes separados sozinhos: primeiro pedido, recorrentes, em risco e inativos', 'Mensagem pronta no WhatsApp para cada etapa', 'Quem volta a pedir aparece como recuperado'] },
   'crm-funnel': { title: 'Funil de vendas', description: 'Os contatos que ainda não pediram, do anúncio até o primeiro pedido.', benefits: ['Leads dos formulários da Meta e das conversas do WhatsApp', 'Etapas de contato e negociação', 'O lead que faz pedido vai sozinho para "Ganhou"'] },
   'crm-campaigns': { title: 'Campanhas no WhatsApp', description: 'Mensagem pronta para um grupo de clientes, como quem está em risco, com cupom e o link do cardápio.', benefits: ['Segmentos prontos: quem sumiu, segundo pedido e clientes fiéis', 'Mensagem com o nome de cada cliente, o cupom e o link do cardápio', 'Mostra quantos voltaram a pedir e quanto gastaram'] },
+  robot: { title: 'Atendente de IA no WhatsApp', description: 'Responde na hora as dúvidas dos clientes com as informações da sua loja e manda o link do cardápio.', benefits: ['Cardápio, preços, horário e entrega respondidos a qualquer hora', 'Envia o link do cardápio para o cliente pedir', 'Reclamações e pedidos de atendimento vão para a sua equipe'], plan: 'crm_ai' },
   recovery: { title: 'Recuperador de vendas', description: 'Clientes que começaram o pedido no cardápio digital e não finalizaram.', benefits: ['Lista dos checkouts abandonados há mais de 20 minutos', 'Mensagem pronta no WhatsApp, com cupom se você quiser', 'Mostra quanto foi recuperado'] },
   cashback: { title: 'Cashback', description: 'Parte do valor volta como crédito para o cliente usar no próximo pedido.', benefits: ['Você escolhe o percentual, o pedido mínimo e a validade', 'O cliente vê o saldo no cardápio digital', 'Clientes com saldo e quanto foi usado no mês'] },
 };
 
 function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack: () => void }) {
   const content = CRM_MODULES[module]!;
-  const crm = PLAN_CATALOG.find((plan) => plan.id === 'crm')!;
+  const crm = PLAN_CATALOG.find((plan) => plan.id === (content.plan ?? 'crm'))!;
   return (
     <section className="operations-module operations-coming-soon plan-locked" style={{ '--module-accent': '#3273ff' } as CSSProperties}>
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>‹ Início</button>
-        <p>Plano CRM</p>
-        <h1>{content.title} <em className="coming-soon-tag is-plan">Plano CRM</em></h1>
+        <p>Plano {crm.name}</p>
+        <h1>{content.title} <em className="coming-soon-tag is-plan">Plano {crm.name}</em></h1>
         <span>{content.description}</span>
       </header>
       <div className="coming-soon-card">
         <h2>O que você ganha</h2>
         <ul>{content.benefits.map((item) => <li key={item}>{item}</li>)}</ul>
-        <p>Faz parte do plano <b>CRM</b> ({formatPlanPrice(crm.price)}/mês), junto com clientes, funis, recuperador de vendas e cashback.</p>
-        <Link className="plan-locked-cta" to="/planos">Conhecer o plano CRM</Link>
+        <p>Faz parte do plano <b>{crm.name}</b> ({formatPlanPrice(crm.price)}/mês){content.plan ? ', junto com tudo do CRM e os agentes de IA.' : ', junto com clientes, funis, recuperador de vendas e cashback.'}</p>
+        <Link className="plan-locked-cta" to="/planos">Conhecer o plano {crm.name}</Link>
       </div>
     </section>
   );
@@ -343,7 +339,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
       <header className="operations-module-header"><button type="button" onClick={onBack}>‹ Início</button><p>Acesso</p><h1>Sem acesso a esta área</h1><span>Seu usuário não tem permissão para abrir esta tela. Se precisar, peça ao dono do estabelecimento.</span></header>
     </section>
   );
-  if (CRM_MODULES[module] && !access.features.includes('crm')) return <PlanLockedPanel module={module} onBack={onBack} />;
+  if (CRM_MODULES[module] && !access.features.includes(CRM_MODULES[module]!.plan ? 'ai' : 'crm')) return <PlanLockedPanel module={module} onBack={onBack} />;
 
   if (module === 'menu') {
     return <MenuManager business={business} onBack={onBack} />;
@@ -367,6 +363,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-relationship') return <RelationshipPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} />;
+  if (module === 'robot') return <AttendantPanel onBack={onBack} />;
   if (module === 'crm-campaigns') return <CampaignsPanel businessName={business.name} onBack={onBack} />;
 
   const content = COMING_SOON[module];

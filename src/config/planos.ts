@@ -48,7 +48,7 @@ export const PLAN_CATALOG: PlanInfo[] = [
   {
     id: 'crm_ai', name: PLAN_NAMES.crm_ai, price: 299.9,
     tagline: 'Para ter uma equipe de IA trabalhando com você.',
-    highlights: ['Tudo do CRM', 'Os 7 agentes de IA: marketing, vendas, fidelização, tráfego, criativos, gestão e financeiro', 'Diagnóstico aprofundado do delivery', 'Atendente de IA no WhatsApp (em breve)'],
+    highlights: ['Tudo do CRM', 'Os 7 agentes de IA: marketing, vendas, fidelização, tráfego, criativos, gestão e financeiro', 'Diagnóstico aprofundado do delivery', 'Atendente de IA no WhatsApp'],
   },
 ];
 
@@ -107,7 +107,7 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Assistentes Bia (marketing) e Leo (vendas)', from: 'essential' },
       { label: 'Agentes Nina, Max, Lia, Dante e Bruno', from: 'crm_ai' },
       { label: 'Diagnóstico aprofundado', from: 'crm_ai' },
-      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai', soon: true },
+      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' },
     ],
   },
 ];

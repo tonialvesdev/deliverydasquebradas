@@ -67,6 +67,11 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    `ASAAS_WEBHOOK_TOKEN` e os eventos de cobrança e de assinatura. Faça uma assinatura de
    teste pela tela de planos, pague no sandbox e confira se o plano ativa sozinho. Só então
    troque para `ASAAS_AMBIENTE=producao` com a chave de produção. Use junto com `COBRAR_PLANOS=1`.
+8. Atendente de IA no WhatsApp (opcional, plano CRM AI): crie uma chave em
+   console.anthropic.com e coloque em `ANTHROPIC_API_KEY`. Cada resposta do atendente é uma
+   chamada paga à API do Claude, cobrada na conta dona da chave. O atendente usa o WhatsApp
+   oficial (Cloud API) já conectado; cada loja liga o seu em **Atendente de IA** e pode testar
+   pelo próprio painel antes de ligar.
 
 ## 5. Atualizar
 
