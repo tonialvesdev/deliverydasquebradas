@@ -19,6 +19,7 @@ const ForgotPassword = lazy(() => import('../pages/PasswordRecovery').then((modu
 const ResetPassword = lazy(() => import('../pages/PasswordRecovery').then((module) => ({ default: module.ResetPassword })));
 const TermsOfUse = lazy(() => import('../pages/Legal').then((module) => ({ default: module.TermsOfUse })));
 const PrivacyPolicy = lazy(() => import('../pages/Legal').then((module) => ({ default: module.PrivacyPolicy })));
+const CourierPage = lazy(() => import('../pages/CourierPage').then((module) => ({ default: module.CourierPage })));
 const Admin = lazy(() => import('../pages/Admin').then((module) => ({ default: module.Admin })));
 
 // Landing e painel já têm o botão de tema no próprio cabeçalho.
@@ -34,6 +35,7 @@ export function AppRouter() {
           <Route path="/" element={<Landing />} />
           <Route path="/pedido/status/:token" element={<StorefrontOrderTracking />} />
           <Route path="/pedido/:slug" element={<Storefront />} />
+          <Route path="/entregador/:token" element={<CourierPage />} />
           <Route path="/termos" element={<TermsOfUse />} />
           <Route path="/privacidade" element={<PrivacyPolicy />} />
           <Route path="/esqueci-senha" element={<RedirectIfAuthenticated><ForgotPassword /></RedirectIfAuthenticated>} />

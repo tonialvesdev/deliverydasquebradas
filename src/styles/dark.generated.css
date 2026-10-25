@@ -1081,6 +1081,11 @@
 :root[data-theme="dark"] .table-card span{color:#a3a9b7}
 :root[data-theme="dark"] .table-card small{color:#8a91a8}
 :root[data-theme="dark"] .table-card-link{color:#eba46f}
+:root[data-theme="dark"] .courier-link-box{background:#132142}
+:root[data-theme="dark"] .courier-link-box input{border:1px solid #374052;background:#282c38;color:inherit}
+:root[data-theme="dark"] .courier-link-box button,:root[data-theme="dark"] .courier-link-box a{border:1px solid #333d4e;background:#282c38;color:#adb5c5}
+:root[data-theme="dark"] .courier-link-box a{border-color:#1fa855;background:#1fa855;color:#ffffff}
+:root[data-theme="dark"] .courier-link-box small{color:#8a91a8}
 :root[data-theme="dark"] .crm-muted{color:#8a91a8}
 :root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}
@@ -1661,6 +1666,22 @@
 :root[data-theme="dark"] .storefront-schedule-chosen,:root[data-theme="dark"] .storefront-scheduled-for{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .storefront-table-banner{background:#382310;color:#eaa870}
 :root[data-theme="dark"] .storefront-table-banner b{background:#d46b1d;color:#ffffff}
+:root[data-theme="dark"] .courier-page{background:#131f41;color:#bbc2d7}
+:root[data-theme="dark"] .courier-header small{color:#7399e8}
+:root[data-theme="dark"] .courier-header p{color:#9198a5}
+:root[data-theme="dark"] .courier-error{background:#3e1212;color:#e4777c}
+:root[data-theme="dark"] .courier-order{border:1px solid #333b4a;background:#282c38}
+:root[data-theme="dark"] .courier-order.is-delivery{border-color:#264071;box-shadow:0 8px 24px rgba(36,94,215,0.17)}
+:root[data-theme="dark"] .courier-order header em{background:#1c1e25;color:#9198a5}
+:root[data-theme="dark"] .courier-order.is-delivery header em{background:#0f1c34;color:#7399e8}
+:root[data-theme="dark"] .courier-address{color:#adb5c5}
+:root[data-theme="dark"] .courier-links a{border:1px solid #374052;color:#7399e8}
+:root[data-theme="dark"] .courier-charge.is-ok{background:#13221a;color:#9ac8ad}
+:root[data-theme="dark"] .courier-charge.is-warn{background:#33260f;color:#dbc294}
+:root[data-theme="dark"] .courier-order small{color:#8a91a8}
+:root[data-theme="dark"] .courier-action{border:0;background:#245ed7;color:#ffffff}
+:root[data-theme="dark"] .courier-action.is-done{background:#1f8a4c}
+:root[data-theme="dark"] .courier-footnote{color:#8a91a8}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0e1424;color:#e6ebf8}
 :root[data-theme="dark"] ::selection{background:#3273ff;color:#fff}

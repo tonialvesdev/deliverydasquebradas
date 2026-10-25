@@ -27590,14 +27590,21 @@ router12.patch("/orders/:id", requirePermission("orders", "kitchen"), wrap(async
   const status = req.body?.status;
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!orderStatuses.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o do pedido inv\xE1lida." });
+  const updated = await changeOrderStatus(business, String(req.params.id), status);
+  if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  res.json(updated);
+}));
+async function changeOrderStatus(business, orderId, status, extra = () => ({})) {
   const features = await businessFeatures(business.id);
   const cashback = cashbackConfig(features.includes("crm") ? await settingsFor(business) : null);
   const updated = await mutateCollection("storefront-orders", (orders) => {
-    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    const index = orders.findIndex((item) => item.id === orderId && item.businessId === business.id);
     if (index < 0) return null;
+    const additions = extra(orders[index]);
+    if (!additions) return null;
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === "preparing" ? now2 : void 0);
-    const order = { ...orders[index], status, acceptedAt, updatedAt: now2 };
+    const order = { ...orders[index], ...additions, status, acceptedAt, updatedAt: now2 };
     if (status !== "cancelled") Object.assign(order, { cancelReason: void 0, cancelMessage: void 0, cancelledAt: void 0, cancelNotifiedAt: void 0 });
     if (status === "finished" && !order.cashbackEarned) {
       const earning = cashbackEarning(order, cashback);
@@ -27609,12 +27616,12 @@ router12.patch("/orders/:id", requirePermission("orders", "kitchen"), wrap(async
     next[index] = order;
     return { items: next, result: order };
   });
-  if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  if (!updated) return null;
   await mutateCollection("orders", (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: void 0 }));
   await refreshCustomer(updated);
   publishLiveEvent(business.id, "orders");
-  res.json(updated);
-}));
+  return updated;
+}
 router12.post("/orders/:id/cancel", requirePermission("orders"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -28073,7 +28080,90 @@ function courierReport(orders, couriers, from, to) {
 
 // server/routes/couriers.ts
 var router16 = (0, import_express16.Router)();
+var hits = /* @__PURE__ */ new Map();
+function limited(key2) {
+  const now2 = Date.now();
+  const recent = (hits.get(key2) ?? []).filter((time) => now2 - time < 6e4);
+  recent.push(now2);
+  hits.set(key2, recent);
+  return recent.length > 30;
+}
+async function courierByToken(token) {
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
+  const all = await readCollectionBy("couriers", "accessToken", token);
+  const courier = all.find((item) => item.accessToken === token && item.active);
+  if (!courier) return null;
+  const [business] = await readCollectionBy("businesses", "id", courier.businessId);
+  return business ? { courier, business } : null;
+}
+var forCourier = (order) => ({
+  id: order.id,
+  orderNumber: order.orderNumber,
+  status: order.status,
+  customerName: order.customerName,
+  customerPhone: order.customerPhone,
+  address: order.address,
+  addressText: order.addressText,
+  total: order.total,
+  totalPending: order.totalPending,
+  payment: order.payment,
+  paymentLabel: order.paymentLabel,
+  changeFor: order.changeFor,
+  paid: Boolean(order.paidAt),
+  note: order.note,
+  itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+  createdAt: order.createdAt,
+  deliveredAt: order.deliveredAt
+});
+router16.get("/public/:token", wrap(async (req, res) => {
+  const token = String(req.params.token);
+  if (limited(token)) return res.status(429).json({ message: "Muitas atualiza\xE7\xF5es. Aguarde um minuto." });
+  const found = await courierByToken(token);
+  if (!found) return res.status(404).json({ message: "Link inv\xE1lido. Pe\xE7a um link novo \xE0 loja." });
+  const orders = await readCollectionBy("storefront-orders", "businessId", found.business.id);
+  const mine = orders.filter((order) => order.courierId === found.courier.id && order.fulfillment === "delivery");
+  const today2 = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+  const deliveredToday = mine.filter((order) => order.status === "finished" && new Date(Date.parse(order.deliveredAt ?? order.updatedAt) - 3 * 36e5).toISOString().slice(0, 10) === today2);
+  res.json({
+    courier: { name: found.courier.name, paymentPerDelivery: found.courier.paymentPerDelivery },
+    business: { name: found.business.name, whatsapp: found.business.whatsapp },
+    orders: mine.filter((order) => order.status === "preparing" || order.status === "delivery").sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(forCourier),
+    deliveredToday: deliveredToday.length
+  });
+}));
+router16.post("/public/:token/orders/:orderId", wrap(async (req, res) => {
+  const token = String(req.params.token);
+  if (limited(token)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto." });
+  const found = await courierByToken(token);
+  if (!found) return res.status(404).json({ message: "Link inv\xE1lido. Pe\xE7a um link novo \xE0 loja." });
+  const action = req.body?.action;
+  if (action !== "picked" && action !== "delivered") return res.status(400).json({ message: "A\xE7\xE3o inv\xE1lida." });
+  const status = action === "picked" ? "delivery" : "finished";
+  const updated = await changeOrderStatus(found.business, String(req.params.orderId), status, (order) => {
+    if (order.courierId !== found.courier.id || order.fulfillment !== "delivery") return null;
+    if (action === "picked" && order.status !== "preparing") return null;
+    if (action === "delivered" && order.status !== "delivery" && order.status !== "preparing") return null;
+    return action === "delivered" ? { deliveredAt: (/* @__PURE__ */ new Date()).toISOString() } : {};
+  });
+  if (!updated) return res.status(409).json({ message: "Este pedido mudou na loja. Atualize a p\xE1gina." });
+  res.json({ order: forCourier(updated) });
+}));
 router16.use(requireAuth);
+router16.post("/:id/link", requirePermission("settings", "orders"), wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const renew = req.body?.renew === true;
+  const updated = await mutateCollection("couriers", (couriers) => {
+    const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    if (couriers[index].accessToken && !renew) return { items: couriers, result: couriers[index] };
+    const next = [...couriers];
+    next[index] = { ...couriers[index], accessToken: (0, import_node_crypto16.randomBytes)(24).toString("base64url"), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    return { items: next, result: next[index] };
+  });
+  if (!updated) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
+  res.json({ token: updated.accessToken });
+}));
 var DAY4 = /^\d{4}-\d{2}-\d{2}$/;
 router16.get("/", requirePermission("orders", "settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);

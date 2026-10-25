@@ -330,6 +330,8 @@ export interface StorefrontOrder {
   pixOnline?: boolean;
   /** Pedido agendado: quando o cliente quer receber ou retirar. */
   scheduledFor?: string;
+  /** Entregue pelo entregador (pelo link dele). */
+  deliveredAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -369,6 +371,8 @@ export interface Courier {
   /** Quanto a loja paga ao entregador por entrega (para o relatório). */
   paymentPerDelivery: number;
   active: boolean;
+  /** Código do link pessoal do entregador (/entregador/código). */
+  accessToken?: string;
   createdAt: string;
   updatedAt: string;
 }

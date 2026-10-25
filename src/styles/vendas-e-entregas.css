@@ -205,3 +205,8 @@
   body.printing-tables .table-card{border-color:#000}
   body.printing-tables .table-card-link{display:none}
 }
+.courier-link-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1;margin-top:4px;padding:10px;border-radius:12px;background:#f5f8ff}
+.courier-link-box input{flex:1 1 260px;min-width:0;height:36px;padding:0 10px;border:1px solid #cfd8ea;border-radius:9px;background:#fff;color:inherit;font:inherit;font-size:12.5px}
+.courier-link-box button,.courier-link-box a{padding:7px 11px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:#2c3a5a;font:inherit;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.courier-link-box a{border-color:#1fa855;background:#1fa855;color:#fff}
+.courier-link-box small{flex-basis:100%;color:#6f7b94;font-size:12px}

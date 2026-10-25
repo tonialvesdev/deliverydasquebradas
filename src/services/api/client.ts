@@ -75,6 +75,14 @@ export type CashbackOverview = {
 /** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
 export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number } };
 
+/** O que o entregador vê pelo link pessoal. */
+export type CourierView = {
+  courier: { name: string; paymentPerDelivery: number };
+  business: { name: string; whatsapp: string };
+  deliveredToday: number;
+  orders: (Pick<StorefrontOrder, 'id' | 'orderNumber' | 'status' | 'customerName' | 'customerPhone' | 'address' | 'addressText' | 'total' | 'totalPending' | 'payment' | 'paymentLabel' | 'changeFor' | 'note' | 'createdAt' | 'deliveredAt'> & { paid: boolean; itemCount: number })[];
+};
+
 export type MemberRole = 'manager' | 'attendant' | 'kitchen';
 export type TeamMember = { id: string; name: string; email: string; role: 'owner' | MemberRole; createdAt: string; pending: boolean; isYou: boolean };
 
@@ -214,6 +222,9 @@ export const api = {
   billingStatus: () => request<{ automatic: boolean }>('/api/billing/status'),
   startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) => request<{ invoiceUrl: string }>('/api/billing/checkout', { method: 'POST', body: JSON.stringify({ planId, document }) }),
   cancelRenewal: () => request<{ endsAt?: string }>('/api/billing/cancel', { method: 'POST' }),
+  courierLink: (id: string, renew = false) => request<{ token: string }>(`/api/couriers/${encodeURIComponent(id)}/link`, { method: 'POST', body: JSON.stringify({ renew }) }),
+  publicCourier: (token: string) => request<CourierView>(`/api/couriers/public/${encodeURIComponent(token)}`, undefined, false),
+  courierAction: (token: string, orderId: string, action: 'picked' | 'delivered') => request<unknown>(`/api/couriers/public/${encodeURIComponent(token)}/orders/${encodeURIComponent(orderId)}`, { method: 'POST', body: JSON.stringify({ action }) }, false),
   team: () => request<{ members: TeamMember[] }>('/api/team'),
   addTeamMember: (payload: { name: string; email: string; role: MemberRole }) => request<{ member: TeamMember; link: string; expiresInDays: number }>('/api/team', { method: 'POST', body: JSON.stringify(payload) }),
   updateTeamMember: (id: string, role: MemberRole) => request<{ member: TeamMember }>(`/api/team/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ role }) }),

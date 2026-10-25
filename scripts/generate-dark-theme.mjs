@@ -28,7 +28,8 @@ const SOURCES = [
   ...[...fs.readFileSync(path.join(STYLES, 'index.css'), 'utf8').matchAll(/@import '\.\/([^']+)';/g)]
     .map((match) => `styles/${match[1]}`)
     .filter((file) => file !== `styles/${OUTPUT_NAME}`),
-  'pages/storefront.css'
+  'pages/storefront.css',
+  'pages/courier.css'
 ];
 const SCOPE = ':root[data-theme="dark"]';
 const PAGE = '#0e1424';

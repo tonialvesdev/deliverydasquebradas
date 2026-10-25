@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { whatsappLink } from '../../utils/crm';
 import { api, type CourierPayload, type CourierReport } from '../../services/api/client';
 import type { Courier, CourierVehicle } from '../../types';
 import { localDay } from '../../utils/coupons';
@@ -33,6 +34,17 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
   const [formError, setFormError] = useState('');
   const [message, setMessage] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  /** Link pessoal aberto para copiar ou enviar. */
+  const [courierLink, setCourierLink] = useState<{ id: string; url: string } | null>(null);
+
+  const openLink = async (courier: Courier, renew = false) => {
+    setMessage('');
+    try {
+      const { token } = await api.courierLink(courier.id, renew);
+      setCourierLink({ id: courier.id, url: `${String(import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/entregador/${token}` });
+      if (renew) setMessage(`Link novo para ${courier.name}. O link anterior deixou de funcionar.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Não foi possível gerar o link.'); }
+  };
   const [period, setPeriod] = useState<Period>('today');
   const [range, setRange] = useState(() => periodRange('today'));
   const [report, setReport] = useState<CourierReport | null>(null);
@@ -144,9 +156,19 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
                 <div className="store-tool-confirm"><span>Remover {courier.name}? As entregas já feitas continuam no relatório.</span><button type="button" onClick={() => setConfirmDelete(null)}>Cancelar</button><button type="button" className="danger" onClick={() => void remove(courier)}>Remover</button></div>
               ) : (
                 <div className="store-tool-row-actions">
+                  <button type="button" onClick={() => void openLink(courier)}>Link do entregador</button>
                   <button type="button" onClick={() => openForm(courier)} disabled={Boolean(draft)}>Editar</button>
                   <button type="button" onClick={() => void toggleActive(courier)}>{courier.active ? 'Pausar' : 'Ativar'}</button>
                   <button type="button" className="danger-text" onClick={() => setConfirmDelete(courier.id)}>Remover</button>
+                </div>
+              )}
+              {courierLink?.id === courier.id && (
+                <div className="courier-link-box">
+                  <input readOnly value={courierLink.url} onFocus={(event) => event.target.select()} aria-label="Link do entregador" />
+                  <button type="button" onClick={() => { void navigator.clipboard?.writeText(courierLink.url); setMessage('Link copiado.'); }}>Copiar</button>
+                  {whatsappLink(courier.phone) && <a href={whatsappLink(courier.phone, `Olá, ${courier.name.split(' ')[0]}! Este é o seu link de entregas: ${courierLink.url}`)} target="_blank" rel="noreferrer">Enviar no WhatsApp</a>}
+                  <button type="button" className="danger-text" onClick={() => void openLink(courier, true)}>Gerar link novo</button>
+                  <small>Pelo link, o entregador vê as entregas atribuídas a ele no PDV, abre a rota e marca "Entreguei".</small>
                 </div>
               )}
             </article>

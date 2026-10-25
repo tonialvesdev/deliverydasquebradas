@@ -689,14 +689,27 @@ router.patch('/orders/:id', requirePermission('orders', 'kitchen'), wrap(async (
   const status = req.body?.status as StorefrontOrderStatus;
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   if (!orderStatuses.includes(status)) return res.status(400).json({ message: 'Situação do pedido inválida.' });
+  const updated = await changeOrderStatus(business, String(req.params.id), status);
+  if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
+  res.json(updated);
+}));
+
+/**
+ * Muda a etapa do pedido com tudo o que vem junto: cashback (nasce ao concluir e some
+ * se deixar de estar concluído), cancelamento desfeito ao reabrir, números do cliente
+ * e aviso ao painel. Usada pelo painel e pelo link do entregador.
+ */
+export async function changeOrderStatus(business: Business, orderId: string, status: StorefrontOrderStatus, extra: (order: StorefrontOrder) => Partial<StorefrontOrder> | null = () => ({})) {
   const features = await businessFeatures(business.id);
   const cashback = cashbackConfig(features.includes('crm') ? await settingsFor(business) : null);
   const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    const index = orders.findIndex((item) => item.id === orderId && item.businessId === business.id);
     if (index < 0) return null;
+    const additions = extra(orders[index]);
+    if (!additions) return null;
     const now = new Date().toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === 'preparing' ? now : undefined);
-    const order: StorefrontOrder = { ...orders[index], status, acceptedAt, updatedAt: now };
+    const order: StorefrontOrder = { ...orders[index], ...additions, status, acceptedAt, updatedAt: now };
     // Reabrir um pedido cancelado apaga o cancelamento.
     if (status !== 'cancelled') Object.assign(order, { cancelReason: undefined, cancelMessage: undefined, cancelledAt: undefined, cancelNotifiedAt: undefined });
     // Cashback: o crédito nasce quando o pedido é concluído e some se ele deixar de estar concluído.
@@ -709,13 +722,13 @@ router.patch('/orders/:id', requirePermission('orders', 'kitchen'), wrap(async (
     const next = [...orders]; next[index] = order;
     return { items: next, result: order };
   });
-  if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
+  if (!updated) return null;
   await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: undefined }));
   // Cancelar (ou desfazer o cancelamento) muda os números do cliente.
   await refreshCustomer(updated);
   publishLiveEvent(business.id, 'orders');
-  res.json(updated);
-}));
+  return updated;
+}
 
 /**
  * Cancela o pedido com um motivo e avisa o cliente. Com o WhatsApp oficial conectado,
