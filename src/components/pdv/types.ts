@@ -44,6 +44,8 @@ export type PdvOrder = {
   cancelNotifiedAt?: string;
   /** Pix do cardápio: aguardando, cliente avisou que pagou, ou pago (confirmado pela loja). */
   pixStatus?: 'pending' | 'claimed' | 'paid';
+  /** Pedido agendado: quando entregar/retirar (ISO). */
+  scheduledFor?: string;
   courierId?: string;
   courierName?: string;
 };

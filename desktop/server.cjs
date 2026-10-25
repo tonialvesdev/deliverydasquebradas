@@ -26722,6 +26722,66 @@ function pixPayload(input) {
   return body + crc16(body);
 }
 
+// src/utils/agendamento.ts
+var DEFAULT_SCHEDULE = { enabled: false, minLeadMinutes: 60, maxDays: 7 };
+var STEP = 30;
+var OFFSET = "-03:00";
+var SP_MS = 3 * 36e5;
+function scheduleConfig(settings) {
+  const saved = settings?.scheduling;
+  return {
+    enabled: Boolean(saved?.enabled),
+    minLeadMinutes: Math.min(24 * 60, Math.max(15, Math.round(saved?.minLeadMinutes ?? DEFAULT_SCHEDULE.minLeadMinutes))),
+    maxDays: Math.min(30, Math.max(1, Math.round(saved?.maxDays ?? DEFAULT_SCHEDULE.maxDays)))
+  };
+}
+var spParts = (date) => {
+  const shifted = new Date(date.getTime() - SP_MS).toISOString();
+  return { day: shifted.slice(0, 10), time: shifted.slice(11, 16) };
+};
+var atSp = (day, time) => /* @__PURE__ */ new Date(`${day}T${time}:00${OFFSET}`);
+function openAt(settings, date) {
+  if (settings.openingHours?.enabled) return openingStatus(settings.openingHours, date).open;
+  const { time } = spParts(date);
+  return time >= "10:00" && time <= "22:30";
+}
+function scheduleSlots(settings, now2 = /* @__PURE__ */ new Date()) {
+  const config = scheduleConfig(settings);
+  if (!config.enabled) return [];
+  const earliest = now2.getTime() + config.minLeadMinutes * 6e4;
+  const today2 = spParts(now2).day;
+  const days = [];
+  for (let offset = 0; offset <= config.maxDays; offset++) {
+    const day = new Date(atSp(today2, "12:00").getTime() + offset * 864e5).toISOString().slice(0, 10);
+    const slots = [];
+    for (let minute = 0; minute < 1440; minute += STEP) {
+      const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+      const date = atSp(day, time);
+      if (date.getTime() < earliest || !openAt(settings, date)) continue;
+      slots.push({ value: date.toISOString(), time });
+    }
+    if (slots.length) days.push({ day, label: dayLabel(day, today2), slots });
+  }
+  return days;
+}
+var WEEKDAY = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "s\xE1b."];
+function dayLabel(day, today2) {
+  const diff = Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${today2}T12:00:00Z`)) / 864e5);
+  if (diff === 0) return "Hoje";
+  if (diff === 1) return "Amanh\xE3";
+  const [, month, date] = day.split("-");
+  return `${WEEKDAY[(/* @__PURE__ */ new Date(`${day}T12:00:00Z`)).getUTCDay()]} ${date}/${month}`;
+}
+function validateSchedule(settings, value, now2 = /* @__PURE__ */ new Date()) {
+  const config = scheduleConfig(settings);
+  if (!config.enabled) return { error: "Esta loja n\xE3o aceita pedidos agendados." };
+  const date = typeof value === "string" ? new Date(value) : /* @__PURE__ */ new Date(NaN);
+  if (Number.isNaN(date.getTime())) return { error: "Escolha o dia e o hor\xE1rio do agendamento." };
+  const iso = date.toISOString();
+  const valid2 = scheduleSlots(settings, now2).some((day) => day.slots.some((slot) => slot.value === iso));
+  return valid2 ? { scheduledFor: iso } : { error: "Esse hor\xE1rio n\xE3o est\xE1 mais dispon\xEDvel. Escolha outro." };
+}
+
 // src/utils/cashback.ts
 var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
 var cents3 = (value) => Math.round(value * 100) / 100;
@@ -26953,7 +27013,8 @@ async function resolvePublicStore(slug) {
   const base = saved ?? defaultSettings(business);
   const opening = openingStatus(base.openingHours);
   const settings = { ...base, acceptingOrders: base.acceptingOrders && features.includes("operations") && opening.open, cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes("crm") };
-  return { business, settings, features, opening };
+  const orderable = base.acceptingOrders && features.includes("operations");
+  return { business, settings, features, opening, orderable };
 }
 function validPoint(value) {
   return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number" && Number.isFinite(part));
@@ -27084,6 +27145,7 @@ router12.get("/public/:slug", wrap(async (req, res) => {
     },
     settings: resolved.settings,
     opening: resolved.opening.text ? resolved.opening : void 0,
+    orderable: resolved.orderable,
     products: savedProducts.filter((item) => item.available),
     couponsAvailable: (await readCollectionBy("coupons", "businessId", resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(/* @__PURE__ */ new Date())))
   };
@@ -27141,7 +27203,10 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
   if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open ? "A loja n\xE3o est\xE1 aceitando pedidos agora." : `Estamos fechados agora. ${resolved.opening.text}.` });
+  const schedule = req.body?.scheduledFor ? validateSchedule(resolved.settings, req.body.scheduledFor) : null;
+  if (schedule && "error" in schedule) return res.status(400).json({ message: schedule.error });
+  const scheduledFor = schedule?.scheduledFor;
+  if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open || !resolved.orderable ? "A loja n\xE3o est\xE1 aceitando pedidos agora." : `Estamos fechados agora. ${resolved.opening.text}. Voc\xEA pode agendar o pedido.` });
   const customerName = text4(req.body?.customerName, 80);
   const customerPhone = text4(req.body?.customerPhone, 24);
   const phoneDigits2 = customerPhone.replace(/\D/g, "");
@@ -27184,7 +27249,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
     const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
     const cashbackUsed = req.body?.useCashback === true && cashbackConfig(resolved.settings).enabled ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now2).balance, { subtotal, discount, discountKind: coupon?.kind }) : 0;
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
-    const status = initialStorefrontOrderStatus(resolved.settings);
+    const status = scheduledFor ? "waiting" : initialStorefrontOrderStatus(resolved.settings);
     const order = {
       id: (0, import_node_crypto13.randomUUID)(),
       publicToken: (0, import_node_crypto13.randomUUID)().replace(/-/g, ""),
@@ -27205,6 +27270,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       discountKind: coupon?.kind,
       cashbackUsed: cashbackUsed || void 0,
       checkoutId: text4(req.body?.checkoutId, 64) || void 0,
+      scheduledFor,
       payment,
       pixOnline: payment === "pix" && resolved.settings.pix?.enabled ? true : void 0,
       changeFor: payment === "cash" ? amount2(req.body?.changeFor) || void 0 : void 0,
@@ -27421,7 +27487,7 @@ router12.put("/settings", wrap(async (req, res) => {
   if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, scheduling: req.body?.scheduling === void 0 ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));

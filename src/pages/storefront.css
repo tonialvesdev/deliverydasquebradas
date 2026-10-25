@@ -17,7 +17,7 @@
 .storefront-cashback-earn{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#effaf5;color:#087a57;font-size:12.5px;font-weight:700;line-height:1.45}
 .storefront-item-details{display:block;margin-top:3px;color:#6f7890;font-size:12px;font-weight:500;line-height:1.4}
 .storefront-item-edit{justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#245ed7;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
-.storefront-estimates .storefront-closed-badge{border-color:#f5c9cc;background:#fff5f5;color:#b8252c;white-space:nowrap}
+.storefront-estimates .storefront-closed-badge{flex:1 1 180px;min-width:160px;border-color:#f5c9cc;background:#fff5f5;color:#b8252c;white-space:normal}
 .storefront-hours{margin-top:12px;color:#536079;font-size:13px}
 .storefront-hours summary{width:max-content;font-weight:800;cursor:pointer}
 .storefront-hours ul{display:grid;gap:4px;max-width:320px;margin:8px 0 0;padding:10px 12px;border:1px solid #dfe5f0;border-radius:10px;background:#fbfcff;list-style:none}
@@ -33,3 +33,9 @@
 .storefront-pix-copy{background:#1f8a4c;color:#fff}
 .storefront-pix-done{border:1px solid #9ad8bc;background:#fff;color:#1f6b3f}
 .storefront-pix-claimed,.storefront-pix-paid{padding:10px 12px;border-radius:10px;background:#e3f6ec;color:#1f6b3f!important;font-weight:700}
+.storefront-schedule-pickers{display:grid;gap:10px;margin-top:12px}
+.storefront-schedule-days,.storefront-schedule-slots{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.storefront-schedule-slots{flex-wrap:wrap;overflow:visible}
+.storefront-schedule-days button,.storefront-schedule-slots button{flex:none;padding:9px 13px;border:1px solid #dfe5f0;border-radius:10px;background:#fff;color:#2c3a5a;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.storefront-schedule-days button.active,.storefront-schedule-slots button.active{border-color:#245ed7;background:#245ed7;color:#fff}
+.storefront-schedule-chosen,.storefront-scheduled-for{margin:0;padding:9px 12px;border-radius:10px;background:#eef3ff;color:#2457c5;font-size:13px;font-weight:800}

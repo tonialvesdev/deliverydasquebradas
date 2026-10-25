@@ -214,6 +214,8 @@ export interface StorefrontSettings {
   openingHours?: OpeningHours;
   /** Pix no cardápio: o cliente recebe o copia e cola com o valor do pedido. */
   pix?: StorePix;
+  /** Pedidos agendados no cardápio digital. */
+  scheduling?: { enabled: boolean; minLeadMinutes: number; maxDays: number };
   updatedAt: string;
 }
 
@@ -324,6 +326,8 @@ export interface StorefrontOrder {
   paidAt?: string;
   /** Pedido feito com o Pix online da loja ativo (o cliente recebe o QR Code). */
   pixOnline?: boolean;
+  /** Pedido agendado: quando o cliente quer receber ou retirar. */
+  scheduledFor?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -375,6 +379,8 @@ export interface PublicStorefront {
   couponsAvailable?: boolean;
   /** Situação pelo horário de funcionamento (só quando ele está ligado). */
   opening?: { open: boolean; text: string };
+  /** A loja pode receber pedidos agendados agora (não está pausada), mesmo fora do horário. */
+  orderable?: boolean;
 }
 
 /** Cupom como o cliente vê no checkout (sem limites nem contagem de uso). */

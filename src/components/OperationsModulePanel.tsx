@@ -17,6 +17,7 @@ import { CashbackPanel } from './vendas/CashbackPanel';
 import { HoursPanel } from './configuracoes/HoursPanel';
 import { TeamPanel } from './configuracoes/TeamPanel';
 import { PaymentPanel } from './configuracoes/PaymentPanel';
+import { ScheduledPanel } from './pedidos/ScheduledPanel';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { CouriersPanel } from './entregadores/CouriersPanel';
 import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
@@ -273,19 +274,13 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
  * sem números de exemplo: o cliente não pode achar que a função já existe.
  */
 const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; description: string; accent: string; planned: string[]; meanwhile: string }> = {
-  scheduled: {
-    eyebrow: 'Agenda de pedidos', title: 'Pedidos agendados', accent: '#3273ff',
-    description: 'Retiradas e entregas marcadas para um dia e horário, sem misturar com a fila imediata.',
-    planned: ['O cliente escolhe dia e horário no cardápio digital', 'O pedido entra no quadro do PDV na hora de começar o preparo', 'Lista dos agendados do dia e da semana'],
-    meanwhile: 'registre o horário combinado na observação do pedido, no PDV.'
-  },
   invoices: {
     eyebrow: 'Controle fiscal', title: 'Notas fiscais', accent: '#16806d',
     description: 'Emissão de nota fiscal ao consumidor (NFC-e) a partir dos pedidos.',
@@ -364,6 +359,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'hours') return <HoursPanel onBack={onBack} />;
   if (module === 'team') return <TeamPanel onBack={onBack} />;
   if (module === 'payment') return <PaymentPanel onBack={onBack} />;
+  if (module === 'scheduled') return <ScheduledPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;

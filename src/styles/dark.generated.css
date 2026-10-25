@@ -938,6 +938,7 @@
 :root[data-theme="dark"] .pdv-order-pix.is-paid{background:#13221a;color:#9ac8ad}
 :root[data-theme="dark"] .pdv-pix-confirm{border:0;background:#1f8a4c;color:#ffffff}
 :root[data-theme="dark"] .pdv-pix-confirm.is-undo{border:1px solid #37404d;background:#282c38;color:#9198a5}
+:root[data-theme="dark"] .pdv-order-scheduled{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .kitchen-display.is-fullscreen{background:#1f242f}
 :root[data-theme="dark"] .kitchen-back{border:0;background:none;color:#9196a1}
 :root[data-theme="dark"] .kitchen-back:hover{color:#6493f7}
@@ -1071,6 +1072,11 @@
 :root[data-theme="dark"] .payment-preview{border:1px solid #353c48;background:#282c38}
 :root[data-theme="dark"] .payment-preview small{color:#8a91a8}
 :root[data-theme="dark"] .payment-preview-empty{border:2px dashed #373e4b;color:#8a91a8}
+:root[data-theme="dark"] .scheduled-day h3 small{color:#8a91a8}
+:root[data-theme="dark"] .scheduled-order{border:1px solid #353c48;background:#282c38}
+:root[data-theme="dark"] .scheduled-order time{color:#7599e6}
+:root[data-theme="dark"] .scheduled-order small{color:#8a91a8}
+:root[data-theme="dark"] .scheduled-order .store-tool-badge{background:#1c1e23;color:#9198a5}
 :root[data-theme="dark"] .crm-muted{color:#8a91a8}
 :root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}
@@ -1646,6 +1652,9 @@
 :root[data-theme="dark"] .storefront-pix-copy{background:#1f8a4c;color:#ffffff}
 :root[data-theme="dark"] .storefront-pix-done{border:1px solid #436958;background:#282c38;color:#a4cbb4}
 :root[data-theme="dark"] .storefront-pix-claimed,:root[data-theme="dark"] .storefront-pix-paid{background:#13221a;color:#a4cbb4!important}
+:root[data-theme="dark"] .storefront-schedule-days button,:root[data-theme="dark"] .storefront-schedule-slots button{border:1px solid #333b4a;background:#282c38;color:#adb5c5}
+:root[data-theme="dark"] .storefront-schedule-days button.active,:root[data-theme="dark"] .storefront-schedule-slots button.active{border-color:#245ed7;background:#245ed7;color:#ffffff}
+:root[data-theme="dark"] .storefront-schedule-chosen,:root[data-theme="dark"] .storefront-scheduled-for{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0e1424;color:#e6ebf8}
 :root[data-theme="dark"] ::selection{background:#3273ff;color:#fff}

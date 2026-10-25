@@ -7,6 +7,7 @@ import { CourierPicker } from './CourierPicker';
 import { CancelOrderDialog } from './CancelOrderDialog';
 import type { StorefrontOrder } from '../../types';
 import { cancelReasonLabel } from '../../utils/cancelamento';
+import { scheduleLabel } from '../../utils/agendamento';
 import { whatsappLink } from '../../utils/crm';
 
 type Props = {
@@ -31,7 +32,7 @@ export function PdvOrderDetail({ order: selectedOrder, prepTimes, businessId, bu
     const serviceTitle = selectedOrder.tableNumber ? `Mesa ${selectedOrder.tableNumber}` : isPickup ? 'Retirada' : 'Entrega';
     const detailSubtotal = selectedOrder.subtotal ?? 0;
     const detailFee = selectedOrder.deliveryFee ?? 0;
-    const stageMessage = cancelled ? `Pedido cancelado · ${cancelReasonLabel(selectedOrder.cancelReason)}` : selectedOrder.stage === 'waiting' ? 'Aguardando aceite do pedido' : selectedOrder.stage === 'preparing' ? `Prepare em até ${selectedOrder.tableNumber || isPickup ? prepTimes.counterMax : prepTimes.deliveryMax} min` : selectedOrder.stage === 'delivery' ? 'Pedido saiu para entrega' : 'Pedido concluído';
+    const stageMessage = cancelled ? `Pedido cancelado · ${cancelReasonLabel(selectedOrder.cancelReason)}` : selectedOrder.scheduledFor && selectedOrder.stage === 'waiting' ? `Agendado para ${scheduleLabel(selectedOrder.scheduledFor)}` : selectedOrder.stage === 'waiting' ? 'Aguardando aceite do pedido' : selectedOrder.stage === 'preparing' ? `Prepare em até ${selectedOrder.tableNumber || isPickup ? prepTimes.counterMax : prepTimes.deliveryMax} min` : selectedOrder.stage === 'delivery' ? 'Pedido saiu para entrega' : 'Pedido concluído';
     return <section className="pdv-panel pdv-order-detail">
       <header className="pdv-detail-topbar">
         <div className="pdv-detail-identity"><button type="button" className="pdv-back" onClick={() => onBack()} aria-label="Voltar ao painel">‹</button><div><span>Pedido</span><strong>#{selectedOrder.id}</strong></div><b className={cancelled ? 'stage-cancelled' : `stage-${selectedOrder.stage}`}>{cancelled ? 'Cancelado' : stage.shortLabel}</b></div>

@@ -14,6 +14,7 @@ import { cancelReasonLabel } from '../utils/cancelamento';
 import { itemDetails, lineKey, resolveSelection, startingPrice, type OptionSelection } from '../utils/productOptions';
 import { ProductOptionsDialog, type OptionsChoice } from '../components/ProductOptionsDialog';
 import { weekSummary } from '../utils/horario';
+import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -66,6 +67,10 @@ export function Storefront() {
   const [coupon, setCoupon] = useState<PublicCoupon | null>(null);
   const [couponFeedback, setCouponFeedback] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
+  /** Quando receber: o quanto antes ou agendado (dia e horário). */
+  const [when, setWhen] = useState<'now' | 'later'>('now');
+  const [scheduleDay, setScheduleDay] = useState('');
+  const [scheduleSlot, setScheduleSlot] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -122,6 +127,14 @@ export function Storefront() {
     setAddress((current) => ({ ...current, cep: found.cep, street: found.street || current.street, neighborhood: found.neighborhood || current.neighborhood, city: found.city || current.city, state: found.state || current.state }));
   }, setCepError);
   const deliveryReady = fulfillment === 'pickup' || quote.status === 'ready';
+  // Agendamento: dias e horários oferecidos agora. Fechado pelo horário (sem pausa), só dá para agendar.
+  const scheduleDays = useMemo(() => store ? scheduleSlots(store.settings) : [], [store, checkout]);
+  const canSchedule = Boolean(store?.orderable) && scheduleDays.length > 0;
+  const mustSchedule = Boolean(store) && !store!.settings.acceptingOrders && canSchedule;
+  const scheduling = (when === 'later' || mustSchedule) && canSchedule;
+  const selectedDay = scheduleDays.find((day) => day.day === scheduleDay) ?? scheduleDays[0];
+  const selectedSlot = scheduling ? selectedDay?.slots.find((slot) => slot.value === scheduleSlot)?.value ?? '' : '';
+  const storeTakesOrder = Boolean(store) && (scheduling ? Boolean(selectedSlot) : store!.settings.acceptingOrders);
   const fee = fulfillment === 'delivery' ? quote.fee ?? 0 : 0;
   // Prévia do desconto; o servidor confere tudo de novo ao criar o pedido.
   const couponIssue = !coupon ? '' : subtotal < coupon.minimumOrder ? `O cupom ${coupon.code} vale a partir de ${money(coupon.minimumOrder)} em produtos.` : coupon.kind === 'free_delivery' && fulfillment !== 'delivery' ? `O cupom ${coupon.code} é de entrega grátis e não vale para retirada.` : '';
@@ -209,12 +222,13 @@ export function Storefront() {
     if (!cartItems.length) return setError('Seu carrinho está vazio.');
     if (fulfillment === 'delivery' && !deliveryAddressComplete) return setError('Informe o CEP e o endereço completo para continuar.');
     if (fulfillment === 'delivery' && quote.status !== 'ready') return setError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da entrega.');
+    if (scheduling && !selectedSlot) return setError('Escolha o dia e o horário do agendamento.');
     setSubmitting(true); setError('');
     try {
       const order = await api.createStorefrontOrder(slug, {
         customerName, customerPhone, fulfillment, address, payment, changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined, note,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
-        useCashback: cashbackApplied > 0, checkoutId,
+        useCashback: cashbackApplied > 0, checkoutId, scheduledFor: selectedSlot || undefined,
         items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity, options: item.selection, note: item.note || undefined }))
       });
       setCart([]);
@@ -234,7 +248,7 @@ export function Storefront() {
       <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}><i />{store.settings.acceptingOrders ? (store.opening?.text || 'Aceitando pedidos') : 'Fechado agora'}</div>
       <h1>Seu pedido, do seu jeito.</h1>
       <p>{store.business.description || `Cardápio de ${store.business.name}`} · {store.business.city}/{store.business.state}</p>
-      <div className="storefront-estimates"><span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span><span>Retirada em {store.settings.estimatedPickupMinutes} min</span>{store.opening && !store.opening.open && <span className="storefront-closed-badge">{store.opening.text}</span>}{cashbackOn && <span className="storefront-cashback-badge">Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback</span>}</div>
+      <div className="storefront-estimates"><span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span><span>Retirada em {store.settings.estimatedPickupMinutes} min</span>{store.opening && !store.opening.open && <span className="storefront-closed-badge">{store.opening.text}{store.orderable && store.settings.scheduling?.enabled ? ' · agende seu pedido' : ''}</span>}{cashbackOn && <span className="storefront-cashback-badge">Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback</span>}</div>
       {store.settings.openingHours?.enabled && <details className="storefront-hours"><summary>Horário de funcionamento</summary><ul>{weekSummary(store.settings.openingHours).map((line) => <li key={line.days}><span>{line.days}</span><b>{line.hours}</b></li>)}</ul></details>}
     </header>
 
@@ -255,6 +269,14 @@ export function Storefront() {
       <section className="storefront-checkout-card"><h3>Como você quer receber?</h3><div className="storefront-choice-grid"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} disabled={!store.settings.deliveryEnabled} onClick={() => setFulfillment('delivery')}>Entrega <small>Receba no seu endereço</small></button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} disabled={!store.settings.pickupEnabled} onClick={() => setFulfillment('pickup')}>Retirada <small>Busque no balcão</small></button></div>
         {fulfillment === 'delivery' && <div className="storefront-address"><label className="storefront-cep"><span>CEP obrigatório</span><span><input value={address.cep} onChange={(event) => { updateAddress({ cep: event.target.value }); setCepError(''); }} inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" required />{cepLoading && <em className="storefront-cep-status" role="status">Buscando endereço…</em>}</span></label>{cepError && <p className="storefront-delivery-feedback is-error" role="alert">{cepError}</p>}<label><span>Rua</span><input value={address.street} onChange={(event) => updateAddress({ street: event.target.value })} autoComplete="address-line1" required /></label><div><label><span>Número</span><input value={address.number} onChange={(event) => updateAddress({ number: event.target.value })} required /></label><label><span>Complemento</span><input value={address.complement} onChange={(event) => updateAddress({ complement: event.target.value })} autoComplete="address-line2" /></label></div><label><span>Bairro</span><input value={address.neighborhood} onChange={(event) => updateAddress({ neighborhood: event.target.value })} /></label><div><label><span>Cidade</span><input value={address.city} onChange={(event) => updateAddress({ city: event.target.value })} autoComplete="address-level2" required /></label><label className="storefront-state-field"><span>UF</span><input value={address.state} maxLength={2} onChange={(event) => updateAddress({ state: event.target.value.toUpperCase() })} autoComplete="address-level1" required /></label></div>{!deliveryAddressComplete && <p className="storefront-address-requirement">Digite o CEP: rua, bairro e cidade são preenchidos sozinhos. A taxa de entrega aparece assim que você informar o número.</p>}{deliveryAddressComplete && <DeliveryQuoteFeedback quote={quote} />}</div>}
       </section>
+      {canSchedule && <section className="storefront-checkout-card storefront-schedule"><h3>Quando?</h3>
+        <div className="storefront-choice-grid"><button type="button" className={!scheduling ? 'active' : ''} disabled={mustSchedule} onClick={() => setWhen('now')}>O quanto antes <small>{mustSchedule ? 'Loja fechada agora' : `${fulfillment === 'delivery' ? 'Entrega' : 'Retirada'} em até ${fulfillment === 'delivery' ? store.settings.estimatedDeliveryMinutes : store.settings.estimatedPickupMinutes} min`}</small></button><button type="button" className={scheduling ? 'active' : ''} onClick={() => setWhen('later')}>Agendar <small>Escolha dia e horário</small></button></div>
+        {scheduling && <div className="storefront-schedule-pickers">
+          <div className="storefront-schedule-days" role="tablist" aria-label="Dia">{scheduleDays.map((day) => <button key={day.day} type="button" role="tab" aria-selected={selectedDay?.day === day.day} className={selectedDay?.day === day.day ? 'active' : ''} onClick={() => { setScheduleDay(day.day); setScheduleSlot(''); }}>{day.label}</button>)}</div>
+          <div className="storefront-schedule-slots">{selectedDay?.slots.map((slot) => <button key={slot.value} type="button" className={selectedSlot === slot.value ? 'active' : ''} onClick={() => setScheduleSlot(slot.value)}>{slot.time}</button>)}</div>
+          {selectedSlot && <p className="storefront-schedule-chosen">Agendado para {scheduleLabel(selectedSlot)}.</p>}
+        </div>}
+      </section>}
       <section className="storefront-checkout-card"><h3>Pagamento</h3><div className="storefront-payment">{([['pix', store.settings.pix?.enabled ? 'Pix (QR Code logo depois do pedido)' : 'Pix'], ['card', 'Cartão na entrega'], ['cash', 'Dinheiro']] as const).map(([value, label]) => <label key={value}><input type="radio" name="payment" value={value} checked={payment === value} onChange={() => setPayment(value)} /><span>{label}</span></label>)}</div>{payment === 'cash' && <label className="storefront-change"><span>Troco para quanto?</span><input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} inputMode="decimal" placeholder="100,00" /></label>}<label className="storefront-note"><span>Observações</span><textarea value={note} maxLength={500} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola, tocar o interfone…" /></label></section>
       {store.couponsAvailable && <section className="storefront-checkout-card storefront-coupon"><h3>Cupom de desconto</h3>
         {coupon ? <div className="storefront-coupon-applied"><div><strong>{coupon.code}</strong><small>{coupon.description}</small></div><button type="button" onClick={removeCoupon}>Remover</button></div>
@@ -264,7 +286,7 @@ export function Storefront() {
       <section className="storefront-order-summary"><h3>Resumo</h3>{cartItems.map((item) => <div key={item.key}><span>{item.quantity}× {item.name}{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}</span><b>{money(item.price * item.quantity)}</b></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Entrega</span><b>{fulfillment === 'pickup' ? money(0) : quote.status === 'ready' ? money(quote.fee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular'}</b></div>{discount > 0 && <div className="storefront-discount"><span>Desconto ({coupon!.code})</span><b>− {money(discount)}</b></div>}{cashbackApplied > 0 && <div className="storefront-discount"><span>Cashback</span><b>− {money(cashbackApplied)}</b></div>}<strong><span>Total</span><b>{money(orderTotal)}</b></strong>{cashbackPreview && <p className="storefront-cashback-earn">Você ganha {money(cashbackPreview.amount)} de cashback quando o pedido for concluído.</p>}</section>
       {error && <p className="storefront-error" role="alert">{error}</p>}
       <p className="storefront-privacy">Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este pedido. <Link to="/privacidade" target="_blank">Política de privacidade</Link></p>
-      <button className="storefront-finish" disabled={submitting || !store.settings.acceptingOrders || !deliveryReady}>{submitting ? 'Enviando pedido…' : deliveryReady ? `Fazer pedido · ${money(orderTotal)}` : quote.status === 'loading' ? 'Calculando a entrega…' : quote.status === 'error' ? 'Entrega indisponível para este endereço' : 'Informe o endereço para continuar'}</button>
+      <button className="storefront-finish" disabled={submitting || !storeTakesOrder || !deliveryReady}>{submitting ? 'Enviando pedido…' : scheduling && !selectedSlot ? 'Escolha o horário do agendamento' : deliveryReady ? `${scheduling ? 'Agendar pedido' : 'Fazer pedido'} · ${money(orderTotal)}` : quote.status === 'loading' ? 'Calculando a entrega…' : quote.status === 'error' ? 'Entrega indisponível para este endereço' : 'Informe o endereço para continuar'}</button>
     </form>}
 
     {!checkout && itemCount > 0 && <button className="storefront-cart-bar" type="button" onClick={() => setCartOpen(true)}><b>{itemCount}</b><span>Ver carrinho</span><strong>{money(subtotal)}</strong></button>}
@@ -301,7 +323,7 @@ export function StorefrontOrderTracking() {
   if (!order) return <main className="storefront-state"><div className="storefront-loader" /><strong>{error || 'Buscando seu pedido…'}</strong></main>;
   const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
   const canReview = order.status === 'delivery' || order.status === 'finished';
-  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
+  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p>{order.scheduledFor && <p className="storefront-scheduled-for">Agendado para {scheduleLabel(order.scheduledFor)}</p>}<div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
     {order.pix && <PixPaymentCard pix={order.pix} orderNumber={order.orderNumber} claimed={Boolean(order.pixClaimedAt)} token={token} onClaimed={() => setOrder((current) => current && { ...current, pixClaimedAt: new Date().toISOString() })} />}
     {order.payment === 'pix' && order.paidAt && <p className="storefront-pix-paid">Pagamento Pix confirmado pela loja ✓</p>}
     {canReview && <OrderReviewForm order={order} token={token} onReviewed={(reviewed) => setOrder((current) => ({ ...reviewed, pix: current?.pix }))} />}

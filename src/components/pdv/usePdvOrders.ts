@@ -7,6 +7,7 @@ import {
 } from './orders';
 import { legacyOrdersKey, ordersCacheKey, removeStoredValue, saveStoredValue, storageKey, storedValue } from './storage';
 import type { OrderStage, PdvOrder, PrepTimes } from './types';
+import { scheduleDue } from '../../utils/agendamento';
 
 /** Estabelecimentos com envio de pedidos antigos em andamento nesta aba. */
 const legacyMigrations = new Set<string>();
@@ -33,6 +34,14 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
   const [orders, setOrders] = useState<PdvOrder[]>(() => storedValue<PdvOrder[]>(ordersCacheKey(businessId), []).filter((order) => order.storefrontOrderId));
   const [syncNotice, setSyncNotice] = useState('Pedidos atualizados');
   const [activeStage, setActiveStage] = useState<OrderStage>('waiting');
+  // Relógio de minuto em minuto, só quando há agendado esperando: reavalia o aceite automático.
+  const [clock, setClock] = useState(() => Date.now());
+  const hasScheduled = Boolean(feed.orders?.some((order) => order.status === 'waiting' && order.scheduledFor));
+  useEffect(() => {
+    if (!hasScheduled) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, [hasScheduled]);
 
   const ordersRef = useRef(orders);
   const accepting = useRef(new Set<string>());
@@ -102,7 +111,7 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
     const remote = feed.orders;
     if (!remote) return;
 
-    const waiting = autoAccept ? remote.filter((order) => order.status === 'waiting') : [];
+    const waiting = autoAccept ? remote.filter((order) => order.status === 'waiting' && scheduleDue(order.scheduledFor, order.fulfillment === 'delivery' ? prepTimes.deliveryMax : prepTimes.counterMax, clock)) : [];
     const now = new Date().toISOString();
     const normalized = waiting.length
       ? remote.map((order) => order.status === 'waiting' ? { ...order, status: 'preparing' as const, acceptedAt: order.acceptedAt ?? now, updatedAt: now } : order)
@@ -131,7 +140,7 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
       setActiveStage('waiting');
     }
     feedHasOrders.current = true;
-  }, [autoAccept, feed.orders, prepTimes]);
+  }, [autoAccept, feed.orders, prepTimes, clock]);
 
   // Mensagens de WhatsApp que parecem pedido viram pedidos no servidor.
   useEffect(() => {

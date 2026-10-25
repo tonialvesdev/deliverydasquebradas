@@ -503,3 +503,4 @@
 .pdv-order-pix.is-paid{background:#e3f6ec;color:#1f7a45}
 .pdv-pix-confirm{justify-self:start;margin-top:8px;padding:7px 12px;border:0;border-radius:9px;background:#1f8a4c;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .pdv-pix-confirm.is-undo{border:1px solid #d7dfeb;background:#fff;color:#52607b}
+.pdv-order-scheduled{margin:-2px 0 8px;padding:5px 9px;border-radius:8px;background:#eef3ff;color:#2457c5;font-size:12px;font-weight:800}

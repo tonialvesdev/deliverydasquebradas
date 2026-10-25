@@ -7,6 +7,7 @@ import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { normalizePixKey, pixPayload } from '../../src/utils/pix';
+import { scheduleConfig, validateSchedule } from '../../src/utils/agendamento';
 import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
 import { cashbackBalance, cashbackConfig, cashbackEarning, cashbackToUse } from '../../src/utils/cashback';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
@@ -79,7 +80,9 @@ async function resolvePublicStore(slug: string) {
   // Fora do horário de funcionamento a loja também fica fechada (a pausa manual continua valendo).
   const opening = openingStatus(base.openingHours);
   const settings: StorefrontSettings = { ...base, acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open, cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm') };
-  return { business, settings, features, opening };
+  // Pode receber pedido agendado: loja não pausada e plano ativo (mesmo fora do horário).
+  const orderable = base.acceptingOrders && features.includes('operations');
+  return { business, settings, features, opening, orderable };
 }
 
 function validPoint(value: unknown): value is [number, number] {
@@ -236,6 +239,7 @@ router.get('/public/:slug', wrap(async (req, res) => {
     },
     settings: resolved.settings,
     opening: resolved.opening.text ? resolved.opening : undefined,
+    orderable: resolved.orderable,
     products: savedProducts.filter((item) => item.available),
     couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date())))
   };
@@ -297,7 +301,11 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  if (!resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open ? 'A loja não está aceitando pedidos agora.' : `Estamos fechados agora. ${resolved.opening.text}.` });
+  // Agendado: vale mesmo com a loja fechada pelo horário, desde que não esteja pausada.
+  const schedule = req.body?.scheduledFor ? validateSchedule(resolved.settings, req.body.scheduledFor) : null;
+  if (schedule && 'error' in schedule) return res.status(400).json({ message: schedule.error });
+  const scheduledFor = schedule?.scheduledFor;
+  if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open || !resolved.orderable ? 'A loja não está aceitando pedidos agora.' : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.` });
 
   const customerName = text(req.body?.customerName, 80);
   const customerPhone = text(req.body?.customerPhone, 24);
@@ -346,13 +354,14 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
       ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now).balance, { subtotal, discount, discountKind: coupon?.kind })
       : 0;
     const orderNumber = nextOrderNumber(orders, resolved.business.id);
-    const status = initialStorefrontOrderStatus(resolved.settings);
+    // Agendado espera em "Novos": vai para o preparo perto do horário.
+    const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
     const order: StorefrontOrder = {
       id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: resolved.business.id, orderNumber, source: 'site',
       customerName, customerPhone, fulfillment, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
       couponCode: coupon?.code, discount: discount || undefined, discountKind: coupon?.kind, cashbackUsed: cashbackUsed || undefined,
       checkoutId: text(req.body?.checkoutId, 64) || undefined,
-      payment, pixOnline: payment === 'pix' && resolved.settings.pix?.enabled ? true : undefined, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
+      scheduledFor, payment, pixOnline: payment === 'pix' && resolved.settings.pix?.enabled ? true : undefined, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
       status, acceptedAt: status === 'preparing' ? now.toISOString() : undefined, createdAt: now.toISOString(), updatedAt: now.toISOString()
     };
     return { items: [...orders, order], result: { order } };
@@ -571,7 +580,7 @@ router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   if ('error' in pixSettings) return res.status(400).json({ message: pixSettings.error });
   const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
-  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, updatedAt: new Date().toISOString() };
+  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, scheduling: req.body?.scheduling === undefined ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: new Date().toISOString() };
   await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: undefined }));
   res.json(settings);
 }));
