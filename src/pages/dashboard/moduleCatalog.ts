@@ -40,6 +40,7 @@ export const MODULES: ModuleEntry[] = [
   { id: 'delivery', label: 'Áreas de entrega', description: 'Onde você entrega e quanto custa a taxa.', icon: 'pin', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'view', view: 'delivery' } },
   { id: 'couriers', label: 'Entregadores', description: 'Equipe de entrega e o acerto de cada um.', icon: 'scooter', color: '#d46b1d', group: 'Pedidos e operação', action: { kind: 'module', module: 'couriers' } },
   { id: 'scheduled', label: 'Pedidos agendados', description: 'O cliente escolhe dia e horário no cardápio; você vê a agenda.', icon: 'calendar', color: '#3273ff', group: 'Pedidos e operação', action: { kind: 'module', module: 'scheduled' } },
+  { id: 'cash', label: 'Controle de caixa', description: 'Abertura com troco, sangrias e o fechamento conferido.', icon: 'coins', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'cash' } },
   { id: 'payment', label: 'Pagamento online (Pix)', description: 'QR Code e copia e cola com o valor do pedido no cardápio.', icon: 'card', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'payment' } },
   { id: 'invoices', label: 'Notas fiscais', description: 'Emissão de NFC-e a partir dos pedidos.', icon: 'doc', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'module', module: 'invoices' }, soon: true },
   { id: 'salon', label: 'Gestão de salão', description: 'Mesas e comandas do atendimento presencial.', icon: 'store', color: '#d46b1d', group: 'Salão', action: { kind: 'view', view: 'pdv' } },
@@ -98,7 +99,7 @@ export function usePinnedModules(userId: string) {
  */
 export const AREA_PERMISSION: Record<string, Permission> = {
   whatsapp: 'orders', pdv: 'orders', delivery: 'settings', printer: 'orders',
-  scheduled: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'reports', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
+  scheduled: 'orders', cash: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'reports', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
   coupons: 'marketing', couriers: 'settings', satisfaction: 'reports', 'crm-customers': 'customers', 'crm-relationship': 'customers', 'crm-funnel': 'customers',
   recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team',
   'visao-geral': 'reports', diagnostico: 'reports', pedidos: 'reports', equipe: 'ai', plans: 'team',

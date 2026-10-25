@@ -475,6 +475,7 @@
 :root[data-theme="dark"] .operation-credit>span:first-child{background:#5f511c;color:#f7bf64}
 :root[data-theme="dark"] .salon-orders-nav .operation-icon,:root[data-theme="dark"] .salon-nav .operation-icon{background:#351f0f;color:#eba46f}
 :root[data-theme="dark"] .scheduled-nav .operation-icon{background:#11263a;color:#6bb4ef}
+:root[data-theme="dark"] .cash-nav .operation-icon{background:#15251c;color:#7ddeb0}
 :root[data-theme="dark"] .menu-manager-nav .operation-icon{background:#1b2126;color:#9098a2}
 :root[data-theme="dark"] .performance-nav .operation-icon{background:#102737;color:#6bc3f0}
 :root[data-theme="dark"] .kitchen-nav .operation-icon{background:#2d210d;color:#f0b46b}
@@ -1086,6 +1087,14 @@
 :root[data-theme="dark"] .courier-link-box button,:root[data-theme="dark"] .courier-link-box a{border:1px solid #333d4e;background:#282c38;color:#adb5c5}
 :root[data-theme="dark"] .courier-link-box a{border-color:#1fa855;background:#1fa855;color:#ffffff}
 :root[data-theme="dark"] .courier-link-box small{color:#8a91a8}
+:root[data-theme="dark"] .cash-status{color:#9198a5}
+:root[data-theme="dark"] .cash-panel .store-tool-table td small{color:#8a91a8}
+:root[data-theme="dark"] .store-tool-badge.cash-short{background:#3e1212;color:#e4777c}
+:root[data-theme="dark"] .cash-movement{border:1px solid #353c48;background:#282c38}
+:root[data-theme="dark"] .cash-movement time{color:#9198a5}
+:root[data-theme="dark"] .cash-movement small{color:#8a91a8}
+:root[data-theme="dark"] .cash-movement.is-withdrawal b{color:#e4777c}
+:root[data-theme="dark"] .cash-movement.is-deposit b{color:#9ac8ad}
 :root[data-theme="dark"] .crm-muted{color:#8a91a8}
 :root[data-theme="dark"] .crm-stage.is-first{background:#111e3b;color:#7599e6}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#15251c;color:#9ac8ad}

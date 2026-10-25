@@ -18,6 +18,7 @@ import { HoursPanel } from './configuracoes/HoursPanel';
 import { TeamPanel } from './configuracoes/TeamPanel';
 import { PaymentPanel } from './configuracoes/PaymentPanel';
 import { ScheduledPanel } from './pedidos/ScheduledPanel';
+import { CashPanel } from './pedidos/CashPanel';
 import { TablesPanel } from './configuracoes/TablesPanel';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { CouriersPanel } from './entregadores/CouriersPanel';
@@ -28,6 +29,7 @@ import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
 
 export type OperationsModule =
   | 'scheduled'
+  | 'cash'
   | 'menu'
   | 'kds'
   | 'invoices'
@@ -275,7 +277,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -291,7 +293,7 @@ const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; de
   advanced: {
     eyebrow: 'Saúde da operação', title: 'Gestão avançada', accent: '#7653bd',
     description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
-    planned: ['Financeiro: entradas, saídas e fechamento de caixa', 'Estoque com baixa automática pelos pedidos', 'Compras e fornecedores'],
+    planned: ['Financeiro: contas a pagar e a receber', 'Estoque com baixa automática pelos pedidos', 'Compras e fornecedores'],
     meanwhile: 'faturamento, ticket médio e recompra estão na Visão geral e no Diagnóstico.'
   },
   robot: {
@@ -356,6 +358,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'payment') return <PaymentPanel onBack={onBack} />;
   if (module === 'salon-settings') return <TablesPanel onBack={onBack} businessName={business.name} />;
   if (module === 'scheduled') return <ScheduledPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
+  if (module === 'cash') return <CashPanel onBack={onBack} canSeeHistory={access.permissions.includes('reports')} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;

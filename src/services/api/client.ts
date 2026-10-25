@@ -2,6 +2,7 @@ import type { AccessSummary, Business, Coupon, Courier, CrmCustomer, CrmCustomer
 import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 import type { AbandonedCheckout } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
+import type { CashSession, CashSummary } from '../../utils/caixa';
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
@@ -76,6 +77,8 @@ export type CashbackOverview = {
 export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number } };
 
 /** O que o entregador vê pelo link pessoal. */
+export type CashSessionView = CashSession & { summary: CashSummary };
+
 export type CourierView = {
   courier: { name: string; paymentPerDelivery: number };
   business: { name: string; whatsapp: string };
@@ -222,6 +225,10 @@ export const api = {
   billingStatus: () => request<{ automatic: boolean }>('/api/billing/status'),
   startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) => request<{ invoiceUrl: string }>('/api/billing/checkout', { method: 'POST', body: JSON.stringify({ planId, document }) }),
   cancelRenewal: () => request<{ endsAt?: string }>('/api/billing/cancel', { method: 'POST' }),
+  cash: () => request<{ current: CashSessionView | null; history: CashSessionView[] }>('/api/cash'),
+  openCash: (openingAmount: string) => request<CashSessionView>('/api/cash/open', { method: 'POST', body: JSON.stringify({ openingAmount }) }),
+  cashMovement: (type: 'withdrawal' | 'deposit', amount: string, note: string) => request<CashSessionView>('/api/cash/movements', { method: 'POST', body: JSON.stringify({ type, amount, note }) }),
+  closeCash: (countedCash: string, note: string) => request<CashSessionView>('/api/cash/close', { method: 'POST', body: JSON.stringify({ countedCash, note }) }),
   courierLink: (id: string, renew = false) => request<{ token: string }>(`/api/couriers/${encodeURIComponent(id)}/link`, { method: 'POST', body: JSON.stringify({ renew }) }),
   publicCourier: (token: string) => request<CourierView>(`/api/couriers/public/${encodeURIComponent(token)}`, undefined, false),
   courierAction: (token: string, orderId: string, action: 'picked' | 'delivered') => request<unknown>(`/api/couriers/public/${encodeURIComponent(token)}/orders/${encodeURIComponent(orderId)}`, { method: 'POST', body: JSON.stringify({ action }) }, false),

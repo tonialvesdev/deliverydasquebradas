@@ -210,3 +210,20 @@
 .courier-link-box button,.courier-link-box a{padding:7px 11px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:#2c3a5a;font:inherit;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer}
 .courier-link-box a{border-color:#1fa855;background:#1fa855;color:#fff}
 .courier-link-box small{flex-basis:100%;color:#6f7b94;font-size:12px}
+
+/* Controle de caixa */
+.cash-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;color:#52607b;font-size:14px}
+.cash-panel .store-tool-table-wrap{margin-bottom:16px}
+.cash-panel .store-tool-table td small{color:#7a849b;font-size:12px}
+.cash-actions{flex-wrap:wrap;justify-content:flex-start;margin-bottom:18px}
+.cash-preview{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:14px}
+.cash-closed-card p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.store-tool-badge.cash-short{background:#fff1f1;color:#b8252c}
+.cash-movements{display:grid;gap:8px}
+.cash-movement{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 14px;border:1px solid #e1e6ef;border-radius:12px;background:#fff}
+.cash-movement time{color:#52607b;font-weight:800}
+.cash-movement div{display:grid;gap:2px;min-width:0}
+.cash-movement small{color:#7a849b}
+.cash-movement.is-withdrawal b{color:#b8252c}
+.cash-movement.is-deposit b{color:#1f7a45}
+.cash-payments.store-tool-table{min-width:0}

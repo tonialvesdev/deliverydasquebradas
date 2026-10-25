@@ -187,13 +187,13 @@ var require_depd = __commonJS({
       if (!funcName) {
         funcName = "<anonymous@" + formatLocation(site) + ">";
       }
-      var context2 = callSite.getThis();
-      var typeName = context2 && callSite.getTypeName();
+      var context3 = callSite.getThis();
+      var typeName = context3 && callSite.getTypeName();
       if (typeName === "Object") {
         typeName = void 0;
       }
       if (typeName === "Function") {
-        typeName = context2.name || typeName;
+        typeName = context3.name || typeName;
       }
       return typeName && callSite.getMethodName() ? typeName + "." + funcName : funcName;
     }
@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text8;
-    function text8(options) {
+    module2.exports = text9;
+    function text9(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router21(req, res, next) {
-        router21.handle(req, res, next);
+      function router22(req, res, next) {
+        router22.handle(req, res, next);
       }
-      setPrototypeOf(router21, proto);
-      router21.params = {};
-      router21._params = [];
-      router21.caseSensitive = opts.caseSensitive;
-      router21.mergeParams = opts.mergeParams;
-      router21.strict = opts.strict;
-      router21.stack = [];
-      return router21;
+      setPrototypeOf(router22, proto);
+      router22.params = {};
+      router22._params = [];
+      router22.caseSensitive = opts.caseSensitive;
+      router22.mergeParams = opts.mergeParams;
+      router22.strict = opts.strict;
+      router22.stack = [];
+      return router22;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router21 = require_router();
+    var Router22 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router21({
+        this._router = new Router22({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,17 +22047,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router21 = this._router;
+      var router22 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router21) {
+      if (!router22) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router21.handle(req, res, done);
+      router22.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router21 = this._router;
+      var router22 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router21.use(path6, fn2);
+          return router22.use(path6, fn2);
         }
         debug(".use app under %s", path6);
         fn2.mountpath = path6;
         fn2.parent = this;
-        router21.use(path6, function mounted_app(req, res, next) {
+        router22.use(path6, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router21 = require_router();
+    var Router22 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router21;
+    exports2.Router = Router22;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,7 +24255,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express21 = __toESM(require_express2(), 1);
+var import_express22 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs6 = require("node:fs");
@@ -24320,9 +24320,9 @@ function inTransaction(db, work) {
 function serialize(name, items) {
   try {
     return items.map((item) => {
-      const text8 = JSON.stringify(item);
-      if (text8 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
-      return text8;
+      const text9 = JSON.stringify(item);
+      if (text9 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text9;
     });
   } catch (error) {
     throw new Error(`Falha ao gravar ${name}: ${error.message}`);
@@ -25278,8 +25278,8 @@ function requirePermission(...needed) {
     try {
       const [user] = await readCollectionBy("users", "id", req.userId);
       if (!user) return res.status(401).json({ message: "Sess\xE3o inv\xE1lida." });
-      const context2 = await teamContext(user);
-      if (can(context2.permissions, ...needed)) return next();
+      const context3 = await teamContext(user);
+      if (can(context3.permissions, ...needed)) return next();
       res.status(403).json({ message: "Seu usu\xE1rio n\xE3o tem acesso a esta \xE1rea. Pe\xE7a ao dono do estabelecimento.", code: "permission_required" });
     } catch (error) {
       next(error);
@@ -25980,12 +25980,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text8) {
+async function sendWhatsAppText(businessId, to, text9) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text8 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text9 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -26023,14 +26023,14 @@ router6.get("/messages", requireAuth, requirePermission("orders"), wrap(async (r
 }));
 router6.post("/messages", requireAuth, requirePermission("orders"), wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text8 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text9 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text8 || text8.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text9 || text9.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text8);
-    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text8, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text9);
+    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text9, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
@@ -26490,13 +26490,13 @@ function couponDiscount(coupon, subtotal, deliveryFee) {
   return cents(Math.min(subtotal, coupon.value));
 }
 var localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-function couponProblem(coupon, context2) {
+function couponProblem(coupon, context3) {
   if (!coupon.active) return "Este cupom n\xE3o est\xE1 mais ativo.";
-  if (coupon.expiresOn && localDay(context2.now) > coupon.expiresOn) return "Este cupom expirou.";
-  if (coupon.maxUses !== void 0 && context2.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
-  if (coupon.onePerCustomer && context2.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
-  if (context2.subtotal < coupon.minimumOrder) return `Este cupom vale para pedidos a partir de ${brl(coupon.minimumOrder)}.`;
-  if (coupon.kind === "free_delivery" && context2.fulfillment !== "delivery") return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
+  if (coupon.expiresOn && localDay(context3.now) > coupon.expiresOn) return "Este cupom expirou.";
+  if (coupon.maxUses !== void 0 && context3.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
+  if (coupon.onePerCustomer && context3.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
+  if (context3.subtotal < coupon.minimumOrder) return `Este cupom vale para pedidos a partir de ${brl(coupon.minimumOrder)}.`;
+  if (coupon.kind === "free_delivery" && context3.fulfillment !== "delivery") return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
   return null;
 }
 
@@ -28501,10 +28501,10 @@ function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
   const since = now2.getTime() - 30 * DAY5;
   const earned = orders.filter((order) => order.status === "finished" && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? "") >= since).reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
   const used = orders.filter((order) => order.status !== "cancelled" && order.cashbackUsed && Date.parse(order.createdAt) >= since).reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
-  const cents6 = (value) => Math.round(value * 100) / 100;
+  const cents7 = (value) => Math.round(value * 100) / 100;
   return {
     customers: customers.slice(0, 100),
-    totals: { openBalance: cents6(customers.reduce((sum, customer) => sum + customer.balance, 0)), customersWithBalance: customers.length, earned30d: cents6(earned), used30d: cents6(used) }
+    totals: { openBalance: cents7(customers.reduce((sum, customer) => sum + customer.balance, 0)), customersWithBalance: customers.length, earned30d: cents7(earned), used30d: cents7(used) }
   };
 }
 
@@ -28807,6 +28807,124 @@ router20.post("/cancel", requireAuth, requirePermission("team"), wrap(async (req
 }));
 var billing_default = router20;
 
+// server/routes/cash.ts
+var import_node_crypto20 = require("node:crypto");
+var import_express21 = __toESM(require_express2(), 1);
+
+// src/utils/caixa.ts
+var cents6 = (value) => Math.round(value * 100) / 100;
+function sessionOrders(session, orders, now2 = /* @__PURE__ */ new Date()) {
+  const end = session.closedAt ?? now2.toISOString();
+  return orders.filter((order) => order.businessId === session.businessId && order.status !== "cancelled" && order.createdAt >= session.openedAt && order.createdAt <= end);
+}
+function cashSummary(session, orders, now2 = /* @__PURE__ */ new Date()) {
+  const byPayment = { cash: { count: 0, total: 0 }, card: { count: 0, total: 0 }, pix: { count: 0, total: 0 }, pending: { count: 0, total: 0 } };
+  const list = sessionOrders(session, orders, now2);
+  for (const order of list) {
+    const key2 = order.totalPending ? "pending" : order.payment;
+    byPayment[key2].count += 1;
+    byPayment[key2].total = cents6(byPayment[key2].total + (order.totalPending ? 0 : order.total));
+  }
+  const withdrawals = cents6(session.movements.filter((item) => item.type === "withdrawal").reduce((sum, item) => sum + item.amount, 0));
+  const deposits = cents6(session.movements.filter((item) => item.type === "deposit").reduce((sum, item) => sum + item.amount, 0));
+  const expectedCash = cents6(session.openingAmount + byPayment.cash.total + deposits - withdrawals);
+  return {
+    orders: list.length,
+    total: cents6(byPayment.cash.total + byPayment.card.total + byPayment.pix.total),
+    byPayment,
+    withdrawals,
+    deposits,
+    expectedCash,
+    difference: session.countedCash === void 0 ? void 0 : cents6(session.countedCash - expectedCash)
+  };
+}
+function parseAmount2(value) {
+  if (typeof value === "number") return Number.isFinite(value) && value >= 0 && value <= 1e6 ? cents6(value) : NaN;
+  const text9 = String(value ?? "").trim().replace(/\s|R\$/g, "");
+  if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+([,.]\d{1,2})?$/.test(text9)) return NaN;
+  const normalized = text9.includes(",") ? text9.replace(/\./g, "").replace(",", ".") : text9;
+  const parsed = Number(normalized);
+  return parsed <= 1e6 ? cents6(parsed) : NaN;
+}
+
+// server/routes/cash.ts
+var router21 = (0, import_express21.Router)();
+router21.use(requireAuth, requirePermission("orders"));
+var COLLECTION = "cash-sessions";
+var HISTORY_LIMIT = 30;
+var MAX_MOVEMENTS = 200;
+var text8 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+async function context2(req) {
+  const business = await currentBusiness(req.userId);
+  const [user] = await readCollectionBy("users", "id", req.userId);
+  return { business, userName: user?.name?.trim() || "Equipe" };
+}
+var withSummary = (session, orders) => ({ ...session, summary: cashSummary(session, orders) });
+router21.get("/", wrap(async (req, res) => {
+  const { business } = await context2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [sessions, orders] = await Promise.all([
+    readCollectionBy(COLLECTION, "businessId", business.id),
+    readCollectionBy("storefront-orders", "businessId", business.id)
+  ]);
+  const current = sessions.find((session) => !session.closedAt);
+  const history = await hasPermission(req.userId, "reports") ? sessions.filter((session) => session.closedAt).sort((a, b) => b.openedAt.localeCompare(a.openedAt)).slice(0, HISTORY_LIMIT).map((session) => withSummary(session, orders)) : [];
+  res.json({ current: current ? withSummary(current, orders) : null, history });
+}));
+router21.post("/open", wrap(async (req, res) => {
+  const { business, userName } = await context2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const openingAmount = parseAmount2(req.body?.openingAmount ?? 0);
+  if (Number.isNaN(openingAmount)) return res.status(400).json({ message: "Informe o valor do troco (ex.: 100,00)." });
+  const opened = await mutateCollection(COLLECTION, (sessions) => {
+    if (sessions.some((session2) => session2.businessId === business.id && !session2.closedAt)) return { items: sessions, result: null };
+    const session = { id: (0, import_node_crypto20.randomUUID)(), businessId: business.id, openedAt: (/* @__PURE__ */ new Date()).toISOString(), openedBy: userName, openingAmount, movements: [] };
+    return { items: [...sessions, session], result: session };
+  });
+  if (!opened) return res.status(409).json({ message: "O caixa j\xE1 est\xE1 aberto." });
+  res.status(201).json(withSummary(opened, []));
+}));
+router21.post("/movements", wrap(async (req, res) => {
+  const { business, userName } = await context2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const type = req.body?.type === "deposit" ? "deposit" : req.body?.type === "withdrawal" ? "withdrawal" : null;
+  const amount3 = parseAmount2(req.body?.amount);
+  const note = text8(req.body?.note, 120);
+  if (!type) return res.status(400).json({ message: "Escolha sangria ou refor\xE7o." });
+  if (Number.isNaN(amount3) || amount3 <= 0) return res.status(400).json({ message: "Informe um valor maior que zero." });
+  if (type === "withdrawal" && !note) return res.status(400).json({ message: "Diga o motivo da sangria (ex.: dep\xF3sito no banco, pagamento do g\xE1s)." });
+  const outcome = await mutateCollection(COLLECTION, (sessions) => {
+    const index = sessions.findIndex((session) => session.businessId === business.id && !session.closedAt);
+    if (index < 0) return null;
+    if (sessions[index].movements.length >= MAX_MOVEMENTS) return { items: sessions, result: "full" };
+    const movement = { id: (0, import_node_crypto20.randomUUID)(), type, amount: amount3, note, at: (/* @__PURE__ */ new Date()).toISOString(), by: userName };
+    const next = [...sessions];
+    next[index] = { ...sessions[index], movements: [...sessions[index].movements, movement] };
+    return { items: next, result: next[index] };
+  });
+  if (!outcome) return res.status(409).json({ message: "Abra o caixa antes de lan\xE7ar sangria ou refor\xE7o." });
+  if (outcome === "full") return res.status(400).json({ message: "Limite de lan\xE7amentos neste caixa. Feche e abra um novo." });
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  res.status(201).json(withSummary(outcome, orders));
+}));
+router21.post("/close", wrap(async (req, res) => {
+  const { business, userName } = await context2(req);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const countedCash = parseAmount2(req.body?.countedCash);
+  if (Number.isNaN(countedCash)) return res.status(400).json({ message: "Informe quanto dinheiro tem na gaveta (pode ser 0)." });
+  const closed = await mutateCollection(COLLECTION, (sessions) => {
+    const index = sessions.findIndex((session) => session.businessId === business.id && !session.closedAt);
+    if (index < 0) return null;
+    const next = [...sessions];
+    next[index] = { ...sessions[index], closedAt: (/* @__PURE__ */ new Date()).toISOString(), closedBy: userName, countedCash, closingNote: text8(req.body?.note, 300) || void 0 };
+    return { items: next, result: next[index] };
+  });
+  if (!closed) return res.status(409).json({ message: "O caixa n\xE3o est\xE1 aberto." });
+  const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
+  res.json(withSummary(closed, orders));
+}));
+var cash_default = router21;
+
 // server/app.ts
 var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
@@ -28825,7 +28943,7 @@ async function initializeApplication() {
   dailyBackupTimer.unref();
 }
 function createApp() {
-  const app = (0, import_express21.default)();
+  const app = (0, import_express22.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
@@ -28840,8 +28958,8 @@ function createApp() {
   });
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express21.default.json({ limit: "25mb" }));
-  app.use(import_express21.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express22.default.json({ limit: "25mb" }));
+  app.use(import_express22.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -28860,10 +28978,11 @@ function createApp() {
   app.use("/api/retention", retention_default);
   app.use("/api/team", team_default);
   app.use("/api/billing", billing_default);
+  app.use("/api/cash", cash_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
-    app.use(import_express21.default.static(webDirectory, { index: false, maxAge: "1d" }));
+    app.use(import_express22.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);
