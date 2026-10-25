@@ -76,7 +76,7 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Áreas de entrega e entregadores', from: 'essential' },
       { label: 'Atendimento no WhatsApp pelo painel', from: 'essential' },
       { label: 'Pedidos agendados', from: 'essential', soon: true },
-      { label: 'Pagamento online (Pix)', from: 'essential', soon: true },
+      { label: 'Pix no cardápio (QR Code e copia e cola com o valor)', from: 'essential' },
     ],
   },
   {

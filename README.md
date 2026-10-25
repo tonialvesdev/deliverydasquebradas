@@ -16,6 +16,7 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - horário de funcionamento por dia da semana (até 3 turnos, inclusive passando da meia-noite): o cardápio digital abre e fecha sozinho e mostra quando abre;
 - equipe: o dono cadastra funcionários (gerente, atendente, cozinha) com convite por link; cada papel só vê e só consegue fazer o que pode, conferido no servidor;
 - cobrança automática dos planos pelo Asaas (opcional): assinatura mensal com Pix, boleto ou cartão, ativação e atraso automáticos pelo webhook, troca de plano e cancelamento da renovação;
+- Pix no cardápio digital: QR Code e copia e cola (BR Code do Banco Central) com o valor e o número do pedido, aviso "Já paguei" do cliente e confirmação do recebimento no PDV;
 - cupons de desconto no cardápio digital (percentual, valor ou entrega grátis, com pedido mínimo, limite de usos, validade e uso único por cliente);
 - recuperador de vendas: checkouts do cardápio digital com nome e WhatsApp que não viraram pedido em 20 minutos, com mensagem pronta no WhatsApp (e cupom opcional) e marcação automática quando o cliente volta e pede;
 - cashback: percentual dos produtos volta como crédito quando o pedido é concluído, com pedido mínimo e validade, saldo pelo WhatsApp do cliente e uso no checkout do cardápio;

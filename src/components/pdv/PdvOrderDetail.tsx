@@ -19,10 +19,11 @@ type Props = {
   onAdvance: (id: number, stage: OrderStage) => void;
   onCancelled: (order: StorefrontOrder, notice: string) => void;
   onReopen: (order: PdvOrder) => void;
+  onPaymentChange: (order: PdvOrder, paid: boolean) => void;
 };
 
 /** Detalhe de um pedido: cliente, entrega, pagamento, itens e as ações da etapa. */
-export function PdvOrderDetail({ order: selectedOrder, prepTimes, businessId, businessName, onBack, onEdit, onAdvance, onCancelled, onReopen }: Props) {
+export function PdvOrderDetail({ order: selectedOrder, prepTimes, businessId, businessName, onBack, onEdit, onAdvance, onCancelled, onReopen, onPaymentChange }: Props) {
     const [cancelOpen, setCancelOpen] = useState(false);
     const cancelled = Boolean(selectedOrder.cancelled);
     const stage = STAGES.find((item) => item.id === selectedOrder.stage)!;
@@ -43,7 +44,7 @@ export function PdvOrderDetail({ order: selectedOrder, prepTimes, businessId, bu
           <article><span className="pdv-detail-icon" aria-hidden="true"><Icon name="user" /></span><div><h2>Cliente</h2><strong>{selectedOrder.customer}</strong><a href={`tel:${selectedOrder.phone.replace(/\D/g, '')}`}>{selectedOrder.phone}</a><small>Já pediu {selectedOrder.customerOrders} {selectedOrder.customerOrders === 1 ? 'vez' : 'vezes'} neste estabelecimento</small></div></article>
           <article><span className="pdv-detail-icon" aria-hidden="true"><Icon name="pin" /></span><div><h2>{serviceTitle}</h2><p>{selectedOrder.address}</p>{selectedOrder.complement && <small>Complemento: {selectedOrder.complement}</small>}{selectedOrder.tableNumber && <small>Pedido vinculado à mesa ocupada</small>}</div></article>
           {orderFulfillment(selectedOrder) === 'delivery' && selectedOrder.storefrontOrderId && <CourierPicker order={selectedOrder} />}
-          <article><span className="pdv-detail-icon" aria-hidden="true"><Icon name="card" /></span><div><h2>Pagamento</h2><strong>{selectedOrder.payment}</strong><small>{selectedOrder.total === 'A confirmar' ? 'Valor a confirmar com o cliente' : 'Pagamento registrado no pedido'}</small></div></article>
+          <article><span className="pdv-detail-icon" aria-hidden="true"><Icon name="card" /></span><div><h2>Pagamento</h2><strong>{selectedOrder.payment}</strong><small>{selectedOrder.pixStatus === 'paid' ? 'Pix recebido e confirmado' : selectedOrder.pixStatus === 'claimed' ? 'O cliente avisou que pagou: confira no banco' : selectedOrder.pixStatus === 'pending' ? 'Aguardando o Pix do cliente' : selectedOrder.total === 'A confirmar' ? 'Valor a confirmar com o cliente' : 'Pagamento registrado no pedido'}</small>{selectedOrder.pixStatus && selectedOrder.storefrontOrderId && !cancelled && <button type="button" className={`pdv-pix-confirm${selectedOrder.pixStatus === 'paid' ? ' is-undo' : ''}`} onClick={() => onPaymentChange(selectedOrder, selectedOrder.pixStatus !== 'paid')}>{selectedOrder.pixStatus === 'paid' ? 'Desfazer confirmação' : 'Confirmar pagamento'}</button>}</div></article>
           <article><span className="pdv-detail-icon" aria-hidden="true"><Icon name="inbox" /></span><div><h2>Origem do pedido</h2><strong>{selectedOrder.source || 'Site'}</strong><small>ID #{selectedOrder.id}</small></div></article>
           <details><summary><span>Histórico</span><i><Icon name="chevronDown" /></i></summary><div><p><b>{selectedOrder.time}</b> Pedido recebido</p><p><b>Agora</b> {stage.label}</p></div></details>
         </aside>

@@ -497,3 +497,9 @@
 .pdv-cancel-actions button:disabled{opacity:.6;cursor:default}
 .pdv-cancel-whatsapp{border-color:#1fa855;background:#1fa855;color:#fff}
 .pdv-cancel-preview{margin:0;padding:12px 14px;border-left:4px solid #1fa855;border-radius:10px;background:#f2fbf5;color:#2c3a5a;font-size:14px;line-height:1.55}
+.pdv-order-pix{margin-left:auto;margin-right:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-style:normal;font-weight:800}
+.pdv-order-pix.is-pending{background:#fff3dc;color:#9a6200}
+.pdv-order-pix.is-claimed{background:#e6efff;color:#2457c5}
+.pdv-order-pix.is-paid{background:#e3f6ec;color:#1f7a45}
+.pdv-pix-confirm{justify-self:start;margin-top:8px;padding:7px 12px;border:0;border-radius:9px;background:#1f8a4c;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.pdv-pix-confirm.is-undo{border:1px solid #d7dfeb;background:#fff;color:#52607b}

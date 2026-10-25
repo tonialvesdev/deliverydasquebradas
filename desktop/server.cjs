@@ -23180,14 +23180,14 @@ var require_vary = __commonJS({
     module2.exports = vary;
     module2.exports.append = append;
     var FIELD_NAME_REGEXP = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
-    function append(header, field) {
+    function append(header, field2) {
       if (typeof header !== "string") {
         throw new TypeError("header argument is required");
       }
-      if (!field) {
+      if (!field2) {
         throw new TypeError("field argument is required");
       }
-      var fields = !Array.isArray(field) ? parse(String(field)) : field;
+      var fields = !Array.isArray(field2) ? parse(String(field2)) : field2;
       for (var j = 0; j < fields.length; j++) {
         if (!FIELD_NAME_REGEXP.test(fields[j])) {
           throw new TypeError("field argument contains an invalid header name");
@@ -23233,13 +23233,13 @@ var require_vary = __commonJS({
       list.push(header.substring(start, end));
       return list;
     }
-    function vary(res, field) {
+    function vary(res, field2) {
       if (!res || !res.getHeader || !res.setHeader) {
         throw new TypeError("res argument is required");
       }
       var val = res.getHeader("Vary") || "";
       var header = Array.isArray(val) ? val.join(", ") : String(val);
-      if (val = append(header, field)) {
+      if (val = append(header, field2)) {
         res.setHeader("Vary", val);
       }
     }
@@ -23565,18 +23565,18 @@ var require_response = __commonJS({
       this.set("Content-Disposition", contentDisposition(filename));
       return this;
     };
-    res.append = function append(field, val) {
-      var prev = this.get(field);
+    res.append = function append(field2, val) {
+      var prev = this.get(field2);
       var value = val;
       if (prev) {
         value = Array.isArray(prev) ? prev.concat(val) : Array.isArray(val) ? [prev].concat(val) : [prev, val];
       }
-      return this.set(field, value);
+      return this.set(field2, value);
     };
-    res.set = res.header = function header(field, val) {
+    res.set = res.header = function header(field2, val) {
       if (arguments.length === 2) {
         var value = Array.isArray(val) ? val.map(String) : String(val);
-        if (field.toLowerCase() === "content-type") {
+        if (field2.toLowerCase() === "content-type") {
           if (Array.isArray(value)) {
             throw new TypeError("Content-Type cannot be set to an Array");
           }
@@ -23585,16 +23585,16 @@ var require_response = __commonJS({
             if (charset) value += "; charset=" + charset.toLowerCase();
           }
         }
-        this.setHeader(field, value);
+        this.setHeader(field2, value);
       } else {
-        for (var key2 in field) {
-          this.set(key2, field[key2]);
+        for (var key2 in field2) {
+          this.set(key2, field2[key2]);
         }
       }
       return this;
     };
-    res.get = function(field) {
-      return this.getHeader(field);
+    res.get = function(field2) {
+      return this.getHeader(field2);
     };
     res.clearCookie = function clearCookie(name, options) {
       if (options) {
@@ -23676,12 +23676,12 @@ var require_response = __commonJS({
         this.end(body);
       }
     };
-    res.vary = function(field) {
-      if (!field || Array.isArray(field) && !field.length) {
+    res.vary = function(field2) {
+      if (!field2 || Array.isArray(field2) && !field2.length) {
         deprecate("res.vary(): Provide a field name");
         return this;
       }
-      vary(this, field);
+      vary(this, field2);
       return this;
     };
     res.render = function render(view, options, callback) {
@@ -24370,9 +24370,9 @@ async function readCollection(name) {
   const db = openDatabase(dataDirectory());
   return parseRows(name, loadRows(db, name));
 }
-async function readCollectionBy(name, field, value) {
+async function readCollectionBy(name, field2, value) {
   const db = openDatabase(dataDirectory());
-  const rows = db.prepare(`SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.${field}') = ? ORDER BY position`).all(name, value);
+  const rows = db.prepare(`SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.${field2}') = ? ORDER BY position`).all(name, value);
   return parseRows(name, rows.map((row) => row.data));
 }
 async function writeCollection(name, data) {
@@ -25899,10 +25899,10 @@ function getMetaConfig() {
   };
 }
 var key = () => (0, import_node_crypto9.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
-var encrypt = (plain) => {
+var encrypt = (plain2) => {
   const iv = (0, import_node_crypto9.randomBytes)(12);
   const cipher = (0, import_node_crypto9.createCipheriv)("aes-256-gcm", key(), iv);
-  const encrypted = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
 };
 var decrypt = (value) => {
@@ -26248,10 +26248,10 @@ function verifyMetaSignature(body, signature) {
   return signature.length === expected.length && (0, import_node_crypto12.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
 }
 function mapMetaLeadFields(fieldData) {
-  return Object.fromEntries((fieldData || []).flatMap((field) => {
-    const name = String(field.name || "").trim();
+  return Object.fromEntries((fieldData || []).flatMap((field2) => {
+    const name = String(field2.name || "").trim();
     if (!name) return [];
-    return [[name, (field.values || []).map((value) => String(value)).join(", ")]];
+    return [[name, (field2.values || []).map((value) => String(value)).join(", ")]];
   }));
 }
 async function importMetaLead(pageId, providerId) {
@@ -26517,13 +26517,13 @@ function lifecycleStage(orderDates, now2 = /* @__PURE__ */ new Date()) {
 }
 var phoneDigits = (phone) => phone.replace(/\D/g, "");
 function phoneKey(phone) {
-  const digits3 = phoneDigits(phone);
-  return digits3.length >= 12 && digits3.startsWith("55") ? digits3.slice(2) : digits3;
+  const digits4 = phoneDigits(phone);
+  return digits4.length >= 12 && digits4.startsWith("55") ? digits4.slice(2) : digits4;
 }
 function whatsappNumber(phone) {
-  const digits3 = phoneDigits(phone);
-  if (digits3.length < 10) return "";
-  return digits3.length <= 11 ? `55${digits3}` : digits3;
+  const digits4 = phoneDigits(phone);
+  if (digits4.length < 10) return "";
+  return digits4.length <= 11 ? `55${digits4}` : digits4;
 }
 var pick = (fields, names) => {
   const entries = Object.entries(fields).map(([key2, value]) => [key2.toLowerCase().replace(/[\s-]+/g, "_"), value]);
@@ -26689,6 +26689,39 @@ function openingStatus(hours, now2 = /* @__PURE__ */ new Date()) {
 }
 var DEFAULT_OPENING_HOURS = { enabled: false, week: Array.from({ length: 7 }, () => [{ start: "18:00", end: "23:00" }]) };
 
+// src/utils/pix.ts
+var digits2 = (value) => value.replace(/\D/g, "");
+function normalizePixKey(raw3) {
+  const value = raw3.trim();
+  if (!value) return null;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) return { key: value.toLowerCase(), type: "random" };
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return value.length <= 77 ? { key: value.toLowerCase(), type: "email" } : null;
+  const only = digits2(value);
+  if (/^\+/.test(value) || /[()\s-]/.test(value) && only.length >= 10 && only.length <= 13 && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(value)) {
+    const phone = only.length <= 11 ? `55${only}` : only;
+    return phone.length >= 12 && phone.length <= 13 ? { key: `+${phone}`, type: "phone" } : null;
+  }
+  if (only.length === 11) return { key: only, type: "cpf" };
+  if (only.length === 14) return { key: only, type: "cnpj" };
+  return null;
+}
+var plain = (value, max) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 .\-]/g, "").trim().toUpperCase().slice(0, max);
+var field = (id, value) => `${id}${String(value.length).padStart(2, "0")}${value}`;
+function crc16(payload) {
+  let crc = 65535;
+  for (const char of new TextEncoder().encode(payload)) {
+    crc ^= char << 8;
+    for (let bit = 0; bit < 8; bit++) crc = crc & 32768 ? (crc << 1 ^ 4129) & 65535 : crc << 1 & 65535;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function pixPayload(input) {
+  const account = field("00", "br.gov.bcb.pix") + field("01", input.key) + (input.description ? field("02", input.description.slice(0, 40)) : "");
+  const txid = (input.txid ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
+  const body = field("00", "01") + field("26", account) + field("52", "0000") + field("53", "986") + (input.amount && input.amount > 0 ? field("54", input.amount.toFixed(2)) : "") + field("58", "BR") + field("59", plain(input.name, 25) || "LOJA") + field("60", plain(input.city, 15) || "BRASIL") + field("62", field("05", txid)) + "6304";
+  return body + crc16(body);
+}
+
 // src/utils/cashback.ts
 var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
 var cents3 = (value) => Math.round(value * 100) / 100;
@@ -26743,13 +26776,13 @@ function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
 var cashbackToUse = (balance, order) => cents3(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
 
 // server/services/couponUsage.ts
-var digits2 = phoneKey;
+var digits3 = phoneKey;
 function couponUsage(orders, businessId, code, customerPhone = "") {
-  const phone = digits2(customerPhone);
+  const phone = digits3(customerPhone);
   const used = orders.filter((order) => order.businessId === businessId && order.couponCode === code && order.status !== "cancelled");
   return {
     uses: used.length,
-    customerUses: phone.length >= 10 ? used.filter((order) => digits2(order.customerPhone) === phone).length : 0
+    customerUses: phone.length >= 10 ? used.filter((order) => digits3(order.customerPhone) === phone).length : 0
   };
 }
 
@@ -27173,6 +27206,7 @@ router12.post("/public/:slug/orders", wrap(async (req, res) => {
       cashbackUsed: cashbackUsed || void 0,
       checkoutId: text4(req.body?.checkoutId, 64) || void 0,
       payment,
+      pixOnline: payment === "pix" && resolved.settings.pix?.enabled ? true : void 0,
       changeFor: payment === "cash" ? amount2(req.body?.changeFor) || void 0 : void 0,
       note: text4(req.body?.note, 500) || void 0,
       status,
@@ -27260,7 +27294,26 @@ router12.post("/public/:slug/checkouts", wrap(async (req, res) => {
 router12.get("/public/orders/:token", wrap(async (req, res) => {
   const order = (await readCollection("storefront-orders")).find((item) => item.publicToken === req.params.token);
   if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-  res.json(order);
+  const [settings] = await readCollectionBy("storefront-settings", "businessId", order.businessId);
+  res.json({ ...order, pix: pixFor(order, settings) });
+}));
+function pixFor(order, settings) {
+  const pix = settings?.pix;
+  if (!pix?.enabled || !pix.key || order.payment !== "pix" || order.paidAt || order.status === "cancelled" || order.totalPending || order.total <= 0) return void 0;
+  return { code: pixPayload({ key: pix.key, name: pix.receiverName, city: pix.city, amount: order.total, txid: `PEDIDO${order.orderNumber}` }), receiver: pix.receiverName, key: pix.key, amount: order.total };
+}
+router12.post("/public/orders/:token/pix-paid", wrap(async (req, res) => {
+  if (!limitPublicRequest(`pix:${req.ip}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto." });
+  const updated = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.publicToken === req.params.token);
+    if (index < 0 || orders[index].payment !== "pix" || orders[index].paidAt) return null;
+    const next = [...orders];
+    next[index] = { ...orders[index], pixClaimedAt: orders[index].pixClaimedAt ?? (/* @__PURE__ */ new Date()).toISOString() };
+    return { items: next, result: next[index] };
+  });
+  if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado ou j\xE1 pago." });
+  publishLiveEvent(updated.businessId, "orders");
+  res.json({ ok: true });
 }));
 router12.post("/public/orders/:token/review", wrap(async (req, res) => {
   if (!limitPublicRequest(`avaliacao:${req.ip}`)) return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
@@ -27342,6 +27395,17 @@ function cashbackSettings(body, previous) {
     cashbackValidityDays: days
   };
 }
+function parsePixSettings(value, previous) {
+  if (value === void 0) return { value: previous };
+  const input = value && typeof value === "object" ? value : {};
+  const enabled = input.enabled === true;
+  const key2 = normalizePixKey(text4(input.key, 120));
+  const receiverName = text4(input.receiverName, 25);
+  const city = text4(input.city, 15);
+  if (enabled && !key2) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
+  if (enabled && (receiverName.length < 2 || city.length < 2)) return { error: "Informe o nome de quem recebe e a cidade, como aparecem no app do banco." };
+  return { value: { enabled, key: key2?.key ?? "", keyType: key2?.type ?? "random", receiverName, city } };
+}
 router12.put("/settings", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -27353,9 +27417,11 @@ router12.put("/settings", wrap(async (req, res) => {
   for (const needed of groups) if (!await hasPermission(req.userId, ...needed)) return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o tem acesso a esta configura\xE7\xE3o. Pe\xE7a ao dono do estabelecimento.", code: "permission_required" });
   const previous = await settingsFor(business);
   const slug = text4(req.body?.slug, 80) ? slugify(text4(req.body.slug, 80)) : previous.slug;
+  const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
+  if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
   if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const settings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount2(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount2(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount2(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount2(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection("storefront-settings", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: void 0 }));
   res.json(settings);
 }));
@@ -27526,6 +27592,21 @@ router12.post("/orders/:id/cancel", requirePermission("orders"), wrap(async (req
   }
   publishLiveEvent(business.id, "orders");
   res.json({ order, notification, notificationError });
+}));
+router12.patch("/orders/:id/payment", requirePermission("orders"), wrap(async (req, res) => {
+  const business = await currentBusiness(req.userId);
+  if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const paid = req.body?.paid === true;
+  const updated = await mutateCollection("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+    if (index < 0) return null;
+    const next = [...orders];
+    next[index] = { ...orders[index], paidAt: paid ? orders[index].paidAt ?? (/* @__PURE__ */ new Date()).toISOString() : void 0 };
+    return { items: next, result: next[index] };
+  });
+  if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+  publishLiveEvent(business.id, "orders");
+  res.json(updated);
 }));
 router12.patch("/orders/:id/courier", requirePermission("orders"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
@@ -27988,9 +28069,9 @@ var counts = (order) => order.status !== "cancelled" && !order.totalPending;
 function ordersByPhone(orders) {
   const map = /* @__PURE__ */ new Map();
   for (const order of orders) {
-    const digits3 = phoneKey(order.customerPhone);
-    if (digits3.length < 10 || !counts(order)) continue;
-    map.set(digits3, [...map.get(digits3) ?? [], order]);
+    const digits4 = phoneKey(order.customerPhone);
+    if (digits4.length < 10 || !counts(order)) continue;
+    map.set(digits4, [...map.get(digits4) ?? [], order]);
   }
   return map;
 }
@@ -28018,8 +28099,8 @@ function crmCustomers(customers, orders, now2 = /* @__PURE__ */ new Date()) {
   }).sort((a, b) => b.lastOrderAt.localeCompare(a.lastOrderAt));
 }
 function customerHistory(customer, orders) {
-  const digits3 = phoneKey(customer.phone);
-  const own = orders.filter((order) => phoneKey(order.customerPhone) === digits3).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const digits4 = phoneKey(customer.phone);
+  const own = orders.filter((order) => phoneKey(order.customerPhone) === digits4).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const history = own.map((order) => ({
     id: order.id,
     orderNumber: order.orderNumber,
@@ -28040,9 +28121,9 @@ function customerHistory(customer, orders) {
 function crmLeads(stored, metaLeads, orders) {
   const byPhone = ordersByPhone(orders);
   const wonBy = (phone, since) => {
-    const digits3 = phoneKey(phone);
-    if (digits3.length < 10) return void 0;
-    return (byPhone.get(digits3) ?? []).filter((order) => order.createdAt >= since).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+    const digits4 = phoneKey(phone);
+    if (digits4.length < 10) return void 0;
+    return (byPhone.get(digits4) ?? []).filter((order) => order.createdAt >= since).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
   };
   const withWin = (lead) => {
     if (lead.status === "lost") return lead;
@@ -28057,16 +28138,16 @@ function crmLeads(stored, metaLeads, orders) {
   return [...own, ...meta].map(withWin).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 function whatsappSuggestions(messages, customers, leads, now2 = /* @__PURE__ */ new Date(), days = 7) {
-  const known = new Set([...customers.map((customer) => phoneKey(customer.phone)), ...leads.map((lead) => phoneKey(lead.phone))].filter((digits3) => digits3.length >= 10));
+  const known = new Set([...customers.map((customer) => phoneKey(customer.phone)), ...leads.map((lead) => phoneKey(lead.phone))].filter((digits4) => digits4.length >= 10));
   const since = now2.getTime() - days * 864e5;
   const latest = /* @__PURE__ */ new Map();
   for (const message of messages) {
     if (message.direction !== "incoming" || Date.parse(message.createdAt) < since) continue;
-    const digits3 = phoneKey(message.from);
-    if (digits3.length < 10 || known.has(digits3)) continue;
-    const current = latest.get(digits3);
+    const digits4 = phoneKey(message.from);
+    if (digits4.length < 10 || known.has(digits4)) continue;
+    const current = latest.get(digits4);
     if (current && current.lastMessageAt >= message.createdAt) continue;
-    latest.set(digits3, { phone: message.from, name: message.contactName || "", lastMessageAt: message.createdAt, preview: message.text.slice(0, 120) });
+    latest.set(digits4, { phone: message.from, name: message.contactName || "", lastMessageAt: message.createdAt, preview: message.text.slice(0, 120) });
   }
   return [...latest.values()].sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)).slice(0, 20);
 }
@@ -28435,8 +28516,8 @@ function validCnpj(cnpj) {
   return calc(12) === Number(cnpj[12]) && calc(13) === Number(cnpj[13]);
 }
 function cleanDocument(value) {
-  const digits3 = onlyDigits(typeof value === "string" ? value : "");
-  return validCpf(digits3) || validCnpj(digits3) ? digits3 : "";
+  const digits4 = onlyDigits(typeof value === "string" ? value : "");
+  return validCpf(digits4) || validCnpj(digits4) ? digits4 : "";
 }
 var addMonth = (iso) => {
   const date = /* @__PURE__ */ new Date(`${iso}T12:00:00Z`);

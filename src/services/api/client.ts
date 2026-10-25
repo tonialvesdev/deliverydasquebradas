@@ -72,6 +72,9 @@ export type CashbackOverview = {
   totals: { openBalance: number; customersWithBalance: number; earned30d: number; used30d: number };
 };
 
+/** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
+export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number } };
+
 export type MemberRole = 'manager' | 'attendant' | 'kitchen';
 export type TeamMember = { id: string; name: string; email: string; role: 'owner' | MemberRole; createdAt: string; pending: boolean; isYou: boolean };
 
@@ -193,7 +196,9 @@ export const api = {
   courierReport: (from: string, to: string) => request<CourierReport>(`/api/couriers/report?from=${from}&to=${to}`),
   assignCourier: (orderId: string, courierId: string) => request<StorefrontOrder>(`/api/storefront/orders/${orderId}/courier`, { method: 'PATCH', body: JSON.stringify({ courierId }) }),
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) => request<StorefrontOrder>(`/api/storefront/public/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(payload) }, false),
-  publicStorefrontOrder: (token: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
+  confirmPixPayment: (token: string) => request<{ ok: boolean }>(`/api/storefront/public/orders/${encodeURIComponent(token)}/pix-paid`, { method: 'POST' }, false),
+  setOrderPaid: (id: string, paid: boolean) => request<StorefrontOrder>(`/api/storefront/orders/${encodeURIComponent(id)}/payment`, { method: 'PATCH', body: JSON.stringify({ paid }) }),
+  publicStorefrontOrder: (token: string) => request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
   crmCustomer: (id: string) => request<CrmCustomerProfile>(`/api/crm/customers/${encodeURIComponent(id)}`),
   saveCrmCustomer: (id: string, tags: string[], notes: string) => request<{ tags: string[]; notes: string }>(`/api/crm/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ tags, notes }) }),

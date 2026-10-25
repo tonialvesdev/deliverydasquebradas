@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '../services/api/client';
+import { api, type PublicOrder } from '../services/api/client';
+import QRCode from 'qrcode';
 import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
 import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
@@ -254,7 +255,7 @@ export function Storefront() {
       <section className="storefront-checkout-card"><h3>Como você quer receber?</h3><div className="storefront-choice-grid"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} disabled={!store.settings.deliveryEnabled} onClick={() => setFulfillment('delivery')}>Entrega <small>Receba no seu endereço</small></button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} disabled={!store.settings.pickupEnabled} onClick={() => setFulfillment('pickup')}>Retirada <small>Busque no balcão</small></button></div>
         {fulfillment === 'delivery' && <div className="storefront-address"><label className="storefront-cep"><span>CEP obrigatório</span><span><input value={address.cep} onChange={(event) => { updateAddress({ cep: event.target.value }); setCepError(''); }} inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" required />{cepLoading && <em className="storefront-cep-status" role="status">Buscando endereço…</em>}</span></label>{cepError && <p className="storefront-delivery-feedback is-error" role="alert">{cepError}</p>}<label><span>Rua</span><input value={address.street} onChange={(event) => updateAddress({ street: event.target.value })} autoComplete="address-line1" required /></label><div><label><span>Número</span><input value={address.number} onChange={(event) => updateAddress({ number: event.target.value })} required /></label><label><span>Complemento</span><input value={address.complement} onChange={(event) => updateAddress({ complement: event.target.value })} autoComplete="address-line2" /></label></div><label><span>Bairro</span><input value={address.neighborhood} onChange={(event) => updateAddress({ neighborhood: event.target.value })} /></label><div><label><span>Cidade</span><input value={address.city} onChange={(event) => updateAddress({ city: event.target.value })} autoComplete="address-level2" required /></label><label className="storefront-state-field"><span>UF</span><input value={address.state} maxLength={2} onChange={(event) => updateAddress({ state: event.target.value.toUpperCase() })} autoComplete="address-level1" required /></label></div>{!deliveryAddressComplete && <p className="storefront-address-requirement">Digite o CEP: rua, bairro e cidade são preenchidos sozinhos. A taxa de entrega aparece assim que você informar o número.</p>}{deliveryAddressComplete && <DeliveryQuoteFeedback quote={quote} />}</div>}
       </section>
-      <section className="storefront-checkout-card"><h3>Pagamento</h3><div className="storefront-payment">{([['pix', 'Pix'], ['card', 'Cartão na entrega'], ['cash', 'Dinheiro']] as const).map(([value, label]) => <label key={value}><input type="radio" name="payment" value={value} checked={payment === value} onChange={() => setPayment(value)} /><span>{label}</span></label>)}</div>{payment === 'cash' && <label className="storefront-change"><span>Troco para quanto?</span><input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} inputMode="decimal" placeholder="100,00" /></label>}<label className="storefront-note"><span>Observações</span><textarea value={note} maxLength={500} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola, tocar o interfone…" /></label></section>
+      <section className="storefront-checkout-card"><h3>Pagamento</h3><div className="storefront-payment">{([['pix', store.settings.pix?.enabled ? 'Pix (QR Code logo depois do pedido)' : 'Pix'], ['card', 'Cartão na entrega'], ['cash', 'Dinheiro']] as const).map(([value, label]) => <label key={value}><input type="radio" name="payment" value={value} checked={payment === value} onChange={() => setPayment(value)} /><span>{label}</span></label>)}</div>{payment === 'cash' && <label className="storefront-change"><span>Troco para quanto?</span><input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} inputMode="decimal" placeholder="100,00" /></label>}<label className="storefront-note"><span>Observações</span><textarea value={note} maxLength={500} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola, tocar o interfone…" /></label></section>
       {store.couponsAvailable && <section className="storefront-checkout-card storefront-coupon"><h3>Cupom de desconto</h3>
         {coupon ? <div className="storefront-coupon-applied"><div><strong>{coupon.code}</strong><small>{coupon.description}</small></div><button type="button" onClick={removeCoupon}>Remover</button></div>
           : <div className="storefront-coupon-field"><input value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setCouponFeedback(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void applyCoupon(); } }} placeholder="Digite o código" maxLength={24} autoCapitalize="characters" aria-label="Código do cupom" /><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading}>{couponLoading ? 'Conferindo…' : 'Aplicar'}</button></div>}
@@ -289,7 +290,7 @@ const trackingSteps:Array<{ status: StorefrontOrder['status']; label: string }> 
 
 export function StorefrontOrderTracking() {
   const { token = '' } = useParams();
-  const [order, setOrder] = useState<StorefrontOrder | null>(null);
+  const [order, setOrder] = useState<PublicOrder | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
@@ -301,9 +302,36 @@ export function StorefrontOrderTracking() {
   const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
   const canReview = order.status === 'delivery' || order.status === 'finished';
   return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p><div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
-    {canReview && <OrderReviewForm order={order} token={token} onReviewed={setOrder} />}
+    {order.pix && <PixPaymentCard pix={order.pix} orderNumber={order.orderNumber} claimed={Boolean(order.pixClaimedAt)} token={token} onClaimed={() => setOrder((current) => current && { ...current, pixClaimedAt: new Date().toISOString() })} />}
+    {order.payment === 'pix' && order.paidAt && <p className="storefront-pix-paid">Pagamento Pix confirmado pela loja ✓</p>}
+    {canReview && <OrderReviewForm order={order} token={token} onReviewed={(reviewed) => setOrder((current) => ({ ...reviewed, pix: current?.pix }))} />}
     <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
     {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}<Link to="/">Conheça o MaisPedido</Link></section></main>;
+}
+
+/** Pix do pedido: QR Code, copia e cola e o aviso "Já paguei" para a loja conferir. */
+function PixPaymentCard({ pix, orderNumber, claimed, token, onClaimed }: { pix: NonNullable<PublicOrder['pix']>; orderNumber: number; claimed: boolean; token: string; onClaimed: () => void }) {
+  const [qr, setQr] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { void QRCode.toDataURL(pix.code, { margin: 1, width: 260 }).then(setQr).catch(() => setQr('')); }, [pix.code]);
+  const copy = () => { void navigator.clipboard?.writeText(pix.code).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }).catch(() => undefined); };
+  const claim = async () => {
+    setSending(true); setError('');
+    try { await api.confirmPixPayment(token); onClaimed(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível avisar a loja.'); }
+    finally { setSending(false); }
+  };
+  return <section className="storefront-pix">
+    <h2>Pague com Pix</h2>
+    <p>{money(pix.amount)} para <b>{pix.receiver}</b> · pedido #{orderNumber}</p>
+    {qr && <img src={qr} alt="QR Code do Pix" />}
+    <label><span>Pix copia e cola</span><textarea readOnly value={pix.code} rows={3} onFocus={(event) => event.target.select()} /></label>
+    <button type="button" className="storefront-pix-copy" onClick={copy}>{copied ? 'Copiado!' : 'Copiar código Pix'}</button>
+    {claimed ? <p className="storefront-pix-claimed">Avisamos a loja que você pagou. Assim que conferirem, o pedido segue normalmente.</p>
+      : <button type="button" className="storefront-pix-done" disabled={sending} onClick={() => void claim()}>{sending ? 'Avisando…' : 'Já paguei'}</button>}
+    {error && <p className="storefront-error">{error}</p>}
+  </section>;
 }
 
 const RATING_LABELS = ['Muito ruim', 'Ruim', 'Regular', 'Bom', 'Excelente'];

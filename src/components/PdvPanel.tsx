@@ -108,6 +108,12 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
       onEdit={openOrderEditor}
       onAdvance={advanceOrder}
       onCancelled={(order, notice) => { pdv.upsertRemoteOrders([order]); pdv.setSyncNotice(notice); }}
+      onPaymentChange={(order, paid) => {
+        if (!order.storefrontOrderId) return;
+        void api.setOrderPaid(order.storefrontOrderId, paid)
+          .then((saved) => { pdv.upsertRemoteOrders([saved]); pdv.setSyncNotice(paid ? `Pagamento do pedido #${saved.orderNumber} confirmado` : `Confirmação do pagamento do pedido #${saved.orderNumber} desfeita`); })
+          .catch((error) => pdv.setSyncNotice(error instanceof Error ? error.message : 'Não foi possível atualizar o pagamento.'));
+      }}
       onReopen={(order) => {
         if (!order.storefrontOrderId) return;
         void api.updateStorefrontOrder(order.storefrontOrderId, 'waiting')

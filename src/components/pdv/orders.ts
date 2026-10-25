@@ -93,7 +93,8 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     source: SOURCE_LABELS[order.source ?? 'site'], subtotal: order.subtotal, deliveryFee: order.deliveryFee, fulfillment: order.fulfillment, tableNumber: order.tableNumber,
     note: order.note, deliveryAddress: order.address,
     discount: order.discount, couponCode: order.couponCode, cashbackUsed: order.cashbackUsed,
-    cancelled: order.status === 'cancelled' || undefined, cancelReason: order.cancelReason, cancelMessage: order.cancelMessage, cancelNotifiedAt: order.cancelNotifiedAt, courierId: order.courierId, courierName: order.courierName,
+    cancelled: order.status === 'cancelled' || undefined, cancelReason: order.cancelReason, cancelMessage: order.cancelMessage, cancelNotifiedAt: order.cancelNotifiedAt,
+    pixStatus: order.payment !== 'pix' || !order.pixOnline ? undefined : order.paidAt ? 'paid' : order.pixClaimedAt ? 'claimed' : 'pending', courierId: order.courierId, courierName: order.courierName,
     preparingStartedAt: acceptedAt, prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
   };
 }

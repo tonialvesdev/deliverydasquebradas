@@ -170,3 +170,11 @@
 .team-member-actions>button.danger-text{border-color:transparent;color:#b8252c}
 @media (max-width:720px){.team-member{grid-template-columns:auto minmax(0,1fr)}.team-member-actions,.team-owner{grid-column:1/-1;justify-content:flex-start;justify-self:start}}
 .cashback-rules{display:grid;gap:12px;min-width:0;margin:0;padding:0;border:0}
+
+/* Pagamento online (Pix) */
+.payment-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.payment-preview{display:grid;justify-items:center;gap:10px;padding:16px;border:1px solid #e1e6ef;border-radius:16px;background:#fff;text-align:center}
+.payment-preview img{width:220px;height:220px}
+.payment-preview small{color:#6f7b94;font-size:12px;line-height:1.45}
+.payment-preview-empty{display:grid;place-items:center;width:220px;height:220px;padding:16px;border:2px dashed #dbe1ec;border-radius:12px;color:#8a93a8;font-size:13px}
+@media (max-width:860px){.payment-layout{grid-template-columns:1fr}}

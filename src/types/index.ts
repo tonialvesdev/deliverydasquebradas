@@ -212,8 +212,12 @@ export interface StorefrontSettings {
   cashbackValidityDays?: number;
   /** Horário de funcionamento: fora dele o cardápio digital fecha sozinho. */
   openingHours?: OpeningHours;
+  /** Pix no cardápio: o cliente recebe o copia e cola com o valor do pedido. */
+  pix?: StorePix;
   updatedAt: string;
 }
+
+export interface StorePix { enabled: boolean; key: string; keyType: import('../utils/pix').PixKeyType; receiverName: string; city: string; }
 
 /** Turno de funcionamento ("18:00" às "02:00" passa da meia-noite). */
 export interface OpeningShift { start: string; end: string; }
@@ -315,6 +319,11 @@ export interface StorefrontOrder {
   cancelledAt?: string;
   /** Se o cliente foi avisado pelo WhatsApp automático. */
   cancelNotifiedAt?: string;
+  /** Pix: o cliente avisou que pagou / a loja confirmou o recebimento. */
+  pixClaimedAt?: string;
+  paidAt?: string;
+  /** Pedido feito com o Pix online da loja ativo (o cliente recebe o QR Code). */
+  pixOnline?: boolean;
   createdAt: string;
   updatedAt: string;
 }

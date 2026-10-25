@@ -23,3 +23,13 @@
 .storefront-hours ul{display:grid;gap:4px;max-width:320px;margin:8px 0 0;padding:10px 12px;border:1px solid #dfe5f0;border-radius:10px;background:#fbfcff;list-style:none}
 .storefront-hours li{display:flex;justify-content:space-between;gap:12px}
 
+.storefront-pix{display:grid;justify-items:center;gap:10px;margin:18px 0;padding:18px;border:2px solid #9ad8bc;border-radius:16px;background:#f3fbf7;text-align:center}
+.storefront-pix h2{margin:0;font-size:20px}
+.storefront-pix p{margin:0;color:#3d5a4c}
+.storefront-pix img{width:220px;height:220px;border-radius:12px;background:#fff;padding:6px}
+.storefront-pix label{display:grid;gap:4px;width:100%;text-align:left;font-size:12px;font-weight:800;color:#3d5a4c}
+.storefront-pix textarea{width:100%;padding:8px 10px;border:1px solid #cfe5d9;border-radius:10px;background:#fff;font:12px/1.4 ui-monospace,monospace;resize:none}
+.storefront-pix-copy,.storefront-pix-done{width:100%;min-height:46px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.storefront-pix-copy{background:#1f8a4c;color:#fff}
+.storefront-pix-done{border:1px solid #9ad8bc;background:#fff;color:#1f6b3f}
+.storefront-pix-claimed,.storefront-pix-paid{padding:10px 12px;border-radius:10px;background:#e3f6ec;color:#1f6b3f!important;font-weight:700}

@@ -16,6 +16,7 @@ import { RecoveryPanel } from './vendas/RecoveryPanel';
 import { CashbackPanel } from './vendas/CashbackPanel';
 import { HoursPanel } from './configuracoes/HoursPanel';
 import { TeamPanel } from './configuracoes/TeamPanel';
+import { PaymentPanel } from './configuracoes/PaymentPanel';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { CouriersPanel } from './entregadores/CouriersPanel';
 import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
@@ -272,7 +273,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -296,12 +297,6 @@ const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; de
     description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
     planned: ['Financeiro: entradas, saídas e fechamento de caixa', 'Estoque com baixa automática pelos pedidos', 'Compras e fornecedores'],
     meanwhile: 'faturamento, ticket médio e recompra estão na Visão geral e no Diagnóstico.'
-  },
-  payment: {
-    eyebrow: 'Recebimentos', title: 'Pagamento online', accent: '#218154',
-    description: 'Cobrança no próprio cardápio digital, antes de o pedido sair.',
-    planned: ['Pix com QR Code e confirmação automática do pagamento', 'Cartão de crédito online', 'Relatório dos valores recebidos'],
-    meanwhile: 'o cliente escolhe Pix, cartão na entrega ou dinheiro, e paga na entrega ou no balcão.'
   },
   'salon-settings': {
     eyebrow: 'Atendimento presencial', title: 'Configurações do salão', accent: '#d46b1d',
@@ -368,6 +363,7 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'cashback') return <CashbackPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'hours') return <HoursPanel onBack={onBack} />;
   if (module === 'team') return <TeamPanel onBack={onBack} />;
+  if (module === 'payment') return <PaymentPanel onBack={onBack} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;
