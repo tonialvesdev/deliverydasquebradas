@@ -115,7 +115,7 @@ export const planIncludes = (plan: SoftwarePlanId, from: SoftwarePlanId) => SOFT
 
 export const formatPlanPrice = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-type PlanSituation = Pick<AccessSummary, 'plan' | 'planStatus' | 'trialEndsAt' | 'planEndsAt' | 'enforced' | 'currentPlans'>;
+type PlanSituation = Pick<AccessSummary, 'plan' | 'planStatus' | 'trialEndsAt' | 'planEndsAt' | 'enforced' | 'currentPlans'> & Partial<Pick<AccessSummary, 'renewalCancelled' | 'planAutomatic'>>;
 
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 export const daysLeft = (iso: string, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(iso) - now) / 86_400_000));
@@ -123,12 +123,15 @@ export const daysLeft = (iso: string, now = Date.now()) => Math.max(0, Math.ceil
 /** Plano da conta em palavras, para o painel, a conta e a tela de planos. */
 export function describePlan(access: PlanSituation, now = Date.now()) {
   const traffic = access.currentPlans.includes('traffic_management') ? ' + Tráfego pago' : '';
-  if (!access.enforced) return { title: `Todos os recursos liberados${traffic}`, detail: 'Esta instalação não cobra planos. Os agentes de IA avançados dependem do plano CRM AI.', tone: 'ok' as const };
+  if (!access.enforced && !access.planAutomatic) return { title: `Todos os recursos liberados${traffic}`, detail: 'Esta instalação não cobra planos. Os agentes de IA avançados dependem do plano CRM AI.', tone: 'ok' as const };
   if (access.planStatus === 'trial' && access.plan && access.trialEndsAt) {
     const left = daysLeft(access.trialEndsAt, now);
     return { title: `Teste grátis do plano ${PLAN_NAMES[access.plan]}${traffic}`, detail: `${left === 0 ? 'Termina hoje' : left === 1 ? 'Falta 1 dia' : `Faltam ${left} dias`} (até ${shortDay(access.trialEndsAt)}). Escolha um plano para continuar sem interrupção.`, tone: left <= 3 ? 'warn' as const : 'ok' as const };
   }
-  if (access.plan) return { title: `Plano ${PLAN_NAMES[access.plan]}${traffic}`, detail: access.planEndsAt ? `Pago até ${shortDay(access.planEndsAt)}.` : 'Ativo.', tone: 'ok' as const };
+  if (access.plan) {
+    const detail = access.renewalCancelled && access.planEndsAt ? `Renovação cancelada: vale até ${shortDay(access.planEndsAt)}.` : access.planEndsAt ? `${access.planAutomatic ? 'Renova sozinho; pago' : 'Pago'} até ${shortDay(access.planEndsAt)}.` : 'Ativo.';
+    return { title: `Plano ${PLAN_NAMES[access.plan]}${traffic}`, detail, tone: access.renewalCancelled ? 'warn' as const : 'ok' as const };
+  }
   const detail = access.planStatus === 'past_due' ? 'Pagamento em atraso.' : access.planStatus === 'expired' ? 'O plano venceu.' : access.planStatus === 'cancelled' ? 'O plano foi cancelado.' : 'O teste grátis terminou.';
   return { title: `Sem plano ativo${traffic}`, detail: `${detail} Os pedidos novos estão pausados; seus dados continuam guardados.`, tone: 'danger' as const };
 }

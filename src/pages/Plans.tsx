@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
 import { api } from '../services/api/client';
 import type { AccessSummary, SubscriptionPlanId } from '../types';
-import { describePlan, FEATURE_TABLE, formatPlanPrice, PLAN_CATALOG, PLAN_NAMES, planIncludes, SOFTWARE_PLANS, TRAFFIC_PLAN, TRIAL_DAYS } from '../config/planos';
+import { describePlan, FEATURE_TABLE, formatPlanPrice, PLAN_CATALOG, PLAN_NAMES, planIncludes, SOFTWARE_PLANS, TRAFFIC_PLAN, TRIAL_DAYS, type SoftwarePlanId } from '../config/planos';
 
 const FAQ: [string, string][] = [
   ['Como funciona o pagamento?', 'Escolha o plano e toque em "Quero este plano". Nossa equipe fala com você para combinar o pagamento (Pix ou boleto) e ativa o plano assim que o pagamento for confirmado.'],
@@ -16,8 +16,16 @@ export function Plans() {
   const [access, setAccess] = useState<AccessSummary | null>(null);
   const [notice, setNotice] = useState('');
   const [sending, setSending] = useState<SubscriptionPlanId | null>(null);
+  /** Cobrança automática (Asaas) configurada no servidor. */
+  const [automatic, setAutomatic] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<SoftwarePlanId | null>(null);
+  const [taxDocument, setTaxDocument] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
+  const [paymentUrl, setPaymentUrl] = useState('');
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
-  useEffect(() => { api.access().then(({ access: summary }) => setAccess(summary)).catch(() => setNotice('Não foi possível carregar seu plano agora.')); }, []);
+  const loadAccess = () => api.access().then(({ access: summary }) => setAccess(summary)).catch(() => setNotice('Não foi possível carregar seu plano agora.'));
+  useEffect(() => { void loadAccess(); api.billingStatus().then(({ automatic: on }) => setAutomatic(on)).catch(() => undefined); }, []);
 
   const requestPlan = async (planId: SubscriptionPlanId) => {
     setSending(planId); setNotice('');
@@ -25,6 +33,29 @@ export function Plans() {
     finally { setSending(null); }
   };
 
+  const startCheckout = async () => {
+    if (!checkoutPlan) return;
+    setSending(checkoutPlan); setCheckoutError('');
+    try {
+      const { invoiceUrl } = await api.startCheckout(checkoutPlan, taxDocument);
+      setPaymentUrl(invoiceUrl);
+      window.open(invoiceUrl, '_blank', 'noopener');
+      void loadAccess();
+    } catch (error) { setCheckoutError(error instanceof Error ? error.message : 'Não foi possível abrir o pagamento.'); }
+    finally { setSending(null); }
+  };
+
+  const cancelRenewal = async () => {
+    setConfirmCancel(false); setNotice('');
+    try {
+      const { endsAt } = await api.cancelRenewal();
+      setNotice(endsAt ? `Renovação cancelada. O plano continua valendo até ${new Date(endsAt).toLocaleDateString('pt-BR')}.` : 'Renovação cancelada.');
+      void loadAccess();
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Não foi possível cancelar.'); }
+  };
+
+  const canBuy = access ? access.permissions.includes('team') : false;
+  const choose = (planId: SoftwarePlanId) => { if (automatic) { setCheckoutPlan(planId); setPaymentUrl(''); setCheckoutError(''); } else void requestPlan(planId); };
   const situation = access ? describePlan(access) : null;
   const paidPlan = access?.planStatus === 'active' ? access.plan : null;
   const trafficActive = access?.trafficStatus === 'active';
@@ -39,7 +70,13 @@ export function Plans() {
         <p>Comece pelo essencial e suba quando quiser: cada plano inclui tudo do anterior. Contas novas testam o plano CRM por {TRIAL_DAYS} dias.</p>
       </section>
 
-      {situation && <div className={`pricing-current is-${situation.tone}`}><div><small>Seu plano</small><strong>{situation.title}</strong><span>{situation.detail}</span></div></div>}
+      {situation && <div className={`pricing-current is-${situation.tone}`}><div><small>Seu plano</small><strong>{situation.title}</strong><span>{situation.detail}</span></div>
+        {access?.planAutomatic && !access.renewalCancelled && canBuy && (confirmCancel
+          ? <div className="pricing-cancel"><span>Cancelar a renovação? O plano vale até o fim do período pago.</span><button type="button" onClick={() => setConfirmCancel(false)}>Não</button><button type="button" className="is-danger" onClick={() => void cancelRenewal()}>Cancelar renovação</button></div>
+          : <button type="button" className="pricing-cancel-link" onClick={() => setConfirmCancel(true)}>Cancelar renovação</button>)}
+      </div>}
+      {access?.pendingPlan && <p className="pricing-notice">Aguardando o pagamento do plano {PLAN_NAMES[access.pendingPlan]}. Assim que for confirmado, o plano é ativado sozinho.</p>}
+      {access && !canBuy && <p className="pricing-notice">Só o dono do estabelecimento contrata ou troca de plano.</p>}
       {notice && <p className="pricing-notice" role="status">{notice}</p>}
 
       <div className="pricing-grid">
@@ -52,7 +89,7 @@ export function Plans() {
               <p className="pricing-tagline">{plan.tagline}</p>
               <strong className="pricing-price">{formatPlanPrice(plan.price)}<small>/mês</small></strong>
               <ul>{plan.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-              <button type="button" className={plan.recommended ? 'is-primary' : ''} disabled={current || sending === plan.id} onClick={() => void requestPlan(plan.id)}>
+              <button type="button" className={plan.recommended ? 'is-primary' : ''} disabled={current || sending === plan.id || !canBuy} onClick={() => choose(plan.id)}>
                 {current ? 'Seu plano atual' : sending === plan.id ? 'Enviando…' : 'Quero este plano'}
               </button>
             </article>
@@ -91,7 +128,7 @@ export function Plans() {
         <aside>
           <strong className="pricing-price">{formatPlanPrice(TRAFFIC_PLAN.price)}<small>/mês</small></strong>
           <small>+ verba dos anúncios</small>
-          <button type="button" className="is-primary" disabled={trafficActive || sending === 'traffic_management'} onClick={() => void requestPlan('traffic_management')}>
+          <button type="button" className="is-primary" disabled={trafficActive || sending === 'traffic_management' || !canBuy} onClick={() => void requestPlan('traffic_management')}>
             {trafficActive ? 'Serviço ativo' : sending === 'traffic_management' ? 'Enviando…' : 'Quero falar com a equipe'}
           </button>
         </aside>
@@ -114,6 +151,24 @@ export function Plans() {
         <h2>Perguntas frequentes</h2>
         {FAQ.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
+      {checkoutPlan && (
+        <div className="pricing-checkout-backdrop" role="presentation" onMouseDown={() => setCheckoutPlan(null)}>
+          <form className="pricing-checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-title" onMouseDown={(event) => event.stopPropagation()} onSubmit={(event) => { event.preventDefault(); void startCheckout(); }}>
+            <small>Assinatura mensal</small>
+            <h2 id="checkout-title">Plano {PLAN_NAMES[checkoutPlan]} · {formatPlanPrice(PLAN_CATALOG.find((plan) => plan.id === checkoutPlan)!.price)}/mês</h2>
+            {paymentUrl ? <>
+              <p>Abrimos a página de pagamento (Pix, boleto ou cartão). Assim que o pagamento for confirmado, o plano é ativado sozinho e renova todo mês.</p>
+              <a className="pricing-checkout-link" href={paymentUrl} target="_blank" rel="noreferrer">Abrir a página de pagamento de novo</a>
+              <button type="button" onClick={() => setCheckoutPlan(null)}>Fechar</button>
+            </> : <>
+              <p>Para emitir a cobrança, informe o CPF ou o CNPJ de quem vai pagar. Você escolhe Pix, boleto ou cartão na página de pagamento.</p>
+              <label><span>CPF ou CNPJ</span><input value={taxDocument} onChange={(event) => { setTaxDocument(event.target.value); setCheckoutError(''); }} inputMode="numeric" autoFocus required placeholder="000.000.000-00" /></label>
+              {checkoutError && <p className="pricing-checkout-error" role="alert">{checkoutError}</p>}
+              <div className="pricing-checkout-actions"><button type="button" onClick={() => setCheckoutPlan(null)}>Voltar</button><button type="submit" className="is-primary" disabled={sending === checkoutPlan}>{sending === checkoutPlan ? 'Abrindo…' : 'Ir para o pagamento'}</button></div>
+            </>}
+          </form>
+        </div>
+      )}
     </main>
   );
 }

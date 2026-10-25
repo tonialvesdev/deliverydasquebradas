@@ -16,7 +16,10 @@ export interface Subscription {
   startedAt?: string;
   currentPeriodEndsAt?: string;
   cancelledAt?: string;
+  /** Id da assinatura no gateway (Asaas), quando a cobrança é automática. */
   externalReference?: string;
+  /** O cliente cancelou a renovação: o plano vale até o fim do período pago. */
+  renewalCancelled?: boolean;
   limits?: Partial<Record<AgentId, number>>;
   createdAt: string;
   updatedAt: string;
@@ -41,6 +44,11 @@ export interface AccessSummary {
   trialEndsAt?: string;
   /** Data até quando o plano atual está pago. */
   planEndsAt?: string;
+  /** Plano pago pela cobrança automática (Asaas) e se a renovação foi cancelada. */
+  planAutomatic?: boolean;
+  renewalCancelled?: boolean;
+  /** Plano escolhido aguardando a confirmação do pagamento. */
+  pendingPlan?: 'essential' | 'crm' | 'crm_ai';
   /** Recursos liberados para esta conta. */
   features: ('operations' | 'crm' | 'ai')[];
   /** false quando esta instalação não cobra planos (tudo liberado, como no app local). */

@@ -22,6 +22,7 @@ Preencha o `.env`. Obrigatório para vender:
 | `PUBLIC_APP_URL` e `VITE_PUBLIC_APP_URL` | o endereço do sistema, ex.: `https://app.seudominio.com.br` |
 | `TRUST_PROXY` | `1` se houver Nginx, Cloudflare ou o proxy do provedor na frente |
 | `ADMIN_EMAILS` | o seu e-mail (cadastre-se no sistema com ele) |
+| `ASAAS_API_KEY`, `ASAAS_AMBIENTE`, `ASAAS_WEBHOOK_TOKEN` | opcional: cobrança automática dos planos pelo Asaas (veja o passo 7) |
 | `COBRAR_PLANOS` | `1` para cobrar os planos: contas novas testam o CRM por 14 dias e, sem plano ativo, param de receber pedidos novos |
 | `VITE_EMPRESA_*` e `VITE_SUPORTE_*` | razão social, CNPJ, cidade e contatos do suporte |
 
@@ -60,6 +61,12 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    ou CRM AI) e ative até a data paga. Os pedidos de contratação feitos na tela de
    planos aparecem no cartão do cliente. Preços e o que cada plano inclui ficam em
    `src/config/planos.ts`.
+7. Cobrança automática (opcional): crie a conta no Asaas, teste primeiro com
+   `ASAAS_AMBIENTE=sandbox` e a chave do ambiente de testes. No Asaas, cadastre o webhook
+   com a URL `https://SEU_DOMINIO/api/billing/asaas/webhook`, o token igual a
+   `ASAAS_WEBHOOK_TOKEN` e os eventos de cobrança e de assinatura. Faça uma assinatura de
+   teste pela tela de planos, pague no sandbox e confira se o plano ativa sozinho. Só então
+   troque para `ASAAS_AMBIENTE=producao` com a chave de produção. Use junto com `COBRAR_PLANOS=1`.
 
 ## 5. Atualizar
 

@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router20(req, res, next) {
-        router20.handle(req, res, next);
+      function router21(req, res, next) {
+        router21.handle(req, res, next);
       }
-      setPrototypeOf(router20, proto);
-      router20.params = {};
-      router20._params = [];
-      router20.caseSensitive = opts.caseSensitive;
-      router20.mergeParams = opts.mergeParams;
-      router20.strict = opts.strict;
-      router20.stack = [];
-      return router20;
+      setPrototypeOf(router21, proto);
+      router21.params = {};
+      router21._params = [];
+      router21.caseSensitive = opts.caseSensitive;
+      router21.mergeParams = opts.mergeParams;
+      router21.strict = opts.strict;
+      router21.stack = [];
+      return router21;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router20 = require_router();
+    var Router21 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router20({
+        this._router = new Router21({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,17 +22047,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router20 = this._router;
+      var router21 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router20) {
+      if (!router21) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router20.handle(req, res, done);
+      router21.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router20 = this._router;
+      var router21 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router20.use(path6, fn2);
+          return router21.use(path6, fn2);
         }
         debug(".use app under %s", path6);
         fn2.mountpath = path6;
         fn2.parent = this;
-        router20.use(path6, function mounted_app(req, res, next) {
+        router21.use(path6, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router20 = require_router();
+    var Router21 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router20;
+    exports2.Router = Router21;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,7 +24255,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express20 = __toESM(require_express2(), 1);
+var import_express21 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs6 = require("node:fs");
@@ -25376,6 +25376,9 @@ async function getAccessSummary(user) {
     planStatus: software.status,
     trialEndsAt: software.trialEndsAt,
     planEndsAt: software.subscription?.currentPeriodEndsAt,
+    planAutomatic: Boolean(software.subscription?.externalReference) || void 0,
+    renewalCancelled: software.subscription?.renewalCancelled || void 0,
+    pendingPlan: subscriptions.filter((item) => item.status === "pending" && SOFTWARE_PLANS.includes(item.planId)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.planId,
     features: enforced ? software.plan ? PLAN_FEATURES[software.plan] : [] : aiActive ? PLAN_FEATURES.crm_ai : PLAN_FEATURES.crm,
     enforced,
     trafficStatus: effectiveStatus(trafficSubscription),
@@ -28389,6 +28392,178 @@ router19.delete("/:id", wrap(async (req, res) => {
 }));
 var team_default = router19;
 
+// server/routes/billing.ts
+var import_express20 = __toESM(require_express2(), 1);
+
+// server/services/billing.ts
+var import_node_crypto19 = require("node:crypto");
+var billingEnabled = () => Boolean(process.env.ASAAS_API_KEY?.trim());
+var apiUrl = () => process.env.ASAAS_API_URL?.trim() || (process.env.ASAAS_AMBIENTE?.trim().toLowerCase() === "producao" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3");
+var GRACE_DAYS = 3;
+var DAY6 = 864e5;
+var BillingError = class extends Error {
+};
+async function asaas(path6, init = {}) {
+  const response = await fetch(`${apiUrl()}${path6}`, {
+    method: init.method ?? "GET",
+    headers: { "content-type": "application/json", access_token: process.env.ASAAS_API_KEY.trim(), "User-Agent": "MaisPedidoAI" },
+    body: init.body === void 0 ? void 0 : JSON.stringify(init.body)
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new BillingError(data?.errors?.[0]?.description || `O Asaas recusou a opera\xE7\xE3o (${response.status}).`);
+  return data;
+}
+var onlyDigits = (value) => value.replace(/\D/g, "");
+function validCpf(cpf) {
+  if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
+  for (const size of [9, 10]) {
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += Number(cpf[i]) * (size + 1 - i);
+    const digit = sum * 10 % 11 % 10;
+    if (digit !== Number(cpf[size])) return false;
+  }
+  return true;
+}
+function validCnpj(cnpj) {
+  if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
+  const calc = (size) => {
+    const weights = size === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const sum = weights.reduce((total, weight, i) => total + Number(cnpj[i]) * weight, 0);
+    const rest = sum % 11;
+    return rest < 2 ? 0 : 11 - rest;
+  };
+  return calc(12) === Number(cnpj[12]) && calc(13) === Number(cnpj[13]);
+}
+function cleanDocument(value) {
+  const digits3 = onlyDigits(typeof value === "string" ? value : "");
+  return validCpf(digits3) || validCnpj(digits3) ? digits3 : "";
+}
+var addMonth = (iso) => {
+  const date = /* @__PURE__ */ new Date(`${iso}T12:00:00Z`);
+  const day = date.getUTCDate();
+  date.setUTCMonth(date.getUTCMonth() + 1);
+  if (date.getUTCDate() !== day) date.setUTCDate(0);
+  return date;
+};
+function applyPaymentEvent(subscription, event, payment, now2 = /* @__PURE__ */ new Date()) {
+  const at = now2.toISOString();
+  if ((event === "PAYMENT_CONFIRMED" || event === "PAYMENT_RECEIVED") && payment?.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(payment.dueDate)) {
+    const paidUntil = new Date(addMonth(payment.dueDate).getTime() + GRACE_DAYS * DAY6);
+    const current = subscription.currentPeriodEndsAt ? Date.parse(subscription.currentPeriodEndsAt) : 0;
+    const endsAt = new Date(Math.max(current, paidUntil.getTime())).toISOString();
+    return { ...subscription, status: "active", startedAt: subscription.startedAt ?? at, currentPeriodEndsAt: endsAt, updatedAt: at };
+  }
+  if (event === "PAYMENT_OVERDUE" && subscription.status !== "cancelled") return { ...subscription, status: "past_due", updatedAt: at };
+  if (event === "SUBSCRIPTION_DELETED" || event === "SUBSCRIPTION_INACTIVATED") return { ...subscription, status: "cancelled", cancelledAt: at, updatedAt: at };
+  return null;
+}
+function validWebhookToken(received) {
+  const expected = process.env.ASAAS_WEBHOOK_TOKEN?.trim();
+  if (!expected || !received) return false;
+  const a = Buffer.from(received), b = Buffer.from(expected);
+  return a.length === b.length && (0, import_node_crypto19.timingSafeEqual)(a, b);
+}
+var today = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+async function startCheckout(user, planId, document2) {
+  const plan = PLAN_CATALOG.find((item) => item.id === planId);
+  if (!plan) throw new BillingError("Plano inv\xE1lido.");
+  const [saved] = await readCollectionBy("billing-customers", "userId", user.id);
+  let customerId = saved?.asaasCustomerId;
+  if (!customerId || saved.document !== document2) {
+    const customer = await asaas("/customers", { method: "POST", body: { name: user.name, email: user.email, cpfCnpj: document2, externalReference: user.id } });
+    customerId = customer.id;
+    await mutateCollection("billing-customers", (items) => ({
+      items: [...items.filter((item) => item.userId !== user.id), { id: user.id, userId: user.id, asaasCustomerId: customer.id, document: document2, createdAt: (/* @__PURE__ */ new Date()).toISOString() }],
+      result: void 0
+    }));
+  }
+  const created = await asaas("/subscriptions", {
+    method: "POST",
+    body: { customer: customerId, billingType: "UNDEFINED", value: plan.price, nextDueDate: today(), cycle: "MONTHLY", description: `MaisPedido AI \xB7 plano ${plan.name}`, externalReference: `${user.id}:${planId}` }
+  });
+  const payments = await asaas(`/subscriptions/${created.id}/payments`);
+  const invoiceUrl = payments.data?.[0]?.invoiceUrl;
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  await mutateCollection("subscriptions", (items) => ({
+    items: [...items.filter((item) => !(item.userId === user.id && item.planId === planId && item.status === "pending")), { id: (0, import_node_crypto19.randomUUID)(), userId: user.id, planId, status: "pending", externalReference: created.id, createdAt: now2, updatedAt: now2 }],
+    result: void 0
+  }));
+  if (!invoiceUrl) throw new BillingError("A assinatura foi criada, mas o Asaas n\xE3o devolveu o link de pagamento. Confira no painel do Asaas.");
+  return { invoiceUrl, asaasSubscriptionId: created.id };
+}
+async function handleWebhook(body) {
+  const event = String(body?.event ?? "");
+  const externalId = body?.payment?.subscription ?? body?.subscription?.id;
+  if (!event || !externalId) return { handled: false };
+  let activated = null;
+  const replaced = [];
+  await mutateCollection("subscriptions", (items) => {
+    const index = items.findIndex((item) => item.externalReference === externalId);
+    if (index < 0) return null;
+    const updated = applyPaymentEvent(items[index], event, body.payment);
+    if (!updated) return null;
+    let next = [...items];
+    next[index] = updated;
+    if (updated.status === "active" && items[index].status !== "active" && SOFTWARE_PLANS.includes(updated.planId)) {
+      activated = updated;
+      next = next.map((item) => {
+        if (item.id === updated.id || item.userId !== updated.userId || item.status !== "active" || !SOFTWARE_PLANS.includes(item.planId)) return item;
+        if (item.externalReference) replaced.push(item.externalReference);
+        return { ...item, status: "cancelled", cancelledAt: updated.updatedAt, updatedAt: updated.updatedAt };
+      });
+    }
+    return { items: next, result: void 0 };
+  });
+  for (const id of replaced) await asaas(`/subscriptions/${id}`, { method: "DELETE" }).catch(() => void 0);
+  return { handled: true, activated: Boolean(activated) };
+}
+async function cancelRenewal(user) {
+  const subscriptions = await readCollectionBy("subscriptions", "userId", user.id);
+  const active = subscriptions.find((item) => item.status === "active" && item.externalReference && SOFTWARE_PLANS.includes(item.planId));
+  if (!active?.externalReference) throw new BillingError("N\xE3o h\xE1 assinatura autom\xE1tica ativa para cancelar.");
+  await asaas(`/subscriptions/${active.externalReference}`, { method: "DELETE" });
+  const at = (/* @__PURE__ */ new Date()).toISOString();
+  await mutateCollection("subscriptions", (items) => ({ items: items.map((item) => item.id === active.id ? { ...item, cancelledAt: at, renewalCancelled: true, updatedAt: at } : item), result: void 0 }));
+  return { endsAt: active.currentPeriodEndsAt };
+}
+var isSoftwarePlan = (planId) => SOFTWARE_PLANS.includes(planId);
+
+// server/routes/billing.ts
+var router20 = (0, import_express20.Router)();
+router20.post("/asaas/webhook", wrap(async (req, res) => {
+  if (!validWebhookToken(req.header("asaas-access-token"))) return res.status(401).json({ message: "Token inv\xE1lido." });
+  const result = await handleWebhook(req.body ?? {});
+  res.json({ received: true, ...result });
+}));
+router20.get("/status", requireAuth, (_req, res) => res.json({ automatic: billingEnabled() }));
+router20.post("/checkout", requireAuth, requirePermission("team"), wrap(async (req, res) => {
+  if (!billingEnabled()) return res.status(409).json({ message: 'A cobran\xE7a autom\xE1tica n\xE3o est\xE1 configurada. Use "Quero este plano" para falar com a equipe.' });
+  const planId = req.body?.planId;
+  if (!isSoftwarePlan(planId)) return res.status(400).json({ message: "Escolha um dos planos do sistema." });
+  const document2 = cleanDocument(req.body?.document);
+  if (!document2) return res.status(400).json({ message: "Informe um CPF ou CNPJ v\xE1lido. Ele \xE9 exigido para emitir a cobran\xE7a." });
+  const [user] = await readCollectionBy("users", "id", req.userId);
+  if (!user) return res.status(401).json({ message: "Sess\xE3o inv\xE1lida." });
+  try {
+    res.status(201).json(await startCheckout(user, planId, document2));
+  } catch (error) {
+    if (error instanceof BillingError) return res.status(502).json({ message: error.message });
+    throw error;
+  }
+}));
+router20.post("/cancel", requireAuth, requirePermission("team"), wrap(async (req, res) => {
+  if (!billingEnabled()) return res.status(409).json({ message: "A cobran\xE7a autom\xE1tica n\xE3o est\xE1 configurada." });
+  const [user] = await readCollectionBy("users", "id", req.userId);
+  if (!user) return res.status(401).json({ message: "Sess\xE3o inv\xE1lida." });
+  try {
+    res.json(await cancelRenewal(user));
+  } catch (error) {
+    if (error instanceof BillingError) return res.status(409).json({ message: error.message });
+    throw error;
+  }
+}));
+var billing_default = router20;
+
 // server/app.ts
 var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
@@ -28407,7 +28582,7 @@ async function initializeApplication() {
   dailyBackupTimer.unref();
 }
 function createApp() {
-  const app = (0, import_express20.default)();
+  const app = (0, import_express21.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
@@ -28422,8 +28597,8 @@ function createApp() {
   });
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express20.default.json({ limit: "25mb" }));
-  app.use(import_express20.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express21.default.json({ limit: "25mb" }));
+  app.use(import_express21.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -28441,10 +28616,11 @@ function createApp() {
   app.use("/api/crm", crm_default);
   app.use("/api/retention", retention_default);
   app.use("/api/team", team_default);
+  app.use("/api/billing", billing_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
-    app.use(import_express20.default.static(webDirectory, { index: false, maxAge: "1d" }));
+    app.use(import_express21.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);

@@ -93,3 +93,21 @@
   .pricing-compare th,.pricing-compare td{padding:10px 8px}
   .pricing-compare thead th:not(:first-child),.pricing-check{width:58px;font-size:12px}
 }
+.pricing-current{justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.pricing-cancel-link{border:0;background:none;color:#8a2c31;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pricing-cancel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.pricing-cancel button{padding:7px 12px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.pricing-cancel button.is-danger{border-color:#d9363e;background:#d9363e;color:#fff}
+.pricing-checkout-backdrop{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:16px;background:rgba(18,27,52,.55);backdrop-filter:blur(6px)}
+.pricing-checkout{display:grid;gap:12px;width:min(460px,100%);padding:24px;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(18,31,62,.3)}
+.pricing-checkout small{color:#6f7b94;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.pricing-checkout h2{margin:0;font-family:var(--display);font-size:22px}
+.pricing-checkout p{margin:0;color:#4d5a74;line-height:1.55}
+.pricing-checkout label{display:grid;gap:6px;font-weight:800;font-size:13px}
+.pricing-checkout input{height:44px;padding:0 12px;border:1px solid #d7dfeb;border-radius:11px;font:inherit;font-size:16px}
+.pricing-checkout-error{color:#b8252c!important;font-weight:700}
+.pricing-checkout-actions{display:flex;justify-content:flex-end;gap:10px}
+.pricing-checkout button{min-height:42px;padding:0 16px;border:1px solid #cdd6e8;border-radius:11px;background:#fff;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.pricing-checkout button.is-primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.pricing-checkout-link{color:#245fcf;font-weight:800}
+.pricing>.pricing-checkout-backdrop{width:auto;margin:0}
