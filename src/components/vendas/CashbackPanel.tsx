@@ -10,7 +10,7 @@ const decimal = (value: number) => value ? String(value).replace('.', ',') : '';
 const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
 /** Programa de fidelidade: parte dos produtos volta como crédito para o próximo pedido. */
-export function CashbackPanel({ onBack }: { onBack: () => void }) {
+export function CashbackPanel({ onBack, canEdit = true }: { onBack: () => void; canEdit?: boolean }) {
   const [overview, setOverview] = useState<CashbackOverview | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -65,6 +65,7 @@ export function CashbackPanel({ onBack }: { onBack: () => void }) {
       {error && !draft && <p className="store-tool-error" role="alert">{error}</p>}
       {draft && (
         <form className="store-tool-form" onSubmit={save}>
+          <fieldset className="cashback-rules" disabled={!canEdit}>
           <h2>Regras</h2>
           <div className="store-tool-checks"><label><input type="checkbox" checked={draft.enabled} onChange={(event) => update({ enabled: event.target.checked })} /> Ativar cashback no cardápio digital</label></div>
           <div className="store-tool-grid">
@@ -75,7 +76,9 @@ export function CashbackPanel({ onBack }: { onBack: () => void }) {
           <p className="store-tool-hint">Exemplo: num pedido de {money(100)} em produtos, o cliente ganha {money(example)}. A taxa de entrega não gera cashback, e o valor pago com cupom ou com cashback também não. O cliente pode usar o saldo inteiro no próximo pedido, até o valor dos produtos.</p>
           {error && <p className="store-tool-error" role="alert">{error}</p>}
           {message && <p className="store-tool-message" role="status">{message}</p>}
-          <div className="store-tool-actions"><button type="submit" className="store-tool-primary" disabled={saving}>{saving ? 'Salvando…' : 'Salvar regras'}</button></div>
+          </fieldset>
+          {!canEdit && <p className="store-tool-hint">Só o dono ou o gerente mudam as regras do cashback.</p>}
+          {canEdit && <div className="store-tool-actions"><button type="submit" className="store-tool-primary" disabled={saving}>{saving ? 'Salvando…' : 'Salvar regras'}</button></div>}
         </form>
       )}
 

@@ -6,6 +6,7 @@ import { publishLiveEvent } from '../services/liveEvents';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { completeEmbeddedSignup, getEmbeddedSignupConfig, getWhatsAppStatus, sendWhatsAppText } from '../services/whatsapp';
 import { wrap } from '../utils/asyncHandler';
+import { requirePermission } from '../services/team';
 
 const router = Router();
 const digits = (value: unknown) => typeof value === 'string' ? value.replace(/\D/g, '') : '';
@@ -20,7 +21,7 @@ router.get('/status', requireAuth, wrap(async (req: AuthenticatedRequest, res) =
 
 router.get('/embedded-signup/config', requireAuth, (_req, res) => res.json(getEmbeddedSignupConfig()));
 
-router.post('/embedded-signup/complete', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/embedded-signup/complete', requireAuth, requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
   const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
   const phoneNumberId = digits(req.body?.phoneNumberId);
@@ -35,13 +36,13 @@ router.post('/embedded-signup/complete', requireAuth, wrap(async (req: Authentic
   }
 }));
 
-router.get('/messages', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/messages', requireAuth, requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
   const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', businessId);
   res.json(messages.slice(-100));
 }));
 
-router.post('/messages', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/messages', requireAuth, requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
   const to = digits(req.body?.to);
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   const businessId = await businessIdFor(req);

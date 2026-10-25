@@ -6,7 +6,7 @@ export type SubscriptionPlanId = 'essential' | 'crm' | 'crm_ai' | 'traffic_manag
 export type SubscriptionStatus = 'pending' | 'active' | 'past_due' | 'cancelled' | 'expired';
 export type AgentId = 'delivery_diagnostic' | 'leo' | 'bia' | 'nina' | 'max' | 'lia' | 'dante' | 'bruno';
 
-export interface User { id: string; name: string; email: string; password?: string; businessId: string; createdAt: string; role?: UserRole; avatarUrl?: string; /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string; }
+export interface User { id: string; name: string; email: string; password?: string; businessId: string; createdAt: string; role?: UserRole; avatarUrl?: string; /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string; /** Funcionário do estabelecimento (o dono não tem este campo). */ teamRole?: 'manager' | 'attendant' | 'kitchen'; }
 export interface SessionUser extends User { token: string; }
 export interface Subscription {
   id: string;
@@ -50,6 +50,9 @@ export interface AccessSummary {
   periodStart: string;
   periodEnd: string;
   agents: AgentAccess[];
+  /** Papel na equipe e o que pode fazer (ver src/config/equipe.ts). */
+  teamRole: import('./../config/equipe').TeamRole;
+  permissions: import('./../config/equipe').Permission[];
 }
 export interface Business { id: string; userId: string; name: string; segment: string; city: string; state: string; description: string; averageTicket: number; monthlyRevenue: number; monthlyOrders: number; monthlyAdsInvestment: number; mainSalesChannel: string; secondarySalesChannels: string[]; instagram: string; whatsapp: string; website: string; goal: string; createdAt: string; updatedAt: string; }
 export interface Product { id: string; businessId: string; name: string; category: string; price: number; cost: number; active: boolean; salesVolume: number; createdAt: string; }

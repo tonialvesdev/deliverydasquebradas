@@ -7,14 +7,23 @@ import { validateBusinessUpdate } from '../validation/business';
 import { validateOrdersCsv } from '../validation/orders';
 import { wrap } from '../utils/asyncHandler';
 import { authorizeAgent, consumeAgentUsage } from '../services/access';
+import { teamContext } from '../services/team';
 import { getSalesPeriodSummary } from '../services/salesPeriod';
+import { currentBusiness } from '../services/currentBusiness';
+import { requirePermission } from '../services/team';
 
 const router = Router();
+
+/** Estabelecimento da URL, se for o do usuário logado (dono ou funcionário). */
+async function businessFor(req: AuthenticatedRequest) {
+  const business = await currentBusiness(req.userId!);
+  return business && business.id === req.params.id ? business : undefined;
+}
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 
 router.get(
   '/:id/sales-period',
-  requireAuth,
+  requireAuth, requirePermission('reports'),
   wrap(async (req: AuthenticatedRequest, res) => {
     const from = String(req.query.from || '');
     const to = String(req.query.to || '');
@@ -26,7 +35,7 @@ router.get(
     const days = Math.floor((toTime - fromTime) / 86_400_000) + 1;
     if (days > 366) return res.status(400).json({ message: 'Escolha um período de até 366 dias.' });
 
-    const business = (await readCollection<Business>('businesses')).find((item) => item.id === req.params.id && item.userId === req.userId);
+    const business = (await businessFor(req));
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const orders = await readCollectionBy<Order>('orders', 'businessId', business.id);
     res.json(getSalesPeriodSummary(orders, from, to));
@@ -37,15 +46,17 @@ router.get(
 // indefinido e toda atualização responderia "não encontrado".
 router.put(
   '/:id',
-  requireAuth,
+  requireAuth, requirePermission('settings'),
   wrap(async (req: AuthenticatedRequest, res) => {
     const validation = validateBusinessUpdate(req.body);
     if (!validation.value) return res.status(400).json({ message: validation.message });
 
     // A leitura, a alteração e a gravação acontecem dentro da mesma seção crítica,
     // para que duas atualizações simultâneas não se sobrescrevam.
+    const allowed = await businessFor(req);
+    if (!allowed) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const business = await mutateCollection<Business, Business | null>('businesses', (businesses) => {
-      const index = businesses.findIndex((item) => item.id === req.params.id && item.userId === req.userId);
+      const index = businesses.findIndex((item) => item.id === allowed.id);
       if (index < 0) return null;
       const updated = { ...businesses[index], ...validation.value, updatedAt: new Date().toISOString() } as Business;
       const next = [...businesses];
@@ -61,22 +72,22 @@ router.put(
 
 router.post(
   '/:id/diagnostics',
-  requireAuth,
+  requireAuth, requirePermission('reports'),
   wrap(async (req: AuthenticatedRequest, res) => {
-    const business = (await readCollection<Business>('businesses')).find((item) => item.id === req.params.id && item.userId === req.userId);
+    const business = (await businessFor(req));
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const user = (await readCollection<User>('users')).find((item) => item.id === req.userId);
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
     const access = await authorizeAgent(user, 'delivery_diagnostic');
     if (!access.allowed) return res.status(access.status).json({ message: access.message });
-    await consumeAgentUsage(user.id, 'delivery_diagnostic');
+    await consumeAgentUsage((await teamContext(user)).owner.id, 'delivery_diagnostic');
     res.json(await runDiagnostic(business));
   })
 );
 
 router.post(
-  '/:id/orders/import', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
-    const business = (await readCollection<Business>('businesses')).find((item) => item.id === req.params.id && item.userId === req.userId);
+  '/:id/orders/import', requireAuth, requirePermission('reports'), wrap(async (req: AuthenticatedRequest, res) => {
+    const business = (await businessFor(req));
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const validation = validateOrdersCsv(req.body?.csv, business.id);
     if ('message' in validation) return res.status(400).json(validation);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, WindowChrome } from '../components/ui';
@@ -25,7 +25,7 @@ import { SECTIONS } from './dashboard/agents';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
-import type { ModuleEntry } from './dashboard/moduleCatalog';
+import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
 import { describePlan } from '../config/planos';
 import { EditForm } from './dashboard/EditForm';
 import { money, percentChange } from './dashboard/format';
@@ -101,6 +101,7 @@ export function Dashboard() {
           saveMenuCatalog(data.business.id, products);
           return;
         }
+        if (!data.access.permissions.includes('menu')) return;
 
         const published = await api.saveStorefrontCatalog(loadMenuCatalog(data.business.id));
         if (active) saveMenuCatalog(data.business.id, published);
@@ -129,7 +130,7 @@ export function Dashboard() {
   }, [data]);
 
   useEffect(() => {
-    if (!data || periodFrom || periodTo) return;
+    if (!data || periodFrom || periodTo || !allowedArea(data.access.permissions, 'visao-geral')) return;
     const today = saoPauloDay(new Date());
     const initialTo = data.diagnostic.orders?.to || today;
     const initialFrom = data.diagnostic.orders?.from || `${initialTo.slice(0, 8)}01`;
@@ -206,6 +207,14 @@ export function Dashboard() {
     window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
   };
 
+  const kitchenOpened = useRef(false);
+  useEffect(() => {
+    if (!data || kitchenOpened.current || data.access.teamRole !== 'kitchen') return;
+    kitchenOpened.current = true;
+    setOperationsModule('kds');
+    setHomeView(false);
+  }, [data]);
+
   const goHome = () => {
     setHomeView(true);
     setAccountView(false);
@@ -222,6 +231,7 @@ export function Dashboard() {
   };
 
   const openModuleEntry = (entry: ModuleEntry) => {
+    if (data && !allowedArea(data.access.permissions, entryArea(entry))) return;
     const { action } = entry;
     if (action.kind === 'view') openOperationalView(action.view);
     else if (action.kind === 'module') openOperationsModule(action.module);
@@ -245,6 +255,7 @@ export function Dashboard() {
   };
 
   const goToSection = (id: string) => {
+    if (data && !allowedArea(data.access.permissions, id)) return;
     setAccountView(false);
     setWhatsAppView(false);
     setPdvView(false);
@@ -261,6 +272,7 @@ export function Dashboard() {
   };
 
   const openOperationalView = (view: 'whatsapp' | 'pdv' | 'delivery' | 'printer') => {
+    if (data && !allowedArea(data.access.permissions, view)) return;
     setWhatsAppView(view === 'whatsapp');
     setPdvView(view === 'pdv');
     setDeliveryAreasView(view === 'delivery');
@@ -409,7 +421,7 @@ export function Dashboard() {
       <main className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}>
         <PlanBanner access={access} />
         {accountView ? (
-          <AccountSettings data={data} initials={initials} onBack={goHome} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
+          <AccountSettings data={data} initials={initials} canManage={access.permissions.includes('settings')} canSeePlan={access.permissions.includes('team')} onBack={goHome} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
         ) : whatsappView ? (
           <WhatsAppPanel />
         ) : pdvView ? (
@@ -422,7 +434,7 @@ export function Dashboard() {
           <OperationsModulePanel module={operationsModule} business={business} access={access} onBack={goHome} />
         ) : selectedAgent ? (
           <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={goHome} />
-        ) : homeView ? (
+        ) : homeView || !allowedArea(access.permissions, 'visao-geral') ? (
           <HomeLauncher userId={data.user.id} firstName={data.user.name.split(' ')[0]} businessName={business.name} access={access} onOpen={openModuleEntry} onOpenMenu={() => setNavOpen((current) => !current)} />
         ) : (
         <>

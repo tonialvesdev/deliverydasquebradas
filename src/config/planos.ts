@@ -86,6 +86,8 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Avaliação dos pedidos (satisfação)', from: 'essential' },
       { label: 'Relatórios de vendas e diagnóstico do delivery', from: 'essential' },
       { label: 'Backup automático', from: 'essential' },
+      { label: 'Equipe com usuários e permissões (gerente, atendente, cozinha)', from: 'essential' },
+      { label: 'Horário de funcionamento automático', from: 'essential' },
     ],
   },
   {

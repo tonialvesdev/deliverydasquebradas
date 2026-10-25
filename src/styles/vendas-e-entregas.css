@@ -148,3 +148,25 @@
 .hours-closed{color:#8a93a8;font-size:13px}
 .hours-add{border:0;background:none;color:#16806d;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 @media (max-width:640px){.hours-day{grid-template-columns:1fr}}
+
+/* Equipe */
+.team-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px}
+.team-roles article{display:grid;gap:4px;padding:12px 14px;border:1px solid #e1e6ef;border-radius:12px;background:#fff}
+.team-roles strong{font-size:14px}
+.team-roles span{color:#6f7b94;font-size:12.5px;line-height:1.45}
+.team-link{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.team-link input{flex:1 1 320px;min-width:0;height:40px;padding:0 12px;border:1px solid #cfd8ea;border-radius:10px;background:#f7f9fc;color:inherit;font:inherit;font-size:13px}
+.team-link button{padding:0 16px;border:0;border-radius:10px;background:var(--module-accent);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.team-list{display:grid;gap:8px}
+.team-member{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.team-avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#eef3ff;color:#2457c5;font-size:14px;font-weight:800}
+.team-member-info{display:grid;gap:2px;min-width:0}
+.team-member-info small{overflow:hidden;color:#6f7b94;text-overflow:ellipsis;white-space:nowrap}
+.team-member-info em{justify-self:start;margin-top:3px}
+.team-owner{padding:5px 11px;border-radius:999px;background:#eef3ff;color:#2457c5;font-size:12px;font-weight:800}
+.team-member-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.team-member-actions select{height:34px;padding:0 8px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:inherit;font:inherit;font-size:13px}
+.team-member-actions>button{padding:7px 11px;border:1px solid #d8e0ef;border-radius:9px;background:#fff;color:#3d4a66;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.team-member-actions>button.danger-text{border-color:transparent;color:#b8252c}
+@media (max-width:720px){.team-member{grid-template-columns:auto minmax(0,1fr)}.team-member-actions,.team-owner{grid-column:1/-1;justify-content:flex-start;justify-self:start}}
+.cashback-rules{display:grid;gap:12px;min-width:0;margin:0;padding:0;border:0}

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Button, Field, Logo } from '../components/ui';
 import { contatoSuporte } from '../config/empresa';
 import { api } from '../services/api/client';
@@ -50,6 +50,8 @@ export function ForgotPassword() {
 export function ResetPassword() {
   const { token = '' } = useParams();
   const navigate = useNavigate();
+  // Link de convite da equipe: o funcionário cria a primeira senha.
+  const invite = new URLSearchParams(useLocation().search).get('convite') === '1';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -71,12 +73,12 @@ export function ResetPassword() {
       <section className="auth-side">
         <Link className="auth-home" to="/"><Logo /></Link>
         <form className="auth-box" onSubmit={submit}>
-          <p className="eyebrow">Recuperar acesso</p>
-          <h1>Crie uma senha nova.</h1>
+          <p className="eyebrow">{invite ? 'Bem-vindo à equipe' : 'Recuperar acesso'}</p>
+          <h1>{invite ? 'Crie sua senha para entrar.' : 'Crie uma senha nova.'}</h1>
           <Field label="Senha nova" name="password" type="password" autoComplete="new-password" required minLength={6} placeholder="Mínimo 6 caracteres" />
           <Field label="Repita a senha nova" name="confirm" type="password" autoComplete="new-password" required minLength={6} />
           {error && <p className="error" role="alert">{error}</p>}
-          <Button type="submit" disabled={loading}>{loading ? 'Salvando…' : 'Salvar senha nova'}</Button>
+          <Button type="submit" disabled={loading}>{loading ? 'Salvando…' : invite ? 'Criar senha' : 'Salvar senha nova'}</Button>
           <p className="auth-switch"><Link to="/esqueci-senha">Pedir outro link</Link></p>
         </form>
       </section>

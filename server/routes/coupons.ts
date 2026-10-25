@@ -7,6 +7,7 @@ import { couponUsage } from '../services/couponUsage';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
 import { parseCoupon } from '../validation/coupons';
+import { requirePermission } from '../services/team';
 
 /** Cupons de desconto do cardápio digital (painel da loja). */
 const router = Router();
@@ -14,7 +15,7 @@ router.use(requireAuth);
 
 const duplicateMessage = 'Já existe um cupom com este código.';
 
-router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/', requirePermission('marketing', 'customers'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const coupons = await readCollectionBy<Coupon>('coupons', 'businessId', business.id);
@@ -24,7 +25,7 @@ router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
     .map((coupon) => ({ ...coupon, uses: couponUsage(orders, business.id, coupon.code).uses })));
 }));
 
-router.post('/', wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/', requirePermission('marketing'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const parsed = parseCoupon(req.body);
@@ -39,7 +40,7 @@ router.post('/', wrap(async (req: AuthenticatedRequest, res) => {
   res.status(201).json({ ...created, uses: 0 });
 }));
 
-router.put('/:id', wrap(async (req: AuthenticatedRequest, res) => {
+router.put('/:id', requirePermission('marketing'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const parsed = parseCoupon(req.body);
@@ -58,7 +59,7 @@ router.put('/:id', wrap(async (req: AuthenticatedRequest, res) => {
   res.json({ ...outcome, uses: couponUsage(orders, business.id, outcome.code).uses });
 }));
 
-router.delete('/:id', wrap(async (req: AuthenticatedRequest, res) => {
+router.delete('/:id', requirePermission('marketing'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const removed = await mutateCollection<Coupon, boolean>('coupons', (coupons) => {

@@ -9,10 +9,11 @@ import { requireFeature } from '../services/access';
 import { crmCustomers, crmLeads, customerHistory, whatsappSuggestions } from '../services/crm';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
+import { requirePermission } from '../services/team';
 
 /** CRM: clientes, relacionamento e funil de vendas (painel da loja). */
 const router = Router();
-router.use(requireAuth, requireFeature('crm'));
+router.use(requireAuth, requirePermission('customers'), requireFeature('crm'));
 
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';

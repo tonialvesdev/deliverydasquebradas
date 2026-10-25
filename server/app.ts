@@ -24,6 +24,7 @@ import retentionRoutes from './routes/retention';
 import { runDailyBackup } from './services/backups';
 import { ensureDemoAccount } from './services/demoAccount';
 import { ensureAdmins } from './services/admins';
+import teamRoutes from './routes/team';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
 let dailyBackupTimer: NodeJS.Timeout | undefined;
@@ -88,6 +89,7 @@ export function createApp() {
   app.use('/api/couriers', courierRoutes);
   app.use('/api/crm', crmRoutes);
   app.use('/api/retention', retentionRoutes);
+  app.use('/api/team', teamRoutes);
 
   // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';

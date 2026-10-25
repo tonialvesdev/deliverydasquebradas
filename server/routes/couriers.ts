@@ -6,6 +6,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { courierReport, parseCourier } from '../services/couriers';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
+import { requirePermission } from '../services/team';
 
 /** Cadastro de entregadores e relatório de entregas (painel da loja). */
 const router = Router();
@@ -13,7 +14,7 @@ router.use(requireAuth);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/', requirePermission('orders', 'settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
@@ -21,7 +22,7 @@ router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
 }));
 
 /** Entregas por entregador entre `from` e `to` (dias AAAA-MM-DD do horário local, inclusive). */
-router.get('/report', wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/report', requirePermission('reports', 'settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const from = String(req.query.from ?? '');
@@ -35,7 +36,7 @@ router.get('/report', wrap(async (req: AuthenticatedRequest, res) => {
   res.json(courierReport(orders, couriers, start, end));
 }));
 
-router.post('/', wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const parsed = parseCourier(req.body);
@@ -46,7 +47,7 @@ router.post('/', wrap(async (req: AuthenticatedRequest, res) => {
   res.status(201).json(courier);
 }));
 
-router.put('/:id', wrap(async (req: AuthenticatedRequest, res) => {
+router.put('/:id', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const parsed = parseCourier(req.body);
@@ -63,7 +64,7 @@ router.put('/:id', wrap(async (req: AuthenticatedRequest, res) => {
 }));
 
 /** Remove o cadastro; os pedidos já entregues guardam o nome e continuam no relatório. */
-router.delete('/:id', wrap(async (req: AuthenticatedRequest, res) => {
+router.delete('/:id', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const removed = await mutateCollection<Courier, boolean>('couriers', (couriers) => {

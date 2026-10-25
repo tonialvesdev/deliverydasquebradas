@@ -4,6 +4,7 @@ import { readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { connectMetaIntegration, disconnectMetaIntegration, getMetaIntegrationStatus, normalizeMetaId, sendMetaCrmEvent } from '../services/meta';
 import { wrap } from '../utils/asyncHandler';
+import { requirePermission } from '../services/team';
 
 const router = Router();
 
@@ -17,7 +18,7 @@ router.get('/status', requireAuth, wrap(async (req: AuthenticatedRequest, res) =
   res.json(await getMetaIntegrationStatus(businessId));
 }));
 
-router.post('/connect', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/connect', requireAuth, requirePermission('marketing', 'customers'), wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
   const pixelId = normalizeMetaId(req.body?.pixelId);
   const pageId = normalizeMetaId(req.body?.pageId || '');
@@ -31,13 +32,13 @@ router.post('/connect', requireAuth, wrap(async (req: AuthenticatedRequest, res)
   }
 }));
 
-router.delete('/connection', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.delete('/connection', requireAuth, requirePermission('marketing', 'customers'), wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: 'Conta não encontrada.' });
   res.json(await disconnectMetaIntegration(businessId));
 }));
 
-router.get('/leads', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/leads', requireAuth, requirePermission('marketing', 'customers'), wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: 'Conta não encontrada.' });
   const leads = (await readCollection<MetaLead>('meta-leads'))
@@ -46,7 +47,7 @@ router.get('/leads', requireAuth, wrap(async (req: AuthenticatedRequest, res) =>
   res.json(leads.slice(0, 100));
 }));
 
-router.post('/events', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/events', requireAuth, requirePermission('marketing', 'customers'), wrap(async (req: AuthenticatedRequest, res) => {
   const businessId = await businessIdFor(req);
   const eventName = typeof req.body?.eventName === 'string' ? req.body.eventName.trim() : '';
   const leadId = typeof req.body?.leadId === 'string' ? req.body.leadId.trim() : '';

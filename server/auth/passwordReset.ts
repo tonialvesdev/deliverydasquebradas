@@ -12,10 +12,10 @@ export const MIN_PASSWORD_LENGTH = 6;
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-/** Cria um código de uso único (vale 1 hora) e devolve o código em texto, para o link. */
-export async function createPasswordReset(userId: string, now = new Date()) {
+/** Cria um código de uso único (vale 1 hora, ou o prazo informado) e devolve o código em texto, para o link. */
+export async function createPasswordReset(userId: string, now = new Date(), ttlMs = RESET_TTL_MS) {
   const token = randomBytes(32).toString('base64url');
-  const reset: PasswordReset = { id: randomUUID(), userId, tokenHash: hashToken(token), expiresAt: new Date(now.getTime() + RESET_TTL_MS).toISOString(), createdAt: now.toISOString() };
+  const reset: PasswordReset = { id: randomUUID(), userId, tokenHash: hashToken(token), expiresAt: new Date(now.getTime() + ttlMs).toISOString(), createdAt: now.toISOString() };
   await mutateCollection<PasswordReset, undefined>('password-resets', (items) => ({
     // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
     items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now), reset],

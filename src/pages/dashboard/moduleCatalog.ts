@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { IconName } from '../../components/Icon';
 import type { OperationsModule } from '../../components/OperationsModulePanel';
 import type { AgentId } from '../../types';
+import type { Permission } from '../../config/equipe';
 
 /** O que acontece ao abrir um módulo da tela Início. */
 export type ModuleAction =
@@ -55,6 +56,7 @@ export const MODULES: ModuleEntry[] = [
   { id: 'ai-team', label: 'Equipe de IA', description: 'Bia, Leo e os agentes de fidelização, tráfego, criativos, gestão e financeiro.', icon: 'sparkles', color: '#cc53d3', group: 'Inteligência artificial', action: { kind: 'agent', agent: 'bia' } },
   { id: 'robot', label: 'Robô de atendimento', description: 'Respostas automáticas no WhatsApp.', icon: 'bot', color: '#3273ff', group: 'Inteligência artificial', action: { kind: 'module', module: 'robot' }, requires: 'ai', soon: true },
   { id: 'hours', label: 'Horário de funcionamento', description: 'O cardápio digital abre e fecha sozinho nos seus horários.', icon: 'calendar', color: '#16806d', group: 'Configurações', action: { kind: 'module', module: 'hours' } },
+  { id: 'team', label: 'Equipe', description: 'Funcionários com acesso ao sistema e o que cada um pode fazer.', icon: 'users', color: '#2457c5', group: 'Configurações', action: { kind: 'module', module: 'team' } },
   { id: 'printer', label: 'Impressora', description: 'Comanda impressa direto, sem janela de impressão.', icon: 'printer', color: '#6b7590', group: 'Configurações', action: { kind: 'view', view: 'printer' } },
   { id: 'account', label: 'Conta e delivery', description: 'Dados do estabelecimento, equipe, senha e cópias de segurança.', icon: 'user', color: '#6b7590', group: 'Configurações', action: { kind: 'account' } },
   { id: 'plans', label: 'Planos', description: 'Seu plano e o que cada um libera.', icon: 'shield', color: '#2457c5', group: 'Configurações', action: { kind: 'plans' } },
@@ -88,4 +90,29 @@ export function usePinnedModules(userId: string) {
     window.dispatchEvent(new Event(PIN_EVENT));
   }, [userId]);
   return { pins, toggle };
+}
+
+/**
+ * Permissão necessária em cada área do painel (telas, módulos e seções). A mesma
+ * regra vale para o menu lateral, o Início e a abertura do módulo.
+ */
+export const AREA_PERMISSION: Record<string, Permission> = {
+  whatsapp: 'orders', pdv: 'orders', delivery: 'settings', printer: 'orders',
+  scheduled: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'reports', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
+  coupons: 'marketing', couriers: 'settings', satisfaction: 'reports', 'crm-customers': 'customers', 'crm-relationship': 'customers', 'crm-funnel': 'customers',
+  recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team',
+  'visao-geral': 'reports', diagnostico: 'reports', pedidos: 'reports', equipe: 'ai', plans: 'team',
+};
+
+export const allowedArea = (permissions: readonly Permission[], area: string) => !AREA_PERMISSION[area] || permissions.includes(AREA_PERMISSION[area]);
+
+/** Área do cartão do Início, para conferir a permissão. */
+export function entryArea(entry: ModuleEntry) {
+  const { action } = entry;
+  if (action.kind === 'view') return action.view;
+  if (action.kind === 'module') return action.module;
+  if (action.kind === 'section') return action.id;
+  if (action.kind === 'agent') return 'equipe';
+  if (action.kind === 'plans') return 'plans';
+  return 'account';
 }

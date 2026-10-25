@@ -7,10 +7,11 @@ import { requireFeature } from '../services/access';
 import { currentBusiness } from '../services/currentBusiness';
 import { cashbackSummary, recoverySummary } from '../services/retention';
 import { wrap } from '../utils/asyncHandler';
+import { requirePermission } from '../services/team';
 
 /** Recuperador de vendas e cashback (painel da loja). */
 const router = Router();
-router.use(requireAuth, requireFeature('crm'));
+router.use(requireAuth, requirePermission('customers'), requireFeature('crm'));
 
 const STATUSES: AbandonedCheckout['status'][] = ['open', 'contacted', 'dismissed'];
 

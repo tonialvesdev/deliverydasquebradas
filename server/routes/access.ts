@@ -7,6 +7,7 @@ import { getAccessSummary } from '../services/access';
 import { SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { wrap } from '../utils/asyncHandler';
 import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
+import { requirePermission } from '../services/team';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -25,7 +26,7 @@ router.get('/', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
   res.json({ access: await getAccessSummary(user) });
 }));
 
-router.post('/interest', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/interest', requireAuth, requirePermission('team'), wrap(async (req: AuthenticatedRequest, res) => {
   // Sem pagamento integrado: registra o pedido para o administrador ativar depois de receber.
   const planId = req.body?.planId as SubscriptionPlanId;
   if (!planIds.includes(planId)) return res.status(400).json({ message: 'Plano inválido.' });

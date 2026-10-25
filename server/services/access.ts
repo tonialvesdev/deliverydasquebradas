@@ -3,6 +3,7 @@ import type { AccessSummary, AgentAccess, AgentId, Business, Subscription, Subsc
 import { FEATURE_PLAN, PLAN_FEATURES, SOFTWARE_PLANS, TRIAL_DAYS, TRIAL_PLAN, type PlanFeature, type SoftwarePlanId } from '../../src/config/planos';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
+import { teamContext } from './team';
 
 type AgentDefinition = Pick<AgentAccess, 'id' | 'name' | 'description'> & { traffic: boolean; crm: boolean; free?: boolean; future?: boolean };
 
@@ -66,14 +67,17 @@ export function softwarePlan(subscriptions: Subscription[], user: Pick<User, 'cr
 }
 
 export async function getAccessSummary(user: User): Promise<AccessSummary> {
-  const subscriptions = await readCollectionBy<Subscription>('subscriptions', 'userId', user.id);
+  // Funcionário usa o plano, o teste grátis e os limites de IA do dono do estabelecimento.
+  const team = await teamContext(user);
+  const owner = team.owner;
+  const subscriptions = await readCollectionBy<Subscription>('subscriptions', 'userId', owner.id);
   const trafficSubscription = latestPlan(subscriptions, 'traffic_management');
-  const software = softwarePlan(subscriptions, user);
+  const software = softwarePlan(subscriptions, owner);
   const enforced = plansEnforced();
   const aiActive = software.status === 'active' && software.plan === 'crm_ai';
   const aiSubscription = latestPlan(subscriptions, 'crm_ai');
   const period = currentPeriod();
-  const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', user.id)).filter((item) => item.periodStart === period.start);
+  const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', owner.id)).filter((item) => item.periodStart === period.start);
 
   const agents = AGENTS.map((agent): AgentAccess => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
@@ -99,6 +103,7 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
     enforced,
     trafficStatus: effectiveStatus(trafficSubscription),
     isAdmin: user.role === 'admin', periodStart: period.start, periodEnd: period.end, agents,
+    teamRole: team.role, permissions: team.permissions,
   };
 }
 

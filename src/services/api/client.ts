@@ -72,6 +72,9 @@ export type CashbackOverview = {
   totals: { openBalance: number; customersWithBalance: number; earned30d: number; used30d: number };
 };
 
+export type MemberRole = 'manager' | 'attendant' | 'kitchen';
+export type TeamMember = { id: string; name: string; email: string; role: 'owner' | MemberRole; createdAt: string; pending: boolean; isYou: boolean };
+
 /** Para rotas que respondem 204 (sem corpo), como as exclusões. */
 async function requestNoContent(url: string): Promise<void> {
   const token = getStoredToken();
@@ -203,6 +206,11 @@ export const api = {
   retentionRecovery: () => request<RecoverySummary>('/api/retention/recovery'),
   updateRecovery: (id: string, status: 'open' | 'contacted' | 'dismissed') => request<AbandonedCheckout>(`/api/retention/recovery/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
+  team: () => request<{ members: TeamMember[] }>('/api/team'),
+  addTeamMember: (payload: { name: string; email: string; role: MemberRole }) => request<{ member: TeamMember; link: string; expiresInDays: number }>('/api/team', { method: 'POST', body: JSON.stringify(payload) }),
+  updateTeamMember: (id: string, role: MemberRole) => request<{ member: TeamMember }>(`/api/team/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ role }) }),
+  teamMemberLink: (id: string) => request<{ link: string; expiresInDays: number }>(`/api/team/${encodeURIComponent(id)}/link`, { method: 'POST' }),
+  removeTeamMember: (id: string) => requestNoContent(`/api/team/${encodeURIComponent(id)}`),
   backups: () =>request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
   createBackup: () => request<{ backup: BackupFile }>('/api/backup', { method: 'POST' }),
   downloadBackup,

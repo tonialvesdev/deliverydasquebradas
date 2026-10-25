@@ -18,6 +18,8 @@ import { couponUsage } from '../services/couponUsage';
 import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
+import { hasPermission, requirePermission } from '../services/team';
+import type { Permission } from '../../src/config/equipe';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -473,7 +475,7 @@ router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
   res.json({ settings, products, delivery });
 }));
 
-router.put('/catalog', wrap(async (req: AuthenticatedRequest, res) => {
+router.put('/catalog', requirePermission('menu'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: 'Catálogo inválido.' });
@@ -490,7 +492,7 @@ router.put('/catalog', wrap(async (req: AuthenticatedRequest, res) => {
   res.json(products);
 }));
 
-router.put('/delivery', wrap(async (req: AuthenticatedRequest, res) => {
+router.put('/delivery', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) as Record<string, unknown>[] : [];
@@ -520,6 +522,13 @@ function cashbackSettings(body: Record<string, unknown> | undefined, previous: S
 router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  // Pausar a loja e o aceite automático são da operação; o resto (inclusive as regras do cashback) é configuração.
+  const keys = Object.keys(req.body ?? {});
+  const groups: Permission[][] = [];
+  if (keys.some((key) => key === 'acceptingOrders' || key === 'autoAcceptOrders')) groups.push(['orders', 'settings']);
+  if (keys.some((key) => key.startsWith('cashback'))) groups.push(['settings']);
+  if (keys.some((key) => !['acceptingOrders', 'autoAcceptOrders'].includes(key) && !key.startsWith('cashback'))) groups.push(['settings']);
+  for (const needed of groups) if (!(await hasPermission(req.userId!, ...needed))) return res.status(403).json({ message: 'Seu usuário não tem acesso a esta configuração. Peça ao dono do estabelecimento.', code: 'permission_required' });
   const previous = await settingsFor(business);
   const slug = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some((item) => item.slug === slug && item.businessId !== business.id);
@@ -554,7 +563,7 @@ router.get('/events', wrap(async (req: AuthenticatedRequest, res) => {
   req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
 }));
 
-router.get('/orders', wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/orders', requirePermission('orders', 'kitchen'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const all = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -569,7 +578,7 @@ async function businessCatalog(businessId: string) {
 }
 
 /** Pedido lançado no PDV ou importado do WhatsApp. */
-router.post('/orders', requireFeature('operations'), wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/orders', requirePermission('orders'), requireFeature('operations'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const source: OrderSource = req.body?.source === 'whatsapp' ? 'whatsapp' : 'pdv';
@@ -599,7 +608,7 @@ router.post('/orders', requireFeature('operations'), wrap(async (req: Authentica
 }));
 
 /** Edição completa de um pedido (itens, cliente, entrega, pagamento), de qualquer origem. */
-router.put('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
+router.put('/orders/:id', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
@@ -622,7 +631,7 @@ router.put('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
   res.json(outcome.order);
 }));
 
-router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
+router.patch('/orders/:id', requirePermission('orders', 'kitchen'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   const status = req.body?.status as StorefrontOrderStatus;
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
@@ -660,7 +669,7 @@ router.patch('/orders/:id', wrap(async (req: AuthenticatedRequest, res) => {
  * a mensagem sai sozinha; sem ele, a resposta diz isso e o painel abre o WhatsApp
  * com a mensagem pronta para a equipe enviar.
  */
-router.post('/orders/:id/cancel', wrap(async (req: AuthenticatedRequest, res) => {
+router.post('/orders/:id/cancel', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const reason = req.body?.reason;
@@ -712,7 +721,7 @@ router.post('/orders/:id/cancel', wrap(async (req: AuthenticatedRequest, res) =>
 }));
 
 /** Escolhe (ou tira, com courierId vazio) o entregador de um pedido de entrega. */
-router.patch('/orders/:id/courier', wrap(async (req: AuthenticatedRequest, res) => {
+router.patch('/orders/:id/courier', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const courierId = text(req.body?.courierId, 100);
@@ -733,7 +742,7 @@ router.patch('/orders/:id/courier', wrap(async (req: AuthenticatedRequest, res) 
 }));
 
 /** Avaliações dos clientes nos últimos `days` dias (padrão 30, até 365). */
-router.get('/reviews', wrap(async (req: AuthenticatedRequest, res) => {
+router.get('/reviews', requirePermission('reports'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));

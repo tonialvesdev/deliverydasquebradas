@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon';
 import { api } from '../../services/api/client';
 import type { AccessSummary } from '../../types';
 import { PLAN_NAMES } from '../../config/planos';
-import { MODULE_GROUPS, MODULES, usePinnedModules, type ModuleCounter, type ModuleEntry } from './moduleCatalog';
+import { allowedArea, entryArea, MODULE_GROUPS, MODULES, usePinnedModules, type ModuleCounter, type ModuleEntry } from './moduleCatalog';
 
 type Props = {
   userId: string;
@@ -31,11 +31,12 @@ function greeting(now = new Date()) {
 /** Números ao vivo dos cartões (pedidos, cozinha, recuperador e clientes em risco). */
 function useModuleCounters(access: AccessSummary) {
   const [counters, setCounters] = useState<Partial<Record<ModuleCounter, number>>>({});
-  const crm = access.features.includes('crm');
+  const crm = access.features.includes('crm') && access.permissions.includes('customers');
+  const orders = access.permissions.includes('orders') || access.permissions.includes('kitchen');
   useEffect(() => {
     let active = true;
     const load = () => {
-      api.storefrontOrders().then((orders) => {
+      if (orders) api.storefrontOrders().then((orders) => {
         if (active) setCounters((current) => ({ ...current, waiting: orders.filter((order) => order.status === 'waiting').length, preparing: orders.filter((order) => order.status === 'preparing').length }));
       }).catch(() => undefined);
       if (!crm) return;
@@ -45,7 +46,7 @@ function useModuleCounters(access: AccessSummary) {
     load();
     const timer = window.setInterval(load, 60_000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [crm]);
+  }, [crm, orders]);
   return counters;
 }
 
@@ -57,9 +58,10 @@ export function HomeLauncher({ userId, firstName, businessName, access, onOpen, 
 
   const visible = useMemo(() => {
     const term = normalize(query.trim());
-    return term ? MODULES.filter((entry) => normalize(`${entry.label} ${entry.description} ${entry.group}`).includes(term)) : MODULES;
-  }, [query]);
-  const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter((entry): entry is ModuleEntry => Boolean(entry));
+    const mine = MODULES.filter((entry) => allowedArea(access.permissions, entryArea(entry)));
+    return term ? mine.filter((entry) => normalize(`${entry.label} ${entry.description} ${entry.group}`).includes(term)) : mine;
+  }, [query, access.permissions]);
+  const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter((entry): entry is ModuleEntry => Boolean(entry) && allowedArea(access.permissions, entryArea(entry!)));
 
   const card = (entry: ModuleEntry, keyPrefix = '') => {
     const locked = entry.requires && !access.features.includes(entry.requires);

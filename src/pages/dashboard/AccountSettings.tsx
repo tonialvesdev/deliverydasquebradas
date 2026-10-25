@@ -61,7 +61,8 @@ const resizeAvatar = (file: File) => squareImage(file, { size: 320, maxBytes: 5 
 
 type AccountSection = 'profile' | 'security' | 'billing' | 'integrations' | 'backup';
 
-export function AccountSettings({ data, initials, onBack, onAvatarChange, onLocationChange, onIntegrationsChange }: { data: DashboardData; initials: string; onBack: () => void; onAvatarChange: (avatarUrl: string) => Promise<void>; onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>; onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void> }) {
+/** canManage: mexe nos dados do delivery e integrações. canSeePlan: plano e cópias de segurança (dono). */
+export function AccountSettings({ data, initials, canManage = true, canSeePlan = true, onBack, onAvatarChange, onLocationChange, onIntegrationsChange }: { data: DashboardData; initials: string; canManage?: boolean; canSeePlan?: boolean; onBack: () => void; onAvatarChange: (avatarUrl: string) => Promise<void>; onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>; onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void> }) {
   const [section, setSection] = useState<AccountSection>('profile');
   const [avatarSaving, setAvatarSaving] = useState(false);
   const [avatarFeedback, setAvatarFeedback] = useState('');
@@ -179,9 +180,9 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
         <nav aria-label="Configurações da conta">
           <button type="button" className={section === 'profile' ? 'active' : ''} onClick={() => setSection('profile')}><span><Icon name="user" /></span> Perfil</button>
           <button type="button" className={section === 'security' ? 'active' : ''} onClick={() => setSection('security')}><span><Icon name="shield" /></span> Segurança</button>
-          <button type="button" className={section === 'billing' ? 'active' : ''} onClick={() => setSection('billing')}><span><Icon name="card" /></span> Plano e cobrança</button>
-          <button type="button" className={section === 'integrations' ? 'active' : ''} onClick={() => setSection('integrations')}><span><Icon name="plug" /></span> Integrações</button>
-          <button type="button" className={section === 'backup' ? 'active' : ''} onClick={() => setSection('backup')}><span><Icon name="database" /></span> Cópias de segurança</button>
+          {canSeePlan && <button type="button" className={section === 'billing' ? 'active' : ''} onClick={() => setSection('billing')}><span><Icon name="card" /></span> Plano e cobrança</button>}
+          {canManage && <button type="button" className={section === 'integrations' ? 'active' : ''} onClick={() => setSection('integrations')}><span><Icon name="plug" /></span> Integrações</button>}
+          {canSeePlan && <button type="button" className={section === 'backup' ? 'active' : ''} onClick={() => setSection('backup')}><span><Icon name="database" /></span> Cópias de segurança</button>}
         </nav>
       </div>
 
@@ -213,7 +214,7 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
               ) : (
                 <>
                   <div className="settings-value"><strong>{data.business.city || 'Não informada'}{data.business.state ? `, ${data.business.state}` : ''}</strong><small>{locationFeedback || data.business.segment || 'Segmento não informado'}</small></div>
-                  <button type="button" onClick={() => { setLocationFeedback(''); setLocationEditing(true); }}>Atualizar</button>
+                  {canManage && <button type="button" onClick={() => { setLocationFeedback(''); setLocationEditing(true); }}>Atualizar</button>}
                 </>
               )}
             </div>
@@ -228,14 +229,14 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
             {data.access.isAdmin && <div className="settings-row"><span>Administração</span><div className="settings-value"><strong>Clientes e planos</strong><small>Ative planos, veja as contas e gere links de redefinição de senha.</small></div><Link className="settings-link" to="/admin">Abrir</Link></div>}
           </div>
         )}
-        {section === 'billing' && (
+        {section === 'billing' && canSeePlan && (
           <div className="settings-page">
             <header><h2>Plano e cobrança</h2><p>Confira os recursos liberados para sua conta.</p></header>
             <div className="settings-row"><span>Plano atual</span><div className="settings-value"><strong>{planSituation.title}</strong><small>{planSituation.detail}</small></div><Link className="settings-link" to="/planos">Ver planos</Link></div>
             <div className="settings-row"><span>Ciclo atual</span><div className="settings-value"><strong>{new Date(data.access.periodStart).toLocaleDateString('pt-BR')} – {new Date(data.access.periodEnd).toLocaleDateString('pt-BR')}</strong><small>Período de utilização dos agentes</small></div><span className="settings-badge verified">Em dia</span></div>
           </div>
         )}
-        {section === 'integrations' && (
+        {section === 'integrations' && canManage && (
           <div className="settings-page">
             <header><h2>Integrações</h2><p>Canais e fontes de dados ligados ao diagnóstico.</p></header>
             <MetaIntegrationPanel />
@@ -254,7 +255,7 @@ export function AccountSettings({ data, initials, onBack, onAvatarChange, onLoca
             </form>
           </div>
         )}
-        {section === 'backup' && <BackupSettings />}
+        {section === 'backup' && canSeePlan && <BackupSettings />}
       </div>
     </section>
   );

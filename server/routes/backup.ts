@@ -9,6 +9,7 @@ import { isLocalMachineRequest } from '../middleware/requireLocalMachine';
 import { createManualBackup, exportBackup, listBackups, readBackupSettings, restoreFromBackup, restoreFromFile, setExtraDirectory, uploadPath, type RestoreResult } from '../services/backups';
 import { publishLiveEvent } from '../services/liveEvents';
 import { wrap } from '../utils/asyncHandler';
+import { hasPermission } from '../services/team';
 
 const router = Router();
 
@@ -20,7 +21,7 @@ export const MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
  * sistema está instalado (versão desktop) ou para o administrador (servidor).
  */
 const requireBackupAccess = wrap(async (req: AuthenticatedRequest, res, next) => {
-  if (isLocalMachineRequest(req)) return next();
+  if (isLocalMachineRequest(req) && await hasPermission(req.userId!, 'team')) return next();
   const user = await findOne<User & { id: string }>('users', req.userId!);
   if (user?.role === 'admin') return next();
   res.status(403).json({ message: 'Disponível só no computador onde o MaisPedido está instalado ou para o administrador do sistema.' });

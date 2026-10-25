@@ -187,13 +187,13 @@ var require_depd = __commonJS({
       if (!funcName) {
         funcName = "<anonymous@" + formatLocation(site) + ">";
       }
-      var context = callSite.getThis();
-      var typeName = context && callSite.getTypeName();
+      var context2 = callSite.getThis();
+      var typeName = context2 && callSite.getTypeName();
       if (typeName === "Object") {
         typeName = void 0;
       }
       if (typeName === "Function") {
-        typeName = context.name || typeName;
+        typeName = context2.name || typeName;
       }
       return typeName && callSite.getMethodName() ? typeName + "." + funcName : funcName;
     }
@@ -14420,8 +14420,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text7;
-    function text7(options) {
+    module2.exports = text8;
+    function text8(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -18930,17 +18930,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router19(req, res, next) {
-        router19.handle(req, res, next);
+      function router20(req, res, next) {
+        router20.handle(req, res, next);
       }
-      setPrototypeOf(router19, proto);
-      router19.params = {};
-      router19._params = [];
-      router19.caseSensitive = opts.caseSensitive;
-      router19.mergeParams = opts.mergeParams;
-      router19.strict = opts.strict;
-      router19.stack = [];
-      return router19;
+      setPrototypeOf(router20, proto);
+      router20.params = {};
+      router20._params = [];
+      router20.caseSensitive = opts.caseSensitive;
+      router20.mergeParams = opts.mergeParams;
+      router20.strict = opts.strict;
+      router20.stack = [];
+      return router20;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -21973,7 +21973,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router19 = require_router();
+    var Router20 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22038,7 +22038,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router19({
+        this._router = new Router20({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22047,17 +22047,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router19 = this._router;
+      var router20 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router19) {
+      if (!router20) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router19.handle(req, res, done);
+      router20.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22077,15 +22077,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router19 = this._router;
+      var router20 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router19.use(path6, fn2);
+          return router20.use(path6, fn2);
         }
         debug(".use app under %s", path6);
         fn2.mountpath = path6;
         fn2.parent = this;
-        router19.use(path6, function mounted_app(req, res, next) {
+        router20.use(path6, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23902,7 +23902,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router19 = require_router();
+    var Router20 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23925,7 +23925,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router19;
+    exports2.Router = Router20;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24255,7 +24255,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express19 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs6 = require("node:fs");
@@ -24320,9 +24320,9 @@ function inTransaction(db, work) {
 function serialize(name, items) {
   try {
     return items.map((item) => {
-      const text7 = JSON.stringify(item);
-      if (text7 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
-      return text7;
+      const text8 = JSON.stringify(item);
+      if (text8 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text8;
     });
   } catch (error) {
     throw new Error(`Falha ao gravar ${name}: ${error.message}`);
@@ -24597,9 +24597,9 @@ var import_node_crypto3 = require("node:crypto");
 var RESET_TTL_MS = 60 * 60 * 1e3;
 var MIN_PASSWORD_LENGTH = 6;
 var hashToken = (token) => (0, import_node_crypto3.createHash)("sha256").update(token).digest("hex");
-async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date()) {
+async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date(), ttlMs = RESET_TTL_MS) {
   const token = (0, import_node_crypto3.randomBytes)(32).toString("base64url");
-  const reset = { id: (0, import_node_crypto3.randomUUID)(), userId, tokenHash: hashToken(token), expiresAt: new Date(now2.getTime() + RESET_TTL_MS).toISOString(), createdAt: now2.toISOString() };
+  const reset = { id: (0, import_node_crypto3.randomUUID)(), userId, tokenHash: hashToken(token), expiresAt: new Date(now2.getTime() + ttlMs).toISOString(), createdAt: now2.toISOString() };
   await mutateCollection("password-resets", (items) => ({
     // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
     items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), reset],
@@ -25246,6 +25246,51 @@ var TRAFFIC_PLAN = {
   note: "A verba dos an\xFAncios \xE9 paga direto \xE0 Meta e n\xE3o est\xE1 inclu\xEDda. Precisa de um plano do sistema ativo (a partir do Essencial) para medir os resultados. Quer que o cliente volte depois do primeiro pedido? Some o plano CRM ou CRM AI."
 };
 
+// src/config/equipe.ts
+var ALL_PERMISSIONS = ["orders", "kitchen", "menu", "customers", "marketing", "reports", "settings", "team", "ai"];
+var ROLE_PERMISSIONS = {
+  owner: ALL_PERMISSIONS,
+  manager: ["orders", "kitchen", "menu", "customers", "marketing", "reports", "settings", "ai"],
+  attendant: ["orders", "kitchen", "customers"],
+  kitchen: ["kitchen"]
+};
+var MEMBER_ROLES = ["manager", "attendant", "kitchen"];
+var isTeamRole = (value) => MEMBER_ROLES.includes(value);
+var can = (permissions, ...needed) => needed.some((permission) => (permissions ?? []).includes(permission));
+
+// server/services/team.ts
+function teamRoleOf(user, business) {
+  if (business && business.userId === user.id) return "owner";
+  return user.teamRole ?? "owner";
+}
+async function teamContext(user) {
+  const [business] = await readCollectionBy("businesses", "id", user.businessId);
+  const role = teamRoleOf(user, business);
+  let owner = user;
+  if (role !== "owner" && business) {
+    const [found] = await readCollectionBy("users", "id", business.userId);
+    if (found) owner = found;
+  }
+  return { user, business, owner, role, permissions: ROLE_PERMISSIONS[role] };
+}
+function requirePermission(...needed) {
+  return async (req, res, next) => {
+    try {
+      const [user] = await readCollectionBy("users", "id", req.userId);
+      if (!user) return res.status(401).json({ message: "Sess\xE3o inv\xE1lida." });
+      const context2 = await teamContext(user);
+      if (can(context2.permissions, ...needed)) return next();
+      res.status(403).json({ message: "Seu usu\xE1rio n\xE3o tem acesso a esta \xE1rea. Pe\xE7a ao dono do estabelecimento.", code: "permission_required" });
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+async function hasPermission(userId, ...needed) {
+  const [user] = await readCollectionBy("users", "id", userId);
+  return Boolean(user) && can((await teamContext(user)).permissions, ...needed);
+}
+
 // server/services/access.ts
 var AGENTS = [
   { id: "delivery_diagnostic", name: "Diagn\xF3stico do Delivery", description: "An\xE1lise do momento e oportunidades de melhoria.", traffic: true, crm: true, free: true },
@@ -25296,14 +25341,16 @@ function softwarePlan(subscriptions, user, now2 = Date.now()) {
   return { plan: null, status: effectiveStatus(last), subscription: void 0 };
 }
 async function getAccessSummary(user) {
-  const subscriptions = await readCollectionBy("subscriptions", "userId", user.id);
+  const team = await teamContext(user);
+  const owner = team.owner;
+  const subscriptions = await readCollectionBy("subscriptions", "userId", owner.id);
   const trafficSubscription = latestPlan(subscriptions, "traffic_management");
-  const software = softwarePlan(subscriptions, user);
+  const software = softwarePlan(subscriptions, owner);
   const enforced = plansEnforced();
   const aiActive = software.status === "active" && software.plan === "crm_ai";
   const aiSubscription = latestPlan(subscriptions, "crm_ai");
   const period = currentPeriod();
-  const usage = (await readCollectionBy("agent-usage", "userId", user.id)).filter((item) => item.periodStart === period.start);
+  const usage = (await readCollectionBy("agent-usage", "userId", owner.id)).filter((item) => item.periodStart === period.start);
   const agents = AGENTS.map((agent) => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
     const advanced = aiActive && agent.crm;
@@ -25335,7 +25382,9 @@ async function getAccessSummary(user) {
     isAdmin: user.role === "admin",
     periodStart: period.start,
     periodEnd: period.end,
-    agents
+    agents,
+    teamRole: team.role,
+    permissions: team.permissions
   };
 }
 async function businessFeatures(businessId) {
@@ -25550,12 +25599,24 @@ function getSalesPeriodSummary(orders, from, to) {
   return { current: summarize(orders, from, to), previous: summarize(orders, previousFrom, previousTo) };
 }
 
+// server/services/currentBusiness.ts
+async function currentBusiness(userId) {
+  const user = (await readCollection("users")).find((item) => item.id === userId);
+  if (!user) return null;
+  return (await readCollection("businesses")).find((item) => item.id === user.businessId) ?? null;
+}
+
 // server/routes/businesses.ts
 var router3 = (0, import_express3.Router)();
+async function businessFor(req) {
+  const business = await currentBusiness(req.userId);
+  return business && business.id === req.params.id ? business : void 0;
+}
 var isoDay = /^\d{4}-\d{2}-\d{2}$/;
 router3.get(
   "/:id/sales-period",
   requireAuth,
+  requirePermission("reports"),
   wrap(async (req, res) => {
     const from = String(req.query.from || "");
     const to = String(req.query.to || "");
@@ -25566,7 +25627,7 @@ router3.get(
     }
     const days = Math.floor((toTime - fromTime) / 864e5) + 1;
     if (days > 366) return res.status(400).json({ message: "Escolha um per\xEDodo de at\xE9 366 dias." });
-    const business = (await readCollection("businesses")).find((item) => item.id === req.params.id && item.userId === req.userId);
+    const business = await businessFor(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const orders = await readCollectionBy("orders", "businessId", business.id);
     res.json(getSalesPeriodSummary(orders, from, to));
@@ -25575,11 +25636,14 @@ router3.get(
 router3.put(
   "/:id",
   requireAuth,
+  requirePermission("settings"),
   wrap(async (req, res) => {
     const validation = validateBusinessUpdate(req.body);
     if (!validation.value) return res.status(400).json({ message: validation.message });
+    const allowed = await businessFor(req);
+    if (!allowed) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const business = await mutateCollection("businesses", (businesses) => {
-      const index = businesses.findIndex((item) => item.id === req.params.id && item.userId === req.userId);
+      const index = businesses.findIndex((item) => item.id === allowed.id);
       if (index < 0) return null;
       const updated = { ...businesses[index], ...validation.value, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
       const next = [...businesses];
@@ -25593,22 +25657,24 @@ router3.put(
 router3.post(
   "/:id/diagnostics",
   requireAuth,
+  requirePermission("reports"),
   wrap(async (req, res) => {
-    const business = (await readCollection("businesses")).find((item) => item.id === req.params.id && item.userId === req.userId);
+    const business = await businessFor(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const user = (await readCollection("users")).find((item) => item.id === req.userId);
     if (!user) return res.status(404).json({ message: "Usu\xE1rio n\xE3o encontrado." });
     const access = await authorizeAgent(user, "delivery_diagnostic");
     if (!access.allowed) return res.status(access.status).json({ message: access.message });
-    await consumeAgentUsage(user.id, "delivery_diagnostic");
+    await consumeAgentUsage((await teamContext(user)).owner.id, "delivery_diagnostic");
     res.json(await runDiagnostic(business));
   })
 );
 router3.post(
   "/:id/orders/import",
   requireAuth,
+  requirePermission("reports"),
   wrap(async (req, res) => {
-    const business = (await readCollection("businesses")).find((item) => item.id === req.params.id && item.userId === req.userId);
+    const business = await businessFor(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const validation = validateOrdersCsv(req.body?.csv, business.id);
     if ("message" in validation) return res.status(400).json(validation);
@@ -25731,7 +25797,7 @@ router5.get("/", requireAuth, wrap(async (req, res) => {
   if (!user) return res.status(404).json({ message: "Usu\xE1rio n\xE3o encontrado." });
   res.json({ access: await getAccessSummary(user) });
 }));
-router5.post("/interest", requireAuth, wrap(async (req, res) => {
+router5.post("/interest", requireAuth, requirePermission("team"), wrap(async (req, res) => {
   const planId = req.body?.planId;
   if (!planIds.includes(planId)) return res.status(400).json({ message: "Plano inv\xE1lido." });
   await mutateCollection("plan-interests", (items) => ({
@@ -25911,12 +25977,12 @@ async function completeEmbeddedSignup(input) {
   await mutateCollection("whatsapp-connections", (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
   return connection;
 }
-async function sendWhatsAppText(businessId, to, text7) {
+async function sendWhatsAppText(businessId, to, text8) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error("Conecte o WhatsApp com a Meta antes de enviar mensagens.");
   const body = await graph(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: "POST",
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text7 } })
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text8 } })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
@@ -25933,7 +25999,7 @@ router6.get("/status", requireAuth, wrap(async (req, res) => {
   res.json(await getWhatsAppStatus(await businessIdFor(req)));
 }));
 router6.get("/embedded-signup/config", requireAuth, (_req, res) => res.json(getEmbeddedSignupConfig()));
-router6.post("/embedded-signup/complete", requireAuth, wrap(async (req, res) => {
+router6.post("/embedded-signup/complete", requireAuth, requirePermission("settings"), wrap(async (req, res) => {
   const businessId = await businessIdFor(req);
   const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
   const phoneNumberId = digits(req.body?.phoneNumberId);
@@ -25947,21 +26013,21 @@ router6.post("/embedded-signup/complete", requireAuth, wrap(async (req, res) => 
     res.status(502).json({ message: error instanceof Error ? error.message : "N\xE3o foi poss\xEDvel concluir a conex\xE3o com a Meta." });
   }
 }));
-router6.get("/messages", requireAuth, wrap(async (req, res) => {
+router6.get("/messages", requireAuth, requirePermission("orders"), wrap(async (req, res) => {
   const businessId = await businessIdFor(req);
   const messages = await readCollectionBy("whatsapp-messages", "businessId", businessId);
   res.json(messages.slice(-100));
 }));
-router6.post("/messages", requireAuth, wrap(async (req, res) => {
+router6.post("/messages", requireAuth, requirePermission("orders"), wrap(async (req, res) => {
   const to = digits(req.body?.to);
-  const text7 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const text8 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const businessId = await businessIdFor(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   if (to.length < 8 || to.length > 15) return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-  if (!text7 || text7.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
+  if (!text8 || text8.length > 4096) return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
   try {
-    const providerId = await sendWhatsAppText(businessId, to, text7);
-    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text7, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const providerId = await sendWhatsAppText(businessId, to, text8);
+    const message = { id: (0, import_node_crypto10.randomUUID)(), businessId, providerId, direction: "outgoing", from: "business", to, text: text8, status: "sent", createdAt: (/* @__PURE__ */ new Date()).toISOString() };
     await mutateCollection("whatsapp-messages", (items) => ({ items: [...items, message], result: true }));
     publishLiveEvent(businessId, "whatsapp");
     res.status(201).json(message);
@@ -26237,7 +26303,7 @@ router9.get("/status", requireAuth, wrap(async (req, res) => {
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   res.json(await getMetaIntegrationStatus(businessId));
 }));
-router9.post("/connect", requireAuth, wrap(async (req, res) => {
+router9.post("/connect", requireAuth, requirePermission("marketing", "customers"), wrap(async (req, res) => {
   const businessId = await businessIdFor2(req);
   const pixelId = normalizeMetaId(req.body?.pixelId);
   const pageId = normalizeMetaId(req.body?.pageId || "");
@@ -26250,18 +26316,18 @@ router9.post("/connect", requireAuth, wrap(async (req, res) => {
     res.status(502).json({ message: error instanceof Error ? error.message : "N\xE3o foi poss\xEDvel conectar a conta Meta." });
   }
 }));
-router9.delete("/connection", requireAuth, wrap(async (req, res) => {
+router9.delete("/connection", requireAuth, requirePermission("marketing", "customers"), wrap(async (req, res) => {
   const businessId = await businessIdFor2(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   res.json(await disconnectMetaIntegration(businessId));
 }));
-router9.get("/leads", requireAuth, wrap(async (req, res) => {
+router9.get("/leads", requireAuth, requirePermission("marketing", "customers"), wrap(async (req, res) => {
   const businessId = await businessIdFor2(req);
   if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
   const leads = (await readCollection("meta-leads")).filter((lead) => lead.businessId === businessId).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   res.json(leads.slice(0, 100));
 }));
-router9.post("/events", requireAuth, wrap(async (req, res) => {
+router9.post("/events", requireAuth, requirePermission("marketing", "customers"), wrap(async (req, res) => {
   const businessId = await businessIdFor2(req);
   const eventName = typeof req.body?.eventName === "string" ? req.body.eventName.trim() : "";
   const leadId = typeof req.body?.leadId === "string" ? req.body.leadId.trim() : "";
@@ -26421,13 +26487,13 @@ function couponDiscount(coupon, subtotal, deliveryFee) {
   return cents(Math.min(subtotal, coupon.value));
 }
 var localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-function couponProblem(coupon, context) {
+function couponProblem(coupon, context2) {
   if (!coupon.active) return "Este cupom n\xE3o est\xE1 mais ativo.";
-  if (coupon.expiresOn && localDay(context.now) > coupon.expiresOn) return "Este cupom expirou.";
-  if (coupon.maxUses !== void 0 && context.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
-  if (coupon.onePerCustomer && context.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
-  if (context.subtotal < coupon.minimumOrder) return `Este cupom vale para pedidos a partir de ${brl(coupon.minimumOrder)}.`;
-  if (coupon.kind === "free_delivery" && context.fulfillment !== "delivery") return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
+  if (coupon.expiresOn && localDay(context2.now) > coupon.expiresOn) return "Este cupom expirou.";
+  if (coupon.maxUses !== void 0 && context2.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
+  if (coupon.onePerCustomer && context2.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
+  if (context2.subtotal < coupon.minimumOrder) return `Este cupom vale para pedidos a partir de ${brl(coupon.minimumOrder)}.`;
+  if (coupon.kind === "free_delivery" && context2.fulfillment !== "delivery") return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
   return null;
 }
 
@@ -26672,13 +26738,6 @@ function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
   return { balance, nextExpiry: first ? { amount: first.remaining, expiresAt: new Date(first.expiresAt).toISOString() } : null };
 }
 var cashbackToUse = (balance, order) => cents3(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
-
-// server/services/currentBusiness.ts
-async function currentBusiness(userId) {
-  const user = (await readCollection("users")).find((item) => item.id === userId);
-  if (!user) return null;
-  return (await readCollection("businesses")).find((item) => item.id === user.businessId) ?? null;
-}
 
 // server/services/couponUsage.ts
 var digits2 = phoneKey;
@@ -27229,7 +27288,7 @@ router12.get("/", wrap(async (req, res) => {
   const delivery = (await readCollectionBy("storefront-delivery", "businessId", business.id))[0] ?? null;
   res.json({ settings, products, delivery });
 }));
-router12.put("/catalog", wrap(async (req, res) => {
+router12.put("/catalog", requirePermission("menu"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: "Cat\xE1logo inv\xE1lido." });
@@ -27249,7 +27308,7 @@ router12.put("/catalog", wrap(async (req, res) => {
   await mutateCollection("menu-products", (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: void 0 }));
   res.json(products);
 }));
-router12.put("/delivery", wrap(async (req, res) => {
+router12.put("/delivery", requirePermission("settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
@@ -27283,6 +27342,12 @@ function cashbackSettings(body, previous) {
 router12.put("/settings", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const keys = Object.keys(req.body ?? {});
+  const groups = [];
+  if (keys.some((key2) => key2 === "acceptingOrders" || key2 === "autoAcceptOrders")) groups.push(["orders", "settings"]);
+  if (keys.some((key2) => key2.startsWith("cashback"))) groups.push(["settings"]);
+  if (keys.some((key2) => !["acceptingOrders", "autoAcceptOrders"].includes(key2) && !key2.startsWith("cashback"))) groups.push(["settings"]);
+  for (const needed of groups) if (!await hasPermission(req.userId, ...needed)) return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o tem acesso a esta configura\xE7\xE3o. Pe\xE7a ao dono do estabelecimento.", code: "permission_required" });
   const previous = await settingsFor(business);
   const slug = text4(req.body?.slug, 80) ? slugify(text4(req.body.slug, 80)) : previous.slug;
   const duplicate = (await readCollection("storefront-settings")).some((item) => item.slug === slug && item.businessId !== business.id);
@@ -27313,7 +27378,7 @@ data: {}
     unsubscribe();
   });
 }));
-router12.get("/orders", wrap(async (req, res) => {
+router12.get("/orders", requirePermission("orders", "kitchen"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const all = (await readCollectionBy("storefront-orders", "businessId", business.id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -27324,7 +27389,7 @@ async function businessCatalog(businessId) {
   const products = await readCollectionBy("menu-products", "businessId", businessId);
   return products;
 }
-router12.post("/orders", requireFeature("operations"), wrap(async (req, res) => {
+router12.post("/orders", requirePermission("orders"), requireFeature("operations"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const source = req.body?.source === "whatsapp" ? "whatsapp" : "pdv";
@@ -27358,7 +27423,7 @@ router12.post("/orders", requireFeature("operations"), wrap(async (req, res) => 
   }
   res.status(outcome.created ? 201 : 200).json(outcome.order);
 }));
-router12.put("/orders/:id", wrap(async (req, res) => {
+router12.put("/orders/:id", requirePermission("orders"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
@@ -27379,7 +27444,7 @@ router12.put("/orders/:id", wrap(async (req, res) => {
   publishLiveEvent(business.id, "orders");
   res.json(outcome.order);
 }));
-router12.patch("/orders/:id", wrap(async (req, res) => {
+router12.patch("/orders/:id", requirePermission("orders", "kitchen"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   const status = req.body?.status;
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
@@ -27409,7 +27474,7 @@ router12.patch("/orders/:id", wrap(async (req, res) => {
   publishLiveEvent(business.id, "orders");
   res.json(updated);
 }));
-router12.post("/orders/:id/cancel", wrap(async (req, res) => {
+router12.post("/orders/:id/cancel", requirePermission("orders"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const reason = req.body?.reason;
@@ -27459,7 +27524,7 @@ router12.post("/orders/:id/cancel", wrap(async (req, res) => {
   publishLiveEvent(business.id, "orders");
   res.json({ order, notification, notificationError });
 }));
-router12.patch("/orders/:id/courier", wrap(async (req, res) => {
+router12.patch("/orders/:id/courier", requirePermission("orders"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const courierId = text4(req.body?.courierId, 100);
@@ -27479,7 +27544,7 @@ router12.patch("/orders/:id/courier", wrap(async (req, res) => {
   publishLiveEvent(business.id, "orders");
   res.json(outcome);
 }));
-router12.get("/reviews", wrap(async (req, res) => {
+router12.get("/reviews", requirePermission("reports"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
@@ -27655,7 +27720,7 @@ function restoreFromBackup(name, now2 = /* @__PURE__ */ new Date()) {
 var router14 = (0, import_express14.Router)();
 var MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
 var requireBackupAccess = wrap(async (req, res, next) => {
-  if (isLocalMachineRequest(req)) return next();
+  if (isLocalMachineRequest(req) && await hasPermission(req.userId, "team")) return next();
   const user = await findOne("users", req.userId);
   if (user?.role === "admin") return next();
   res.status(403).json({ message: "Dispon\xEDvel s\xF3 no computador onde o MaisPedido est\xE1 instalado ou para o administrador do sistema." });
@@ -27756,14 +27821,14 @@ function parseCoupon(body) {
 var router15 = (0, import_express15.Router)();
 router15.use(requireAuth);
 var duplicateMessage = "J\xE1 existe um cupom com este c\xF3digo.";
-router15.get("/", wrap(async (req, res) => {
+router15.get("/", requirePermission("marketing", "customers"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const coupons = await readCollectionBy("coupons", "businessId", business.id);
   const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
   res.json(coupons.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((coupon) => ({ ...coupon, uses: couponUsage(orders, business.id, coupon.code).uses })));
 }));
-router15.post("/", wrap(async (req, res) => {
+router15.post("/", requirePermission("marketing"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const parsed = parseCoupon(req.body);
@@ -27777,7 +27842,7 @@ router15.post("/", wrap(async (req, res) => {
   if (!created) return res.status(409).json({ message: duplicateMessage });
   res.status(201).json({ ...created, uses: 0 });
 }));
-router15.put("/:id", wrap(async (req, res) => {
+router15.put("/:id", requirePermission("marketing"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const parsed = parseCoupon(req.body);
@@ -27796,7 +27861,7 @@ router15.put("/:id", wrap(async (req, res) => {
   const orders = await readCollectionBy("storefront-orders", "businessId", business.id);
   res.json({ ...outcome, uses: couponUsage(orders, business.id, outcome.code).uses });
 }));
-router15.delete("/:id", wrap(async (req, res) => {
+router15.delete("/:id", requirePermission("marketing"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const removed = await mutateCollection("coupons", (coupons) => {
@@ -27854,13 +27919,13 @@ function courierReport(orders, couriers, from, to) {
 var router16 = (0, import_express16.Router)();
 router16.use(requireAuth);
 var DAY4 = /^\d{4}-\d{2}-\d{2}$/;
-router16.get("/", wrap(async (req, res) => {
+router16.get("/", requirePermission("orders", "settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const couriers = await readCollectionBy("couriers", "businessId", business.id);
   res.json(couriers.sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)));
 }));
-router16.get("/report", wrap(async (req, res) => {
+router16.get("/report", requirePermission("reports", "settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const from = String(req.query.from ?? "");
@@ -27873,7 +27938,7 @@ router16.get("/report", wrap(async (req, res) => {
   const couriers = await readCollectionBy("couriers", "businessId", business.id);
   res.json(courierReport(orders, couriers, start, end));
 }));
-router16.post("/", wrap(async (req, res) => {
+router16.post("/", requirePermission("settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const parsed = parseCourier(req.body);
@@ -27883,7 +27948,7 @@ router16.post("/", wrap(async (req, res) => {
   await mutateCollection("couriers", (couriers) => ({ items: [...couriers, courier], result: void 0 }));
   res.status(201).json(courier);
 }));
-router16.put("/:id", wrap(async (req, res) => {
+router16.put("/:id", requirePermission("settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const parsed = parseCourier(req.body);
@@ -27899,7 +27964,7 @@ router16.put("/:id", wrap(async (req, res) => {
   if (!updated) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
   res.json(updated);
 }));
-router16.delete("/:id", wrap(async (req, res) => {
+router16.delete("/:id", requirePermission("settings"), wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const removed = await mutateCollection("couriers", (couriers) => {
@@ -28005,10 +28070,10 @@ function whatsappSuggestions(messages, customers, leads, now2 = /* @__PURE__ */ 
 
 // server/routes/crm.ts
 var router17 = (0, import_express17.Router)();
-router17.use(requireAuth, requireFeature("crm"));
+router17.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
 var STATUSES = ["new", "contacted", "qualified", "won", "lost"];
 var text6 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-async function businessFor(req) {
+async function businessFor2(req) {
   return currentBusiness(req.userId);
 }
 async function leadsOf(businessId) {
@@ -28020,7 +28085,7 @@ async function leadsOf(businessId) {
   return crmLeads(stored, meta, orders);
 }
 router17.get("/customers", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const [customers, orders] = await Promise.all([
     readCollectionBy("customers", "businessId", business.id),
@@ -28029,7 +28094,7 @@ router17.get("/customers", wrap(async (req, res) => {
   res.json(crmCustomers(customers, orders));
 }));
 router17.get("/customers/:id", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const [customers, orders] = await Promise.all([
     readCollectionBy("customers", "businessId", business.id),
@@ -28043,7 +28108,7 @@ router17.get("/customers/:id", wrap(async (req, res) => {
   res.json({ customer: summary, ...customerHistory(customer, orders), cashback });
 }));
 router17.put("/customers/:id", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const tags = cleanTags(req.body?.tags);
   const notes = text6(req.body?.notes, 1e3);
@@ -28059,7 +28124,7 @@ router17.put("/customers/:id", wrap(async (req, res) => {
   res.json({ tags: updated.tags ?? [], notes: updated.notes ?? "" });
 }));
 router17.get("/leads", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const leads = await leadsOf(business.id);
   const [messages, customers] = await Promise.all([
@@ -28069,7 +28134,7 @@ router17.get("/leads", wrap(async (req, res) => {
   res.json({ leads, whatsappSuggestions: whatsappSuggestions(messages, customers, leads) });
 }));
 router17.post("/leads", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const name = text6(req.body?.name, 80);
   const phone = text6(req.body?.phone, 24);
@@ -28092,7 +28157,7 @@ router17.post("/leads", wrap(async (req, res) => {
   res.status(201).json((await leadsOf(business.id)).find((item) => item.id === lead.id));
 }));
 router17.patch("/leads/:id", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   const status = req.body?.status;
   if (status !== void 0 && !STATUSES.includes(status)) return res.status(400).json({ message: "Etapa inv\xE1lida." });
@@ -28123,7 +28188,7 @@ router17.patch("/leads/:id", wrap(async (req, res) => {
   res.json((await leadsOf(business.id)).find((item) => item.id === id));
 }));
 router17.delete("/leads/:id", wrap(async (req, res) => {
-  const business = await businessFor(req);
+  const business = await businessFor2(req);
   if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
   if (String(req.params.id).startsWith("meta:")) return res.status(400).json({ message: "Leads da Meta n\xE3o podem ser exclu\xEDdos; marque como perdido." });
   const removed = await mutateCollection("crm-leads", (items) => {
@@ -28199,7 +28264,7 @@ function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
 
 // server/routes/retention.ts
 var router18 = (0, import_express18.Router)();
-router18.use(requireAuth, requireFeature("crm"));
+router18.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
 var STATUSES2 = ["open", "contacted", "dismissed"];
 router18.get("/recovery", wrap(async (req, res) => {
   const business = await currentBusiness(req.userId);
@@ -28237,6 +28302,93 @@ router18.get("/cashback", wrap(async (req, res) => {
 }));
 var retention_default = router18;
 
+// server/routes/team.ts
+var import_node_crypto18 = require("node:crypto");
+var import_express19 = __toESM(require_express2(), 1);
+var router19 = (0, import_express19.Router)();
+router19.use(requireAuth, requirePermission("team"));
+var INVITE_TTL_MS = 7 * 864e5;
+var MAX_MEMBERS = 30;
+var text7 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+async function context(req) {
+  const [me] = await readCollectionBy("users", "id", req.userId);
+  const [business] = me ? await readCollectionBy("businesses", "id", me.businessId) : [];
+  return { me, business };
+}
+var memberOf = (user, business, meId) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: teamRoleOf(user, business),
+  createdAt: user.createdAt,
+  pending: !user.password,
+  isYou: user.id === meId
+});
+var inviteLink = async (req, userId) => `${publicOrigin(req)}/redefinir-senha/${await createPasswordReset(userId, /* @__PURE__ */ new Date(), INVITE_TTL_MS)}?convite=1`;
+router19.get("/", wrap(async (req, res) => {
+  const { me, business } = await context(req);
+  if (!me || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const users = await readCollectionBy("users", "businessId", business.id);
+  const members = users.map((user) => memberOf(user, business, me.id)).sort((a, b) => a.role === "owner" ? -1 : b.role === "owner" ? 1 : a.name.localeCompare(b.name, "pt-BR"));
+  res.json({ members });
+}));
+router19.post("/", wrap(async (req, res) => {
+  const { me, business } = await context(req);
+  if (!me || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const name = text7(req.body?.name, 80);
+  const email = text7(req.body?.email, 120).toLowerCase();
+  const role = req.body?.role;
+  if (name.length < 2) return res.status(400).json({ message: "Informe o nome do funcion\xE1rio." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: "Informe um e-mail v\xE1lido. \xC9 com ele que o funcion\xE1rio vai entrar." });
+  if (!isTeamRole(role)) return res.status(400).json({ message: "Escolha o papel: gerente, atendente ou cozinha." });
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const outcome = await mutateCollection("users", (users) => {
+    if (users.some((user) => user.email === email)) return { items: users, result: { status: 409, message: "Este e-mail j\xE1 tem uma conta no MaisPedido. Use outro e-mail." } };
+    if (users.filter((user) => user.businessId === business.id).length > MAX_MEMBERS) return { items: users, result: { status: 409, message: `O limite \xE9 de ${MAX_MEMBERS} pessoas na equipe.` } };
+    const member = { id: (0, import_node_crypto18.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
+    return { items: [...users, member], result: member };
+  });
+  if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel cadastrar." });
+  if ("status" in outcome) return res.status(outcome.status).json({ message: outcome.message });
+  res.status(201).json({ member: memberOf(outcome, business, me.id), link: await inviteLink(req, outcome.id), expiresInDays: 7 });
+}));
+router19.put("/:id", wrap(async (req, res) => {
+  const { me, business } = await context(req);
+  if (!me || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const role = req.body?.role;
+  if (!isTeamRole(role)) return res.status(400).json({ message: "Papel inv\xE1lido." });
+  if (req.params.id === business.userId) return res.status(400).json({ message: "O dono do estabelecimento n\xE3o muda de papel." });
+  const updated = await mutateCollection("users", (users) => {
+    const index = users.findIndex((user) => user.id === req.params.id && user.businessId === business.id);
+    if (index < 0) return null;
+    const next = [...users];
+    next[index] = { ...users[index], teamRole: role };
+    return { items: next, result: next[index] };
+  });
+  if (!updated) return res.status(404).json({ message: "Funcion\xE1rio n\xE3o encontrado." });
+  res.json({ member: memberOf(updated, business, me.id) });
+}));
+router19.post("/:id/link", wrap(async (req, res) => {
+  const { me, business } = await context(req);
+  if (!me || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  const [member] = await readCollectionBy("users", "id", String(req.params.id));
+  if (!member || member.businessId !== business.id || member.id === business.userId) return res.status(404).json({ message: "Funcion\xE1rio n\xE3o encontrado." });
+  res.json({ link: await inviteLink(req, member.id), expiresInDays: 7 });
+}));
+router19.delete("/:id", wrap(async (req, res) => {
+  const { me, business } = await context(req);
+  if (!me || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+  if (req.params.id === business.userId || req.params.id === me.id) return res.status(400).json({ message: "O dono n\xE3o pode ser removido da equipe." });
+  const removed = await mutateCollection("users", (users) => {
+    const index = users.findIndex((user) => user.id === req.params.id && user.businessId === business.id);
+    if (index < 0) return null;
+    return { items: users.filter((_, i) => i !== index), result: true };
+  });
+  if (!removed) return res.status(404).json({ message: "Funcion\xE1rio n\xE3o encontrado." });
+  res.status(204).end();
+}));
+var team_default = router19;
+
 // server/app.ts
 var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
@@ -28255,7 +28407,7 @@ async function initializeApplication() {
   dailyBackupTimer.unref();
 }
 function createApp() {
-  const app = (0, import_express19.default)();
+  const app = (0, import_express20.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
@@ -28270,8 +28422,8 @@ function createApp() {
   });
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express19.default.json({ limit: "25mb" }));
-  app.use(import_express19.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express20.default.json({ limit: "25mb" }));
+  app.use(import_express20.default.json({ limit: "2mb" }));
   app.use("/api/auth", auth_default);
   app.use("/api/dashboard", dashboard_default);
   app.use("/api/businesses", businesses_default);
@@ -28288,10 +28440,11 @@ function createApp() {
   app.use("/api/couriers", couriers_default);
   app.use("/api/crm", crm_default);
   app.use("/api/retention", retention_default);
+  app.use("/api/team", team_default);
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
   if (webDirectory && (0, import_node_fs6.existsSync)(webIndex)) {
-    app.use(import_express19.default.static(webDirectory, { index: false, maxAge: "1d" }));
+    app.use(import_express20.default.static(webDirectory, { index: false, maxAge: "1d" }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.sendFile(webIndex);

@@ -15,6 +15,8 @@ import { CouponsPanel } from './vendas/CouponsPanel';
 import { RecoveryPanel } from './vendas/RecoveryPanel';
 import { CashbackPanel } from './vendas/CashbackPanel';
 import { HoursPanel } from './configuracoes/HoursPanel';
+import { TeamPanel } from './configuracoes/TeamPanel';
+import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { CouriersPanel } from './entregadores/CouriersPanel';
 import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
 import { CustomersPanel } from './crm/CustomersPanel';
@@ -34,6 +36,7 @@ export type OperationsModule =
   | 'recovery'
   | 'cashback'
   | 'hours'
+  | 'team'
   | 'couriers'
   | 'satisfaction'
   | 'crm-customers'
@@ -269,7 +272,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
+type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -345,6 +348,11 @@ function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack:
 }
 
 export function OperationsModulePanel({ module, business, access, onBack }: { module: OperationsModule; business: Business; access: AccessSummary; onBack: () => void }) {
+  if (!allowedArea(access.permissions, module)) return (
+    <section className="operations-module operations-coming-soon">
+      <header className="operations-module-header"><button type="button" onClick={onBack}>‹ Início</button><p>Acesso</p><h1>Sem acesso a esta área</h1><span>Seu usuário não tem permissão para abrir esta tela. Se precisar, peça ao dono do estabelecimento.</span></header>
+    </section>
+  );
   if (CRM_MODULES[module] && !access.features.includes('crm')) return <PlanLockedPanel module={module} onBack={onBack} />;
 
   if (module === 'menu') {
@@ -357,8 +365,9 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
 
   if (module === 'coupons') return <CouponsPanel onBack={onBack} />;
   if (module === 'recovery') return <RecoveryPanel onBack={onBack} />;
-  if (module === 'cashback') return <CashbackPanel onBack={onBack} />;
+  if (module === 'cashback') return <CashbackPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'hours') return <HoursPanel onBack={onBack} />;
+  if (module === 'team') return <TeamPanel onBack={onBack} />;
   if (module === 'couriers') return <CouriersPanel onBack={onBack} />;
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;
