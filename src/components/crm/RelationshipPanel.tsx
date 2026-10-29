@@ -3,6 +3,7 @@ import type { CrmCustomer } from '../../types';
 import { AT_RISK_AFTER_DAYS, daysAgoText, INACTIVE_AFTER_DAYS, LIFECYCLE_LABEL, whatsappLink, type LifecycleStage } from '../../utils/crm';
 import { CustomerDrawer } from './CustomerDrawer';
 import { useCrmCustomers } from './CustomersPanel';
+import { LoadingRows } from '../ui';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const PER_COLUMN = 30;
@@ -38,7 +39,7 @@ export function RelationshipPanel({ businessName, onBack }: { businessName: stri
       </header>
 
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {customers === null && <p className="store-tool-empty">Carregando clientes…</p>}
+      {customers === null && <LoadingRows label="Carregando clientes…" />}
       {customers?.length === 0 && !error && <p className="store-tool-empty"><strong>Nenhum cliente ainda.</strong> O funil se monta sozinho com os pedidos que têm telefone.</p>}
 
       {customers && customers.length > 0 && (

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type CouponWithUses, type RecoveryCheckout, type RecoverySummary } from '../../services/api/client';
 import { describeCoupon, localDay } from '../../utils/coupons';
 import { whatsappLink } from '../../utils/crm';
+import { LoadingRows } from '../ui';
 
 type Tab = 'open' | 'contacted' | 'converted' | 'dismissed';
 
@@ -92,7 +93,7 @@ export function RecoveryPanel({ onBack }: { onBack: () => void }) {
       {summary && summary.inProgress > 0 && <p className="store-tool-hint recovery-live">{summary.inProgress === 1 ? '1 cliente está finalizando um pedido agora.' : `${summary.inProgress} clientes estão finalizando um pedido agora.`}</p>}
       {message && <p className="store-tool-message" role="status">{message}</p>}
 
-      {summary === null && <p className="store-tool-empty">Carregando…</p>}
+      {summary === null && <LoadingRows />}
       {summary && visible.length === 0 && <p className="store-tool-empty">{tab === 'open' ? <><strong>Nenhum checkout abandonado.</strong> Quando alguém preencher os dados no cardápio e não finalizar, aparece aqui.</> : tab === 'converted' ? 'Nenhum pedido recuperado ainda.' : 'Nada por aqui.'}</p>}
 
       <div className="recovery-list">

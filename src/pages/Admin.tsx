@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
+import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
 import { localDay } from '../utils/coupons';
@@ -54,6 +55,7 @@ export function Admin() {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [until, setUntil] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState<Record<string, SoftwarePlanId>>({});
+  const [view, setView] = useState<'clients' | 'errors'>('clients');
 
   const load = () => api.adminUsers().then(({ users: list }) => setUsers(list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)))).catch((reason) => {
     if (reason instanceof ApiError && reason.status === 403) setForbidden('Esta área é só para administradores do sistema.');
@@ -91,11 +93,18 @@ export function Admin() {
     <main className="admin-page">
       <header className="admin-header">
         <Link to="/dashboard" className="admin-logo"><Logo /></Link>
-        <div><p className="eyebrow">Administração</p><h1>Clientes e planos</h1></div>
+        <div><p className="eyebrow">Administração</p><h1>{view === 'errors' ? 'Erros do sistema' : 'Clientes e planos'}</h1></div>
         <Link to="/dashboard" className="admin-back">‹ Voltar ao painel</Link>
       </header>
 
-      {forbidden ? <p className="admin-empty">{forbidden}</p> : <>
+      {!forbidden && (
+        <nav className="admin-tabs" aria-label="Seções da administração">
+          <button type="button" aria-pressed={view === 'clients'} onClick={() => setView('clients')}>Clientes e planos</button>
+          <button type="button" aria-pressed={view === 'errors'} onClick={() => setView('errors')}>Erros do sistema</button>
+        </nav>
+      )}
+
+      {forbidden ? <p className="admin-empty">{forbidden}</p> : view === 'errors' ? <ErrorReportsPanel /> : <>
         <div className="admin-toolbar">
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente" />
           {users && <span>{visible.length} de {users.length} contas</span>}

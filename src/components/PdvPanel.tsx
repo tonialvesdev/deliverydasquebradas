@@ -92,6 +92,10 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
 
   const advanceOrder = (id: number, stage: OrderStage) => {
     if (isAnimating) return;
+    if (pdv.orders.find((order) => order.id === id)?.offline) {
+      pdv.setSyncNotice(`O pedido #${id} ainda não chegou ao servidor: a etapa pode ser mudada assim que a conexão voltar.`);
+      return;
+    }
     const nextStage = nextStageOf(stage);
     if (!nextStage) return;
     pdv.requestStage(id, nextStage);

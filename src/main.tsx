@@ -35,6 +35,15 @@ function App() {
   );
 }
 
+// Sistema na nuvem: guarda os arquivos da tela para abrir mesmo sem internet (scripts/sw-template.js).
+// Só em HTTPS (ou localhost para testar o build): o app desktop no modo "só este computador" usa uma
+// porta nova a cada abertura e não precisa disso.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+  // Sem esperar o evento "load": no painel ele demora (mapas, fontes externas) e, se a internet cair
+  // antes disso, a tela nunca chegaria a ser guardada.
+  void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+}
+
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

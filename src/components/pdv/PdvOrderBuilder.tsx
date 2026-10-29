@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type StaffOrderPayload } from '../../services/api/client';
+import { isNetworkError, queueOfflineOrder } from '../../services/offlineOrders';
 import { menuProductTone, type MenuCatalogProduct } from '../../services/menuCatalog';
 import { ProductArt } from '../ProductArt';
 import type { StorefrontOrder } from '../../types';
@@ -163,6 +164,18 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
       removeStoredValue(draftKey(businessId));
       onSaved(saved, { editing: editingOrder, itemCount: draftItemCount });
     } catch (error) {
+      // Sem conexão com o servidor, o pedido novo fica guardado neste computador e sobe sozinho depois.
+      // Edição não entra na fila: o pedido original está no servidor e precisa dele para mudar.
+      if (!editingOrder && isNetworkError(error)) {
+        try {
+          const provisional = queueOfflineOrder(businessId, payload, Math.max(0, ...orders.map((order) => order.id)));
+          removeStoredValue(draftKey(businessId));
+          onSaved(provisional, { editing: undefined, itemCount: draftItemCount });
+          return;
+        } catch (queueError) {
+          error = queueError;
+        }
+      }
       // O rascunho continua salvo: nada do que foi digitado se perde.
       setFormError(error instanceof Error ? error.message : 'Não foi possível salvar o pedido. Tente novamente.');
       setSavingOrder(false);

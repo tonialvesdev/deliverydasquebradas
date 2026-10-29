@@ -74,3 +74,21 @@ export function Field({ label, type = 'text', id, ...props }: FieldProps) {
 export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
   <section className={`card ${className}`}>{children}</section>
 );
+
+/**
+ * Carregamento de lista: linhas-esqueleto no formato do conteúdo que vem.
+ * O texto continua lá para leitor de tela, só não aparece.
+ */
+export function LoadingRows({ label = 'Carregando…', rows = 3 }: { label?: string; rows?: number }) {
+  return (
+    <div className="loading-rows" role="status" aria-live="polite">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <div className="loading-row" key={index} aria-hidden="true">
+          <span className="skeleton loading-row-mark" />
+          <span className="loading-row-text"><span className="skeleton" /><span className="skeleton" /></span>
+        </div>
+      ))}
+    </div>
+  );
+}

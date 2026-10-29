@@ -1,0 +1,34 @@
+# Testes, checagem de tipos e build a cada envio para a main e em cada pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # O Electron só é necessário para empacotar o app desktop (workflow de release).
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Testes
+        run: npm test
+      - name: Tipos e build da interface
+        run: npm run build
+      - name: Build do servidor
+        run: npm run build:server
+      - name: O tema escuro gerado está atualizado
+        run: git diff --exit-code -- src/styles/dark.generated.css || (echo "::error::Rode 'npm run theme:dark' e envie o dark.generated.css atualizado." && exit 1)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { OpeningHours, OpeningShift } from '../../types';
 import { DAY_NAMES, DEFAULT_OPENING_HOURS, openingStatus } from '../../utils/horario';
+import { LoadingRows } from '../ui';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const MAX_SHIFTS = 3;
@@ -48,7 +49,7 @@ export function HoursPanel({ onBack }: { onBack: () => void }) {
         <span>Fora destes horários o cardápio digital fecha sozinho e mostra ao cliente quando abre. O botão "Pausar pedidos" continua valendo a qualquer hora.</span>
       </header>
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {!hours && !error && <p className="store-tool-empty">Carregando…</p>}
+      {!hours && !error && <LoadingRows />}
       {hours && (
         <div className="store-tool-form">
           <div className="store-tool-checks"><label><input type="checkbox" checked={hours.enabled} onChange={(event) => change({ ...hours, enabled: event.target.checked })} /> Abrir e fechar o cardápio digital pelo horário</label></div>

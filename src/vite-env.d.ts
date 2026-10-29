@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** Versão do package.json, definida pelo Vite (vite.config.ts). */
+declare const __APP_VERSION__: string;
+
 interface Window {
   /** Disponível só dentro do app desktop (desktop/app-preload.cjs). */
   maispedidoDesktop?: {

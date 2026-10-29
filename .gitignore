@@ -3,6 +3,7 @@ dist
 dist-server
 release-desktop/
 release-desktop-v2/
+release-out/
 .obsolete-builds/
 .env
 .session-secret
@@ -28,3 +29,6 @@ launcher/window-*.png
 
 # Prints soltos na raiz
 /.png
+downloads/
+# Gerado pelo desktop:prepare (pode ter a chave de envio de erros)
+desktop/config.json

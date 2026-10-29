@@ -4,6 +4,7 @@ import { api, type CourierPayload, type CourierReport } from '../../services/api
 import type { Courier, CourierVehicle } from '../../types';
 import { localDay } from '../../utils/coupons';
 import { parseBrl } from '../../utils/money';
+import { LoadingRows } from '../ui';
 
 type Draft = { name: string; phone: string; vehicle: CourierVehicle; paymentPerDelivery: string; active: boolean };
 type Tab = 'cadastro' | 'relatorio';
@@ -140,7 +141,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
           </form>
         )}
 
-        {couriers === null && <p className="store-tool-empty">Carregando entregadores…</p>}
+        {couriers === null && <LoadingRows label="Carregando entregadores…" />}
         {couriers?.length === 0 && !draft && <p className="store-tool-empty"><strong>Nenhum entregador cadastrado.</strong> Cadastre a equipe para escolher quem leva cada pedido.</p>}
 
         <div className="courier-list">
@@ -182,7 +183,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
           {period === 'custom' && <span className="store-tool-dates"><input type="date" value={range.from} max={range.to} onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))} aria-label="De" /><span>até</span><input type="date" value={range.to} min={range.from} onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))} aria-label="Até" /></span>}
         </div>
         {reportError && <p className="store-tool-error" role="alert">{reportError}</p>}
-        {!report && !reportError && <p className="store-tool-empty">Gerando relatório…</p>}
+        {!report && !reportError && <LoadingRows label="Gerando relatório…" />}
         {report && totals && <>
           <div className="store-tool-metrics">
             <article><span>Entregas</span><strong>{totals.deliveries}</strong></article>

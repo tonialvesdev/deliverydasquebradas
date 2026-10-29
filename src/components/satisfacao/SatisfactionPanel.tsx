@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type ReviewSummary } from '../../services/api/client';
+import { LoadingRows } from '../ui';
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -35,7 +36,7 @@ export function SatisfactionPanel({ onBack }: { onBack: () => void }) {
       </div>
 
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {!summary && !error && <p className="store-tool-empty">Carregando avaliações…</p>}
+      {!summary && !error && <LoadingRows label="Carregando avaliações…" />}
       {summary && summary.count === 0 && <p className="store-tool-empty"><strong>Nenhuma avaliação neste período.</strong> O link de acompanhamento que o cliente recebe ao fazer o pedido pelo cardápio digital é onde ele avalia.</p>}
 
       {summary && summary.count > 0 && <>

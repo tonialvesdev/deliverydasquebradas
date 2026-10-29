@@ -8,6 +8,10 @@ import {
 import { legacyOrdersKey, ordersCacheKey, removeStoredValue, saveStoredValue, storageKey, storedValue } from './storage';
 import type { OrderStage, PdvOrder, PrepTimes } from './types';
 import { scheduleDue } from '../../utils/agendamento';
+import { flushOfflineOrders, OFFLINE_ORDERS_EVENT, pendingOfflineOrders } from '../../services/offlineOrders';
+
+/** Intervalo entre tentativas de enviar os pedidos feitos sem conexão. */
+const OFFLINE_RETRY_MS = 15_000;
 
 /** Estabelecimentos com envio de pedidos antigos em andamento nesta aba. */
 const legacyMigrations = new Set<string>();
@@ -130,7 +134,10 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
     const added = normalized.filter((order) => !knownOrderIds.current.has(order.id)).length;
     normalized.forEach((order) => knownOrderIds.current.add(order.id));
     const countFor = ordersByPhone(normalized);
-    setOrders(normalized.map((order) => storefrontOrder(order, prepTimes, countFor(order))));
+    // Os pedidos feitos sem conexão continuam no quadro até o servidor confirmar o recebimento.
+    const synced = new Set(normalized.map((order) => order.externalId).filter(Boolean));
+    const offline = pendingOfflineOrders(businessId).filter((item) => !synced.has(item.externalId)).map((item) => storefrontOrder(item.provisional, prepTimes));
+    setOrders([...offline, ...normalized.map((order) => storefrontOrder(order, prepTimes, countFor(order)))]);
 
     if (waiting.length) {
       setSyncNotice(`${plural(waiting.length, 'pedido', 'pedidos')} do cardápio digital aceito${waiting.length > 1 ? 's' : ''} automaticamente`);
@@ -140,7 +147,35 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
       setActiveStage('waiting');
     }
     feedHasOrders.current = true;
-  }, [autoAccept, feed.orders, prepTimes, clock]);
+  }, [autoAccept, businessId, feed.orders, prepTimes, clock]);
+
+  // Pedidos feitos sem conexão: tenta enviar ao abrir, quando a internet volta, a cada novo feed e de tempos em tempos.
+  useEffect(() => {
+    let active = true;
+    const flush = async () => {
+      const result = await flushOfflineOrders(businessId).catch(() => null);
+      if (!active || !result) return;
+      const done = new Set([...result.sent, ...result.rejected].map((entry) => entry.provisional.id));
+      if (done.size) setOrders((current) => current.filter((order) => !order.storefrontOrderId || !done.has(order.storefrontOrderId)));
+      upsertRemoteOrders(result.sent.map((entry) => entry.saved));
+      const renumbered = result.sent.filter((entry) => entry.saved.orderNumber !== entry.provisional.orderNumber);
+      if (result.rejected.length) {
+        setSyncNotice(`O servidor recusou ${plural(result.rejected.length, 'pedido feito', 'pedidos feitos')} sem conexão (#${result.rejected.map((entry) => entry.provisional.orderNumber).join(', #')}): ${result.rejected[0].message}`);
+      } else if (result.sent.length) {
+        setSyncNotice(`${plural(result.sent.length, 'pedido feito', 'pedidos feitos')} sem conexão ${result.sent.length > 1 ? 'foram enviados' : 'foi enviado'}${renumbered.length ? ` (${renumbered.map((entry) => `#${entry.provisional.orderNumber} agora é #${entry.saved.orderNumber}`).join(', ')})` : ''}`);
+      }
+    };
+    void flush();
+    const onOnline = () => { void flush(); };
+    const onQueue = (event: Event) => {
+      const detail = (event as CustomEvent<{ businessId: string; count: number }>).detail;
+      if (detail?.businessId === businessId && detail.count) setSyncNotice(`Sem conexão: ${plural(detail.count, 'pedido guardado', 'pedidos guardados')} neste computador, aguardando envio`);
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener(OFFLINE_ORDERS_EVENT, onQueue);
+    const timer = window.setInterval(() => { if (pendingOfflineOrders(businessId).length) void flush(); }, OFFLINE_RETRY_MS);
+    return () => { active = false; window.removeEventListener('online', onOnline); window.removeEventListener(OFFLINE_ORDERS_EVENT, onQueue); window.clearInterval(timer); };
+  }, [businessId, feed.orders, upsertRemoteOrders]);
 
   // Mensagens de WhatsApp que parecem pedido viram pedidos no servidor.
   useEffect(() => {
@@ -190,8 +225,9 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
 
   /** Avisa o servidor da nova etapa. A tela muda na hora; se o servidor recusar, o próximo feed devolve a etapa correta. */
   const requestStage = useCallback((id: number, nextStage: OrderStage) => {
-    const serverId = ordersRef.current.find((order) => order.id === id)?.storefrontOrderId;
-    if (!serverId) return;
+    const current = ordersRef.current.find((order) => order.id === id);
+    const serverId = current?.storefrontOrderId;
+    if (!serverId || current?.offline) return;
     void api.updateStorefrontOrder(serverId, nextStage).catch((error) => setSyncNotice(error instanceof Error ? error.message : 'Não foi possível atualizar o pedido.'));
   }, []);
 

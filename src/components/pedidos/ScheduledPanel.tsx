@@ -3,6 +3,7 @@ import { api } from '../../services/api/client';
 import { useLiveFeed } from '../../services/liveFeed';
 import type { StorefrontOrder } from '../../types';
 import { DEFAULT_SCHEDULE, scheduleConfig, type ScheduleConfig } from '../../utils/agendamento';
+import { LoadingRows } from '../ui';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const STATUS: Record<StorefrontOrder['status'], string> = { waiting: 'Aguardando', preparing: 'Em preparo', delivery: 'Saiu / pronto', finished: 'Concluído', cancelled: 'Cancelado' };
@@ -70,7 +71,7 @@ export function ScheduledPanel({ onBack, canEdit }: { onBack: () => void; canEdi
       )}
 
       <h2 className="store-tool-subtitle">Próximos agendamentos</h2>
-      {feed.orders === null && <p className="store-tool-empty">Carregando…</p>}
+      {feed.orders === null && <LoadingRows />}
       {feed.orders && upcoming.length === 0 && <p className="store-tool-empty">Nenhum pedido agendado por enquanto.</p>}
       {upcoming.map(([day, orders]) => (
         <section key={day} className="scheduled-day">

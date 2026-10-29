@@ -12,6 +12,8 @@ import { CategoryIcon } from './pdv/CategoryIcon';
 import { Icon } from './Icon';
 import { KitchenDisplay } from './kds/KitchenDisplay';
 import { CouponsPanel } from './vendas/CouponsPanel';
+import { PromotionsPanel } from './vendas/PromotionsPanel';
+import { InvoicesPanel } from './fiscal/InvoicesPanel';
 import { RecoveryPanel } from './vendas/RecoveryPanel';
 import { CashbackPanel } from './vendas/CashbackPanel';
 import { HoursPanel } from './configuracoes/HoursPanel';
@@ -40,6 +42,7 @@ export type OperationsModule =
   | 'salon-settings'
   | 'robot'
   | 'coupons'
+  | 'promotions'
   | 'recovery'
   | 'cashback'
   | 'hours'
@@ -280,19 +283,13 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'menu' | 'kds' | 'coupons' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot'>;
+type ComingSoonModule = Exclude<OperationsModule, 'invoices' | 'menu' | 'kds' | 'coupons' | 'promotions' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
  * sem números de exemplo: o cliente não pode achar que a função já existe.
  */
 const COMING_SOON: Record<ComingSoonModule, { eyebrow: string; title: string; description: string; accent: string; planned: string[]; meanwhile: string }> = {
-  invoices: {
-    eyebrow: 'Controle fiscal', title: 'Notas fiscais', accent: '#16806d',
-    description: 'Emissão de nota fiscal ao consumidor (NFC-e) a partir dos pedidos.',
-    planned: ['Cadastro fiscal do estabelecimento (CNPJ, regime tributário e certificado digital)', 'Emissão da NFC-e quando o pedido é finalizado', 'Cancelamento e reenvio de notas'],
-    meanwhile: 'o MaisPedido ainda não emite nota fiscal. Continue usando o emissor que você já tem.'
-  },
   advanced: {
     eyebrow: 'Saúde da operação', title: 'Gestão avançada', accent: '#7653bd',
     description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
@@ -350,6 +347,8 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   }
 
   if (module === 'coupons') return <CouponsPanel onBack={onBack} />;
+  if (module === 'invoices') return <InvoicesPanel onBack={onBack} canConfigure={access.permissions.includes('settings')} />;
+  if (module === 'promotions') return <PromotionsPanel onBack={onBack} canEdit={access.permissions.includes('marketing')} />;
   if (module === 'recovery') return <RecoveryPanel onBack={onBack} />;
   if (module === 'cashback') return <CashbackPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'hours') return <HoursPanel onBack={onBack} />;

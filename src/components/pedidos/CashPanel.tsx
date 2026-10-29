@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, type CashSessionView } from '../../services/api/client';
 import { useLiveFeed } from '../../services/liveFeed';
 import { PAYMENT_NAMES, parseAmount, type PaymentKey } from '../../utils/caixa';
+import { LoadingRows } from '../ui';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -71,7 +72,7 @@ export function CashPanel({ onBack, canSeeHistory }: { onBack: () => void; canSe
       </header>
 
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {!loaded && <p className="store-tool-empty">Carregando…</p>}
+      {!loaded && <LoadingRows />}
 
       {justClosed && (
         <div className="store-tool-form cash-closed-card" role="status">

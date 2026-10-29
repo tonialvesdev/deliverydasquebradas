@@ -150,6 +150,9 @@ export interface MenuProduct {
   image?: string;
   /** Complementos: tamanho, sabores, adicionais (ver src/utils/productOptions.ts). */
   optionGroups?: ProductOptionGroup[];
+  /** Promoção valendo agora (só no cardápio público, calculada pelo servidor). */
+  discountPercent?: number;
+  promotion?: { name: string; originalPrice: number; until: string };
 }
 
 export interface ProductOption { id: string; name: string; price: number; available?: boolean; }

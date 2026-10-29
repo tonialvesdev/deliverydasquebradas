@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type MemberRole, type TeamMember } from '../../services/api/client';
 import { MEMBER_ROLES, ROLE_INFO } from '../../config/equipe';
+import { LoadingRows } from '../ui';
 
 /** Equipe: funcionários com acesso ao sistema e o papel de cada um. Só o dono vê. */
 export function TeamPanel({ onBack }: { onBack: () => void }) {
@@ -104,7 +105,7 @@ export function TeamPanel({ onBack }: { onBack: () => void }) {
         </form>
       )}
 
-      {members === null && <p className="store-tool-empty">Carregando…</p>}
+      {members === null && <LoadingRows />}
       {members && (
         <div className="team-list">
           {members.map((member) => (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { api } from '../../services/api/client';
+import { LoadingRows } from '../ui';
 
 type Config = { enabled: boolean; tables: number };
 
@@ -61,7 +62,7 @@ export function TablesPanel({ onBack, businessName }: { onBack: () => void; busi
         <span>Cada mesa ganha um QR Code. O cliente aponta a câmera, abre o cardápio já na mesa certa e faz o pedido só com o nome: ele cai no PDV e na cozinha como pedido da mesa.</span>
       </header>
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {!config && !error && <p className="store-tool-empty">Carregando…</p>}
+      {!config && !error && <LoadingRows />}
       {config && (
         <div className="store-tool-form">
           <div className="store-tool-checks"><label><input type="checkbox" checked={config.enabled} onChange={(event) => { setConfig({ ...config, enabled: event.target.checked }); setMessage(''); }} /> Aceitar pedidos pelo QR Code das mesas</label></div>

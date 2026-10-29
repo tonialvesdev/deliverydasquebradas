@@ -3,6 +3,7 @@ import { api, type CouponPayload, type CouponWithUses } from '../../services/api
 import type { CouponKind } from '../../types';
 import { describeCoupon, localDay, normalizeCouponCode } from '../../utils/coupons';
 import { parseBrl } from '../../utils/money';
+import { LoadingRows } from '../ui';
 
 type Draft = { code: string; kind: CouponKind; value: string; minimumOrder: string; maxUses: string; expiresOn: string; onePerCustomer: boolean; active: boolean };
 
@@ -124,7 +125,7 @@ export function CouponsPanel({ onBack }: { onBack: () => void }) {
         </form>
       )}
 
-      {coupons === null && <p className="store-tool-empty">Carregando cupons…</p>}
+      {coupons === null && <LoadingRows label="Carregando cupons…" />}
       {coupons?.length === 0 && !draft && <p className="store-tool-empty"><strong>Nenhum cupom ainda.</strong> Que tal um “BEMVINDO10” com 10% de desconto para quem pede pela primeira vez?</p>}
 
       <div className="coupon-list">

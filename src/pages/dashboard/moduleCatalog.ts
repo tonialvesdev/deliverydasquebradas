@@ -42,13 +42,14 @@ export const MODULES: ModuleEntry[] = [
   { id: 'scheduled', label: 'Pedidos agendados', description: 'O cliente escolhe dia e horário no cardápio; você vê a agenda.', icon: 'calendar', color: '#3273ff', group: 'Pedidos e operação', action: { kind: 'module', module: 'scheduled' } },
   { id: 'cash', label: 'Controle de caixa', description: 'Abertura com troco, sangrias e o fechamento conferido.', icon: 'coins', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'cash' } },
   { id: 'payment', label: 'Pagamento online (Pix)', description: 'QR Code e copia e cola com o valor do pedido no cardápio.', icon: 'card', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'payment' } },
-  { id: 'invoices', label: 'Notas fiscais', description: 'Emissão de NFC-e a partir dos pedidos.', icon: 'doc', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'module', module: 'invoices' }, soon: true },
+  { id: 'invoices', label: 'Notas fiscais', description: 'Emissão de NFC-e a partir dos pedidos.', icon: 'doc', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'module', module: 'invoices' } },
   { id: 'salon', label: 'Gestão de salão', description: 'Mesas e comandas do atendimento presencial.', icon: 'store', color: '#d46b1d', group: 'Salão', action: { kind: 'view', view: 'pdv' } },
   { id: 'salon-settings', label: 'Mesas e QR Code', description: 'Um QR por mesa: o cliente pede pelo celular, direto para a cozinha.', icon: 'table', color: '#d46b1d', group: 'Salão', action: { kind: 'module', module: 'salon-settings' } },
   { id: 'crm-customers', label: 'Clientes', description: 'Ficha de cada cliente com histórico, etiquetas e anotações.', icon: 'users', color: '#2457c5', group: 'CRM', action: { kind: 'module', module: 'crm-customers' }, requires: 'crm' },
   { id: 'crm-relationship', label: 'Relacionamento', description: 'Quem pede sempre, quem sumiu e quem está em risco.', icon: 'repeat', color: '#cc53d3', group: 'CRM', action: { kind: 'module', module: 'crm-relationship' }, requires: 'crm', counter: 'atRisk' },
   { id: 'crm-funnel', label: 'Funil de vendas', description: 'Contatos da Meta e do WhatsApp até o primeiro pedido.', icon: 'funnel', color: '#7653bd', group: 'CRM', action: { kind: 'module', module: 'crm-funnel' }, requires: 'crm' },
   { id: 'crm-campaigns', label: 'Campanhas no WhatsApp', description: 'Mensagem com cupom para quem sumiu, para o segundo pedido ou para os fiéis.', icon: 'chat', color: '#1fa855', group: 'CRM', action: { kind: 'module', module: 'crm-campaigns' }, requires: 'crm' },
+  { id: 'promotions', label: 'Promoções programadas', description: 'Desconto automático por dia e horário, como a terça da pizza ou o combo do dia.', icon: 'calendar', color: '#d4447c', group: 'Venda mais', action: { kind: 'module', module: 'promotions' } },
   { id: 'coupons', label: 'Cupons', description: 'Códigos de desconto para o cardápio digital.', icon: 'tag', color: '#d4447c', group: 'Venda mais', action: { kind: 'module', module: 'coupons' } },
   { id: 'recovery', label: 'Recuperador de vendas', description: 'Pedidos começados no cardápio e não finalizados.', icon: 'cart', color: '#e0702b', group: 'Venda mais', action: { kind: 'module', module: 'recovery' }, requires: 'crm', counter: 'recovery' },
   { id: 'cashback', label: 'Cashback', description: 'Crédito de volta para o cliente pedir de novo.', icon: 'coins', color: '#0f9f6e', group: 'Venda mais', action: { kind: 'module', module: 'cashback' }, requires: 'crm' },
@@ -100,8 +101,8 @@ export function usePinnedModules(userId: string) {
  */
 export const AREA_PERMISSION: Record<string, Permission> = {
   whatsapp: 'orders', pdv: 'orders', delivery: 'settings', printer: 'orders',
-  scheduled: 'orders', cash: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'reports', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
-  coupons: 'marketing', couriers: 'settings', satisfaction: 'reports', 'crm-customers': 'customers', 'crm-relationship': 'customers', 'crm-funnel': 'customers', 'crm-campaigns': 'customers',
+  scheduled: 'orders', cash: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'orders', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
+  coupons: 'marketing', promotions: 'marketing', couriers: 'settings', satisfaction: 'reports', 'crm-customers': 'customers', 'crm-relationship': 'customers', 'crm-funnel': 'customers', 'crm-campaigns': 'customers',
   recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team',
   'visao-geral': 'reports', diagnostico: 'reports', pedidos: 'reports', equipe: 'ai', plans: 'team',
 };

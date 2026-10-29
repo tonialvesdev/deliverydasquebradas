@@ -59,7 +59,10 @@ export function groupRule(group: Pick<ProductOptionGroup, 'min' | 'max'>) {
  * Confere as escolhas do cliente contra o cardápio e devolve as opções e o preço
  * unitário final. É a mesma conta no navegador (prévia) e no servidor (que manda).
  */
-export function resolveSelection(product: Pick<MenuProduct, 'name' | 'price' | 'optionGroups'>, selection: unknown):
+/** Preço com o desconto da promoção (percentual sobre o item inteiro). */
+const discounted = (value: number, percent?: number) => cents(percent ? value * (1 - Math.min(Math.max(percent, 0), 90) / 100) : value);
+
+export function resolveSelection(product: Pick<MenuProduct, 'name' | 'price' | 'optionGroups' | 'discountPercent'>, selection: unknown):
   { options: OrderItemOption[]; unitPrice: number } | { error: string } {
   const chosen = Array.isArray(selection) ? selection as Partial<OptionSelection>[] : [];
   const options: OrderItemOption[] = [];
@@ -79,7 +82,7 @@ export function resolveSelection(product: Pick<MenuProduct, 'name' | 'price' | '
   if (chosen.some((item) => item && item.groupId && !(product.optionGroups ?? []).some((group) => group.id === item.groupId))) {
     return { error: `As opções de ${product.name} mudaram. Escolha de novo.` };
   }
-  return { options, unitPrice: cents(unitPrice) };
+  return { options, unitPrice: discounted(unitPrice, product.discountPercent) };
 }
 
 /** Escolha inicial: em grupos obrigatórios de uma opção, já vem a primeira disponível. */
@@ -112,14 +115,14 @@ export const itemLabel = (item: Pick<StorefrontOrderItem, 'name' | 'options' | '
 };
 
 /** Menor preço possível do produto (o "a partir de" do cardápio): base + escolhas obrigatórias mais baratas. */
-export function startingPrice(product: Pick<MenuProduct, 'price' | 'optionGroups'>) {
+export function startingPrice(product: Pick<MenuProduct, 'price' | 'optionGroups' | 'discountPercent'>) {
   let total = product.price;
   for (const group of product.optionGroups ?? []) {
     if (group.min < 1) continue;
     const cheapest = group.options.filter((option) => option.available !== false).map((option) => option.price).sort((a, b) => a - b).slice(0, group.min);
     total += groupPrice(group, cheapest);
   }
-  return cents(total);
+  return discounted(total, product.discountPercent);
 }
 
 /** Produto com escolha obrigatória: pode ter preço base zero (o preço vem do tamanho, por exemplo). */

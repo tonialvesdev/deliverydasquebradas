@@ -1,4 +1,5 @@
 import React from 'react';
+import { reportClientError } from '../services/errorReporter';
 
 type Props = { children: React.ReactNode };
 type State = { error: Error | null; details: string };
@@ -25,14 +26,15 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    // Registro para diagnóstico: fica no console do navegador para quem estiver depurando.
+    // Registro para diagnóstico: no console para quem estiver depurando e no servidor para o administrador.
     console.error('[maispedido] erro de renderização:', error, info.componentStack);
+    reportClientError(error, { componentStack: info.componentStack ?? undefined });
     this.setState({ details: extractComponentStack(info.componentStack) });
   }
 
   componentDidMount() {
     // Erros fora do ciclo de render (evento, timer, promise) não passam pelo React:
-    // aqui eles viram console, sem derrubar a interface que já está na tela.
+    // aqui eles viram console e registro no servidor, sem derrubar a interface que já está na tela.
     window.addEventListener('error', this.handleWindowError);
     window.addEventListener('unhandledrejection', this.handleRejection);
   }
@@ -44,10 +46,13 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   handleWindowError = (event: ErrorEvent) => {
     console.error('[maispedido] erro não tratado:', event.error ?? event.message);
+    reportClientError(event.error ?? event.message);
   };
 
   handleRejection = (event: PromiseRejectionEvent) => {
     console.error('[maispedido] promessa rejeitada sem tratamento:', event.reason);
+    // Erro de API (ApiError) já virou mensagem na tela e, se for do servidor, já foi registrado lá.
+    if ((event.reason as { name?: string } | null)?.name !== 'ApiError') reportClientError(event.reason);
   };
 
   render() {

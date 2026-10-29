@@ -50,7 +50,7 @@ export function useStorefrontPreview(storefront: StorefrontSettings | null) {
       if (!active) return;
       setNetworks(networks);
       setSelectedOrigin(networks[0]?.origin || '');
-      if (!enabled) setError('Ative o modo de teste local para acessar o cardápio pelo celular.');
+      if (!enabled) setError('Use o link público, ou, no app desktop no modo “Só neste computador”, marque “Liberar para celulares e tablets no Wi‑Fi da loja” em Conexão (ícone perto do relógio).');
       else if (!networks.length) setError('Não encontramos uma rede local ativa neste computador.');
     }).catch((reason) => {
       if (active) setError(reason instanceof Error ? reason.message : 'Não foi possível preparar o acesso pelo celular.');

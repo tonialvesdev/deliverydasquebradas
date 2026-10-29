@@ -1,4 +1,5 @@
 import type { SessionUser } from '../../types';
+import { clearOfflineResponses } from '../api/offlineCache';
 
 /** Chave única da sessão no localStorage. */
 export const SESSION_KEY = 'maispedido_session';
@@ -68,6 +69,8 @@ export function clearStoredSession() {
   } catch {
     /* nada a limpar */
   }
+  // As cópias das leituras da API (uso sem conexão) são da conta que saiu.
+  void clearOfflineResponses();
   emitSessionChange();
 }
 

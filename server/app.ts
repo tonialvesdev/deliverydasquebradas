@@ -28,6 +28,10 @@ import teamRoutes from './routes/team';
 import billingRoutes from './routes/billing';
 import cashRoutes from './routes/cash';
 import attendantRoutes from './routes/atendente';
+import promotionRoutes from './routes/promotions';
+import errorRoutes from './routes/errors';
+import fiscalRoutes from './routes/fiscal';
+import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
 let dailyBackupTimer: NodeJS.Timeout | undefined;
@@ -43,6 +47,7 @@ function dailyBackup() {
 
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
 export async function initializeApplication() {
+  installProcessErrorHandlers();
   await ensureDemoAccount();
   await ensureAdmins();
   dailyBackup();
@@ -76,6 +81,11 @@ export function createApp() {
   // recebe um limite maior. As rotas públicas continuam limitadas a 2 MB.
   app.use('/api/storefront/catalog', express.json({ limit: '25mb' }));
   app.use(express.json({ limit: '2mb' }));
+  // Saúde do servidor: o app desktop confere o endereço da nuvem por aqui, e serve para monitor de disponibilidade.
+  app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, app: 'maispedido', version: process.env.MAISPEDIDO_RELEASE || process.env.npm_package_version || '' });
+  });
   app.use('/api/auth', authRoutes);
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/businesses', businessRoutes);
@@ -96,12 +106,23 @@ export function createApp() {
   app.use('/api/billing', billingRoutes);
   app.use('/api/cash', cashRoutes);
   app.use('/api/ai-attendant', attendantRoutes);
+  app.use('/api/promotions', promotionRoutes);
+  app.use('/api/errors', errorRoutes);
+  app.use('/api/fiscal', fiscalRoutes);
+
+  // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
+  // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.
+  const downloadsDirectory = path.resolve(process.env.MAISPEDIDO_DOWNLOADS_DIR?.trim() || 'downloads');
+  if (existsSync(downloadsDirectory)) {
+    app.use('/downloads', express.static(downloadsDirectory, { index: false, maxAge: '1h', setHeaders: (res, file) => { if (file.endsWith('.yml')) res.setHeader('Cache-Control', 'no-cache'); } }));
+  }
 
   // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
   if (webDirectory && existsSync(webIndex)) {
-    app.use(express.static(webDirectory, { index: false, maxAge: '1d' }));
+    // sw.js sempre do servidor: é por ele que o navegador descobre que há versão nova do sistema.
+    app.use(express.static(webDirectory, { index: false, maxAge: '1d', setHeaders: (res, file) => { if (file.endsWith(`${path.sep}sw.js`)) res.setHeader('Cache-Control', 'no-cache'); } }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       res.sendFile(webIndex);
@@ -119,13 +140,14 @@ export function createApp() {
   }
 
   app.use((_req, res) => res.status(404).json({ message: 'Rota não encontrada.' }));
-  app.use((error: Error & { status?: number; statusCode?: number }, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((error: Error & { status?: number; statusCode?: number }, req: Request, res: Response, _next: NextFunction) => {
     const clientError = error.status ?? error.statusCode;
     if (typeof clientError === 'number' && clientError >= 400 && clientError < 500) {
       res.status(clientError).json({ message: 'Requisição inválida.' });
       return;
     }
     console.error('[maispedido] erro na API:', error);
+    void reportServerError(error, `${req.method} ${req.path}`);
     res.status(500).json({ message: 'Não foi possível concluir a operação. Tente novamente.' });
   });
   return app;

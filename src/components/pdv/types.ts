@@ -29,6 +29,8 @@ export type PdvOrder = {
   note?: string;
   /** Id do pedido no servidor (diferente do número exibido). */
   storefrontOrderId?: string;
+  /** Lançado sem conexão: guardado neste computador, aguardando envio (src/services/offlineOrders.ts). */
+  offline?: boolean;
   deliveryAddress?: StorefrontCustomerAddress;
   lineItems?: StorefrontOrderItem[];
   totalPending?: boolean;

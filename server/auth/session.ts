@@ -64,6 +64,14 @@ function getSecret(): Buffer {
   return cachedSecret;
 }
 
+/**
+ * Chave de 32 bytes derivada do segredo de sessão para outro fim (ex.: criptografar tokens
+ * gravados no banco). Trocar o segredo invalida também o que foi criptografado com ela.
+ */
+export function deriveSecretKey(purpose: string): Buffer {
+  return createHmac('sha256', getSecret()).update(`key:${purpose}`).digest();
+}
+
 const sign = (payload: string) => createHmac('sha256', getSecret()).update(payload).digest('base64url');
 const encode = (value: string) => Buffer.from(value, 'utf8').toString('base64url');
 const decode = (value: string) => Buffer.from(value, 'base64url').toString('utf8');

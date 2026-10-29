@@ -56,6 +56,17 @@ export function demoCredentials() {
   return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
 }
 
+const isLoopback = (address: string | undefined) => /^(127\.|::1$|::ffff:127\.)/.test(address ?? '');
+
+/**
+ * No app desktop liberado para a rede da loja, a senha da demonstração (que é pública)
+ * só entra no próprio computador: um celular no mesmo Wi-Fi não acessa a conta.
+ */
+export function demoLoginBlocked(email: string, remoteAddress: string | undefined) {
+  if (process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL !== '1' || isLoopback(remoteAddress)) return false;
+  return demoCredentials()?.email === email;
+}
+
 const DEMO_PRODUCTS: Omit<MenuProduct, 'businessId'>[] = [
   { id: 'frango-catupiry', name: 'Frango C/Catupiry', description: '', category: 'Pizzas tradicionais', price: 46.9, available: true },
   { id: 'combo-casal', name: 'Combo casal', description: 'Pizza média, bebida e acompanhamento', category: 'Combos', price: 74.9, available: true },

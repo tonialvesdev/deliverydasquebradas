@@ -86,7 +86,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
   const acceptedAt = order.status === 'preparing' ? new Date(order.acceptedAt || order.updatedAt || order.createdAt).getTime() : undefined;
   const prepDuration = order.fulfillment === 'delivery' ? prepTimes.deliveryMax : prepTimes.counterMax;
   return {
-    id: order.orderNumber, storefrontOrderId: order.id, customer: order.customerName, customerOrders, phone: order.customerPhone || 'Telefone não informado', address,
+    id: order.orderNumber, storefrontOrderId: order.id, offline: order.id.startsWith('offline:') || undefined, customer: order.customerName, customerOrders, phone: order.customerPhone || 'Telefone não informado', address,
     complement: order.address?.complement || undefined, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), lineItems: order.items,
     total: order.totalPending ? 'A confirmar' : money(order.total), totalPending: order.totalPending, payment,
     time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), stage: order.status === 'cancelled' ? 'finished' : order.status,

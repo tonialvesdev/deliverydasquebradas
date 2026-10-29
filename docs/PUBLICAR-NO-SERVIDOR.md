@@ -82,3 +82,81 @@ git pull && npm ci && npm run build && npm run build:server
 
 O banco fica em `MAISPEDIDO_DATA_DIR` e não é tocado pela atualização. Faça uma
 cópia em **Conta → Cópias de segurança** antes de atualizar.
+
+A cada envio para a `main`, o GitHub Actions (`.github/workflows/ci.yml`) roda os
+testes, a checagem de tipos e os builds. Só atualize o servidor com o CI verde.
+
+## 6. Monitoramento de erros
+
+Erros do servidor, do navegador (painel, PDV, cardápio) e dos apps desktop ficam em
+**/admin → Erros do sistema**. Erros iguais viram um registro só, com a contagem.
+
+- Com `RESEND_API_KEY`/`EMAIL_FROM` configurados, um erro **novo** manda e-mail para
+  os endereços de `ADMIN_EMAILS` (no máximo 5 por hora).
+- Para receber os erros dos computadores dos clientes, defina `ERROR_INGEST_KEY` no
+  servidor e use o mesmo valor em `ERROR_REPORT_KEY` ao gerar o app desktop.
+- Para saber se o servidor caiu, aponte um monitor de disponibilidade (UptimeRobot,
+  Better Stack etc.) para `https://SEU_DOMINIO/api/health`.
+
+## 7. App desktop: nuvem, atualização automática e assinatura
+
+O app desktop pode funcionar de dois jeitos, escolhidos no ícone perto do relógio
+(**Conexão…**):
+
+- **Na nuvem (recomendado):** abre o sistema deste servidor. Todos os computadores e
+  celulares da loja veem os mesmos pedidos, e o cardápio digital, o link do entregador e
+  os webhooks funcionam pela internet. A impressão direta continua pelo computador.
+  Se a internet cair, a tela continua abrindo, o PDV lança pedidos e guarda no computador
+  ("Aguardando envio"), e tudo sobe sozinho quando a conexão volta, sem duplicar.
+- **Só neste computador:** o modo antigo, com o banco local no próprio PC.
+
+**Gerar o instalador** (no Windows):
+
+```bash
+set MAISPEDIDO_CLOUD_URL=https://app.seudominio.com.br
+set ERROR_REPORT_KEY=<o mesmo valor de ERROR_INGEST_KEY>
+npm run desktop:package
+```
+
+Com `MAISPEDIDO_CLOUD_URL`, o app instalado já abre na nuvem. O mais prático é deixar o
+GitHub Actions gerar: configure em **Settings → Secrets and variables → Actions** a
+variável `MAISPEDIDO_CLOUD_URL` e o segredo `ERROR_REPORT_KEY`. Depois suba a versão
+no `package.json` e crie a tag:
+
+```bash
+git tag v0.2.0 && git push --tags
+```
+
+O workflow `.github/workflows/release.yml` gera o instalador e cria um rascunho na página
+de releases do GitHub.
+
+**Atualização automática:** os apps instalados (instalador NSIS; a versão portátil não se
+atualiza) procuram versão nova em `https://SEU_DOMINIO/downloads/desktop/` a cada 6 horas.
+Baixam em segundo plano e instalam quando o app é fechado, ou pelo menu **Reiniciar e
+atualizar** do ícone perto do relógio. Nunca reiniciam sozinhos no meio do expediente.
+Para publicar uma versão:
+
+1. Defina `MAISPEDIDO_DOWNLOADS_DIR` no servidor (ex.: `/var/lib/maispedido-downloads`) e
+   crie dentro dela a pasta `desktop`.
+2. Copie para essa pasta `desktop` o `MaisPedido AI Setup X.Y.Z.exe`, o `.blockmap` e, **por
+   último**, o `latest.yml`. O release do GitHub faz isso sozinho se você cadastrar os segredos
+   `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_PATH`.
+
+**Assinatura de código:** sem ela, o Windows mostra "Editor desconhecido" ao instalar.
+Compre um certificado de assinatura de código (OV ou EV, de Certum, Sectigo, DigiCert etc.)
+ou use o Azure Trusted Signing. Com um arquivo `.pfx`, cadastre no GitHub os segredos
+`CSC_LINK` (o `.pfx` em base64) e `CSC_KEY_PASSWORD`, e o build assina sozinho. Depois da
+primeira versão assinada, defina `build.win.publisherName` no `package.json` com o nome
+exato do certificado: a partir daí, o app só aceita atualizações assinadas por você.
+
+## 8. Nota fiscal (NFC-e)
+
+A NFC-e é emitida pela [Focus NFe](https://focusnfe.com.br), com conta, certificado A1 e
+CSC da própria loja. Cada loja configura em **Notas fiscais → Configuração**: CNPJ, token
+da Focus NFe, NCM padrão (e por produto), CFOP e CSOSN/CST. O token é gravado
+criptografado (`FISCAL_TOKEN_ENCRYPTION_KEY`; sem ela, a chave vem do `SESSION_SECRET`.
+Trocar o `SESSION_SECRET` obriga cada loja a informar o token de novo).
+
+Oriente cada loja a emitir primeiro em **homologação** e a conferir NCM, CFOP e CSOSN com
+o contador antes de passar para **produção**. A nota pode ser emitida pelo painel ou sair
+sozinha quando o pedido é finalizado.

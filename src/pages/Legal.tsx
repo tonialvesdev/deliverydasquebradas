@@ -27,7 +27,7 @@ export function TermsOfUse() {
 
       <h2>1. O que o Sistema faz</h2>
       <p>O Sistema reúne ferramentas para a operação do estabelecimento: cardápio digital, ponto de venda (PDV), tela da cozinha, controle de entregadores, cupons, avaliações de clientes, relatórios, cópias de segurança e integrações opcionais (como WhatsApp e Meta). Áreas marcadas como “Em breve” ainda não estão disponíveis e não fazem parte do serviço contratado até serem lançadas.</p>
-      <p>O Sistema <strong>não emite nota fiscal</strong> e <strong>não processa pagamentos online</strong> dos pedidos. A emissão de documentos fiscais e o recebimento dos valores dos clientes finais continuam sob responsabilidade do Cliente.</p>
+      <p>O Sistema <strong>não processa pagamentos online</strong> dos pedidos: o recebimento dos valores dos clientes finais continua sob responsabilidade do Cliente. A emissão de NFC-e é opcional e feita por um emissor terceiro (Focus NFe), com conta, certificado digital e CSC do próprio Cliente. As informações fiscais (CNPJ, NCM, CFOP, regime tributário) são definidas pelo Cliente e seu contador, que respondem por elas perante o fisco.</p>
 
       <h2>2. Conta e acesso</h2>
       <p>O Cliente é responsável pelas informações cadastradas, por manter a senha em sigilo e por todas as ações feitas com seu acesso. Ao perceber uso indevido, deve trocar a senha imediatamente e avisar o suporte. A Empresa pode suspender contas usadas para fraude, abuso ou atividades ilegais.</p>

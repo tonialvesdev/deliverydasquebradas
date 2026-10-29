@@ -9,6 +9,7 @@ import { createPasswordReset, MIN_PASSWORD_LENGTH, redeemPasswordReset, resetLin
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
 import { isAdminEmail } from '../services/admins';
+import { demoLoginBlocked } from '../services/demoAccount';
 import { wrap } from '../utils/asyncHandler';
 
 const router = Router();
@@ -92,6 +93,9 @@ router.post(
       loginByEmail.record(emailKey);
       loginByIp.record(ipKey);
       return res.status(401).json({ message: 'Email ou senha inválidos.' });
+    }
+    if (demoLoginBlocked(email, req.socket.remoteAddress)) {
+      return res.status(403).json({ message: 'A conta de demonstração só pode ser usada no computador onde o MaisPedido está instalado.' });
     }
     loginByEmail.reset(emailKey);
     if (passwordNeedsUpgrade(user.password)) {

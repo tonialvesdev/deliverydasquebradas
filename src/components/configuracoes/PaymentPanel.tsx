@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { api } from '../../services/api/client';
 import type { StorePix } from '../../types';
 import { normalizePixKey, pixPayload } from '../../utils/pix';
+import { LoadingRows } from '../ui';
 
 const EMPTY: StorePix = { enabled: false, key: '', keyType: 'random', receiverName: '', city: '' };
 const KEY_LABEL: Record<StorePix['keyType'], string> = { cpf: 'CPF', cnpj: 'CNPJ', email: 'e-mail', phone: 'celular', random: 'chave aleatória' };
@@ -50,7 +51,7 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
         <span>O cliente que escolhe Pix recebe, logo depois do pedido, o QR Code e o "copia e cola" com o valor exato e o número do pedido. Você confere no app do banco e confirma no PDV.</span>
       </header>
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {!pix && !error && <p className="store-tool-empty">Carregando…</p>}
+      {!pix && !error && <LoadingRows />}
       {pix && (
         <div className="payment-layout">
           <div className="store-tool-form">

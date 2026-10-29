@@ -3,6 +3,7 @@ import { api } from '../../services/api/client';
 import type { CrmCustomer } from '../../types';
 import { AT_RISK_AFTER_DAYS, daysAgoText, INACTIVE_AFTER_DAYS, LIFECYCLE_LABEL, phoneDigits, type LifecycleStage } from '../../utils/crm';
 import { CustomerDrawer } from './CustomerDrawer';
+import { LoadingRows } from '../ui';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const comparable = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
@@ -79,7 +80,7 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
         </div>
       </div>
 
-      {customers === null && <p className="store-tool-empty">Carregando clientes…</p>}
+      {customers === null && <LoadingRows label="Carregando clientes…" />}
       {customers?.length === 0 && !error && <p className="store-tool-empty"><strong>Nenhum cliente ainda.</strong> Cada pedido com telefone (cardápio digital, PDV ou WhatsApp) cria ou atualiza o cliente aqui.</p>}
       {customers && customers.length > 0 && visible.length === 0 && <p className="store-tool-empty">Nenhum cliente com esses filtros.</p>}
 

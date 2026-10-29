@@ -24,6 +24,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",
     "cors": "^2.8.5",
+    "electron-updater": "^6.6.2",
     "express": "^4.21.2",
     "leaflet": "^1.9.4",
     "qrcode": "^1.5.4",
@@ -63,6 +64,10 @@
       "desktop/app-preload.cjs",
       "desktop/titlebar-preload.cjs",
       "desktop/titlebar.html",
+      "desktop/conexao.html",
+      "desktop/conexao-preload.cjs",
+      "desktop/offline.html",
+      "desktop/config.json",
       "desktop/server.cjs",
       "desktop/demo-account.json",
       "launcher/maispedido.ico",

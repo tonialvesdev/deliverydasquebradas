@@ -2,6 +2,7 @@ import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import { api } from '../../services/api/client';
 import type { CrmLead, WhatsappLeadSuggestion } from '../../types';
 import { daysAgoText, daysSince, LEAD_STATUS_LABEL, whatsappLink, type LeadStatus } from '../../utils/crm';
+import { LoadingRows } from '../ui';
 
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const SOURCE_LABEL: Record<CrmLead['source'], string> = { meta: 'Anúncio Meta', whatsapp: 'WhatsApp', manual: 'Cadastro' };
@@ -122,7 +123,7 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
         </section>
       )}
 
-      {leads === null && <p className="store-tool-empty">Carregando o funil…</p>}
+      {leads === null && <LoadingRows label="Carregando o funil…" />}
       {leads && (
         <div className="crm-board" role="list" aria-label="Etapas do funil de vendas">
           {STATUSES.map((status) => {

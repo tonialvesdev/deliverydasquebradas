@@ -1,9 +1,11 @@
 import type { AccessSummary, Business, Coupon, Courier, CrmCustomer, CrmCustomerProfile, CrmLead, DashboardData, WhatsappLeadSuggestion, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
-import { clearStoredSession, getStoredToken, markSessionExpired } from '../session/store';
+import { clearStoredSession, getStoredSession, getStoredToken, markSessionExpired } from '../session/store';
+import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
 import type { AbandonedCheckout } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 import type { CashSession, CashSummary } from '../../utils/caixa';
 import type { Campaign, CampaignResults } from '../../utils/campanhas';
+import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 
@@ -20,6 +22,13 @@ export class ApiError extends Error {
 
 async function request<T>(url: string, options?: RequestInit, handlesSessionExpiration = true): Promise<T> {
   const token = getStoredToken();
+  // Leituras do painel guardam a última resposta boa: sem conexão, a tela abre com ela (ver offlineCache.ts).
+  const offlineUser = (options?.method ?? 'GET').toUpperCase() === 'GET' && handlesSessionExpiration && token ? getStoredSession()?.id ?? '' : '';
+  const offlineFallback = async () => {
+    const cached = offlineUser ? await readOfflineResponse<T>(offlineUser, url) : undefined;
+    if (cached !== undefined) return cached;
+    throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
+  };
   let response: Response;
 
   try {
@@ -32,8 +41,11 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
       },
     });
   } catch {
-    throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
+    return offlineFallback();
   }
+
+  // 502/503/504 vêm do proxy (Nginx, Cloudflare) quando o servidor está fora do ar: é falta de conexão, não recusa.
+  if (response.status === 502 || response.status === 503 || response.status === 504) return offlineFallback();
 
   // Sessão inválida (servidor reiniciou, token expirado): limpa o estado local
   // uma única vez para que a aplicação redirecione em vez de travar numa tela sem saída.
@@ -49,12 +61,23 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
     throw new ApiError(body?.message || 'Não foi possível concluir a solicitação.', response.status);
   }
 
+  if (offlineUser) void saveOfflineResponse(offlineUser, url, body);
   return body as T;
 }
 
 type AuthResponse = { user: User; business?: Business; token: string };
 
 export type AdminUser = Omit<User, 'password'> & { subscriptions: Subscription[]; interests: { planId: SubscriptionPlanId; createdAt: string }[] };
+
+/** NFC-e (server/services/fiscal): configuração como o painel vê (token mascarado), notas e pedidos recentes. */
+export type NfcePaymentCode = '01' | '03' | '04' | '17' | '99';
+export type FiscalSettingsView = { environment: 'homologacao' | 'producao'; tokenHint: string; configured: boolean; cnpj: string; defaultNcm: string; productNcm: Record<string, string>; cfop: string; icmsSituation: string; cardCode: '03' | '04'; autoIssue: boolean; updatedAt: string };
+export type FiscalSettingsPayload = Omit<FiscalSettingsView, 'tokenHint' | 'configured' | 'updatedAt'> & { token?: string };
+export type FiscalInvoiceView = { id: string; orderId: string; orderNumber: number; environment: 'homologacao' | 'producao'; status: 'processing' | 'authorized' | 'rejected' | 'cancelled' | 'error'; total: number; number?: string; series?: string; accessKey?: string; danfeUrl?: string; xmlUrl?: string; consultUrl?: string; message?: string; createdAt: string; updatedAt: string; cancelledAt?: string };
+export type FiscalOrderView = Pick<StorefrontOrder, 'id' | 'orderNumber' | 'customerName' | 'total' | 'totalPending' | 'payment' | 'paymentLabel' | 'status' | 'createdAt'>;
+
+/** Erro registrado (server/services/errorReports.ts), como o administrador vê. */
+export type AdminErrorReport = { id: string; source: 'server' | 'client' | 'desktop'; message: string; stack?: string; url?: string; release?: string; origin?: string; count: number; firstSeenAt: string; lastSeenAt: string };
 
 export type CouponWithUses =Coupon & { uses: number };
 export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & { maxUses?: number | null; expiresOn?: string };
@@ -136,6 +159,8 @@ async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
 export type StaffOrderPayload = {
   source?: 'pdv' | 'whatsapp';
   externalId?: string;
+  /** Só para pedido lançado sem internet: a hora em que foi feito no balcão. */
+  createdAt?: string;
   status?: 'waiting' | 'preparing';
   customerName: string;
   customerPhone: string;
@@ -161,7 +186,15 @@ export const api = {
   adminUsers: () => request<{ users: AdminUser[] }>('/api/access/admin/users'),
   adminSetSubscription: (userId: string, planId: SubscriptionPlanId, status: SubscriptionStatus, currentPeriodEndsAt?: string) =>
     request<{ subscription: Subscription }>(`/api/access/admin/users/${userId}/subscriptions/${planId}`, { method: 'PUT', body: JSON.stringify({ status, currentPeriodEndsAt }) }),
-  adminPasswordLink: (userId: string) => request<{ link: string; expiresInMinutes: number }>(`/api/access/admin/users/${userId}/password-link`, { method: 'POST' }),
+  fiscalSettings: () => request<FiscalSettingsView>('/api/fiscal/settings'),
+  saveFiscalSettings: (payload: FiscalSettingsPayload) => request<FiscalSettingsView>('/api/fiscal/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  fiscalInvoices: () => request<{ invoices: FiscalInvoiceView[]; orders: FiscalOrderView[] }>('/api/fiscal/invoices'),
+  issueInvoice: (orderId: string, options: { cpf?: string; paymentCode?: NfcePaymentCode }) => request<FiscalInvoiceView>('/api/fiscal/invoices', { method: 'POST', body: JSON.stringify({ orderId, ...options }) }),
+  refreshInvoice: (id: string) => request<FiscalInvoiceView>(`/api/fiscal/invoices/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
+  cancelInvoice: (id: string, justification: string) => request<FiscalInvoiceView>(`/api/fiscal/invoices/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: JSON.stringify({ justification }) }),
+  adminErrors: () => request<AdminErrorReport[]>('/api/errors'),
+  adminDeleteError: (id?: string) => request<{ removed: number }>(id ? `/api/errors/${encodeURIComponent(id)}` : '/api/errors', { method: 'DELETE' }),
+  adminPasswordLink: (userId: string) =>request<{ link: string; expiresInMinutes: number }>(`/api/access/admin/users/${userId}/password-link`, { method: 'POST' }),
   dashboard: () => request<DashboardData>('/api/dashboard'),
   localNetwork: () => request<{ enabled: boolean; networks: { name: string; address: string; origin: string }[] }>('/api/runtime/local-network'),
   access: () => request<{ access: AccessSummary }>('/api/access'),
@@ -203,6 +236,10 @@ export const api = {
   checkStorefrontCoupon: (slug: string, payload: { code: string; subtotal: number; fulfillment: 'delivery' | 'pickup'; customerPhone: string }) => request<PublicCoupon>(`/api/storefront/public/${encodeURIComponent(slug)}/coupon`, { method: 'POST', body: JSON.stringify(payload) }, false),
   reviewStorefrontOrder: (token: string, rating: number, comment: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}/review`, { method: 'POST', body: JSON.stringify({ rating, comment }) }, false),
   reviews: (days: number) => request<ReviewSummary>(`/api/storefront/reviews?days=${days}`),
+  promotions: () => request<Promotion[]>('/api/promotions'),
+  createPromotion: (payload: PromotionInput) => request<Promotion>('/api/promotions', { method: 'POST', body: JSON.stringify(payload) }),
+  updatePromotion: (id: string, payload: PromotionInput) => request<Promotion>(`/api/promotions/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deletePromotion: (id: string) => requestNoContent(`/api/promotions/${encodeURIComponent(id)}`),
   coupons: () => request<CouponWithUses[]>('/api/coupons'),
   createCoupon: (payload: CouponPayload) => request<CouponWithUses>('/api/coupons', { method: 'POST', body: JSON.stringify(payload) }),
   updateCoupon: (id: string, payload: CouponPayload) => request<CouponWithUses>(`/api/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),

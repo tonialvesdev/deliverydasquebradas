@@ -1,4 +1,31 @@
-import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
+/**
+ * Gera o dist/sw.js (modelo em scripts/sw-template.js) com a lista de arquivos do build,
+ * para o sistema abrir sem internet. Só existe no build: no `npm run dev` não há service worker.
+ */
+function offlineServiceWorker(): Plugin {
+  return {
+    name: 'maispedido-offline-sw',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const files = Object.keys(bundle).filter((file) => /\.(js|css|woff2?)$/.test(file)).sort().map((file) => `/${file}`);
+      const hash = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10);
+      const template = readFileSync(new URL('./scripts/sw-template.js', import.meta.url), 'utf8');
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: template.replace('__VERSION__', `${version}-${hash}`).replace('__PRECACHE__', JSON.stringify(files)) });
+    },
+  };
+}
+
 // xfwd: a API sabe o endereço real de quem acessa pelo Vite (ex.: celular na rede), e não só "localhost".
-export default defineConfig({ plugins: [react()], server: { host: '0.0.0.0', port: 5173, proxy: { '/api': { target: 'http://localhost:3001', xfwd: true } } } });
+// __APP_VERSION__: versão que acompanha os registros de erro, para saber em qual versão o problema apareceu.
+export default defineConfig({
+  plugins: [react(), offlineServiceWorker()],
+  define: { __APP_VERSION__: JSON.stringify(version) },
+  server: { host: '0.0.0.0', port: 5173, proxy: { '/api': { target: 'http://localhost:3001', xfwd: true } } },
+});

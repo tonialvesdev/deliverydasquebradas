@@ -15,11 +15,158 @@ let titleView = null;
 let appView = null;
 let localServer = null;
 let tray = null;
+let connectionWindow = null;
+/** Atualização baixada, esperando o app fechar (ou o clique em "Reiniciar e atualizar"). */
+let updateReady = null;
+let autoUpdater = null;
 /** Só "Sair" (bandeja) ou o desligamento do Windows encerram de verdade; fechar a janela esconde. */
 let quitting = false;
 let trayHintShown = false;
 
 const iconPath = () => path.join(app.getAppPath(), 'launcher', 'maispedido.ico');
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+
+/** Padrões gravados no build (scripts/build-desktop.mjs): endereço da nuvem, das atualizações e chave dos erros. */
+const buildConfig = readJson(path.join(__dirname, 'config.json'), {});
+const connectionFile = () => path.join(app.getPath('userData'), 'conexao.json');
+
+const PRIVATE_HOST = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
+
+/**
+ * Endereço do servidor, só a origem (https://host[:porta]). HTTP só na rede da loja
+ * (servidor em outro computador do restaurante); pela internet, só HTTPS.
+ */
+function serverOrigin(value) {
+  try {
+    const url = new URL(String(value || '').trim());
+    if (url.protocol === 'https:' || (url.protocol === 'http:' && PRIVATE_HOST.test(url.hostname))) return url.origin;
+  } catch { /* endereço inválido */ }
+  return '';
+}
+
+const defaultCloudUrl = () => serverOrigin(process.env.MAISPEDIDO_CLOUD_URL || buildConfig.cloudUrl);
+
+/** Escolha deste computador; sem escolha salva, usa a nuvem do build (se houver) ou o modo local de sempre. */
+function loadConnection() {
+  const saved = readJson(connectionFile(), null);
+  // lan: o servidor local aceita os celulares e tablets do Wi-Fi da loja. Desligado, só este computador acessa.
+  if (saved?.mode === 'local') return { mode: 'local', cloudUrl: serverOrigin(saved.cloudUrl) || defaultCloudUrl(), lan: saved.lan === true };
+  if (saved?.mode === 'cloud' && serverOrigin(saved.cloudUrl)) return { mode: 'cloud', cloudUrl: serverOrigin(saved.cloudUrl) };
+  const cloudUrl = defaultCloudUrl();
+  return cloudUrl ? { mode: 'cloud', cloudUrl } : { mode: 'local', cloudUrl: '', lan: false };
+}
+
+const sameOrigin = (url, origin) => {
+  try { return new URL(url).origin === origin; } catch { return false; }
+};
+
+/** Erro do próprio app desktop (fora da tela): vai para o servidor central, se configurado. */
+function reportMainError(error) {
+  const base = loadConnection().cloudUrl;
+  if (!base || !buildConfig.errorReportKey) return;
+  const value = error instanceof Error ? error : new Error(String(error));
+  void fetch(base + '/api/errors/ingest', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-error-report-key': buildConfig.errorReportKey },
+    body: JSON.stringify({ source: 'desktop', message: value.message || value.name, stack: value.stack, release: app.getVersion(), origin: ('desktop ' + (process.env.COMPUTERNAME || '')).trim() }),
+    signal: AbortSignal.timeout(8000)
+  }).catch(() => undefined);
+}
+
+function buildTrayMenu() {
+  if (!tray) return;
+  const connection = loadConnection();
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Abrir MaisPedido AI', click: showWindow },
+    { label: connection.mode === 'cloud' ? 'Conexão: na nuvem…' : 'Conexão: só este computador…', click: openConnectionWindow },
+    ...(updateReady ? [{ label: 'Reiniciar e atualizar (versão ' + updateReady + ')', click: installUpdate }] : []),
+    { type: 'separator' },
+    { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+  ]));
+}
+
+function installUpdate() {
+  if (!autoUpdater || !updateReady) return;
+  quitting = true;
+  autoUpdater.quitAndInstall(true, true);
+}
+
+/**
+ * Atualização automática (electron-updater, instalador NSIS). Baixa em segundo plano e instala
+ * quando o app fecha: nunca reinicia sozinho no meio do expediente. A versão portátil não se
+ * atualiza (não tem instalador); baixe a nova versão manualmente.
+ */
+function setupAutoUpdate() {
+  const connection = loadConnection();
+  const feed = String(process.env.MAISPEDIDO_UPDATE_URL || buildConfig.updateUrl || (connection.cloudUrl ? connection.cloudUrl + '/downloads/desktop' : '')).trim().replace(/\/$/, '');
+  if (!app.isPackaged || !feed || process.env.PORTABLE_EXECUTABLE_DIR) return;
+  try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
+  autoUpdater.setFeedURL({ provider: 'generic', url: feed });
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.disableWebInstaller = true;
+  autoUpdater.on('error', (error) => console.warn('[maispedido] atualização:', error?.message || error));
+  autoUpdater.on('update-downloaded', (info) => {
+    updateReady = info?.version || 'nova';
+    buildTrayMenu();
+    if (tray) tray.displayBalloon({ title: 'Atualização pronta', content: 'A versão ' + updateReady + ' será instalada quando o MaisPedido AI for fechado. Para instalar agora, use o ícone perto do relógio.', iconType: 'info' });
+  });
+  const check = () => { autoUpdater.checkForUpdates().catch(() => undefined); };
+  setTimeout(check, 30_000).unref?.();
+  setInterval(check, 6 * 60 * 60 * 1000).unref?.();
+}
+
+/** Confere se o endereço responde como um servidor do MaisPedido. */
+async function checkServer(origin) {
+  try {
+    const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(8000) });
+    const body = await response.json().catch(() => null);
+    return response.ok && body?.app === 'maispedido' ? '' : 'Esse endereço não parece ser um servidor do MaisPedido.';
+  } catch {
+    return 'Não foi possível falar com esse endereço. Confira se está certo e se há internet.';
+  }
+}
+
+function openConnectionWindow() {
+  if (connectionWindow && !connectionWindow.isDestroyed()) { connectionWindow.focus(); return; }
+  connectionWindow = new BrowserWindow({
+    title: 'Conexão do MaisPedido AI', width: 560, height: 600, resizable: false, minimizable: false, maximizable: false,
+    icon: iconPath(), autoHideMenuBar: true, backgroundColor: '#f4f7ff',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'conexao-preload.cjs'), devTools: !app.isPackaged }
+  });
+  connectionWindow.setMenu(null);
+  connectionWindow.webContents.on('will-navigate', (event) => event.preventDefault());
+  connectionWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  connectionWindow.on('closed', () => { connectionWindow = null; });
+  void connectionWindow.loadFile(path.join(__dirname, 'conexao.html'));
+}
+
+const fromConnectionWindow = (event) => Boolean(connectionWindow) && !connectionWindow.isDestroyed() && event.sender.id === connectionWindow.webContents.id;
+
+ipcMain.handle('conexao:ler', (event) => fromConnectionWindow(event) ? loadConnection() : null);
+ipcMain.handle('conexao:salvar', async (event, escolha) => {
+  if (!fromConnectionWindow(event)) return { ok: false, message: 'Pedido inválido.' };
+  const mode = escolha?.mode === 'cloud' ? 'cloud' : 'local';
+  const cloudUrl = serverOrigin(escolha?.cloudUrl);
+  if (mode === 'cloud') {
+    if (!cloudUrl) return { ok: false, message: 'Informe o endereço completo, começando com https://.' };
+    const problem = await checkServer(cloudUrl);
+    if (problem) return { ok: false, message: problem };
+  }
+  try {
+    fs.mkdirSync(path.dirname(connectionFile()), { recursive: true });
+    fs.writeFileSync(connectionFile(), JSON.stringify({ mode, cloudUrl: cloudUrl || loadConnection().cloudUrl, lan: mode === 'local' && escolha?.lan === true }, null, 2));
+  } catch (error) {
+    return { ok: false, message: 'Não foi possível salvar: ' + (error instanceof Error ? error.message : String(error)) };
+  }
+  quitting = true;
+  app.relaunch();
+  app.exit(0);
+  return { ok: true };
+});
 
 function showWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -35,16 +182,12 @@ function showWindow() {
 function createTray() {
   tray = new Tray(iconPath());
   tray.setToolTip('MaisPedido AI');
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Abrir MaisPedido AI', click: showWindow },
-    { type: 'separator' },
-    { label: 'Sair', click: () => { quitting = true; app.quit(); } }
-  ]));
+  buildTrayMenu();
   tray.on('click', showWindow);
   tray.on('balloon-click', showWindow);
 }
 
-function configurePrivateStorage() {
+function configurePrivateStorage(connection) {
   const privateRoot = path.join(app.getPath('userData'), 'private');
   const dataDirectory = path.join(privateRoot, 'data');
   fs.mkdirSync(dataDirectory, { recursive: true });
@@ -54,18 +197,27 @@ function configurePrivateStorage() {
   process.env.MAISPEDIDO_SESSION_SECRET_FILE = path.join(privateRoot, 'session-secret');
   process.env.MAISPEDIDO_WEB_DIR = path.join(app.getAppPath(), 'dist');
   process.env.MAISPEDIDO_DEMO_SEED_FILE = path.join(app.getAppPath(), 'desktop', 'demo-account.json');
-  process.env.MAISPEDIDO_LAN_TEST_ENABLED = 'true';
+  process.env.MAISPEDIDO_LAN_TEST_ENABLED = connection.lan ? 'true' : 'false';
+  // A senha da demonstração é pública: com a rede liberada, ela só entra deste computador.
+  process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL = '1';
   delete process.env.MOSTRAR_CREDENCIAIS_DEMO;
   delete process.env.DEMO_EMAIL;
+  process.env.MAISPEDIDO_RELEASE = app.getVersion();
+  // Erros do servidor local seguem para o servidor central, quando o build tem um.
+  if (connection.cloudUrl && buildConfig.errorReportKey) {
+    process.env.ERROR_REPORT_FORWARD_URL = connection.cloudUrl + '/api/errors/ingest';
+    process.env.ERROR_REPORT_KEY = buildConfig.errorReportKey;
+    process.env.MAISPEDIDO_INSTALLATION_NAME = ('desktop ' + (process.env.COMPUTERNAME || '')).trim();
+  }
 }
 
-async function startLocalApplication() {
-  configurePrivateStorage();
+async function startLocalApplication(connection) {
+  configurePrivateStorage(connection);
   const { createApp, initializeApplication } = require('./server.cjs');
   await initializeApplication();
   const expressApp = createApp();
   await new Promise((resolve, reject) => {
-    localServer = expressApp.listen(0, '0.0.0.0', resolve);
+    localServer = expressApp.listen(0, connection.lan ? '0.0.0.0' : '127.0.0.1', resolve);
     localServer.once('error', reject);
   });
   const address = localServer.address();
@@ -79,7 +231,9 @@ async function startLocalApplication() {
  * sistema continua com a altura e a rolagem de sempre.
  */
 async function createWindow() {
-  const localOrigin = await startLocalApplication();
+  // Na nuvem, o servidor local nem sobe: os dados vêm do servidor central e a impressão continua por aqui.
+  const connection = loadConnection();
+  const appOrigin = connection.mode === 'cloud' ? connection.cloudUrl : await startLocalApplication(connection);
   const isMac = process.platform === 'darwin';
   mainWindow = new BaseWindow({
     title: 'MaisPedido AI',
@@ -189,12 +343,18 @@ async function createWindow() {
 
   const contents = appView.webContents;
   contents.setWindowOpenHandler(({ url }) => {
-    if (/^https:\/\//i.test(url) || url.startsWith(localOrigin)) void shell.openExternal(url);
+    if (/^https:\/\//i.test(url) || sameOrigin(url, appOrigin)) void shell.openExternal(url);
     return { action: 'deny' };
   });
   contents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(localOrigin)) event.preventDefault();
+    if (!sameOrigin(url, appOrigin)) event.preventDefault();
   });
+  // Nuvem fora do alcance na abertura (e sem a cópia do service worker): tela de sem conexão.
+  contents.on('did-fail-load', (_event, code, _description, url, isMainFrame) => {
+    if (!isMainFrame || connection.mode !== 'cloud' || code === -3 || !sameOrigin(url, appOrigin)) return;
+    void contents.loadFile(path.join(__dirname, 'offline.html'), { query: { url: appOrigin } });
+  });
+  ipcMain.on('sistema:abrir-conexao', (event) => { if (fromApp(event)) openConnectionWindow(); });
   const lockApplicationZoom = () => {
     if (contents.isDestroyed()) return;
     contents.setZoomFactor(1);
@@ -217,7 +377,8 @@ async function createWindow() {
 
   await titleView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
   contents.once('did-finish-load', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show(); });
-  await contents.loadURL(localOrigin);
+  await contents.loadURL(appOrigin).catch(() => undefined);
+  setupAutoUpdate();
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -225,7 +386,9 @@ else {
   // Abrir o app de novo (atalho, menu Iniciar) mostra a janela que estava na bandeja.
   app.on('second-instance', showWindow);
   if (process.platform === 'win32') app.setAppUserModelId('ai.maispedido.desktop');
+  process.on('uncaughtExceptionMonitor', reportMainError);
   app.whenReady().then(() => { createTray(); return createWindow(); }).catch((error) => {
+    reportMainError(error);
     dialog.showErrorBox('MaisPedido AI', `Não foi possível iniciar o sistema.\n\n${error instanceof Error ? error.message : String(error)}`);
     app.quit();
   });

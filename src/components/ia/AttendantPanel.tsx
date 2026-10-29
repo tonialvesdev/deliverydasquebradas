@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type AttendantStatus } from '../../services/api/client';
 import { MAX_INSTRUCTIONS } from '../../utils/atendente';
 import { whatsappLink } from '../../utils/crm';
+import { LoadingRows } from '../ui';
 
 const when = (iso: string) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
 const INSTRUCTIONS_EXAMPLE = 'Ex.: Aceitamos Pix, cartão e dinheiro na entrega. Entregamos nos bairros Centro, Jardim e Vila Nova. Toda terça a pizza grande sai por R$ 49,90. Não temos opção sem glúten.';
@@ -69,7 +70,7 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
       </header>
 
       {error && <p className="store-tool-error" role="alert">{error}</p>}
-      {!status && !error && <p className="store-tool-empty">Carregando…</p>}
+      {!status && !error && <LoadingRows />}
 
       {status && <>
         {blockers.map((text) => <p key={text} className="attendant-blocker">{text}</p>)}

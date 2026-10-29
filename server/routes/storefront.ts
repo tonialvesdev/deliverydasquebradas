@@ -5,6 +5,7 @@ import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCou
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
+import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { normalizePixKey, pixPayload } from '../../src/utils/pix';
 import { scheduleConfig, validateSchedule } from '../../src/utils/agendamento';
@@ -19,6 +20,7 @@ import { geocodeAddress } from '../services/geocoding';
 import { couponUsage } from '../services/couponUsage';
 import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
+import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
@@ -66,6 +68,15 @@ async function settingsFor(business: Business, persist = false) {
   const created = defaultSettings(business);
   if (persist) await mutateCollection<StorefrontSettings, StorefrontSettings>('storefront-settings', (items) => ({ items: [...items, created], result: created }));
   return created;
+}
+
+/** Produtos da loja com as promoções programadas que valem agora. */
+async function liveCatalog(businessId: string) {
+  const [products, promotions] = await Promise.all([
+    readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId),
+    readCollectionBy<Promotion>('promotions', 'businessId', businessId),
+  ]);
+  return applyPromotions(products, promotions);
 }
 
 async function resolvePublicStore(slug: string) {
@@ -227,7 +238,7 @@ function limitPublicRequest(key: string) {
 router.get('/public/:slug', wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  const savedProducts = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
+  const savedProducts = await liveCatalog(resolved.business.id);
   const response: PublicStorefront = {
     business: {
       name: resolved.business.name,
@@ -317,7 +328,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
   if (customerName.length < 2 || (tableNumber === undefined ? !phoneOk : phoneDigits.length > 0 && !phoneOk)) return res.status(400).json({ message: tableNumber === undefined ? 'Informe nome e WhatsApp válidos.' : 'Informe seu nome (e um WhatsApp válido, se quiser informar).' });
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown; note?: unknown }[] : [];
-  const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
+  const catalog = await liveCatalog(resolved.business.id);
   const items: StorefrontOrderItem[] = [];
   for (const requestedItem of requested) {
     const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
@@ -425,7 +436,7 @@ router.post('/public/:slug/checkouts', wrap(async (req, res) => {
   if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: 'Checkout incompleto.' });
   // O recuperador de vendas é do plano CRM: sem ele, nada é guardado.
   if (!resolved.features.includes('crm')) return res.status(204).end();
-  const catalog = await readCollectionBy<MenuProduct>('menu-products', 'businessId', resolved.business.id);
+  const catalog = await liveCatalog(resolved.business.id);
   const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown }[] : [];
   const items = requested.flatMap((requestedItem) => {
     const product = catalog.find((item) => item.id === requestedItem.productId);
@@ -640,6 +651,10 @@ router.post('/orders', requirePermission('orders'), requireFeature('operations')
   const externalId = text(req.body?.externalId, 120) || undefined;
   const status: StorefrontOrderStatus = req.body?.status === 'preparing' ? 'preparing' : 'waiting';
   const now = new Date().toISOString();
+  // Pedido lançado no PDV sem internet (src/services/offlineOrders.ts): vale a hora em que foi feito,
+  // para o caixa e os relatórios do dia, desde que seja das últimas 48 horas e não do futuro.
+  const offlineAt = source === 'pdv' && externalId?.startsWith('offline:') ? Date.parse(String(req.body?.createdAt ?? '')) : NaN;
+  const createdAt = Number.isFinite(offlineAt) && offlineAt <= Date.now() + 60_000 && Date.now() - offlineAt < 48 * 3_600_000 ? new Date(offlineAt).toISOString() : now;
 
   const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; created: boolean }>('storefront-orders', (orders) => {
     // Dois computadores abertos podem ler a mesma mensagem do WhatsApp: o pedido é registrado uma vez só.
@@ -648,7 +663,7 @@ router.post('/orders', requirePermission('orders'), requireFeature('operations')
     const order: StorefrontOrder = {
       ...parsed.value, id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: business.id,
       orderNumber: nextOrderNumber(orders, business.id), source, externalId, status,
-      acceptedAt: status === 'preparing' ? now : undefined, createdAt: now, updatedAt: now
+      acceptedAt: status === 'preparing' ? createdAt : undefined, createdAt, updatedAt: now
     };
     return { items: [...orders, order], result: { order, created: true } };
   });
@@ -727,6 +742,8 @@ export async function changeOrderStatus(business: Business, orderId: string, sta
   // Cancelar (ou desfazer o cancelamento) muda os números do cliente.
   await refreshCustomer(updated);
   publishLiveEvent(business.id, 'orders');
+  // NFC-e automática ao finalizar (se ligada): em segundo plano, sem atrasar a resposta.
+  if (status === 'finished') void autoIssueOnFinish(updated);
   return updated;
 }
 
