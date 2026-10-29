@@ -5,6 +5,7 @@ import type { Courier, CourierVehicle } from '../../types';
 import { localDay } from '../../utils/coupons';
 import { parseBrl } from '../../utils/money';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
 
 type Draft = { name: string; phone: string; vehicle: CourierVehicle; paymentPerDelivery: string; active: boolean };
 type Tab = 'cadastro' | 'relatorio';
@@ -142,7 +143,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
         )}
 
         {couriers === null && <LoadingRows label="Carregando entregadores…" />}
-        {couriers?.length === 0 && !draft && <p className="store-tool-empty"><strong>Nenhum entregador cadastrado.</strong> Cadastre a equipe para escolher quem leva cada pedido.</p>}
+        {couriers?.length === 0 && !draft && <EmptyState icon="scooter" title="Nenhum entregador cadastrado.">Cadastre a equipe para escolher quem leva cada pedido.</EmptyState>}
 
         <div className="courier-list">
           {couriers?.map((courier) => (
@@ -190,7 +191,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
             <article><span>Taxas cobradas</span><strong>{money(totals.deliveryFees)}</strong></article>
             <article><span>A pagar aos entregadores</span><strong>{money(totals.payout)}</strong></article>
           </div>
-          {report.rows.length === 0 ? <p className="store-tool-empty"><strong>Nenhuma entrega com entregador neste período.</strong> Escolha o entregador no detalhe de cada pedido de entrega, no PDV.</p> : (
+          {report.rows.length === 0 ? <EmptyState icon="receipt" title="Nenhuma entrega com entregador neste período." compact>Escolha o entregador no detalhe de cada pedido de entrega, no PDV.</EmptyState> : (
             <div className="store-tool-table-wrap">
               <table className="store-tool-table">
                 <thead><tr><th>Entregador</th><th>Entregas</th><th>Taxas cobradas</th><th>Valor dos pedidos</th><th>A pagar</th></tr></thead>

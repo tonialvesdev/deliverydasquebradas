@@ -3,6 +3,7 @@ import { api, type CashbackOverview } from '../../services/api/client';
 import { parseBrl } from '../../utils/money';
 import { whatsappLink } from '../../utils/crm';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
 
 type Draft = { enabled: boolean; percent: string; minimumOrder: string; validityDays: string };
 
@@ -85,7 +86,7 @@ export function CashbackPanel({ onBack, canEdit = true }: { onBack: () => void; 
 
       <h2 className="store-tool-subtitle">Clientes com saldo</h2>
       {overview === null && !error && <LoadingRows />}
-      {overview && overview.customers.length === 0 && <p className="store-tool-empty">Nenhum cliente com saldo ainda. O crédito aparece quando um pedido do cardápio é concluído com o cashback ativo.</p>}
+      {overview && overview.customers.length === 0 && <EmptyState icon="coins" title="Nenhum cliente com saldo ainda.">O crédito aparece quando um pedido do cardápio é concluído com o cashback ativo.</EmptyState>}
       {overview && overview.customers.length > 0 && (
         <div className="store-tool-table-wrap">
           <table className="store-tool-table">

@@ -1,12 +1,26 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
+import { Icon } from '../components/Icon';
+import type { IconName } from '../components/Icon';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { TiltCard } from '../components/TiltCard';
+import { FloatingOrders } from '../components/landing/FloatingOrders';
+import { PanelMockup } from '../components/landing/PanelMockup';
+import { PhoneDemo } from '../components/landing/PhoneDemo';
 import { useReveal } from '../components/motion';
 import { smoothScrollTo } from '../utils/scroll';
 
 const agents = ['Leo · Vendas e ticket', 'Bia · Marketing e conteúdo', 'Nina · Fidelização', 'Max · Tráfego pago', 'Lia · Criativos', 'Dante · Gestão', 'Bruno · Financeiro'];
 const areas = ['Marketing', 'Ticket médio', 'Vendas', 'Fidelização', 'Tráfego', 'Oferta'];
 const areaScores = [74, 62, 80, 48, 70, 76];
+const features: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'cart', title: 'Cardápio digital', text: 'Link próprio para o cliente pedir pelo celular, com pagamento e acompanhamento.' },
+  { icon: 'receipt', title: 'PDV e caixa', text: 'Balcão, mesas e fechamento de caixa conferido, online ou offline.' },
+  { icon: 'flame', title: 'Cozinha em tempo real', text: 'Pedidos novos aparecem na hora, em colunas, com aviso sonoro.' },
+  { icon: 'scooter', title: 'Entregas e rota', text: 'Link para o entregador, mapa e o botão "Entreguei" no celular dele.' },
+  { icon: 'users', title: 'CRM e campanhas', text: 'Segmente clientes e dispare campanhas para quem pode voltar a pedir.' },
+  { icon: 'bot', title: 'Atendente de IA', text: 'Responde no WhatsApp, tira dúvidas do cardápio e já anota o pedido.' }
+];
 
 export function Landing() {
   // Cada seção direta de <main> entra com um fade leve quando aparece na tela.
@@ -19,17 +33,21 @@ export function Landing() {
   return (
     <>
       <header className="landing-header">
-        <Logo />
-        <nav>
-          <a href="#como-funciona" onClick={goto('como-funciona')}>Como funciona</a>
-          <a href="#diagnostico" onClick={goto('diagnostico')}>Diagnóstico</a>
-          <Link to="/login">Entrar</Link>
-          <Link className="mini-cta" to="/cadastro">Começar agora</Link>
-          <ThemeToggle />
-        </nav>
+        <div className="landing-header-inner">
+          <Logo />
+          <nav>
+            <a href="#sistema" onClick={goto('sistema')}>O sistema</a>
+            <a href="#como-funciona" onClick={goto('como-funciona')}>Como funciona</a>
+            <a href="#diagnostico" onClick={goto('diagnostico')}>Diagnóstico</a>
+            <Link to="/login">Entrar</Link>
+            <Link className="mini-cta" to="/cadastro">Começar agora</Link>
+            <ThemeToggle />
+          </nav>
+        </div>
       </header>
       <main ref={mainRef}>
         <section className="hero">
+          <FloatingOrders />
           <div className="hero-copy">
             <p className="eyebrow">Inteligência para delivery</p>
             <h1>Seu time de IA para vender mais no delivery.</h1>
@@ -60,6 +78,37 @@ export function Landing() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section id="sistema" className="section showcase">
+          <p className="eyebrow">O sistema por dentro</p>
+          <h2>Do pedido à entrega, tudo num painel só.</h2>
+          <p className="showcase-lead">Cardápio, caixa, cozinha, entregas e clientes conversam entre si. Você acompanha cada pedido sem trocar de tela.</p>
+          <PanelMockup />
+          <div className="features">
+            {features.map((feature) => (
+              <TiltCard as="article" key={feature.title} className="feature">
+                <span className="feature-icon"><Icon name={feature.icon} /></span>
+                <h3>{feature.title}</h3>
+                <p>{feature.text}</p>
+              </TiltCard>
+            ))}
+          </div>
+        </section>
+
+        <section id="cardapio" className="section phone-section">
+          <div className="phone-copy">
+            <p className="eyebrow">Cardápio digital</p>
+            <h2>Seu cliente pede em poucos toques.</h2>
+            <p>Do cardápio ao pedido confirmado, o caminho é curto: ele escolhe, revisa o carrinho e paga. Você recebe na hora no painel.</p>
+            <ul>
+              <li>Link e QR Code com a cara da sua loja</li>
+              <li>Pix, cartão e dinheiro na entrega</li>
+              <li>Acompanhamento do pedido pelo cliente</li>
+            </ul>
+            <Link className="button" to="/cadastro">Criar meu cardápio</Link>
+          </div>
+          <PhoneDemo />
         </section>
 
         <section id="como-funciona" className="section">

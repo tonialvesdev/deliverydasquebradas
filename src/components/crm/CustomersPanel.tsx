@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { CrmCustomer } from '../../types';
 import { AT_RISK_AFTER_DAYS, daysAgoText, INACTIVE_AFTER_DAYS, LIFECYCLE_LABEL, phoneDigits, type LifecycleStage } from '../../utils/crm';
 import { CustomerDrawer } from './CustomerDrawer';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
+import { useFlip } from '../../utils/transicoes';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const comparable = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
@@ -47,6 +49,9 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
       .filter((customer) => !term || comparable(customer.name).includes(term) || (digits.length >= 3 && phoneDigits(customer.phone).includes(digits)) || customer.tags.some((item) => comparable(item).includes(term)))
       .sort((a, b) => sort === 'spent' ? b.totalSpent - a.totalSpent : sort === 'orders' ? b.totalOrders - a.totalOrders : b.lastOrderAt.localeCompare(a.lastOrderAt));
   }, [customers, search, sort, stage, tag]);
+  // Ao filtrar ou reordenar, as linhas deslizam até o lugar novo e as que entram aparecem.
+  const rowsRef = useRef<HTMLTableSectionElement>(null);
+  useFlip(rowsRef, (row) => row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }));
 
   const total = customers?.length ?? 0;
   const returning = total ? Math.round(((counts.recurring + counts.recovered) / total) * 100) : 0;
@@ -81,16 +86,16 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
       </div>
 
       {customers === null && <LoadingRows label="Carregando clientes…" />}
-      {customers?.length === 0 && !error && <p className="store-tool-empty"><strong>Nenhum cliente ainda.</strong> Cada pedido com telefone (cardápio digital, PDV ou WhatsApp) cria ou atualiza o cliente aqui.</p>}
-      {customers && customers.length > 0 && visible.length === 0 && <p className="store-tool-empty">Nenhum cliente com esses filtros.</p>}
+      {customers?.length === 0 && !error && <EmptyState icon="users" title="Nenhum cliente ainda.">Cada pedido com telefone (cardápio digital, PDV ou WhatsApp) cria ou atualiza o cliente aqui.</EmptyState>}
+      {customers && customers.length > 0 && visible.length === 0 && <EmptyState icon="search" title="Nenhum cliente com esses filtros." compact />}
 
       {visible.length > 0 && (
         <div className="store-tool-table-wrap">
           <table className="store-tool-table crm-table">
             <thead><tr><th>Cliente</th><th>Etapa</th><th>Pedidos</th><th>Total gasto</th><th>Último pedido</th></tr></thead>
-            <tbody>
+            <tbody ref={rowsRef}>
               {visible.map((customer) => (
-                <tr key={customer.id} tabIndex={0} onClick={() => setOpenId(customer.id)} onKeyDown={(event) => { if (event.key === 'Enter') setOpenId(customer.id); }}>
+                <tr key={customer.id} data-flip={customer.id} tabIndex={0} onClick={() => setOpenId(customer.id)} onKeyDown={(event) => { if (event.key === 'Enter') setOpenId(customer.id); }}>
                   <td><strong>{customer.name}</strong><small>{customer.phone}</small>{customer.tags.length > 0 && <span className="crm-row-tags">{customer.tags.slice(0, 3).map((item) => <i key={item}>{item}</i>)}</span>}</td>
                   <td><span className={`crm-stage is-${customer.stage}`}>{LIFECYCLE_LABEL[customer.stage]}</span></td>
                   <td>{customer.totalOrders}</td>

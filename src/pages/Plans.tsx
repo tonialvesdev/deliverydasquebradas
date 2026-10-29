@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
+import { TiltCard } from '../components/TiltCard';
 import { api } from '../services/api/client';
 import type { AccessSummary, SubscriptionPlanId } from '../types';
 import { describePlan, FEATURE_TABLE, formatPlanPrice, PLAN_CATALOG, PLAN_NAMES, planIncludes, SOFTWARE_PLANS, TRAFFIC_PLAN, TRIAL_DAYS, type SoftwarePlanId } from '../config/planos';
@@ -83,7 +84,7 @@ export function Plans() {
         {PLAN_CATALOG.map((plan) => {
           const current = paidPlan === plan.id;
           return (
-            <article key={plan.id} className={`pricing-card${plan.recommended ? ' is-recommended' : ''}${current ? ' is-current' : ''}`}>
+            <TiltCard as="article" key={plan.id} className={`pricing-card${plan.recommended ? ' is-recommended' : ''}${current ? ' is-current' : ''}`}>
               {plan.recommended && <em className="pricing-badge">Recomendado</em>}
               <h2>{plan.name}</h2>
               <p className="pricing-tagline">{plan.tagline}</p>
@@ -92,7 +93,7 @@ export function Plans() {
               <button type="button" className={plan.recommended ? 'is-primary' : ''} disabled={current || sending === plan.id || !canBuy} onClick={() => choose(plan.id)}>
                 {current ? 'Seu plano atual' : sending === plan.id ? 'Enviando…' : 'Quero este plano'}
               </button>
-            </article>
+            </TiltCard>
           );
         })}
       </div>

@@ -237,5 +237,6 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
     setActiveStage(nextStage);
   }, [prepTimes]);
 
-  return { orders, syncNotice, setSyncNotice, activeStage, setActiveStage, upsertRemoteOrders, requestStage, applyStage };
+  // feedLoaded: a primeira lista do servidor já chegou (o quadro só anima "chegada" depois disso).
+  return { orders, feedLoaded: Boolean(feed.orders), syncNotice, setSyncNotice, activeStage, setActiveStage, upsertRemoteOrders, requestStage, applyStage };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, WindowChrome } from '../components/ui';
@@ -28,6 +28,7 @@ import { HomeLauncher } from './dashboard/HomeLauncher';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
 import { describePlan } from '../config/planos';
 import { EditForm } from './dashboard/EditForm';
+import { animateViewEntrance } from '../utils/transicoes';
 import { money, percentChange } from './dashboard/format';
 import { StorefrontPreviewDialog } from './dashboard/StorefrontPreviewDialog';
 import { useStorefrontPreview } from './dashboard/useStorefrontPreview';
@@ -336,6 +337,16 @@ export function Dashboard() {
     }
   };
 
+  // Toda troca de tela (Início, módulos, PDV, conta, agentes) entra com a mesma transição curta.
+  const viewKey = accountView ? 'account' : whatsappView ? 'whatsapp' : pdvView ? 'pdv' : deliveryAreasView ? 'delivery' : printerView ? 'printer' : operationsModule ? `module:${operationsModule}` : selectedAgentId ? `agent:${selectedAgentId}` : homeView ? 'home' : 'overview';
+  const mainRef = useRef<HTMLElement>(null);
+  const shownView = useRef('');
+  useLayoutEffect(() => {
+    if (!mainRef.current) return;
+    if (shownView.current && shownView.current !== viewKey) animateViewEntrance(mainRef.current);
+    shownView.current = viewKey;
+  }, [viewKey, loading]);
+
   if (loading) return <DashboardSkeleton />;
 
   // Falha real de carregamento: nunca deixar o usuário preso sem ação possível.
@@ -418,7 +429,7 @@ export function Dashboard() {
           onLeave={leaveAccount}
         />
       )}
-      <main className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}>
+      <main ref={mainRef} className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}>
         <PlanBanner access={access} />
         {accountView ? (
           <AccountSettings data={data} initials={initials} canManage={access.permissions.includes('settings')} canSeePlan={access.permissions.includes('team')} onBack={goHome} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />

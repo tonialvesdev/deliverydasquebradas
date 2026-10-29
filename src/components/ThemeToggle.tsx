@@ -12,7 +12,11 @@ export function ThemeToggle({ floating = false }: { floating?: boolean }) {
     <button
       type="button"
       className={`theme-toggle${floating ? ' theme-toggle-floating' : ''}`}
-      onClick={toggle}
+      onClick={(event) => {
+        // Teclado (Enter/Espaço) não tem coordenada: o círculo sai do centro do botão.
+        const box = event.currentTarget.getBoundingClientRect();
+        toggle(event.detail ? { x: event.clientX, y: event.clientY } : { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+      }}
       aria-label={`Ativar ${label.toLowerCase()}`}
       title={label}
     >

@@ -3,6 +3,7 @@ import { api, type CouponWithUses, type RecoveryCheckout, type RecoverySummary }
 import { describeCoupon, localDay } from '../../utils/coupons';
 import { whatsappLink } from '../../utils/crm';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
 
 type Tab = 'open' | 'contacted' | 'converted' | 'dismissed';
 
@@ -94,7 +95,9 @@ export function RecoveryPanel({ onBack }: { onBack: () => void }) {
       {message && <p className="store-tool-message" role="status">{message}</p>}
 
       {summary === null && <LoadingRows />}
-      {summary && visible.length === 0 && <p className="store-tool-empty">{tab === 'open' ? <><strong>Nenhum checkout abandonado.</strong> Quando alguém preencher os dados no cardápio e não finalizar, aparece aqui.</> : tab === 'converted' ? 'Nenhum pedido recuperado ainda.' : 'Nada por aqui.'}</p>}
+      {summary && visible.length === 0 && (tab === 'open'
+        ? <EmptyState icon="cart" title="Nenhum checkout abandonado.">Quando alguém preencher os dados no cardápio e não finalizar, aparece aqui.</EmptyState>
+        : <EmptyState icon="cart" title={tab === 'converted' ? 'Nenhum pedido recuperado ainda.' : 'Nada por aqui.'} compact />)}
 
       <div className="recovery-list">
         {visible.map((cart) => {

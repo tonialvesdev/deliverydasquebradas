@@ -1,12 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleLabel } from '../../utils/agendamento';
 import { matchesOrderSearch, STAGES } from './orders';
 import { PreparationTimer } from './PreparationTimer';
 import type { OrderStage, PdvDraft, PdvOrder, PrepTimes } from './types';
 import { Icon } from '../Icon';
+import { SPRING, useFlip } from '../../utils/transicoes';
+
+/** Pedido que acabou de chegar: entra de cima com mola e fica destacado por alguns segundos. */
+function announceArrival(card: HTMLElement) {
+  card.animate([{ opacity: 0, transform: 'translateY(-18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: SPRING });
+  card.dataset.arriving = '';
+  window.setTimeout(() => { delete card.dataset.arriving; }, 2600);
+}
 
 type Props = {
   orders: PdvOrder[];
+  /** A primeira lista do servidor já chegou. */
+  feedLoaded: boolean;
   activeStage: OrderStage;
   onActiveStageChange: (stage: OrderStage) => void;
   syncNotice: string;
@@ -26,7 +36,7 @@ type Props = {
 
 /** Quadro de pedidos: uma coluna por etapa, busca, prazos de preparo e aceite automático. */
 export function PdvBoard({
-  orders, activeStage, onActiveStageChange, syncNotice, autoAccept, onAutoAcceptChange, prepTimes, onPrepTimesChange,
+  orders, feedLoaded, activeStage, onActiveStageChange, syncNotice, autoAccept, onAutoAcceptChange, prepTimes, onPrepTimesChange,
   isAnimating, onAdvance, onOpenOrder, onNewOrder, draftPrompt, onContinueDraft, onStartFresh
 }: Props) {
   const [orderSearch, setOrderSearch] = useState('');
@@ -35,6 +45,20 @@ export function PdvBoard({
   const [prepTimeError, setPrepTimeError] = useState('');
   const [clockNow, setClockNow] = useState(Date.now());
   const setActiveStage = onActiveStageChange;
+
+  // Cartões deslizam quando a coluna muda; pedido que nunca esteve no quadro ganha a chegada.
+  // Mudança de etapa não conta como chegada: o cartão que "voa" (moveAnimation) já mostra isso.
+  const boardRef = useRef<HTMLDivElement>(null);
+  const knownOrders = useRef(new Set<string>());
+  // A primeira carga do quadro não é "chegada": só conta depois que a lista do servidor foi aplicada.
+  const [primed, setPrimed] = useState(false);
+  useFlip(boardRef, (card) => { if (primed && !knownOrders.current.has(card.dataset.pdvOrder ?? '')) announceArrival(card); });
+  useEffect(() => { orders.forEach((order) => knownOrders.current.add(String(order.id))); }, [orders]);
+  useEffect(() => {
+    if (!feedLoaded) return;
+    const timer = window.setTimeout(() => setPrimed(true), 600);
+    return () => window.clearTimeout(timer);
+  }, [feedLoaded]);
 
   // O relógio só roda enquanto o quadro está na tela (os cronômetros dependem dele).
   useEffect(() => {
@@ -86,7 +110,7 @@ export function PdvBoard({
         {orderSearch && <span className="pdv-search-result" role="status">{boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}</span>}
       </div>
       <nav className="pdv-tabs" aria-label="Etapas dos pedidos">{STAGES.map((stage) => <button key={stage.id} type="button" className={`${stage.id}${activeStage === stage.id ? ' active' : ''}`} onClick={() => setActiveStage(stage.id)}><span>{stage.shortLabel}</span><b>{totals[stage.id]}</b></button>)}</nav>
-      <div className="pdv-board">{STAGES.map((stage) => {
+      <div className="pdv-board" ref={boardRef}>{STAGES.map((stage) => {
         const stageOrders = boardOrders.filter((order) => order.stage === stage.id);
         return <section key={stage.id} className={`pdv-column ${stage.id}${activeStage === stage.id ? ' is-active' : ''}`} aria-label={stage.label}><header><div><i /><strong>{stage.label}</strong></div><b>{stageOrders.length}</b></header>
           {stage.id === 'waiting' && <section className="pdv-waiting-controls" aria-label="Configurações de aceite dos pedidos">
@@ -107,7 +131,7 @@ export function PdvBoard({
             </div>
           </section>}
           <div className="pdv-order-list" data-pdv-stage={stage.id} tabIndex={0} aria-label={`Lista de ${stage.label.toLowerCase()}`}>
-          {!stageOrders.length ? <div className="pdv-empty"><span>{orderSearch ? '⌕' : '✓'}</span><p>{orderSearch ? 'Nenhum pedido encontrado nesta etapa.' : 'Nenhum pedido nesta etapa.'}</p></div> : stageOrders.map((order) => <article className="pdv-order" key={order.id} data-pdv-order={order.id} role="button" tabIndex={0} onClick={() => onOpenOrder(order.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenOrder(order.id); } }}>
+          {!stageOrders.length ? <div className="pdv-empty"><span>{orderSearch ? '⌕' : '✓'}</span><p>{orderSearch ? 'Nenhum pedido encontrado nesta etapa.' : 'Nenhum pedido nesta etapa.'}</p></div> : stageOrders.map((order) => <article className="pdv-order" key={order.id} data-pdv-order={order.id} data-flip={`${stage.id}:${order.id}`} role="button" tabIndex={0} onClick={() => onOpenOrder(order.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenOrder(order.id); } }}>
             {stage.id === 'preparing' && <PreparationTimer order={order} prepTimes={prepTimes} now={clockNow} />}
             {order.scheduledFor && !order.cancelled && <p className="pdv-order-scheduled">Agendado · {scheduleLabel(order.scheduledFor)}</p>}<header><strong>Pedido #{order.id}</strong>{order.offline ? <em className="pdv-order-offline" title="Feito sem conexão: sobe para o servidor sozinho quando a conexão voltar">Aguardando envio</em> : order.cancelled ? <em className="pdv-order-cancelled">Cancelado</em> : order.pixStatus ? <em className={`pdv-order-pix is-${order.pixStatus}`}>{order.pixStatus === 'paid' ? 'Pix pago' : order.pixStatus === 'claimed' ? 'Pix a confirmar' : 'Pix pendente'}</em> : null}<time>{order.time}</time></header>
             <div className="pdv-customer"><span className="pdv-customer-count" title={`${order.customerOrders} pedidos realizados`}>{order.customerOrders}</span><h2>{order.customer}</h2><a href={`tel:${order.phone.replace(/\D/g, '')}`} onClick={(event) => event.stopPropagation()}>{order.phone}</a></div>

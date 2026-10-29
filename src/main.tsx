@@ -6,12 +6,16 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRouter } from './router';
 // Todo o CSS global, na ordem da cascata: ver src/styles/index.css.
 import './styles/index.css';
+import { installDialogMotion } from './utils/transicoes';
 
 // Mantém a interface em 100% quando Ctrl/Cmd é pressionado durante a rolagem.
 // A roda do mouse sem modificadores continua rolando a página normalmente.
 window.addEventListener('wheel', (event) => {
   if (event.ctrlKey || event.metaKey) event.preventDefault();
 }, { passive: false });
+
+// Modais e gavetas abrem a partir do ponto clicado.
+installDialogMotion();
 
 /**
  * Conteúdo da aplicação. Fica separado do ErrorBoundary de propósito:

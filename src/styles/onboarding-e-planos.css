@@ -21,7 +21,7 @@
   .onboarding-panel h1{font-size:34px}
 }
 .processing-mark{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 24px;font-size:34px;font-weight:600;border-radius:20px;color:#fff;background:var(--blue);box-shadow:7px 8px 0 var(--lime)}
-.onboarding-panel{border-radius:var(--radius);box-shadow:var(--shadow-soft)}
+.onboarding-panel{border-radius:var(--radius);box-shadow:var(--elev-2)}
 
 /* Tela de planos */
 .pricing{min-height:100vh;padding:24px 20px 64px;background:var(--bone);color:var(--ink)}
@@ -41,9 +41,15 @@
 .pricing-current.is-danger{border-color:#f5c9cc;border-left-color:var(--danger-bright);background:var(--danger-soft)}
 .pricing-notice{margin-top:14px;padding:12px 16px;border-radius:var(--radius);background:var(--blue-soft);color:var(--blue-dark);font-weight:700}
 .pricing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
-.pricing-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:26px 24px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:var(--paper);box-shadow:var(--shadow)}
+.pricing-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:26px 24px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:var(--paper);box-shadow:var(--elev-2)}
 .pricing-card h2{margin:0;font-family:var(--display);font-size:26px;letter-spacing:-.02em}
-.pricing-card.is-recommended{border:2px solid var(--blue);box-shadow:0 18px 40px rgba(50,115,255,.14)}
+/* Plano recomendado: borda em degradê que gira (@property --angle). Sem suporte, o degradê fica parado. */
+@property --angle{syntax:'<angle>';inherits:false;initial-value:0deg}
+.pricing-card.is-recommended{border:2px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,conic-gradient(from var(--angle,0deg),var(--blue),var(--accent),var(--lime),var(--blue)) border-box;box-shadow:var(--elev-3),0 14px 36px rgba(50,115,255,.16);animation:pricing-border-spin 6s linear infinite}
+@keyframes pricing-border-spin{to{--angle:360deg}}
+@media (prefers-reduced-motion:reduce){
+  .pricing-card.is-recommended{animation:none}
+}
 .pricing-card.is-current{border-color:var(--success-bright)}
 .pricing-badge{position:absolute;top:-12px;left:24px;padding:4px 11px;border-radius:999px;background:var(--blue);color:#fff;font-size:12px;font-style:normal;font-weight:800}
 .pricing-tagline{margin:0;color:#5d6880;font-size:14px;line-height:1.5}
@@ -67,7 +73,7 @@
 .pricing-check span{color:var(--success-bright);font-size:17px;font-weight:900}
 .pricing-check .is-off{color:#c3cad8;font-weight:600}
 .pricing-soon{margin-left:8px;padding:2px 8px;border-radius:999px;background:#fff3dc;color:#9a6200;font-size:11px;font-style:normal;font-weight:800;white-space:nowrap}
-.pricing-traffic{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;margin-top:44px;padding:28px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:linear-gradient(120deg,#f7f5ff,#fff 55%);box-shadow:var(--shadow)}
+.pricing-traffic{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;margin-top:44px;padding:28px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:linear-gradient(120deg,#f7f5ff,#fff 55%);box-shadow:var(--elev-2)}
 .pricing-traffic h2{margin:4px 0 6px;font-family:var(--display);font-size:26px}
 .pricing-traffic ul{margin-top:14px}
 .pricing-note{margin:14px 0 0;color:#5d6880;font-size:13px;line-height:1.55}
@@ -99,7 +105,7 @@
 .pricing-cancel button{padding:7px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:inherit;font:inherit;font-weight:800;cursor:pointer}
 .pricing-cancel button.is-danger{border-color:var(--danger-bright);background:var(--danger-bright);color:#fff}
 .pricing-checkout-backdrop{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:16px;background:rgba(18,27,52,.55);backdrop-filter:blur(6px)}
-.pricing-checkout{display:grid;gap:12px;width:min(460px,100%);padding:24px;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(18,31,62,.3)}
+.pricing-checkout{display:grid;gap:12px;width:min(460px,100%);padding:24px;border-radius:20px;background:#fff;color:var(--ink);box-shadow:var(--elev-4)}
 .pricing-checkout small{color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
 .pricing-checkout h2{margin:0;font-family:var(--display);font-size:22px}
 .pricing-checkout p{margin:0;color:#4b5670;line-height:1.55}

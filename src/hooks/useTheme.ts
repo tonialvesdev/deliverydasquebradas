@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { withViewTransition } from '../utils/transicoes';
 
 export type Theme = 'light' | 'dark';
 
@@ -72,8 +73,25 @@ function subscribe(listener: () => void) {
   };
 }
 
+/**
+ * Com o ponto do clique, o tema novo se espalha em círculo a partir dele (View
+ * Transitions). Sem suporte ou com movimento reduzido, troca na hora.
+ */
+function setThemeFrom(theme: Theme, origin?: { x: number; y: number }) {
+  if (!origin) return setTheme(theme);
+  const transition = withViewTransition(() => setTheme(theme), 'theme-transition');
+  if (!transition) return;
+  const radius = Math.hypot(Math.max(origin.x, window.innerWidth - origin.x), Math.max(origin.y, window.innerHeight - origin.y));
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`] },
+      { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
+    );
+  }).catch(() => undefined);
+}
+
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => 'light' as Theme);
-  const toggle = useCallback(() => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'), []);
+  const toggle = useCallback((origin?: { x: number; y: number }) => setThemeFrom(currentTheme() === 'dark' ? 'light' : 'dark', origin), []);
   return { theme, toggle };
 }

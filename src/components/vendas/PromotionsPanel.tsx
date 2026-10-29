@@ -4,6 +4,7 @@ import type { MenuProduct } from '../../types';
 import { parseBrl } from '../../utils/money';
 import { promotionActive, promotionSchedule, type Promotion, type PromotionInput } from '../../utils/promocoes';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
 
 type Draft = { name: string; kind: Promotion['kind']; value: string; productIds: string[]; days: number[]; start: string; end: string; active: boolean };
 
@@ -157,7 +158,7 @@ export function PromotionsPanel({ onBack, canEdit }: { onBack: () => void; canEd
       )}
 
       {promotions === null && <LoadingRows label="Carregando promoções…" />}
-      {promotions?.length === 0 && !draft && <p className="store-tool-empty"><strong>Nenhuma promoção ainda.</strong> Que tal uma “Terça da pizza” com 20% nas pizzas, das 18h às 23h?</p>}
+      {promotions?.length === 0 && !draft && <EmptyState icon="flame" title="Nenhuma promoção ainda.">Que tal uma “Terça da pizza” com 20% nas pizzas, das 18h às 23h?</EmptyState>}
 
       <div className="coupon-list">
         {promotions?.map((promotion) => {

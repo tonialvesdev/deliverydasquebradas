@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api, type FiscalInvoiceView, type FiscalOrderView, type FiscalSettingsPayload, type FiscalSettingsView, type NfcePaymentCode } from '../../services/api/client';
 import type { MenuProduct } from '../../types';
 import { LoadingRows } from '../ui';
+import { SuccessCheck } from '../SuccessCheck';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -32,6 +33,9 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
   const [tab, setTab] = useState<'orders' | 'settings'>('orders');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [message, setMessage] = useState('');
+  // Mensagem de sucesso ganha o check animado (as de erro usam o mesmo lugar).
+  const [okMessage, setOkMessage] = useState('');
+  const succeed = (text: string) => { setMessage(text); setOkMessage(text); };
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState('');
   const [issuing, setIssuing] = useState<{ orderId: string; cpf: string; paymentCode: NfcePaymentCode } | null>(null);
@@ -69,7 +73,7 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
       const saved = await api.saveFiscalSettings(draft);
       setSettings(saved);
       setDraft(draftOf(saved));
-      setMessage(saved.environment === 'producao' ? 'Configuração salva. As notas agora saem em produção, com valor fiscal.' : 'Configuração salva. As notas saem em homologação (teste, sem valor fiscal).');
+      succeed(saved.environment === 'producao' ? 'Configuração salva. As notas agora saem em produção, com valor fiscal.' : 'Configuração salva. As notas saem em homologação (teste, sem valor fiscal).');
       setTab('orders');
     } catch (error) { setFormError(error instanceof Error ? error.message : 'Não foi possível salvar.'); }
     finally { setBusy(''); }
@@ -83,7 +87,7 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
       const invoice = await api.issueInvoice(issuing.orderId, { cpf: issuing.cpf.trim() || undefined, paymentCode: issuing.paymentCode });
       replaceInvoice(invoice);
       setIssuing(null);
-      setMessage(invoice.status === 'authorized' ? `NFC-e do pedido #${invoice.orderNumber} autorizada.` : `Pedido #${invoice.orderNumber}: ${STATUS[invoice.status].label.toLowerCase()}${invoice.message ? `. ${invoice.message}` : '.'}`);
+      (invoice.status === 'authorized' ? succeed : setMessage)(invoice.status === 'authorized' ? `NFC-e do pedido #${invoice.orderNumber} autorizada.` : `Pedido #${invoice.orderNumber}: ${STATUS[invoice.status].label.toLowerCase()}${invoice.message ? `. ${invoice.message}` : '.'}`);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Não foi possível emitir a nota.'); }
     finally { setBusy(''); }
   };
@@ -103,7 +107,7 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
       const invoice = await api.cancelInvoice(cancelling.id, cancelling.justification);
       replaceInvoice(invoice);
       setCancelling(null);
-      setMessage(`NFC-e do pedido #${invoice.orderNumber} cancelada.`);
+      succeed(`NFC-e do pedido #${invoice.orderNumber} cancelada.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Não foi possível cancelar a nota.'); }
     finally { setBusy(''); }
   };
@@ -124,7 +128,7 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
         {canConfigure && <button type="button" className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>Configuração</button>}
         {settings && <em className={`store-tool-badge ${settings.environment === 'producao' ? 'is-ok' : 'is-paused'}`}>{settings.environment === 'producao' ? 'Produção' : 'Homologação (teste)'}</em>}
       </div>
-      {message && <p className="store-tool-message" role="status">{message}</p>}
+      {message && <p className={`store-tool-message${message === okMessage ? ' is-success' : ''}`} role="status">{message === okMessage && <SuccessCheck />}{message}</p>}
 
       {tab === 'settings' && draft && (
         <form className="store-tool-form" onSubmit={saveSettings}>

@@ -4,6 +4,7 @@ import { AT_RISK_AFTER_DAYS, daysAgoText, INACTIVE_AFTER_DAYS, LIFECYCLE_LABEL, 
 import { CustomerDrawer } from './CustomerDrawer';
 import { useCrmCustomers } from './CustomersPanel';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const PER_COLUMN = 30;
@@ -40,7 +41,7 @@ export function RelationshipPanel({ businessName, onBack }: { businessName: stri
 
       {error && <p className="store-tool-error" role="alert">{error}</p>}
       {customers === null && <LoadingRows label="Carregando clientes…" />}
-      {customers?.length === 0 && !error && <p className="store-tool-empty"><strong>Nenhum cliente ainda.</strong> O funil se monta sozinho com os pedidos que têm telefone.</p>}
+      {customers?.length === 0 && !error && <EmptyState icon="funnel" title="Nenhum cliente ainda.">O funil se monta sozinho com os pedidos que têm telefone.</EmptyState>}
 
       {customers && customers.length > 0 && (
         <div className="crm-board" role="list" aria-label="Etapas do relacionamento">

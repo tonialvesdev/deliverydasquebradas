@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type PublicOrder } from '../services/api/client';
 import QRCode from 'qrcode';
@@ -15,6 +15,8 @@ import { itemDetails, lineKey, resolveSelection, startingPrice, type OptionSelec
 import { ProductOptionsDialog, type OptionsChoice } from '../components/ProductOptionsDialog';
 import { weekSummary } from '../utils/horario';
 import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
+import { flyTo, withViewTransition } from '../utils/transicoes';
+import { SuccessCheck } from '../components/SuccessCheck';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -37,9 +39,48 @@ function storedCart(slug: string): CartLine[] {
 type AddressDraft = { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number };
 const emptyAddress: AddressDraft = { cep: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '' };
 
+/** Foto do produto: enquanto carrega, o fundo brilha; ao chegar, aparece desfocando. */
 function ProductVisual({ product }: { product: MenuProduct }) {
-  if (product.image) return <img src={product.image} alt="" />;
+  const [loaded, setLoaded] = useState(false);
+  if (product.image) {
+    return <img src={product.image} alt="" loading="lazy" decoding="async" className={loaded ? 'is-loaded' : undefined}
+      onLoad={() => setLoaded(true)} onError={() => setLoaded(true)}
+      // Foto que já estava em cache não dispara onLoad depois de montar: confere na hora.
+      ref={(image) => { if (!loaded && image?.complete && image.naturalWidth) setLoaded(true); }} />;
+  }
   return <ProductArt category={product.category} name={product.name} />;
+}
+
+const visualOf = (element: Element | null) => element?.closest('article')?.querySelector<HTMLElement>('.storefront-product-visual') ?? null;
+const CART_TARGET = '.storefront-cart-bar > b';
+
+/** Destaque das categorias: uma pílula que desliza até a categoria escolhida. */
+function useCategoryIndicator(category: string, categories: string[], visible: boolean) {
+  const navRef = useRef<HTMLElement>(null);
+  const [style, setStyle] = useState<CSSProperties>({ opacity: 0 });
+  const placed = useRef(false);
+  // A lista é recriada a cada render enquanto a loja carrega: a dependência é o texto, não o array.
+  const categoryKey = categories.join('\u0000');
+  useLayoutEffect(() => {
+    // O menu some no checkout e volta como outro elemento: sempre lê o atual.
+    const place = () => {
+      const nav = navRef.current;
+      const active = nav?.querySelector<HTMLElement>('button.active');
+      if (!nav || !active) { placed.current = false; return setStyle((current) => current.opacity === 0 ? current : { opacity: 0 }); }
+      setStyle({ opacity: 1, width: active.offsetWidth, height: active.offsetHeight, transform: `translate(${active.offsetLeft}px, ${active.offsetTop}px)`, transition: placed.current ? undefined : 'none' });
+      if (placed.current) active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      placed.current = true;
+    };
+    if (!visible) placed.current = false;
+    place();
+    // Tamanho mudou (janela ou fonte carregada depois): reposiciona sem animar.
+    let alive = true;
+    const remeasure = () => { if (!alive) return; placed.current = false; place(); };
+    window.addEventListener('resize', remeasure);
+    void document.fonts?.ready.then(remeasure);
+    return () => { alive = false; window.removeEventListener('resize', remeasure); };
+  }, [category, categoryKey, visible]);
+  return { navRef, style };
 }
 
 export function Storefront() {
@@ -112,6 +153,7 @@ export function Storefront() {
   const tableMode = tableNumber !== undefined;
   const categories = useMemo(() => ['Todos', ...Array.from(new Set(products.map((product) => product.category)))], [products]);
   const visibleProducts = category === 'Todos' ? products : products.filter((product) => product.category === category);
+  const categoryIndicator = useCategoryIndicator(category, categories, !checkout);
   // Itens do carrinho com o preço dos complementos. Se o cardápio mudou e a escolha não vale mais, o item sai.
   const cartItems = cart.flatMap((line) => {
     const product = products.find((item) => item.id === line.productId);
@@ -199,14 +241,31 @@ export function Storefront() {
     setCart((current) => current.flatMap((line) => line.key !== key ? [line] : line.quantity + delta <= 0 ? [] : [{ ...line, quantity: Math.min(50, line.quantity + delta) }]));
   };
 
-  /** Produto sem complementos entra direto; com complementos, abre a escolha. */
-  const addProduct = (product: MenuProduct) => {
-    if (product.optionGroups?.length) return setChoosing({ product });
+  /**
+   * Produto sem complementos entra direto (e a foto voa até o carrinho); com
+   * complementos, a foto do card se expande até a janela de escolha.
+   */
+  const addProduct = (product: MenuProduct, from?: Element | null) => {
+    const photo = visualOf(from ?? null);
+    if (product.optionGroups?.length) {
+      if (!photo) return setChoosing({ product });
+      photo.style.viewTransitionName = 'product-photo';
+      let target: HTMLElement | null = null;
+      const transition = withViewTransition(() => { photo.style.viewTransitionName = ''; setChoosing({ product }); }, 'product-transition', () => {
+        target = document.querySelector<HTMLElement>('.options-dialog .options-photo');
+        if (target) target.style.viewTransitionName = 'product-photo';
+      });
+      if (!transition) photo.style.viewTransitionName = '';
+      else void transition.finished.finally(() => { if (target) target.style.viewTransitionName = ''; });
+      return;
+    }
     const key = lineKey(product.id);
+    flyTo(photo, CART_TARGET);
     setCart((current) => current.some((line) => line.key === key) ? current.map((line) => line.key === key ? { ...line, quantity: Math.min(50, line.quantity + 1) } : line) : [...current, { key, productId: product.id, quantity: 1, options: [], note: '' }]);
   };
 
   const confirmChoice = (product: MenuProduct, choice: OptionsChoice, editKey?: string) => {
+    if (!editKey) flyTo(document.querySelector('.options-dialog .options-photo'), CART_TARGET);
     const key = lineKey(product.id, choice.selection, choice.note);
     setCart((current) => {
       const rest = editKey ? current.filter((line) => line.key !== editKey) : current;
@@ -259,13 +318,13 @@ export function Storefront() {
     </header>
 
     {!checkout ? <>
-      <nav className="storefront-categories" aria-label="Categorias">{categories.map((item) => <button key={item} type="button" className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</nav>
-      <section className="storefront-products" aria-label="Produtos">{visibleProducts.map((product) => <article key={product.id}>
+      <nav className="storefront-categories" aria-label="Categorias" ref={categoryIndicator.navRef}><span className="storefront-category-indicator" aria-hidden="true" style={categoryIndicator.style} />{categories.map((item) => <button key={item} type="button" className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</nav>
+      <section key={category} className="storefront-products" aria-label="Produtos">{visibleProducts.map((product, index) => <article key={product.id} style={{ '--i': Math.min(index, 10) } as CSSProperties}>
         <div className="storefront-product-visual"><ProductVisual product={product} /></div>
         <div className="storefront-product-copy"><small>{product.category}</small><h2>{product.name}</h2><p>{product.description}</p>{product.promotion && <em className="storefront-promo-tag">{product.promotion.name} · até {product.promotion.until}</em>}<strong>{product.optionGroups?.length ? `A partir de ${money(startingPrice(product))}` : money(startingPrice(product))}{product.promotion && <s className="storefront-promo-original">{money(product.promotion.originalPrice)}</s>}</strong></div>
         {product.optionGroups?.length
-          ? <button className="storefront-add" type="button" onClick={() => addProduct(product)}>{quantityOf(product.id) ? `Escolher · ${quantityOf(product.id)} no carrinho` : 'Escolher'}</button>
-          : quantityOf(product.id) ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(lineKey(product.id), -1)} aria-label={`Remover ${product.name}`}>−</button><b>{quantityOf(product.id)}</b><button type="button" onClick={() => addProduct(product)} aria-label={`Adicionar ${product.name}`}>+</button></div> : <button className="storefront-add" type="button" onClick={() => addProduct(product)}>Adicionar</button>}
+          ? <button className="storefront-add" type="button" onClick={(event) => addProduct(product, event.currentTarget)}>{quantityOf(product.id) ? `Escolher · ${quantityOf(product.id)} no carrinho` : 'Escolher'}</button>
+          : quantityOf(product.id) ? <div className="storefront-stepper"><button type="button" onClick={() => changeQuantity(lineKey(product.id), -1)} aria-label={`Remover ${product.name}`}>−</button><b key={quantityOf(product.id)}>{quantityOf(product.id)}</b><button type="button" onClick={(event) => addProduct(product, event.currentTarget)} aria-label={`Adicionar ${product.name}`}>+</button></div> : <button className="storefront-add" type="button" onClick={(event) => addProduct(product, event.currentTarget)}>Adicionar</button>}
       </article>)}</section>
       {!visibleProducts.length && <div className="storefront-empty">{products.length ? 'Nenhum produto disponível nesta categoria.' : 'O cardápio está sendo montado. Volte em breve!'}</div>}
     </> : <form className="storefront-checkout" onSubmit={finishOrder}>
@@ -312,6 +371,11 @@ function DeliveryQuoteFeedback({ quote }: { quote: DeliveryQuoteState }) {
   return null;
 }
 
+/** Moto da etapa "Saiu para entrega", andando pela estradinha. */
+function MotoIcon() {
+  return <svg viewBox="0 0 34 22"><circle cx="7" cy="16" r="4" /><circle cx="27" cy="16" r="4" /><path d="M7 16h10l4-7h4.5l1.5 7M13 9.5h6M23.5 9 21 4h-3" /></svg>;
+}
+
 const trackingSteps:Array<{ status: StorefrontOrder['status']; label: string }> = [
   { status: 'waiting', label: 'Pedido recebido' }, { status: 'preparing', label: 'Em preparo' }, { status: 'delivery', label: 'Saiu para entrega' }, { status: 'finished', label: 'Concluído' }
 ];
@@ -329,7 +393,8 @@ export function StorefrontOrderTracking() {
   if (!order) return <main className="storefront-state"><div className="storefront-loader" /><strong>{error || 'Buscando seu pedido…'}</strong></main>;
   const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
   const canReview = order.status === 'delivery' || order.status === 'finished';
-  return <main className="storefront-tracking"><section><div className="storefront-success-mark">✓</div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p>{order.scheduledFor && <p className="storefront-scheduled-for">Agendado para {scheduleLabel(order.scheduledFor)}</p>}<div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={index <= currentIndex ? 'active' : ''}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span></li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
+  const stepClass = (index: number) => [index <= currentIndex ? 'active' : '', index === currentIndex && order.status !== 'finished' ? 'is-current' : ''].filter(Boolean).join(' ');
+  return <main className="storefront-tracking"><section><div className="storefront-success-mark"><SuccessCheck /></div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p>{order.scheduledFor && <p className="storefront-scheduled-for">Agendado para {scheduleLabel(order.scheduledFor)}</p>}<div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span>{step.status === 'delivery' && order.status === 'delivery' && <span className="storefront-moto-road" aria-hidden="true"><MotoIcon /></span>}</li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
     {order.pix && <PixPaymentCard pix={order.pix} orderNumber={order.orderNumber} claimed={Boolean(order.pixClaimedAt)} token={token} onClaimed={() => setOrder((current) => current && { ...current, pixClaimedAt: new Date().toISOString() })} />}
     {order.payment === 'pix' && order.paidAt && <p className="storefront-pix-paid">Pagamento Pix confirmado pela loja ✓</p>}
     {canReview && <OrderReviewForm order={order} token={token} onReviewed={(reviewed) => setOrder((current) => ({ ...reviewed, pix: current?.pix }))} />}

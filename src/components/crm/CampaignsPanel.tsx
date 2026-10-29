@@ -5,6 +5,7 @@ import { CAMPAIGN_PRESETS, MAX_RECIPIENTS, NO_CAMPAIGN_TAG, RESULT_WINDOW_DAYS, 
 import { LIFECYCLE_LABEL, whatsappLink, type LifecycleStage } from '../../utils/crm';
 import { useCrmCustomers } from './CustomersPanel';
 import { LoadingRows } from '../ui';
+import { EmptyState } from '../EmptyState';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' });
@@ -88,7 +89,7 @@ export function CampaignsPanel({ businessName, onBack }: { businessName: string;
       {!open && !draft && <>
         <div className="store-tool-toolbar"><button type="button" className="store-tool-primary" onClick={() => { setDraft(emptyDraft()); setError(''); }}>Nova campanha</button></div>
         {campaigns === null && <LoadingRows />}
-        {campaigns?.length === 0 && <p className="store-tool-empty"><strong>Nenhuma campanha ainda.</strong> Comece chamando de volta os clientes em risco: é o que dá retorno mais rápido.</p>}
+        {campaigns?.length === 0 && <EmptyState icon="chat" title="Nenhuma campanha ainda.">Comece chamando de volta os clientes em risco: é o que dá retorno mais rápido.</EmptyState>}
         <div className="campaign-list">
           {campaigns?.map((campaign) => {
             const total = campaign.recipients.length;
