@@ -71,7 +71,7 @@ async function settingsFor(business: Business, persist = false) {
 }
 
 /** Produtos da loja com as promoções programadas que valem agora. */
-async function liveCatalog(businessId: string) {
+export async function liveCatalog(businessId: string) {
   const [products, promotions] = await Promise.all([
     readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId),
     readCollectionBy<Promotion>('promotions', 'businessId', businessId),
@@ -79,7 +79,7 @@ async function liveCatalog(businessId: string) {
   return applyPromotions(products, promotions);
 }
 
-async function resolvePublicStore(slug: string) {
+export async function resolvePublicStore(slug: string) {
   const businesses = await readCollection<Business>('businesses');
   const allSettings = await readCollection<StorefrontSettings>('storefront-settings');
   const saved = allSettings.find((item) => item.slug === slug);
@@ -468,7 +468,10 @@ router.get('/public/orders/:token', wrap(async (req, res) => {
   const order = (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === req.params.token);
   if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
   const [settings] = await readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', order.businessId);
-  res.json({ ...order, pix: pixFor(order, settings) });
+  // O endereço do cardápio da loja: o "Pedir de novo" leva o cliente de volta para ele.
+  let storeSlug = settings?.slug;
+  if (!storeSlug) { const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId); if (business) storeSlug = publicSlug(business); }
+  res.json({ ...order, pix: pixFor(order, settings), storeSlug });
 }));
 
 /** Pix do pedido (valor e número), só para pedido em Pix ainda não pago nem cancelado. */

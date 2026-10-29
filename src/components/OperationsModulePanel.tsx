@@ -30,6 +30,7 @@ import { RelationshipPanel } from './crm/RelationshipPanel';
 import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
 import { CampaignsPanel } from './crm/CampaignsPanel';
 import { AttendantPanel } from './ia/AttendantPanel';
+import { MenuImportDialog } from './menu/MenuImportDialog';
 
 export type OperationsModule =
   | 'scheduled'
@@ -65,6 +66,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const saveRequest = useRef(0);
   const [formOpen, setFormOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
@@ -92,7 +94,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
     return () => { active = false; };
   }, [business.id]);
 
-  const persistProducts = (next: MenuCatalogProduct[]) => {
+  const persistProducts = (next: MenuCatalogProduct[], doneMessage = 'Cardápio publicado e atualizado.') => {
     setProducts(next);
     saveMenuCatalog(business.id, next);
     setMessage('Salvando cardápio…');
@@ -103,7 +105,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
       if (request !== saveRequest.current) return;
       setProducts(saved);
       saveMenuCatalog(business.id, saved);
-      setMessage('Cardápio publicado e atualizado.');
+      setMessage(doneMessage);
     }, (error) => {
       if (request === saveRequest.current) setMessage(error instanceof Error ? error.message : 'Não foi possível publicar o cardápio.');
     });
@@ -204,7 +206,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
           <h1>Gestor de cardápio</h1>
           <span>Cadastre produtos, fotos, preços e disponibilidade em um só lugar.</span>
         </div>
-        <button className="menu-add-button" type="button" onClick={openNewProduct}><Icon name="plus" /> Adicionar item</button>
+        <div className="menu-header-actions"><button className="menu-import-button" type="button" onClick={() => setImportOpen(true)}>Importar com IA</button><button className="menu-add-button" type="button" onClick={openNewProduct}><Icon name="plus" /> Adicionar item</button></div>
       </header>
 
       <div className="operations-metrics menu-catalog-metrics">
@@ -219,6 +221,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
       </section>}
 
       {message && <div className="menu-form-message" role="status">{message}</div>}
+      {importOpen && <MenuImportDialog products={products} onClose={() => setImportOpen(false)} onImport={(next, doneMessage) => { setImportOpen(false); setSelectedCategory('Todas'); persistProducts(next, doneMessage); }} />}
 
       <div className={`menu-catalog-layout${formOpen ? ' form-is-open' : ''}`}>
         <section className="menu-products-panel">

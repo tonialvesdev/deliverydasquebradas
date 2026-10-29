@@ -31,6 +31,8 @@ import attendantRoutes from './routes/atendente';
 import promotionRoutes from './routes/promotions';
 import errorRoutes from './routes/errors';
 import fiscalRoutes from './routes/fiscal';
+import menuImportRoutes from './routes/importarCardapio';
+import { storefrontPage, storefrontPreviewImage } from './routes/previaLink';
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
@@ -95,6 +97,8 @@ export function createApp() {
   app.use('/api/profile', profileRoutes);
   app.use('/api/meta', metaRoutes);
   app.use('/api/geocoding', geocodingRoutes);
+  // Importar cardápio com IA: antes do roteador da loja, e dentro do limite de 25 MB do catálogo (fotos do cardápio em base64).
+  app.use('/api/storefront/catalog/ai-import', menuImportRoutes);
   app.use('/api/storefront', storefrontRoutes);
   app.use('/api/runtime', runtimeRoutes);
   app.use('/api/backup', backupRoutes);
@@ -121,6 +125,9 @@ export function createApp() {
   const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
   if (webDirectory && existsSync(webIndex)) {
+    // Cardápio público: o mesmo index.html, mas com a prévia do link (WhatsApp, redes) da loja.
+    app.get('/pedido/:slug/imagem', storefrontPreviewImage);
+    app.get('/pedido/:slug', storefrontPage(webIndex));
     // sw.js sempre do servidor: é por ele que o navegador descobre que há versão nova do sistema.
     app.use(express.static(webDirectory, { index: false, maxAge: '1d', setHeaders: (res, file) => { if (file.endsWith(`${path.sep}sw.js`)) res.setHeader('Cache-Control', 'no-cache'); } }));
     app.get('*', (req, res, next) => {

@@ -43,3 +43,33 @@ export function squareImage(file: File, { size, maxBytes = 10 * 1024 * 1024, qua
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * Reduz uma foto grande mantendo a proporção (sem recortar) e devolve um JPEG em data URL.
+ * Usada para enviar a foto de um cardápio impresso à IA: o texto precisa continuar legível,
+ * então o lado maior fica em até `maxSide` px, mas uma foto de celular de 8 MB cai para menos de 1 MB.
+ */
+export function fitImage(file: File, { maxSide = 2000, quality = 0.85 }: { maxSide?: number; quality?: number } = {}): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(`Não foi possível abrir "${file.name}".`));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error(`Não foi possível abrir "${file.name}". Use uma foto JPG, PNG ou WebP.`));
+      image.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d');
+        if (!context) return reject(new Error('Não foi possível preparar essa imagem.'));
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}

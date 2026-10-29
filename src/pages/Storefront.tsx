@@ -17,6 +17,7 @@ import { weekSummary } from '../utils/horario';
 import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
 import { flyTo, withViewTransition } from '../utils/transicoes';
 import { SuccessCheck } from '../components/SuccessCheck';
+import { lastOrderKey, lastOrderOf, mergeCartLines, readLastOrder, rebuildCart, unavailableText, type LastOrder, type RepeatItem } from '../utils/pedirDeNovo';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -86,7 +87,7 @@ function useCategoryIndicator(category: string, categories: string[], visible: b
 export function Storefront() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [store, setStore] = useState<PublicStorefront | null>(null);
   const [cart, setCart] = useState<CartLine[]>(() => storedCart(slug));
   /** Produto com complementos aberto para escolher (ou item do carrinho sendo editado). */
@@ -113,6 +114,11 @@ export function Storefront() {
   const [when, setWhen] = useState<'now' | 'later'>('now');
   const [scheduleDay, setScheduleDay] = useState('');
   const [scheduleSlot, setScheduleSlot] = useState('');
+  /** "Pedir de novo": o último pedido feito neste navegador e o aviso do que voltou (ou não) ao carrinho. */
+  const [lastOrder, setLastOrder] = useState<LastOrder | null>(() => readLastOrder(storedValue<unknown>(lastOrderKey(slug), null)));
+  const [repeatNotice, setRepeatNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
+  const repeatToken = searchParams.get('repetir');
+  const repeatHandled = useRef('');
 
   useEffect(() => {
     let active = true;
@@ -281,6 +287,29 @@ export function Storefront() {
     setAddress((current) => ({ ...current, ...changes }));
   };
 
+  /** Refaz o carrinho com os itens de um pedido anterior e avisa o que não voltou (fora do cardápio) ou mudou de preço. */
+  const repeatOrder = (items: RepeatItem[], orderNumber: number) => {
+    const result = rebuildCart(items, products);
+    if (result.lines.length) setCart((current) => mergeCartLines(current, result.lines));
+    const missing = result.unavailable.length ? ` Não deu para incluir: ${unavailableText(result.unavailable)}.` : '';
+    const repriced = result.repriced.length ? ` O preço mudou desde então em: ${result.repriced.join(', ')}.` : '';
+    setRepeatNotice(result.lines.length
+      ? { tone: result.unavailable.length || result.repriced.length ? 'warn' : 'ok', text: `Colocamos no carrinho os itens do pedido #${orderNumber}.${missing}${repriced}` }
+      : { tone: 'warn', text: `Nenhum item do pedido #${orderNumber} está disponível agora.${missing}` });
+  };
+
+  // Link "Pedir de novo" da página de acompanhamento (?repetir=código): busca o pedido, enche o carrinho e tira o parâmetro do endereço.
+  useEffect(() => {
+    if (!repeatToken || !store || repeatHandled.current === repeatToken) return;
+    repeatHandled.current = repeatToken;
+    setSearchParams((current) => { const next = new URLSearchParams(current); next.delete('repetir'); return next; }, { replace: true });
+    api.publicStorefrontOrder(repeatToken)
+      .then((order) => repeatOrder(order.items, order.orderNumber))
+      .catch(() => setRepeatNotice({ tone: 'warn', text: 'Não encontramos aquele pedido para repetir.' }));
+    // repeatOrder usa o cardápio carregado neste momento; o resto não muda o resultado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [repeatToken, store]);
+
   const finishOrder = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!cartItems.length) return setError('Seu carrinho está vazio.');
@@ -295,6 +324,7 @@ export function Storefront() {
         useCashback: cashbackApplied > 0, checkoutId, scheduledFor: selectedSlot || undefined,
         items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity, options: item.selection, note: item.note || undefined }))
       });
+      if (!tableMode) { saveStoredValue(lastOrderKey(slug), lastOrderOf(order)); setLastOrder(lastOrderOf(order)); }
       setCart([]);
       removeStoredValue(cartKey(slug));
       setCheckoutId(newCheckoutId());
@@ -318,6 +348,8 @@ export function Storefront() {
     </header>
 
     {!checkout ? <>
+      {repeatNotice && <div className={`storefront-repeat-notice is-${repeatNotice.tone}`} role="status"><p>{repeatNotice.text}</p>{itemCount > 0 && <button type="button" className="storefront-repeat-cart" onClick={() => setCartOpen(true)}>Ver carrinho</button>}<button type="button" className="storefront-repeat-close" onClick={() => setRepeatNotice(null)} aria-label="Fechar aviso">×</button></div>}
+      {lastOrder && !tableMode && cart.length === 0 && <section className="storefront-last-order" aria-label="Seu último pedido"><div><small>Seu último pedido · #{lastOrder.orderNumber}{lastOrder.createdAt ? ` · ${new Date(lastOrder.createdAt).toLocaleDateString('pt-BR')}` : ''}</small><p>{lastOrder.items.slice(0, 3).map((item) => `${item.quantity}× ${item.name}`).join(', ')}{lastOrder.items.length > 3 ? ` e mais ${lastOrder.items.length - 3}` : ''}</p></div><div><button type="button" onClick={() => repeatOrder(lastOrder.items, lastOrder.orderNumber)}>Pedir de novo</button><Link to={`/pedido/status/${lastOrder.token}`}>Acompanhar</Link></div></section>}
       <nav className="storefront-categories" aria-label="Categorias" ref={categoryIndicator.navRef}><span className="storefront-category-indicator" aria-hidden="true" style={categoryIndicator.style} />{categories.map((item) => <button key={item} type="button" className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</nav>
       <section key={category} className="storefront-products" aria-label="Produtos">{visibleProducts.map((product, index) => <article key={product.id} style={{ '--i': Math.min(index, 10) } as CSSProperties}>
         <div className="storefront-product-visual"><ProductVisual product={product} /></div>
@@ -390,6 +422,8 @@ export function StorefrontOrderTracking() {
     void load(); const timer = window.setInterval(load, 10_000);
     return () => { active = false; window.clearInterval(timer); };
   }, [token]);
+  // Guarda este pedido como o "último pedido" da loja neste navegador (cartão do cardápio e "Pedir de novo").
+  useEffect(() => { if (order?.storeSlug && order.fulfillment !== 'table') saveStoredValue(lastOrderKey(order.storeSlug), lastOrderOf(order)); }, [order]);
   if (!order) return <main className="storefront-state"><div className="storefront-loader" /><strong>{error || 'Buscando seu pedido…'}</strong></main>;
   const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
   const canReview = order.status === 'delivery' || order.status === 'finished';
@@ -399,7 +433,7 @@ export function StorefrontOrderTracking() {
     {order.payment === 'pix' && order.paidAt && <p className="storefront-pix-paid">Pagamento Pix confirmado pela loja ✓</p>}
     {canReview && <OrderReviewForm order={order} token={token} onReviewed={(reviewed) => setOrder((current) => ({ ...reviewed, pix: current?.pix }))} />}
     <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
-    {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}<Link to="/">Conheça o MaisPedido</Link></section></main>;
+    {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}{order.storeSlug && order.fulfillment !== 'table' && <Link className="storefront-repeat-button" to={`/pedido/${order.storeSlug}?repetir=${encodeURIComponent(token)}`}>Pedir de novo</Link>}<Link to="/">Conheça o MaisPedido</Link></section></main>;
 }
 
 /** Pix do pedido: QR Code, copia e cola e o aviso "Já paguei" para a loja conferir. */

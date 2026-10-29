@@ -8,6 +8,7 @@ import type { Campaign, CampaignResults } from '../../utils/campanhas';
 import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
+import type { ParsedMenu } from '../../utils/importarCardapio';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
 export class ApiError extends Error {
@@ -99,7 +100,7 @@ export type CashbackOverview = {
 };
 
 /** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
-export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number } };
+export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number }; storeSlug?: string };
 
 /** O que o entregador vê pelo link pessoal. */
 export type AttendantStatus = { enabled: boolean; instructions: string; configured: boolean; whatsappConnected: boolean; repliesWeek: number; handoffs: { contact: string; name: string; lastText: string; lastAt: string; until: string }[] };
@@ -253,6 +254,8 @@ export const api = {
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) => request<StorefrontOrder>(`/api/storefront/public/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(payload) }, false),
   confirmPixPayment: (token: string) => request<{ ok: boolean }>(`/api/storefront/public/orders/${encodeURIComponent(token)}/pix-paid`, { method: 'POST' }, false),
   setOrderPaid: (id: string, paid: boolean) => request<StorefrontOrder>(`/api/storefront/orders/${encodeURIComponent(id)}/payment`, { method: 'PATCH', body: JSON.stringify({ paid }) }),
+  menuImportStatus: () => request<{ configured: boolean; dailyLimit: number; remainingToday: number }>('/api/storefront/catalog/ai-import'),
+  importMenuWithAi: (payload: { files: { name: string; mediaType: string; data: string }[]; text?: string }) => request<ParsedMenu>('/api/storefront/catalog/ai-import', { method: 'POST', body: JSON.stringify(payload) }),
   publicStorefrontOrder: (token: string) => request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
   attendant: () => request<AttendantStatus>('/api/ai-attendant'),
