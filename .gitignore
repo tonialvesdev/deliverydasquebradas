@@ -1,6 +1,9 @@
 node_modules
 dist
 dist-server
+# Testes de navegador (Playwright)
+test-results/
+playwright-report/
 release-desktop/
 release-desktop-v2/
 release-out/

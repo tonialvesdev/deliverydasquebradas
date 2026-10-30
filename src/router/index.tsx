@@ -1,26 +1,27 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { Landing } from '../pages/Landing';
+import { lazyNamed } from '../utils/lazyNamed';
 import { RedirectIfAuthenticated, RequireAuth } from './RequireAuth';
 import { PageTransition } from './PageTransition';
 import { RouteFallback } from './RouteFallback';
 
 // Cada tela vira um pedaço separado: quem só visita a landing não baixa o
 // dashboard, o onboarding nem a tela de planos.
-const Auth = lazy(() => import('../pages/Auth').then((module) => ({ default: module.Auth })));
-const Onboarding = lazy(() => import('../pages/Onboarding').then((module) => ({ default: module.Onboarding })));
-const Processing = lazy(() => import('../pages/Processing').then((module) => ({ default: module.Processing })));
-const Dashboard = lazy(() => import('../pages/Dashboard').then((module) => ({ default: module.Dashboard })));
-const Plans = lazy(() => import('../pages/Plans').then((module) => ({ default: module.Plans })));
-const Storefront = lazy(() => import('../pages/Storefront').then((module) => ({ default: module.Storefront })));
-const StorefrontOrderTracking = lazy(() => import('../pages/Storefront').then((module) => ({ default: module.StorefrontOrderTracking })));
-const ForgotPassword = lazy(() => import('../pages/PasswordRecovery').then((module) => ({ default: module.ForgotPassword })));
-const ResetPassword = lazy(() => import('../pages/PasswordRecovery').then((module) => ({ default: module.ResetPassword })));
-const TermsOfUse = lazy(() => import('../pages/Legal').then((module) => ({ default: module.TermsOfUse })));
-const PrivacyPolicy = lazy(() => import('../pages/Legal').then((module) => ({ default: module.PrivacyPolicy })));
-const CourierPage = lazy(() => import('../pages/CourierPage').then((module) => ({ default: module.CourierPage })));
-const Admin = lazy(() => import('../pages/Admin').then((module) => ({ default: module.Admin })));
+const Landing = lazyNamed(() => import('../pages/Landing'), 'Landing');
+const Auth = lazyNamed(() => import('../pages/Auth'), 'Auth');
+const Onboarding = lazyNamed(() => import('../pages/Onboarding'), 'Onboarding');
+const Processing = lazyNamed(() => import('../pages/Processing'), 'Processing');
+const Dashboard = lazyNamed(() => import('../pages/Dashboard'), 'Dashboard');
+const Plans = lazyNamed(() => import('../pages/Plans'), 'Plans');
+const Storefront = lazyNamed(() => import('../pages/Storefront'), 'Storefront');
+const StorefrontOrderTracking = lazyNamed(() => import('../pages/Storefront'), 'StorefrontOrderTracking');
+const ForgotPassword = lazyNamed(() => import('../pages/PasswordRecovery'), 'ForgotPassword');
+const ResetPassword = lazyNamed(() => import('../pages/PasswordRecovery'), 'ResetPassword');
+const TermsOfUse = lazyNamed(() => import('../pages/Legal'), 'TermsOfUse');
+const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy');
+const CourierPage = lazyNamed(() => import('../pages/CourierPage'), 'CourierPage');
+const Admin = lazyNamed(() => import('../pages/Admin'), 'Admin');
 
 // Landing e painel já têm o botão de tema no próprio cabeçalho.
 const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/dashboard']);

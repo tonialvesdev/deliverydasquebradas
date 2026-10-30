@@ -32,3 +32,30 @@ jobs:
         run: npm run build:server
       - name: O tema escuro gerado está atualizado
         run: git diff --exit-code -- src/styles/dark.generated.css || (echo "::error::Rode 'npm run theme:dark' e envie o dark.generated.css atualizado." && exit 1)
+
+  # Testes de navegador (Playwright) sobre o build de produção, com servidor e dados temporários.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navegador do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Testes de navegador (compila a interface e o servidor antes)
+        run: npm run test:e2e
+      - name: Relatório e traces dos testes que falharam
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-relatorio
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type ChangeEvent, type ComponentProps, type CSSProperties, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { AccessSummary, Business, StorefrontSettings } from '../types';
 import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
@@ -10,30 +10,34 @@ import { squareImage } from '../utils/image';
 import { ProductArt } from './ProductArt';
 import { CategoryIcon } from './pdv/CategoryIcon';
 import { Icon } from './Icon';
-import { KitchenDisplay } from './kds/KitchenDisplay';
-import { CouponsPanel } from './vendas/CouponsPanel';
-import { PromotionsPanel } from './vendas/PromotionsPanel';
-import { InvoicesPanel } from './fiscal/InvoicesPanel';
-import { RecoveryPanel } from './vendas/RecoveryPanel';
-import { CashbackPanel } from './vendas/CashbackPanel';
-import { HoursPanel } from './configuracoes/HoursPanel';
-import { TeamPanel } from './configuracoes/TeamPanel';
-import { PaymentPanel } from './configuracoes/PaymentPanel';
-import { ScheduledPanel } from './pedidos/ScheduledPanel';
-import { CashPanel } from './pedidos/CashPanel';
-import { TablesPanel } from './configuracoes/TablesPanel';
+import { PanelFallback } from './PanelFallback';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
-import { CouriersPanel } from './entregadores/CouriersPanel';
-import { SatisfactionPanel } from './satisfacao/SatisfactionPanel';
-import { CustomersPanel } from './crm/CustomersPanel';
-import { RelationshipPanel } from './crm/RelationshipPanel';
-import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
-import { CampaignsPanel } from './crm/CampaignsPanel';
-import { AttendantPanel } from './ia/AttendantPanel';
 import { MenuImportDialog } from './menu/MenuImportDialog';
-import { StockPanel } from './gestao/StockPanel';
-import { StatusNoticesPanel } from './gestao/StatusNoticesPanel';
-import { ActivityPanel } from './gestao/ActivityPanel';
+import { lazyNamed } from '../utils/lazyNamed';
+
+// Cada módulo é um arquivo à parte, baixado só quando alguém o abre (o gestor de cardápio, abaixo, é o único que fica aqui).
+const KitchenDisplay = lazyNamed(() => import('./kds/KitchenDisplay'), 'KitchenDisplay');
+const CouponsPanel = lazyNamed(() => import('./vendas/CouponsPanel'), 'CouponsPanel');
+const PromotionsPanel = lazyNamed(() => import('./vendas/PromotionsPanel'), 'PromotionsPanel');
+const InvoicesPanel = lazyNamed(() => import('./fiscal/InvoicesPanel'), 'InvoicesPanel');
+const RecoveryPanel = lazyNamed(() => import('./vendas/RecoveryPanel'), 'RecoveryPanel');
+const CashbackPanel = lazyNamed(() => import('./vendas/CashbackPanel'), 'CashbackPanel');
+const HoursPanel = lazyNamed(() => import('./configuracoes/HoursPanel'), 'HoursPanel');
+const TeamPanel = lazyNamed(() => import('./configuracoes/TeamPanel'), 'TeamPanel');
+const PaymentPanel = lazyNamed(() => import('./configuracoes/PaymentPanel'), 'PaymentPanel');
+const ScheduledPanel = lazyNamed(() => import('./pedidos/ScheduledPanel'), 'ScheduledPanel');
+const CashPanel = lazyNamed(() => import('./pedidos/CashPanel'), 'CashPanel');
+const TablesPanel = lazyNamed(() => import('./configuracoes/TablesPanel'), 'TablesPanel');
+const CouriersPanel = lazyNamed(() => import('./entregadores/CouriersPanel'), 'CouriersPanel');
+const SatisfactionPanel = lazyNamed(() => import('./satisfacao/SatisfactionPanel'), 'SatisfactionPanel');
+const CustomersPanel = lazyNamed(() => import('./crm/CustomersPanel'), 'CustomersPanel');
+const RelationshipPanel = lazyNamed(() => import('./crm/RelationshipPanel'), 'RelationshipPanel');
+const SalesFunnelPanel = lazyNamed(() => import('./crm/SalesFunnelPanel'), 'SalesFunnelPanel');
+const CampaignsPanel = lazyNamed(() => import('./crm/CampaignsPanel'), 'CampaignsPanel');
+const AttendantPanel = lazyNamed(() => import('./ia/AttendantPanel'), 'AttendantPanel');
+const StockPanel = lazyNamed(() => import('./gestao/StockPanel'), 'StockPanel');
+const StatusNoticesPanel = lazyNamed(() => import('./gestao/StatusNoticesPanel'), 'StatusNoticesPanel');
+const ActivityPanel = lazyNamed(() => import('./gestao/ActivityPanel'), 'ActivityPanel');
 
 export type OperationsModule =
   | 'scheduled'
@@ -339,7 +343,12 @@ function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack:
   );
 }
 
-export function OperationsModulePanel({ module, business, access, onBack }: { module: OperationsModule; business: Business; access: AccessSummary; onBack: () => void }) {
+/** Escolhe o módulo e mostra o carregamento enquanto o arquivo dele é baixado. */
+export function OperationsModulePanel(props: ComponentProps<typeof OperationsModulePanelContent>) {
+  return <Suspense fallback={<PanelFallback />}><OperationsModulePanelContent {...props} /></Suspense>;
+}
+
+function OperationsModulePanelContent({ module, business, access, onBack }: { module: OperationsModule; business: Business; access: AccessSummary; onBack: () => void }) {
   if (!allowedArea(access.permissions, module)) return (
     <section className="operations-module operations-coming-soon">
       <header className="operations-module-header"><button type="button" onClick={onBack}>‹ Início</button><p>Acesso</p><h1>Sem acesso a esta área</h1><span>Seu usuário não tem permissão para abrir esta tela. Se precisar, peça ao dono do estabelecimento.</span></header>

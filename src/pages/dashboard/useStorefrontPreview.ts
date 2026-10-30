@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
 import { api } from '../../services/api/client';
 import type { StorefrontSettings } from '../../types';
 
@@ -67,7 +66,8 @@ export function useStorefrontPreview(storefront: StorefrontSettings | null) {
     }
     let active = true;
     const localUrl = `${selectedOrigin}/pedido/${storefront.slug}`;
-    QRCode.toDataURL(localUrl, { width: 240, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17203A', light: '#FFFFFFFF' } })
+    // A biblioteca do QR Code só é baixada quando alguém abre a prévia no celular.
+    import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(localUrl, { width: 240, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17203A', light: '#FFFFFFFF' } }))
       .then((value) => { if (active) setQrCode(value); })
       .catch(() => { if (active) setError('Não foi possível gerar o QR Code deste endereço.'); });
     return () => { active = false; };

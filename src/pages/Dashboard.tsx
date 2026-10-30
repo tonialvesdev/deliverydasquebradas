@@ -1,15 +1,13 @@
-import { useEffect, useLayoutEffect, useState, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, WindowChrome } from '../components/ui';
 import { CoherenceWarnings, OrdersInsightsPanel } from '../components/OrdersInsights';
 import { OrdersImport } from '../components/OrdersImport';
-import { WhatsAppPanel } from '../components/WhatsAppPanel';
-import { PdvPanel } from '../components/PdvPanel';
-import { DeliveryAreasPanel } from '../components/DeliveryAreasPanel';
-import { PrinterPanel } from '../components/PrinterPanel';
 import { OrderNotificationMonitor } from '../components/OrderNotificationMonitor';
-import { OperationsModulePanel, type OperationsModule } from '../components/OperationsModulePanel';
+import type { OperationsModule } from '../components/OperationsModulePanel';
+import { PanelFallback } from '../components/PanelFallback';
+import { lazyNamed } from '../utils/lazyNamed';
 import { AnimatedNumber } from '../components/motion';
 import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { useAppSession } from '../context/session';
@@ -19,8 +17,6 @@ import { CATEGORY_LABELS } from '../agents/diagnostic/config';
 import { getScoreClassification } from '../agents/diagnostic/scoring';
 import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
-import { AccountSettings } from './dashboard/AccountSettings';
-import { AgentChat } from './dashboard/AgentChat';
 import { SECTIONS } from './dashboard/agents';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { PlanBanner } from './dashboard/PlanBanner';
@@ -33,6 +29,15 @@ import { money, percentChange } from './dashboard/format';
 import { StorefrontPreviewDialog } from './dashboard/StorefrontPreviewDialog';
 import { useStorefrontPreview } from './dashboard/useStorefrontPreview';
 import { Icon } from '../components/Icon';
+
+// Cada módulo é baixado só quando aberto (PDV, mapa de entregas, CRM…): o painel abre bem mais leve.
+const WhatsAppPanel = lazyNamed(() => import('../components/WhatsAppPanel'), 'WhatsAppPanel');
+const PdvPanel = lazyNamed(() => import('../components/PdvPanel'), 'PdvPanel');
+const DeliveryAreasPanel = lazyNamed(() => import('../components/DeliveryAreasPanel'), 'DeliveryAreasPanel');
+const PrinterPanel = lazyNamed(() => import('../components/PrinterPanel'), 'PrinterPanel');
+const OperationsModulePanel = lazyNamed(() => import('../components/OperationsModulePanel'), 'OperationsModulePanel');
+const AccountSettings = lazyNamed(() => import('./dashboard/AccountSettings'), 'AccountSettings');
+const AgentChat = lazyNamed(() => import('./dashboard/AgentChat'), 'AgentChat');
 
 export function Dashboard() {
   const { user, signOut } = useAppSession();
@@ -431,6 +436,7 @@ export function Dashboard() {
       )}
       <main ref={mainRef} className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}>
         <PlanBanner access={access} />
+        <Suspense fallback={<PanelFallback />}>
         {accountView ? (
           <AccountSettings data={data} initials={initials} canManage={access.permissions.includes('settings')} canSeePlan={access.permissions.includes('team')} onBack={goHome} onAvatarChange={updateAvatar} onLocationChange={updateLocation} onIntegrationsChange={updateIntegrations} />
         ) : whatsappView ? (
@@ -550,6 +556,7 @@ export function Dashboard() {
         </section>
         </>
         )}
+        </Suspense>
       </main>
     </div>
       </div>

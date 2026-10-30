@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type PublicOrder } from '../services/api/client';
-import QRCode from 'qrcode';
 import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
 import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
@@ -442,7 +441,7 @@ function PixPaymentCard({ pix, orderNumber, claimed, token, onClaimed }: { pix: 
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => { void QRCode.toDataURL(pix.code, { margin: 1, width: 260 }).then(setQr).catch(() => setQr('')); }, [pix.code]);
+  useEffect(() => { void import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(pix.code, { margin: 1, width: 260 })).then(setQr).catch(() => setQr('')); }, [pix.code]);
   const copy = () => { void navigator.clipboard?.writeText(pix.code).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }).catch(() => undefined); };
   const claim = async () => {
     setSending(true); setError('');

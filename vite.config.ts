@@ -27,5 +27,19 @@ function offlineServiceWorker(): Plugin {
 export default defineConfig({
   plugins: [react(), offlineServiceWorker()],
   define: { __APP_VERSION__: JSON.stringify(version) },
+  build: {
+    rollupOptions: {
+      output: {
+        // Bibliotecas de terceiros em arquivos próprios: mudam raramente (o navegador reaproveita a cópia entre
+        // versões do sistema) e o mapa e o QR Code só são baixados por quem abre uma tela que os usa.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/.test(id)) return 'vendor-mapa';
+          if (/[\\/]node_modules[\\/](qrcode|pngjs|dijkstrajs)[\\/]/.test(id)) return 'vendor-qrcode';
+          return 'vendor-react';
+        },
+      },
+    },
+  },
   server: { host: '0.0.0.0', port: 5173, proxy: { '/api': { target: 'http://localhost:3001', xfwd: true } } },
 });
