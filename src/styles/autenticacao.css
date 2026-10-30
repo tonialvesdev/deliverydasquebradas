@@ -336,3 +336,9 @@
 .auth-preview::before,.auth-preview::after{display:none}
 .auth-preview{position:relative;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;background:var(--surface-muted)}
 .auth-box{border-radius:var(--radius);box-shadow:var(--elev-2)}
+/* login em duas etapas */
+.auth-two-factor-hint{margin:-18px 0 22px;color:var(--text-soft);font-size:14px;line-height:1.55}
+.auth-two-factor-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px}
+.auth-two-factor-links button{padding:4px 0;border:0;background:none;color:var(--blue-dark);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.auth-two-factor-links button:hover{color:var(--ink);text-decoration:underline}
+.auth-two-factor-help{margin:18px 0 0;color:var(--muted);font-size:12px;line-height:1.5}

@@ -56,6 +56,15 @@ export function demoCredentials() {
   return { email: (process.env.DEMO_EMAIL || seed.email).trim().toLowerCase(), password: seed.password };
 }
 
+/**
+ * A conta é a de demonstração? A senha dela é pública e compartilhada por quem apresenta
+ * o sistema, então ela não usa verificação em duas etapas: quem ligasse a 2FA trancaria
+ * a demonstração para todo mundo (e a proteção seria só aparente).
+ */
+export function isDemoEmail(email: string) {
+  return demoCredentials()?.email === email.trim().toLowerCase();
+}
+
 const isLoopback = (address: string | undefined) => /^(127\.|::1$|::ffff:127\.)/.test(address ?? '');
 
 /**

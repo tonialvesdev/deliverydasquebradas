@@ -26,7 +26,7 @@ const comebackMessage = (customer: CrmCustomer, businessName: string) =>
  * sozinho conforme pede ou deixa de pedir; ninguém precisa arrastar nada.
  */
 export function RelationshipPanel({ businessName, onBack }: { businessName: string; onBack: () => void }) {
-  const { customers, error, replace } = useCrmCustomers();
+  const { customers, error, replace, remove } = useCrmCustomers();
   const [openId, setOpenId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Partial<Record<LifecycleStage, boolean>>>({});
 
@@ -80,7 +80,7 @@ export function RelationshipPanel({ businessName, onBack }: { businessName: stri
         </div>
       )}
 
-      {openId && <CustomerDrawer customerId={openId} businessName={businessName} onClose={() => setOpenId(null)} onSaved={replace} />}
+      {openId && <CustomerDrawer customerId={openId} businessName={businessName} onClose={() => setOpenId(null)} onSaved={replace} onRemoved={remove} />}
     </section>
   );
 }

@@ -26,12 +26,13 @@ export function useCrmCustomers() {
     return () => { active = false; };
   }, []);
   const replace = (customer: CrmCustomer) => setCustomers((current) => current?.map((item) => item.id === customer.id ? customer : item) ?? current);
-  return { customers, error, replace };
+  const remove = (id: string) => setCustomers((current) => current?.filter((item) => item.id !== id) ?? current);
+  return { customers, error, replace, remove };
 }
 
 /** CRM · Clientes: base de clientes com etapa, busca, filtros e ficha. */
 export function CustomersPanel({ businessName, onBack }: { businessName: string; onBack: () => void }) {
-  const { customers, error, replace } = useCrmCustomers();
+  const { customers, error, replace, remove } = useCrmCustomers();
   const [stage, setStage] = useState<LifecycleStage | 'all'>('all');
   const [tag, setTag] = useState('');
   const [search, setSearch] = useState('');
@@ -108,7 +109,7 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
         </div>
       )}
 
-      {openId && <CustomerDrawer customerId={openId} businessName={businessName} onClose={() => setOpenId(null)} onSaved={replace} />}
+      {openId && <CustomerDrawer customerId={openId} businessName={businessName} onClose={() => setOpenId(null)} onSaved={replace} onRemoved={remove} />}
     </section>
   );
 }

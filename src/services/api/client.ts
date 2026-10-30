@@ -368,3 +368,6 @@ export const api = {
   statusNotices: () => request<StatusNoticesView>('/api/status-notices'),
   saveStatusNotices: (steps: NoticeSettings['steps']) => request<StatusNoticesView>('/api/status-notices', { method: 'PUT', body: JSON.stringify({ steps }) }),
 };
+
+/** Para módulos de API em arquivos próprios (ex.: security.ts), sem inchar o objeto `api`. */
+export { request as apiRequest };

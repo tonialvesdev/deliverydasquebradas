@@ -39,6 +39,8 @@ import statusNoticeRoutes from './routes/statusNotices';
 import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
 import { startIfoodWorker } from './services/ifood/service';
+import securityRoutes from './routes/security';
+import privacyRoutes from './routes/privacy';
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
@@ -128,6 +130,8 @@ export function createApp() {
   // Pagamentos online da loja (Pix automático, maquininha, webhooks dos gateways).
   app.use('/api/payments', paymentRoutes);
   app.use('/api/ifood', ifoodRoutes);
+  app.use('/api/security', securityRoutes);
+  app.use('/api/privacy', privacyRoutes);
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.

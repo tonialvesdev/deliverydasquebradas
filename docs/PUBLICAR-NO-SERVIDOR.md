@@ -158,6 +158,12 @@ da Focus NFe, NCM padrão (e por produto), CFOP e CSOSN/CST. O token é gravado
 criptografado (`FISCAL_TOKEN_ENCRYPTION_KEY`; sem ela, a chave vem do `SESSION_SECRET`.
 Trocar o `SESSION_SECRET` obriga cada loja a informar o token de novo).
 
+O mesmo vale para a **verificação em duas etapas** (Conta → Segurança): o segredo do
+aplicativo autenticador é gravado criptografado com `TWO_FACTOR_ENCRYPTION_KEY` (ou, sem
+ela, com a chave derivada do `SESSION_SECRET`). Se a chave mudar, o código do aplicativo
+deixa de conferir e a pessoa entra com um código de recuperação; quem perdeu o celular e
+os códigos pede ao administrador, que desativa a 2FA da conta em **/admin**.
+
 Oriente cada loja a emitir primeiro em **homologação** e a conferir NCM, CFOP e CSOSN com
 o contador antes de passar para **produção**. A nota pode ser emitida pelo painel ou sair
 sozinha quando o pedido é finalizado.

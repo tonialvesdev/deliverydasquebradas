@@ -67,3 +67,11 @@
 .admin-error-when{margin:0;color:var(--muted);font-size:13px}
 .admin-error-report details summary{color:var(--blue-dark);font-size:13px;font-weight:700;cursor:pointer}
 .admin-error-report pre{max-height:260px;margin:8px 0 0;padding:12px;overflow:auto;border-radius:var(--radius-sm);background:var(--surface-muted);color:var(--text);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+/* verificação em duas etapas na lista de contas */
+.admin-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.admin-badges .admin-badge{white-space:nowrap}
+.admin-badge.is-2fa{background:var(--success-soft);color:var(--success)}
+.admin-badge.is-no-2fa{background:var(--surface-soft);color:var(--muted)}
+.admin-security-alert{margin:0 0 16px;padding:12px 14px;border:1px solid #f0c2c4;border-radius:var(--radius);background:var(--danger-soft);color:var(--text);font-size:14px;line-height:1.5}
+.admin-security-alert strong{color:var(--danger)}
+.admin-security-alert a{color:var(--blue-dark);font-weight:700;text-decoration:underline}

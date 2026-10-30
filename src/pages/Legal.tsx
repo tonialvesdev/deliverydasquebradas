@@ -100,9 +100,17 @@ export function PrivacyPolicy() {
 
       <h2>6. Segurança</h2>
       <p>Usamos senhas criptografadas, sessões com prazo de validade, limite de tentativas de login, separação dos dados de cada estabelecimento e criptografia das credenciais de integrações. Nenhum sistema é totalmente imune a falhas; se houver um incidente que possa trazer risco aos titulares, avisaremos os afetados e a ANPD conforme a LGPD.</p>
+      <p>Cada pessoa com acesso ao Sistema pode ligar a <strong>verificação em duas etapas</strong> (Conta → Segurança): além da senha, o login pede um código do aplicativo autenticador do celular. O segredo do aplicativo é guardado criptografado e os códigos de recuperação, só de forma irreversível (como as senhas). Recomendamos fortemente a verificação para o dono do estabelecimento e para administradores.</p>
 
       <h2>7. Seus direitos</h2>
       <p>O titular pode pedir confirmação do tratamento, acesso, correção, anonimização, portabilidade, eliminação e informações sobre compartilhamento, além de revogar consentimentos. Clientes de um estabelecimento devem fazer o pedido diretamente ao estabelecimento; a Empresa o ajudará a atender. Para dados da conta, fale com {contatoSuporte()}.</p>
+      <p><strong>Como o cliente de um estabelecimento faz o pedido:</strong> ele fala com o estabelecimento (WhatsApp, telefone ou balcão), que confirma que o pedido vem mesmo do titular — por exemplo, pelo mesmo número de WhatsApp usado nos pedidos. Na ficha do cliente (CRM), o estabelecimento pode:</p>
+      <ul>
+        <li><strong>Exportar os dados</strong>: um arquivo com o cadastro, os pedidos, o saldo de cashback, as avaliações, os checkouts não finalizados, os leads e as mensagens trocadas pelo WhatsApp, para entregar ao titular (acesso e portabilidade).</li>
+        <li><strong>Excluir/anonimizar os dados</strong>: apaga nome, telefone, endereço, e-mail, observações e conversas. Os registros que a lei manda guardar — valores dos pedidos, notas fiscais (NFC-e) emitidas e o fechamento de caixa — continuam, mas sem identificar a pessoa (o nome passa a ser “Cliente removido”).</li>
+      </ul>
+      <p>Cada exportação e exclusão fica registrada (quem fez, quando e quais pedidos), sem guardar os dados apagados, para o estabelecimento comprovar que atendeu o pedido. A LGPD dá prazo de até 15 dias para responder a um pedido de acesso completo.</p>
+      <p><strong>Para o dono da conta:</strong> em Conta → Segurança, “Exportar meus dados” baixa os dados da conta e da loja (cardápio, pedidos, clientes e configurações), sem senhas nem credenciais de integrações. Para corrigir dados, use as próprias telas do Sistema; para excluir a conta, fale com {contatoSuporte()}.</p>
 
       <h2>8. Encarregado e contato</h2>
       <p>Dúvidas sobre esta política ou sobre dados pessoais: {contatoSuporte()}.</p>

@@ -9,7 +9,9 @@ import { createPasswordReset, MIN_PASSWORD_LENGTH, redeemPasswordReset, resetLin
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
 import { isAdminEmail } from '../services/admins';
-import { demoLoginBlocked } from '../services/demoAccount';
+import { demoLoginBlocked, isDemoEmail } from '../services/demoAccount';
+import { createChallenge, redeemChallenge, twoFactorEnabled } from '../auth/twoFactor';
+import { findOne } from '../database/repository';
 import { wrap } from '../utils/asyncHandler';
 
 const router = Router();
@@ -24,6 +26,8 @@ const registerByIp = new AttemptLimiter(10, 60 * 60_000);
 const forgotByIp = new AttemptLimiter(5, 15 * 60_000);
 const forgotByEmail = new AttemptLimiter(3, 60 * 60_000);
 const tooMany = (ms: number) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
+/** Segunda etapa do login: além dos limites por desafio e por conta (server/auth/twoFactor.ts), um por IP. */
+const twoFactorByIp = new AttemptLimiter(30, 15 * 60_000);
 
 router.post(
   '/register',
@@ -104,7 +108,31 @@ router.post(
         result: undefined
       }));
     }
+    // Com a verificação em duas etapas, a senha certa só abre o desafio: a sessão sai depois do código.
+    // A conta de demonstração (senha pública, compartilhada) nunca pede código.
+    if (!isDemoEmail(user.email) && await twoFactorEnabled(user.id)) {
+      const challenge = await createChallenge(user.id);
+      return res.json({ twoFactorRequired: true, challenge: challenge.token, expiresAt: challenge.expiresAt });
+    }
     res.json({ user: publicUser(user), token: createSession(user.id) });
+  })
+);
+
+/** Segunda etapa: troca o desafio + código do aplicativo (ou de recuperação) pela sessão. */
+router.post(
+  '/login/two-factor',
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? '';
+    const blocked = twoFactorByIp.blockedFor(ipKey);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    const result = await redeemChallenge(clean(req.body?.challenge), String(req.body?.code ?? ''));
+    if (!result.ok) {
+      twoFactorByIp.record(ipKey);
+      return res.status(result.status).json({ message: result.message, restart: result.restart ?? false });
+    }
+    const user = await findOne<User>('users', result.userId);
+    if (!user) return res.status(401).json({ message: 'Conta não encontrada.', restart: true });
+    res.json({ user: publicUser(user), token: createSession(user.id), method: result.method, recoveryRemaining: result.recoveryRemaining });
   })
 );
 

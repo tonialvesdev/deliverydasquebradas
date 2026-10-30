@@ -177,3 +177,23 @@
 .attendant-chat-form input:focus{border-color:var(--module-accent);outline:0}
 .attendant-chat-form button:not(.store-tool-primary){padding:9px 13px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .whatsapp-bot-tag{margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue-dark);font-size:11px;font-style:normal;font-weight:800}
+/* LGPD na ficha do cliente */
+.crm-privacy{display:grid;gap:10px;margin-top:6px;padding:14px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface-muted)}
+.crm-privacy h3{margin:0;font-size:15px}
+.crm-privacy>p{margin:0;color:var(--text-soft);font-size:13px;line-height:1.5}
+.crm-privacy-actions{display:flex;flex-wrap:wrap;gap:8px}
+.crm-privacy-actions button{min-height:38px;padding:8px 13px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink-soft);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.crm-privacy-actions button:hover:not(:disabled){border-color:#9db9ff;color:var(--blue)}
+.crm-privacy-actions button.is-danger{border-color:#f0c2c4;color:var(--danger)}
+.crm-privacy-actions button.is-danger:hover:not(:disabled){border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.crm-privacy-actions button[type="submit"].is-danger:not(:disabled){border-color:var(--danger);background:var(--danger);color:#fff}
+.crm-privacy-actions button:disabled{cursor:not-allowed;opacity:.55}
+.crm-privacy-confirm{display:grid;gap:10px;padding:12px;border:1px solid #f0c2c4;border-radius:var(--radius);background:var(--danger-soft)}
+.crm-privacy-confirm strong{color:var(--danger);font-size:14px}
+.crm-privacy-confirm ul{display:grid;gap:4px;margin:0;padding-left:18px;color:var(--text);font-size:13px;line-height:1.45}
+.crm-privacy-confirm label{display:grid;gap:5px;color:#5d6880;font-size:13px;font-weight:700}
+.crm-privacy-confirm input{box-sizing:border-box;width:100%;height:39px;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.crm-privacy-feedback{color:#5d6880;font-size:13px}
+.crm-privacy-done{display:grid;gap:8px;justify-items:start;padding:16px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--success-soft)}
+.crm-privacy-done strong{color:var(--success)}
+.crm-privacy-done p{margin:0;color:var(--text);font-size:14px;line-height:1.5}

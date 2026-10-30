@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../services/api/client';
 import type { CrmCustomer, CrmCustomerProfile } from '../../types';
 import { daysAgoText, LIFECYCLE_LABEL, whatsappLink } from '../../utils/crm';
+import { CustomerPrivacy } from './CustomerPrivacy';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const day = (iso: string) => iso ? new Date(iso).toLocaleDateString('pt-BR') : '—';
@@ -9,7 +10,7 @@ const STATUS_LABEL: Record<string, string> = { waiting: 'Aguardando', preparing:
 const SOURCE_LABEL: Record<string, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp' };
 
 /** Ficha do cliente: números, histórico de pedidos, etiquetas e anotações. */
-export function CustomerDrawer({ customerId, businessName, onClose, onSaved }: { customerId: string; businessName: string; onClose: () => void; onSaved: (customer: CrmCustomer) => void }) {
+export function CustomerDrawer({ customerId, businessName, onClose, onSaved, onRemoved }: { customerId: string; businessName: string; onClose: () => void; onSaved: (customer: CrmCustomer) => void; onRemoved?: (customerId: string) => void }) {
   const [profile, setProfile] = useState<CrmCustomerProfile | null>(null);
   const [error, setError] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -17,6 +18,8 @@ export function CustomerDrawer({ customerId, businessName, onClose, onSaved }: {
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
+  // Dados excluídos (LGPD): a ficha mostra só a confirmação.
+  const [removedMessage, setRemovedMessage] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -73,10 +76,11 @@ export function CustomerDrawer({ customerId, businessName, onClose, onSaved }: {
           <button type="button" className="crm-drawer-close" onClick={onClose} aria-label="Fechar">×</button>
         </header>
 
+        {removedMessage && <div className="crm-privacy-done" role="status"><strong>Dados excluídos</strong><p>{removedMessage}</p><button type="button" className="store-tool-primary" onClick={onClose}>Fechar</button></div>}
         {error && <p className="store-tool-error" role="alert">{error}</p>}
         {!profile && !error && <p className="crm-muted">Carregando a ficha…</p>}
 
-        {customer && profile && <>
+        {customer && profile && !removedMessage && <>
           {link && <a className="crm-whatsapp-button" href={link} target="_blank" rel="noreferrer">Chamar no WhatsApp</a>}
           <dl className="crm-drawer-stats">
             <div><dt>Pedidos</dt><dd>{customer.totalOrders}</dd></div>
@@ -114,6 +118,8 @@ export function CustomerDrawer({ customerId, businessName, onClose, onSaved }: {
               </article>
             ))}
           </section>
+
+          <CustomerPrivacy customerId={customer.id} onRemoved={(message) => { setRemovedMessage(message); onRemoved?.(customer.id); }} />
         </>}
       </aside>
     </div>

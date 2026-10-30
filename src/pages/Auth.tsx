@@ -6,6 +6,8 @@ import { useAppSession } from '../context/session';
 import { clearSessionExpired, wasSessionExpired } from '../services/session/store';
 import { Icon } from '../components/Icon';
 import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
+import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
+import { isTwoFactorChallenge } from '../services/api/security';
 
 const REMEMBERED_LOGIN_KEY = 'maispedido.remembered-login';
 
@@ -190,6 +192,8 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const register = mode === 'register';
   const [rememberedLogin] = useState<RememberedLogin | null>(() => (register ? null : readRememberedLogin()));
   const [rememberLogin, setRememberLogin] = useState(() => Boolean(rememberedLogin));
+  // Conta com verificação em duas etapas: a senha certa devolve um desafio e a tela pede o código.
+  const [challenge, setChallenge] = useState('');
 
   // "expired" cobre tanto o redirect do guard quanto o 401 que chega depois do
   // formulário já estar na tela — nos dois casos o usuário precisa entender o motivo.
@@ -204,14 +208,16 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
     setError('');
     const data = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      const result = register ? await api.register(data as Record<string, string>) : await api.login(String(data.email), String(data.password));
+      const result: unknown = register ? await api.register(data as Record<string, string>) : await api.login(String(data.email), String(data.password));
       if (!register) {
         // Lembrar o e-mail é conveniência: se o navegador não deixar gravar, o login segue.
         if (rememberLogin) saveStoredValue(REMEMBERED_LOGIN_KEY, { email: String(data.email) });
         else removeStoredValue(REMEMBERED_LOGIN_KEY);
       }
+      if (isTwoFactorChallenge(result)) return setChallenge(result.challenge);
+      const session = result as Awaited<ReturnType<typeof api.login>>;
       clearSessionExpired();
-      signIn({ ...result.user, token: result.token });
+      signIn({ ...session.user, token: session.token });
       navigate(register ? '/onboarding' : '/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ocorreu um erro.');
@@ -231,6 +237,13 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
     <main className="auth auth-split">
       <section className="auth-side">
       <Link className="auth-home" to="/"><Logo /></Link>
+      {challenge ? (
+        <TwoFactorLoginStep
+          challenge={challenge}
+          onSuccess={(result) => { clearSessionExpired(); signIn({ ...result.user, token: result.token }); navigate('/dashboard'); }}
+          onRestart={(message) => { setChallenge(''); setError(message); }}
+        />
+      ) : (
       <form className="auth-box" onSubmit={submit}>
         <p className="eyebrow">{register ? 'Comece sem custo' : 'Bem-vindo de volta'}</p>
         <h1>{register ? 'Seu diagnóstico começa aqui.' : 'Entre na sua conta.'}</h1>
@@ -268,6 +281,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
           <Link to={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar conta'}</Link>
         </p>
       </form>
+      )}
       <p className="auth-legal">Ao continuar, você concorda com os <Link to="/termos">Termos de uso</Link> e a <Link to="/privacidade">Política de privacidade</Link>.</p>
       </section>
       <AuthProductPreview />

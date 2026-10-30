@@ -6,6 +6,7 @@ import { api, ApiError, type AdminUser } from '../services/api/client';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
 import { localDay } from '../utils/coupons';
 import { PLAN_NAMES, SOFTWARE_PLANS, TRIAL_DAYS, type SoftwarePlanId } from '../config/planos';
+import { securityApi, type AdminUserWithSecurity, type TwoFactorStatus } from '../services/api/security';
 
 /** Blocos de cada conta: o plano do sistema (um por vez) e o serviço de tráfego. */
 const SLOTS: { id: 'software' | 'traffic_management'; name: string }[] = [
@@ -56,6 +57,9 @@ export function Admin() {
   const [until, setUntil] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState<Record<string, SoftwarePlanId>>({});
   const [view, setView] = useState<'clients' | 'errors'>('clients');
+  // Verificação em duas etapas da conta do próprio administrador (recomendação forte).
+  const [ownTwoFactor, setOwnTwoFactor] = useState<TwoFactorStatus | null>(null);
+  useEffect(() => { securityApi.twoFactorStatus().then(setOwnTwoFactor).catch(() => undefined); }, []);
 
   const load = () => api.adminUsers().then(({ users: list }) => setUsers(list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)))).catch((reason) => {
     if (reason instanceof ApiError && reason.status === 403) setForbidden('Esta área é só para administradores do sistema.');
@@ -77,6 +81,16 @@ export function Admin() {
       await api.adminSetSubscription(user.id, planId, status, status === 'active' ? new Date(`${day}T23:59:59`).toISOString() : undefined);
       await load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível alterar o plano.'); }
+    finally { setBusy(''); }
+  };
+
+  const disableTwoFactor = async (user: AdminUser) => {
+    if (!window.confirm(`Desativar a verificação em duas etapas de ${user.email}? Faça isso só depois de confirmar a identidade do cliente (ele perdeu o celular e os códigos de recuperação).`)) return;
+    setBusy(`2fa:${user.id}`); setError('');
+    try {
+      await securityApi.adminDisableTwoFactor(user.id);
+      await load();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível desativar.'); }
     finally { setBusy(''); }
   };
 
@@ -107,8 +121,9 @@ export function Admin() {
       {forbidden ? <p className="admin-empty">{forbidden}</p> : view === 'errors' ? <ErrorReportsPanel /> : <>
         <div className="admin-toolbar">
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente" />
-          {users && <span>{visible.length} de {users.length} contas</span>}
+          {users && <span>{visible.length} de {users.length} contas · {(users as AdminUserWithSecurity[]).filter((user) => user.twoFactorEnabled).length} com verificação em duas etapas</span>}
         </div>
+        {ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && <p className="admin-security-alert" role="alert"><strong>Sua conta de administrador está sem verificação em duas etapas.</strong> Ela dá acesso a todas as contas: ative em <Link to="/dashboard">Conta → Segurança</Link>.</p>}
         <p className="admin-hint">Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga. Cada conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte. Ao vencer, o plano para sozinho e os pedidos novos da loja ficam pausados.</p>
         {error && <p className="admin-error" role="alert">{error}</p>}
         {!users && !error && <p className="admin-empty">Carregando…</p>}
@@ -118,7 +133,10 @@ export function Admin() {
             <article key={user.id} className="admin-user">
               <header>
                 <div><strong>{user.name}</strong><small>{user.email} · desde {formatDay(user.createdAt)}</small></div>
-                {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
+                <span className="admin-badges">
+                  {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
+                  {(user as AdminUserWithSecurity).twoFactorEnabled ? <em className="admin-badge is-2fa">2FA ativa</em> : <em className="admin-badge is-no-2fa">Sem 2FA</em>}
+                </span>
               </header>
               {user.interests.length > 0 && <p className="admin-interest">Pediu para contratar: {user.interests.map((item) => `${PLAN_NAMES[item.planId]} (${formatDay(item.createdAt)})`).join(', ')}</p>}
               <div className="admin-plans">
@@ -162,6 +180,7 @@ export function Admin() {
               </div>
               <footer>
                 <button type="button" disabled={busy === `senha:${user.id}`} onClick={() => void passwordLink(user)}>Gerar link para redefinir a senha</button>
+                {(user as AdminUserWithSecurity).twoFactorEnabled && <button type="button" disabled={busy === `2fa:${user.id}`} onClick={() => void disableTwoFactor(user)}>Desativar 2FA (perdeu o celular)</button>}
                 {links[user.id] && <span className="admin-link"><input readOnly value={links[user.id]} onFocus={(event) => event.target.select()} aria-label="Link de redefinição" /><button type="button" onClick={() => void navigator.clipboard?.writeText(links[user.id])}>Copiar</button><small>Vale por 1 hora. Envie ao cliente pelo WhatsApp.</small></span>}
               </footer>
             </article>

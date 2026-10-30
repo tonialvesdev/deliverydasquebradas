@@ -8,6 +8,7 @@ import { SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { wrap } from '../utils/asyncHandler';
 import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
 import { requirePermission } from '../services/team';
+import { disableTwoFactor, usersWithTwoFactor } from '../auth/twoFactor';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -43,7 +44,9 @@ router.get('/admin/users', requireAuth, wrap(async (req: AuthenticatedRequest, r
   const users = await readCollection<User>('users');
   const subscriptions = await readCollection<Subscription>('subscriptions');
   const interests = await readCollection<PlanInterest>('plan-interests');
-  res.json({ users: users.map(({ password, ...user }) => ({ ...user, subscriptions: subscriptions.filter((item) => item.userId === user.id), interests: interests.filter((item) => item.userId === user.id) })) });
+  // Só o "sim/não" da verificação em duas etapas: o segredo fica em outra coleção e nunca sai daqui.
+  const withTwoFactor = await usersWithTwoFactor();
+  res.json({ users: users.map(({ password, ...user }) => ({ ...user, twoFactorEnabled: withTwoFactor.has(user.id), subscriptions: subscriptions.filter((item) => item.userId === user.id), interests: interests.filter((item) => item.userId === user.id) })) });
 }));
 
 router.put('/admin/users/:userId/subscriptions/:planId', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
@@ -91,6 +94,20 @@ router.post('/admin/users/:userId/password-link', requireAuth, wrap(async (req: 
   if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
   const token = await createPasswordReset(user.id);
   res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 60_000 });
+}));
+
+/**
+ * Suporte: desliga a verificação em duas etapas de quem perdeu o celular e os códigos de
+ * recuperação. Só o administrador faz, depois de confirmar a identidade do cliente por fora.
+ */
+router.post('/admin/users/:userId/two-factor/disable', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
+  const admin = await currentUser(req.userId!);
+  if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+  const user = await currentUser(String(req.params.userId));
+  if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+  const removed = await disableTwoFactor(user.id);
+  console.warn(`[maispedido] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
+  res.json({ disabled: Boolean(removed) });
 }));
 
 export default router;

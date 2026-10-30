@@ -4,6 +4,7 @@ import { MetaIntegrationPanel } from '../../components/MetaIntegrationPanel';
 import { squareImage } from '../../utils/image';
 import { ProfileAvatar } from './Avatars';
 import { BackupSettings } from './BackupSettings';
+import { PrivacyRows, TwoFactorRow } from './SecuritySettings';
 import { api } from '../../services/api/client';
 import { useAppSession } from '../../context/session';
 import type { Business, DashboardData } from '../../types';
@@ -226,6 +227,8 @@ export function AccountSettings({ data, initials, canManage = true, canSeePlan =
             <header><h2>Segurança</h2><p>Controle como sua conta acessa o sistema.</p></header>
             <div className="settings-row"><span>Sessão atual</span><div className="settings-value"><strong>Aplicativo MaisPedido</strong><small>Sessão protegida por token autenticado</small></div><span className="settings-badge verified">Ativa</span></div>
             <ChangePasswordRow />
+            <TwoFactorRow />
+            <PrivacyRows isOwner={canSeePlan} />
             {data.access.isAdmin && <div className="settings-row"><span>Administração</span><div className="settings-value"><strong>Clientes e planos</strong><small>Ative planos, veja as contas e gere links de redefinição de senha.</small></div><Link className="settings-link" to="/admin">Abrir</Link></div>}
           </div>
         )}
