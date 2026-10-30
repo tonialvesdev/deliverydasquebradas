@@ -2,6 +2,7 @@
 import './env';
 import { createApp, initializeApplication } from './app';
 import { getSessionConfigWarning } from './auth/session';
+import { closeDatabases, prepareDatabase } from './database/repository';
 import { demoCredentials } from './services/demoAccount';
 
 const app = createApp();
@@ -10,12 +11,40 @@ const port = Number(process.env.PORT) || 3001;
 const sessionWarning = getSessionConfigWarning();
 if (sessionWarning) console.warn('[maispedido]', sessionWarning);
 
-app.listen(port, () => {
-  console.log(`MaisPedido API on port ${port}`);
-  const credentials = demoCredentials();
-  if (credentials) console.log(`[maispedido] acesso de demonstração: ${credentials.email} / ${credentials.password}`);
-});
+async function start() {
+  // Com DATABASE_URL, conecta no Postgres e cria as tabelas antes de abrir a porta:
+  // sem banco, o servidor para aqui com a explicação, em vez de subir e falhar a cada requisição.
+  try {
+    console.log(`[maispedido] banco de dados: ${await prepareDatabase()}`);
+  } catch (error) {
+    console.error(`[maispedido] ${(error as Error).message}`);
+    process.exit(1);
+  }
 
-// Conta de demonstração e cópia de segurança diária rodam em segundo plano: o servidor
-// já aceita requisições enquanto isso, sem atrasar a subida.
-initializeApplication().catch((error) => console.warn('[maispedido] não foi possível preparar o ambiente:', (error as Error).message));
+  const server = app.listen(port, () => {
+    console.log(`MaisPedido API on port ${port}`);
+    const credentials = demoCredentials();
+    if (credentials) console.log(`[maispedido] acesso de demonstração: ${credentials.email} / ${credentials.password}`);
+  });
+
+  // Encerramento limpo (systemd, pm2, Docker, Ctrl+C): para de aceitar conexões e fecha o banco.
+  let stopping = false;
+  const stop = (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`[maispedido] ${signal} recebido, encerrando…`);
+    const finish = () => closeDatabases().catch(() => undefined).finally(() => process.exit(0));
+    // Conexões que não terminam (ex.: eventos ao vivo abertos) não seguram o processo para sempre.
+    setTimeout(finish, 5_000).unref();
+    server.close(finish);
+    server.closeIdleConnections?.();
+  };
+  process.once('SIGTERM', () => stop('SIGTERM'));
+  process.once('SIGINT', () => stop('SIGINT'));
+
+  // Conta de demonstração e cópia de segurança diária rodam em segundo plano: o servidor
+  // já aceita requisições enquanto isso, sem atrasar a subida.
+  initializeApplication().catch((error) => console.warn('[maispedido] não foi possível preparar o ambiente:', (error as Error).message));
+}
+
+void start();

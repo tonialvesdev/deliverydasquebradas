@@ -25,6 +25,7 @@ Preencha o `.env`. Obrigatório para vender:
 | `ASAAS_API_KEY`, `ASAAS_AMBIENTE`, `ASAAS_WEBHOOK_TOKEN` | opcional: cobrança automática dos planos pelo Asaas (veja o passo 7) |
 | `COBRAR_PLANOS` | `1` para cobrar os planos: contas novas testam o CRM por 14 dias e, sem plano ativo, param de receber pedidos novos |
 | `VITE_EMPRESA_*` e `VITE_SUPORTE_*` | razão social, CNPJ, cidade e contatos do suporte |
+| `DATABASE_URL` | opcional: banco Postgres em vez do SQLite (veja "Banco de dados: SQLite ou Postgres", no fim) |
 
 Recomendado: `RESEND_API_KEY` e `EMAIL_FROM` para a recuperação de senha por e-mail.
 
@@ -195,3 +196,68 @@ motivo e a opção de avisar escolhida ali.
 Nada a configurar no servidor. O estoque baixa quando o pedido é aceito (entra em preparo) e
 volta se o pedido for cancelado. O **Registro de atividades** (só o dono vê) guarda 180 dias,
 até 2.000 registros por loja; os mais antigos saem sozinhos.
+## 11. Banco de dados: SQLite ou Postgres
+
+Sem configurar nada, o servidor guarda tudo num arquivo SQLite (`MAISPEDIDO_DATA_DIR/maispedido.db`).
+Serve bem para um servidor só. Com `DATABASE_URL`, o servidor passa a usar um **Postgres**, o que
+permite banco gerenciado (Neon, Supabase, RDS, Railway, Render…), backups do provedor e servidor
+de aplicação descartável (sem disco persistente para o banco). O sistema funciona igual nos dois.
+
+> Os dados ficam corretos mesmo com dois processos gravando ao mesmo tempo, mas as atualizações
+> ao vivo do painel e o limite de tentativas de login ainda valem por processo. Continue com um
+> processo do MaisPedido por vez.
+
+O **app desktop continua sempre no SQLite** do próprio computador, mesmo que a máquina tenha
+`DATABASE_URL` definida. No modo "na nuvem", ele usa o banco deste servidor, seja qual for.
+
+**Configurar** (no `.env` ou no painel do provedor):
+
+| Variável | O que colocar |
+|---|---|
+| `DATABASE_URL` | `postgres://usuario:senha@servidor:5432/maispedido` |
+| `DATABASE_POOL_SIZE` | conexões por processo (padrão 10). Some todos os processos e fique abaixo do limite do plano |
+| `DATABASE_SSL` | `on` (certificado validado), `off` ou `no-verify` (provedores com certificado próprio). Só vale se a URL não tiver `sslmode=` |
+| `DATABASE_SSL_CA` | opcional: arquivo `.pem` da autoridade certificadora, quando o provedor fornece |
+
+**Criar o banco:** crie um banco vazio e um usuário dono dele, por exemplo:
+
+```sql
+CREATE USER maispedido WITH PASSWORD 'troque-esta-senha';
+CREATE DATABASE maispedido OWNER maispedido;
+```
+
+Em banco gerenciado, basta criar o banco no painel e copiar a URL de conexão. As tabelas
+(`maispedido_records` e `maispedido_meta`) são criadas sozinhas na primeira inicialização, e de
+novo a cada versão que precisar (é seguro iniciar vários processos juntos). Se o servidor não
+conseguir conectar, ele não sobe: mostra o motivo (senha, endereço, SSL, banco inexistente) e sai.
+Atrás de PgBouncer ou do pooler do provedor, use o modo "transaction" ou "session".
+
+**Trazer os dados de um SQLite que já está em uso:** pare o servidor, aponte `MAISPEDIDO_DATA_DIR`
+para a pasta do `maispedido.db` e `DATABASE_URL` para o Postgres novo e rode:
+
+```bash
+npm run db:migrar-postgres
+```
+
+O arquivo do SQLite só é lido (não é apagado nem alterado). Tudo entra numa única transação, e
+a quantidade de documentos de cada coleção é conferida antes de confirmar: se não bater, nada fica
+gravado. Se o Postgres já tiver dados (por exemplo, porque o servidor já subiu com ele e criou a
+conta do administrador), a migração recusa; para apagar o que está lá e copiar de novo, use
+`npm run db:migrar-postgres -- --substituir`. Para usar outro arquivo: `-- --origem /caminho/maispedido.db`.
+Depois, inicie o servidor com `DATABASE_URL` e confira os dados. Para voltar ao SQLite, basta
+tirar a `DATABASE_URL` (o `maispedido.db` antigo continua lá, sem as alterações feitas no Postgres).
+
+**Cópias de segurança com Postgres:**
+
+- O backup de verdade do banco é **responsabilidade do provedor**: ative o backup automático
+  (com recuperação a um ponto no tempo, se o plano tiver) ou agende um `pg_dump` diário, por exemplo
+  `pg_dump "$DATABASE_URL" -Fc -f maispedido-$(date +%F).dump`, guardado fora do servidor.
+  Restaurar um dump: `pg_restore --clean --no-owner -d "$DATABASE_URL" arquivo.dump`.
+- A tela **Conta → Cópias de segurança** continua funcionando, mas lá as cópias são uma
+  **exportação lógica** (`.json.gz`: um documento JSON por linha, compactado), gravada em
+  `MAISPEDIDO_DATA_DIR/backups` do servidor. Serve para baixar uma cópia, desfazer uma restauração e
+  levar os dados para outro servidor (inclusive de volta para um com SQLite, que aceita esse
+  arquivo). Ela é feita sem travar o sistema, mas exporta o banco inteiro: em bancos grandes, demora.
+- Ao restaurar, o arquivo é conferido inteiro (formato, ordem e contagem no fim) e entra numa
+  única transação; um arquivo cortado ou adulterado é recusado sem mexer nos dados.
+  Um arquivo `.db` do SQLite não é restaurado pelo painel no modo Postgres: use `npm run db:migrar-postgres`.

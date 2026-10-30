@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   backupDatabase,
   backupDirectoryPath,
+  backupExtension,
   dataDirectoryPath,
   inspectBackup,
   InvalidBackupError,
@@ -17,16 +18,20 @@ import {
  * botão "Fazer cópia agora" e as guardadas logo antes de cada restauração.
  * Opcionalmente, cada cópia nova também vai para uma pasta extra (ex.: uma pasta
  * do OneDrive ou do Google Drive), o que dá uma cópia fora do computador sem servidor.
+ *
+ * Com o banco Postgres, as cópias são exportações lógicas (.json.gz) e não arquivos .db;
+ * o resto (lista, limites, pasta extra, restauração) funciona igual.
  */
 
 export type BackupKind = 'daily' | 'manual' | 'before-restore';
 export type BackupFile = { name: string; kind: BackupKind; createdAt: string; size: number };
 export type BackupSettings = { extraDirectory: string; lastExtraCopyAt?: string; lastExtraError?: string };
 
+// .db: SQLite; .json.gz: exportação do Postgres. As duas aparecem na lista e podem ser restauradas.
 const KINDS: { kind: BackupKind; pattern: RegExp; keep: number }[] = [
-  { kind: 'daily', pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.db$/, keep: 7 },
-  { kind: 'manual', pattern: /^manual-\d{4}-\d{2}-\d{2}-\d{6}\.db$/, keep: 10 },
-  { kind: 'before-restore', pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.db$/, keep: 5 },
+  { kind: 'daily', pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
+  { kind: 'manual', pattern: /^manual-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 10 },
+  { kind: 'before-restore', pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 5 },
 ];
 
 // `.local.json` não é importado como coleção pelo repositório.
@@ -120,35 +125,35 @@ export function listBackups(): BackupFile[] {
 }
 
 /** Cópia diária (uma por dia) e envio para a pasta extra. */
-export function runDailyBackup(now = new Date()) {
-  const file = backupDatabase(now);
+export async function runDailyBackup(now = new Date()) {
+  const file = await backupDatabase(now);
   if (file) copyToExtraDirectory(file);
   return file;
 }
 
-function snapshot(prefix: 'manual' | 'antes-de-restaurar', now: Date) {
+async function snapshot(prefix: 'manual' | 'antes-de-restaurar', now: Date) {
   const directory = backupDirectoryPath();
   mkdirSync(directory, { recursive: true });
-  const name = `${prefix}-${stamp(now)}.db`;
+  const name = `${prefix}-${stamp(now)}${backupExtension()}`;
   const file = path.join(directory, name);
   // Dois cliques no mesmo segundo: a cópia daquele segundo já existe e serve.
-  if (!existsSync(file)) snapshotDatabase(file);
+  if (!existsSync(file)) await snapshotDatabase(file);
   prune(directory);
   return file;
 }
 
-export function createManualBackup(now = new Date()): BackupFile {
-  const file = snapshot('manual', now);
+export async function createManualBackup(now = new Date()): Promise<BackupFile> {
+  const file = await snapshot('manual', now);
   copyToExtraDirectory(file);
   return listBackups().find((item) => item.name === path.basename(file))!;
 }
 
 /** Arquivo temporário com o banco inteiro, para download. Quem chama apaga depois de enviar. */
-export function exportBackup() {
+export async function exportBackup() {
   const directory = backupDirectoryPath();
   mkdirSync(directory, { recursive: true });
   const file = path.join(directory, `exportacao-${randomUUID()}.tmp`);
-  snapshotDatabase(file);
+  await snapshotDatabase(file);
   return file;
 }
 
@@ -165,15 +170,15 @@ export type RestoreResult = BackupSummary & { safetyBackup: string };
  * Restaura a partir de um arquivo já no disco. Antes de trocar os dados, guarda
  * os atuais em `antes-de-restaurar-…` para que a restauração possa ser desfeita.
  */
-export function restoreFromFile(file: string, now = new Date()): RestoreResult {
-  const summary = inspectBackup(file);
-  const safety = snapshot('antes-de-restaurar', now);
-  restoreDatabase(file);
+export async function restoreFromFile(file: string, now = new Date()): Promise<RestoreResult> {
+  const summary = await inspectBackup(file);
+  const safety = await snapshot('antes-de-restaurar', now);
+  await restoreDatabase(file);
   return { ...summary, safetyBackup: path.basename(safety) };
 }
 
 /** Restaura uma das cópias listadas. O nome precisa ser de uma cópia conhecida (sem caminhos). */
-export function restoreFromBackup(name: string, now = new Date()): RestoreResult {
+export async function restoreFromBackup(name: string, now = new Date()): Promise<RestoreResult> {
   if (!kindOf(name)) throw new InvalidBackupError('Cópia de segurança não encontrada.');
   const file = path.join(backupDirectoryPath(), name);
   if (!existsSync(file)) throw new InvalidBackupError('Cópia de segurança não encontrada.');
@@ -181,7 +186,7 @@ export function restoreFromBackup(name: string, now = new Date()): RestoreResult
   const temporary = uploadPath();
   copyFileSync(file, temporary);
   try {
-    return restoreFromFile(temporary, now);
+    return await restoreFromFile(temporary, now);
   } finally {
     rmSync(temporary, { force: true });
   }

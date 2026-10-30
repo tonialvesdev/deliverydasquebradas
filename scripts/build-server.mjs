@@ -13,5 +13,7 @@ await build({
   target: 'node22',
   sourcemap: true,
   minify: false,
+  // O `pg` entra no arquivo; o "pg-native" (driver opcional em C) não é usado e fica de fora.
+  external: ['pg-native'],
   logLevel: 'info'
 });

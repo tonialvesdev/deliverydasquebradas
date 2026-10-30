@@ -165,10 +165,10 @@ export function BackupSettings() {
 
       <div className="settings-row">
         <span>Restaurar de um arquivo</span>
-        <div className="settings-value"><strong>Arquivo .db baixado antes</strong><small>Use para levar os dados para outro computador ou depois de formatar.</small></div>
+        <div className="settings-value"><strong>Arquivo baixado antes (.db ou .json.gz)</strong><small>Use para levar os dados para outro computador ou depois de formatar.</small></div>
         <label className={`settings-photo-button${locked ? ' is-disabled' : ''}`}>
           Escolher arquivo
-          <input type="file" accept=".db" disabled={locked} onChange={chooseFile} />
+          <input type="file" accept=".db,.gz" disabled={locked} onChange={chooseFile} />
         </label>
       </div>
 

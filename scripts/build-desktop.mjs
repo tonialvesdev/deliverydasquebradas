@@ -30,5 +30,8 @@ await build({
   target: 'node22',
   sourcemap: false,
   minify: false,
-  define: { 'process.env.NODE_ENV': '"production"' }
+  // O app desktop é sempre SQLite local: a DATABASE_URL do computador (se houver) nem é lida,
+  // e o driver do Postgres não entra no pacote (o código que o carrega nunca roda aqui).
+  external: ['pg', 'pg-native'],
+  define: { 'process.env.NODE_ENV': '"production"', 'process.env.DATABASE_URL': 'undefined' }
 });

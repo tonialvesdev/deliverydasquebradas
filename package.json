@@ -19,7 +19,8 @@
     "desktop:prepare": "node scripts/build-desktop.mjs",
     "desktop:package": "node scripts/package-desktop.mjs",
     "build:server": "node scripts/build-server.mjs",
-    "start:prod": "node dist-server/index.cjs"
+    "start:prod": "node dist-server/index.cjs",
+    "db:migrar-postgres": "tsx server/database/migrateToPostgres.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",

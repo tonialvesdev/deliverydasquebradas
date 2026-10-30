@@ -3,7 +3,7 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { Router, type Response } from 'express';
 import type { Business, User } from '../../src/types';
-import { findOne, InvalidBackupError, readCollection } from '../database/repository';
+import { backupExtension, findOne, InvalidBackupError, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { isLocalMachineRequest } from '../middleware/requireLocalMachine';
 import { createManualBackup, exportBackup, listBackups, readBackupSettings, restoreFromBackup, restoreFromFile, setExtraDirectory, uploadPath, type RestoreResult } from '../services/backups';
@@ -48,29 +48,30 @@ router.get('/', (_req, res) => {
   res.json({ backups: listBackups(), settings: readBackupSettings() });
 });
 
-router.post('/', (_req, res) => {
-  res.status(201).json({ backup: createManualBackup() });
-});
+router.post('/', wrap(async (_req, res) => {
+  res.status(201).json({ backup: await createManualBackup() });
+}));
 
-router.get('/download', (_req, res, next) => {
-  const file = exportBackup();
-  const name = `maispedido-backup-${new Date().toISOString().slice(0, 10)}.db`;
+router.get('/download', wrap(async (_req, res, next) => {
+  const file = await exportBackup();
+  // .db no SQLite; .json.gz (exportação lógica) no Postgres.
+  const name = `maispedido-backup-${new Date().toISOString().slice(0, 10)}${backupExtension()}`;
   res.download(file, name, (error) => {
     rmSync(file, { force: true });
     if (error && !res.headersSent) next(error);
   });
-});
+}));
 
 router.post('/restore', wrap(async (req, res) => {
   const name = typeof req.body?.name === 'string' ? req.body.name : '';
   try {
-    res.json(await announceRestore(restoreFromBackup(name)));
+    res.json(await announceRestore(await restoreFromBackup(name)));
   } catch (error) {
     if (!refuse(res, error)) throw error;
   }
 }));
 
-/** Restaura um arquivo .db enviado pelo navegador (corpo binário, sem JSON). */
+/** Restaura um arquivo .db (ou .json.gz, no Postgres) enviado pelo navegador (corpo binário, sem JSON). */
 router.post('/restore/upload', wrap(async (req, res) => {
   const declared = Number(req.header('content-length'));
   if (declared > MAX_RESTORE_BYTES) return res.status(413).json({ message: 'Arquivo grande demais para uma cópia do MaisPedido.' });
@@ -86,7 +87,7 @@ router.post('/restore/upload', wrap(async (req, res) => {
   try {
     await pipeline(req, limit, createWriteStream(file));
     if (received === 0) throw new InvalidBackupError('Escolha um arquivo de cópia de segurança.');
-    res.json(await announceRestore(restoreFromFile(file)));
+    res.json(await announceRestore(await restoreFromFile(file)));
   } catch (error) {
     if (!refuse(res, error)) throw error;
   } finally {

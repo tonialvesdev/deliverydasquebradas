@@ -42,12 +42,9 @@ const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
 let dailyBackupTimer: NodeJS.Timeout | undefined;
 
 function dailyBackup() {
-  try {
-    // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
-    runDailyBackup();
-  } catch (error) {
-    console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message);
-  }
+  // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
+  // Em segundo plano: no Postgres a cópia é uma exportação que pode levar alguns segundos.
+  runDailyBackup().catch((error) => console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message));
 }
 
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
