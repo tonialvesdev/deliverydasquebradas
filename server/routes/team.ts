@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Business, User } from '../../src/types';
-import { isTeamRole, type TeamRole } from '../../src/config/equipe';
+import { isTeamRole, ROLE_INFO, type TeamRole } from '../../src/config/equipe';
+import { recordActivity } from '../services/activity';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { requirePermission, teamRoleOf } from '../services/team';
@@ -59,6 +60,7 @@ router.post('/', wrap(async (req: AuthenticatedRequest, res) => {
   });
   if (!outcome) return res.status(500).json({ message: 'Não foi possível cadastrar.' });
   if ('status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
+  await recordActivity(req, 'team.invite', `${outcome.name} · ${ROLE_INFO[role].name}`);
   res.status(201).json({ member: memberOf(outcome, business, me.id), link: await inviteLink(req, outcome.id), expiresInDays: 7 });
 }));
 
@@ -76,6 +78,7 @@ router.put('/:id', wrap(async (req: AuthenticatedRequest, res) => {
     return { items: next, result: next[index] };
   });
   if (!updated) return res.status(404).json({ message: 'Funcionário não encontrado.' });
+  await recordActivity(req, 'team.role', `${updated.name} passou a ${ROLE_INFO[role].name}`);
   res.json({ member: memberOf(updated, business, me.id) });
 }));
 
@@ -85,6 +88,7 @@ router.post('/:id/link', wrap(async (req: AuthenticatedRequest, res) => {
   if (!me || !business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const [member] = await readCollectionBy<User>('users', 'id', String(req.params.id));
   if (!member || member.businessId !== business.id || member.id === business.userId) return res.status(404).json({ message: 'Funcionário não encontrado.' });
+  await recordActivity(req, 'team.link', member.name);
   res.json({ link: await inviteLink(req, member.id), expiresInDays: 7 });
 }));
 
@@ -93,12 +97,14 @@ router.delete('/:id', wrap(async (req: AuthenticatedRequest, res) => {
   const { me, business } = await context(req);
   if (!me || !business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   if (req.params.id === business.userId || req.params.id === me.id) return res.status(400).json({ message: 'O dono não pode ser removido da equipe.' });
+  const [doomed] = await readCollectionBy<User>('users', 'id', String(req.params.id));
   const removed = await mutateCollection<User, true>('users', (users) => {
     const index = users.findIndex((user) => user.id === req.params.id && user.businessId === business.id);
     if (index < 0) return null;
     return { items: users.filter((_, i) => i !== index), result: true };
   });
   if (!removed) return res.status(404).json({ message: 'Funcionário não encontrado.' });
+  await recordActivity(req, 'team.remove', doomed?.name ?? '');
   res.status(204).end();
 }));
 

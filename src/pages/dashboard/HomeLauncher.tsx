@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
-import { api } from '../../services/api/client';
+import { api, type StockAlerts } from '../../services/api/client';
 import type { AccessSummary } from '../../types';
 import { PLAN_NAMES } from '../../config/planos';
 import { allowedArea, entryArea, MODULE_GROUPS, MODULES, usePinnedModules, type ModuleCounter, type ModuleEntry } from './moduleCatalog';
@@ -19,7 +19,23 @@ const COUNTER_TEXT: Record<ModuleCounter, (count: number) => string> = {
   preparing: (count) => count === 1 ? '1 em preparo' : `${count} em preparo`,
   recovery: (count) => count === 1 ? '1 pedido abandonado' : `${count} pedidos abandonados`,
   atRisk: (count) => count === 1 ? '1 cliente em risco' : `${count} clientes em risco`,
+  lowStock: (count) => count === 1 ? '1 insumo em falta' : `${count} insumos em falta`,
 };
+
+/** Insumos abaixo do estoque mínimo, para o aviso discreto do Início (só para quem vê o estoque). */
+function useLowStock(access: AccessSummary) {
+  const [alerts, setAlerts] = useState<StockAlerts | null>(null);
+  const allowed = access.permissions.includes('menu') || access.permissions.includes('reports');
+  useEffect(() => {
+    if (!allowed) return;
+    let active = true;
+    const load = () => api.stockAlerts().then((result) => { if (active) setAlerts(result); }).catch(() => undefined);
+    void load();
+    const timer = window.setInterval(load, 120_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [allowed]);
+  return alerts;
+}
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -54,7 +70,10 @@ function useModuleCounters(access: AccessSummary) {
 export function HomeLauncher({ userId, firstName, businessName, access, onOpen, onOpenMenu }: Props) {
   const [query, setQuery] = useState('');
   const { pins, toggle } = usePinnedModules(userId);
-  const counters = useModuleCounters(access);
+  const baseCounters = useModuleCounters(access);
+  const lowStock = useLowStock(access);
+  const counters = lowStock?.count ? { ...baseCounters, lowStock: lowStock.count } : baseCounters;
+  const stockEntry = MODULES.find((entry) => entry.id === 'stock');
 
   const visible = useMemo(() => {
     const term = normalize(query.trim());
@@ -96,6 +115,13 @@ export function HomeLauncher({ userId, firstName, businessName, access, onOpen, 
         </div>
         <button type="button" className="nav-toggle" onClick={onOpenMenu}><span aria-hidden="true"><Icon name="menu" /></span> Menu</button>
       </header>
+      {lowStock && lowStock.count > 0 && stockEntry && (
+        <button type="button" className="home-stock-alert" onClick={() => onOpen(stockEntry)}>
+          <span aria-hidden="true"><Icon name="inbox" /></span>
+          <span><strong>{lowStock.count === 1 ? '1 insumo com estoque baixo' : `${lowStock.count} insumos com estoque baixo`}</strong><small>{lowStock.items.slice(0, 4).map((item) => item.name).join(', ')}{lowStock.count > 4 ? ' e outros' : ''}</small></span>
+          <em>Ver estoque ›</em>
+        </button>
+      )}
       <label className="home-search">
         <span aria-hidden="true"><Icon name="search" /></span>
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Procurar módulo…" aria-label="Procurar módulo" />

@@ -90,8 +90,9 @@ async function graph<T>(path: string, accessToken: string, options?: RequestInit
     ...options,
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json', ...options?.headers }
   });
-  const body = await response.json().catch(() => ({})) as T & { error?: { message?: string } };
-  if (!response.ok) throw new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`);
+  const body = await response.json().catch(() => ({})) as T & { error?: { message?: string; code?: number } };
+  // O código da Meta (ex.: 131047 = fora da janela de 24 h) fica no erro para quem precisar decidir o que fazer.
+  if (!response.ok) throw Object.assign(new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`), { code: body.error?.code });
   return body;
 }
 
@@ -131,6 +132,32 @@ export async function sendWhatsAppText(businessId: string, to: string, text: str
   const body = await graph<{ messages?: { id: string }[] }>(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
     method: 'POST',
     body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to, type: 'text', text: { preview_url: false, body: text } })
+  });
+  const providerId = body.messages?.[0]?.id;
+  if (!providerId) throw new Error('A Meta não devolveu o identificador da mensagem.');
+  return providerId;
+}
+
+/** Código de erro da Meta quando a janela de 24 h com o cliente já fechou (só modelo aprovado passa). */
+export const OUTSIDE_WINDOW_CODE = 131047;
+
+/**
+ * Envia um modelo (template) aprovado. É o único tipo de mensagem que a empresa pode iniciar fora das 24 horas
+ * seguintes à última mensagem do cliente. `parameters` preenchem {{1}}, {{2}}… do corpo, em ordem.
+ */
+export async function sendWhatsAppTemplate(businessId: string, to: string, template: { name: string; language: string; parameters: string[] }) {
+  const connection = await getConnectionForBusiness(businessId);
+  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
+  const body = await graph<{ messages?: { id: string }[] }>(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
+    method: 'POST',
+    body: JSON.stringify({
+      messaging_product: 'whatsapp', recipient_type: 'individual', to, type: 'template',
+      template: {
+        name: template.name,
+        language: { code: template.language },
+        ...(template.parameters.length ? { components: [{ type: 'body', parameters: template.parameters.map((text) => ({ type: 'text', text })) }] } : {}),
+      },
+    })
   });
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error('A Meta não devolveu o identificador da mensagem.');

@@ -3,7 +3,7 @@ import { Router } from 'express';
 import type { AbandonedCheckout, OrderFulfillment, StorefrontOrderItem, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
-import { cancelMessage, isCancelReason } from '../../src/utils/cancelamento';
+import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
@@ -24,6 +24,8 @@ import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
+import { applyOrderEffects } from '../services/orderEffects';
+import { recordActivity, recordMenuChange, recordSettingsChange } from '../services/activity';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -389,6 +391,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
 
   if (created.checkoutId) await markCheckoutConverted(created);
   await recordOrderEffects(created);
+  await applyOrderEffects(resolved.business, created);
   publishLiveEvent(created.businessId, 'orders');
   res.status(201).json(created);
 }));
@@ -540,7 +543,9 @@ router.put('/catalog', requirePermission('menu'), wrap(async (req: Authenticated
   if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item)))) return res.status(400).json({ message: 'Preencha nome, categoria e preço de todos os produtos.' });
   // Cortar o texto da imagem a corromperia; o painel já reduz as fotos antes de enviar.
   if (req.body.products.some((item: Record<string, unknown>) => typeof item.image === 'string' && item.image.length > MAX_PRODUCT_IMAGE_LENGTH)) return res.status(413).json({ message: 'Uma das fotos é grande demais. Envie a foto de novo pelo gestor de cardápio para ela ser reduzida.' });
+  const previousProducts = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
   await mutateCollection<MenuProduct, undefined>('menu-products', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: undefined }));
+  await recordMenuChange(req, previousProducts, products);
   res.json(products);
 }));
 
@@ -555,6 +560,7 @@ router.put('/delivery', requirePermission('settings'), wrap(async (req: Authenti
   const address = req.body?.address && validPoint(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
   const delivery: StorefrontDelivery = { id: business.id, businessId: business.id, address, zones, updatedAt: new Date().toISOString() };
   await mutateCollection<StorefrontDelivery, undefined>('storefront-delivery', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), delivery], result: undefined }));
+  await recordActivity(req, 'settings.delivery', `${zones.filter((zone) => zone.active).length} de ${zones.length} áreas de entrega ativas`);
   res.json(delivery);
 }));
 
@@ -602,6 +608,7 @@ router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
   if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
   const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, tableOrdering: req.body?.tableOrdering === undefined ? previous.tableOrdering : { enabled: req.body.tableOrdering?.enabled === true, tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10))) }, scheduling: req.body?.scheduling === undefined ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: new Date().toISOString() };
   await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: undefined }));
+  await recordSettingsChange(req, previous, settings);
   res.json(settings);
 }));
 
@@ -673,6 +680,7 @@ router.post('/orders', requirePermission('orders'), requireFeature('operations')
   if (!outcome) return res.status(500).json({ message: 'Não foi possível registrar o pedido.' });
   if (outcome.created) {
     await recordOrderEffects(outcome.order);
+    await applyOrderEffects(business, outcome.order);
     publishLiveEvent(business.id, 'orders');
   }
   res.status(outcome.created ? 201 : 200).json(outcome.order);
@@ -698,6 +706,8 @@ router.put('/orders/:id', requirePermission('orders'), wrap(async (req: Authenti
   });
   if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
   await recordOrderEffects(outcome.order, outcome.previous);
+  // Edição não muda de etapa: só acerta o estoque (itens trocados) sem avisar o cliente.
+  await applyOrderEffects(business, outcome.order, { previousStatus: outcome.order.status, notify: false });
   publishLiveEvent(business.id, 'orders');
   res.json(outcome.order);
 }));
@@ -720,9 +730,11 @@ router.patch('/orders/:id', requirePermission('orders', 'kitchen'), wrap(async (
 export async function changeOrderStatus(business: Business, orderId: string, status: StorefrontOrderStatus, extra: (order: StorefrontOrder) => Partial<StorefrontOrder> | null = () => ({})) {
   const features = await businessFeatures(business.id);
   const cashback = cashbackConfig(features.includes('crm') ? await settingsFor(business) : null);
+  let previousStatus: StorefrontOrderStatus | undefined;
   const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
     const index = orders.findIndex((item) => item.id === orderId && item.businessId === business.id);
     if (index < 0) return null;
+    previousStatus = orders[index].status;
     const additions = extra(orders[index]);
     if (!additions) return null;
     const now = new Date().toISOString();
@@ -747,6 +759,8 @@ export async function changeOrderStatus(business: Business, orderId: string, sta
   publishLiveEvent(business.id, 'orders');
   // NFC-e automática ao finalizar (se ligada): em segundo plano, sem atrasar a resposta.
   if (status === 'finished') void autoIssueOnFinish(updated);
+  // Estoque (baixa ao aceitar, devolução ao cancelar) e aviso ao cliente no WhatsApp: ver services/orderEffects.ts.
+  await applyOrderEffects(business, updated, { previousStatus });
   return updated;
 }
 
@@ -776,6 +790,10 @@ router.post('/orders/:id/cancel', requirePermission('orders'), wrap(async (req: 
   let order = outcome;
   await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === order.id ? { ...item, status: 'cancelled' } : item), result: undefined }));
   await refreshCustomer(order);
+
+  // O aviso ao cliente é o da própria tela de cancelamento (abaixo): aqui só o estoque volta e a atividade fica registrada.
+  await applyOrderEffects(business, order, { notify: false });
+  await recordActivity(req, 'order.cancel', `Pedido #${order.orderNumber} · ${cancelReasonLabel(reason)}`);
 
   // Aviso ao cliente pelo WhatsApp automático.
   let notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped' = 'skipped';

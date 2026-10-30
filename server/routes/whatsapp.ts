@@ -7,6 +7,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { completeEmbeddedSignup, getEmbeddedSignupConfig, getWhatsAppStatus, sendWhatsAppText } from '../services/whatsapp';
 import { wrap } from '../utils/asyncHandler';
 import { requirePermission } from '../services/team';
+import { recordActivity } from '../services/activity';
 
 const router = Router();
 const digits = (value: unknown) => typeof value === 'string' ? value.replace(/\D/g, '') : '';
@@ -30,7 +31,9 @@ router.post('/embedded-signup/complete', requireAuth, requirePermission('setting
   if (!code || !phoneNumberId || !businessAccountId) return res.status(400).json({ message: 'A Meta não devolveu todos os dados da conexão.' });
   try {
     await completeEmbeddedSignup({ businessId, code, phoneNumberId, businessAccountId });
-    res.json(await getWhatsAppStatus(businessId));
+    const status = await getWhatsAppStatus(businessId);
+    await recordActivity(req, 'settings.whatsapp', status.displayPhoneNumber ?? '');
+    res.json(status);
   } catch (error) {
     res.status(502).json({ message: error instanceof Error ? error.message : 'Não foi possível concluir a conexão com a Meta.' });
   }

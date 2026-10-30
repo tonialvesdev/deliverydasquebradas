@@ -9,6 +9,8 @@ import {
 import type { NfcePaymentCode } from '../services/fiscal/nfce';
 import { requirePermission } from '../services/team';
 import { wrap } from '../utils/asyncHandler';
+import { recordActivity } from '../services/activity';
+import { activityDetails } from '../../src/utils/atividades';
 
 /** Notas fiscais (NFC-e) da loja: configuração, emissão, consulta e cancelamento. */
 const router = Router();
@@ -28,6 +30,7 @@ router.put('/settings', requirePermission('settings'), wrap(async (req: Authenti
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const saved = await saveFiscalSettings(business.id, req.body);
   if ('error' in saved) return res.status(400).json({ message: saved.error });
+  await recordActivity(req, 'fiscal.settings', activityDetails(saved.value.environment === 'producao' ? 'Ambiente de produção' : 'Ambiente de homologação', saved.value.autoIssue ? 'emissão automática ligada' : 'emissão automática desligada'));
   res.json(publicFiscalSettings(saved.value));
 }));
 
@@ -51,6 +54,7 @@ router.post('/invoices', requirePermission('orders'), wrap(async (req: Authentic
   const cpf = typeof req.body?.cpf === 'string' && req.body.cpf.trim() ? req.body.cpf : undefined;
   const result = await issueInvoiceForOrder(business.id, String(req.body?.orderId ?? ''), { cpf, paymentCode });
   if ('error' in result) return res.status(result.status ?? 400).json({ message: result.error });
+  await recordActivity(req, 'fiscal.issue', activityDetails(`Pedido #${result.invoice.orderNumber}`, result.invoice.number && `NFC-e ${result.invoice.number}`));
   res.status(201).json(result.invoice);
 }));
 
@@ -67,6 +71,7 @@ router.post('/invoices/:id/cancel', requirePermission('orders'), wrap(async (req
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const result = await cancelInvoice(business.id, String(req.params.id), String(req.body?.justification ?? ''));
   if ('error' in result) return res.status(result.status ?? 400).json({ message: result.error });
+  await recordActivity(req, 'fiscal.cancel', activityDetails(`Pedido #${result.invoice.orderNumber}`, result.invoice.number && `NFC-e ${result.invoice.number}`));
   res.json(result.invoice);
 }));
 

@@ -14,7 +14,7 @@ export type ModuleAction =
   | { kind: 'plans' };
 
 /** Números ao vivo mostrados no cartão. */
-export type ModuleCounter = 'waiting' | 'preparing' | 'recovery' | 'atRisk';
+export type ModuleCounter = 'waiting' | 'preparing' | 'recovery' | 'atRisk' | 'lowStock';
 
 export type ModuleEntry = {
   id: string;
@@ -41,6 +41,7 @@ export const MODULES: ModuleEntry[] = [
   { id: 'couriers', label: 'Entregadores', description: 'Equipe de entrega e o acerto de cada um.', icon: 'scooter', color: '#d46b1d', group: 'Pedidos e operação', action: { kind: 'module', module: 'couriers' } },
   { id: 'scheduled', label: 'Pedidos agendados', description: 'O cliente escolhe dia e horário no cardápio; você vê a agenda.', icon: 'calendar', color: '#3273ff', group: 'Pedidos e operação', action: { kind: 'module', module: 'scheduled' } },
   { id: 'cash', label: 'Controle de caixa', description: 'Abertura com troco, sangrias e o fechamento conferido.', icon: 'coins', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'cash' } },
+  { id: 'stock', label: 'Ficha técnica e estoque', description: 'Insumos, receitas dos produtos, baixa automática nos pedidos, custo (CMV) e margem.', icon: 'inbox', color: '#b8741a', group: 'Pedidos e operação', action: { kind: 'module', module: 'stock' }, counter: 'lowStock' },
   { id: 'payment', label: 'Pagamento online (Pix)', description: 'QR Code e copia e cola com o valor do pedido no cardápio.', icon: 'card', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'payment' } },
   { id: 'invoices', label: 'Notas fiscais', description: 'Emissão de NFC-e a partir dos pedidos.', icon: 'doc', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'module', module: 'invoices' } },
   { id: 'salon', label: 'Gestão de salão', description: 'Mesas e comandas do atendimento presencial.', icon: 'store', color: '#d46b1d', group: 'Salão', action: { kind: 'view', view: 'pdv' } },
@@ -60,6 +61,8 @@ export const MODULES: ModuleEntry[] = [
   { id: 'robot', label: 'Atendente de IA', description: 'Responde as dúvidas no WhatsApp e manda o link do cardápio.', icon: 'bot', color: '#3273ff', group: 'Inteligência artificial', action: { kind: 'module', module: 'robot' }, requires: 'ai' },
   { id: 'hours', label: 'Horário de funcionamento', description: 'O cardápio digital abre e fecha sozinho nos seus horários.', icon: 'calendar', color: '#16806d', group: 'Configurações', action: { kind: 'module', module: 'hours' } },
   { id: 'team', label: 'Equipe', description: 'Funcionários com acesso ao sistema e o que cada um pode fazer.', icon: 'users', color: '#2457c5', group: 'Configurações', action: { kind: 'module', module: 'team' } },
+  { id: 'status-notices', label: 'Avisos de status no WhatsApp', description: 'Avisa o cliente quando o pedido é aceito, sai para entrega, fica pronto ou é concluído.', icon: 'chat', color: '#1fa855', group: 'Configurações', action: { kind: 'module', module: 'status-notices' } },
+  { id: 'activity', label: 'Registro de atividades', description: 'Quem cancelou pedidos, mexeu em preços, caixa, equipe e configurações.', icon: 'shield', color: '#6b7590', group: 'Configurações', action: { kind: 'module', module: 'activity' } },
   { id: 'printer', label: 'Impressora', description: 'Comanda impressa direto, sem janela de impressão.', icon: 'printer', color: '#6b7590', group: 'Configurações', action: { kind: 'view', view: 'printer' } },
   { id: 'account', label: 'Conta e delivery', description: 'Dados do estabelecimento, equipe, senha e cópias de segurança.', icon: 'user', color: '#6b7590', group: 'Configurações', action: { kind: 'account' } },
   { id: 'plans', label: 'Planos', description: 'Seu plano e o que cada um libera.', icon: 'shield', color: '#2457c5', group: 'Configurações', action: { kind: 'plans' } },
@@ -103,7 +106,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   whatsapp: 'orders', pdv: 'orders', delivery: 'settings', printer: 'orders',
   scheduled: 'orders', cash: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'orders', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
   coupons: 'marketing', promotions: 'marketing', couriers: 'settings', satisfaction: 'reports', 'crm-customers': 'customers', 'crm-relationship': 'customers', 'crm-funnel': 'customers', 'crm-campaigns': 'customers',
-  recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team',
+  recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team', stock: 'menu', 'status-notices': 'settings', activity: 'team',
   'visao-geral': 'reports', diagnostico: 'reports', pedidos: 'reports', equipe: 'ai', plans: 'team',
 };
 

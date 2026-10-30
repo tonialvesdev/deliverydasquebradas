@@ -33,6 +33,9 @@ import errorRoutes from './routes/errors';
 import fiscalRoutes from './routes/fiscal';
 import menuImportRoutes from './routes/importarCardapio';
 import { storefrontPage, storefrontPreviewImage } from './routes/previaLink';
+import stockRoutes from './routes/stock';
+import activityRoutes from './routes/activity';
+import statusNoticeRoutes from './routes/statusNotices';
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
@@ -113,6 +116,9 @@ export function createApp() {
   app.use('/api/promotions', promotionRoutes);
   app.use('/api/errors', errorRoutes);
   app.use('/api/fiscal', fiscalRoutes);
+  app.use('/api/stock', stockRoutes);
+  app.use('/api/activity', activityRoutes);
+  app.use('/api/status-notices', statusNoticeRoutes);
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.

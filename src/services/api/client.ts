@@ -9,6 +9,9 @@ import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 import type { ParsedMenu } from '../../utils/importarCardapio';
+import type { CmvReport, Ingredient, Recipe, RecipeLine, StockMovement } from '../../utils/estoque';
+import type { ActivityRecord } from '../../utils/atividades';
+import type { NoticeSettings, NoticeStep } from '../../utils/avisos';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
 export class ApiError extends Error {
@@ -109,6 +112,14 @@ export type CampaignView = Campaign & { results: CampaignResults };
 export type CampaignPayload = { name: string; message: string; stages: LifecycleStage[]; tag?: string; couponCode?: string };
 
 export type CashSessionView = CashSession & { summary: CashSummary };
+
+/** Ficha técnica e estoque (server/routes/stock.ts), registro de atividades e avisos de status no WhatsApp. */
+export type StockOverview = { ingredients: Ingredient[]; recipes: Recipe[]; products: MenuProduct[] };
+export type StockAlerts = { count: number; items: Pick<Ingredient, 'id' | 'name' | 'unit' | 'stock' | 'minStock'>[] };
+export type IngredientPayload = Pick<Ingredient, 'name' | 'unit' | 'cost' | 'minStock'> & { stock?: number };
+export type StockMovementPayload = { type: 'purchase' | 'adjustment' | 'loss'; quantity: number; unitCost?: number; reason?: string };
+export type ActivityList = { items: ActivityRecord[]; total: number; people: { id: string; name: string }[] };
+export type StatusNoticesView = { steps: NoticeSettings['steps']; whatsappConnected: boolean; recent: { id: string; orderNumber: number; step: NoticeStep; mode?: 'text' | 'template'; status: 'sending' | 'sent' | 'failed' | 'skipped'; error?: string; at: string }[] };
 
 export type CourierView = {
   courier: { name: string; paymentPerDelivery: number };
@@ -298,4 +309,16 @@ export const api = {
   restoreBackup: (name: string) => request<BackupRestoreResult>('/api/backup/restore', { method: 'POST', body: JSON.stringify({ name }) }),
   restoreBackupFile: (file: File) => request<BackupRestoreResult>('/api/backup/restore/upload', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
   saveBackupSettings: (extraDirectory: string) => request<{ settings: BackupSettings }>('/api/backup/settings', { method: 'PUT', body: JSON.stringify({ extraDirectory }) }),
+  stock: () => request<StockOverview>('/api/stock'),
+  stockAlerts: () => request<StockAlerts>('/api/stock/alerts'),
+  createIngredient: (payload: IngredientPayload) => request<Ingredient>('/api/stock/ingredients', { method: 'POST', body: JSON.stringify(payload) }),
+  updateIngredient: (id: string, payload: IngredientPayload) => request<Ingredient>(`/api/stock/ingredients/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteIngredient: (id: string) => requestNoContent(`/api/stock/ingredients/${encodeURIComponent(id)}`),
+  stockMovement: (id: string, payload: StockMovementPayload) => request<{ ingredient: Ingredient; movement: StockMovement }>(`/api/stock/ingredients/${encodeURIComponent(id)}/movements`, { method: 'POST', body: JSON.stringify(payload) }),
+  stockMovements: (ingredientId?: string) => request<StockMovement[]>(`/api/stock/movements${ingredientId ? `?ingredientId=${encodeURIComponent(ingredientId)}` : ''}`),
+  saveRecipe: (payload: { productId: string; optionId?: string; lines: RecipeLine[] }) => request<Recipe | null>('/api/stock/recipes', { method: 'PUT', body: JSON.stringify(payload) }),
+  stockReport: (from: string, to: string) => request<CmvReport>(`/api/stock/report?from=${from}&to=${to}`),
+  activity: (filter: { from?: string; to?: string; user?: string; category?: string }) => request<ActivityList>(`/api/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1])))}`),
+  statusNotices: () => request<StatusNoticesView>('/api/status-notices'),
+  saveStatusNotices: (steps: NoticeSettings['steps']) => request<StatusNoticesView>('/api/status-notices', { method: 'PUT', body: JSON.stringify({ steps }) }),
 };

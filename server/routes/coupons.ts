@@ -8,6 +8,9 @@ import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
 import { parseCoupon } from '../validation/coupons';
 import { requirePermission } from '../services/team';
+import { recordActivity } from '../services/activity';
+import { activityDetails } from '../../src/utils/atividades';
+import { describeCoupon } from '../../src/utils/coupons';
 
 /** Cupons de desconto do cardápio digital (painel da loja). */
 const router = Router();
@@ -37,6 +40,7 @@ router.post('/', requirePermission('marketing'), wrap(async (req: AuthenticatedR
     return { items: [...coupons, coupon], result: coupon };
   });
   if (!created) return res.status(409).json({ message: duplicateMessage });
+  await recordActivity(req, 'coupon.create', activityDetails(`Cupom ${created.code}`, describeCoupon(created)));
   res.status(201).json({ ...created, uses: 0 });
 }));
 
@@ -55,6 +59,7 @@ router.put('/:id', requirePermission('marketing'), wrap(async (req: Authenticate
   });
   if (!outcome) return res.status(404).json({ message: 'Cupom não encontrado.' });
   if (outcome === 'duplicate') return res.status(409).json({ message: duplicateMessage });
+  await recordActivity(req, 'coupon.update', activityDetails(`Cupom ${outcome.code}`, describeCoupon(outcome), outcome.active ? 'ativo' : 'pausado'));
   const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
   res.json({ ...outcome, uses: couponUsage(orders, business.id, outcome.code).uses });
 }));
@@ -62,11 +67,13 @@ router.put('/:id', requirePermission('marketing'), wrap(async (req: Authenticate
 router.delete('/:id', requirePermission('marketing'), wrap(async (req: AuthenticatedRequest, res) => {
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+  const doomed = (await readCollectionBy<Coupon>('coupons', 'businessId', business.id)).find((item) => item.id === req.params.id);
   const removed = await mutateCollection<Coupon, boolean>('coupons', (coupons) => {
     const next = coupons.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
     return next.length === coupons.length ? null : { items: next, result: true };
   });
   if (!removed) return res.status(404).json({ message: 'Cupom não encontrado.' });
+  await recordActivity(req, 'coupon.delete', `Cupom ${doomed?.code ?? ''}`.trim());
   res.status(204).end();
 }));
 

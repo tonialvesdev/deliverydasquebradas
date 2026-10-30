@@ -11,6 +11,8 @@ import { teamContext } from '../services/team';
 import { getSalesPeriodSummary } from '../services/salesPeriod';
 import { currentBusiness } from '../services/currentBusiness';
 import { requirePermission } from '../services/team';
+import { recordActivity } from '../services/activity';
+import { businessChangeSummary } from '../../src/utils/atividades';
 
 const router = Router();
 
@@ -66,6 +68,8 @@ router.put(
 
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
 
+    const changes = businessChangeSummary(allowed, business);
+    if (changes) await recordActivity(req, 'settings.business', changes);
     res.json({ business, diagnostic: await runDiagnostic(business) });
   })
 );

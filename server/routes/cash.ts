@@ -7,6 +7,8 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { currentBusiness } from '../services/currentBusiness';
 import { hasPermission, requirePermission } from '../services/team';
 import { wrap } from '../utils/asyncHandler';
+import { recordActivity } from '../services/activity';
+import { activityDetails, brl } from '../../src/utils/atividades';
 
 /**
  * Controle de caixa: quem atende abre o caixa com o troco, lança sangrias e reforços
@@ -54,6 +56,7 @@ router.post('/open', wrap(async (req: AuthenticatedRequest, res) => {
     return { items: [...sessions, session], result: session };
   });
   if (!opened) return res.status(409).json({ message: 'O caixa já está aberto.' });
+  await recordActivity(req, 'cash.open', `Troco inicial ${brl(opened.openingAmount)}`);
   res.status(201).json(withSummary(opened, []));
 }));
 
@@ -77,6 +80,7 @@ router.post('/movements', wrap(async (req: AuthenticatedRequest, res) => {
   });
   if (!outcome) return res.status(409).json({ message: 'Abra o caixa antes de lançar sangria ou reforço.' });
   if (outcome === 'full') return res.status(400).json({ message: 'Limite de lançamentos neste caixa. Feche e abra um novo.' });
+  await recordActivity(req, type === 'withdrawal' ? 'cash.withdrawal' : 'cash.deposit', activityDetails(brl(amount), note));
   const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
   res.status(201).json(withSummary(outcome, orders));
 }));
@@ -94,6 +98,7 @@ router.post('/close', wrap(async (req: AuthenticatedRequest, res) => {
     return { items: next, result: next[index] };
   });
   if (!closed) return res.status(409).json({ message: 'O caixa não está aberto.' });
+  await recordActivity(req, 'cash.close', `Dinheiro contado ${brl(countedCash)}`);
   const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
   res.json(withSummary(closed, orders));
 }));

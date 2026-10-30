@@ -160,3 +160,38 @@ Trocar o `SESSION_SECRET` obriga cada loja a informar o token de novo).
 Oriente cada loja a emitir primeiro em **homologação** e a conferir NCM, CFOP e CSOSN com
 o contador antes de passar para **produção**. A nota pode ser emitida pelo painel ou sair
 sozinha quando o pedido é finalizado.
+
+## 9. Avisos de status no WhatsApp (modelos da Meta)
+
+O cliente final recebe uma mensagem quando o pedido é aceito, sai para entrega (ou fica
+pronto para retirada), é concluído ou cancelado. Sai pelo WhatsApp oficial (Cloud API) já
+conectado em **WhatsApp**, e cada loja liga as etapas em **Avisos de status no WhatsApp**
+(tudo começa desligado). Não precisa de variável de ambiente nova; use `PUBLIC_APP_URL` para
+o link de acompanhamento do pedido sair na mensagem.
+
+**Regra da Meta:** dentro de 24 horas depois da última mensagem do cliente, a loja pode mandar
+texto livre; fora disso só vale um **modelo (template) aprovado**. Por isso, o texto da etapa
+só sai se o cliente falou com a loja nas últimas 24 horas. Para os demais casos, cada loja
+precisa criar e aprovar modelos no **WhatsApp Manager** (Gerenciador do WhatsApp → Modelos de
+mensagem), na categoria **Utilidade** (acompanhamento de pedido), idioma `pt_BR`, com as
+variáveis no formato posicional `{{1}}`, `{{2}}`… Exemplo de corpo:
+
+> Olá, {{1}}! Seu pedido #{{2}} na {{3}} foi aceito e já está em preparo.
+
+No painel, em cada etapa, informe o **nome do modelo** (minúsculas, números e sublinhado,
+como `pedido_aceito`), o **idioma** e quais dados entram em cada variável, na ordem: nome do
+cliente, número do pedido, nome da loja, link de acompanhamento, total ou motivo do
+cancelamento. A quantidade de parâmetros precisa ser igual à de variáveis do modelo, senão a
+Meta recusa (erro 132000). Etapas sem modelo não são enviadas fora das 24 horas; o motivo
+aparece em **Últimos envios**.
+
+Cada etapa é avisada uma vez por pedido, só se o pedido tiver telefone válido e a loja tiver
+o WhatsApp conectado. Falhas ficam registradas e não atrapalham o andamento do pedido. O
+cancelamento feito pelo botão **Cancelar pedido** do PDV continua usando a mensagem do
+motivo e a opção de avisar escolhida ali.
+
+## 10. Estoque e registro de atividades
+
+Nada a configurar no servidor. O estoque baixa quando o pedido é aceito (entra em preparo) e
+volta se o pedido for cancelado. O **Registro de atividades** (só o dono vê) guarda 180 dias,
+até 2.000 registros por loja; os mais antigos saem sozinhos.

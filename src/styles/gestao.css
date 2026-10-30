@@ -1,0 +1,100 @@
+/* Gestão: ficha técnica e estoque, registro de atividades e avisos de status no WhatsApp. Usa a base de vendas-e-entregas.css (store-tool). */
+
+/* Aviso de estoque baixo (módulo e Início) */
+.stock-alert{display:grid;gap:3px;margin-bottom:16px;padding:12px 15px;border:1px solid var(--amber);border-radius:var(--radius);background:var(--stage-preparing-soft);color:var(--ink-soft);font-size:14px}
+.stock-alert strong{color:var(--ink)}
+.stock-alert span{color:var(--text-soft);font-size:13px;line-height:1.5}
+.stock-alert.is-info{border-color:var(--line);background:var(--blue-soft)}
+.home-stock-alert{display:flex;align-items:center;gap:12px;max-width:520px;margin:14px 0 0;padding:10px 14px;border:1px solid var(--amber);border-radius:var(--radius);background:var(--stage-preparing-soft);color:var(--ink);text-align:left;cursor:pointer}
+.home-stock-alert>span:first-child{display:grid;width:20px;flex:none}
+.home-stock-alert>span:nth-child(2){display:grid;flex:1;min-width:0}
+.home-stock-alert strong{font-size:14px}
+.home-stock-alert small{overflow:hidden;color:var(--text-soft);font-size:12.5px;text-overflow:ellipsis;white-space:nowrap}
+.home-stock-alert em{flex:none;color:var(--text-soft);font-size:12.5px;font-style:normal;font-weight:800}
+.home-stock-alert:hover{border-color:var(--ink-soft)}
+
+/* Estoque */
+.stock-table td small,.activity-table td small{color:var(--muted);font-size:12px}
+.stock-table .store-tool-row-actions{flex-wrap:wrap}
+.stock-negative,.stock-out{color:var(--danger);font-weight:800}
+.stock-in{color:var(--success);font-weight:800}
+.stock-filter{display:grid;gap:5px;color:var(--text-soft);font-size:13px;font-weight:700}
+.stock-filter select,.activity-filters select{min-width:200px;height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink);font-size:14px}
+.store-tool-tabs button b{margin-left:4px;opacity:.8}
+
+/* Ficha técnica */
+.recipe-lines{display:grid;gap:10px}
+.recipe-line{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 34px 96px 36px;align-items:center;gap:8px}
+.recipe-line select,.recipe-line input{width:100%;min-width:0;height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink);font-size:14px}
+.recipe-line select:focus,.recipe-line input:focus{border-color:var(--module-accent);outline:0;box-shadow:0 0 0 3px rgba(184,116,26,.14)}
+.recipe-unit{color:var(--muted);font-size:13px;font-weight:700}
+.recipe-cost{color:var(--text-soft);font-size:13px;text-align:right}
+.recipe-remove{width:36px;height:36px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--text-soft);font-size:18px;line-height:1;cursor:pointer}
+.recipe-remove:hover{border-color:var(--danger-bright);color:var(--danger)}
+.recipe-add{justify-self:start;padding:8px 12px;border:1px dashed var(--line);border-radius:var(--radius);background:transparent;color:var(--text-soft);font-size:13px;font-weight:800;cursor:pointer}
+.recipe-add:hover{border-color:var(--module-accent);color:var(--ink)}
+.recipe-summary{margin:4px 0 0}
+.recipe-summary strong{font-size:22px}
+
+/* Registro de atividades */
+.activity-filters{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.activity-filters label{display:grid;gap:5px;color:var(--text-soft);font-size:13px;font-weight:700}
+.activity-table .activity-when{white-space:nowrap}
+.activity-table td{vertical-align:top}
+.activity-table .store-tool-badge{display:inline-block;margin-top:5px;font-size:11px}
+
+/* Avisos de status no WhatsApp */
+.notice-rules{display:grid;gap:8px;margin-bottom:18px;padding:14px 16px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:#fff;color:var(--text-soft);font-size:13.5px;line-height:1.55}
+.notice-rules p{margin:0}
+.notice-rules code{padding:1px 5px;border-radius:5px;background:var(--surface-soft);font-size:12.5px}
+.notice-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:18px}
+.notice-step{display:grid;align-content:start;gap:12px;padding:18px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:#fff}
+.notice-step.is-on{border-color:var(--module-accent)}
+.notice-toggle{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.notice-toggle input{width:18px;height:18px;margin-top:2px;accent-color:var(--module-accent)}
+.notice-toggle span{display:grid;gap:2px}
+.notice-toggle strong{font-size:15px}
+.notice-toggle small{color:var(--muted);font-size:12.5px}
+.notice-field{display:grid;gap:5px;color:var(--text-soft);font-size:13px;font-weight:700}
+.notice-field textarea,.notice-field input,.notice-param select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);background:#fbfcff;color:var(--ink);font:inherit;font-size:14px;font-weight:500;outline:0;resize:vertical}
+.notice-field input,.notice-param select{height:42px}
+.notice-field textarea:focus,.notice-field input:focus,.notice-param select:focus{border-color:var(--module-accent);background:#fff;box-shadow:0 0 0 3px rgba(31,168,85,.14)}
+.notice-preview{display:grid;gap:3px;margin:0;padding:10px 12px;border-radius:var(--radius);background:var(--success-soft);color:var(--ink-soft);font-size:13.5px;line-height:1.5;white-space:pre-wrap}
+.notice-preview small{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.notice-template{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px}
+.notice-params{display:grid;gap:8px;color:var(--text-soft);font-size:13px;font-weight:700}
+.notice-params small{color:var(--muted);font-weight:500}
+.notice-param{display:grid;grid-template-columns:44px minmax(0,1fr) 36px;align-items:center;gap:8px}
+.notice-param b{color:var(--ink-soft);font-size:13px}
+.notice-param button{width:36px;height:36px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--text-soft);font-size:18px;cursor:pointer}
+
+@media (max-width:760px){
+  /* Insumos no celular: cada linha vira um cartão, sem rolar a tabela para o lado */
+  .stock-table{min-width:0}
+  .stock-table thead{display:none}
+  .stock-table tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 16px;border-bottom:1px solid var(--surface-soft)}
+  .stock-table tr:last-child{border-bottom:0}
+  .stock-table td{padding:0;border:0}
+  .stock-table td:first-child,.stock-table td:last-child{grid-column:1/-1}
+  .stock-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+  /* Registro de atividades no celular: quando e quem em cima, o que fez e os detalhes embaixo */
+  .activity-table{min-width:0}
+  .activity-table thead{display:none}
+  .activity-table tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:14px 16px;border-bottom:1px solid var(--surface-soft)}
+  .activity-table tr:last-child{border-bottom:0}
+  .activity-table td{padding:0;border:0}
+  .activity-table td:nth-child(n+3){grid-column:1/-1}
+  .activity-table td:nth-child(4){color:var(--text-soft)}
+  .notice-template{align-items:end}
+  .recipe-line{grid-template-columns:minmax(0,1fr) 90px 30px 34px;grid-template-areas:"ing qty unit rm" "cost cost cost cost"}
+  .recipe-line select{grid-area:ing}
+  .recipe-line input{grid-area:qty}
+  .recipe-unit{grid-area:unit}
+  .recipe-cost{grid-area:cost;text-align:left}
+  .recipe-remove{grid-area:rm;width:34px}
+  .notice-steps{grid-template-columns:minmax(0,1fr)}
+  .notice-template{grid-template-columns:minmax(0,1fr) 90px}
+  .stock-filter select,.activity-filters select{min-width:0;width:100%}
+  .activity-filters label{flex:1 1 100%}
+  .home-stock-alert{max-width:none}
+}

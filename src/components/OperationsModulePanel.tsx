@@ -31,6 +31,9 @@ import { SalesFunnelPanel } from './crm/SalesFunnelPanel';
 import { CampaignsPanel } from './crm/CampaignsPanel';
 import { AttendantPanel } from './ia/AttendantPanel';
 import { MenuImportDialog } from './menu/MenuImportDialog';
+import { StockPanel } from './gestao/StockPanel';
+import { StatusNoticesPanel } from './gestao/StatusNoticesPanel';
+import { ActivityPanel } from './gestao/ActivityPanel';
 
 export type OperationsModule =
   | 'scheduled'
@@ -53,7 +56,10 @@ export type OperationsModule =
   | 'crm-customers'
   | 'crm-relationship'
   | 'crm-funnel'
-  | 'crm-campaigns';
+  | 'crm-campaigns'
+  | 'stock'
+  | 'status-notices'
+  | 'activity';
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -286,7 +292,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'invoices' | 'menu' | 'kds' | 'coupons' | 'promotions' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot'>;
+type ComingSoonModule = Exclude<OperationsModule, 'invoices' | 'menu' | 'kds' | 'coupons' | 'promotions' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot' | 'stock' | 'status-notices' | 'activity'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -367,6 +373,9 @@ export function OperationsModulePanel({ module, business, access, onBack }: { mo
   if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} />;
   if (module === 'robot') return <AttendantPanel onBack={onBack} />;
   if (module === 'crm-campaigns') return <CampaignsPanel businessName={business.name} onBack={onBack} />;
+  if (module === 'stock') return <StockPanel onBack={onBack} />;
+  if (module === 'status-notices') return <StatusNoticesPanel onBack={onBack} />;
+  if (module === 'activity') return <ActivityPanel onBack={onBack} />;
 
   const content = COMING_SOON[module];
   return (
