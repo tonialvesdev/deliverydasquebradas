@@ -8,6 +8,7 @@ import { verifyPassword } from '../auth/password';
 import { AttemptLimiter, minutesText } from '../auth/attempts';
 import { anonymizeCustomer, exportAccountData, exportCustomerData, privacyRequests, recordPrivacyRequest } from '../services/privacy';
 import { wrap } from '../utils/asyncHandler';
+import { recordActivity } from '../services/activity';
 
 /**
  * LGPD: direitos do titular. Exportar e excluir/anonimizar os dados de um cliente da
@@ -69,6 +70,7 @@ router.post('/customers/:id/anonymize', requirePermission('customers'), wrap(asy
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const result = await anonymizeCustomer(business.id, String(req.params.id));
   if ('error' in result) return res.status(result.status).json({ message: result.error });
+  await recordActivity(req, 'privacy.anonymize', `${result.orderNumbers.length} ${result.orderNumbers.length === 1 ? 'pedido anonimizado' : 'pedidos anonimizados'}`);
   const request = await recordPrivacyRequest({
     businessId: business.id, type: 'customer_anonymize', requestedBy: { userId: user.id, name: user.name, email: user.email },
     subject: `Cliente com ${result.orderNumbers.length} ${result.orderNumbers.length === 1 ? 'pedido' : 'pedidos'}`, orderNumbers: result.orderNumbers, counts: result.counts,

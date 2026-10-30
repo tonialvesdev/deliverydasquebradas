@@ -12,6 +12,8 @@ import {
 import { asaasTestConnection, type AsaasEnvironment } from '../services/payments/asaas';
 import { GatewayError, mpListTerminals, mpSetPdvMode, mpTestConnection } from '../services/payments/mercadoPago';
 import { activePixProvider, ensureWebhookKey, gatewaySettingsFor, pointReady, publicGatewaySettings, saveGatewaySettings } from '../services/payments/settings';
+import { recordActivity } from '../services/activity';
+import { brl } from '../../src/utils/atividades';
 
 /**
  * Pagamentos online da loja: configuração dos gateways (Mercado Pago e Asaas), webhooks,
@@ -56,6 +58,7 @@ router.put('/settings', requirePermission('settings'), wrap(async (req: Authenti
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const saved = await saveGatewaySettings(business.id, req.body);
   if ('error' in saved) return res.status(400).json({ message: saved.error });
+  await recordActivity(req, 'payment.gateway', `Pix automático: ${saved.value.pixProvider === 'none' ? 'desligado' : saved.value.pixProvider === 'mercadopago' ? 'Mercado Pago' : 'Asaas'}`);
   res.json(publicGatewaySettings(saved.value, publicOrigin(req)));
 }));
 
@@ -131,6 +134,7 @@ router.post('/orders/:orderId/point', requirePermission('orders'), wrap(async (r
   const method = req.body?.method === 'debit_card' ? 'debit_card' : 'credit_card';
   const result = await startPointCharge(business.id, String(req.params.orderId), method);
   if ('error' in result) return res.status(result.status).json({ message: result.error });
+  await recordActivity(req, 'payment.point', `${method === 'debit_card' ? 'Débito' : 'Crédito'} · ${brl(result.charge.amountCents / 100)}`);
   res.status(201).json(chargeView(result.charge));
 }));
 
@@ -156,6 +160,7 @@ router.post('/orders/:orderId/refund', requirePermission('orders'), wrap(async (
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const result = await refundOrderPayment(business.id, String(req.params.orderId));
   if ('error' in result) return res.status(result.status).json({ message: result.error });
+  await recordActivity(req, 'payment.refund', brl(result.charge.amountCents / 100));
   res.json(chargeView(result.charge));
 }));
 

@@ -6,6 +6,7 @@ import { metaLeadContact, phoneKey } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import type { FiscalInvoice } from './fiscal/nfce';
 import type { StoredAttendant } from './atendente';
+import type { OnlineCharge } from './payments/charges';
 
 /**
  * LGPD: exportação e anonimização dos dados de um cliente da loja (titular) e
@@ -70,7 +71,7 @@ export async function exportCustomerData(business: Pick<Business, 'id' | 'name' 
   const found = await findCustomer(business.id, customerId);
   if (!found) return null;
   const { customer, records, matches } = found;
-  const [orders, checkouts, leads, metaLeads, messages, campaigns, invoices, attendant] = await Promise.all([
+  const [orders, checkouts, leads, metaLeads, messages, campaigns, invoices, attendant, charges] = await Promise.all([
     readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
     readCollectionBy<AbandonedCheckout>('abandoned-checkouts', 'businessId', business.id),
     readCollectionBy<StoredLead>('crm-leads', 'businessId', business.id),
@@ -79,6 +80,7 @@ export async function exportCustomerData(business: Pick<Business, 'id' | 'name' 
     readCollectionBy<Campaign>('crm-campaigns', 'businessId', business.id),
     readCollectionBy<FiscalInvoice>('fiscal-invoices', 'businessId', business.id),
     readCollectionBy<StoredAttendant>('ai-attendant', 'businessId', business.id),
+    readCollectionBy<OnlineCharge>('online-payments', 'businessId', business.id),
   ]);
   const ids = new Set(records.map((item) => item.id));
   const own = orders.filter((order) => matches(order.customerPhone)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -101,6 +103,8 @@ export async function exportCustomerData(business: Pick<Business, 'id' | 'name' 
     mensagensWhatsapp: messages.filter((message) => matches(message.from) || matches(message.to)).map(({ businessId: _businessId, providerId: _providerId, ...message }) => message),
     campanhas: campaigns.flatMap((campaign) => campaign.recipients.filter((item) => ids.has(item.customerId) || matches(item.phone)).map((item) => ({ campanha: campaign.name, criadaEm: campaign.createdAt, mensagemEnviadaEm: item.sentAt ?? null }))),
     notasFiscais: invoices.filter((invoice) => orderIds.has(invoice.orderId)).map((invoice) => ({ pedido: invoice.orderNumber, numero: invoice.number, serie: invoice.series, chave: invoice.accessKey, situacao: invoice.status, ambiente: invoice.environment, emitidaEm: invoice.createdAt })),
+    // Pagamentos online (Pix automático, maquininha): valores, situação e o CPF informado, sem ids internos do provedor.
+    pagamentosOnline: charges.filter((charge) => orderIds.has(charge.orderId)).map((charge) => ({ tipo: charge.kind, provedor: charge.provider, situacao: charge.status, valor: charge.amountCents / 100, cpfInformado: charge.payerDocument, criadoEm: charge.createdAt, pagoEm: charge.paidAt })),
     consentimentos: {
       observacao: 'O sistema não guarda consentimentos de marketing separados. As mensagens e campanhas enviadas pelo WhatsApp aparecem acima.',
       atendenteIaPausadoAte: paused.map(([, until]) => until),
@@ -152,6 +156,18 @@ export async function anonymizeCustomer(businessId: string, customerId: string, 
       if (order.businessId !== businessId || !(orderIds.has(order.id) || matches(order.customerPhone))) return order;
       changed += 1;
       return anonymousOrder(order, stamp);
+    });
+    return changed ? { items: next, result: changed } : null;
+  })) ?? 0;
+
+  // Pagamentos online: o registro financeiro fica (valor e situação), o CPF do pagador sai.
+  counts.pagamentos = (await mutateCollection<OnlineCharge, number>('online-payments', (items) => {
+    let changed = 0;
+    const next = items.map((charge) => {
+      if (charge.businessId !== businessId || !orderIds.has(charge.orderId) || !charge.payerDocument) return charge;
+      changed += 1;
+      const { payerDocument: _document, ...rest } = charge;
+      return rest;
     });
     return changed ? { items: next, result: changed } : null;
   })) ?? 0;

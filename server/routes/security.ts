@@ -7,6 +7,7 @@ import { AttemptLimiter, minutesText } from '../auth/attempts';
 import { confirmSetup, disableTwoFactor, regenerateRecoveryCodes, startSetup, twoFactorStatus, verifySecondFactor, type CodeCheck } from '../auth/twoFactor';
 import { isDemoEmail } from '../services/demoAccount';
 import { wrap } from '../utils/asyncHandler';
+import { recordActivity } from '../services/activity';
 
 /** Conta > Segurança: verificação em duas etapas da pessoa logada (dono ou funcionário). */
 const router = Router();
@@ -64,6 +65,7 @@ router.post('/two-factor/confirm', wrap(async (req: AuthenticatedRequest, res) =
   if (isDemoEmail(user.email)) return res.status(400).json({ message: DEMO_MESSAGE });
   const result = await confirmSetup(user.id, String(req.body?.code ?? ''));
   if ('error' in result) return res.status(400).json({ message: result.error });
+  await recordActivity(req, 'security.2fa.enable');
   res.json({ recoveryCodes: result.recoveryCodes, message: 'Verificação em duas etapas ativada.' });
 }));
 
@@ -87,6 +89,7 @@ router.post('/two-factor/disable', wrap(async (req: AuthenticatedRequest, res) =
   const check = await verifySecondFactor(user.id, String(req.body?.code ?? ''));
   if (!check.ok) { const error = codeError(check); return res.status(error.status).json(error.body); }
   await disableTwoFactor(user.id);
+  await recordActivity(req, 'security.2fa.disable');
   res.json({ message: 'Verificação em duas etapas desativada.' });
 }));
 

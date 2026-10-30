@@ -64,6 +64,7 @@ async function carregar() {
   await writeCollection('crm-campaigns', [{ id: 'c1', businessId: 'b1', name: 'Volta', message: 'Oi {nome}', stages: ['at_risk'], recipients: [{ customerId: ID_CLIENTE, name: NOME, phone: TELEFONE, sentAt: '2026-10-25T10:00:00.000Z' }, { customerId: 'site-b1-21977770000', name: 'Outro Cliente', phone: '(21) 97777-0000' }], createdAt: '2026-10-25T09:00:00.000Z', createdBy: 'Ana' }]);
   await writeCollection('ai-attendant', [{ id: 'b1', businessId: 'b1', enabled: true, instructions: '', paused: { [`55${DIGITOS}`]: '2026-10-30T10:00:00.000Z', '5521977770000': '2026-10-30T10:00:00.000Z' }, updatedAt: '' }]);
   await writeCollection('fiscal-invoices', [{ id: 'f1', businessId: 'b1', orderId: '1', orderNumber: 1, ref: 'mp1', environment: 'producao', status: 'authorized', total: 45, number: '10', series: '1', accessKey: '3326', createdAt: '', updatedAt: '' }]);
+  await writeCollection('online-payments', [{ id: 'op1', businessId: 'b1', orderId: '1', provider: 'asaas', kind: 'pix', status: 'paid', amountCents: 4500, attempt: 1, payerDocument: '52998224725', createdAt: '2026-10-20T12:00:00.000Z', updatedAt: '2026-10-20T12:00:00.000Z' }]);
   await writeCollection('cash-sessions', [{ id: 's1', businessId: 'b1', openedAt: '2026-10-20T00:00:00.000Z', openedBy: 'Ana', openingAmount: 100, movements: [] }]);
   return { ...repositorio, ...(await import('./privacy')) };
 }
@@ -100,6 +101,7 @@ describe('exportação dos dados do cliente (LGPD)', () => {
     expect(dados!.mensagensWhatsapp.map((item) => item.id)).toEqual(['w1', 'w2']);
     expect(dados!.campanhas).toEqual([{ campanha: 'Volta', criadaEm: '2026-10-25T09:00:00.000Z', mensagemEnviadaEm: '2026-10-25T10:00:00.000Z' }]);
     expect(dados!.notasFiscais).toEqual([expect.objectContaining({ pedido: 1, chave: '3326', situacao: 'authorized' })]);
+    expect(dados!.pagamentosOnline).toEqual([expect.objectContaining({ tipo: 'pix', provedor: 'asaas', valor: 45, cpfInformado: '52998224725' })]);
     expect(dados!.consentimentos.atendenteIaPausadoAte).toEqual(['2026-10-30T10:00:00.000Z']);
     // Nada de outra pessoa nem de outra loja.
     expect(JSON.stringify(dados)).not.toContain('Outro Cliente');
@@ -119,7 +121,7 @@ describe('exclusão/anonimização dos dados do cliente (LGPD)', () => {
     if ('error' in resultado) throw new Error(resultado.error);
     expect(resultado.orderNumbers).toEqual([1, 2]);
 
-    const pessoais = [DIGITOS, '98888-1111', '98888', NOME, 'Carla', 'carla@email.com', 'Rua das Flores', 'apto 301', 'Alérgica', 'Interfone', 'Indicação da vizinha', 'Amei'];
+    const pessoais = ['52998224725', DIGITOS, '98888-1111', '98888', NOME, 'Carla', 'carla@email.com', 'Rua das Flores', 'apto 301', 'Alérgica', 'Interfone', 'Indicação da vizinha', 'Amei'];
     for (const { collection, data } of await bancoInteiro()) {
       if (data.includes('"b9"')) continue; // a outra loja tem a própria cliente
       for (const termo of pessoais) expect(`${collection}: ${data}`).not.toContain(termo);
@@ -134,6 +136,8 @@ describe('exclusão/anonimização dos dados do cliente (LGPD)', () => {
     expect(anonimo.review).toEqual({ rating: 5, createdAt: '2026-10-20T13:00:00.000Z' });
     expect(await readCollection('fiscal-invoices')).toHaveLength(1);
     expect(await readCollection('cash-sessions')).toHaveLength(1);
+    // O pagamento online continua (valor e situação), só sem o CPF.
+    expect(await readCollection('online-payments')).toEqual([expect.objectContaining({ id: 'op1', status: 'paid', amountCents: 4500 })]);
     const analise = await readCollection<Order>('orders');
     expect(analise.find((item) => item.id === '1')?.customerId).toMatch(/^removido-/);
 
@@ -145,7 +149,7 @@ describe('exclusão/anonimização dos dados do cliente (LGPD)', () => {
     const [campanha] = await readCollection<{ recipients: { name: string; phone: string; sentAt?: string }[] }>('crm-campaigns');
     expect(campanha.recipients[0]).toMatchObject({ name: 'Cliente removido', phone: '', sentAt: '2026-10-25T10:00:00.000Z' });
     expect(campanha.recipients[1].name).toBe('Outro Cliente');
-    expect(resultado.counts).toMatchObject({ pedidos: 2, cadastro: 2, checkoutsAbandonados: 2, leads: 1, leadsMeta: 1, mensagens: 2, campanhas: 1, atendenteIa: 1 });
+    expect(resultado.counts).toMatchObject({ pedidos: 2, cadastro: 2, checkoutsAbandonados: 2, leads: 1, leadsMeta: 1, mensagens: 2, campanhas: 1, atendenteIa: 1, pagamentos: 1 });
   });
 
   it('recusa enquanto houver pedido em andamento', async () => {

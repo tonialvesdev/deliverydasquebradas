@@ -13,6 +13,7 @@ import {
   type IfoodCancellationReason, type IfoodEvent, type IfoodOrderAction, type IfoodToken,
 } from './api';
 import { mapIfoodOrder } from './mapping';
+import { applyOrderEffects } from '../orderEffects';
 
 /**
  * Integração com o iFood: vínculo de cada loja, o "worker" que busca os eventos a
@@ -328,6 +329,12 @@ export async function importIfoodOrder(businessId: string, ifoodOrderId: string)
   if (!outcome.created) return outcome.order;
 
   await recordOrderEffects(outcome.order);
+  // Aceite automático: o pedido já entra em preparo sem passar pela mudança de etapa, então baixa o estoque aqui
+  // (o aviso ao cliente é do próprio iFood).
+  if (status === 'preparing') {
+    const business = await findOne<Business>('businesses', businessId);
+    if (business) await applyOrderEffects(business, outcome.order, { notify: false });
+  }
   await mutateCollection<StoredConnection, true>(CONNECTIONS, (items) => ({ items: items.map((item) => item.businessId === businessId ? { ...item, ordersImported: (item.ordersImported ?? 0) + 1 } : item), result: true }));
   publishLiveEvent(businessId, 'orders');
   // Aceite automático: confirma no iFood (agendado também precisa ser confirmado logo). Falha aqui não desfaz a importação.

@@ -7,6 +7,7 @@ import {
 } from '../services/ifood/service';
 import { requirePermission } from '../services/team';
 import { wrap } from '../utils/asyncHandler';
+import { recordActivity } from '../services/activity';
 
 /** Integração com o iFood: vínculo da loja e ações do PDV sobre pedidos do iFood. */
 const router = Router();
@@ -41,6 +42,7 @@ router.post('/link/finish', requirePermission('settings'), wrap(async (req: Auth
   const outcome = await finishIfoodLink(business.id, req.body?.authorizationCode);
   if ('error' in outcome) return res.status(outcome.status ?? 400).json({ message: outcome.error });
   linkAttempts.reset(business.id);
+  await recordActivity(req, 'ifood.link');
   res.json(await ifoodStatus(business.id));
 }));
 
@@ -56,6 +58,7 @@ router.delete('/link', requirePermission('settings'), wrap(async (req: Authentic
   const business = await currentBusiness(req.userId!);
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   await unlinkIfood(business.id);
+  await recordActivity(req, 'ifood.unlink');
   res.json(await ifoodStatus(business.id));
 }));
 
@@ -80,6 +83,7 @@ router.post('/orders/:id/dispute', requirePermission('orders'), wrap(async (req:
   if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
   const result = await answerIfoodDispute(business.id, String(req.params.id), req.body?.accept === true);
   if ('error' in result) return res.status(result.status).json({ message: result.error });
+  await recordActivity(req, 'ifood.dispute', req.body?.accept === true ? 'Aceitou' : 'Recusou');
   res.json(result);
 }));
 

@@ -5,7 +5,7 @@
 
 import type { Business, MenuProduct, StorefrontSettings } from '../types';
 
-export type ActivityCategory = 'pedidos' | 'promocoes' | 'caixa' | 'cardapio' | 'equipe' | 'configuracoes' | 'fiscal' | 'estoque';
+export type ActivityCategory = 'pedidos' | 'promocoes' | 'caixa' | 'cardapio' | 'equipe' | 'configuracoes' | 'fiscal' | 'estoque' | 'pagamentos' | 'seguranca';
 
 export const ACTIVITY_CATEGORIES: { id: ActivityCategory; label: string }[] = [
   { id: 'pedidos', label: 'Pedidos' },
@@ -16,6 +16,8 @@ export const ACTIVITY_CATEGORIES: { id: ActivityCategory; label: string }[] = [
   { id: 'configuracoes', label: 'Configurações' },
   { id: 'fiscal', label: 'Notas fiscais' },
   { id: 'estoque', label: 'Estoque' },
+  { id: 'pagamentos', label: 'Pagamentos online' },
+  { id: 'seguranca', label: 'Segurança e privacidade' },
 ];
 
 export const ACTIVITY_ACTIONS = {
@@ -47,6 +49,15 @@ export const ACTIVITY_ACTIONS = {
   'stock.movement': { label: 'Lançou movimentação de estoque', category: 'estoque' },
   'stock.recipe': { label: 'Alterou uma ficha técnica', category: 'estoque' },
   'stock.ingredient': { label: 'Alterou um insumo', category: 'estoque' },
+  'payment.gateway': { label: 'Alterou o gateway de pagamento (Pix automático/maquininha)', category: 'pagamentos' },
+  'payment.point': { label: 'Cobrou um pedido na maquininha', category: 'pagamentos' },
+  'payment.refund': { label: 'Estornou um pagamento online', category: 'pagamentos' },
+  'ifood.link': { label: 'Vinculou a loja ao iFood', category: 'configuracoes' },
+  'ifood.unlink': { label: 'Desvinculou a loja do iFood', category: 'configuracoes' },
+  'ifood.dispute': { label: 'Respondeu a um pedido de cancelamento do iFood', category: 'pedidos' },
+  'security.2fa.enable': { label: 'Ativou a verificação em duas etapas', category: 'seguranca' },
+  'security.2fa.disable': { label: 'Desativou a verificação em duas etapas', category: 'seguranca' },
+  'privacy.anonymize': { label: 'Excluiu os dados de um cliente (LGPD)', category: 'seguranca' },
 } as const satisfies Record<string, { label: string; category: ActivityCategory }>;
 
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
