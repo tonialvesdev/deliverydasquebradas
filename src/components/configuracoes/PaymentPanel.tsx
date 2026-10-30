@@ -4,6 +4,7 @@ import { api } from '../../services/api/client';
 import type { StorePix } from '../../types';
 import { normalizePixKey, pixPayload } from '../../utils/pix';
 import { LoadingRows } from '../ui';
+import { PaymentGatewayPanel } from './PaymentGatewayPanel';
 
 const EMPTY: StorePix = { enabled: false, key: '', keyType: 'random', receiverName: '', city: '' };
 const KEY_LABEL: Record<StorePix['keyType'], string> = { cpf: 'CPF', cnpj: 'CNPJ', email: 'e-mail', phone: 'celular', random: 'chave aleatória' };
@@ -47,7 +48,7 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>‹ Início</button>
         <p>Recebimentos</p>
-        <h1>Pagamento online (Pix)</h1>
+        <h1>Pagamentos (Pix e maquininha)</h1>
         <span>O cliente que escolhe Pix recebe, logo depois do pedido, o QR Code e o "copia e cola" com o valor exato e o número do pedido. Você confere no app do banco e confirma no PDV.</span>
       </header>
       {error && <p className="store-tool-error" role="alert">{error}</p>}
@@ -72,7 +73,8 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
           </aside>
         </div>
       )}
-      <p className="store-tool-hint">Sem um banco ou gateway integrado, o banco não avisa o sistema quando o Pix cai: o cliente toca em "Já paguei" e você confirma no PDV depois de conferir no extrato.</p>
+      <p className="store-tool-hint">Sem um banco ou gateway integrado, o banco não avisa o sistema quando o Pix cai: o cliente toca em "Já paguei" e você confirma no PDV depois de conferir no extrato. Para a confirmação automática, conecte um gateway abaixo.</p>
+      <PaymentGatewayPanel />
     </section>
   );
 }

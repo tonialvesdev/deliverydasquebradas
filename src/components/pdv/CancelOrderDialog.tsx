@@ -74,7 +74,7 @@ export function CancelOrderDialog({ order, businessName, onClose, onCancelled }:
             <a className="pdv-cancel-whatsapp" href={manual.link} target="_blank" rel="noreferrer" onClick={() => window.setTimeout(onClose, 300)}>Abrir WhatsApp</a>
           </div>
         </> : <>
-          <div><small>Pedido #{order.id} · {order.customer}</small><h2 id="pdv-cancel-title">Cancelar pedido</h2><p>O pedido sai da fila, não conta nas vendas e o cupom ou cashback usado volta para o cliente.</p></div>
+          <div><small>Pedido #{order.id} · {order.customer}</small><h2 id="pdv-cancel-title">Cancelar pedido</h2><p>O pedido sai da fila, não conta nas vendas e o cupom ou cashback usado volta para o cliente.</p>{order.onlinePayment?.status === 'paid' && <p className="pdv-cancel-refund-note">Pago online ({order.onlinePayment.kind === 'point' ? 'maquininha' : 'Pix automático'}): depois de cancelar, toque em <b>Estornar pagamento</b> no pedido para devolver o valor.</p>}</div>
           <fieldset className="pdv-cancel-reasons"><legend>Motivo</legend>
             {CANCEL_REASONS.map((item, index) => (
               <label key={item.id} className={reason === item.id ? 'active' : ''}>

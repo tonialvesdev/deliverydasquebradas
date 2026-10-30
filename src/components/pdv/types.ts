@@ -1,4 +1,4 @@
-import type { OrderItemOption, StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
+import type { OrderItemOption, OrderOnlinePayment, StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 
 export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
@@ -46,6 +46,12 @@ export type PdvOrder = {
   cancelNotifiedAt?: string;
   /** Pix do cardápio: aguardando, cliente avisou que pagou, ou pago (confirmado pela loja). */
   pixStatus?: 'pending' | 'claimed' | 'paid';
+  /** Forma de pagamento do pedido no servidor (o rótulo exibido fica em `payment`). */
+  paymentMethod?: 'pix' | 'cash' | 'card';
+  /** Quando o pagamento foi confirmado (pela loja, pelo gateway ou pela maquininha). */
+  paidAt?: string;
+  /** Pagamento pelo gateway da loja (Pix automático ou maquininha): aguardando, pago, expirado, estornado… */
+  onlinePayment?: OrderOnlinePayment;
   /** Pedido agendado: quando entregar/retirar (ISO). */
   scheduledFor?: string;
   courierId?: string;

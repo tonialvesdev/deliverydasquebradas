@@ -26,6 +26,8 @@ import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
 import { recordActivity, recordMenuChange, recordSettingsChange } from '../services/activity';
+import { cleanPayerDocument, ensurePixCharge, pixChargeForOrder, publicPixCharge, retireOpenPix, toCents } from '../services/payments/charges';
+import { activePixProvider, gatewaySettingsFor } from '../services/payments/settings';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -241,6 +243,7 @@ router.get('/public/:slug', wrap(async (req, res) => {
   const resolved = await resolvePublicStore(String(req.params.slug));
   if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
   const savedProducts = await liveCatalog(resolved.business.id);
+  const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
   const response: PublicStorefront = {
     business: {
       name: resolved.business.name,
@@ -254,7 +257,9 @@ router.get('/public/:slug', wrap(async (req, res) => {
     opening: resolved.opening.text ? resolved.opening : undefined,
     orderable: resolved.orderable,
     products: savedProducts.filter((item) => item.available),
-    couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date())))
+    couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date()))),
+    // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
+    pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
   };
   res.json(response);
 }));
@@ -360,6 +365,10 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   const quote = fulfillment === 'table' ? { fee: 0, minimumOrder: 0, zoneId: undefined } : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ('error' in quote) return res.status(422).json({ message: quote.error });
   const payment = req.body?.payment === 'cash' || req.body?.payment === 'card' ? req.body.payment : 'pix';
+  // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca do navegador.
+  const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(resolved.business.id)) : null;
+  const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(req.body?.payerDocument) : '';
+  if (pixProvider === 'asaas' && !payerDocument) return res.status(400).json({ message: 'Informe um CPF válido para pagar com Pix.' });
   const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
   if (req.body?.couponCode && !coupon) return res.status(422).json({ message: 'Cupom não encontrado. Remova o cupom para continuar.' });
   const now = new Date();
@@ -380,7 +389,7 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
       customerName, customerPhone, fulfillment, tableNumber, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
       couponCode: coupon?.code, discount: discount || undefined, discountKind: coupon?.kind, cashbackUsed: cashbackUsed || undefined,
       checkoutId: text(req.body?.checkoutId, 64) || undefined,
-      scheduledFor, payment, pixOnline: payment === 'pix' && resolved.settings.pix?.enabled ? true : undefined, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
+      scheduledFor, payment, pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
       status, acceptedAt: status === 'preparing' ? now.toISOString() : undefined, createdAt: now.toISOString(), updatedAt: now.toISOString()
     };
     return { items: [...orders, order], result: { order } };
@@ -392,6 +401,9 @@ router.post('/public/:slug/orders', wrap(async (req, res) => {
   if (created.checkoutId) await markCheckoutConverted(created);
   await recordOrderEffects(created);
   await applyOrderEffects(resolved.business, created);
+  // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
+  // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
+  if (pixProvider) await ensurePixCharge(created, { document: payerDocument, storeName: resolved.business.name }).catch(() => undefined);
   publishLiveEvent(created.businessId, 'orders');
   res.status(201).json(created);
 }));
@@ -467,14 +479,37 @@ router.post('/public/:slug/checkouts', wrap(async (req, res) => {
   res.status(204).end();
 }));
 
+const findByToken = async (token: string) => (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === token);
+
 router.get('/public/orders/:token', wrap(async (req, res) => {
-  const order = (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === req.params.token);
+  let order = await findByToken(String(req.params.token));
   if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
   const [settings] = await readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', order.businessId);
   // O endereço do cardápio da loja: o "Pedir de novo" leva o cliente de volta para ele.
   let storeSlug = settings?.slug;
   if (!storeSlug) { const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId); if (business) storeSlug = publicSlug(business); }
-  res.json({ ...order, pix: pixFor(order, settings), storeSlug });
+  // Pix automático: reconsulta o provedor (no máximo a cada 20 s) como reserva caso o webhook não chegue.
+  const charge = order.payment === 'pix' ? await pixChargeForOrder(order).catch(() => undefined) : undefined;
+  if (charge?.status === 'paid' && !order.paidAt) order = await findByToken(String(req.params.token)) ?? order;
+  const pixCharge = charge && !order.paidAt && order.status !== 'cancelled' ? publicPixCharge(charge) : undefined;
+  // Pedido editado depois do Pix: o valor antigo não vale, o cliente gera outro.
+  if (pixCharge && pixCharge.status === 'pending' && toCents(pixCharge.amount) !== toCents(order.total)) Object.assign(pixCharge, { status: 'expired', code: undefined });
+  const pixAutomatic = order.payment === 'pix' && !order.paidAt && order.status !== 'cancelled' && !order.totalPending && order.total > 0
+    ? activePixProvider(await gatewaySettingsFor(order.businessId)) : null;
+  // Pix estático da loja: quando não há gateway, ou como reserva se o gateway falhou.
+  const staticPix = !pixCharge || pixCharge.status === 'failed' ? pixFor(order, settings) : undefined;
+  res.json({ ...order, pix: staticPix, pixCharge, storeSlug, pixAutomatic: pixAutomatic ? { provider: pixAutomatic, requiresDocument: pixAutomatic === 'asaas' } : undefined });
+}));
+
+/** Gera o Pix automático de novo (o anterior expirou ou o provedor falhou). Um Pix válido nunca é trocado. */
+router.post('/public/orders/:token/pix-charge', wrap(async (req, res) => {
+  if (!limitPublicRequest(`pixcharge:${req.ip}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
+  const order = await findByToken(String(req.params.token));
+  if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+  const business = (await readCollection<Business>('businesses')).find((item) => item.id === order.businessId);
+  const outcome = await ensurePixCharge(order, { renew: true, document: req.body?.payerDocument, storeName: business?.name });
+  if ('error' in outcome) return res.status(outcome.code === 'provider_failed' ? 502 : outcome.code === 'document_required' ? 400 : 409).json({ message: outcome.code === 'provider_failed' ? 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.' : outcome.error, code: outcome.code });
+  res.json(publicPixCharge(outcome.charge));
 }));
 
 /** Pix do pedido (valor e número), só para pedido em Pix ainda não pago nem cancelado. */
@@ -790,6 +825,8 @@ router.post('/orders/:id/cancel', requirePermission('orders'), wrap(async (req: 
   let order = outcome;
   await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === order.id ? { ...item, status: 'cancelled' } : item), result: undefined }));
   await refreshCustomer(order);
+  // Pix automático ainda aberto: cancela no provedor para o cliente não pagar um pedido cancelado.
+  void retireOpenPix(business.id, order.id);
 
   // O aviso ao cliente é o da própria tela de cancelamento (abaixo): aqui só o estoque volta e a atividade fica registrada.
   await applyOrderEffects(business, order, { notify: false });

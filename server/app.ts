@@ -36,6 +36,7 @@ import { storefrontPage, storefrontPreviewImage } from './routes/previaLink';
 import stockRoutes from './routes/stock';
 import activityRoutes from './routes/activity';
 import statusNoticeRoutes from './routes/statusNotices';
+import paymentRoutes from './routes/payments';
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
@@ -116,6 +117,8 @@ export function createApp() {
   app.use('/api/stock', stockRoutes);
   app.use('/api/activity', activityRoutes);
   app.use('/api/status-notices', statusNoticeRoutes);
+  // Pagamentos online da loja (Pix automático, maquininha, webhooks dos gateways).
+  app.use('/api/payments', paymentRoutes);
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.

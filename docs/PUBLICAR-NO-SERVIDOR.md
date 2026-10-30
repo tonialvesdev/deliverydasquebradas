@@ -261,3 +261,19 @@ tirar a `DATABASE_URL` (o `maispedido.db` antigo continua lá, sem as alteraçõ
 - Ao restaurar, o arquivo é conferido inteiro (formato, ordem e contagem no fim) e entra numa
   única transação; um arquivo cortado ou adulterado é recusado sem mexer nos dados.
   Um arquivo `.db` do SQLite não é restaurado pelo painel no modo Postgres: use `npm run db:migrar-postgres`.
+## 12. Pagamentos online da loja (Pix automático e maquininha)
+
+Cada loja conecta a **própria** conta (não é a conta do Asaas que cobra os planos) em
+**Configurações → Pagamentos**:
+
+- **Pix automático**: Mercado Pago (access token de produção + assinatura secreta do webhook)
+  ou Asaas (chave de API, ambiente sandbox/produção + token do webhook). O pedido em Pix ganha
+  um QR dinâmico de 30 minutos e fica pago sozinho. No Asaas o checkout pede o CPF do pagador.
+- **Maquininha**: Mercado Pago Point em modo PDV; o PDV envia o valor do pedido para ela.
+
+A tela mostra as URLs de webhook prontas para copiar
+(`https://SEU_DOMINIO/api/payments/webhooks/mercadopago/<id>` e `.../asaas/<id>`). Elas usam o
+`PUBLIC_APP_URL`, que precisa ser **https** e acessível pela internet. Sem webhook, a tela do
+cliente ainda confere o pagamento no provedor a cada 20 segundos. As credenciais ficam
+criptografadas com chave derivada do `SESSION_SECRET` (trocá-lo obriga a informar de novo).
+Sem gateway conectado, continua o Pix pela chave da loja com conferência manual.

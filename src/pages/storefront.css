@@ -33,6 +33,19 @@
 .storefront-pix-copy{background:#1f8a4c;color:#fff}
 .storefront-pix-done{border:1px solid #9ad8bc;background:#fff;color:#1f6b3f}
 .storefront-pix-claimed,.storefront-pix-paid{padding:10px 12px;border-radius:var(--radius);background:var(--success-soft);color:#1f6b3f!important;font-weight:700}
+/* Pix automático (gateway): aguardando com contagem, expirado e nova tentativa. */
+.storefront-pix-wait{font-size:13px;font-weight:700;line-height:1.5}
+.storefront-pix-wait i{display:inline-block;margin-right:6px;vertical-align:1px;width:9px;height:9px;border-radius:50%;background:#1f8a4c;animation:storefront-pix-pulse 1.4s ease-in-out infinite}
+.storefront-pix-wait b{font-variant-numeric:tabular-nums}
+@keyframes storefront-pix-pulse{50%{opacity:.25;transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){.storefront-pix-wait i{animation:none}}
+.storefront-pix.is-expired{border-color:#f0d39a;background:#fff8ea}
+.storefront-pix.is-expired p{color:#6d5520}
+.storefront-pix input,.storefront-pix-retry input{width:100%;min-height:42px;padding:8px 10px;border:1px solid #cfe5d9;border-radius:var(--radius);background:#fff;font:inherit}
+.storefront-pix-retry{display:grid;gap:10px;margin:18px 0;padding:16px;border:1px solid #f0d39a;border-radius:var(--radius-lg);background:#fff8ea;text-align:center}
+.storefront-pix-retry p{margin:0;color:#6d5520;font-size:14px}
+.storefront-pix-retry label{display:grid;gap:4px;text-align:left;font-size:12px;font-weight:800;color:#6d5520}
+.storefront-pix-retry.is-quiet{margin-bottom:0;padding:12px;border-style:dashed}
 .storefront-schedule-pickers{display:grid;gap:10px;margin-top:12px}
 .storefront-schedule-days,.storefront-schedule-slots{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .storefront-schedule-slots{flex-wrap:wrap;overflow:visible}

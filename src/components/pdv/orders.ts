@@ -96,6 +96,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     cancelled: order.status === 'cancelled' || undefined, cancelReason: order.cancelReason, cancelMessage: order.cancelMessage, cancelNotifiedAt: order.cancelNotifiedAt,
     scheduledFor: order.scheduledFor,
     pixStatus: order.payment !== 'pix' || !order.pixOnline ? undefined : order.paidAt ? 'paid' : order.pixClaimedAt ? 'claimed' : 'pending', courierId: order.courierId, courierName: order.courierName,
+    paymentMethod: order.payment, paidAt: order.paidAt, onlinePayment: order.onlinePayment,
     preparingStartedAt: acceptedAt, prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
   };
 }

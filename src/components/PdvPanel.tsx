@@ -112,6 +112,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
       onEdit={openOrderEditor}
       onAdvance={advanceOrder}
       onCancelled={(order, notice) => { pdv.upsertRemoteOrders([order]); pdv.setSyncNotice(notice); }}
+      onNotice={pdv.setSyncNotice}
       onPaymentChange={(order, paid) => {
         if (!order.storefrontOrderId) return;
         void api.setOrderPaid(order.storefrontOrderId, paid)

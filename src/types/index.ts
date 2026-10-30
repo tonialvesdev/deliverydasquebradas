@@ -331,6 +331,8 @@ export interface StorefrontOrder {
   paidAt?: string;
   /** Pedido feito com o Pix online da loja ativo (o cliente recebe o QR Code). */
   pixOnline?: boolean;
+  /** Pagamento pelo gateway da loja (Pix automático ou maquininha): situação para o PDV e o cliente. */
+  onlinePayment?: OrderOnlinePayment;
   /** Pedido agendado: quando o cliente quer receber ou retirar. */
   scheduledFor?: string;
   /** Entregue pelo entregador (pelo link dele). */
@@ -340,6 +342,25 @@ export interface StorefrontOrder {
 }
 
 export interface OrderReview { rating: number; comment?: string; createdAt: string; }
+
+/** Gateways que a loja pode conectar para receber dos clientes (cada loja usa a própria conta). */
+export type OnlinePaymentProvider = 'mercadopago' | 'asaas';
+export type OnlinePaymentStatus = 'creating' | 'pending' | 'paid' | 'expired' | 'cancelled' | 'failed' | 'refund_pending' | 'refunded';
+/** Resumo do pagamento online gravado no pedido (o detalhe fica em server/services/payments). */
+export interface OrderOnlinePayment {
+  provider: OnlinePaymentProvider;
+  /** Pix automático (QR dinâmico) ou cobrança na maquininha (Mercado Pago Point). */
+  kind: 'pix' | 'point';
+  status: OnlinePaymentStatus;
+  /** Valor cobrado, em reais (o servidor trabalha em centavos). */
+  amount: number;
+  expiresAt?: string;
+  paidAt?: string;
+  refundedAt?: string;
+  /** Maquininha: crédito ou débito. */
+  method?: 'credit_card' | 'debit_card';
+  message?: string;
+}
 
 export type CouponKind = 'percent' | 'fixed' | 'free_delivery';
 
@@ -390,6 +411,8 @@ export interface PublicStorefront {
   opening?: { open: boolean; text: string };
   /** A loja pode receber pedidos agendados agora (não está pausada), mesmo fora do horário. */
   orderable?: boolean;
+  /** Pix automático (gateway da loja): o checkout pede o CPF quando o provedor exige. */
+  pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
 }
 
 /** Cupom como o cliente vê no checkout (sem limites nem contagem de uso). */

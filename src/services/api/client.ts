@@ -12,6 +12,7 @@ import type { ParsedMenu } from '../../utils/importarCardapio';
 import type { CmvReport, Ingredient, Recipe, RecipeLine, StockMovement } from '../../utils/estoque';
 import type { ActivityRecord } from '../../utils/atividades';
 import type { NoticeSettings, NoticeStep } from '../../utils/avisos';
+import type { OnlinePaymentProvider, OnlinePaymentStatus } from '../../types';
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
 export class ApiError extends Error {
@@ -103,7 +104,29 @@ export type CashbackOverview = {
 };
 
 /** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
-export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number }; storeSlug?: string };
+export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number }; pixCharge?: PublicPixCharge; pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean }; storeSlug?: string };
+
+/** Pix automático (gateway da loja) como o cliente vê: QR dinâmico enquanto está pendente. */
+export type PublicPixCharge = { provider: OnlinePaymentProvider; status: OnlinePaymentStatus; code?: string; expiresAt?: string; amount: number; message?: string };
+
+/** Gateways de pagamento da loja (server/services/payments): credenciais só mascaradas. */
+export type PaymentGatewayView = {
+  pixProvider: 'none' | OnlinePaymentProvider;
+  mercadoPago: { configured: boolean; accessTokenHint: string; webhookSecretHint: string; terminalId: string; terminalName?: string };
+  asaas: { configured: boolean; apiKeyHint: string; webhookTokenHint: string; environment: 'sandbox' | 'producao' };
+  pixReady: boolean;
+  pointReady: boolean;
+  webhookUrls: { mercadopago: string; asaas: string };
+  updatedAt: string;
+};
+export type PaymentGatewayPayload = {
+  pixProvider?: 'none' | OnlinePaymentProvider;
+  mercadoPago?: { accessToken?: string; webhookSecret?: string; terminalId?: string; terminalName?: string; remove?: boolean };
+  asaas?: { apiKey?: string; environment?: 'sandbox' | 'producao'; webhookToken?: string; remove?: boolean };
+};
+export type PointTerminal = { id: string; operatingMode: string; posId?: number; storeId?: string };
+/** Cobrança online como o PDV vê (maquininha ou estorno). */
+export type OnlineChargeView = { id: string; provider: OnlinePaymentProvider; kind: 'pix' | 'point'; status: OnlinePaymentStatus; amount: number; method?: 'credit_card' | 'debit_card'; expiresAt?: string; paidAt?: string; refundedAt?: string; message?: string; providerStatus?: string };
 
 /** O que o entregador vê pelo link pessoal. */
 export type AttendantStatus = { enabled: boolean; instructions: string; configured: boolean; whatsappConnected: boolean; repliesWeek: number; handoffs: { contact: string; name: string; lastText: string; lastAt: string; until: string }[] };
@@ -268,6 +291,17 @@ export const api = {
   menuImportStatus: () => request<{ configured: boolean; dailyLimit: number; remainingToday: number }>('/api/storefront/catalog/ai-import'),
   importMenuWithAi: (payload: { files: { name: string; mediaType: string; data: string }[]; text?: string }) => request<ParsedMenu>('/api/storefront/catalog/ai-import', { method: 'POST', body: JSON.stringify(payload) }),
   publicStorefrontOrder: (token: string) => request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
+  renewPixCharge: (token: string, payerDocument?: string) => request<PublicPixCharge>(`/api/storefront/public/orders/${encodeURIComponent(token)}/pix-charge`, { method: 'POST', body: JSON.stringify({ payerDocument }) }, false),
+  paymentGateways: () => request<PaymentGatewayView>('/api/payments/settings'),
+  savePaymentGateways: (payload: PaymentGatewayPayload) => request<PaymentGatewayView>('/api/payments/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  testPaymentGateway: (provider: OnlinePaymentProvider, credential?: string, environment?: 'sandbox' | 'producao') => request<{ ok: boolean; message: string }>('/api/payments/settings/test', { method: 'POST', body: JSON.stringify({ provider, credential, environment }) }),
+  pointTerminals: () => request<PointTerminal[]>('/api/payments/point/terminals'),
+  setPointPdvMode: (id: string) => request<PointTerminal>(`/api/payments/point/terminals/${encodeURIComponent(id)}/pdv-mode`, { method: 'POST' }),
+  paymentStatus: () => request<{ pixProvider: OnlinePaymentProvider | null; pointReady: boolean; terminalName?: string }>('/api/payments/status'),
+  startPointCharge: (orderId: string, method: 'credit_card' | 'debit_card') => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point`, { method: 'POST', body: JSON.stringify({ method }) }),
+  pointCharge: (orderId: string) => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point`),
+  cancelPointCharge: (orderId: string) => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point/cancel`, { method: 'POST' }),
+  refundOrderPayment: (orderId: string) => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/refund`, { method: 'POST' }),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
   attendant: () => request<AttendantStatus>('/api/ai-attendant'),
   saveAttendant: (payload: { enabled: boolean; instructions: string }) => request<{ enabled: boolean; instructions: string }>('/api/ai-attendant', { method: 'PUT', body: JSON.stringify(payload) }),

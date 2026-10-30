@@ -203,6 +203,30 @@
 .payment-preview small{color:var(--muted);font-size:12px;line-height:1.45}
 .payment-preview-empty{display:grid;place-items:center;width:220px;height:220px;padding:16px;border:2px dashed #dce3ee;border-radius:var(--radius);color:var(--muted);font-size:13px}
 @media (max-width:860px){.payment-layout{grid-template-columns:1fr}}
+/* Gateways de pagamento da loja (Pix automático e maquininha). */
+.payment-gateways{display:grid;gap:0;margin-top:22px}
+.payment-gateways>.store-tool-actions{margin:-6px 0 14px}
+.payment-gateways>.store-tool-message,.payment-gateways>.store-tool-error{margin:-4px 0 18px}
+.payment-gateway-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.payment-gateway-lead{margin:-6px 0 0;color:var(--text-soft);font-size:14px;line-height:1.55}
+.payment-gateway-url{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:var(--radius);background:#fbfcff;font-size:13px}
+.payment-gateway-url span{color:#5d6880;font-weight:700}
+.payment-gateway-url code{overflow:hidden;color:var(--ink);font:12.5px/1.4 ui-monospace,monospace;text-overflow:ellipsis;white-space:nowrap}
+.payment-gateway-url button{padding:7px 12px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.payment-gateway-help{color:var(--text-soft);font-size:13px;line-height:1.55}
+.payment-gateway-help summary{width:max-content;max-width:100%;color:var(--blue);font-weight:800;cursor:pointer}
+.payment-gateway-help ol{margin:8px 0 0;padding-left:20px}
+.payment-gateway-help li+li{margin-top:4px}
+.payment-gateway-actions{justify-content:flex-start;flex-wrap:wrap}
+.payment-gateways .store-tool-segmented{grid-column:auto}
+.payment-terminals{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.payment-terminals li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:var(--radius);background:#fff}
+.payment-terminals li.is-chosen{border-color:var(--module-accent);box-shadow:0 0 0 2px rgba(33,129,84,.12)}
+.payment-terminals li div{display:grid;gap:2px;min-width:0}
+.payment-terminals strong{overflow-wrap:anywhere;color:var(--ink);font-size:14px}
+.payment-terminals small{color:var(--muted);font-size:12.5px}
+.payment-terminals button{padding:8px 13px;border:1px solid var(--module-accent);border-radius:var(--radius);background:#fff;color:var(--module-accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+@media (max-width:560px){.payment-gateway-url{grid-template-columns:minmax(0,1fr) auto}.payment-gateway-url span{grid-column:1/-1}}
 
 /* Pedidos agendados */
 .scheduled-day{display:grid;gap:8px;margin-bottom:18px}

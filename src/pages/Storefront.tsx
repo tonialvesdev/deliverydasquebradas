@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { api, type PublicOrder } from '../services/api/client';
+import { api, type PublicOrder, type PublicPixCharge } from '../services/api/client';
 import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
 import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
@@ -103,6 +103,8 @@ export function Storefront() {
   const [address, setAddress] = useState<AddressDraft>(emptyAddress);
   const [payment, setPayment] = useState<'pix' | 'cash' | 'card'>('pix');
   const [changeFor, setChangeFor] = useState('');
+  /** CPF do pagador: só pedido quando o Pix automático da loja é pelo Asaas (exigência do Asaas). */
+  const [payerDocument, setPayerDocument] = useState('');
   const [note, setNote] = useState('');
   const [cepError, setCepError] = useState('');
   const [couponInput, setCouponInput] = useState('');
@@ -315,10 +317,12 @@ export function Storefront() {
     if (!tableMode && fulfillment === 'delivery' && !deliveryAddressComplete) return setError('Informe o CEP e o endereço completo para continuar.');
     if (!tableMode && fulfillment === 'delivery' && quote.status !== 'ready') return setError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da entrega.');
     if (scheduling && !selectedSlot) return setError('Escolha o dia e o horário do agendamento.');
+    const needsDocument = payment === 'pix' && store?.pixAutomatic?.requiresDocument;
+    if (needsDocument && ![11, 14].includes(payerDocument.replace(/\D/g, '').length)) return setError('Informe seu CPF para gerar o Pix.');
     setSubmitting(true); setError('');
     try {
       const order = await api.createStorefrontOrder(slug, {
-        customerName, customerPhone, fulfillment: tableMode ? 'table' : fulfillment, tableNumber, address: tableMode ? undefined : address, payment, changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined, note,
+        customerName, customerPhone, fulfillment: tableMode ? 'table' : fulfillment, tableNumber, address: tableMode ? undefined : address, payment, changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined, note, payerDocument: needsDocument ? payerDocument : undefined,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
         useCashback: cashbackApplied > 0, checkoutId, scheduledFor: selectedSlot || undefined,
         items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity, options: item.selection, note: item.note || undefined }))
@@ -373,7 +377,7 @@ export function Storefront() {
           {selectedSlot && <p className="storefront-schedule-chosen">Agendado para {scheduleLabel(selectedSlot)}.</p>}
         </div>}
       </section>}
-      <section className="storefront-checkout-card"><h3>Pagamento</h3><div className="storefront-payment">{([['pix', store.settings.pix?.enabled ? 'Pix (QR Code logo depois do pedido)' : 'Pix'], ['card', 'Cartão na entrega'], ['cash', 'Dinheiro']] as const).map(([value, label]) => <label key={value}><input type="radio" name="payment" value={value} checked={payment === value} onChange={() => setPayment(value)} /><span>{label}</span></label>)}</div>{payment === 'cash' && <label className="storefront-change"><span>Troco para quanto?</span><input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} inputMode="decimal" placeholder="100,00" /></label>}<label className="storefront-note"><span>Observações</span><textarea value={note} maxLength={500} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola, tocar o interfone…" /></label></section>
+      <section className="storefront-checkout-card"><h3>Pagamento</h3><div className="storefront-payment">{([['pix', store.pixAutomatic ? 'Pix (QR Code logo depois do pedido, confirmação na hora)' : store.settings.pix?.enabled ? 'Pix (QR Code logo depois do pedido)' : 'Pix'], ['card', 'Cartão na entrega'], ['cash', 'Dinheiro']] as const).map(([value, label]) => <label key={value}><input type="radio" name="payment" value={value} checked={payment === value} onChange={() => setPayment(value)} /><span>{label}</span></label>)}</div>{payment === 'cash' && <label className="storefront-change"><span>Troco para quanto?</span><input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} inputMode="decimal" placeholder="100,00" /></label>}{payment === 'pix' && store.pixAutomatic?.requiresDocument && <label className="storefront-change"><span>CPF de quem paga (para gerar o Pix)</span><input value={payerDocument} onChange={(event) => setPayerDocument(event.target.value)} inputMode="numeric" autoComplete="off" maxLength={18} placeholder="000.000.000-00" /></label>}<label className="storefront-note"><span>Observações</span><textarea value={note} maxLength={500} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola, tocar o interfone…" /></label></section>
       {store.couponsAvailable && <section className="storefront-checkout-card storefront-coupon"><h3>Cupom de desconto</h3>
         {coupon ? <div className="storefront-coupon-applied"><div><strong>{coupon.code}</strong><small>{coupon.description}</small></div><button type="button" onClick={removeCoupon}>Remover</button></div>
           : <div className="storefront-coupon-field"><input value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setCouponFeedback(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void applyCoupon(); } }} placeholder="Digite o código" maxLength={24} autoCapitalize="characters" aria-label="Código do cupom" /><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading}>{couponLoading ? 'Conferindo…' : 'Aplicar'}</button></div>}
@@ -428,9 +432,11 @@ export function StorefrontOrderTracking() {
   const canReview = order.status === 'delivery' || order.status === 'finished';
   const stepClass = (index: number) => [index <= currentIndex ? 'active' : '', index === currentIndex && order.status !== 'finished' ? 'is-current' : ''].filter(Boolean).join(' ');
   return <main className="storefront-tracking"><section><div className="storefront-success-mark"><SuccessCheck /></div><small>Pedido confirmado</small><h1>Pedido #{order.orderNumber}</h1><p>Guarde este link para acompanhar o andamento.</p>{order.scheduledFor && <p className="storefront-scheduled-for">Agendado para {scheduleLabel(order.scheduledFor)}</p>}<div className="storefront-tracking-total"><span>Total</span><strong>{money(order.total)}</strong></div><ol>{trackingSteps.map((step, index) => <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}><i>{index < currentIndex ? '✓' : index + 1}</i><span>{step.label}</span>{step.status === 'delivery' && order.status === 'delivery' && <span className="storefront-moto-road" aria-hidden="true"><MotoIcon /></span>}</li>)}</ol>{order.status === 'cancelled' && <p className="storefront-error">Este pedido foi cancelado{order.cancelReason && order.cancelReason !== 'other' ? ` · ${cancelReasonLabel(order.cancelReason)}` : ''}. Em caso de dúvida, fale com a loja.</p>}
+    {order.pixCharge && order.pixCharge.status !== 'failed' && <AutomaticPixCard charge={order.pixCharge} orderNumber={order.orderNumber} token={token} requiresDocument={Boolean(order.pixAutomatic?.requiresDocument)} onRenewed={(charge) => setOrder((current) => current && { ...current, pixCharge: charge })} />}
+    {!order.pixCharge?.code && order.pixAutomatic && (!order.pixCharge || order.pixCharge.status === 'failed') && <PixRetry token={token} hasStaticPix={Boolean(order.pix)} requiresDocument={order.pixAutomatic.requiresDocument} onRenewed={(charge) => setOrder((current) => current && { ...current, pixCharge: charge, pix: undefined })} />}
     {order.pix && <PixPaymentCard pix={order.pix} orderNumber={order.orderNumber} claimed={Boolean(order.pixClaimedAt)} token={token} onClaimed={() => setOrder((current) => current && { ...current, pixClaimedAt: new Date().toISOString() })} />}
-    {order.payment === 'pix' && order.paidAt && <p className="storefront-pix-paid">Pagamento Pix confirmado pela loja ✓</p>}
-    {canReview && <OrderReviewForm order={order} token={token} onReviewed={(reviewed) => setOrder((current) => ({ ...reviewed, pix: current?.pix }))} />}
+    {order.paidAt && order.onlinePayment?.status === 'paid' ? <p className="storefront-pix-paid">Pagamento confirmado ✓</p> : order.payment === 'pix' && order.paidAt && <p className="storefront-pix-paid">Pagamento Pix confirmado pela loja ✓</p>}
+    {canReview && <OrderReviewForm order={order} token={token} onReviewed={(reviewed) => setOrder((current) => ({ ...reviewed, pix: current?.pix, pixCharge: current?.pixCharge, pixAutomatic: current?.pixAutomatic }))} />}
     <div className="storefront-tracking-items">{order.items.map((item, index) => <div key={`${item.productId}-${index}`}><span>{item.quantity}× {item.name}{itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}</span><b>{money(item.total)}</b></div>)}{order.deliveryFee > 0 && <div><span>Entrega</span><b>{money(order.deliveryFee)}</b></div>}{order.discount ? <div className="storefront-discount"><span>Desconto ({order.couponCode})</span><b>− {money(order.discount)}</b></div> : null}{order.cashbackUsed ? <div className="storefront-discount"><span>Cashback usado</span><b>− {money(order.cashbackUsed)}</b></div> : null}</div>
     {order.cashbackEarned && order.status === 'finished' ? <p className="storefront-cashback-earn">Você ganhou {money(order.cashbackEarned)} de cashback para o próximo pedido{order.cashbackExpiresAt ? `, válido até ${new Date(order.cashbackExpiresAt).toLocaleDateString('pt-BR')}` : ''}.</p> : null}{order.storeSlug && order.fulfillment !== 'table' && <Link className="storefront-repeat-button" to={`/pedido/${order.storeSlug}?repetir=${encodeURIComponent(token)}`}>Pedir de novo</Link>}<Link to="/">Conheça o MaisPedido</Link></section></main>;
 }
@@ -456,6 +462,68 @@ function PixPaymentCard({ pix, orderNumber, claimed, token, onClaimed }: { pix: 
     <button type="button" className="storefront-pix-copy" onClick={copy}>{copied ? 'Copiado!' : 'Copiar código Pix'}</button>
     {claimed ? <p className="storefront-pix-claimed">Avisamos a loja que você pagou. Assim que conferirem, o pedido segue normalmente.</p>
       : <button type="button" className="storefront-pix-done" disabled={sending} onClick={() => void claim()}>{sending ? 'Avisando…' : 'Já paguei'}</button>}
+    {error && <p className="storefront-error">{error}</p>}
+  </section>;
+}
+
+/** Contagem regressiva "mm:ss" até a expiração do Pix. */
+function useCountdown(until?: string) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { if (!until) return; const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, [until]);
+  if (!until) return null;
+  const left = Math.max(0, Math.ceil((Date.parse(until) - now) / 1000));
+  return { left, text: `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` };
+}
+
+/**
+ * Pix automático (gateway da loja): QR dinâmico com o valor do pedido, contagem até expirar
+ * e confirmação sozinha (a página recarrega a cada 10 s). Expirado, o cliente gera outro.
+ */
+function AutomaticPixCard({ charge, orderNumber, token, requiresDocument, onRenewed }: { charge: PublicPixCharge; orderNumber: number; token: string; requiresDocument: boolean; onRenewed: (charge: PublicPixCharge) => void }) {
+  const [qr, setQr] = useState('');
+  const [copied, setCopied] = useState(false);
+  const countdown = useCountdown(charge.status === 'pending' ? charge.expiresAt : undefined);
+  const expired = charge.status === 'expired' || (countdown !== null && countdown.left === 0);
+  useEffect(() => { if (!charge.code) { setQr(''); return; } void import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(charge.code!, { margin: 1, width: 260 })).then(setQr).catch(() => setQr('')); }, [charge.code]);
+  const copy = () => { if (charge.code) void navigator.clipboard?.writeText(charge.code).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }).catch(() => undefined); };
+  if (charge.status === 'paid' || charge.status === 'refunded' || charge.status === 'refund_pending') return null;
+  if (expired) return <section className="storefront-pix is-expired">
+    <h2>O Pix expirou</h2>
+    <p>O código vale por 30 minutos. Se você ainda não pagou, gere um novo Pix com o mesmo valor.</p>
+    <PixRetry token={token} hasStaticPix={false} requiresDocument={requiresDocument} label="Gerar novo Pix" onRenewed={onRenewed} />
+  </section>;
+  if (charge.status === 'creating' || !charge.code) return <section className="storefront-pix"><h2>Gerando o seu Pix…</h2><p>Só um instante.</p></section>;
+  return <section className="storefront-pix">
+    <h2>Pague com Pix</h2>
+    <p>{money(charge.amount)} · pedido #{orderNumber}</p>
+    {qr && <img src={qr} alt="QR Code do Pix" />}
+    <label><span>Pix copia e cola</span><textarea readOnly value={charge.code} rows={3} onFocus={(event) => event.target.select()} /></label>
+    <button type="button" className="storefront-pix-copy" onClick={copy}>{copied ? 'Copiado!' : 'Copiar código Pix'}</button>
+    <p className="storefront-pix-wait" role="status"><i aria-hidden="true" />Aguardando o pagamento · confirmamos sozinhos{countdown ? <> · expira em <b>{countdown.text}</b></> : null}</p>
+  </section>;
+}
+
+/** Gera o Pix automático de novo (expirou ou o provedor falhou). Com o Asaas, pede o CPF se faltar. */
+function PixRetry({ token, hasStaticPix, requiresDocument, label, onRenewed }: { token: string; hasStaticPix: boolean; requiresDocument: boolean; label?: string; onRenewed: (charge: PublicPixCharge) => void }) {
+  const [document, setDocument] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [askDocument, setAskDocument] = useState(false);
+  const retry = async () => {
+    setSending(true); setError('');
+    try { onRenewed(await api.renewPixCharge(token, document || undefined)); }
+    catch (reason) {
+      const message = reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix.';
+      if (requiresDocument && /CPF/i.test(message)) setAskDocument(true);
+      setError(message);
+    } finally { setSending(false); }
+  };
+  const button = <button type="button" className="storefront-pix-done" disabled={sending} onClick={() => void retry()}>{sending ? 'Gerando…' : label ?? 'Tentar gerar o Pix de novo'}</button>;
+  if (label) return <>{askDocument && <label><span>CPF de quem paga</span><input value={document} onChange={(event) => setDocument(event.target.value)} inputMode="numeric" maxLength={18} placeholder="000.000.000-00" /></label>}{button}{error && <p className="storefront-error">{error}</p>}</>;
+  return <section className={`storefront-pix-retry${hasStaticPix ? ' is-quiet' : ''}`}>
+    <p>{hasStaticPix ? 'Não conseguimos gerar o Pix com confirmação automática. Você pode pagar pelo Pix abaixo e avisar a loja.' : 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.'}</p>
+    {askDocument && <label><span>CPF de quem paga</span><input value={document} onChange={(event) => setDocument(event.target.value)} inputMode="numeric" maxLength={18} placeholder="000.000.000-00" /></label>}
+    {button}
     {error && <p className="storefront-error">{error}</p>}
   </section>;
 }
