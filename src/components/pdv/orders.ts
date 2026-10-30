@@ -49,7 +49,9 @@ export function matchesOrderSearch(order: PdvOrder, query: string) {
   const phoneDigits = raw.replace(/\D/g, '');
   return comparable(order.customer).includes(normalized)
     || (orderNumber.length > 0 && String(order.id).includes(orderNumber))
-    || (phoneDigits.length > 0 && order.phone.replace(/\D/g, '').includes(phoneDigits));
+    || (phoneDigits.length > 0 && order.phone.replace(/\D/g, '').includes(phoneDigits))
+    // Código que o iFood mostra ao cliente e ao entregador.
+    || (orderNumber.length > 0 && Boolean(order.ifood && comparable(order.ifood.displayId).includes(orderNumber.replace(/^ifood\s*/, ''))));
 }
 
 /** Mesas ocupadas: a primeira comanda aberta de cada mesa. */
@@ -73,7 +75,13 @@ export function moveOrderToStage(orders: PdvOrder[], id: number, nextStage: Orde
 
 /* ---------- pedido do servidor -> cartão do quadro ---------- */
 
-const SOURCE_LABELS = { site: 'Site', pdv: 'PDV', whatsapp: 'WhatsApp' } as const;
+const SOURCE_LABELS = { site: 'Site', pdv: 'PDV', whatsapp: 'WhatsApp', ifood: 'iFood' } as const;
+
+/** Telefone do iFood (0800) com o localizador que o cliente informa ao atender. */
+const ifoodPhone = (order: StorefrontOrder) => order.ifood?.phone ? `${order.ifood.phone}${order.ifood.phoneLocalizer ? ` · localizador ${order.ifood.phoneLocalizer}` : ''}` : '';
+
+/** Pedido do iFood com algo para a equipe ver: aviso, falha de sincronização ou cliente pedindo cancelamento. */
+export const ifoodAttention = (order: PdvOrder) => Boolean(order.ifood && (order.ifood.syncError || order.ifood.dispute));
 
 export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, customerOrders = 1): PdvOrder {
   const address = order.fulfillment === 'table' ? `Mesa ${order.tableNumber}`
@@ -86,7 +94,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
   const acceptedAt = order.status === 'preparing' ? new Date(order.acceptedAt || order.updatedAt || order.createdAt).getTime() : undefined;
   const prepDuration = order.fulfillment === 'delivery' ? prepTimes.deliveryMax : prepTimes.counterMax;
   return {
-    id: order.orderNumber, storefrontOrderId: order.id, offline: order.id.startsWith('offline:') || undefined, customer: order.customerName, customerOrders, phone: order.customerPhone || 'Telefone não informado', address,
+    id: order.orderNumber, storefrontOrderId: order.id, offline: order.id.startsWith('offline:') || undefined, customer: order.customerName, customerOrders, phone: order.customerPhone || ifoodPhone(order) || 'Telefone não informado', address,
     complement: order.address?.complement || undefined, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), lineItems: order.items,
     total: order.totalPending ? 'A confirmar' : money(order.total), totalPending: order.totalPending, payment,
     time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), stage: order.status === 'cancelled' ? 'finished' : order.status,
@@ -96,7 +104,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     cancelled: order.status === 'cancelled' || undefined, cancelReason: order.cancelReason, cancelMessage: order.cancelMessage, cancelNotifiedAt: order.cancelNotifiedAt,
     scheduledFor: order.scheduledFor,
     pixStatus: order.payment !== 'pix' || !order.pixOnline ? undefined : order.paidAt ? 'paid' : order.pixClaimedAt ? 'claimed' : 'pending', courierId: order.courierId, courierName: order.courierName,
-    paymentMethod: order.payment, paidAt: order.paidAt, onlinePayment: order.onlinePayment,
+    paymentMethod: order.payment, paidAt: order.paidAt, onlinePayment: order.onlinePayment, ifood: order.ifood,
     preparingStartedAt: acceptedAt, prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
   };
 }

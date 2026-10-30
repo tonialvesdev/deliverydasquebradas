@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 
 export const ORDER_RECEIVED_EVENT = 'maispedido:order-received';
 
-type OrderOrigin = 'site' | 'whatsapp' | 'pdv';
+type OrderOrigin = 'site' | 'whatsapp' | 'pdv' | 'ifood';
 type OrderReceivedDetail = { id?: string | number; customer?: string; summary?: string; total?: string; origin?: OrderOrigin };
 type OrderAlert = {
   id: string;
@@ -26,7 +26,7 @@ const seenStorageKey = (businessId: string) => `maispedido_order_alerts_${busine
 const notificationStorageKey = (businessId: string) => `maispedido_order_notifications_${businessId}`;
 const positionStorageKey = (businessId: string) => `maispedido_order_notification_position_${businessId}`;
 const settingsStorageKey = (businessId: string) => `maispedido_order_notification_settings_${businessId}`;
-const originLabel: Record<OrderOrigin, string> = { site: 'Site', whatsapp: 'WhatsApp', pdv: 'PDV' };
+const originLabel: Record<OrderOrigin, string> = { site: 'Site', whatsapp: 'WhatsApp', pdv: 'PDV', ifood: 'iFood' };
 
 function storedValue<T>(key: string, fallback: T): T {
   try {
@@ -54,8 +54,8 @@ function storefrontAlert(order: StorefrontOrder): OrderAlert {
   const itemCount = order.items.reduce((total, item) => total + item.quantity, 0);
   return {
     id: `storefront:${order.id}`,
-    origin: 'site',
-    title: `Pedido #${order.orderNumber} · ${order.customerName}`,
+    origin: order.source === 'ifood' ? 'ifood' : 'site',
+    title: `Pedido #${order.orderNumber}${order.ifood ? ` · iFood ${order.ifood.displayId}` : ''} · ${order.customerName}`,
     summary: `${itemCount} ${itemCount === 1 ? 'item' : 'itens'} · ${order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
     createdAt: order.createdAt
   };
@@ -214,7 +214,7 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     };
 
     // A lista traz pedidos de todas as origens; PDV e WhatsApp já são avisados pelo evento local e pelas mensagens.
-    if (feed.orders) collect('orders', feed.orders.filter((order) => (order.source ?? 'site') === 'site').map(storefrontAlert));
+    if (feed.orders) collect('orders', feed.orders.filter((order) => (order.source ?? 'site') === 'site' || order.source === 'ifood').map(storefrontAlert));
     if (feed.messages) collect('messages', feed.messages.filter(looksLikeOrder).map(whatsappAlert));
 
     try { window.localStorage.setItem(seenStorageKey(businessId), JSON.stringify([...seen].slice(-1_000))); } catch { /* o aviso continua valendo nesta sessão */ }

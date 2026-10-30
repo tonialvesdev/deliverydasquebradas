@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../../services/api/client';
+import { api, type IfoodCancellationReasonView } from '../../services/api/client';
 import type { StorefrontOrder } from '../../types';
 import { CANCEL_REASONS, cancelMessage, type CancelReasonId } from '../../utils/cancelamento';
 import { whatsappLink, whatsappNumber } from '../../utils/crm';
@@ -23,7 +23,20 @@ export function CancelOrderDialog({ order, businessName, onClose, onCancelled }:
   const template = (id: CancelReasonId) => cancelMessage(id, { customer: order.customer, orderNumber: order.id, store: businessName });
   const [message, setMessage] = useState(() => template('customer_gave_up'));
   const [edited, setEdited] = useState(false);
-  const hasPhone = Boolean(whatsappNumber(order.phone));
+  // Pedido do iFood: o iFood avisa o cliente; o telefone é um 0800 do iFood, não o WhatsApp dele.
+  const fromIfood = Boolean(order.ifood);
+  const hasPhone = !fromIfood && Boolean(whatsappNumber(order.phone));
+  /** Motivos aceitos pelo iFood para este pedido (a API do iFood exige um código). */
+  const [ifoodReasons, setIfoodReasons] = useState<IfoodCancellationReasonView[] | null>(null);
+  const [ifoodCode, setIfoodCode] = useState('');
+  useEffect(() => {
+    if (!fromIfood || !order.storefrontOrderId) return;
+    let active = true;
+    api.ifoodCancellationReasons(order.storefrontOrderId)
+      .then((result) => { if (active) { setIfoodReasons(result.reasons); setIfoodCode((current) => current || result.reasons[0]?.cancelCodeId || ''); } })
+      .catch(() => { if (active) setIfoodReasons([]); });
+    return () => { active = false; };
+  }, [fromIfood, order.storefrontOrderId]);
   const [notify, setNotify] = useState(hasPhone);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +61,8 @@ export function CancelOrderDialog({ order, businessName, onClose, onCancelled }:
     if (!order.storefrontOrderId) return;
     setSaving(true); setError('');
     try {
-      const result = await api.cancelStorefrontOrder(order.storefrontOrderId, { reason, message: message.trim(), notify });
+      const result = await api.cancelStorefrontOrder(order.storefrontOrderId, { reason, message: message.trim(), notify: notify && hasPhone, ...(fromIfood && ifoodCode ? { ifoodCancellationCode: ifoodCode } : {}) });
+      if (fromIfood) { onCancelled(result.order, `Pedido #${order.id} cancelado. O pedido de cancelamento foi enviado ao iFood.`); onClose(); return; }
       const link = whatsappLink(order.phone, result.order.cancelMessage ?? message);
       if (result.notification === 'sent') return onCancelled(result.order, `Pedido #${order.id} cancelado. O cliente recebeu a mensagem no WhatsApp.`);
       if (notify && link && (result.notification === 'whatsapp_off' || result.notification === 'failed')) {
@@ -82,11 +96,15 @@ export function CancelOrderDialog({ order, businessName, onClose, onCancelled }:
               </label>
             ))}
           </fieldset>
-          <label className="pdv-cancel-message"><span>Mensagem para o cliente</span>
+          {fromIfood && <label className="pdv-cancel-ifood"><span>Motivo informado ao iFood</span>
+            {ifoodReasons === null ? <small>Buscando os motivos aceitos pelo iFood…</small> : ifoodReasons.length ? <select value={ifoodCode} onChange={(event) => setIfoodCode(event.target.value)}>{ifoodReasons.map((item) => <option key={item.cancelCodeId} value={item.cancelCodeId}>{item.description}</option>)}</select> : <small>Não foi possível consultar o iFood agora; o motivo mais próximo será enviado.</small>}
+            <small>O iFood avisa o cliente e pode recusar o cancelamento; se recusar, o pedido volta para o quadro.</small>
+          </label>}
+          {!fromIfood && <label className="pdv-cancel-message"><span>Mensagem para o cliente</span>
             <textarea value={message} maxLength={1000} rows={5} onChange={(event) => { setMessage(event.target.value); setEdited(true); }} />
             {edited && <button type="button" className="pdv-cancel-restore" onClick={() => { setMessage(template(reason)); setEdited(false); }}>Usar a mensagem pronta</button>}
-          </label>
-          <label className="pdv-cancel-notify"><input type="checkbox" checked={notify} disabled={!hasPhone} onChange={(event) => setNotify(event.target.checked)} /> {hasPhone ? 'Avisar o cliente no WhatsApp' : 'Sem telefone: o cliente não será avisado'}</label>
+          </label>}
+          {!fromIfood && <label className="pdv-cancel-notify"><input type="checkbox" checked={notify} disabled={!hasPhone} onChange={(event) => setNotify(event.target.checked)} /> {hasPhone ? 'Avisar o cliente no WhatsApp' : 'Sem telefone: o cliente não será avisado'}</label>}
           {error && <p className="pdv-cancel-error" role="alert">{error}</p>}
           <div className="pdv-cancel-actions">
             <button type="button" onClick={onClose} disabled={saving}>Voltar</button>

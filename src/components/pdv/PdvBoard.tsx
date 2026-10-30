@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleLabel } from '../../utils/agendamento';
-import { matchesOrderSearch, STAGES } from './orders';
+import { ifoodAttention, matchesOrderSearch, STAGES } from './orders';
 import { PreparationTimer } from './PreparationTimer';
 import type { OrderStage, PdvDraft, PdvOrder, PrepTimes } from './types';
 import { Icon } from '../Icon';
@@ -45,6 +45,9 @@ export function PdvBoard({
   const [prepTimeDraft, setPrepTimeDraft] = useState(prepTimes);
   const [prepTimeError, setPrepTimeError] = useState('');
   const [clockNow, setClockNow] = useState(Date.now());
+  /** Filtro opcional: só os pedidos do iFood (aparece quando há algum no quadro). */
+  const [onlyIfood, setOnlyIfood] = useState(false);
+  const hasIfood = orders.some((order) => order.ifood);
   const setActiveStage = onActiveStageChange;
 
   // Cartões deslizam quando a coluna muda; pedido que nunca esteve no quadro ganha a chegada.
@@ -67,7 +70,7 @@ export function PdvBoard({
     return () => window.clearInterval(timer);
   }, []);
 
-  const boardOrders = useMemo(() => orders.filter((order) => matchesOrderSearch(order, orderSearch)), [orderSearch, orders]);
+  const boardOrders = useMemo(() => orders.filter((order) => matchesOrderSearch(order, orderSearch) && (!onlyIfood || !hasIfood || order.ifood)), [hasIfood, onlyIfood, orderSearch, orders]);
   const totals = useMemo(() => Object.fromEntries(STAGES.map((stage) => [stage.id, boardOrders.filter((order) => order.stage === stage.id).length])) as Record<OrderStage, number>, [boardOrders]);
 
   const updateOrderSearch = (value: string) => {
@@ -108,6 +111,7 @@ export function PdvBoard({
           <input type="search" value={orderSearch} onChange={(event) => updateOrderSearch(event.target.value)} placeholder="Buscar por cliente, pedido ou telefone" aria-label="Buscar pedido por cliente, número do pedido ou telefone" />
           {orderSearch && <button type="button" onClick={() => setOrderSearch('')} aria-label="Limpar busca">×</button>}
         </div>
+        {hasIfood && <button type="button" className={`pdv-ifood-filter${onlyIfood ? ' is-on' : ''}`} aria-pressed={onlyIfood} onClick={() => setOnlyIfood((current) => !current)}><span aria-hidden="true">iFood</span>{onlyIfood ? 'Mostrando só iFood' : 'Só pedidos do iFood'}</button>}
         {orderSearch && <span className="pdv-search-result" role="status">{boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}</span>}
       </div>
       <nav className="pdv-tabs" aria-label="Etapas dos pedidos">{STAGES.map((stage) => <button key={stage.id} type="button" className={`${stage.id}${activeStage === stage.id ? ' active' : ''}`} onClick={() => setActiveStage(stage.id)}><span>{stage.shortLabel}</span><b>{totals[stage.id]}</b></button>)}</nav>
@@ -135,6 +139,7 @@ export function PdvBoard({
           {!stageOrders.length ? <div className="pdv-empty"><span>{orderSearch ? '⌕' : '✓'}</span><p>{orderSearch ? 'Nenhum pedido encontrado nesta etapa.' : 'Nenhum pedido nesta etapa.'}</p></div> : stageOrders.map((order) => <article className="pdv-order" key={order.id} data-pdv-order={order.id} data-flip={`${stage.id}:${order.id}`} role="button" tabIndex={0} onClick={() => onOpenOrder(order.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenOrder(order.id); } }}>
             {stage.id === 'preparing' && <PreparationTimer order={order} prepTimes={prepTimes} now={clockNow} />}
             {order.scheduledFor && !order.cancelled && <p className="pdv-order-scheduled">Agendado · {scheduleLabel(order.scheduledFor)}</p>}<header><strong>Pedido #{order.id}</strong>{order.offline ? <em className="pdv-order-offline" title="Feito sem conexão: sobe para o servidor sozinho quando a conexão voltar">Aguardando envio</em> : order.cancelled ? <em className="pdv-order-cancelled">Cancelado</em> : order.onlinePayment ? <OnlinePaymentBadge payment={order.onlinePayment} /> : order.pixStatus ? <em className={`pdv-order-pix is-${order.pixStatus}`}>{order.pixStatus === 'paid' ? 'Pix pago' : order.pixStatus === 'claimed' ? 'Pix a confirmar' : 'Pix pendente'}</em> : null}<time>{order.time}</time></header>
+            {ifoodAttention(order) && <p className="pdv-order-ifood-alert" role="status">{order.ifood?.dispute ? 'Cliente pediu cancelamento no iFood' : 'Não sincronizou com o iFood'}</p>}
             <div className="pdv-customer"><span className="pdv-customer-count" title={`${order.customerOrders} pedidos realizados`}>{order.customerOrders}</span><h2>{order.customer}</h2><a href={`tel:${order.phone.replace(/\D/g, '')}`} onClick={(event) => event.stopPropagation()}>{order.phone}</a></div>
             <p className="pdv-address"><span aria-hidden="true"><Icon name="pin" /></span><span className="pdv-address-content">{order.address}{order.complement && <small>Complemento: {order.complement}</small>}</span></p>
             <ul>{order.items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul>

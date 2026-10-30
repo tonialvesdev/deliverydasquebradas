@@ -1,4 +1,4 @@
-import type { OrderItemOption, OrderOnlinePayment, StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
+import type { IfoodOrderInfo, OrderItemOption, OrderOnlinePayment, StorefrontCustomerAddress, StorefrontOrderItem } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 
 export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
@@ -19,7 +19,7 @@ export type PdvOrder = {
   time: string;
   stage: OrderStage;
   tableNumber?: number;
-  source?: 'PDV' | 'WhatsApp' | 'Site';
+  source?: 'PDV' | 'WhatsApp' | 'Site' | 'iFood';
   subtotal?: number;
   deliveryFee?: number;
   fulfillment?: PdvFulfillment;
@@ -56,6 +56,8 @@ export type PdvOrder = {
   scheduledFor?: string;
   courierId?: string;
   courierName?: string;
+  /** Pedido do iFood: código de exibição, avisos e solicitação do cliente. */
+  ifood?: IfoodOrderInfo;
 };
 
 export type PrepTimes = { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };

@@ -22,6 +22,7 @@ import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
 import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
+import { notifyOrderChange } from '../services/orderHooks';
 import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
@@ -173,7 +174,7 @@ export function nextOrderNumber(orders: StorefrontOrder[], businessId: string) {
   return Math.max(2000, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
 }
 
-const ORDER_CHANNELS: Record<OrderSource, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp' };
+const ORDER_CHANNELS: Record<OrderSource, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp', ifood: 'iFood' };
 const customerIdFor = (businessId: string, phoneDigits: string) => `site-${businessId}-${phoneDigits}`;
 
 /** Telefone comparável: com ou sem o 55 do Brasil, é o mesmo cliente. */
@@ -217,7 +218,7 @@ export async function refreshCustomer(order: Pick<StorefrontOrder, 'businessId' 
  * Mantém o cadastro do cliente e a base de análise ('orders') em dia com um
  * pedido novo ou editado. `previous` é a versão anterior, quando é uma edição.
  */
-async function recordOrderEffects(order: StorefrontOrder, previous?: StorefrontOrder) {
+export async function recordOrderEffects(order: StorefrontOrder, previous?: StorefrontOrder) {
   const customerId = await refreshCustomer(order);
   // Na edição, o pedido pode ter mudado de telefone: o cliente antigo perde esse pedido.
   if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
@@ -778,7 +779,8 @@ export async function changeOrderStatus(business: Business, orderId: string, sta
     // Reabrir um pedido cancelado apaga o cancelamento.
     if (status !== 'cancelled') Object.assign(order, { cancelReason: undefined, cancelMessage: undefined, cancelledAt: undefined, cancelNotifiedAt: undefined });
     // Cashback: o crédito nasce quando o pedido é concluído e some se ele deixar de estar concluído.
-    if (status === 'finished' && !order.cashbackEarned) {
+    // Pedido do iFood não gera cashback da loja: o cliente é do iFood e não tem telefone no cadastro.
+    if (status === 'finished' && !order.cashbackEarned && order.source !== 'ifood') {
       const earning = cashbackEarning(order, cashback);
       if (earning) Object.assign(order, { cashbackEarned: earning.amount, cashbackEarnedAt: earning.earnedAt, cashbackExpiresAt: earning.expiresAt });
     } else if (status !== 'finished' && order.cashbackEarned) {
@@ -796,6 +798,8 @@ export async function changeOrderStatus(business: Business, orderId: string, sta
   if (status === 'finished') void autoIssueOnFinish(updated);
   // Estoque (baixa ao aceitar, devolução ao cancelar) e aviso ao cliente no WhatsApp: ver services/orderEffects.ts.
   await applyOrderEffects(business, updated, { previousStatus });
+  // Integrações (ex.: iFood) são avisadas em segundo plano: uma plataforma fora do ar não trava o PDV.
+  if (previousStatus && previousStatus !== status) notifyOrderChange({ order: updated, previousStatus });
   return updated;
 }
 
@@ -810,10 +814,12 @@ router.post('/orders/:id/cancel', requirePermission('orders'), wrap(async (req: 
   const reason = req.body?.reason;
   if (!isCancelReason(reason)) return res.status(400).json({ message: 'Escolha o motivo do cancelamento.' });
   const notify = req.body?.notify === true;
+  let previousStatus: StorefrontOrderStatus = 'waiting';
   const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>('storefront-orders', (orders) => {
     const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
     if (index < 0) return null;
     if (orders[index].status === 'cancelled') return { items: orders, result: { message: 'Este pedido já está cancelado.' } };
+    previousStatus = orders[index].status;
     const now = new Date().toISOString();
     const message = text(req.body?.message, 1000) || cancelMessage(reason, { customer: orders[index].customerName, orderNumber: orders[index].orderNumber, store: business.name });
     const order: StorefrontOrder = { ...orders[index], status: 'cancelled', cancelReason: reason, cancelMessage: message, cancelledAt: now, cancelNotifiedAt: undefined, cashbackEarned: undefined, cashbackEarnedAt: undefined, cashbackExpiresAt: undefined, updatedAt: now };
@@ -831,6 +837,8 @@ router.post('/orders/:id/cancel', requirePermission('orders'), wrap(async (req: 
   // O aviso ao cliente é o da própria tela de cancelamento (abaixo): aqui só o estoque volta e a atividade fica registrada.
   await applyOrderEffects(business, order, { notify: false });
   await recordActivity(req, 'order.cancel', `Pedido #${order.orderNumber} · ${cancelReasonLabel(reason)}`);
+  // Pedido do iFood: o cancelamento vai para o iFood com o motivo escolhido (o iFood avisa o cliente).
+  notifyOrderChange({ order, previousStatus, cancellationCode: text(req.body?.ifoodCancellationCode, 10) || undefined });
 
   // Aviso ao cliente pelo WhatsApp automático.
   let notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped' = 'skipped';

@@ -133,3 +133,66 @@
 .whatsapp-messages article.outgoing,.meta-form-actions button,.meta-connection-actions button,.meta-brand-mark{background:var(--blue)}
 .whatsapp-setup,.meta-integration-card{background:var(--paper)}
 .meta-integration-card::before{display:none}
+/* iFood: tela de integração, selo e avisos dos pedidos do iFood no PDV. */
+.ifood-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;align-items:start}
+.ifood-side{display:grid;gap:16px}
+.ifood-side .store-tool-form{margin-bottom:0}
+.ifood-side .store-tool-hint{margin:0}
+.ifood-side .store-tool-form>strong{color:var(--ink);font-size:15px}
+.ifood-connection-head{display:flex;align-items:center;gap:12px;min-width:0}
+.ifood-connection-head>div{display:grid;gap:2px;min-width:0;flex:1}
+.ifood-connection-head strong{overflow:hidden;color:var(--ink);font-size:16px;text-overflow:ellipsis;white-space:nowrap}
+.ifood-connection-head small{overflow:hidden;color:var(--muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.ifood-mark{display:inline-grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:#d4202c;color:#fff;font-size:14px;font-weight:900;letter-spacing:-.02em}
+.ifood-status{flex:none;padding:4px 10px;border-radius:999px;background:var(--surface-soft);color:var(--text-soft);font-size:12px;font-weight:800}
+.ifood-status.is-connected{background:var(--success-soft);color:var(--success)}
+.ifood-status.is-pending_code,.ifood-status.is-waiting_permission,.ifood-status.is-choose_merchant{background:var(--blue-soft);color:var(--blue-dark)}
+.ifood-status.is-reauth{background:var(--danger-soft);color:var(--danger)}
+.ifood-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.ifood-facts div{padding:12px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface-muted)}
+.ifood-facts dt{color:var(--muted);font-size:12px;font-weight:700}
+.ifood-facts dd{margin:4px 0 0;color:var(--ink);font-size:15px;font-weight:800}
+.ifood-facts dd.is-bad,.ifood-notice.is-bad{color:var(--danger)}
+.ifood-notice{margin:0;padding:11px 13px;border-radius:var(--radius);background:var(--surface-muted);color:var(--text);font-size:13px;line-height:1.5}
+.ifood-notice.is-bad{background:var(--danger-soft)}
+.ifood-steps{display:grid;gap:8px;margin:0;padding-left:20px;color:var(--text);font-size:14px;line-height:1.5}
+.ifood-link{display:grid;gap:14px}
+.ifood-code{display:grid;justify-items:center;gap:4px;padding:18px;border:2px dashed var(--line);border-radius:var(--radius-lg);text-align:center}
+.ifood-code small{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ifood-code strong{color:var(--ink);font-family:var(--display);font-size:34px;letter-spacing:.08em}
+.ifood-code span{color:var(--muted);font-size:13px}
+.ifood-portal{justify-self:start;color:var(--module-accent);font-size:14px;font-weight:800;text-decoration:underline}
+.ifood-field{display:grid;gap:6px;color:var(--text-soft);font-size:13px;font-weight:700}
+.ifood-field input,.ifood-field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:inherit;font-size:15px}
+.ifood-field input:focus,.ifood-field select:focus{border-color:var(--module-accent);outline:0}
+.ifood-unlink{padding:9px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);color:var(--danger);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pdv-order-ifood{flex:none;padding:2px 8px;border-radius:999px;background:#d4202c;color:#fff;font-size:11px;font-style:normal;font-weight:800;white-space:nowrap}
+.pdv-order header .pdv-order-ifood{margin-left:auto;margin-right:8px}
+.pdv-order header em+.pdv-order-ifood{margin-left:0}
+.pdv-order header:has(.pdv-order-ifood){flex-wrap:wrap;row-gap:4px}
+.pdv-detail-identity .pdv-order-ifood{align-self:center}
+.pdv-order-ifood-alert{margin:0 0 8px;padding:6px 9px;border-radius:var(--radius-sm);background:var(--danger-soft);color:var(--danger);font-size:12px;font-weight:800}
+.pdv-ifood-filter{display:inline-flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pdv-ifood-filter span{padding:1px 6px;border-radius:999px;background:#d4202c;color:#fff;font-size:11px;font-weight:900}
+.pdv-ifood-filter.is-on{border-color:#d4202c;color:#b31b25}
+.pdv-detail-sidebar>article.pdv-detail-ifood{border-color:#f3c2c5}
+.pdv-detail-sidebar>article.pdv-detail-ifood.needs-attention{background:var(--danger-soft)}
+.pdv-detail-icon.pdv-ifood-mark{background:#d4202c;color:#fff;font-size:11px;font-weight:900}
+.pdv-detail-ifood small{white-space:normal}
+.pdv-ifood-dispute,.pdv-ifood-sync{display:grid;gap:6px;margin-top:6px;padding:10px;border-radius:var(--radius-sm);background:var(--paper);color:var(--text)}
+.pdv-ifood-dispute b{color:var(--danger);font-size:13px}
+.pdv-ifood-sync p{color:var(--danger)!important;font-weight:700}
+.pdv-ifood-dispute span{display:flex;flex-wrap:wrap;gap:6px}
+.pdv-ifood-dispute button,.pdv-ifood-sync button{padding:7px 11px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.pdv-ifood-dispute button.danger{border-color:var(--danger);background:var(--danger);color:#fff}
+.pdv-ifood-notice{color:var(--text-soft)!important;font-weight:700}
+.pdv-ifood-error{color:var(--danger)!important;font-weight:700}
+.pdv-cancel-ifood{display:grid;gap:6px}
+.pdv-cancel-ifood>span{color:var(--text-soft);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.pdv-cancel-ifood select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
+.pdv-cancel-ifood small{color:var(--muted);font-size:12px;line-height:1.45}
+@media (max-width:860px){
+  .ifood-layout{grid-template-columns:1fr}
+  .ifood-facts{grid-template-columns:1fr 1fr}
+  .ifood-connection-head{flex-wrap:wrap}
+}

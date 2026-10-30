@@ -277,3 +277,32 @@ A tela mostra as URLs de webhook prontas para copiar
 cliente ainda confere o pagamento no provedor a cada 20 segundos. As credenciais ficam
 criptografadas com chave derivada do `SESSION_SECRET` (trocá-lo obriga a informar de novo).
 Sem gateway conectado, continua o Pix pela chave da loja com conferência manual.
+## 13. iFood (pedidos do iFood no PDV)
+
+O MaisPedido usa a **Merchant API** do iFood como **aplicativo distribuído**: um único
+aplicativo do SaaS, e cada loja autoriza esse aplicativo no Portal do Parceiro com um
+código de vínculo. O servidor guarda os tokens de cada loja criptografados e busca os
+eventos de todas as lojas vinculadas a cada 30 segundos (o polling também mantém a loja
+aberta no app do iFood).
+
+1. Crie a conta em [developer.ifood.com.br](https://developer.ifood.com.br) com o CNPJ da
+   empresa do MaisPedido e cadastre um aplicativo **distribuído** com os módulos
+   **Merchant**, **Order** e **Events**.
+2. Copie o *client id* e o *client secret* para o `.env` e reinicie:
+   ```
+   IFOOD_CLIENT_ID=...
+   IFOOD_CLIENT_SECRET=...
+   # Opcional: chave própria para criptografar os tokens das lojas (sem ela, vem do SESSION_SECRET)
+   IFOOD_TOKEN_ENCRYPTION_KEY=
+   # Opcional: IFOOD_POLLING=0 desliga a busca de pedidos (ex.: servidor de testes)
+   ```
+3. **Homologação:** antes de atender lojas reais, o iFood homologa o aplicativo com lojas
+   de teste (pedidos de teste, confirmação, despacho, cancelamento, polling a cada 30 s e
+   acknowledgment). Rode o roteiro de homologação do portal com uma loja de teste vinculada
+   em **Início → iFood**. Só depois da aprovação as lojas reais conseguem autorizar o app.
+4. Rode o polling num único servidor por banco: dois servidores com o mesmo banco
+   buscariam os mesmos eventos. O app desktop não tem as credenciais e não faz polling.
+
+Para o lojista: **Início → iFood → Gerar código de vínculo**, autorizar no Portal do
+Parceiro e colar o código de autorização. Trocar o `SESSION_SECRET` (sem
+`IFOOD_TOKEN_ENCRYPTION_KEY`) obriga as lojas a vincular de novo.

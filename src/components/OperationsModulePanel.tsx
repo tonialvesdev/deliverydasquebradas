@@ -38,6 +38,7 @@ const AttendantPanel = lazyNamed(() => import('./ia/AttendantPanel'), 'Attendant
 const StockPanel = lazyNamed(() => import('./gestao/StockPanel'), 'StockPanel');
 const StatusNoticesPanel = lazyNamed(() => import('./gestao/StatusNoticesPanel'), 'StatusNoticesPanel');
 const ActivityPanel = lazyNamed(() => import('./gestao/ActivityPanel'), 'ActivityPanel');
+const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPanel');
 
 export type OperationsModule =
   | 'scheduled'
@@ -63,7 +64,8 @@ export type OperationsModule =
   | 'crm-campaigns'
   | 'stock'
   | 'status-notices'
-  | 'activity';
+  | 'activity'
+  | 'ifood';
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -296,7 +298,7 @@ function MenuManager({ business, onBack }: { business: Business; onBack: () => v
   );
 }
 
-type ComingSoonModule = Exclude<OperationsModule, 'invoices' | 'menu' | 'kds' | 'coupons' | 'promotions' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot' | 'stock' | 'status-notices' | 'activity'>;
+type ComingSoonModule = Exclude<OperationsModule, 'invoices' | 'menu' | 'kds' | 'coupons' | 'promotions' | 'recovery' | 'cashback' | 'hours' | 'team' | 'payment' | 'scheduled' | 'cash' | 'salon-settings' | 'couriers' | 'satisfaction' | 'crm-customers' | 'crm-relationship' | 'crm-funnel' | 'crm-campaigns' | 'robot' | 'stock' | 'status-notices' | 'activity' | 'ifood'>;
 
 /**
  * Áreas ainda em desenvolvimento. Mostram o que vem e o que usar enquanto isso,
@@ -385,6 +387,7 @@ function OperationsModulePanelContent({ module, business, access, onBack }: { mo
   if (module === 'stock') return <StockPanel onBack={onBack} />;
   if (module === 'status-notices') return <StatusNoticesPanel onBack={onBack} />;
   if (module === 'activity') return <ActivityPanel onBack={onBack} />;
+  if (module === 'ifood') return <IfoodPanel businessId={business.id} onBack={onBack} />;
 
   const content = COMING_SOON[module];
   return (

@@ -13,6 +13,10 @@ import type { CmvReport, Ingredient, Recipe, RecipeLine, StockMovement } from '.
 import type { ActivityRecord } from '../../utils/atividades';
 import type { NoticeSettings, NoticeStep } from '../../utils/avisos';
 import type { OnlinePaymentProvider, OnlinePaymentStatus } from '../../types';
+import type { IfoodIntegrationStatus } from '../../types';
+
+/** Motivo de cancelamento aceito pelo iFood para um pedido (fallback: lista comum, sem consultar o iFood). */
+export type IfoodCancellationReasonView = { cancelCodeId: string; description: string };
 
 /** Erro de API com o status HTTP, para o chamador decidir o que fazer (401, 404, 400...). */
 export class ApiError extends Error {
@@ -221,6 +225,14 @@ export const api = {
   adminUsers: () => request<{ users: AdminUser[] }>('/api/access/admin/users'),
   adminSetSubscription: (userId: string, planId: SubscriptionPlanId, status: SubscriptionStatus, currentPeriodEndsAt?: string) =>
     request<{ subscription: Subscription }>(`/api/access/admin/users/${userId}/subscriptions/${planId}`, { method: 'PUT', body: JSON.stringify({ status, currentPeriodEndsAt }) }),
+  ifoodStatus: () => request<IfoodIntegrationStatus>('/api/ifood/status'),
+  startIfoodLink: () => request<IfoodIntegrationStatus>('/api/ifood/link/start', { method: 'POST' }),
+  finishIfoodLink: (authorizationCode: string) => request<IfoodIntegrationStatus>('/api/ifood/link/finish', { method: 'POST', body: JSON.stringify({ authorizationCode }) }),
+  chooseIfoodMerchant: (merchantId: string) => request<IfoodIntegrationStatus>('/api/ifood/merchant', { method: 'POST', body: JSON.stringify({ merchantId }) }),
+  unlinkIfood: () => request<IfoodIntegrationStatus>('/api/ifood/link', { method: 'DELETE' }),
+  ifoodCancellationReasons: (orderId: string) => request<{ reasons: IfoodCancellationReasonView[]; fallback: boolean }>(`/api/ifood/orders/${encodeURIComponent(orderId)}/cancellation-reasons`),
+  retryIfoodSync: (orderId: string) => request<StorefrontOrder>(`/api/ifood/orders/${encodeURIComponent(orderId)}/retry`, { method: 'POST' }),
+  answerIfoodDispute: (orderId: string, accept: boolean) => request<StorefrontOrder>(`/api/ifood/orders/${encodeURIComponent(orderId)}/dispute`, { method: 'POST', body: JSON.stringify({ accept }) }),
   fiscalSettings: () => request<FiscalSettingsView>('/api/fiscal/settings'),
   saveFiscalSettings: (payload: FiscalSettingsPayload) => request<FiscalSettingsView>('/api/fiscal/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   fiscalInvoices: () => request<{ invoices: FiscalInvoiceView[]; orders: FiscalOrderView[] }>('/api/fiscal/invoices'),
@@ -264,7 +276,7 @@ export const api = {
   storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),
   createStaffOrder: (payload: StaffOrderPayload) => request<StorefrontOrder>('/api/storefront/orders', { method: 'POST', body: JSON.stringify(payload) }),
   updateStaffOrder: (id: string, payload: StaffOrderPayload) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  cancelStorefrontOrder: (id: string, payload: { reason: CancelReasonId; message: string; notify: boolean }) => request<{ order: StorefrontOrder; notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped'; notificationError?: string }>(`/api/storefront/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify(payload) }),
+  cancelStorefrontOrder: (id: string, payload: { reason: CancelReasonId; message: string; notify: boolean; ifoodCancellationCode?: string }) => request<{ order: StorefrontOrder; notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped'; notificationError?: string }>(`/api/storefront/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify(payload) }),
   updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   publicStorefront: (slug: string) => request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
   storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress; couponCode?: string; customerPhone?: string }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string; discount: number; couponError?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),

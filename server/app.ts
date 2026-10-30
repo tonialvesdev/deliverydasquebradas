@@ -37,6 +37,8 @@ import stockRoutes from './routes/stock';
 import activityRoutes from './routes/activity';
 import statusNoticeRoutes from './routes/statusNotices';
 import paymentRoutes from './routes/payments';
+import ifoodRoutes from './routes/ifood';
+import { startIfoodWorker } from './services/ifood/service';
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
@@ -57,6 +59,12 @@ export async function initializeApplication() {
   // O PDV costuma ficar aberto dias seguidos: confere de hora em hora se o dia virou.
   dailyBackupTimer ??= setInterval(dailyBackup, DAILY_BACKUP_CHECK_MS);
   dailyBackupTimer.unref();
+  // Pedidos do iFood: polling a cada 30 s para as lojas vinculadas (desliga com IFOOD_POLLING=0).
+  try {
+    if (startIfoodWorker()) console.log('[maispedido] integração iFood ligada (polling a cada 30 s).');
+  } catch (error) {
+    console.warn('[maispedido] não foi possível iniciar a integração iFood:', (error as Error).message);
+  }
 }
 
 export function createApp() {
@@ -119,6 +127,7 @@ export function createApp() {
   app.use('/api/status-notices', statusNoticeRoutes);
   // Pagamentos online da loja (Pix automático, maquininha, webhooks dos gateways).
   app.use('/api/payments', paymentRoutes);
+  app.use('/api/ifood', ifoodRoutes);
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.

@@ -264,7 +264,7 @@ export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'delivery' | 'fini
 export interface StorefrontOrderItem { productId: string; name: string; quantity: number; unitPrice: number; total: number; options?: OrderItemOption[]; note?: string; }
 export interface StorefrontCustomerAddress { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number; }
 /** De onde o pedido entrou. Pedidos antigos, sem o campo, vieram do cardápio digital. */
-export type OrderSource = 'site' | 'pdv' | 'whatsapp';
+export type OrderSource = 'site' | 'pdv' | 'whatsapp' | 'ifood';
 export type OrderFulfillment = 'delivery' | 'pickup' | 'table';
 
 /**
@@ -337,8 +337,70 @@ export interface StorefrontOrder {
   scheduledFor?: string;
   /** Entregue pelo entregador (pelo link dele). */
   deliveredAt?: string;
+  /** Pedido que veio do iFood (server/services/ifood): código de exibição e sincronização das etapas. */
+  ifood?: IfoodOrderInfo;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Situação de um pedido do iFood: o que já foi avisado ao iFood e os alertas para a equipe. */
+export interface IfoodOrderInfo {
+  orderId: string;
+  merchantId: string;
+  /** Código curto que o iFood mostra ao cliente e ao entregador (ex.: "4821"). */
+  displayId: string;
+  orderType: 'DELIVERY' | 'TAKEOUT' | 'DINE_IN' | 'INDOOR' | string;
+  /** Quem entrega: o iFood (entregador parceiro) ou a própria loja. */
+  deliveredBy?: 'IFOOD' | 'MERCHANT' | string;
+  /** Pago online pelo iFood (nada a cobrar na entrega). */
+  prepaid: boolean;
+  /** Telefone do iFood (0800) e o localizador que o cliente informa. */
+  phone?: string;
+  phoneLocalizer?: string;
+  /** Código que o entregador do iFood informa para retirar o pedido. */
+  pickupCode?: string;
+  /** Taxas adicionais cobradas pelo iFood (ex.: pedido mínimo), já incluídas no total. */
+  additionalFees?: number;
+  /** Última situação informada pelo iFood (PLACED, CONFIRMED, DISPATCHED, CONCLUDED, CANCELLED…). */
+  status?: string;
+  confirmedAt?: string;
+  preparationStartedAt?: string;
+  readyAt?: string;
+  dispatchedAt?: string;
+  /** Pedido de cancelamento enviado pela loja e a etapa em que o pedido estava (para voltar se o iFood recusar). */
+  cancelRequestedAt?: string;
+  cancelPreviousStatus?: StorefrontOrderStatus;
+  cancellationCode?: string;
+  /** Cancelado pelo iFood ou pelo cliente no app do iFood. */
+  cancelledByIfood?: boolean;
+  /** Cliente pediu cancelamento ou reembolso pelo app (plataforma de negociação do iFood). */
+  dispute?: { id: string; action?: string; message?: string; expiresAt?: string; timeoutAction?: string; createdAt: string };
+  /** Aviso para a equipe (ex.: "O iFood cancelou o pedido") e falha da última sincronização. */
+  notice?: string;
+  syncError?: string;
+  syncErrorAt?: string;
+}
+
+/** Vínculo da loja com o iFood, como o painel vê (sem tokens). */
+export interface IfoodIntegrationStatus {
+  /** O servidor tem as credenciais do aplicativo (IFOOD_CLIENT_ID e IFOOD_CLIENT_SECRET). */
+  serverReady: boolean;
+  pollingEnabled: boolean;
+  status: 'disconnected' | 'pending_code' | 'choose_merchant' | 'waiting_permission' | 'connected' | 'reauth';
+  merchantId?: string;
+  merchantName?: string;
+  merchants?: { id: string; name: string }[];
+  userCode?: string;
+  verificationUrl?: string;
+  verificationUrlComplete?: string;
+  userCodeExpiresAt?: string;
+  linkedAt?: string;
+  lastPollAt?: string;
+  lastPollOk?: boolean;
+  lastEventAt?: string;
+  lastError?: string;
+  ordersImported: number;
+  autoAccept: boolean;
 }
 
 export interface OrderReview { rating: number; comment?: string; createdAt: string; }

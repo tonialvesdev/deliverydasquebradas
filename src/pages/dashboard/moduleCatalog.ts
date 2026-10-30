@@ -43,6 +43,7 @@ export const MODULES: ModuleEntry[] = [
   { id: 'cash', label: 'Controle de caixa', description: 'Abertura com troco, sangrias e o fechamento conferido.', icon: 'coins', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'cash' } },
   { id: 'stock', label: 'Ficha técnica e estoque', description: 'Insumos, receitas dos produtos, baixa automática nos pedidos, custo (CMV) e margem.', icon: 'inbox', color: '#b8741a', group: 'Pedidos e operação', action: { kind: 'module', module: 'stock' }, counter: 'lowStock' },
   { id: 'payment', label: 'Pagamentos (Pix e maquininha)', description: 'Pix no cardápio (com confirmação automática por gateway) e maquininha integrada ao PDV.', icon: 'card', color: '#218154', group: 'Pedidos e operação', action: { kind: 'module', module: 'payment' } },
+  { id: 'ifood', label: 'iFood', description: 'Pedidos do iFood no mesmo quadro do PDV, com as etapas atualizadas no iFood.', icon: 'plug', color: '#d4202c', group: 'Pedidos e operação', action: { kind: 'module', module: 'ifood' } },
   { id: 'invoices', label: 'Notas fiscais', description: 'Emissão de NFC-e a partir dos pedidos.', icon: 'doc', color: '#16806d', group: 'Pedidos e operação', action: { kind: 'module', module: 'invoices' } },
   { id: 'salon', label: 'Gestão de salão', description: 'Mesas e comandas do atendimento presencial.', icon: 'store', color: '#d46b1d', group: 'Salão', action: { kind: 'view', view: 'pdv' } },
   { id: 'salon-settings', label: 'Mesas e QR Code', description: 'Um QR por mesa: o cliente pede pelo celular, direto para a cozinha.', icon: 'table', color: '#d46b1d', group: 'Salão', action: { kind: 'module', module: 'salon-settings' } },
@@ -106,7 +107,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   whatsapp: 'orders', pdv: 'orders', delivery: 'settings', printer: 'orders',
   scheduled: 'orders', cash: 'orders', menu: 'menu', kds: 'kitchen', invoices: 'orders', advanced: 'reports', payment: 'settings', 'salon-settings': 'settings', robot: 'ai',
   coupons: 'marketing', promotions: 'marketing', couriers: 'settings', satisfaction: 'reports', 'crm-customers': 'customers', 'crm-relationship': 'customers', 'crm-funnel': 'customers', 'crm-campaigns': 'customers',
-  recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team', stock: 'menu', 'status-notices': 'settings', activity: 'team',
+  recovery: 'customers', cashback: 'customers', hours: 'settings', team: 'team', stock: 'menu', 'status-notices': 'settings', activity: 'team', ifood: 'settings',
   'visao-geral': 'reports', diagnostico: 'reports', pedidos: 'reports', equipe: 'ai', plans: 'team',
 };
 
