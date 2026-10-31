@@ -82,9 +82,9 @@ describe('pedido do servidor no quadro', () => {
     expect(storefrontOrder(serverOrder({ fulfillment: 'table', tableNumber: 7 }), prep).address).toBe('Mesa 7');
     const delivery = storefrontOrder(serverOrder({
       fulfillment: 'delivery',
-      address: { cep: '22780580', street: 'Rua Reverência', number: '400', complement: 'Casa 2', neighborhood: 'Curicica', city: 'Rio de Janeiro', state: 'RJ' }
+      address: { cep: '22780580', street: 'Rua São Jorge', number: '400', complement: 'Casa 2', neighborhood: 'Centro', city: 'Rio de Janeiro', state: 'RJ' }
     }), prep);
-    expect(delivery.address).toBe('Rua Reverência, 400 · Curicica · Rio de Janeiro/RJ');
+    expect(delivery.address).toBe('Rua São Jorge, 400 · Centro · Rio de Janeiro/RJ');
     expect(delivery.complement).toBe('Casa 2');
   });
 
@@ -191,9 +191,9 @@ describe('edição de pedido', () => {
   it('carrega entrega com endereço e taxa', () => {
     const draft = draftFromOrder(localOrder({
       fulfillment: 'delivery', address: 'x', deliveryFee: 8, note: 'sem cebola',
-      deliveryAddress: { cep: '22780580', street: 'Rua Reverência', number: '400', complement: '', neighborhood: 'Curicica', city: 'Rio', state: 'RJ' }
+      deliveryAddress: { cep: '22780580', street: 'Rua São Jorge', number: '400', complement: '', neighborhood: 'Centro', city: 'Rio', state: 'RJ' }
     }), catalog);
-    expect(draft).toMatchObject({ fulfillment: 'delivery', address: 'Rua Reverência', addressNumber: '400', cep: '22780580', state: 'RJ', deliveryFee: 8, note: 'sem cebola' });
+    expect(draft).toMatchObject({ fulfillment: 'delivery', address: 'Rua São Jorge', addressNumber: '400', cep: '22780580', state: 'RJ', deliveryFee: 8, note: 'sem cebola' });
     expect(draft.deliveryFeedback).toContain('8,00');
   });
 

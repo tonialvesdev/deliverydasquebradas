@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearGeocodingCache, geocodeAddress } from './geocoding';
 
-const endereco = { cep: '22790-000', street: 'Rua Reverência', number: '400', neighborhood: 'Curicica', city: 'Rio de Janeiro', state: 'RJ' };
-const resposta = [{ lat: '-22.95', lon: '-43.38', display_name: 'Rua Reverência, 400', address: { house_number: '400' } }];
+const endereco = { cep: '22790-000', street: 'Rua São Jorge', number: '400', neighborhood: 'Centro', city: 'Rio de Janeiro', state: 'RJ' };
+const resposta = [{ lat: '-22.95', lon: '-43.38', display_name: 'Rua São Jorge, 400', address: { house_number: '400' } }];
 
 afterEach(() => { vi.unstubAllGlobals(); clearGeocodingCache(); });
 
@@ -11,7 +11,7 @@ describe('localização do endereço', () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(resposta)));
     vi.stubGlobal('fetch', fetchMock);
     const [a, b] = await Promise.all([geocodeAddress(endereco), geocodeAddress(endereco)]);
-    const c = await geocodeAddress({ ...endereco, street: '  rua reverencia ', cep: '22790000' });
+    const c = await geocodeAddress({ ...endereco, street: '  rua sao jorge ', cep: '22790000' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(a).toMatchObject({ latitude: -22.95, precision: 'house' });
     expect(b).toEqual(a);

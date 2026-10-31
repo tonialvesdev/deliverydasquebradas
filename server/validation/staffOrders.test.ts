@@ -4,7 +4,7 @@ import { nextOrderNumber } from '../routes/storefront';
 import { parseStaffOrder, paymentKind } from './staffOrders';
 
 const catalog = [{ id: 'calabresa', businessId: 'b1', name: 'Pizza Calabresa', description: '', category: 'Pizzas', price: 49.9, available: true }] as MenuProduct[];
-const address = { cep: '22780-580', street: 'Rua Reverência', number: '400', complement: '', neighborhood: 'Curicica', city: 'Rio de Janeiro', state: 'rj' };
+const address = { cep: '22780-580', street: 'Rua São Jorge', number: '400', complement: '', neighborhood: 'Centro', city: 'Rio de Janeiro', state: 'rj' };
 
 describe('pedidos da equipe', () => {
   it('recalcula subtotal e total no servidor', () => {

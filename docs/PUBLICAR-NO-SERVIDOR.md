@@ -88,6 +88,21 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    oficial (Cloud API) já conectado; cada loja liga o seu em **Atendente de IA** e pode testar
    pelo próprio painel antes de ligar.
 
+### Antes de abrir para clientes
+
+- [ ] O servidor subiu com `NODE_ENV=production` e `MAISPEDIDO_DATA_DIR` (ou `DATABASE_URL`).
+- [ ] O site abre em `https://`, e `http://` redireciona para ele.
+- [ ] A compressão está ligada: no navegador (F12 → Rede), os arquivos `.js` vêm com
+      `content-encoding: gzip` ou `br`.
+- [ ] **Teste de restauração:** faça uma cópia em **Conta → Cópias de segurança**, crie um
+      produto de teste, restaure a cópia e confira que o produto sumiu. Faça o mesmo com a cópia
+      guardada fora do servidor (passo 3), num servidor de testes. Cópia nunca restaurada não é garantia.
+- [ ] O monitor de disponibilidade aponta para `/api/health` e manda alerta (desligue o
+      processo um minuto para ver o aviso chegar).
+- [ ] Pedido de ponta a ponta numa loja de teste: cardápio digital no celular, pedido com
+      entrega, aceite no painel, impressão da comanda, link do entregador e pagamento em
+      sandbox. Depois, apague a loja de teste ou deixe-a sem plano.
+
 ## 5. Atualizar
 
 ```bash
