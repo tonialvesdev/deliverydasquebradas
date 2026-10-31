@@ -114,3 +114,13 @@ svg.icon{width:1.15em;height:1.15em;flex:0 0 auto;fill:none;stroke:currentColor;
 @media (prefers-reduced-motion:reduce){
   .empty-art-tile{animation:none}
 }
+
+/* App desktop: a janela do Windows/macOS já tem barra e moldura. O painel ocupa a área toda, sem a "janela" desenhada
+   (cantos, borda, sombra, recuo e as bolinhas falsas), igual ao que já acontece no celular. */
+/* Acima de 1880px fica o layout largo (a lista de módulos fixa ao lado da janela precisa do recuo). */
+@media (max-width:1879px){
+  :root[data-desktop] .system-desktop{padding:0}
+  :root[data-desktop] .system-window{width:100%;max-width:none;min-height:100vh;margin:0;border:0;border-radius:0;box-shadow:none}
+  :root[data-desktop] .system-window>.window-chrome{position:sticky;top:0;z-index:35}
+}
+:root[data-desktop] .window-lights{visibility:hidden}

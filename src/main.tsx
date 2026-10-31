@@ -14,6 +14,9 @@ window.addEventListener('wheel', (event) => {
   if (event.ctrlKey || event.metaKey) event.preventDefault();
 }, { passive: false });
 
+// No app desktop a janela real já tem barra e moldura: o painel não desenha a "janela" dele (ver acabamento.css).
+if (window.maispedidoDesktop) document.documentElement.dataset.desktop = '';
+
 // Modais e gavetas abrem a partir do ponto clicado.
 installDialogMotion();
 

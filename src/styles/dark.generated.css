@@ -1912,6 +1912,7 @@
 :root[data-theme="dark"] .art-dot.is-lime{fill:#dbf764}
 :root[data-theme="dark"] .art-dot.is-amber{fill:#f1ce69}
 :root[data-theme="dark"] .empty-art-tile{border:1px solid #353c48;background:#282c38;box-shadow:0 1px 2px rgba(20,28,50,0.085),0 6px 20px rgba(20,28,50,0.119);color:#6493f7}
+@media (max-width:1879px){:root[data-theme="dark"][data-desktop] .system-window{border:0;box-shadow:none}}
 :root[data-theme="dark"] .storefront-shell{background:#1e283c;color:#c6cbda}
 :root[data-theme="dark"] .storefront-hero{background:#282c38;border-bottom:1px solid #353c48}
 :root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle,rgba(50,115,255,0.13),rgba(109,90,231,0.04) 55%,transparent 70%)}
