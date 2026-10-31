@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
 import { Icon } from '../components/Icon';
@@ -149,8 +150,9 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="final-cta">
-          <h2>O próximo pedido melhor pode começar agora.</h2>
+        {/* Azul-noite fixo para o texto do botão limão: inline para o tema escuro (gerado a partir do CSS) não inverter. */}
+        <section className="final-cta" style={{ '--cta-ink': '#101833' } as CSSProperties}>
+          <h2>O próximo pedido melhor pode começar <em>agora.</em></h2>
           <Link className="button" to="/cadastro">Fazer diagnóstico gratuito</Link>
         </section>
       </main>
