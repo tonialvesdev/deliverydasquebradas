@@ -283,6 +283,10 @@ async function createWindow() {
   ipcMain.on('janela:tema', (event, tema) => {
     if (!appView || !titleView || event.sender.id !== appView.webContents.id || titleView.webContents.isDestroyed()) return;
     titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
+    // O fundo da própria janela acompanha o tema (é ele que aparece ao redimensionar ou em qualquer fresta).
+    const fundo = tema === 'dark' ? '#0e1424' : '#f4f7ff';
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(fundo);
+    appView.setBackgroundColor(fundo);
   });
   const fromApp = (event) => Boolean(appView) && event.sender.id === appView.webContents.id;
 
