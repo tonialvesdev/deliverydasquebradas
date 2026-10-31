@@ -1,84 +1,36 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
-import { api, type StockAlerts } from '../../services/api/client';
+import type { StockAlerts } from '../../services/api/client';
 import type { AccessSummary } from '../../types';
 import { PLAN_NAMES } from '../../config/planos';
-import { allowedArea, entryArea, MODULE_GROUPS, MODULES, usePinnedModules, type ModuleCounter, type ModuleEntry } from './moduleCatalog';
+import { allowedArea, entryArea, MODULE_GROUPS, MODULES, searchModules, usePinnedModules, type ModuleEntry } from './moduleCatalog';
+import { COUNTER_TEXT, type ModuleCounters } from './moduleCounters';
 
 type Props = {
   userId: string;
   firstName: string;
   businessName: string;
   access: AccessSummary;
+  counters: ModuleCounters;
+  lowStock: StockAlerts | null;
   onOpen: (entry: ModuleEntry) => void;
   onOpenMenu: () => void;
 };
-
-const COUNTER_TEXT: Record<ModuleCounter, (count: number) => string> = {
-  waiting: (count) => count === 1 ? '1 pedido aguardando' : `${count} pedidos aguardando`,
-  preparing: (count) => count === 1 ? '1 em preparo' : `${count} em preparo`,
-  recovery: (count) => count === 1 ? '1 pedido abandonado' : `${count} pedidos abandonados`,
-  atRisk: (count) => count === 1 ? '1 cliente em risco' : `${count} clientes em risco`,
-  lowStock: (count) => count === 1 ? '1 insumo em falta' : `${count} insumos em falta`,
-};
-
-/** Insumos abaixo do estoque mínimo, para o aviso discreto do Início (só para quem vê o estoque). */
-function useLowStock(access: AccessSummary) {
-  const [alerts, setAlerts] = useState<StockAlerts | null>(null);
-  const allowed = access.permissions.includes('menu') || access.permissions.includes('reports');
-  useEffect(() => {
-    if (!allowed) return;
-    let active = true;
-    const load = () => api.stockAlerts().then((result) => { if (active) setAlerts(result); }).catch(() => undefined);
-    void load();
-    const timer = window.setInterval(load, 120_000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [allowed]);
-  return alerts;
-}
-
-const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function greeting(now = new Date()) {
   const hour = now.getHours();
   return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 }
 
-/** Números ao vivo dos cartões (pedidos, cozinha, recuperador e clientes em risco). */
-function useModuleCounters(access: AccessSummary) {
-  const [counters, setCounters] = useState<Partial<Record<ModuleCounter, number>>>({});
-  const crm = access.features.includes('crm') && access.permissions.includes('customers');
-  const orders = access.permissions.includes('orders') || access.permissions.includes('kitchen');
-  useEffect(() => {
-    let active = true;
-    const load = () => {
-      if (orders) api.storefrontOrders().then((orders) => {
-        if (active) setCounters((current) => ({ ...current, waiting: orders.filter((order) => order.status === 'waiting').length, preparing: orders.filter((order) => order.status === 'preparing').length }));
-      }).catch(() => undefined);
-      if (!crm) return;
-      api.retentionRecovery().then((summary) => { if (active) setCounters((current) => ({ ...current, recovery: summary.carts.filter((cart) => cart.status === 'open').length })); }).catch(() => undefined);
-      api.crmCustomers().then((customers) => { if (active) setCounters((current) => ({ ...current, atRisk: customers.filter((customer) => customer.stage === 'at_risk').length })); }).catch(() => undefined);
-    };
-    load();
-    const timer = window.setInterval(load, 60_000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [crm, orders]);
-  return counters;
-}
-
 /** Tela Início: todos os módulos em cartões, com busca, fixados e números do dia. */
-export function HomeLauncher({ userId, firstName, businessName, access, onOpen, onOpenMenu }: Props) {
+export function HomeLauncher({ userId, firstName, businessName, access, counters, lowStock, onOpen, onOpenMenu }: Props) {
   const [query, setQuery] = useState('');
   const { pins, toggle } = usePinnedModules(userId);
-  const baseCounters = useModuleCounters(access);
-  const lowStock = useLowStock(access);
-  const counters = lowStock?.count ? { ...baseCounters, lowStock: lowStock.count } : baseCounters;
   const stockEntry = MODULES.find((entry) => entry.id === 'stock');
 
   const visible = useMemo(() => {
-    const term = normalize(query.trim());
     const mine = MODULES.filter((entry) => allowedArea(access.permissions, entryArea(entry)));
-    return term ? mine.filter((entry) => normalize(`${entry.label} ${entry.description} ${entry.group}`).includes(term)) : mine;
+    return searchModules(mine, query);
   }, [query, access.permissions]);
   const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter((entry): entry is ModuleEntry => Boolean(entry) && allowedArea(access.permissions, entryArea(entry!)));
 

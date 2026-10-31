@@ -22,6 +22,8 @@ import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
+import { useModuleCounters } from './dashboard/moduleCounters';
+import { CommandPalette } from './dashboard/CommandPalette';
 import { describePlan } from '../config/planos';
 import { EditForm } from './dashboard/EditForm';
 import { animateViewEntrance } from '../utils/transicoes';
@@ -71,6 +73,14 @@ export function Dashboard() {
   const preview = useStorefrontPreview(storefront);
   // Só anima as barras depois que o negócio apareceu: a largura sai de 0 para o valor real.
   const [barsReady, setBarsReady] = useState(false);
+  const { counters: moduleCounters, lowStock } = useModuleCounters(data?.access);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Menu recolhido (só ícones), lembrado neste navegador.
+  const [navCompact, setNavCompact] = useState(() => { try { return window.localStorage.getItem('maispedido:menu-compacto') === '1'; } catch { return false; } });
+  const toggleNavCompact = (value = !navCompact) => {
+    setNavCompact(value);
+    try { window.localStorage.setItem('maispedido:menu-compacto', value ? '1' : '0'); } catch { /* sem armazenamento: só nesta tela */ }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -148,6 +158,20 @@ export function Dashboard() {
       .catch((err) => setPeriodError(err instanceof Error ? err.message : 'Não foi possível carregar o período.'))
       .finally(() => setPeriodLoading(false));
   }, [data, periodFrom, periodTo]);
+
+  // Ctrl+K / ⌘K abre a busca de módulos de qualquer tela do painel.
+  const hasData = Boolean(data);
+  useEffect(() => {
+    if (!hasData) return;
+    const openSearch = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', openSearch);
+    return () => window.removeEventListener('keydown', openSearch);
+  }, [hasData]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -397,7 +421,7 @@ export function Dashboard() {
         <WindowChrome title="MaisPedido" context={business.name} themeToggle>
           <OrderNotificationMonitor businessId={business.id} onOpenOrders={() => openOperationalView('pdv')} />
         </WindowChrome>
-    <div className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''}`}>
+    <div className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''} ${navCompact ? 'nav-compact' : ''}`}>
       <button
         type="button"
         className={`nav-backdrop ${navOpen ? 'is-visible' : ''}`}
@@ -420,11 +444,14 @@ export function Dashboard() {
           selectedAgentId={selectedAgentId}
           aiTeamOpen={aiTeamOpen}
           accountOpen={accountOpen}
-          onToggleAiTeam={() => { setAiTeamOpen((current) => !current); setNavOpen(false); }}
-          onToggleAccount={() => setAccountOpen((current) => !current)}
+          counters={moduleCounters}
+          compact={navCompact}
+          onToggleCompact={() => toggleNavCompact()}
+          onOpenSearch={() => { setNavOpen(false); setSearchOpen(true); }}
+          // No menu recolhido, a equipe de IA e a conta precisam do menu aberto para aparecer.
+          onToggleAiTeam={() => { if (navCompact) { toggleNavCompact(false); setAiTeamOpen(true); } else setAiTeamOpen((current) => !current); setNavOpen(false); }}
+          onToggleAccount={() => { if (navCompact) { toggleNavCompact(false); setAccountOpen(true); } else setAccountOpen((current) => !current); }}
           onGoToSection={goToSection}
-          onOpenOperationalView={openOperationalView}
-          onOpenOperationsModule={openOperationsModule}
           onOpenAgent={openAgent}
           homeView={homeView}
           onGoHome={goHome}
@@ -452,7 +479,7 @@ export function Dashboard() {
         ) : selectedAgent ? (
           <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={goHome} />
         ) : homeView || !allowedArea(access.permissions, 'visao-geral') ? (
-          <HomeLauncher userId={data.user.id} firstName={data.user.name.split(' ')[0]} businessName={business.name} access={access} onOpen={openModuleEntry} onOpenMenu={() => setNavOpen((current) => !current)} />
+          <HomeLauncher userId={data.user.id} firstName={data.user.name.split(' ')[0]} businessName={business.name} access={access} counters={moduleCounters} lowStock={lowStock} onOpen={openModuleEntry} onOpenMenu={() => setNavOpen((current) => !current)} />
         ) : (
         <>
         <header>
@@ -561,6 +588,7 @@ export function Dashboard() {
     </div>
       </div>
       <StorefrontPreviewDialog preview={preview} />
+      <CommandPalette open={searchOpen} access={access} onClose={() => setSearchOpen(false)} onOpen={openModuleEntry} />
     </div>
   );
 }
