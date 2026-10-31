@@ -33,6 +33,7 @@ import errorRoutes from './routes/errors';
 import fiscalRoutes from './routes/fiscal';
 import menuImportRoutes from './routes/importarCardapio';
 import { storefrontPage, storefrontPreviewImage } from './routes/previaLink';
+import { securityHeaders, webCacheHeaders } from './security/headers';
 import stockRoutes from './routes/stock';
 import activityRoutes from './routes/activity';
 import statusNoticeRoutes from './routes/statusNotices';
@@ -79,15 +80,11 @@ export function createApp() {
   // Com PUBLIC_APP_URL (ou CORS_ORIGINS) definido, só o próprio sistema chama a API pelo navegador.
   const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || '').split(',').map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean);
   app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
-  app.use((_req, res, next) => {
-    // Cabeçalhos básicos de segurança: o navegador não "adivinha" tipos de arquivo,
-    // o sistema não pode ser embutido em sites de terceiros e o endereço completo não vaza em links.
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    next();
-  });
+  // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
+  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';
+  const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
+  const hasWeb = Boolean(webDirectory) && existsSync(webIndex);
+  app.use(securityHeaders(hasWeb ? webIndex : undefined));
   app.use('/api/whatsapp/webhook', whatsappWebhookRoutes);
   app.use('/api/meta/webhook', metaWebhookRoutes);
   // Fotos do catálogo são enviadas em data URL; somente esta rota autenticada
@@ -140,17 +137,16 @@ export function createApp() {
     app.use('/downloads', express.static(downloadsDirectory, { index: false, maxAge: '1h', setHeaders: (res, file) => { if (file.endsWith('.yml')) res.setHeader('Cache-Control', 'no-cache'); } }));
   }
 
-  // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';
-  const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
-  if (webDirectory && existsSync(webIndex)) {
+  if (hasWeb) {
     // Cardápio público: o mesmo index.html, mas com a prévia do link (WhatsApp, redes) da loja.
     app.get('/pedido/:slug/imagem', storefrontPreviewImage);
     app.get('/pedido/:slug', storefrontPage(webIndex));
-    // sw.js sempre do servidor: é por ele que o navegador descobre que há versão nova do sistema.
-    app.use(express.static(webDirectory, { index: false, maxAge: '1d', setHeaders: (res, file) => { if (file.endsWith(`${path.sep}sw.js`)) res.setHeader('Cache-Control', 'no-cache'); } }));
+    // sw.js e HTML sempre conferidos com o servidor (é por eles que o navegador descobre a versão nova);
+    // /assets tem hash no nome e fica em cache por um ano.
+    app.use(express.static(webDirectory, { index: false, maxAge: '1d', setHeaders: webCacheHeaders }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(webIndex);
     });
   } else if (process.env.NODE_ENV !== 'production') {

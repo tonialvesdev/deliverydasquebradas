@@ -45680,7 +45680,7 @@ module.exports = __toCommonJS(app_exports);
 var import_express34 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
-var import_node_fs9 = require("node:fs");
+var import_node_fs10 = require("node:fs");
 
 // server/routes/auth.ts
 var import_express = __toESM(require_express2(), 1);
@@ -53575,7 +53575,10 @@ function storefrontPage(webIndex) {
     const slug = String(req.params.slug);
     const origin = requestOrigin(req);
     const data = origin ? await previewData(slug) : null;
-    if (!data) return res.sendFile(webIndex);
+    if (!data) {
+      res.setHeader("Cache-Control", "no-cache");
+      return res.sendFile(webIndex);
+    }
     const base2 = `${origin}/pedido/${encodeURIComponent(slug)}`;
     const preview = data.photo ? { ...data, url: base2, image: `${base2}/imagem?v=${data.photo.version}`, card: "summary" } : { ...data, url: base2, image: `${origin}${DEFAULT_PREVIEW_IMAGE.path}`, imageSize: DEFAULT_PREVIEW_IMAGE, card: "summary_large_image" };
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -53591,8 +53594,61 @@ var storefrontPreviewImage = wrap(async (req, res) => {
   res.send(data.photo.bytes);
 });
 
-// server/routes/stock.ts
+// server/security/headers.ts
 var import_node_crypto37 = require("node:crypto");
+var import_node_fs9 = require("node:fs");
+function inlineScriptHashes(html) {
+  const hashes = [];
+  for (const match of html.replace(/\r\n?/g, "\n").matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
+    hashes.push(`'sha256-${(0, import_node_crypto37.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
+  }
+  return hashes;
+}
+function contentSecurityPolicy(scriptHashes) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${scriptHashes.join(" ")} https://connect.facebook.net`.replace(/\s+/g, " ").trim(),
+    // React aplica estilos inline (style={...}) em vários componentes; as fontes vêm do Google Fonts.
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "connect-src 'self' https:",
+    "frame-src 'self' https:",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https:",
+    "frame-ancestors 'self'"
+  ].join("; ");
+}
+function securityHeaders(webIndex) {
+  let csp = "";
+  if (webIndex) {
+    try {
+      csp = contentSecurityPolicy(inlineScriptHashes((0, import_node_fs9.readFileSync)(webIndex, "utf8")));
+    } catch {
+      csp = "";
+    }
+  }
+  return (req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    if (csp) res.setHeader("Content-Security-Policy", csp);
+    if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    next();
+  };
+}
+function webCacheHeaders(res, file) {
+  const normalized = file.replace(/\\/g, "/");
+  if (normalized.includes("/assets/")) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  else if (normalized.endsWith("/sw.js") || normalized.endsWith(".html") || normalized.endsWith(".webmanifest")) res.setHeader("Cache-Control", "no-cache");
+}
+
+// server/routes/stock.ts
+var import_node_crypto38 = require("node:crypto");
 var import_express27 = __toESM(require_express2(), 1);
 var router27 = (0, import_express27.Router)();
 router27.use(requireAuth);
@@ -53646,7 +53702,7 @@ router27.post("/ingredients", requirePermission("menu"), wrap(async (req, res) =
     const own = items.filter((item) => item.businessId === business.id);
     if (own.length >= MAX_INGREDIENTS) return { items, result: "full" };
     if (own.some((item) => item.name.toLocaleLowerCase("pt-BR") === parsed.value.name.toLocaleLowerCase("pt-BR"))) return { items, result: "duplicate" };
-    const ingredient = { id: (0, import_node_crypto37.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
+    const ingredient = { id: (0, import_node_crypto38.randomUUID)(), businessId: business.id, ...parsed.value, createdAt: now2, updatedAt: now2 };
     return { items: [...items, ingredient], result: ingredient };
   });
   if (outcome === "full") return res.status(400).json({ message: `Limite de ${MAX_INGREDIENTS} insumos.` });
@@ -53924,7 +53980,7 @@ var payments_default = router30;
 var import_express31 = __toESM(require_express2(), 1);
 
 // server/services/ifood/service.ts
-var import_node_crypto38 = require("node:crypto");
+var import_node_crypto39 = require("node:crypto");
 
 // server/services/ifood/api.ts
 var DEFAULT_BASE_URL = "https://merchant-api.ifood.com.br";
@@ -54198,12 +54254,12 @@ var PERMISSION_RETRY_MS = 2 * 6e4;
 var MAX_BACKOFF_MS = 5 * 6e4;
 var secretKey2 = () => {
   const fromEnv = process.env.IFOOD_TOKEN_ENCRYPTION_KEY?.trim();
-  return fromEnv ? (0, import_node_crypto38.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
+  return fromEnv ? (0, import_node_crypto39.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
 };
 function encrypt2(plain2) {
   if (!plain2) return void 0;
-  const iv = (0, import_node_crypto38.randomBytes)(12);
-  const cipher = (0, import_node_crypto38.createCipheriv)("aes-256-gcm", secretKey2(), iv);
+  const iv = (0, import_node_crypto39.randomBytes)(12);
+  const cipher = (0, import_node_crypto39.createCipheriv)("aes-256-gcm", secretKey2(), iv);
   const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
 }
@@ -54211,7 +54267,7 @@ function decrypt2(value) {
   if (!value) return "";
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto38.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto39.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
   } catch {
@@ -54225,7 +54281,7 @@ async function connectionFor(businessId) {
 async function saveConnection(businessId, changes, replace = false) {
   return mutateCollection2(CONNECTIONS, (items) => {
     const current = items.find((item) => item.businessId === businessId);
-    const next = { ...replace ? {} : current, id: current?.id ?? (0, import_node_crypto38.randomUUID)(), businessId, status: current?.status ?? "disconnected", ...changes, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    const next = { ...replace ? {} : current, id: current?.id ?? (0, import_node_crypto39.randomUUID)(), businessId, status: current?.status ?? "disconnected", ...changes, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
     return { items: [...items.filter((item) => item.businessId !== businessId), next], result: next };
   });
 }
@@ -54422,8 +54478,8 @@ async function importIfoodOrder(businessId, ifoodOrderId) {
     if (already) return { items: orders, result: { order: already, created: false } };
     const order = {
       ...mapped,
-      id: (0, import_node_crypto38.randomUUID)(),
-      publicToken: (0, import_node_crypto38.randomUUID)().replace(/-/g, ""),
+      id: (0, import_node_crypto39.randomUUID)(),
+      publicToken: (0, import_node_crypto39.randomUUID)().replace(/-/g, ""),
       businessId,
       orderNumber: nextOrderNumber(orders, businessId),
       status,
@@ -54838,7 +54894,7 @@ var security_default = router32;
 var import_express33 = __toESM(require_express2(), 1);
 
 // server/services/privacy.ts
-var import_node_crypto39 = require("node:crypto");
+var import_node_crypto40 = require("node:crypto");
 var ANONYMOUS_NAME = "Cliente removido";
 var PRIVACY_REQUESTS = "privacy-requests";
 var ACTIVE_STATUSES = /* @__PURE__ */ new Set(["waiting", "preparing", "delivery"]);
@@ -54921,7 +54977,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   const { records, matches } = found;
   const stamp2 = now2.toISOString();
   const customerIds = new Set(records.map((item) => item.id));
-  const anonymousId = `removido-${(0, import_node_crypto39.randomUUID)()}`;
+  const anonymousId = `removido-${(0, import_node_crypto40.randomUUID)()}`;
   const counts2 = {};
   const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
   const own = orders.filter((order) => matches(order.customerPhone));
@@ -54997,7 +55053,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   return { counts: counts2, orderNumbers: own.map((order) => order.orderNumber).sort((a, b) => a - b) };
 }
 async function recordPrivacyRequest(request, now2 = /* @__PURE__ */ new Date()) {
-  const entry = { ...request, id: (0, import_node_crypto39.randomUUID)(), createdAt: now2.toISOString() };
+  const entry = { ...request, id: (0, import_node_crypto40.randomUUID)(), createdAt: now2.toISOString() };
   await mutateCollection2(PRIVACY_REQUESTS, (items) => ({ items: [...items, entry], result: void 0 }));
   return entry;
 }
@@ -55153,13 +55209,10 @@ function createApp() {
   if (trustProxy) app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
   const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || "").split(",").map((origin) => origin.trim().replace(/\/$/, "")).filter(Boolean);
   app.use((0, import_cors.default)(allowedOrigins.length ? { origin: allowedOrigins } : void 0));
-  app.use((_req, res, next) => {
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("X-Frame-Options", "SAMEORIGIN");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    next();
-  });
+  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
+  const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
+  const hasWeb = Boolean(webDirectory) && (0, import_node_fs10.existsSync)(webIndex);
+  app.use(securityHeaders(hasWeb ? webIndex : void 0));
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
   app.use("/api/storefront/catalog", import_express34.default.json({ limit: "25mb" }));
@@ -55200,21 +55253,18 @@ function createApp() {
   app.use("/api/security", security_default);
   app.use("/api/privacy", privacy_default);
   const downloadsDirectory = import_node_path5.default.resolve(process.env.MAISPEDIDO_DOWNLOADS_DIR?.trim() || "downloads");
-  if ((0, import_node_fs9.existsSync)(downloadsDirectory)) {
+  if ((0, import_node_fs10.existsSync)(downloadsDirectory)) {
     app.use("/downloads", import_express34.default.static(downloadsDirectory, { index: false, maxAge: "1h", setHeaders: (res, file) => {
       if (file.endsWith(".yml")) res.setHeader("Cache-Control", "no-cache");
     } }));
   }
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path5.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
-  const webIndex = webDirectory ? import_node_path5.default.join(webDirectory, "index.html") : "";
-  if (webDirectory && (0, import_node_fs9.existsSync)(webIndex)) {
+  if (hasWeb) {
     app.get("/pedido/:slug/imagem", storefrontPreviewImage);
     app.get("/pedido/:slug", storefrontPage(webIndex));
-    app.use(import_express34.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: (res, file) => {
-      if (file.endsWith(`${import_node_path5.default.sep}sw.js`)) res.setHeader("Cache-Control", "no-cache");
-    } }));
+    app.use(import_express34.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
+      res.setHeader("Cache-Control", "no-cache");
       res.sendFile(webIndex);
     });
   } else if (false) {

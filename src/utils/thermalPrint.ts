@@ -26,7 +26,12 @@ export async function printHtml(html: string, settings: DirectPrintSettings, win
   }
   const popup = window.open('', windowName, 'width=480,height=720');
   if (!popup) return 'O navegador bloqueou a janela de impressão. Permita pop-ups para este sistema.';
-  popup.document.write(html.replace('</body>', '<script>onload=()=>{print();onafterprint=()=>close()}<\/script></body>'));
+  popup.document.write(html);
   popup.document.close();
+  // Comandado daqui, sem <script> na janela: ela herda a CSP do sistema, que bloqueia script embutido.
+  const print = () => { popup.focus(); popup.print(); };
+  popup.onafterprint = () => popup.close();
+  if (popup.document.readyState === 'complete') print();
+  else popup.addEventListener('load', print, { once: true });
   return null;
 }

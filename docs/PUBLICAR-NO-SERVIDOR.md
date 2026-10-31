@@ -43,10 +43,24 @@ npm run start:prod     # node dist-server/index.cjs
 Mantenha o processo rodando com o gerenciador do provedor, `systemd` ou `pm2`
 (`pm2 start dist-server/index.cjs --name maispedido`).
 
+- Em produção o servidor **não sobe** sem `MAISPEDIDO_DATA_DIR` (ou `DATABASE_URL`): a pasta
+  `data/` do repositório tem contas de exemplo com senha conhecida.
+- Com SQLite, rode **um processo só** (nada de `pm2 -i max`/modo cluster). O limite de
+  tentativas de login fica na memória do processo; para vários processos, use o Postgres.
+
 ## 3. HTTPS e domínio
 
 Coloque o sistema atrás de HTTPS (Nginx + Let's Encrypt, Cloudflare ou o HTTPS
 do provedor). O cardápio digital e o login não devem funcionar em `http://`.
+
+- O servidor já manda os cabeçalhos de segurança (CSP, HSTS quando a conexão é HTTPS,
+  `nosniff`, `X-Frame-Options`). Com proxy na frente, defina `TRUST_PROXY=1` para o HSTS
+  e o limite de tentativas enxergarem o HTTPS e o IP reais.
+- Ligue a **compressão** (gzip ou brotli) no proxy: o Node não comprime as respostas. No
+  Nginx, `gzip on; gzip_types text/css application/javascript application/json image/svg+xml;`.
+  A Cloudflare já comprime sozinha.
+- Os arquivos de `/assets` ficam em cache por um ano (o nome muda a cada build); o
+  `index.html` e o `sw.js` são sempre conferidos, então a versão nova chega logo.
 
 ## 4. Depois de subir
 

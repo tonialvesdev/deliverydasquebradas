@@ -51,7 +51,7 @@ export function storefrontPage(webIndex: string): RequestHandler {
     const slug = String(req.params.slug);
     const origin = requestOrigin(req);
     const data = origin ? await previewData(slug) : null;
-    if (!data) return res.sendFile(webIndex);
+    if (!data) { res.setHeader('Cache-Control', 'no-cache'); return res.sendFile(webIndex); }
     const base = `${origin}/pedido/${encodeURIComponent(slug)}`;
     const preview: LinkPreview = data.photo
       ? { ...data, url: base, image: `${base}/imagem?v=${data.photo.version}`, card: 'summary' }

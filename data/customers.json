@@ -24893,10 +24893,10 @@
     "createdAt": "2026-04-12T02:59:59.000Z"
   },
   {
-    "id": "site-2fb19e8f-c457-44e1-8f74-d46525deea97-21970316482",
+    "id": "site-2fb19e8f-c457-44e1-8f74-d46525deea97-21900000001",
     "businessId": "2fb19e8f-c457-44e1-8f74-d46525deea97",
-    "name": "Toni",
-    "phone": "21970316482",
+    "name": "Cliente teste",
+    "phone": "21900000001",
     "totalOrders": 3,
     "totalSpent": 272.6,
     "averageTicket": 90.86666666666667,
