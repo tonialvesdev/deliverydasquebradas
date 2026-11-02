@@ -2,9 +2,9 @@ import { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, WindowChrome } from '../components/ui';
-import { CoherenceWarnings, OrdersInsightsPanel } from '../components/OrdersInsights';
-import { OrdersImport } from '../components/OrdersImport';
-import { OrderNotificationMonitor } from '../components/OrderNotificationMonitor';
+import { CoherenceWarnings, OrdersInsightsPanel } from '../components/pedidos/OrdersInsights';
+import { OrdersImport } from '../components/pedidos/OrdersImport';
+import { OrderNotificationMonitor } from '../components/pedidos/OrderNotificationMonitor';
 import type { OperationsModule } from '../components/OperationsModulePanel';
 import { PanelFallback } from '../components/PanelFallback';
 import { lazyNamed } from '../utils/lazyNamed';
@@ -33,10 +33,10 @@ import { useStorefrontPreview } from './dashboard/useStorefrontPreview';
 import { Icon } from '../components/Icon';
 
 // Cada módulo é baixado só quando aberto (PDV, mapa de entregas, CRM…): o painel abre bem mais leve.
-const WhatsAppPanel = lazyNamed(() => import('../components/WhatsAppPanel'), 'WhatsAppPanel');
-const PdvPanel = lazyNamed(() => import('../components/PdvPanel'), 'PdvPanel');
-const DeliveryAreasPanel = lazyNamed(() => import('../components/DeliveryAreasPanel'), 'DeliveryAreasPanel');
-const PrinterPanel = lazyNamed(() => import('../components/PrinterPanel'), 'PrinterPanel');
+const WhatsAppPanel = lazyNamed(() => import('../components/integracoes/WhatsAppPanel'), 'WhatsAppPanel');
+const PdvPanel = lazyNamed(() => import('../components/pdv/PdvPanel'), 'PdvPanel');
+const DeliveryAreasPanel = lazyNamed(() => import('../components/configuracoes/DeliveryAreasPanel'), 'DeliveryAreasPanel');
+const PrinterPanel = lazyNamed(() => import('../components/configuracoes/PrinterPanel'), 'PrinterPanel');
 const OperationsModulePanel = lazyNamed(() => import('../components/OperationsModulePanel'), 'OperationsModulePanel');
 const AccountSettings = lazyNamed(() => import('./dashboard/AccountSettings'), 'AccountSettings');
 const AgentChat = lazyNamed(() => import('./dashboard/AgentChat'), 'AgentChat');

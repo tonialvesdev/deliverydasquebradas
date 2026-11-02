@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Icon } from './Icon';
-import { canPrintDirectly, printHtml, printerSettingsKey } from '../utils/thermalPrint';
-import { saveStoredValue } from './pdv/storage';
+import { Icon } from '../Icon';
+import { canPrintDirectly, printHtml, printerSettingsKey } from '../../utils/thermalPrint';
+import { saveStoredValue } from '../pdv/storage';
 
 type PrinterSettings = {
   model: string;

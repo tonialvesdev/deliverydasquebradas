@@ -1,4 +1,4 @@
-import type { CoherenceIssue, OrdersInsights } from '../types';
+import type { CoherenceIssue, OrdersInsights } from '../../types';
 
 const numero = (valor: number) => new Intl.NumberFormat('pt-BR').format(valor);
 const moeda = (valor: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(valor);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MetaIntegrationPanel } from '../../components/MetaIntegrationPanel';
+import { MetaIntegrationPanel } from '../../components/integracoes/MetaIntegrationPanel';
 import { squareImage } from '../../utils/image';
 import { ProfileAvatar } from './Avatars';
 import { BackupSettings } from './BackupSettings';

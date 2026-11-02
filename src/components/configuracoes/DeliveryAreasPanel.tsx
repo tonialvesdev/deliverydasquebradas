@@ -3,10 +3,10 @@ import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, TileLaye
 import { divIcon } from 'leaflet';
 import type { LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { api } from '../services/api/client';
-import type { DeliveryZone, StoreAddress } from '../types';
-import { Icon } from './Icon';
-import { saveStoredValue } from './pdv/storage';
+import { api } from '../../services/api/client';
+import type { DeliveryZone, StoreAddress } from '../../types';
+import { Icon } from '../Icon';
+import { saveStoredValue } from '../pdv/storage';
 
 type CepResponse = {
   cep: string;

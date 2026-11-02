@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { OrderImportResult } from '../types';
+import type { OrderImportResult } from '../../types';
 
 export function OrdersImport({ onImport }: { onImport: (csv: string) => Promise<OrderImportResult> }) {
   const inputRef = useRef<HTMLInputElement>(null);

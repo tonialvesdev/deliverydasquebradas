@@ -59,8 +59,8 @@ export interface AccessSummary {
   periodEnd: string;
   agents: AgentAccess[];
   /** Papel na equipe e o que pode fazer (ver src/config/equipe.ts). */
-  teamRole: import('./../config/equipe').TeamRole;
-  permissions: import('./../config/equipe').Permission[];
+  teamRole: import('../config/equipe').TeamRole;
+  permissions: import('../config/equipe').Permission[];
 }
 export interface Business { id: string; userId: string; name: string; segment: string; city: string; state: string; description: string; averageTicket: number; monthlyRevenue: number; monthlyOrders: number; monthlyAdsInvestment: number; mainSalesChannel: string; secondarySalesChannels: string[]; instagram: string; whatsapp: string; website: string; goal: string; createdAt: string; updatedAt: string; }
 export interface Product { id: string; businessId: string; name: string; category: string; price: number; cost: number; active: boolean; salesVolume: number; createdAt: string; }

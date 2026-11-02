@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { api } from '../services/api/client';
-import type { WhatsAppMessage, WhatsAppStatus } from '../types';
+import { api } from '../../services/api/client';
+import type { WhatsAppMessage, WhatsAppStatus } from '../../types';
 
 const time = (value: string) => new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 type SignupConfig = { ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] };

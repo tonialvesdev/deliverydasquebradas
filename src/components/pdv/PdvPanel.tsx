@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import type { StorefrontOrder } from '../types';
-import { notifyOrderReceived } from './OrderNotificationMonitor';
-import { moveOrderCard } from './pdv/moveAnimation';
-import { draftFromOrder, emptyDraft, money, nextStageOf } from './pdv/orders';
-import { PdvBoard } from './pdv/PdvBoard';
-import { PdvOrderBuilder } from './pdv/PdvOrderBuilder';
-import { PdvOrderDetail } from './pdv/PdvOrderDetail';
-import { draftKey, removeStoredValue, storedValue } from './pdv/storage';
-import type { OrderStage, PdvDraft, PdvOrder, PdvView } from './pdv/types';
-import { usePdvCatalog } from './pdv/usePdvCatalog';
-import { usePdvOrders } from './pdv/usePdvOrders';
-import { usePdvSettings } from './pdv/usePdvSettings';
-import { api } from '../services/api/client';
+import type { StorefrontOrder } from '../../types';
+import { notifyOrderReceived } from '../pedidos/OrderNotificationMonitor';
+import { moveOrderCard } from './moveAnimation';
+import { draftFromOrder, emptyDraft, money, nextStageOf } from './orders';
+import { PdvBoard } from './PdvBoard';
+import { PdvOrderBuilder } from './PdvOrderBuilder';
+import { PdvOrderDetail } from './PdvOrderDetail';
+import { draftKey, removeStoredValue, storedValue } from './storage';
+import type { OrderStage, PdvDraft, PdvOrder, PdvView } from './types';
+import { usePdvCatalog } from './usePdvCatalog';
+import { usePdvOrders } from './usePdvOrders';
+import { usePdvSettings } from './usePdvSettings';
+import { api } from '../../services/api/client';
 
 /** O que o formulário de pedido recebe ao abrir: de onde partir e, se for edição, qual pedido. */
 type BuilderStart = { initial: PdvDraft; editingOrder?: PdvOrder };

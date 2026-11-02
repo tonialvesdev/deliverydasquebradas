@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLiveFeed } from '../services/liveFeed';
-import { useDraggablePosition } from '../hooks/useDraggablePosition';
-import type { StorefrontOrder, WhatsAppMessage } from '../types';
-import { Icon } from './Icon';
+import { useLiveFeed } from '../../services/liveFeed';
+import { useDraggablePosition } from '../../hooks/useDraggablePosition';
+import type { StorefrontOrder, WhatsAppMessage } from '../../types';
+import { Icon } from '../Icon';
 
 export const ORDER_RECEIVED_EVENT = 'maispedido:order-received';
 

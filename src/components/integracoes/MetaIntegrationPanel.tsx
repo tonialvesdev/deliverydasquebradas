@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { MetaIntegrationStatus } from '../types';
-import { api } from '../services/api/client';
-import { Icon } from './Icon';
+import type { MetaIntegrationStatus } from '../../types';
+import { api } from '../../services/api/client';
+import { Icon } from '../Icon';
 
 const emptyStatus: MetaIntegrationStatus = {
   configured: false,
