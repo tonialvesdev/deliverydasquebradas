@@ -1,0 +1,6 @@
+# Commits só de formatação: o git blame os ignora com
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (o GitHub já usa este arquivo sozinho).
+
+# Prettier: projeto todo formatado
+bb7b0bf045eacfa9459fa51ea23607d2fd48039c
