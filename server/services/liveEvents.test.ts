@@ -17,7 +17,9 @@ describe('avisos em tempo real', () => {
 
   it('para de entregar depois de cancelar e não acumula ouvintes', () => {
     let chamadas = 0;
-    const cancelar = subscribeLiveEvents('loja-c', () => { chamadas += 1; });
+    const cancelar = subscribeLiveEvents('loja-c', () => {
+      chamadas += 1;
+    });
     expect(liveListenerCount('loja-c')).toBe(1);
 
     cancelar();
@@ -28,7 +30,9 @@ describe('avisos em tempo real', () => {
   });
 
   it('um ouvinte com defeito não impede a gravação nem os outros avisos', () => {
-    const cancelar = subscribeLiveEvents('loja-d', () => { throw new Error('defeito'); });
+    const cancelar = subscribeLiveEvents('loja-d', () => {
+      throw new Error('defeito');
+    });
     expect(() => publishLiveEvent('loja-d', 'orders')).not.toThrow();
     cancelar();
   });

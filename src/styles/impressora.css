@@ -1,84 +1,437 @@
 /* Impressora térmica e prévia do cupom. */
-.printer-panel{animation:account-page-in .28s var(--ease-spring) both}
-.printer-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
-.printer-header>div>span{display:block;margin-top:8px;color:#6f7b94;font-size:13px}
-.thermal-only-badge{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #cfd8ea;border-radius:999px;background:#effaf5;color:#287358;font-size:13px;font-weight:800}
-.thermal-only-badge i{width:8px;height:8px;border-radius:50%;background:#20b486;box-shadow:0 0 0 4px rgba(32,180,134,.13)}
-.printer-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:20px;align-items:start}
-.printer-settings,.receipt-preview{border:1px solid #dce3ee;border-radius:var(--radius-lg);background:#fff;box-shadow:0 16px 38px rgba(46,61,95,.07);overflow:hidden}
-.printer-settings{display:grid;gap:18px;padding:22px}
-.printer-intro{display:flex;align-items:center;gap:12px;padding-bottom:17px;border-bottom:1px solid var(--line-soft)}
-.printer-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--radius);background:#f0eaff;color:#704bb6;font-size:17px}
-.printer-intro>div{display:grid;gap:3px}
-.printer-intro strong{font-size:13px}
-.printer-intro small{color:#838ca2;font-size:12px}
-.printer-settings>label,.printer-advanced-body>label,.printer-pair>label,.printer-formatting>label{display:grid;gap:7px;color:#44516a;font-size:13px;font-weight:800}
-.printer-settings label>small{color:var(--subtle);font-size:12px;font-weight:500;line-height:1.4}
-.printer-settings select{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius);background:#fbfcfe;color:#34415c;font:inherit;font-size:14px;outline:0}
-.printer-settings select:focus{border-color:#8baafa;box-shadow:0 0 0 3px rgba(50,115,255,.1);background:#fff}
-.printer-advanced{border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden}
-.printer-advanced summary{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;color:#34415c;font-size:14px;font-weight:850;cursor:pointer;list-style:none}
-.printer-advanced summary::-webkit-details-marker{display:none}
-.printer-advanced summary i{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
-.printer-advanced[open] summary i{transform:rotate(225deg)}
-.printer-advanced-body{display:grid;border-top:1px solid var(--line-soft)}
-.printer-advanced fieldset{margin:0;padding:15px 16px;border:0;border-bottom:1px solid #e7ebf2}
-.printer-advanced legend{padding:0;color:#34415c;font-size:13px;font-weight:850}
-.printer-advanced fieldset>p{margin:4px 0 12px;color:#8a93a8;font-size:12px}
-.printer-radios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.printer-radios label{display:flex;align-items:center;gap:7px;color:var(--text-soft);font-size:12px;font-weight:700;cursor:pointer}
-.printer-radios input,.printer-check input{accent-color:var(--blue)}
-.printer-check{display:flex!important;grid-template-columns:auto 1fr!important;align-items:flex-start;gap:9px!important;margin:0;padding:13px 16px;border-bottom:1px solid #e7ebf2;cursor:pointer}
-.printer-check input{margin:2px 0 0}
-.printer-check>span{display:grid;gap:3px}
-.printer-check strong{font-size:13px}
-.printer-pair,.printer-formatting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px;border-bottom:1px solid #e7ebf2}
-.printer-stepper{display:grid;grid-template-columns:36px 1fr 36px;height:42px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.printer-stepper button{border:0;background:var(--surface-soft);color:#6b778f;font-size:15px;cursor:pointer}
-.printer-stepper output{display:grid;place-items:center;color:var(--text);font-size:14px;font-weight:700}
-.printer-formatting{padding:14px;border:1px solid var(--line-soft);border-radius:var(--radius);background:#ffffff}
-.printer-formatting>.printer-check{grid-column:1/-1;padding:2px 0 0;border:0}
-.printer-actions{display:flex;justify-content:flex-end;gap:9px}
-.printer-actions button{min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:#4b5670;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.printer-actions .printer-save{border-color:var(--blue);background:var(--blue);color:#fff}
-.printer-actions .printer-save:hover{background:var(--blue-hover)}
-.printer-test:hover{border-color:#a9bdf0;color:var(--blue-hover);background:#fbfcff}
-.printer-feedback{margin:-9px 2px 0;color:#7c879b;font-size:12px;text-align:right}
-.printer-feedback.is-saved{color:#16805e}
-.receipt-preview{position:sticky;top:20px}
-.receipt-preview>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line-soft);background:#fbfcfe}
-.receipt-preview>header>div{display:grid;gap:3px}
-.receipt-preview>header strong{font-size:15px}
-.receipt-preview>header span,.receipt-preview>header small{color:#8a93a8;font-size:12px}
-.receipt-stage{display:grid;place-items:start center;min-height:680px;padding:28px 20px 48px}
-.thermal-receipt::after{position:absolute;right:0;bottom:-7px;left:0;height:8px;background:linear-gradient(135deg,transparent 5px,#fff9df 0) 0 0/10px 10px repeat-x;content:""}
-.thermal-receipt.chars-42,.thermal-receipt.chars-48{width:300px}
-.thermal-receipt.is-bold{font-weight:600}
-.receipt-center{text-align:center}
-.receipt-rule{overflow:hidden;white-space:nowrap;letter-spacing:-.04em}
-.receipt-title{font-size:15px;font-weight:800}
-.thermal-receipt.is-double .receipt-title{font-size:19px}
-.thermal-receipt.is-tall{line-height:1.45}
-.receipt-section{margin:8px 0}
-.receipt-section h3{margin:0 0 5px;font-size:14px}
-.receipt-row{display:flex;justify-content:space-between;gap:7px}
-.receipt-row span:last-child{text-align:right;white-space:nowrap}
-.receipt-note{margin:8px 0;text-align:center;font-weight:800}
-.receipt-total{font-weight:900}
-@media (max-width:1040px){
-  .printer-workspace{grid-template-columns:1fr}
-  .receipt-preview{position:static}
-  .receipt-stage{min-height:600px}
+.printer-panel {
+  animation: account-page-in 0.28s var(--ease-spring) both;
 }
-@media (max-width:680px){
-  .printer-header{align-items:flex-start;flex-direction:column}
-  .printer-settings{padding:15px}
-  .printer-pair,.printer-formatting{grid-template-columns:1fr}
-  .printer-radios{grid-template-columns:1fr}
-  .printer-actions{flex-direction:column}
-  .printer-actions button{width:100%}
-  .thermal-receipt.chars-42,.thermal-receipt.chars-48{width:min(300px,100%)}
+.printer-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
 }
-.thermal-receipt{position:relative;width:236px;min-height:520px;padding:18px 13px 30px;background:#fff9df;color:#161616;font:9px/1.16 "Courier New",Courier,monospace;filter:drop-shadow(0 14px 16px rgba(40,45,58,.16));font-size:12px;line-height:1.2}
-.receipt-stage{background:var(--surface-muted)}
-.printer-driver-note{margin:0 0 6px;padding:9px 11px;border-radius:var(--radius-sm);background:var(--surface-muted);color:#5d6880;font-size:12px;line-height:1.5}
+.printer-header > div > span {
+  display: block;
+  margin-top: 8px;
+  color: #6f7b94;
+  font-size: 13px;
+}
+.thermal-only-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid #cfd8ea;
+  border-radius: 999px;
+  background: #effaf5;
+  color: #287358;
+  font-size: 13px;
+  font-weight: 800;
+}
+.thermal-only-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #20b486;
+  box-shadow: 0 0 0 4px rgba(32, 180, 134, 0.13);
+}
+.printer-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
+  gap: 20px;
+  align-items: start;
+}
+.printer-settings,
+.receipt-preview {
+  border: 1px solid #dce3ee;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 16px 38px rgba(46, 61, 95, 0.07);
+  overflow: hidden;
+}
+.printer-settings {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+}
+.printer-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.printer-symbol {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius);
+  background: #f0eaff;
+  color: #704bb6;
+  font-size: 17px;
+}
+.printer-intro > div {
+  display: grid;
+  gap: 3px;
+}
+.printer-intro strong {
+  font-size: 13px;
+}
+.printer-intro small {
+  color: #838ca2;
+  font-size: 12px;
+}
+.printer-settings > label,
+.printer-advanced-body > label,
+.printer-pair > label,
+.printer-formatting > label {
+  display: grid;
+  gap: 7px;
+  color: #44516a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.printer-settings label > small {
+  color: var(--subtle);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.printer-settings select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fbfcfe;
+  color: #34415c;
+  font: inherit;
+  font-size: 14px;
+  outline: 0;
+}
+.printer-settings select:focus {
+  border-color: #8baafa;
+  box-shadow: 0 0 0 3px rgba(50, 115, 255, 0.1);
+  background: #fff;
+}
+.printer-advanced {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.printer-advanced summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 16px;
+  color: #34415c;
+  font-size: 14px;
+  font-weight: 850;
+  cursor: pointer;
+  list-style: none;
+}
+.printer-advanced summary::-webkit-details-marker {
+  display: none;
+}
+.printer-advanced summary i {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.printer-advanced[open] summary i {
+  transform: rotate(225deg);
+}
+.printer-advanced-body {
+  display: grid;
+  border-top: 1px solid var(--line-soft);
+}
+.printer-advanced fieldset {
+  margin: 0;
+  padding: 15px 16px;
+  border: 0;
+  border-bottom: 1px solid #e7ebf2;
+}
+.printer-advanced legend {
+  padding: 0;
+  color: #34415c;
+  font-size: 13px;
+  font-weight: 850;
+}
+.printer-advanced fieldset > p {
+  margin: 4px 0 12px;
+  color: #8a93a8;
+  font-size: 12px;
+}
+.printer-radios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.printer-radios label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.printer-radios input,
+.printer-check input {
+  accent-color: var(--blue);
+}
+.printer-check {
+  display: flex !important;
+  grid-template-columns: auto 1fr !important;
+  align-items: flex-start;
+  gap: 9px !important;
+  margin: 0;
+  padding: 13px 16px;
+  border-bottom: 1px solid #e7ebf2;
+  cursor: pointer;
+}
+.printer-check input {
+  margin: 2px 0 0;
+}
+.printer-check > span {
+  display: grid;
+  gap: 3px;
+}
+.printer-check strong {
+  font-size: 13px;
+}
+.printer-pair,
+.printer-formatting {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e7ebf2;
+}
+.printer-stepper {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.printer-stepper button {
+  border: 0;
+  background: var(--surface-soft);
+  color: #6b778f;
+  font-size: 15px;
+  cursor: pointer;
+}
+.printer-stepper output {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.printer-formatting {
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+.printer-formatting > .printer-check {
+  grid-column: 1/-1;
+  padding: 2px 0 0;
+  border: 0;
+}
+.printer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.printer-actions button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: #4b5670;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.printer-actions .printer-save {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+.printer-actions .printer-save:hover {
+  background: var(--blue-hover);
+}
+.printer-test:hover {
+  border-color: #a9bdf0;
+  color: var(--blue-hover);
+  background: #fbfcff;
+}
+.printer-feedback {
+  margin: -9px 2px 0;
+  color: #7c879b;
+  font-size: 12px;
+  text-align: right;
+}
+.printer-feedback.is-saved {
+  color: #16805e;
+}
+.receipt-preview {
+  position: sticky;
+  top: 20px;
+}
+.receipt-preview > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  background: #fbfcfe;
+}
+.receipt-preview > header > div {
+  display: grid;
+  gap: 3px;
+}
+.receipt-preview > header strong {
+  font-size: 15px;
+}
+.receipt-preview > header span,
+.receipt-preview > header small {
+  color: #8a93a8;
+  font-size: 12px;
+}
+.receipt-stage {
+  display: grid;
+  place-items: start center;
+  min-height: 680px;
+  padding: 28px 20px 48px;
+}
+.thermal-receipt::after {
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  height: 8px;
+  background: linear-gradient(135deg, transparent 5px, #fff9df 0) 0 0/10px 10px repeat-x;
+  content: '';
+}
+.thermal-receipt.chars-42,
+.thermal-receipt.chars-48 {
+  width: 300px;
+}
+.thermal-receipt.is-bold {
+  font-weight: 600;
+}
+.receipt-center {
+  text-align: center;
+}
+.receipt-rule {
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+.receipt-title {
+  font-size: 15px;
+  font-weight: 800;
+}
+.thermal-receipt.is-double .receipt-title {
+  font-size: 19px;
+}
+.thermal-receipt.is-tall {
+  line-height: 1.45;
+}
+.receipt-section {
+  margin: 8px 0;
+}
+.receipt-section h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+}
+.receipt-row span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.receipt-note {
+  margin: 8px 0;
+  text-align: center;
+  font-weight: 800;
+}
+.receipt-total {
+  font-weight: 900;
+}
+@media (max-width: 1040px) {
+  .printer-workspace {
+    grid-template-columns: 1fr;
+  }
+  .receipt-preview {
+    position: static;
+  }
+  .receipt-stage {
+    min-height: 600px;
+  }
+}
+@media (max-width: 680px) {
+  .printer-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .printer-settings {
+    padding: 15px;
+  }
+  .printer-pair,
+  .printer-formatting {
+    grid-template-columns: 1fr;
+  }
+  .printer-radios {
+    grid-template-columns: 1fr;
+  }
+  .printer-actions {
+    flex-direction: column;
+  }
+  .printer-actions button {
+    width: 100%;
+  }
+  .thermal-receipt.chars-42,
+  .thermal-receipt.chars-48 {
+    width: min(300px, 100%);
+  }
+}
+.thermal-receipt {
+  position: relative;
+  width: 236px;
+  min-height: 520px;
+  padding: 18px 13px 30px;
+  background: #fff9df;
+  color: #161616;
+  font:
+    9px/1.16 'Courier New',
+    Courier,
+    monospace;
+  filter: drop-shadow(0 14px 16px rgba(40, 45, 58, 0.16));
+  font-size: 12px;
+  line-height: 1.2;
+}
+.receipt-stage {
+  background: var(--surface-muted);
+}
+.printer-driver-note {
+  margin: 0 0 6px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: #5d6880;
+  font-size: 12px;
+  line-height: 1.5;
+}

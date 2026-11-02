@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { demoEnabled, demoLoginBlocked } from './demoAccount';
 
 const original = { ...process.env };
-afterEach(() => { process.env = { ...original }; });
+afterEach(() => {
+  process.env = { ...original };
+});
 
 describe('conta de demonstração', () => {
   it('fica ligada em desenvolvimento e no app desktop', () => {

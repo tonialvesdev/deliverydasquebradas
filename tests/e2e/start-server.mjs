@@ -11,7 +11,9 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const porta = process.env.E2E_PORT || '3607';
 
 if (!existsSync(path.join(raiz, 'dist-server', 'index.cjs')) || !existsSync(path.join(raiz, 'dist', 'index.html'))) {
-  console.error('Faltam os builds: rode "npm run build" e "npm run build:server" (o script "npm run test:e2e" já faz isso).');
+  console.error(
+    'Faltam os builds: rode "npm run build" e "npm run build:server" (o script "npm run test:e2e" já faz isso).'
+  );
   process.exit(1);
 }
 
@@ -32,21 +34,35 @@ const servidor = spawn(process.execPath, ['dist-server/index.cjs'], {
     MAISPEDIDO_WEB_DIR: path.join(raiz, 'dist'),
     // Arquivos que não existem: o teste não pode herdar chaves nem o segredo de sessão da máquina.
     MAISPEDIDO_ENV_FILE: path.join(pasta, 'nao-existe.env'),
-    MAISPEDIDO_SESSION_SECRET_FILE: path.join(pasta, 'segredo-de-sessao'),
-  },
+    MAISPEDIDO_SESSION_SECRET_FILE: path.join(pasta, 'segredo-de-sessao')
+  }
 });
 
 let encerrando = false;
 function encerrar(codigo = 0) {
   if (encerrando) return;
   encerrando = true;
-  try { servidor.kill(); } catch { /* já encerrou */ }
+  try {
+    servidor.kill();
+  } catch {
+    /* já encerrou */
+  }
   setTimeout(() => {
-    try { rmSync(pasta, { recursive: true, force: true }); } catch { /* o Windows pode segurar o arquivo por um instante */ }
+    try {
+      rmSync(pasta, { recursive: true, force: true });
+    } catch {
+      /* o Windows pode segurar o arquivo por um instante */
+    }
     process.exit(codigo);
   }, 300);
 }
 
 servidor.on('exit', (codigo) => encerrar(codigo ?? 0));
 for (const sinal of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(sinal, () => encerrar(0));
-process.on('exit', () => { try { servidor.kill(); } catch { /* já encerrou */ } });
+process.on('exit', () => {
+  try {
+    servidor.kill();
+  } catch {
+    /* já encerrou */
+  }
+});

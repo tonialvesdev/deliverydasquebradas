@@ -1,4 +1,15 @@
-const { app, BaseWindow, BrowserWindow, Menu, Notification, Tray, WebContentsView, dialog, ipcMain, shell } = require('electron');
+const {
+  app,
+  BaseWindow,
+  BrowserWindow,
+  Menu,
+  Notification,
+  Tray,
+  WebContentsView,
+  dialog,
+  ipcMain,
+  shell
+} = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -26,14 +37,19 @@ let trayHintShown = false;
 const iconPath = () => path.join(app.getAppPath(), 'launcher', 'maispedido.ico');
 
 function readJson(file, fallback) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
 }
 
 /** Padrões gravados no build (scripts/build-desktop.mjs): endereço da nuvem, das atualizações e chave dos erros. */
 const buildConfig = readJson(path.join(__dirname, 'config.json'), {});
 const connectionFile = () => path.join(app.getPath('userData'), 'conexao.json');
 
-const PRIVATE_HOST = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
+const PRIVATE_HOST =
+  /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
 
 /**
  * Endereço do servidor, só a origem (https://host[:porta]). HTTP só na rede da loja
@@ -43,7 +59,9 @@ function serverOrigin(value) {
   try {
     const url = new URL(String(value || '').trim());
     if (url.protocol === 'https:' || (url.protocol === 'http:' && PRIVATE_HOST.test(url.hostname))) return url.origin;
-  } catch { /* endereço inválido */ }
+  } catch {
+    /* endereço inválido */
+  }
   return '';
 }
 
@@ -53,14 +71,20 @@ const defaultCloudUrl = () => serverOrigin(process.env.MAISPEDIDO_CLOUD_URL || b
 function loadConnection() {
   const saved = readJson(connectionFile(), null);
   // lan: o servidor local aceita os celulares e tablets do Wi-Fi da loja. Desligado, só este computador acessa.
-  if (saved?.mode === 'local') return { mode: 'local', cloudUrl: serverOrigin(saved.cloudUrl) || defaultCloudUrl(), lan: saved.lan === true };
-  if (saved?.mode === 'cloud' && serverOrigin(saved.cloudUrl)) return { mode: 'cloud', cloudUrl: serverOrigin(saved.cloudUrl) };
+  if (saved?.mode === 'local')
+    return { mode: 'local', cloudUrl: serverOrigin(saved.cloudUrl) || defaultCloudUrl(), lan: saved.lan === true };
+  if (saved?.mode === 'cloud' && serverOrigin(saved.cloudUrl))
+    return { mode: 'cloud', cloudUrl: serverOrigin(saved.cloudUrl) };
   const cloudUrl = defaultCloudUrl();
   return cloudUrl ? { mode: 'cloud', cloudUrl } : { mode: 'local', cloudUrl: '', lan: false };
 }
 
 const sameOrigin = (url, origin) => {
-  try { return new URL(url).origin === origin; } catch { return false; }
+  try {
+    return new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
 };
 
 /** Erro do próprio app desktop (fora da tela): vai para o servidor central, se configurado. */
@@ -71,7 +95,13 @@ function reportMainError(error) {
   void fetch(base + '/api/errors/ingest', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-error-report-key': buildConfig.errorReportKey },
-    body: JSON.stringify({ source: 'desktop', message: value.message || value.name, stack: value.stack, release: app.getVersion(), origin: ('desktop ' + (process.env.COMPUTERNAME || '')).trim() }),
+    body: JSON.stringify({
+      source: 'desktop',
+      message: value.message || value.name,
+      stack: value.stack,
+      release: app.getVersion(),
+      origin: ('desktop ' + (process.env.COMPUTERNAME || '')).trim()
+    }),
     signal: AbortSignal.timeout(8000)
   }).catch(() => undefined);
 }
@@ -79,13 +109,24 @@ function reportMainError(error) {
 function buildTrayMenu() {
   if (!tray) return;
   const connection = loadConnection();
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Abrir MaisPedido AI', click: showWindow },
-    { label: connection.mode === 'cloud' ? 'Conexão: na nuvem…' : 'Conexão: só este computador…', click: openConnectionWindow },
-    ...(updateReady ? [{ label: 'Reiniciar e atualizar (versão ' + updateReady + ')', click: installUpdate }] : []),
-    { type: 'separator' },
-    { label: 'Sair', click: () => { quitting = true; app.quit(); } }
-  ]));
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Abrir MaisPedido AI', click: showWindow },
+      {
+        label: connection.mode === 'cloud' ? 'Conexão: na nuvem…' : 'Conexão: só este computador…',
+        click: openConnectionWindow
+      },
+      ...(updateReady ? [{ label: 'Reiniciar e atualizar (versão ' + updateReady + ')', click: installUpdate }] : []),
+      { type: 'separator' },
+      {
+        label: 'Sair',
+        click: () => {
+          quitting = true;
+          app.quit();
+        }
+      }
+    ])
+  );
 }
 
 function installUpdate() {
@@ -101,9 +142,19 @@ function installUpdate() {
  */
 function setupAutoUpdate() {
   const connection = loadConnection();
-  const feed = String(process.env.MAISPEDIDO_UPDATE_URL || buildConfig.updateUrl || (connection.cloudUrl ? connection.cloudUrl + '/downloads/desktop' : '')).trim().replace(/\/$/, '');
+  const feed = String(
+    process.env.MAISPEDIDO_UPDATE_URL ||
+      buildConfig.updateUrl ||
+      (connection.cloudUrl ? connection.cloudUrl + '/downloads/desktop' : '')
+  )
+    .trim()
+    .replace(/\/$/, '');
   if (!app.isPackaged || !feed || process.env.PORTABLE_EXECUTABLE_DIR) return;
-  try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
+  try {
+    ({ autoUpdater } = require('electron-updater'));
+  } catch {
+    return;
+  }
   autoUpdater.setFeedURL({ provider: 'generic', url: feed });
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
@@ -112,9 +163,19 @@ function setupAutoUpdate() {
   autoUpdater.on('update-downloaded', (info) => {
     updateReady = info?.version || 'nova';
     buildTrayMenu();
-    if (tray) tray.displayBalloon({ title: 'Atualização pronta', content: 'A versão ' + updateReady + ' será instalada quando o MaisPedido AI for fechado. Para instalar agora, use o ícone perto do relógio.', iconType: 'info' });
+    if (tray)
+      tray.displayBalloon({
+        title: 'Atualização pronta',
+        content:
+          'A versão ' +
+          updateReady +
+          ' será instalada quando o MaisPedido AI for fechado. Para instalar agora, use o ícone perto do relógio.',
+        iconType: 'info'
+      });
   });
-  const check = () => { autoUpdater.checkForUpdates().catch(() => undefined); };
+  const check = () => {
+    autoUpdater.checkForUpdates().catch(() => undefined);
+  };
   setTimeout(check, 30_000).unref?.();
   setInterval(check, 6 * 60 * 60 * 1000).unref?.();
 }
@@ -131,22 +192,41 @@ async function checkServer(origin) {
 }
 
 function openConnectionWindow() {
-  if (connectionWindow && !connectionWindow.isDestroyed()) { connectionWindow.focus(); return; }
+  if (connectionWindow && !connectionWindow.isDestroyed()) {
+    connectionWindow.focus();
+    return;
+  }
   connectionWindow = new BrowserWindow({
-    title: 'Conexão do MaisPedido AI', width: 560, height: 600, resizable: false, minimizable: false, maximizable: false,
-    icon: iconPath(), autoHideMenuBar: true, backgroundColor: '#f4f7ff',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'conexao-preload.cjs'), devTools: !app.isPackaged }
+    title: 'Conexão do MaisPedido AI',
+    width: 560,
+    height: 600,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    icon: iconPath(),
+    autoHideMenuBar: true,
+    backgroundColor: '#f4f7ff',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: path.join(__dirname, 'conexao-preload.cjs'),
+      devTools: !app.isPackaged
+    }
   });
   connectionWindow.setMenu(null);
   connectionWindow.webContents.on('will-navigate', (event) => event.preventDefault());
   connectionWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  connectionWindow.on('closed', () => { connectionWindow = null; });
+  connectionWindow.on('closed', () => {
+    connectionWindow = null;
+  });
   void connectionWindow.loadFile(path.join(__dirname, 'conexao.html'));
 }
 
-const fromConnectionWindow = (event) => Boolean(connectionWindow) && !connectionWindow.isDestroyed() && event.sender.id === connectionWindow.webContents.id;
+const fromConnectionWindow = (event) =>
+  Boolean(connectionWindow) && !connectionWindow.isDestroyed() && event.sender.id === connectionWindow.webContents.id;
 
-ipcMain.handle('conexao:ler', (event) => fromConnectionWindow(event) ? loadConnection() : null);
+ipcMain.handle('conexao:ler', (event) => (fromConnectionWindow(event) ? loadConnection() : null));
 ipcMain.handle('conexao:salvar', async (event, escolha) => {
   if (!fromConnectionWindow(event)) return { ok: false, message: 'Pedido inválido.' };
   const mode = escolha?.mode === 'cloud' ? 'cloud' : 'local';
@@ -158,9 +238,19 @@ ipcMain.handle('conexao:salvar', async (event, escolha) => {
   }
   try {
     fs.mkdirSync(path.dirname(connectionFile()), { recursive: true });
-    fs.writeFileSync(connectionFile(), JSON.stringify({ mode, cloudUrl: cloudUrl || loadConnection().cloudUrl, lan: mode === 'local' && escolha?.lan === true }, null, 2));
+    fs.writeFileSync(
+      connectionFile(),
+      JSON.stringify(
+        { mode, cloudUrl: cloudUrl || loadConnection().cloudUrl, lan: mode === 'local' && escolha?.lan === true },
+        null,
+        2
+      )
+    );
   } catch (error) {
-    return { ok: false, message: 'Não foi possível salvar: ' + (error instanceof Error ? error.message : String(error)) };
+    return {
+      ok: false,
+      message: 'Não foi possível salvar: ' + (error instanceof Error ? error.message : String(error))
+    };
   }
   quitting = true;
   app.relaunch();
@@ -250,8 +340,17 @@ async function createWindow() {
   });
 
   const secure = { contextIsolation: true, nodeIntegration: false, sandbox: true };
-  titleView = new WebContentsView({ webPreferences: { ...secure, preload: path.join(__dirname, 'titlebar-preload.cjs'), devTools: !app.isPackaged } });
-  appView = new WebContentsView({ webPreferences: { ...secure, backgroundThrottling: false, preload: path.join(__dirname, 'app-preload.cjs'), devTools: !app.isPackaged } });
+  titleView = new WebContentsView({
+    webPreferences: { ...secure, preload: path.join(__dirname, 'titlebar-preload.cjs'), devTools: !app.isPackaged }
+  });
+  appView = new WebContentsView({
+    webPreferences: {
+      ...secure,
+      backgroundThrottling: false,
+      preload: path.join(__dirname, 'app-preload.cjs'),
+      devTools: !app.isPackaged
+    }
+  });
   mainWindow.contentView.addChildView(titleView);
   mainWindow.contentView.addChildView(appView);
 
@@ -267,21 +366,30 @@ async function createWindow() {
   // Estado da janela para a barra: botão verde (maximizar/restaurar) e aparência sem foco.
   const sendState = () => {
     if (!mainWindow || mainWindow.isDestroyed() || titleView.webContents.isDestroyed()) return;
-    titleView.webContents.send('janela:estado', { maximizada: mainWindow.isMaximized(), focada: mainWindow.isFocused() });
+    titleView.webContents.send('janela:estado', {
+      maximizada: mainWindow.isMaximized(),
+      focada: mainWindow.isFocused()
+    });
   };
   ['maximize', 'unmaximize', 'focus', 'blur', 'restore'].forEach((event) => mainWindow.on(event, sendState));
   titleView.webContents.on('did-finish-load', sendState);
 
   // Comandos aceitos só da barra de título; o tema, só do sistema.
   const fromTitle = (event) => Boolean(titleView) && event.sender.id === titleView.webContents.id;
-  ipcMain.on('janela:minimizar', (event) => { if (fromTitle(event)) mainWindow.minimize(); });
+  ipcMain.on('janela:minimizar', (event) => {
+    if (fromTitle(event)) mainWindow.minimize();
+  });
   ipcMain.on('janela:alternar-maximizar', (event) => {
     if (!fromTitle(event)) return;
-    if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize();
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    else mainWindow.maximize();
   });
-  ipcMain.on('janela:fechar', (event) => { if (fromTitle(event)) mainWindow.close(); });
+  ipcMain.on('janela:fechar', (event) => {
+    if (fromTitle(event)) mainWindow.close();
+  });
   ipcMain.on('janela:tema', (event, tema) => {
-    if (!appView || !titleView || event.sender.id !== appView.webContents.id || titleView.webContents.isDestroyed()) return;
+    if (!appView || !titleView || event.sender.id !== appView.webContents.id || titleView.webContents.isDestroyed())
+      return;
     titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
     // O fundo da própria janela acompanha o tema (é ele que aparece ao redimensionar ou em qualquer fresta).
     const fundo = tema === 'dark' ? '#0e1424' : '#f4f7ff';
@@ -299,27 +407,46 @@ async function createWindow() {
 
   // Impressão direta (sem a janela de impressão): a comanda vai numa janela invisível, sem scripts.
   ipcMain.handle('impressao:imprimir', async (event, pedido) => {
-    if (!fromApp(event) || !pedido || typeof pedido.html !== 'string' || pedido.html.length > 2_000_000) return { ok: false, message: 'Pedido de impressão inválido.' };
+    if (!fromApp(event) || !pedido || typeof pedido.html !== 'string' || pedido.html.length > 2_000_000)
+      return { ok: false, message: 'Pedido de impressão inválido.' };
     const deviceName = typeof pedido.deviceName === 'string' && pedido.deviceName ? pedido.deviceName : undefined;
-    const janela = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
+    const janela = new BrowserWindow({
+      show: false,
+      webPreferences: { sandbox: true, contextIsolation: true, javascript: false }
+    });
     try {
       await janela.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(pedido.html)}`);
       return await new Promise((resolve) => {
-        janela.webContents.print({ silent: true, printBackground: true, deviceName, margins: { marginType: 'none' } }, (ok, motivo) => {
-          resolve(ok ? { ok: true } : { ok: false, message: motivo ? `A impressora não imprimiu (${motivo}).` : 'A impressora não respondeu.' });
-        });
+        janela.webContents.print(
+          { silent: true, printBackground: true, deviceName, margins: { marginType: 'none' } },
+          (ok, motivo) => {
+            resolve(
+              ok
+                ? { ok: true }
+                : {
+                    ok: false,
+                    message: motivo ? `A impressora não imprimiu (${motivo}).` : 'A impressora não respondeu.'
+                  }
+            );
+          }
+        );
       });
     } catch (error) {
       return { ok: false, message: error instanceof Error ? error.message : 'Não foi possível imprimir.' };
     } finally {
-      setTimeout(() => { if (!janela.isDestroyed()) janela.destroy(); }, 1500);
+      setTimeout(() => {
+        if (!janela.isDestroyed()) janela.destroy();
+      }, 1500);
     }
   });
 
   // Pasta extra das cópias de segurança: seletor nativo do Windows/Mac. Devolve '' se cancelar.
   ipcMain.handle('sistema:escolher-pasta', async (event) => {
     if (!fromApp(event)) return '';
-    const escolha = await dialog.showOpenDialog(mainWindow, { title: 'Pasta para as cópias de segurança', properties: ['openDirectory', 'createDirectory'] });
+    const escolha = await dialog.showOpenDialog(mainWindow, {
+      title: 'Pasta para as cópias de segurança',
+      properties: ['openDirectory', 'createDirectory']
+    });
     return escolha.canceled ? '' : escolha.filePaths[0] || '';
   });
 
@@ -341,7 +468,12 @@ async function createWindow() {
     mainWindow.hide();
     if (!trayHintShown && tray) {
       trayHintShown = true;
-      tray.displayBalloon({ title: 'O MaisPedido AI continua aberto', content: 'Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.', iconType: 'info' });
+      tray.displayBalloon({
+        title: 'O MaisPedido AI continua aberto',
+        content:
+          'Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.',
+        iconType: 'info'
+      });
     }
   });
 
@@ -358,7 +490,9 @@ async function createWindow() {
     if (!isMainFrame || connection.mode !== 'cloud' || code === -3 || !sameOrigin(url, appOrigin)) return;
     void contents.loadFile(path.join(__dirname, 'offline.html'), { query: { url: appOrigin } });
   });
-  ipcMain.on('sistema:abrir-conexao', (event) => { if (fromApp(event)) openConnectionWindow(); });
+  ipcMain.on('sistema:abrir-conexao', (event) => {
+    if (fromApp(event)) openConnectionWindow();
+  });
   const lockApplicationZoom = () => {
     if (contents.isDestroyed()) return;
     contents.setZoomFactor(1);
@@ -380,7 +514,9 @@ async function createWindow() {
   });
 
   await titleView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
-  contents.once('did-finish-load', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show(); });
+  contents.once('did-finish-load', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();
+  });
   await contents.loadURL(appOrigin).catch(() => undefined);
   setupAutoUpdate();
 }
@@ -391,14 +527,25 @@ else {
   app.on('second-instance', showWindow);
   if (process.platform === 'win32') app.setAppUserModelId('ai.maispedido.desktop');
   process.on('uncaughtExceptionMonitor', reportMainError);
-  app.whenReady().then(() => { createTray(); return createWindow(); }).catch((error) => {
-    reportMainError(error);
-    dialog.showErrorBox('MaisPedido AI', `Não foi possível iniciar o sistema.\n\n${error instanceof Error ? error.message : String(error)}`);
-    app.quit();
-  });
+  app
+    .whenReady()
+    .then(() => {
+      createTray();
+      return createWindow();
+    })
+    .catch((error) => {
+      reportMainError(error);
+      dialog.showErrorBox(
+        'MaisPedido AI',
+        `Não foi possível iniciar o sistema.\n\n${error instanceof Error ? error.message : String(error)}`
+      );
+      app.quit();
+    });
 }
 
-app.on('window-all-closed', () => { if (quitting) app.quit(); });
+app.on('window-all-closed', () => {
+  if (quitting) app.quit();
+});
 app.on('before-quit', () => {
   quitting = true;
   if (localServer) localServer.close();

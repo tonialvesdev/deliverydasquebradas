@@ -1,28 +1,115 @@
 import type { NextFunction, Response } from 'express';
-import type { AccessSummary, AgentAccess, AgentId, Business, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
-import { FEATURE_PLAN, PLAN_FEATURES, SOFTWARE_PLANS, TRIAL_DAYS, TRIAL_PLAN, type PlanFeature, type SoftwarePlanId } from '../../src/config/planos';
+import type {
+  AccessSummary,
+  AgentAccess,
+  AgentId,
+  Business,
+  Subscription,
+  SubscriptionPlanId,
+  SubscriptionStatus,
+  User
+} from '../../src/types';
+import {
+  FEATURE_PLAN,
+  PLAN_FEATURES,
+  SOFTWARE_PLANS,
+  TRIAL_DAYS,
+  TRIAL_PLAN,
+  type PlanFeature,
+  type SoftwarePlanId
+} from '../../src/config/planos';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { teamContext } from './team';
 
-type AgentDefinition = Pick<AgentAccess, 'id' | 'name' | 'description'> & { traffic: boolean; crm: boolean; free?: boolean; future?: boolean };
+type AgentDefinition = Pick<AgentAccess, 'id' | 'name' | 'description'> & {
+  traffic: boolean;
+  crm: boolean;
+  free?: boolean;
+  future?: boolean;
+};
 
 const AGENTS: AgentDefinition[] = [
-  { id: 'delivery_diagnostic', name: 'Diagnóstico do Delivery', description: 'Análise do momento e oportunidades de melhoria.', traffic: true, crm: true, free: true },
-  { id: 'bia', name: 'Bia — Marketing', description: 'Legendas, CTAs, campanhas e planejamento.', traffic: true, crm: true, free: true },
-  { id: 'leo', name: 'Leo — Vendas', description: 'Mensagens comerciais, conversão e follow-ups.', traffic: true, crm: true, free: true },
-  { id: 'nina', name: 'Nina — Fidelização', description: 'Recompra e recuperação de clientes inativos.', traffic: false, crm: true },
-  { id: 'max', name: 'Max — Tráfego', description: 'Métricas e recomendações de otimização.', traffic: false, crm: true },
-  { id: 'lia', name: 'Lia — Criativos', description: 'Conceitos visuais, anúncios e roteiros.', traffic: false, crm: true },
-  { id: 'dante', name: 'Dante — Gestor', description: 'Consolidação de resultados e estratégia.', traffic: false, crm: true },
-  { id: 'bruno', name: 'Bruno — Financeiro', description: 'Receitas, despesas e rentabilidade.', traffic: false, crm: true },
+  {
+    id: 'delivery_diagnostic',
+    name: 'Diagnóstico do Delivery',
+    description: 'Análise do momento e oportunidades de melhoria.',
+    traffic: true,
+    crm: true,
+    free: true
+  },
+  {
+    id: 'bia',
+    name: 'Bia — Marketing',
+    description: 'Legendas, CTAs, campanhas e planejamento.',
+    traffic: true,
+    crm: true,
+    free: true
+  },
+  {
+    id: 'leo',
+    name: 'Leo — Vendas',
+    description: 'Mensagens comerciais, conversão e follow-ups.',
+    traffic: true,
+    crm: true,
+    free: true
+  },
+  {
+    id: 'nina',
+    name: 'Nina — Fidelização',
+    description: 'Recompra e recuperação de clientes inativos.',
+    traffic: false,
+    crm: true
+  },
+  {
+    id: 'max',
+    name: 'Max — Tráfego',
+    description: 'Métricas e recomendações de otimização.',
+    traffic: false,
+    crm: true
+  },
+  {
+    id: 'lia',
+    name: 'Lia — Criativos',
+    description: 'Conceitos visuais, anúncios e roteiros.',
+    traffic: false,
+    crm: true
+  },
+  {
+    id: 'dante',
+    name: 'Dante — Gestor',
+    description: 'Consolidação de resultados e estratégia.',
+    traffic: false,
+    crm: true
+  },
+  {
+    id: 'bruno',
+    name: 'Bruno — Financeiro',
+    description: 'Receitas, despesas e rentabilidade.',
+    traffic: false,
+    crm: true
+  }
 ];
 
 const CRM_LIMITS: Record<AgentId, number> = {
-  delivery_diagnostic: 30, leo: 80, bia: 80, nina: 50, max: 50, lia: 40, dante: 40, bruno: 40,
+  delivery_diagnostic: 30,
+  leo: 80,
+  bia: 80,
+  nina: 50,
+  max: 50,
+  lia: 40,
+  dante: 40,
+  bruno: 40
 };
 
-export interface AgentUsage { id: string; userId: string; agentId: AgentId; periodStart: string; count: number; updatedAt: string; }
+export interface AgentUsage {
+  id: string;
+  userId: string;
+  agentId: AgentId;
+  periodStart: string;
+  count: number;
+  updatedAt: string;
+}
 
 const activeStatus = (subscription: Subscription | undefined) => {
   if (!subscription || subscription.status !== 'active') return false;
@@ -34,7 +121,12 @@ const latestPlan = (subscriptions: Subscription[], planId: SubscriptionPlanId) =
 
 const effectiveStatus = (subscription: Subscription | undefined): SubscriptionStatus | 'none' => {
   if (!subscription) return 'none';
-  if (subscription.status === 'active' && subscription.currentPeriodEndsAt && new Date(subscription.currentPeriodEndsAt).getTime() < Date.now()) return 'expired';
+  if (
+    subscription.status === 'active' &&
+    subscription.currentPeriodEndsAt &&
+    new Date(subscription.currentPeriodEndsAt).getTime() < Date.now()
+  )
+    return 'expired';
   return subscription.status;
 };
 
@@ -55,14 +147,23 @@ const DAY = 86_400_000;
 
 /** Plano do sistema em uso: o maior plano ativo, senão o teste grátis da conta nova. */
 export function softwarePlan(subscriptions: Subscription[], user: Pick<User, 'createdAt' | 'role'>, now = Date.now()) {
-  if (user.role === 'admin') return { plan: 'crm_ai' as SoftwarePlanId, status: 'active' as const, subscription: undefined };
+  if (user.role === 'admin')
+    return { plan: 'crm_ai' as SoftwarePlanId, status: 'active' as const, subscription: undefined };
   for (const id of [...SOFTWARE_PLANS].reverse()) {
     const subscription = latestPlan(subscriptions, id);
     if (activeStatus(subscription)) return { plan: id, status: 'active' as const, subscription };
   }
   const trialEndsAt = Date.parse(user.createdAt) + TRIAL_DAYS * DAY;
-  if (now < trialEndsAt) return { plan: TRIAL_PLAN, status: 'trial' as const, trialEndsAt: new Date(trialEndsAt).toISOString(), subscription: undefined };
-  const last = subscriptions.filter((item) => SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  if (now < trialEndsAt)
+    return {
+      plan: TRIAL_PLAN,
+      status: 'trial' as const,
+      trialEndsAt: new Date(trialEndsAt).toISOString(),
+      subscription: undefined
+    };
+  const last = subscriptions
+    .filter((item) => SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   return { plan: null, status: effectiveStatus(last), subscription: undefined };
 }
 
@@ -77,7 +178,9 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
   const aiActive = software.status === 'active' && software.plan === 'crm_ai';
   const aiSubscription = latestPlan(subscriptions, 'crm_ai');
   const period = currentPeriod();
-  const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', owner.id)).filter((item) => item.periodStart === period.start);
+  const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', owner.id)).filter(
+    (item) => item.periodStart === period.start
+  );
 
   const agents = AGENTS.map((agent): AgentAccess => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
@@ -86,13 +189,25 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
     const access = advanced ? 'advanced' : agent.free ? 'free' : agent.future ? 'future' : 'free';
     const available = access === 'free' ? Boolean(agent.free) : access === 'advanced';
     return {
-      id: agent.id, name: agent.name, description: agent.description, access, available, limit,
-      used: limit === null ? 0 : used, remaining: limit === null ? null : Math.max(limit - used),
-      upgradeMessage: available ? undefined : agent.future ? 'Disponível em planos futuros.' : 'Disponível no plano CRM AI.',
+      id: agent.id,
+      name: agent.name,
+      description: agent.description,
+      access,
+      available,
+      limit,
+      used: limit === null ? 0 : used,
+      remaining: limit === null ? null : Math.max(limit - used),
+      upgradeMessage: available
+        ? undefined
+        : agent.future
+          ? 'Disponível em planos futuros.'
+          : 'Disponível no plano CRM AI.'
     };
   });
 
-  const activePlans = [...SOFTWARE_PLANS, 'traffic_management' as const].filter((id) => activeStatus(latestPlan(subscriptions, id)));
+  const activePlans = [...SOFTWARE_PLANS, 'traffic_management' as const].filter((id) =>
+    activeStatus(latestPlan(subscriptions, id))
+  );
   return {
     currentPlans: activePlans,
     plan: software.plan,
@@ -101,12 +216,24 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
     planEndsAt: software.subscription?.currentPeriodEndsAt,
     planAutomatic: Boolean(software.subscription?.externalReference) || undefined,
     renewalCancelled: software.subscription?.renewalCancelled || undefined,
-    pendingPlan: subscriptions.filter((item) => item.status === 'pending' && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.planId as SoftwarePlanId | undefined,
-    features: enforced ? (software.plan ? PLAN_FEATURES[software.plan] : []) : (aiActive ? PLAN_FEATURES.crm_ai : PLAN_FEATURES.crm),
+    pendingPlan: subscriptions
+      .filter((item) => item.status === 'pending' && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.planId as SoftwarePlanId | undefined,
+    features: enforced
+      ? software.plan
+        ? PLAN_FEATURES[software.plan]
+        : []
+      : aiActive
+        ? PLAN_FEATURES.crm_ai
+        : PLAN_FEATURES.crm,
     enforced,
     trafficStatus: effectiveStatus(trafficSubscription),
-    isAdmin: user.role === 'admin', periodStart: period.start, periodEnd: period.end, agents,
-    teamRole: team.role, permissions: team.permissions,
+    isAdmin: user.role === 'admin',
+    periodStart: period.start,
+    periodEnd: period.end,
+    agents,
+    teamRole: team.role,
+    permissions: team.permissions
   };
 }
 
@@ -121,9 +248,10 @@ export async function businessFeatures(businessId: string): Promise<PlanFeature[
 }
 
 export const FEATURE_MESSAGES: Record<PlanFeature, string> = {
-  operations: 'Sua assinatura está inativa. Escolha um plano para voltar a receber pedidos; seus dados continuam guardados.',
+  operations:
+    'Sua assinatura está inativa. Escolha um plano para voltar a receber pedidos; seus dados continuam guardados.',
   crm: 'Este recurso faz parte do plano CRM.',
-  ai: 'Este recurso faz parte do plano CRM AI.',
+  ai: 'Este recurso faz parte do plano CRM AI.'
 };
 
 /** Middleware: só segue se o plano da conta libera o recurso (responde 402 se não). */
@@ -134,28 +262,49 @@ export function requireFeature(feature: PlanFeature) {
       if (!user) return res.status(401).json({ message: 'Sessão inválida.' });
       const summary = await getAccessSummary(user);
       if (summary.features.includes(feature)) return next();
-      res.status(402).json({ message: FEATURE_MESSAGES[feature], code: 'plan_required', feature, plan: FEATURE_PLAN[feature] });
-    } catch (error) { next(error); }
+      res
+        .status(402)
+        .json({ message: FEATURE_MESSAGES[feature], code: 'plan_required', feature, plan: FEATURE_PLAN[feature] });
+    } catch (error) {
+      next(error);
+    }
   };
 }
 
 export async function authorizeAgent(user: User, agentId: AgentId) {
   const summary = await getAccessSummary(user);
   const agent = summary.agents.find((item) => item.id === agentId);
-  if (!agent || !agent.available) return { allowed: false as const, status: 403, message: 'Esta IA não está incluída no seu plano atual.' };
-  if (agent.remaining !== null && agent.remaining <= 0) return { allowed: false as const, status: 429, message: 'Você atingiu o limite de uso deste período.' };
+  if (!agent || !agent.available)
+    return { allowed: false as const, status: 403, message: 'Esta IA não está incluída no seu plano atual.' };
+  if (agent.remaining !== null && agent.remaining <= 0)
+    return { allowed: false as const, status: 429, message: 'Você atingiu o limite de uso deste período.' };
   return { allowed: true as const, summary, agent };
 }
 
 export async function consumeAgentUsage(userId: string, agentId: AgentId) {
   const period = currentPeriod();
   await mutateCollection<AgentUsage, undefined>('agent-usage', (items) => {
-    const index = items.findIndex((item) => item.userId === userId && item.agentId === agentId && item.periodStart === period.start);
+    const index = items.findIndex(
+      (item) => item.userId === userId && item.agentId === agentId && item.periodStart === period.start
+    );
     const updatedAt = new Date().toISOString();
-    if (index < 0) return { items: [...items, { id: `${userId}:${agentId}:${period.start}`, userId, agentId, periodStart: period.start, count: 1, updatedAt }], result: undefined };
+    if (index < 0)
+      return {
+        items: [
+          ...items,
+          {
+            id: `${userId}:${agentId}:${period.start}`,
+            userId,
+            agentId,
+            periodStart: period.start,
+            count: 1,
+            updatedAt
+          }
+        ],
+        result: undefined
+      };
     const next = [...items];
     next[index] = { ...next[index], count: next[index].count + 1, updatedAt };
     return { items: next, result: undefined };
   });
 }
-

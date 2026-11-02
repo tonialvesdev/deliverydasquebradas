@@ -13,7 +13,9 @@ export interface CoherenceIssue {
 }
 
 const moeda = (valor: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(valor).replace(/\u00a0/g, ' ');
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+    .format(valor)
+    .replace(/\u00a0/g, ' ');
 
 const TOLERANCIA_TICKET = 0.15;
 const PISO_INVESTIMENTO_MENSAL = 800;
@@ -81,12 +83,15 @@ export function checkBusinessCoherence(
       field: 'monthlyAdsInvestment',
       severity: 'atencao',
       message: `Investir ${moeda(monthlyAdsInvestment)} por mês com faturamento de ${moeda(monthlyRevenue)} consome ${Math.round((monthlyAdsInvestment / monthlyRevenue) * 100)}% da receita em anúncios.`,
-      suggestion: 'Vale revisar o retorno antes de manter esse valor: o saudável costuma ficar entre 5% e 10% do faturamento.'
+      suggestion:
+        'Vale revisar o retorno antes de manter esse valor: o saudável costuma ficar entre 5% e 10% do faturamento.'
     });
   }
 
   // 4. canais de venda
-  const canais = [business.mainSalesChannel, ...(business.secondarySalesChannels ?? [])].filter((canal) => String(canal ?? '').trim().length > 0);
+  const canais = [business.mainSalesChannel, ...(business.secondarySalesChannels ?? [])].filter(
+    (canal) => String(canal ?? '').trim().length > 0
+  );
   if (canais.length === 0) {
     problemas.push({
       field: 'mainSalesChannel',
@@ -99,7 +104,8 @@ export function checkBusinessCoherence(
       field: 'mainSalesChannel',
       severity: 'atencao',
       message: `100% dos pedidos passam por um único canal (${canais[0]}).`,
-      suggestion: 'Uma mudança de taxa ou de política desse canal afeta todo o faturamento. Um canal direto reduz esse risco.'
+      suggestion:
+        'Uma mudança de taxa ou de política desse canal afeta todo o faturamento. Um canal direto reduz esse risco.'
     });
   }
 
@@ -133,16 +139,25 @@ export function checkBusinessCoherence(
 
   // 8. segmento
   if (!String(business.segment ?? '').trim()) {
-    problemas.push({ field: 'segment', severity: 'atencao', message: 'Segmento do negócio não informado.', suggestion: 'O segmento define a comparação usada como referência.' });
+    problemas.push({
+      field: 'segment',
+      severity: 'atencao',
+      message: 'Segmento do negócio não informado.',
+      suggestion: 'O segmento define a comparação usada como referência.'
+    });
   }
 
   // 9. dados de pedidos insuficientes para concluir padrões
-  const insights = analyzeOrders(orders.filter((pedido) => pedido.businessId === business.id), clientesDoNegocio);
+  const insights = analyzeOrders(
+    orders.filter((pedido) => pedido.businessId === business.id),
+    clientesDoNegocio
+  );
   if (insights && insights.totalOrders < MINIMO_PEDIDOS_PARA_PADRAO) {
     problemas.push({
       severity: 'atencao',
       message: `Só há ${insights.totalOrders} pedido${insights.totalOrders === 1 ? '' : 's'} nos últimos ${insights.days} dias.`,
-      suggestion: 'Com pouco movimento, a leitura de dias e horários fica imprecisa — dá para tirar conclusões a partir de ~30 pedidos.'
+      suggestion:
+        'Com pouco movimento, a leitura de dias e horários fica imprecisa — dá para tirar conclusões a partir de ~30 pedidos.'
     });
   }
 

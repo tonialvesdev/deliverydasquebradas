@@ -9,11 +9,21 @@ const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString('base64');
 const pdf = Buffer.from('%PDF-1.4 conteudo').toString('base64');
 const reply = (text: string, stop_reason = 'end_turn') => ({ stop_reason, content: [{ type: 'text', text }] });
-const newId = (() => { let n = 0; return () => `g${++n}`; })();
+const newId = (() => {
+  let n = 0;
+  return () => `g${++n}`;
+})();
 
 describe('envio do cardápio', () => {
   it('aceita fotos, PDF e texto', () => {
-    const input = validateImportInput({ files: [{ name: 'a.png', mediaType: 'image/png', data: png }, { name: 'b.jpg', mediaType: 'image/jpeg', data: `data:image/jpeg;base64,${jpeg}` }, { name: 'c.pdf', mediaType: 'application/pdf', data: pdf }], text: ' Pizza 30 ' });
+    const input = validateImportInput({
+      files: [
+        { name: 'a.png', mediaType: 'image/png', data: png },
+        { name: 'b.jpg', mediaType: 'image/jpeg', data: `data:image/jpeg;base64,${jpeg}` },
+        { name: 'c.pdf', mediaType: 'application/pdf', data: pdf }
+      ],
+      text: ' Pizza 30 '
+    });
     expect(input).not.toHaveProperty('error');
     expect((input as { files: unknown[] }).files).toHaveLength(3);
   });
@@ -26,26 +36,61 @@ describe('envio do cardápio', () => {
   });
 
   it('recusa tipo, conteúdo e quantidade fora do limite', () => {
-    expect(validateImportInput({ files: [{ name: 'a.exe', mediaType: 'application/x-msdownload', data: png }] })).toHaveProperty('error');
-    expect(validateImportInput({ files: [{ name: 'a.png', mediaType: 'image/png', data: jpeg }] })).toHaveProperty('error');
-    expect(validateImportInput({ files: [{ name: 'a.pdf', mediaType: 'application/pdf', data: png }] })).toHaveProperty('error');
-    expect(validateImportInput({ files: [{ name: 'a.png', mediaType: 'image/png', data: 'não é base64!' }] })).toHaveProperty('error');
+    expect(
+      validateImportInput({ files: [{ name: 'a.exe', mediaType: 'application/x-msdownload', data: png }] })
+    ).toHaveProperty('error');
+    expect(validateImportInput({ files: [{ name: 'a.png', mediaType: 'image/png', data: jpeg }] })).toHaveProperty(
+      'error'
+    );
+    expect(validateImportInput({ files: [{ name: 'a.pdf', mediaType: 'application/pdf', data: png }] })).toHaveProperty(
+      'error'
+    );
+    expect(
+      validateImportInput({ files: [{ name: 'a.png', mediaType: 'image/png', data: 'não é base64!' }] })
+    ).toHaveProperty('error');
     expect(validateImportInput({ files: 'x' })).toHaveProperty('error');
-    expect(validateImportInput({ files: Array.from({ length: IMPORT_LIMITS.files + 1 }, () => ({ name: 'a.png', mediaType: 'image/png', data: png })) })).toHaveProperty('error');
+    expect(
+      validateImportInput({
+        files: Array.from({ length: IMPORT_LIMITS.files + 1 }, () => ({
+          name: 'a.png',
+          mediaType: 'image/png',
+          data: png
+        }))
+      })
+    ).toHaveProperty('error');
     expect(validateImportInput({ text: 'x'.repeat(IMPORT_LIMITS.textChars + 1) })).toHaveProperty('error');
   });
 
   it('recusa arquivo grande demais e soma grande demais', () => {
-    const big = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(IMPORT_LIMITS.fileBytes)]).toString('base64');
-    expect(validateImportInput({ files: [{ name: 'grande.png', mediaType: 'image/png', data: big }] })).toHaveProperty('error');
-    const almost = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(IMPORT_LIMITS.fileBytes - 10)]).toString('base64');
-    expect(validateImportInput({ files: Array.from({ length: 4 }, () => ({ name: 'a.png', mediaType: 'image/png', data: almost })) })).toHaveProperty('error');
+    const big = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(IMPORT_LIMITS.fileBytes)]).toString(
+      'base64'
+    );
+    expect(validateImportInput({ files: [{ name: 'grande.png', mediaType: 'image/png', data: big }] })).toHaveProperty(
+      'error'
+    );
+    const almost = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+      Buffer.alloc(IMPORT_LIMITS.fileBytes - 10)
+    ]).toString('base64');
+    expect(
+      validateImportInput({
+        files: Array.from({ length: 4 }, () => ({ name: 'a.png', mediaType: 'image/png', data: almost }))
+      })
+    ).toHaveProperty('error');
   });
 });
 
 describe('resposta do modelo', () => {
   it('transforma a resposta válida em itens', () => {
-    const menu = menuFromReply(reply(JSON.stringify({ products: [{ name: 'Pizza', description: '', category: 'Pizzas', price: 40, optionGroups: [] }], notes: [] })), newId);
+    const menu = menuFromReply(
+      reply(
+        JSON.stringify({
+          products: [{ name: 'Pizza', description: '', category: 'Pizzas', price: 40, optionGroups: [] }],
+          notes: []
+        })
+      ),
+      newId
+    );
     expect(menu.products).toEqual([{ name: 'Pizza', description: '', category: 'Pizzas', price: 40 }]);
   });
 
@@ -58,11 +103,19 @@ describe('resposta do modelo', () => {
   });
 
   it('preços estranhos da IA não passam', () => {
-    const menu = menuFromReply(reply(JSON.stringify({ products: [
-      { name: 'A', description: '', category: 'X', price: -1, optionGroups: [] },
-      { name: 'B', description: '', category: 'X', price: 123456, optionGroups: [] },
-      { name: 'C', description: '', category: 'X', price: 9.9, optionGroups: [] },
-    ], notes: [] })), newId);
+    const menu = menuFromReply(
+      reply(
+        JSON.stringify({
+          products: [
+            { name: 'A', description: '', category: 'X', price: -1, optionGroups: [] },
+            { name: 'B', description: '', category: 'X', price: 123456, optionGroups: [] },
+            { name: 'C', description: '', category: 'X', price: 9.9, optionGroups: [] }
+          ],
+          notes: []
+        })
+      ),
+      newId
+    );
     expect(menu.products.map((item) => item.name)).toEqual(['C']);
     expect(menu.discarded).toHaveLength(2);
   });
@@ -82,8 +135,10 @@ describe('limite diário por loja', () => {
   afterEach(() => {
     fechar?.();
     rmSync(pasta, { recursive: true, force: true });
-    if (originalEnv.dir === undefined) delete process.env.MAISPEDIDO_DATA_DIR; else process.env.MAISPEDIDO_DATA_DIR = originalEnv.dir;
-    if (originalEnv.limit === undefined) delete process.env.MENU_IMPORT_DAILY_LIMIT; else process.env.MENU_IMPORT_DAILY_LIMIT = originalEnv.limit;
+    if (originalEnv.dir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
+    else process.env.MAISPEDIDO_DATA_DIR = originalEnv.dir;
+    if (originalEnv.limit === undefined) delete process.env.MENU_IMPORT_DAILY_LIMIT;
+    else process.env.MENU_IMPORT_DAILY_LIMIT = originalEnv.limit;
   });
 
   async function carregar() {

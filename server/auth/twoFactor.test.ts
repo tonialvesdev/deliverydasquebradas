@@ -19,14 +19,29 @@ async function carregar() {
   fechar = repositorio.closeDatabases;
   const senha = await import('./password');
   await repositorio.writeCollection('users', [
-    { id: 'u1', name: 'Ana Souza', email: 'ana@loja.com', password: senha.hashPassword('senha-da-ana'), businessId: 'b1', createdAt: '' },
-    { id: 'demo', name: 'Demonstração', email: 'demo@maispedido.ai', password: senha.hashPassword('maispedido2026'), businessId: 'b2', createdAt: '' },
+    {
+      id: 'u1',
+      name: 'Ana Souza',
+      email: 'ana@loja.com',
+      password: senha.hashPassword('senha-da-ana'),
+      businessId: 'b1',
+      createdAt: ''
+    },
+    {
+      id: 'demo',
+      name: 'Demonstração',
+      email: 'demo@maispedido.ai',
+      password: senha.hashPassword('maispedido2026'),
+      businessId: 'b2',
+      createdAt: ''
+    }
   ]);
   return { ...repositorio, ...senha, ...(await import('./twoFactor')), ...(await import('./passwordReset')) };
 }
 
 /** Código do aplicativo para o segredo em texto, num passo de 30 s relativo ao instante. */
-const codigo = (segredo: string, instante: number, deslocamento = 0) => hotp(base32Decode(segredo), totpStep(instante) + deslocamento);
+const codigo = (segredo: string, instante: number, deslocamento = 0) =>
+  hotp(base32Decode(segredo), totpStep(instante) + deslocamento);
 
 /** Liga a 2FA da Ana e devolve o segredo e os códigos de recuperação. */
 async function ativar(modulo: Awaited<ReturnType<typeof carregar>>, agora = new Date()) {
@@ -44,12 +59,18 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  if (servidor) { servidor.close(); await once(servidor, 'close'); servidor = undefined; }
+  if (servidor) {
+    servidor.close();
+    await once(servidor, 'close');
+    servidor = undefined;
+  }
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR; else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
-  if (originalSecret === undefined) delete process.env.SESSION_SECRET; else process.env.SESSION_SECRET = originalSecret;
+  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
+  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalSecret === undefined) delete process.env.SESSION_SECRET;
+  else process.env.SESSION_SECRET = originalSecret;
 });
 
 describe('ativação da verificação em duas etapas', () => {
@@ -66,7 +87,11 @@ describe('ativação da verificação em duas etapas', () => {
     if ('error' in confirmado) throw new Error(confirmado.error);
     expect(confirmado.recoveryCodes).toHaveLength(10);
     expect(new Set(confirmado.recoveryCodes).size).toBe(10);
-    expect(await modulo.twoFactorStatus('u1')).toMatchObject({ enabled: true, recoveryRemaining: 10, secretUnreadable: false });
+    expect(await modulo.twoFactorStatus('u1')).toMatchObject({
+      enabled: true,
+      recoveryRemaining: 10,
+      secretUnreadable: false
+    });
 
     const banco = JSON.stringify(await modulo.readCollection('two-factor'));
     expect(banco).not.toContain(inicio.secret);
@@ -84,9 +109,13 @@ describe('ativação da verificação em duas etapas', () => {
     const inicio = await modulo.startSetup('u1', 'ana@loja.com', agora);
     if ('error' in inicio) throw new Error(inicio.error);
     const depois = new Date(agora.getTime() + 16 * 60_000);
-    expect(await modulo.confirmSetup('u1', codigo(inicio.secret, depois.getTime()), depois)).toEqual({ error: expect.stringMatching(/expirou/) });
+    expect(await modulo.confirmSetup('u1', codigo(inicio.secret, depois.getTime()), depois)).toEqual({
+      error: expect.stringMatching(/expirou/)
+    });
     await ativar(modulo, agora);
-    expect(await modulo.startSetup('u1', 'ana@loja.com', agora)).toEqual({ error: expect.stringMatching(/já está ativa/) });
+    expect(await modulo.startSetup('u1', 'ana@loja.com', agora)).toEqual({
+      error: expect.stringMatching(/já está ativa/)
+    });
   });
 });
 
@@ -96,7 +125,10 @@ describe('conferência do código', () => {
     const agora = new Date('2026-10-29T12:00:00Z');
     const { segredo } = await ativar(modulo, agora);
     // O código usado na ativação já não vale.
-    expect(await modulo.verifySecondFactor('u1', codigo(segredo, agora.getTime()), agora)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await modulo.verifySecondFactor('u1', codigo(segredo, agora.getTime()), agora)).toMatchObject({
+      ok: false,
+      reason: 'invalid'
+    });
     const daqui30s = new Date(agora.getTime() + 30_000);
     const proximo = codigo(segredo, daqui30s.getTime());
     expect(await modulo.verifySecondFactor('u1', proximo, daqui30s)).toMatchObject({ ok: true, method: 'totp' });
@@ -104,7 +136,10 @@ describe('conferência do código', () => {
     // Duas requisições ao mesmo tempo com o mesmo código: só uma passa.
     const depois = new Date(agora.getTime() + 60_000);
     const outro = codigo(segredo, depois.getTime());
-    const resultados = await Promise.all([modulo.verifySecondFactor('u1', outro, depois), modulo.verifySecondFactor('u1', outro, depois)]);
+    const resultados = await Promise.all([
+      modulo.verifySecondFactor('u1', outro, depois),
+      modulo.verifySecondFactor('u1', outro, depois)
+    ]);
     expect(resultados.filter((item) => item.ok)).toHaveLength(1);
   });
 
@@ -112,9 +147,19 @@ describe('conferência do código', () => {
     const modulo = await carregar();
     const agora = new Date('2026-10-29T12:00:00Z');
     const { recuperacao } = await ativar(modulo, agora);
-    expect(await modulo.verifySecondFactor('u1', recuperacao[3].toUpperCase().replace('-', ' '), agora)).toEqual({ ok: true, method: 'recovery', recoveryRemaining: 9 });
-    expect(await modulo.verifySecondFactor('u1', recuperacao[3], agora)).toMatchObject({ ok: false, reason: 'invalid' });
-    expect(await modulo.verifySecondFactor('u1', recuperacao[4], agora)).toMatchObject({ ok: true, recoveryRemaining: 8 });
+    expect(await modulo.verifySecondFactor('u1', recuperacao[3].toUpperCase().replace('-', ' '), agora)).toEqual({
+      ok: true,
+      method: 'recovery',
+      recoveryRemaining: 9
+    });
+    expect(await modulo.verifySecondFactor('u1', recuperacao[3], agora)).toMatchObject({
+      ok: false,
+      reason: 'invalid'
+    });
+    expect(await modulo.verifySecondFactor('u1', recuperacao[4], agora)).toMatchObject({
+      ok: true,
+      recoveryRemaining: 8
+    });
     expect((await modulo.twoFactorStatus('u1')).recoveryRemaining).toBe(8);
 
     // Gerar códigos novos invalida os antigos.
@@ -128,11 +173,14 @@ describe('conferência do código', () => {
     const modulo = await carregar();
     const agora = new Date('2026-10-29T12:00:00Z');
     const { segredo } = await ativar(modulo, agora);
-    for (let i = 0; i < modulo.MAX_ACCOUNT_FAILURES; i++) expect(await modulo.verifySecondFactor('u1', '000000', agora)).toMatchObject({ ok: false, reason: 'invalid' });
+    for (let i = 0; i < modulo.MAX_ACCOUNT_FAILURES; i++)
+      expect(await modulo.verifySecondFactor('u1', '000000', agora)).toMatchObject({ ok: false, reason: 'invalid' });
     const certo = codigo(segredo, agora.getTime() + 30_000);
     expect(await modulo.verifySecondFactor('u1', certo, agora)).toMatchObject({ ok: false, reason: 'blocked' });
     const depois = new Date(agora.getTime() + modulo.FAILURE_WINDOW_MS + 1000);
-    expect(await modulo.verifySecondFactor('u1', codigo(segredo, depois.getTime()), depois)).toMatchObject({ ok: true });
+    expect(await modulo.verifySecondFactor('u1', codigo(segredo, depois.getTime()), depois)).toMatchObject({
+      ok: true
+    });
   });
 });
 
@@ -145,13 +193,23 @@ describe('desafio do login', () => {
     expect(JSON.stringify(await modulo.readCollection('two-factor-challenges'))).not.toContain(desafio.token);
 
     const em30s = new Date(agora.getTime() + 30_000);
-    expect(await modulo.redeemChallenge(desafio.token, codigo(segredo, em30s.getTime()), em30s)).toMatchObject({ ok: true, userId: 'u1' });
+    expect(await modulo.redeemChallenge(desafio.token, codigo(segredo, em30s.getTime()), em30s)).toMatchObject({
+      ok: true,
+      userId: 'u1'
+    });
     const em60s = new Date(agora.getTime() + 60_000);
-    expect(await modulo.redeemChallenge(desafio.token, codigo(segredo, em60s.getTime()), em60s)).toMatchObject({ ok: false, restart: true });
+    expect(await modulo.redeemChallenge(desafio.token, codigo(segredo, em60s.getTime()), em60s)).toMatchObject({
+      ok: false,
+      restart: true
+    });
 
     const vencido = await modulo.createChallenge('u1', agora);
     const depois = new Date(agora.getTime() + modulo.CHALLENGE_TTL_MS + 1000);
-    expect(await modulo.redeemChallenge(vencido.token, codigo(segredo, depois.getTime()), depois)).toMatchObject({ ok: false, status: 401, restart: true });
+    expect(await modulo.redeemChallenge(vencido.token, codigo(segredo, depois.getTime()), depois)).toMatchObject({
+      ok: false,
+      status: 401,
+      restart: true
+    });
   });
 
   it('5 códigos errados derrubam o desafio, mesmo que o próximo esteja certo', async () => {
@@ -159,10 +217,14 @@ describe('desafio do login', () => {
     const agora = new Date('2026-10-29T12:00:00Z');
     const { segredo } = await ativar(modulo, agora);
     const desafio = await modulo.createChallenge('u1', agora);
-    for (let i = 1; i < modulo.MAX_CHALLENGE_ATTEMPTS; i++) expect(await modulo.redeemChallenge(desafio.token, '111111', agora)).toMatchObject({ ok: false, status: 400 });
+    for (let i = 1; i < modulo.MAX_CHALLENGE_ATTEMPTS; i++)
+      expect(await modulo.redeemChallenge(desafio.token, '111111', agora)).toMatchObject({ ok: false, status: 400 });
     expect(await modulo.redeemChallenge(desafio.token, '111111', agora)).toMatchObject({ ok: false, restart: true });
     const em30s = new Date(agora.getTime() + 30_000);
-    expect(await modulo.redeemChallenge(desafio.token, codigo(segredo, em30s.getTime()), em30s)).toMatchObject({ ok: false, restart: true });
+    expect(await modulo.redeemChallenge(desafio.token, codigo(segredo, em30s.getTime()), em30s)).toMatchObject({
+      ok: false,
+      restart: true
+    });
   });
 
   it('um desafio novo substitui o anterior da mesma conta', async () => {
@@ -172,7 +234,10 @@ describe('desafio do login', () => {
     const primeiro = await modulo.createChallenge('u1', agora);
     await modulo.createChallenge('u1', agora);
     const em30s = new Date(agora.getTime() + 30_000);
-    expect(await modulo.redeemChallenge(primeiro.token, codigo(segredo, em30s.getTime()), em30s)).toMatchObject({ ok: false, restart: true });
+    expect(await modulo.redeemChallenge(primeiro.token, codigo(segredo, em30s.getTime()), em30s)).toMatchObject({
+      ok: false,
+      restart: true
+    });
   });
 });
 
@@ -188,8 +253,12 @@ describe('login em duas etapas (rotas)', () => {
     await once(servidor, 'listening');
     const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
     const post = async (path: string, body: unknown, token?: string) => {
-      const response = await fetch(`${base}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { 'x-session-token': token } : {}) }, body: JSON.stringify(body) });
-      return { status: response.status, body: await response.json() as Record<string, unknown> };
+      const response = await fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { 'x-session-token': token } : {}) },
+        body: JSON.stringify(body)
+      });
+      return { status: response.status, body: (await response.json()) as Record<string, unknown> };
     };
     return { modulo, post };
   }
@@ -205,19 +274,30 @@ describe('login em duas etapas (rotas)', () => {
     expect(login.body.user).toBeUndefined();
 
     // O desafio não é sessão: não abre rota autenticada.
-    const comDesafio = await fetch(`http://127.0.0.1:${(servidor!.address() as AddressInfo).port}/api/security/two-factor`, { headers: { 'x-session-token': String(login.body.challenge) } });
+    const comDesafio = await fetch(
+      `http://127.0.0.1:${(servidor!.address() as AddressInfo).port}/api/security/two-factor`,
+      { headers: { 'x-session-token': String(login.body.challenge) } }
+    );
     expect(comDesafio.status).toBe(401);
 
-    expect((await post('/api/auth/login/two-factor', { challenge: login.body.challenge, code: '000000' })).status).toBe(400);
+    expect((await post('/api/auth/login/two-factor', { challenge: login.body.challenge, code: '000000' })).status).toBe(
+      400
+    );
     // Passo seguinte ao usado na ativação (a janela aceita ±1).
-    const certo = await post('/api/auth/login/two-factor', { challenge: login.body.challenge, code: codigo(segredo, Date.now(), 1) });
+    const certo = await post('/api/auth/login/two-factor', {
+      challenge: login.body.challenge,
+      code: codigo(segredo, Date.now(), 1)
+    });
     expect(certo.status).toBe(200);
     expect(certo.body).toMatchObject({ user: { email: 'ana@loja.com' }, method: 'totp' });
     expect(typeof certo.body.token).toBe('string');
 
     // Com código de recuperação, num desafio novo.
     const denovo = await post('/api/auth/login', { email: 'ana@loja.com', password: 'senha-da-ana' });
-    const recuperado = await post('/api/auth/login/two-factor', { challenge: denovo.body.challenge, code: recuperacao[0] });
+    const recuperado = await post('/api/auth/login/two-factor', {
+      challenge: denovo.body.challenge,
+      code: recuperacao[0]
+    });
     expect(recuperado.body).toMatchObject({ method: 'recovery', recoveryRemaining: 9 });
 
     // Senha errada não abre desafio.
@@ -239,13 +319,33 @@ describe('login em duas etapas (rotas)', () => {
     const { modulo, post } = await api();
     const { segredo } = await ativar(modulo);
     const login = await post('/api/auth/login', { email: 'ana@loja.com', password: 'senha-da-ana' });
-    const sessao = String((await post('/api/auth/login/two-factor', { challenge: login.body.challenge, code: codigo(segredo, Date.now(), 1) })).body.token);
-    expect((await post('/api/security/two-factor/disable', { password: 'errada', code: codigo(segredo, Date.now(), -1) }, sessao)).status).toBe(400);
-    expect((await post('/api/security/two-factor/disable', { password: 'senha-da-ana', code: '123456' }, sessao)).status).toBe(400);
+    const sessao = String(
+      (
+        await post('/api/auth/login/two-factor', {
+          challenge: login.body.challenge,
+          code: codigo(segredo, Date.now(), 1)
+        })
+      ).body.token
+    );
+    expect(
+      (
+        await post(
+          '/api/security/two-factor/disable',
+          { password: 'errada', code: codigo(segredo, Date.now(), -1) },
+          sessao
+        )
+      ).status
+    ).toBe(400);
+    expect(
+      (await post('/api/security/two-factor/disable', { password: 'senha-da-ana', code: '123456' }, sessao)).status
+    ).toBe(400);
     expect((await modulo.twoFactorStatus('u1')).enabled).toBe(true);
     // O código do aplicativo da janela já foi usado no login (anti-replay): desativa com um de recuperação.
     const recuperacao = await modulo.regenerateRecoveryCodes('u1');
-    expect((await post('/api/security/two-factor/disable', { password: 'senha-da-ana', code: recuperacao![0] }, sessao)).status).toBe(200);
+    expect(
+      (await post('/api/security/two-factor/disable', { password: 'senha-da-ana', code: recuperacao![0] }, sessao))
+        .status
+    ).toBe(200);
     expect((await modulo.twoFactorStatus('u1')).enabled).toBe(false);
     const semCodigo = await post('/api/auth/login', { email: 'ana@loja.com', password: 'senha-da-ana' });
     expect(typeof semCodigo.body.token).toBe('string');
@@ -255,10 +355,18 @@ describe('login em duas etapas (rotas)', () => {
     const { modulo, post } = await api();
     const login = await post('/api/auth/login', { email: 'demo@maispedido.ai', password: 'maispedido2026' });
     expect(typeof login.body.token).toBe('string');
-    expect((await post('/api/security/two-factor/setup', { password: 'maispedido2026' }, String(login.body.token))).status).toBe(400);
+    expect(
+      (await post('/api/security/two-factor/setup', { password: 'maispedido2026' }, String(login.body.token))).status
+    ).toBe(400);
     // Mesmo que um banco copiado traga a 2FA ligada na demonstração, o login não trava.
     await modulo.startSetup('demo', 'demo@maispedido.ai');
-    await modulo.mutateCollection<{ id: string; pendingSecretEncrypted?: string; secretEncrypted?: string }, undefined>('two-factor', (items) => ({ items: items.map((item) => ({ ...item, secretEncrypted: item.pendingSecretEncrypted })), result: undefined }));
+    await modulo.mutateCollection<{ id: string; pendingSecretEncrypted?: string; secretEncrypted?: string }, undefined>(
+      'two-factor',
+      (items) => ({
+        items: items.map((item) => ({ ...item, secretEncrypted: item.pendingSecretEncrypted })),
+        result: undefined
+      })
+    );
     expect(await modulo.twoFactorEnabled('demo')).toBe(true);
     const outra = await post('/api/auth/login', { email: 'demo@maispedido.ai', password: 'maispedido2026' });
     expect(typeof outra.body.token).toBe('string');

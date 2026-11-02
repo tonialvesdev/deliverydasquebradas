@@ -59,7 +59,12 @@ const perfis = [
     chave: 'burger',
     totalMes: 937,
     ticketBase: 48.5,
-    canais: [['iFood', 58], ['WhatsApp', 26], ['Instagram', 10], ['Site', 6]],
+    canais: [
+      ['iFood', 58],
+      ['WhatsApp', 26],
+      ['Instagram', 10],
+      ['Site', 6]
+    ],
     // domingo forte, terça fraca
     pesoDia: [1.25, 0.7, 0.66, 0.85, 0.98, 1.3, 1.4],
     // jantar concentrado
@@ -73,19 +78,33 @@ const perfis = [
     chave: 'pizza',
     totalMes: 860,
     ticketBase: 72,
-    canais: [['WhatsApp', 61], ['Instagram', 22], ['Site', 17]],
+    canais: [
+      ['WhatsApp', 61],
+      ['Instagram', 22],
+      ['Site', 17]
+    ],
     pesoDia: [1.3, 0.6, 0.6, 0.8, 1.05, 1.35, 1.4],
     pesoHora: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2, 0.4, 0.3, 0.2, 0.3, 0.5, 0.9, 1.8, 2.6, 2.4, 1.3, 0.5, 0.1],
     taxaRecompra: 0.5,
     mediaFiel: 3.8,
-    itens: ['Pizza Margherita', 'Pizza Calabresa', 'Pizza Quatro Queijos', 'Pizza Portuguesa', 'Borda Recheada', 'Refrigerante 2L']
+    itens: [
+      'Pizza Margherita',
+      'Pizza Calabresa',
+      'Pizza Quatro Queijos',
+      'Pizza Portuguesa',
+      'Borda Recheada',
+      'Refrigerante 2L'
+    ]
   },
   {
     nome: 'Açaí da Praça',
     chave: 'acai',
     totalMes: 590,
     ticketBase: 27,
-    canais: [['iFood', 82], ['WhatsApp', 18]],
+    canais: [
+      ['iFood', 82],
+      ['WhatsApp', 18]
+    ],
     pesoDia: [1.15, 0.85, 0.8, 0.9, 1.0, 1.15, 1.2],
     pesoHora: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.9, 1.1, 1.5, 1.8, 1.7, 1.3, 0.9, 0.6, 0.4, 0.2, 0.1, 0],
     // Açaíteria: muita compra por impulso, pouca recompra.
@@ -99,7 +118,12 @@ const perfis = [
     chave: 'demo',
     totalMes: 937,
     ticketBase: 48.5,
-    canais: [['iFood', 52], ['WhatsApp', 28], ['Instagram', 12], ['Site', 8]],
+    canais: [
+      ['iFood', 52],
+      ['WhatsApp', 28],
+      ['Instagram', 12],
+      ['Site', 8]
+    ],
     pesoDia: [1.3, 0.68, 0.64, 0.86, 1.0, 1.28, 1.38],
     pesoHora: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 1, 0.9, 0.5, 0.3, 0.4, 0.7, 1.4, 2.1, 2.4, 1.6, 0.8, 0.2],
     taxaRecompra: 0.38,
@@ -277,8 +301,12 @@ const arquivoClientes = path.join(raiz, 'data', 'customers.json');
 
 // Preserva registros de negócios fora dos perfis de exemplo.
 const idsGerados = new Set(alvos.map((perfil) => perfil.businessId));
-const pedidosAntigos = JSON.parse(readFileSync(arquivoPedidos, 'utf8')).filter((pedido) => !idsGerados.has(pedido.businessId));
-const clientesAntigos = JSON.parse(readFileSync(arquivoClientes, 'utf8')).filter((cliente) => !idsGerados.has(cliente.businessId));
+const pedidosAntigos = JSON.parse(readFileSync(arquivoPedidos, 'utf8')).filter(
+  (pedido) => !idsGerados.has(pedido.businessId)
+);
+const clientesAntigos = JSON.parse(readFileSync(arquivoClientes, 'utf8')).filter(
+  (cliente) => !idsGerados.has(cliente.businessId)
+);
 
 writeFileSync(arquivoPedidos, `${JSON.stringify([...pedidosAntigos, ...pedidos])}\n`, 'utf8');
 writeFileSync(arquivoClientes, `${JSON.stringify([...clientesAntigos, ...clientes])}\n`, 'utf8');

@@ -8,7 +8,9 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
   avisarTema: (tema) => ipcRenderer.send('janela:tema', tema === 'dark' ? 'dark' : 'light'),
   escolherPasta: () => ipcRenderer.invoke('sistema:escolher-pasta'),
   listarImpressoras: () => ipcRenderer.invoke('impressao:listar'),
-  avisarPedido: (titulo, texto) => ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
+  avisarPedido: (titulo, texto) =>
+    ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
   abrirConexao: () => ipcRenderer.send('sistema:abrir-conexao'),
-  imprimir: (html, deviceName) => ipcRenderer.invoke('impressao:imprimir', { html: String(html), deviceName: deviceName ? String(deviceName) : '' })
+  imprimir: (html, deviceName) =>
+    ipcRenderer.invoke('impressao:imprimir', { html: String(html), deviceName: deviceName ? String(deviceName) : '' })
 });

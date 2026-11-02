@@ -1,7 +1,8 @@
 import type { CoherenceIssue, OrdersInsights } from '../../types';
 
 const numero = (valor: number) => new Intl.NumberFormat('pt-BR').format(valor);
-const moeda = (valor: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(valor);
+const moeda = (valor: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(valor);
 
 /**
  * Avisos sobre dados que não fecham entre si.
@@ -42,14 +43,16 @@ export function CoherenceWarnings({ issues }: { issues: CoherenceIssue[] }) {
  */
 export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
   const maior = Math.max(...orders.weekdays.map((dia) => dia.orders), 1);
-  const destaque = (dia: number) => (dia === orders.busiest.weekday ? 'is-best' : dia === orders.quietest.weekday ? 'is-worst' : '');
+  const destaque = (dia: number) =>
+    dia === orders.busiest.weekday ? 'is-best' : dia === orders.quietest.weekday ? 'is-worst' : '';
 
   return (
     <section id="pedidos" className="orders-section" aria-label="Leitura dos seus pedidos">
       <p className="eyebrow">O QUE OS SEUS PEDIDOS MOSTRAM</p>
       <h2>Os padrões que passam despercebidos no dia a dia.</h2>
       <p className="orders-period">
-        Base: {numero(orders.totalOrders)} pedidos entregues entre {orders.from.split('-').reverse().join('/')} e {orders.to.split('-').reverse().join('/')} ({orders.days} dias).
+        Base: {numero(orders.totalOrders)} pedidos entregues entre {orders.from.split('-').reverse().join('/')} e{' '}
+        {orders.to.split('-').reverse().join('/')} ({orders.days} dias).
       </p>
 
       <div className="orders-grid">
@@ -57,14 +60,18 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
           <header>
             <span className="orders-label">DIA MAIS FORTE</span>
             <strong>{orders.busiest.label}</strong>
-            <small>{orders.busiest.share}% dos pedidos · índice {orders.busiest.index}</small>
+            <small>
+              {orders.busiest.share}% dos pedidos · índice {orders.busiest.index}
+            </small>
           </header>
         </article>
         <article className="orders-card is-quiet">
           <header>
             <span className="orders-label">DIA MAIS FRACO</span>
             <strong>{orders.quietest.label}</strong>
-            <small>{orders.quietest.share}% dos pedidos · índice {orders.quietest.index}</small>
+            <small>
+              {orders.quietest.share}% dos pedidos · índice {orders.quietest.index}
+            </small>
           </header>
         </article>
         <article className="orders-card">
@@ -78,7 +85,9 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
           <header>
             <span className="orders-label">RECOMPRA</span>
             <strong>{orders.returningRate}%</strong>
-            <small>{numero(orders.returningCustomers)} de {numero(orders.totalCustomers)} clientes pediram 2+ vezes</small>
+            <small>
+              {numero(orders.returningCustomers)} de {numero(orders.totalCustomers)} clientes pediram 2+ vezes
+            </small>
           </header>
         </article>
       </div>
@@ -99,7 +108,9 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
             ))}
           </ul>
           <p className="orders-hint">
-            {orders.quietest.label} fica {Math.round((orders.busiest.orders / Math.max(1, orders.quietest.orders) - 1) * 100)}% abaixo de {orders.busiest.label}.
+            {orders.quietest.label} fica{' '}
+            {Math.round((orders.busiest.orders / Math.max(1, orders.quietest.orders) - 1) * 100)}% abaixo de{' '}
+            {orders.busiest.label}.
           </p>
         </article>
 
@@ -107,7 +118,9 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
           <article className="orders-card is-plain">
             <span className="orders-label">TICKET REAL NOS PEDIDOS</span>
             <strong>{moeda(orders.averageTicket)}</strong>
-            <small>{numero(orders.ordersPerDay)} pedidos por dia em {orders.days} dias</small>
+            <small>
+              {numero(orders.ordersPerDay)} pedidos por dia em {orders.days} dias
+            </small>
           </article>
           <article className="orders-card is-plain">
             <span className="orders-label">PERÍODOS</span>
@@ -133,7 +146,8 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
 
       {orders.lowVolume && (
         <p className="orders-warning" role="status">
-          Com {orders.totalOrders} pedidos no período, a leitura de dias e horários ainda é imprecisa. A partir de ~60 pedidos os padrões ficam confiáveis.
+          Com {orders.totalOrders} pedidos no período, a leitura de dias e horários ainda é imprecisa. A partir de ~60
+          pedidos os padrões ficam confiáveis.
         </p>
       )}
     </section>

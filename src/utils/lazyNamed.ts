@@ -5,7 +5,9 @@ const RELOAD_KEY = 'maispedido_chunk_reload';
 /** Falha típica de quem tem o sistema aberto durante uma atualização: o arquivo antigo não existe mais no servidor. */
 function isChunkLoadError(error: unknown) {
   const message = error instanceof Error ? `${error.name} ${error.message}` : String(error);
-  return /dynamically imported module|Importing a module script failed|Failed to fetch|error loading dynamically|ChunkLoadError/i.test(message);
+  return /dynamically imported module|Importing a module script failed|Failed to fetch|error loading dynamically|ChunkLoadError/i.test(
+    message
+  );
 }
 
 /**
@@ -20,7 +22,11 @@ export function lazyNamed<K extends string, T extends ComponentType<any>>(load: 
   return lazy(async () => {
     try {
       const module = await load();
-      try { window.sessionStorage.removeItem(RELOAD_KEY); } catch { /* sem sessionStorage: segue */ }
+      try {
+        window.sessionStorage.removeItem(RELOAD_KEY);
+      } catch {
+        /* sem sessionStorage: segue */
+      }
       return { default: module[name] };
     } catch (error) {
       if (isChunkLoadError(error) && navigator.onLine) {
@@ -28,7 +34,9 @@ export function lazyNamed<K extends string, T extends ComponentType<any>>(load: 
         try {
           jaRecarregou = window.sessionStorage.getItem(RELOAD_KEY) === '1';
           if (!jaRecarregou) window.sessionStorage.setItem(RELOAD_KEY, '1');
-        } catch { /* sem sessionStorage: não arrisca um laço de recarregamentos */ }
+        } catch {
+          /* sem sessionStorage: não arrisca um laço de recarregamentos */
+        }
         if (!jaRecarregou) {
           window.location.reload();
           // Mantém o Suspense mostrando o carregamento até a página recarregar.

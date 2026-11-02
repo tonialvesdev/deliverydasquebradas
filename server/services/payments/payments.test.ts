@@ -18,7 +18,7 @@ async function carregar() {
     ...(await import('./settings')),
     ...(await import('./charges')),
     ...(await import('./mercadoPago')),
-    ...(await import('../liveEvents')),
+    ...(await import('../liveEvents'))
   };
 }
 
@@ -28,22 +28,48 @@ type Resposta = { status?: number; body?: unknown };
 /** fetch simulado: cada chamada passa pelo `responder`, e todas ficam registradas. */
 function simularFetch(responder: (chamada: Chamada) => Resposta) {
   const chamadas: Chamada[] = [];
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
-    const headers = Object.fromEntries(Object.entries((init.headers ?? {}) as Record<string, string>).map(([key, value]) => [key.toLowerCase(), String(value)]));
-    const chamada: Chamada = { method: init.method ?? 'GET', url: String(url), headers, body: init.body ? JSON.parse(String(init.body)) : undefined };
-    chamadas.push(chamada);
-    const { status = 200, body = {} } = responder(chamada);
-    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit = {}) => {
+      const headers = Object.fromEntries(
+        Object.entries((init.headers ?? {}) as Record<string, string>).map(([key, value]) => [
+          key.toLowerCase(),
+          String(value)
+        ])
+      );
+      const chamada: Chamada = {
+        method: init.method ?? 'GET',
+        url: String(url),
+        headers,
+        body: init.body ? JSON.parse(String(init.body)) : undefined
+      };
+      chamadas.push(chamada);
+      const { status = 200, body = {} } = responder(chamada);
+      return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    })
+  );
   return chamadas;
 }
 
 const TOKEN_MP = 'APP_USR-1234567890-token-da-loja-abcd';
 const SEGREDO_MP = 'segredo-assinatura-webhook-mp';
 const pedido = {
-  id: 'pedido-1', publicToken: 'tok1', businessId: 'b1', orderNumber: 2001, customerName: 'Ana Souza', customerPhone: '11999990000', fulfillment: 'pickup',
-  items: [{ productId: 'p1', name: 'X-Burguer', quantity: 1, unitPrice: 42.5, total: 42.5 }], subtotal: 42.5, deliveryFee: 0, total: 42.5,
-  payment: 'pix', pixOnline: true, status: 'waiting', createdAt: '2026-10-29T12:00:00Z', updatedAt: '2026-10-29T12:00:00Z',
+  id: 'pedido-1',
+  publicToken: 'tok1',
+  businessId: 'b1',
+  orderNumber: 2001,
+  customerName: 'Ana Souza',
+  customerPhone: '11999990000',
+  fulfillment: 'pickup',
+  items: [{ productId: 'p1', name: 'X-Burguer', quantity: 1, unitPrice: 42.5, total: 42.5 }],
+  subtotal: 42.5,
+  deliveryFee: 0,
+  total: 42.5,
+  payment: 'pix',
+  pixOnline: true,
+  status: 'waiting',
+  createdAt: '2026-10-29T12:00:00Z',
+  updatedAt: '2026-10-29T12:00:00Z'
 };
 
 beforeEach(() => {
@@ -57,19 +83,29 @@ afterEach(() => {
   fechar = undefined;
   vi.unstubAllGlobals();
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR; else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
-  if (originalSecret === undefined) delete process.env.SESSION_SECRET; else process.env.SESSION_SECRET = originalSecret;
+  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
+  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalSecret === undefined) delete process.env.SESSION_SECRET;
+  else process.env.SESSION_SECRET = originalSecret;
 });
 
 async function lojaComMercadoPago(extra: Record<string, unknown> = {}) {
   const modulo = await carregar();
-  const salvo = await modulo.saveGatewaySettings('b1', { pixProvider: 'mercadopago', mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP, ...extra } });
+  const salvo = await modulo.saveGatewaySettings('b1', {
+    pixProvider: 'mercadopago',
+    mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP, ...extra }
+  });
   expect('value' in salvo).toBe(true);
   await modulo.writeCollection('storefront-orders', [pedido]);
   return modulo;
 }
 
-const pixCriado = (id = 9001) => ({ id, status: 'pending', transaction_amount: 42.5, point_of_interaction: { transaction_data: { qr_code: `00020126-pix-${id}`, qr_code_base64: 'iVBOR' } } });
+const pixCriado = (id = 9001) => ({
+  id,
+  status: 'pending',
+  transaction_amount: 42.5,
+  point_of_interaction: { transaction_data: { qr_code: `00020126-pix-${id}`, qr_code_base64: 'iVBOR' } }
+});
 
 function assinatura(dataId: string, requestId: string, ts = '1730000000') {
   const v1 = createHmac('sha256', SEGREDO_MP).update(`id:${dataId};request-id:${requestId};ts:${ts};`).digest('hex');
@@ -79,16 +115,23 @@ function assinatura(dataId: string, requestId: string, ts = '1730000000') {
 describe('credenciais dos gateways', () => {
   it('ficam criptografadas no banco e o painel só vê o final', async () => {
     const { saveGatewaySettings, gatewaySettingsFor, publicGatewaySettings, readCollection } = await carregar();
-    await saveGatewaySettings('b1', { pixProvider: 'asaas', mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP }, asaas: { apiKey: '$aact_chave_secreta_da_loja', environment: 'producao', webhookToken: 'token-webhook-asaas-123' } });
+    await saveGatewaySettings('b1', {
+      pixProvider: 'asaas',
+      mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP },
+      asaas: { apiKey: '$aact_chave_secreta_da_loja', environment: 'producao', webhookToken: 'token-webhook-asaas-123' }
+    });
     const bruto = JSON.stringify(await readCollection('payment-gateway-settings'));
-    for (const segredo of [TOKEN_MP, SEGREDO_MP, '$aact_chave_secreta_da_loja', 'token-webhook-asaas-123']) expect(bruto).not.toContain(segredo);
+    for (const segredo of [TOKEN_MP, SEGREDO_MP, '$aact_chave_secreta_da_loja', 'token-webhook-asaas-123'])
+      expect(bruto).not.toContain(segredo);
     const lido = await gatewaySettingsFor('b1');
     expect(lido.mercadoPago.accessToken).toBe(TOKEN_MP);
     expect(lido.asaas).toMatchObject({ apiKey: '$aact_chave_secreta_da_loja', environment: 'producao' });
     const publico = publicGatewaySettings(lido, 'https://loja.exemplo.com');
     expect(JSON.stringify(publico)).not.toContain(TOKEN_MP);
     expect(publico.mercadoPago.accessTokenHint).toBe('••••abcd');
-    expect(publico.webhookUrls.asaas).toMatch(/^https:\/\/loja\.exemplo\.com\/api\/payments\/webhooks\/asaas\/[\w-]{16,}$/);
+    expect(publico.webhookUrls.asaas).toMatch(
+      /^https:\/\/loja\.exemplo\.com\/api\/payments\/webhooks\/asaas\/[\w-]{16,}$/
+    );
     expect(publico.pixReady).toBe(true);
   });
 
@@ -97,14 +140,18 @@ describe('credenciais dos gateways', () => {
     await saveGatewaySettings('b1', { pixProvider: 'mercadopago', mercadoPago: { accessToken: TOKEN_MP } });
     await saveGatewaySettings('b1', { mercadoPago: { accessToken: '' } });
     expect((await gatewaySettingsFor('b1')).mercadoPago.accessToken).toBe(TOKEN_MP);
-    expect(await saveGatewaySettings('b1', { pixProvider: 'mercadopago', mercadoPago: { remove: true } })).toEqual({ error: expect.stringContaining('access token') });
+    expect(await saveGatewaySettings('b1', { pixProvider: 'mercadopago', mercadoPago: { remove: true } })).toEqual({
+      error: expect.stringContaining('access token')
+    });
     await saveGatewaySettings('b1', { pixProvider: 'none', mercadoPago: { remove: true } });
     expect((await gatewaySettingsFor('b1')).mercadoPago.accessToken).toBe('');
   });
 
   it('recusa token com formato errado', async () => {
     const { saveGatewaySettings } = await carregar();
-    expect(await saveGatewaySettings('b1', { mercadoPago: { accessToken: 'qualquer-coisa' } })).toEqual({ error: expect.stringContaining('APP_USR-') });
+    expect(await saveGatewaySettings('b1', { mercadoPago: { accessToken: 'qualquer-coisa' } })).toEqual({
+      error: expect.stringContaining('APP_USR-')
+    });
   });
 });
 
@@ -118,24 +165,37 @@ describe('Pix automático no Mercado Pago', () => {
     expect('charge' in primeira && 'charge' in segunda && primeira.charge.id === segunda.charge.id).toBe(true);
     const criacoes = chamadas.filter((chamada) => chamada.method === 'POST' && chamada.url.endsWith('/v1/payments'));
     expect(criacoes).toHaveLength(1);
-    expect(criacoes[0].body).toMatchObject({ transaction_amount: 42.5, payment_method_id: 'pix', external_reference: 'pedido-1:1' });
+    expect(criacoes[0].body).toMatchObject({
+      transaction_amount: 42.5,
+      payment_method_id: 'pix',
+      external_reference: 'pedido-1:1'
+    });
     expect(criacoes[0].body.date_of_expiration).toMatch(/-03:00$/);
     expect(criacoes[0].headers['x-idempotency-key']).toBe('pedido-1-pix-1');
     expect(criacoes[0].headers.authorization).toBe(`Bearer ${TOKEN_MP}`);
     expect(await readCollection('online-payments')).toHaveLength(1);
-    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.onlinePayment).toMatchObject({ provider: 'mercadopago', kind: 'pix', status: 'pending', amount: 42.5 });
+    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.onlinePayment).toMatchObject({
+      provider: 'mercadopago',
+      kind: 'pix',
+      status: 'pending',
+      amount: 42.5
+    });
   });
 
   it('se o provedor falha, tenta de novo com a mesma chave (sem cobrança duplicada)', async () => {
     const { ensurePixCharge } = await lojaComMercadoPago();
     let falhar = true;
-    const chamadas = simularFetch(() => falhar ? { status: 500, body: { message: 'internal_error' } } : { status: 201, body: pixCriado() });
+    const chamadas = simularFetch(() =>
+      falhar ? { status: 500, body: { message: 'internal_error' } } : { status: 201, body: pixCriado() }
+    );
     const falha = await ensurePixCharge(pedido as never);
     expect(falha).toMatchObject({ code: 'provider_failed' });
     falhar = false;
     const ok = await ensurePixCharge(pedido as never, { renew: true });
     expect('charge' in ok && ok.charge.status).toBe('pending');
-    const chaves = chamadas.filter((chamada) => chamada.method === 'POST').map((chamada) => chamada.headers['x-idempotency-key']);
+    const chaves = chamadas
+      .filter((chamada) => chamada.method === 'POST')
+      .map((chamada) => chamada.headers['x-idempotency-key']);
     expect(chaves).toEqual(['pedido-1-pix-1', 'pedido-1-pix-1']);
   });
 
@@ -149,14 +209,24 @@ describe('Pix automático no Mercado Pago', () => {
     });
     await ensurePixCharge(pedido as never);
     const cobrancas = await readCollection<any>('online-payments');
-    await writeCollection('online-payments', cobrancas.map((item) => ({ ...item, expiresAt: new Date(Date.now() - 1000).toISOString() })));
+    await writeCollection(
+      'online-payments',
+      cobrancas.map((item) => ({ ...item, expiresAt: new Date(Date.now() - 1000).toISOString() }))
+    );
     // Sem pedir renovação, devolve o expirado (a tela mostra "Gerar novo Pix").
     const semRenovar = await ensurePixCharge(pedido as never);
     expect('charge' in semRenovar && semRenovar.charge.providerId).toBe('9001');
     const novo = await ensurePixCharge(pedido as never, { renew: true });
     expect('charge' in novo && novo.charge.providerId).toBe('9002');
-    expect(chamadas.some((chamada) => chamada.method === 'PUT' && chamada.url.endsWith('/v1/payments/9001') && chamada.body.status === 'cancelled')).toBe(true);
-    expect(chamadas.filter((chamada) => chamada.method === 'POST').map((chamada) => chamada.headers['x-idempotency-key'])).toEqual(['pedido-1-pix-1', 'pedido-1-pix-2']);
+    expect(
+      chamadas.some(
+        (chamada) =>
+          chamada.method === 'PUT' && chamada.url.endsWith('/v1/payments/9001') && chamada.body.status === 'cancelled'
+      )
+    ).toBe(true);
+    expect(
+      chamadas.filter((chamada) => chamada.method === 'POST').map((chamada) => chamada.headers['x-idempotency-key'])
+    ).toEqual(['pedido-1-pix-1', 'pedido-1-pix-2']);
   });
 
   it('webhook com assinatura inválida é recusado sem consultar nada', async () => {
@@ -166,7 +236,9 @@ describe('Pix automático no Mercado Pago', () => {
     const chamadas = simularFetch(() => ({ body: { id: 9001, status: 'approved', transaction_amount: 42.5 } }));
     const { webhookKey } = await gatewaySettingsFor('b1');
     const status = await handleMercadoPagoWebhook(webhookKey, {
-      query: { 'data.id': '9001', type: 'payment' }, headers: { 'x-signature': 'ts=1730000000,v1=' + '0'.repeat(64), 'x-request-id': 'req-1' }, body: { type: 'payment', data: { id: '9001' }, action: 'payment.updated' },
+      query: { 'data.id': '9001', type: 'payment' },
+      headers: { 'x-signature': 'ts=1730000000,v1=' + '0'.repeat(64), 'x-request-id': 'req-1' },
+      body: { type: 'payment', data: { id: '9001' }, action: 'payment.updated' }
     });
     expect(status).toBe(401);
     expect(chamadas).toHaveLength(0);
@@ -174,17 +246,26 @@ describe('Pix automático no Mercado Pago', () => {
   });
 
   it('webhook válido consulta o pagamento no Mercado Pago, marca pago e avisa o PDV', async () => {
-    const { ensurePixCharge, handleMercadoPagoWebhook, gatewaySettingsFor, findOne, subscribeLiveEvents } = await lojaComMercadoPago();
+    const { ensurePixCharge, handleMercadoPagoWebhook, gatewaySettingsFor, findOne, subscribeLiveEvents } =
+      await lojaComMercadoPago();
     simularFetch(() => ({ status: 201, body: pixCriado() }));
     await ensurePixCharge(pedido as never);
-    const chamadas = simularFetch(() => ({ body: { id: 9001, status: 'approved', transaction_amount: 42.5, date_approved: '2026-10-29T12:05:00.000-03:00' } }));
+    const chamadas = simularFetch(() => ({
+      body: { id: 9001, status: 'approved', transaction_amount: 42.5, date_approved: '2026-10-29T12:05:00.000-03:00' }
+    }));
     const avisos: string[] = [];
     const parar = subscribeLiveEvents('b1', (evento) => avisos.push(evento));
     const { webhookKey } = await gatewaySettingsFor('b1');
-    const status = await handleMercadoPagoWebhook(webhookKey, { query: { 'data.id': '9001', type: 'payment' }, headers: { 'x-signature': assinatura('9001', 'req-2'), 'x-request-id': 'req-2' }, body: {} });
+    const status = await handleMercadoPagoWebhook(webhookKey, {
+      query: { 'data.id': '9001', type: 'payment' },
+      headers: { 'x-signature': assinatura('9001', 'req-2'), 'x-request-id': 'req-2' },
+      body: {}
+    });
     parar();
     expect(status).toBe(200);
-    expect(chamadas).toEqual([expect.objectContaining({ method: 'GET', url: 'https://api.mercadopago.com/v1/payments/9001' })]);
+    expect(chamadas).toEqual([
+      expect.objectContaining({ method: 'GET', url: 'https://api.mercadopago.com/v1/payments/9001' })
+    ]);
     const pago = await findOne<any>('storefront-orders', 'pedido-1');
     expect(pago?.paidAt).toBe('2026-10-29T12:05:00.000-03:00');
     expect(pago?.onlinePayment).toMatchObject({ status: 'paid' });
@@ -197,7 +278,11 @@ describe('Pix automático no Mercado Pago', () => {
     await ensurePixCharge(pedido as never);
     simularFetch(() => ({ body: { id: 9001, status: 'pending' } }));
     const { webhookKey } = await gatewaySettingsFor('b1');
-    await handleMercadoPagoWebhook(webhookKey, { query: { 'data.id': '9001', type: 'payment' }, headers: { 'x-signature': assinatura('9001', 'req-3'), 'x-request-id': 'req-3' }, body: { data: { id: '9001' }, status: 'approved' } });
+    await handleMercadoPagoWebhook(webhookKey, {
+      query: { 'data.id': '9001', type: 'payment' },
+      headers: { 'x-signature': assinatura('9001', 'req-3'), 'x-request-id': 'req-3' },
+      body: { data: { id: '9001' }, status: 'approved' }
+    });
     expect((await findOne<any>('storefront-orders', 'pedido-1'))?.paidAt).toBeUndefined();
   });
 
@@ -236,20 +321,27 @@ describe('Pix automático no Mercado Pago', () => {
 describe('Pix automático no Asaas', () => {
   async function lojaComAsaas() {
     const modulo = await carregar();
-    await modulo.saveGatewaySettings('b1', { pixProvider: 'asaas', asaas: { apiKey: '$aact_chave_da_loja', environment: 'sandbox', webhookToken: 'token-do-webhook-asaas' } });
+    await modulo.saveGatewaySettings('b1', {
+      pixProvider: 'asaas',
+      asaas: { apiKey: '$aact_chave_da_loja', environment: 'sandbox', webhookToken: 'token-do-webhook-asaas' }
+    });
     await modulo.writeCollection('storefront-orders', [pedido]);
     return modulo;
   }
 
-  const responderAsaas = (pago = false) => (chamada: Chamada): Resposta => {
-    if (chamada.url.includes('/customers?')) return { body: { data: [] } };
-    if (chamada.url.endsWith('/customers')) return { body: { id: 'cus_1' } };
-    if (chamada.url.includes('/payments?externalReference')) return { body: { data: [] } };
-    if (chamada.method === 'POST' && chamada.url.endsWith('/payments')) return { body: { id: 'pay_1', status: 'PENDING', value: 42.5 } };
-    if (chamada.url.endsWith('/pixQrCode')) return { body: { payload: '00020126-asaas', encodedImage: 'iVBOR' } };
-    if (chamada.url.endsWith('/payments/pay_1')) return { body: { id: 'pay_1', status: pago ? 'RECEIVED' : 'PENDING', value: 42.5 } };
-    return { status: 404, body: {} };
-  };
+  const responderAsaas =
+    (pago = false) =>
+    (chamada: Chamada): Resposta => {
+      if (chamada.url.includes('/customers?')) return { body: { data: [] } };
+      if (chamada.url.endsWith('/customers')) return { body: { id: 'cus_1' } };
+      if (chamada.url.includes('/payments?externalReference')) return { body: { data: [] } };
+      if (chamada.method === 'POST' && chamada.url.endsWith('/payments'))
+        return { body: { id: 'pay_1', status: 'PENDING', value: 42.5 } };
+      if (chamada.url.endsWith('/pixQrCode')) return { body: { payload: '00020126-asaas', encodedImage: 'iVBOR' } };
+      if (chamada.url.endsWith('/payments/pay_1'))
+        return { body: { id: 'pay_1', status: pago ? 'RECEIVED' : 'PENDING', value: 42.5 } };
+      return { status: 404, body: {} };
+    };
 
   it('cria cliente, cobrança PIX e QR uma vez só, com o valor do servidor', async () => {
     const { ensurePixCharge } = await lojaComAsaas();
@@ -260,10 +352,18 @@ describe('Pix automático no Asaas', () => {
     expect('charge' in criado && criado.charge.code).toBe('00020126-asaas');
     const cobrancas = chamadas.filter((chamada) => chamada.method === 'POST' && chamada.url.endsWith('/payments'));
     expect(cobrancas).toHaveLength(1);
-    expect(cobrancas[0].body).toMatchObject({ customer: 'cus_1', billingType: 'PIX', value: 42.5, externalReference: 'pedido-1:1' });
+    expect(cobrancas[0].body).toMatchObject({
+      customer: 'cus_1',
+      billingType: 'PIX',
+      value: 42.5,
+      externalReference: 'pedido-1:1'
+    });
     expect(cobrancas[0].url.startsWith('https://api-sandbox.asaas.com/v3')).toBe(true);
     expect(cobrancas[0].headers.access_token).toBe('$aact_chave_da_loja');
-    expect(chamadas.find((chamada) => chamada.url.endsWith('/customers'))?.body).toMatchObject({ cpfCnpj: '52998224725', notificationDisabled: true });
+    expect(chamadas.find((chamada) => chamada.url.endsWith('/customers'))?.body).toMatchObject({
+      cpfCnpj: '52998224725',
+      notificationDisabled: true
+    });
   });
 
   it('webhook: token errado é recusado; token certo consulta a cobrança e marca pago', async () => {
@@ -273,17 +373,28 @@ describe('Pix automático no Asaas', () => {
     const { webhookKey } = await gatewaySettingsFor('b1');
     const chamadas = simularFetch(responderAsaas(true));
     const corpo = { event: 'PAYMENT_RECEIVED', payment: { id: 'pay_1', status: 'RECEIVED' } };
-    expect(await handleAsaasWebhook(webhookKey, { query: {}, headers: { 'asaas-access-token': 'errado' }, body: corpo })).toBe(401);
+    expect(
+      await handleAsaasWebhook(webhookKey, { query: {}, headers: { 'asaas-access-token': 'errado' }, body: corpo })
+    ).toBe(401);
     expect(chamadas).toHaveLength(0);
-    expect(await handleAsaasWebhook(webhookKey, { query: {}, headers: { 'asaas-access-token': 'token-do-webhook-asaas' }, body: corpo })).toBe(200);
-    expect(chamadas).toEqual([expect.objectContaining({ method: 'GET', url: 'https://api-sandbox.asaas.com/v3/payments/pay_1' })]);
+    expect(
+      await handleAsaasWebhook(webhookKey, {
+        query: {},
+        headers: { 'asaas-access-token': 'token-do-webhook-asaas' },
+        body: corpo
+      })
+    ).toBe(200);
+    expect(chamadas).toEqual([
+      expect.objectContaining({ method: 'GET', url: 'https://api-sandbox.asaas.com/v3/payments/pay_1' })
+    ]);
     expect((await findOne<any>('storefront-orders', 'pedido-1'))?.paidAt).toBeTruthy();
   });
 });
 
 describe('estorno', () => {
   it('só com o pedido cancelado, uma vez só e registrando o resultado', async () => {
-    const { ensurePixCharge, refreshCharge, refundOrderPayment, writeCollection, readCollection, findOne } = await lojaComMercadoPago();
+    const { ensurePixCharge, refreshCharge, refundOrderPayment, writeCollection, readCollection, findOne } =
+      await lojaComMercadoPago();
     simularFetch(() => ({ status: 201, body: pixCriado() }));
     const criado = await ensurePixCharge(pedido as never);
     simularFetch(() => ({ body: { id: 9001, status: 'approved', transaction_amount: 42.5 } }));
@@ -291,11 +402,16 @@ describe('estorno', () => {
     expect(await refundOrderPayment('b1', 'pedido-1')).toMatchObject({ status: 409 });
 
     const pedidos = await readCollection<any>('storefront-orders');
-    await writeCollection('storefront-orders', pedidos.map((item) => ({ ...item, status: 'cancelled' })));
+    await writeCollection(
+      'storefront-orders',
+      pedidos.map((item) => ({ ...item, status: 'cancelled' }))
+    );
     const chamadas = simularFetch(() => ({ status: 201, body: { id: 77, status: 'approved', amount: 42.5 } }));
     const estorno = await refundOrderPayment('b1', 'pedido-1');
     expect('charge' in estorno && estorno.charge.status).toBe('refunded');
-    expect(chamadas).toEqual([expect.objectContaining({ method: 'POST', url: 'https://api.mercadopago.com/v1/payments/9001/refunds' })]);
+    expect(chamadas).toEqual([
+      expect.objectContaining({ method: 'POST', url: 'https://api.mercadopago.com/v1/payments/9001/refunds' })
+    ]);
     expect(chamadas[0].headers['x-idempotency-key']).toMatch(/-refund$/);
     const lido = await findOne<any>('storefront-orders', 'pedido-1');
     expect(lido?.onlinePayment).toMatchObject({ status: 'refunded' });
@@ -306,37 +422,73 @@ describe('estorno', () => {
   });
 
   it('falha no provedor volta a cobrança para paga com a mensagem', async () => {
-    const { ensurePixCharge, refreshCharge, refundOrderPayment, writeCollection, readCollection, findOne } = await lojaComMercadoPago();
+    const { ensurePixCharge, refreshCharge, refundOrderPayment, writeCollection, readCollection, findOne } =
+      await lojaComMercadoPago();
     simularFetch(() => ({ status: 201, body: pixCriado() }));
     const criado = await ensurePixCharge(pedido as never);
     simularFetch(() => ({ body: { id: 9001, status: 'approved', transaction_amount: 42.5 } }));
     await refreshCharge((criado as any).charge, { force: true });
-    await writeCollection('storefront-orders', (await readCollection<any>('storefront-orders')).map((item) => ({ ...item, status: 'cancelled' })));
+    await writeCollection(
+      'storefront-orders',
+      (await readCollection<any>('storefront-orders')).map((item) => ({ ...item, status: 'cancelled' }))
+    );
     simularFetch(() => ({ status: 400, body: { message: 'insufficient_amount' } }));
-    expect(await refundOrderPayment('b1', 'pedido-1')).toMatchObject({ status: 502, error: expect.stringContaining('insufficient_amount') });
-    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.onlinePayment).toMatchObject({ status: 'paid', message: expect.stringContaining('Estorno não feito') });
+    expect(await refundOrderPayment('b1', 'pedido-1')).toMatchObject({
+      status: 502,
+      error: expect.stringContaining('insufficient_amount')
+    });
+    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.onlinePayment).toMatchObject({
+      status: 'paid',
+      message: expect.stringContaining('Estorno não feito')
+    });
   });
 });
 
 describe('maquininha (Mercado Pago Point)', () => {
-  const pedidoCartao = { ...pedido, id: 'pedido-2', orderNumber: 2002, payment: 'card', pixOnline: undefined, total: 58.9, subtotal: 58.9 };
+  const pedidoCartao = {
+    ...pedido,
+    id: 'pedido-2',
+    orderNumber: 2002,
+    payment: 'card',
+    pixOnline: undefined,
+    total: 58.9,
+    subtotal: 58.9
+  };
 
   async function lojaComMaquininha() {
     const modulo = await carregar();
-    await modulo.saveGatewaySettings('b1', { pixProvider: 'none', mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP, terminalId: 'NEWLAND_N950__N950NCB801293324', terminalName: 'Balcão' } });
+    await modulo.saveGatewaySettings('b1', {
+      pixProvider: 'none',
+      mercadoPago: {
+        accessToken: TOKEN_MP,
+        webhookSecret: SEGREDO_MP,
+        terminalId: 'NEWLAND_N950__N950NCB801293324',
+        terminalName: 'Balcão'
+      }
+    });
     await modulo.writeCollection('storefront-orders', [pedidoCartao]);
     return modulo;
   }
 
   it('envia o total do pedido para a maquininha uma vez só', async () => {
     const { startPointCharge } = await lojaComMaquininha();
-    const chamadas = simularFetch(() => ({ status: 201, body: { id: 'ORD01JQ4S4KY8HWQ6NA5PXB65B3D3', status: 'created' } }));
+    const chamadas = simularFetch(() => ({
+      status: 201,
+      body: { id: 'ORD01JQ4S4KY8HWQ6NA5PXB65B3D3', status: 'created' }
+    }));
     const primeira = await startPointCharge('b1', 'pedido-2', 'debit_card');
     const segunda = await startPointCharge('b1', 'pedido-2', 'debit_card');
     expect('charge' in primeira && 'charge' in segunda && primeira.charge.id === segunda.charge.id).toBe(true);
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0]).toMatchObject({ method: 'POST', url: 'https://api.mercadopago.com/v1/orders' });
-    expect(chamadas[0].body).toMatchObject({ type: 'point', transactions: { payments: [{ amount: '58.90' }] }, config: { point: { terminal_id: 'NEWLAND_N950__N950NCB801293324' }, payment_method: { default_type: 'debit_card' } } });
+    expect(chamadas[0].body).toMatchObject({
+      type: 'point',
+      transactions: { payments: [{ amount: '58.90' }] },
+      config: {
+        point: { terminal_id: 'NEWLAND_N950__N950NCB801293324' },
+        payment_method: { default_type: 'debit_card' }
+      }
+    });
     expect(chamadas[0].headers['x-idempotency-key']).toBe('pedido-2-point-1');
   });
 
@@ -364,9 +516,20 @@ describe('maquininha (Mercado Pago Point)', () => {
     const { startPointCharge, handleMercadoPagoWebhook, gatewaySettingsFor, findOne } = await lojaComMaquininha();
     simularFetch(() => ({ status: 201, body: { id: 'ORD01ABC', status: 'created' } }));
     await startPointCharge('b1', 'pedido-2', 'credit_card');
-    const chamadas = simularFetch(() => ({ body: { id: 'ORD01ABC', status: 'processed', status_detail: 'accredited', transactions: { payments: [{ id: 'PAY1', amount: '58.90', status: 'processed' }] } } }));
+    const chamadas = simularFetch(() => ({
+      body: {
+        id: 'ORD01ABC',
+        status: 'processed',
+        status_detail: 'accredited',
+        transactions: { payments: [{ id: 'PAY1', amount: '58.90', status: 'processed' }] }
+      }
+    }));
     const { webhookKey } = await gatewaySettingsFor('b1');
-    const status = await handleMercadoPagoWebhook(webhookKey, { query: { 'data.id': 'ORD01ABC', type: 'order' }, headers: { 'x-signature': assinatura('ord01abc', 'req-9'), 'x-request-id': 'req-9' }, body: { type: 'order', action: 'order.processed' } });
+    const status = await handleMercadoPagoWebhook(webhookKey, {
+      query: { 'data.id': 'ORD01ABC', type: 'order' },
+      headers: { 'x-signature': assinatura('ord01abc', 'req-9'), 'x-request-id': 'req-9' },
+      body: { type: 'order', action: 'order.processed' }
+    });
     expect(status).toBe(200);
     expect(chamadas[0]).toMatchObject({ method: 'GET', url: 'https://api.mercadopago.com/v1/orders/ORD01ABC' });
     const pago = await findOne<any>('storefront-orders', 'pedido-2');

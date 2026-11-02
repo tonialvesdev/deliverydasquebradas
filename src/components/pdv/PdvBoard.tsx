@@ -8,9 +8,17 @@ import { SPRING, useFlip } from '../../utils/transicoes';
 
 /** Pedido que acabou de chegar: entra de cima com mola e fica destacado por alguns segundos. */
 function announceArrival(card: HTMLElement) {
-  card.animate([{ opacity: 0, transform: 'translateY(-18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: SPRING });
+  card.animate(
+    [
+      { opacity: 0, transform: 'translateY(-18px) scale(.96)' },
+      { opacity: 1, transform: 'none' }
+    ],
+    { duration: 560, easing: SPRING }
+  );
   card.dataset.arriving = '';
-  window.setTimeout(() => { delete card.dataset.arriving; }, 2600);
+  window.setTimeout(() => {
+    delete card.dataset.arriving;
+  }, 2600);
 }
 import { OnlinePaymentBadge } from './OnlinePayment';
 
@@ -37,8 +45,22 @@ type Props = {
 
 /** Quadro de pedidos: uma coluna por etapa, busca, prazos de preparo e aceite automático. */
 export function PdvBoard({
-  orders, feedLoaded, activeStage, onActiveStageChange, syncNotice, autoAccept, onAutoAcceptChange, prepTimes, onPrepTimesChange,
-  isAnimating, onAdvance, onOpenOrder, onNewOrder, draftPrompt, onContinueDraft, onStartFresh
+  orders,
+  feedLoaded,
+  activeStage,
+  onActiveStageChange,
+  syncNotice,
+  autoAccept,
+  onAutoAcceptChange,
+  prepTimes,
+  onPrepTimesChange,
+  isAnimating,
+  onAdvance,
+  onOpenOrder,
+  onNewOrder,
+  draftPrompt,
+  onContinueDraft,
+  onStartFresh
 }: Props) {
   const [orderSearch, setOrderSearch] = useState('');
   const [isEditingPrepTime, setIsEditingPrepTime] = useState(false);
@@ -56,8 +78,12 @@ export function PdvBoard({
   const knownOrders = useRef(new Set<string>());
   // A primeira carga do quadro não é "chegada": só conta depois que a lista do servidor foi aplicada.
   const [primed, setPrimed] = useState(false);
-  useFlip(boardRef, (card) => { if (primed && !knownOrders.current.has(card.dataset.pdvOrder ?? '')) announceArrival(card); });
-  useEffect(() => { orders.forEach((order) => knownOrders.current.add(String(order.id))); }, [orders]);
+  useFlip(boardRef, (card) => {
+    if (primed && !knownOrders.current.has(card.dataset.pdvOrder ?? '')) announceArrival(card);
+  });
+  useEffect(() => {
+    orders.forEach((order) => knownOrders.current.add(String(order.id)));
+  }, [orders]);
   useEffect(() => {
     if (!feedLoaded) return;
     const timer = window.setTimeout(() => setPrimed(true), 600);
@@ -70,8 +96,17 @@ export function PdvBoard({
     return () => window.clearInterval(timer);
   }, []);
 
-  const boardOrders = useMemo(() => orders.filter((order) => matchesOrderSearch(order, orderSearch) && (!onlyIfood || !hasIfood || order.ifood)), [hasIfood, onlyIfood, orderSearch, orders]);
-  const totals = useMemo(() => Object.fromEntries(STAGES.map((stage) => [stage.id, boardOrders.filter((order) => order.stage === stage.id).length])) as Record<OrderStage, number>, [boardOrders]);
+  const boardOrders = useMemo(
+    () => orders.filter((order) => matchesOrderSearch(order, orderSearch) && (!onlyIfood || !hasIfood || order.ifood)),
+    [hasIfood, onlyIfood, orderSearch, orders]
+  );
+  const totals = useMemo(
+    () =>
+      Object.fromEntries(
+        STAGES.map((stage) => [stage.id, boardOrders.filter((order) => order.stage === stage.id).length])
+      ) as Record<OrderStage, number>,
+    [boardOrders]
+  );
 
   const updateOrderSearch = (value: string) => {
     setOrderSearch(value);
@@ -103,51 +138,363 @@ export function PdvBoard({
 
   return (
     <section className="pdv-panel">
-      <header className="pdv-header"><div><p className="eyebrow">CENTRAL DE PEDIDOS</p><h1>PDV</h1><span>Acompanhe cada pedido da entrada até a entrega.</span></div><div className="pdv-header-actions"><div className="pdv-live"><i /> Operação aberta</div><button type="button" className="pdv-new-order" onClick={onNewOrder}><span>+</span> Novo pedido</button></div></header>
-      {draftPrompt && <div className="pdv-draft-backdrop"><section className="pdv-draft-dialog" role="dialog" aria-modal="true" aria-labelledby="pdv-draft-title"><span className="pdv-draft-mark" aria-hidden="true"><Icon name="receipt" /></span><div><small>Pedido não finalizado</small><h2 id="pdv-draft-title">Quer continuar de onde parou?</h2><p>O carrinho e os dados preenchidos foram salvos neste computador.</p></div><div className="pdv-draft-summary"><span><b>{Object.values(draftPrompt.cart ?? {}).reduce((sum, quantity) => sum + quantity, 0) + (draftPrompt.extraItems?.length ?? 0)}</b> itens</span><span><b>{draftPrompt.customer || 'Cliente não informado'}</b> cliente</span></div><div className="pdv-draft-actions"><button type="button" onClick={onStartFresh}>Novo pedido</button><button type="button" className="primary" onClick={onContinueDraft}>Continuar pedido</button></div></section></div>}
+      <header className="pdv-header">
+        <div>
+          <p className="eyebrow">CENTRAL DE PEDIDOS</p>
+          <h1>PDV</h1>
+          <span>Acompanhe cada pedido da entrada até a entrega.</span>
+        </div>
+        <div className="pdv-header-actions">
+          <div className="pdv-live">
+            <i /> Operação aberta
+          </div>
+          <button type="button" className="pdv-new-order" onClick={onNewOrder}>
+            <span>+</span> Novo pedido
+          </button>
+        </div>
+      </header>
+      {draftPrompt && (
+        <div className="pdv-draft-backdrop">
+          <section className="pdv-draft-dialog" role="dialog" aria-modal="true" aria-labelledby="pdv-draft-title">
+            <span className="pdv-draft-mark" aria-hidden="true">
+              <Icon name="receipt" />
+            </span>
+            <div>
+              <small>Pedido não finalizado</small>
+              <h2 id="pdv-draft-title">Quer continuar de onde parou?</h2>
+              <p>O carrinho e os dados preenchidos foram salvos neste computador.</p>
+            </div>
+            <div className="pdv-draft-summary">
+              <span>
+                <b>
+                  {Object.values(draftPrompt.cart ?? {}).reduce((sum, quantity) => sum + quantity, 0) +
+                    (draftPrompt.extraItems?.length ?? 0)}
+                </b>{' '}
+                itens
+              </span>
+              <span>
+                <b>{draftPrompt.customer || 'Cliente não informado'}</b> cliente
+              </span>
+            </div>
+            <div className="pdv-draft-actions">
+              <button type="button" onClick={onStartFresh}>
+                Novo pedido
+              </button>
+              <button type="button" className="primary" onClick={onContinueDraft}>
+                Continuar pedido
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       <div className="pdv-board-toolbar">
         <div className="pdv-order-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-          <input type="search" value={orderSearch} onChange={(event) => updateOrderSearch(event.target.value)} placeholder="Buscar por cliente, pedido ou telefone" aria-label="Buscar pedido por cliente, número do pedido ou telefone" />
-          {orderSearch && <button type="button" onClick={() => setOrderSearch('')} aria-label="Limpar busca">×</button>}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input
+            type="search"
+            value={orderSearch}
+            onChange={(event) => updateOrderSearch(event.target.value)}
+            placeholder="Buscar por cliente, pedido ou telefone"
+            aria-label="Buscar pedido por cliente, número do pedido ou telefone"
+          />
+          {orderSearch && (
+            <button type="button" onClick={() => setOrderSearch('')} aria-label="Limpar busca">
+              ×
+            </button>
+          )}
         </div>
-        {hasIfood && <button type="button" className={`pdv-ifood-filter${onlyIfood ? ' is-on' : ''}`} aria-pressed={onlyIfood} onClick={() => setOnlyIfood((current) => !current)}><span aria-hidden="true">iFood</span>{onlyIfood ? 'Mostrando só iFood' : 'Só pedidos do iFood'}</button>}
-        {orderSearch && <span className="pdv-search-result" role="status">{boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}</span>}
+        {hasIfood && (
+          <button
+            type="button"
+            className={`pdv-ifood-filter${onlyIfood ? ' is-on' : ''}`}
+            aria-pressed={onlyIfood}
+            onClick={() => setOnlyIfood((current) => !current)}
+          >
+            <span aria-hidden="true">iFood</span>
+            {onlyIfood ? 'Mostrando só iFood' : 'Só pedidos do iFood'}
+          </button>
+        )}
+        {orderSearch && (
+          <span className="pdv-search-result" role="status">
+            {boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
+          </span>
+        )}
       </div>
-      <nav className="pdv-tabs" aria-label="Etapas dos pedidos">{STAGES.map((stage) => <button key={stage.id} type="button" className={`${stage.id}${activeStage === stage.id ? ' active' : ''}`} onClick={() => setActiveStage(stage.id)}><span>{stage.shortLabel}</span><b>{totals[stage.id]}</b></button>)}</nav>
-      <div className="pdv-board" ref={boardRef}>{STAGES.map((stage) => {
-        const stageOrders = boardOrders.filter((order) => order.stage === stage.id);
-        return <section key={stage.id} className={`pdv-column ${stage.id}${activeStage === stage.id ? ' is-active' : ''}`} aria-label={stage.label}><header><div><i /><strong>{stage.label}</strong></div><b>{stageOrders.length}</b></header>
-          {stage.id === 'waiting' && <section className="pdv-waiting-controls" aria-label="Configurações de aceite dos pedidos">
-            <div className="pdv-orders-updated" role="status" aria-live="polite"><i aria-hidden="true" /><span>{syncNotice}</span></div>
-            <div className={`pdv-accept-settings${isEditingPrepTime ? ' is-editing' : ''}`}>
-              {!isEditingPrepTime ? <>
-                <div className="pdv-prep-summary"><span><strong>Balcão:</strong> {prepTimes.counterMin} a {prepTimes.counterMax} min</span><span><strong>Delivery:</strong> {prepTimes.deliveryMin} a {prepTimes.deliveryMax} min</span><button type="button" onClick={openPrepTimeEditor}>Editar</button></div>
-                <div className="pdv-auto-accept"><button type="button" role="switch" aria-checked={autoAccept} className={autoAccept ? 'is-on' : ''} onClick={() => onAutoAcceptChange(!autoAccept)}><i /></button><span>Aceitar pedidos automaticamente</span></div>
-              </> : <>
-                <header><strong>Tempo de preparo</strong><span>Em minutos</span></header>
-                <div className="pdv-prep-fields">
-                  <fieldset><legend>Balcão</legend><label><span>Mín.</span><input type="number" min="5" max="180" value={prepTimeDraft.counterMin} onChange={(event) => setPrepTimeDraft((current) => ({ ...current, counterMin: Number(event.target.value) }))} /></label><label><span>Máx.</span><input type="number" min="5" max="180" value={prepTimeDraft.counterMax} onChange={(event) => setPrepTimeDraft((current) => ({ ...current, counterMax: Number(event.target.value) }))} /></label></fieldset>
-                  <fieldset><legend>Delivery</legend><label><span>Mín.</span><input type="number" min="5" max="180" value={prepTimeDraft.deliveryMin} onChange={(event) => setPrepTimeDraft((current) => ({ ...current, deliveryMin: Number(event.target.value) }))} /></label><label><span>Máx.</span><input type="number" min="5" max="180" value={prepTimeDraft.deliveryMax} onChange={(event) => setPrepTimeDraft((current) => ({ ...current, deliveryMax: Number(event.target.value) }))} /></label></fieldset>
+      <nav className="pdv-tabs" aria-label="Etapas dos pedidos">
+        {STAGES.map((stage) => (
+          <button
+            key={stage.id}
+            type="button"
+            className={`${stage.id}${activeStage === stage.id ? ' active' : ''}`}
+            onClick={() => setActiveStage(stage.id)}
+          >
+            <span>{stage.shortLabel}</span>
+            <b>{totals[stage.id]}</b>
+          </button>
+        ))}
+      </nav>
+      <div className="pdv-board" ref={boardRef}>
+        {STAGES.map((stage) => {
+          const stageOrders = boardOrders.filter((order) => order.stage === stage.id);
+          return (
+            <section
+              key={stage.id}
+              className={`pdv-column ${stage.id}${activeStage === stage.id ? ' is-active' : ''}`}
+              aria-label={stage.label}
+            >
+              <header>
+                <div>
+                  <i />
+                  <strong>{stage.label}</strong>
                 </div>
-                {prepTimeError && <p role="alert">{prepTimeError}</p>}
-                <div className="pdv-prep-actions"><button type="button" onClick={() => { setIsEditingPrepTime(false); setPrepTimeError(''); }}>Cancelar</button><button type="button" onClick={savePrepTimes}>Salvar tempos</button></div>
-              </>}
-            </div>
-          </section>}
-          <div className="pdv-order-list" data-pdv-stage={stage.id} tabIndex={0} aria-label={`Lista de ${stage.label.toLowerCase()}`}>
-          {!stageOrders.length ? <div className="pdv-empty"><span>{orderSearch ? '⌕' : '✓'}</span><p>{orderSearch ? 'Nenhum pedido encontrado nesta etapa.' : 'Nenhum pedido nesta etapa.'}</p></div> : stageOrders.map((order) => <article className="pdv-order" key={order.id} data-pdv-order={order.id} data-flip={`${stage.id}:${order.id}`} role="button" tabIndex={0} onClick={() => onOpenOrder(order.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenOrder(order.id); } }}>
-            {stage.id === 'preparing' && <PreparationTimer order={order} prepTimes={prepTimes} now={clockNow} />}
-            {order.scheduledFor && !order.cancelled && <p className="pdv-order-scheduled">Agendado · {scheduleLabel(order.scheduledFor)}</p>}<header><strong>Pedido #{order.id}</strong>{order.offline ? <em className="pdv-order-offline" title="Feito sem conexão: sobe para o servidor sozinho quando a conexão voltar">Aguardando envio</em> : order.cancelled ? <em className="pdv-order-cancelled">Cancelado</em> : order.onlinePayment ? <OnlinePaymentBadge payment={order.onlinePayment} /> : order.pixStatus ? <em className={`pdv-order-pix is-${order.pixStatus}`}>{order.pixStatus === 'paid' ? 'Pix pago' : order.pixStatus === 'claimed' ? 'Pix a confirmar' : 'Pix pendente'}</em> : null}<time>{order.time}</time></header>
-            {ifoodAttention(order) && <p className="pdv-order-ifood-alert" role="status">{order.ifood?.dispute ? 'Cliente pediu cancelamento no iFood' : 'Não sincronizou com o iFood'}</p>}
-            <div className="pdv-customer"><span className="pdv-customer-count" title={`${order.customerOrders} pedidos realizados`}>{order.customerOrders}</span><h2>{order.customer}</h2><a href={`tel:${order.phone.replace(/\D/g, '')}`} onClick={(event) => event.stopPropagation()}>{order.phone}</a></div>
-            <p className="pdv-address"><span aria-hidden="true"><Icon name="pin" /></span><span className="pdv-address-content">{order.address}{order.complement && <small>Complemento: {order.complement}</small>}</span></p>
-            <ul>{order.items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul>
-            <div className="pdv-order-meta"><span><i aria-hidden="true"><Icon name="card" /></i>{order.payment}</span><strong>{order.total}</strong></div>
-            {stage.action && <button type="button" disabled={isAnimating} onClick={(event) => { event.stopPropagation(); onAdvance(order.id, stage.id); }}>{stage.action}<span aria-hidden="true">›</span></button>}
-          </article>)}
-        </div></section>;
-      })}</div>
+                <b>{stageOrders.length}</b>
+              </header>
+              {stage.id === 'waiting' && (
+                <section className="pdv-waiting-controls" aria-label="Configurações de aceite dos pedidos">
+                  <div className="pdv-orders-updated" role="status" aria-live="polite">
+                    <i aria-hidden="true" />
+                    <span>{syncNotice}</span>
+                  </div>
+                  <div className={`pdv-accept-settings${isEditingPrepTime ? ' is-editing' : ''}`}>
+                    {!isEditingPrepTime ? (
+                      <>
+                        <div className="pdv-prep-summary">
+                          <span>
+                            <strong>Balcão:</strong> {prepTimes.counterMin} a {prepTimes.counterMax} min
+                          </span>
+                          <span>
+                            <strong>Delivery:</strong> {prepTimes.deliveryMin} a {prepTimes.deliveryMax} min
+                          </span>
+                          <button type="button" onClick={openPrepTimeEditor}>
+                            Editar
+                          </button>
+                        </div>
+                        <div className="pdv-auto-accept">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={autoAccept}
+                            className={autoAccept ? 'is-on' : ''}
+                            onClick={() => onAutoAcceptChange(!autoAccept)}
+                          >
+                            <i />
+                          </button>
+                          <span>Aceitar pedidos automaticamente</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <header>
+                          <strong>Tempo de preparo</strong>
+                          <span>Em minutos</span>
+                        </header>
+                        <div className="pdv-prep-fields">
+                          <fieldset>
+                            <legend>Balcão</legend>
+                            <label>
+                              <span>Mín.</span>
+                              <input
+                                type="number"
+                                min="5"
+                                max="180"
+                                value={prepTimeDraft.counterMin}
+                                onChange={(event) =>
+                                  setPrepTimeDraft((current) => ({
+                                    ...current,
+                                    counterMin: Number(event.target.value)
+                                  }))
+                                }
+                              />
+                            </label>
+                            <label>
+                              <span>Máx.</span>
+                              <input
+                                type="number"
+                                min="5"
+                                max="180"
+                                value={prepTimeDraft.counterMax}
+                                onChange={(event) =>
+                                  setPrepTimeDraft((current) => ({
+                                    ...current,
+                                    counterMax: Number(event.target.value)
+                                  }))
+                                }
+                              />
+                            </label>
+                          </fieldset>
+                          <fieldset>
+                            <legend>Delivery</legend>
+                            <label>
+                              <span>Mín.</span>
+                              <input
+                                type="number"
+                                min="5"
+                                max="180"
+                                value={prepTimeDraft.deliveryMin}
+                                onChange={(event) =>
+                                  setPrepTimeDraft((current) => ({
+                                    ...current,
+                                    deliveryMin: Number(event.target.value)
+                                  }))
+                                }
+                              />
+                            </label>
+                            <label>
+                              <span>Máx.</span>
+                              <input
+                                type="number"
+                                min="5"
+                                max="180"
+                                value={prepTimeDraft.deliveryMax}
+                                onChange={(event) =>
+                                  setPrepTimeDraft((current) => ({
+                                    ...current,
+                                    deliveryMax: Number(event.target.value)
+                                  }))
+                                }
+                              />
+                            </label>
+                          </fieldset>
+                        </div>
+                        {prepTimeError && <p role="alert">{prepTimeError}</p>}
+                        <div className="pdv-prep-actions">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsEditingPrepTime(false);
+                              setPrepTimeError('');
+                            }}
+                          >
+                            Cancelar
+                          </button>
+                          <button type="button" onClick={savePrepTimes}>
+                            Salvar tempos
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </section>
+              )}
+              <div
+                className="pdv-order-list"
+                data-pdv-stage={stage.id}
+                tabIndex={0}
+                aria-label={`Lista de ${stage.label.toLowerCase()}`}
+              >
+                {!stageOrders.length ? (
+                  <div className="pdv-empty">
+                    <span>{orderSearch ? '⌕' : '✓'}</span>
+                    <p>{orderSearch ? 'Nenhum pedido encontrado nesta etapa.' : 'Nenhum pedido nesta etapa.'}</p>
+                  </div>
+                ) : (
+                  stageOrders.map((order) => (
+                    <article
+                      className="pdv-order"
+                      key={order.id}
+                      data-pdv-order={order.id}
+                      data-flip={`${stage.id}:${order.id}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onOpenOrder(order.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          onOpenOrder(order.id);
+                        }
+                      }}
+                    >
+                      {stage.id === 'preparing' && (
+                        <PreparationTimer order={order} prepTimes={prepTimes} now={clockNow} />
+                      )}
+                      {order.scheduledFor && !order.cancelled && (
+                        <p className="pdv-order-scheduled">Agendado · {scheduleLabel(order.scheduledFor)}</p>
+                      )}
+                      <header>
+                        <strong>Pedido #{order.id}</strong>
+                        {order.offline ? (
+                          <em
+                            className="pdv-order-offline"
+                            title="Feito sem conexão: sobe para o servidor sozinho quando a conexão voltar"
+                          >
+                            Aguardando envio
+                          </em>
+                        ) : order.cancelled ? (
+                          <em className="pdv-order-cancelled">Cancelado</em>
+                        ) : order.onlinePayment ? (
+                          <OnlinePaymentBadge payment={order.onlinePayment} />
+                        ) : order.pixStatus ? (
+                          <em className={`pdv-order-pix is-${order.pixStatus}`}>
+                            {order.pixStatus === 'paid'
+                              ? 'Pix pago'
+                              : order.pixStatus === 'claimed'
+                                ? 'Pix a confirmar'
+                                : 'Pix pendente'}
+                          </em>
+                        ) : null}
+                        <time>{order.time}</time>
+                      </header>
+                      {ifoodAttention(order) && (
+                        <p className="pdv-order-ifood-alert" role="status">
+                          {order.ifood?.dispute ? 'Cliente pediu cancelamento no iFood' : 'Não sincronizou com o iFood'}
+                        </p>
+                      )}
+                      <div className="pdv-customer">
+                        <span className="pdv-customer-count" title={`${order.customerOrders} pedidos realizados`}>
+                          {order.customerOrders}
+                        </span>
+                        <h2>{order.customer}</h2>
+                        <a href={`tel:${order.phone.replace(/\D/g, '')}`} onClick={(event) => event.stopPropagation()}>
+                          {order.phone}
+                        </a>
+                      </div>
+                      <p className="pdv-address">
+                        <span aria-hidden="true">
+                          <Icon name="pin" />
+                        </span>
+                        <span className="pdv-address-content">
+                          {order.address}
+                          {order.complement && <small>Complemento: {order.complement}</small>}
+                        </span>
+                      </p>
+                      <ul>
+                        {order.items.map((item, index) => (
+                          <li key={`${item}-${index}`}>{item}</li>
+                        ))}
+                      </ul>
+                      <div className="pdv-order-meta">
+                        <span>
+                          <i aria-hidden="true">
+                            <Icon name="card" />
+                          </i>
+                          {order.payment}
+                        </span>
+                        <strong>{order.total}</strong>
+                      </div>
+                      {stage.action && (
+                        <button
+                          type="button"
+                          disabled={isAnimating}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onAdvance(order.id, stage.id);
+                          }}
+                        >
+                          {stage.action}
+                          <span aria-hidden="true">›</span>
+                        </button>
+                      )}
+                    </article>
+                  ))
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </section>
   );
 }

@@ -8,13 +8,34 @@ export const Logo = () => (
   </div>
 );
 
-export function WindowChrome({ title = 'MaisPedido AI', context, themeToggle = false, children }: { title?: string; context?: string; themeToggle?: boolean; children?: ReactNode }) {
+export function WindowChrome({
+  title = 'MaisPedido AI',
+  context,
+  themeToggle = false,
+  children
+}: {
+  title?: string;
+  context?: string;
+  themeToggle?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <div className="window-chrome">
-      <div className="window-lights" aria-hidden="true"><i /><i /><i /></div>
-      <div className="window-title" aria-hidden="true"><span className="window-app-dot" />{title}<b>/</b>{context || 'Início'}</div>
+      <div className="window-lights" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="window-title" aria-hidden="true">
+        <span className="window-app-dot" />
+        {title}
+        <b>/</b>
+        {context || 'Início'}
+      </div>
       <div className="window-end">
-        <span className="window-status" aria-hidden="true">Sistema online</span>
+        <span className="window-status" aria-hidden="true">
+          Sistema online
+        </span>
         {themeToggle && <ThemeToggle />}
         {children}
       </div>
@@ -86,7 +107,10 @@ export function LoadingRows({ label = 'Carregando…', rows = 3 }: { label?: str
       {Array.from({ length: rows }, (_, index) => (
         <div className="loading-row" key={index} aria-hidden="true">
           <span className="skeleton loading-row-mark" />
-          <span className="loading-row-text"><span className="skeleton" /><span className="skeleton" /></span>
+          <span className="loading-row-text">
+            <span className="skeleton" />
+            <span className="skeleton" />
+          </span>
         </div>
       ))}
     </div>

@@ -3,12 +3,15 @@ import { CANCEL_REASONS, cancelMessage, cancelReasonLabel, isCancelReason } from
 
 describe('mensagens de cancelamento', () => {
   it('preenche o primeiro nome, o número do pedido e a loja', () => {
-    expect(cancelMessage('out_of_stock', { customer: 'Ana Souza', orderNumber: 2051, store: 'Burger Demo' }))
-      .toBe('Olá, Ana! Infelizmente um dos itens do seu pedido #2051 acabou e precisamos cancelar o pedido. Pedimos desculpas! Se quiser, responda esta mensagem que passamos outras opções. — Burger Demo');
+    expect(cancelMessage('out_of_stock', { customer: 'Ana Souza', orderNumber: 2051, store: 'Burger Demo' })).toBe(
+      'Olá, Ana! Infelizmente um dos itens do seu pedido #2051 acabou e precisamos cancelar o pedido. Pedimos desculpas! Se quiser, responda esta mensagem que passamos outras opções. — Burger Demo'
+    );
   });
 
   it('sem nome, cumprimenta sem vírgula sobrando', () => {
-    expect(cancelMessage('customer_gave_up', { customer: '  ', orderNumber: 7, store: 'Loja' })).toMatch(/^Olá! Seu pedido #7 foi cancelado/);
+    expect(cancelMessage('customer_gave_up', { customer: '  ', orderNumber: 7, store: 'Loja' })).toMatch(
+      /^Olá! Seu pedido #7 foi cancelado/
+    );
   });
 
   it('todo motivo tem mensagem sem marcador sobrando', () => {

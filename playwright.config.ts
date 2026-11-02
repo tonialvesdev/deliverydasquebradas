@@ -26,11 +26,14 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     // No CI vale o Chromium instalado pelo Playwright; na máquina de quem desenvolve, o Chrome já instalado
     // (assim não baixamos outro navegador). Para usar o Chromium do Playwright aqui: E2E_CHANNEL=chromium.
-    channel: EM_CI || process.env.E2E_CHANNEL === 'chromium' ? undefined : 'chrome',
+    channel: EM_CI || process.env.E2E_CHANNEL === 'chromium' ? undefined : 'chrome'
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'celular', use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+    {
+      name: 'celular',
+      use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    }
   ],
   webServer: {
     command: 'node tests/e2e/start-server.mjs',
@@ -40,6 +43,6 @@ export default defineConfig({
     timeout: 60_000,
     env: { E2E_PORT: PORTA },
     stdout: 'ignore',
-    stderr: 'pipe',
-  },
+    stderr: 'pipe'
+  }
 });

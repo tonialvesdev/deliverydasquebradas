@@ -24,13 +24,20 @@ type BuilderStart = { initial: PdvDraft; editingOrder?: PdvOrder };
 export function PdvPanel({ businessId, businessName }: { businessId: string; businessName: string }) {
   const catalog = usePdvCatalog(businessId);
   const settings = usePdvSettings(businessId);
-  const pdv = usePdvOrders({ businessId, autoAccept: settings.autoAccept, prepTimes: settings.prepTimes, storefrontSlug: catalog.storefrontSlug });
+  const pdv = usePdvOrders({
+    businessId,
+    autoAccept: settings.autoAccept,
+    prepTimes: settings.prepTimes,
+    storefrontSlug: catalog.storefrontSlug
+  });
 
   const [view, setView] = useState<PdvView>('board');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [builderStart, setBuilderStart] = useState<BuilderStart | null>(null);
-  const [draftPrompt, setDraftPrompt] = useState<PdvDraft | null>(() => storedValue<PdvDraft | null>(draftKey(businessId), null));
+  const [draftPrompt, setDraftPrompt] = useState<PdvDraft | null>(() =>
+    storedValue<PdvDraft | null>(draftKey(businessId), null)
+  );
 
   const selectedOrder = selectedOrderId ? pdv.orders.find((order) => order.id === selectedOrderId) : undefined;
 
@@ -68,7 +75,10 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
     setBuilderStart(null);
   };
 
-  const handleSaved = (saved: StorefrontOrder, { editing, itemCount }: { editing: PdvOrder | undefined; itemCount: number }) => {
+  const handleSaved = (
+    saved: StorefrontOrder,
+    { editing, itemCount }: { editing: PdvOrder | undefined; itemCount: number }
+  ) => {
     pdv.upsertRemoteOrders([saved]);
     setBuilderStart(null);
     setView('board');
@@ -86,14 +96,18 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
       total: money(saved.total),
       origin: 'pdv'
     });
-    pdv.setSyncNotice(saved.status === 'preparing' ? `Pedido #${saved.orderNumber} aceito automaticamente` : 'Pedidos atualizados');
+    pdv.setSyncNotice(
+      saved.status === 'preparing' ? `Pedido #${saved.orderNumber} aceito automaticamente` : 'Pedidos atualizados'
+    );
     pdv.setActiveStage(saved.status === 'preparing' ? 'preparing' : 'waiting');
   };
 
   const advanceOrder = (id: number, stage: OrderStage) => {
     if (isAnimating) return;
     if (pdv.orders.find((order) => order.id === id)?.offline) {
-      pdv.setSyncNotice(`O pedido #${id} ainda não chegou ao servidor: a etapa pode ser mudada assim que a conexão voltar.`);
+      pdv.setSyncNotice(
+        `O pedido #${id} ainda não chegou ao servidor: a etapa pode ser mudada assim que a conexão voltar.`
+      );
       return;
     }
     const nextStage = nextStageOf(stage);
@@ -103,63 +117,93 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
   };
 
   if (view === 'order-detail' && selectedOrder) {
-    return <PdvOrderDetail
-      order={selectedOrder}
-      prepTimes={settings.prepTimes}
-      businessId={businessId}
-      businessName={businessName}
-      onBack={() => setView('board')}
-      onEdit={openOrderEditor}
-      onAdvance={advanceOrder}
-      onCancelled={(order, notice) => { pdv.upsertRemoteOrders([order]); pdv.setSyncNotice(notice); }}
-      onNotice={pdv.setSyncNotice}
-      onPaymentChange={(order, paid) => {
-        if (!order.storefrontOrderId) return;
-        void api.setOrderPaid(order.storefrontOrderId, paid)
-          .then((saved) => { pdv.upsertRemoteOrders([saved]); pdv.setSyncNotice(paid ? `Pagamento do pedido #${saved.orderNumber} confirmado` : `Confirmação do pagamento do pedido #${saved.orderNumber} desfeita`); })
-          .catch((error) => pdv.setSyncNotice(error instanceof Error ? error.message : 'Não foi possível atualizar o pagamento.'));
-      }}
-      onReopen={(order) => {
-        if (!order.storefrontOrderId) return;
-        void api.updateStorefrontOrder(order.storefrontOrderId, 'waiting')
-          .then((saved) => { pdv.upsertRemoteOrders([saved]); pdv.setSyncNotice(`Pedido #${saved.orderNumber} reaberto`); pdv.setActiveStage('waiting'); setView('board'); })
-          .catch((error) => pdv.setSyncNotice(error instanceof Error ? error.message : 'Não foi possível reabrir o pedido.'));
-      }}
-    />;
+    return (
+      <PdvOrderDetail
+        order={selectedOrder}
+        prepTimes={settings.prepTimes}
+        businessId={businessId}
+        businessName={businessName}
+        onBack={() => setView('board')}
+        onEdit={openOrderEditor}
+        onAdvance={advanceOrder}
+        onCancelled={(order, notice) => {
+          pdv.upsertRemoteOrders([order]);
+          pdv.setSyncNotice(notice);
+        }}
+        onNotice={pdv.setSyncNotice}
+        onPaymentChange={(order, paid) => {
+          if (!order.storefrontOrderId) return;
+          void api
+            .setOrderPaid(order.storefrontOrderId, paid)
+            .then((saved) => {
+              pdv.upsertRemoteOrders([saved]);
+              pdv.setSyncNotice(
+                paid
+                  ? `Pagamento do pedido #${saved.orderNumber} confirmado`
+                  : `Confirmação do pagamento do pedido #${saved.orderNumber} desfeita`
+              );
+            })
+            .catch((error) =>
+              pdv.setSyncNotice(error instanceof Error ? error.message : 'Não foi possível atualizar o pagamento.')
+            );
+        }}
+        onReopen={(order) => {
+          if (!order.storefrontOrderId) return;
+          void api
+            .updateStorefrontOrder(order.storefrontOrderId, 'waiting')
+            .then((saved) => {
+              pdv.upsertRemoteOrders([saved]);
+              pdv.setSyncNotice(`Pedido #${saved.orderNumber} reaberto`);
+              pdv.setActiveStage('waiting');
+              setView('board');
+            })
+            .catch((error) =>
+              pdv.setSyncNotice(error instanceof Error ? error.message : 'Não foi possível reabrir o pedido.')
+            );
+        }}
+      />
+    );
   }
 
   if (view === 'new-order' && builderStart) {
-    return <PdvOrderBuilder
-      businessId={businessId}
-      products={catalog.products}
-      storefrontSlug={catalog.storefrontSlug}
-      orders={pdv.orders}
-      editingOrder={builderStart.editingOrder}
-      initial={builderStart.initial}
-      autoAccept={settings.autoAccept}
-      tableCount={settings.tableCount}
-      onTableCountChange={settings.setTableCount}
-      onClose={closeBuilder}
-      onSaved={handleSaved}
-    />;
+    return (
+      <PdvOrderBuilder
+        businessId={businessId}
+        products={catalog.products}
+        storefrontSlug={catalog.storefrontSlug}
+        orders={pdv.orders}
+        editingOrder={builderStart.editingOrder}
+        initial={builderStart.initial}
+        autoAccept={settings.autoAccept}
+        tableCount={settings.tableCount}
+        onTableCountChange={settings.setTableCount}
+        onClose={closeBuilder}
+        onSaved={handleSaved}
+      />
+    );
   }
 
-  return <PdvBoard
-    orders={pdv.orders}
-    feedLoaded={pdv.feedLoaded}
-    activeStage={pdv.activeStage}
-    onActiveStageChange={pdv.setActiveStage}
-    syncNotice={pdv.syncNotice}
-    autoAccept={settings.autoAccept}
-    onAutoAcceptChange={settings.setAutoAccept}
-    prepTimes={settings.prepTimes}
-    onPrepTimesChange={settings.setPrepTimes}
-    isAnimating={isAnimating}
-    onAdvance={advanceOrder}
-    onOpenOrder={(id) => { setSelectedOrderId(id); setView('order-detail'); }}
-    onNewOrder={openNewOrder}
-    draftPrompt={draftPrompt}
-    onContinueDraft={continueDraft}
-    onStartFresh={startFreshOrder}
-  />;
+  return (
+    <PdvBoard
+      orders={pdv.orders}
+      feedLoaded={pdv.feedLoaded}
+      activeStage={pdv.activeStage}
+      onActiveStageChange={pdv.setActiveStage}
+      syncNotice={pdv.syncNotice}
+      autoAccept={settings.autoAccept}
+      onAutoAcceptChange={settings.setAutoAccept}
+      prepTimes={settings.prepTimes}
+      onPrepTimesChange={settings.setPrepTimes}
+      isAnimating={isAnimating}
+      onAdvance={advanceOrder}
+      onOpenOrder={(id) => {
+        setSelectedOrderId(id);
+        setView('order-detail');
+      }}
+      onNewOrder={openNewOrder}
+      draftPrompt={draftPrompt}
+      onContinueDraft={continueDraft}
+      onStartFresh={startFreshOrder}
+    />
+  );
 }

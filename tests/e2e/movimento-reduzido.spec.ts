@@ -12,14 +12,23 @@ test.beforeAll(async ({ request }) => {
 });
 
 const animacoesRodando = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => document.getAnimations().filter((animacao) => animacao.playState === 'running' && animacao.effect?.getTiming().iterations !== Infinity).length);
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter((animacao) => animacao.playState === 'running' && animacao.effect?.getTiming().iterations !== Infinity)
+        .length
+  );
 
 test.describe('movimento reduzido', () => {
   test('cardápio: adicionar ao carrinho funciona sem foto voando', async ({ page }) => {
     await page.goto(`/pedido/${loja.slug}`);
     await expect(page.getByRole('heading', { level: 2, name: loja.produto.name })).toBeVisible();
-    await page.getByRole('article').filter({ has: page.getByRole('heading', { level: 2, name: loja.produto.name }) })
-      .getByRole('button', { name: 'Adicionar', exact: true }).click();
+    await page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { level: 2, name: loja.produto.name }) })
+      .getByRole('button', { name: 'Adicionar', exact: true })
+      .click();
     await expect(page.getByRole('button', { name: /Ver carrinho/ })).toBeVisible();
     await expect(page.locator('.motion-fly-ghost')).toHaveCount(0);
     await page.getByRole('button', { name: /Ver carrinho/ }).click();

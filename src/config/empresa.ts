@@ -14,12 +14,15 @@ export const EMPRESA = {
   emailSuporte: value('VITE_SUPORTE_EMAIL'),
   whatsappSuporte: value('VITE_SUPORTE_WHATSAPP'),
   /** Data da versão atual dos termos e da política (AAAA-MM-DD). */
-  versaoDocumentos: value('VITE_DOCUMENTOS_VERSAO') || '2026-10-23',
+  versaoDocumentos: value('VITE_DOCUMENTOS_VERSAO') || '2026-10-23'
 };
 
 /** Como falar com o suporte, com o que estiver configurado. */
 export function contatoSuporte() {
-  const partes = [EMPRESA.whatsappSuporte && `WhatsApp ${EMPRESA.whatsappSuporte}`, EMPRESA.emailSuporte && `e-mail ${EMPRESA.emailSuporte}`].filter(Boolean);
+  const partes = [
+    EMPRESA.whatsappSuporte && `WhatsApp ${EMPRESA.whatsappSuporte}`,
+    EMPRESA.emailSuporte && `e-mail ${EMPRESA.emailSuporte}`
+  ].filter(Boolean);
   return partes.length ? partes.join(' ou ') : 'o canal de suporte informado na contratação';
 }
 

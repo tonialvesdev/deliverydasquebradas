@@ -43,7 +43,11 @@ export function contentSecurityPolicy(scriptHashes: string[]) {
 export function securityHeaders(webIndex?: string) {
   let csp = '';
   if (webIndex) {
-    try { csp = contentSecurityPolicy(inlineScriptHashes(readFileSync(webIndex, 'utf8'))); } catch { csp = ''; }
+    try {
+      csp = contentSecurityPolicy(inlineScriptHashes(readFileSync(webIndex, 'utf8')));
+    } catch {
+      csp = '';
+    }
   }
   return (req: Request, res: Response, next: NextFunction) => {
     // O navegador não "adivinha" tipos de arquivo, o sistema não pode ser embutido em sites de
@@ -63,5 +67,6 @@ export function securityHeaders(webIndex?: string) {
 export function webCacheHeaders(res: Response, file: string) {
   const normalized = file.replace(/\\/g, '/');
   if (normalized.includes('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  else if (normalized.endsWith('/sw.js') || normalized.endsWith('.html') || normalized.endsWith('.webmanifest')) res.setHeader('Cache-Control', 'no-cache');
+  else if (normalized.endsWith('/sw.js') || normalized.endsWith('.html') || normalized.endsWith('.webmanifest'))
+    res.setHeader('Cache-Control', 'no-cache');
 }

@@ -45,18 +45,28 @@ export function useStorefrontPreview(storefront: StorefrontSettings | null) {
     setLoading(true);
     setError('');
     setCopied(false);
-    api.localNetwork().then(({ enabled, networks }) => {
-      if (!active) return;
-      setNetworks(networks);
-      setSelectedOrigin(networks[0]?.origin || '');
-      if (!enabled) setError('Use o link público, ou, no app desktop no modo “Só neste computador”, marque “Liberar para celulares e tablets no Wi‑Fi da loja” em Conexão (ícone perto do relógio).');
-      else if (!networks.length) setError('Não encontramos uma rede local ativa neste computador.');
-    }).catch((reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Não foi possível preparar o acesso pelo celular.');
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
+    api
+      .localNetwork()
+      .then(({ enabled, networks }) => {
+        if (!active) return;
+        setNetworks(networks);
+        setSelectedOrigin(networks[0]?.origin || '');
+        if (!enabled)
+          setError(
+            'Use o link público, ou, no app desktop no modo “Só neste computador”, marque “Liberar para celulares e tablets no Wi‑Fi da loja” em Conexão (ícone perto do relógio).'
+          );
+        else if (!networks.length) setError('Não encontramos uma rede local ativa neste computador.');
+      })
+      .catch((reason) => {
+        if (active)
+          setError(reason instanceof Error ? reason.message : 'Não foi possível preparar o acesso pelo celular.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [storefront, isOpen]);
 
   useEffect(() => {
@@ -67,18 +77,45 @@ export function useStorefrontPreview(storefront: StorefrontSettings | null) {
     let active = true;
     const localUrl = `${selectedOrigin}/pedido/${storefront.slug}`;
     // A biblioteca do QR Code só é baixada quando alguém abre a prévia no celular.
-    import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(localUrl, { width: 240, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17203A', light: '#FFFFFFFF' } }))
-      .then((value) => { if (active) setQrCode(value); })
-      .catch(() => { if (active) setError('Não foi possível gerar o QR Code deste endereço.'); });
-    return () => { active = false; };
+    import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(localUrl, {
+          width: 240,
+          margin: 1,
+          errorCorrectionLevel: 'M',
+          color: { dark: '#17203A', light: '#FFFFFFFF' }
+        })
+      )
+      .then((value) => {
+        if (active) setQrCode(value);
+      })
+      .catch(() => {
+        if (active) setError('Não foi possível gerar o QR Code deste endereço.');
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedOrigin, storefront]);
 
   return {
-    isOpen, reloadKey, networks, selectedOrigin, loading, error, qrCode, copied, publicUrl, previewUrl, localUrl,
+    isOpen,
+    reloadKey,
+    networks,
+    selectedOrigin,
+    loading,
+    error,
+    qrCode,
+    copied,
+    publicUrl,
+    previewUrl,
+    localUrl,
     openPreview: () => setIsOpen(true),
     close: () => setIsOpen(false),
     reload: () => setReloadKey((current) => current + 1),
-    selectOrigin: (origin: string) => { setSelectedOrigin(origin); setCopied(false); },
+    selectOrigin: (origin: string) => {
+      setSelectedOrigin(origin);
+      setCopied(false);
+    },
     markCopied: () => setCopied(true)
   };
 }

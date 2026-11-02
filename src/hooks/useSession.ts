@@ -4,7 +4,7 @@ import {
   clearStoredSession,
   getStoredSession,
   setStoredSession,
-  subscribeToSessionChanges,
+  subscribeToSessionChanges
 } from '../services/session/store';
 
 /**

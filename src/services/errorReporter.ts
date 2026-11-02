@@ -11,12 +11,17 @@ const version = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
 
 /** Erros que não dizem respeito ao sistema: extensões do navegador, scripts de terceiros, rede caindo. */
 export function isIgnorableError(message: string, stack = '') {
-  return /ResizeObserver loop|^Script error\.?$|chrome-extension:|moz-extension:|Load failed|Failed to fetch|NetworkError/i.test(`${message}\n${stack}`);
+  return /ResizeObserver loop|^Script error\.?$|chrome-extension:|moz-extension:|Load failed|Failed to fetch|NetworkError/i.test(
+    `${message}\n${stack}`
+  );
 }
 
 export function reportClientError(error: unknown, extra?: { componentStack?: string }) {
   try {
-    const value = error instanceof Error ? error : new Error(typeof error === 'string' ? error : JSON.stringify(error) ?? String(error));
+    const value =
+      error instanceof Error
+        ? error
+        : new Error(typeof error === 'string' ? error : (JSON.stringify(error) ?? String(error)));
     const message = value.message || value.name || 'Erro sem mensagem';
     const stack = [value.stack, extra?.componentStack].filter(Boolean).join('\n--- componentes ---\n');
     if (isIgnorableError(message, stack)) return;
@@ -30,7 +35,7 @@ export function reportClientError(error: unknown, extra?: { componentStack?: str
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source, message, stack: stack.slice(0, 4000), url, release: version }),
-      keepalive: true,
+      keepalive: true
     }).catch(() => undefined);
   } catch {
     // Reportar erro nunca pode causar outro.

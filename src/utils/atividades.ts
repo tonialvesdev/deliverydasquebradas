@@ -5,7 +5,17 @@
 
 import type { Business, MenuProduct, StorefrontSettings } from '../types';
 
-export type ActivityCategory = 'pedidos' | 'promocoes' | 'caixa' | 'cardapio' | 'equipe' | 'configuracoes' | 'fiscal' | 'estoque' | 'pagamentos' | 'seguranca';
+export type ActivityCategory =
+  | 'pedidos'
+  | 'promocoes'
+  | 'caixa'
+  | 'cardapio'
+  | 'equipe'
+  | 'configuracoes'
+  | 'fiscal'
+  | 'estoque'
+  | 'pagamentos'
+  | 'seguranca';
 
 export const ACTIVITY_CATEGORIES: { id: ActivityCategory; label: string }[] = [
   { id: 'pedidos', label: 'Pedidos' },
@@ -17,7 +27,7 @@ export const ACTIVITY_CATEGORIES: { id: ActivityCategory; label: string }[] = [
   { id: 'fiscal', label: 'Notas fiscais' },
   { id: 'estoque', label: 'Estoque' },
   { id: 'pagamentos', label: 'Pagamentos online' },
-  { id: 'seguranca', label: 'Segurança e privacidade' },
+  { id: 'seguranca', label: 'Segurança e privacidade' }
 ];
 
 export const ACTIVITY_ACTIONS = {
@@ -57,13 +67,15 @@ export const ACTIVITY_ACTIONS = {
   'ifood.dispute': { label: 'Respondeu a um pedido de cancelamento do iFood', category: 'pedidos' },
   'security.2fa.enable': { label: 'Ativou a verificação em duas etapas', category: 'seguranca' },
   'security.2fa.disable': { label: 'Desativou a verificação em duas etapas', category: 'seguranca' },
-  'privacy.anonymize': { label: 'Excluiu os dados de um cliente (LGPD)', category: 'seguranca' },
+  'privacy.anonymize': { label: 'Excluiu os dados de um cliente (LGPD)', category: 'seguranca' }
 } as const satisfies Record<string, { label: string; category: ActivityCategory }>;
 
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
-export const isActivityAction = (value: unknown): value is ActivityAction => typeof value === 'string' && value in ACTIVITY_ACTIONS;
-export const isActivityCategory = (value: unknown): value is ActivityCategory => ACTIVITY_CATEGORIES.some((category) => category.id === value);
+export const isActivityAction = (value: unknown): value is ActivityAction =>
+  typeof value === 'string' && value in ACTIVITY_ACTIONS;
+export const isActivityCategory = (value: unknown): value is ActivityCategory =>
+  ACTIVITY_CATEGORIES.some((category) => category.id === value);
 
 export interface ActivityRecord {
   id: string;
@@ -86,13 +98,28 @@ export const ACTIVITY_MAX_PER_BUSINESS = 2000;
 export const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 const BUSINESS_LABELS: Partial<Record<keyof Business, string>> = {
-  name: 'nome', segment: 'segmento', city: 'cidade', state: 'estado', description: 'descrição', averageTicket: 'ticket médio', monthlyRevenue: 'faturamento mensal', monthlyOrders: 'pedidos por mês',
-  monthlyAdsInvestment: 'investimento em anúncios', mainSalesChannel: 'canal principal', secondarySalesChannels: 'outros canais', instagram: 'Instagram', whatsapp: 'WhatsApp', website: 'site', goal: 'meta',
+  name: 'nome',
+  segment: 'segmento',
+  city: 'cidade',
+  state: 'estado',
+  description: 'descrição',
+  averageTicket: 'ticket médio',
+  monthlyRevenue: 'faturamento mensal',
+  monthlyOrders: 'pedidos por mês',
+  monthlyAdsInvestment: 'investimento em anúncios',
+  mainSalesChannel: 'canal principal',
+  secondarySalesChannels: 'outros canais',
+  instagram: 'Instagram',
+  whatsapp: 'WhatsApp',
+  website: 'site',
+  goal: 'meta'
 };
 
 /** Quais dados do estabelecimento mudaram (só os nomes dos campos, sem repetir os valores). */
 export function businessChangeSummary(before: Business, after: Business) {
-  const changed = (Object.keys(BUSINESS_LABELS) as (keyof Business)[]).filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key])).map((key) => BUSINESS_LABELS[key]!);
+  const changed = (Object.keys(BUSINESS_LABELS) as (keyof Business)[])
+    .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    .map((key) => BUSINESS_LABELS[key]!);
   return changed.length ? `Alterou: ${changed.join(', ')}` : '';
 }
 
@@ -103,23 +130,54 @@ export function menuChangeSummary(before: MenuProduct[], after: MenuProduct[]) {
   const lines: string[] = [];
   for (const product of after) {
     const old = previous.get(product.id);
-    if (!old) { lines.push(`novo: ${product.name} (${brl(product.price)})`); continue; }
+    if (!old) {
+      lines.push(`novo: ${product.name} (${brl(product.price)})`);
+      continue;
+    }
     if (old.price !== product.price) lines.push(`${product.name}: preço ${brl(old.price)} → ${brl(product.price)}`);
-    if (old.available !== product.available) lines.push(`${product.name}: ${product.available ? 'disponível' : 'indisponível'}`);
-    else if (old.price === product.price && JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? []]) !== JSON.stringify([product.name, product.description, product.category, product.optionGroups ?? []])) lines.push(`${product.name}: editado`);
+    if (old.available !== product.available)
+      lines.push(`${product.name}: ${product.available ? 'disponível' : 'indisponível'}`);
+    else if (
+      old.price === product.price &&
+      JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? []]) !==
+        JSON.stringify([product.name, product.description, product.category, product.optionGroups ?? []])
+    )
+      lines.push(`${product.name}: editado`);
   }
   for (const product of before) if (!current.has(product.id)) lines.push(`removido: ${product.name}`);
-  return lines.length > 4 ? `${lines.slice(0, 4).join(' · ')} · e mais ${lines.length - 4}`.slice(0, 300) : lines.join(' · ').slice(0, 300);
+  return lines.length > 4
+    ? `${lines.slice(0, 4).join(' · ')} · e mais ${lines.length - 4}`.slice(0, 300)
+    : lines.join(' · ').slice(0, 300);
 }
 
 const SETTING_LABELS: Partial<Record<keyof StorefrontSettings, string>> = {
-  slug: 'endereço do cardápio', enabled: 'cardápio publicado', acceptingOrders: 'receber pedidos', autoAcceptOrders: 'aceite automático', deliveryEnabled: 'entrega', pickupEnabled: 'retirada',
-  defaultDeliveryFee: 'taxa de entrega', minimumOrder: 'pedido mínimo', estimatedDeliveryMinutes: 'prazo de entrega (min)', estimatedPickupMinutes: 'prazo de retirada (min)',
-  cashbackEnabled: 'cashback', cashbackPercent: 'cashback (%)', cashbackMinimumOrder: 'cashback: pedido mínimo', cashbackValidityDays: 'cashback: validade (dias)',
-  openingHours: 'horário de funcionamento', tableOrdering: 'pedido na mesa', scheduling: 'agendamento',
+  slug: 'endereço do cardápio',
+  enabled: 'cardápio publicado',
+  acceptingOrders: 'receber pedidos',
+  autoAcceptOrders: 'aceite automático',
+  deliveryEnabled: 'entrega',
+  pickupEnabled: 'retirada',
+  defaultDeliveryFee: 'taxa de entrega',
+  minimumOrder: 'pedido mínimo',
+  estimatedDeliveryMinutes: 'prazo de entrega (min)',
+  estimatedPickupMinutes: 'prazo de retirada (min)',
+  cashbackEnabled: 'cashback',
+  cashbackPercent: 'cashback (%)',
+  cashbackMinimumOrder: 'cashback: pedido mínimo',
+  cashbackValidityDays: 'cashback: validade (dias)',
+  openingHours: 'horário de funcionamento',
+  tableOrdering: 'pedido na mesa',
+  scheduling: 'agendamento'
 };
 
-const shown = (value: unknown) => typeof value === 'boolean' ? (value ? 'ligado' : 'desligado') : typeof value === 'number' || typeof value === 'string' ? String(value) : '';
+const shown = (value: unknown) =>
+  typeof value === 'boolean'
+    ? value
+      ? 'ligado'
+      : 'desligado'
+    : typeof value === 'number' || typeof value === 'string'
+      ? String(value)
+      : '';
 
 /** O que mudou nas configurações da loja; o Pix vem à parte (e sem a chave) por ser pagamento. */
 export function settingsChangeSummary(before: StorefrontSettings, after: StorefrontSettings) {
@@ -128,14 +186,25 @@ export function settingsChangeSummary(before: StorefrontSettings, after: Storefr
     const old = before[key] ?? (typeof after[key] === 'boolean' ? false : undefined);
     if (JSON.stringify(old) === JSON.stringify(after[key] ?? (typeof old === 'boolean' ? false : undefined))) continue;
     const to = shown(after[key]);
-    changes.push(typeof after[key] === 'object' ? SETTING_LABELS[key]! : `${SETTING_LABELS[key]}: ${shown(old) ? `${shown(old)} → ` : ''}${to}`);
+    changes.push(
+      typeof after[key] === 'object'
+        ? SETTING_LABELS[key]!
+        : `${SETTING_LABELS[key]}: ${shown(old) ? `${shown(old)} → ` : ''}${to}`
+    );
   }
   const pixChanged = JSON.stringify(before.pix ?? null) !== JSON.stringify(after.pix ?? null);
-  const pix = pixChanged ? (before.pix?.enabled ?? false) !== (after.pix?.enabled ?? false) ? `Pix ${after.pix?.enabled ? 'ativado' : 'desativado'}` : 'dados do Pix alterados' : '';
+  const pix = pixChanged
+    ? (before.pix?.enabled ?? false) !== (after.pix?.enabled ?? false)
+      ? `Pix ${after.pix?.enabled ? 'ativado' : 'desativado'}`
+      : 'dados do Pix alterados'
+    : '';
   return { store: changes.join(' · ').slice(0, 300), pix };
 }
 
 /** Junta pedaços de detalhe ("Cupom: BEMVINDO10", "Valor: R$ 5,00") num texto só, ignorando o que está vazio. */
 export function activityDetails(...parts: (string | undefined | false | null)[]) {
-  return parts.filter((part): part is string => Boolean(part)).join(' · ').slice(0, 300);
+  return parts
+    .filter((part): part is string => Boolean(part))
+    .join(' · ')
+    .slice(0, 300);
 }

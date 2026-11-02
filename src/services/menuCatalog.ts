@@ -34,7 +34,15 @@ export function saveMenuCatalog(businessId: string, products: MenuCatalogProduct
 }
 
 export function menuProductSymbol(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'IT';
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || 'IT'
+  );
 }
 
 export function menuProductTone(id: string) {

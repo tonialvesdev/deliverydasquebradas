@@ -17,8 +17,11 @@ export function scheduleConfig(settings: Partial<StorefrontSettings> | null | un
   const saved = settings?.scheduling;
   return {
     enabled: Boolean(saved?.enabled),
-    minLeadMinutes: Math.min(24 * 60, Math.max(15, Math.round(saved?.minLeadMinutes ?? DEFAULT_SCHEDULE.minLeadMinutes))),
-    maxDays: Math.min(30, Math.max(1, Math.round(saved?.maxDays ?? DEFAULT_SCHEDULE.maxDays))),
+    minLeadMinutes: Math.min(
+      24 * 60,
+      Math.max(15, Math.round(saved?.minLeadMinutes ?? DEFAULT_SCHEDULE.minLeadMinutes))
+    ),
+    maxDays: Math.min(30, Math.max(1, Math.round(saved?.maxDays ?? DEFAULT_SCHEDULE.maxDays)))
   };
 }
 
@@ -76,7 +79,11 @@ export function scheduleLabel(iso: string, now = new Date()) {
 }
 
 /** Confere no servidor o horário escolhido: dentro das opções oferecidas agora. */
-export function validateSchedule(settings: Partial<StorefrontSettings>, value: unknown, now = new Date()): { scheduledFor: string } | { error: string } {
+export function validateSchedule(
+  settings: Partial<StorefrontSettings>,
+  value: unknown,
+  now = new Date()
+): { scheduledFor: string } | { error: string } {
   const config = scheduleConfig(settings);
   if (!config.enabled) return { error: 'Esta loja não aceita pedidos agendados.' };
   const date = typeof value === 'string' ? new Date(value) : new Date(NaN);

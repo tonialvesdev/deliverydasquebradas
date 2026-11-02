@@ -13,7 +13,13 @@ import { closePglite, connectRepositoryToPglite, resetPglite, TEST_DATABASE_URL 
  * download e restauração do arquivo baixado — tudo por HTTP, como o navegador faz.
  */
 
-const ENV = ['DATABASE_URL', 'MAISPEDIDO_DATA_DIR', 'HABILITAR_DEMO', 'SESSION_SECRET', 'MAISPEDIDO_SESSION_SECRET_FILE'] as const;
+const ENV = [
+  'DATABASE_URL',
+  'MAISPEDIDO_DATA_DIR',
+  'HABILITAR_DEMO',
+  'SESSION_SECRET',
+  'MAISPEDIDO_SESSION_SECRET_FILE'
+] as const;
 const saved = Object.fromEntries(ENV.map((name) => [name, process.env[name]]));
 let pasta: string;
 let server: Server;
@@ -27,7 +33,7 @@ beforeAll(async () => {
     MAISPEDIDO_DATA_DIR: join(pasta, 'dados'),
     HABILITAR_DEMO: '1',
     SESSION_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres-0123456789',
-    MAISPEDIDO_SESSION_SECRET_FILE: join(pasta, 'session-secret'),
+    MAISPEDIDO_SESSION_SECRET_FILE: join(pasta, 'session-secret')
   });
   await resetPglite();
   vi.resetModules();
@@ -37,7 +43,9 @@ beforeAll(async () => {
   await repository.prepareDatabase();
   const { createApp, initializeApplication } = await import('../app');
   await initializeApplication();
-  await new Promise<void>((resolve) => { server = createApp().listen(0, '127.0.0.1', () => resolve()); });
+  await new Promise<void>((resolve) => {
+    server = createApp().listen(0, '127.0.0.1', () => resolve());
+  });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }, 120_000); // criar o Postgres em memória leva alguns segundos, mais com os testes rodando em paralelo
 
@@ -56,20 +64,41 @@ afterAll(async () => {
   }
 }, 60_000);
 
-async function api<T>(path: string, token: string | undefined, init: RequestInit = {}): Promise<{ status: number; body: T }> {
-  const headers: Record<string, string> = { ...(token ? { 'x-session-token': token } : {}), ...(typeof init.body === 'string' ? { 'content-type': 'application/json' } : {}) };
-  const response = await fetch(`${base}${path}`, { ...init, headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } });
-  return { status: response.status, body: await response.json() as T };
+async function api<T>(
+  path: string,
+  token: string | undefined,
+  init: RequestInit = {}
+): Promise<{ status: number; body: T }> {
+  const headers: Record<string, string> = {
+    ...(token ? { 'x-session-token': token } : {}),
+    ...(typeof init.body === 'string' ? { 'content-type': 'application/json' } : {})
+  };
+  const response = await fetch(`${base}${path}`, {
+    ...init,
+    headers: { ...headers, ...(init.headers as Record<string, string> | undefined) }
+  });
+  return { status: response.status, body: (await response.json()) as T };
 }
 
 describe('servidor no modo Postgres', () => {
   it('login, pedido, leitura, cópia, download e restauração', async () => {
-    const login = await api<{ token: string }>('/api/auth/login', undefined, { method: 'POST', body: JSON.stringify({ email: 'demo@maispedido.ai', password: 'maispedido2026' }) });
+    const login = await api<{ token: string }>('/api/auth/login', undefined, {
+      method: 'POST',
+      body: JSON.stringify({ email: 'demo@maispedido.ai', password: 'maispedido2026' })
+    });
     expect(login.status).toBe(200);
     const token = login.body.token;
 
-    const pedido = { customerName: 'Cliente Postgres', fulfillment: 'pickup', items: [{ name: 'Pizza teste', quantity: 2, unitPrice: 30 }], paymentLabel: 'Pix' };
-    const criado = await api<{ id: string; total: number }>('/api/storefront/orders', token, { method: 'POST', body: JSON.stringify(pedido) });
+    const pedido = {
+      customerName: 'Cliente Postgres',
+      fulfillment: 'pickup',
+      items: [{ name: 'Pizza teste', quantity: 2, unitPrice: 30 }],
+      paymentLabel: 'Pix'
+    };
+    const criado = await api<{ id: string; total: number }>('/api/storefront/orders', token, {
+      method: 'POST',
+      body: JSON.stringify(pedido)
+    });
     expect(criado.status).toBe(201);
     expect(criado.body.total).toBe(60);
 
@@ -90,9 +119,16 @@ describe('servidor no modo Postgres', () => {
     expect(gunzipSync(arquivo).toString('utf8')).toContain('Cliente Postgres');
 
     // Um pedido depois da cópia some ao restaurar o arquivo baixado.
-    const depois = await api<{ id: string }>('/api/storefront/orders', token, { method: 'POST', body: JSON.stringify({ ...pedido, customerName: 'Depois da cópia' }) });
+    const depois = await api<{ id: string }>('/api/storefront/orders', token, {
+      method: 'POST',
+      body: JSON.stringify({ ...pedido, customerName: 'Depois da cópia' })
+    });
     expect(depois.status).toBe(201);
-    const restaurado = await api<{ records: number; collections: number; safetyBackup: string }>('/api/backup/restore/upload', token, { method: 'POST', body: arquivo, headers: { 'content-type': 'application/octet-stream' } });
+    const restaurado = await api<{ records: number; collections: number; safetyBackup: string }>(
+      '/api/backup/restore/upload',
+      token,
+      { method: 'POST', body: arquivo, headers: { 'content-type': 'application/octet-stream' } }
+    );
     expect(restaurado.status).toBe(200);
     expect(restaurado.body.records).toBeGreaterThan(0);
     expect(restaurado.body.safetyBackup).toMatch(/^antes-de-restaurar-.*\.json\.gz$/);

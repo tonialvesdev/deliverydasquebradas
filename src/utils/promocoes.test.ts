@@ -6,10 +6,53 @@ import { applyPromotions, promotionActive, promotionSchedule, sanitizePromotion,
 // 2026-10-27 é terça. 21:00 UTC = 18:00 em São Paulo.
 const terca18h = new Date('2026-10-27T21:00:00.000Z');
 const produtos: MenuProduct[] = [
-  { id: 'burger', businessId: 'b', name: 'X-Burguer', description: '', category: 'Lanches', price: 25, available: true },
-  { id: 'pizza', businessId: 'b', name: 'Pizza', description: '', category: 'Pizzas', price: 0, available: true, optionGroups: [{ id: 't', name: 'Tamanho', min: 1, max: 1, pricing: 'sum', options: [{ id: 'p', name: 'Pequena', price: 40 }, { id: 'g', name: 'Grande', price: 60 }] }] },
+  {
+    id: 'burger',
+    businessId: 'b',
+    name: 'X-Burguer',
+    description: '',
+    category: 'Lanches',
+    price: 25,
+    available: true
+  },
+  {
+    id: 'pizza',
+    businessId: 'b',
+    name: 'Pizza',
+    description: '',
+    category: 'Pizzas',
+    price: 0,
+    available: true,
+    optionGroups: [
+      {
+        id: 't',
+        name: 'Tamanho',
+        min: 1,
+        max: 1,
+        pricing: 'sum',
+        options: [
+          { id: 'p', name: 'Pequena', price: 40 },
+          { id: 'g', name: 'Grande', price: 60 }
+        ]
+      }
+    ]
+  }
 ];
-const promo = (parcial: Partial<Promotion>): Promotion => ({ id: 'x', businessId: 'b', name: 'Promo', kind: 'percent', value: 20, productIds: ['burger', 'pizza'], days: [2], start: '18:00', end: '23:00', active: true, createdAt: '', updatedAt: '', ...parcial });
+const promo = (parcial: Partial<Promotion>): Promotion => ({
+  id: 'x',
+  businessId: 'b',
+  name: 'Promo',
+  kind: 'percent',
+  value: 20,
+  productIds: ['burger', 'pizza'],
+  days: [2],
+  start: '18:00',
+  end: '23:00',
+  active: true,
+  createdAt: '',
+  updatedAt: '',
+  ...parcial
+});
 
 describe('promoções programadas', () => {
   it('vale só no dia e horário escolhidos', () => {
@@ -21,7 +64,9 @@ describe('promoções programadas', () => {
     // Passa da meia-noite: terça 22:00 até 02:00 vale na madrugada de quarta.
     expect(promotionActive(promo({ start: '22:00', end: '02:00' }), new Date('2026-10-28T04:30:00.000Z'))).toBe(true);
     // Sábado 22:00 até 02:00 dá a volta na semana (domingo 01:00).
-    expect(promotionActive(promo({ days: [6], start: '22:00', end: '02:00' }), new Date('2026-11-01T04:00:00.000Z'))).toBe(true);
+    expect(
+      promotionActive(promo({ days: [6], start: '22:00', end: '02:00' }), new Date('2026-11-01T04:00:00.000Z'))
+    ).toBe(true);
   });
 
   it('percentual vale sobre o item inteiro, com complementos', () => {
@@ -43,16 +88,60 @@ describe('promoções programadas', () => {
   });
 
   it('valida a promoção vinda do painel', () => {
-    const ok = sanitizePromotion({ name: ' Terça da pizza ', kind: 'percent', value: '15,5', productIds: ['pizza', 'nao-existe'], days: [2, 2, 9], start: '18:00', end: '23:00' }, produtos);
-    expect(ok).toEqual({ value: { name: 'Terça da pizza', kind: 'percent', value: 15.5, productIds: ['pizza'], days: [2], start: '18:00', end: '23:00', active: true } });
-    expect(sanitizePromotion({ name: 'X', kind: 'percent', value: 95, productIds: ['pizza'], days: [1], start: '10:00', end: '11:00' }, produtos)).toHaveProperty('error');
-    expect(sanitizePromotion({ name: 'X', kind: 'price', value: 30, productIds: ['burger'], days: [1], start: '10:00', end: '11:00' }, produtos)).toHaveProperty('error');
-    expect(sanitizePromotion({ name: 'X', kind: 'percent', value: 10, productIds: [], days: [1], start: '10:00', end: '11:00' }, produtos)).toHaveProperty('error');
-    expect(sanitizePromotion({ name: 'X', kind: 'percent', value: 10, productIds: ['pizza'], days: [1], start: '10:00', end: '10:00' }, produtos)).toHaveProperty('error');
+    const ok = sanitizePromotion(
+      {
+        name: ' Terça da pizza ',
+        kind: 'percent',
+        value: '15,5',
+        productIds: ['pizza', 'nao-existe'],
+        days: [2, 2, 9],
+        start: '18:00',
+        end: '23:00'
+      },
+      produtos
+    );
+    expect(ok).toEqual({
+      value: {
+        name: 'Terça da pizza',
+        kind: 'percent',
+        value: 15.5,
+        productIds: ['pizza'],
+        days: [2],
+        start: '18:00',
+        end: '23:00',
+        active: true
+      }
+    });
+    expect(
+      sanitizePromotion(
+        { name: 'X', kind: 'percent', value: 95, productIds: ['pizza'], days: [1], start: '10:00', end: '11:00' },
+        produtos
+      )
+    ).toHaveProperty('error');
+    expect(
+      sanitizePromotion(
+        { name: 'X', kind: 'price', value: 30, productIds: ['burger'], days: [1], start: '10:00', end: '11:00' },
+        produtos
+      )
+    ).toHaveProperty('error');
+    expect(
+      sanitizePromotion(
+        { name: 'X', kind: 'percent', value: 10, productIds: [], days: [1], start: '10:00', end: '11:00' },
+        produtos
+      )
+    ).toHaveProperty('error');
+    expect(
+      sanitizePromotion(
+        { name: 'X', kind: 'percent', value: 10, productIds: ['pizza'], days: [1], start: '10:00', end: '10:00' },
+        produtos
+      )
+    ).toHaveProperty('error');
   });
 
   it('descreve os dias e o horário', () => {
     expect(promotionSchedule({ days: [2, 4], start: '18:00', end: '23:00' })).toBe('Ter e qui · 18:00 às 23:00');
-    expect(promotionSchedule({ days: [0, 1, 2, 3, 4, 5, 6], start: '11:00', end: '15:00' })).toBe('Todos os dias · 11:00 às 15:00');
+    expect(promotionSchedule({ days: [0, 1, 2, 3, 4, 5, 6], start: '11:00', end: '15:00' })).toBe(
+      'Todos os dias · 11:00 às 15:00'
+    );
   });
 });

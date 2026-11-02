@@ -1,0 +1,15 @@
+# Gerados ou de terceiros: não formatar
+node_modules/
+dist/
+dist-server/
+release*/
+test-results/
+playwright-report/
+state/
+public/
+data/
+launcher/deps/
+desktop/server.cjs
+src/styles/dark.generated.css
+package-lock.json
+*.md

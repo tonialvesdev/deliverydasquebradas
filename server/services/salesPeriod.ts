@@ -9,7 +9,8 @@ const shiftDay = (day: string, amount: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-const daysBetween = (from: string, to: string) => Math.floor((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000) + 1;
+const daysBetween = (from: string, to: string) =>
+  Math.floor((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000) + 1;
 
 function summarize(orders: Order[], from: string, to: string): SalesPeriodMetrics {
   const selected = orders.filter((order) => {

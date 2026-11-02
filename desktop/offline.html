@@ -1,39 +1,115 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
-  <title>Sem conexão</title>
-  <style>
-    :root { --ink: #17234a; --text: #52607b; --line: #d8e0ef; --blue: #3273ff; --bg: #f4f7ff; --card: #fff; color-scheme: light; }
-    @media (prefers-color-scheme: dark) { :root { --ink: #e8ecf6; --text: #a7b0c4; --line: #2f3850; --blue: #5b8fff; --bg: #11151f; --card: #181d2a; color-scheme: dark; } }
-    body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
-    main { max-width: 460px; padding: 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-align: center; }
-    h1 { margin: 0 0 8px; font-size: 22px; }
-    p { margin: 0 0 20px; color: var(--text); }
-    small { display: block; margin-top: 16px; color: var(--text); font-size: 12px; overflow-wrap: anywhere; }
-    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    button { padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-    button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Sem conexão com o servidor</h1>
-    <p>Não deu para abrir o MaisPedido pela internet. Confira o cabo ou o Wi-Fi. Assim que o sistema abrir uma vez com internet, ele passa a abrir mesmo quando a conexão cair.</p>
-    <div class="actions">
-      <button type="button" class="primary" id="retry">Tentar de novo</button>
-      <button type="button" id="change">Mudar conexão</button>
-    </div>
-    <small id="address"></small>
-  </main>
-  <script>
-    const target = new URLSearchParams(location.search).get('url') || '';
-    document.getElementById('address').textContent = target ? `Servidor: ${target}` : '';
-    document.getElementById('retry').addEventListener('click', () => { if (/^https?:\/\//.test(target)) location.href = target; });
-    document.getElementById('change').addEventListener('click', () => window.maispedidoDesktop?.abrirConexao?.());
-    // Volta sozinho quando a internet voltar.
-    window.addEventListener('online', () => { if (/^https?:\/\//.test(target)) location.href = target; });
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Sem conexão</title>
+    <style>
+      :root {
+        --ink: #17234a;
+        --text: #52607b;
+        --line: #d8e0ef;
+        --blue: #3273ff;
+        --bg: #f4f7ff;
+        --card: #fff;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #e8ecf6;
+          --text: #a7b0c4;
+          --line: #2f3850;
+          --blue: #5b8fff;
+          --bg: #11151f;
+          --card: #181d2a;
+          color-scheme: dark;
+        }
+      }
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 460px;
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--text);
+      }
+      small {
+        display: block;
+        margin-top: 16px;
+        color: var(--text);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      button {
+        padding: 10px 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sem conexão com o servidor</h1>
+      <p>
+        Não deu para abrir o MaisPedido pela internet. Confira o cabo ou o Wi-Fi. Assim que o sistema abrir uma vez com
+        internet, ele passa a abrir mesmo quando a conexão cair.
+      </p>
+      <div class="actions">
+        <button type="button" class="primary" id="retry">Tentar de novo</button>
+        <button type="button" id="change">Mudar conexão</button>
+      </div>
+      <small id="address"></small>
+    </main>
+    <script>
+      const target = new URLSearchParams(location.search).get('url') || '';
+      document.getElementById('address').textContent = target ? `Servidor: ${target}` : '';
+      document.getElementById('retry').addEventListener('click', () => {
+        if (/^https?:\/\//.test(target)) location.href = target;
+      });
+      document.getElementById('change').addEventListener('click', () => window.maispedidoDesktop?.abrirConexao?.());
+      // Volta sozinho quando a internet voltar.
+      window.addEventListener('online', () => {
+        if (/^https?:\/\//.test(target)) location.href = target;
+      });
+    </script>
+  </body>
 </html>

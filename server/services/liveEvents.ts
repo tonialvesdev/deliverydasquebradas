@@ -25,7 +25,9 @@ export function publishLiveEvent(businessId: string, event: LiveEvent) {
 /** Escuta os avisos de um estabelecimento. Devolve a função que cancela a escuta. */
 export function subscribeLiveEvents(businessId: string, listener: (event: LiveEvent) => void) {
   bus.on(businessId, listener);
-  return () => { bus.off(businessId, listener); };
+  return () => {
+    bus.off(businessId, listener);
+  };
 }
 
 /** Quantos painéis estão ouvindo (diagnóstico e testes). */

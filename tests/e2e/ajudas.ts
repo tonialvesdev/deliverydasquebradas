@@ -23,22 +23,35 @@ export async function entrarPelaApi(request: APIRequestContext): Promise<Sessao>
  * Só vale na primeira abertura de cada aba (um recarregamento não desfaz o que o teste mudou).
  */
 export async function iniciarSessao(page: Page, sessao: Sessao, tema: 'light' | 'dark' = 'light') {
-  await page.addInitScript(([valor, temaInicial, chaveAceite]) => {
-    try {
-      if (window.sessionStorage.getItem('e2e-iniciado')) return;
-      window.sessionStorage.setItem('e2e-iniciado', '1');
-      window.localStorage.setItem('maispedido_session', valor);
-      window.localStorage.setItem('maispedido-theme', temaInicial);
-      // Aceite automático desligado: o pedido novo espera na primeira etapa, como o teste precisa.
-      window.localStorage.setItem(chaveAceite, 'false');
-    } catch { /* armazenamento indisponível */ }
-  }, [JSON.stringify({ ...sessao.user, token: sessao.token }), tema, `maispedido_pdv_${String(sessao.user.businessId)}_auto_accept`] as const);
+  await page.addInitScript(
+    ([valor, temaInicial, chaveAceite]) => {
+      try {
+        if (window.sessionStorage.getItem('e2e-iniciado')) return;
+        window.sessionStorage.setItem('e2e-iniciado', '1');
+        window.localStorage.setItem('maispedido_session', valor);
+        window.localStorage.setItem('maispedido-theme', temaInicial);
+        // Aceite automático desligado: o pedido novo espera na primeira etapa, como o teste precisa.
+        window.localStorage.setItem(chaveAceite, 'false');
+      } catch {
+        /* armazenamento indisponível */
+      }
+    },
+    [
+      JSON.stringify({ ...sessao.user, token: sessao.token }),
+      tema,
+      `maispedido_pdv_${String(sessao.user.businessId)}_auto_accept`
+    ] as const
+  );
 }
 
 /** Só o tema, para páginas públicas. */
 export async function definirTema(page: Page, tema: 'light' | 'dark') {
   await page.addInitScript((valor) => {
-    try { window.localStorage.setItem('maispedido-theme', valor); } catch { /* armazenamento indisponível */ }
+    try {
+      window.localStorage.setItem('maispedido-theme', valor);
+    } catch {
+      /* armazenamento indisponível */
+    }
   }, tema);
 }
 
@@ -50,10 +63,14 @@ export async function lojaDemo(request: APIRequestContext, sessao: Sessao): Prom
   const catalogo = await request.get('/api/storefront', { headers: cabecalho });
   expect(catalogo.ok()).toBeTruthy();
   const dados = await catalogo.json();
-  const salvo = await request.put('/api/storefront/settings', { headers: cabecalho, data: { ...dados.settings, acceptingOrders: true } });
+  const salvo = await request.put('/api/storefront/settings', {
+    headers: cabecalho,
+    data: { ...dados.settings, acceptingOrders: true }
+  });
   expect(salvo.ok(), 'abrir a loja para pedidos').toBeTruthy();
-  const produto = (dados.products as { id: string; name: string; price: number; available: boolean; optionGroups?: unknown[] }[])
-    .find((item) => item.available && !item.optionGroups?.length);
+  const produto = (
+    dados.products as { id: string; name: string; price: number; available: boolean; optionGroups?: unknown[] }[]
+  ).find((item) => item.available && !item.optionGroups?.length);
   if (!produto) throw new Error('A conta demo não tem produto disponível sem complementos.');
   return { slug: dados.settings.slug as string, produto };
 }
@@ -62,12 +79,21 @@ export async function lojaDemo(request: APIRequestContext, sessao: Sessao): Prom
 export async function pedidosDaLoja(request: APIRequestContext, sessao: Sessao) {
   const resposta = await request.get('/api/storefront/orders', { headers: { 'x-session-token': sessao.token } });
   expect(resposta.ok()).toBeTruthy();
-  return (await resposta.json()) as { id: string; orderNumber: number; customerName: string; status: string; externalId?: string }[];
+  return (await resposta.json()) as {
+    id: string;
+    orderNumber: number;
+    customerName: string;
+    status: string;
+    externalId?: string;
+  }[];
 }
 
 /** Abre um módulo pelo cartão da tela Início do painel. */
 export async function abrirModulo(page: Page, nome: string) {
-  await page.locator('.home-card-open').filter({ has: page.locator('strong', { hasText: new RegExp(`^${nome.replace(/[()]/g, '\\$&')}$`) }) }).click();
+  await page
+    .locator('.home-card-open')
+    .filter({ has: page.locator('strong', { hasText: new RegExp(`^${nome.replace(/[()]/g, '\\$&')}$`) }) })
+    .click();
 }
 
 /** Abre o painel já logado e vai para o PDV. */
@@ -92,7 +118,8 @@ export async function criarPedidoNoBalcao(page: Page, cliente: string) {
 }
 
 /** Cartão de um pedido no quadro do PDV, pelo nome do cliente. */
-export const cartaoDoPedido = (page: Page, cliente: string) => page.locator('[data-pdv-order]').filter({ hasText: cliente });
+export const cartaoDoPedido = (page: Page, cliente: string) =>
+  page.locator('[data-pdv-order]').filter({ hasText: cliente });
 
 /** No celular o quadro mostra uma etapa por vez: troca pela aba (no desktop as abas nem aparecem). */
 export async function irParaEtapa(page: Page, etapa: 'waiting' | 'preparing' | 'delivery' | 'finished') {

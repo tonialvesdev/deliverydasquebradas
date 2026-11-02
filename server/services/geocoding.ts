@@ -32,7 +32,7 @@ async function searchNominatim(parameters: URLSearchParams) {
     signal: AbortSignal.timeout(8_000)
   });
   if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
-  return await response.json() as NominatimResult[];
+  return (await response.json()) as NominatimResult[];
 }
 
 /**
@@ -45,8 +45,10 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 1000;
 const cache = new Map<string, { expiresAt: number; result: Promise<GeocodingResult | null> }>();
 
-const cacheKey = (address: GeocodingAddress) => [address.cep.replace(/\D/g, ''), address.street, address.number, address.city, address.state]
-  .map((part) => part.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim()).join('|');
+const cacheKey = (address: GeocodingAddress) =>
+  [address.cep.replace(/\D/g, ''), address.street, address.number, address.city, address.state]
+    .map((part) => part.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim())
+    .join('|');
 
 export function geocodeAddress(address: GeocodingAddress): Promise<GeocodingResult | null> {
   const key = cacheKey(address);
@@ -56,7 +58,9 @@ export function geocodeAddress(address: GeocodingAddress): Promise<GeocodingResu
   const result = lookupAddress(address);
   cache.set(key, { expiresAt: now + CACHE_TTL_MS, result });
   // Falha do serviço (fora do ar, limite) não fica guardada: a próxima tentativa consulta de novo.
-  result.catch(() => { if (cache.get(key)?.result === result) cache.delete(key); });
+  result.catch(() => {
+    if (cache.get(key)?.result === result) cache.delete(key);
+  });
   if (cache.size > CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value!);
   return result;
 }
@@ -67,20 +71,26 @@ export const clearGeocodingCache = () => cache.clear();
 async function lookupAddress(address: GeocodingAddress): Promise<GeocodingResult | null> {
   const postalcode = address.cep.replace(/\D/g, '');
   const common = { format: 'jsonv2', addressdetails: '1', limit: '5', countrycodes: 'br' };
-  let results = await searchNominatim(new URLSearchParams({
-    ...common,
-    street: `${address.number} ${address.street}`,
-    city: address.city,
-    state: address.state,
-    country: 'Brasil',
-    ...(postalcode ? { postalcode } : {})
-  }));
+  let results = await searchNominatim(
+    new URLSearchParams({
+      ...common,
+      street: `${address.number} ${address.street}`,
+      city: address.city,
+      state: address.state,
+      country: 'Brasil',
+      ...(postalcode ? { postalcode } : {})
+    })
+  );
 
   if (!results.length) {
-    results = await searchNominatim(new URLSearchParams({
-      ...common,
-      q: [address.street, address.number, address.neighborhood, address.city, address.state, postalcode, 'Brasil'].filter(Boolean).join(', ')
-    }));
+    results = await searchNominatim(
+      new URLSearchParams({
+        ...common,
+        q: [address.street, address.number, address.neighborhood, address.city, address.state, postalcode, 'Brasil']
+          .filter(Boolean)
+          .join(', ')
+      })
+    );
   }
   if (!results.length) return null;
 

@@ -70,5 +70,9 @@ type TiltCardProps = HTMLAttributes<HTMLElement> & { as?: ElementType; max?: num
 /** Cartão com inclinação que segue o mouse. `as` troca a tag (article, section…). */
 export function TiltCard({ as: Tag = 'div', max = 7, className = '', children, ...props }: TiltCardProps) {
   const ref = useTilt<HTMLElement>(max);
-  return <Tag ref={ref} className={`tilt-card ${className}`.trim()} {...props}>{children}</Tag>;
+  return (
+    <Tag ref={ref} className={`tilt-card ${className}`.trim()} {...props}>
+      {children}
+    </Tag>
+  );
 }

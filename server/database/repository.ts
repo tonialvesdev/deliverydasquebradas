@@ -10,7 +10,7 @@ import {
   LOGICAL_BACKUP_EXTENSION,
   notABackup,
   readLogicalBackup,
-  type BackupSummary,
+  type BackupSummary
 } from './logicalBackup';
 import { parseRows, serialize, type RecordRow } from './records';
 
@@ -109,7 +109,11 @@ function openDatabase(directory: string): Database {
  */
 export async function closeDatabases(): Promise<void> {
   for (const db of databases.values()) {
-    try { db.close(); } catch { /* já fechado */ }
+    try {
+      db.close();
+    } catch {
+      /* já fechado */
+    }
   }
   databases.clear();
   if (postgresModule) await (await postgresModule).closePostgres();
@@ -132,13 +136,19 @@ function inTransaction<T>(db: Database, work: () => T): T {
     db.exec('COMMIT');
     return result;
   } catch (error) {
-    try { db.exec('ROLLBACK'); } catch { /* a transação já foi encerrada */ }
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      /* a transação já foi encerrada */
+    }
     throw error;
   }
 }
 
 function loadRows(db: Database, name: string): string[] {
-  return (db.prepare('SELECT data FROM records WHERE collection = ? ORDER BY position').all(name) as Row[]).map((row) => row.data);
+  return (db.prepare('SELECT data FROM records WHERE collection = ? ORDER BY position').all(name) as Row[]).map(
+    (row) => row.data
+  );
 }
 
 /**
@@ -146,17 +156,22 @@ function loadRows(db: Database, name: string): string[] {
  * ou editar um item não reescreve a coleção inteira.
  */
 function replaceRows(db: Database, name: string, previous: string[], next: string[]) {
-  const upsert = db.prepare('INSERT INTO records (collection, position, data) VALUES (?, ?, ?) ON CONFLICT (collection, position) DO UPDATE SET data = excluded.data');
+  const upsert = db.prepare(
+    'INSERT INTO records (collection, position, data) VALUES (?, ?, ?) ON CONFLICT (collection, position) DO UPDATE SET data = excluded.data'
+  );
   for (let position = 0; position < next.length; position++) {
     if (previous[position] !== next[position]) upsert.run(name, position, next[position]);
   }
-  if (previous.length > next.length) db.prepare('DELETE FROM records WHERE collection = ? AND position >= ?').run(name, next.length);
+  if (previous.length > next.length)
+    db.prepare('DELETE FROM records WHERE collection = ? AND position >= ?').run(name, next.length);
 }
 
 /* ---------- importação dos antigos arquivos JSON ---------- */
 
 function importLegacyJson(db: Database, directory: string) {
-  const files = readdirSync(directory).filter((file) => file.endsWith('.json') && !file.endsWith('.local.json') && !NON_COLLECTION_FILES.has(file));
+  const files = readdirSync(directory).filter(
+    (file) => file.endsWith('.json') && !file.endsWith('.local.json') && !NON_COLLECTION_FILES.has(file)
+  );
   for (const file of files) {
     const name = file.slice(0, -'.json'.length);
     const marker = `imported:${name}`;
@@ -194,8 +209,13 @@ export async function readCollectionBy<T>(name: string, field: IndexedField, val
   if (usingPostgres()) return (await postgres()).readCollectionBy<T>(name, field, value);
   const db = openDatabase(dataDirectory());
   // `field` vem de uma lista fixa (IndexedField), nunca do usuário: seguro de interpolar.
-  const rows = db.prepare(`SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.${field}') = ? ORDER BY position`).all(name, value) as Row[];
-  return parseRows<T>(name, rows.map((row) => row.data));
+  const rows = db
+    .prepare(`SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.${field}') = ? ORDER BY position`)
+    .all(name, value) as Row[];
+  return parseRows<T>(
+    name,
+    rows.map((row) => row.data)
+  );
 }
 
 export async function writeCollection<T>(name: string, data: T[]): Promise<void> {
@@ -208,7 +228,11 @@ export async function writeCollection<T>(name: string, data: T[]): Promise<void>
 export async function findOne<T extends { id: string }>(name: string, id: string): Promise<T | undefined> {
   if (usingPostgres()) return (await postgres()).findOne<T>(name, id);
   const db = openDatabase(dataDirectory());
-  const row = db.prepare("SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.id') = ? ORDER BY position LIMIT 1").get(name, id) as Row | undefined;
+  const row = db
+    .prepare(
+      "SELECT data FROM records WHERE collection = ? AND json_extract(data, '$.id') = ? ORDER BY position LIMIT 1"
+    )
+    .get(name, id) as Row | undefined;
   return row ? parseRows<T>(name, [row.data])[0] : undefined;
 }
 
@@ -273,11 +297,19 @@ export async function backupDatabase(now = new Date()): Promise<string | null> {
 
   const day = now.toISOString().slice(0, 10);
   // Uma cópia por dia, em qualquer dos formatos (o servidor pode ter trocado de banco).
-  if (existsSync(path.join(backups, `maispedido-${day}.db`)) || existsSync(path.join(backups, `maispedido-${day}${LOGICAL_BACKUP_EXTENSION}`))) return null;
+  if (
+    existsSync(path.join(backups, `maispedido-${day}.db`)) ||
+    existsSync(path.join(backups, `maispedido-${day}${LOGICAL_BACKUP_EXTENSION}`))
+  )
+    return null;
   const target = path.join(backups, `maispedido-${day}${backupExtension()}`);
   await snapshotDatabase(target);
 
-  const old = readdirSync(backups).filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/.test(file)).sort().reverse().slice(BACKUPS_TO_KEEP);
+  const old = readdirSync(backups)
+    .filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/.test(file))
+    .sort()
+    .reverse()
+    .slice(BACKUPS_TO_KEEP);
   old.forEach((file) => rmSync(path.join(backups, file), { force: true }));
   return target;
 }
@@ -304,12 +336,16 @@ export function inspectSqliteBackup(file: string): BackupSummary {
   }
   try {
     // Nomes de tabela fixos, nunca vindos do arquivo.
-    const columns = (table: 'records' | 'meta') => (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((column) => column.name);
+    const columns = (table: 'records' | 'meta') =>
+      (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((column) => column.name);
     const records = columns('records');
-    if (!['collection', 'position', 'data'].every((name) => records.includes(name)) || !columns('meta').includes('key')) throw notABackup();
+    if (!['collection', 'position', 'data'].every((name) => records.includes(name)) || !columns('meta').includes('key'))
+      throw notABackup();
     const check = db.prepare('PRAGMA quick_check').get() as { quick_check?: string } | undefined;
     if (check?.quick_check !== 'ok') throw damagedBackup();
-    const totals = db.prepare('SELECT COUNT(*) AS records, COUNT(DISTINCT collection) AS collections FROM records').get() as BackupSummary;
+    const totals = db
+      .prepare('SELECT COUNT(*) AS records, COUNT(DISTINCT collection) AS collections FROM records')
+      .get() as BackupSummary;
     return { records: Number(totals.records), collections: Number(totals.collections) };
   } catch (error) {
     throw error instanceof InvalidBackupError ? error : damagedBackup();
@@ -374,10 +410,14 @@ export function* readSqliteRecords(file: string, pageSize = 500): Generator<Reco
     // Uma transação de leitura: todas as páginas vêm do mesmo instante, mesmo com o sistema aberto.
     db.exec('BEGIN');
     const first = db.prepare('SELECT collection, position, data FROM records ORDER BY collection, position LIMIT ?');
-    const after = db.prepare('SELECT collection, position, data FROM records WHERE collection > ? OR (collection = ? AND position > ?) ORDER BY collection, position LIMIT ?');
+    const after = db.prepare(
+      'SELECT collection, position, data FROM records WHERE collection > ? OR (collection = ? AND position > ?) ORDER BY collection, position LIMIT ?'
+    );
     let last: RecordRow | undefined;
     for (;;) {
-      const page = (last ? after.all(last.collection, last.collection, last.position, pageSize) : first.all(pageSize)) as RecordRow[];
+      const page = (
+        last ? after.all(last.collection, last.collection, last.position, pageSize) : first.all(pageSize)
+      ) as RecordRow[];
       for (const row of page) yield { collection: row.collection, position: Number(row.position), data: row.data };
       if (page.length < pageSize) break;
       last = page[page.length - 1];
@@ -392,8 +432,14 @@ export function* readSqliteRecords(file: string, pageSize = 500): Generator<Reco
 export function sqliteCollectionTotals(file: string): Record<string, { records: number; characters: number }> {
   const db = new DatabaseSync(file, { readOnly: true });
   try {
-    const rows = db.prepare('SELECT collection, COUNT(*) AS records, COALESCE(SUM(LENGTH(data)), 0) AS characters FROM records GROUP BY collection ORDER BY collection').all() as { collection: string; records: number; characters: number }[];
-    return Object.fromEntries(rows.map((row) => [row.collection, { records: Number(row.records), characters: Number(row.characters) }]));
+    const rows = db
+      .prepare(
+        'SELECT collection, COUNT(*) AS records, COALESCE(SUM(LENGTH(data)), 0) AS characters FROM records GROUP BY collection ORDER BY collection'
+      )
+      .all() as { collection: string; records: number; characters: number }[];
+    return Object.fromEntries(
+      rows.map((row) => [row.collection, { records: Number(row.records), characters: Number(row.characters) }])
+    );
   } finally {
     db.close();
   }

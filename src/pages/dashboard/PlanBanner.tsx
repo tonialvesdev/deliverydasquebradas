@@ -13,7 +13,10 @@ export function PlanBanner({ access }: { access: AccessSummary }) {
   const { title, detail, tone } = describePlan(access);
   return (
     <div className={`plan-banner is-${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
-      <div><strong>{title}</strong><span>{detail}</span></div>
+      <div>
+        <strong>{title}</strong>
+        <span>{detail}</span>
+      </div>
       <Link to="/planos">{access.plan ? 'Escolher plano' : 'Ver planos'}</Link>
     </div>
   );

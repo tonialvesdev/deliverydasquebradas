@@ -1,12 +1,73 @@
-import type { Business, CoherenceIssue, OrdersInsights, Recommendation, ScoreCategories, ScoreCategory } from '../../types';
+import type {
+  Business,
+  CoherenceIssue,
+  OrdersInsights,
+  Recommendation,
+  ScoreCategories,
+  ScoreCategory
+} from '../../types';
 
 const library: Record<ScoreCategory, Omit<Recommendation, 'category'>[]> = {
-  ticket: [{ title: 'Monte combos com margem', description: 'Agrupe o item principal, acompanhamento e bebida para elevar o valor por pedido.' }, { title: 'Ative adicionais relevantes', description: 'Destaque extras simples no checkout, como molhos, sobremesas e bebidas.' }],
-  loyalty: [{ title: 'Crie uma campanha de recompra', description: 'Convide clientes que já compraram para voltar com uma oferta de segunda compra.' }, { title: 'Reative clientes inativos', description: 'Segmente quem não pede há 30 dias e envie uma mensagem com benefício objetivo.' }],
-  traffic: [{ title: 'Revise o investimento em aquisição', description: 'Teste uma campanha por objetivo e acompanhe o retorno antes de aumentar o orçamento.' }, { title: 'Diversifique a entrada de pedidos', description: 'Fortaleça um canal direto para reduzir a dependência de um único marketplace.' }],
-  offer: [{ title: 'Destaque produtos de maior margem', description: 'Organize o cardápio para tornar os itens mais rentáveis fáceis de escolher.' }, { title: 'Planeje ofertas para dias fracos', description: 'Use uma promoção específica em horários de menor demanda em vez de descontos gerais.' }],
-  marketing: [{ title: 'Deixe sua presença digital consistente', description: 'Mantenha Instagram e canais de pedido atualizados com cardápio e chamadas claras.' }, { title: 'Meça a origem dos pedidos', description: 'Registre o canal de cada venda para saber qual ação realmente traz resultado.' }],
-  sales: [{ title: 'Crie uma meta semanal de pedidos', description: 'Divida a meta mensal em blocos menores para acompanhar a evolução com antecedência.' }, { title: 'Aproveite horários de menor movimento', description: 'Faça uma oferta pontual para transformar períodos ociosos em novos pedidos.' }]
+  ticket: [
+    {
+      title: 'Monte combos com margem',
+      description: 'Agrupe o item principal, acompanhamento e bebida para elevar o valor por pedido.'
+    },
+    {
+      title: 'Ative adicionais relevantes',
+      description: 'Destaque extras simples no checkout, como molhos, sobremesas e bebidas.'
+    }
+  ],
+  loyalty: [
+    {
+      title: 'Crie uma campanha de recompra',
+      description: 'Convide clientes que já compraram para voltar com uma oferta de segunda compra.'
+    },
+    {
+      title: 'Reative clientes inativos',
+      description: 'Segmente quem não pede há 30 dias e envie uma mensagem com benefício objetivo.'
+    }
+  ],
+  traffic: [
+    {
+      title: 'Revise o investimento em aquisição',
+      description: 'Teste uma campanha por objetivo e acompanhe o retorno antes de aumentar o orçamento.'
+    },
+    {
+      title: 'Diversifique a entrada de pedidos',
+      description: 'Fortaleça um canal direto para reduzir a dependência de um único marketplace.'
+    }
+  ],
+  offer: [
+    {
+      title: 'Destaque produtos de maior margem',
+      description: 'Organize o cardápio para tornar os itens mais rentáveis fáceis de escolher.'
+    },
+    {
+      title: 'Planeje ofertas para dias fracos',
+      description: 'Use uma promoção específica em horários de menor demanda em vez de descontos gerais.'
+    }
+  ],
+  marketing: [
+    {
+      title: 'Deixe sua presença digital consistente',
+      description: 'Mantenha Instagram e canais de pedido atualizados com cardápio e chamadas claras.'
+    },
+    {
+      title: 'Meça a origem dos pedidos',
+      description: 'Registre o canal de cada venda para saber qual ação realmente traz resultado.'
+    }
+  ],
+  sales: [
+    {
+      title: 'Crie uma meta semanal de pedidos',
+      description: 'Divida a meta mensal em blocos menores para acompanhar a evolução com antecedência.'
+    },
+    {
+      title: 'Aproveite horários de menor movimento',
+      description: 'Faça uma oferta pontual para transformar períodos ociosos em novos pedidos.'
+    }
+  ]
 };
 
 const moeda = (valor: number) =>
@@ -90,7 +151,11 @@ function porDados(contexto: Contexto): Partial<Record<ScoreCategory, Recommendat
   return dados;
 }
 
-export function getRecommendations(business: Business, categories: ScoreCategories, contexto: Contexto = {}): Recommendation[] {
+export function getRecommendations(
+  business: Business,
+  categories: ScoreCategories,
+  contexto: Contexto = {}
+): Recommendation[] {
   void business;
   const guiadas = porDados(contexto);
   const issues = contexto.issues ?? [];

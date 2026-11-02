@@ -81,17 +81,27 @@ function setThemeFrom(theme: Theme, origin?: { x: number; y: number }) {
   if (!origin) return setTheme(theme);
   const transition = withViewTransition(() => setTheme(theme), 'theme-transition');
   if (!transition) return;
-  const radius = Math.hypot(Math.max(origin.x, window.innerWidth - origin.x), Math.max(origin.y, window.innerHeight - origin.y));
-  transition.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`] },
-      { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
-    );
-  }).catch(() => undefined);
+  const radius = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y)
+  );
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`]
+        },
+        { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    })
+    .catch(() => undefined);
 }
 
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => 'light' as Theme);
-  const toggle = useCallback((origin?: { x: number; y: number }) => setThemeFrom(currentTheme() === 'dark' ? 'light' : 'dark', origin), []);
+  const toggle = useCallback(
+    (origin?: { x: number; y: number }) => setThemeFrom(currentTheme() === 'dark' ? 'light' : 'dark', origin),
+    []
+  );
   return { theme, toggle };
 }

@@ -18,7 +18,7 @@ export const SOFTWARE_PLANS: SoftwarePlanId[] = ['essential', 'crm', 'crm_ai'];
 export const PLAN_FEATURES: Record<SoftwarePlanId, PlanFeature[]> = {
   essential: ['operations'],
   crm: ['operations', 'crm'],
-  crm_ai: ['operations', 'crm', 'ai'],
+  crm_ai: ['operations', 'crm', 'ai']
 };
 
 /** Conta nova testa o plano CRM por este tempo, sem cartão. */
@@ -26,30 +26,64 @@ export const TRIAL_DAYS = 14;
 export const TRIAL_PLAN: SoftwarePlanId = 'crm';
 
 export const PLAN_NAMES: Record<SoftwarePlanId | 'traffic_management', string> = {
-  essential: 'Essencial', crm: 'CRM', crm_ai: 'CRM AI', traffic_management: 'Gestão de tráfego pago',
+  essential: 'Essencial',
+  crm: 'CRM',
+  crm_ai: 'CRM AI',
+  traffic_management: 'Gestão de tráfego pago'
 };
 
 /** Plano mais simples que libera o recurso. */
 export const FEATURE_PLAN: Record<PlanFeature, SoftwarePlanId> = { operations: 'essential', crm: 'crm', ai: 'crm_ai' };
 
-export type PlanInfo = { id: SoftwarePlanId; name: string; price: number; tagline: string; highlights: string[]; recommended?: boolean };
+export type PlanInfo = {
+  id: SoftwarePlanId;
+  name: string;
+  price: number;
+  tagline: string;
+  highlights: string[];
+  recommended?: boolean;
+};
 
 export const PLAN_CATALOG: PlanInfo[] = [
   {
-    id: 'essential', name: PLAN_NAMES.essential, price: 99.9,
+    id: 'essential',
+    name: PLAN_NAMES.essential,
+    price: 99.9,
     tagline: 'Para receber e entregar pedidos sem complicação.',
-    highlights: ['Cardápio digital com taxa de entrega automática', 'PDV, pedidos de salão e cozinha (KDS)', 'Impressão direta da comanda', 'Entregadores, cupons e avaliações', 'Relatórios de vendas e backup'],
+    highlights: [
+      'Cardápio digital com taxa de entrega automática',
+      'PDV, pedidos de salão e cozinha (KDS)',
+      'Impressão direta da comanda',
+      'Entregadores, cupons e avaliações',
+      'Relatórios de vendas e backup'
+    ]
   },
   {
-    id: 'crm', name: PLAN_NAMES.crm, price: 169.9, recommended: true,
+    id: 'crm',
+    name: PLAN_NAMES.crm,
+    price: 169.9,
+    recommended: true,
     tagline: 'Para fazer o cliente voltar a pedir.',
-    highlights: ['Tudo do Essencial', 'Base de clientes com histórico, etiquetas e anotações', 'Funil de relacionamento e funil de vendas', 'Recuperador de vendas', 'Cashback (programa de fidelidade)'],
+    highlights: [
+      'Tudo do Essencial',
+      'Base de clientes com histórico, etiquetas e anotações',
+      'Funil de relacionamento e funil de vendas',
+      'Recuperador de vendas',
+      'Cashback (programa de fidelidade)'
+    ]
   },
   {
-    id: 'crm_ai', name: PLAN_NAMES.crm_ai, price: 299.9,
+    id: 'crm_ai',
+    name: PLAN_NAMES.crm_ai,
+    price: 299.9,
     tagline: 'Para ter uma equipe de IA trabalhando com você.',
-    highlights: ['Tudo do CRM', 'Os 7 agentes de IA: marketing, vendas, fidelização, tráfego, criativos, gestão e financeiro', 'Diagnóstico aprofundado do delivery', 'Atendente de IA no WhatsApp'],
-  },
+    highlights: [
+      'Tudo do CRM',
+      'Os 7 agentes de IA: marketing, vendas, fidelização, tráfego, criativos, gestão e financeiro',
+      'Diagnóstico aprofundado do delivery',
+      'Atendente de IA no WhatsApp'
+    ]
+  }
 ];
 
 export const TRAFFIC_PLAN = {
@@ -57,8 +91,13 @@ export const TRAFFIC_PLAN = {
   name: PLAN_NAMES.traffic_management,
   price: 1500,
   tagline: 'Nossa equipe cuida dos seus anúncios no Instagram e no Facebook.',
-  highlights: ['Criação e gestão das campanhas na Meta', 'Criativos (artes e vídeos curtos) para os anúncios', 'Acompanhamento dos pedidos e contatos que vieram dos anúncios', 'Relatório mensal com reunião de resultados'],
-  note: 'A verba dos anúncios é paga direto à Meta e não está incluída. Precisa de um plano do sistema ativo (a partir do Essencial) para medir os resultados. Quer que o cliente volte depois do primeiro pedido? Some o plano CRM ou CRM AI.',
+  highlights: [
+    'Criação e gestão das campanhas na Meta',
+    'Criativos (artes e vídeos curtos) para os anúncios',
+    'Acompanhamento dos pedidos e contatos que vieram dos anúncios',
+    'Relatório mensal com reunião de resultados'
+  ],
+  note: 'A verba dos anúncios é paga direto à Meta e não está incluída. Precisa de um plano do sistema ativo (a partir do Essencial) para medir os resultados. Quer que o cliente volte depois do primeiro pedido? Some o plano CRM ou CRM AI.'
 };
 
 type FeatureRow = { label: string; from: SoftwarePlanId; soon?: boolean };
@@ -77,8 +116,8 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Áreas de entrega e entregadores', from: 'essential' },
       { label: 'Atendimento no WhatsApp pelo painel', from: 'essential' },
       { label: 'Pedidos agendados', from: 'essential' },
-      { label: 'Pix no cardápio (QR Code e copia e cola com o valor)', from: 'essential' },
-    ],
+      { label: 'Pix no cardápio (QR Code e copia e cola com o valor)', from: 'essential' }
+    ]
   },
   {
     group: 'Vendas e análises',
@@ -88,8 +127,8 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Relatórios de vendas e diagnóstico do delivery', from: 'essential' },
       { label: 'Backup automático', from: 'essential' },
       { label: 'Equipe com usuários e permissões (gerente, atendente, cozinha)', from: 'essential' },
-      { label: 'Horário de funcionamento automático', from: 'essential' },
-    ],
+      { label: 'Horário de funcionamento automático', from: 'essential' }
+    ]
   },
   {
     group: 'CRM e fidelização',
@@ -98,8 +137,8 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Funil de relacionamento (em risco, inativos, recorrentes)', from: 'crm' },
       { label: 'Funil de vendas com leads da Meta e do WhatsApp', from: 'crm' },
       { label: 'Recuperador de vendas (pedidos não finalizados)', from: 'crm' },
-      { label: 'Cashback', from: 'crm' },
-    ],
+      { label: 'Cashback', from: 'crm' }
+    ]
   },
   {
     group: 'Inteligência artificial',
@@ -107,16 +146,21 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Assistentes Bia (marketing) e Leo (vendas)', from: 'essential' },
       { label: 'Agentes Nina, Max, Lia, Dante e Bruno', from: 'crm_ai' },
       { label: 'Diagnóstico aprofundado', from: 'crm_ai' },
-      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' },
-    ],
-  },
+      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' }
+    ]
+  }
 ];
 
-export const planIncludes = (plan: SoftwarePlanId, from: SoftwarePlanId) => SOFTWARE_PLANS.indexOf(plan) >= SOFTWARE_PLANS.indexOf(from);
+export const planIncludes = (plan: SoftwarePlanId, from: SoftwarePlanId) =>
+  SOFTWARE_PLANS.indexOf(plan) >= SOFTWARE_PLANS.indexOf(from);
 
 export const formatPlanPrice = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-type PlanSituation = Pick<AccessSummary, 'plan' | 'planStatus' | 'trialEndsAt' | 'planEndsAt' | 'enforced' | 'currentPlans'> & Partial<Pick<AccessSummary, 'renewalCancelled' | 'planAutomatic'>>;
+type PlanSituation = Pick<
+  AccessSummary,
+  'plan' | 'planStatus' | 'trialEndsAt' | 'planEndsAt' | 'enforced' | 'currentPlans'
+> &
+  Partial<Pick<AccessSummary, 'renewalCancelled' | 'planAutomatic'>>;
 
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 export const daysLeft = (iso: string, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(iso) - now) / 86_400_000));
@@ -124,15 +168,44 @@ export const daysLeft = (iso: string, now = Date.now()) => Math.max(0, Math.ceil
 /** Plano da conta em palavras, para o painel, a conta e a tela de planos. */
 export function describePlan(access: PlanSituation, now = Date.now()) {
   const traffic = access.currentPlans.includes('traffic_management') ? ' + Tráfego pago' : '';
-  if (!access.enforced && !access.planAutomatic) return { title: `Todos os recursos liberados${traffic}`, detail: 'Esta instalação não cobra planos. Os agentes de IA avançados dependem do plano CRM AI.', tone: 'ok' as const };
+  if (!access.enforced && !access.planAutomatic)
+    return {
+      title: `Todos os recursos liberados${traffic}`,
+      detail: 'Esta instalação não cobra planos. Os agentes de IA avançados dependem do plano CRM AI.',
+      tone: 'ok' as const
+    };
   if (access.planStatus === 'trial' && access.plan && access.trialEndsAt) {
     const left = daysLeft(access.trialEndsAt, now);
-    return { title: `Teste grátis do plano ${PLAN_NAMES[access.plan]}${traffic}`, detail: `${left === 0 ? 'Termina hoje' : left === 1 ? 'Falta 1 dia' : `Faltam ${left} dias`} (até ${shortDay(access.trialEndsAt)}). Escolha um plano para continuar sem interrupção.`, tone: left <= 3 ? 'warn' as const : 'ok' as const };
+    return {
+      title: `Teste grátis do plano ${PLAN_NAMES[access.plan]}${traffic}`,
+      detail: `${left === 0 ? 'Termina hoje' : left === 1 ? 'Falta 1 dia' : `Faltam ${left} dias`} (até ${shortDay(access.trialEndsAt)}). Escolha um plano para continuar sem interrupção.`,
+      tone: left <= 3 ? ('warn' as const) : ('ok' as const)
+    };
   }
   if (access.plan) {
-    const detail = access.renewalCancelled && access.planEndsAt ? `Renovação cancelada: vale até ${shortDay(access.planEndsAt)}.` : access.planEndsAt ? `${access.planAutomatic ? 'Renova sozinho; pago' : 'Pago'} até ${shortDay(access.planEndsAt)}.` : 'Ativo.';
-    return { title: `Plano ${PLAN_NAMES[access.plan]}${traffic}`, detail, tone: access.renewalCancelled ? 'warn' as const : 'ok' as const };
+    const detail =
+      access.renewalCancelled && access.planEndsAt
+        ? `Renovação cancelada: vale até ${shortDay(access.planEndsAt)}.`
+        : access.planEndsAt
+          ? `${access.planAutomatic ? 'Renova sozinho; pago' : 'Pago'} até ${shortDay(access.planEndsAt)}.`
+          : 'Ativo.';
+    return {
+      title: `Plano ${PLAN_NAMES[access.plan]}${traffic}`,
+      detail,
+      tone: access.renewalCancelled ? ('warn' as const) : ('ok' as const)
+    };
   }
-  const detail = access.planStatus === 'past_due' ? 'Pagamento em atraso.' : access.planStatus === 'expired' ? 'O plano venceu.' : access.planStatus === 'cancelled' ? 'O plano foi cancelado.' : 'O teste grátis terminou.';
-  return { title: `Sem plano ativo${traffic}`, detail: `${detail} Os pedidos novos estão pausados; seus dados continuam guardados.`, tone: 'danger' as const };
+  const detail =
+    access.planStatus === 'past_due'
+      ? 'Pagamento em atraso.'
+      : access.planStatus === 'expired'
+        ? 'O plano venceu.'
+        : access.planStatus === 'cancelled'
+          ? 'O plano foi cancelado.'
+          : 'O teste grátis terminou.';
+  return {
+    title: `Sem plano ativo${traffic}`,
+    detail: `${detail} Os pedidos novos estão pausados; seus dados continuam guardados.`,
+    tone: 'danger' as const
+  };
 }

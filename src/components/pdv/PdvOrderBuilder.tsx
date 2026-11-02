@@ -38,9 +38,22 @@ type Props = {
 };
 
 /** Formulário de novo pedido (ou de edição): cardápio, cliente, entrega, pagamento e totais. */
-export function PdvOrderBuilder({ businessId, products: catalogProducts, storefrontSlug, orders, editingOrder, initial, autoAccept, tableCount, onTableCountChange, onClose, onSaved }: Props) {
+export function PdvOrderBuilder({
+  businessId,
+  products: catalogProducts,
+  storefrontSlug,
+  orders,
+  editingOrder,
+  initial,
+  autoAccept,
+  tableCount,
+  onTableCountChange,
+  onClose,
+  onSaved
+}: Props) {
   const editingOrderId = editingOrder?.id ?? null;
-  const setTableCount = (update: number | ((current: number) => number)) => onTableCountChange(typeof update === 'function' ? update(tableCount) : update);
+  const setTableCount = (update: number | ((current: number) => number)) =>
+    onTableCountChange(typeof update === 'function' ? update(tableCount) : update);
 
   const [activeCategory, setActiveCategory] = useState('Todos');
   const [search, setSearch] = useState('');
@@ -62,56 +75,134 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
   const [cepFeedback, setCepFeedback] = useState('');
   const [formError, setFormError] = useState('');
   // Endereço de quando o formulário abriu, para saber se a taxa já cobrada ainda vale.
-  const [initialAddressKey] = useState(() => addressKey(initial.cep, initial.address, initial.addressNumber, initial.city, initial.state));
+  const [initialAddressKey] = useState(() =>
+    addressKey(initial.cep, initial.address, initial.addressNumber, initial.city, initial.state)
+  );
   const [savingOrder, setSavingOrder] = useState(false);
   const [choosing, setChoosing] = useState<MenuCatalogProduct | null>(null);
-  const [hasSavedDraft, setHasSavedDraft] = useState(() => storedValue<PdvDraft | null>(draftKey(businessId), null) !== null);
+  const [hasSavedDraft, setHasSavedDraft] = useState(
+    () => storedValue<PdvDraft | null>(draftKey(businessId), null) !== null
+  );
 
   // O rascunho é gravado a cada alteração; só pedidos novos têm rascunho (editar não deve sobrescrevê-lo).
-  const meaningful = Object.keys(cart).length > 0 || extraItems.length > 0 || Boolean(customer.trim() || phone.trim() || address.trim() || cep.trim() || note.trim() || complement.trim() || selectedTable);
+  const meaningful =
+    Object.keys(cart).length > 0 ||
+    extraItems.length > 0 ||
+    Boolean(
+      customer.trim() ||
+        phone.trim() ||
+        address.trim() ||
+        cep.trim() ||
+        note.trim() ||
+        complement.trim() ||
+        selectedTable
+    );
   useDraftPersistence({
     enabled: editingOrderId === null,
     meaningful,
     businessId,
-    draft: { cart, extraItems, customer, phone, address, addressNumber, cep, neighborhood, city, state, complement, fulfillment, selectedTable, payment, note, deliveryFee: null, deliveryFeedback: '', savedAt: '' },
+    draft: {
+      cart,
+      extraItems,
+      customer,
+      phone,
+      address,
+      addressNumber,
+      cep,
+      neighborhood,
+      city,
+      state,
+      complement,
+      fulfillment,
+      selectedTable,
+      payment,
+      note,
+      deliveryFee: null,
+      deliveryFeedback: '',
+      savedAt: ''
+    },
     onSaved: setHasSavedDraft,
     onError: () => setFormError('Não foi possível salvar este rascunho neste computador.')
   });
 
   const availableProducts = useMemo(() => catalogProducts.filter((product) => product.available), [catalogProducts]);
-  const categories = useMemo(() => ['Todos', ...Array.from(new Set(availableProducts.map((product) => product.category)))], [availableProducts]);
-  const filteredProducts = useMemo(() => availableProducts.filter((product) => {
-    const inCategory = activeCategory === 'Todos' || product.category === activeCategory;
-    const term = search.trim().toLocaleLowerCase('pt-BR');
-    return inCategory && (!term || `${product.name} ${product.description}`.toLocaleLowerCase('pt-BR').includes(term));
-  }), [activeCategory, availableProducts, search]);
-  const cartItems = catalogProducts.filter((product) => cart[product.id]).map((product) => ({ ...product, quantity: cart[product.id] }));
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) + extraItems.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
+  const categories = useMemo(
+    () => ['Todos', ...Array.from(new Set(availableProducts.map((product) => product.category)))],
+    [availableProducts]
+  );
+  const filteredProducts = useMemo(
+    () =>
+      availableProducts.filter((product) => {
+        const inCategory = activeCategory === 'Todos' || product.category === activeCategory;
+        const term = search.trim().toLocaleLowerCase('pt-BR');
+        return (
+          inCategory && (!term || `${product.name} ${product.description}`.toLocaleLowerCase('pt-BR').includes(term))
+        );
+      }),
+    [activeCategory, availableProducts, search]
+  );
+  const cartItems = catalogProducts
+    .filter((product) => cart[product.id])
+    .map((product) => ({ ...product, quantity: cart[product.id] }));
+  const subtotal =
+    cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) +
+    extraItems.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
   const hasDraftItems = cartItems.length > 0 || extraItems.length > 0;
-  const draftItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0) + extraItems.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
-  const deliveryAddress = completeAddress({ cep, street: address, number: addressNumber, complement, neighborhood, city, state });
+  const draftItemCount =
+    cartItems.reduce((sum, item) => sum + item.quantity, 0) +
+    extraItems.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+  const deliveryAddress = completeAddress({
+    cep,
+    street: address,
+    number: addressNumber,
+    complement,
+    neighborhood,
+    city,
+    state
+  });
   const deliveryAddressComplete = Boolean(deliveryAddress);
   // Ao editar um pedido, a taxa já cobrada continua valendo enquanto o endereço não mudar.
-  const keepChargedFee = editingOrderId !== null && initial.deliveryFee !== null && addressKey(cep, address, addressNumber, city, state) === initialAddressKey;
+  const keepChargedFee =
+    editingOrderId !== null &&
+    initial.deliveryFee !== null &&
+    addressKey(cep, address, addressNumber, city, state) === initialAddressKey;
   // Sem botão: a taxa é calculada sozinha assim que o endereço fica completo.
-  const quote = useDeliveryQuote({ slug: storefrontSlug, address: deliveryAddress, subtotal, enabled: fulfillment === 'delivery' && hasDraftItems && !keepChargedFee });
+  const quote = useDeliveryQuote({
+    slug: storefrontSlug,
+    address: deliveryAddress,
+    subtotal,
+    enabled: fulfillment === 'delivery' && hasDraftItems && !keepChargedFee
+  });
   const deliveryFee = keepChargedFee ? initial.deliveryFee : quote.status === 'ready' ? quote.fee : null;
-  const cepLoading = useAutoCep(cep, (found) => {
-    setCep(found.cep);
-    setAddress(found.street);
-    setNeighborhood(found.neighborhood);
-    setCity(found.city);
-    setState(found.state);
-    setCepFeedback(found.street ? 'Endereço encontrado. Falta só o número.' : 'CEP encontrado. Complete a rua e o número.');
-  }, (message) => setCepFeedback(message));
-  const appliedDeliveryFee = fulfillment === 'delivery' ? deliveryFee ?? 0 : 0;
+  const cepLoading = useAutoCep(
+    cep,
+    (found) => {
+      setCep(found.cep);
+      setAddress(found.street);
+      setNeighborhood(found.neighborhood);
+      setCity(found.city);
+      setState(found.state);
+      setCepFeedback(
+        found.street ? 'Endereço encontrado. Falta só o número.' : 'CEP encontrado. Complete a rua e o número.'
+      );
+    },
+    (message) => setCepFeedback(message)
+  );
+  const appliedDeliveryFee = fulfillment === 'delivery' ? (deliveryFee ?? 0) : 0;
   const orderTotal = subtotal + appliedDeliveryFee;
-  const deliveryStatus = !deliveryAddressComplete ? cepFeedback
-    : keepChargedFee ? `Taxa de entrega: ${money(initial.deliveryFee ?? 0)}`
-      : !hasDraftItems ? 'Adicione os itens para calcular a entrega.'
-        : quote.status === 'loading' ? 'Calculando a taxa de entrega…'
-          : quote.status === 'ready' ? `Taxa de entrega: ${money(quote.fee)}`
-            : quote.status === 'error' ? quote.message : '';
+  const deliveryStatus = !deliveryAddressComplete
+    ? cepFeedback
+    : keepChargedFee
+      ? `Taxa de entrega: ${money(initial.deliveryFee ?? 0)}`
+      : !hasDraftItems
+        ? 'Adicione os itens para calcular a entrega.'
+        : quote.status === 'loading'
+          ? 'Calculando a taxa de entrega…'
+          : quote.status === 'ready'
+            ? `Taxa de entrega: ${money(quote.fee)}`
+            : quote.status === 'error'
+              ? quote.message
+              : '';
   const occupiedTables = useMemo(() => findOccupiedTables(orders), [orders]);
   const tables = Array.from({ length: tableCount }, (_, index) => index + 1);
 
@@ -119,7 +210,8 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
     setCart((current) => {
       const quantity = (current[id] ?? 0) + delta;
       const next = { ...current };
-      if (quantity <= 0) delete next[id]; else next[id] = quantity;
+      if (quantity <= 0) delete next[id];
+      else next[id] = quantity;
       return next;
     });
   };
@@ -133,11 +225,14 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
     if (savingOrder) return;
     if (!hasDraftItems) return setFormError('Adicione pelo menos um item ao pedido.');
     if (!customer.trim()) return setFormError('Informe o nome do cliente.');
-    if (fulfillment === 'delivery' && !deliveryAddressComplete) return setFormError('Informe CEP, rua, número, cidade e UF.');
-    if (fulfillment === 'delivery' && deliveryFee === null) return setFormError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da taxa de entrega.');
+    if (fulfillment === 'delivery' && !deliveryAddressComplete)
+      return setFormError('Informe CEP, rua, número, cidade e UF.');
+    if (fulfillment === 'delivery' && deliveryFee === null)
+      return setFormError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da taxa de entrega.');
     if (fulfillment === 'table' && !selectedTable) return setFormError('Escolha uma mesa disponível.');
     const tableOccupant = selectedTable ? occupiedTables.get(selectedTable) : undefined;
-    if (fulfillment === 'table' && tableOccupant && tableOccupant.id !== editingOrderId) return setFormError('Esta mesa acabou de ser ocupada. Escolha outra.');
+    if (fulfillment === 'table' && tableOccupant && tableOccupant.id !== editingOrderId)
+      return setFormError('Esta mesa acabou de ser ocupada. Escolha outra.');
 
     const payload: StaffOrderPayload = {
       source: 'pdv',
@@ -146,10 +241,33 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
       customerPhone: phone.trim(),
       fulfillment,
       tableNumber: fulfillment === 'table' ? selectedTable! : undefined,
-      address: fulfillment === 'delivery' ? { cep: cep.replace(/\D/g, ''), street: address.trim(), number: addressNumber.trim(), complement: complement.trim(), neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim().toUpperCase() } : undefined,
+      address:
+        fulfillment === 'delivery'
+          ? {
+              cep: cep.replace(/\D/g, ''),
+              street: address.trim(),
+              number: addressNumber.trim(),
+              complement: complement.trim(),
+              neighborhood: neighborhood.trim(),
+              city: city.trim(),
+              state: state.trim().toUpperCase()
+            }
+          : undefined,
       items: [
-        ...cartItems.map((item) => ({ productId: item.id, name: item.name, quantity: item.quantity, unitPrice: item.price })),
-        ...extraItems.map((item) => ({ productId: item.productId, name: item.name, quantity: item.quantity ?? 1, unitPrice: item.price, options: item.options, note: item.note }))
+        ...cartItems.map((item) => ({
+          productId: item.id,
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.price
+        })),
+        ...extraItems.map((item) => ({
+          productId: item.productId,
+          name: item.name,
+          quantity: item.quantity ?? 1,
+          unitPrice: item.price,
+          options: item.options,
+          note: item.note
+        }))
       ],
       deliveryFee: appliedDeliveryFee,
       paymentLabel: payment,
@@ -185,78 +303,500 @@ export function PdvOrderBuilder({ businessId, products: catalogProducts, storefr
   return (
     <section className="pdv-panel pdv-order-builder">
       <header className="pdv-builder-header">
-        <div><button type="button" className="pdv-back" onClick={handleClose} aria-label={editingOrderId ? 'Voltar aos detalhes' : 'Voltar ao painel'}>‹</button><div><p className="eyebrow">PDV</p><h1>{editingOrderId ? `Editar pedido #${editingOrderId}` : 'Novo pedido'}</h1></div></div>
-        <div className="pdv-builder-status"><span>{draftItemCount} itens</span><strong>{money(orderTotal)}</strong></div>
+        <div>
+          <button
+            type="button"
+            className="pdv-back"
+            onClick={handleClose}
+            aria-label={editingOrderId ? 'Voltar aos detalhes' : 'Voltar ao painel'}
+          >
+            ‹
+          </button>
+          <div>
+            <p className="eyebrow">PDV</p>
+            <h1>{editingOrderId ? `Editar pedido #${editingOrderId}` : 'Novo pedido'}</h1>
+          </div>
+        </div>
+        <div className="pdv-builder-status">
+          <span>{draftItemCount} itens</span>
+          <strong>{money(orderTotal)}</strong>
+        </div>
       </header>
       <div className="pdv-builder">
         <main className="pdv-catalog">
           <div className="pdv-catalog-tools">
-            <label className="pdv-product-search"><span aria-hidden="true"><Icon name="search" /></span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar item no cardápio" aria-label="Buscar item no cardápio" /></label>
-            <button type="button" className="pdv-drafts">Rascunhos <b>{hasSavedDraft ? 1 : 0}</b></button>
+            <label className="pdv-product-search">
+              <span aria-hidden="true">
+                <Icon name="search" />
+              </span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar item no cardápio"
+                aria-label="Buscar item no cardápio"
+              />
+            </label>
+            <button type="button" className="pdv-drafts">
+              Rascunhos <b>{hasSavedDraft ? 1 : 0}</b>
+            </button>
           </div>
           <div className="pdv-category-strip" role="tablist" aria-label="Categorias do cardápio">
             {categories.map((category) => {
-              const productCount = category === 'Todos' ? availableProducts.length : availableProducts.filter((product) => product.category === category).length;
-              return <button type="button" role="tab" aria-selected={activeCategory === category} className={activeCategory === category ? 'active' : ''} onClick={() => setActiveCategory(category)} key={category}>
-                <span className="pdv-category-icon"><CategoryIcon category={category} /></span>
-                <span className="pdv-category-copy"><strong>{category}</strong><small>{productCount} {productCount === 1 ? 'item' : 'itens'}</small></span>
-              </button>;
+              const productCount =
+                category === 'Todos'
+                  ? availableProducts.length
+                  : availableProducts.filter((product) => product.category === category).length;
+              return (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === category}
+                  className={activeCategory === category ? 'active' : ''}
+                  onClick={() => setActiveCategory(category)}
+                  key={category}
+                >
+                  <span className="pdv-category-icon">
+                    <CategoryIcon category={category} />
+                  </span>
+                  <span className="pdv-category-copy">
+                    <strong>{category}</strong>
+                    <small>
+                      {productCount} {productCount === 1 ? 'item' : 'itens'}
+                    </small>
+                  </span>
+                </button>
+              );
             })}
           </div>
-          <div className="pdv-products-heading"><div><h2>{activeCategory === 'Todos' ? 'Cardápio' : activeCategory}</h2><span>{filteredProducts.length} {/pizza/i.test(activeCategory) ? (filteredProducts.length === 1 ? 'sabor' : 'sabores') : (filteredProducts.length === 1 ? 'opção' : 'opções')}</span></div><small>Selecione um item para adicionar ao pedido</small></div>
+          <div className="pdv-products-heading">
+            <div>
+              <h2>{activeCategory === 'Todos' ? 'Cardápio' : activeCategory}</h2>
+              <span>
+                {filteredProducts.length}{' '}
+                {/pizza/i.test(activeCategory)
+                  ? filteredProducts.length === 1
+                    ? 'sabor'
+                    : 'sabores'
+                  : filteredProducts.length === 1
+                    ? 'opção'
+                    : 'opções'}
+              </span>
+            </div>
+            <small>Selecione um item para adicionar ao pedido</small>
+          </div>
           <div className="pdv-product-grid">
             {filteredProducts.map((product) => (
-              <button type="button" className="pdv-product-card" key={product.id} onClick={() => product.optionGroups?.length ? setChoosing(product) : changeQuantity(product.id, 1)}>
-                <span className={`pdv-product-symbol tone-${menuProductTone(product.id)} ${product.image ? 'has-image' : ''}`}>{product.image ? <img src={product.image} alt="" /> : <ProductArt category={product.category} name={product.name} />}</span>
-                <span className="pdv-product-copy"><strong>{product.name}</strong><small>{product.description}</small></span>
-                <span className="pdv-product-price">{product.optionGroups?.length ? `a partir de ${money(startingPrice(product))}` : money(product.price)} <i aria-hidden="true"><Icon name="plus" /></i></span>
+              <button
+                type="button"
+                className="pdv-product-card"
+                key={product.id}
+                onClick={() => (product.optionGroups?.length ? setChoosing(product) : changeQuantity(product.id, 1))}
+              >
+                <span
+                  className={`pdv-product-symbol tone-${menuProductTone(product.id)} ${product.image ? 'has-image' : ''}`}
+                >
+                  {product.image ? (
+                    <img src={product.image} alt="" />
+                  ) : (
+                    <ProductArt category={product.category} name={product.name} />
+                  )}
+                </span>
+                <span className="pdv-product-copy">
+                  <strong>{product.name}</strong>
+                  <small>{product.description}</small>
+                </span>
+                <span className="pdv-product-price">
+                  {product.optionGroups?.length ? `a partir de ${money(startingPrice(product))}` : money(product.price)}{' '}
+                  <i aria-hidden="true">
+                    <Icon name="plus" />
+                  </i>
+                </span>
               </button>
             ))}
-            {!filteredProducts.length && <div className="pdv-product-empty"><strong>Nenhum item encontrado</strong><span>Tente outro nome ou escolha uma categoria.</span></div>}
+            {!filteredProducts.length && (
+              <div className="pdv-product-empty">
+                <strong>Nenhum item encontrado</strong>
+                <span>Tente outro nome ou escolha uma categoria.</span>
+              </div>
+            )}
           </div>
         </main>
         <aside className="pdv-cart" aria-label="Resumo do novo pedido">
-          <header><div><span className="pdv-cart-icon" aria-hidden="true"><Icon name="bag" /></span><div><h2>Itens do pedido</h2><small>{hasDraftItems ? `${draftItemCount} ${draftItemCount > 1 ? 'itens' : 'item'}` : 'Pedido ainda vazio'}</small></div></div>{hasDraftItems && <button type="button" onClick={() => { setCart({}); setExtraItems([]); invalidateDeliveryQuote(); }}>Limpar</button>}</header>
+          <header>
+            <div>
+              <span className="pdv-cart-icon" aria-hidden="true">
+                <Icon name="bag" />
+              </span>
+              <div>
+                <h2>Itens do pedido</h2>
+                <small>
+                  {hasDraftItems ? `${draftItemCount} ${draftItemCount > 1 ? 'itens' : 'item'}` : 'Pedido ainda vazio'}
+                </small>
+              </div>
+            </div>
+            {hasDraftItems && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCart({});
+                  setExtraItems([]);
+                  invalidateDeliveryQuote();
+                }}
+              >
+                Limpar
+              </button>
+            )}
+          </header>
           <div className="pdv-cart-items">
-            {!hasDraftItems ? <div className="pdv-cart-empty"><span aria-hidden="true"><Icon name="plus" /></span><strong>Comece pelo cardápio</strong><p>Os itens selecionados aparecem aqui para você revisar.</p></div> : <>{cartItems.map((item) => (
-              <article key={item.id}><div><strong>{item.name}</strong><small>{money(item.price)} cada</small></div><div className="pdv-quantity"><button type="button" onClick={() => changeQuantity(item.id, -1)} aria-label={`Diminuir ${item.name}`}>−</button><b>{item.quantity}</b><button type="button" onClick={() => changeQuantity(item.id, 1)} aria-label={`Aumentar ${item.name}`}>+</button></div><strong>{money(item.price * item.quantity)}</strong></article>
-            ))}{extraItems.map((item) => <article key={item.id} className="pdv-extra-item"><div><strong>{item.quantity && item.quantity > 1 ? `${item.quantity}x ` : ''}{item.name}</strong><small>{item.options?.length || item.note ? itemDetails(item) : 'Item preservado do pedido'}</small></div><button type="button" onClick={() => { setExtraItems((current) => current.filter((candidate) => candidate.id !== item.id)); invalidateDeliveryQuote(); }}>Remover</button><strong>{money(item.price * (item.quantity ?? 1))}</strong></article>)}</>}
+            {!hasDraftItems ? (
+              <div className="pdv-cart-empty">
+                <span aria-hidden="true">
+                  <Icon name="plus" />
+                </span>
+                <strong>Comece pelo cardápio</strong>
+                <p>Os itens selecionados aparecem aqui para você revisar.</p>
+              </div>
+            ) : (
+              <>
+                {cartItems.map((item) => (
+                  <article key={item.id}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <small>{money(item.price)} cada</small>
+                    </div>
+                    <div className="pdv-quantity">
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(item.id, -1)}
+                        aria-label={`Diminuir ${item.name}`}
+                      >
+                        −
+                      </button>
+                      <b>{item.quantity}</b>
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(item.id, 1)}
+                        aria-label={`Aumentar ${item.name}`}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <strong>{money(item.price * item.quantity)}</strong>
+                  </article>
+                ))}
+                {extraItems.map((item) => (
+                  <article key={item.id} className="pdv-extra-item">
+                    <div>
+                      <strong>
+                        {item.quantity && item.quantity > 1 ? `${item.quantity}x ` : ''}
+                        {item.name}
+                      </strong>
+                      <small>
+                        {item.options?.length || item.note ? itemDetails(item) : 'Item preservado do pedido'}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExtraItems((current) => current.filter((candidate) => candidate.id !== item.id));
+                        invalidateDeliveryQuote();
+                      }}
+                    >
+                      Remover
+                    </button>
+                    <strong>{money(item.price * (item.quantity ?? 1))}</strong>
+                  </article>
+                ))}
+              </>
+            )}
           </div>
           <div className="pdv-checkout">
-            <div className="pdv-fulfillment"><button type="button" className={fulfillment === 'delivery' ? 'active' : ''} onClick={() => { setFulfillment('delivery'); invalidateDeliveryQuote(); }}>Entrega</button><button type="button" className={fulfillment === 'pickup' ? 'active' : ''} onClick={() => { setFulfillment('pickup'); invalidateDeliveryQuote(); }}>Retirada</button><button type="button" className={fulfillment === 'table' ? 'active' : ''} onClick={() => { setFulfillment('table'); invalidateDeliveryQuote(); }}>Mesa</button></div>
-            {fulfillment === 'table' && <section className="pdv-table-picker" aria-label="Escolha uma mesa">
-              <header><div><strong>Escolha uma mesa</strong><span>{tableCount} cadastradas</span></div><div className="pdv-table-legend"><span><i className="free" /> Vaga</span><span><i className="busy" /> Ocupada</span></div></header>
-              <div className="pdv-table-grid">
-                {tables.map((table) => {
-                  const occupied = occupiedTables.get(table);
-                  const occupiedByAnother = Boolean(occupied && occupied.id !== editingOrderId);
-                  return <button type="button" key={table} disabled={occupiedByAnother} className={`${occupiedByAnother ? 'is-occupied' : 'is-free'}${selectedTable === table ? ' is-selected' : ''}`} onClick={() => setSelectedTable(table)} aria-pressed={selectedTable === table}>
-                    <span>Mesa {table}</span>
-                    {occupiedByAnother && occupied ? <><strong>{occupied.customer}</strong><b>{occupied.total}</b></> : <strong>{occupied?.id === editingOrderId ? 'Mesa atual' : 'Disponível'}</strong>}
-                  </button>;
-                })}
-              </div>
-              <button type="button" className="pdv-add-table" onClick={() => setTableCount((current) => Math.min(current + 1, 50))} disabled={tableCount >= 50}><span>+</span> Adicionar mesa</button>
-            </section>}
-            <div className="pdv-customer-fields"><label><span>Nome do cliente</span><input value={customer} onChange={(event) => setCustomer(event.target.value)} placeholder="Ex.: Maria Silva" /></label><label><span>Telefone</span><input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" /></label>{fulfillment === 'delivery' && <><label className="wide pdv-cep"><span>CEP obrigatório</span><span><input value={cep} maxLength={9} inputMode="numeric" autoComplete="postal-code" onChange={(event) => { setCep(event.target.value); setCepFeedback(''); invalidateDeliveryQuote(); }} placeholder="00000-000" />{cepLoading && <em className="pdv-cep-status" role="status">Buscando…</em>}</span></label><label className="wide"><span>Rua</span><input value={address} onChange={(event) => { setAddress(event.target.value); invalidateDeliveryQuote(); }} placeholder="Ex.: Rua das Flores" /></label><label><span>Número</span><input value={addressNumber} onChange={(event) => { setAddressNumber(event.target.value); invalidateDeliveryQuote(); }} placeholder="400" /></label><label><span>Bairro</span><input value={neighborhood} onChange={(event) => { setNeighborhood(event.target.value); invalidateDeliveryQuote(); }} placeholder="Centro" /></label><label><span>Cidade</span><input value={city} onChange={(event) => { setCity(event.target.value); invalidateDeliveryQuote(); }} placeholder="Rio de Janeiro" /></label><label><span>UF</span><input value={state} maxLength={2} onChange={(event) => { setState(event.target.value.toUpperCase()); invalidateDeliveryQuote(); }} placeholder="RJ" /></label><label className="wide"><span>Complemento</span><input value={complement} onChange={(event) => setComplement(event.target.value)} placeholder="Ex.: Apto. 42, bloco B ou fundos" /></label>{deliveryStatus && <p className={`pdv-delivery-feedback${quote.status === 'error' && deliveryAddressComplete && !keepChargedFee ? ' is-error' : ''}${quote.status === 'loading' && !keepChargedFee ? ' is-loading' : ''}`} role="status">{deliveryStatus}</p>}</>}<label className="wide"><span>Observação do pedido</span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola" /></label></div>
-            <label className="pdv-payment"><span>Forma de pagamento</span><select value={payment} onChange={(event) => setPayment(event.target.value)}><option>Pix</option><option>Cartão na entrega</option><option>Cartão online</option><option>Cartão</option><option>Dinheiro</option><option>Pagamento a confirmar</option></select></label>
-            <div className="pdv-totals"><span>Subtotal <b>{money(subtotal)}</b></span><span>{fulfillment === 'delivery' ? 'Entrega' : fulfillment === 'table' ? 'Mesa' : 'Retirada'} <b>{fulfillment === 'delivery' ? (deliveryFee !== null ? money(deliveryFee) : quote.status === 'loading' ? 'Calculando…' : 'A calcular') : fulfillment === 'table' ? (selectedTable ? `Nº ${selectedTable}` : 'Não selecionada') : 'Balcão'}</b></span><strong>Total <b>{money(orderTotal)}</b></strong></div>
-            {formError && <p className="pdv-form-error" role="alert">{formError}</p>}
-            <button type="button" className="pdv-create-order" onClick={() => void submit()} disabled={savingOrder || (fulfillment === 'delivery' && deliveryFee === null)}>{savingOrder ? 'Salvando…' : editingOrderId ? 'Atualizar pedido' : 'Gerar pedido'} <span>›</span></button>
+            <div className="pdv-fulfillment">
+              <button
+                type="button"
+                className={fulfillment === 'delivery' ? 'active' : ''}
+                onClick={() => {
+                  setFulfillment('delivery');
+                  invalidateDeliveryQuote();
+                }}
+              >
+                Entrega
+              </button>
+              <button
+                type="button"
+                className={fulfillment === 'pickup' ? 'active' : ''}
+                onClick={() => {
+                  setFulfillment('pickup');
+                  invalidateDeliveryQuote();
+                }}
+              >
+                Retirada
+              </button>
+              <button
+                type="button"
+                className={fulfillment === 'table' ? 'active' : ''}
+                onClick={() => {
+                  setFulfillment('table');
+                  invalidateDeliveryQuote();
+                }}
+              >
+                Mesa
+              </button>
+            </div>
+            {fulfillment === 'table' && (
+              <section className="pdv-table-picker" aria-label="Escolha uma mesa">
+                <header>
+                  <div>
+                    <strong>Escolha uma mesa</strong>
+                    <span>{tableCount} cadastradas</span>
+                  </div>
+                  <div className="pdv-table-legend">
+                    <span>
+                      <i className="free" /> Vaga
+                    </span>
+                    <span>
+                      <i className="busy" /> Ocupada
+                    </span>
+                  </div>
+                </header>
+                <div className="pdv-table-grid">
+                  {tables.map((table) => {
+                    const occupied = occupiedTables.get(table);
+                    const occupiedByAnother = Boolean(occupied && occupied.id !== editingOrderId);
+                    return (
+                      <button
+                        type="button"
+                        key={table}
+                        disabled={occupiedByAnother}
+                        className={`${occupiedByAnother ? 'is-occupied' : 'is-free'}${selectedTable === table ? ' is-selected' : ''}`}
+                        onClick={() => setSelectedTable(table)}
+                        aria-pressed={selectedTable === table}
+                      >
+                        <span>Mesa {table}</span>
+                        {occupiedByAnother && occupied ? (
+                          <>
+                            <strong>{occupied.customer}</strong>
+                            <b>{occupied.total}</b>
+                          </>
+                        ) : (
+                          <strong>{occupied?.id === editingOrderId ? 'Mesa atual' : 'Disponível'}</strong>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className="pdv-add-table"
+                  onClick={() => setTableCount((current) => Math.min(current + 1, 50))}
+                  disabled={tableCount >= 50}
+                >
+                  <span>+</span> Adicionar mesa
+                </button>
+              </section>
+            )}
+            <div className="pdv-customer-fields">
+              <label>
+                <span>Nome do cliente</span>
+                <input
+                  value={customer}
+                  onChange={(event) => setCustomer(event.target.value)}
+                  placeholder="Ex.: Maria Silva"
+                />
+              </label>
+              <label>
+                <span>Telefone</span>
+                <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" />
+              </label>
+              {fulfillment === 'delivery' && (
+                <>
+                  <label className="wide pdv-cep">
+                    <span>CEP obrigatório</span>
+                    <span>
+                      <input
+                        value={cep}
+                        maxLength={9}
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        onChange={(event) => {
+                          setCep(event.target.value);
+                          setCepFeedback('');
+                          invalidateDeliveryQuote();
+                        }}
+                        placeholder="00000-000"
+                      />
+                      {cepLoading && (
+                        <em className="pdv-cep-status" role="status">
+                          Buscando…
+                        </em>
+                      )}
+                    </span>
+                  </label>
+                  <label className="wide">
+                    <span>Rua</span>
+                    <input
+                      value={address}
+                      onChange={(event) => {
+                        setAddress(event.target.value);
+                        invalidateDeliveryQuote();
+                      }}
+                      placeholder="Ex.: Rua das Flores"
+                    />
+                  </label>
+                  <label>
+                    <span>Número</span>
+                    <input
+                      value={addressNumber}
+                      onChange={(event) => {
+                        setAddressNumber(event.target.value);
+                        invalidateDeliveryQuote();
+                      }}
+                      placeholder="400"
+                    />
+                  </label>
+                  <label>
+                    <span>Bairro</span>
+                    <input
+                      value={neighborhood}
+                      onChange={(event) => {
+                        setNeighborhood(event.target.value);
+                        invalidateDeliveryQuote();
+                      }}
+                      placeholder="Centro"
+                    />
+                  </label>
+                  <label>
+                    <span>Cidade</span>
+                    <input
+                      value={city}
+                      onChange={(event) => {
+                        setCity(event.target.value);
+                        invalidateDeliveryQuote();
+                      }}
+                      placeholder="Rio de Janeiro"
+                    />
+                  </label>
+                  <label>
+                    <span>UF</span>
+                    <input
+                      value={state}
+                      maxLength={2}
+                      onChange={(event) => {
+                        setState(event.target.value.toUpperCase());
+                        invalidateDeliveryQuote();
+                      }}
+                      placeholder="RJ"
+                    />
+                  </label>
+                  <label className="wide">
+                    <span>Complemento</span>
+                    <input
+                      value={complement}
+                      onChange={(event) => setComplement(event.target.value)}
+                      placeholder="Ex.: Apto. 42, bloco B ou fundos"
+                    />
+                  </label>
+                  {deliveryStatus && (
+                    <p
+                      className={`pdv-delivery-feedback${quote.status === 'error' && deliveryAddressComplete && !keepChargedFee ? ' is-error' : ''}${quote.status === 'loading' && !keepChargedFee ? ' is-loading' : ''}`}
+                      role="status"
+                    >
+                      {deliveryStatus}
+                    </p>
+                  )}
+                </>
+              )}
+              <label className="wide">
+                <span>Observação do pedido</span>
+                <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola" />
+              </label>
+            </div>
+            <label className="pdv-payment">
+              <span>Forma de pagamento</span>
+              <select value={payment} onChange={(event) => setPayment(event.target.value)}>
+                <option>Pix</option>
+                <option>Cartão na entrega</option>
+                <option>Cartão online</option>
+                <option>Cartão</option>
+                <option>Dinheiro</option>
+                <option>Pagamento a confirmar</option>
+              </select>
+            </label>
+            <div className="pdv-totals">
+              <span>
+                Subtotal <b>{money(subtotal)}</b>
+              </span>
+              <span>
+                {fulfillment === 'delivery' ? 'Entrega' : fulfillment === 'table' ? 'Mesa' : 'Retirada'}{' '}
+                <b>
+                  {fulfillment === 'delivery'
+                    ? deliveryFee !== null
+                      ? money(deliveryFee)
+                      : quote.status === 'loading'
+                        ? 'Calculando…'
+                        : 'A calcular'
+                    : fulfillment === 'table'
+                      ? selectedTable
+                        ? `Nº ${selectedTable}`
+                        : 'Não selecionada'
+                      : 'Balcão'}
+                </b>
+              </span>
+              <strong>
+                Total <b>{money(orderTotal)}</b>
+              </strong>
+            </div>
+            {formError && (
+              <p className="pdv-form-error" role="alert">
+                {formError}
+              </p>
+            )}
+            <button
+              type="button"
+              className="pdv-create-order"
+              onClick={() => void submit()}
+              disabled={savingOrder || (fulfillment === 'delivery' && deliveryFee === null)}
+            >
+              {savingOrder ? 'Salvando…' : editingOrderId ? 'Atualizar pedido' : 'Gerar pedido'} <span>›</span>
+            </button>
           </div>
         </aside>
       </div>
-      {choosing && <ProductOptionsDialog product={choosing as MenuProduct} onClose={() => setChoosing(null)} onConfirm={(choice) => {
-        setExtraItems((current) => [...current, { id: `opcoes-${Date.now()}-${current.length}`, name: choosing.name, price: choice.unitPrice, productId: choosing.id, quantity: choice.quantity, options: choice.options, note: choice.note || undefined }]);
-        setChoosing(null);
-        invalidateDeliveryQuote();
-      }} />}
+      {choosing && (
+        <ProductOptionsDialog
+          product={choosing as MenuProduct}
+          onClose={() => setChoosing(null)}
+          onConfirm={(choice) => {
+            setExtraItems((current) => [
+              ...current,
+              {
+                id: `opcoes-${Date.now()}-${current.length}`,
+                name: choosing.name,
+                price: choice.unitPrice,
+                productId: choosing.id,
+                quantity: choice.quantity,
+                options: choice.options,
+                note: choice.note || undefined
+              }
+            ]);
+            setChoosing(null);
+            invalidateDeliveryQuote();
+          }}
+        />
+      )}
     </section>
   );
 }
 
 /** Grava o rascunho do pedido a cada alteração (e o apaga quando o formulário volta a ficar vazio). */
-function useDraftPersistence({ enabled, meaningful, businessId, draft, onSaved, onError }: {
+function useDraftPersistence({
+  enabled,
+  meaningful,
+  businessId,
+  draft,
+  onSaved,
+  onError
+}: {
   enabled: boolean;
   meaningful: boolean;
   businessId: string;
@@ -273,7 +813,10 @@ function useDraftPersistence({ enabled, meaningful, businessId, draft, onSaved, 
       return;
     }
     try {
-      window.localStorage.setItem(draftKey(businessId), JSON.stringify({ ...JSON.parse(serialized), savedAt: new Date().toISOString() }));
+      window.localStorage.setItem(
+        draftKey(businessId),
+        JSON.stringify({ ...JSON.parse(serialized), savedAt: new Date().toISOString() })
+      );
       onSaved(true);
     } catch {
       onError();

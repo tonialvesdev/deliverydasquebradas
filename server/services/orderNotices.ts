@@ -1,7 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import type { Business, StorefrontOrder, StorefrontOrderStatus, WhatsAppMessage } from '../../src/types';
 import { cancelReasonLabel } from '../../src/utils/cancelamento';
-import { defaultNotices, noticeStepFor, renderNotice, sanitizeNotices, templateValues, type NoticeSettings, type NoticeStep, type NoticeVariable } from '../../src/utils/avisos';
+import {
+  defaultNotices,
+  noticeStepFor,
+  renderNotice,
+  sanitizeNotices,
+  templateValues,
+  type NoticeSettings,
+  type NoticeStep,
+  type NoticeVariable
+} from '../../src/utils/avisos';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { publishLiveEvent } from './liveEvents';
@@ -22,25 +31,62 @@ const SENDING_TIMEOUT_MS = 10 * 60_000;
 const LOG_MAX_PER_BUSINESS = 500;
 const LOG_DAYS = 60;
 
-export type StoredNotices = NoticeSettings & { id: string; businessId: string; /** Endereço público do sistema, para o link de acompanhamento quando não há PUBLIC_APP_URL. */ origin?: string; updatedAt: string };
-export type NoticeLog = { id: string; businessId: string; orderId: string; orderNumber: number; step: NoticeStep; mode?: 'text' | 'template'; status: 'sending' | 'sent' | 'failed' | 'skipped'; error?: string; at: string };
-export type NoticeOutcome = 'sent' | 'unchanged' | 'no-step' | 'disabled' | 'no-phone' | 'whatsapp-off' | 'stale' | 'duplicate' | 'skipped' | 'failed';
+export type StoredNotices = NoticeSettings & {
+  id: string;
+  businessId: string;
+  /** Endereço público do sistema, para o link de acompanhamento quando não há PUBLIC_APP_URL. */ origin?: string;
+  updatedAt: string;
+};
+export type NoticeLog = {
+  id: string;
+  businessId: string;
+  orderId: string;
+  orderNumber: number;
+  step: NoticeStep;
+  mode?: 'text' | 'template';
+  status: 'sending' | 'sent' | 'failed' | 'skipped';
+  error?: string;
+  at: string;
+};
+export type NoticeOutcome =
+  | 'sent'
+  | 'unchanged'
+  | 'no-step'
+  | 'disabled'
+  | 'no-phone'
+  | 'whatsapp-off'
+  | 'stale'
+  | 'duplicate'
+  | 'skipped'
+  | 'failed';
 
 export async function noticeSettingsFor(businessId: string): Promise<StoredNotices> {
   const [saved] = await readCollectionBy<StoredNotices>(SETTINGS, 'businessId', businessId);
   // O que foi salvo antes de existir uma etapa nova ganha o padrão dela.
-  return saved ? { ...saved, ...sanitizeNotices(saved, defaultNotices()) } : { ...defaultNotices(), id: businessId, businessId, updatedAt: '' };
+  return saved
+    ? { ...saved, ...sanitizeNotices(saved, defaultNotices()) }
+    : { ...defaultNotices(), id: businessId, businessId, updatedAt: '' };
 }
 
 export async function saveNoticeSettings(businessId: string, value: unknown, origin?: string) {
   const current = await noticeSettingsFor(businessId);
-  const next: StoredNotices = { ...current, ...sanitizeNotices(value, current), origin: origin || current.origin, updatedAt: new Date().toISOString() };
-  await mutateCollection<StoredNotices, true>(SETTINGS, (items) => ({ items: [...items.filter((item) => item.businessId !== businessId), next], result: true }));
+  const next: StoredNotices = {
+    ...current,
+    ...sanitizeNotices(value, current),
+    origin: origin || current.origin,
+    updatedAt: new Date().toISOString()
+  };
+  await mutateCollection<StoredNotices, true>(SETTINGS, (items) => ({
+    items: [...items.filter((item) => item.businessId !== businessId), next],
+    result: true
+  }));
   return next;
 }
 
 export async function recentNotices(businessId: string, limit = 20) {
-  return (await readCollectionBy<NoticeLog>(LOG, 'businessId', businessId)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
+  return (await readCollectionBy<NoticeLog>(LOG, 'businessId', businessId))
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, limit);
 }
 
 /** Número comparável: sem o 55 e sem o 9 extra dos celulares (a Meta ainda entrega alguns números do Brasil sem ele). */
@@ -53,30 +99,53 @@ function contactKey(phone: string) {
 async function windowOpen(businessId: string, to: string, now: number) {
   const key = contactKey(to);
   const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', businessId);
-  return messages.some((message) => message.direction === 'incoming' && contactKey(message.from) === key && now - Date.parse(message.createdAt) < WINDOW_MS && now >= Date.parse(message.createdAt) - 60_000);
+  return messages.some(
+    (message) =>
+      message.direction === 'incoming' &&
+      contactKey(message.from) === key &&
+      now - Date.parse(message.createdAt) < WINDOW_MS &&
+      now >= Date.parse(message.createdAt) - 60_000
+  );
 }
 
 /** Reserva o envio daquela etapa daquele pedido. Devolve false se já foi enviado (ou está sendo). */
 async function claim(entry: NoticeLog, now: number) {
   const claimed = await mutateCollection<NoticeLog, boolean>(LOG, (items) => {
     const existing = items.find((item) => item.id === entry.id);
-    if (existing && (existing.status === 'sent' || (existing.status === 'sending' && now - Date.parse(existing.at) < SENDING_TIMEOUT_MS))) return { items, result: false };
+    if (
+      existing &&
+      (existing.status === 'sent' ||
+        (existing.status === 'sending' && now - Date.parse(existing.at) < SENDING_TIMEOUT_MS))
+    )
+      return { items, result: false };
     const limit = now - LOG_DAYS * 86_400_000;
     let next = [...items.filter((item) => item.id !== entry.id && Date.parse(item.at) >= limit), entry];
     const own = next.filter((item) => item.businessId === entry.businessId).length;
-    if (own > LOG_MAX_PER_BUSINESS) { let excess = own - LOG_MAX_PER_BUSINESS; next = next.filter((item) => item.businessId !== entry.businessId || excess-- <= 0); }
+    if (own > LOG_MAX_PER_BUSINESS) {
+      let excess = own - LOG_MAX_PER_BUSINESS;
+      next = next.filter((item) => item.businessId !== entry.businessId || excess-- <= 0);
+    }
     return { items: next, result: true };
   });
   return claimed === true;
 }
 
-const finish = (entry: NoticeLog, change: Pick<NoticeLog, 'status'> & Partial<NoticeLog>) => mutateCollection<NoticeLog, true>(LOG, (items) => ({ items: items.map((item) => item.id === entry.id ? { ...item, ...change, at: new Date().toISOString() } : item), result: true }));
+const finish = (entry: NoticeLog, change: Pick<NoticeLog, 'status'> & Partial<NoticeLog>) =>
+  mutateCollection<NoticeLog, true>(LOG, (items) => ({
+    items: items.map((item) => (item.id === entry.id ? { ...item, ...change, at: new Date().toISOString() } : item)),
+    result: true
+  }));
 
 /**
  * Avisa o cliente da nova etapa do pedido. Só envia uma vez por pedido e etapa, só se a etapa estiver ligada,
  * o pedido tiver telefone válido e a loja tiver o WhatsApp conectado. Devolve o que aconteceu (para testes e registro).
  */
-export async function notifyOrderStatus(business: Business, order: StorefrontOrder, previousStatus?: StorefrontOrderStatus, now = Date.now()): Promise<NoticeOutcome> {
+export async function notifyOrderStatus(
+  business: Business,
+  order: StorefrontOrder,
+  previousStatus?: StorefrontOrderStatus,
+  now = Date.now()
+): Promise<NoticeOutcome> {
   if (previousStatus === order.status) return 'unchanged';
   const step = noticeStepFor(order);
   if (!step) return 'no-step';
@@ -89,18 +158,38 @@ export async function notifyOrderStatus(business: Business, order: StorefrontOrd
   // Pedido lançado no PDV sem internet e só sincronizado agora: o cliente já foi atendido há tempos.
   if (order.externalId?.startsWith('offline:') && now - Date.parse(order.createdAt) > 2 * 3_600_000) return 'stale';
 
-  const entry: NoticeLog = { id: `${order.id}:${step}`, businessId: business.id, orderId: order.id, orderNumber: order.orderNumber, step, status: 'sending', at: new Date(now).toISOString() };
+  const entry: NoticeLog = {
+    id: `${order.id}:${step}`,
+    businessId: business.id,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    step,
+    status: 'sending',
+    at: new Date(now).toISOString()
+  };
   if (!(await claim(entry, now))) return 'duplicate';
 
-  const origin = process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, '') || process.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/$/, '') || settings.origin || '';
+  const origin =
+    process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, '') ||
+    process.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/$/, '') ||
+    settings.origin ||
+    '';
   const values: Record<NoticeVariable, string> = {
-    cliente: order.customerName.trim().split(/\s+/)[0] || order.customerName, pedido: String(order.orderNumber), loja: business.name,
-    link: origin ? `${origin}/pedido/status/${order.publicToken}` : '', total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-    motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : '',
+    cliente: order.customerName.trim().split(/\s+/)[0] || order.customerName,
+    pedido: String(order.orderNumber),
+    loja: business.name,
+    link: origin ? `${origin}/pedido/status/${order.publicToken}` : '',
+    total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+    motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : ''
   };
   const text = renderNotice(config.text, values);
   const hasTemplate = Boolean(config.templateName);
-  const sendTemplate = () => sendWhatsAppTemplate(business.id, to, { name: config.templateName, language: config.templateLanguage, parameters: templateValues(config.templateParams, values) });
+  const sendTemplate = () =>
+    sendWhatsAppTemplate(business.id, to, {
+      name: config.templateName,
+      language: config.templateLanguage,
+      parameters: templateValues(config.templateParams, values)
+    });
 
   try {
     let mode: 'text' | 'template' = 'text';
@@ -118,12 +207,28 @@ export async function notifyOrderStatus(business: Business, order: StorefrontOrd
       mode = 'template';
       providerId = await sendTemplate();
     } else {
-      await finish(entry, { status: 'skipped', error: 'Fora da janela de 24 horas e sem modelo aprovado configurado para esta etapa.' });
+      await finish(entry, {
+        status: 'skipped',
+        error: 'Fora da janela de 24 horas e sem modelo aprovado configurado para esta etapa.'
+      });
       return 'skipped';
     }
     const sentAt = new Date().toISOString();
-    const message: WhatsAppMessage = { id: randomUUID(), businessId: business.id, providerId, direction: 'outgoing', from: 'business', to, text: mode === 'text' ? text : `[Modelo ${config.templateName}] ${text}`, status: 'sent', createdAt: sentAt };
-    await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, message], result: true }));
+    const message: WhatsAppMessage = {
+      id: randomUUID(),
+      businessId: business.id,
+      providerId,
+      direction: 'outgoing',
+      from: 'business',
+      to,
+      text: mode === 'text' ? text : `[Modelo ${config.templateName}] ${text}`,
+      status: 'sent',
+      createdAt: sentAt
+    };
+    await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({
+      items: [...items, message],
+      result: true
+    }));
     await finish(entry, { status: 'sent', mode, error: undefined });
     publishLiveEvent(business.id, 'whatsapp');
     return 'sent';

@@ -64,9 +64,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         <div className="loader-box">
           <p className="eyebrow">ALGO DEU ERRADO</p>
           <h1>Encontramos um problema inesperado</h1>
-          <p>
-            A tela não conseguiu ser montada, mas seus dados estão salvos. Recarregue para continuar de onde parou.
-          </p>
+          <p>A tela não conseguiu ser montada, mas seus dados estão salvos. Recarregue para continuar de onde parou.</p>
           <div className="loader-actions">
             <button type="button" className="button" onClick={() => window.location.reload()}>
               Recarregar o sistema

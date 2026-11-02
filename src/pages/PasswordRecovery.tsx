@@ -13,33 +13,61 @@ export function ForgotPassword() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = String(new FormData(event.currentTarget).get('email') ?? '');
-    setLoading(true); setError('');
-    try { setResult(await api.forgotPassword(email)); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível enviar o link.'); }
-    finally { setLoading(false); }
+    setLoading(true);
+    setError('');
+    try {
+      setResult(await api.forgotPassword(email));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível enviar o link.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <main className="auth auth-split auth-single">
       <section className="auth-side">
-        <Link className="auth-home" to="/"><Logo /></Link>
+        <Link className="auth-home" to="/">
+          <Logo />
+        </Link>
         <form className="auth-box" onSubmit={submit}>
           <p className="eyebrow">Recuperar acesso</p>
           <h1>Esqueceu a senha?</h1>
           {result ? (
             <>
-              <p className={result.emailSent ? 'notice' : 'notice is-warning'} role="status">{result.message}</p>
-              {!result.emailSent && <p className="auth-help">Fale com {contatoSuporte()} e peça o link de redefinição.</p>}
+              <p className={result.emailSent ? 'notice' : 'notice is-warning'} role="status">
+                {result.message}
+              </p>
+              {!result.emailSent && (
+                <p className="auth-help">Fale com {contatoSuporte()} e peça o link de redefinição.</p>
+              )}
             </>
           ) : (
             <>
-              <p className="auth-help">Informe o e-mail da sua conta. Enviaremos um link para você criar uma senha nova.</p>
-              <Field label="Email" name="email" type="email" autoComplete="email" required placeholder="voce@negocio.com" />
-              {error && <p className="error" role="alert">{error}</p>}
-              <Button type="submit" disabled={loading}>{loading ? 'Enviando…' : 'Enviar link'}</Button>
+              <p className="auth-help">
+                Informe o e-mail da sua conta. Enviaremos um link para você criar uma senha nova.
+              </p>
+              <Field
+                label="Email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="voce@negocio.com"
+              />
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <Button type="submit" disabled={loading}>
+                {loading ? 'Enviando…' : 'Enviar link'}
+              </Button>
             </>
           )}
-          <p className="auth-switch"><Link to="/login">Voltar para o login</Link></p>
+          <p className="auth-switch">
+            <Link to="/login">Voltar para o login</Link>
+          </p>
         </form>
       </section>
     </main>
@@ -60,26 +88,55 @@ export function ResetPassword() {
     const data = new FormData(event.currentTarget);
     const password = String(data.get('password') ?? '');
     if (password !== String(data.get('confirm') ?? '')) return setError('As duas senhas não são iguais.');
-    setLoading(true); setError('');
+    setLoading(true);
+    setError('');
     try {
       const { message } = await api.resetPassword(token, password);
       navigate('/login', { replace: true, state: { notice: message } });
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível alterar a senha.'); }
-    finally { setLoading(false); }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível alterar a senha.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <main className="auth auth-split auth-single">
       <section className="auth-side">
-        <Link className="auth-home" to="/"><Logo /></Link>
+        <Link className="auth-home" to="/">
+          <Logo />
+        </Link>
         <form className="auth-box" onSubmit={submit}>
           <p className="eyebrow">{invite ? 'Bem-vindo à equipe' : 'Recuperar acesso'}</p>
           <h1>{invite ? 'Crie sua senha para entrar.' : 'Crie uma senha nova.'}</h1>
-          <Field label="Senha nova" name="password" type="password" autoComplete="new-password" required minLength={6} placeholder="Mínimo 6 caracteres" />
-          <Field label="Repita a senha nova" name="confirm" type="password" autoComplete="new-password" required minLength={6} />
-          {error && <p className="error" role="alert">{error}</p>}
-          <Button type="submit" disabled={loading}>{loading ? 'Salvando…' : invite ? 'Criar senha' : 'Salvar senha nova'}</Button>
-          <p className="auth-switch"><Link to="/esqueci-senha">Pedir outro link</Link></p>
+          <Field
+            label="Senha nova"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+            placeholder="Mínimo 6 caracteres"
+          />
+          <Field
+            label="Repita a senha nova"
+            name="confirm"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+          />
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Salvando…' : invite ? 'Criar senha' : 'Salvar senha nova'}
+          </Button>
+          <p className="auth-switch">
+            <Link to="/esqueci-senha">Pedir outro link</Link>
+          </p>
         </form>
       </section>
     </main>

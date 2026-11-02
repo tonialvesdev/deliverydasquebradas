@@ -1,7 +1,13 @@
 import { readFileSync, statSync } from 'node:fs';
 import type { Request, RequestHandler } from 'express';
 import { liveCatalog, resolvePublicStore } from './storefront';
-import { describeStore, DEFAULT_PREVIEW_IMAGE, pickPreviewImage, withPreview, type LinkPreview } from '../services/previaLink';
+import {
+  describeStore,
+  DEFAULT_PREVIEW_IMAGE,
+  pickPreviewImage,
+  withPreview,
+  type LinkPreview
+} from '../services/previaLink';
 import { wrap } from '../utils/asyncHandler';
 
 /**
@@ -10,7 +16,10 @@ import { wrap } from '../utils/asyncHandler';
  * e quem mostra o erro é a própria tela.
  */
 
-type Entry = { at: number; data: { title: string; description: string; photo: ReturnType<typeof pickPreviewImage> } | null };
+type Entry = {
+  at: number;
+  data: { title: string; description: string; photo: ReturnType<typeof pickPreviewImage> } | null;
+};
 const cache = new Map<string, Entry>();
 const CACHE_MS = 60_000;
 const CACHE_LIMIT = 100;
@@ -23,7 +32,10 @@ async function previewData(slug: string) {
   let data: Entry['data'] = null;
   if (resolved?.settings.enabled) {
     const products = await liveCatalog(resolved.business.id);
-    data = { ...describeStore(resolved.business), photo: pickPreviewImage(products.filter((product) => product.available)) };
+    data = {
+      ...describeStore(resolved.business),
+      photo: pickPreviewImage(products.filter((product) => product.available))
+    };
   }
   if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value!);
   cache.set(slug, { at: Date.now(), data });
@@ -41,7 +53,8 @@ function requestOrigin(req: Request) {
 let indexCache: { file: string; modified: number; html: string } | null = null;
 function indexHtml(file: string) {
   const modified = statSync(file).mtimeMs;
-  if (!indexCache || indexCache.file !== file || indexCache.modified !== modified) indexCache = { file, modified, html: readFileSync(file, 'utf8') };
+  if (!indexCache || indexCache.file !== file || indexCache.modified !== modified)
+    indexCache = { file, modified, html: readFileSync(file, 'utf8') };
   return indexCache.html;
 }
 
@@ -51,11 +64,20 @@ export function storefrontPage(webIndex: string): RequestHandler {
     const slug = String(req.params.slug);
     const origin = requestOrigin(req);
     const data = origin ? await previewData(slug) : null;
-    if (!data) { res.setHeader('Cache-Control', 'no-cache'); return res.sendFile(webIndex); }
+    if (!data) {
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.sendFile(webIndex);
+    }
     const base = `${origin}/pedido/${encodeURIComponent(slug)}`;
     const preview: LinkPreview = data.photo
       ? { ...data, url: base, image: `${base}/imagem?v=${data.photo.version}`, card: 'summary' }
-      : { ...data, url: base, image: `${origin}${DEFAULT_PREVIEW_IMAGE.path}`, imageSize: DEFAULT_PREVIEW_IMAGE, card: 'summary_large_image' };
+      : {
+          ...data,
+          url: base,
+          image: `${origin}${DEFAULT_PREVIEW_IMAGE.path}`,
+          imageSize: DEFAULT_PREVIEW_IMAGE,
+          card: 'summary_large_image'
+        };
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     // Sempre revalida: o nome e a foto da loja podem mudar, e o service worker só guarda a cópia para uso sem internet.
     res.setHeader('Cache-Control', 'no-cache');

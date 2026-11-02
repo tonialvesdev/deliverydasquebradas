@@ -10,16 +10,20 @@ import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
  * - MAISPEDIDO_UPDATE_URL: de onde vêm as atualizações (padrão: <nuvem>/downloads/desktop).
  * - ERROR_REPORT_KEY: a mesma ERROR_INGEST_KEY do servidor central, para os erros chegarem lá.
  */
-const shell = (command) => process.platform === 'win32'
-  ? execFileSync('cmd.exe', ['/d', '/s', '/c', command], { stdio: 'inherit' })
-  : execFileSync('sh', ['-c', command], { stdio: 'inherit' });
+const shell = (command) =>
+  process.platform === 'win32'
+    ? execFileSync('cmd.exe', ['/d', '/s', '/c', command], { stdio: 'inherit' })
+    : execFileSync('sh', ['-c', command], { stdio: 'inherit' });
 
 shell('npm run build');
 mkdirSync('desktop', { recursive: true });
 copyFileSync('data/demo-account.json', 'desktop/demo-account.json');
 
 const env = (name) => (process.env[name] ?? '').trim().replace(/\/$/, '');
-writeFileSync('desktop/config.json', `${JSON.stringify({ cloudUrl: env('MAISPEDIDO_CLOUD_URL'), updateUrl: env('MAISPEDIDO_UPDATE_URL'), errorReportKey: env('ERROR_REPORT_KEY') }, null, 2)}\n`);
+writeFileSync(
+  'desktop/config.json',
+  `${JSON.stringify({ cloudUrl: env('MAISPEDIDO_CLOUD_URL'), updateUrl: env('MAISPEDIDO_UPDATE_URL'), errorReportKey: env('ERROR_REPORT_KEY') }, null, 2)}\n`
+);
 
 await build({
   entryPoints: ['server/app.ts'],

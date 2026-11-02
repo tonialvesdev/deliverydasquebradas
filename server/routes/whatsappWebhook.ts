@@ -15,40 +15,74 @@ router.get('/', (req, res) => {
   const mode = req.query['hub.mode'];
   const token = req.query['hub.verify_token'];
   const challenge = req.query['hub.challenge'];
-  if (mode === 'subscribe' && config.verifyToken && token === config.verifyToken) return res.status(200).send(String(challenge || ''));
+  if (mode === 'subscribe' && config.verifyToken && token === config.verifyToken)
+    return res.status(200).send(String(challenge || ''));
   return res.sendStatus(403);
 });
 
-router.post('/', raw({ type: 'application/json', limit: '2mb' }), wrap(async (req, res) => {
-  const config = getMetaConfig();
-  const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
-  const signature = req.header('x-hub-signature-256') || '';
-  const expected = `sha256=${createHmac('sha256', config.appSecret).update(body).digest('hex')}`;
-  const valid = Boolean(config.appSecret && signature.length === expected.length && timingSafeEqual(Buffer.from(signature), Buffer.from(expected)));
-  if (!valid) return res.sendStatus(401);
+router.post(
+  '/',
+  raw({ type: 'application/json', limit: '2mb' }),
+  wrap(async (req, res) => {
+    const config = getMetaConfig();
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
+    const signature = req.header('x-hub-signature-256') || '';
+    const expected = `sha256=${createHmac('sha256', config.appSecret).update(body).digest('hex')}`;
+    const valid = Boolean(
+      config.appSecret &&
+        signature.length === expected.length &&
+        timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
+    );
+    if (!valid) return res.sendStatus(401);
 
-  const payload = JSON.parse(body.toString('utf8')) as any;
-  const received: WhatsAppMessage[] = [];
-  for (const entry of payload.entry || []) for (const change of entry.changes || []) {
-    const value = change.value || {};
-    const names = new Map<string, string>((value.contacts || []).map((contact: any): [string, string] => [String(contact.wa_id), String(contact.profile?.name || '')]));
-    const connection = await findConnectionByPhoneNumberId(String(value.metadata?.phone_number_id || ''));
-    if (!connection) continue;
-    for (const item of value.messages || []) {
-      if (item.type !== 'text' || !item.text?.body) continue;
-      received.push({ id: randomUUID(), businessId: connection.businessId, providerId: item.id, direction: 'incoming', from: item.from, to: value.metadata?.display_phone_number || 'business', contactName: names.get(String(item.from)) || undefined, text: item.text.body, status: 'received', createdAt: new Date(Number(item.timestamp) * 1000).toISOString() });
-    }
-  }
-  // A Meta reenvia o mesmo aviso quando não recebe resposta a tempo: mensagem repetida não entra (nem é respondida) de novo.
-  const fresh = received.length ? await mutateCollection<WhatsAppMessage, WhatsAppMessage[]>('whatsapp-messages', (items) => {
-    const known = new Set(items.map((item) => item.providerId));
-    const added = received.filter((message, index) => !known.has(message.providerId) && received.findIndex((other) => other.providerId === message.providerId) === index);
-    return added.length ? { items: [...items, ...added], result: added } : null;
-  }) ?? [] : [];
-  new Set(fresh.map((message) => message.businessId)).forEach((businessId) => publishLiveEvent(businessId, 'whatsapp'));
-  res.sendStatus(200);
-  // O atendente de IA responde depois: a Meta espera o 200 em poucos segundos.
-  if (fresh.length) void handleIncomingMessages(fresh, publicOrigin(req));
-}));
+    const payload = JSON.parse(body.toString('utf8')) as any;
+    const received: WhatsAppMessage[] = [];
+    for (const entry of payload.entry || [])
+      for (const change of entry.changes || []) {
+        const value = change.value || {};
+        const names = new Map<string, string>(
+          (value.contacts || []).map((contact: any): [string, string] => [
+            String(contact.wa_id),
+            String(contact.profile?.name || '')
+          ])
+        );
+        const connection = await findConnectionByPhoneNumberId(String(value.metadata?.phone_number_id || ''));
+        if (!connection) continue;
+        for (const item of value.messages || []) {
+          if (item.type !== 'text' || !item.text?.body) continue;
+          received.push({
+            id: randomUUID(),
+            businessId: connection.businessId,
+            providerId: item.id,
+            direction: 'incoming',
+            from: item.from,
+            to: value.metadata?.display_phone_number || 'business',
+            contactName: names.get(String(item.from)) || undefined,
+            text: item.text.body,
+            status: 'received',
+            createdAt: new Date(Number(item.timestamp) * 1000).toISOString()
+          });
+        }
+      }
+    // A Meta reenvia o mesmo aviso quando não recebe resposta a tempo: mensagem repetida não entra (nem é respondida) de novo.
+    const fresh = received.length
+      ? ((await mutateCollection<WhatsAppMessage, WhatsAppMessage[]>('whatsapp-messages', (items) => {
+          const known = new Set(items.map((item) => item.providerId));
+          const added = received.filter(
+            (message, index) =>
+              !known.has(message.providerId) &&
+              received.findIndex((other) => other.providerId === message.providerId) === index
+          );
+          return added.length ? { items: [...items, ...added], result: added } : null;
+        })) ?? [])
+      : [];
+    new Set(fresh.map((message) => message.businessId)).forEach((businessId) =>
+      publishLiveEvent(businessId, 'whatsapp')
+    );
+    res.sendStatus(200);
+    // O atendente de IA responde depois: a Meta espera o 200 em poucos segundos.
+    if (fresh.length) void handleIncomingMessages(fresh, publicOrigin(req));
+  })
+);
 
 export default router;

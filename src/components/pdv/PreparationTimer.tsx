@@ -8,5 +8,20 @@ export function PreparationTimer({ order, prepTimes, now }: { order: PdvOrder; p
   const deadline = order.prepDeadlineAt ?? now + preparationMinutes(order, prepTimes) * 60_000;
   const overdue = deadline <= now;
   const serviceLabel = isDelivery ? 'Delivery' : fulfillment === 'table' ? 'Balcão · Mesa' : 'Balcão';
-  return <div className={`pdv-preparation-timer ${isDelivery ? 'is-delivery' : 'is-counter'}${overdue ? ' is-overdue' : ''}`} role="timer" aria-live="off"><span><i aria-hidden="true" />{serviceLabel}</span><strong>{overdue ? 'Atrasado ' : ''}{countdownText(deadline, now)}</strong></div>;
+  return (
+    <div
+      className={`pdv-preparation-timer ${isDelivery ? 'is-delivery' : 'is-counter'}${overdue ? ' is-overdue' : ''}`}
+      role="timer"
+      aria-live="off"
+    >
+      <span>
+        <i aria-hidden="true" />
+        {serviceLabel}
+      </span>
+      <strong>
+        {overdue ? 'Atrasado ' : ''}
+        {countdownText(deadline, now)}
+      </strong>
+    </div>
+  );
 }

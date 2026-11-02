@@ -5,7 +5,13 @@ import { mutateCollection, readCollection, writeCollection } from '../database/r
 import { createSession } from '../auth/session';
 import { hashPassword, passwordNeedsUpgrade, verifyPassword } from '../auth/password';
 import { AttemptLimiter, minutesText } from '../auth/attempts';
-import { createPasswordReset, MIN_PASSWORD_LENGTH, redeemPasswordReset, resetLink, setPassword } from '../auth/passwordReset';
+import {
+  createPasswordReset,
+  MIN_PASSWORD_LENGTH,
+  redeemPasswordReset,
+  resetLink,
+  setPassword
+} from '../auth/passwordReset';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
 import { isAdminEmail } from '../services/admins';
@@ -17,7 +23,15 @@ import { wrap } from '../utils/asyncHandler';
 const router = Router();
 const now = () => new Date().toISOString();
 const clean = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
-const publicUser = (user: User) => ({ id: user.id, name: user.name, email: user.email, businessId: user.businessId, createdAt: user.createdAt, role: user.role, avatarUrl: user.avatarUrl });
+const publicUser = (user: User) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  businessId: user.businessId,
+  createdAt: user.createdAt,
+  role: user.role,
+  avatarUrl: user.avatarUrl
+});
 
 /** Login: no máximo 8 senhas erradas por e-mail e 30 tentativas por IP a cada 15 minutos. */
 const loginByEmail = new AttemptLimiter(8, 15 * 60_000);
@@ -39,12 +53,24 @@ router.post(
     const { name, email, password, businessName } = req.body ?? {};
     const normalizedEmail = clean(email).toLowerCase();
 
-    if (![name, normalizedEmail, password, businessName].every(clean) || !normalizedEmail.includes('@') || String(password).length < 6) {
+    if (
+      ![name, normalizedEmail, password, businessName].every(clean) ||
+      !normalizedEmail.includes('@') ||
+      String(password).length < 6
+    ) {
       return res.status(400).json({ message: 'Preencha nome, email válido, senha de 6 caracteres e estabelecimento.' });
     }
 
     const businessId = randomUUID();
-    const user: User = { id: randomUUID(), name: clean(name), email: normalizedEmail, password: hashPassword(String(password)), businessId, createdAt: now(), ...(isAdminEmail(normalizedEmail) ? { role: 'admin' as const } : {}) };
+    const user: User = {
+      id: randomUUID(),
+      name: clean(name),
+      email: normalizedEmail,
+      password: hashPassword(String(password)),
+      businessId,
+      createdAt: now(),
+      ...(isAdminEmail(normalizedEmail) ? { role: 'admin' as const } : {})
+    };
     const business: Business = {
       id: businessId,
       userId: user.id,
@@ -99,18 +125,22 @@ router.post(
       return res.status(401).json({ message: 'Email ou senha inválidos.' });
     }
     if (demoLoginBlocked(email, req.socket.remoteAddress)) {
-      return res.status(403).json({ message: 'A conta de demonstração só pode ser usada no computador onde o MaisPedido está instalado.' });
+      return res
+        .status(403)
+        .json({ message: 'A conta de demonstração só pode ser usada no computador onde o MaisPedido está instalado.' });
     }
     loginByEmail.reset(emailKey);
     if (passwordNeedsUpgrade(user.password)) {
       await mutateCollection<User, undefined>('users', (users) => ({
-        items: users.map((item) => item.id === user.id ? { ...item, password: hashPassword(String(password)) } : item),
+        items: users.map((item) =>
+          item.id === user.id ? { ...item, password: hashPassword(String(password)) } : item
+        ),
         result: undefined
       }));
     }
     // Com a verificação em duas etapas, a senha certa só abre o desafio: a sessão sai depois do código.
     // A conta de demonstração (senha pública, compartilhada) nunca pede código.
-    if (!isDemoEmail(user.email) && await twoFactorEnabled(user.id)) {
+    if (!isDemoEmail(user.email) && (await twoFactorEnabled(user.id))) {
       const challenge = await createChallenge(user.id);
       return res.json({ twoFactorRequired: true, challenge: challenge.token, expiresAt: challenge.expiresAt });
     }
@@ -132,7 +162,12 @@ router.post(
     }
     const user = await findOne<User>('users', result.userId);
     if (!user) return res.status(401).json({ message: 'Conta não encontrada.', restart: true });
-    res.json({ user: publicUser(user), token: createSession(user.id), method: result.method, recoveryRemaining: result.recoveryRemaining });
+    res.json({
+      user: publicUser(user),
+      token: createSession(user.id),
+      method: result.method,
+      recoveryRemaining: result.recoveryRemaining
+    });
   })
 );
 
@@ -152,7 +187,10 @@ router.post(
     if (!email.includes('@')) return res.status(400).json({ message: 'Informe o e-mail da sua conta.' });
     forgotByEmail.record(email);
     if (!emailConfigured()) {
-      return res.json({ emailSent: false, message: 'O envio automático de e-mail não está ativo. Fale com o suporte para receber um link de redefinição.' });
+      return res.json({
+        emailSent: false,
+        message: 'O envio automático de e-mail não está ativo. Fale com o suporte para receber um link de redefinição.'
+      });
     }
     const user = (await readCollection<User>('users')).find((item) => item.email === email);
     if (user) {
@@ -163,7 +201,10 @@ router.post(
         console.warn('[maispedido] não foi possível enviar o e-mail de redefinição:', (error as Error).message);
       }
     }
-    res.json({ emailSent: true, message: 'Se este e-mail estiver cadastrado, enviamos um link para criar uma senha nova. Ele vale por 1 hora.' });
+    res.json({
+      emailSent: true,
+      message: 'Se este e-mail estiver cadastrado, enviamos um link para criar uma senha nova. Ele vale por 1 hora.'
+    });
   })
 );
 
@@ -199,7 +240,10 @@ router.post(
       return res.status(400).json({ message: 'A senha atual não confere.' });
     }
     const next = String(req.body?.newPassword ?? '');
-    if (next.length < MIN_PASSWORD_LENGTH) return res.status(400).json({ message: `A senha nova precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` });
+    if (next.length < MIN_PASSWORD_LENGTH)
+      return res
+        .status(400)
+        .json({ message: `A senha nova precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` });
     await setPassword(user.id, next);
     res.json({ message: 'Senha alterada. As outras sessões abertas foram encerradas.', token: createSession(user.id) });
   })

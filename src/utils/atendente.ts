@@ -25,24 +25,45 @@ const HISTORY_LIMIT = 16;
 const HISTORY_WINDOW_MS = 24 * 3_600_000;
 
 export function sanitizeAttendant(value: unknown): AttendantSettings {
-  const input = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   return {
     enabled: input.enabled === true,
-    instructions: typeof input.instructions === 'string' ? input.instructions.trim().slice(0, MAX_INSTRUCTIONS) : '',
+    instructions: typeof input.instructions === 'string' ? input.instructions.trim().slice(0, MAX_INSTRUCTIONS) : ''
   };
 }
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /** Texto com tudo o que a IA pode dizer sobre a loja. Só o que está aqui vale como verdade. */
-export function storeContext(input: { businessName: string; settings: StorefrontSettings; products: MenuProduct[]; menuUrl: string; instructions: string; now?: Date }) {
+export function storeContext(input: {
+  businessName: string;
+  settings: StorefrontSettings;
+  products: MenuProduct[];
+  menuUrl: string;
+  instructions: string;
+  now?: Date;
+}) {
   const { settings } = input;
   const opening = openingStatus(settings.openingHours, input.now);
-  const lines: string[] = [`Loja: ${input.businessName}`, `Link do cardápio digital (onde o cliente faz o pedido): ${input.menuUrl}`];
+  const lines: string[] = [
+    `Loja: ${input.businessName}`,
+    `Link do cardápio digital (onde o cliente faz o pedido): ${input.menuUrl}`
+  ];
   if (!settings.acceptingOrders) lines.push('Situação agora: pedidos pausados pela loja no momento.');
-  else if (settings.openingHours?.enabled) lines.push(`Situação agora: ${opening.open ? 'aberta' : 'fechada'}${opening.text ? ` (${opening.text})` : ''}.`);
-  if (settings.openingHours?.enabled) lines.push(`Horário de funcionamento: ${weekSummary(settings.openingHours).map((line) => `${line.days}: ${line.hours}`).join('; ')}.`);
-  const modes = [settings.deliveryEnabled ? `entrega (taxa a partir de ${money(settings.defaultDeliveryFee)}, calculada pelo endereço no cardápio; cerca de ${settings.estimatedDeliveryMinutes} min)` : '', settings.pickupEnabled ? `retirada no local (cerca de ${settings.estimatedPickupMinutes} min)` : ''].filter(Boolean);
+  else if (settings.openingHours?.enabled)
+    lines.push(`Situação agora: ${opening.open ? 'aberta' : 'fechada'}${opening.text ? ` (${opening.text})` : ''}.`);
+  if (settings.openingHours?.enabled)
+    lines.push(
+      `Horário de funcionamento: ${weekSummary(settings.openingHours)
+        .map((line) => `${line.days}: ${line.hours}`)
+        .join('; ')}.`
+    );
+  const modes = [
+    settings.deliveryEnabled
+      ? `entrega (taxa a partir de ${money(settings.defaultDeliveryFee)}, calculada pelo endereço no cardápio; cerca de ${settings.estimatedDeliveryMinutes} min)`
+      : '',
+    settings.pickupEnabled ? `retirada no local (cerca de ${settings.estimatedPickupMinutes} min)` : ''
+  ].filter(Boolean);
   if (modes.length) lines.push(`Como receber: ${modes.join('; ')}.`);
   if (settings.minimumOrder > 0) lines.push(`Pedido mínimo: ${money(settings.minimumOrder)}.`);
   if (settings.pix?.enabled) lines.push('Aceita Pix pelo cardápio (o QR Code aparece ao finalizar o pedido).');
@@ -51,17 +72,28 @@ export function storeContext(input: { businessName: string; settings: Storefront
   if (available.length) {
     lines.push('', 'Cardápio (produtos disponíveis):');
     const byCategory = new Map<string, MenuProduct[]>();
-    for (const product of available) byCategory.set(product.category, [...(byCategory.get(product.category) ?? []), product]);
+    for (const product of available)
+      byCategory.set(product.category, [...(byCategory.get(product.category) ?? []), product]);
     for (const [category, products] of byCategory) {
       lines.push(`# ${category}`);
       for (const product of products) {
-        const price = product.optionGroups?.length ? `a partir de ${money(startingPrice(product))}` : money(product.price);
-        const options = (product.optionGroups ?? []).map((group) => `${group.name} (${groupRule(group)}): ${group.options.map((option) => option.price ? `${option.name} +${money(option.price)}` : option.name).join(', ')}`).join(' | ');
-        lines.push(`- ${product.name}: ${price}${product.description ? ` — ${product.description}` : ''}${options ? ` [${options}]` : ''}`);
+        const price = product.optionGroups?.length
+          ? `a partir de ${money(startingPrice(product))}`
+          : money(product.price);
+        const options = (product.optionGroups ?? [])
+          .map(
+            (group) =>
+              `${group.name} (${groupRule(group)}): ${group.options.map((option) => (option.price ? `${option.name} +${money(option.price)}` : option.name)).join(', ')}`
+          )
+          .join(' | ');
+        lines.push(
+          `- ${product.name}: ${price}${product.description ? ` — ${product.description}` : ''}${options ? ` [${options}]` : ''}`
+        );
       }
     }
   } else lines.push('', 'Cardápio: ainda sem produtos cadastrados.');
-  if (input.instructions.trim()) lines.push('', 'Informações e regras da loja (escritas pelo dono):', input.instructions.trim());
+  if (input.instructions.trim())
+    lines.push('', 'Informações e regras da loja (escritas pelo dono):', input.instructions.trim());
   return lines.join('\n');
 }
 
@@ -78,7 +110,11 @@ Regras:
 export function conversationFor(messages: WhatsAppMessage[], contact: string, now = new Date()) {
   const since = now.getTime() - HISTORY_WINDOW_MS;
   const recent = messages
-    .filter((message) => (message.direction === 'incoming' ? message.from : message.to) === contact && Date.parse(message.createdAt) >= since)
+    .filter(
+      (message) =>
+        (message.direction === 'incoming' ? message.from : message.to) === contact &&
+        Date.parse(message.createdAt) >= since
+    )
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .slice(-HISTORY_LIMIT);
   const turns: { role: 'user' | 'assistant'; content: string }[] = [];
@@ -92,22 +128,38 @@ export function conversationFor(messages: WhatsAppMessage[], contact: string, no
   return turns;
 }
 
-export type ReplyDecision = { reply: true } | { reply: false; reason: 'disabled' | 'human' | 'paused' | 'limit' | 'answered' };
+export type ReplyDecision =
+  | { reply: true }
+  | { reply: false; reason: 'disabled' | 'human' | 'paused' | 'limit' | 'answered' };
 
 /**
  * A IA responde este contato agora? Não responde se a equipe falou com ele há pouco,
  * se a conversa foi passada para uma pessoa, se passou do limite por hora ou se a
  * última mensagem do cliente já foi respondida.
  */
-export function shouldReply(input: { settings: AttendantSettings; messages: WhatsAppMessage[]; contact: string; pausedUntil?: string; now?: Date }): ReplyDecision {
+export function shouldReply(input: {
+  settings: AttendantSettings;
+  messages: WhatsAppMessage[];
+  contact: string;
+  pausedUntil?: string;
+  now?: Date;
+}): ReplyDecision {
   const now = input.now ?? new Date();
   if (!input.settings.enabled) return { reply: false, reason: 'disabled' };
   if (input.pausedUntil && Date.parse(input.pausedUntil) > now.getTime()) return { reply: false, reason: 'paused' };
-  const own = input.messages.filter((message) => (message.direction === 'incoming' ? message.from : message.to) === input.contact).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const own = input.messages
+    .filter((message) => (message.direction === 'incoming' ? message.from : message.to) === input.contact)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const pauseSince = now.getTime() - HUMAN_PAUSE_HOURS * 3_600_000;
-  if (own.some((message) => message.direction === 'outgoing' && !message.bot && Date.parse(message.createdAt) >= pauseSince)) return { reply: false, reason: 'human' };
+  if (
+    own.some(
+      (message) => message.direction === 'outgoing' && !message.bot && Date.parse(message.createdAt) >= pauseSince
+    )
+  )
+    return { reply: false, reason: 'human' };
   const hourAgo = now.getTime() - 3_600_000;
-  if (own.filter((message) => message.bot && Date.parse(message.createdAt) >= hourAgo).length >= MAX_REPLIES_PER_HOUR) return { reply: false, reason: 'limit' };
+  if (own.filter((message) => message.bot && Date.parse(message.createdAt) >= hourAgo).length >= MAX_REPLIES_PER_HOUR)
+    return { reply: false, reason: 'limit' };
   if (own[own.length - 1]?.direction !== 'incoming') return { reply: false, reason: 'answered' };
   return { reply: true };
 }

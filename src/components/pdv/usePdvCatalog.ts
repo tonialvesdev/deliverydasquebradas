@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
-import { loadMenuCatalog, menuCatalogStorageKey, saveMenuCatalog, type MenuCatalogProduct } from '../../services/menuCatalog';
+import {
+  loadMenuCatalog,
+  menuCatalogStorageKey,
+  saveMenuCatalog,
+  type MenuCatalogProduct
+} from '../../services/menuCatalog';
 
 /**
  * Cardápio usado para montar pedidos no PDV e o endereço público da loja.
@@ -24,23 +29,28 @@ export function usePdvCatalog(businessId: string) {
   useEffect(() => {
     let active = true;
     const localProducts = loadMenuCatalog(businessId);
-    api.storefrontAdmin().then(async ({ products: remote, settings }) => {
-      if (!active) return;
-      setStorefrontSlug(settings.slug);
-      if (remote.length) {
-        setProducts(remote);
-        saveMenuCatalog(businessId, remote);
-        return;
-      }
-      // O PDV podia exibir seu catálogo local enquanto o cardápio público
-      // permanecia vazio. Na primeira abertura, publica os mesmos itens para
-      // que computador e celular passem a usar uma única fonte de dados.
-      const published = await api.saveStorefrontCatalog(localProducts);
-      if (!active) return;
-      setProducts(published);
-      saveMenuCatalog(businessId, published);
-    }).catch(() => undefined);
-    return () => { active = false; };
+    api
+      .storefrontAdmin()
+      .then(async ({ products: remote, settings }) => {
+        if (!active) return;
+        setStorefrontSlug(settings.slug);
+        if (remote.length) {
+          setProducts(remote);
+          saveMenuCatalog(businessId, remote);
+          return;
+        }
+        // O PDV podia exibir seu catálogo local enquanto o cardápio público
+        // permanecia vazio. Na primeira abertura, publica os mesmos itens para
+        // que computador e celular passem a usar uma única fonte de dados.
+        const published = await api.saveStorefrontCatalog(localProducts);
+        if (!active) return;
+        setProducts(published);
+        saveMenuCatalog(businessId, published);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [businessId]);
 
   return { products, storefrontSlug, refreshCatalog };

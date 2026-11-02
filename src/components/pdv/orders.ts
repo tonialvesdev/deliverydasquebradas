@@ -45,31 +45,52 @@ export function matchesOrderSearch(order: PdvOrder, query: string) {
   const raw = query.trim();
   if (!raw) return true;
   const normalized = comparable(raw);
-  const orderNumber = normalized.replace(/^pedido\s*/, '').replace(/^#/, '').trim();
+  const orderNumber = normalized
+    .replace(/^pedido\s*/, '')
+    .replace(/^#/, '')
+    .trim();
   const phoneDigits = raw.replace(/\D/g, '');
-  return comparable(order.customer).includes(normalized)
-    || (orderNumber.length > 0 && String(order.id).includes(orderNumber))
-    || (phoneDigits.length > 0 && order.phone.replace(/\D/g, '').includes(phoneDigits))
+  return (
+    comparable(order.customer).includes(normalized) ||
+    (orderNumber.length > 0 && String(order.id).includes(orderNumber)) ||
+    (phoneDigits.length > 0 && order.phone.replace(/\D/g, '').includes(phoneDigits)) ||
     // Código que o iFood mostra ao cliente e ao entregador.
-    || (orderNumber.length > 0 && Boolean(order.ifood && comparable(order.ifood.displayId).includes(orderNumber.replace(/^ifood\s*/, ''))));
+    (orderNumber.length > 0 &&
+      Boolean(order.ifood && comparable(order.ifood.displayId).includes(orderNumber.replace(/^ifood\s*/, ''))))
+  );
 }
 
 /** Mesas ocupadas: a primeira comanda aberta de cada mesa. */
 export function occupiedTables(orders: PdvOrder[]) {
   const occupied = new Map<number, PdvOrder>();
-  orders.filter((order) => order.tableNumber && order.stage !== 'finished').forEach((order) => {
-    if (!occupied.has(order.tableNumber!)) occupied.set(order.tableNumber!, order);
-  });
+  orders
+    .filter((order) => order.tableNumber && order.stage !== 'finished')
+    .forEach((order) => {
+      if (!occupied.has(order.tableNumber!)) occupied.set(order.tableNumber!, order);
+    });
   return occupied;
 }
 
 /** O pedido na próxima etapa, já no topo da lista; ao entrar em preparo, começa o prazo. */
-export function moveOrderToStage(orders: PdvOrder[], id: number, nextStage: OrderStage, prepTimes: PrepTimes, now = Date.now()): PdvOrder[] {
+export function moveOrderToStage(
+  orders: PdvOrder[],
+  id: number,
+  nextStage: OrderStage,
+  prepTimes: PrepTimes,
+  now = Date.now()
+): PdvOrder[] {
   const moving = orders.find((order) => order.id === id);
   if (!moving) return orders;
-  const moved: PdvOrder = nextStage === 'preparing'
-    ? { ...moving, stage: nextStage, fulfillment: orderFulfillment(moving), preparingStartedAt: now, prepDeadlineAt: now + preparationMinutes(moving, prepTimes) * 60_000 }
-    : { ...moving, stage: nextStage };
+  const moved: PdvOrder =
+    nextStage === 'preparing'
+      ? {
+          ...moving,
+          stage: nextStage,
+          fulfillment: orderFulfillment(moving),
+          preparingStartedAt: now,
+          prepDeadlineAt: now + preparationMinutes(moving, prepTimes) * 60_000
+        }
+      : { ...moving, stage: nextStage };
   return [moved, ...orders.filter((order) => order.id !== id)];
 }
 
@@ -78,34 +99,85 @@ export function moveOrderToStage(orders: PdvOrder[], id: number, nextStage: Orde
 const SOURCE_LABELS = { site: 'Site', pdv: 'PDV', whatsapp: 'WhatsApp', ifood: 'iFood' } as const;
 
 /** Telefone do iFood (0800) com o localizador que o cliente informa ao atender. */
-const ifoodPhone = (order: StorefrontOrder) => order.ifood?.phone ? `${order.ifood.phone}${order.ifood.phoneLocalizer ? ` · localizador ${order.ifood.phoneLocalizer}` : ''}` : '';
+const ifoodPhone = (order: StorefrontOrder) =>
+  order.ifood?.phone
+    ? `${order.ifood.phone}${order.ifood.phoneLocalizer ? ` · localizador ${order.ifood.phoneLocalizer}` : ''}`
+    : '';
 
 /** Pedido do iFood com algo para a equipe ver: aviso, falha de sincronização ou cliente pedindo cancelamento. */
-export const ifoodAttention = (order: PdvOrder) => Boolean(order.ifood && (order.ifood.syncError || order.ifood.dispute));
+export const ifoodAttention = (order: PdvOrder) =>
+  Boolean(order.ifood && (order.ifood.syncError || order.ifood.dispute));
 
 export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, customerOrders = 1): PdvOrder {
-  const address = order.fulfillment === 'table' ? `Mesa ${order.tableNumber}`
-    : order.fulfillment === 'pickup' ? 'Retirada no balcão'
-      : order.address
-        ? `${order.address.street}, ${order.address.number} · ${order.address.neighborhood} · ${order.address.city}/${order.address.state}`
-        : order.addressText || 'Endereço não informado';
-  const payment = order.paymentLabel
-    ?? (order.payment === 'pix' ? 'Pix' : order.payment === 'card' ? 'Cartão na entrega' : order.changeFor ? `Dinheiro · troco para ${money(order.changeFor)}` : 'Dinheiro');
-  const acceptedAt = order.status === 'preparing' ? new Date(order.acceptedAt || order.updatedAt || order.createdAt).getTime() : undefined;
+  const address =
+    order.fulfillment === 'table'
+      ? `Mesa ${order.tableNumber}`
+      : order.fulfillment === 'pickup'
+        ? 'Retirada no balcão'
+        : order.address
+          ? `${order.address.street}, ${order.address.number} · ${order.address.neighborhood} · ${order.address.city}/${order.address.state}`
+          : order.addressText || 'Endereço não informado';
+  const payment =
+    order.paymentLabel ??
+    (order.payment === 'pix'
+      ? 'Pix'
+      : order.payment === 'card'
+        ? 'Cartão na entrega'
+        : order.changeFor
+          ? `Dinheiro · troco para ${money(order.changeFor)}`
+          : 'Dinheiro');
+  const acceptedAt =
+    order.status === 'preparing'
+      ? new Date(order.acceptedAt || order.updatedAt || order.createdAt).getTime()
+      : undefined;
   const prepDuration = order.fulfillment === 'delivery' ? prepTimes.deliveryMax : prepTimes.counterMax;
   return {
-    id: order.orderNumber, storefrontOrderId: order.id, offline: order.id.startsWith('offline:') || undefined, customer: order.customerName, customerOrders, phone: order.customerPhone || ifoodPhone(order) || 'Telefone não informado', address,
-    complement: order.address?.complement || undefined, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), lineItems: order.items,
-    total: order.totalPending ? 'A confirmar' : money(order.total), totalPending: order.totalPending, payment,
-    time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), stage: order.status === 'cancelled' ? 'finished' : order.status,
-    source: SOURCE_LABELS[order.source ?? 'site'], subtotal: order.subtotal, deliveryFee: order.deliveryFee, fulfillment: order.fulfillment, tableNumber: order.tableNumber,
-    note: order.note, deliveryAddress: order.address,
-    discount: order.discount, couponCode: order.couponCode, cashbackUsed: order.cashbackUsed,
-    cancelled: order.status === 'cancelled' || undefined, cancelReason: order.cancelReason, cancelMessage: order.cancelMessage, cancelNotifiedAt: order.cancelNotifiedAt,
+    id: order.orderNumber,
+    storefrontOrderId: order.id,
+    offline: order.id.startsWith('offline:') || undefined,
+    customer: order.customerName,
+    customerOrders,
+    phone: order.customerPhone || ifoodPhone(order) || 'Telefone não informado',
+    address,
+    complement: order.address?.complement || undefined,
+    items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`),
+    lineItems: order.items,
+    total: order.totalPending ? 'A confirmar' : money(order.total),
+    totalPending: order.totalPending,
+    payment,
+    time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    stage: order.status === 'cancelled' ? 'finished' : order.status,
+    source: SOURCE_LABELS[order.source ?? 'site'],
+    subtotal: order.subtotal,
+    deliveryFee: order.deliveryFee,
+    fulfillment: order.fulfillment,
+    tableNumber: order.tableNumber,
+    note: order.note,
+    deliveryAddress: order.address,
+    discount: order.discount,
+    couponCode: order.couponCode,
+    cashbackUsed: order.cashbackUsed,
+    cancelled: order.status === 'cancelled' || undefined,
+    cancelReason: order.cancelReason,
+    cancelMessage: order.cancelMessage,
+    cancelNotifiedAt: order.cancelNotifiedAt,
     scheduledFor: order.scheduledFor,
-    pixStatus: order.payment !== 'pix' || !order.pixOnline ? undefined : order.paidAt ? 'paid' : order.pixClaimedAt ? 'claimed' : 'pending', courierId: order.courierId, courierName: order.courierName,
-    paymentMethod: order.payment, paidAt: order.paidAt, onlinePayment: order.onlinePayment, ifood: order.ifood,
-    preparingStartedAt: acceptedAt, prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
+    pixStatus:
+      order.payment !== 'pix' || !order.pixOnline
+        ? undefined
+        : order.paidAt
+          ? 'paid'
+          : order.pixClaimedAt
+            ? 'claimed'
+            : 'pending',
+    courierId: order.courierId,
+    courierName: order.courierName,
+    paymentMethod: order.payment,
+    paidAt: order.paidAt,
+    onlinePayment: order.onlinePayment,
+    ifood: order.ifood,
+    preparingStartedAt: acceptedAt,
+    prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
   };
 }
 
@@ -136,9 +208,18 @@ export function looksLikeWhatsAppOrder(text: string) {
  * total "a confirmar" até o atendente editar.
  */
 export function whatsappOrderPayload(message: WhatsAppMessage, status: 'waiting' | 'preparing'): StaffOrderPayload {
-  const lines = message.text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = message.text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const total = findBrlAmount(message.text);
-  const paymentLabel = /\bpix\b/i.test(message.text) ? 'Pix' : /\bdinheiro\b/i.test(message.text) ? 'Dinheiro' : /cart[aã]o/i.test(message.text) ? 'Cartão' : 'Pagamento a confirmar';
+  const paymentLabel = /\bpix\b/i.test(message.text)
+    ? 'Pix'
+    : /\bdinheiro\b/i.test(message.text)
+      ? 'Dinheiro'
+      : /cart[aã]o/i.test(message.text)
+        ? 'Cartão'
+        : 'Pagamento a confirmar';
   const pickup = /retirada|retirar|balc[aã]o/i.test(message.text);
   const addressLine = lines.find((line) => /endere[cç]o|entrega|rua|avenida|\bav\./i.test(line));
   const itemLines = lines.filter((line) => !/^(pedido|total|pagamento|endere[cç]o|entrega|retirada)\s*:/i.test(line));
@@ -161,11 +242,23 @@ export function whatsappOrderPayload(message: WhatsAppMessage, status: 'waiting'
 /* ---------- pedidos antigos que só existiam no navegador ---------- */
 
 /** Pedidos de exemplo que versões antigas criavam sozinhas; não são migrados para o servidor. */
-const LEGACY_SAMPLE_ORDERS = new Set(['1048:Mariana Costa', '1047:Felipe Souza', '1046:Ana Beatriz', '1045:Carlos Lima', '1044:Juliana Alves', '1043:Rafael Nunes']);
+const LEGACY_SAMPLE_ORDERS = new Set([
+  '1048:Mariana Costa',
+  '1047:Felipe Souza',
+  '1046:Ana Beatriz',
+  '1045:Carlos Lima',
+  '1044:Juliana Alves',
+  '1043:Rafael Nunes'
+]);
 
 /** Os pedidos antigos que ainda valem a pena enviar: em andamento, de verdade (não de exemplo) e ainda sem cópia no servidor. */
 export function pendingLegacyOrders(legacy: PdvOrder[]) {
-  return legacy.filter((order) => !order.storefrontOrderId && order.stage !== 'finished' && !LEGACY_SAMPLE_ORDERS.has(`${order.id}:${order.customer}`));
+  return legacy.filter(
+    (order) =>
+      !order.storefrontOrderId &&
+      order.stage !== 'finished' &&
+      !LEGACY_SAMPLE_ORDERS.has(`${order.id}:${order.customer}`)
+  );
 }
 
 /** Converte um pedido que só existia no navegador para o formato do servidor. */
@@ -173,10 +266,14 @@ export function legacyOrderPayload(order: PdvOrder): StaffOrderPayload {
   const fulfillment = orderFulfillment(order);
   const subtotal = order.subtotal ?? 0;
   // O formato antigo trazia a quantidade no texto ("2 Pizza calabresa").
-  const lines = order.items.filter((item) => !/^obs\.:/i.test(item)).map((item) => {
-    const match = item.match(/^\s*(\d{1,2})\s*x?\s+(.+)$/i);
-    return match ? { name: match[2].slice(0, 120), quantity: Number(match[1]) } : { name: item.slice(0, 120), quantity: 1 };
-  });
+  const lines = order.items
+    .filter((item) => !/^obs\.:/i.test(item))
+    .map((item) => {
+      const match = item.match(/^\s*(\d{1,2})\s*x?\s+(.+)$/i);
+      return match
+        ? { name: match[2].slice(0, 120), quantity: Number(match[1]) }
+        : { name: item.slice(0, 120), quantity: 1 };
+    });
   const legacyNote = order.items.find((item) => /^obs\.:/i.test(item))?.replace(/^obs\.:\s*/i, '');
   return {
     source: order.source === 'WhatsApp' ? 'whatsapp' : 'pdv',
@@ -191,7 +288,9 @@ export function legacyOrderPayload(order: PdvOrder): StaffOrderPayload {
     items: (lines.length ? lines : [{ name: 'Pedido', quantity: 1 }]).map((line, index) => {
       if (index > 0) return { ...line, unitPrice: 0 };
       const divisible = Math.round(subtotal * 100) % line.quantity === 0;
-      return divisible ? { ...line, unitPrice: subtotal / line.quantity } : { name: `${line.quantity}x ${line.name}`, quantity: 1, unitPrice: subtotal };
+      return divisible
+        ? { ...line, unitPrice: subtotal / line.quantity }
+        : { name: `${line.quantity}x ${line.name}`, quantity: 1, unitPrice: subtotal };
     }),
     deliveryFee: order.deliveryFee ?? 0,
     paymentLabel: order.payment,
@@ -204,8 +303,24 @@ export function legacyOrderPayload(order: PdvOrder): StaffOrderPayload {
 
 export function emptyDraft(): PdvDraft {
   return {
-    cart: {}, extraItems: [], customer: '', phone: '', address: '', addressNumber: '', cep: '', neighborhood: '', city: '', state: '', complement: '',
-    fulfillment: 'delivery', selectedTable: null, payment: 'Pix', note: '', deliveryFee: null, deliveryFeedback: '', savedAt: ''
+    cart: {},
+    extraItems: [],
+    customer: '',
+    phone: '',
+    address: '',
+    addressNumber: '',
+    cep: '',
+    neighborhood: '',
+    city: '',
+    state: '',
+    complement: '',
+    fulfillment: 'delivery',
+    selectedTable: null,
+    payment: 'Pix',
+    note: '',
+    deliveryFee: null,
+    deliveryFeedback: '',
+    savedAt: ''
   };
 }
 
@@ -219,26 +334,43 @@ export function draftFromOrder(order: PdvOrder, catalog: MenuCatalogProduct[]): 
   const extraItems: DraftExtraItem[] = [];
   (order.lineItems ?? []).forEach((item, index) => {
     const product = item.productId ? catalog.find((candidate) => candidate.id === item.productId) : undefined;
-    if (product && product.price === item.unitPrice && !item.options?.length && !item.note) cart[product.id] = (cart[product.id] || 0) + item.quantity;
+    if (product && product.price === item.unitPrice && !item.options?.length && !item.note)
+      cart[product.id] = (cart[product.id] || 0) + item.quantity;
     // Produto com complementos ou observação: volta como item com as mesmas escolhas.
-    else if (item.options?.length || item.note) extraItems.push({ id: `existing-${order.id}-${index}`, name: item.name, price: item.unitPrice, productId: item.productId || undefined, quantity: item.quantity, options: item.options, note: item.note });
-    else extraItems.push({ id: `existing-${order.id}-${index}`, name: item.quantity > 1 ? `${item.quantity}x ${item.name}` : item.name, price: item.total });
+    else if (item.options?.length || item.note)
+      extraItems.push({
+        id: `existing-${order.id}-${index}`,
+        name: item.name,
+        price: item.unitPrice,
+        productId: item.productId || undefined,
+        quantity: item.quantity,
+        options: item.options,
+        note: item.note
+      });
+    else
+      extraItems.push({
+        id: `existing-${order.id}-${index}`,
+        name: item.quantity > 1 ? `${item.quantity}x ${item.name}` : item.name,
+        price: item.total
+      });
   });
 
   const fulfillment = orderFulfillment(order);
   const delivery = fulfillment === 'delivery';
   const draft: PdvDraft = {
     ...emptyDraft(),
-    cart, extraItems,
+    cart,
+    extraItems,
     customer: order.customer,
     phone: order.phone === 'Telefone não informado' ? '' : order.phone,
     payment: order.payment,
     note: order.note ?? '',
     complement: order.complement ?? '',
     fulfillment,
-    selectedTable: fulfillment === 'table' ? order.tableNumber ?? null : null,
-    deliveryFee: delivery ? order.deliveryFee ?? null : null,
-    deliveryFeedback: delivery && order.deliveryFee !== undefined ? `Sua taxa de entrega fica em ${money(order.deliveryFee)}` : ''
+    selectedTable: fulfillment === 'table' ? (order.tableNumber ?? null) : null,
+    deliveryFee: delivery ? (order.deliveryFee ?? null) : null,
+    deliveryFeedback:
+      delivery && order.deliveryFee !== undefined ? `Sua taxa de entrega fica em ${money(order.deliveryFee)}` : ''
   };
   if (delivery) {
     draft.address = order.deliveryAddress?.street ?? order.address;

@@ -5,7 +5,10 @@
  */
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function squareImage(file: File, { size, maxBytes = 10 * 1024 * 1024, quality = 0.84 }: { size: number; maxBytes?: number; quality?: number }): Promise<string> {
+export function squareImage(
+  file: File,
+  { size, maxBytes = 10 * 1024 * 1024, quality = 0.84 }: { size: number; maxBytes?: number; quality?: number }
+): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       reject(new Error('Escolha uma imagem JPG, PNG ou WebP.'));
@@ -49,7 +52,10 @@ export function squareImage(file: File, { size, maxBytes = 10 * 1024 * 1024, qua
  * Usada para enviar a foto de um cardápio impresso à IA: o texto precisa continuar legível,
  * então o lado maior fica em até `maxSide` px, mas uma foto de celular de 8 MB cai para menos de 1 MB.
  */
-export function fitImage(file: File, { maxSide = 2000, quality = 0.85 }: { maxSide?: number; quality?: number } = {}): Promise<string> {
+export function fitImage(
+  file: File,
+  { maxSide = 2000, quality = 0.85 }: { maxSide?: number; quality?: number } = {}
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error(`Não foi possível abrir "${file.name}".`));

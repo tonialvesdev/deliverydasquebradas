@@ -20,7 +20,11 @@ export type RecoverySummary = {
  * depois de começar o checkout (pelo cardápio, PDV ou WhatsApp). Só entram os que
  * já foram abandonados; os em andamento são só contados.
  */
-export function recoverySummary(checkouts: AbandonedCheckout[], orders: StorefrontOrder[], now = new Date()): RecoverySummary {
+export function recoverySummary(
+  checkouts: AbandonedCheckout[],
+  orders: StorefrontOrder[],
+  now = new Date()
+): RecoverySummary {
   const valid = orders.filter((order) => order.status !== 'cancelled');
   const carts: RecoveryCheckout[] = [];
   let inProgress = 0;
@@ -36,7 +40,10 @@ export function recoverySummary(checkouts: AbandonedCheckout[], orders: Storefro
     }
     // Quem finalizou sem nunca ter abandonado (pedido normal) não aparece no recuperador.
     if (current.status === 'converted' && !current.contactedAt) continue;
-    if (current.status === 'open' && idleMs < ABANDONED_AFTER_MS) { inProgress += 1; continue; }
+    if (current.status === 'open' && idleMs < ABANDONED_AFTER_MS) {
+      inProgress += 1;
+      continue;
+    }
     carts.push({ ...current, idleMinutes: Math.floor(idleMs / 60_000) });
   }
   carts.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -48,12 +55,17 @@ export function recoverySummary(checkouts: AbandonedCheckout[], orders: Storefro
       abandoned: carts.length,
       contacted: carts.filter((cart) => cart.contactedAt).length,
       recovered: recovered.length,
-      recoveredValue: Math.round(recovered.reduce((sum, cart) => sum + cart.subtotal, 0) * 100) / 100,
-    },
+      recoveredValue: Math.round(recovered.reduce((sum, cart) => sum + cart.subtotal, 0) * 100) / 100
+    }
   };
 }
 
-export type CashbackCustomer = { name: string; phone: string; balance: number; nextExpiry: { amount: number; expiresAt: string } | null };
+export type CashbackCustomer = {
+  name: string;
+  phone: string;
+  balance: number;
+  nextExpiry: { amount: number; expiresAt: string } | null;
+};
 
 /** Saldos de cashback dos clientes e o movimento dos últimos 30 dias. */
 export function cashbackSummary(orders: StorefrontOrder[], now = new Date()) {
@@ -71,11 +83,23 @@ export function cashbackSummary(orders: StorefrontOrder[], now = new Date()) {
   }
   customers.sort((a, b) => b.balance - a.balance);
   const since = now.getTime() - 30 * DAY;
-  const earned = orders.filter((order) => order.status === 'finished' && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? '') >= since).reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
-  const used = orders.filter((order) => order.status !== 'cancelled' && order.cashbackUsed && Date.parse(order.createdAt) >= since).reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
+  const earned = orders
+    .filter(
+      (order) =>
+        order.status === 'finished' && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? '') >= since
+    )
+    .reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
+  const used = orders
+    .filter((order) => order.status !== 'cancelled' && order.cashbackUsed && Date.parse(order.createdAt) >= since)
+    .reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
   const cents = (value: number) => Math.round(value * 100) / 100;
   return {
     customers: customers.slice(0, 100),
-    totals: { openBalance: cents(customers.reduce((sum, customer) => sum + customer.balance, 0)), customersWithBalance: customers.length, earned30d: cents(earned), used30d: cents(used) },
+    totals: {
+      openBalance: cents(customers.reduce((sum, customer) => sum + customer.balance, 0)),
+      customersWithBalance: customers.length,
+      earned30d: cents(earned),
+      used30d: cents(used)
+    }
   };
 }

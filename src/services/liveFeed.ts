@@ -53,7 +53,10 @@ function publish(next: Partial<LiveSnapshot>) {
 
 async function refresh(kind: 'orders' | 'messages') {
   // Se já há uma busca em andamento, pede outra assim que ela terminar: nunca perde um aviso.
-  if (inFlight[kind]) { refetchAgain[kind] = true; return; }
+  if (inFlight[kind]) {
+    refetchAgain[kind] = true;
+    return;
+  }
   inFlight[kind] = true;
   try {
     do {
@@ -73,7 +76,10 @@ async function refresh(kind: 'orders' | 'messages') {
   }
 }
 
-const refreshAll = () => { void refresh('orders'); void refresh('messages'); };
+const refreshAll = () => {
+  void refresh('orders');
+  void refresh('messages');
+};
 
 function schedulePoll() {
   window.clearTimeout(pollTimer);
@@ -109,7 +115,10 @@ async function openStream(signal: AbortSignal) {
 }
 
 async function readStream(token: string, signal: AbortSignal) {
-  const response = await fetch('/api/storefront/events', { headers: { 'x-session-token': token, Accept: 'text/event-stream' }, signal });
+  const response = await fetch('/api/storefront/events', {
+    headers: { 'x-session-token': token, Accept: 'text/event-stream' },
+    signal
+  });
   if (!response.ok || !response.body) throw new Error(`canal indisponível (${response.status})`);
 
   publish({ connected: true });
@@ -149,7 +158,14 @@ async function streamForever(signal: AbortSignal) {
     delay = Date.now() - startedAt > 30_000 ? RECONNECT_MIN_MS : Math.min(delay * 2, RECONNECT_MAX_MS);
     await new Promise<void>((resolve) => {
       const timer = window.setTimeout(resolve, delay);
-      signal.addEventListener('abort', () => { window.clearTimeout(timer); resolve(); }, { once: true });
+      signal.addEventListener(
+        'abort',
+        () => {
+          window.clearTimeout(timer);
+          resolve();
+        },
+        { once: true }
+      );
     });
   }
 }

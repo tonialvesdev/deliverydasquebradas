@@ -1,78 +1,223 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
-  <title>Conexão do MaisPedido AI</title>
-  <style>
-    :root { --ink: #17234a; --text: #52607b; --line: #d8e0ef; --blue: #3273ff; --blue-soft: #eef3ff; --danger: #c62828; --ok: #1b7f4b; --bg: #f4f7ff; --card: #fff; color-scheme: light; }
-    @media (prefers-color-scheme: dark) { :root { --ink: #e8ecf6; --text: #a7b0c4; --line: #2f3850; --blue: #5b8fff; --blue-soft: #1a2440; --danger: #ff7b7b; --ok: #5fd39a; --bg: #11151f; --card: #181d2a; color-scheme: dark; } }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
-    h1 { margin: 0 0 4px; font-size: 20px; }
-    p { margin: 0 0 16px; color: var(--text); }
-    label.option { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin-bottom: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
-    label.option:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
-    label.option input { margin-top: 3px; }
-    label.option strong { font-size: 15px; }
-    label.option span { grid-column: 2; color: var(--text); font-size: 13px; }
-    .url { display: grid; gap: 6px; margin: 4px 0 14px 30px; }
-    .url input { height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
-    .lan { display: flex; gap: 8px; align-items: flex-start; margin: -2px 0 14px 30px; color: var(--text); font-size: 13px; cursor: pointer; }
-    .lan input { margin-top: 3px; }
-    .lan:has(input:disabled) { opacity: .55; cursor: default; }
-    .status { min-height: 20px; margin: 0 0 12px; font-size: 13px; font-weight: 600; }
-    .status.error { color: var(--danger); }
-    .status.ok { color: var(--ok); }
-    .actions { display: flex; justify-content: flex-end; gap: 8px; }
-    button { padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-    button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
-    button:disabled { opacity: .6; cursor: wait; }
-  </style>
-</head>
-<body>
-  <h1>Como este computador se conecta</h1>
-  <p>Na nuvem, todos os computadores e celulares da loja veem os mesmos pedidos, e o cardápio digital funciona pela internet. Se a internet cair, o PDV continua lançando pedidos e envia tudo quando ela voltar.</p>
-  <form id="form">
-    <label class="option"><input type="radio" name="mode" value="cloud" /><strong>Na nuvem (recomendado)</strong><span>Usa o servidor do MaisPedido pela internet.</span></label>
-    <div class="url" id="url-box">
-      <input id="url" type="url" placeholder="https://app.seudominio.com.br" aria-label="Endereço do servidor" spellcheck="false" />
-    </div>
-    <label class="option"><input type="radio" name="mode" value="local" /><strong>Só neste computador</strong><span>Os dados ficam só aqui. Outros computadores não veem os pedidos.</span></label>
-    <label class="lan"><input type="checkbox" id="lan" /><span>Liberar para celulares e tablets no Wi-Fi da loja (cozinha, garçom e teste do cardápio). Deixe desligado se a rede for aberta a clientes.</span></label>
-    <p class="status" id="status" role="status"></p>
-    <div class="actions">
-      <button type="button" id="cancel">Cancelar</button>
-      <button type="submit" class="primary" id="save">Salvar e reiniciar</button>
-    </div>
-  </form>
-  <script>
-    const form = document.getElementById('form');
-    const urlInput = document.getElementById('url');
-    const status = document.getElementById('status');
-    const save = document.getElementById('save');
-    const lanInput = document.getElementById('lan');
-    const show = (text, kind) => { status.textContent = text; status.className = `status ${kind || ''}`; };
-    const mode = () => form.querySelector('input[name="mode"]:checked')?.value;
-    const sync = () => { urlInput.disabled = mode() !== 'cloud'; lanInput.disabled = mode() !== 'local'; };
-    form.addEventListener('change', sync);
-    document.getElementById('cancel').addEventListener('click', () => window.close());
-    window.conexao.ler().then((atual) => {
-      form.querySelector(`input[value="${atual.mode === 'cloud' ? 'cloud' : 'local'}"]`).checked = true;
-      urlInput.value = atual.cloudUrl || '';
-      lanInput.checked = atual.lan === true;
-      sync();
-    });
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const escolha = { mode: mode(), cloudUrl: urlInput.value.trim(), lan: lanInput.checked };
-      if (!escolha.mode) return show('Escolha uma das opções.', 'error');
-      save.disabled = true;
-      if (escolha.mode === 'cloud') show('Conferindo o servidor…');
-      const resultado = await window.conexao.salvar(escolha);
-      save.disabled = false;
-      if (!resultado.ok) show(resultado.message, 'error');
-    });
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Conexão do MaisPedido AI</title>
+    <style>
+      :root {
+        --ink: #17234a;
+        --text: #52607b;
+        --line: #d8e0ef;
+        --blue: #3273ff;
+        --blue-soft: #eef3ff;
+        --danger: #c62828;
+        --ok: #1b7f4b;
+        --bg: #f4f7ff;
+        --card: #fff;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #e8ecf6;
+          --text: #a7b0c4;
+          --line: #2f3850;
+          --blue: #5b8fff;
+          --blue-soft: #1a2440;
+          --danger: #ff7b7b;
+          --ok: #5fd39a;
+          --bg: #11151f;
+          --card: #181d2a;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: var(--text);
+      }
+      label.option {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 10px;
+        margin-bottom: 10px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      label.option:has(input:checked) {
+        border-color: var(--blue);
+        background: var(--blue-soft);
+      }
+      label.option input {
+        margin-top: 3px;
+      }
+      label.option strong {
+        font-size: 15px;
+      }
+      label.option span {
+        grid-column: 2;
+        color: var(--text);
+        font-size: 13px;
+      }
+      .url {
+        display: grid;
+        gap: 6px;
+        margin: 4px 0 14px 30px;
+      }
+      .url input {
+        height: 38px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+      }
+      .lan {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin: -2px 0 14px 30px;
+        color: var(--text);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .lan input {
+        margin-top: 3px;
+      }
+      .lan:has(input:disabled) {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .status {
+        min-height: 20px;
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .status.error {
+        color: var(--danger);
+      }
+      .status.ok {
+        color: var(--ok);
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      button {
+        padding: 9px 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Como este computador se conecta</h1>
+    <p>
+      Na nuvem, todos os computadores e celulares da loja veem os mesmos pedidos, e o cardápio digital funciona pela
+      internet. Se a internet cair, o PDV continua lançando pedidos e envia tudo quando ela voltar.
+    </p>
+    <form id="form">
+      <label class="option"
+        ><input type="radio" name="mode" value="cloud" /><strong>Na nuvem (recomendado)</strong
+        ><span>Usa o servidor do MaisPedido pela internet.</span></label
+      >
+      <div class="url" id="url-box">
+        <input
+          id="url"
+          type="url"
+          placeholder="https://app.seudominio.com.br"
+          aria-label="Endereço do servidor"
+          spellcheck="false"
+        />
+      </div>
+      <label class="option"
+        ><input type="radio" name="mode" value="local" /><strong>Só neste computador</strong
+        ><span>Os dados ficam só aqui. Outros computadores não veem os pedidos.</span></label
+      >
+      <label class="lan"
+        ><input type="checkbox" id="lan" /><span
+          >Liberar para celulares e tablets no Wi-Fi da loja (cozinha, garçom e teste do cardápio). Deixe desligado se a
+          rede for aberta a clientes.</span
+        ></label
+      >
+      <p class="status" id="status" role="status"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancelar</button>
+        <button type="submit" class="primary" id="save">Salvar e reiniciar</button>
+      </div>
+    </form>
+    <script>
+      const form = document.getElementById('form');
+      const urlInput = document.getElementById('url');
+      const status = document.getElementById('status');
+      const save = document.getElementById('save');
+      const lanInput = document.getElementById('lan');
+      const show = (text, kind) => {
+        status.textContent = text;
+        status.className = `status ${kind || ''}`;
+      };
+      const mode = () => form.querySelector('input[name="mode"]:checked')?.value;
+      const sync = () => {
+        urlInput.disabled = mode() !== 'cloud';
+        lanInput.disabled = mode() !== 'local';
+      };
+      form.addEventListener('change', sync);
+      document.getElementById('cancel').addEventListener('click', () => window.close());
+      window.conexao.ler().then((atual) => {
+        form.querySelector(`input[value="${atual.mode === 'cloud' ? 'cloud' : 'local'}"]`).checked = true;
+        urlInput.value = atual.cloudUrl || '';
+        lanInput.checked = atual.lan === true;
+        sync();
+      });
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const escolha = { mode: mode(), cloudUrl: urlInput.value.trim(), lan: lanInput.checked };
+        if (!escolha.mode) return show('Escolha uma das opções.', 'error');
+        save.disabled = true;
+        if (escolha.mode === 'cloud') show('Conferindo o servidor…');
+        const resultado = await window.conexao.salvar(escolha);
+        save.disabled = false;
+        if (!resultado.ok) show(resultado.message, 'error');
+      });
+    </script>
+  </body>
 </html>

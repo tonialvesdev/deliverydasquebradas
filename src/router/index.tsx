@@ -39,9 +39,23 @@ export function AppRouter() {
           <Route path="/entregador/:token" element={<CourierPage />} />
           <Route path="/termos" element={<TermsOfUse />} />
           <Route path="/privacidade" element={<PrivacyPolicy />} />
-          <Route path="/esqueci-senha" element={<RedirectIfAuthenticated><ForgotPassword /></RedirectIfAuthenticated>} />
+          <Route
+            path="/esqueci-senha"
+            element={
+              <RedirectIfAuthenticated>
+                <ForgotPassword />
+              </RedirectIfAuthenticated>
+            }
+          />
           <Route path="/redefinir-senha/:token" element={<ResetPassword />} />
-          <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth>
+                <Admin />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/cadastro"
             element={

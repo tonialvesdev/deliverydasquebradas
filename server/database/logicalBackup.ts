@@ -42,7 +42,11 @@ const SQLITE_HEADER = 'SQLite format 3\0';
 function readHeader(file: string, length: number) {
   const header = Buffer.alloc(length);
   const handle = openSync(file, 'r');
-  try { readSync(handle, header, 0, length, 0); } finally { closeSync(handle); }
+  try {
+    readSync(handle, header, 0, length, 0);
+  } finally {
+    closeSync(handle);
+  }
   return header;
 }
 
@@ -51,14 +55,20 @@ export const isLogicalBackupFile = (file: string) => {
   return header[0] === GZIP_MAGIC[0] && header[1] === GZIP_MAGIC[1];
 };
 
-export const isSqliteFile = (file: string) => readHeader(file, SQLITE_HEADER.length).toString('latin1') === SQLITE_HEADER;
+export const isSqliteFile = (file: string) =>
+  readHeader(file, SQLITE_HEADER.length).toString('latin1') === SQLITE_HEADER;
 
 /**
  * Grava as linhas em `target` (o arquivo não pode existir). `rows` precisa vir
  * agrupado por coleção e na ordem das posições, como sai de `ORDER BY collection, position`.
  * Se algo falhar, o arquivo incompleto é apagado.
  */
-export async function writeLogicalBackup(target: string, rows: AsyncIterable<RecordRow>, origin: 'sqlite' | 'postgres', now = new Date()): Promise<BackupSummary> {
+export async function writeLogicalBackup(
+  target: string,
+  rows: AsyncIterable<RecordRow>,
+  origin: 'sqlite' | 'postgres',
+  now = new Date()
+): Promise<BackupSummary> {
   // Abre antes de tudo: se o arquivo já existe, falha aqui sem apagar o que estava lá.
   const output = createWriteStream(target, { flags: 'wx' });
   await once(output, 'open');
@@ -127,7 +137,11 @@ async function* readLines(file: string): AsyncGenerator<string> {
 
 function parseLine(line: string): Record<string, unknown> {
   let value: unknown;
-  try { value = JSON.parse(line); } catch { throw damagedBackup(); }
+  try {
+    value = JSON.parse(line);
+  } catch {
+    throw damagedBackup();
+  }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw damagedBackup();
   return value as Record<string, unknown>;
 }
@@ -156,7 +170,10 @@ export async function* readLogicalBackup(file: string): AsyncGenerator<RecordRow
       if (header) {
         header = false;
         if (value.formato !== FORMAT) throw notABackup();
-        if (typeof value.versao !== 'number' || value.versao > VERSION) throw new InvalidBackupError('Esta cópia foi feita por uma versão mais nova do MaisPedido. Atualize o sistema antes de restaurar.');
+        if (typeof value.versao !== 'number' || value.versao > VERSION)
+          throw new InvalidBackupError(
+            'Esta cópia foi feita por uma versão mais nova do MaisPedido. Atualize o sistema antes de restaurar.'
+          );
         continue;
       }
       if (value.fim === true) {
@@ -164,7 +181,13 @@ export async function* readLogicalBackup(file: string): AsyncGenerator<RecordRow
         continue;
       }
       const { c: collection, p: position } = value;
-      if (typeof collection !== 'string' || !collection || !('d' in value) || position !== (collection === current ? next : 0)) throw damagedBackup();
+      if (
+        typeof collection !== 'string' ||
+        !collection ||
+        !('d' in value) ||
+        position !== (collection === current ? next : 0)
+      )
+        throw damagedBackup();
       if (collection !== current) {
         // Cada coleção vem num bloco só: voltar a uma coleção já vista é sinal de arquivo adulterado.
         if (done.has(collection)) throw damagedBackup();

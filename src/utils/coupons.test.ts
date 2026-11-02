@@ -3,10 +3,25 @@ import type { Coupon } from '../types';
 import { couponDiscount, couponProblem, describeCoupon, normalizeCouponCode } from './coupons';
 
 const cupom = (parcial: Partial<Coupon> = {}): Coupon => ({
-  id: 'c1', businessId: 'b', code: 'BEMVINDO', kind: 'percent', value: 10, minimumOrder: 0, onePerCustomer: false, active: true,
-  createdAt: '', updatedAt: '', ...parcial,
+  id: 'c1',
+  businessId: 'b',
+  code: 'BEMVINDO',
+  kind: 'percent',
+  value: 10,
+  minimumOrder: 0,
+  onePerCustomer: false,
+  active: true,
+  createdAt: '',
+  updatedAt: '',
+  ...parcial
 });
-const contexto = { subtotal: 100, fulfillment: 'delivery' as const, now: new Date(2026, 9, 23, 20, 0), uses: 0, customerUses: 0 };
+const contexto = {
+  subtotal: 100,
+  fulfillment: 'delivery' as const,
+  now: new Date(2026, 9, 23, 20, 0),
+  uses: 0,
+  customerUses: 0
+};
 
 describe('cupons', () => {
   it('normaliza o código digitado pelo cliente', () => {
@@ -22,7 +37,9 @@ describe('cupons', () => {
   });
 
   it('descreve o benefício para o cliente', () => {
-    expect(describeCoupon(cupom({ kind: 'free_delivery', minimumOrder: 50 }))).toMatch(/^Entrega grátis em pedidos a partir de R\$\s?50,00$/);
+    expect(describeCoupon(cupom({ kind: 'free_delivery', minimumOrder: 50 }))).toMatch(
+      /^Entrega grátis em pedidos a partir de R\$\s?50,00$/
+    );
     expect(describeCoupon(cupom({ kind: 'fixed', value: 5 }))).toMatch(/^R\$\s?5,00 de desconto$/);
   });
 
@@ -37,6 +54,8 @@ describe('cupons', () => {
     expect(couponProblem(cupom({ maxUses: 3 }), { ...contexto, uses: 3 })).toMatch(/limite de usos/);
     expect(couponProblem(cupom({ onePerCustomer: true }), { ...contexto, customerUses: 1 })).toMatch(/já usou/);
     expect(couponProblem(cupom({ minimumOrder: 120 }), contexto)).toMatch(/a partir de/);
-    expect(couponProblem(cupom({ kind: 'free_delivery' }), { ...contexto, fulfillment: 'pickup' })).toMatch(/só para entrega/);
+    expect(couponProblem(cupom({ kind: 'free_delivery' }), { ...contexto, fulfillment: 'pickup' })).toMatch(
+      /só para entrega/
+    );
   });
 });

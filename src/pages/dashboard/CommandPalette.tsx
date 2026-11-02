@@ -34,7 +34,9 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
     } else if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  useEffect(() => { setSelected(0); }, [query]);
+  useEffect(() => {
+    setSelected(0);
+  }, [query]);
 
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${selected}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -47,9 +49,16 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowDown') { event.preventDefault(); setSelected((current) => Math.max(0, Math.min(current + 1, results.length - 1))); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); setSelected((current) => Math.max(current - 1, 0)); }
-    else if (event.key === 'Enter') { event.preventDefault(); choose(results[selected]); }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSelected((current) => Math.max(0, Math.min(current + 1, results.length - 1)));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSelected((current) => Math.max(current - 1, 0));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      choose(results[selected]);
+    }
   };
 
   return (
@@ -58,10 +67,14 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
       className="command-palette"
       aria-label="Procurar módulo"
       onClose={onClose}
-      onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose();
+      }}
     >
       <label className="command-palette-search">
-        <span aria-hidden="true"><Icon name="search" /></span>
+        <span aria-hidden="true">
+          <Icon name="search" />
+        </span>
         <input
           ref={inputRef}
           value={query}
@@ -89,12 +102,21 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
             onMouseMove={() => setSelected(index)}
             onClick={() => choose(entry)}
           >
-            <span className="command-palette-icon" aria-hidden="true"><Icon name={entry.icon} /></span>
-            <span><strong>{entry.label}</strong><small>{entry.description}</small></span>
+            <span className="command-palette-icon" aria-hidden="true">
+              <Icon name={entry.icon} />
+            </span>
+            <span>
+              <strong>{entry.label}</strong>
+              <small>{entry.description}</small>
+            </span>
             <em>{entry.group}</em>
           </li>
         ))}
-        {!results.length && <li className="command-palette-empty" role="presentation">Nenhum módulo com “{query}”.</li>}
+        {!results.length && (
+          <li className="command-palette-empty" role="presentation">
+            Nenhum módulo com “{query}”.
+          </li>
+        )}
       </ul>
     </dialog>
   );

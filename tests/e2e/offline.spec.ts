@@ -1,14 +1,30 @@
-import { abrirModulo, abrirPdv, cartaoDoPedido, criarPedidoNoBalcao, entrarPelaApi, iniciarSessao, irParaEtapa, pedidosDaLoja, type Sessao } from './ajudas';
+import {
+  abrirModulo,
+  abrirPdv,
+  cartaoDoPedido,
+  criarPedidoNoBalcao,
+  entrarPelaApi,
+  iniciarSessao,
+  irParaEtapa,
+  pedidosDaLoja,
+  type Sessao
+} from './ajudas';
 import { expect, test } from './fixtures';
 
 let sessao: Sessao;
-test.beforeAll(async ({ request }) => { sessao = await entrarPelaApi(request); });
+test.beforeAll(async ({ request }) => {
+  sessao = await entrarPelaApi(request);
+});
 
 // Falhas de rede provocadas de propósito aparecem no console do navegador.
 const REDE_CAIDA = /net::ERR_|Failed to load resource|Failed to fetch|NetworkError|Load failed/i;
 
 test.describe('PDV sem conexão', () => {
-  test('pedido feito sem rede fica "Aguardando envio" e sobe sozinho, sem duplicar', async ({ page, request, errosDoNavegador }) => {
+  test('pedido feito sem rede fica "Aguardando envio" e sobe sozinho, sem duplicar', async ({
+    page,
+    request,
+    errosDoNavegador
+  }) => {
     errosDoNavegador.ignorar(REDE_CAIDA);
     const cliente = `Sem Internet ${Date.now()}`;
     await iniciarSessao(page, sessao);
@@ -34,7 +50,12 @@ test.describe('PDV sem conexão', () => {
     // A rede volta: o pedido sobe sozinho e o aviso some.
     await page.unroute('**/api/**');
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
-    await expect.poll(async () => (await pedidosDaLoja(request, sessao)).filter((pedido) => pedido.customerName === cliente).length, { timeout: 45_000, intervals: [1000] }).toBe(1);
+    await expect
+      .poll(
+        async () => (await pedidosDaLoja(request, sessao)).filter((pedido) => pedido.customerName === cliente).length,
+        { timeout: 45_000, intervals: [1000] }
+      )
+      .toBe(1);
     await expect(cartaoDoPedido(page, cliente).getByText('Aguardando envio')).toHaveCount(0, { timeout: 30_000 });
 
     // Dá tempo de qualquer reenvio extra acontecer e confere que continua um só.
@@ -43,7 +64,11 @@ test.describe('PDV sem conexão', () => {
     await expect(cartaoDoPedido(page, cliente)).toHaveCount(1);
   });
 
-  test('depois da primeira visita, o painel e o PDV abrem sem internet (service worker e módulos carregados sob demanda)', async ({ page, context, errosDoNavegador }) => {
+  test('depois da primeira visita, o painel e o PDV abrem sem internet (service worker e módulos carregados sob demanda)', async ({
+    page,
+    context,
+    errosDoNavegador
+  }) => {
     errosDoNavegador.ignorar(REDE_CAIDA);
     await iniciarSessao(page, sessao);
     await abrirPdv(page); // baixa o módulo do PDV e guarda as respostas da API para uso sem conexão
@@ -58,7 +83,8 @@ test.describe('PDV sem conexão', () => {
       while (Date.now() < limite) {
         const nomes = (await caches.keys()).filter((nome) => nome.startsWith('maispedido-app-'));
         const guardados = new Set<string>();
-        for (const nome of nomes) for (const pedido of await (await caches.open(nome)).keys()) guardados.add(new URL(pedido.url).pathname);
+        for (const nome of nomes)
+          for (const pedido of await (await caches.open(nome)).keys()) guardados.add(new URL(pedido.url).pathname);
         ausentes = lista.filter((arquivo) => !guardados.has(arquivo));
         if (!ausentes.length) break;
         await new Promise((resolve) => setTimeout(resolve, 500));

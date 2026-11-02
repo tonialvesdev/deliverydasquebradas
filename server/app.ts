@@ -50,7 +50,9 @@ let dailyBackupTimer: NodeJS.Timeout | undefined;
 function dailyBackup() {
   // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
   // Em segundo plano: no Postgres a cópia é uma exportação que pode levar alguns segundos.
-  runDailyBackup().catch((error) => console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message));
+  runDailyBackup().catch((error) =>
+    console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message)
+  );
 }
 
 /** Prepara os dados locais que precisam existir antes de aceitar requisições. */
@@ -76,12 +78,18 @@ export function createApp() {
   // Atrás de um proxy (Nginx, Cloudflare, Render…), o IP real vem no X-Forwarded-For.
   // Sem isto, todos os visitantes pareceriam o mesmo IP e o limite de tentativas valeria para todos juntos.
   const trustProxy = process.env.TRUST_PROXY?.trim();
-  if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === 'true' ? true : trustProxy);
+  if (trustProxy)
+    app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === 'true' ? true : trustProxy);
   // Com PUBLIC_APP_URL (ou CORS_ORIGINS) definido, só o próprio sistema chama a API pelo navegador.
-  const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || '').split(',').map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean);
+  const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
   app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
   // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : '';
+  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim()
+    ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim())
+    : '';
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
   const hasWeb = Boolean(webDirectory) && existsSync(webIndex);
   app.use(securityHeaders(hasWeb ? webIndex : undefined));
@@ -94,7 +102,11 @@ export function createApp() {
   // Saúde do servidor: o app desktop confere o endereço da nuvem por aqui, e serve para monitor de disponibilidade.
   app.get('/api/health', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true, app: 'maispedido', version: process.env.MAISPEDIDO_RELEASE || process.env.npm_package_version || '' });
+    res.json({
+      ok: true,
+      app: 'maispedido',
+      version: process.env.MAISPEDIDO_RELEASE || process.env.npm_package_version || ''
+    });
   });
   app.use('/api/auth', authRoutes);
   app.use('/api/dashboard', dashboardRoutes);
@@ -134,7 +146,16 @@ export function createApp() {
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.
   const downloadsDirectory = path.resolve(process.env.MAISPEDIDO_DOWNLOADS_DIR?.trim() || 'downloads');
   if (existsSync(downloadsDirectory)) {
-    app.use('/downloads', express.static(downloadsDirectory, { index: false, maxAge: '1h', setHeaders: (res, file) => { if (file.endsWith('.yml')) res.setHeader('Cache-Control', 'no-cache'); } }));
+    app.use(
+      '/downloads',
+      express.static(downloadsDirectory, {
+        index: false,
+        maxAge: '1h',
+        setHeaders: (res, file) => {
+          if (file.endsWith('.yml')) res.setHeader('Cache-Control', 'no-cache');
+        }
+      })
+    );
   }
 
   if (hasWeb) {
@@ -162,15 +183,17 @@ export function createApp() {
   }
 
   app.use((_req, res) => res.status(404).json({ message: 'Rota não encontrada.' }));
-  app.use((error: Error & { status?: number; statusCode?: number }, req: Request, res: Response, _next: NextFunction) => {
-    const clientError = error.status ?? error.statusCode;
-    if (typeof clientError === 'number' && clientError >= 400 && clientError < 500) {
-      res.status(clientError).json({ message: 'Requisição inválida.' });
-      return;
+  app.use(
+    (error: Error & { status?: number; statusCode?: number }, req: Request, res: Response, _next: NextFunction) => {
+      const clientError = error.status ?? error.statusCode;
+      if (typeof clientError === 'number' && clientError >= 400 && clientError < 500) {
+        res.status(clientError).json({ message: 'Requisição inválida.' });
+        return;
+      }
+      console.error('[maispedido] erro na API:', error);
+      void reportServerError(error, `${req.method} ${req.path}`);
+      res.status(500).json({ message: 'Não foi possível concluir a operação. Tente novamente.' });
     }
-    console.error('[maispedido] erro na API:', error);
-    void reportServerError(error, `${req.method} ${req.path}`);
-    res.status(500).json({ message: 'Não foi possível concluir a operação. Tente novamente.' });
-  });
+  );
   return app;
 }

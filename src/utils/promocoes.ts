@@ -27,33 +27,58 @@ export interface Promotion {
   updatedAt: string;
 }
 
-export type PromotionInput = Pick<Promotion, 'name' | 'kind' | 'value' | 'productIds' | 'days' | 'start' | 'end' | 'active'>;
+export type PromotionInput = Pick<
+  Promotion,
+  'name' | 'kind' | 'value' | 'productIds' | 'days' | 'start' | 'end' | 'active'
+>;
 
 export const MAX_PROMOTIONS = 50;
 const validTime = (time: unknown): time is string => typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 const cents = (value: number) => Math.round(value * 100) / 100;
 
-export function sanitizePromotion(value: unknown, products: Pick<MenuProduct, 'id' | 'price' | 'optionGroups'>[]): { value: PromotionInput } | { error: string } {
-  const input = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+export function sanitizePromotion(
+  value: unknown,
+  products: Pick<MenuProduct, 'id' | 'price' | 'optionGroups'>[]
+): { value: PromotionInput } | { error: string } {
+  const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const name = typeof input.name === 'string' ? input.name.trim().slice(0, 50) : '';
   const kind = input.kind === 'price' ? 'price' : input.kind === 'percent' ? 'percent' : null;
   const amount = typeof input.value === 'number' ? input.value : Number(String(input.value ?? '').replace(',', '.'));
   const known = new Set(products.map((product) => product.id));
-  const productIds = Array.isArray(input.productIds) ? [...new Set(input.productIds.filter((id): id is string => typeof id === 'string' && known.has(id)))] : [];
-  const days = Array.isArray(input.days) ? [...new Set(input.days.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6))].sort() : [];
+  const productIds = Array.isArray(input.productIds)
+    ? [...new Set(input.productIds.filter((id): id is string => typeof id === 'string' && known.has(id)))]
+    : [];
+  const days = Array.isArray(input.days)
+    ? [...new Set(input.days.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6))].sort()
+    : [];
   if (!name) return { error: 'Dê um nome para a promoção (ex.: Terça da pizza).' };
   if (!kind) return { error: 'Escolha o tipo de desconto.' };
   if (!Number.isFinite(amount) || amount <= 0) return { error: 'Informe o valor do desconto.' };
   if (kind === 'percent' && amount > 90) return { error: 'O desconto vai até 90%.' };
   if (!productIds.length) return { error: 'Escolha pelo menos um produto.' };
   if (!days.length) return { error: 'Escolha pelo menos um dia da semana.' };
-  if (!validTime(input.start) || !validTime(input.end) || input.start === input.end) return { error: 'Informe o horário de início e de fim (ex.: 18:00 às 23:00).' };
+  if (!validTime(input.start) || !validTime(input.end) || input.start === input.end)
+    return { error: 'Informe o horário de início e de fim (ex.: 18:00 às 23:00).' };
   if (kind === 'price') {
-    const higher = products.filter((product) => productIds.includes(product.id) && amount >= product.price && product.price > 0);
-    if (higher.length) return { error: 'O preço promocional precisa ser menor que o preço atual dos produtos escolhidos.' };
+    const higher = products.filter(
+      (product) => productIds.includes(product.id) && amount >= product.price && product.price > 0
+    );
+    if (higher.length)
+      return { error: 'O preço promocional precisa ser menor que o preço atual dos produtos escolhidos.' };
   }
-  return { value: { name, kind, value: cents(amount), productIds, days, start: input.start, end: input.end, active: input.active !== false } };
+  return {
+    value: {
+      name,
+      kind,
+      value: cents(amount),
+      productIds,
+      days,
+      start: input.start,
+      end: input.end,
+      active: input.active !== false
+    }
+  };
 }
 
 /** A promoção vale agora? Um horário que termina antes de começar passa da meia-noite (vale o dia do início). */
@@ -78,11 +103,13 @@ export function applyPromotions<T extends MenuProduct>(products: T[], promotions
     const original = startingPrice(product);
     for (const promotion of live) {
       if (!promotion.productIds.includes(product.id)) continue;
-      const candidate = promotion.kind === 'percent'
-        ? { ...product, discountPercent: promotion.value }
-        : { ...product, price: Math.min(product.price, promotion.value), discountPercent: undefined };
+      const candidate =
+        promotion.kind === 'percent'
+          ? { ...product, discountPercent: promotion.value }
+          : { ...product, price: Math.min(product.price, promotion.value), discountPercent: undefined };
       if (startingPrice(candidate) >= original && !(promotion.kind === 'percent' && original === 0)) continue;
-      if (!best || startingPrice(candidate) < startingPrice(best)) best = { ...candidate, promotion: { name: promotion.name, originalPrice: original, until: promotion.end } };
+      if (!best || startingPrice(candidate) < startingPrice(best))
+        best = { ...candidate, promotion: { name: promotion.name, originalPrice: original, until: promotion.end } };
     }
     return best ?? product;
   });
@@ -92,6 +119,12 @@ const DAY_SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 /** "Ter e qui · 18:00 às 23:00" */
 export function promotionSchedule(promotion: Pick<Promotion, 'days' | 'start' | 'end'>) {
-  const days = promotion.days.length === 7 ? 'Todos os dias' : promotion.days.map((day) => DAY_SHORT[day]).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  const days =
+    promotion.days.length === 7
+      ? 'Todos os dias'
+      : promotion.days
+          .map((day) => DAY_SHORT[day])
+          .join(', ')
+          .replace(/, ([^,]*)$/, ' e $1');
   return `${days.charAt(0).toUpperCase()}${days.slice(1)} · ${promotion.start} às ${promotion.end}`;
 }

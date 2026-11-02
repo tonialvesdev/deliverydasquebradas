@@ -29,7 +29,11 @@ export function Processing() {
       .updateBusiness(state.businessId, state.values as Partial<Business>)
       .then(() =>
         window.setTimeout(
-          () => navigate('/dashboard', { replace: true, state: { notice: 'Diagnóstico atualizado com os dados que você enviou.' } }),
+          () =>
+            navigate('/dashboard', {
+              replace: true,
+              state: { notice: 'Diagnóstico atualizado com os dados que você enviou.' }
+            }),
           800
         )
       )

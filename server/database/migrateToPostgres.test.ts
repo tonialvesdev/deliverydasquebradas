@@ -20,7 +20,14 @@ async function sqliteComDados() {
   vi.resetModules();
   const repositorio = await import('./repository');
   await repositorio.writeCollection<Item>('users', [{ id: 'u1', name: 'Dona', businessId: 'l1' }]);
-  await repositorio.writeCollection<Item>('storefront-orders', Array.from({ length: 1100 }, (_, indice) => ({ id: `p${indice}`, name: `Pedido ${indice} 🍕`, businessId: indice % 2 ? 'l1' : 'l2' })));
+  await repositorio.writeCollection<Item>(
+    'storefront-orders',
+    Array.from({ length: 1100 }, (_, indice) => ({
+      id: `p${indice}`,
+      name: `Pedido ${indice} 🍕`,
+      businessId: indice % 2 ? 'l1' : 'l2'
+    }))
+  );
   await repositorio.writeCollection<Item>('vazia', []);
   await repositorio.closeDatabases();
   return join(pasta, 'maispedido.db');
@@ -53,7 +60,9 @@ afterEach(async () => {
 
 // Criar o Postgres em memória leva alguns segundos (mais com os testes rodando em paralelo).
 vi.setConfig({ testTimeout: 30_000 });
-beforeAll(async () => { await testPglite(); }, 120_000);
+beforeAll(async () => {
+  await testPglite();
+}, 120_000);
 afterAll(() => closePglite(), 60_000);
 
 describe('migração do SQLite para o Postgres', () => {
@@ -74,7 +83,11 @@ describe('migração do SQLite para o Postgres', () => {
     expect((await findOne<Item>('users', 'u1'))?.name).toBe('Dona');
     expect(hash(origem)).toBe(antes);
     // Abrir só para leitura pode deixar os arquivos auxiliares do modo WAL (-shm/-wal), vazios; nada além disso.
-    expect(readdirSync(pasta).filter((nome) => !/\.db-(shm|wal)$/.test(nome)).sort()).toEqual(arquivosAntes);
+    expect(
+      readdirSync(pasta)
+        .filter((nome) => !/\.db-(shm|wal)$/.test(nome))
+        .sort()
+    ).toEqual(arquivosAntes);
   });
 
   it('recusa se o Postgres já tiver dados, a não ser com substituição', async () => {

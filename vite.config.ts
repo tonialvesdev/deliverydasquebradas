@@ -14,11 +14,18 @@ function offlineServiceWorker(): Plugin {
     name: 'maispedido-offline-sw',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const files = Object.keys(bundle).filter((file) => /\.(js|css|woff2?)$/.test(file)).sort().map((file) => `/${file}`);
+      const files = Object.keys(bundle)
+        .filter((file) => /\.(js|css|woff2?)$/.test(file))
+        .sort()
+        .map((file) => `/${file}`);
       const hash = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10);
       const template = readFileSync(new URL('./scripts/sw-template.js', import.meta.url), 'utf8');
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: template.replace('__VERSION__', `${version}-${hash}`).replace('__PRECACHE__', JSON.stringify(files)) });
-    },
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: template.replace('__VERSION__', `${version}-${hash}`).replace('__PRECACHE__', JSON.stringify(files))
+      });
+    }
   };
 }
 
@@ -37,9 +44,9 @@ export default defineConfig({
           if (/[\\/]node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/.test(id)) return 'vendor-mapa';
           if (/[\\/]node_modules[\\/](qrcode|pngjs|dijkstrajs)[\\/]/.test(id)) return 'vendor-qrcode';
           return 'vendor-react';
-        },
-      },
-    },
+        }
+      }
+    }
   },
-  server: { host: '0.0.0.0', port: 5173, proxy: { '/api': { target: 'http://localhost:3001', xfwd: true } } },
+  server: { host: '0.0.0.0', port: 5173, proxy: { '/api': { target: 'http://localhost:3001', xfwd: true } } }
 });

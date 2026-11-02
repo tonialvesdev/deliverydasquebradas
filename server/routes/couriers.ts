@@ -35,128 +35,193 @@ async function courierByToken(token: string) {
 
 /** Pedido como o entregador precisa ver: endereço, contato, o que cobrar e itens. */
 const forCourier = (order: StorefrontOrder) => ({
-  id: order.id, orderNumber: order.orderNumber, status: order.status, customerName: order.customerName, customerPhone: order.customerPhone,
-  address: order.address, addressText: order.addressText, total: order.total, totalPending: order.totalPending, payment: order.payment, paymentLabel: order.paymentLabel,
-  changeFor: order.changeFor, paid: Boolean(order.paidAt), note: order.note, itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
-  createdAt: order.createdAt, deliveredAt: order.deliveredAt,
+  id: order.id,
+  orderNumber: order.orderNumber,
+  status: order.status,
+  customerName: order.customerName,
+  customerPhone: order.customerPhone,
+  address: order.address,
+  addressText: order.addressText,
+  total: order.total,
+  totalPending: order.totalPending,
+  payment: order.payment,
+  paymentLabel: order.paymentLabel,
+  changeFor: order.changeFor,
+  paid: Boolean(order.paidAt),
+  note: order.note,
+  itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+  createdAt: order.createdAt,
+  deliveredAt: order.deliveredAt
 });
 
-router.get('/public/:token', wrap(async (req, res) => {
-  const token = String(req.params.token);
-  if (limited(token)) return res.status(429).json({ message: 'Muitas atualizações. Aguarde um minuto.' });
-  const found = await courierByToken(token);
-  if (!found) return res.status(404).json({ message: 'Link inválido. Peça um link novo à loja.' });
-  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', found.business.id);
-  const mine = orders.filter((order) => order.courierId === found.courier.id && order.fulfillment === 'delivery');
-  const today = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
-  const deliveredToday = mine.filter((order) => order.status === 'finished' && new Date(Date.parse(order.deliveredAt ?? order.updatedAt) - 3 * 3_600_000).toISOString().slice(0, 10) === today);
-  res.json({
-    courier: { name: found.courier.name, paymentPerDelivery: found.courier.paymentPerDelivery },
-    business: { name: found.business.name, whatsapp: found.business.whatsapp },
-    orders: mine.filter((order) => order.status === 'preparing' || order.status === 'delivery').sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(forCourier),
-    deliveredToday: deliveredToday.length,
-  });
-}));
+router.get(
+  '/public/:token',
+  wrap(async (req, res) => {
+    const token = String(req.params.token);
+    if (limited(token)) return res.status(429).json({ message: 'Muitas atualizações. Aguarde um minuto.' });
+    const found = await courierByToken(token);
+    if (!found) return res.status(404).json({ message: 'Link inválido. Peça um link novo à loja.' });
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', found.business.id);
+    const mine = orders.filter((order) => order.courierId === found.courier.id && order.fulfillment === 'delivery');
+    const today = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
+    const deliveredToday = mine.filter(
+      (order) =>
+        order.status === 'finished' &&
+        new Date(Date.parse(order.deliveredAt ?? order.updatedAt) - 3 * 3_600_000).toISOString().slice(0, 10) === today
+    );
+    res.json({
+      courier: { name: found.courier.name, paymentPerDelivery: found.courier.paymentPerDelivery },
+      business: { name: found.business.name, whatsapp: found.business.whatsapp },
+      orders: mine
+        .filter((order) => order.status === 'preparing' || order.status === 'delivery')
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map(forCourier),
+      deliveredToday: deliveredToday.length
+    });
+  })
+);
 
 /** "Saí para entrega" (preparing → delivery) ou "Entreguei" (delivery → finished). */
-router.post('/public/:token/orders/:orderId', wrap(async (req, res) => {
-  const token = String(req.params.token);
-  if (limited(token)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
-  const found = await courierByToken(token);
-  if (!found) return res.status(404).json({ message: 'Link inválido. Peça um link novo à loja.' });
-  const action = req.body?.action;
-  if (action !== 'picked' && action !== 'delivered') return res.status(400).json({ message: 'Ação inválida.' });
-  const status = action === 'picked' ? 'delivery' : 'finished';
-  const updated = await changeOrderStatus(found.business, String(req.params.orderId), status, (order) => {
-    // Só pedidos deste entregador, na etapa certa.
-    if (order.courierId !== found.courier.id || order.fulfillment !== 'delivery') return null;
-    if (action === 'picked' && order.status !== 'preparing') return null;
-    if (action === 'delivered' && order.status !== 'delivery' && order.status !== 'preparing') return null;
-    return action === 'delivered' ? { deliveredAt: new Date().toISOString() } : {};
-  });
-  if (!updated) return res.status(409).json({ message: 'Este pedido mudou na loja. Atualize a página.' });
-  res.json({ order: forCourier(updated) });
-}));
+router.post(
+  '/public/:token/orders/:orderId',
+  wrap(async (req, res) => {
+    const token = String(req.params.token);
+    if (limited(token)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
+    const found = await courierByToken(token);
+    if (!found) return res.status(404).json({ message: 'Link inválido. Peça um link novo à loja.' });
+    const action = req.body?.action;
+    if (action !== 'picked' && action !== 'delivered') return res.status(400).json({ message: 'Ação inválida.' });
+    const status = action === 'picked' ? 'delivery' : 'finished';
+    const updated = await changeOrderStatus(found.business, String(req.params.orderId), status, (order) => {
+      // Só pedidos deste entregador, na etapa certa.
+      if (order.courierId !== found.courier.id || order.fulfillment !== 'delivery') return null;
+      if (action === 'picked' && order.status !== 'preparing') return null;
+      if (action === 'delivered' && order.status !== 'delivery' && order.status !== 'preparing') return null;
+      return action === 'delivered' ? { deliveredAt: new Date().toISOString() } : {};
+    });
+    if (!updated) return res.status(409).json({ message: 'Este pedido mudou na loja. Atualize a página.' });
+    res.json({ order: forCourier(updated) });
+  })
+);
 
 router.use(requireAuth);
 
 /** Link pessoal do entregador (gera na primeira vez; "novo" invalida o anterior). */
-router.post('/:id/link', requirePermission('settings', 'orders'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const renew = req.body?.renew === true;
-  const updated = await mutateCollection<Courier, Courier>('couriers', (couriers) => {
-    const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-    if (index < 0) return null;
-    if (couriers[index].accessToken && !renew) return { items: couriers, result: couriers[index] };
-    const next = [...couriers]; next[index] = { ...couriers[index], accessToken: randomBytes(24).toString('base64url'), updatedAt: new Date().toISOString() };
-    return { items: next, result: next[index] };
-  });
-  if (!updated) return res.status(404).json({ message: 'Entregador não encontrado.' });
-  res.json({ token: updated.accessToken });
-}));
+router.post(
+  '/:id/link',
+  requirePermission('settings', 'orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const renew = req.body?.renew === true;
+    const updated = await mutateCollection<Courier, Courier>('couriers', (couriers) => {
+      const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+      if (index < 0) return null;
+      if (couriers[index].accessToken && !renew) return { items: couriers, result: couriers[index] };
+      const next = [...couriers];
+      next[index] = {
+        ...couriers[index],
+        accessToken: randomBytes(24).toString('base64url'),
+        updatedAt: new Date().toISOString()
+      };
+      return { items: next, result: next[index] };
+    });
+    if (!updated) return res.status(404).json({ message: 'Entregador não encontrado.' });
+    res.json({ token: updated.accessToken });
+  })
+);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-router.get('/', requirePermission('orders', 'settings'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
-  res.json(couriers.sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)));
-}));
+router.get(
+  '/',
+  requirePermission('orders', 'settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
+    res.json(couriers.sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)));
+  })
+);
 
 /** Entregas por entregador entre `from` e `to` (dias AAAA-MM-DD do horário local, inclusive). */
-router.get('/report', requirePermission('reports', 'settings'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const from = String(req.query.from ?? '');
-  const to = String(req.query.to ?? '');
-  if (!DAY.test(from) || !DAY.test(to) || from > to) return res.status(400).json({ message: 'Período inválido.' });
-  const start = new Date(`${from}T00:00:00`);
-  const end = new Date(`${to}T00:00:00`);
-  end.setDate(end.getDate() + 1);
-  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
-  const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
-  res.json(courierReport(orders, couriers, start, end));
-}));
+router.get(
+  '/report',
+  requirePermission('reports', 'settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const from = String(req.query.from ?? '');
+    const to = String(req.query.to ?? '');
+    if (!DAY.test(from) || !DAY.test(to) || from > to) return res.status(400).json({ message: 'Período inválido.' });
+    const start = new Date(`${from}T00:00:00`);
+    const end = new Date(`${to}T00:00:00`);
+    end.setDate(end.getDate() + 1);
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
+    const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
+    res.json(courierReport(orders, couriers, start, end));
+  })
+);
 
-router.post('/', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const parsed = parseCourier(req.body);
-  if ('error' in parsed) return res.status(400).json({ message: parsed.error });
-  const now = new Date().toISOString();
-  const courier: Courier = { id: randomUUID(), businessId: business.id, ...parsed.value, createdAt: now, updatedAt: now };
-  await mutateCollection<Courier, undefined>('couriers', (couriers) => ({ items: [...couriers, courier], result: undefined }));
-  res.status(201).json(courier);
-}));
+router.post(
+  '/',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const parsed = parseCourier(req.body);
+    if ('error' in parsed) return res.status(400).json({ message: parsed.error });
+    const now = new Date().toISOString();
+    const courier: Courier = {
+      id: randomUUID(),
+      businessId: business.id,
+      ...parsed.value,
+      createdAt: now,
+      updatedAt: now
+    };
+    await mutateCollection<Courier, undefined>('couriers', (couriers) => ({
+      items: [...couriers, courier],
+      result: undefined
+    }));
+    res.status(201).json(courier);
+  })
+);
 
-router.put('/:id', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const parsed = parseCourier(req.body);
-  if ('error' in parsed) return res.status(400).json({ message: parsed.error });
-  const updated = await mutateCollection<Courier, Courier>('couriers', (couriers) => {
-    const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-    if (index < 0) return null;
-    const courier = { ...couriers[index], ...parsed.value, updatedAt: new Date().toISOString() };
-    const next = [...couriers]; next[index] = courier;
-    return { items: next, result: courier };
-  });
-  if (!updated) return res.status(404).json({ message: 'Entregador não encontrado.' });
-  res.json(updated);
-}));
+router.put(
+  '/:id',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const parsed = parseCourier(req.body);
+    if ('error' in parsed) return res.status(400).json({ message: parsed.error });
+    const updated = await mutateCollection<Courier, Courier>('couriers', (couriers) => {
+      const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+      if (index < 0) return null;
+      const courier = { ...couriers[index], ...parsed.value, updatedAt: new Date().toISOString() };
+      const next = [...couriers];
+      next[index] = courier;
+      return { items: next, result: courier };
+    });
+    if (!updated) return res.status(404).json({ message: 'Entregador não encontrado.' });
+    res.json(updated);
+  })
+);
 
 /** Remove o cadastro; os pedidos já entregues guardam o nome e continuam no relatório. */
-router.delete('/:id', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const removed = await mutateCollection<Courier, boolean>('couriers', (couriers) => {
-    const next = couriers.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
-    return next.length === couriers.length ? null : { items: next, result: true };
-  });
-  if (!removed) return res.status(404).json({ message: 'Entregador não encontrado.' });
-  res.status(204).end();
-}));
+router.delete(
+  '/:id',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const removed = await mutateCollection<Courier, boolean>('couriers', (couriers) => {
+      const next = couriers.filter((item) => !(item.id === req.params.id && item.businessId === business.id));
+      return next.length === couriers.length ? null : { items: next, result: true };
+    });
+    if (!removed) return res.status(404).json({ message: 'Entregador não encontrado.' });
+    res.status(204).end();
+  })
+);
 
 export default router;

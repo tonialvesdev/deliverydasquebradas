@@ -40,7 +40,9 @@ const PAGE_TEXT = '#e6ebf8';
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
 function rgbToHsl(r, g, b) {
-  r /= 255; g /= 255; b /= 255;
+  r /= 255;
+  g /= 255;
+  b /= 255;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const l = (max + min) / 2;
@@ -55,8 +57,11 @@ function rgbToHsl(r, g, b) {
 }
 
 function hslToRgb(h, s, l) {
-  h = ((h % 360) + 360) % 360 / 360;
-  if (s === 0) { const v = Math.round(l * 255); return { r: v, g: v, b: v }; }
+  h = (((h % 360) + 360) % 360) / 360;
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return { r: v, g: v, b: v };
+  }
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
   const p = 2 * l - q;
   const channel = (t) => {
@@ -67,7 +72,11 @@ function hslToRgb(h, s, l) {
     if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
     return p;
   };
-  return { r: Math.round(channel(h + 1 / 3) * 255), g: Math.round(channel(h) * 255), b: Math.round(channel(h - 1 / 3) * 255) };
+  return {
+    r: Math.round(channel(h + 1 / 3) * 255),
+    g: Math.round(channel(h) * 255),
+    b: Math.round(channel(h - 1 / 3) * 255)
+  };
 }
 
 function parseColor(token) {
@@ -79,7 +88,9 @@ function parseColor(token) {
     if (hex.length === 3 || hex.length === 4) hex = [...hex].map((c) => c + c).join('');
     if (hex.length !== 6 && hex.length !== 8) return null;
     return {
-      r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16),
+      r: parseInt(hex.slice(0, 2), 16),
+      g: parseInt(hex.slice(2, 4), 16),
+      b: parseInt(hex.slice(4, 6), 16),
       a: hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1
     };
   }
@@ -89,18 +100,32 @@ function parseColor(token) {
   if (parts.length < 3 || parts.some((part) => part.includes('var('))) return null;
   const num = (value, scale = 1) => (value.endsWith('%') ? (parseFloat(value) / 100) * scale : parseFloat(value));
   const alpha = parts[3] === undefined ? 1 : num(parts[3], 1);
-  if (match[1].startsWith('rgb')) return { r: Math.round(num(parts[0], 255)), g: Math.round(num(parts[1], 255)), b: Math.round(num(parts[2], 255)), a: alpha };
-  const { r, g, b } = hslToRgb(parseFloat(parts[0]), num(parts[1], 1) > 1 ? num(parts[1], 1) / 100 : num(parts[1], 1), num(parts[2], 1) > 1 ? num(parts[2], 1) / 100 : num(parts[2], 1));
+  if (match[1].startsWith('rgb'))
+    return {
+      r: Math.round(num(parts[0], 255)),
+      g: Math.round(num(parts[1], 255)),
+      b: Math.round(num(parts[2], 255)),
+      a: alpha
+    };
+  const { r, g, b } = hslToRgb(
+    parseFloat(parts[0]),
+    num(parts[1], 1) > 1 ? num(parts[1], 1) / 100 : num(parts[1], 1),
+    num(parts[2], 1) > 1 ? num(parts[2], 1) / 100 : num(parts[2], 1)
+  );
   return { r, g, b, a: alpha };
 }
 
 function formatColor({ r, g, b, a }) {
-  if (a >= 0.999) return `#${[r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('')}`;
+  if (a >= 0.999)
+    return `#${[r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('')}`;
   return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+a.toFixed(3)})`;
 }
 
 function luminance({ r, g, b }) {
-  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lin = (v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
@@ -115,7 +140,10 @@ function remap(color, kind) {
   let { h, s, l } = rgbToHsl(color.r, color.g, color.b);
   // Cinzas neutros ganham o matiz azulado da paleta, para não destoar do fundo noturno.
   const neutral = s < 0.15;
-  if (neutral) { h = 225; s = 0.3; }
+  if (neutral) {
+    h = 225;
+    s = 0.3;
+  }
   const hsl = { h, s: neutral ? 0 : s, l };
   let next = null;
 
@@ -150,7 +178,10 @@ const COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|hsla?\([^()]*\)|\b(?:wh
 
 const PROPERTY_KINDS = [
   [/^(background|background-color|background-image|scrollbar-color)$/, 'bg'],
-  [/^(border|border-(top|right|bottom|left|inline|block)(-\w+)?|border-color|outline|outline-color|column-rule|border-block\w*|border-inline\w*)$/, 'border'],
+  [
+    /^(border|border-(top|right|bottom|left|inline|block)(-\w+)?|border-color|outline|outline-color|column-rule|border-block\w*|border-inline\w*)$/,
+    'border'
+  ],
   [/^(box-shadow|text-shadow|filter|drop-shadow)$/, 'shadow'],
   [/^(color|fill|stroke|caret-color|accent-color|text-decoration-color|-webkit-text-fill-color)$/, 'text']
 ];
@@ -172,7 +203,9 @@ function collectRootVars(roots) {
   for (const css of roots) {
     css.walkRules((rule) => {
       if (rule.selector.trim() !== ':root' || rule.parent.type !== 'root') return;
-      rule.walkDecls(/^--/, (decl) => { if (!decl.value.includes('var(')) vars.set(decl.prop, decl.value.trim()); });
+      rule.walkDecls(/^--/, (decl) => {
+        if (!decl.value.includes('var(')) vars.set(decl.prop, decl.value.trim());
+      });
     });
   }
   return vars;
@@ -189,7 +222,10 @@ function resolveVars(value, vars) {
 function mapValue(value, kind, vars) {
   const resolved = resolveVars(value, vars);
   const protectedUrls = [];
-  const masked = resolved.replace(/url\([^)]*\)/gi, (url) => { protectedUrls.push(url); return `__URL${protectedUrls.length - 1}__`; });
+  const masked = resolved.replace(/url\([^)]*\)/gi, (url) => {
+    protectedUrls.push(url);
+    return `__URL${protectedUrls.length - 1}__`;
+  });
   const out = masked.replace(COLOR_TOKEN, (token) => {
     const parsed = parseColor(token);
     return parsed ? formatColor(remap(parsed, kind)) : token;
@@ -224,7 +260,13 @@ function darkDeclarations(rule, vars) {
     // As variáveis de :root não são redefinidas: cada uso é resolvido na própria regra.
     if (node.prop.startsWith('--') && rule.selector.trim() === ':root') return;
     const mapped = mapValue(node.value, kind, vars);
-    decls.push({ prop: node.prop, value: mapped, original: resolveVars(node.value, vars), important: node.important, kind });
+    decls.push({
+      prop: node.prop,
+      value: mapped,
+      original: resolveVars(node.value, vars),
+      important: node.important,
+      kind
+    });
   });
 
   // Texto sobre um fundo mantido (acento claro ou escuro): garante contraste legível.
@@ -234,7 +276,14 @@ function darkDeclarations(rule, vars) {
     const bgColor = firstColor(bg.value);
     const textColor = firstColor(text.value);
     const originalText = firstColor(text.original);
-    if (bgColor && textColor && originalText && bgColor.a > 0.6 && contrast(bgColor, textColor) < 3.5 && contrast(bgColor, originalText) > contrast(bgColor, textColor)) {
+    if (
+      bgColor &&
+      textColor &&
+      originalText &&
+      bgColor.a > 0.6 &&
+      contrast(bgColor, textColor) < 3.5 &&
+      contrast(bgColor, originalText) > contrast(bgColor, textColor)
+    ) {
       text.value = formatColor(originalText);
     }
   }
@@ -260,7 +309,9 @@ function emit(container, chain, vars, out) {
 }
 
 function build() {
-  const parsed = SOURCES.map((file) => postcss.parse(fs.readFileSync(path.join(root, 'src', file), 'utf8'), { from: file }));
+  const parsed = SOURCES.map((file) =>
+    postcss.parse(fs.readFileSync(path.join(root, 'src', file), 'utf8'), { from: file })
+  );
   const vars = collectRootVars(parsed);
   const out = [];
   parsed.forEach((css) => emit(css, [], vars, out));

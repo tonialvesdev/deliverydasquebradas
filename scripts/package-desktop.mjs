@@ -17,8 +17,24 @@ execFileSync('cmd.exe', ['/d', '/s', '/c', 'npm run desktop:prepare'], { stdio: 
 const output = process.env.MAISPEDIDO_RELEASE_DIR?.trim() || path.join(tmpdir(), `MaisPedidoBuild-${Date.now()}`);
 // O endereço real das atualizações é definido pelo app ao abrir (desktop/main.cjs); este só faz o build gerar o latest.yml.
 const feed = process.env.MAISPEDIDO_UPDATE_URL?.trim() || 'https://servidor-do-maispedido/downloads/desktop';
-if (!process.env.CSC_LINK && !process.env.WIN_CSC_LINK) console.warn('\n[aviso] Sem CSC_LINK: o instalador sai sem assinatura digital.\n');
+if (!process.env.CSC_LINK && !process.env.WIN_CSC_LINK)
+  console.warn('\n[aviso] Sem CSC_LINK: o instalador sai sem assinatura digital.\n');
 // Direto pelo Node, sem cmd.exe: o "/s" do cmd tira aspas e quebraria caminhos com espaço.
 const cli = createRequire(import.meta.url).resolve('electron-builder/cli.js');
-execFileSync(process.execPath, [cli, '--win', 'nsis', 'portable', '--x64', '--publish', 'never', '-c.publish.provider=generic', `-c.publish.url=${feed}`, `--config.directories.output=${output}`], { stdio: 'inherit' });
+execFileSync(
+  process.execPath,
+  [
+    cli,
+    '--win',
+    'nsis',
+    'portable',
+    '--x64',
+    '--publish',
+    'never',
+    '-c.publish.provider=generic',
+    `-c.publish.url=${feed}`,
+    `--config.directories.output=${output}`
+  ],
+  { stdio: 'inherit' }
+);
 console.log(`\nExecutáveis gerados em: ${output}\n`);

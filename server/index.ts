@@ -14,8 +14,14 @@ if (sessionWarning) console.warn('[maispedido]', sessionWarning);
 async function start() {
   // Em produção, a pasta data/ do repositório não serve de banco: ela traz contas de exemplo
   // com senha conhecida, que virariam login válido no servidor público.
-  if (process.env.NODE_ENV === 'production' && !process.env.MAISPEDIDO_DATA_DIR?.trim() && !process.env.DATABASE_URL?.trim()) {
-    console.error('[maispedido] defina MAISPEDIDO_DATA_DIR (uma pasta vazia fora do projeto) ou DATABASE_URL antes de iniciar em produção.');
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !process.env.MAISPEDIDO_DATA_DIR?.trim() &&
+    !process.env.DATABASE_URL?.trim()
+  ) {
+    console.error(
+      '[maispedido] defina MAISPEDIDO_DATA_DIR (uma pasta vazia fora do projeto) ou DATABASE_URL antes de iniciar em produção.'
+    );
     process.exit(1);
   }
 
@@ -40,7 +46,10 @@ async function start() {
     if (stopping) return;
     stopping = true;
     console.log(`[maispedido] ${signal} recebido, encerrando…`);
-    const finish = () => closeDatabases().catch(() => undefined).finally(() => process.exit(0));
+    const finish = () =>
+      closeDatabases()
+        .catch(() => undefined)
+        .finally(() => process.exit(0));
     // Conexões que não terminam (ex.: eventos ao vivo abertos) não seguram o processo para sempre.
     setTimeout(finish, 5_000).unref();
     server.close(finish);
@@ -51,7 +60,9 @@ async function start() {
 
   // Conta de demonstração e cópia de segurança diária rodam em segundo plano: o servidor
   // já aceita requisições enquanto isso, sem atrasar a subida.
-  initializeApplication().catch((error) => console.warn('[maispedido] não foi possível preparar o ambiente:', (error as Error).message));
+  initializeApplication().catch((error) =>
+    console.warn('[maispedido] não foi possível preparar o ambiente:', (error as Error).message)
+  );
 }
 
 void start();

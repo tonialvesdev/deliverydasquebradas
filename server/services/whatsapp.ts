@@ -41,7 +41,9 @@ const encrypt = (plain: string) => {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key(), iv);
   const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
-  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join('.');
+  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join(
+    '.'
+  );
 };
 const decrypt = (value: string) => {
   const [iv, tag, encrypted] = value.split('.');
@@ -53,8 +55,12 @@ const decrypt = (value: string) => {
 const serverMissing = () => {
   const config = getMetaConfig();
   const values: [keyof MetaConfig, string][] = [
-    ['appId', 'META_APP_ID'], ['appSecret', 'META_APP_SECRET'], ['configId', 'WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID'],
-    ['verifyToken', 'WHATSAPP_VERIFY_TOKEN'], ['graphVersion', 'WHATSAPP_GRAPH_VERSION'], ['encryptionKey', 'WHATSAPP_TOKEN_ENCRYPTION_KEY']
+    ['appId', 'META_APP_ID'],
+    ['appSecret', 'META_APP_SECRET'],
+    ['configId', 'WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID'],
+    ['verifyToken', 'WHATSAPP_VERIFY_TOKEN'],
+    ['graphVersion', 'WHATSAPP_GRAPH_VERSION'],
+    ['encryptionKey', 'WHATSAPP_TOKEN_ENCRYPTION_KEY']
   ];
   return values.filter(([key]) => !config[key]).map(([, name]) => name);
 };
@@ -62,7 +68,13 @@ const serverMissing = () => {
 export function getEmbeddedSignupConfig() {
   const config = getMetaConfig();
   const missing = serverMissing();
-  return { ready: missing.length === 0, appId: config.appId, configId: config.configId, graphVersion: config.graphVersion, missing };
+  return {
+    ready: missing.length === 0,
+    appId: config.appId,
+    configId: config.configId,
+    graphVersion: config.graphVersion,
+    missing
+  };
 }
 
 export async function getConnectionForBusiness(businessId: string) {
@@ -70,7 +82,11 @@ export async function getConnectionForBusiness(businessId: string) {
 }
 
 export async function findConnectionByPhoneNumberId(phoneNumberId: string) {
-  return (await readCollection<WhatsAppConnection>('whatsapp-connections')).find((item) => item.phoneNumberId === phoneNumberId) || null;
+  return (
+    (await readCollection<WhatsAppConnection>('whatsapp-connections')).find(
+      (item) => item.phoneNumberId === phoneNumberId
+    ) || null
+  );
 }
 
 export async function getWhatsAppStatus(businessId: string): Promise<WhatsAppStatus> {
@@ -80,7 +96,14 @@ export async function getWhatsAppStatus(businessId: string): Promise<WhatsAppSta
     configured: missing.length === 0 && Boolean(connection),
     signupReady: missing.length === 0,
     missing,
-    ...(connection ? { phoneNumberId: connection.phoneNumberId, businessAccountId: connection.businessAccountId, displayPhoneNumber: connection.displayPhoneNumber, verifiedName: connection.verifiedName } : {})
+    ...(connection
+      ? {
+          phoneNumberId: connection.phoneNumberId,
+          businessAccountId: connection.businessAccountId,
+          displayPhoneNumber: connection.displayPhoneNumber,
+          verifiedName: connection.verifiedName
+        }
+      : {})
   };
 }
 
@@ -90,23 +113,38 @@ async function graph<T>(path: string, accessToken: string, options?: RequestInit
     ...options,
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json', ...options?.headers }
   });
-  const body = await response.json().catch(() => ({})) as T & { error?: { message?: string; code?: number } };
+  const body = (await response.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number } };
   // O código da Meta (ex.: 131047 = fora da janela de 24 h) fica no erro para quem precisar decidir o que fazer.
-  if (!response.ok) throw Object.assign(new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`), { code: body.error?.code });
+  if (!response.ok)
+    throw Object.assign(new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`), {
+      code: body.error?.code
+    });
   return body;
 }
 
-export async function completeEmbeddedSignup(input: { businessId: string; code: string; phoneNumberId: string; businessAccountId: string }) {
+export async function completeEmbeddedSignup(input: {
+  businessId: string;
+  code: string;
+  phoneNumberId: string;
+  businessAccountId: string;
+}) {
   const config = getMetaConfig();
   const missing = serverMissing();
   if (missing.length) throw new Error(`A conexão oficial ainda não foi habilitada no servidor.`);
 
   const params = new URLSearchParams({ client_id: config.appId, client_secret: config.appSecret, code: input.code });
   const tokenResponse = await fetch(`https://graph.facebook.com/${config.graphVersion}/oauth/access_token?${params}`);
-  const tokenBody = await tokenResponse.json().catch(() => ({})) as { access_token?: string; error?: { message?: string } };
-  if (!tokenResponse.ok || !tokenBody.access_token) throw new Error(tokenBody.error?.message || 'A Meta não devolveu um token válido.');
+  const tokenBody = (await tokenResponse.json().catch(() => ({}))) as {
+    access_token?: string;
+    error?: { message?: string };
+  };
+  if (!tokenResponse.ok || !tokenBody.access_token)
+    throw new Error(tokenBody.error?.message || 'A Meta não devolveu um token válido.');
 
-  const phone = await graph<{ id: string; display_phone_number?: string; verified_name?: string }>(`${input.phoneNumberId}?fields=id,display_phone_number,verified_name`, tokenBody.access_token);
+  const phone = await graph<{ id: string; display_phone_number?: string; verified_name?: string }>(
+    `${input.phoneNumberId}?fields=id,display_phone_number,verified_name`,
+    tokenBody.access_token
+  );
   if (phone.id !== input.phoneNumberId) throw new Error('O número autorizado não corresponde ao número selecionado.');
   await graph(`${input.businessAccountId}/subscribed_apps`, tokenBody.access_token, { method: 'POST', body: '{}' });
 
@@ -122,17 +160,30 @@ export async function completeEmbeddedSignup(input: { businessId: string; code: 
     createdAt: now,
     updatedAt: now
   };
-  await mutateCollection<WhatsAppConnection, true>('whatsapp-connections', (items) => ({ items: [...items.filter((item) => item.businessId !== input.businessId), connection], result: true }));
+  await mutateCollection<WhatsAppConnection, true>('whatsapp-connections', (items) => ({
+    items: [...items.filter((item) => item.businessId !== input.businessId), connection],
+    result: true
+  }));
   return connection;
 }
 
 export async function sendWhatsAppText(businessId: string, to: string, text: string) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
-  const body = await graph<{ messages?: { id: string }[] }>(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
-    method: 'POST',
-    body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to, type: 'text', text: { preview_url: false, body: text } })
-  });
+  const body = await graph<{ messages?: { id: string }[] }>(
+    `${connection.phoneNumberId}/messages`,
+    decrypt(connection.encryptedAccessToken),
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'text',
+        text: { preview_url: false, body: text }
+      })
+    }
+  );
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error('A Meta não devolveu o identificador da mensagem.');
   return providerId;
@@ -145,20 +196,35 @@ export const OUTSIDE_WINDOW_CODE = 131047;
  * Envia um modelo (template) aprovado. É o único tipo de mensagem que a empresa pode iniciar fora das 24 horas
  * seguintes à última mensagem do cliente. `parameters` preenchem {{1}}, {{2}}… do corpo, em ordem.
  */
-export async function sendWhatsAppTemplate(businessId: string, to: string, template: { name: string; language: string; parameters: string[] }) {
+export async function sendWhatsAppTemplate(
+  businessId: string,
+  to: string,
+  template: { name: string; language: string; parameters: string[] }
+) {
   const connection = await getConnectionForBusiness(businessId);
   if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
-  const body = await graph<{ messages?: { id: string }[] }>(`${connection.phoneNumberId}/messages`, decrypt(connection.encryptedAccessToken), {
-    method: 'POST',
-    body: JSON.stringify({
-      messaging_product: 'whatsapp', recipient_type: 'individual', to, type: 'template',
-      template: {
-        name: template.name,
-        language: { code: template.language },
-        ...(template.parameters.length ? { components: [{ type: 'body', parameters: template.parameters.map((text) => ({ type: 'text', text })) }] } : {}),
-      },
-    })
-  });
+  const body = await graph<{ messages?: { id: string }[] }>(
+    `${connection.phoneNumberId}/messages`,
+    decrypt(connection.encryptedAccessToken),
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'template',
+        template: {
+          name: template.name,
+          language: { code: template.language },
+          ...(template.parameters.length
+            ? {
+                components: [{ type: 'body', parameters: template.parameters.map((text) => ({ type: 'text', text })) }]
+              }
+            : {})
+        }
+      })
+    }
+  );
   const providerId = body.messages?.[0]?.id;
   if (!providerId) throw new Error('A Meta não devolveu o identificador da mensagem.');
   return providerId;

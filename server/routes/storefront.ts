@@ -1,6 +1,25 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { AbandonedCheckout, OrderFulfillment, StorefrontOrderItem, WhatsAppMessage, Business, Coupon, Courier, Customer, DeliveryZone, MenuProduct, Order, OrderSource, PublicStorefront, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings } from '../../src/types';
+import type {
+  AbandonedCheckout,
+  OrderFulfillment,
+  StorefrontOrderItem,
+  WhatsAppMessage,
+  Business,
+  Coupon,
+  Courier,
+  Customer,
+  DeliveryZone,
+  MenuProduct,
+  Order,
+  OrderSource,
+  PublicStorefront,
+  StorefrontCustomerAddress,
+  StorefrontDelivery,
+  StorefrontOrder,
+  StorefrontOrderStatus,
+  StorefrontSettings
+} from '../../src/types';
 import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
@@ -27,7 +46,14 @@ import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
 import { recordActivity, recordMenuChange, recordSettingsChange } from '../services/activity';
-import { cleanPayerDocument, ensurePixCharge, pixChargeForOrder, publicPixCharge, retireOpenPix, toCents } from '../services/payments/charges';
+import {
+  cleanPayerDocument,
+  ensurePixCharge,
+  pixChargeForOrder,
+  publicPixCharge,
+  retireOpenPix,
+  toCents
+} from '../services/payments/charges';
 import { activePixProvider, gatewaySettingsFor } from '../services/payments/settings';
 
 const router = Router();
@@ -41,13 +67,23 @@ const requestWindows = new Map<string, number[]>();
 /** Tamanho máximo da foto (data URL) de um produto: ~700 KB de texto, folgado para uma foto de 640 px. */
 const MAX_PRODUCT_IMAGE_LENGTH = 700_000;
 /** Só aceita data URL de imagem; texto qualquer ou foto truncada não vira produto com imagem quebrada. */
-export const validImage = (value: unknown) => typeof value === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_PRODUCT_IMAGE_LENGTH ? value : undefined;
-const text = (value: unknown, max = 160) => typeof value === 'string' ? value.trim().slice(0, max) : '';
-const amount = (value: unknown, fallback = 0) => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback;
-const slugify = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'delivery';
+export const validImage = (value: unknown) =>
+  typeof value === 'string' &&
+  /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) &&
+  value.length <= MAX_PRODUCT_IMAGE_LENGTH
+    ? value
+    : undefined;
+const text = (value: unknown, max = 160) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+const amount = (value: unknown, fallback = 0) =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback;
+const slugify = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'delivery';
 export const publicSlug = (business: Business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
-
-
 
 export function defaultSettings(business: Business): StorefrontSettings {
   return {
@@ -68,10 +104,16 @@ export function defaultSettings(business: Business): StorefrontSettings {
 }
 
 async function settingsFor(business: Business, persist = false) {
-  const existing = (await readCollection<StorefrontSettings>('storefront-settings')).find((item) => item.businessId === business.id);
+  const existing = (await readCollection<StorefrontSettings>('storefront-settings')).find(
+    (item) => item.businessId === business.id
+  );
   if (existing) return existing;
   const created = defaultSettings(business);
-  if (persist) await mutateCollection<StorefrontSettings, StorefrontSettings>('storefront-settings', (items) => ({ items: [...items, created], result: created }));
+  if (persist)
+    await mutateCollection<StorefrontSettings, StorefrontSettings>('storefront-settings', (items) => ({
+      items: [...items, created],
+      result: created
+    }));
   return created;
 }
 
@@ -79,7 +121,7 @@ async function settingsFor(business: Business, persist = false) {
 export async function liveCatalog(businessId: string) {
   const [products, promotions] = await Promise.all([
     readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId),
-    readCollectionBy<Promotion>('promotions', 'businessId', businessId),
+    readCollectionBy<Promotion>('promotions', 'businessId', businessId)
   ]);
   return applyPromotions(products, promotions);
 }
@@ -88,25 +130,35 @@ export async function resolvePublicStore(slug: string) {
   const businesses = await readCollection<Business>('businesses');
   const allSettings = await readCollection<StorefrontSettings>('storefront-settings');
   const saved = allSettings.find((item) => item.slug === slug);
-  const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
+  const business = saved
+    ? businesses.find((item) => item.id === saved.businessId)
+    : businesses.find((item) => publicSlug(item) === slug);
   if (!business) return null;
   // O plano do dono decide: sem plano ativo a loja não recebe pedidos; sem CRM, não há cashback.
   const features = await businessFeatures(business.id);
   const base = saved ?? defaultSettings(business);
   // Fora do horário de funcionamento a loja também fica fechada (a pausa manual continua valendo).
   const opening = openingStatus(base.openingHours);
-  const settings: StorefrontSettings = { ...base, acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open, cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm') };
+  const settings: StorefrontSettings = {
+    ...base,
+    acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open,
+    cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm')
+  };
   // Pode receber pedido agendado: loja não pausada e plano ativo (mesmo fora do horário).
   const orderable = base.acceptingOrders && features.includes('operations');
   return { business, settings, features, opening, orderable };
 }
 
 function validPoint(value: unknown): value is [number, number] {
-  return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === 'number' && Number.isFinite(part));
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value.every((part) => typeof part === 'number' && Number.isFinite(part))
+  );
 }
 
 function publicDeliveryAddress(value: unknown): StorefrontCustomerAddress | undefined {
-  const input = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const address: StorefrontCustomerAddress = {
     cep: text(input.cep, 9).replace(/\D/g, ''),
     street: text(input.street),
@@ -116,7 +168,9 @@ function publicDeliveryAddress(value: unknown): StorefrontCustomerAddress | unde
     city: text(input.city, 80),
     state: text(input.state, 2).toUpperCase()
   };
-  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : undefined;
+  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2
+    ? address
+    : undefined;
 }
 
 async function addressPoint(address: StorefrontCustomerAddress): Promise<[number, number] | undefined> {
@@ -130,27 +184,40 @@ export function pointInsidePolygon(point: [number, number], polygon: [number, nu
   for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
     const [yi, xi] = polygon[index];
     const [yj, xj] = polygon[previous];
-    if ((yi > latitude) !== (yj > latitude) && longitude < ((xj - xi) * (latitude - yi)) / ((yj - yi) || Number.EPSILON) + xi) inside = !inside;
+    if (yi > latitude !== yj > latitude && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi || Number.EPSILON) + xi)
+      inside = !inside;
   }
   return inside;
 }
 
 function distanceKm(first: [number, number], second: [number, number]) {
-  const radians = (value: number) => value * Math.PI / 180;
+  const radians = (value: number) => (value * Math.PI) / 180;
   const deltaLatitude = radians(second[0] - first[0]);
   const deltaLongitude = radians(second[1] - first[1]);
-  const value = Math.sin(deltaLatitude / 2) ** 2 + Math.cos(radians(first[0])) * Math.cos(radians(second[0])) * Math.sin(deltaLongitude / 2) ** 2;
+  const value =
+    Math.sin(deltaLatitude / 2) ** 2 +
+    Math.cos(radians(first[0])) * Math.cos(radians(second[0])) * Math.sin(deltaLongitude / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
 }
 
 function matchingZone(zones: DeliveryZone[], point?: [number, number]) {
   if (!point) return undefined;
-  return zones.filter((zone) => zone.active).find((zone) => zone.points && zone.points.length >= 3
-    ? pointInsidePolygon(point, zone.points)
-    : zone.radiusKm > 0 && distanceKm(point, zone.center) <= zone.radiusKm);
+  return zones
+    .filter((zone) => zone.active)
+    .find((zone) =>
+      zone.points && zone.points.length >= 3
+        ? pointInsidePolygon(point, zone.points)
+        : zone.radiusKm > 0 && distanceKm(point, zone.center) <= zone.radiusKm
+    );
 }
 
-export function deliveryQuote(settings: StorefrontSettings, delivery: StorefrontDelivery | undefined, fulfillment: 'delivery' | 'pickup', subtotal: number, point?: [number, number]) {
+export function deliveryQuote(
+  settings: StorefrontSettings,
+  delivery: StorefrontDelivery | undefined,
+  fulfillment: 'delivery' | 'pickup',
+  subtotal: number,
+  point?: [number, number]
+) {
   if (fulfillment === 'pickup') {
     if (!settings.pickupEnabled) return { error: 'A retirada não está disponível no momento.' };
     return { fee: 0, minimumOrder: settings.minimumOrder, zoneId: undefined };
@@ -161,7 +228,8 @@ export function deliveryQuote(settings: StorefrontSettings, delivery: Storefront
   const zone = matchingZone(activeZones, point);
   if (!zone) return { error: 'Sinto muito, não entregamos na sua região' };
   const minimumOrder = Math.max(settings.minimumOrder, zone?.minimumOrder ?? 0);
-  if (subtotal < minimumOrder) return { error: `O pedido mínimo para este endereço é R$ ${minimumOrder.toFixed(2).replace('.', ',')}.` };
+  if (subtotal < minimumOrder)
+    return { error: `O pedido mínimo para este endereço é R$ ${minimumOrder.toFixed(2).replace('.', ',')}.` };
   return { fee: zone.fee, minimumOrder, zoneId: zone.id };
 }
 
@@ -174,7 +242,12 @@ export function nextOrderNumber(orders: StorefrontOrder[], businessId: string) {
   return Math.max(2000, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
 }
 
-const ORDER_CHANNELS: Record<OrderSource, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp', ifood: 'iFood' };
+const ORDER_CHANNELS: Record<OrderSource, string> = {
+  site: 'Cardápio digital',
+  pdv: 'PDV',
+  whatsapp: 'WhatsApp',
+  ifood: 'iFood'
+};
 const customerIdFor = (businessId: string, phoneDigits: string) => `site-${businessId}-${phoneDigits}`;
 
 /** Telefone comparável: com ou sem o 55 do Brasil, é o mesmo cliente. */
@@ -196,19 +269,32 @@ export async function refreshCustomer(order: Pick<StorefrontOrder, 'businessId' 
   await mutateCollection<Customer, undefined>('customers', (customers) => {
     // Cadastros antigos podem ter o 55 no id: são reaproveitados (com etiquetas e anotações) em vez de duplicados.
     let index = customers.findIndex((item) => item.id === customerId);
-    if (index < 0) index = customers.findIndex((item) => item.businessId === order.businessId && item.id.startsWith('site-') && digitsOf(item.phone) === phoneDigits);
+    if (index < 0)
+      index = customers.findIndex(
+        (item) =>
+          item.businessId === order.businessId && item.id.startsWith('site-') && digitsOf(item.phone) === phoneDigits
+      );
     if (index < 0 && !counted.length) return null;
     const before = index >= 0 ? customers[index] : undefined;
     const totalSpent = Math.round(counted.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
     const latest = counted[counted.length - 1];
     const customer: Customer = {
-      id: customerId, businessId: order.businessId, name: latest?.customerName ?? order.customerName, phone: latest?.customerPhone ?? order.customerPhone,
-      totalOrders: counted.length, totalSpent, averageTicket: counted.length ? Math.round((totalSpent / counted.length) * 100) / 100 : 0,
-      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? '', createdAt: before?.createdAt ?? counted[0]?.createdAt ?? new Date().toISOString(),
+      id: customerId,
+      businessId: order.businessId,
+      name: latest?.customerName ?? order.customerName,
+      phone: latest?.customerPhone ?? order.customerPhone,
+      totalOrders: counted.length,
+      totalSpent,
+      averageTicket: counted.length ? Math.round((totalSpent / counted.length) * 100) / 100 : 0,
+      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? '',
+      createdAt: before?.createdAt ?? counted[0]?.createdAt ?? new Date().toISOString(),
       // Etiquetas e anotações são do CRM: o recálculo dos números não as apaga.
-      tags: before?.tags, notes: before?.notes
+      tags: before?.tags,
+      notes: before?.notes
     };
-    const next = [...customers]; if (index >= 0) next[index] = customer; else next.push(customer);
+    const next = [...customers];
+    if (index >= 0) next[index] = customer;
+    else next.push(customer);
     return { items: next, result: undefined };
   });
   return customerId;
@@ -224,7 +310,16 @@ export async function recordOrderEffects(order: StorefrontOrder, previous?: Stor
   if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
 
   // Pedido sem valor confirmado não entra nos indicadores de faturamento e ticket.
-  const analytics: Order = { id: order.id, businessId: order.businessId, customerId, total: order.total, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`), channel: ORDER_CHANNELS[order.source ?? 'site'], status: order.status, createdAt: order.createdAt };
+  const analytics: Order = {
+    id: order.id,
+    businessId: order.businessId,
+    customerId,
+    total: order.total,
+    items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`),
+    channel: ORDER_CHANNELS[order.source ?? 'site'],
+    status: order.status,
+    createdAt: order.createdAt
+  };
   await mutateCollection<Order, undefined>('orders', (orders) => {
     const rest = orders.filter((item) => item.id !== order.id);
     return { items: order.totalPending ? rest : [...rest, analytics], result: undefined };
@@ -240,174 +335,293 @@ function limitPublicRequest(key: string) {
   return true;
 }
 
-router.get('/public/:slug', wrap(async (req, res) => {
-  const resolved = await resolvePublicStore(String(req.params.slug));
-  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  const savedProducts = await liveCatalog(resolved.business.id);
-  const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
-  const response: PublicStorefront = {
-    business: {
-      name: resolved.business.name,
-      description: resolved.business.description,
-      city: resolved.business.city,
-      state: resolved.business.state,
-      whatsapp: resolved.business.whatsapp,
-      instagram: resolved.business.instagram
-    },
-    settings: resolved.settings,
-    opening: resolved.opening.text ? resolved.opening : undefined,
-    orderable: resolved.orderable,
-    products: savedProducts.filter((item) => item.available),
-    couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some((coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date()))),
-    // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
-    pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
-  };
-  res.json(response);
-}));
+router.get(
+  '/public/:slug',
+  wrap(async (req, res) => {
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const savedProducts = await liveCatalog(resolved.business.id);
+    const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
+    const response: PublicStorefront = {
+      business: {
+        name: resolved.business.name,
+        description: resolved.business.description,
+        city: resolved.business.city,
+        state: resolved.business.state,
+        whatsapp: resolved.business.whatsapp,
+        instagram: resolved.business.instagram
+      },
+      settings: resolved.settings,
+      opening: resolved.opening.text ? resolved.opening : undefined,
+      orderable: resolved.orderable,
+      products: savedProducts.filter((item) => item.available),
+      couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some(
+        (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date()))
+      ),
+      // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
+      pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
+    };
+    res.json(response);
+  })
+);
 
 async function findCoupon(businessId: string, rawCode: unknown) {
   const code = normalizeCouponCode(text(rawCode, 40));
   if (!code) return null;
-  return (await readCollectionBy<Coupon>('coupons', 'businessId', businessId)).find((coupon) => coupon.code === code) ?? null;
+  return (
+    (await readCollectionBy<Coupon>('coupons', 'businessId', businessId)).find((coupon) => coupon.code === code) ?? null
+  );
 }
 
 /** Confere o cupom digitado no checkout. O desconto final é recalculado ao criar o pedido. */
-router.post('/public/:slug/coupon', wrap(async (req, res) => {
-  if (!limitPublicRequest(`cupom:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
-  const resolved = await resolvePublicStore(String(req.params.slug));
-  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  const coupon = await findCoupon(resolved.business.id, req.body?.code);
-  if (!coupon) return res.status(404).json({ message: 'Cupom não encontrado.' });
-  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
-  const problem = couponProblem(coupon, {
-    subtotal: amount(req.body?.subtotal), fulfillment: req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery', now: new Date(),
-    ...couponUsage(orders, resolved.business.id, coupon.code, text(req.body?.customerPhone, 24)),
-  });
-  if (problem) return res.status(422).json({ message: problem });
-  res.json(publicCoupon(coupon));
-}));
+router.post(
+  '/public/:slug/coupon',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`cupom:${req.ip}:${req.params.slug}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const coupon = await findCoupon(resolved.business.id, req.body?.code);
+    if (!coupon) return res.status(404).json({ message: 'Cupom não encontrado.' });
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
+    const problem = couponProblem(coupon, {
+      subtotal: amount(req.body?.subtotal),
+      fulfillment: req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery',
+      now: new Date(),
+      ...couponUsage(orders, resolved.business.id, coupon.code, text(req.body?.customerPhone, 24))
+    });
+    if (problem) return res.status(422).json({ message: problem });
+    res.json(publicCoupon(coupon));
+  })
+);
 
-router.post('/public/:slug/quote', wrap(async (req, res) => {
-  const resolved = await resolvePublicStore(String(req.params.slug));
-  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  const fulfillment = req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
-  const subtotal = amount(req.body?.subtotal);
-  const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id))[0];
-  const address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
-  if (fulfillment === 'delivery' && !address) return res.status(400).json({ message: 'Preencha o endereço completo para calcular a entrega.' });
-  if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
-  let point: [number, number] | undefined;
-  try {
-    point = address ? await addressPoint(address) : undefined;
-  } catch {
-    return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
-  }
-  const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-  if ('error' in quote) return res.status(422).json({ message: quote.error });
-  // Cupom inválido não impede a cotação da entrega: volta sem desconto e com o motivo.
-  let discount = 0;
-  let couponError: string | undefined;
-  if (req.body?.couponCode) {
-    const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
-    const orders = coupon ? await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id) : [];
-    couponError = !coupon ? 'Cupom não encontrado.' : couponProblem(coupon, { subtotal, fulfillment, now: new Date(), ...couponUsage(orders, resolved.business.id, coupon.code, text(req.body?.customerPhone, 24)) }) ?? undefined;
-    if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
-  }
-  res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
-}));
+router.post(
+  '/public/:slug/quote',
+  wrap(async (req, res) => {
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const fulfillment = req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
+    const subtotal = amount(req.body?.subtotal);
+    const delivery = (
+      await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id)
+    )[0];
+    const address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
+    if (fulfillment === 'delivery' && !address)
+      return res.status(400).json({ message: 'Preencha o endereço completo para calcular a entrega.' });
+    if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
+      return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
+    let point: [number, number] | undefined;
+    try {
+      point = address ? await addressPoint(address) : undefined;
+    } catch {
+      return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
+    }
+    const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+    if ('error' in quote) return res.status(422).json({ message: quote.error });
+    // Cupom inválido não impede a cotação da entrega: volta sem desconto e com o motivo.
+    let discount = 0;
+    let couponError: string | undefined;
+    if (req.body?.couponCode) {
+      const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
+      const orders = coupon
+        ? await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id)
+        : [];
+      couponError = !coupon
+        ? 'Cupom não encontrado.'
+        : (couponProblem(coupon, {
+            subtotal,
+            fulfillment,
+            now: new Date(),
+            ...couponUsage(orders, resolved.business.id, coupon.code, text(req.body?.customerPhone, 24))
+          }) ?? undefined);
+      if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
+    }
+    res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
+  })
+);
 
-router.post('/public/:slug/orders', wrap(async (req, res) => {
-  if (!limitPublicRequest(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
-  const resolved = await resolvePublicStore(String(req.params.slug));
-  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  // Agendado: vale mesmo com a loja fechada pelo horário, desde que não esteja pausada.
-  const schedule = req.body?.scheduledFor ? validateSchedule(resolved.settings, req.body.scheduledFor) : null;
-  if (schedule && 'error' in schedule) return res.status(400).json({ message: schedule.error });
-  const scheduledFor = schedule?.scheduledFor;
-  if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders) return res.status(409).json({ message: resolved.opening.open || !resolved.orderable ? 'A loja não está aceitando pedidos agora.' : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.` });
+router.post(
+  '/public/:slug/orders',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`${req.ip}:${req.params.slug}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    // Agendado: vale mesmo com a loja fechada pelo horário, desde que não esteja pausada.
+    const schedule = req.body?.scheduledFor ? validateSchedule(resolved.settings, req.body.scheduledFor) : null;
+    if (schedule && 'error' in schedule) return res.status(400).json({ message: schedule.error });
+    const scheduledFor = schedule?.scheduledFor;
+    if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders)
+      return res.status(409).json({
+        message:
+          resolved.opening.open || !resolved.orderable
+            ? 'A loja não está aceitando pedidos agora.'
+            : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.`
+      });
 
-  const tableOrdering = resolved.settings.tableOrdering;
-  const tableNumber = req.body?.fulfillment === 'table' ? Math.floor(Number(req.body?.tableNumber)) : undefined;
-  if (tableNumber !== undefined && (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables))) return res.status(400).json({ message: 'Esta mesa não está disponível para pedidos pelo QR Code. Chame o atendente.' });
-  if (tableNumber !== undefined && scheduledFor) return res.status(400).json({ message: 'Pedido na mesa não pode ser agendado.' });
-  const customerName = text(req.body?.customerName, 80);
-  const customerPhone = text(req.body?.customerPhone, 24);
-  const phoneDigits = customerPhone.replace(/\D/g, '');
-  const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
-  if (customerName.length < 2 || (tableNumber === undefined ? !phoneOk : phoneDigits.length > 0 && !phoneOk)) return res.status(400).json({ message: tableNumber === undefined ? 'Informe nome e WhatsApp válidos.' : 'Informe seu nome (e um WhatsApp válido, se quiser informar).' });
-  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown; note?: unknown }[] : [];
-  const catalog = await liveCatalog(resolved.business.id);
-  const items: StorefrontOrderItem[] = [];
-  for (const requestedItem of requested) {
-    const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
-    const quantity = Math.floor(amount(requestedItem.quantity));
-    if (!product || quantity < 1 || quantity > 50) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
-    // O preço sai do cardápio e dos complementos escolhidos, nunca do navegador.
-    const chosen = resolveSelection(product, requestedItem.options);
-    if ('error' in chosen) return res.status(400).json({ message: chosen.error });
-    const note = text(requestedItem.note, 140);
-    items.push({ productId: product.id, name: product.name, quantity, unitPrice: chosen.unitPrice, total: Math.round(chosen.unitPrice * quantity * 100) / 100, ...(chosen.options.length ? { options: chosen.options } : {}), ...(note ? { note } : {}) });
-  }
-  if (!items.length) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
-  const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
-  const fulfillment: OrderFulfillment = tableNumber !== undefined ? 'table' : req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
-  let address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
-  if (fulfillment === 'delivery' && !address) return res.status(400).json({ message: 'Preencha o endereço completo para entrega.' });
-  const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id))[0];
-  if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active)) return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
-  let point: [number, number] | undefined;
-  try {
-    point = address ? await addressPoint(address) : undefined;
-  } catch {
-    return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
-  }
-  if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
-  // Mesa: sem taxa e sem pedido mínimo de entrega.
-  const quote = fulfillment === 'table' ? { fee: 0, minimumOrder: 0, zoneId: undefined } : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-  if ('error' in quote) return res.status(422).json({ message: quote.error });
-  const payment = req.body?.payment === 'cash' || req.body?.payment === 'card' ? req.body.payment : 'pix';
-  // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca do navegador.
-  const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(resolved.business.id)) : null;
-  const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(req.body?.payerDocument) : '';
-  if (pixProvider === 'asaas' && !payerDocument) return res.status(400).json({ message: 'Informe um CPF válido para pagar com Pix.' });
-  const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
-  if (req.body?.couponCode && !coupon) return res.status(422).json({ message: 'Cupom não encontrado. Remova o cupom para continuar.' });
-  const now = new Date();
-  const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder } | { error: string }>('storefront-orders', (orders) => {
-    // Limite de usos conferido dentro da transação: dois pedidos ao mesmo tempo não passam do limite.
-    const problem = coupon ? couponProblem(coupon, { subtotal, fulfillment, now, ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone) }) : null;
-    if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
-    const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
-    // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
-    const cashbackUsed = req.body?.useCashback === true && cashbackConfig(resolved.settings).enabled
-      ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now).balance, { subtotal, discount, discountKind: coupon?.kind })
-      : 0;
-    const orderNumber = nextOrderNumber(orders, resolved.business.id);
-    // Agendado espera em "Novos": vai para o preparo perto do horário.
-    const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
-    const order: StorefrontOrder = {
-      id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: resolved.business.id, orderNumber, source: 'site',
-      customerName, customerPhone, fulfillment, tableNumber, address, zoneId: quote.zoneId, items, subtotal, deliveryFee: quote.fee, total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
-      couponCode: coupon?.code, discount: discount || undefined, discountKind: coupon?.kind, cashbackUsed: cashbackUsed || undefined,
-      checkoutId: text(req.body?.checkoutId, 64) || undefined,
-      scheduledFor, payment, pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined, changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined, note: text(req.body?.note, 500) || undefined,
-      status, acceptedAt: status === 'preparing' ? now.toISOString() : undefined, createdAt: now.toISOString(), updatedAt: now.toISOString()
-    };
-    return { items: [...orders, order], result: { order } };
-  });
-  if (!outcome) return res.status(500).json({ message: 'Não foi possível criar o pedido.' });
-  if ('error' in outcome) return res.status(422).json({ message: outcome.error });
-  const created = outcome.order;
+    const tableOrdering = resolved.settings.tableOrdering;
+    const tableNumber = req.body?.fulfillment === 'table' ? Math.floor(Number(req.body?.tableNumber)) : undefined;
+    if (
+      tableNumber !== undefined &&
+      (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables))
+    )
+      return res
+        .status(400)
+        .json({ message: 'Esta mesa não está disponível para pedidos pelo QR Code. Chame o atendente.' });
+    if (tableNumber !== undefined && scheduledFor)
+      return res.status(400).json({ message: 'Pedido na mesa não pode ser agendado.' });
+    const customerName = text(req.body?.customerName, 80);
+    const customerPhone = text(req.body?.customerPhone, 24);
+    const phoneDigits = customerPhone.replace(/\D/g, '');
+    const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+    if (customerName.length < 2 || (tableNumber === undefined ? !phoneOk : phoneDigits.length > 0 && !phoneOk))
+      return res.status(400).json({
+        message:
+          tableNumber === undefined
+            ? 'Informe nome e WhatsApp válidos.'
+            : 'Informe seu nome (e um WhatsApp válido, se quiser informar).'
+      });
+    const requested = Array.isArray(req.body?.items)
+      ? (req.body.items.slice(0, 60) as {
+          productId?: unknown;
+          quantity?: unknown;
+          options?: unknown;
+          note?: unknown;
+        }[])
+      : [];
+    const catalog = await liveCatalog(resolved.business.id);
+    const items: StorefrontOrderItem[] = [];
+    for (const requestedItem of requested) {
+      const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
+      const quantity = Math.floor(amount(requestedItem.quantity));
+      if (!product || quantity < 1 || quantity > 50)
+        return res.status(400).json({ message: 'Revise os itens do carrinho.' });
+      // O preço sai do cardápio e dos complementos escolhidos, nunca do navegador.
+      const chosen = resolveSelection(product, requestedItem.options);
+      if ('error' in chosen) return res.status(400).json({ message: chosen.error });
+      const note = text(requestedItem.note, 140);
+      items.push({
+        productId: product.id,
+        name: product.name,
+        quantity,
+        unitPrice: chosen.unitPrice,
+        total: Math.round(chosen.unitPrice * quantity * 100) / 100,
+        ...(chosen.options.length ? { options: chosen.options } : {}),
+        ...(note ? { note } : {})
+      });
+    }
+    if (!items.length) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
+    const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+    const fulfillment: OrderFulfillment =
+      tableNumber !== undefined ? 'table' : req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
+    let address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
+    if (fulfillment === 'delivery' && !address)
+      return res.status(400).json({ message: 'Preencha o endereço completo para entrega.' });
+    const delivery = (
+      await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id)
+    )[0];
+    if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
+      return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
+    let point: [number, number] | undefined;
+    try {
+      point = address ? await addressPoint(address) : undefined;
+    } catch {
+      return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
+    }
+    if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
+    // Mesa: sem taxa e sem pedido mínimo de entrega.
+    const quote =
+      fulfillment === 'table'
+        ? { fee: 0, minimumOrder: 0, zoneId: undefined }
+        : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+    if ('error' in quote) return res.status(422).json({ message: quote.error });
+    const payment = req.body?.payment === 'cash' || req.body?.payment === 'card' ? req.body.payment : 'pix';
+    // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca do navegador.
+    const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(resolved.business.id)) : null;
+    const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(req.body?.payerDocument) : '';
+    if (pixProvider === 'asaas' && !payerDocument)
+      return res.status(400).json({ message: 'Informe um CPF válido para pagar com Pix.' });
+    const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
+    if (req.body?.couponCode && !coupon)
+      return res.status(422).json({ message: 'Cupom não encontrado. Remova o cupom para continuar.' });
+    const now = new Date();
+    const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder } | { error: string }>(
+      'storefront-orders',
+      (orders) => {
+        // Limite de usos conferido dentro da transação: dois pedidos ao mesmo tempo não passam do limite.
+        const problem = coupon
+          ? couponProblem(coupon, {
+              subtotal,
+              fulfillment,
+              now,
+              ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone)
+            })
+          : null;
+        if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
+        const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
+        // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
+        const cashbackUsed =
+          req.body?.useCashback === true && cashbackConfig(resolved.settings).enabled
+            ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now).balance, {
+                subtotal,
+                discount,
+                discountKind: coupon?.kind
+              })
+            : 0;
+        const orderNumber = nextOrderNumber(orders, resolved.business.id);
+        // Agendado espera em "Novos": vai para o preparo perto do horário.
+        const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
+        const order: StorefrontOrder = {
+          id: randomUUID(),
+          publicToken: randomUUID().replace(/-/g, ''),
+          businessId: resolved.business.id,
+          orderNumber,
+          source: 'site',
+          customerName,
+          customerPhone,
+          fulfillment,
+          tableNumber,
+          address,
+          zoneId: quote.zoneId,
+          items,
+          subtotal,
+          deliveryFee: quote.fee,
+          total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
+          couponCode: coupon?.code,
+          discount: discount || undefined,
+          discountKind: coupon?.kind,
+          cashbackUsed: cashbackUsed || undefined,
+          checkoutId: text(req.body?.checkoutId, 64) || undefined,
+          scheduledFor,
+          payment,
+          pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined,
+          changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined,
+          note: text(req.body?.note, 500) || undefined,
+          status,
+          acceptedAt: status === 'preparing' ? now.toISOString() : undefined,
+          createdAt: now.toISOString(),
+          updatedAt: now.toISOString()
+        };
+        return { items: [...orders, order], result: { order } };
+      }
+    );
+    if (!outcome) return res.status(500).json({ message: 'Não foi possível criar o pedido.' });
+    if ('error' in outcome) return res.status(422).json({ message: outcome.error });
+    const created = outcome.order;
 
-  if (created.checkoutId) await markCheckoutConverted(created);
-  await recordOrderEffects(created);
-  await applyOrderEffects(resolved.business, created);
-  // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
-  // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
-  if (pixProvider) await ensurePixCharge(created, { document: payerDocument, storeName: resolved.business.name }).catch(() => undefined);
-  publishLiveEvent(created.businessId, 'orders');
-  res.status(201).json(created);
-}));
+    if (created.checkoutId) await markCheckoutConverted(created);
+    await recordOrderEffects(created);
+    await applyOrderEffects(resolved.business, created);
+    // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
+    // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
+    if (pixProvider)
+      await ensurePixCharge(created, { document: payerDocument, storeName: resolved.business.name }).catch(
+        () => undefined
+      );
+    publishLiveEvent(created.businessId, 'orders');
+    res.status(201).json(created);
+  })
+);
 
 /** Pedidos do mesmo cliente (telefone com ou sem 55) nesta loja. */
 function customerOrders(orders: StorefrontOrder[], businessId: string, phone: string) {
@@ -419,268 +633,518 @@ function customerOrders(orders: StorefrontOrder[], businessId: string, phone: st
 /** O checkout que virou pedido sai da lista do recuperador de vendas. */
 async function markCheckoutConverted(order: StorefrontOrder) {
   await mutateCollection<AbandonedCheckout, undefined>('abandoned-checkouts', (items) => {
-    const index = items.findIndex((item) => item.businessId === order.businessId && item.checkoutId === order.checkoutId);
+    const index = items.findIndex(
+      (item) => item.businessId === order.businessId && item.checkoutId === order.checkoutId
+    );
     if (index < 0) return null;
-    const next = [...items]; next[index] = { ...items[index], status: 'converted', convertedOrderNumber: order.orderNumber, updatedAt: new Date().toISOString() };
+    const next = [...items];
+    next[index] = {
+      ...items[index],
+      status: 'converted',
+      convertedOrderNumber: order.orderNumber,
+      updatedAt: new Date().toISOString()
+    };
     return { items: next, result: undefined };
   });
 }
 
 /** Saldo de cashback do cliente no checkout. Só informa o valor; o uso é conferido ao criar o pedido. */
-router.post('/public/:slug/cashback', wrap(async (req, res) => {
-  if (!limitPublicRequest(`cashback:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
-  const resolved = await resolvePublicStore(String(req.params.slug));
-  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  const config = cashbackConfig(resolved.settings);
-  if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
-  const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
-  res.json({ enabled: true, ...cashbackBalance(customerOrders(orders, resolved.business.id, text(req.body?.customerPhone, 24))) });
-}));
+router.post(
+  '/public/:slug/cashback',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`cashback:${req.ip}:${req.params.slug}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const config = cashbackConfig(resolved.settings);
+    if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
+    res.json({
+      enabled: true,
+      ...cashbackBalance(customerOrders(orders, resolved.business.id, text(req.body?.customerPhone, 24)))
+    });
+  })
+);
 
 /**
  * Checkout em andamento no cardápio digital (recuperador de vendas). O navegador
  * envia nome, WhatsApp e itens enquanto o cliente preenche; se ele não finalizar,
  * a loja vê o pedido abandonado e pode chamá-lo.
  */
-router.post('/public/:slug/checkouts', wrap(async (req, res) => {
-  if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitas tentativas.' });
-  const resolved = await resolvePublicStore(String(req.params.slug));
-  if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-  const checkoutId = text(req.body?.checkoutId, 64);
-  const customerName = text(req.body?.customerName, 80);
-  const customerPhone = text(req.body?.customerPhone, 24);
-  if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10) return res.status(400).json({ message: 'Checkout incompleto.' });
-  // O recuperador de vendas é do plano CRM: sem ele, nada é guardado.
-  if (!resolved.features.includes('crm')) return res.status(204).end();
-  const catalog = await liveCatalog(resolved.business.id);
-  const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown }[] : [];
-  const items = requested.flatMap((requestedItem) => {
-    const product = catalog.find((item) => item.id === requestedItem.productId);
-    const quantity = Math.floor(amount(requestedItem.quantity));
-    if (!product || quantity < 1 || quantity > 50) return [];
-    const chosen = resolveSelection(product, requestedItem.options);
-    return [{ productId: product.id, name: product.name, quantity, unitPrice: 'error' in chosen ? product.price : chosen.unitPrice }];
-  });
-  if (!items.length) return res.status(400).json({ message: 'Carrinho vazio.' });
-  const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
-  const now = new Date().toISOString();
-  await mutateCollection<AbandonedCheckout, undefined>('abandoned-checkouts', (all) => {
-    const index = all.findIndex((item) => item.businessId === resolved.business.id && item.checkoutId === checkoutId);
-    if (index >= 0 && all[index].status === 'converted') return null;
-    // Mantém só os últimos 30 dias de checkouts.
-    const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 86_400_000);
-    const before = index >= 0 ? all[index] : undefined;
-    const checkout: AbandonedCheckout = {
-      id: before?.id ?? randomUUID(), businessId: resolved.business.id, checkoutId, customerName, customerPhone, items, subtotal,
-      fulfillment: req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery', status: before?.status ?? 'open', contactedAt: before?.contactedAt,
-      createdAt: before?.createdAt ?? now, updatedAt: now,
-    };
-    return { items: [...recent.filter((item) => item.id !== checkout.id), checkout], result: undefined };
-  });
-  res.status(204).end();
-}));
+router.post(
+  '/public/:slug/checkouts',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`))
+      return res.status(429).json({ message: 'Muitas tentativas.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const checkoutId = text(req.body?.checkoutId, 64);
+    const customerName = text(req.body?.customerName, 80);
+    const customerPhone = text(req.body?.customerPhone, 24);
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10)
+      return res.status(400).json({ message: 'Checkout incompleto.' });
+    // O recuperador de vendas é do plano CRM: sem ele, nada é guardado.
+    if (!resolved.features.includes('crm')) return res.status(204).end();
+    const catalog = await liveCatalog(resolved.business.id);
+    const requested = Array.isArray(req.body?.items)
+      ? (req.body.items.slice(0, 60) as { productId?: unknown; quantity?: unknown; options?: unknown }[])
+      : [];
+    const items = requested.flatMap((requestedItem) => {
+      const product = catalog.find((item) => item.id === requestedItem.productId);
+      const quantity = Math.floor(amount(requestedItem.quantity));
+      if (!product || quantity < 1 || quantity > 50) return [];
+      const chosen = resolveSelection(product, requestedItem.options);
+      return [
+        {
+          productId: product.id,
+          name: product.name,
+          quantity,
+          unitPrice: 'error' in chosen ? product.price : chosen.unitPrice
+        }
+      ];
+    });
+    if (!items.length) return res.status(400).json({ message: 'Carrinho vazio.' });
+    const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
+    const now = new Date().toISOString();
+    await mutateCollection<AbandonedCheckout, undefined>('abandoned-checkouts', (all) => {
+      const index = all.findIndex((item) => item.businessId === resolved.business.id && item.checkoutId === checkoutId);
+      if (index >= 0 && all[index].status === 'converted') return null;
+      // Mantém só os últimos 30 dias de checkouts.
+      const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 86_400_000);
+      const before = index >= 0 ? all[index] : undefined;
+      const checkout: AbandonedCheckout = {
+        id: before?.id ?? randomUUID(),
+        businessId: resolved.business.id,
+        checkoutId,
+        customerName,
+        customerPhone,
+        items,
+        subtotal,
+        fulfillment: req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery',
+        status: before?.status ?? 'open',
+        contactedAt: before?.contactedAt,
+        createdAt: before?.createdAt ?? now,
+        updatedAt: now
+      };
+      return { items: [...recent.filter((item) => item.id !== checkout.id), checkout], result: undefined };
+    });
+    res.status(204).end();
+  })
+);
 
-const findByToken = async (token: string) => (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === token);
+const findByToken = async (token: string) =>
+  (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === token);
 
-router.get('/public/orders/:token', wrap(async (req, res) => {
-  let order = await findByToken(String(req.params.token));
-  if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  const [settings] = await readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', order.businessId);
-  // O endereço do cardápio da loja: o "Pedir de novo" leva o cliente de volta para ele.
-  let storeSlug = settings?.slug;
-  if (!storeSlug) { const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId); if (business) storeSlug = publicSlug(business); }
-  // Pix automático: reconsulta o provedor (no máximo a cada 20 s) como reserva caso o webhook não chegue.
-  const charge = order.payment === 'pix' ? await pixChargeForOrder(order).catch(() => undefined) : undefined;
-  if (charge?.status === 'paid' && !order.paidAt) order = await findByToken(String(req.params.token)) ?? order;
-  const pixCharge = charge && !order.paidAt && order.status !== 'cancelled' ? publicPixCharge(charge) : undefined;
-  // Pedido editado depois do Pix: o valor antigo não vale, o cliente gera outro.
-  if (pixCharge && pixCharge.status === 'pending' && toCents(pixCharge.amount) !== toCents(order.total)) Object.assign(pixCharge, { status: 'expired', code: undefined });
-  const pixAutomatic = order.payment === 'pix' && !order.paidAt && order.status !== 'cancelled' && !order.totalPending && order.total > 0
-    ? activePixProvider(await gatewaySettingsFor(order.businessId)) : null;
-  // Pix estático da loja: quando não há gateway, ou como reserva se o gateway falhou.
-  const staticPix = !pixCharge || pixCharge.status === 'failed' ? pixFor(order, settings) : undefined;
-  res.json({ ...order, pix: staticPix, pixCharge, storeSlug, pixAutomatic: pixAutomatic ? { provider: pixAutomatic, requiresDocument: pixAutomatic === 'asaas' } : undefined });
-}));
+router.get(
+  '/public/orders/:token',
+  wrap(async (req, res) => {
+    let order = await findByToken(String(req.params.token));
+    if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    const [settings] = await readCollectionBy<StorefrontSettings>(
+      'storefront-settings',
+      'businessId',
+      order.businessId
+    );
+    // O endereço do cardápio da loja: o "Pedir de novo" leva o cliente de volta para ele.
+    let storeSlug = settings?.slug;
+    if (!storeSlug) {
+      const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId);
+      if (business) storeSlug = publicSlug(business);
+    }
+    // Pix automático: reconsulta o provedor (no máximo a cada 20 s) como reserva caso o webhook não chegue.
+    const charge = order.payment === 'pix' ? await pixChargeForOrder(order).catch(() => undefined) : undefined;
+    if (charge?.status === 'paid' && !order.paidAt) order = (await findByToken(String(req.params.token))) ?? order;
+    const pixCharge = charge && !order.paidAt && order.status !== 'cancelled' ? publicPixCharge(charge) : undefined;
+    // Pedido editado depois do Pix: o valor antigo não vale, o cliente gera outro.
+    if (pixCharge && pixCharge.status === 'pending' && toCents(pixCharge.amount) !== toCents(order.total))
+      Object.assign(pixCharge, { status: 'expired', code: undefined });
+    const pixAutomatic =
+      order.payment === 'pix' && !order.paidAt && order.status !== 'cancelled' && !order.totalPending && order.total > 0
+        ? activePixProvider(await gatewaySettingsFor(order.businessId))
+        : null;
+    // Pix estático da loja: quando não há gateway, ou como reserva se o gateway falhou.
+    const staticPix = !pixCharge || pixCharge.status === 'failed' ? pixFor(order, settings) : undefined;
+    res.json({
+      ...order,
+      pix: staticPix,
+      pixCharge,
+      storeSlug,
+      pixAutomatic: pixAutomatic ? { provider: pixAutomatic, requiresDocument: pixAutomatic === 'asaas' } : undefined
+    });
+  })
+);
 
 /** Gera o Pix automático de novo (o anterior expirou ou o provedor falhou). Um Pix válido nunca é trocado. */
-router.post('/public/orders/:token/pix-charge', wrap(async (req, res) => {
-  if (!limitPublicRequest(`pixcharge:${req.ip}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
-  const order = await findByToken(String(req.params.token));
-  if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  const business = (await readCollection<Business>('businesses')).find((item) => item.id === order.businessId);
-  const outcome = await ensurePixCharge(order, { renew: true, document: req.body?.payerDocument, storeName: business?.name });
-  if ('error' in outcome) return res.status(outcome.code === 'provider_failed' ? 502 : outcome.code === 'document_required' ? 400 : 409).json({ message: outcome.code === 'provider_failed' ? 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.' : outcome.error, code: outcome.code });
-  res.json(publicPixCharge(outcome.charge));
-}));
+router.post(
+  '/public/orders/:token/pix-charge',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`pixcharge:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
+    const order = await findByToken(String(req.params.token));
+    if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    const business = (await readCollection<Business>('businesses')).find((item) => item.id === order.businessId);
+    const outcome = await ensurePixCharge(order, {
+      renew: true,
+      document: req.body?.payerDocument,
+      storeName: business?.name
+    });
+    if ('error' in outcome)
+      return res
+        .status(outcome.code === 'provider_failed' ? 502 : outcome.code === 'document_required' ? 400 : 409)
+        .json({
+          message:
+            outcome.code === 'provider_failed'
+              ? 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.'
+              : outcome.error,
+          code: outcome.code
+        });
+    res.json(publicPixCharge(outcome.charge));
+  })
+);
 
 /** Pix do pedido (valor e número), só para pedido em Pix ainda não pago nem cancelado. */
 function pixFor(order: StorefrontOrder, settings: StorefrontSettings | undefined) {
   const pix = settings?.pix;
-  if (!pix?.enabled || !pix.key || order.payment !== 'pix' || order.paidAt || order.status === 'cancelled' || order.totalPending || order.total <= 0) return undefined;
-  return { code: pixPayload({ key: pix.key, name: pix.receiverName, city: pix.city, amount: order.total, txid: `PEDIDO${order.orderNumber}` }), receiver: pix.receiverName, key: pix.key, amount: order.total };
+  if (
+    !pix?.enabled ||
+    !pix.key ||
+    order.payment !== 'pix' ||
+    order.paidAt ||
+    order.status === 'cancelled' ||
+    order.totalPending ||
+    order.total <= 0
+  )
+    return undefined;
+  return {
+    code: pixPayload({
+      key: pix.key,
+      name: pix.receiverName,
+      city: pix.city,
+      amount: order.total,
+      txid: `PEDIDO${order.orderNumber}`
+    }),
+    receiver: pix.receiverName,
+    key: pix.key,
+    amount: order.total
+  };
 }
 
 /** O cliente avisa que pagou o Pix: a loja confere no banco e confirma. */
-router.post('/public/orders/:token/pix-paid', wrap(async (req, res) => {
-  if (!limitPublicRequest(`pix:${req.ip}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
-  const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.publicToken === req.params.token);
-    if (index < 0 || orders[index].payment !== 'pix' || orders[index].paidAt) return null;
-    const next = [...orders]; next[index] = { ...orders[index], pixClaimedAt: orders[index].pixClaimedAt ?? new Date().toISOString() };
-    return { items: next, result: next[index] };
-  });
-  if (!updated) return res.status(404).json({ message: 'Pedido não encontrado ou já pago.' });
-  publishLiveEvent(updated.businessId, 'orders');
-  res.json({ ok: true });
-}));
+router.post(
+  '/public/orders/:token/pix-paid',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`pix:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
+    const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
+      const index = orders.findIndex((item) => item.publicToken === req.params.token);
+      if (index < 0 || orders[index].payment !== 'pix' || orders[index].paidAt) return null;
+      const next = [...orders];
+      next[index] = { ...orders[index], pixClaimedAt: orders[index].pixClaimedAt ?? new Date().toISOString() };
+      return { items: next, result: next[index] };
+    });
+    if (!updated) return res.status(404).json({ message: 'Pedido não encontrado ou já pago.' });
+    publishLiveEvent(updated.businessId, 'orders');
+    res.json({ ok: true });
+  })
+);
 
 /** Avaliação do cliente, uma por pedido, depois que o pedido saiu ou foi concluído. */
-router.post('/public/orders/:token/review', wrap(async (req, res) => {
-  if (!limitPublicRequest(`avaliacao:${req.ip}`)) return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
-  const parsed = parseReview(req.body);
-  if ('error' in parsed) return res.status(400).json({ message: parsed.error });
-  const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder } | { status: number; message: string }>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.publicToken === req.params.token);
-    if (index < 0) return { items: orders, result: { status: 404, message: 'Pedido não encontrado.' } };
-    const order = orders[index];
-    if (order.review) return { items: orders, result: { status: 409, message: 'Este pedido já foi avaliado. Obrigado!' } };
-    if (order.status !== 'delivery' && order.status !== 'finished') return { items: orders, result: { status: 409, message: 'Você poderá avaliar assim que o pedido sair para entrega ou for concluído.' } };
-    const reviewed = { ...order, review: { ...parsed, createdAt: new Date().toISOString() } };
-    const next = [...orders]; next[index] = reviewed;
-    return { items: next, result: { order: reviewed } };
-  });
-  if (!outcome) return res.status(500).json({ message: 'Não foi possível salvar a avaliação.' });
-  if ('status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
-  publishLiveEvent(outcome.order.businessId, 'orders');
-  res.status(201).json(outcome.order);
-}));
+router.post(
+  '/public/orders/:token/review',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`avaliacao:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const parsed = parseReview(req.body);
+    if ('error' in parsed) return res.status(400).json({ message: parsed.error });
+    const outcome = await mutateCollection<
+      StorefrontOrder,
+      { order: StorefrontOrder } | { status: number; message: string }
+    >('storefront-orders', (orders) => {
+      const index = orders.findIndex((item) => item.publicToken === req.params.token);
+      if (index < 0) return { items: orders, result: { status: 404, message: 'Pedido não encontrado.' } };
+      const order = orders[index];
+      if (order.review)
+        return { items: orders, result: { status: 409, message: 'Este pedido já foi avaliado. Obrigado!' } };
+      if (order.status !== 'delivery' && order.status !== 'finished')
+        return {
+          items: orders,
+          result: { status: 409, message: 'Você poderá avaliar assim que o pedido sair para entrega ou for concluído.' }
+        };
+      const reviewed = { ...order, review: { ...parsed, createdAt: new Date().toISOString() } };
+      const next = [...orders];
+      next[index] = reviewed;
+      return { items: next, result: { order: reviewed } };
+    });
+    if (!outcome) return res.status(500).json({ message: 'Não foi possível salvar a avaliação.' });
+    if ('status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
+    publishLiveEvent(outcome.order.businessId, 'orders');
+    res.status(201).json(outcome.order);
+  })
+);
 
 router.use(requireAuth);
 
-router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const settings = await settingsFor(business, true);
-  const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
-  const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id))[0] ?? null;
-  res.json({ settings, products, delivery });
-}));
+router.get(
+  '/',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const settings = await settingsFor(business, true);
+    const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
+    const delivery =
+      (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id))[0] ?? null;
+    res.json({ settings, products, delivery });
+  })
+);
 
-router.put('/catalog', requirePermission('menu'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  if (!Array.isArray(req.body?.products) || req.body.products.length > 250) return res.status(400).json({ message: 'Catálogo inválido.' });
-  const products: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => ({
-    id: text(item.id, 100) || randomUUID(), businessId: business.id, name: text(item.name, 100), description: text(item.description, 500), category: text(item.category, 80),
-    price: amount(item.price), available: item.available !== false, image: validImage(item.image),
-    optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID)
-  }));
-  // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
-  if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item)))) return res.status(400).json({ message: 'Preencha nome, categoria e preço de todos os produtos.' });
-  // Cortar o texto da imagem a corromperia; o painel já reduz as fotos antes de enviar.
-  if (req.body.products.some((item: Record<string, unknown>) => typeof item.image === 'string' && item.image.length > MAX_PRODUCT_IMAGE_LENGTH)) return res.status(413).json({ message: 'Uma das fotos é grande demais. Envie a foto de novo pelo gestor de cardápio para ela ser reduzida.' });
-  const previousProducts = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
-  await mutateCollection<MenuProduct, undefined>('menu-products', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), ...products], result: undefined }));
-  await recordMenuChange(req, previousProducts, products);
-  res.json(products);
-}));
+router.put(
+  '/catalog',
+  requirePermission('menu'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
+      return res.status(400).json({ message: 'Catálogo inválido.' });
+    const products: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => ({
+      id: text(item.id, 100) || randomUUID(),
+      businessId: business.id,
+      name: text(item.name, 100),
+      description: text(item.description, 500),
+      category: text(item.category, 80),
+      price: amount(item.price),
+      available: item.available !== false,
+      image: validImage(item.image),
+      optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID)
+    }));
+    // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
+    if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item))))
+      return res.status(400).json({ message: 'Preencha nome, categoria e preço de todos os produtos.' });
+    // Cortar o texto da imagem a corromperia; o painel já reduz as fotos antes de enviar.
+    if (
+      req.body.products.some(
+        (item: Record<string, unknown>) =>
+          typeof item.image === 'string' && item.image.length > MAX_PRODUCT_IMAGE_LENGTH
+      )
+    )
+      return res.status(413).json({
+        message: 'Uma das fotos é grande demais. Envie a foto de novo pelo gestor de cardápio para ela ser reduzida.'
+      });
+    const previousProducts = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
+    await mutateCollection<MenuProduct, undefined>('menu-products', (items) => ({
+      items: [...items.filter((item) => item.businessId !== business.id), ...products],
+      result: undefined
+    }));
+    await recordMenuChange(req, previousProducts, products);
+    res.json(products);
+  })
+);
 
-router.put('/delivery', requirePermission('settings'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) as Record<string, unknown>[] : [];
-  const zones: DeliveryZone[] = rawZones.map((zone, index) => ({
-    id: text(zone.id, 100) || randomUUID(), name: text(zone.name, 80) || `Área ${index + 1}`, center: validPoint(zone.center) ? zone.center : [0, 0], radiusKm: amount(zone.radiusKm), fee: amount(zone.fee), minimumOrder: amount(zone.minimumOrder), active: zone.active !== false, color: text(zone.color, 20) || '#3273ff',
-    points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : undefined
-  }));
-  const address = req.body?.address && validPoint(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
-  const delivery: StorefrontDelivery = { id: business.id, businessId: business.id, address, zones, updatedAt: new Date().toISOString() };
-  await mutateCollection<StorefrontDelivery, undefined>('storefront-delivery', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), delivery], result: undefined }));
-  await recordActivity(req, 'settings.delivery', `${zones.filter((zone) => zone.active).length} de ${zones.length} áreas de entrega ativas`);
-  res.json(delivery);
-}));
+router.put(
+  '/delivery',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const rawZones = Array.isArray(req.body?.zones) ? (req.body.zones.slice(0, 50) as Record<string, unknown>[]) : [];
+    const zones: DeliveryZone[] = rawZones.map((zone, index) => ({
+      id: text(zone.id, 100) || randomUUID(),
+      name: text(zone.name, 80) || `Área ${index + 1}`,
+      center: validPoint(zone.center) ? zone.center : [0, 0],
+      radiusKm: amount(zone.radiusKm),
+      fee: amount(zone.fee),
+      minimumOrder: amount(zone.minimumOrder),
+      active: zone.active !== false,
+      color: text(zone.color, 20) || '#3273ff',
+      points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : undefined
+    }));
+    const address =
+      req.body?.address && validPoint(req.body.address.center)
+        ? { ...req.body.address, center: req.body.address.center }
+        : null;
+    const delivery: StorefrontDelivery = {
+      id: business.id,
+      businessId: business.id,
+      address,
+      zones,
+      updatedAt: new Date().toISOString()
+    };
+    await mutateCollection<StorefrontDelivery, undefined>('storefront-delivery', (items) => ({
+      items: [...items.filter((item) => item.businessId !== business.id), delivery],
+      result: undefined
+    }));
+    await recordActivity(
+      req,
+      'settings.delivery',
+      `${zones.filter((zone) => zone.active).length} de ${zones.length} áreas de entrega ativas`
+    );
+    res.json(delivery);
+  })
+);
 
 /** Campos do cashback enviados pelo painel; os que não vieram continuam como estavam. */
-function cashbackSettings(body: Record<string, unknown> | undefined, previous: StorefrontSettings): Pick<StorefrontSettings, 'cashbackEnabled' | 'cashbackPercent' | 'cashbackMinimumOrder' | 'cashbackValidityDays'> {
+function cashbackSettings(
+  body: Record<string, unknown> | undefined,
+  previous: StorefrontSettings
+): Pick<StorefrontSettings, 'cashbackEnabled' | 'cashbackPercent' | 'cashbackMinimumOrder' | 'cashbackValidityDays'> {
   const input = body ?? {};
-  const percent = typeof input.cashbackPercent === 'number' && Number.isFinite(input.cashbackPercent) ? Math.min(50, Math.max(0.5, Math.round(input.cashbackPercent * 10) / 10)) : previous.cashbackPercent;
-  const days = typeof input.cashbackValidityDays === 'number' && Number.isFinite(input.cashbackValidityDays) ? Math.min(365, Math.max(7, Math.round(input.cashbackValidityDays))) : previous.cashbackValidityDays;
+  const percent =
+    typeof input.cashbackPercent === 'number' && Number.isFinite(input.cashbackPercent)
+      ? Math.min(50, Math.max(0.5, Math.round(input.cashbackPercent * 10) / 10))
+      : previous.cashbackPercent;
+  const days =
+    typeof input.cashbackValidityDays === 'number' && Number.isFinite(input.cashbackValidityDays)
+      ? Math.min(365, Math.max(7, Math.round(input.cashbackValidityDays)))
+      : previous.cashbackValidityDays;
   return {
     cashbackEnabled: typeof input.cashbackEnabled === 'boolean' ? input.cashbackEnabled : previous.cashbackEnabled,
     cashbackPercent: percent,
-    cashbackMinimumOrder: input.cashbackMinimumOrder === undefined ? previous.cashbackMinimumOrder : amount(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
-    cashbackValidityDays: days,
+    cashbackMinimumOrder:
+      input.cashbackMinimumOrder === undefined
+        ? previous.cashbackMinimumOrder
+        : amount(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
+    cashbackValidityDays: days
   };
 }
 
 /** Pix da loja: chave válida, nome (até 25) e cidade (até 15) como aparecem no app do banco. */
-function parsePixSettings(value: unknown, previous: StorefrontSettings['pix']): { value: StorefrontSettings['pix'] } | { error: string } {
+function parsePixSettings(
+  value: unknown,
+  previous: StorefrontSettings['pix']
+): { value: StorefrontSettings['pix'] } | { error: string } {
   if (value === undefined) return { value: previous };
-  const input = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const enabled = input.enabled === true;
   const key = normalizePixKey(text(input.key, 120));
   const receiverName = text(input.receiverName, 25);
   const city = text(input.city, 15);
   if (enabled && !key) return { error: 'Informe uma chave Pix válida: CPF, CNPJ, e-mail, celular ou chave aleatória.' };
-  if (enabled && (receiverName.length < 2 || city.length < 2)) return { error: 'Informe o nome de quem recebe e a cidade, como aparecem no app do banco.' };
+  if (enabled && (receiverName.length < 2 || city.length < 2))
+    return { error: 'Informe o nome de quem recebe e a cidade, como aparecem no app do banco.' };
   return { value: { enabled, key: key?.key ?? '', keyType: key?.type ?? 'random', receiverName, city } };
 }
 
-router.put('/settings', wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  // Pausar a loja e o aceite automático são da operação; o resto (inclusive as regras do cashback) é configuração.
-  const keys = Object.keys(req.body ?? {});
-  const groups: Permission[][] = [];
-  if (keys.some((key) => key === 'acceptingOrders' || key === 'autoAcceptOrders')) groups.push(['orders', 'settings']);
-  if (keys.some((key) => key.startsWith('cashback'))) groups.push(['settings']);
-  if (keys.some((key) => !['acceptingOrders', 'autoAcceptOrders'].includes(key) && !key.startsWith('cashback'))) groups.push(['settings']);
-  for (const needed of groups) if (!(await hasPermission(req.userId!, ...needed))) return res.status(403).json({ message: 'Seu usuário não tem acesso a esta configuração. Peça ao dono do estabelecimento.', code: 'permission_required' });
-  const previous = await settingsFor(business);
-  const slug = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
-  const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
-  if ('error' in pixSettings) return res.status(400).json({ message: pixSettings.error });
-  const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some((item) => item.slug === slug && item.businessId !== business.id);
-  if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
-  const settings: StorefrontSettings = { ...previous, slug, enabled: req.body?.enabled ?? previous.enabled, acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders, autoAcceptOrders: typeof req.body?.autoAcceptOrders === 'boolean' ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false, deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled, pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled, defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee), minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder), estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes), estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes), ...cashbackSettings(req.body, previous), openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours), pix: pixSettings.value, tableOrdering: req.body?.tableOrdering === undefined ? previous.tableOrdering : { enabled: req.body.tableOrdering?.enabled === true, tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10))) }, scheduling: req.body?.scheduling === undefined ? previous.scheduling : scheduleConfig({ scheduling: { enabled: req.body.scheduling?.enabled === true, minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60, maxDays: Number(req.body.scheduling?.maxDays) || 7 } }), updatedAt: new Date().toISOString() };
-  await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({ items: [...items.filter((item) => item.businessId !== business.id), settings], result: undefined }));
-  await recordSettingsChange(req, previous, settings);
-  res.json(settings);
-}));
+router.put(
+  '/settings',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    // Pausar a loja e o aceite automático são da operação; o resto (inclusive as regras do cashback) é configuração.
+    const keys = Object.keys(req.body ?? {});
+    const groups: Permission[][] = [];
+    if (keys.some((key) => key === 'acceptingOrders' || key === 'autoAcceptOrders'))
+      groups.push(['orders', 'settings']);
+    if (keys.some((key) => key.startsWith('cashback'))) groups.push(['settings']);
+    if (keys.some((key) => !['acceptingOrders', 'autoAcceptOrders'].includes(key) && !key.startsWith('cashback')))
+      groups.push(['settings']);
+    for (const needed of groups)
+      if (!(await hasPermission(req.userId!, ...needed)))
+        return res.status(403).json({
+          message: 'Seu usuário não tem acesso a esta configuração. Peça ao dono do estabelecimento.',
+          code: 'permission_required'
+        });
+    const previous = await settingsFor(business);
+    const slug = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
+    const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
+    if ('error' in pixSettings) return res.status(400).json({ message: pixSettings.error });
+    const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some(
+      (item) => item.slug === slug && item.businessId !== business.id
+    );
+    if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
+    const settings: StorefrontSettings = {
+      ...previous,
+      slug,
+      enabled: req.body?.enabled ?? previous.enabled,
+      acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders,
+      autoAcceptOrders:
+        typeof req.body?.autoAcceptOrders === 'boolean'
+          ? req.body.autoAcceptOrders
+          : (previous.autoAcceptOrders ?? false),
+      deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled,
+      pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled,
+      defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
+      minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder),
+      estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
+      estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes),
+      ...cashbackSettings(req.body, previous),
+      openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
+      pix: pixSettings.value,
+      tableOrdering:
+        req.body?.tableOrdering === undefined
+          ? previous.tableOrdering
+          : {
+              enabled: req.body.tableOrdering?.enabled === true,
+              tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10)))
+            },
+      scheduling:
+        req.body?.scheduling === undefined
+          ? previous.scheduling
+          : scheduleConfig({
+              scheduling: {
+                enabled: req.body.scheduling?.enabled === true,
+                minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60,
+                maxDays: Number(req.body.scheduling?.maxDays) || 7
+              }
+            }),
+      updatedAt: new Date().toISOString()
+    };
+    await mutateCollection<StorefrontSettings, undefined>('storefront-settings', (items) => ({
+      items: [...items.filter((item) => item.businessId !== business.id), settings],
+      result: undefined
+    }));
+    await recordSettingsChange(req, previous, settings);
+    res.json(settings);
+  })
+);
 
 /**
  * Canal de eventos (Server-Sent Events) do painel: avisa quando pedidos ou mensagens
  * do WhatsApp mudam, para o painel buscar na hora em vez de perguntar de tempos em tempos.
  * É lido com fetch (e não EventSource) porque a sessão vai no cabeçalho, não na URL.
  */
-router.get('/events', wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+router.get(
+  '/events',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
 
-  res.status(200).set({
-    'Content-Type': 'text/event-stream; charset=utf-8',
-    'Cache-Control': 'no-cache, no-transform',
-    Connection: 'keep-alive',
-    // Evita que um proxy (nginx) segure os avisos em buffer.
-    'X-Accel-Buffering': 'no'
-  });
-  res.flushHeaders();
-  res.write('retry: 3000\n: conectado\n\n');
+    res.status(200).set({
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      // Evita que um proxy (nginx) segure os avisos em buffer.
+      'X-Accel-Buffering': 'no'
+    });
+    res.flushHeaders();
+    res.write('retry: 3000\n: conectado\n\n');
 
-  const unsubscribe = subscribeLiveEvents(business.id, (event) => res.write(`event: ${event}\ndata: {}\n\n`));
-  // Comentário periódico: mantém a conexão viva atrás de proxies e revela conexões quebradas.
-  const heartbeat = setInterval(() => res.write(': ping\n\n'), LIVE_HEARTBEAT_MS);
-  req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
-}));
+    const unsubscribe = subscribeLiveEvents(business.id, (event) => res.write(`event: ${event}\ndata: {}\n\n`));
+    // Comentário periódico: mantém a conexão viva atrás de proxies e revela conexões quebradas.
+    const heartbeat = setInterval(() => res.write(': ping\n\n'), LIVE_HEARTBEAT_MS);
+    req.on('close', () => {
+      clearInterval(heartbeat);
+      unsubscribe();
+    });
+  })
+);
 
-router.get('/orders', requirePermission('orders', 'kitchen'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const all = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  // O quadro só precisa dos pedidos em andamento e dos últimos encerrados; o histórico inteiro ficaria cada vez mais pesado.
-  let closed = 0;
-  res.json(all.filter((order) => (order.status === 'finished' || order.status === 'cancelled') ? ++closed <= CLOSED_ORDERS_ON_BOARD : true));
-}));
+router.get(
+  '/orders',
+  requirePermission('orders', 'kitchen'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const all = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt)
+    );
+    // O quadro só precisa dos pedidos em andamento e dos últimos encerrados; o histórico inteiro ficaria cada vez mais pesado.
+    let closed = 0;
+    res.json(
+      all.filter((order) =>
+        order.status === 'finished' || order.status === 'cancelled' ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
+      )
+    );
+  })
+);
 
 async function businessCatalog(businessId: string) {
   const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId);
@@ -688,82 +1152,133 @@ async function businessCatalog(businessId: string) {
 }
 
 /** Pedido lançado no PDV ou importado do WhatsApp. */
-router.post('/orders', requirePermission('orders'), requireFeature('operations'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const source: OrderSource = req.body?.source === 'whatsapp' ? 'whatsapp' : 'pdv';
-  const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), { allowPendingTotal: source === 'whatsapp' });
-  if ('error' in parsed) return res.status(400).json({ message: parsed.error });
-  const externalId = text(req.body?.externalId, 120) || undefined;
-  const status: StorefrontOrderStatus = req.body?.status === 'preparing' ? 'preparing' : 'waiting';
-  const now = new Date().toISOString();
-  // Pedido lançado no PDV sem internet (src/services/offlineOrders.ts): vale a hora em que foi feito,
-  // para o caixa e os relatórios do dia, desde que seja das últimas 48 horas e não do futuro.
-  const offlineAt = source === 'pdv' && externalId?.startsWith('offline:') ? Date.parse(String(req.body?.createdAt ?? '')) : NaN;
-  const createdAt = Number.isFinite(offlineAt) && offlineAt <= Date.now() + 60_000 && Date.now() - offlineAt < 48 * 3_600_000 ? new Date(offlineAt).toISOString() : now;
+router.post(
+  '/orders',
+  requirePermission('orders'),
+  requireFeature('operations'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const source: OrderSource = req.body?.source === 'whatsapp' ? 'whatsapp' : 'pdv';
+    const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), {
+      allowPendingTotal: source === 'whatsapp'
+    });
+    if ('error' in parsed) return res.status(400).json({ message: parsed.error });
+    const externalId = text(req.body?.externalId, 120) || undefined;
+    const status: StorefrontOrderStatus = req.body?.status === 'preparing' ? 'preparing' : 'waiting';
+    const now = new Date().toISOString();
+    // Pedido lançado no PDV sem internet (src/services/offlineOrders.ts): vale a hora em que foi feito,
+    // para o caixa e os relatórios do dia, desde que seja das últimas 48 horas e não do futuro.
+    const offlineAt =
+      source === 'pdv' && externalId?.startsWith('offline:') ? Date.parse(String(req.body?.createdAt ?? '')) : NaN;
+    const createdAt =
+      Number.isFinite(offlineAt) && offlineAt <= Date.now() + 60_000 && Date.now() - offlineAt < 48 * 3_600_000
+        ? new Date(offlineAt).toISOString()
+        : now;
 
-  const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; created: boolean }>('storefront-orders', (orders) => {
-    // Dois computadores abertos podem ler a mesma mensagem do WhatsApp: o pedido é registrado uma vez só.
-    const existing = externalId ? orders.find((item) => item.businessId === business.id && item.externalId === externalId) : undefined;
-    if (existing) return { items: orders, result: { order: existing, created: false } };
-    const order: StorefrontOrder = {
-      ...parsed.value, id: randomUUID(), publicToken: randomUUID().replace(/-/g, ''), businessId: business.id,
-      orderNumber: nextOrderNumber(orders, business.id), source, externalId, status,
-      acceptedAt: status === 'preparing' ? createdAt : undefined, createdAt, updatedAt: now
-    };
-    return { items: [...orders, order], result: { order, created: true } };
-  });
-  if (!outcome) return res.status(500).json({ message: 'Não foi possível registrar o pedido.' });
-  if (outcome.created) {
-    await recordOrderEffects(outcome.order);
-    await applyOrderEffects(business, outcome.order);
-    publishLiveEvent(business.id, 'orders');
-  }
-  res.status(outcome.created ? 201 : 200).json(outcome.order);
-}));
+    const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; created: boolean }>(
+      'storefront-orders',
+      (orders) => {
+        // Dois computadores abertos podem ler a mesma mensagem do WhatsApp: o pedido é registrado uma vez só.
+        const existing = externalId
+          ? orders.find((item) => item.businessId === business.id && item.externalId === externalId)
+          : undefined;
+        if (existing) return { items: orders, result: { order: existing, created: false } };
+        const order: StorefrontOrder = {
+          ...parsed.value,
+          id: randomUUID(),
+          publicToken: randomUUID().replace(/-/g, ''),
+          businessId: business.id,
+          orderNumber: nextOrderNumber(orders, business.id),
+          source,
+          externalId,
+          status,
+          acceptedAt: status === 'preparing' ? createdAt : undefined,
+          createdAt,
+          updatedAt: now
+        };
+        return { items: [...orders, order], result: { order, created: true } };
+      }
+    );
+    if (!outcome) return res.status(500).json({ message: 'Não foi possível registrar o pedido.' });
+    if (outcome.created) {
+      await recordOrderEffects(outcome.order);
+      await applyOrderEffects(business, outcome.order);
+      publishLiveEvent(business.id, 'orders');
+    }
+    res.status(outcome.created ? 201 : 200).json(outcome.order);
+  })
+);
 
 /** Edição completa de um pedido (itens, cliente, entrega, pagamento), de qualquer origem. */
-router.put('/orders/:id', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
-  if ('error' in parsed) return res.status(400).json({ message: parsed.error });
-  const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; previous: StorefrontOrder }>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-    if (index < 0) return null;
-    const previous = orders[index];
-    // Endereço, mesa e troco da forma de atendimento anterior não valem mais depois da edição.
-    const order: StorefrontOrder = { ...previous, address: undefined, addressText: undefined, tableNumber: undefined, zoneId: undefined, totalPending: undefined, changeFor: undefined, ...parsed.value, updatedAt: new Date().toISOString() };
-    // O desconto do cupom e o cashback usado continuam valendo depois da edição feita pela equipe.
-    const alreadyPaid = (previous.discount ?? 0) + (previous.cashbackUsed ?? 0);
-    if (alreadyPaid) order.total = Math.max(0, Math.round((order.total - alreadyPaid) * 100) / 100);
-    const next = [...orders]; next[index] = order;
-    return { items: next, result: { order, previous } };
-  });
-  if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  await recordOrderEffects(outcome.order, outcome.previous);
-  // Edição não muda de etapa: só acerta o estoque (itens trocados) sem avisar o cliente.
-  await applyOrderEffects(business, outcome.order, { previousStatus: outcome.order.status, notify: false });
-  publishLiveEvent(business.id, 'orders');
-  res.json(outcome.order);
-}));
+router.put(
+  '/orders/:id',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
+    if ('error' in parsed) return res.status(400).json({ message: parsed.error });
+    const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; previous: StorefrontOrder }>(
+      'storefront-orders',
+      (orders) => {
+        const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+        if (index < 0) return null;
+        const previous = orders[index];
+        // Endereço, mesa e troco da forma de atendimento anterior não valem mais depois da edição.
+        const order: StorefrontOrder = {
+          ...previous,
+          address: undefined,
+          addressText: undefined,
+          tableNumber: undefined,
+          zoneId: undefined,
+          totalPending: undefined,
+          changeFor: undefined,
+          ...parsed.value,
+          updatedAt: new Date().toISOString()
+        };
+        // O desconto do cupom e o cashback usado continuam valendo depois da edição feita pela equipe.
+        const alreadyPaid = (previous.discount ?? 0) + (previous.cashbackUsed ?? 0);
+        if (alreadyPaid) order.total = Math.max(0, Math.round((order.total - alreadyPaid) * 100) / 100);
+        const next = [...orders];
+        next[index] = order;
+        return { items: next, result: { order, previous } };
+      }
+    );
+    if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    await recordOrderEffects(outcome.order, outcome.previous);
+    // Edição não muda de etapa: só acerta o estoque (itens trocados) sem avisar o cliente.
+    await applyOrderEffects(business, outcome.order, { previousStatus: outcome.order.status, notify: false });
+    publishLiveEvent(business.id, 'orders');
+    res.json(outcome.order);
+  })
+);
 
-router.patch('/orders/:id', requirePermission('orders', 'kitchen'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  const status = req.body?.status as StorefrontOrderStatus;
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  if (!orderStatuses.includes(status)) return res.status(400).json({ message: 'Situação do pedido inválida.' });
-  const updated = await changeOrderStatus(business, String(req.params.id), status);
-  if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  res.json(updated);
-}));
+router.patch(
+  '/orders/:id',
+  requirePermission('orders', 'kitchen'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    const status = req.body?.status as StorefrontOrderStatus;
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    if (!orderStatuses.includes(status)) return res.status(400).json({ message: 'Situação do pedido inválida.' });
+    const updated = await changeOrderStatus(business, String(req.params.id), status);
+    if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    res.json(updated);
+  })
+);
 
 /**
  * Muda a etapa do pedido com tudo o que vem junto: cashback (nasce ao concluir e some
  * se deixar de estar concluído), cancelamento desfeito ao reabrir, números do cliente
  * e aviso ao painel. Usada pelo painel e pelo link do entregador.
  */
-export async function changeOrderStatus(business: Business, orderId: string, status: StorefrontOrderStatus, extra: (order: StorefrontOrder) => Partial<StorefrontOrder> | null = () => ({})) {
+export async function changeOrderStatus(
+  business: Business,
+  orderId: string,
+  status: StorefrontOrderStatus,
+  extra: (order: StorefrontOrder) => Partial<StorefrontOrder> | null = () => ({})
+) {
   const features = await businessFeatures(business.id);
   const cashback = cashbackConfig(features.includes('crm') ? await settingsFor(business) : null);
   let previousStatus: StorefrontOrderStatus | undefined;
@@ -777,20 +1292,35 @@ export async function changeOrderStatus(business: Business, orderId: string, sta
     const acceptedAt = orders[index].acceptedAt ?? (status === 'preparing' ? now : undefined);
     const order: StorefrontOrder = { ...orders[index], ...additions, status, acceptedAt, updatedAt: now };
     // Reabrir um pedido cancelado apaga o cancelamento.
-    if (status !== 'cancelled') Object.assign(order, { cancelReason: undefined, cancelMessage: undefined, cancelledAt: undefined, cancelNotifiedAt: undefined });
+    if (status !== 'cancelled')
+      Object.assign(order, {
+        cancelReason: undefined,
+        cancelMessage: undefined,
+        cancelledAt: undefined,
+        cancelNotifiedAt: undefined
+      });
     // Cashback: o crédito nasce quando o pedido é concluído e some se ele deixar de estar concluído.
     // Pedido do iFood não gera cashback da loja: o cliente é do iFood e não tem telefone no cadastro.
     if (status === 'finished' && !order.cashbackEarned && order.source !== 'ifood') {
       const earning = cashbackEarning(order, cashback);
-      if (earning) Object.assign(order, { cashbackEarned: earning.amount, cashbackEarnedAt: earning.earnedAt, cashbackExpiresAt: earning.expiresAt });
+      if (earning)
+        Object.assign(order, {
+          cashbackEarned: earning.amount,
+          cashbackEarnedAt: earning.earnedAt,
+          cashbackExpiresAt: earning.expiresAt
+        });
     } else if (status !== 'finished' && order.cashbackEarned) {
       Object.assign(order, { cashbackEarned: undefined, cashbackEarnedAt: undefined, cashbackExpiresAt: undefined });
     }
-    const next = [...orders]; next[index] = order;
+    const next = [...orders];
+    next[index] = order;
     return { items: next, result: order };
   });
   if (!updated) return null;
-  await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item), result: undefined }));
+  await mutateCollection<Order, undefined>('orders', (orders) => ({
+    items: orders.map((item) => (item.id === updated.id ? { ...item, status: updated.status } : item)),
+    result: undefined
+  }));
   // Cancelar (ou desfazer o cancelamento) muda os números do cliente.
   await refreshCustomer(updated);
   publishLiveEvent(business.id, 'orders');
@@ -808,111 +1338,187 @@ export async function changeOrderStatus(business: Business, orderId: string, sta
  * a mensagem sai sozinha; sem ele, a resposta diz isso e o painel abre o WhatsApp
  * com a mensagem pronta para a equipe enviar.
  */
-router.post('/orders/:id/cancel', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const reason = req.body?.reason;
-  if (!isCancelReason(reason)) return res.status(400).json({ message: 'Escolha o motivo do cancelamento.' });
-  const notify = req.body?.notify === true;
-  let previousStatus: StorefrontOrderStatus = 'waiting';
-  const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-    if (index < 0) return null;
-    if (orders[index].status === 'cancelled') return { items: orders, result: { message: 'Este pedido já está cancelado.' } };
-    previousStatus = orders[index].status;
-    const now = new Date().toISOString();
-    const message = text(req.body?.message, 1000) || cancelMessage(reason, { customer: orders[index].customerName, orderNumber: orders[index].orderNumber, store: business.name });
-    const order: StorefrontOrder = { ...orders[index], status: 'cancelled', cancelReason: reason, cancelMessage: message, cancelledAt: now, cancelNotifiedAt: undefined, cashbackEarned: undefined, cashbackEarnedAt: undefined, cashbackExpiresAt: undefined, updatedAt: now };
-    const next = [...orders]; next[index] = order;
-    return { items: next, result: order };
-  });
-  if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  if ('message' in outcome) return res.status(409).json({ message: outcome.message });
-  let order = outcome;
-  await mutateCollection<Order, undefined>('orders', (orders) => ({ items: orders.map((item) => item.id === order.id ? { ...item, status: 'cancelled' } : item), result: undefined }));
-  await refreshCustomer(order);
-  // Pix automático ainda aberto: cancela no provedor para o cliente não pagar um pedido cancelado.
-  void retireOpenPix(business.id, order.id);
-
-  // O aviso ao cliente é o da própria tela de cancelamento (abaixo): aqui só o estoque volta e a atividade fica registrada.
-  await applyOrderEffects(business, order, { notify: false });
-  await recordActivity(req, 'order.cancel', `Pedido #${order.orderNumber} · ${cancelReasonLabel(reason)}`);
-  // Pedido do iFood: o cancelamento vai para o iFood com o motivo escolhido (o iFood avisa o cliente).
-  notifyOrderChange({ order, previousStatus, cancellationCode: text(req.body?.ifoodCancellationCode, 10) || undefined });
-
-  // Aviso ao cliente pelo WhatsApp automático.
-  let notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped' = 'skipped';
-  let notificationError: string | undefined;
-  const to = whatsappNumber(order.customerPhone);
-  if (notify && !to) notification = 'no_phone';
-  else if (notify && !(await getConnectionForBusiness(business.id))) notification = 'whatsapp_off';
-  else if (notify) {
-    try {
-      const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage!);
-      const sentAt = new Date().toISOString();
-      const message: WhatsAppMessage = { id: randomUUID(), businessId: business.id, providerId, direction: 'outgoing', from: 'business', to, text: order.cancelMessage!, status: 'sent', createdAt: sentAt };
-      await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({ items: [...items, message], result: true }));
-      order = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
-        const index = orders.findIndex((item) => item.id === order.id);
+router.post(
+  '/orders/:id/cancel',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const reason = req.body?.reason;
+    if (!isCancelReason(reason)) return res.status(400).json({ message: 'Escolha o motivo do cancelamento.' });
+    const notify = req.body?.notify === true;
+    let previousStatus: StorefrontOrderStatus = 'waiting';
+    const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>(
+      'storefront-orders',
+      (orders) => {
+        const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
         if (index < 0) return null;
-        const next = [...orders]; next[index] = { ...orders[index], cancelNotifiedAt: sentAt };
-        return { items: next, result: next[index] };
-      }) ?? order;
-      notification = 'sent';
-      publishLiveEvent(business.id, 'whatsapp');
-    } catch (error) {
-      notification = 'failed';
-      notificationError = error instanceof Error ? error.message : 'Não foi possível enviar pelo WhatsApp.';
+        if (orders[index].status === 'cancelled')
+          return { items: orders, result: { message: 'Este pedido já está cancelado.' } };
+        previousStatus = orders[index].status;
+        const now = new Date().toISOString();
+        const message =
+          text(req.body?.message, 1000) ||
+          cancelMessage(reason, {
+            customer: orders[index].customerName,
+            orderNumber: orders[index].orderNumber,
+            store: business.name
+          });
+        const order: StorefrontOrder = {
+          ...orders[index],
+          status: 'cancelled',
+          cancelReason: reason,
+          cancelMessage: message,
+          cancelledAt: now,
+          cancelNotifiedAt: undefined,
+          cashbackEarned: undefined,
+          cashbackEarnedAt: undefined,
+          cashbackExpiresAt: undefined,
+          updatedAt: now
+        };
+        const next = [...orders];
+        next[index] = order;
+        return { items: next, result: order };
+      }
+    );
+    if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    if ('message' in outcome) return res.status(409).json({ message: outcome.message });
+    let order = outcome;
+    await mutateCollection<Order, undefined>('orders', (orders) => ({
+      items: orders.map((item) => (item.id === order.id ? { ...item, status: 'cancelled' } : item)),
+      result: undefined
+    }));
+    await refreshCustomer(order);
+    // Pix automático ainda aberto: cancela no provedor para o cliente não pagar um pedido cancelado.
+    void retireOpenPix(business.id, order.id);
+
+    // O aviso ao cliente é o da própria tela de cancelamento (abaixo): aqui só o estoque volta e a atividade fica registrada.
+    await applyOrderEffects(business, order, { notify: false });
+    await recordActivity(req, 'order.cancel', `Pedido #${order.orderNumber} · ${cancelReasonLabel(reason)}`);
+    // Pedido do iFood: o cancelamento vai para o iFood com o motivo escolhido (o iFood avisa o cliente).
+    notifyOrderChange({
+      order,
+      previousStatus,
+      cancellationCode: text(req.body?.ifoodCancellationCode, 10) || undefined
+    });
+
+    // Aviso ao cliente pelo WhatsApp automático.
+    let notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped' = 'skipped';
+    let notificationError: string | undefined;
+    const to = whatsappNumber(order.customerPhone);
+    if (notify && !to) notification = 'no_phone';
+    else if (notify && !(await getConnectionForBusiness(business.id))) notification = 'whatsapp_off';
+    else if (notify) {
+      try {
+        const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage!);
+        const sentAt = new Date().toISOString();
+        const message: WhatsAppMessage = {
+          id: randomUUID(),
+          businessId: business.id,
+          providerId,
+          direction: 'outgoing',
+          from: 'business',
+          to,
+          text: order.cancelMessage!,
+          status: 'sent',
+          createdAt: sentAt
+        };
+        await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({
+          items: [...items, message],
+          result: true
+        }));
+        order =
+          (await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
+            const index = orders.findIndex((item) => item.id === order.id);
+            if (index < 0) return null;
+            const next = [...orders];
+            next[index] = { ...orders[index], cancelNotifiedAt: sentAt };
+            return { items: next, result: next[index] };
+          })) ?? order;
+        notification = 'sent';
+        publishLiveEvent(business.id, 'whatsapp');
+      } catch (error) {
+        notification = 'failed';
+        notificationError = error instanceof Error ? error.message : 'Não foi possível enviar pelo WhatsApp.';
+      }
     }
-  }
-  publishLiveEvent(business.id, 'orders');
-  res.json({ order, notification, notificationError });
-}));
+    publishLiveEvent(business.id, 'orders');
+    res.json({ order, notification, notificationError });
+  })
+);
 
 /** A loja confirma que recebeu o pagamento (ou desfaz, se marcou por engano). */
-router.patch('/orders/:id/payment', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const paid = req.body?.paid === true;
-  const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-    if (index < 0) return null;
-    const next = [...orders]; next[index] = { ...orders[index], paidAt: paid ? orders[index].paidAt ?? new Date().toISOString() : undefined };
-    return { items: next, result: next[index] };
-  });
-  if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  publishLiveEvent(business.id, 'orders');
-  res.json(updated);
-}));
+router.patch(
+  '/orders/:id/payment',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const paid = req.body?.paid === true;
+    const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
+      const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+      if (index < 0) return null;
+      const next = [...orders];
+      next[index] = { ...orders[index], paidAt: paid ? (orders[index].paidAt ?? new Date().toISOString()) : undefined };
+      return { items: next, result: next[index] };
+    });
+    if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    publishLiveEvent(business.id, 'orders');
+    res.json(updated);
+  })
+);
 
 /** Escolhe (ou tira, com courierId vazio) o entregador de um pedido de entrega. */
-router.patch('/orders/:id/courier', requirePermission('orders'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const courierId = text(req.body?.courierId, 100);
-  const courier = courierId ? (await readCollectionBy<Courier>('couriers', 'businessId', business.id)).find((item) => item.id === courierId) : undefined;
-  if (courierId && !courier) return res.status(404).json({ message: 'Entregador não encontrado.' });
-  const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>('storefront-orders', (orders) => {
-    const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-    if (index < 0) return null;
-    if (orders[index].fulfillment !== 'delivery') return { items: orders, result: { message: 'Só pedidos de entrega têm entregador.' } };
-    const order: StorefrontOrder = { ...orders[index], courierId: courier?.id, courierName: courier?.name, courierAssignedAt: courier ? new Date().toISOString() : undefined, updatedAt: orders[index].updatedAt };
-    const next = [...orders]; next[index] = order;
-    return { items: next, result: order };
-  });
-  if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
-  if ('message' in outcome) return res.status(400).json({ message: outcome.message });
-  publishLiveEvent(business.id, 'orders');
-  res.json(outcome);
-}));
+router.patch(
+  '/orders/:id/courier',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const courierId = text(req.body?.courierId, 100);
+    const courier = courierId
+      ? (await readCollectionBy<Courier>('couriers', 'businessId', business.id)).find((item) => item.id === courierId)
+      : undefined;
+    if (courierId && !courier) return res.status(404).json({ message: 'Entregador não encontrado.' });
+    const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>(
+      'storefront-orders',
+      (orders) => {
+        const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+        if (index < 0) return null;
+        if (orders[index].fulfillment !== 'delivery')
+          return { items: orders, result: { message: 'Só pedidos de entrega têm entregador.' } };
+        const order: StorefrontOrder = {
+          ...orders[index],
+          courierId: courier?.id,
+          courierName: courier?.name,
+          courierAssignedAt: courier ? new Date().toISOString() : undefined,
+          updatedAt: orders[index].updatedAt
+        };
+        const next = [...orders];
+        next[index] = order;
+        return { items: next, result: order };
+      }
+    );
+    if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    if ('message' in outcome) return res.status(400).json({ message: outcome.message });
+    publishLiveEvent(business.id, 'orders');
+    res.json(outcome);
+  })
+);
 
 /** Avaliações dos clientes nos últimos `days` dias (padrão 30, até 365). */
-router.get('/reviews', requirePermission('reports'), wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  res.json(summarizeReviews(await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id), since));
-}));
+router.get(
+  '/reviews',
+  requirePermission('reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
+    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    res.json(
+      summarizeReviews(await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id), since)
+    );
+  })
+);
 
 export default router;

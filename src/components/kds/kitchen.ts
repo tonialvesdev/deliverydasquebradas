@@ -27,7 +27,11 @@ export const READY_VISIBLE_MS = 30 * 60_000;
 const SOON_MS = 5 * 60_000;
 
 const serviceOf = (order: StorefrontOrder) =>
-  order.fulfillment === 'table' ? `Mesa ${order.tableNumber ?? '?'}` : order.fulfillment === 'pickup' ? 'Retirada' : 'Delivery';
+  order.fulfillment === 'table'
+    ? `Mesa ${order.tableNumber ?? '?'}`
+    : order.fulfillment === 'pickup'
+      ? 'Retirada'
+      : 'Delivery';
 
 /** Mesmo prazo do quadro do PDV: entrega usa o tempo máximo do delivery; balcão e mesa, o do balcão. */
 export const prepMinutes = (order: StorefrontOrder, prepTimes: PrepTimes) =>
@@ -45,10 +49,14 @@ export function kitchenQueue(orders: StorefrontOrder[], prepTimes: PrepTimes): K
         customer: order.customerName,
         service: serviceOf(order),
         fulfillment: order.fulfillment,
-        items: order.items.map((item) => ({ quantity: item.quantity, name: item.name, details: itemDetails(item) || undefined })),
+        items: order.items.map((item) => ({
+          quantity: item.quantity,
+          name: item.name,
+          details: itemDetails(item) || undefined
+        })),
         note: order.note?.trim() || undefined,
         startedAt,
-        deadline: startedAt + prepMinutes(order, prepTimes) * 60_000,
+        deadline: startedAt + prepMinutes(order, prepTimes) * 60_000
       };
     })
     .sort((a, b) => a.deadline - b.deadline || a.number - b.number);
@@ -58,7 +66,12 @@ export function kitchenQueue(orders: StorefrontOrder[], prepTimes: PrepTimes): K
 export function recentlyReady(orders: StorefrontOrder[], now: number): ReadyTicket[] {
   return orders
     .filter((order) => order.status === 'delivery')
-    .map((order) => ({ id: order.id, number: order.orderNumber, service: serviceOf(order), readyAt: new Date(order.updatedAt).getTime() }))
+    .map((order) => ({
+      id: order.id,
+      number: order.orderNumber,
+      service: serviceOf(order),
+      readyAt: new Date(order.updatedAt).getTime()
+    }))
     .filter((ticket) => now - ticket.readyAt <= READY_VISIBLE_MS)
     .sort((a, b) => b.readyAt - a.readyAt);
 }

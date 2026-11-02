@@ -7,7 +7,19 @@ import type { IconName } from './Icon';
  * título, texto e, se houver, uma ação. `icon` escolhe o desenho do cartão central.
  * `compact` serve para vazios dentro de uma área já pequena (ex.: filtros sem resultado).
  */
-export function EmptyState({ icon = 'inbox', title, children, action, compact = false }: { icon?: IconName; title: string; children?: ReactNode; action?: ReactNode; compact?: boolean }) {
+export function EmptyState({
+  icon = 'inbox',
+  title,
+  children,
+  action,
+  compact = false
+}: {
+  icon?: IconName;
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  compact?: boolean;
+}) {
   return (
     <div className={`empty-state${compact ? ' is-compact' : ''}`}>
       <div className="empty-art" aria-hidden="true">
@@ -19,7 +31,9 @@ export function EmptyState({ icon = 'inbox', title, children, action, compact = 
           <circle className="art-dot is-lime" cx="106" cy="74" r="2.6" />
           <circle className="art-dot is-amber" cx="20" cy="70" r="2.8" />
         </svg>
-        <span className="empty-art-tile"><Icon name={icon} /></span>
+        <span className="empty-art-tile">
+          <Icon name={icon} />
+        </span>
       </div>
       <strong>{title}</strong>
       {children && <p>{children}</p>}

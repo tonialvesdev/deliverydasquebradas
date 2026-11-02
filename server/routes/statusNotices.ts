@@ -12,20 +12,34 @@ import { wrap } from '../utils/asyncHandler';
 const router = Router();
 router.use(requireAuth, requirePermission('settings'));
 
-router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const { steps } = await noticeSettingsFor(business.id);
-  res.json({ steps, whatsappConnected: Boolean(await getConnectionForBusiness(business.id)), recent: await recentNotices(business.id) });
-}));
+router.get(
+  '/',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const { steps } = await noticeSettingsFor(business.id);
+    res.json({
+      steps,
+      whatsappConnected: Boolean(await getConnectionForBusiness(business.id)),
+      recent: await recentNotices(business.id)
+    });
+  })
+);
 
-router.put('/', wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const { steps } = await saveNoticeSettings(business.id, req.body, publicOrigin(req));
-  const on = Object.values(steps).filter((step) => step.enabled).length;
-  await recordActivity(req, 'settings.notices', `${on} ${on === 1 ? 'etapa ligada' : 'etapas ligadas'}`);
-  res.json({ steps, whatsappConnected: Boolean(await getConnectionForBusiness(business.id)), recent: await recentNotices(business.id) });
-}));
+router.put(
+  '/',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const { steps } = await saveNoticeSettings(business.id, req.body, publicOrigin(req));
+    const on = Object.values(steps).filter((step) => step.enabled).length;
+    await recordActivity(req, 'settings.notices', `${on} ${on === 1 ? 'etapa ligada' : 'etapas ligadas'}`);
+    res.json({
+      steps,
+      whatsappConnected: Boolean(await getConnectionForBusiness(business.id)),
+      recent: await recentNotices(business.id)
+    });
+  })
+);
 
 export default router;

@@ -16,7 +16,15 @@ const DURATION = 900;
  * Número que sobe até o valor final.
  * Com movimento reduzido (ou sem requestAnimationFrame), mostra o valor direto.
  */
-export function AnimatedNumber({ value, start = 0, duration = DURATION }: { value: number; start?: number; duration?: number }) {
+export function AnimatedNumber({
+  value,
+  start = 0,
+  duration = DURATION
+}: {
+  value: number;
+  start?: number;
+  duration?: number;
+}) {
   const [display, setDisplay] = useState(value);
   const previous = useRef<number | null>(null);
 
@@ -96,7 +104,10 @@ export function useReveal<T extends HTMLElement>(selector = ':scope > *') {
     targets.forEach((element) => observer.observe(element));
     // Imprimir ou salvar a página mostra tudo, mesmo o que ainda não passou pela tela.
     window.addEventListener('beforeprint', showAll);
-    return () => { observer.disconnect(); window.removeEventListener('beforeprint', showAll); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('beforeprint', showAll);
+    };
   }, [selector]);
 
   return ref;

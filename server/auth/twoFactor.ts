@@ -17,7 +17,10 @@ import { base32Encode, generateTotpSecret, matchTotp, otpauthUri } from './totp'
  * código de recuperação, troca o desafio por uma sessão.
  */
 
-export interface RecoveryCode { hash: string; usedAt?: string; }
+export interface RecoveryCode {
+  hash: string;
+  usedAt?: string;
+}
 
 export interface TwoFactorRecord {
   /** Igual ao id do usuário: um registro por conta. */
@@ -38,7 +41,14 @@ export interface TwoFactorRecord {
 }
 
 /** Desafio do login em duas etapas. Só o hash do código fica no banco. */
-export interface TwoFactorChallenge { id: string; userId: string; tokenHash: string; expiresAt: string; attempts: number; createdAt: string; }
+export interface TwoFactorChallenge {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: string;
+  attempts: number;
+  createdAt: string;
+}
 
 const COLLECTION = 'two-factor';
 const CHALLENGES = 'two-factor-challenges';
@@ -64,7 +74,9 @@ function encryptSecret(secret: Buffer) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', secretKey(), iv);
   const encrypted = Buffer.concat([cipher.update(secret), cipher.final()]);
-  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join('.');
+  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join(
+    '.'
+  );
 }
 
 /** Segredo ilegível (a chave mudou) volta null: o código do aplicativo para de bater, mas os de recuperação continuam valendo. */
@@ -112,7 +124,9 @@ export function codeKind(input: string): { kind: 'totp' | 'recovery'; code: stri
 
 export const twoFactorRecord = (userId: string) => findOne<TwoFactorRecord>(COLLECTION, userId);
 
-export const isTwoFactorActive = (record: TwoFactorRecord | undefined): record is TwoFactorRecord & { secretEncrypted: string } => Boolean(record?.secretEncrypted);
+export const isTwoFactorActive = (
+  record: TwoFactorRecord | undefined
+): record is TwoFactorRecord & { secretEncrypted: string } => Boolean(record?.secretEncrypted);
 
 export async function twoFactorEnabled(userId: string) {
   return isTwoFactorActive(await twoFactorRecord(userId));
@@ -127,18 +141,25 @@ export async function twoFactorStatus(userId: string) {
     enabledAt: enabled ? record.enabledAt : undefined,
     recoveryRemaining: enabled ? record.recoveryCodes.filter((item) => !item.usedAt).length : 0,
     /** O segredo não abre mais (chave do servidor trocada): só os códigos de recuperação funcionam. */
-    secretUnreadable: enabled ? decryptSecret(record.secretEncrypted) === null : false,
+    secretUnreadable: enabled ? decryptSecret(record.secretEncrypted) === null : false
   };
 }
 
 /** Ids das contas com 2FA ligada (para a lista do administrador). */
 export async function usersWithTwoFactor() {
-  return new Set((await readCollection<TwoFactorRecord>(COLLECTION)).filter(isTwoFactorActive).map((item) => item.userId));
+  return new Set(
+    (await readCollection<TwoFactorRecord>(COLLECTION)).filter(isTwoFactorActive).map((item) => item.userId)
+  );
 }
 
 /* ---------- ativação e desativação ---------- */
 
-const blankRecord = (userId: string, now: Date): TwoFactorRecord => ({ id: userId, userId, recoveryCodes: [], updatedAt: now.toISOString() });
+const blankRecord = (userId: string, now: Date): TwoFactorRecord => ({
+  id: userId,
+  userId,
+  recoveryCodes: [],
+  updatedAt: now.toISOString()
+});
 
 async function saveRecord(userId: string, change: (current: TwoFactorRecord) => TwoFactorRecord | null) {
   return mutateCollection<TwoFactorRecord, TwoFactorRecord>(COLLECTION, (items) => {
@@ -146,7 +167,8 @@ async function saveRecord(userId: string, change: (current: TwoFactorRecord) => 
     const next = change(index >= 0 ? items[index] : blankRecord(userId, new Date()));
     if (!next) return null;
     const list = [...items];
-    if (index >= 0) list[index] = next; else list.push(next);
+    if (index >= 0) list[index] = next;
+    else list.push(next);
     return { items: list, result: next };
   });
 }
@@ -155,29 +177,64 @@ async function saveRecord(userId: string, change: (current: TwoFactorRecord) => 
  * Começa a ativação: gera o segredo e devolve o texto (base32) e o endereço do QR Code.
  * Só passa a valer depois de confirmado com um código (confirmSetup).
  */
-export async function startSetup(userId: string, email: string, now = new Date()): Promise<{ secret: string; uri: string } | { error: string }> {
+export async function startSetup(
+  userId: string,
+  email: string,
+  now = new Date()
+): Promise<{ secret: string; uri: string } | { error: string }> {
   const secret = generateTotpSecret();
-  const saved = await saveRecord(userId, (current) => isTwoFactorActive(current) ? null : { ...current, pendingSecretEncrypted: encryptSecret(secret), pendingCreatedAt: now.toISOString(), updatedAt: now.toISOString() });
+  const saved = await saveRecord(userId, (current) =>
+    isTwoFactorActive(current)
+      ? null
+      : {
+          ...current,
+          pendingSecretEncrypted: encryptSecret(secret),
+          pendingCreatedAt: now.toISOString(),
+          updatedAt: now.toISOString()
+        }
+  );
   if (!saved) return { error: 'A verificação em duas etapas já está ativa.' };
   const text = base32Encode(secret);
   return { secret: text, uri: otpauthUri(text, email) };
 }
 
 /** Confirma a ativação com o primeiro código do aplicativo e devolve os códigos de recuperação (mostrados uma vez). */
-export async function confirmSetup(userId: string, code: string, now = new Date()): Promise<{ recoveryCodes: string[] } | { error: string }> {
+export async function confirmSetup(
+  userId: string,
+  code: string,
+  now = new Date()
+): Promise<{ recoveryCodes: string[] } | { error: string }> {
   const record = await twoFactorRecord(userId);
   if (isTwoFactorActive(record)) return { error: 'A verificação em duas etapas já está ativa.' };
   const pending = decryptSecret(record?.pendingSecretEncrypted);
-  if (!record || !pending || !record.pendingCreatedAt || now.getTime() - Date.parse(record.pendingCreatedAt) > PENDING_TTL_MS) {
+  if (
+    !record ||
+    !pending ||
+    !record.pendingCreatedAt ||
+    now.getTime() - Date.parse(record.pendingCreatedAt) > PENDING_TTL_MS
+  ) {
     return { error: 'A ativação expirou. Comece de novo para gerar um QR Code novo.' };
   }
   const step = matchTotp(pending, code.replace(/\s/g, ''), now.getTime());
-  if (step === null) return { error: 'Código incorreto. Confira o horário do celular e digite o código que aparece agora no aplicativo.' };
+  if (step === null)
+    return {
+      error: 'Código incorreto. Confira o horário do celular e digite o código que aparece agora no aplicativo.'
+    };
   const codes = generateRecoveryCodes();
-  const saved = await saveRecord(userId, (current) => current.pendingSecretEncrypted !== record.pendingSecretEncrypted ? null : {
-    id: userId, userId, secretEncrypted: current.pendingSecretEncrypted, enabledAt: now.toISOString(),
-    recoveryCodes: codes.stored, lastUsedStep: step, failures: [], updatedAt: now.toISOString(),
-  });
+  const saved = await saveRecord(userId, (current) =>
+    current.pendingSecretEncrypted !== record.pendingSecretEncrypted
+      ? null
+      : {
+          id: userId,
+          userId,
+          secretEncrypted: current.pendingSecretEncrypted,
+          enabledAt: now.toISOString(),
+          recoveryCodes: codes.stored,
+          lastUsedStep: step,
+          failures: [],
+          updatedAt: now.toISOString()
+        }
+  );
   if (!saved) return { error: 'A ativação mudou enquanto você confirmava. Comece de novo.' };
   return { recoveryCodes: codes.plain };
 }
@@ -197,7 +254,8 @@ export type CodeCheck =
   | { ok: false; reason: 'invalid' | 'not_enabled' }
   | { ok: false; reason: 'blocked'; retryAfterMs: number };
 
-const recentFailures = (record: TwoFactorRecord, nowMs: number) => (record.failures ?? []).filter((time) => nowMs - time < FAILURE_WINDOW_MS);
+const recentFailures = (record: TwoFactorRecord, nowMs: number) =>
+  (record.failures ?? []).filter((time) => nowMs - time < FAILURE_WINDOW_MS);
 
 /** Milissegundos até a conta poder tentar de novo (0 se liberada). */
 export function accountBlockedFor(record: TwoFactorRecord, nowMs = Date.now()) {
@@ -206,7 +264,11 @@ export function accountBlockedFor(record: TwoFactorRecord, nowMs = Date.now()) {
 }
 
 async function recordFailure(userId: string, nowMs: number) {
-  await saveRecord(userId, (current) => isTwoFactorActive(current) ? { ...current, failures: [...recentFailures(current, nowMs), nowMs].slice(-MAX_ACCOUNT_FAILURES * 2) } : null);
+  await saveRecord(userId, (current) =>
+    isTwoFactorActive(current)
+      ? { ...current, failures: [...recentFailures(current, nowMs), nowMs].slice(-MAX_ACCOUNT_FAILURES * 2) }
+      : null
+  );
 }
 
 /**
@@ -226,8 +288,17 @@ export async function verifySecondFactor(userId: string, input: string, now = ne
     const secret = decryptSecret(record.secretEncrypted);
     const step = secret ? matchTotp(secret, parsed.code, nowMs, record.lastUsedStep ?? -1) : null;
     if (step !== null) {
-      const saved = await saveRecord(userId, (current) => isTwoFactorActive(current) && step > (current.lastUsedStep ?? -1) ? { ...current, lastUsedStep: step, failures: [], updatedAt: now.toISOString() } : null);
-      if (saved) return { ok: true, method: 'totp', recoveryRemaining: saved.recoveryCodes.filter((item) => !item.usedAt).length };
+      const saved = await saveRecord(userId, (current) =>
+        isTwoFactorActive(current) && step > (current.lastUsedStep ?? -1)
+          ? { ...current, lastUsedStep: step, failures: [], updatedAt: now.toISOString() }
+          : null
+      );
+      if (saved)
+        return {
+          ok: true,
+          method: 'totp',
+          recoveryRemaining: saved.recoveryCodes.filter((item) => !item.usedAt).length
+        };
     }
   } else if (parsed?.kind === 'recovery') {
     // scrypt é lento de propósito: a conferência acontece fora da transação, que só marca o código como usado.
@@ -240,7 +311,12 @@ export async function verifySecondFactor(userId: string, input: string, now = ne
         recoveryCodes[index] = { ...recoveryCodes[index], usedAt: now.toISOString() };
         return { ...current, recoveryCodes, failures: [], updatedAt: now.toISOString() };
       });
-      if (saved) return { ok: true, method: 'recovery', recoveryRemaining: saved.recoveryCodes.filter((item) => !item.usedAt).length };
+      if (saved)
+        return {
+          ok: true,
+          method: 'recovery',
+          recoveryRemaining: saved.recoveryCodes.filter((item) => !item.usedAt).length
+        };
     }
   }
   await recordFailure(userId, nowMs);
@@ -250,7 +326,9 @@ export async function verifySecondFactor(userId: string, input: string, now = ne
 /** Troca os códigos de recuperação (exige um código válido, conferido pela rota). */
 export async function regenerateRecoveryCodes(userId: string, now = new Date()) {
   const codes = generateRecoveryCodes();
-  const saved = await saveRecord(userId, (current) => isTwoFactorActive(current) ? { ...current, recoveryCodes: codes.stored, updatedAt: now.toISOString() } : null);
+  const saved = await saveRecord(userId, (current) =>
+    isTwoFactorActive(current) ? { ...current, recoveryCodes: codes.stored, updatedAt: now.toISOString() } : null
+  );
   return saved ? codes.plain : null;
 }
 
@@ -263,10 +341,17 @@ export async function createChallenge(userId: string, now = new Date()) {
   const token = randomBytes(32).toString('base64url');
   const tokenHash = hashToken(token);
   // O id é o próprio hash: a busca usa o índice por id.
-  const challenge: TwoFactorChallenge = { id: tokenHash, userId, tokenHash, expiresAt: new Date(now.getTime() + CHALLENGE_TTL_MS).toISOString(), attempts: 0, createdAt: now.toISOString() };
+  const challenge: TwoFactorChallenge = {
+    id: tokenHash,
+    userId,
+    tokenHash,
+    expiresAt: new Date(now.getTime() + CHALLENGE_TTL_MS).toISOString(),
+    attempts: 0,
+    createdAt: now.toISOString()
+  };
   await mutateCollection<TwoFactorChallenge, undefined>(CHALLENGES, (items) => ({
     items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now), challenge],
-    result: undefined,
+    result: undefined
   }));
   return { token, expiresAt: challenge.expiresAt };
 }
@@ -275,7 +360,12 @@ export type ChallengeResult =
   | { ok: true; userId: string; method: 'totp' | 'recovery'; recoveryRemaining: number }
   | { ok: false; status: number; message: string; restart?: boolean };
 
-const expiredChallenge: ChallengeResult = { ok: false, status: 401, restart: true, message: 'A verificação expirou. Entre com a senha de novo.' };
+const expiredChallenge: ChallengeResult = {
+  ok: false,
+  status: 401,
+  restart: true,
+  message: 'A verificação expirou. Entre com a senha de novo.'
+};
 
 /** Troca o desafio + código por uma sessão. O desafio vale uma vez e no máximo 5 códigos errados. */
 export async function redeemChallenge(token: string, code: string, now = new Date()): Promise<ChallengeResult> {
@@ -296,22 +386,31 @@ export async function redeemChallenge(token: string, code: string, now = new Dat
   }
   if (check.reason === 'not_enabled') {
     // A 2FA foi desligada no meio do caminho: recomeça pela senha, que agora basta.
-    await mutateCollection<TwoFactorChallenge, boolean>(CHALLENGES, (items) => ({ items: items.filter((item) => item.tokenHash !== tokenHash), result: true }));
+    await mutateCollection<TwoFactorChallenge, boolean>(CHALLENGES, (items) => ({
+      items: items.filter((item) => item.tokenHash !== tokenHash),
+      result: true
+    }));
     return expiredChallenge;
   }
   if (check.reason === 'blocked') {
     const minutes = Math.max(1, Math.ceil(check.retryAfterMs / 60_000));
-    return { ok: false, status: 429, message: `Muitos códigos errados nesta conta. Aguarde ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'} e tente de novo.` };
+    return {
+      ok: false,
+      status: 429,
+      message: `Muitos códigos errados nesta conta. Aguarde ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'} e tente de novo.`
+    };
   }
   const attempts = await mutateCollection<TwoFactorChallenge, number>(CHALLENGES, (items) => {
     const index = items.findIndex((item) => item.tokenHash === tokenHash);
     if (index < 0) return null;
     const count = items[index].attempts + 1;
     if (count >= MAX_CHALLENGE_ATTEMPTS) return { items: items.filter((_, i) => i !== index), result: count };
-    const next = [...items]; next[index] = { ...items[index], attempts: count };
+    const next = [...items];
+    next[index] = { ...items[index], attempts: count };
     return { items: next, result: count };
   });
-  if (attempts === null || attempts >= MAX_CHALLENGE_ATTEMPTS) return { ok: false, status: 401, restart: true, message: 'Códigos errados demais. Entre com a senha de novo.' };
+  if (attempts === null || attempts >= MAX_CHALLENGE_ATTEMPTS)
+    return { ok: false, status: 401, restart: true, message: 'Códigos errados demais. Entre com a senha de novo.' };
   return { ok: false, status: 400, message: 'Código incorreto. Confira o código que aparece agora no aplicativo.' };
 }
 

@@ -77,11 +77,46 @@ export function demoLoginBlocked(email: string, remoteAddress: string | undefine
 }
 
 const DEMO_PRODUCTS: Omit<MenuProduct, 'businessId'>[] = [
-  { id: 'frango-catupiry', name: 'Frango C/Catupiry', description: '', category: 'Pizzas tradicionais', price: 46.9, available: true },
-  { id: 'combo-casal', name: 'Combo casal', description: 'Pizza média, bebida e acompanhamento', category: 'Combos', price: 74.9, available: true },
-  { id: 'pizza-calabresa', name: 'Pizza Calabresa', description: 'Calabresa, cebola e azeitonas', category: 'Pizzas tradicionais', price: 49.9, available: true },
-  { id: 'frango-especial', name: 'Frango especial', description: 'Frango, catupiry e milho', category: 'Pizzas especiais', price: 59.9, available: true },
-  { id: 'suco-natural', name: 'Suco natural', description: 'Laranja, limão ou maracujá', category: 'Bebidas', price: 11.9, available: false }
+  {
+    id: 'frango-catupiry',
+    name: 'Frango C/Catupiry',
+    description: '',
+    category: 'Pizzas tradicionais',
+    price: 46.9,
+    available: true
+  },
+  {
+    id: 'combo-casal',
+    name: 'Combo casal',
+    description: 'Pizza média, bebida e acompanhamento',
+    category: 'Combos',
+    price: 74.9,
+    available: true
+  },
+  {
+    id: 'pizza-calabresa',
+    name: 'Pizza Calabresa',
+    description: 'Calabresa, cebola e azeitonas',
+    category: 'Pizzas tradicionais',
+    price: 49.9,
+    available: true
+  },
+  {
+    id: 'frango-especial',
+    name: 'Frango especial',
+    description: 'Frango, catupiry e milho',
+    category: 'Pizzas especiais',
+    price: 59.9,
+    available: true
+  },
+  {
+    id: 'suco-natural',
+    name: 'Suco natural',
+    description: 'Laranja, limão ou maracujá',
+    category: 'Bebidas',
+    price: 11.9,
+    available: false
+  }
 ];
 
 /** Garante usuário, negócio, cardápio de exemplo e plano CRM AI da demonstração. */
@@ -102,7 +137,14 @@ export async function ensureDemoAccount(): Promise<void> {
     const businessId = randomUUID();
     // A senha conhecida da demonstração existe no seed para permitir o primeiro
     // acesso, mas nunca é gravada em texto puro na base local do computador.
-    const user: User = { id: userId, name: seed.userName, email, password: hashPassword(seed.password), businessId, createdAt: now() };
+    const user: User = {
+      id: userId,
+      name: seed.userName,
+      email,
+      password: hashPassword(seed.password),
+      businessId,
+      createdAt: now()
+    };
     const business: Business = { ...seed.business, id: businessId, userId, createdAt: now(), updatedAt: now() };
 
     // A checagem de duplicidade acontece dentro da seção crítica da coleção de usuários.
@@ -123,9 +165,14 @@ export async function ensureDemoAccount(): Promise<void> {
   if (!demoUser) return;
   const demoBusinessId = demoUser.businessId;
   // Só a demonstração ganha cardápio de exemplo; contas reais começam vazias.
-  await mutateCollection<MenuProduct, undefined>('menu-products', (items) => items.some((item) => item.businessId === demoBusinessId)
-    ? null
-    : { items: [...items, ...DEMO_PRODUCTS.map((product) => ({ ...product, businessId: demoBusinessId }))], result: undefined });
+  await mutateCollection<MenuProduct, undefined>('menu-products', (items) =>
+    items.some((item) => item.businessId === demoBusinessId)
+      ? null
+      : {
+          items: [...items, ...DEMO_PRODUCTS.map((product) => ({ ...product, businessId: demoBusinessId }))],
+          result: undefined
+        }
+  );
   await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
     const index = items.findIndex((item) => item.userId === demoUser!.id && item.planId === 'crm_ai');
     const base: Subscription = {

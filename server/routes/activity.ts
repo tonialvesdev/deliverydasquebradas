@@ -9,11 +9,22 @@ import { wrap } from '../utils/asyncHandler';
 const router = Router();
 router.use(requireAuth, requirePermission('team'));
 
-router.get('/', wrap(async (req: AuthenticatedRequest, res) => {
-  const business = await currentBusiness(req.userId!);
-  if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-  const text = (value: unknown) => typeof value === 'string' ? value : undefined;
-  res.json(await listActivity(business.id, { from: text(req.query.from), to: text(req.query.to), userId: text(req.query.user), category: text(req.query.category), limit: Number(req.query.limit) || undefined }));
-}));
+router.get(
+  '/',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
+    res.json(
+      await listActivity(business.id, {
+        from: text(req.query.from),
+        to: text(req.query.to),
+        userId: text(req.query.user),
+        category: text(req.query.category),
+        limit: Number(req.query.limit) || undefined
+      })
+    );
+  })
+);
 
 export default router;

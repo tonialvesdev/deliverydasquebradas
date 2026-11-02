@@ -1,4 +1,13 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import {
@@ -10,7 +19,7 @@ import {
   InvalidBackupError,
   restoreDatabase,
   snapshotDatabase,
-  type BackupSummary,
+  type BackupSummary
 } from '../database/repository';
 
 /**
@@ -31,7 +40,7 @@ export type BackupSettings = { extraDirectory: string; lastExtraCopyAt?: string;
 const KINDS: { kind: BackupKind; pattern: RegExp; keep: number }[] = [
   { kind: 'daily', pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
   { kind: 'manual', pattern: /^manual-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 10 },
-  { kind: 'before-restore', pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 5 },
+  { kind: 'before-restore', pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 5 }
 ];
 
 // `.local.json` não é importado como coleção pelo repositório.
@@ -46,7 +55,11 @@ const stamp = (now: Date) => now.toISOString().slice(0, 19).replace('T', '-').re
 function prune(directory: string) {
   const files = readdirSync(directory);
   for (const { pattern, keep } of KINDS) {
-    files.filter((file) => pattern.test(file)).sort().reverse().slice(keep)
+    files
+      .filter((file) => pattern.test(file))
+      .sort()
+      .reverse()
+      .slice(keep)
       .forEach((file) => rmSync(path.join(directory, file), { force: true }));
   }
 }
@@ -58,7 +71,11 @@ const settingsPath = () => path.join(dataDirectoryPath(), SETTINGS_FILE);
 export function readBackupSettings(): BackupSettings {
   try {
     const saved = JSON.parse(readFileSync(settingsPath(), 'utf8')) as Partial<BackupSettings>;
-    return { extraDirectory: typeof saved.extraDirectory === 'string' ? saved.extraDirectory : '', lastExtraCopyAt: saved.lastExtraCopyAt, lastExtraError: saved.lastExtraError };
+    return {
+      extraDirectory: typeof saved.extraDirectory === 'string' ? saved.extraDirectory : '',
+      lastExtraCopyAt: saved.lastExtraCopyAt,
+      lastExtraError: saved.lastExtraError
+    };
   } catch {
     return { extraDirectory: '' };
   }
@@ -79,8 +96,12 @@ export function setExtraDirectory(value: string): BackupSettings {
     writeBackupSettings({ extraDirectory: '' });
     return readBackupSettings();
   }
-  if (!path.isAbsolute(directory)) throw new InvalidBackupError('Informe o caminho completo da pasta, por exemplo C:\\Users\\voce\\OneDrive\\Backups.');
-  if (!existsSync(directory) || !statSync(directory).isDirectory()) throw new InvalidBackupError('Pasta não encontrada. Crie a pasta antes e confira o caminho.');
+  if (!path.isAbsolute(directory))
+    throw new InvalidBackupError(
+      'Informe o caminho completo da pasta, por exemplo C:\\Users\\voce\\OneDrive\\Backups.'
+    );
+  if (!existsSync(directory) || !statSync(directory).isDirectory())
+    throw new InvalidBackupError('Pasta não encontrada. Crie a pasta antes e confira o caminho.');
   const probe = path.join(directory, `.maispedido-teste-${randomUUID()}`);
   try {
     writeFileSync(probe, 'ok');
@@ -88,7 +109,8 @@ export function setExtraDirectory(value: string): BackupSettings {
   } catch {
     throw new InvalidBackupError('O sistema não tem permissão para gravar nessa pasta.');
   }
-  if (path.resolve(directory) === path.resolve(backupDirectoryPath())) throw new InvalidBackupError('Escolha uma pasta diferente da pasta interna de cópias.');
+  if (path.resolve(directory) === path.resolve(backupDirectoryPath()))
+    throw new InvalidBackupError('Escolha uma pasta diferente da pasta interna de cópias.');
 
   writeBackupSettings({ extraDirectory: directory });
   const newest = listBackups()[0];
@@ -105,7 +127,10 @@ function copyToExtraDirectory(file: string) {
     prune(settings.extraDirectory);
     writeBackupSettings({ extraDirectory: settings.extraDirectory, lastExtraCopyAt: new Date().toISOString() });
   } catch (error) {
-    writeBackupSettings({ ...settings, lastExtraError: `Não foi possível copiar para a pasta extra: ${(error as Error).message}` });
+    writeBackupSettings({
+      ...settings,
+      lastExtraError: `Não foi possível copiar para a pasta extra: ${(error as Error).message}`
+    });
   }
 }
 

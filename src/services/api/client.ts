@@ -1,4 +1,34 @@
-import type { AccessSummary, Business, Coupon, Courier, CrmCustomer, CrmCustomerProfile, CrmLead, DashboardData, WhatsappLeadSuggestion, PublicCoupon, Diagnostic, MenuProduct, MetaIntegrationStatus, MetaLead, OrderFulfillment, OrderImportResult, PublicStorefront, SalesPeriodSummary, StorefrontCustomerAddress, StorefrontDelivery, StorefrontOrder, StorefrontOrderStatus, StorefrontSettings, Subscription, SubscriptionPlanId, SubscriptionStatus, User, WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type {
+  AccessSummary,
+  Business,
+  Coupon,
+  Courier,
+  CrmCustomer,
+  CrmCustomerProfile,
+  CrmLead,
+  DashboardData,
+  WhatsappLeadSuggestion,
+  PublicCoupon,
+  Diagnostic,
+  MenuProduct,
+  MetaIntegrationStatus,
+  MetaLead,
+  OrderFulfillment,
+  OrderImportResult,
+  PublicStorefront,
+  SalesPeriodSummary,
+  StorefrontCustomerAddress,
+  StorefrontDelivery,
+  StorefrontOrder,
+  StorefrontOrderStatus,
+  StorefrontSettings,
+  Subscription,
+  SubscriptionPlanId,
+  SubscriptionStatus,
+  User,
+  WhatsAppMessage,
+  WhatsAppStatus
+} from '../../types';
 import { clearStoredSession, getStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
 import type { AbandonedCheckout } from '../../types';
@@ -32,7 +62,10 @@ export class ApiError extends Error {
 async function request<T>(url: string, options?: RequestInit, handlesSessionExpiration = true): Promise<T> {
   const token = getStoredToken();
   // Leituras do painel guardam a última resposta boa: sem conexão, a tela abre com ela (ver offlineCache.ts).
-  const offlineUser = (options?.method ?? 'GET').toUpperCase() === 'GET' && handlesSessionExpiration && token ? getStoredSession()?.id ?? '' : '';
+  const offlineUser =
+    (options?.method ?? 'GET').toUpperCase() === 'GET' && handlesSessionExpiration && token
+      ? (getStoredSession()?.id ?? '')
+      : '';
   const offlineFallback = async () => {
     const cached = offlineUser ? await readOfflineResponse<T>(offlineUser, url) : undefined;
     if (cached !== undefined) return cached;
@@ -46,8 +79,8 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { 'x-session-token': token } : {}),
-        ...options?.headers,
-      },
+        ...options?.headers
+      }
     });
   } catch {
     return offlineFallback();
@@ -76,22 +109,83 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
 
 type AuthResponse = { user: User; business?: Business; token: string };
 
-export type AdminUser = Omit<User, 'password'> & { subscriptions: Subscription[]; interests: { planId: SubscriptionPlanId; createdAt: string }[] };
+export type AdminUser = Omit<User, 'password'> & {
+  subscriptions: Subscription[];
+  interests: { planId: SubscriptionPlanId; createdAt: string }[];
+};
 
 /** NFC-e (server/services/fiscal): configuração como o painel vê (token mascarado), notas e pedidos recentes. */
 export type NfcePaymentCode = '01' | '03' | '04' | '17' | '99';
-export type FiscalSettingsView = { environment: 'homologacao' | 'producao'; tokenHint: string; configured: boolean; cnpj: string; defaultNcm: string; productNcm: Record<string, string>; cfop: string; icmsSituation: string; cardCode: '03' | '04'; autoIssue: boolean; updatedAt: string };
-export type FiscalSettingsPayload = Omit<FiscalSettingsView, 'tokenHint' | 'configured' | 'updatedAt'> & { token?: string };
-export type FiscalInvoiceView = { id: string; orderId: string; orderNumber: number; environment: 'homologacao' | 'producao'; status: 'processing' | 'authorized' | 'rejected' | 'cancelled' | 'error'; total: number; number?: string; series?: string; accessKey?: string; danfeUrl?: string; xmlUrl?: string; consultUrl?: string; message?: string; createdAt: string; updatedAt: string; cancelledAt?: string };
-export type FiscalOrderView = Pick<StorefrontOrder, 'id' | 'orderNumber' | 'customerName' | 'total' | 'totalPending' | 'payment' | 'paymentLabel' | 'status' | 'createdAt'>;
+export type FiscalSettingsView = {
+  environment: 'homologacao' | 'producao';
+  tokenHint: string;
+  configured: boolean;
+  cnpj: string;
+  defaultNcm: string;
+  productNcm: Record<string, string>;
+  cfop: string;
+  icmsSituation: string;
+  cardCode: '03' | '04';
+  autoIssue: boolean;
+  updatedAt: string;
+};
+export type FiscalSettingsPayload = Omit<FiscalSettingsView, 'tokenHint' | 'configured' | 'updatedAt'> & {
+  token?: string;
+};
+export type FiscalInvoiceView = {
+  id: string;
+  orderId: string;
+  orderNumber: number;
+  environment: 'homologacao' | 'producao';
+  status: 'processing' | 'authorized' | 'rejected' | 'cancelled' | 'error';
+  total: number;
+  number?: string;
+  series?: string;
+  accessKey?: string;
+  danfeUrl?: string;
+  xmlUrl?: string;
+  consultUrl?: string;
+  message?: string;
+  createdAt: string;
+  updatedAt: string;
+  cancelledAt?: string;
+};
+export type FiscalOrderView = Pick<
+  StorefrontOrder,
+  'id' | 'orderNumber' | 'customerName' | 'total' | 'totalPending' | 'payment' | 'paymentLabel' | 'status' | 'createdAt'
+>;
 
 /** Erro registrado (server/services/errorReports.ts), como o administrador vê. */
-export type AdminErrorReport = { id: string; source: 'server' | 'client' | 'desktop'; message: string; stack?: string; url?: string; release?: string; origin?: string; count: number; firstSeenAt: string; lastSeenAt: string };
+export type AdminErrorReport = {
+  id: string;
+  source: 'server' | 'client' | 'desktop';
+  message: string;
+  stack?: string;
+  url?: string;
+  release?: string;
+  origin?: string;
+  count: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+};
 
-export type CouponWithUses =Coupon & { uses: number };
-export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & { maxUses?: number | null; expiresOn?: string };
+export type CouponWithUses = Coupon & { uses: number };
+export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & {
+  maxUses?: number | null;
+  expiresOn?: string;
+};
 export type CourierPayload = Pick<Courier, 'name' | 'phone' | 'vehicle' | 'paymentPerDelivery' | 'active'>;
-export type CourierReport = { rows: { courierId: string; name: string; deliveries: number; deliveryFees: number; ordersTotal: number; payout: number }[]; unassigned: number };
+export type CourierReport = {
+  rows: {
+    courierId: string;
+    name: string;
+    deliveries: number;
+    deliveryFees: number;
+    ordersTotal: number;
+    payout: number;
+  }[];
+  unassigned: number;
+};
 export type ReviewSummary = {
   count: number;
   average: number | null;
@@ -100,7 +194,11 @@ export type ReviewSummary = {
 };
 
 export type RecoveryCheckout = AbandonedCheckout & { idleMinutes: number };
-export type RecoverySummary = { carts: RecoveryCheckout[]; inProgress: number; stats: { abandoned: number; contacted: number; recovered: number; recoveredValue: number } };
+export type RecoverySummary = {
+  carts: RecoveryCheckout[];
+  inProgress: number;
+  stats: { abandoned: number; contacted: number; recovered: number; recoveredValue: number };
+};
 export type CashbackOverview = {
   config: CashbackConfig;
   customers: { name: string; phone: string; balance: number; nextExpiry: CashbackBalance['nextExpiry'] }[];
@@ -108,15 +206,33 @@ export type CashbackOverview = {
 };
 
 /** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
-export type PublicOrder = StorefrontOrder & { pix?: { code: string; receiver: string; key: string; amount: number }; pixCharge?: PublicPixCharge; pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean }; storeSlug?: string };
+export type PublicOrder = StorefrontOrder & {
+  pix?: { code: string; receiver: string; key: string; amount: number };
+  pixCharge?: PublicPixCharge;
+  pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
+  storeSlug?: string;
+};
 
 /** Pix automático (gateway da loja) como o cliente vê: QR dinâmico enquanto está pendente. */
-export type PublicPixCharge = { provider: OnlinePaymentProvider; status: OnlinePaymentStatus; code?: string; expiresAt?: string; amount: number; message?: string };
+export type PublicPixCharge = {
+  provider: OnlinePaymentProvider;
+  status: OnlinePaymentStatus;
+  code?: string;
+  expiresAt?: string;
+  amount: number;
+  message?: string;
+};
 
 /** Gateways de pagamento da loja (server/services/payments): credenciais só mascaradas. */
 export type PaymentGatewayView = {
   pixProvider: 'none' | OnlinePaymentProvider;
-  mercadoPago: { configured: boolean; accessTokenHint: string; webhookSecretHint: string; terminalId: string; terminalName?: string };
+  mercadoPago: {
+    configured: boolean;
+    accessTokenHint: string;
+    webhookSecretHint: string;
+    terminalId: string;
+    terminalName?: string;
+  };
   asaas: { configured: boolean; apiKeyHint: string; webhookTokenHint: string; environment: 'sandbox' | 'producao' };
   pixReady: boolean;
   pointReady: boolean;
@@ -125,18 +241,49 @@ export type PaymentGatewayView = {
 };
 export type PaymentGatewayPayload = {
   pixProvider?: 'none' | OnlinePaymentProvider;
-  mercadoPago?: { accessToken?: string; webhookSecret?: string; terminalId?: string; terminalName?: string; remove?: boolean };
+  mercadoPago?: {
+    accessToken?: string;
+    webhookSecret?: string;
+    terminalId?: string;
+    terminalName?: string;
+    remove?: boolean;
+  };
   asaas?: { apiKey?: string; environment?: 'sandbox' | 'producao'; webhookToken?: string; remove?: boolean };
 };
 export type PointTerminal = { id: string; operatingMode: string; posId?: number; storeId?: string };
 /** Cobrança online como o PDV vê (maquininha ou estorno). */
-export type OnlineChargeView = { id: string; provider: OnlinePaymentProvider; kind: 'pix' | 'point'; status: OnlinePaymentStatus; amount: number; method?: 'credit_card' | 'debit_card'; expiresAt?: string; paidAt?: string; refundedAt?: string; message?: string; providerStatus?: string };
+export type OnlineChargeView = {
+  id: string;
+  provider: OnlinePaymentProvider;
+  kind: 'pix' | 'point';
+  status: OnlinePaymentStatus;
+  amount: number;
+  method?: 'credit_card' | 'debit_card';
+  expiresAt?: string;
+  paidAt?: string;
+  refundedAt?: string;
+  message?: string;
+  providerStatus?: string;
+};
 
 /** O que o entregador vê pelo link pessoal. */
-export type AttendantStatus = { enabled: boolean; instructions: string; configured: boolean; whatsappConnected: boolean; repliesWeek: number; handoffs: { contact: string; name: string; lastText: string; lastAt: string; until: string }[] };
+export type AttendantStatus = {
+  enabled: boolean;
+  instructions: string;
+  configured: boolean;
+  whatsappConnected: boolean;
+  repliesWeek: number;
+  handoffs: { contact: string; name: string; lastText: string; lastAt: string; until: string }[];
+};
 
 export type CampaignView = Campaign & { results: CampaignResults };
-export type CampaignPayload = { name: string; message: string; stages: LifecycleStage[]; tag?: string; couponCode?: string };
+export type CampaignPayload = {
+  name: string;
+  message: string;
+  stages: LifecycleStage[];
+  tag?: string;
+  couponCode?: string;
+};
 
 export type CashSessionView = CashSession & { summary: CashSummary };
 
@@ -144,19 +291,61 @@ export type CashSessionView = CashSession & { summary: CashSummary };
 export type StockOverview = { ingredients: Ingredient[]; recipes: Recipe[]; products: MenuProduct[] };
 export type StockAlerts = { count: number; items: Pick<Ingredient, 'id' | 'name' | 'unit' | 'stock' | 'minStock'>[] };
 export type IngredientPayload = Pick<Ingredient, 'name' | 'unit' | 'cost' | 'minStock'> & { stock?: number };
-export type StockMovementPayload = { type: 'purchase' | 'adjustment' | 'loss'; quantity: number; unitCost?: number; reason?: string };
+export type StockMovementPayload = {
+  type: 'purchase' | 'adjustment' | 'loss';
+  quantity: number;
+  unitCost?: number;
+  reason?: string;
+};
 export type ActivityList = { items: ActivityRecord[]; total: number; people: { id: string; name: string }[] };
-export type StatusNoticesView = { steps: NoticeSettings['steps']; whatsappConnected: boolean; recent: { id: string; orderNumber: number; step: NoticeStep; mode?: 'text' | 'template'; status: 'sending' | 'sent' | 'failed' | 'skipped'; error?: string; at: string }[] };
+export type StatusNoticesView = {
+  steps: NoticeSettings['steps'];
+  whatsappConnected: boolean;
+  recent: {
+    id: string;
+    orderNumber: number;
+    step: NoticeStep;
+    mode?: 'text' | 'template';
+    status: 'sending' | 'sent' | 'failed' | 'skipped';
+    error?: string;
+    at: string;
+  }[];
+};
 
 export type CourierView = {
   courier: { name: string; paymentPerDelivery: number };
   business: { name: string; whatsapp: string };
   deliveredToday: number;
-  orders: (Pick<StorefrontOrder, 'id' | 'orderNumber' | 'status' | 'customerName' | 'customerPhone' | 'address' | 'addressText' | 'total' | 'totalPending' | 'payment' | 'paymentLabel' | 'changeFor' | 'note' | 'createdAt' | 'deliveredAt'> & { paid: boolean; itemCount: number })[];
+  orders: (Pick<
+    StorefrontOrder,
+    | 'id'
+    | 'orderNumber'
+    | 'status'
+    | 'customerName'
+    | 'customerPhone'
+    | 'address'
+    | 'addressText'
+    | 'total'
+    | 'totalPending'
+    | 'payment'
+    | 'paymentLabel'
+    | 'changeFor'
+    | 'note'
+    | 'createdAt'
+    | 'deliveredAt'
+  > & { paid: boolean; itemCount: number })[];
 };
 
 export type MemberRole = 'manager' | 'attendant' | 'kitchen';
-export type TeamMember = { id: string; name: string; email: string; role: 'owner' | MemberRole; createdAt: string; pending: boolean; isYou: boolean };
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'owner' | MemberRole;
+  createdAt: string;
+  pending: boolean;
+  isYou: boolean;
+};
 
 /** Para rotas que respondem 204 (sem corpo), como as exclusões. */
 async function requestNoContent(url: string): Promise<void> {
@@ -173,7 +362,7 @@ async function requestNoContent(url: string): Promise<void> {
   }
 }
 
-export type BackupFile ={ name: string; kind: 'daily' | 'manual' | 'before-restore'; createdAt: string; size: number };
+export type BackupFile = { name: string; kind: 'daily' | 'manual' | 'before-restore'; createdAt: string; size: number };
 export type BackupSettings = { extraDirectory: string; lastExtraCopyAt?: string; lastExtraError?: string };
 export type BackupRestoreResult = { records: number; collections: number; safetyBackup: string };
 
@@ -190,7 +379,8 @@ async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
     const body = (await response.json().catch(() => null)) as { message?: string } | null;
     throw new ApiError(body?.message || 'Não foi possível baixar a cópia.', response.status);
   }
-  const fileName = /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') || '')?.[1] || 'maispedido-backup.db';
+  const fileName =
+    /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') || '')?.[1] || 'maispedido-backup.db';
   return { blob: await response.blob(), fileName };
 }
 
@@ -207,7 +397,14 @@ export type StaffOrderPayload = {
   tableNumber?: number;
   address?: StorefrontCustomerAddress;
   addressText?: string;
-  items: { productId?: string; name: string; quantity: number; unitPrice: number; options?: import('../../types').OrderItemOption[]; note?: string }[];
+  items: {
+    productId?: string;
+    name: string;
+    quantity: number;
+    unitPrice: number;
+    options?: import('../../types').OrderItemOption[];
+    note?: string;
+  }[];
   deliveryFee: number;
   paymentLabel: string;
   note?: string;
@@ -219,154 +416,426 @@ export const api = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
-  forgotPassword: (email: string) => request<{ emailSent: boolean; message: string }>('/api/auth/password/forgot', { method: 'POST', body: JSON.stringify({ email }) }, false),
-  resetPassword: (token: string, password: string) => request<{ message: string }>('/api/auth/password/reset', { method: 'POST', body: JSON.stringify({ token, password }) }, false),
-  changePassword: (currentPassword: string, newPassword: string) => request<{ message: string; token: string }>('/api/auth/password/change', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),
+  forgotPassword: (email: string) =>
+    request<{ emailSent: boolean; message: string }>(
+      '/api/auth/password/forgot',
+      { method: 'POST', body: JSON.stringify({ email }) },
+      false
+    ),
+  resetPassword: (token: string, password: string) =>
+    request<{ message: string }>(
+      '/api/auth/password/reset',
+      { method: 'POST', body: JSON.stringify({ token, password }) },
+      false
+    ),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ message: string; token: string }>('/api/auth/password/change', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword })
+    }),
   adminUsers: () => request<{ users: AdminUser[] }>('/api/access/admin/users'),
-  adminSetSubscription: (userId: string, planId: SubscriptionPlanId, status: SubscriptionStatus, currentPeriodEndsAt?: string) =>
-    request<{ subscription: Subscription }>(`/api/access/admin/users/${userId}/subscriptions/${planId}`, { method: 'PUT', body: JSON.stringify({ status, currentPeriodEndsAt }) }),
+  adminSetSubscription: (
+    userId: string,
+    planId: SubscriptionPlanId,
+    status: SubscriptionStatus,
+    currentPeriodEndsAt?: string
+  ) =>
+    request<{ subscription: Subscription }>(`/api/access/admin/users/${userId}/subscriptions/${planId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status, currentPeriodEndsAt })
+    }),
   ifoodStatus: () => request<IfoodIntegrationStatus>('/api/ifood/status'),
   startIfoodLink: () => request<IfoodIntegrationStatus>('/api/ifood/link/start', { method: 'POST' }),
-  finishIfoodLink: (authorizationCode: string) => request<IfoodIntegrationStatus>('/api/ifood/link/finish', { method: 'POST', body: JSON.stringify({ authorizationCode }) }),
-  chooseIfoodMerchant: (merchantId: string) => request<IfoodIntegrationStatus>('/api/ifood/merchant', { method: 'POST', body: JSON.stringify({ merchantId }) }),
+  finishIfoodLink: (authorizationCode: string) =>
+    request<IfoodIntegrationStatus>('/api/ifood/link/finish', {
+      method: 'POST',
+      body: JSON.stringify({ authorizationCode })
+    }),
+  chooseIfoodMerchant: (merchantId: string) =>
+    request<IfoodIntegrationStatus>('/api/ifood/merchant', { method: 'POST', body: JSON.stringify({ merchantId }) }),
   unlinkIfood: () => request<IfoodIntegrationStatus>('/api/ifood/link', { method: 'DELETE' }),
-  ifoodCancellationReasons: (orderId: string) => request<{ reasons: IfoodCancellationReasonView[]; fallback: boolean }>(`/api/ifood/orders/${encodeURIComponent(orderId)}/cancellation-reasons`),
-  retryIfoodSync: (orderId: string) => request<StorefrontOrder>(`/api/ifood/orders/${encodeURIComponent(orderId)}/retry`, { method: 'POST' }),
-  answerIfoodDispute: (orderId: string, accept: boolean) => request<StorefrontOrder>(`/api/ifood/orders/${encodeURIComponent(orderId)}/dispute`, { method: 'POST', body: JSON.stringify({ accept }) }),
+  ifoodCancellationReasons: (orderId: string) =>
+    request<{ reasons: IfoodCancellationReasonView[]; fallback: boolean }>(
+      `/api/ifood/orders/${encodeURIComponent(orderId)}/cancellation-reasons`
+    ),
+  retryIfoodSync: (orderId: string) =>
+    request<StorefrontOrder>(`/api/ifood/orders/${encodeURIComponent(orderId)}/retry`, { method: 'POST' }),
+  answerIfoodDispute: (orderId: string, accept: boolean) =>
+    request<StorefrontOrder>(`/api/ifood/orders/${encodeURIComponent(orderId)}/dispute`, {
+      method: 'POST',
+      body: JSON.stringify({ accept })
+    }),
   fiscalSettings: () => request<FiscalSettingsView>('/api/fiscal/settings'),
-  saveFiscalSettings: (payload: FiscalSettingsPayload) => request<FiscalSettingsView>('/api/fiscal/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  saveFiscalSettings: (payload: FiscalSettingsPayload) =>
+    request<FiscalSettingsView>('/api/fiscal/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   fiscalInvoices: () => request<{ invoices: FiscalInvoiceView[]; orders: FiscalOrderView[] }>('/api/fiscal/invoices'),
-  issueInvoice: (orderId: string, options: { cpf?: string; paymentCode?: NfcePaymentCode }) => request<FiscalInvoiceView>('/api/fiscal/invoices', { method: 'POST', body: JSON.stringify({ orderId, ...options }) }),
-  refreshInvoice: (id: string) => request<FiscalInvoiceView>(`/api/fiscal/invoices/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
-  cancelInvoice: (id: string, justification: string) => request<FiscalInvoiceView>(`/api/fiscal/invoices/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: JSON.stringify({ justification }) }),
+  issueInvoice: (orderId: string, options: { cpf?: string; paymentCode?: NfcePaymentCode }) =>
+    request<FiscalInvoiceView>('/api/fiscal/invoices', {
+      method: 'POST',
+      body: JSON.stringify({ orderId, ...options })
+    }),
+  refreshInvoice: (id: string) =>
+    request<FiscalInvoiceView>(`/api/fiscal/invoices/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
+  cancelInvoice: (id: string, justification: string) =>
+    request<FiscalInvoiceView>(`/api/fiscal/invoices/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ justification })
+    }),
   adminErrors: () => request<AdminErrorReport[]>('/api/errors'),
-  adminDeleteError: (id?: string) => request<{ removed: number }>(id ? `/api/errors/${encodeURIComponent(id)}` : '/api/errors', { method: 'DELETE' }),
-  adminPasswordLink: (userId: string) =>request<{ link: string; expiresInMinutes: number }>(`/api/access/admin/users/${userId}/password-link`, { method: 'POST' }),
+  adminDeleteError: (id?: string) =>
+    request<{ removed: number }>(id ? `/api/errors/${encodeURIComponent(id)}` : '/api/errors', { method: 'DELETE' }),
+  adminPasswordLink: (userId: string) =>
+    request<{ link: string; expiresInMinutes: number }>(`/api/access/admin/users/${userId}/password-link`, {
+      method: 'POST'
+    }),
   dashboard: () => request<DashboardData>('/api/dashboard'),
-  localNetwork: () => request<{ enabled: boolean; networks: { name: string; address: string; origin: string }[] }>('/api/runtime/local-network'),
+  localNetwork: () =>
+    request<{ enabled: boolean; networks: { name: string; address: string; origin: string }[] }>(
+      '/api/runtime/local-network'
+    ),
   access: () => request<{ access: AccessSummary }>('/api/access'),
-  requestPlan: (planId: SubscriptionPlanId) => request<{ message: string }>('/api/access/interest', { method: 'POST', body: JSON.stringify({ planId }) }),
+  requestPlan: (planId: SubscriptionPlanId) =>
+    request<{ message: string }>('/api/access/interest', { method: 'POST', body: JSON.stringify({ planId }) }),
   updateBusiness: (id: string, payload: Partial<Business>) =>
     request<{ business: Business; diagnostic: Diagnostic }>(`/api/businesses/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload)
     }),
   updateProfile: (payload: { avatarUrl: string }) =>
     request<{ user: User }>('/api/profile', { method: 'PUT', body: JSON.stringify(payload) }),
-  importOrders: (id: string, csv: string) => request<OrderImportResult>(`/api/businesses/${id}/orders/import`, { method: 'POST', body: JSON.stringify({ csv }) }),
-  salesPeriod: (id: string, from: string, to: string) => request<SalesPeriodSummary>(`/api/businesses/${id}/sales-period?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+  importOrders: (id: string, csv: string) =>
+    request<OrderImportResult>(`/api/businesses/${id}/orders/import`, {
+      method: 'POST',
+      body: JSON.stringify({ csv })
+    }),
+  salesPeriod: (id: string, from: string, to: string) =>
+    request<SalesPeriodSummary>(
+      `/api/businesses/${id}/sales-period?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+    ),
   /** Credenciais da demonstração; indisponível quando o servidor não as expõe. */
   demoCredentials: () => request<{ email: string; password: string }>('/api/demo'),
   whatsappStatus: () => request<WhatsAppStatus>('/api/whatsapp/status'),
-  whatsappSignupConfig: () => request<{ ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] }>('/api/whatsapp/embedded-signup/config'),
-  completeWhatsAppSignup: (code: string, phoneNumberId: string, businessAccountId: string) => request<WhatsAppStatus>('/api/whatsapp/embedded-signup/complete', { method: 'POST', body: JSON.stringify({ code, phoneNumberId, businessAccountId }) }),
+  whatsappSignupConfig: () =>
+    request<{ ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] }>(
+      '/api/whatsapp/embedded-signup/config'
+    ),
+  completeWhatsAppSignup: (code: string, phoneNumberId: string, businessAccountId: string) =>
+    request<WhatsAppStatus>('/api/whatsapp/embedded-signup/complete', {
+      method: 'POST',
+      body: JSON.stringify({ code, phoneNumberId, businessAccountId })
+    }),
   whatsappMessages: () => request<WhatsAppMessage[]>('/api/whatsapp/messages'),
-  sendWhatsAppMessage: (to: string, text: string) => request<WhatsAppMessage>('/api/whatsapp/messages', { method: 'POST', body: JSON.stringify({ to, text }) }),
+  sendWhatsAppMessage: (to: string, text: string) =>
+    request<WhatsAppMessage>('/api/whatsapp/messages', { method: 'POST', body: JSON.stringify({ to, text }) }),
   metaStatus: () => request<MetaIntegrationStatus>('/api/meta/status'),
-  connectMeta: (payload: { pixelId: string; pageId: string; accessToken: string }) => request<MetaIntegrationStatus>('/api/meta/connect', { method: 'POST', body: JSON.stringify(payload) }),
+  connectMeta: (payload: { pixelId: string; pageId: string; accessToken: string }) =>
+    request<MetaIntegrationStatus>('/api/meta/connect', { method: 'POST', body: JSON.stringify(payload) }),
   disconnectMeta: () => request<MetaIntegrationStatus>('/api/meta/connection', { method: 'DELETE' }),
   metaLeads: () => request<MetaLead[]>('/api/meta/leads'),
-  sendMetaEvent: (payload: { eventName: string; leadId: string; value?: number; currency?: string }) => request<{ events_received?: number }>('/api/meta/events', { method: 'POST', body: JSON.stringify(payload) }),
-  geocodeAddress: (payload: { cep: string; street: string; number: string; neighborhood: string; city: string; state: string }) =>
-    request<{ latitude: number; longitude: number; precision: 'house' | 'street'; displayName: string }>('/api/geocoding/address', { method: 'POST', body: JSON.stringify(payload) }),
-  storefrontAdmin: () => request<{ settings: StorefrontSettings; products: MenuProduct[]; delivery: StorefrontDelivery | null }>('/api/storefront'),
-  saveStorefrontCatalog: (products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>) => request<MenuProduct[]>('/api/storefront/catalog', { method: 'PUT', body: JSON.stringify({ products }) }),
-  saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) => request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
-  saveStorefrontSettings: (settings: Partial<StorefrontSettings>) => request<StorefrontSettings>('/api/storefront/settings', { method: 'PUT', body: JSON.stringify(settings) }),
+  sendMetaEvent: (payload: { eventName: string; leadId: string; value?: number; currency?: string }) =>
+    request<{ events_received?: number }>('/api/meta/events', { method: 'POST', body: JSON.stringify(payload) }),
+  geocodeAddress: (payload: {
+    cep: string;
+    street: string;
+    number: string;
+    neighborhood: string;
+    city: string;
+    state: string;
+  }) =>
+    request<{ latitude: number; longitude: number; precision: 'house' | 'street'; displayName: string }>(
+      '/api/geocoding/address',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+  storefrontAdmin: () =>
+    request<{ settings: StorefrontSettings; products: MenuProduct[]; delivery: StorefrontDelivery | null }>(
+      '/api/storefront'
+    ),
+  saveStorefrontCatalog: (products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>) =>
+    request<MenuProduct[]>('/api/storefront/catalog', { method: 'PUT', body: JSON.stringify({ products }) }),
+  saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) =>
+    request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
+  saveStorefrontSettings: (settings: Partial<StorefrontSettings>) =>
+    request<StorefrontSettings>('/api/storefront/settings', { method: 'PUT', body: JSON.stringify(settings) }),
   storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),
-  createStaffOrder: (payload: StaffOrderPayload) => request<StorefrontOrder>('/api/storefront/orders', { method: 'POST', body: JSON.stringify(payload) }),
-  updateStaffOrder: (id: string, payload: StaffOrderPayload) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  cancelStorefrontOrder: (id: string, payload: { reason: CancelReasonId; message: string; notify: boolean; ifoodCancellationCode?: string }) => request<{ order: StorefrontOrder; notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped'; notificationError?: string }>(`/api/storefront/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify(payload) }),
-  updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) => request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-  publicStorefront: (slug: string) => request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
-  storefrontQuote: (slug: string, payload: { fulfillment: 'delivery' | 'pickup'; subtotal: number; address?: StorefrontCustomerAddress; couponCode?: string; customerPhone?: string }) => request<{ fee: number; minimumOrder: number; total: number; zoneId?: string; discount: number; couponError?: string }>(`/api/storefront/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', body: JSON.stringify(payload) }, false),
-  checkStorefrontCoupon: (slug: string, payload: { code: string; subtotal: number; fulfillment: 'delivery' | 'pickup'; customerPhone: string }) => request<PublicCoupon>(`/api/storefront/public/${encodeURIComponent(slug)}/coupon`, { method: 'POST', body: JSON.stringify(payload) }, false),
-  reviewStorefrontOrder: (token: string, rating: number, comment: string) => request<StorefrontOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}/review`, { method: 'POST', body: JSON.stringify({ rating, comment }) }, false),
+  createStaffOrder: (payload: StaffOrderPayload) =>
+    request<StorefrontOrder>('/api/storefront/orders', { method: 'POST', body: JSON.stringify(payload) }),
+  updateStaffOrder: (id: string, payload: StaffOrderPayload) =>
+    request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  cancelStorefrontOrder: (
+    id: string,
+    payload: { reason: CancelReasonId; message: string; notify: boolean; ifoodCancellationCode?: string }
+  ) =>
+    request<{
+      order: StorefrontOrder;
+      notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped';
+      notificationError?: string;
+    }>(`/api/storefront/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify(payload) }),
+  updateStorefrontOrder: (id: string, status: StorefrontOrderStatus) =>
+    request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  publicStorefront: (slug: string) =>
+    request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
+  storefrontQuote: (
+    slug: string,
+    payload: {
+      fulfillment: 'delivery' | 'pickup';
+      subtotal: number;
+      address?: StorefrontCustomerAddress;
+      couponCode?: string;
+      customerPhone?: string;
+    }
+  ) =>
+    request<{
+      fee: number;
+      minimumOrder: number;
+      total: number;
+      zoneId?: string;
+      discount: number;
+      couponError?: string;
+    }>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/quote`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      false
+    ),
+  checkStorefrontCoupon: (
+    slug: string,
+    payload: { code: string; subtotal: number; fulfillment: 'delivery' | 'pickup'; customerPhone: string }
+  ) =>
+    request<PublicCoupon>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/coupon`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      false
+    ),
+  reviewStorefrontOrder: (token: string, rating: number, comment: string) =>
+    request<StorefrontOrder>(
+      `/api/storefront/public/orders/${encodeURIComponent(token)}/review`,
+      { method: 'POST', body: JSON.stringify({ rating, comment }) },
+      false
+    ),
   reviews: (days: number) => request<ReviewSummary>(`/api/storefront/reviews?days=${days}`),
   promotions: () => request<Promotion[]>('/api/promotions'),
-  createPromotion: (payload: PromotionInput) => request<Promotion>('/api/promotions', { method: 'POST', body: JSON.stringify(payload) }),
-  updatePromotion: (id: string, payload: PromotionInput) => request<Promotion>(`/api/promotions/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  createPromotion: (payload: PromotionInput) =>
+    request<Promotion>('/api/promotions', { method: 'POST', body: JSON.stringify(payload) }),
+  updatePromotion: (id: string, payload: PromotionInput) =>
+    request<Promotion>(`/api/promotions/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deletePromotion: (id: string) => requestNoContent(`/api/promotions/${encodeURIComponent(id)}`),
   coupons: () => request<CouponWithUses[]>('/api/coupons'),
-  createCoupon: (payload: CouponPayload) => request<CouponWithUses>('/api/coupons', { method: 'POST', body: JSON.stringify(payload) }),
-  updateCoupon: (id: string, payload: CouponPayload) => request<CouponWithUses>(`/api/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  createCoupon: (payload: CouponPayload) =>
+    request<CouponWithUses>('/api/coupons', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCoupon: (id: string, payload: CouponPayload) =>
+    request<CouponWithUses>(`/api/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteCoupon: (id: string) => requestNoContent(`/api/coupons/${id}`),
   couriers: () => request<Courier[]>('/api/couriers'),
-  createCourier: (payload: CourierPayload) => request<Courier>('/api/couriers', { method: 'POST', body: JSON.stringify(payload) }),
-  updateCourier: (id: string, payload: CourierPayload) => request<Courier>(`/api/couriers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  createCourier: (payload: CourierPayload) =>
+    request<Courier>('/api/couriers', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCourier: (id: string, payload: CourierPayload) =>
+    request<Courier>(`/api/couriers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteCourier: (id: string) => requestNoContent(`/api/couriers/${id}`),
   courierReport: (from: string, to: string) => request<CourierReport>(`/api/couriers/report?from=${from}&to=${to}`),
-  assignCourier: (orderId: string, courierId: string) => request<StorefrontOrder>(`/api/storefront/orders/${orderId}/courier`, { method: 'PATCH', body: JSON.stringify({ courierId }) }),
-  createStorefrontOrder: (slug: string, payload: Record<string, unknown>) => request<StorefrontOrder>(`/api/storefront/public/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(payload) }, false),
-  confirmPixPayment: (token: string) => request<{ ok: boolean }>(`/api/storefront/public/orders/${encodeURIComponent(token)}/pix-paid`, { method: 'POST' }, false),
-  setOrderPaid: (id: string, paid: boolean) => request<StorefrontOrder>(`/api/storefront/orders/${encodeURIComponent(id)}/payment`, { method: 'PATCH', body: JSON.stringify({ paid }) }),
-  menuImportStatus: () => request<{ configured: boolean; dailyLimit: number; remainingToday: number }>('/api/storefront/catalog/ai-import'),
-  importMenuWithAi: (payload: { files: { name: string; mediaType: string; data: string }[]; text?: string }) => request<ParsedMenu>('/api/storefront/catalog/ai-import', { method: 'POST', body: JSON.stringify(payload) }),
-  publicStorefrontOrder: (token: string) => request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
-  renewPixCharge: (token: string, payerDocument?: string) => request<PublicPixCharge>(`/api/storefront/public/orders/${encodeURIComponent(token)}/pix-charge`, { method: 'POST', body: JSON.stringify({ payerDocument }) }, false),
+  assignCourier: (orderId: string, courierId: string) =>
+    request<StorefrontOrder>(`/api/storefront/orders/${orderId}/courier`, {
+      method: 'PATCH',
+      body: JSON.stringify({ courierId })
+    }),
+  createStorefrontOrder: (slug: string, payload: Record<string, unknown>) =>
+    request<StorefrontOrder>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/orders`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      false
+    ),
+  confirmPixPayment: (token: string) =>
+    request<{ ok: boolean }>(
+      `/api/storefront/public/orders/${encodeURIComponent(token)}/pix-paid`,
+      { method: 'POST' },
+      false
+    ),
+  setOrderPaid: (id: string, paid: boolean) =>
+    request<StorefrontOrder>(`/api/storefront/orders/${encodeURIComponent(id)}/payment`, {
+      method: 'PATCH',
+      body: JSON.stringify({ paid })
+    }),
+  menuImportStatus: () =>
+    request<{ configured: boolean; dailyLimit: number; remainingToday: number }>('/api/storefront/catalog/ai-import'),
+  importMenuWithAi: (payload: { files: { name: string; mediaType: string; data: string }[]; text?: string }) =>
+    request<ParsedMenu>('/api/storefront/catalog/ai-import', { method: 'POST', body: JSON.stringify(payload) }),
+  publicStorefrontOrder: (token: string) =>
+    request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
+  renewPixCharge: (token: string, payerDocument?: string) =>
+    request<PublicPixCharge>(
+      `/api/storefront/public/orders/${encodeURIComponent(token)}/pix-charge`,
+      { method: 'POST', body: JSON.stringify({ payerDocument }) },
+      false
+    ),
   paymentGateways: () => request<PaymentGatewayView>('/api/payments/settings'),
-  savePaymentGateways: (payload: PaymentGatewayPayload) => request<PaymentGatewayView>('/api/payments/settings', { method: 'PUT', body: JSON.stringify(payload) }),
-  testPaymentGateway: (provider: OnlinePaymentProvider, credential?: string, environment?: 'sandbox' | 'producao') => request<{ ok: boolean; message: string }>('/api/payments/settings/test', { method: 'POST', body: JSON.stringify({ provider, credential, environment }) }),
+  savePaymentGateways: (payload: PaymentGatewayPayload) =>
+    request<PaymentGatewayView>('/api/payments/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  testPaymentGateway: (provider: OnlinePaymentProvider, credential?: string, environment?: 'sandbox' | 'producao') =>
+    request<{ ok: boolean; message: string }>('/api/payments/settings/test', {
+      method: 'POST',
+      body: JSON.stringify({ provider, credential, environment })
+    }),
   pointTerminals: () => request<PointTerminal[]>('/api/payments/point/terminals'),
-  setPointPdvMode: (id: string) => request<PointTerminal>(`/api/payments/point/terminals/${encodeURIComponent(id)}/pdv-mode`, { method: 'POST' }),
-  paymentStatus: () => request<{ pixProvider: OnlinePaymentProvider | null; pointReady: boolean; terminalName?: string }>('/api/payments/status'),
-  startPointCharge: (orderId: string, method: 'credit_card' | 'debit_card') => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point`, { method: 'POST', body: JSON.stringify({ method }) }),
-  pointCharge: (orderId: string) => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point`),
-  cancelPointCharge: (orderId: string) => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point/cancel`, { method: 'POST' }),
-  refundOrderPayment: (orderId: string) => request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/refund`, { method: 'POST' }),
+  setPointPdvMode: (id: string) =>
+    request<PointTerminal>(`/api/payments/point/terminals/${encodeURIComponent(id)}/pdv-mode`, { method: 'POST' }),
+  paymentStatus: () =>
+    request<{ pixProvider: OnlinePaymentProvider | null; pointReady: boolean; terminalName?: string }>(
+      '/api/payments/status'
+    ),
+  startPointCharge: (orderId: string, method: 'credit_card' | 'debit_card') =>
+    request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point`, {
+      method: 'POST',
+      body: JSON.stringify({ method })
+    }),
+  pointCharge: (orderId: string) =>
+    request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point`),
+  cancelPointCharge: (orderId: string) =>
+    request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/point/cancel`, { method: 'POST' }),
+  refundOrderPayment: (orderId: string) =>
+    request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/refund`, { method: 'POST' }),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
   attendant: () => request<AttendantStatus>('/api/ai-attendant'),
-  saveAttendant: (payload: { enabled: boolean; instructions: string }) => request<{ enabled: boolean; instructions: string }>('/api/ai-attendant', { method: 'PUT', body: JSON.stringify(payload) }),
-  testAttendant: (messages: { role: 'user' | 'assistant'; content: string }[], instructions: string) => request<{ reply: string; handoff: boolean }>('/api/ai-attendant/test', { method: 'POST', body: JSON.stringify({ messages, instructions }) }),
-  releaseAttendantHandoff: (contact: string) => requestNoContent(`/api/ai-attendant/handoffs/${encodeURIComponent(contact)}`),
+  saveAttendant: (payload: { enabled: boolean; instructions: string }) =>
+    request<{ enabled: boolean; instructions: string }>('/api/ai-attendant', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    }),
+  testAttendant: (messages: { role: 'user' | 'assistant'; content: string }[], instructions: string) =>
+    request<{ reply: string; handoff: boolean }>('/api/ai-attendant/test', {
+      method: 'POST',
+      body: JSON.stringify({ messages, instructions })
+    }),
+  releaseAttendantHandoff: (contact: string) =>
+    requestNoContent(`/api/ai-attendant/handoffs/${encodeURIComponent(contact)}`),
   campaigns: () => request<CampaignView[]>('/api/crm/campaigns'),
-  createCampaign: (payload: CampaignPayload) => request<CampaignView>('/api/crm/campaigns', { method: 'POST', body: JSON.stringify(payload) }),
-  markCampaignSent: (id: string, customerId: string, sent = true) => request<CampaignView>(`/api/crm/campaigns/${encodeURIComponent(id)}/recipients/${encodeURIComponent(customerId)}`, { method: 'PATCH', body: JSON.stringify({ sent }) }),
+  createCampaign: (payload: CampaignPayload) =>
+    request<CampaignView>('/api/crm/campaigns', { method: 'POST', body: JSON.stringify(payload) }),
+  markCampaignSent: (id: string, customerId: string, sent = true) =>
+    request<CampaignView>(`/api/crm/campaigns/${encodeURIComponent(id)}/recipients/${encodeURIComponent(customerId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ sent })
+    }),
   deleteCampaign: (id: string) => requestNoContent(`/api/crm/campaigns/${encodeURIComponent(id)}`),
   crmCustomer: (id: string) => request<CrmCustomerProfile>(`/api/crm/customers/${encodeURIComponent(id)}`),
-  saveCrmCustomer: (id: string, tags: string[], notes: string) => request<{ tags: string[]; notes: string }>(`/api/crm/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ tags, notes }) }),
+  saveCrmCustomer: (id: string, tags: string[], notes: string) =>
+    request<{ tags: string[]; notes: string }>(`/api/crm/customers/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ tags, notes })
+    }),
   crmLeads: () => request<{ leads: CrmLead[]; whatsappSuggestions: WhatsappLeadSuggestion[] }>('/api/crm/leads'),
-  createCrmLead: (payload: { name: string; phone: string; email?: string; notes?: string; source?: 'manual' | 'whatsapp' }) => request<CrmLead>('/api/crm/leads', { method: 'POST', body: JSON.stringify(payload) }),
-  updateCrmLead: (id: string, changes: { status?: CrmLead['status']; notes?: string }) => request<CrmLead>(`/api/crm/leads/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(changes) }),
+  createCrmLead: (payload: {
+    name: string;
+    phone: string;
+    email?: string;
+    notes?: string;
+    source?: 'manual' | 'whatsapp';
+  }) => request<CrmLead>('/api/crm/leads', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCrmLead: (id: string, changes: { status?: CrmLead['status']; notes?: string }) =>
+    request<CrmLead>(`/api/crm/leads/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(changes) }),
   deleteCrmLead: (id: string) => requestNoContent(`/api/crm/leads/${encodeURIComponent(id)}`),
-  storefrontCashback: (slug: string, customerPhone: string) => request<CashbackBalance & { enabled: boolean }>(`/api/storefront/public/${encodeURIComponent(slug)}/cashback`, { method: 'POST', body: JSON.stringify({ customerPhone }) }, false),
-  saveStorefrontCheckout: (slug: string, payload: Record<string, unknown>) => request<null>(`/api/storefront/public/${encodeURIComponent(slug)}/checkouts`, { method: 'POST', body: JSON.stringify(payload) }, false),
+  storefrontCashback: (slug: string, customerPhone: string) =>
+    request<CashbackBalance & { enabled: boolean }>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/cashback`,
+      { method: 'POST', body: JSON.stringify({ customerPhone }) },
+      false
+    ),
+  saveStorefrontCheckout: (slug: string, payload: Record<string, unknown>) =>
+    request<null>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/checkouts`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      false
+    ),
   retentionRecovery: () => request<RecoverySummary>('/api/retention/recovery'),
-  updateRecovery: (id: string, status: 'open' | 'contacted' | 'dismissed') => request<AbandonedCheckout>(`/api/retention/recovery/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  updateRecovery: (id: string, status: 'open' | 'contacted' | 'dismissed') =>
+    request<AbandonedCheckout>(`/api/retention/recovery/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    }),
   cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
   billingStatus: () => request<{ automatic: boolean }>('/api/billing/status'),
-  startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) => request<{ invoiceUrl: string }>('/api/billing/checkout', { method: 'POST', body: JSON.stringify({ planId, document }) }),
+  startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) =>
+    request<{ invoiceUrl: string }>('/api/billing/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ planId, document })
+    }),
   cancelRenewal: () => request<{ endsAt?: string }>('/api/billing/cancel', { method: 'POST' }),
   cash: () => request<{ current: CashSessionView | null; history: CashSessionView[] }>('/api/cash'),
-  openCash: (openingAmount: string) => request<CashSessionView>('/api/cash/open', { method: 'POST', body: JSON.stringify({ openingAmount }) }),
-  cashMovement: (type: 'withdrawal' | 'deposit', amount: string, note: string) => request<CashSessionView>('/api/cash/movements', { method: 'POST', body: JSON.stringify({ type, amount, note }) }),
-  closeCash: (countedCash: string, note: string) => request<CashSessionView>('/api/cash/close', { method: 'POST', body: JSON.stringify({ countedCash, note }) }),
-  courierLink: (id: string, renew = false) => request<{ token: string }>(`/api/couriers/${encodeURIComponent(id)}/link`, { method: 'POST', body: JSON.stringify({ renew }) }),
-  publicCourier: (token: string) => request<CourierView>(`/api/couriers/public/${encodeURIComponent(token)}`, undefined, false),
-  courierAction: (token: string, orderId: string, action: 'picked' | 'delivered') => request<unknown>(`/api/couriers/public/${encodeURIComponent(token)}/orders/${encodeURIComponent(orderId)}`, { method: 'POST', body: JSON.stringify({ action }) }, false),
+  openCash: (openingAmount: string) =>
+    request<CashSessionView>('/api/cash/open', { method: 'POST', body: JSON.stringify({ openingAmount }) }),
+  cashMovement: (type: 'withdrawal' | 'deposit', amount: string, note: string) =>
+    request<CashSessionView>('/api/cash/movements', { method: 'POST', body: JSON.stringify({ type, amount, note }) }),
+  closeCash: (countedCash: string, note: string) =>
+    request<CashSessionView>('/api/cash/close', { method: 'POST', body: JSON.stringify({ countedCash, note }) }),
+  courierLink: (id: string, renew = false) =>
+    request<{ token: string }>(`/api/couriers/${encodeURIComponent(id)}/link`, {
+      method: 'POST',
+      body: JSON.stringify({ renew })
+    }),
+  publicCourier: (token: string) =>
+    request<CourierView>(`/api/couriers/public/${encodeURIComponent(token)}`, undefined, false),
+  courierAction: (token: string, orderId: string, action: 'picked' | 'delivered') =>
+    request<unknown>(
+      `/api/couriers/public/${encodeURIComponent(token)}/orders/${encodeURIComponent(orderId)}`,
+      { method: 'POST', body: JSON.stringify({ action }) },
+      false
+    ),
   team: () => request<{ members: TeamMember[] }>('/api/team'),
-  addTeamMember: (payload: { name: string; email: string; role: MemberRole }) => request<{ member: TeamMember; link: string; expiresInDays: number }>('/api/team', { method: 'POST', body: JSON.stringify(payload) }),
-  updateTeamMember: (id: string, role: MemberRole) => request<{ member: TeamMember }>(`/api/team/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ role }) }),
-  teamMemberLink: (id: string) => request<{ link: string; expiresInDays: number }>(`/api/team/${encodeURIComponent(id)}/link`, { method: 'POST' }),
+  addTeamMember: (payload: { name: string; email: string; role: MemberRole }) =>
+    request<{ member: TeamMember; link: string; expiresInDays: number }>('/api/team', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
+  updateTeamMember: (id: string, role: MemberRole) =>
+    request<{ member: TeamMember }>(`/api/team/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ role })
+    }),
+  teamMemberLink: (id: string) =>
+    request<{ link: string; expiresInDays: number }>(`/api/team/${encodeURIComponent(id)}/link`, { method: 'POST' }),
   removeTeamMember: (id: string) => requestNoContent(`/api/team/${encodeURIComponent(id)}`),
-  backups: () =>request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
+  backups: () => request<{ backups: BackupFile[]; settings: BackupSettings }>('/api/backup'),
   createBackup: () => request<{ backup: BackupFile }>('/api/backup', { method: 'POST' }),
   downloadBackup,
-  restoreBackup: (name: string) => request<BackupRestoreResult>('/api/backup/restore', { method: 'POST', body: JSON.stringify({ name }) }),
-  restoreBackupFile: (file: File) => request<BackupRestoreResult>('/api/backup/restore/upload', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
-  saveBackupSettings: (extraDirectory: string) => request<{ settings: BackupSettings }>('/api/backup/settings', { method: 'PUT', body: JSON.stringify({ extraDirectory }) }),
+  restoreBackup: (name: string) =>
+    request<BackupRestoreResult>('/api/backup/restore', { method: 'POST', body: JSON.stringify({ name }) }),
+  restoreBackupFile: (file: File) =>
+    request<BackupRestoreResult>('/api/backup/restore/upload', {
+      method: 'POST',
+      body: file,
+      headers: { 'Content-Type': 'application/octet-stream' }
+    }),
+  saveBackupSettings: (extraDirectory: string) =>
+    request<{ settings: BackupSettings }>('/api/backup/settings', {
+      method: 'PUT',
+      body: JSON.stringify({ extraDirectory })
+    }),
   stock: () => request<StockOverview>('/api/stock'),
   stockAlerts: () => request<StockAlerts>('/api/stock/alerts'),
-  createIngredient: (payload: IngredientPayload) => request<Ingredient>('/api/stock/ingredients', { method: 'POST', body: JSON.stringify(payload) }),
-  updateIngredient: (id: string, payload: IngredientPayload) => request<Ingredient>(`/api/stock/ingredients/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  createIngredient: (payload: IngredientPayload) =>
+    request<Ingredient>('/api/stock/ingredients', { method: 'POST', body: JSON.stringify(payload) }),
+  updateIngredient: (id: string, payload: IngredientPayload) =>
+    request<Ingredient>(`/api/stock/ingredients/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    }),
   deleteIngredient: (id: string) => requestNoContent(`/api/stock/ingredients/${encodeURIComponent(id)}`),
-  stockMovement: (id: string, payload: StockMovementPayload) => request<{ ingredient: Ingredient; movement: StockMovement }>(`/api/stock/ingredients/${encodeURIComponent(id)}/movements`, { method: 'POST', body: JSON.stringify(payload) }),
-  stockMovements: (ingredientId?: string) => request<StockMovement[]>(`/api/stock/movements${ingredientId ? `?ingredientId=${encodeURIComponent(ingredientId)}` : ''}`),
-  saveRecipe: (payload: { productId: string; optionId?: string; lines: RecipeLine[] }) => request<Recipe | null>('/api/stock/recipes', { method: 'PUT', body: JSON.stringify(payload) }),
+  stockMovement: (id: string, payload: StockMovementPayload) =>
+    request<{ ingredient: Ingredient; movement: StockMovement }>(
+      `/api/stock/ingredients/${encodeURIComponent(id)}/movements`,
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+  stockMovements: (ingredientId?: string) =>
+    request<StockMovement[]>(
+      `/api/stock/movements${ingredientId ? `?ingredientId=${encodeURIComponent(ingredientId)}` : ''}`
+    ),
+  saveRecipe: (payload: { productId: string; optionId?: string; lines: RecipeLine[] }) =>
+    request<Recipe | null>('/api/stock/recipes', { method: 'PUT', body: JSON.stringify(payload) }),
   stockReport: (from: string, to: string) => request<CmvReport>(`/api/stock/report?from=${from}&to=${to}`),
-  activity: (filter: { from?: string; to?: string; user?: string; category?: string }) => request<ActivityList>(`/api/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1])))}`),
+  activity: (filter: { from?: string; to?: string; user?: string; category?: string }) =>
+    request<ActivityList>(
+      `/api/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1])))}`
+    ),
   statusNotices: () => request<StatusNoticesView>('/api/status-notices'),
-  saveStatusNotices: (steps: NoticeSettings['steps']) => request<StatusNoticesView>('/api/status-notices', { method: 'PUT', body: JSON.stringify({ steps }) }),
+  saveStatusNotices: (steps: NoticeSettings['steps']) =>
+    request<StatusNoticesView>('/api/status-notices', { method: 'PUT', body: JSON.stringify({ steps }) })
 };
 
 /** Para módulos de API em arquivos próprios (ex.: security.ts), sem inchar o objeto `api`. */

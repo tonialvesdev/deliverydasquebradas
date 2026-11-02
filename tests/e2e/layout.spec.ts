@@ -5,7 +5,9 @@ const LARGURAS = [390, 768, 1440] as const;
 const TEMAS = ['light', 'dark'] as const;
 
 let sessao: Sessao;
-test.beforeAll(async ({ request }) => { sessao = await entrarPelaApi(request); });
+test.beforeAll(async ({ request }) => {
+  sessao = await entrarPelaApi(request);
+});
 
 // Este arquivo define a largura de cada checagem: não precisa repetir nos dois projetos.
 test.beforeEach(({ page }, testInfo) => {
@@ -17,7 +19,11 @@ async function larguraExcedente(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
     const documento = document.documentElement;
     const largos = [...document.querySelectorAll('body *')]
-      .filter((elemento) => elemento.getBoundingClientRect().right > window.innerWidth + 1 && getComputedStyle(elemento).position !== 'fixed')
+      .filter(
+        (elemento) =>
+          elemento.getBoundingClientRect().right > window.innerWidth + 1 &&
+          getComputedStyle(elemento).position !== 'fixed'
+      )
       .slice(0, 5)
       .map((elemento) => `${elemento.tagName.toLowerCase()}.${String(elemento.className).slice(0, 40)}`);
     return { rolagem: documento.scrollWidth, janela: window.innerWidth, largos };

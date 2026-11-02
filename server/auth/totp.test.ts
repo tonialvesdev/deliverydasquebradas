@@ -6,7 +6,18 @@ const RFC_SECRET = Buffer.from('12345678901234567890', 'ascii');
 
 describe('HOTP (RFC 4226)', () => {
   it('bate com os vetores do apêndice D', () => {
-    const esperados = ['755224', '287082', '359152', '969429', '338314', '254676', '287922', '162583', '399871', '520489'];
+    const esperados = [
+      '755224',
+      '287082',
+      '359152',
+      '969429',
+      '338314',
+      '254676',
+      '287922',
+      '162583',
+      '399871',
+      '520489'
+    ];
     esperados.forEach((codigo, contador) => expect(hotp(RFC_SECRET, contador)).toBe(codigo));
   });
 });
@@ -14,8 +25,12 @@ describe('HOTP (RFC 4226)', () => {
 describe('TOTP (RFC 6238, SHA-1)', () => {
   // Os vetores da RFC têm 8 dígitos; com 6, o código é o final deles (mesmo truncamento, módulo 10^6).
   const vetores: [number, string][] = [
-    [59, '94287082'], [1111111109, '07081804'], [1111111111, '14050471'],
-    [1234567890, '89005924'], [2000000000, '69279037'], [20000000000, '65353130'],
+    [59, '94287082'],
+    [1111111109, '07081804'],
+    [1111111111, '14050471'],
+    [1234567890, '89005924'],
+    [2000000000, '69279037'],
+    [20000000000, '65353130']
   ];
 
   it('bate com os vetores do apêndice B em 8 dígitos', () => {

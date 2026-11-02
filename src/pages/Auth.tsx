@@ -20,9 +20,7 @@ function readRememberedLogin(): RememberedLogin | null {
     const value = window.localStorage.getItem(REMEMBERED_LOGIN_KEY);
     if (!value) return null;
     const parsed = JSON.parse(value) as Partial<RememberedLogin>;
-    return typeof parsed.email === 'string'
-      ? { email: parsed.email }
-      : null;
+    return typeof parsed.email === 'string' ? { email: parsed.email } : null;
   } catch {
     window.localStorage.removeItem(REMEMBERED_LOGIN_KEY);
     return null;
@@ -38,7 +36,7 @@ const demoScenes = [
   { id: 'orders', label: 'Pedidos' }
 ] as const;
 
-type DemoScene = typeof demoScenes[number]['id'];
+type DemoScene = (typeof demoScenes)[number]['id'];
 const previewAgents = [
   { id: 'bia', name: 'Bia', role: 'Marketing' },
   { id: 'leo', name: 'Leo', role: 'Vendas' },
@@ -81,13 +79,30 @@ function AuthProductPreview() {
         <div className="demo-screen" key={scene}>
           {scene === 'funnel' && (
             <div className="demo-funnel">
-              <header><strong>Funil · Pré-venda</strong><span><Icon name="search" /> Buscar lead</span></header>
+              <header>
+                <strong>Funil · Pré-venda</strong>
+                <span>
+                  <Icon name="search" /> Buscar lead
+                </span>
+              </header>
               <main>
-                {[['Entrada', '13'], ['Contato iniciado', '6'], ['Agendado', '6']].map(([label, count]) => (
+                {[
+                  ['Entrada', '13'],
+                  ['Contato iniciado', '6'],
+                  ['Agendado', '6']
+                ].map(([label, count]) => (
                   <section key={label}>
-                    <header><strong>{label}</strong><b>{count}</b></header>
+                    <header>
+                      <strong>{label}</strong>
+                      <b>{count}</b>
+                    </header>
                     <div className="demo-funnel-drop" />
-                    {[0, 1, 2].map((item) => <div className="demo-funnel-skeleton" key={item}><i /><i /></div>)}
+                    {[0, 1, 2].map((item) => (
+                      <div className="demo-funnel-skeleton" key={item}>
+                        <i />
+                        <i />
+                      </div>
+                    ))}
                   </section>
                 ))}
                 <article className="demo-moving-lead">
@@ -96,60 +111,151 @@ function AuthProductPreview() {
                   <b>Instagram</b>
                 </article>
               </main>
-              <footer><i /> Lead avançando automaticamente no funil</footer>
+              <footer>
+                <i /> Lead avançando automaticamente no funil
+              </footer>
             </div>
           )}
           {scene === 'report' && (
             <div className="demo-report">
               <header>
-                <div><strong>Relatório do CRM</strong><span>Últimos 30 dias</span></div>
-                <small><i /> Dados atualizados</small>
+                <div>
+                  <strong>Relatório do CRM</strong>
+                  <span>Últimos 30 dias</span>
+                </div>
+                <small>
+                  <i /> Dados atualizados
+                </small>
               </header>
               <div className="demo-report-metrics">
-                <article><span>Novos leads</span><strong>142</strong><small>+18% no período</small></article>
-                <article><span>Agendamentos</span><strong>51</strong><small>36% de conversão</small></article>
-                <article><span>Vendas atribuídas</span><strong>R$ 54.320</strong><small>31 pedidos</small></article>
+                <article>
+                  <span>Novos leads</span>
+                  <strong>142</strong>
+                  <small>+18% no período</small>
+                </article>
+                <article>
+                  <span>Agendamentos</span>
+                  <strong>51</strong>
+                  <small>36% de conversão</small>
+                </article>
+                <article>
+                  <span>Vendas atribuídas</span>
+                  <strong>R$ 54.320</strong>
+                  <small>31 pedidos</small>
+                </article>
               </div>
               <section className="demo-report-chart">
-                <header><strong>Evolução dos leads</strong><span>média de 4,7 por dia</span></header>
-                <svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="Crescimento de leads durante os últimos 30 dias">
-                  <path className="report-area" d="M0 88 L24 80 L48 62 L72 70 L96 49 L120 76 L144 84 L168 57 L192 40 L216 48 L240 30 L264 56 L288 65 L312 38 L336 22 L360 30 L384 12 L408 50 L432 58 L456 28 L480 44 L504 35 L528 60 L552 66 L576 31 L600 18 L600 100 L0 100 Z" />
-                  <path className="report-line" d="M0 88 L24 80 L48 62 L72 70 L96 49 L120 76 L144 84 L168 57 L192 40 L216 48 L240 30 L264 56 L288 65 L312 38 L336 22 L360 30 L384 12 L408 50 L432 58 L456 28 L480 44 L504 35 L528 60 L552 66 L576 31 L600 18" />
+                <header>
+                  <strong>Evolução dos leads</strong>
+                  <span>média de 4,7 por dia</span>
+                </header>
+                <svg
+                  viewBox="0 0 600 100"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Crescimento de leads durante os últimos 30 dias"
+                >
+                  <path
+                    className="report-area"
+                    d="M0 88 L24 80 L48 62 L72 70 L96 49 L120 76 L144 84 L168 57 L192 40 L216 48 L240 30 L264 56 L288 65 L312 38 L336 22 L360 30 L384 12 L408 50 L432 58 L456 28 L480 44 L504 35 L528 60 L552 66 L576 31 L600 18 L600 100 L0 100 Z"
+                  />
+                  <path
+                    className="report-line"
+                    d="M0 88 L24 80 L48 62 L72 70 L96 49 L120 76 L144 84 L168 57 L192 40 L216 48 L240 30 L264 56 L288 65 L312 38 L336 22 L360 30 L384 12 L408 50 L432 58 L456 28 L480 44 L504 35 L528 60 L552 66 L576 31 L600 18"
+                  />
                 </svg>
               </section>
               <section className="demo-report-sources">
                 <strong>Vendas por canal</strong>
-                {[['WhatsApp', 'R$ 27.460', 82], ['Instagram', 'R$ 18.230', 54], ['Indicação', 'R$ 8.630', 26]].map(([label, value, width]) => <div key={label}><span><b>{label}</b><strong>{value}</strong></span><i><b style={{ width: `${width}%` }} /></i></div>)}
+                {[
+                  ['WhatsApp', 'R$ 27.460', 82],
+                  ['Instagram', 'R$ 18.230', 54],
+                  ['Indicação', 'R$ 8.630', 26]
+                ].map(([label, value, width]) => (
+                  <div key={label}>
+                    <span>
+                      <b>{label}</b>
+                      <strong>{value}</strong>
+                    </span>
+                    <i>
+                      <b style={{ width: `${width}%` }} />
+                    </i>
+                  </div>
+                ))}
               </section>
             </div>
           )}
           {scene === 'team' && (
             <div className="demo-ai-team">
               <header>
-                <div><strong>Sua equipe de IA</strong><span>Especialistas para cada área do delivery</span></div>
-                <b><i /> 7 agentes</b>
+                <div>
+                  <strong>Sua equipe de IA</strong>
+                  <span>Especialistas para cada área do delivery</span>
+                </div>
+                <b>
+                  <i /> 7 agentes
+                </b>
               </header>
               <main>
                 {previewAgents.map((agent, index) => (
                   <article key={agent.id} style={{ '--agent-delay': `${index * 70}ms` } as React.CSSProperties}>
                     <span className={`agent-face agent-face-${agent.id}`} aria-hidden="true" />
-                    <div><strong>{agent.name}</strong><span>{agent.role}</span></div>
+                    <div>
+                      <strong>{agent.name}</strong>
+                      <span>{agent.role}</span>
+                    </div>
                     <i aria-label="Disponível" />
                   </article>
                 ))}
               </main>
-              <footer><span className="agent-face agent-face-nina" aria-hidden="true" /><div><strong>Nina encontrou uma oportunidade</strong><span>126 clientes têm alta chance de recompra.</span></div><b>Ver sugestão</b></footer>
+              <footer>
+                <span className="agent-face agent-face-nina" aria-hidden="true" />
+                <div>
+                  <strong>Nina encontrou uma oportunidade</strong>
+                  <span>126 clientes têm alta chance de recompra.</span>
+                </div>
+                <b>Ver sugestão</b>
+              </footer>
             </div>
           )}
           {scene === 'assistant' && (
             <div className="demo-conversation">
-              <header><span className="agent-face agent-face-nina" aria-hidden="true" /><div><strong>Nina</strong><span>Fidelização · online</span></div><b>IA de recompra</b></header>
+              <header>
+                <span className="agent-face agent-face-nina" aria-hidden="true" />
+                <div>
+                  <strong>Nina</strong>
+                  <span>Fidelização · online</span>
+                </div>
+                <b>IA de recompra</b>
+              </header>
               <main>
                 <div className="demo-chat-track">
-                  <div className="demo-chat-row customer"><span className="demo-client-face" aria-hidden="true" /><p className="message customer"><b>Camila</b>Oi! Faz um tempo que não peço. Tem alguma oferta hoje?<small>14:02</small></p></div>
-                  <div className="demo-chat-row ai"><span className="agent-face agent-face-nina" aria-hidden="true" /><p className="message ai"><b>Nina · IA</b>Oi, Camila! Separei uma oferta de recompra: 15% de desconto no seu combo favorito.<small>14:02</small></p></div>
-                  <div className="demo-chat-row customer short"><span className="demo-client-face" aria-hidden="true" /><p className="message customer"><b>Camila</b>Adorei! Pode me enviar o cupom?<small>14:03</small></p></div>
-                  <div className="demo-chat-row ai final"><span className="agent-face agent-face-nina" aria-hidden="true" /><p className="message ai"><b>Nina · IA</b>Claro! Use VOLTEI15 no próximo pedido. O cupom vale até domingo.<small>14:03</small></p></div>
+                  <div className="demo-chat-row customer">
+                    <span className="demo-client-face" aria-hidden="true" />
+                    <p className="message customer">
+                      <b>Camila</b>Oi! Faz um tempo que não peço. Tem alguma oferta hoje?<small>14:02</small>
+                    </p>
+                  </div>
+                  <div className="demo-chat-row ai">
+                    <span className="agent-face agent-face-nina" aria-hidden="true" />
+                    <p className="message ai">
+                      <b>Nina · IA</b>Oi, Camila! Separei uma oferta de recompra: 15% de desconto no seu combo favorito.
+                      <small>14:02</small>
+                    </p>
+                  </div>
+                  <div className="demo-chat-row customer short">
+                    <span className="demo-client-face" aria-hidden="true" />
+                    <p className="message customer">
+                      <b>Camila</b>Adorei! Pode me enviar o cupom?<small>14:03</small>
+                    </p>
+                  </div>
+                  <div className="demo-chat-row ai final">
+                    <span className="agent-face agent-face-nina" aria-hidden="true" />
+                    <p className="message ai">
+                      <b>Nina · IA</b>Claro! Use VOLTEI15 no próximo pedido. O cupom vale até domingo.
+                      <small>14:03</small>
+                    </p>
+                  </div>
                 </div>
               </main>
               <footer>✓ Cliente recuperada com oferta personalizada</footer>
@@ -157,27 +263,110 @@ function AuthProductPreview() {
           )}
           {scene === 'diagnostic' && (
             <div className="demo-diagnostic">
-              <header><div><span>Diagnóstico do delivery</span><strong>Onde agir primeiro</strong></div><b>78<small>/100</small></b></header>
-              <main>{[['Vendas',82],['Ticket médio',68],['Fidelização',46],['Oferta',76]].map(([label,value]) => <div key={label}><span>{label}</span><i><b style={{ width: `${value}%` }} /></i><strong>{value}</strong></div>)}</main>
-              <footer><span>Principal oportunidade</span><strong>Trazer clientes antigos de volta</strong></footer>
+              <header>
+                <div>
+                  <span>Diagnóstico do delivery</span>
+                  <strong>Onde agir primeiro</strong>
+                </div>
+                <b>
+                  78<small>/100</small>
+                </b>
+              </header>
+              <main>
+                {[
+                  ['Vendas', 82],
+                  ['Ticket médio', 68],
+                  ['Fidelização', 46],
+                  ['Oferta', 76]
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <span>{label}</span>
+                    <i>
+                      <b style={{ width: `${value}%` }} />
+                    </i>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
+              </main>
+              <footer>
+                <span>Principal oportunidade</span>
+                <strong>Trazer clientes antigos de volta</strong>
+              </footer>
             </div>
           )}
           {scene === 'orders' && (
             <div className="demo-orders">
-              <header><div><span>Pedidos de hoje</span><strong>24 pedidos</strong></div><b>R$ 1.842</b></header>
-              <main><div><i className="ready" /><span><b>#1842</b> 2 × Smash da casa</span><strong>R$ 74</strong><small>Pronto</small></div><div><i /><span><b>#1841</b> Combo família</span><strong>R$ 112</strong><small>Preparando</small></div><div><i className="waiting" /><span><b>#1840</b> Pizza grande</span><strong>R$ 89</strong><small>Novo</small></div></main>
-              <footer><span>Horário mais forte</span><strong>19h–21h</strong><span>Ticket médio</span><strong>R$ 76</strong></footer>
+              <header>
+                <div>
+                  <span>Pedidos de hoje</span>
+                  <strong>24 pedidos</strong>
+                </div>
+                <b>R$ 1.842</b>
+              </header>
+              <main>
+                <div>
+                  <i className="ready" />
+                  <span>
+                    <b>#1842</b> 2 × Smash da casa
+                  </span>
+                  <strong>R$ 74</strong>
+                  <small>Pronto</small>
+                </div>
+                <div>
+                  <i />
+                  <span>
+                    <b>#1841</b> Combo família
+                  </span>
+                  <strong>R$ 112</strong>
+                  <small>Preparando</small>
+                </div>
+                <div>
+                  <i className="waiting" />
+                  <span>
+                    <b>#1840</b> Pizza grande
+                  </span>
+                  <strong>R$ 89</strong>
+                  <small>Novo</small>
+                </div>
+              </main>
+              <footer>
+                <span>Horário mais forte</span>
+                <strong>19h–21h</strong>
+                <span>Ticket médio</span>
+                <strong>R$ 76</strong>
+              </footer>
             </div>
           )}
         </div>
         <div className="demo-timeline">
-          <button type="button" className="demo-play" onClick={() => setPlaying((current) => !current)} aria-label={playing ? 'Pausar demonstração' : 'Reproduzir demonstração'}>{playing ? 'Ⅱ' : '▶'}</button>
-          {demoScenes.map((item) => <button type="button" key={item.id} className={scene === item.id ? 'active' : ''} onClick={() => selectScene(item.id)}><i /><span>{item.label}</span></button>)}
+          <button
+            type="button"
+            className="demo-play"
+            onClick={() => setPlaying((current) => !current)}
+            aria-label={playing ? 'Pausar demonstração' : 'Reproduzir demonstração'}
+          >
+            {playing ? 'Ⅱ' : '▶'}
+          </button>
+          {demoScenes.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              className={scene === item.id ? 'active' : ''}
+              onClick={() => selectScene(item.id)}
+            >
+              <i />
+              <span>{item.label}</span>
+            </button>
+          ))}
         </div>
-        <div className={`demo-progress ${playing ? 'is-playing' : ''}`} key={`${scene}-${playing}`}><i /></div>
+        <div className={`demo-progress ${playing ? 'is-playing' : ''}`} key={`${scene}-${playing}`}>
+          <i />
+        </div>
       </div>
       <div className="demo-dots" aria-hidden="true">
-        {[...Array(18)].map((_, index) => <i key={index} />)}
+        {[...Array(18)].map((_, index) => (
+          <i key={index} />
+        ))}
       </div>
     </section>
   );
@@ -200,7 +389,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const reason = (location.state as { reason?: string } | null)?.reason;
   // Mensagem vinda de outra tela (ex.: "Senha alterada" depois da redefinição).
   const passedNotice = (location.state as { notice?: string } | null)?.notice;
-  const [notice] = useState(() => (reason === 'expired' || wasSessionExpired() ? 'expired' : reason === 'auth' ? 'auth' : ''));
+  const [notice] = useState(() =>
+    reason === 'expired' || wasSessionExpired() ? 'expired' : reason === 'auth' ? 'auth' : ''
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -208,7 +399,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
     setError('');
     const data = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      const result: unknown = register ? await api.register(data as Record<string, string>) : await api.login(String(data.email), String(data.password));
+      const result: unknown = register
+        ? await api.register(data as Record<string, string>)
+        : await api.login(String(data.email), String(data.password));
       if (!register) {
         // Lembrar o e-mail é conveniência: se o navegador não deixar gravar, o login segue.
         if (rememberLogin) saveStoredValue(REMEMBERED_LOGIN_KEY, { email: String(data.email) });
@@ -231,58 +424,106 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
       ? 'Sua sessão expirou por segurança. Entre novamente para continuar de onde parou.'
       : notice === 'auth'
         ? 'Entre na sua conta para continuar o diagnóstico do seu delivery.'
-        : passedNotice ?? '';
+        : (passedNotice ?? '');
 
   return (
     <main className="auth auth-split">
       <section className="auth-side">
-      <Link className="auth-home" to="/"><Logo /></Link>
-      {challenge ? (
-        <TwoFactorLoginStep
-          challenge={challenge}
-          onSuccess={(result) => { clearSessionExpired(); signIn({ ...result.user, token: result.token }); navigate('/dashboard'); }}
-          onRestart={(message) => { setChallenge(''); setError(message); }}
-        />
-      ) : (
-      <form className="auth-box" onSubmit={submit}>
-        <p className="eyebrow">{register ? 'Comece sem custo' : 'Bem-vindo de volta'}</p>
-        <h1>{register ? 'Seu diagnóstico começa aqui.' : 'Entre na sua conta.'}</h1>
-        {!register && noticeText && <p className="notice" role="status">{noticeText}</p>}
-        <Field label="Email" name="email" type="email" autoComplete="email" required placeholder="voce@negocio.com" defaultValue={rememberedLogin?.email} />
-        {register && (
-          <>
-            <Field label="Nome" name="name" autoComplete="name" required placeholder="Seu nome" />
-            <Field label="Nome do estabelecimento" name="businessName" autoComplete="organization" required placeholder="Ex.: Burger House" />
-          </>
-        )}
-        <Field label="Senha" name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={6} placeholder="Mínimo 6 caracteres" />
-        {!register && <Link className="auth-forgot" to="/esqueci-senha">Esqueci minha senha</Link>}
-        {!register && (
-          <label className="auth-remember">
-            <input
-              type="checkbox"
-              checked={rememberLogin}
-              onChange={(event) => {
-                const checked = event.currentTarget.checked;
-                setRememberLogin(checked);
-                if (!checked) removeStoredValue(REMEMBERED_LOGIN_KEY);
-              }}
+        <Link className="auth-home" to="/">
+          <Logo />
+        </Link>
+        {challenge ? (
+          <TwoFactorLoginStep
+            challenge={challenge}
+            onSuccess={(result) => {
+              clearSessionExpired();
+              signIn({ ...result.user, token: result.token });
+              navigate('/dashboard');
+            }}
+            onRestart={(message) => {
+              setChallenge('');
+              setError(message);
+            }}
+          />
+        ) : (
+          <form className="auth-box" onSubmit={submit}>
+            <p className="eyebrow">{register ? 'Comece sem custo' : 'Bem-vindo de volta'}</p>
+            <h1>{register ? 'Seu diagnóstico começa aqui.' : 'Entre na sua conta.'}</h1>
+            {!register && noticeText && (
+              <p className="notice" role="status">
+                {noticeText}
+              </p>
+            )}
+            <Field
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="voce@negocio.com"
+              defaultValue={rememberedLogin?.email}
             />
-            <span>
-              <strong>Lembrar meus dados</strong>
-              <small>Preencher somente o e-mail neste dispositivo</small>
-            </span>
-          </label>
+            {register && (
+              <>
+                <Field label="Nome" name="name" autoComplete="name" required placeholder="Seu nome" />
+                <Field
+                  label="Nome do estabelecimento"
+                  name="businessName"
+                  autoComplete="organization"
+                  required
+                  placeholder="Ex.: Burger House"
+                />
+              </>
+            )}
+            <Field
+              label="Senha"
+              name="password"
+              type="password"
+              autoComplete={register ? 'new-password' : 'current-password'}
+              required
+              minLength={6}
+              placeholder="Mínimo 6 caracteres"
+            />
+            {!register && (
+              <Link className="auth-forgot" to="/esqueci-senha">
+                Esqueci minha senha
+              </Link>
+            )}
+            {!register && (
+              <label className="auth-remember">
+                <input
+                  type="checkbox"
+                  checked={rememberLogin}
+                  onChange={(event) => {
+                    const checked = event.currentTarget.checked;
+                    setRememberLogin(checked);
+                    if (!checked) removeStoredValue(REMEMBERED_LOGIN_KEY);
+                  }}
+                />
+                <span>
+                  <strong>Lembrar meus dados</strong>
+                  <small>Preencher somente o e-mail neste dispositivo</small>
+                </span>
+              </label>
+            )}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Aguarde...' : register ? 'Continuar para diagnóstico' : 'Entrar'}
+            </Button>
+            <p className="auth-switch">
+              {register ? 'Já possui conta?' : 'Ainda não tem uma conta?'}{' '}
+              <Link to={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar conta'}</Link>
+            </p>
+          </form>
         )}
-        {error && <p className="error" role="alert">{error}</p>}
-        <Button type="submit" disabled={loading}>{loading ? 'Aguarde...' : register ? 'Continuar para diagnóstico' : 'Entrar'}</Button>
-        <p className="auth-switch">
-          {register ? 'Já possui conta?' : 'Ainda não tem uma conta?'}{' '}
-          <Link to={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar conta'}</Link>
+        <p className="auth-legal">
+          Ao continuar, você concorda com os <Link to="/termos">Termos de uso</Link> e a{' '}
+          <Link to="/privacidade">Política de privacidade</Link>.
         </p>
-      </form>
-      )}
-      <p className="auth-legal">Ao continuar, você concorda com os <Link to="/termos">Termos de uso</Link> e a <Link to="/privacidade">Política de privacidade</Link>.</p>
       </section>
       <AuthProductPreview />
     </main>

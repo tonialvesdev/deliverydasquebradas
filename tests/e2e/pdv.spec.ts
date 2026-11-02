@@ -1,8 +1,18 @@
-import { abrirPdv, cartaoDoPedido, criarPedidoNoBalcao, entrarPelaApi, irParaEtapa, iniciarSessao, type Sessao } from './ajudas';
+import {
+  abrirPdv,
+  cartaoDoPedido,
+  criarPedidoNoBalcao,
+  entrarPelaApi,
+  irParaEtapa,
+  iniciarSessao,
+  type Sessao
+} from './ajudas';
 import { expect, test } from './fixtures';
 
 let sessao: Sessao;
-test.beforeAll(async ({ request }) => { sessao = await entrarPelaApi(request); });
+test.beforeAll(async ({ request }) => {
+  sessao = await entrarPelaApi(request);
+});
 
 test.describe('PDV', () => {
   test('cria um pedido no balcão, vê no quadro e avança a etapa', async ({ page }) => {

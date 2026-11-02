@@ -15,7 +15,9 @@ import path from 'node:path';
  */
 const DEFAULT_TTL_DAYS = 30;
 const TOKEN_VERSION = 'v1';
-const secretFile = path.resolve(process.env.MAISPEDIDO_SESSION_SECRET_FILE || path.join(process.cwd(), '.session-secret'));
+const secretFile = path.resolve(
+  process.env.MAISPEDIDO_SESSION_SECRET_FILE || path.join(process.cwd(), '.session-secret')
+);
 
 let cachedSecret: Buffer | null = null;
 let cachedWarning: string | null = null;
@@ -41,7 +43,8 @@ function getSecret(): Buffer {
     return cachedSecret;
   }
   if (fromEnv) {
-    cachedWarning = 'SESSION_SECRET tem menos de 16 caracteres e foi ignorado. Gere um valor longo, como "openssl rand -hex 32".';
+    cachedWarning =
+      'SESSION_SECRET tem menos de 16 caracteres e foi ignorado. Gere um valor longo, como "openssl rand -hex 32".';
   }
 
   try {
@@ -54,7 +57,8 @@ function getSecret(): Buffer {
     }
     const generated = randomBytes(32).toString('hex');
     writeFileSync(secretFile, `${generated}\n`, { encoding: 'utf8', mode: 0o600 });
-    cachedWarning ??= 'SESSION_SECRET não definido: segredo local guardado em .session-secret. Defina a variável antes de publicar.';
+    cachedWarning ??=
+      'SESSION_SECRET não definido: segredo local guardado em .session-secret. Defina a variável antes de publicar.';
     cachedSecret = Buffer.from(generated, 'utf8');
   } catch (error) {
     // Sem onde persistir: cai para um segredo de processo, que vale até o próximo reinício.

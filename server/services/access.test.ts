@@ -5,7 +5,13 @@ import path from 'node:path';
 import type { Business, Subscription, User } from '../../src/types';
 
 let directory = '';
-const user: User = { id: 'user-1', name: 'Cliente', email: 'cliente@teste.com', businessId: 'business-1', createdAt: '2026-01-01T00:00:00.000Z' };
+const user: User = {
+  id: 'user-1',
+  name: 'Cliente',
+  email: 'cliente@teste.com',
+  businessId: 'business-1',
+  createdAt: '2026-01-01T00:00:00.000Z'
+};
 const newUser: User = { ...user, id: 'user-2', createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString() };
 
 async function services() {
@@ -14,7 +20,11 @@ async function services() {
   return { ...repository, ...access };
 }
 
-beforeEach(() => { directory = mkdtempSync(path.join(tmpdir(), 'maispedido-access-')); process.env.MAISPEDIDO_DATA_DIR = directory; process.env.COBRAR_PLANOS = '1'; });
+beforeEach(() => {
+  directory = mkdtempSync(path.join(tmpdir(), 'maispedido-access-'));
+  process.env.MAISPEDIDO_DATA_DIR = directory;
+  process.env.COBRAR_PLANOS = '1';
+});
 afterEach(async () => {
   // No Windows o arquivo do banco não pode ser apagado enquanto estiver aberto.
   (await import('../database/repository')).closeDatabases();
@@ -23,7 +33,11 @@ afterEach(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 
-function subscription(planId: Subscription['planId'], status: Subscription['status'] = 'active', currentPeriodEndsAt = '2099-01-01T00:00:00.000Z'): Subscription {
+function subscription(
+  planId: Subscription['planId'],
+  status: Subscription['status'] = 'active',
+  currentPeriodEndsAt = '2099-01-01T00:00:00.000Z'
+): Subscription {
   const now = new Date().toISOString();
   return { id: `${planId}-1`, userId: user.id, planId, status, createdAt: now, updatedAt: now, currentPeriodEndsAt };
 }
@@ -34,7 +48,10 @@ describe('acesso às IAs', () => {
     await writeCollection('subscriptions', [subscription('crm')]);
     const summary = await getAccessSummary(user);
     expect(summary.agents.find((agent) => agent.id === 'bia')).toMatchObject({ available: true, access: 'free' });
-    expect(summary.agents.find((agent) => agent.id === 'nina')).toMatchObject({ available: false, upgradeMessage: 'Disponível no plano CRM AI.' });
+    expect(summary.agents.find((agent) => agent.id === 'nina')).toMatchObject({
+      available: false,
+      upgradeMessage: 'Disponível no plano CRM AI.'
+    });
     await expect(authorizeAgent(user, 'delivery_diagnostic')).resolves.toMatchObject({ allowed: true });
     await expect(authorizeAgent(user, 'nina')).resolves.toMatchObject({ allowed: false, status: 403 });
   });
@@ -73,8 +90,15 @@ describe('planos do sistema', () => {
 
   it('o maior plano ativo vale e o vencido conta como expirado', async () => {
     const { writeCollection, getAccessSummary } = await services();
-    await writeCollection('subscriptions', [subscription('essential'), { ...subscription('crm_ai'), id: 'x', currentPeriodEndsAt: '2026-01-01T00:00:00.000Z' }]);
-    expect(await getAccessSummary(user)).toMatchObject({ plan: 'essential', planStatus: 'active', features: ['operations'] });
+    await writeCollection('subscriptions', [
+      subscription('essential'),
+      { ...subscription('crm_ai'), id: 'x', currentPeriodEndsAt: '2026-01-01T00:00:00.000Z' }
+    ]);
+    expect(await getAccessSummary(user)).toMatchObject({
+      plan: 'essential',
+      planStatus: 'active',
+      features: ['operations']
+    });
     await writeCollection('subscriptions', [subscription('crm', 'active', '2026-01-01T00:00:00.000Z')]);
     expect(await getAccessSummary(user)).toMatchObject({ plan: null, planStatus: 'expired', features: [] });
   });
@@ -82,7 +106,10 @@ describe('planos do sistema', () => {
   it('o administrador tem tudo', async () => {
     const { writeCollection, getAccessSummary } = await services();
     await writeCollection('subscriptions', []);
-    expect(await getAccessSummary({ ...user, role: 'admin' })).toMatchObject({ plan: 'crm_ai', features: ['operations', 'crm', 'ai'] });
+    expect(await getAccessSummary({ ...user, role: 'admin' })).toMatchObject({
+      plan: 'crm_ai',
+      features: ['operations', 'crm', 'ai']
+    });
   });
 
   it('sem COBRAR_PLANOS a operação e o CRM ficam liberados', async () => {

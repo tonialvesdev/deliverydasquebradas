@@ -10,8 +10,17 @@ import type { StorefrontOrder } from '../types';
  * e não registra duas vezes.
  */
 
-export type QueuedOrder = { externalId: string; payload: StaffOrderPayload; provisional: StorefrontOrder; queuedAt: string };
-export type FlushResult = { sent: { provisional: StorefrontOrder; saved: StorefrontOrder }[]; rejected: { provisional: StorefrontOrder; message: string }[]; remaining: number };
+export type QueuedOrder = {
+  externalId: string;
+  payload: StaffOrderPayload;
+  provisional: StorefrontOrder;
+  queuedAt: string;
+};
+export type FlushResult = {
+  sent: { provisional: StorefrontOrder; saved: StorefrontOrder }[];
+  rejected: { provisional: StorefrontOrder; message: string }[];
+  remaining: number;
+};
 
 export const OFFLINE_ORDERS_EVENT = 'maispedido:offline-orders';
 export const OFFLINE_ID_PREFIX = 'offline:';
@@ -42,30 +51,71 @@ function save(businessId: string, queue: QueuedOrder[]) {
 /** Falha de rede (servidor fora do ar, internet caiu), e não recusa do servidor. */
 export const isNetworkError = (error: unknown) => error instanceof ApiError && error.status === 0;
 
-const randomId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
+const randomId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /**
  * Guarda o pedido para envio posterior e devolve um pedido provisório para o quadro.
  * O número provisório segue o maior número conhecido; o servidor pode dar outro ao receber.
  */
-export function queueOfflineOrder(businessId: string, payload: StaffOrderPayload, lastKnownNumber: number, now = new Date()): StorefrontOrder {
+export function queueOfflineOrder(
+  businessId: string,
+  payload: StaffOrderPayload,
+  lastKnownNumber: number,
+  now = new Date()
+): StorefrontOrder {
   const queue = pendingOfflineOrders(businessId);
   const externalId = `${OFFLINE_ID_PREFIX}${randomId()}`;
   const createdAt = now.toISOString();
   const highest = Math.max(lastKnownNumber, ...queue.map((item) => item.provisional.orderNumber));
-  const items = payload.items.map((item) => ({ ...item, productId: item.productId ?? '', total: round(item.unitPrice * item.quantity) }));
+  const items = payload.items.map((item) => ({
+    ...item,
+    productId: item.productId ?? '',
+    total: round(item.unitPrice * item.quantity)
+  }));
   const subtotal = round(items.reduce((sum, item) => sum + item.total, 0));
-  const deliveryFee = payload.fulfillment === 'delivery' ? payload.deliveryFee ?? 0 : 0;
+  const deliveryFee = payload.fulfillment === 'delivery' ? (payload.deliveryFee ?? 0) : 0;
   const provisional = {
-    id: externalId, publicToken: '', businessId, orderNumber: highest + 1, source: 'pdv', externalId,
-    customerName: payload.customerName, customerPhone: payload.customerPhone, fulfillment: payload.fulfillment, tableNumber: payload.tableNumber,
-    address: payload.address, addressText: payload.addressText, items, subtotal, deliveryFee, total: round(subtotal + deliveryFee),
-    payment: /pix/i.test(payload.paymentLabel ?? '') ? 'pix' : /cart/i.test(payload.paymentLabel ?? '') ? 'card' : 'cash',
-    paymentLabel: payload.paymentLabel, note: payload.note, status: payload.status ?? 'waiting',
-    acceptedAt: payload.status === 'preparing' ? createdAt : undefined, createdAt, updatedAt: createdAt,
+    id: externalId,
+    publicToken: '',
+    businessId,
+    orderNumber: highest + 1,
+    source: 'pdv',
+    externalId,
+    customerName: payload.customerName,
+    customerPhone: payload.customerPhone,
+    fulfillment: payload.fulfillment,
+    tableNumber: payload.tableNumber,
+    address: payload.address,
+    addressText: payload.addressText,
+    items,
+    subtotal,
+    deliveryFee,
+    total: round(subtotal + deliveryFee),
+    payment: /pix/i.test(payload.paymentLabel ?? '')
+      ? 'pix'
+      : /cart/i.test(payload.paymentLabel ?? '')
+        ? 'card'
+        : 'cash',
+    paymentLabel: payload.paymentLabel,
+    note: payload.note,
+    status: payload.status ?? 'waiting',
+    acceptedAt: payload.status === 'preparing' ? createdAt : undefined,
+    createdAt,
+    updatedAt: createdAt
   } as StorefrontOrder;
-  save(businessId, [...queue, { externalId, payload: { ...payload, externalId, createdAt } as StaffOrderPayload, provisional, queuedAt: createdAt }]);
+  save(businessId, [
+    ...queue,
+    {
+      externalId,
+      payload: { ...payload, externalId, createdAt } as StaffOrderPayload,
+      provisional,
+      queuedAt: createdAt
+    }
+  ]);
   return provisional;
 }
 
@@ -90,7 +140,10 @@ export async function flushOfflineOrders(businessId: string): Promise<FlushResul
         if (isNetworkError(error)) break;
         // 401 (sessão expirou): mantém na fila para quando entrar de novo.
         if (error instanceof ApiError && error.status === 401) break;
-        result.rejected.push({ provisional: item.provisional, message: error instanceof Error ? error.message : 'Pedido recusado.' });
+        result.rejected.push({
+          provisional: item.provisional,
+          message: error instanceof Error ? error.message : 'Pedido recusado.'
+        });
       }
     }
     const done = new Set([...result.sent, ...result.rejected].map((entry) => entry.provisional.externalId));

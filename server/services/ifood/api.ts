@@ -22,13 +22,23 @@ export const ifoodConfigured = () => Boolean(ifoodClientId() && clientSecret());
 
 /** Resposta de erro do iFood (ou falha de rede, com status 0). */
 export class IfoodApiError extends Error {
-  constructor(message: string, readonly status: number, readonly body?: unknown) {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly body?: unknown
+  ) {
     super(message);
     this.name = 'IfoodApiError';
   }
 }
 
-export type IfoodUserCode = { userCode: string; authorizationCodeVerifier: string; verificationUrl: string; verificationUrlComplete: string; expiresIn: number };
+export type IfoodUserCode = {
+  userCode: string;
+  authorizationCodeVerifier: string;
+  verificationUrl: string;
+  verificationUrlComplete: string;
+  expiresIn: number;
+};
 export type IfoodToken = { accessToken: string; refreshToken?: string; type?: string; expiresIn: number };
 
 export type IfoodEvent = {
@@ -43,10 +53,58 @@ export type IfoodEvent = {
 };
 
 export type IfoodMoney = number;
-export type IfoodOption = { index?: number; id?: string; name: string; externalCode?: string; unit?: string; quantity: number; unitPrice: IfoodMoney; addition?: IfoodMoney; price: IfoodMoney; customization?: unknown };
-export type IfoodItem = { index?: number; id?: string; uniqueId?: string; name: string; externalCode?: string; ean?: string; unit?: string; quantity: number; unitPrice: IfoodMoney; optionsPrice?: IfoodMoney; totalPrice?: IfoodMoney; price?: IfoodMoney; observations?: string; imageUrl?: string; options?: IfoodOption[] };
-export type IfoodPaymentMethod = { value: IfoodMoney; currency?: string; method: string; type: 'ONLINE' | 'OFFLINE' | string; prepaid?: boolean; card?: { brand?: string }; cash?: { changeFor?: IfoodMoney }; wallet?: { name?: string } };
-export type IfoodAddress = { streetName?: string; streetNumber?: string; formattedAddress?: string; neighborhood?: string; complement?: string; reference?: string; postalCode?: string; city?: string; state?: string; country?: string; coordinates?: { latitude?: number; longitude?: number } };
+export type IfoodOption = {
+  index?: number;
+  id?: string;
+  name: string;
+  externalCode?: string;
+  unit?: string;
+  quantity: number;
+  unitPrice: IfoodMoney;
+  addition?: IfoodMoney;
+  price: IfoodMoney;
+  customization?: unknown;
+};
+export type IfoodItem = {
+  index?: number;
+  id?: string;
+  uniqueId?: string;
+  name: string;
+  externalCode?: string;
+  ean?: string;
+  unit?: string;
+  quantity: number;
+  unitPrice: IfoodMoney;
+  optionsPrice?: IfoodMoney;
+  totalPrice?: IfoodMoney;
+  price?: IfoodMoney;
+  observations?: string;
+  imageUrl?: string;
+  options?: IfoodOption[];
+};
+export type IfoodPaymentMethod = {
+  value: IfoodMoney;
+  currency?: string;
+  method: string;
+  type: 'ONLINE' | 'OFFLINE' | string;
+  prepaid?: boolean;
+  card?: { brand?: string };
+  cash?: { changeFor?: IfoodMoney };
+  wallet?: { name?: string };
+};
+export type IfoodAddress = {
+  streetName?: string;
+  streetNumber?: string;
+  formattedAddress?: string;
+  neighborhood?: string;
+  complement?: string;
+  reference?: string;
+  postalCode?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  coordinates?: { latitude?: number; longitude?: number };
+};
 
 /** Detalhes do pedido (GET /order/v1.0/orders/{id}); só os campos usados aqui. */
 export type IfoodOrderDetails = {
@@ -61,12 +119,31 @@ export type IfoodOrderDetails = {
   isTest?: boolean;
   extraInfo?: string;
   merchant: { id: string; name?: string };
-  customer?: { id?: string; name?: string; documentNumber?: string; phone?: { number?: string; localizer?: string; localizerExpiration?: string }; ordersCountOnMerchant?: number };
+  customer?: {
+    id?: string;
+    name?: string;
+    documentNumber?: string;
+    phone?: { number?: string; localizer?: string; localizerExpiration?: string };
+    ordersCountOnMerchant?: number;
+  };
   items: IfoodItem[];
   benefits?: { value?: IfoodMoney; target?: string; sponsorshipValues?: { name?: string; value?: IfoodMoney }[] }[];
-  total: { subTotal: IfoodMoney; deliveryFee?: IfoodMoney; benefits?: IfoodMoney; orderAmount: IfoodMoney; additionalFees?: IfoodMoney };
+  total: {
+    subTotal: IfoodMoney;
+    deliveryFee?: IfoodMoney;
+    benefits?: IfoodMoney;
+    orderAmount: IfoodMoney;
+    additionalFees?: IfoodMoney;
+  };
   payments?: { prepaid?: IfoodMoney; pending?: IfoodMoney; methods?: IfoodPaymentMethod[] };
-  delivery?: { mode?: string; deliveredBy?: 'IFOOD' | 'MERCHANT' | string; deliveryDateTime?: string; observations?: string; pickupCode?: string; deliveryAddress?: IfoodAddress };
+  delivery?: {
+    mode?: string;
+    deliveredBy?: 'IFOOD' | 'MERCHANT' | string;
+    deliveryDateTime?: string;
+    observations?: string;
+    pickupCode?: string;
+    deliveryAddress?: IfoodAddress;
+  };
   takeout?: { mode?: string; takeoutDateTime?: string };
   dineIn?: { deliveryDateTime?: string };
   indoor?: { mode?: string; deliveryDateTime?: string; table?: string };
@@ -82,25 +159,38 @@ async function call(path: string, init: RequestInit & { token?: string } = {}): 
   try {
     return await fetch(`${ifoodBaseUrl()}${path}`, {
       ...rest,
-      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(headers as Record<string, string> | undefined) },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(headers as Record<string, string> | undefined)
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
   } catch (error) {
-    throw new IfoodApiError(`Sem resposta do iFood (${(error as Error)?.name === 'TimeoutError' ? 'tempo esgotado' : 'falha de conexão'}).`, 0);
+    throw new IfoodApiError(
+      `Sem resposta do iFood (${(error as Error)?.name === 'TimeoutError' ? 'tempo esgotado' : 'falha de conexão'}).`,
+      0
+    );
   }
 }
 
 async function readBody(response: Response) {
   const text = await response.text().catch(() => '');
   if (!text) return undefined;
-  try { return JSON.parse(text) as unknown; } catch { return text; }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
 }
 
 /** Mensagem legível do erro do iFood ({ error: { code, message } } ou { message }). */
 function errorMessage(status: number, body: unknown) {
-  const data = body && typeof body === 'object' ? body as Record<string, unknown> : {};
-  const nested = data.error && typeof data.error === 'object' ? data.error as Record<string, unknown> : {};
-  const detail = [nested.message, data.message, data.details, typeof body === 'string' ? body : undefined].find((value) => typeof value === 'string' && value.trim()) as string | undefined;
+  const data = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  const nested = data.error && typeof data.error === 'object' ? (data.error as Record<string, unknown>) : {};
+  const detail = [nested.message, data.message, data.details, typeof body === 'string' ? body : undefined].find(
+    (value) => typeof value === 'string' && value.trim()
+  ) as string | undefined;
   if (status === 401) return 'O iFood recusou o acesso (token inválido ou expirado).';
   if (status === 403) return 'O aplicativo não tem permissão para esta loja no iFood.';
   if (status === 429) return 'Muitas requisições ao iFood; tentando de novo em instantes.';
@@ -122,7 +212,7 @@ async function accepted(response: Response) {
 const form = (values: Record<string, string>) => ({
   method: 'POST',
   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-  body: new URLSearchParams(values).toString(),
+  body: new URLSearchParams(values).toString()
 });
 
 /* ---------- autenticação (fluxo distribuído) ---------- */
@@ -134,22 +224,41 @@ export async function requestUserCode() {
 
 /** Passo 2: troca o código de autorização (gerado no Portal) pelo token da loja. */
 export async function exchangeAuthorizationCode(authorizationCode: string, authorizationCodeVerifier: string) {
-  return json<IfoodToken>(await call('/authentication/v1.0/oauth/token', form({
-    grantType: 'authorization_code', clientId: ifoodClientId(), clientSecret: clientSecret(), authorizationCode, authorizationCodeVerifier,
-  })));
+  return json<IfoodToken>(
+    await call(
+      '/authentication/v1.0/oauth/token',
+      form({
+        grantType: 'authorization_code',
+        clientId: ifoodClientId(),
+        clientSecret: clientSecret(),
+        authorizationCode,
+        authorizationCodeVerifier
+      })
+    )
+  );
 }
 
 /** Renova o token de acesso com o refresh token (a resposta traz um refresh token novo). */
 export async function refreshAccessToken(refreshToken: string) {
-  return json<IfoodToken>(await call('/authentication/v1.0/oauth/token', form({
-    grantType: 'refresh_token', clientId: ifoodClientId(), clientSecret: clientSecret(), refreshToken,
-  })));
+  return json<IfoodToken>(
+    await call(
+      '/authentication/v1.0/oauth/token',
+      form({
+        grantType: 'refresh_token',
+        clientId: ifoodClientId(),
+        clientSecret: clientSecret(),
+        refreshToken
+      })
+    )
+  );
 }
 
 /* ---------- lojas ---------- */
 
 export async function listMerchants(token: string) {
-  return json<{ id: string; name?: string; corporateName?: string }[]>(await call('/merchant/v1.0/merchants', { token }));
+  return json<{ id: string; name?: string; corporateName?: string }[]>(
+    await call('/merchant/v1.0/merchants', { token })
+  );
 }
 
 /* ---------- eventos ---------- */
@@ -166,7 +275,14 @@ export async function pollEvents(token: string, merchantId: string) {
 export async function acknowledgeEvents(token: string, ids: string[]) {
   for (let start = 0; start < ids.length; start += 1000) {
     const batch = ids.slice(start, start + 1000).map((id) => ({ id }));
-    await accepted(await call('/events/v1.0/events/acknowledgment', { token, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(batch) }));
+    await accepted(
+      await call('/events/v1.0/events/acknowledgment', {
+        token,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(batch)
+      })
+    );
   }
 }
 
@@ -192,15 +308,25 @@ export async function cancellationReasons(token: string, orderId: string) {
 }
 
 export async function requestCancellation(token: string, orderId: string, cancellationCode: string, reason: string) {
-  await accepted(await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/requestCancellation`, {
-    token, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason, cancellationCode }),
-  }));
+  await accepted(
+    await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/requestCancellation`, {
+      token,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, cancellationCode })
+    })
+  );
 }
 
 /* ---------- plataforma de negociação (cliente pediu cancelamento/reembolso) ---------- */
 
 export async function answerDispute(token: string, disputeId: string, accept: boolean, reason: string) {
-  await accepted(await call(`/order/v1.0/disputes/${encodeURIComponent(disputeId)}/${accept ? 'accept' : 'reject'}`, {
-    token, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
-  }));
+  await accepted(
+    await call(`/order/v1.0/disputes/${encodeURIComponent(disputeId)}/${accept ? 'accept' : 'reject'}`, {
+      token,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
+    })
+  );
 }

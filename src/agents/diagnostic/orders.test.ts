@@ -3,11 +3,28 @@ import { analyzeOrders } from './orders';
 import type { Customer, Order } from '../../types';
 
 /** Cria pedidos espalhados por dias da semana, com hora e canal controlados. */
-function pedido(id: number, diaOffset: number, hora: number, total: number, channel: string, customerId: string, status = 'delivered'): Order {
+function pedido(
+  id: number,
+  diaOffset: number,
+  hora: number,
+  total: number,
+  channel: string,
+  customerId: string,
+  status = 'delivered'
+): Order {
   const base = new Date('2026-03-01T12:00:00.000Z');
   const data = new Date(base.getTime() + diaOffset * 24 * 60 * 60 * 1000);
   data.setHours(hora, 0, 0, 0);
-  return { id: `o${id}`, businessId: 'b1', customerId, total, items: ['x'], channel, status, createdAt: data.toISOString() };
+  return {
+    id: `o${id}`,
+    businessId: 'b1',
+    customerId,
+    total,
+    items: ['x'],
+    channel,
+    status,
+    createdAt: data.toISOString()
+  };
 }
 
 const clientes: Customer[] = [];

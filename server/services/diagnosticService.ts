@@ -15,7 +15,15 @@ async function productsFor(businessId: string): Promise<Product[]> {
   const detailed = await readCollectionBy<Product>('products', 'businessId', businessId);
   if (detailed.length) return detailed;
   return (await readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId)).map((item) => ({
-    id: item.id, businessId, name: item.name, category: item.category, price: item.price, cost: 0, active: item.available, salesVolume: 0, createdAt: ''
+    id: item.id,
+    businessId,
+    name: item.name,
+    category: item.category,
+    price: item.price,
+    cost: 0,
+    active: item.available,
+    salesVolume: 0,
+    createdAt: ''
   }));
 }
 

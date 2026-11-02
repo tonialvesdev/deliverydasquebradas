@@ -14,7 +14,7 @@ import type { MenuProduct, OrderItemOption, ProductOptionGroup, StorefrontOrderI
 export type OptionSelection = { groupId: string; optionIds: string[] };
 
 const cents = (value: number) => Math.round(value * 100) / 100;
-const text = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const amount = (value: unknown) => {
   const parsed = typeof value === 'number' ? value : Number(String(value ?? '').replace(',', '.'));
   return Number.isFinite(parsed) && parsed >= 0 ? cents(Math.min(parsed, 100_000)) : 0;
@@ -24,12 +24,21 @@ const amount = (value: unknown) => {
 export function sanitizeOptionGroups(value: unknown, newId: () => string): ProductOptionGroup[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const groups = value.slice(0, 12).flatMap((raw): ProductOptionGroup[] => {
-    const input = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+    const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
     const name = text(input.name, 60);
     const options = (Array.isArray(input.options) ? input.options : []).slice(0, 40).flatMap((rawOption) => {
-      const option = rawOption && typeof rawOption === 'object' ? rawOption as Record<string, unknown> : {};
+      const option = rawOption && typeof rawOption === 'object' ? (rawOption as Record<string, unknown>) : {};
       const optionName = text(option.name, 80);
-      return optionName ? [{ id: text(option.id, 100) || newId(), name: optionName, price: amount(option.price), ...(option.available === false ? { available: false } : {}) }] : [];
+      return optionName
+        ? [
+            {
+              id: text(option.id, 100) || newId(),
+              name: optionName,
+              price: amount(option.price),
+              ...(option.available === false ? { available: false } : {})
+            }
+          ]
+        : [];
     });
     if (!name || !options.length) return [];
     const max = Math.max(1, Math.min(options.length, Math.floor(Number(input.max) || 1)));
@@ -60,26 +69,51 @@ export function groupRule(group: Pick<ProductOptionGroup, 'min' | 'max'>) {
  * unitário final. É a mesma conta no navegador (prévia) e no servidor (que manda).
  */
 /** Preço com o desconto da promoção (percentual sobre o item inteiro). */
-const discounted = (value: number, percent?: number) => cents(percent ? value * (1 - Math.min(Math.max(percent, 0), 90) / 100) : value);
+const discounted = (value: number, percent?: number) =>
+  cents(percent ? value * (1 - Math.min(Math.max(percent, 0), 90) / 100) : value);
 
-export function resolveSelection(product: Pick<MenuProduct, 'name' | 'price' | 'optionGroups' | 'discountPercent'>, selection: unknown):
-  { options: OrderItemOption[]; unitPrice: number } | { error: string } {
-  const chosen = Array.isArray(selection) ? selection as Partial<OptionSelection>[] : [];
+export function resolveSelection(
+  product: Pick<MenuProduct, 'name' | 'price' | 'optionGroups' | 'discountPercent'>,
+  selection: unknown
+): { options: OrderItemOption[]; unitPrice: number } | { error: string } {
+  const chosen = Array.isArray(selection) ? (selection as Partial<OptionSelection>[]) : [];
   const options: OrderItemOption[] = [];
   let unitPrice = product.price;
   for (const group of product.optionGroups ?? []) {
     const picked = chosen.find((item) => item && item.groupId === group.id);
-    const ids = Array.isArray(picked?.optionIds) ? [...new Set(picked!.optionIds.filter((id): id is string => typeof id === 'string'))] : [];
+    const ids = Array.isArray(picked?.optionIds)
+      ? [...new Set(picked!.optionIds.filter((id): id is string => typeof id === 'string'))]
+      : [];
     const found = ids.map((id) => group.options.find((option) => option.id === id));
-    if (found.some((option) => !option || option.available === false)) return { error: `Uma opção de "${group.name}" em ${product.name} não está mais disponível.` };
-    if (found.length < group.min) return { error: `${product.name}: ${group.min === 1 ? 'escolha uma opção' : `escolha ${group.min} opções`} em "${group.name}".` };
-    if (found.length > group.max) return { error: `${product.name}: escolha no máximo ${group.max} em "${group.name}".` };
-    const valid = found as NonNullable<typeof found[number]>[];
-    unitPrice += groupPrice(group, valid.map((option) => option.price));
-    valid.forEach((option) => options.push({ groupId: group.id, group: group.name, optionId: option.id, name: option.name, price: option.price }));
+    if (found.some((option) => !option || option.available === false))
+      return { error: `Uma opção de "${group.name}" em ${product.name} não está mais disponível.` };
+    if (found.length < group.min)
+      return {
+        error: `${product.name}: ${group.min === 1 ? 'escolha uma opção' : `escolha ${group.min} opções`} em "${group.name}".`
+      };
+    if (found.length > group.max)
+      return { error: `${product.name}: escolha no máximo ${group.max} em "${group.name}".` };
+    const valid = found as NonNullable<(typeof found)[number]>[];
+    unitPrice += groupPrice(
+      group,
+      valid.map((option) => option.price)
+    );
+    valid.forEach((option) =>
+      options.push({
+        groupId: group.id,
+        group: group.name,
+        optionId: option.id,
+        name: option.name,
+        price: option.price
+      })
+    );
   }
   // Escolha de um grupo que não existe mais (cardápio mudou com o carrinho aberto).
-  if (chosen.some((item) => item && item.groupId && !(product.optionGroups ?? []).some((group) => group.id === item.groupId))) {
+  if (
+    chosen.some(
+      (item) => item && item.groupId && !(product.optionGroups ?? []).some((group) => group.id === item.groupId)
+    )
+  ) {
     return { error: `As opções de ${product.name} mudaram. Escolha de novo.` };
   }
   return { options, unitPrice: discounted(unitPrice, product.discountPercent) };
@@ -95,7 +129,10 @@ export function defaultSelection(product: Pick<MenuProduct, 'optionGroups'>): Op
 
 /** Linha do carrinho: mesmo produto com opções ou observação diferentes vira outra linha. */
 export function lineKey(productId: string, selection: OptionSelection[] = [], note = '') {
-  const parts = selection.filter((item) => item.optionIds.length).map((item) => `${item.groupId}:${[...item.optionIds].sort().join(',')}`).sort();
+  const parts = selection
+    .filter((item) => item.optionIds.length)
+    .map((item) => `${item.groupId}:${[...item.optionIds].sort().join(',')}`)
+    .sort();
   return [productId, ...parts, note.trim() ? `obs:${note.trim().toLowerCase()}` : ''].filter(Boolean).join('|');
 }
 
@@ -103,7 +140,9 @@ export function lineKey(productId: string, selection: OptionSelection[] = [], no
 export function itemDetails(item: Pick<StorefrontOrderItem, 'options' | 'note'>) {
   const groups = new Map<string, string[]>();
   for (const option of item.options ?? []) groups.set(option.group, [...(groups.get(option.group) ?? []), option.name]);
-  const parts = [...groups].map(([group, names]) => `${group}: ${names.join(names.length === 2 && /sabor/i.test(group) ? ' / ' : ', ')}`);
+  const parts = [...groups].map(
+    ([group, names]) => `${group}: ${names.join(names.length === 2 && /sabor/i.test(group) ? ' / ' : ', ')}`
+  );
   if (item.note) parts.push(`Obs.: ${item.note}`);
   return parts.join(' · ');
 }
@@ -119,11 +158,16 @@ export function startingPrice(product: Pick<MenuProduct, 'price' | 'optionGroups
   let total = product.price;
   for (const group of product.optionGroups ?? []) {
     if (group.min < 1) continue;
-    const cheapest = group.options.filter((option) => option.available !== false).map((option) => option.price).sort((a, b) => a - b).slice(0, group.min);
+    const cheapest = group.options
+      .filter((option) => option.available !== false)
+      .map((option) => option.price)
+      .sort((a, b) => a - b)
+      .slice(0, group.min);
     total += groupPrice(group, cheapest);
   }
   return discounted(total, product.discountPercent);
 }
 
 /** Produto com escolha obrigatória: pode ter preço base zero (o preço vem do tamanho, por exemplo). */
-export const hasRequiredChoice = (product: Pick<MenuProduct, 'optionGroups'>) => (product.optionGroups ?? []).some((group) => group.min >= 1);
+export const hasRequiredChoice = (product: Pick<MenuProduct, 'optionGroups'>) =>
+  (product.optionGroups ?? []).some((group) => group.min >= 1);

@@ -31,18 +31,31 @@ describe('contato', () => {
 
   it('monta o link do WhatsApp com DDI do Brasil quando falta', () => {
     expect(whatsappLink('(21) 98888-1111')).toBe('https://wa.me/5521988881111');
-    expect(whatsappLink('+55 21 98888-1111', 'Oi, tudo bem?')).toBe('https://wa.me/5521988881111?text=Oi%2C%20tudo%20bem%3F');
+    expect(whatsappLink('+55 21 98888-1111', 'Oi, tudo bem?')).toBe(
+      'https://wa.me/5521988881111?text=Oi%2C%20tudo%20bem%3F'
+    );
     expect(whatsappLink('123')).toBe('');
   });
 
   it('acha nome, telefone e e-mail nos campos da Meta', () => {
-    expect(metaLeadContact({ full_name: 'Ana Souza', phone_number: '+5521988881111', email: 'ana@x.com' })).toEqual({ name: 'Ana Souza', phone: '+5521988881111', email: 'ana@x.com' });
-    expect(metaLeadContact({ 'Primeiro nome': 'Bruno', sobrenome: 'Lima', Telefone: '21 97777-2222' })).toMatchObject({ name: 'Bruno Lima', phone: '21 97777-2222' });
+    expect(metaLeadContact({ full_name: 'Ana Souza', phone_number: '+5521988881111', email: 'ana@x.com' })).toEqual({
+      name: 'Ana Souza',
+      phone: '+5521988881111',
+      email: 'ana@x.com'
+    });
+    expect(metaLeadContact({ 'Primeiro nome': 'Bruno', sobrenome: 'Lima', Telefone: '21 97777-2222' })).toMatchObject({
+      name: 'Bruno Lima',
+      phone: '21 97777-2222'
+    });
     expect(metaLeadContact({}).name).toBe('Lead sem nome');
   });
 
   it('limpa as etiquetas', () => {
-    expect(cleanTags([' VIP ', 'vip', 'Alérgico a camarão', 3, '', 'x'.repeat(40)])).toEqual(['VIP', 'Alérgico a camarão', 'x'.repeat(24)]);
+    expect(cleanTags([' VIP ', 'vip', 'Alérgico a camarão', 3, '', 'x'.repeat(40)])).toEqual([
+      'VIP',
+      'Alérgico a camarão',
+      'x'.repeat(24)
+    ]);
     expect(cleanTags('VIP')).toEqual([]);
   });
 });

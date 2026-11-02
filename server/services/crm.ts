@@ -1,4 +1,14 @@
-import type { CrmCustomer, CrmCustomerOrder, CrmLead, Customer, MetaLead, StorefrontOrder, StoredLead, WhatsAppMessage, WhatsappLeadSuggestion } from '../../src/types';
+import type {
+  CrmCustomer,
+  CrmCustomerOrder,
+  CrmLead,
+  Customer,
+  MetaLead,
+  StorefrontOrder,
+  StoredLead,
+  WhatsAppMessage,
+  WhatsappLeadSuggestion
+} from '../../src/types';
 import { itemLabel } from '../../src/utils/productOptions';
 import { lifecycleStage, metaLeadContact, phoneKey } from '../../src/utils/crm';
 
@@ -33,11 +43,18 @@ export function crmCustomers(customers: Customer[], orders: StorefrontOrder[], n
       const { stage, daysSinceLast } = lifecycleStage(dates, now);
       const sorted = [...dates].sort();
       return {
-        id: customer.id, name: customer.name, phone: customer.phone,
-        totalOrders: customer.totalOrders, totalSpent: customer.totalSpent, averageTicket: customer.averageTicket,
-        firstOrderAt: sorted[0] ?? customer.createdAt, lastOrderAt: sorted[sorted.length - 1] ?? customer.lastOrderAt,
-        stage, daysSinceLast: Number.isFinite(daysSinceLast) ? daysSinceLast : null,
-        tags: customer.tags ?? [], notes: customer.notes ?? '',
+        id: customer.id,
+        name: customer.name,
+        phone: customer.phone,
+        totalOrders: customer.totalOrders,
+        totalSpent: customer.totalSpent,
+        averageTicket: customer.averageTicket,
+        firstOrderAt: sorted[0] ?? customer.createdAt,
+        lastOrderAt: sorted[sorted.length - 1] ?? customer.lastOrderAt,
+        stage,
+        daysSinceLast: Number.isFinite(daysSinceLast) ? daysSinceLast : null,
+        tags: customer.tags ?? [],
+        notes: customer.notes ?? ''
       };
     })
     .sort((a, b) => b.lastOrderAt.localeCompare(a.lastOrderAt));
@@ -46,17 +63,26 @@ export function crmCustomers(customers: Customer[], orders: StorefrontOrder[], n
 /** Histórico de pedidos do cliente (inclusive cancelados, para a loja ver tudo) e o último endereço. */
 export function customerHistory(customer: Customer, orders: StorefrontOrder[]) {
   const digits = phoneKey(customer.phone);
-  const own = orders.filter((order) => phoneKey(order.customerPhone) === digits).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const own = orders
+    .filter((order) => phoneKey(order.customerPhone) === digits)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const history: CrmCustomerOrder[] = own.map((order) => ({
-    id: order.id, orderNumber: order.orderNumber, createdAt: order.createdAt, total: order.total, status: order.status,
-    source: order.source ?? 'site', fulfillment: order.fulfillment, items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`).join(', '),
-    couponCode: order.couponCode, review: order.review,
+    id: order.id,
+    orderNumber: order.orderNumber,
+    createdAt: order.createdAt,
+    total: order.total,
+    status: order.status,
+    source: order.source ?? 'site',
+    fulfillment: order.fulfillment,
+    items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`).join(', '),
+    couponCode: order.couponCode,
+    review: order.review
   }));
   const withAddress = own.find((order) => order.address || order.addressText);
   const address = withAddress?.address;
   const lastAddress = address
     ? `${address.street}, ${address.number}${address.complement ? ` (${address.complement})` : ''} · ${address.neighborhood} · ${address.city}/${address.state}`
-    : withAddress?.addressText ?? '';
+    : (withAddress?.addressText ?? '');
   return { orders: history, lastAddress };
 }
 
@@ -69,17 +95,40 @@ export function crmLeads(stored: StoredLead[], metaLeads: MetaLead[], orders: St
   const wonBy = (phone: string, since: string) => {
     const digits = phoneKey(phone);
     if (digits.length < 10) return undefined;
-    return (byPhone.get(digits) ?? []).filter((order) => order.createdAt >= since).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+    return (byPhone.get(digits) ?? [])
+      .filter((order) => order.createdAt >= since)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
   };
   const withWin = (lead: CrmLead): CrmLead => {
     if (lead.status === 'lost') return lead;
     const order = wonBy(lead.phone, lead.createdAt);
     return order ? { ...lead, status: 'won', wonOrderNumber: order.orderNumber } : lead;
   };
-  const own = stored.map((lead): CrmLead => ({ id: lead.id, source: lead.source, name: lead.name, phone: lead.phone, email: lead.email, status: lead.status, notes: lead.notes, createdAt: lead.createdAt, updatedAt: lead.updatedAt }));
+  const own = stored.map(
+    (lead): CrmLead => ({
+      id: lead.id,
+      source: lead.source,
+      name: lead.name,
+      phone: lead.phone,
+      email: lead.email,
+      status: lead.status,
+      notes: lead.notes,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt
+    })
+  );
   const meta = metaLeads.map((lead): CrmLead => {
     const contact = metaLeadContact(lead.fields);
-    return { id: `meta:${lead.id}`, source: 'meta', ...contact, status: lead.status, notes: '', createdAt: lead.createdAt || lead.receivedAt, updatedAt: lead.receivedAt, details: lead.fields };
+    return {
+      id: `meta:${lead.id}`,
+      source: 'meta',
+      ...contact,
+      status: lead.status,
+      notes: '',
+      createdAt: lead.createdAt || lead.receivedAt,
+      updatedAt: lead.receivedAt,
+      details: lead.fields
+    };
   });
   return [...own, ...meta].map(withWin).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -88,8 +137,18 @@ export function crmLeads(stored: StoredLead[], metaLeads: MetaLead[], orders: St
  * Conversas recentes do WhatsApp de quem ainda não é cliente nem lead: são
  * oportunidades para colocar no funil. Uma por número, a mais recente.
  */
-export function whatsappSuggestions(messages: WhatsAppMessage[], customers: Customer[], leads: CrmLead[], now = new Date(), days = 7): WhatsappLeadSuggestion[] {
-  const known = new Set([...customers.map((customer) => phoneKey(customer.phone)), ...leads.map((lead) => phoneKey(lead.phone))].filter((digits) => digits.length >= 10));
+export function whatsappSuggestions(
+  messages: WhatsAppMessage[],
+  customers: Customer[],
+  leads: CrmLead[],
+  now = new Date(),
+  days = 7
+): WhatsappLeadSuggestion[] {
+  const known = new Set(
+    [...customers.map((customer) => phoneKey(customer.phone)), ...leads.map((lead) => phoneKey(lead.phone))].filter(
+      (digits) => digits.length >= 10
+    )
+  );
   const since = now.getTime() - days * 86_400_000;
   const latest = new Map<string, WhatsappLeadSuggestion>();
   for (const message of messages) {
@@ -98,7 +157,12 @@ export function whatsappSuggestions(messages: WhatsAppMessage[], customers: Cust
     if (digits.length < 10 || known.has(digits)) continue;
     const current = latest.get(digits);
     if (current && current.lastMessageAt >= message.createdAt) continue;
-    latest.set(digits, { phone: message.from, name: message.contactName || '', lastMessageAt: message.createdAt, preview: message.text.slice(0, 120) });
+    latest.set(digits, {
+      phone: message.from,
+      name: message.contactName || '',
+      lastMessageAt: message.createdAt,
+      preview: message.text.slice(0, 120)
+    });
   }
   return [...latest.values()].sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)).slice(0, 20);
 }

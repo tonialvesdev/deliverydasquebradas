@@ -26,10 +26,18 @@ describe('validação da atualização do estabelecimento', () => {
   });
 
   it('recusa número negativo e valor que não é número', () => {
-    expect(validateBusinessUpdate({ averageTicket: -1 }).message).toBe('Campo averageTicket deve ser um número positivo.');
-    expect(validateBusinessUpdate({ monthlyRevenue: '38000' }).message).toBe('Campo monthlyRevenue deve ser um número positivo.');
-    expect(validateBusinessUpdate({ monthlyOrders: Number.NaN }).message).toBe('Campo monthlyOrders deve ser um número positivo.');
-    expect(validateBusinessUpdate({ monthlyAdsInvestment: Infinity }).message).toBe('Campo monthlyAdsInvestment deve ser um número positivo.');
+    expect(validateBusinessUpdate({ averageTicket: -1 }).message).toBe(
+      'Campo averageTicket deve ser um número positivo.'
+    );
+    expect(validateBusinessUpdate({ monthlyRevenue: '38000' }).message).toBe(
+      'Campo monthlyRevenue deve ser um número positivo.'
+    );
+    expect(validateBusinessUpdate({ monthlyOrders: Number.NaN }).message).toBe(
+      'Campo monthlyOrders deve ser um número positivo.'
+    );
+    expect(validateBusinessUpdate({ monthlyAdsInvestment: Infinity }).message).toBe(
+      'Campo monthlyAdsInvestment deve ser um número positivo.'
+    );
   });
 
   it('recusa texto que não é texto e texto longo demais', () => {
@@ -39,7 +47,9 @@ describe('validação da atualização do estabelecimento', () => {
   });
 
   it('valida a lista de canais secundários', () => {
-    expect(validateBusinessUpdate({ secondarySalesChannels: ['iFood', 'Site'] }).value).toEqual({ secondarySalesChannels: ['iFood', 'Site'] });
+    expect(validateBusinessUpdate({ secondarySalesChannels: ['iFood', 'Site'] }).value).toEqual({
+      secondarySalesChannels: ['iFood', 'Site']
+    });
     expect(validateBusinessUpdate({ secondarySalesChannels: 'iFood' }).message).toBe('Canais secundários inválidos.');
     expect(validateBusinessUpdate({ secondarySalesChannels: [1, 2] }).message).toBe('Canais secundários inválidos.');
 

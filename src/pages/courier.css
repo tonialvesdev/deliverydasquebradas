@@ -1,24 +1,138 @@
 /* Página do entregador (aberta no celular pelo link pessoal). */
-.courier-page{display:grid;align-content:start;gap:12px;max-width:520px;min-height:100vh;margin:0 auto;padding:20px 16px 40px;background:#f5f8ff;color:var(--ink);font-family:var(--body,system-ui),sans-serif}
-.courier-state{place-content:center;text-align:center}
-.courier-header small{color:var(--blue-hover);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.courier-header h1{margin:4px 0;font-size:28px;letter-spacing:-.02em}
-.courier-header p{margin:0;color:var(--text-soft);font-size:14px}
-.courier-error{margin:0;padding:10px 12px;border-radius:var(--radius);background:var(--danger-soft);color:var(--danger);font-weight:700}
-.courier-order{display:grid;gap:8px;padding:16px;border:1px solid var(--line-soft);border-radius:var(--radius-lg);background:#fff}
-.courier-order.is-delivery{border-color:#9ec0ff;box-shadow:0 8px 24px rgba(36,94,215,.1)}
-.courier-order header{display:flex;justify-content:space-between;align-items:center}
-.courier-order header em{padding:3px 9px;border-radius:999px;background:var(--surface-soft);color:var(--text-soft);font-size:12px;font-style:normal;font-weight:800}
-.courier-order.is-delivery header em{background:#e8efff;color:var(--blue-hover)}
-.courier-order h2{margin:0;font-size:20px}
-.courier-address{margin:0;color:#2c3a5a;font-size:15px;line-height:1.45}
-.courier-links{display:flex;flex-wrap:wrap;gap:8px}
-.courier-links a{flex:1 1 90px;padding:10px;border:1px solid #cfd8ea;border-radius:var(--radius);color:var(--blue-hover);font-weight:800;text-align:center;text-decoration:none}
-.courier-charge{margin:0;padding:10px 12px;border-radius:var(--radius);font-size:14px;font-weight:800}
-.courier-charge.is-ok{background:var(--success-soft);color:var(--success)}
-.courier-charge.is-warn{background:#fff8ea;color:#8a5a00}
-.courier-order small{color:var(--muted)}
-.courier-action{min-height:52px;border:0;border-radius:var(--radius);background:var(--blue-hover);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
-.courier-action.is-done{background:#1f8a4c}
-.courier-action:disabled{opacity:.6}
-.courier-footnote{margin:8px 0 0;color:var(--muted);font-size:12px;text-align:center}
+.courier-page {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  max-width: 520px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  background: #f5f8ff;
+  color: var(--ink);
+  font-family: var(--body, system-ui), sans-serif;
+}
+.courier-state {
+  place-content: center;
+  text-align: center;
+}
+.courier-header small {
+  color: var(--blue-hover);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.courier-header h1 {
+  margin: 4px 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.courier-header p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.courier-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+.courier-order {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+.courier-order.is-delivery {
+  border-color: #9ec0ff;
+  box-shadow: 0 8px 24px rgba(36, 94, 215, 0.1);
+}
+.courier-order header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.courier-order header em {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+}
+.courier-order.is-delivery header em {
+  background: #e8efff;
+  color: var(--blue-hover);
+}
+.courier-order h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.courier-address {
+  margin: 0;
+  color: #2c3a5a;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.courier-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.courier-links a {
+  flex: 1 1 90px;
+  padding: 10px;
+  border: 1px solid #cfd8ea;
+  border-radius: var(--radius);
+  color: var(--blue-hover);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.courier-charge {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 800;
+}
+.courier-charge.is-ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.courier-charge.is-warn {
+  background: #fff8ea;
+  color: #8a5a00;
+}
+.courier-order small {
+  color: var(--muted);
+}
+.courier-action {
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--blue-hover);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.courier-action.is-done {
+  background: #1f8a4c;
+}
+.courier-action:disabled {
+  opacity: 0.6;
+}
+.courier-footnote {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}

@@ -10,9 +10,11 @@ const digits = phoneKey;
  */
 export function couponUsage(orders: StorefrontOrder[], businessId: string, code: string, customerPhone = '') {
   const phone = digits(customerPhone);
-  const used = orders.filter((order) => order.businessId === businessId && order.couponCode === code && order.status !== 'cancelled');
+  const used = orders.filter(
+    (order) => order.businessId === businessId && order.couponCode === code && order.status !== 'cancelled'
+  );
   return {
     uses: used.length,
-    customerUses: phone.length >= 10 ? used.filter((order) => digits(order.customerPhone) === phone).length : 0,
+    customerUses: phone.length >= 10 ? used.filter((order) => digits(order.customerPhone) === phone).length : 0
   };
 }

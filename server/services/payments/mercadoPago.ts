@@ -15,7 +15,11 @@ const API = 'https://api.mercadopago.com';
 const TIMEOUT_MS = 20_000;
 
 export class GatewayError extends Error {
-  constructor(message: string, readonly status = 0, readonly unreachable = false) {
+  constructor(
+    message: string,
+    readonly status = 0,
+    readonly unreachable = false
+  ) {
     super(message);
     this.name = 'GatewayError';
   }
@@ -23,7 +27,12 @@ export class GatewayError extends Error {
 
 type MpRequest = { body?: unknown; idempotencyKey?: string; headers?: Record<string, string> };
 
-async function call<T>(token: string, method: string, path: string, options: MpRequest = {}): Promise<{ status: number; data: T }> {
+async function call<T>(
+  token: string,
+  method: string,
+  path: string,
+  options: MpRequest = {}
+): Promise<{ status: number; data: T }> {
   let response: Response;
   try {
     response = await fetch(`${API}${path}`, {
@@ -32,19 +41,28 @@ async function call<T>(token: string, method: string, path: string, options: MpR
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
         ...(options.idempotencyKey ? { 'X-Idempotency-Key': options.idempotencyKey } : {}),
-        ...options.headers,
+        ...options.headers
       },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
     });
   } catch {
     throw new GatewayError('Sem resposta do Mercado Pago. Confira a internet e tente de novo.', 0, true);
   }
-  const data = await response.json().catch(() => null) as (T & { message?: string; error?: string; errors?: { message?: string }[] }) | null;
-  if (response.status === 401 || response.status === 403) throw new GatewayError('O Mercado Pago recusou o access token. Confira se copiou o token de produção da sua aplicação.', response.status);
+  const data = (await response.json().catch(() => null)) as
+    | (T & { message?: string; error?: string; errors?: { message?: string }[] })
+    | null;
+  if (response.status === 401 || response.status === 403)
+    throw new GatewayError(
+      'O Mercado Pago recusou o access token. Confira se copiou o token de produção da sua aplicação.',
+      response.status
+    );
   if (!response.ok) {
     const detail = data?.errors?.[0]?.message || data?.message || data?.error;
-    throw new GatewayError(detail ? `Mercado Pago: ${detail}` : `O Mercado Pago recusou a operação (${response.status}).`, response.status);
+    throw new GatewayError(
+      detail ? `Mercado Pago: ${detail}` : `O Mercado Pago recusou a operação (${response.status}).`,
+      response.status
+    );
   }
   return { status: response.status, data: data as T };
 }
@@ -78,8 +96,14 @@ export type MpPayment = {
 };
 
 export type MpPixInput = {
-  amountCents: number; description: string; externalReference: string; expiresAt: Date;
-  payerEmail: string; payerName?: string; notificationUrl?: string; idempotencyKey: string;
+  amountCents: number;
+  description: string;
+  externalReference: string;
+  expiresAt: Date;
+  payerEmail: string;
+  payerName?: string;
+  notificationUrl?: string;
+  idempotencyKey: string;
 };
 
 export async function mpCreatePix(token: string, input: MpPixInput) {
@@ -92,30 +116,50 @@ export async function mpCreatePix(token: string, input: MpPixInput) {
       payment_method_id: 'pix',
       external_reference: input.externalReference,
       date_of_expiration: mpDate(input.expiresAt),
-      payer: { email: input.payerEmail, ...(firstName ? { first_name: firstName } : {}), ...(rest.length ? { last_name: rest.join(' ') } : {}) },
-      ...(input.notificationUrl ? { notification_url: input.notificationUrl } : {}),
-    },
+      payer: {
+        email: input.payerEmail,
+        ...(firstName ? { first_name: firstName } : {}),
+        ...(rest.length ? { last_name: rest.join(' ') } : {})
+      },
+      ...(input.notificationUrl ? { notification_url: input.notificationUrl } : {})
+    }
   });
   return data;
 }
 
-export const mpGetPayment = async (token: string, id: string) => (await call<MpPayment>(token, 'GET', `/v1/payments/${encodeURIComponent(id)}`)).data;
+export const mpGetPayment = async (token: string, id: string) =>
+  (await call<MpPayment>(token, 'GET', `/v1/payments/${encodeURIComponent(id)}`)).data;
 
 /** Cancela um Pix ainda não pago (ao gerar um novo no lugar dele). */
-export const mpCancelPayment = async (token: string, id: string) => (await call<MpPayment>(token, 'PUT', `/v1/payments/${encodeURIComponent(id)}`, { body: { status: 'cancelled' } })).data;
+export const mpCancelPayment = async (token: string, id: string) =>
+  (await call<MpPayment>(token, 'PUT', `/v1/payments/${encodeURIComponent(id)}`, { body: { status: 'cancelled' } }))
+    .data;
 
 /** Estorno total. A chave de idempotência evita estornar duas vezes com dois cliques. */
 export const mpRefundPayment = async (token: string, id: string, idempotencyKey: string) =>
-  (await call<{ id?: number | string; status?: string; amount?: number }>(token, 'POST', `/v1/payments/${encodeURIComponent(id)}/refunds`, { body: {}, idempotencyKey })).data;
+  (
+    await call<{ id?: number | string; status?: string; amount?: number }>(
+      token,
+      'POST',
+      `/v1/payments/${encodeURIComponent(id)}/refunds`,
+      { body: {}, idempotencyKey }
+    )
+  ).data;
 
 /** Situação do pagamento do Mercado Pago na linguagem do sistema. */
 export function mpPaymentStatus(status: string | undefined): OnlinePaymentStatus {
   switch (status) {
-    case 'approved': return 'paid';
-    case 'refunded': case 'charged_back': return 'refunded';
-    case 'cancelled': return 'expired';
-    case 'rejected': return 'failed';
-    default: return 'pending'; // pending, in_process, authorized, in_mediation
+    case 'approved':
+      return 'paid';
+    case 'refunded':
+    case 'charged_back':
+      return 'refunded';
+    case 'cancelled':
+      return 'expired';
+    case 'rejected':
+      return 'failed';
+    default:
+      return 'pending'; // pending, in_process, authorized, in_mediation
   }
 }
 
@@ -126,9 +170,19 @@ export function mpPaymentStatus(status: string | undefined): OnlinePaymentStatus
  * (partes ausentes saem do modelo). A documentação pede o data.id em minúsculas quando é alfanumérico
  * (ids de Orders, ex.: ORD01...): aceitamos as duas grafias, ambas exigem o segredo.
  */
-export function mpValidSignature(secret: string, signatureHeader: string | undefined, requestId: string | undefined, dataId: string | undefined) {
+export function mpValidSignature(
+  secret: string,
+  signatureHeader: string | undefined,
+  requestId: string | undefined,
+  dataId: string | undefined
+) {
   if (!secret || !signatureHeader) return false;
-  const parts = Object.fromEntries(signatureHeader.split(',').map((part) => part.split('=').map((value) => value.trim())).filter((pair) => pair.length === 2)) as Record<string, string>;
+  const parts = Object.fromEntries(
+    signatureHeader
+      .split(',')
+      .map((part) => part.split('=').map((value) => value.trim()))
+      .filter((pair) => pair.length === 2)
+  ) as Record<string, string>;
   const ts = parts.ts;
   const received = parts.v1;
   if (!ts || !received || !/^[a-f0-9]{64}$/i.test(received)) return false;
@@ -143,16 +197,28 @@ export function mpValidSignature(secret: string, signatureHeader: string | undef
 
 /* ---------- maquininha (Point) ---------- */
 
-export type MpTerminal = { id: string; pos_id?: number; store_id?: string; external_pos_id?: string; operating_mode?: string };
+export type MpTerminal = {
+  id: string;
+  pos_id?: number;
+  store_id?: string;
+  external_pos_id?: string;
+  operating_mode?: string;
+};
 
 export async function mpListTerminals(token: string) {
-  const { data } = await call<{ data?: { terminals?: MpTerminal[] } }>(token, 'GET', '/terminals/v1/list?limit=50&offset=0');
+  const { data } = await call<{ data?: { terminals?: MpTerminal[] } }>(
+    token,
+    'GET',
+    '/terminals/v1/list?limit=50&offset=0'
+  );
   return data?.data?.terminals ?? [];
 }
 
 /** Passa a maquininha para o modo PDV (integrada ao sistema). Ela precisa ser reiniciada depois. */
 export async function mpSetPdvMode(token: string, terminalId: string) {
-  const { data } = await call<{ terminals?: MpTerminal[] }>(token, 'PATCH', '/terminals/v1/setup', { body: { terminals: [{ id: terminalId, operating_mode: 'PDV' }] } });
+  const { data } = await call<{ terminals?: MpTerminal[] }>(token, 'PATCH', '/terminals/v1/setup', {
+    body: { terminals: [{ id: terminalId, operating_mode: 'PDV' }] }
+  });
   return data?.terminals?.[0];
 }
 
@@ -162,10 +228,25 @@ export type MpOrder = {
   status?: string;
   status_detail?: string;
   external_reference?: string;
-  transactions?: { payments?: { id?: string; amount?: string; status?: string; status_detail?: string; payment_method?: { type?: string; id?: string } }[] };
+  transactions?: {
+    payments?: {
+      id?: string;
+      amount?: string;
+      status?: string;
+      status_detail?: string;
+      payment_method?: { type?: string; id?: string };
+    }[];
+  };
 };
 
-export type MpPointInput = { terminalId: string; amountCents: number; externalReference: string; method: 'credit_card' | 'debit_card'; description: string; idempotencyKey: string };
+export type MpPointInput = {
+  terminalId: string;
+  amountCents: number;
+  externalReference: string;
+  method: 'credit_card' | 'debit_card';
+  description: string;
+  idempotencyKey: string;
+};
 
 export async function mpCreatePointOrder(token: string, input: MpPointInput) {
   const { data } = await call<MpOrder>(token, 'POST', '/v1/orders', {
@@ -179,34 +260,45 @@ export async function mpCreatePointOrder(token: string, input: MpPointInput) {
       transactions: { payments: [{ amount: reais(input.amountCents).toFixed(2) }] },
       config: {
         point: { terminal_id: input.terminalId, print_on_terminal: 'no_ticket' },
-        payment_method: { default_type: input.method },
-      },
-    },
+        payment_method: { default_type: input.method }
+      }
+    }
   });
   return data;
 }
 
-export const mpGetOrder = async (token: string, id: string) => (await call<MpOrder>(token, 'GET', `/v1/orders/${encodeURIComponent(id)}`)).data;
+export const mpGetOrder = async (token: string, id: string) =>
+  (await call<MpOrder>(token, 'GET', `/v1/orders/${encodeURIComponent(id)}`)).data;
 
 /**
  * Cancela a cobrança na maquininha. Com a cobrança ainda no servidor ("created") o cancelamento
  * é imediato (200); já na tela da maquininha ("at_terminal") é pedido e confirmado por webhook (202).
  */
 export async function mpCancelOrder(token: string, id: string, idempotencyKey: string) {
-  const { status, data } = await call<MpOrder>(token, 'POST', `/v1/orders/${encodeURIComponent(id)}/cancel`, { idempotencyKey, headers: { 'x-allow-cancelable-status': 'at_terminal' } });
+  const { status, data } = await call<MpOrder>(token, 'POST', `/v1/orders/${encodeURIComponent(id)}/cancel`, {
+    idempotencyKey,
+    headers: { 'x-allow-cancelable-status': 'at_terminal' }
+  });
   return { immediate: status === 200, order: data };
 }
 
 /** Estorno (sempre total) de uma cobrança paga na maquininha. */
-export const mpRefundOrder = async (token: string, id: string, idempotencyKey: string) => (await call<MpOrder>(token, 'POST', `/v1/orders/${encodeURIComponent(id)}/refund`, { idempotencyKey })).data;
+export const mpRefundOrder = async (token: string, id: string, idempotencyKey: string) =>
+  (await call<MpOrder>(token, 'POST', `/v1/orders/${encodeURIComponent(id)}/refund`, { idempotencyKey })).data;
 
 export function mpOrderStatus(status: string | undefined): OnlinePaymentStatus {
   switch (status) {
-    case 'processed': return 'paid';
-    case 'refunded': return 'refunded';
-    case 'canceled': return 'cancelled';
-    case 'expired': return 'expired';
-    case 'failed': return 'failed';
-    default: return 'pending'; // created, at_terminal, action_required
+    case 'processed':
+      return 'paid';
+    case 'refunded':
+      return 'refunded';
+    case 'canceled':
+      return 'cancelled';
+    case 'expired':
+      return 'expired';
+    case 'failed':
+      return 'failed';
+    default:
+      return 'pending'; // created, at_terminal, action_required
   }
 }

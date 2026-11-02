@@ -4,7 +4,13 @@ import { expect, test } from './fixtures';
 test.describe('painel', () => {
   test('login com a conta demo, navegação entre módulos e tema claro/escuro', async ({ page }) => {
     // Começa no tema claro, para o teste não depender do tema do sistema.
-    await page.addInitScript(() => { try { if (!window.localStorage.getItem('maispedido-theme')) window.localStorage.setItem('maispedido-theme', 'light'); } catch { /* sem armazenamento */ } });
+    await page.addInitScript(() => {
+      try {
+        if (!window.localStorage.getItem('maispedido-theme')) window.localStorage.setItem('maispedido-theme', 'light');
+      } catch {
+        /* sem armazenamento */
+      }
+    });
 
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Entre na sua conta.' })).toBeVisible();
@@ -32,7 +38,11 @@ test.describe('painel', () => {
     await page.getByRole('button', { name: 'Ativar modo noite' }).first().click();
     await expect.poll(tema).toBe('dark');
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true }).or(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ }))).toBeVisible();
+    await expect(
+      page
+        .getByRole('heading', { level: 1, name: 'PDV', exact: true })
+        .or(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ }))
+    ).toBeVisible();
     expect(await tema()).toBe('dark');
     await page.getByRole('button', { name: 'Ativar modo claro' }).first().click();
     await expect.poll(tema).toBe('light');

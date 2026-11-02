@@ -13,8 +13,22 @@ let resposta: (url: string, body: any) => { status?: number; json: unknown };
 
 const loja = { id: 'b', userId: 'u', name: 'Pizzaria Bella' } as Business;
 const pedido = (parcial: Partial<StorefrontOrder> = {}): StorefrontOrder => ({
-  id: 'o1', publicToken: 'tok123', businessId: 'b', orderNumber: 2001, customerName: 'Ana Souza', customerPhone: '(21) 98888-1111', fulfillment: 'delivery',
-  items: [], subtotal: 50, deliveryFee: 0, total: 50, payment: 'pix', status: 'preparing', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...parcial,
+  id: 'o1',
+  publicToken: 'tok123',
+  businessId: 'b',
+  orderNumber: 2001,
+  customerName: 'Ana Souza',
+  customerPhone: '(21) 98888-1111',
+  fulfillment: 'delivery',
+  items: [],
+  subtotal: 50,
+  deliveryFee: 0,
+  total: 50,
+  payment: 'pix',
+  status: 'preparing',
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  ...parcial
 });
 
 async function carregar() {
@@ -23,34 +37,81 @@ async function carregar() {
   fechar = repositorio.closeDatabases;
   const whatsapp = await import('./whatsapp');
   // Conecta a loja pelo caminho oficial, com a Meta simulada.
-  await whatsapp.completeEmbeddedSignup({ businessId: 'b', code: 'codigo', phoneNumberId: '555', businessAccountId: '777' });
+  await whatsapp.completeEmbeddedSignup({
+    businessId: 'b',
+    code: 'codigo',
+    phoneNumberId: '555',
+    businessAccountId: '777'
+  });
   chamadas.length = 0;
-  return { ...repositorio, avisos: await import('./orderNotices'), efeitos: await import('./orderEffects'), pedidos: await import('../routes/storefront') };
+  return {
+    ...repositorio,
+    avisos: await import('./orderNotices'),
+    efeitos: await import('./orderEffects'),
+    pedidos: await import('../routes/storefront')
+  };
 }
 
-async function ligar(c: Awaited<ReturnType<typeof carregar>>, passos: Record<string, Partial<{ enabled: boolean; templateName: string; templateParams: string[]; text: string }>>) {
-  await c.avisos.saveNoticeSettings('b', { steps: Object.fromEntries(Object.entries(passos).map(([id, config]) => [id, { enabled: true, ...config }])) });
+async function ligar(
+  c: Awaited<ReturnType<typeof carregar>>,
+  passos: Record<string, Partial<{ enabled: boolean; templateName: string; templateParams: string[]; text: string }>>
+) {
+  await c.avisos.saveNoticeSettings('b', {
+    steps: Object.fromEntries(Object.entries(passos).map(([id, config]) => [id, { enabled: true, ...config }]))
+  });
 }
 
 /** Mensagem que o cliente mandou para a loja há `horas` horas (abre a janela de 24 h). */
-const clienteEscreveu = (c: Awaited<ReturnType<typeof carregar>>, horas: number) => c.writeCollection<WhatsAppMessage>('whatsapp-messages', [{ id: 'm1', businessId: 'b', providerId: 'w1', direction: 'incoming', from: '5521988881111', to: 'business', text: 'oi', status: 'received', createdAt: new Date(Date.now() - horas * 3_600_000).toISOString() }]);
+const clienteEscreveu = (c: Awaited<ReturnType<typeof carregar>>, horas: number) =>
+  c.writeCollection<WhatsAppMessage>('whatsapp-messages', [
+    {
+      id: 'm1',
+      businessId: 'b',
+      providerId: 'w1',
+      direction: 'incoming',
+      from: '5521988881111',
+      to: 'business',
+      text: 'oi',
+      status: 'received',
+      createdAt: new Date(Date.now() - horas * 3_600_000).toISOString()
+    }
+  ]);
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-avisos-'));
   process.env.MAISPEDIDO_DATA_DIR = pasta;
   chamadas = [];
-  Object.assign(process.env, { META_APP_ID: 'app', META_APP_SECRET: 'segredo', WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID: 'cfg', WHATSAPP_VERIFY_TOKEN: 'v', WHATSAPP_GRAPH_VERSION: 'v23.0', WHATSAPP_TOKEN_ENCRYPTION_KEY: 'chave-de-teste', PUBLIC_APP_URL: 'https://loja.exemplo.com' });
-  resposta = (url) => url.includes('/messages') ? { json: { messages: [{ id: 'wamid.ENVIADA' }] } } : url.includes('oauth/access_token') ? { json: { access_token: 'token-da-loja' } } : url.includes('fields=') ? { json: { id: '555', display_phone_number: '+55 21 90000-0000', verified_name: 'Bella' } } : { json: {} };
-  vi.stubGlobal('fetch', vi.fn(async (input: string | URL, init?: RequestInit) => {
-    const url = String(input);
-    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-    chamadas.push({ url, body });
-    const { status = 200, json } = resposta(url, body);
-    return new Response(JSON.stringify(json), { status });
-  }));
+  Object.assign(process.env, {
+    META_APP_ID: 'app',
+    META_APP_SECRET: 'segredo',
+    WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID: 'cfg',
+    WHATSAPP_VERIFY_TOKEN: 'v',
+    WHATSAPP_GRAPH_VERSION: 'v23.0',
+    WHATSAPP_TOKEN_ENCRYPTION_KEY: 'chave-de-teste',
+    PUBLIC_APP_URL: 'https://loja.exemplo.com'
+  });
+  resposta = (url) =>
+    url.includes('/messages')
+      ? { json: { messages: [{ id: 'wamid.ENVIADA' }] } }
+      : url.includes('oauth/access_token')
+        ? { json: { access_token: 'token-da-loja' } }
+        : url.includes('fields=')
+          ? { json: { id: '555', display_phone_number: '+55 21 90000-0000', verified_name: 'Bella' } }
+          : { json: {} };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+      chamadas.push({ url, body });
+      const { status = 200, json } = resposta(url, body);
+      return new Response(JSON.stringify(json), { status });
+    })
+  );
 });
 afterEach(() => {
-  fechar?.(); fechar = undefined;
+  fechar?.();
+  fechar = undefined;
   vi.unstubAllGlobals();
   rmSync(pasta, { recursive: true, force: true });
   for (const chave of Object.keys(process.env)) if (!(chave in ambienteOriginal)) delete process.env[chave];
@@ -67,8 +128,12 @@ describe('avisos de status no WhatsApp', () => {
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('sent');
     expect(envios()).toHaveLength(1);
     expect(envios()[0]).toMatchObject({ type: 'text', to: '5521988881111' });
-    expect(envios()[0].text.body).toBe('Olá, Ana! Seu pedido #2001 na Pizzaria Bella foi aceito e já está em preparo. Acompanhe: https://loja.exemplo.com/pedido/status/tok123');
-    const enviadas = (await c.readCollection<WhatsAppMessage>('whatsapp-messages')).filter((item) => item.direction === 'outgoing');
+    expect(envios()[0].text.body).toBe(
+      'Olá, Ana! Seu pedido #2001 na Pizzaria Bella foi aceito e já está em preparo. Acompanhe: https://loja.exemplo.com/pedido/status/tok123'
+    );
+    const enviadas = (await c.readCollection<WhatsAppMessage>('whatsapp-messages')).filter(
+      (item) => item.direction === 'outgoing'
+    );
     expect(enviadas).toHaveLength(1);
   });
 
@@ -78,8 +143,24 @@ describe('avisos de status no WhatsApp', () => {
     await clienteEscreveu(c, 30);
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('sent');
     expect(envios()[0]).toEqual({
-      messaging_product: 'whatsapp', recipient_type: 'individual', to: '5521988881111', type: 'template',
-      template: { name: 'pedido_aceito', language: { code: 'pt_BR' }, components: [{ type: 'body', parameters: [{ type: 'text', text: 'Ana' }, { type: 'text', text: '2001' }, { type: 'text', text: 'Pizzaria Bella' }] }] },
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: '5521988881111',
+      type: 'template',
+      template: {
+        name: 'pedido_aceito',
+        language: { code: 'pt_BR' },
+        components: [
+          {
+            type: 'body',
+            parameters: [
+              { type: 'text', text: 'Ana' },
+              { type: 'text', text: '2001' },
+              { type: 'text', text: 'Pizzaria Bella' }
+            ]
+          }
+        ]
+      }
     });
   });
 
@@ -87,7 +168,12 @@ describe('avisos de status no WhatsApp', () => {
     const c = await carregar();
     await ligar(c, { accepted: { templateName: 'pedido_aceito', templateParams: ['pedido'] } });
     await clienteEscreveu(c, 1);
-    resposta = (url, body) => url.includes('/messages') ? (body.type === 'text' ? { status: 400, json: { error: { message: 'Re-engagement message', code: 131047 } } } : { json: { messages: [{ id: 'wamid.2' }] } }) : { json: {} };
+    resposta = (url, body) =>
+      url.includes('/messages')
+        ? body.type === 'text'
+          ? { status: 400, json: { error: { message: 'Re-engagement message', code: 131047 } } }
+          : { json: { messages: [{ id: 'wamid.2' }] } }
+        : { json: {} };
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('sent');
     expect(envios().map((corpo) => corpo.type)).toEqual(['text', 'template']);
   });
@@ -121,11 +207,27 @@ describe('avisos de status no WhatsApp', () => {
     await clienteEscreveu(c, 1);
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('disabled');
     expect(await c.avisos.notifyOrderStatus(loja, pedido({ status: 'waiting' }), undefined)).toBe('no-step');
-    expect(await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', fulfillment: 'delivery' }), 'preparing')).toBe('disabled');
-    expect(await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', fulfillment: 'pickup', customerPhone: '123' }), 'preparing')).toBe('no-phone');
-    expect(await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', fulfillment: 'pickup' }), 'preparing')).toBe('sent');
+    expect(
+      await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', fulfillment: 'delivery' }), 'preparing')
+    ).toBe('disabled');
+    expect(
+      await c.avisos.notifyOrderStatus(
+        loja,
+        pedido({ status: 'delivery', fulfillment: 'pickup', customerPhone: '123' }),
+        'preparing'
+      )
+    ).toBe('no-phone');
+    expect(
+      await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', fulfillment: 'pickup' }), 'preparing')
+    ).toBe('sent');
     expect(envios()[0].text.body).toContain('pronto para retirada');
-    expect(await c.avisos.notifyOrderStatus({ ...loja, id: 'outra' }, pedido({ businessId: 'outra', status: 'delivery', fulfillment: 'pickup' }), 'preparing')).toBe('disabled');
+    expect(
+      await c.avisos.notifyOrderStatus(
+        { ...loja, id: 'outra' },
+        pedido({ businessId: 'outra', status: 'delivery', fulfillment: 'pickup' }),
+        'preparing'
+      )
+    ).toBe('disabled');
   });
 
   it('falha da Meta fica registrada e não impede a mudança de status', async () => {
@@ -134,14 +236,17 @@ describe('avisos de status no WhatsApp', () => {
     await clienteEscreveu(c, 1);
     await c.writeCollection<Business>('businesses', [loja]);
     await c.writeCollection<StorefrontOrder>('storefront-orders', [pedido({ status: 'waiting' })]);
-    resposta = (url) => url.includes('/messages') ? { status: 500, json: { error: { message: 'Erro interno da Meta', code: 2 } } } : { json: {} };
+    resposta = (url) =>
+      url.includes('/messages')
+        ? { status: 500, json: { error: { message: 'Erro interno da Meta', code: 2 } } }
+        : { json: {} };
     const atualizado = await c.pedidos.changeOrderStatus(loja, 'o1', 'preparing');
     expect(atualizado?.status).toBe('preparing');
     await c.efeitos.settleOrderEffects();
     const [registro] = await c.readCollection<NoticeLog>('status-notices');
     expect(registro).toMatchObject({ status: 'failed', error: 'Erro interno da Meta' });
     // Uma falha não bloqueia a próxima tentativa daquela etapa.
-    resposta = (url) => url.includes('/messages') ? { json: { messages: [{ id: 'wamid.3' }] } } : { json: {} };
+    resposta = (url) => (url.includes('/messages') ? { json: { messages: [{ id: 'wamid.3' }] } } : { json: {} });
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('sent');
   });
 
@@ -167,8 +272,22 @@ describe('configuração dos avisos', () => {
     const { sanitizeNotices, defaultNotices } = await import('../../src/utils/avisos');
     const padrao = defaultNotices();
     expect(Object.values(padrao.steps).every((passo) => !passo.enabled)).toBe(true);
-    const salvo = sanitizeNotices({ steps: { accepted: { enabled: true, templateName: 'Pedido Aceito!', templateLanguage: 'pt_BR', templateParams: ['cliente', 'hack', 'pedido'] }, finished: { templateName: 'pedido_ok', templateLanguage: 'portugues' } } });
-    expect(salvo.steps.accepted).toMatchObject({ enabled: true, templateName: '', templateParams: ['cliente', 'pedido'] });
+    const salvo = sanitizeNotices({
+      steps: {
+        accepted: {
+          enabled: true,
+          templateName: 'Pedido Aceito!',
+          templateLanguage: 'pt_BR',
+          templateParams: ['cliente', 'hack', 'pedido']
+        },
+        finished: { templateName: 'pedido_ok', templateLanguage: 'portugues' }
+      }
+    });
+    expect(salvo.steps.accepted).toMatchObject({
+      enabled: true,
+      templateName: '',
+      templateParams: ['cliente', 'pedido']
+    });
     expect(salvo.steps.finished).toMatchObject({ templateName: 'pedido_ok', templateLanguage: 'pt_BR' });
   });
 });

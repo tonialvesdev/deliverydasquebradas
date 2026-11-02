@@ -97,7 +97,11 @@ async function esperarHttp(url, tentativas, intervalo) {
 
 function abrirNoNavegador(url) {
   const comando =
-    process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+    process.platform === 'win32'
+      ? ['cmd', ['/c', 'start', '', url]]
+      : process.platform === 'darwin'
+        ? ['open', [url]]
+        : ['xdg-open', [url]];
   try {
     spawn(comando[0], comando[1], { detached: true, stdio: 'ignore' }).unref();
   } catch {

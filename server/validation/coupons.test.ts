@@ -3,8 +3,29 @@ import { parseCoupon } from './coupons';
 
 describe('cadastro de cupom', () => {
   it('normaliza o código e aceita os três tipos', () => {
-    expect(parseCoupon({ code: 'bem vindo', kind: 'percent', value: 10 })).toEqual({ value: { code: 'BEMVINDO', kind: 'percent', value: 10, minimumOrder: 0, maxUses: undefined, onePerCustomer: false, active: true, expiresOn: undefined } });
-    expect(parseCoupon({ code: 'DEZ', kind: 'fixed', value: 10, minimumOrder: 50, maxUses: 100, onePerCustomer: true, expiresOn: '2026-12-31' })).toMatchObject({ value: { maxUses: 100, onePerCustomer: true, expiresOn: '2026-12-31' } });
+    expect(parseCoupon({ code: 'bem vindo', kind: 'percent', value: 10 })).toEqual({
+      value: {
+        code: 'BEMVINDO',
+        kind: 'percent',
+        value: 10,
+        minimumOrder: 0,
+        maxUses: undefined,
+        onePerCustomer: false,
+        active: true,
+        expiresOn: undefined
+      }
+    });
+    expect(
+      parseCoupon({
+        code: 'DEZ',
+        kind: 'fixed',
+        value: 10,
+        minimumOrder: 50,
+        maxUses: 100,
+        onePerCustomer: true,
+        expiresOn: '2026-12-31'
+      })
+    ).toMatchObject({ value: { maxUses: 100, onePerCustomer: true, expiresOn: '2026-12-31' } });
     expect(parseCoupon({ code: 'FRETE', kind: 'free_delivery', value: 999 })).toMatchObject({ value: { value: 0 } });
   });
 

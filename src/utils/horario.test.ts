@@ -4,7 +4,10 @@ import { openingStatus, sanitizeOpeningHours, weekMinute, weekSummary } from './
 
 // Datas em UTC; São Paulo é UTC-3.
 const sp = (iso: string) => new Date(`${iso}-03:00`);
-const semana = (dias: Record<number, { start: string; end: string }[]>): OpeningHours => ({ enabled: true, week: Array.from({ length: 7 }, (_, d) => dias[d] ?? []) });
+const semana = (dias: Record<number, { start: string; end: string }[]>): OpeningHours => ({
+  enabled: true,
+  week: Array.from({ length: 7 }, (_, d) => dias[d] ?? [])
+});
 
 describe('horário de funcionamento', () => {
   it('minuto da semana no fuso de São Paulo', () => {
@@ -14,17 +17,30 @@ describe('horário de funcionamento', () => {
   });
 
   it('aberto dentro do turno, fechado fora, com o próximo horário', () => {
-    const horario = semana({ 1: [{ start: '11:00', end: '15:00' }, { start: '18:00', end: '23:00' }], 2: [{ start: '18:00', end: '23:00' }] });
+    const horario = semana({
+      1: [
+        { start: '11:00', end: '15:00' },
+        { start: '18:00', end: '23:00' }
+      ],
+      2: [{ start: '18:00', end: '23:00' }]
+    });
     expect(openingStatus(horario, sp('2026-10-26T12:00:00'))).toEqual({ open: true, text: 'Aberto até 15:00' });
     expect(openingStatus(horario, sp('2026-10-26T16:00:00'))).toEqual({ open: false, text: 'Abrimos hoje às 18:00' });
     expect(openingStatus(horario, sp('2026-10-26T23:30:00'))).toEqual({ open: false, text: 'Abrimos amanhã às 18:00' });
-    expect(openingStatus(horario, sp('2026-10-28T10:00:00'))).toEqual({ open: false, text: 'Abrimos segunda às 11:00' });
+    expect(openingStatus(horario, sp('2026-10-28T10:00:00'))).toEqual({
+      open: false,
+      text: 'Abrimos segunda às 11:00'
+    });
   });
 
   it('mesmo dia da semana que vem', () => {
     const horario = semana({ 6: [{ start: '17:00', end: '18:00' }], 1: [{ start: '17:00', end: '18:00' }] });
-    expect(openingStatus(semana({ 6: [{ start: '17:00', end: '18:00' }] }), sp('2026-10-31T23:00:00')).text).toBe('Abrimos no próximo sábado às 17:00');
-    expect(openingStatus(semana({ 1: [{ start: '09:00', end: '10:00' }] }), sp('2026-10-26T11:00:00')).text).toBe('Abrimos na próxima segunda às 09:00');
+    expect(openingStatus(semana({ 6: [{ start: '17:00', end: '18:00' }] }), sp('2026-10-31T23:00:00')).text).toBe(
+      'Abrimos no próximo sábado às 17:00'
+    );
+    expect(openingStatus(semana({ 1: [{ start: '09:00', end: '10:00' }] }), sp('2026-10-26T11:00:00')).text).toBe(
+      'Abrimos na próxima segunda às 09:00'
+    );
     expect(openingStatus(horario, sp('2026-10-31T23:00:00')).text).toBe('Abrimos segunda às 17:00');
   });
 
@@ -42,16 +58,34 @@ describe('horário de funcionamento', () => {
   });
 
   it('limpa o horário vindo do painel', () => {
-    const limpo = sanitizeOpeningHours({ enabled: true, week: [[{ start: '25:00', end: '10:00' }, { start: '10:00', end: '10:00' }, { start: '09:00', end: '12:00' }], 'lixo'] });
+    const limpo = sanitizeOpeningHours({
+      enabled: true,
+      week: [
+        [
+          { start: '25:00', end: '10:00' },
+          { start: '10:00', end: '10:00' },
+          { start: '09:00', end: '12:00' }
+        ],
+        'lixo'
+      ]
+    });
     expect(limpo).toEqual({ enabled: true, week: [[{ start: '09:00', end: '12:00' }], [], [], [], [], [], []] });
     const anterior = semana({ 1: [{ start: '10:00', end: '12:00' }] });
     expect(sanitizeOpeningHours(undefined, anterior)).toBe(anterior);
   });
 
   it('resume a semana juntando dias iguais', () => {
-    const horario = semana({ 1: [{ start: '11:00', end: '23:00' }], 2: [{ start: '11:00', end: '23:00' }], 3: [{ start: '11:00', end: '23:00' }], 6: [{ start: '18:00', end: '02:00' }] });
+    const horario = semana({
+      1: [{ start: '11:00', end: '23:00' }],
+      2: [{ start: '11:00', end: '23:00' }],
+      3: [{ start: '11:00', end: '23:00' }],
+      6: [{ start: '18:00', end: '02:00' }]
+    });
     expect(weekSummary(horario)).toEqual([
-      { days: 'Seg a qua', hours: '11:00–23:00' }, { days: 'Qui a sex', hours: 'Fechado' }, { days: 'Sáb', hours: '18:00–02:00' }, { days: 'Dom', hours: 'Fechado' },
+      { days: 'Seg a qua', hours: '11:00–23:00' },
+      { days: 'Qui a sex', hours: 'Fechado' },
+      { days: 'Sáb', hours: '18:00–02:00' },
+      { days: 'Dom', hours: 'Fechado' }
     ]);
   });
 });

@@ -10,7 +10,13 @@ export const DAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'S
 const DAY_SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const WEEK_MINUTES = 7 * 24 * 60;
 
-const zone = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const zone = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Sao_Paulo',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+});
 const WEEKDAYS: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
 /** Minuto da semana em São Paulo (domingo 00:00 = 0). */
@@ -28,26 +34,33 @@ export function sanitizeOpeningHours(value: unknown, previous?: OpeningHours): O
   if (!value || typeof value !== 'object') return undefined;
   const input = value as Record<string, unknown>;
   const rawWeek = Array.isArray(input.week) ? input.week : [];
-  const week = Array.from({ length: 7 }, (_, day) => (Array.isArray(rawWeek[day]) ? rawWeek[day] as unknown[] : []).slice(0, 3).flatMap((raw): OpeningShift[] => {
-    const shift = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
-    return valid(shift.start) && valid(shift.end) && shift.start !== shift.end ? [{ start: shift.start, end: shift.end }] : [];
-  }));
+  const week = Array.from({ length: 7 }, (_, day) =>
+    (Array.isArray(rawWeek[day]) ? (rawWeek[day] as unknown[]) : []).slice(0, 3).flatMap((raw): OpeningShift[] => {
+      const shift = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+      return valid(shift.start) && valid(shift.end) && shift.start !== shift.end
+        ? [{ start: shift.start, end: shift.end }]
+        : [];
+    })
+  );
   return { enabled: input.enabled === true, week };
 }
 
 /** Intervalos da semana em minutos (o turno que passa da meia-noite continua no dia seguinte). */
 function intervals(hours: OpeningHours) {
-  return hours.week.flatMap((shifts, day) => shifts.map((shift) => {
-    const start = day * 1440 + minutes(shift.start);
-    let end = day * 1440 + minutes(shift.end);
-    if (end <= start) end += 1440;
-    return { start, end };
-  }));
+  return hours.week.flatMap((shifts, day) =>
+    shifts.map((shift) => {
+      const start = day * 1440 + minutes(shift.start);
+      let end = day * 1440 + minutes(shift.end);
+      if (end <= start) end += 1440;
+      return { start, end };
+    })
+  );
 }
 
 export type OpeningStatus = { open: boolean; text: string };
 
-const clock = (minute: number) => `${String(Math.floor((minute % 1440) / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+const clock = (minute: number) =>
+  `${String(Math.floor((minute % 1440) / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
 /** Aberto agora? E o texto para o cliente: "Aberto até 23:00" ou "Abrimos amanhã às 11:00". */
 export function openingStatus(hours: OpeningHours | undefined, now = new Date()): OpeningStatus {
@@ -67,12 +80,20 @@ export function openingStatus(hours: OpeningHours | undefined, now = new Date())
   const daysAhead = Math.floor(opensAt / 1440) - Math.floor(current / 1440);
   const day = Math.floor(opensAt / 1440) % 7;
   const nome = DAY_NAMES[day].toLowerCase();
-  const when = daysAhead === 0 ? 'hoje' : daysAhead === 1 ? 'amanhã' : daysAhead >= 7 ? `${day === 0 || day === 6 ? 'no próximo' : 'na próxima'} ${nome}` : nome;
+  const when =
+    daysAhead === 0
+      ? 'hoje'
+      : daysAhead === 1
+        ? 'amanhã'
+        : daysAhead >= 7
+          ? `${day === 0 || day === 6 ? 'no próximo' : 'na próxima'} ${nome}`
+          : nome;
   return { open: false, text: `Abrimos ${when} às ${clock(opensAt)}` };
 }
 
 /** Horários de um dia em texto: "11:00–15:00 e 18:00–23:00" ou "Fechado". */
-export const dayText = (shifts: OpeningShift[]) => shifts.length ? shifts.map((shift) => `${shift.start}–${shift.end}`).join(' e ') : 'Fechado';
+export const dayText = (shifts: OpeningShift[]) =>
+  shifts.length ? shifts.map((shift) => `${shift.start}–${shift.end}`).join(' e ') : 'Fechado';
 
 /** Semana resumida para o cardápio: dias seguidos com o mesmo horário juntos ("seg a sex: 11:00–23:00"). */
 export function weekSummary(hours: OpeningHours) {
@@ -95,4 +116,7 @@ export function weekSummary(hours: OpeningHours) {
 }
 
 /** Horário sugerido ao ativar: todos os dias, 18:00 às 23:00. */
-export const DEFAULT_OPENING_HOURS: OpeningHours = { enabled: false, week: Array.from({ length: 7 }, () => [{ start: '18:00', end: '23:00' }]) };
+export const DEFAULT_OPENING_HOURS: OpeningHours = {
+  enabled: false,
+  week: Array.from({ length: 7 }, () => [{ start: '18:00', end: '23:00' }])
+};

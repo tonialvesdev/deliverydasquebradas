@@ -4,14 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MaisPedido AI</title>
-    <meta name="description" content="Diagnóstico inteligente para delivery: descubra o que está segurando seus pedidos, seu ticket médio e sua recompra." />
+    <meta
+      name="description"
+      content="Diagnóstico inteligente para delivery: descubra o que está segurando seus pedidos, seu ticket médio e sua recompra."
+    />
     <meta name="theme-color" content="#f4f7ff" />
     <script>
       // Aplica o tema salvo (ou o do sistema) antes da primeira pintura, sem piscar.
       (function () {
         try {
           var saved = localStorage.getItem('maispedido-theme');
-          var theme = saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
           if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e1424');

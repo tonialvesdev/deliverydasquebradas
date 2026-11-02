@@ -15,7 +15,12 @@ export async function saveOfflineResponse(userId: string, url: string, body: unk
   if (!available() || !userId) return;
   try {
     const cache = await caches.open(cacheName(userId));
-    await cache.put(keyFor(url), new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', 'x-saved-at': new Date().toISOString() } }));
+    await cache.put(
+      keyFor(url),
+      new Response(JSON.stringify(body), {
+        headers: { 'Content-Type': 'application/json', 'x-saved-at': new Date().toISOString() }
+      })
+    );
   } catch {
     // Cota cheia ou armazenamento bloqueado: segue sem a cópia.
   }
@@ -26,7 +31,7 @@ export async function readOfflineResponse<T>(userId: string, url: string): Promi
   try {
     const cache = await caches.open(cacheName(userId));
     const response = await cache.match(keyFor(url));
-    return response ? await response.json() as T : undefined;
+    return response ? ((await response.json()) as T) : undefined;
   } catch {
     return undefined;
   }

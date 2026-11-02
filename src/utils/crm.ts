@@ -18,7 +18,7 @@ export const LIFECYCLE_LABEL: Record<LifecycleStage, string> = {
   recurring: 'Recorrente',
   recovered: 'Recuperado',
   at_risk: 'Em risco',
-  inactive: 'Inativo',
+  inactive: 'Inativo'
 };
 
 export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
@@ -26,7 +26,7 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   contacted: 'Em contato',
   qualified: 'Qualificado',
   won: 'Ganhou',
-  lost: 'Perdeu',
+  lost: 'Perdeu'
 };
 
 /**
@@ -34,8 +34,14 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
  * Ativo (pediu nos últimos 30 dias): primeiro pedido, recorrente, ou recuperado
  * se ficou mais de 60 dias sem pedir antes do último pedido.
  */
-export function lifecycleStage(orderDates: string[], now = new Date()): { stage: LifecycleStage; daysSinceLast: number } {
-  const times = orderDates.map((value) => Date.parse(value)).filter(Number.isFinite).sort((a, b) => a - b);
+export function lifecycleStage(
+  orderDates: string[],
+  now = new Date()
+): { stage: LifecycleStage; daysSinceLast: number } {
+  const times = orderDates
+    .map((value) => Date.parse(value))
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
   if (!times.length) return { stage: 'inactive', daysSinceLast: Infinity };
   const last = times[times.length - 1];
   const daysSinceLast = Math.max(0, Math.floor((now.getTime() - last) / DAY));
@@ -82,7 +88,9 @@ export function whatsappNumber(phone: string) {
 }
 
 const pick = (fields: Record<string, string>, names: string[]) => {
-  const entries = Object.entries(fields).map(([key, value]) => [key.toLowerCase().replace(/[\s-]+/g, '_'), value] as const);
+  const entries = Object.entries(fields).map(
+    ([key, value]) => [key.toLowerCase().replace(/[\s-]+/g, '_'), value] as const
+  );
   for (const name of names) {
     const found = entries.find(([key]) => key === name);
     if (found && found[1].trim()) return found[1].trim();
@@ -92,11 +100,13 @@ const pick = (fields: Record<string, string>, names: string[]) => {
 
 /** Nome, telefone e e-mail de um lead dos formulários da Meta (os nomes dos campos variam). */
 export function metaLeadContact(fields: Record<string, string>) {
-  const name = pick(fields, ['full_name', 'nome_completo', 'nome', 'name']) || [pick(fields, ['first_name', 'primeiro_nome']), pick(fields, ['last_name', 'sobrenome'])].filter(Boolean).join(' ');
+  const name =
+    pick(fields, ['full_name', 'nome_completo', 'nome', 'name']) ||
+    [pick(fields, ['first_name', 'primeiro_nome']), pick(fields, ['last_name', 'sobrenome'])].filter(Boolean).join(' ');
   return {
     name: name || 'Lead sem nome',
     phone: pick(fields, ['phone_number', 'telefone', 'celular', 'whatsapp', 'phone']),
-    email: pick(fields, ['email', 'e_mail']),
+    email: pick(fields, ['email', 'e_mail'])
   };
 }
 

@@ -14,7 +14,7 @@ export const STOCK_UNITS: { id: StockUnit; label: string }[] = [
   { id: 'g', label: 'grama (g)' },
   { id: 'kg', label: 'quilo (kg)' },
   { id: 'ml', label: 'mililitro (ml)' },
-  { id: 'l', label: 'litro (l)' },
+  { id: 'l', label: 'litro (l)' }
 ];
 
 export const isStockUnit = (value: unknown): value is StockUnit => STOCK_UNITS.some((unit) => unit.id === value);
@@ -34,7 +34,10 @@ export interface Ingredient {
   updatedAt: string;
 }
 
-export interface RecipeLine { ingredientId: string; quantity: number; }
+export interface RecipeLine {
+  ingredientId: string;
+  quantity: number;
+}
 
 /** Ficha técnica de um produto do cardápio ou de uma opção (complemento) dele. */
 export interface Recipe {
@@ -49,7 +52,11 @@ export interface Recipe {
 export type StockMovementType = 'purchase' | 'adjustment' | 'loss' | 'sale' | 'return';
 
 export const MOVEMENT_LABELS: Record<StockMovementType, string> = {
-  purchase: 'Compra', adjustment: 'Ajuste', loss: 'Perda', sale: 'Saída por venda', return: 'Devolução',
+  purchase: 'Compra',
+  adjustment: 'Ajuste',
+  loss: 'Perda',
+  sale: 'Saída por venda',
+  return: 'Devolução'
 };
 
 export interface StockMovement {
@@ -69,7 +76,8 @@ export interface StockMovement {
   at: string;
 }
 
-export const recipeId = (productId: string, optionId?: string) => optionId ? `option:${productId}:${optionId}` : `product:${productId}`;
+export const recipeId = (productId: string, optionId?: string) =>
+  optionId ? `option:${productId}:${optionId}` : `product:${productId}`;
 
 export const round3 = (value: number) => Math.round(value * 1000) / 1000;
 export const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -80,12 +88,17 @@ export function parseDecimal(value: string) {
   const raw = value.trim().replace(/\s/g, '');
   if (!raw) return 0;
   if (!/^-?[\d.,]+$/.test(raw)) return NaN;
-  const normalized = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : /^-?\d{1,3}(\.\d{3})+$/.test(raw) ? raw.replace(/\./g, '') : raw;
+  const normalized = raw.includes(',')
+    ? raw.replace(/\./g, '').replace(',', '.')
+    : /^-?\d{1,3}(\.\d{3})+$/.test(raw)
+      ? raw.replace(/\./g, '')
+      : raw;
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : NaN;
 }
 
-export const isLowStock = (ingredient: Pick<Ingredient, 'stock' | 'minStock'>) => ingredient.minStock > 0 && ingredient.stock <= ingredient.minStock;
+export const isLowStock = (ingredient: Pick<Ingredient, 'stock' | 'minStock'>) =>
+  ingredient.minStock > 0 && ingredient.stock <= ingredient.minStock;
 
 /** "1,5 kg", "12 un". */
 export function formatQuantity(value: number, unit: StockUnit) {
@@ -96,14 +109,24 @@ export function formatQuantity(value: number, unit: StockUnit) {
 export function mergeLines(lines: RecipeLine[]): RecipeLine[] {
   const totals = new Map<string, number>();
   for (const line of lines) totals.set(line.ingredientId, (totals.get(line.ingredientId) ?? 0) + line.quantity);
-  return [...totals.entries()].map(([ingredientId, quantity]) => ({ ingredientId, quantity: round3(quantity) })).filter((line) => line.quantity !== 0);
+  return [...totals.entries()]
+    .map(([ingredientId, quantity]) => ({ ingredientId, quantity: round3(quantity) }))
+    .filter((line) => line.quantity !== 0);
 }
 
 /** Linhas da ficha técnica de um item do pedido (produto + opções escolhidas), vezes a quantidade pedida. */
-export function itemConsumption(item: StorefrontOrder['items'][number], recipes: Recipe[]): { lines: RecipeLine[]; covered: boolean } {
+export function itemConsumption(
+  item: StorefrontOrder['items'][number],
+  recipes: Recipe[]
+): { lines: RecipeLine[]; covered: boolean } {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-  const parts = [byId.get(recipeId(item.productId)), ...(item.options ?? []).map((option) => byId.get(recipeId(item.productId, option.optionId)))].filter((recipe): recipe is Recipe => Boolean(recipe && recipe.lines.length));
-  const lines = parts.flatMap((recipe) => recipe.lines.map((line) => ({ ingredientId: line.ingredientId, quantity: line.quantity * item.quantity })));
+  const parts = [
+    byId.get(recipeId(item.productId)),
+    ...(item.options ?? []).map((option) => byId.get(recipeId(item.productId, option.optionId)))
+  ].filter((recipe): recipe is Recipe => Boolean(recipe && recipe.lines.length));
+  const lines = parts.flatMap((recipe) =>
+    recipe.lines.map((line) => ({ ingredientId: line.ingredientId, quantity: line.quantity * item.quantity }))
+  );
   return { lines: mergeLines(lines), covered: Boolean(byId.get(recipeId(item.productId))?.lines.length) };
 }
 
@@ -146,7 +169,17 @@ export function productCosts(products: MenuProduct[], recipes: Recipe[], ingredi
     const price = startingPrice(product);
     const cost = hasRecipe ? linesCost(recipe!.lines, ingredients) : 0;
     const { margin, percent } = marginOf(price, cost);
-    return { productId: product.id, name: product.name, category: product.category, price, hasOptions: Boolean(product.optionGroups?.length), hasRecipe, cost, margin: hasRecipe ? margin : 0, marginPercent: hasRecipe ? percent : 0 };
+    return {
+      productId: product.id,
+      name: product.name,
+      category: product.category,
+      price,
+      hasOptions: Boolean(product.optionGroups?.length),
+      hasRecipe,
+      cost,
+      margin: hasRecipe ? margin : 0,
+      marginPercent: hasRecipe ? percent : 0
+    };
   });
 }
 
@@ -169,12 +202,27 @@ export type CmvReport = {
  * Relatório do período com os pedidos concluídos (dias de Brasília, extremos incluídos).
  * Faturamento é o total dos pedidos; o CMV soma o custo atual dos insumos das fichas técnicas dos itens vendidos.
  */
-export function cmvReport(orders: StorefrontOrder[], recipes: Recipe[], ingredients: Ingredient[], from: string, to: string): CmvReport {
+export function cmvReport(
+  orders: StorefrontOrder[],
+  recipes: Recipe[],
+  ingredients: Ingredient[],
+  from: string,
+  to: string
+): CmvReport {
   const selected = orders.filter((order) => {
     const day = saoPauloDay(order.createdAt);
-    return day >= from && day <= to && order.status === 'finished' && isCompletedOrderStatus(order.status) && !order.totalPending;
+    return (
+      day >= from &&
+      day <= to &&
+      order.status === 'finished' &&
+      isCompletedOrderStatus(order.status) &&
+      !order.totalPending
+    );
   });
-  const rows = new Map<string, { productId: string; name: string; quantity: number; revenue: number; cmv: number; hasRecipe: boolean }>();
+  const rows = new Map<
+    string,
+    { productId: string; name: string; quantity: number; revenue: number; cmv: number; hasRecipe: boolean }
+  >();
   let revenue = 0;
   let cmv = 0;
   let itemRevenue = 0;
@@ -187,18 +235,37 @@ export function cmvReport(orders: StorefrontOrder[], recipes: Recipe[], ingredie
       cmv += itemCost;
       itemRevenue += item.total;
       if (covered) coveredRevenue += item.total;
-      const row = rows.get(item.productId) ?? { productId: item.productId, name: item.name, quantity: 0, revenue: 0, cmv: 0, hasRecipe: covered };
-      row.quantity += item.quantity; row.revenue += item.total; row.cmv += itemCost; row.hasRecipe = row.hasRecipe || covered;
+      const row = rows.get(item.productId) ?? {
+        productId: item.productId,
+        name: item.name,
+        quantity: 0,
+        revenue: 0,
+        cmv: 0,
+        hasRecipe: covered
+      };
+      row.quantity += item.quantity;
+      row.revenue += item.total;
+      row.cmv += itemCost;
+      row.hasRecipe = row.hasRecipe || covered;
       rows.set(item.productId, row);
     }
   }
-  const products = [...rows.values()].map((row) => ({ ...row, revenue: round2(row.revenue), cmv: round2(row.cmv) })).sort((a, b) => b.revenue - a.revenue);
+  const products = [...rows.values()]
+    .map((row) => ({ ...row, revenue: round2(row.revenue), cmv: round2(row.cmv) }))
+    .sort((a, b) => b.revenue - a.revenue);
   const grossMargin = round2(revenue - cmv);
   return {
-    from, to, orders: selected.length, revenue: round2(revenue), cmv: round2(cmv), grossMargin,
+    from,
+    to,
+    orders: selected.length,
+    revenue: round2(revenue),
+    cmv: round2(cmv),
+    grossMargin,
     grossMarginPercent: revenue > 0 ? Math.round((grossMargin / revenue) * 1000) / 10 : 0,
     coveragePercent: itemRevenue > 0 ? Math.round((coveredRevenue / itemRevenue) * 1000) / 10 : 0,
     products,
-    withoutRecipe: products.filter((row) => !row.hasRecipe).map(({ productId, name, quantity, revenue: value }) => ({ productId, name, quantity, revenue: value })),
+    withoutRecipe: products
+      .filter((row) => !row.hasRecipe)
+      .map(({ productId, name, quantity, revenue: value }) => ({ productId, name, quantity, revenue: value }))
   };
 }

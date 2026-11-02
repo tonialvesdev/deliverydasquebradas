@@ -52,7 +52,9 @@ afterEach(async () => {
 
 // Criar o Postgres em memória leva alguns segundos (mais com os testes rodando em paralelo).
 vi.setConfig({ testTimeout: 30_000 });
-beforeAll(async () => { await testPglite(); }, 120_000);
+beforeAll(async () => {
+  await testPglite();
+}, 120_000);
 afterAll(() => closePglite(), 60_000);
 
 /* ---------- o mesmo comportamento nos dois bancos ---------- */
@@ -64,7 +66,9 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
   it('usa o banco escolhido pela DATABASE_URL', async () => {
     const modulo = await load();
     expect(modulo.usingPostgres()).toBe(backend === 'postgres');
-    expect(await modulo.prepareDatabase()).toMatch(backend === 'postgres' ? /^Postgres em pglite-em-memoria:5432\/maispedido$/ : /^SQLite em .*maispedido\.db$/);
+    expect(await modulo.prepareDatabase()).toMatch(
+      backend === 'postgres' ? /^Postgres em pglite-em-memoria:5432\/maispedido$/ : /^SQLite em .*maispedido\.db$/
+    );
     await modulo.readCollection('qualquer');
     // No Postgres, nenhum arquivo de banco é criado na pasta de dados.
     expect(readdirSync(pasta).includes('maispedido.db')).toBe(backend === 'sqlite');
@@ -77,7 +81,11 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('grava e lê de volta o conteúdo, na mesma ordem', async () => {
     const { readCollection, writeCollection } = await load();
-    const itens: Item[] = [{ id: 'b', name: 'Segundo' }, { id: 'a', name: 'Primeiro' }, { id: 'c', name: 'Terceiro' }];
+    const itens: Item[] = [
+      { id: 'b', name: 'Segundo' },
+      { id: 'a', name: 'Primeiro' },
+      { id: 'c', name: 'Terceiro' }
+    ];
 
     await writeCollection('coisa', itens);
 
@@ -86,7 +94,16 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('devolve o documento exatamente como foi gravado (ordem das chaves e caracteres especiais)', async () => {
     const { readCollection, writeCollection } = await load();
-    const item = { zeta: 1, id: 'x', alfa: 'ação 🍕 "aspas" \\ barra', nulo: '\u0000', decimal: 0.1 + 0.2, negativo: -0, lista: [3, 1, 2], vazio: {} };
+    const item = {
+      zeta: 1,
+      id: 'x',
+      alfa: 'ação 🍕 "aspas" \\ barra',
+      nulo: '\u0000',
+      decimal: 0.1 + 0.2,
+      negativo: -0,
+      lista: [3, 1, 2],
+      vazio: {}
+    };
 
     await writeCollection('exato', [item]);
 
@@ -97,7 +114,11 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('regravar com menos itens remove os que sobraram', async () => {
     const { readCollection, writeCollection } = await load();
-    await writeCollection('lista', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }]);
+    await writeCollection('lista', [
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+      { id: 'c', name: 'C' }
+    ]);
     await writeCollection('lista', [{ id: 'a', name: 'A2' }]);
 
     expect(await readCollection<Item>('lista')).toEqual([{ id: 'a', name: 'A2' }]);
@@ -105,16 +126,26 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('grava coleções grandes (vários lotes) e depois só o que mudou', async () => {
     const { readCollection, readCollectionBy, writeCollection } = await load();
-    const itens: Item[] = Array.from({ length: 1234 }, (_, indice) => ({ id: `p${indice}`, name: `Pedido ${indice}`, businessId: indice % 3 ? 'l1' : 'l2' }));
+    const itens: Item[] = Array.from({ length: 1234 }, (_, indice) => ({
+      id: `p${indice}`,
+      name: `Pedido ${indice}`,
+      businessId: indice % 3 ? 'l1' : 'l2'
+    }));
     await writeCollection('pedidos', itens);
 
-    const alterados = itens.map((item, indice) => (indice === 700 ? { ...item, name: 'Alterado', businessId: 'l3' } : item));
+    const alterados = itens.map((item, indice) =>
+      indice === 700 ? { ...item, name: 'Alterado', businessId: 'l3' } : item
+    );
     alterados.splice(10, 1);
     await writeCollection('pedidos', alterados);
 
     expect(await readCollection<Item>('pedidos')).toEqual(alterados);
-    expect((await readCollectionBy<Item>('pedidos', 'businessId', 'l3')).map((item) => item.name)).toEqual(['Alterado']);
-    expect(await readCollectionBy<Item>('pedidos', 'businessId', 'l2')).toHaveLength(alterados.filter((item) => item.businessId === 'l2').length);
+    expect((await readCollectionBy<Item>('pedidos', 'businessId', 'l3')).map((item) => item.name)).toEqual([
+      'Alterado'
+    ]);
+    expect(await readCollectionBy<Item>('pedidos', 'businessId', 'l2')).toHaveLength(
+      alterados.filter((item) => item.businessId === 'l2').length
+    );
   });
 
   it('mantém coleções separadas entre si', async () => {
@@ -128,7 +159,10 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('aceita ids repetidos na mesma coleção (ex.: produtos de lojas diferentes)', async () => {
     const { readCollection, writeCollection } = await load();
-    const itens: Item[] = [{ id: 'pizza', name: 'Loja 1', businessId: 'l1' }, { id: 'pizza', name: 'Loja 2', businessId: 'l2' }];
+    const itens: Item[] = [
+      { id: 'pizza', name: 'Loja 1', businessId: 'l1' },
+      { id: 'pizza', name: 'Loja 2', businessId: 'l2' }
+    ];
     await writeCollection('produtos', itens);
 
     expect(await readCollection<Item>('produtos')).toEqual(itens);
@@ -143,7 +177,9 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     const circular: Record<string, unknown> = { id: 'b', name: 'Ruim' };
     circular.self = circular;
 
-    await expect(writeCollection('parcial', [{ id: 'a', name: 'Alterado' }, circular as unknown as Item])).rejects.toThrow(/Falha ao gravar parcial/);
+    await expect(
+      writeCollection('parcial', [{ id: 'a', name: 'Alterado' }, circular as unknown as Item])
+    ).rejects.toThrow(/Falha ao gravar parcial/);
     expect(await readCollection<Item>('parcial')).toEqual(bom);
   });
 
@@ -151,15 +187,24 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     const { mutateCollection, readCollection, writeCollection } = await load();
     await writeCollection('atomica', [{ id: 'a', name: 'Original' }]);
 
-    await expect(mutateCollection<Item, undefined>('atomica', () => { throw new Error('falha no meio'); })).rejects.toThrow('falha no meio');
+    await expect(
+      mutateCollection<Item, undefined>('atomica', () => {
+        throw new Error('falha no meio');
+      })
+    ).rejects.toThrow('falha no meio');
     expect(await readCollection<Item>('atomica')).toEqual([{ id: 'a', name: 'Original' }]);
     // A conexão continua utilizável depois do erro.
-    expect(await mutateCollection<Item, number>('atomica', (itens) => ({ items: itens, result: itens.length }))).toBe(1);
+    expect(await mutateCollection<Item, number>('atomica', (itens) => ({ items: itens, result: itens.length }))).toBe(
+      1
+    );
   });
 
   it('não perde alterações em gravações simultâneas na mesma coleção', async () => {
     const { mutateCollection, readCollection } = await load();
-    await mutateCollection<Item, undefined>('contas', () => ({ items: [{ id: 'base', name: 'Base', value: 0 }], result: undefined }));
+    await mutateCollection<Item, undefined>('contas', () => ({
+      items: [{ id: 'base', name: 'Base', value: 0 }],
+      result: undefined
+    }));
 
     // Cada operação soma 1: sem seção crítica o total ficaria abaixo de 30.
     await Promise.all(
@@ -181,11 +226,17 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     // Coleção vazia é o caso que um SELECT … FOR UPDATE não protegeria.
     await Promise.all([
       ...Array.from({ length: 20 }, (_, indice) =>
-        mutateCollection<Item, number>('fila', (itens) => ({ items: [...itens, { id: `n${indice}`, name: 'Novo' }], result: itens.length + 1 }))),
-      ...Array.from({ length: 5 }, (_, indice) => writeCollection('outra', [{ id: `o${indice}`, name: 'Outra' }])),
+        mutateCollection<Item, number>('fila', (itens) => ({
+          items: [...itens, { id: `n${indice}`, name: 'Novo' }],
+          result: itens.length + 1
+        }))
+      ),
+      ...Array.from({ length: 5 }, (_, indice) => writeCollection('outra', [{ id: `o${indice}`, name: 'Outra' }]))
     ]);
 
-    expect((await readCollection<Item>('fila')).map((item) => item.id).sort()).toEqual(Array.from({ length: 20 }, (_, indice) => `n${indice}`).sort());
+    expect((await readCollection<Item>('fila')).map((item) => item.id).sort()).toEqual(
+      Array.from({ length: 20 }, (_, indice) => `n${indice}`).sort()
+    );
     expect(await readCollection<Item>('outra')).toHaveLength(1);
   });
 
@@ -213,7 +264,11 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('encontra um item pelo id (o primeiro, se houver repetido)', async () => {
     const { findOne, writeCollection } = await load();
-    await writeCollection('buscavel', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'b', name: 'B2' }]);
+    await writeCollection('buscavel', [
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+      { id: 'b', name: 'B2' }
+    ]);
 
     expect((await findOne<Item>('buscavel', 'b'))?.name).toBe('B');
     expect(await findOne<Item>('buscavel', 'z')).toBeUndefined();
@@ -223,9 +278,11 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
   it('filtra pelos campos indexados', async () => {
     const { readCollectionBy, writeCollection } = await load();
     await writeCollection('pedidos', [
-      { id: '1', name: 'A', businessId: 'l1', userId: 'u1' }, { id: '2', name: 'B', businessId: 'l2', accessToken: 'tok-2' }, { id: '3', name: 'C', businessId: 'l1' },
+      { id: '1', name: 'A', businessId: 'l1', userId: 'u1' },
+      { id: '2', name: 'B', businessId: 'l2', accessToken: 'tok-2' },
+      { id: '3', name: 'C', businessId: 'l1' },
       // Só texto conta: número com o mesmo "valor" não é encontrado (igual ao json_extract do SQLite).
-      { id: '4', name: 'D', businessId: 1 as unknown as string },
+      { id: '4', name: 'D', businessId: 1 as unknown as string }
     ]);
 
     expect((await readCollectionBy<Item>('pedidos', 'businessId', 'l1')).map((item) => item.id)).toEqual(['1', '3']);
@@ -238,7 +295,10 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
   it('atualiza o índice quando o campo muda ou o item sai', async () => {
     const { readCollectionBy, writeCollection } = await load();
-    await writeCollection('usuarios', [{ id: 'u1', name: 'Ana', businessId: 'l1' }, { id: 'u2', name: 'Bia', businessId: 'l1' }]);
+    await writeCollection('usuarios', [
+      { id: 'u1', name: 'Ana', businessId: 'l1' },
+      { id: 'u2', name: 'Bia', businessId: 'l1' }
+    ]);
     await writeCollection('usuarios', [{ id: 'u2', name: 'Bia', businessId: 'l2' }]);
 
     expect(await readCollectionBy<Item>('usuarios', 'businessId', 'l1')).toEqual([]);
@@ -261,7 +321,8 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     const { backupDatabase, backupExtension, writeCollection } = await load();
     await writeCollection('clientes', [{ id: 'c1', name: 'Ana' }]);
 
-    for (let dia = 1; dia <= 10; dia++) await backupDatabase(new Date(`2026-10-${String(dia).padStart(2, '0')}T12:00:00Z`));
+    for (let dia = 1; dia <= 10; dia++)
+      await backupDatabase(new Date(`2026-10-${String(dia).padStart(2, '0')}T12:00:00Z`));
 
     const copias = readdirSync(join(pasta, 'backups')).sort();
     expect(copias).toHaveLength(7);
@@ -270,8 +331,12 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
   });
 
   it('copia e restaura o banco inteiro, conferindo a cópia antes', async () => {
-    const { inspectBackup, readCollection, readCollectionBy, restoreDatabase, snapshotDatabase, writeCollection } = await load();
-    await writeCollection<Item>('clientes', [{ id: 'c1', name: 'Ana', businessId: 'l1' }, { id: 'c2', name: 'Bia', businessId: 'l1' }]);
+    const { inspectBackup, readCollection, readCollectionBy, restoreDatabase, snapshotDatabase, writeCollection } =
+      await load();
+    await writeCollection<Item>('clientes', [
+      { id: 'c1', name: 'Ana', businessId: 'l1' },
+      { id: 'c2', name: 'Bia', businessId: 'l1' }
+    ]);
     await writeCollection<Item>('pedidos', [{ id: 'p1', name: 'Pizza', businessId: 'l1' }]);
     const arquivo = join(pasta, `copia${backend === 'postgres' ? '.json.gz' : '.db'}`);
     await snapshotDatabase(arquivo);
@@ -286,7 +351,9 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
     expect((await readCollection<Item>('clientes')).map((item) => item.id)).toEqual(['c1', 'c2']);
     expect(await readCollection('novidade')).toEqual([]);
-    expect(await readCollectionBy<Item>('pedidos', 'businessId', 'l1')).toEqual([{ id: 'p1', name: 'Pizza', businessId: 'l1' }]);
+    expect(await readCollectionBy<Item>('pedidos', 'businessId', 'l1')).toEqual([
+      { id: 'p1', name: 'Pizza', businessId: 'l1' }
+    ]);
   });
 
   it('recusa arquivo que não é cópia do MaisPedido', async () => {
@@ -307,7 +374,14 @@ describe('importação dos arquivos JSON antigos (SQLite)', () => {
   useBackend('sqlite');
 
   it('importa as coleções na primeira abertura e mantém os arquivos', async () => {
-    writeFileSync(join(pasta, 'clientes.json'), JSON.stringify([{ id: 'c1', name: 'Ana' }, { id: 'c2', name: 'Bia' }]), 'utf8');
+    writeFileSync(
+      join(pasta, 'clientes.json'),
+      JSON.stringify([
+        { id: 'c1', name: 'Ana' },
+        { id: 'c2', name: 'Bia' }
+      ]),
+      'utf8'
+    );
     const { readCollection } = await loadRepository();
 
     expect((await readCollection<Item>('clientes')).map((item) => item.name)).toEqual(['Ana', 'Bia']);
@@ -353,7 +427,10 @@ describe('exportação lógica (.json.gz)', () => {
 
   async function exportar() {
     const modulo = await loadRepository('postgres');
-    await modulo.writeCollection<Item>('clientes', [{ id: 'c1', name: 'Ana' }, { id: 'c2', name: 'Bia' }]);
+    await modulo.writeCollection<Item>('clientes', [
+      { id: 'c1', name: 'Ana' },
+      { id: 'c2', name: 'Bia' }
+    ]);
     await modulo.writeCollection<Item>('pedidos', [{ id: 'p1', name: 'Pizza' }]);
     const arquivo = join(pasta, 'copia.json.gz');
     await modulo.snapshotDatabase(arquivo);
@@ -364,7 +441,9 @@ describe('exportação lógica (.json.gz)', () => {
     const { linhas } = await exportar();
     expect(JSON.parse(linhas[0])).toMatchObject({ formato: 'maispedido-exportacao', versao: 1, origem: 'postgres' });
     expect(linhas.slice(1, -1).map((linha) => JSON.parse(linha))).toEqual([
-      { c: 'clientes', p: 0, d: { id: 'c1', name: 'Ana' } }, { c: 'clientes', p: 1, d: { id: 'c2', name: 'Bia' } }, { c: 'pedidos', p: 0, d: { id: 'p1', name: 'Pizza' } },
+      { c: 'clientes', p: 0, d: { id: 'c1', name: 'Ana' } },
+      { c: 'clientes', p: 1, d: { id: 'c2', name: 'Bia' } },
+      { c: 'pedidos', p: 0, d: { id: 'p1', name: 'Pizza' } }
     ]);
     expect(JSON.parse(linhas.at(-1)!)).toEqual({ fim: true, registros: 3, colecoes: 2 });
   });
@@ -389,7 +468,10 @@ describe('exportação lógica (.json.gz)', () => {
   it('recusa cópia de uma versão mais nova do formato', async () => {
     const { InvalidBackupError, inspectBackup, linhas } = await exportar();
     const futuro = join(pasta, 'futuro.json.gz');
-    writeFileSync(futuro, gzipSync(`${[JSON.stringify({ formato: 'maispedido-exportacao', versao: 99 }), ...linhas.slice(1)].join('\n')}\n`));
+    writeFileSync(
+      futuro,
+      gzipSync(`${[JSON.stringify({ formato: 'maispedido-exportacao', versao: 99 }), ...linhas.slice(1)].join('\n')}\n`)
+    );
     await expect(inspectBackup(futuro)).rejects.toThrow(InvalidBackupError);
     await expect(inspectBackup(futuro)).rejects.toThrow(/versão mais nova/);
   });
@@ -407,7 +489,8 @@ describe('exportação lógica (.json.gz)', () => {
   });
 
   it('a exportação do Postgres restaura também no SQLite (caminho de volta)', async () => {
-    const { arquivo, inspectBackup, readCollection, readCollectionBy, restoreDatabase, writeCollection } = await exportar();
+    const { arquivo, inspectBackup, readCollection, readCollectionBy, restoreDatabase, writeCollection } =
+      await exportar();
     delete process.env.DATABASE_URL;
     await writeCollection('clientes', [{ id: 'local', name: 'Só no SQLite' }]);
 
@@ -435,11 +518,19 @@ describe('esquema do Postgres', () => {
     expect(await segunda.readCollection('clientes')).toEqual([{ id: 'c1' }]);
 
     const db = await testPglite();
-    const indices = await db.query<{ indexname: string }>("SELECT indexname FROM pg_indexes WHERE tablename = 'maispedido_records' ORDER BY indexname");
+    const indices = await db.query<{ indexname: string }>(
+      "SELECT indexname FROM pg_indexes WHERE tablename = 'maispedido_records' ORDER BY indexname"
+    );
     expect(indices.rows.map((row) => row.indexname)).toEqual([
-      'maispedido_records_by_business', 'maispedido_records_by_id', 'maispedido_records_by_token', 'maispedido_records_by_user', 'maispedido_records_pkey',
+      'maispedido_records_by_business',
+      'maispedido_records_by_id',
+      'maispedido_records_by_token',
+      'maispedido_records_by_user',
+      'maispedido_records_pkey'
     ]);
-    const versao = await db.query<{ value: string }>("SELECT value FROM maispedido_meta WHERE key = 'versao-do-esquema'");
+    const versao = await db.query<{ value: string }>(
+      "SELECT value FROM maispedido_meta WHERE key = 'versao-do-esquema'"
+    );
     expect(versao.rows).toEqual([{ value: '1' }]);
   });
 
@@ -464,7 +555,9 @@ describe('esquema do Postgres', () => {
       return new pg.Pool({ host: '127.0.0.1', port: 1, user: 'x', database: 'x', connectionTimeoutMillis: 5_000 });
     });
 
-    await expect(modulo.prepareDatabase()).rejects.toThrow('Não foi possível usar o banco Postgres em pglite-em-memoria:5432/maispedido: a conexão foi recusada');
+    await expect(modulo.prepareDatabase()).rejects.toThrow(
+      'Não foi possível usar o banco Postgres em pglite-em-memoria:5432/maispedido: a conexão foi recusada'
+    );
     await expect(modulo.readCollection('x')).rejects.toThrow(/conexão foi recusada/);
     expect(tentativas).toBe(2);
   });
@@ -492,14 +585,17 @@ describe('esquema do Postgres', () => {
     await modulo.prepareDatabase();
 
     comandos.length = 0;
-    await modulo.mutateCollection<Item, undefined>('contas', (itens) => ({ items: [...itens, { id: 'a', name: 'A' }], result: undefined }));
+    await modulo.mutateCollection<Item, undefined>('contas', (itens) => ({
+      items: [...itens, { id: 'a', name: 'A' }],
+      result: undefined
+    }));
     expect(comandos).toEqual([
       "BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '30s'",
       'SELECT pg_advisory_xact_lock_shared($1, $2)',
       'SELECT pg_advisory_xact_lock($1, hashtext($2))',
       expect.stringMatching(/^SELECT data FROM maispedido_records WHERE collection = \$1 ORDER BY position$/),
       expect.stringMatching(/^INSERT INTO maispedido_records .* ON CONFLICT \(collection, position\) DO UPDATE/),
-      'COMMIT',
+      'COMMIT'
     ]);
 
     const arquivo = join(pasta, 'copia.json.gz');
@@ -509,7 +605,7 @@ describe('esquema do Postgres', () => {
     expect(comandos.slice(0, 3)).toEqual([
       "BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '30s'",
       'SELECT pg_advisory_xact_lock($1, $2)',
-      'DELETE FROM maispedido_records',
+      'DELETE FROM maispedido_records'
     ]);
     expect(comandos.at(-1)).toBe('COMMIT');
   });
@@ -530,7 +626,10 @@ describe('esquema do Postgres', () => {
     const { poolConfigFromEnv } = await import('./postgres');
     const base = { DATABASE_URL: 'postgres://u:p@banco.exemplo.com:6543/mp' };
     expect(poolConfigFromEnv(base)).toMatchObject({ connectionString: base.DATABASE_URL, max: 10, ssl: undefined });
-    expect(poolConfigFromEnv({ ...base, DATABASE_POOL_SIZE: '25', DATABASE_SSL: 'on' })).toMatchObject({ max: 25, ssl: { rejectUnauthorized: true } });
+    expect(poolConfigFromEnv({ ...base, DATABASE_POOL_SIZE: '25', DATABASE_SSL: 'on' })).toMatchObject({
+      max: 25,
+      ssl: { rejectUnauthorized: true }
+    });
     expect(poolConfigFromEnv({ ...base, DATABASE_SSL: 'no-verify' }).ssl).toEqual({ rejectUnauthorized: false });
     expect(poolConfigFromEnv({ ...base, DATABASE_SSL: 'off' }).ssl).toBe(false);
     expect(() => poolConfigFromEnv({ ...base, DATABASE_POOL_SIZE: '0' })).toThrow(/DATABASE_POOL_SIZE/);

@@ -58,7 +58,7 @@ export function getMetaServerMissing() {
   return required.filter(([key]) => !config[key]).map(([, name]) => name);
 }
 
-export const normalizeMetaId = (value: unknown) => typeof value === 'string' ? value.replace(/\D/g, '') : '';
+export const normalizeMetaId = (value: unknown) => (typeof value === 'string' ? value.replace(/\D/g, '') : '');
 
 const encryptionKey = () => createHash('sha256').update(getMetaServerConfig().encryptionKey).digest();
 
@@ -66,7 +66,9 @@ function encryptSecret(value: string) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', encryptionKey(), iv);
   const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join('.');
+  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join(
+    '.'
+  );
 }
 
 function decryptSecret(value: string) {
@@ -83,7 +85,7 @@ async function graph<T>(path: string, accessToken: string, options?: RequestInit
     ...options,
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json', ...options?.headers }
   });
-  const body = await response.json().catch(() => ({})) as T & GraphError;
+  const body = (await response.json().catch(() => ({}))) as T & GraphError;
   if (!response.ok) throw new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`);
   return body;
 }
@@ -99,7 +101,7 @@ export async function findMetaConnectionByPageId(pageId: string) {
 export async function getMetaIntegrationStatus(businessId: string): Promise<MetaIntegrationStatus> {
   const missing = getMetaServerMissing();
   const connection = await connectionForBusiness(businessId);
-  const leads = (await readCollectionBy<MetaLead>('meta-leads', 'businessId', businessId));
+  const leads = await readCollectionBy<MetaLead>('meta-leads', 'businessId', businessId);
   const lastLeadAt = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.receivedAt;
   return {
     configured: Boolean(connection),
@@ -110,17 +112,26 @@ export async function getMetaIntegrationStatus(businessId: string): Promise<Meta
     leadsReceived: leads.length,
     lastLeadAt,
     webhookPath: '/api/meta/webhook',
-    webhookUrl: getMetaServerConfig().publicBaseUrl ? `${getMetaServerConfig().publicBaseUrl}/api/meta/webhook` : undefined,
-    ...(connection ? {
-      pixelId: connection.pixelId,
-      pixelName: connection.pixelName,
-      pageId: connection.pageId || undefined,
-      pageName: connection.pageName || undefined
-    } : {})
+    webhookUrl: getMetaServerConfig().publicBaseUrl
+      ? `${getMetaServerConfig().publicBaseUrl}/api/meta/webhook`
+      : undefined,
+    ...(connection
+      ? {
+          pixelId: connection.pixelId,
+          pixelName: connection.pixelName,
+          pageId: connection.pageId || undefined,
+          pageName: connection.pageName || undefined
+        }
+      : {})
   };
 }
 
-export async function connectMetaIntegration(input: { businessId: string; pixelId: string; pageId?: string; accessToken: string }) {
+export async function connectMetaIntegration(input: {
+  businessId: string;
+  pixelId: string;
+  pageId?: string;
+  accessToken: string;
+}) {
   const missing = getMetaServerMissing();
   if (missing.length) throw new Error('A integração Meta ainda não foi habilitada no servidor.');
 
@@ -171,7 +182,9 @@ export async function disconnectMetaIntegration(businessId: string) {
   const connection = await connectionForBusiness(businessId);
   if (connection?.pageId) {
     try {
-      await graph(`${connection.pageId}/subscribed_apps`, decryptSecret(connection.encryptedPageAccessToken), { method: 'DELETE' });
+      await graph(`${connection.pageId}/subscribed_apps`, decryptSecret(connection.encryptedPageAccessToken), {
+        method: 'DELETE'
+      });
     } catch {
       // A remoção local não deve ficar bloqueada por token expirado na Meta.
     }
@@ -191,11 +204,13 @@ export function verifyMetaSignature(body: Buffer, signature: string) {
 }
 
 export function mapMetaLeadFields(fieldData: GraphLead['field_data']) {
-  return Object.fromEntries((fieldData || []).flatMap((field) => {
-    const name = String(field.name || '').trim();
-    if (!name) return [];
-    return [[name, (field.values || []).map((value) => String(value)).join(', ')]];
-  }));
+  return Object.fromEntries(
+    (fieldData || []).flatMap((field) => {
+      const name = String(field.name || '').trim();
+      if (!name) return [];
+      return [[name, (field.values || []).map((value) => String(value)).join(', ')]];
+    })
+  );
 }
 
 export async function importMetaLead(pageId: string, providerId: string) {
@@ -225,7 +240,10 @@ export async function importMetaLead(pageId: string, providerId: string) {
   return item;
 }
 
-export async function sendMetaCrmEvent(businessId: string, input: { eventName: string; leadId: string; value?: number; currency?: string }) {
+export async function sendMetaCrmEvent(
+  businessId: string,
+  input: { eventName: string; leadId: string; value?: number; currency?: string }
+) {
   const connection = await connectionForBusiness(businessId);
   if (!connection) throw new Error('Conecte a integração Meta antes de enviar conversões.');
   const event = {
@@ -236,8 +254,12 @@ export async function sendMetaCrmEvent(businessId: string, input: { eventName: s
     user_data: { lead_id: input.leadId },
     ...(input.value === undefined ? {} : { custom_data: { value: input.value, currency: input.currency || 'BRL' } })
   };
-  return graph<{ events_received?: number }>(`${connection.pixelId}/events`, decryptSecret(connection.encryptedAccessToken), {
-    method: 'POST',
-    body: JSON.stringify({ data: [event] })
-  });
+  return graph<{ events_received?: number }>(
+    `${connection.pixelId}/events`,
+    decryptSecret(connection.encryptedAccessToken),
+    {
+      method: 'POST',
+      body: JSON.stringify({ data: [event] })
+    }
+  );
 }

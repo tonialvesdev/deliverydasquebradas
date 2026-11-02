@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { MenuProduct, StorefrontSettings, User } from '../../src/types';
-import { ACTIVITY_ACTIONS, ACTIVITY_MAX_PER_BUSINESS, ACTIVITY_RETENTION_DAYS, menuChangeSummary, settingsChangeSummary, type ActivityAction, type ActivityRecord } from '../../src/utils/atividades';
+import {
+  ACTIVITY_ACTIONS,
+  ACTIVITY_MAX_PER_BUSINESS,
+  ACTIVITY_RETENTION_DAYS,
+  menuChangeSummary,
+  settingsChangeSummary,
+  type ActivityAction,
+  type ActivityRecord
+} from '../../src/utils/atividades';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { teamContext } from './team';
@@ -22,8 +30,15 @@ export async function recordActivity(req: Pick<AuthenticatedRequest, 'userId'>, 
     const businessId = context.business.id;
     const now = new Date();
     const record: ActivityRecord = {
-      id: randomUUID(), businessId, userId: user.id, userName: user.name?.trim() || 'Equipe', userRole: context.role,
-      action, category: ACTIVITY_ACTIONS[action].category, details: details.trim().slice(0, 300), at: now.toISOString(),
+      id: randomUUID(),
+      businessId,
+      userId: user.id,
+      userName: user.name?.trim() || 'Equipe',
+      userRole: context.role,
+      action,
+      category: ACTIVITY_ACTIONS[action].category,
+      details: details.trim().slice(0, 300),
+      at: now.toISOString()
     };
     const limit = now.getTime() - ACTIVITY_RETENTION_DAYS * 86_400_000;
     await mutateCollection<ActivityRecord, true>(ACTIVITY_COLLECTION, (items) => {
@@ -36,18 +51,29 @@ export async function recordActivity(req: Pick<AuthenticatedRequest, 'userId'>, 
       return { items: next, result: true };
     });
   } catch (error) {
-    console.warn('[maispedido] não foi possível registrar a atividade:', error instanceof Error ? error.message : error);
+    console.warn(
+      '[maispedido] não foi possível registrar a atividade:',
+      error instanceof Error ? error.message : error
+    );
   }
 }
 
 /** Registra a mudança do cardápio (preços, disponibilidade, produtos novos ou removidos); sem mudança, não registra. */
-export async function recordMenuChange(req: Pick<AuthenticatedRequest, 'userId'>, before: MenuProduct[], after: MenuProduct[]) {
+export async function recordMenuChange(
+  req: Pick<AuthenticatedRequest, 'userId'>,
+  before: MenuProduct[],
+  after: MenuProduct[]
+) {
   const summary = menuChangeSummary(before, after);
   if (summary) await recordActivity(req, 'menu.update', summary);
 }
 
 /** Registra a mudança nas configurações da loja e, separado, no pagamento (Pix, sem a chave). */
-export async function recordSettingsChange(req: Pick<AuthenticatedRequest, 'userId'>, before: StorefrontSettings, after: StorefrontSettings) {
+export async function recordSettingsChange(
+  req: Pick<AuthenticatedRequest, 'userId'>,
+  before: StorefrontSettings,
+  after: StorefrontSettings
+) {
   const { store, pix } = settingsChangeSummary(before, after);
   if (store) await recordActivity(req, 'settings.store', store);
   if (pix) await recordActivity(req, 'settings.payment', pix);
@@ -68,9 +94,20 @@ export async function listActivity(businessId: string, filter: ActivityFilter) {
   const sorted = all.sort((a, b) => b.at.localeCompare(a.at));
   const items = sorted.filter((item) => {
     const time = Date.parse(item.at);
-    return time >= from && time < to && (!filter.userId || item.userId === filter.userId) && (!filter.category || item.category === filter.category);
+    return (
+      time >= from &&
+      time < to &&
+      (!filter.userId || item.userId === filter.userId) &&
+      (!filter.category || item.category === filter.category)
+    );
   });
   const people = new Map<string, string>();
   for (const item of sorted) if (!people.has(item.userId)) people.set(item.userId, item.userName);
-  return { items: items.slice(0, limit), total: items.length, people: [...people.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')) };
+  return {
+    items: items.slice(0, limit),
+    total: items.length,
+    people: [...people.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+  };
 }

@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import {
+  Circle,
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Polygon,
+  Polyline,
+  TileLayer,
+  Tooltip,
+  useMap,
+  useMapEvents
+} from 'react-leaflet';
 import { divIcon } from 'leaflet';
 import type { LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -19,7 +30,12 @@ type CepResponse = {
 
 const DEFAULT_CENTER: LatLngTuple = [-23.55052, -46.633308];
 const ZONE_COLORS = ['#3273ff', '#20b486', '#cc53d3', '#f59e0b'];
-const STORE_ICON = divIcon({ className: 'store-map-marker', html: '<span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V20h13v-7.5"/></svg></span>', iconSize: [38, 42], iconAnchor: [19, 38] });
+const STORE_ICON = divIcon({
+  className: 'store-map-marker',
+  html: '<span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V20h13v-7.5"/></svg></span>',
+  iconSize: [38, 42],
+  iconAnchor: [19, 38]
+});
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const storageKey = (businessId: string) => `maispedido_delivery_areas_${businessId}`;
 const addressStorageKey = (businessId: string) => `maispedido_store_address_${businessId}`;
@@ -27,7 +43,7 @@ const addressStorageKey = (businessId: string) => `maispedido_store_address_${bu
 function loadZones(businessId: string): DeliveryZone[] {
   try {
     const saved = window.localStorage.getItem(storageKey(businessId));
-    return saved ? JSON.parse(saved) as DeliveryZone[] : [];
+    return saved ? (JSON.parse(saved) as DeliveryZone[]) : [];
   } catch {
     return [];
   }
@@ -36,7 +52,7 @@ function loadZones(businessId: string): DeliveryZone[] {
 function loadStoreAddress(businessId: string): StoreAddress | null {
   try {
     const saved = window.localStorage.getItem(addressStorageKey(businessId));
-    return saved ? JSON.parse(saved) as StoreAddress : null;
+    return saved ? (JSON.parse(saved) as StoreAddress) : null;
   } catch {
     return null;
   }
@@ -44,18 +60,29 @@ function loadStoreAddress(businessId: string): StoreAddress | null {
 
 function MapCenter({ center }: { center: LatLngTuple }) {
   const map = useMap();
-  useEffect(() => { map.setView(center, 15, { animate: true }); }, [center, map]);
+  useEffect(() => {
+    map.setView(center, 15, { animate: true });
+  }, [center, map]);
   return null;
 }
 
 function MapPicker({ disabled, onPick }: { disabled: boolean; onPick: (position: LatLngTuple) => void }) {
   useMapEvents({
-    click: ({ latlng }) => { if (!disabled) onPick([latlng.lat, latlng.lng]); }
+    click: ({ latlng }) => {
+      if (!disabled) onPick([latlng.lat, latlng.lng]);
+    }
   });
   return null;
 }
 
-function PolygonDrawingEvents({ active, points, onAddPoint, onMove, onFinish, onNearStart }: {
+function PolygonDrawingEvents({
+  active,
+  points,
+  onAddPoint,
+  onMove,
+  onFinish,
+  onNearStart
+}: {
   active: boolean;
   points: LatLngTuple[];
   onAddPoint: (position: LatLngTuple) => void;
@@ -67,15 +94,17 @@ function PolygonDrawingEvents({ active, points, onAddPoint, onMove, onFinish, on
     click: ({ latlng }) => {
       if (!active) return;
       const position: LatLngTuple = [latlng.lat, latlng.lng];
-      const closesArea = points.length >= 3
-        && map.latLngToContainerPoint(latlng).distanceTo(map.latLngToContainerPoint(points[0])) <= 20;
+      const closesArea =
+        points.length >= 3 &&
+        map.latLngToContainerPoint(latlng).distanceTo(map.latLngToContainerPoint(points[0])) <= 20;
       if (closesArea) onFinish();
       else onAddPoint(position);
     },
     mousemove: ({ latlng }) => {
       if (!active) return;
-      const nearStart = points.length >= 3
-        && map.latLngToContainerPoint(latlng).distanceTo(map.latLngToContainerPoint(points[0])) <= 20;
+      const nearStart =
+        points.length >= 3 &&
+        map.latLngToContainerPoint(latlng).distanceTo(map.latLngToContainerPoint(points[0])) <= 20;
       onNearStart(nearStart);
       onMove(nearStart ? points[0] : [latlng.lat, latlng.lng]);
     }
@@ -109,11 +138,13 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const [addressOpen, setAddressOpen] = useState(() => !storeAddress || !storeAddress.geocodingPrecision);
   const [addressManuallyAdjusted, setAddressManuallyAdjusted] = useState(false);
   const [addressLoading, setAddressLoading] = useState(false);
-  const [addressMessage, setAddressMessage] = useState(storeAddress
-    ? storeAddress.geocodingPrecision
-      ? 'Endereço cadastrado e definido como origem do mapa.'
-      : 'Atualize este endereço para corrigir a localização pelo número.'
-    : 'Informe o CEP para localizar a loja.');
+  const [addressMessage, setAddressMessage] = useState(
+    storeAddress
+      ? storeAddress.geocodingPrecision
+        ? 'Endereço cadastrado e definido como origem do mapa.'
+        : 'Atualize este endereço para corrigir a localização pelo número.'
+      : 'Informe o CEP para localizar a loja.'
+  );
   const [name, setName] = useState('');
   const [fee, setFee] = useState(5);
   const [minimumOrder, setMinimumOrder] = useState(0);
@@ -123,22 +154,35 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     let active = true;
     const localZones = loadZones(businessId);
     const localAddress = loadStoreAddress(businessId);
-    api.storefrontAdmin().then(async ({ delivery }) => {
-      if (!active) return;
-      if (delivery) {
-        setZones(delivery.zones);
-        setStoreAddress(delivery.address);
-        if (delivery.address) {
-          setCep(delivery.address.cep); setStreet(delivery.address.street); setNumber(delivery.address.number); setComplement(delivery.address.complement);
-          setNeighborhood(delivery.address.neighborhood); setCity(delivery.address.city); setState(delivery.address.state); setAddressCenter(delivery.address.center);
+    api
+      .storefrontAdmin()
+      .then(async ({ delivery }) => {
+        if (!active) return;
+        if (delivery) {
+          setZones(delivery.zones);
+          setStoreAddress(delivery.address);
+          if (delivery.address) {
+            setCep(delivery.address.cep);
+            setStreet(delivery.address.street);
+            setNumber(delivery.address.number);
+            setComplement(delivery.address.complement);
+            setNeighborhood(delivery.address.neighborhood);
+            setCity(delivery.address.city);
+            setState(delivery.address.state);
+            setAddressCenter(delivery.address.center);
+          }
+          return;
         }
-        return;
-      }
-      if (localZones.length || localAddress) await api.saveStorefrontDelivery({ zones: localZones, address: localAddress });
-    }).catch((error) => {
-      if (active) setMessage(error instanceof Error ? error.message : 'Não foi possível sincronizar as áreas de entrega.');
-    });
-    return () => { active = false; };
+        if (localZones.length || localAddress)
+          await api.saveStorefrontDelivery({ zones: localZones, address: localAddress });
+      })
+      .catch((error) => {
+        if (active)
+          setMessage(error instanceof Error ? error.message : 'Não foi possível sincronizar as áreas de entrega.');
+      });
+    return () => {
+      active = false;
+    };
   }, [businessId]);
 
   const activeZones = useMemo(() => zones.filter((zone) => zone.active).length, [zones]);
@@ -150,7 +194,11 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const saveZones = (next: DeliveryZone[]) => {
     setZones(next);
     saveStoredValue(storageKey(businessId), next);
-    void api.saveStorefrontDelivery({ zones: next, address: storeAddress }).catch((error) => setMessage(error instanceof Error ? error.message : 'Não foi possível publicar as áreas de entrega.'));
+    void api
+      .saveStorefrontDelivery({ zones: next, address: storeAddress })
+      .catch((error) =>
+        setMessage(error instanceof Error ? error.message : 'Não foi possível publicar as áreas de entrega.')
+      );
   };
 
   const searchCep = async () => {
@@ -160,11 +208,13 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     setAddressMessage('Localizando endereço...');
     try {
       const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${normalizedCep}`);
-      if (!response.ok) throw new Error(response.status === 404 ? 'CEP não encontrado.' : 'Não foi possível consultar o CEP.');
-      const result = await response.json() as CepResponse;
+      if (!response.ok)
+        throw new Error(response.status === 404 ? 'CEP não encontrado.' : 'Não foi possível consultar o CEP.');
+      const result = (await response.json()) as CepResponse;
       const latitude = Number(result.location?.coordinates?.latitude);
       const longitude = Number(result.location?.coordinates?.longitude);
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw new Error('O CEP foi encontrado, mas não possui coordenadas disponíveis.');
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude))
+        throw new Error('O CEP foi encontrado, mas não possui coordenadas disponíveis.');
       const nextCenter: LatLngTuple = [latitude, longitude];
       setCep(result.cep);
       setStreet(result.street || '');
@@ -183,20 +233,35 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
 
   const saveStoreAddress = async () => {
     if (!addressCenter) return setAddressMessage('Busque um CEP válido antes de cadastrar.');
-    if (!street.trim() || !number.trim() || !city.trim() || !state.trim()) return setAddressMessage('Preencha rua, número, cidade e estado.');
+    if (!street.trim() || !number.trim() || !city.trim() || !state.trim())
+      return setAddressMessage('Preencha rua, número, cidade e estado.');
     setAddressLoading(true);
     setAddressMessage(addressManuallyAdjusted ? 'Salvando o ponto ajustado...' : 'Localizando rua e número...');
     try {
       let finalCenter = addressCenter;
       let precision: 'house' | 'street' | 'manual' = 'manual';
       if (!addressManuallyAdjusted) {
-        const result = await api.geocodeAddress({ cep, street: street.trim(), number: number.trim(), neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim() });
+        const result = await api.geocodeAddress({
+          cep,
+          street: street.trim(),
+          number: number.trim(),
+          neighborhood: neighborhood.trim(),
+          city: city.trim(),
+          state: state.trim()
+        });
         finalCenter = [result.latitude, result.longitude];
         precision = result.precision;
       }
       const nextAddress: StoreAddress = {
-        cep: cep.replace(/\D/g, ''), street: street.trim(), number: number.trim(), complement: complement.trim(),
-        neighborhood: neighborhood.trim(), city: city.trim(), state: state.trim().toUpperCase(), center: [finalCenter[0], finalCenter[1]], geocodingPrecision: precision
+        cep: cep.replace(/\D/g, ''),
+        street: street.trim(),
+        number: number.trim(),
+        complement: complement.trim(),
+        neighborhood: neighborhood.trim(),
+        city: city.trim(),
+        state: state.trim().toUpperCase(),
+        center: [finalCenter[0], finalCenter[1]],
+        geocodingPrecision: precision
       };
       setStoreAddress(nextAddress);
       setAddressCenter(finalCenter);
@@ -206,11 +271,17 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
         setAddressMessage('A rua foi localizada, mas o número não consta no mapa. Clique no ponto exato para ajustar.');
         setAddressOpen(true);
       } else {
-        setAddressMessage(precision === 'manual' ? 'Ponto manual salvo como origem do mapa.' : 'Endereço exato cadastrado como origem do mapa.');
+        setAddressMessage(
+          precision === 'manual'
+            ? 'Ponto manual salvo como origem do mapa.'
+            : 'Endereço exato cadastrado como origem do mapa.'
+        );
         setAddressOpen(false);
       }
     } catch (error) {
-      setAddressMessage(`${error instanceof Error ? error.message : 'Endereço não localizado.'} Clique no mapa para ajustar manualmente.`);
+      setAddressMessage(
+        `${error instanceof Error ? error.message : 'Endereço não localizado.'} Clique no mapa para ajustar manualmente.`
+      );
       setAddressOpen(true);
     } finally {
       setAddressLoading(false);
@@ -280,7 +351,8 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     setMessage('Área fechada. Informe o nome, a taxa de entrega e o pedido mínimo.');
   };
 
-  const toggleZone = (id: string) => saveZones(zones.map((zone) => zone.id === id ? { ...zone, active: !zone.active } : zone));
+  const toggleZone = (id: string) =>
+    saveZones(zones.map((zone) => (zone.id === id ? { ...zone, active: !zone.active } : zone)));
   const removeZone = (id: string) => {
     saveZones(zones.filter((zone) => zone.id !== id));
     if (selectedZoneId === id) setSelectedZoneId(null);
@@ -289,78 +361,361 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   return (
     <section className="delivery-areas-panel">
       <header className="delivery-areas-header">
-        <div><p className="eyebrow">LOGÍSTICA</p><h1>Áreas de entrega</h1><span>Defina alcance, taxa e pedido mínimo para cada região.</span></div>
-        <div className="delivery-areas-summary"><strong>{activeZones}</strong><span>{activeZones === 1 ? 'área ativa' : 'áreas ativas'}</span></div>
+        <div>
+          <p className="eyebrow">LOGÍSTICA</p>
+          <h1>Áreas de entrega</h1>
+          <span>Defina alcance, taxa e pedido mínimo para cada região.</span>
+        </div>
+        <div className="delivery-areas-summary">
+          <strong>{activeZones}</strong>
+          <span>{activeZones === 1 ? 'área ativa' : 'áreas ativas'}</span>
+        </div>
       </header>
 
       <div className="delivery-areas-workspace">
         <div className="delivery-map-card">
-          <div className="delivery-map-toolbar"><div><strong>Mapa de atendimento</strong><span>{storeAddressLabel}</span></div><small>{drawing ? 'Clique para adicionar os pontos' : 'Use o lápis para desenhar uma área'}</small></div>
-          <div className={`delivery-drawing-tools ${drawing ? 'is-active' : ''}`}>
-            <button type="button" className="delivery-pencil" onClick={() => drawing ? cancelDrawing() : startDrawing()} aria-pressed={drawing} aria-label={drawing ? 'Cancelar desenho da área' : 'Desenhar área personalizada'} title="Desenhar área personalizada"><span aria-hidden="true"><Icon name="pencil" /></span></button>
-            {drawing && <div className="delivery-drawing-actions"><span>{drawingPoints.length} {drawingPoints.length === 1 ? 'ponto' : 'pontos'}</span><button type="button" onClick={() => { setDrawingPoints((points) => points.slice(0, -1)); setNearDrawingStart(false); }} disabled={!drawingPoints.length}>Desfazer</button></div>}
+          <div className="delivery-map-toolbar">
+            <div>
+              <strong>Mapa de atendimento</strong>
+              <span>{storeAddressLabel}</span>
+            </div>
+            <small>{drawing ? 'Clique para adicionar os pontos' : 'Use o lápis para desenhar uma área'}</small>
           </div>
-          <MapContainer center={mapCenter} zoom={storeAddress ? 15 : 12} scrollWheelZoom className="delivery-map" aria-label="Mapa das áreas de entrega">
-            <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            <MapPicker disabled={drawing || !addressOpen} onPick={(position) => {
-              setAddressCenter(position);
-              setAddressManuallyAdjusted(true);
-              setAddressMessage('Ponto da loja ajustado manualmente. Confirme o cadastro do endereço.');
-            }} />
-            <PolygonDrawingEvents active={drawing} points={drawingPoints} onAddPoint={(position) => setDrawingPoints((points) => [...points, position])} onMove={setDrawingCursor} onFinish={finishDrawing} onNearStart={setNearDrawingStart} />
+          <div className={`delivery-drawing-tools ${drawing ? 'is-active' : ''}`}>
+            <button
+              type="button"
+              className="delivery-pencil"
+              onClick={() => (drawing ? cancelDrawing() : startDrawing())}
+              aria-pressed={drawing}
+              aria-label={drawing ? 'Cancelar desenho da área' : 'Desenhar área personalizada'}
+              title="Desenhar área personalizada"
+            >
+              <span aria-hidden="true">
+                <Icon name="pencil" />
+              </span>
+            </button>
+            {drawing && (
+              <div className="delivery-drawing-actions">
+                <span>
+                  {drawingPoints.length} {drawingPoints.length === 1 ? 'ponto' : 'pontos'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawingPoints((points) => points.slice(0, -1));
+                    setNearDrawingStart(false);
+                  }}
+                  disabled={!drawingPoints.length}
+                >
+                  Desfazer
+                </button>
+              </div>
+            )}
+          </div>
+          <MapContainer
+            center={mapCenter}
+            zoom={storeAddress ? 15 : 12}
+            scrollWheelZoom
+            className="delivery-map"
+            aria-label="Mapa das áreas de entrega"
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <MapPicker
+              disabled={drawing || !addressOpen}
+              onPick={(position) => {
+                setAddressCenter(position);
+                setAddressManuallyAdjusted(true);
+                setAddressMessage('Ponto da loja ajustado manualmente. Confirme o cadastro do endereço.');
+              }}
+            />
+            <PolygonDrawingEvents
+              active={drawing}
+              points={drawingPoints}
+              onAddPoint={(position) => setDrawingPoints((points) => [...points, position])}
+              onMove={setDrawingCursor}
+              onFinish={finishDrawing}
+              onNearStart={setNearDrawingStart}
+            />
             <MapCenter center={mapCenter} />
-            {storeAddress && <Marker position={storeAddress.center} icon={STORE_ICON}><Tooltip direction="top" offset={[0, -34]}>Loja</Tooltip></Marker>}
-            {zones.map((zone) => zone.points?.length ? (
-              <Polygon key={zone.id} positions={zone.points} pathOptions={{ color: zone.color, fillColor: zone.color, fillOpacity: zone.active ? .18 : .04, opacity: zone.active ? .9 : .35, weight: selectedZoneId === zone.id ? 4 : 2 }} eventHandlers={{ click: () => setSelectedZoneId(zone.id) }}>
-                <Tooltip sticky><strong>{zone.name}</strong><br />Área personalizada · {money(zone.fee)}</Tooltip>
-              </Polygon>
-            ) : (
-              <Circle key={zone.id} center={zone.center} radius={zone.radiusKm * 1000} pathOptions={{ color: zone.color, fillColor: zone.color, fillOpacity: zone.active ? .16 : .04, opacity: zone.active ? .9 : .35, weight: selectedZoneId === zone.id ? 4 : 2 }} eventHandlers={{ click: () => setSelectedZoneId(zone.id) }}>
-                <Tooltip sticky><strong>{zone.name}</strong><br />Raio de {zone.radiusKm} km · {money(zone.fee)}</Tooltip>
-              </Circle>
-            ))}
-            {drawing && drawingPoints.length > 0 && <Polyline positions={drawingCursor ? [...drawingPoints, drawingCursor] : drawingPoints} pathOptions={{ color: '#3273ff', dashArray: '7 7', weight: 3 }} />}
-            {drawing && drawingPoints.map((point, index) => <CircleMarker key={`${point[0]}-${point[1]}-${index}`} center={point} radius={index === 0 ? (nearDrawingStart ? 10 : 7) : 4} pathOptions={{ color: '#fff', fillColor: index === 0 && nearDrawingStart ? '#20a77d' : '#3273ff', fillOpacity: 1, weight: index === 0 ? 3 : 2 }}>{index === 0 && drawingPoints.length >= 3 ? <Tooltip direction="top" permanent={nearDrawingStart} offset={[0, -8]}>{nearDrawingStart ? 'Clique para fechar' : 'Ponto inicial'}</Tooltip> : null}</CircleMarker>)}
-            {draftPolygon && <Polygon positions={draftPolygon} pathOptions={{ color: '#3273ff', fillColor: '#3273ff', fillOpacity: .16, dashArray: '7 7', weight: 3 }} />}
+            {storeAddress && (
+              <Marker position={storeAddress.center} icon={STORE_ICON}>
+                <Tooltip direction="top" offset={[0, -34]}>
+                  Loja
+                </Tooltip>
+              </Marker>
+            )}
+            {zones.map((zone) =>
+              zone.points?.length ? (
+                <Polygon
+                  key={zone.id}
+                  positions={zone.points}
+                  pathOptions={{
+                    color: zone.color,
+                    fillColor: zone.color,
+                    fillOpacity: zone.active ? 0.18 : 0.04,
+                    opacity: zone.active ? 0.9 : 0.35,
+                    weight: selectedZoneId === zone.id ? 4 : 2
+                  }}
+                  eventHandlers={{ click: () => setSelectedZoneId(zone.id) }}
+                >
+                  <Tooltip sticky>
+                    <strong>{zone.name}</strong>
+                    <br />
+                    Área personalizada · {money(zone.fee)}
+                  </Tooltip>
+                </Polygon>
+              ) : (
+                <Circle
+                  key={zone.id}
+                  center={zone.center}
+                  radius={zone.radiusKm * 1000}
+                  pathOptions={{
+                    color: zone.color,
+                    fillColor: zone.color,
+                    fillOpacity: zone.active ? 0.16 : 0.04,
+                    opacity: zone.active ? 0.9 : 0.35,
+                    weight: selectedZoneId === zone.id ? 4 : 2
+                  }}
+                  eventHandlers={{ click: () => setSelectedZoneId(zone.id) }}
+                >
+                  <Tooltip sticky>
+                    <strong>{zone.name}</strong>
+                    <br />
+                    Raio de {zone.radiusKm} km · {money(zone.fee)}
+                  </Tooltip>
+                </Circle>
+              )
+            )}
+            {drawing && drawingPoints.length > 0 && (
+              <Polyline
+                positions={drawingCursor ? [...drawingPoints, drawingCursor] : drawingPoints}
+                pathOptions={{ color: '#3273ff', dashArray: '7 7', weight: 3 }}
+              />
+            )}
+            {drawing &&
+              drawingPoints.map((point, index) => (
+                <CircleMarker
+                  key={`${point[0]}-${point[1]}-${index}`}
+                  center={point}
+                  radius={index === 0 ? (nearDrawingStart ? 10 : 7) : 4}
+                  pathOptions={{
+                    color: '#fff',
+                    fillColor: index === 0 && nearDrawingStart ? '#20a77d' : '#3273ff',
+                    fillOpacity: 1,
+                    weight: index === 0 ? 3 : 2
+                  }}
+                >
+                  {index === 0 && drawingPoints.length >= 3 ? (
+                    <Tooltip direction="top" permanent={nearDrawingStart} offset={[0, -8]}>
+                      {nearDrawingStart ? 'Clique para fechar' : 'Ponto inicial'}
+                    </Tooltip>
+                  ) : null}
+                </CircleMarker>
+              ))}
+            {draftPolygon && (
+              <Polygon
+                positions={draftPolygon}
+                pathOptions={{ color: '#3273ff', fillColor: '#3273ff', fillOpacity: 0.16, dashArray: '7 7', weight: 3 }}
+              />
+            )}
           </MapContainer>
         </div>
 
         <aside className="delivery-zones-card">
-          <details className="store-address-card" open={addressOpen} onToggle={(event) => setAddressOpen(event.currentTarget.open)}>
-            <summary><span><strong>Endereço da loja</strong><small>{storeAddress ? 'Origem cadastrada' : 'Defina o ponto de partida'}</small></span><i aria-hidden="true" /></summary>
+          <details
+            className="store-address-card"
+            open={addressOpen}
+            onToggle={(event) => setAddressOpen(event.currentTarget.open)}
+          >
+            <summary>
+              <span>
+                <strong>Endereço da loja</strong>
+                <small>{storeAddress ? 'Origem cadastrada' : 'Defina o ponto de partida'}</small>
+              </span>
+              <i aria-hidden="true" />
+            </summary>
             <div className="store-address-form">
-              <label className="store-cep"><span>CEP</span><span><input inputMode="numeric" value={cep} onChange={(event) => setCep(event.target.value)} placeholder="00000-000" /><button type="button" onClick={searchCep} disabled={addressLoading}>{addressLoading ? 'Buscando...' : 'Buscar CEP'}</button></span></label>
-              <label><span>Rua</span><input value={street} onChange={(event) => setStreet(event.target.value)} placeholder="Rua ou avenida" /></label>
-              <div className="store-address-row"><label><span>Número</span><input value={number} onChange={(event) => setNumber(event.target.value)} placeholder="123" /></label><label><span>Complemento</span><input value={complement} onChange={(event) => setComplement(event.target.value)} placeholder="Sala, bloco..." /></label></div>
-              <label><span>Bairro</span><input value={neighborhood} onChange={(event) => setNeighborhood(event.target.value)} placeholder="Bairro" /></label>
-              <div className="store-address-row city"><label><span>Cidade</span><input value={city} onChange={(event) => setCity(event.target.value)} placeholder="Cidade" /></label><label><span>UF</span><input maxLength={2} value={state} onChange={(event) => setState(event.target.value)} placeholder="SP" /></label></div>
-              <p className="store-address-message" role="status">{addressMessage}</p>
-              <button type="button" className="store-address-save" onClick={saveStoreAddress} disabled={addressLoading}>{addressLoading ? 'Localizando...' : storeAddress ? 'Atualizar endereço da loja' : 'Cadastrar endereço da loja'}</button>
+              <label className="store-cep">
+                <span>CEP</span>
+                <span>
+                  <input
+                    inputMode="numeric"
+                    value={cep}
+                    onChange={(event) => setCep(event.target.value)}
+                    placeholder="00000-000"
+                  />
+                  <button type="button" onClick={searchCep} disabled={addressLoading}>
+                    {addressLoading ? 'Buscando...' : 'Buscar CEP'}
+                  </button>
+                </span>
+              </label>
+              <label>
+                <span>Rua</span>
+                <input
+                  value={street}
+                  onChange={(event) => setStreet(event.target.value)}
+                  placeholder="Rua ou avenida"
+                />
+              </label>
+              <div className="store-address-row">
+                <label>
+                  <span>Número</span>
+                  <input value={number} onChange={(event) => setNumber(event.target.value)} placeholder="123" />
+                </label>
+                <label>
+                  <span>Complemento</span>
+                  <input
+                    value={complement}
+                    onChange={(event) => setComplement(event.target.value)}
+                    placeholder="Sala, bloco..."
+                  />
+                </label>
+              </div>
+              <label>
+                <span>Bairro</span>
+                <input
+                  value={neighborhood}
+                  onChange={(event) => setNeighborhood(event.target.value)}
+                  placeholder="Bairro"
+                />
+              </label>
+              <div className="store-address-row city">
+                <label>
+                  <span>Cidade</span>
+                  <input value={city} onChange={(event) => setCity(event.target.value)} placeholder="Cidade" />
+                </label>
+                <label>
+                  <span>UF</span>
+                  <input
+                    maxLength={2}
+                    value={state}
+                    onChange={(event) => setState(event.target.value)}
+                    placeholder="SP"
+                  />
+                </label>
+              </div>
+              <p className="store-address-message" role="status">
+                {addressMessage}
+              </p>
+              <button type="button" className="store-address-save" onClick={saveStoreAddress} disabled={addressLoading}>
+                {addressLoading
+                  ? 'Localizando...'
+                  : storeAddress
+                    ? 'Atualizar endereço da loja'
+                    : 'Cadastrar endereço da loja'}
+              </button>
             </div>
           </details>
           <div className="delivery-zone-form">
-            <header><strong>Nova área</strong><span>Use o lápis para desenhar os limites da região.</span></header>
-            {draftPolygon ? <>
-              <label><span>Nome da área</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Centro" autoFocus /></label>
-              <div className="delivery-zone-fields">
-                <label><span>Taxa de entrega</span><input type="number" min="0" step="0.5" value={fee} onChange={(event) => setFee(Number(event.target.value))} /></label>
-                <label><span>Pedido mínimo</span><input type="number" min="0" step="1" value={minimumOrder} onChange={(event) => setMinimumOrder(Number(event.target.value))} /></label>
+            <header>
+              <strong>Nova área</strong>
+              <span>Use o lápis para desenhar os limites da região.</span>
+            </header>
+            {draftPolygon ? (
+              <>
+                <label>
+                  <span>Nome da área</span>
+                  <input
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="Ex.: Centro"
+                    autoFocus
+                  />
+                </label>
+                <div className="delivery-zone-fields">
+                  <label>
+                    <span>Taxa de entrega</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={fee}
+                      onChange={(event) => setFee(Number(event.target.value))}
+                    />
+                  </label>
+                  <label>
+                    <span>Pedido mínimo</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={minimumOrder}
+                      onChange={(event) => setMinimumOrder(Number(event.target.value))}
+                    />
+                  </label>
+                </div>
+              </>
+            ) : (
+              <div className="delivery-zone-awaiting">
+                <strong>{drawing ? 'Desenhando área' : 'Nenhuma área desenhada'}</strong>
+                <span>
+                  {drawing
+                    ? drawingPoints.length < 3
+                      ? 'Marque pelo menos três pontos no mapa.'
+                      : 'Clique no primeiro ponto para fechar a área.'
+                    : 'Clique no lápis e marque os limites no mapa.'}
+                </span>
               </div>
-            </> : <div className="delivery-zone-awaiting"><strong>{drawing ? 'Desenhando área' : 'Nenhuma área desenhada'}</strong><span>{drawing ? (drawingPoints.length < 3 ? 'Marque pelo menos três pontos no mapa.' : 'Clique no primeiro ponto para fechar a área.') : 'Clique no lápis e marque os limites no mapa.'}</span></div>}
-            <p className="delivery-zone-message" role="status">{message}</p>
-            {draftPolygon && <button type="button" className="button" onClick={addZone}>Salvar área</button>}
+            )}
+            <p className="delivery-zone-message" role="status">
+              {message}
+            </p>
+            {draftPolygon && (
+              <button type="button" className="button" onClick={addZone}>
+                Salvar área
+              </button>
+            )}
           </div>
 
           <div className="delivery-zone-list">
-            <header><strong>Regiões configuradas</strong><span>{zones.length}</span></header>
-            {zones.length === 0 ? <p className="delivery-zone-empty">Nenhuma área cadastrada.</p> : zones.map((zone) => (
-              <article key={zone.id} className={selectedZoneId === zone.id ? 'is-selected' : ''} onClick={() => setSelectedZoneId(zone.id)}>
-                <i style={{ background: zone.color }} />
-                <div><strong>{zone.name}</strong><span>{zone.points?.length ? 'Área personalizada' : `${zone.radiusKm} km`} · {money(zone.fee)} · mínimo {money(zone.minimumOrder)}</span></div>
-                <button type="button" className={zone.active ? 'is-active' : ''} onClick={(event) => { event.stopPropagation(); toggleZone(zone.id); }}>{zone.active ? 'Ativa' : 'Pausada'}</button>
-                <button type="button" className="delivery-zone-remove" aria-label={`Excluir ${zone.name}`} onClick={(event) => { event.stopPropagation(); removeZone(zone.id); }}>×</button>
-              </article>
-            ))}
+            <header>
+              <strong>Regiões configuradas</strong>
+              <span>{zones.length}</span>
+            </header>
+            {zones.length === 0 ? (
+              <p className="delivery-zone-empty">Nenhuma área cadastrada.</p>
+            ) : (
+              zones.map((zone) => (
+                <article
+                  key={zone.id}
+                  className={selectedZoneId === zone.id ? 'is-selected' : ''}
+                  onClick={() => setSelectedZoneId(zone.id)}
+                >
+                  <i style={{ background: zone.color }} />
+                  <div>
+                    <strong>{zone.name}</strong>
+                    <span>
+                      {zone.points?.length ? 'Área personalizada' : `${zone.radiusKm} km`} · {money(zone.fee)} · mínimo{' '}
+                      {money(zone.minimumOrder)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className={zone.active ? 'is-active' : ''}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleZone(zone.id);
+                    }}
+                  >
+                    {zone.active ? 'Ativa' : 'Pausada'}
+                  </button>
+                  <button
+                    type="button"
+                    className="delivery-zone-remove"
+                    aria-label={`Excluir ${zone.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      removeZone(zone.id);
+                    }}
+                  >
+                    ×
+                  </button>
+                </article>
+              ))
+            )}
           </div>
         </aside>
       </div>

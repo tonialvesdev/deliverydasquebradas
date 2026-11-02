@@ -9,7 +9,10 @@ import { lineKey, resolveSelection, type OptionSelection } from './productOption
 
 /** Linha do carrinho do cardápio público (mesmo formato de CartLine em pages/Storefront.tsx). */
 export type RepeatLine = { key: string; productId: string; quantity: number; options: OptionSelection[]; note: string };
-export type RepeatItem = Pick<StorefrontOrderItem, 'productId' | 'name' | 'quantity' | 'unitPrice' | 'options' | 'note'>;
+export type RepeatItem = Pick<
+  StorefrontOrderItem,
+  'productId' | 'name' | 'quantity' | 'unitPrice' | 'options' | 'note'
+>;
 export type RepeatResult = {
   lines: RepeatLine[];
   /** Itens que não puderam voltar ao carrinho, com o motivo em palavras. */
@@ -32,10 +35,16 @@ export function rebuildCart(items: RepeatItem[], products: MenuProduct[]): Repea
   const repriced: string[] = [];
   for (const item of items) {
     const product = products.find((candidate) => candidate.id === item.productId);
-    if (!product || product.available === false) { unavailable.push({ name: item.name, reason: 'não está mais disponível' }); continue; }
+    if (!product || product.available === false) {
+      unavailable.push({ name: item.name, reason: 'não está mais disponível' });
+      continue;
+    }
     const options = selectionFromOptions(item.options);
     const chosen = resolveSelection(product, options);
-    if ('error' in chosen) { unavailable.push({ name: item.name, reason: 'os complementos mudaram ou acabaram' }); continue; }
+    if ('error' in chosen) {
+      unavailable.push({ name: item.name, reason: 'os complementos mudaram ou acabaram' });
+      continue;
+    }
     const quantity = Math.min(50, Math.max(1, Math.floor(Number(item.quantity)) || 1));
     const note = typeof item.note === 'string' ? item.note.trim().slice(0, 140) : '';
     const key = lineKey(product.id, options, note);
@@ -52,7 +61,8 @@ export function mergeCartLines(current: RepeatLine[], added: RepeatLine[]): Repe
   const merged = current.map((line) => ({ ...line }));
   for (const line of added) {
     const same = merged.find((candidate) => candidate.key === line.key);
-    if (same) same.quantity = Math.min(50, same.quantity + line.quantity); else merged.push({ ...line });
+    if (same) same.quantity = Math.min(50, same.quantity + line.quantity);
+    else merged.push({ ...line });
   }
   return merged;
 }
@@ -70,23 +80,55 @@ export type LastOrder = { token: string; orderNumber: number; total: number; cre
 export const lastOrderKey = (slug: string) => `maispedido:last-order:${slug}`;
 
 /** O que guardar do pedido: só o necessário para refazer o carrinho (nada de endereço ou telefone). */
-export function lastOrderOf(order: Pick<StorefrontOrder, 'publicToken' | 'orderNumber' | 'total' | 'createdAt' | 'items'>): LastOrder {
+export function lastOrderOf(
+  order: Pick<StorefrontOrder, 'publicToken' | 'orderNumber' | 'total' | 'createdAt' | 'items'>
+): LastOrder {
   return {
-    token: order.publicToken, orderNumber: order.orderNumber, total: order.total, createdAt: order.createdAt,
-    items: order.items.map((item) => ({ productId: item.productId, name: item.name, quantity: item.quantity, unitPrice: item.unitPrice, ...(item.options?.length ? { options: item.options } : {}), ...(item.note ? { note: item.note } : {}) })),
+    token: order.publicToken,
+    orderNumber: order.orderNumber,
+    total: order.total,
+    createdAt: order.createdAt,
+    items: order.items.map((item) => ({
+      productId: item.productId,
+      name: item.name,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      ...(item.options?.length ? { options: item.options } : {}),
+      ...(item.note ? { note: item.note } : {})
+    }))
   };
 }
 
 /** Lê o que está guardado no navegador, sem confiar nele: dado estragado vira "nenhum pedido". */
 export function readLastOrder(value: unknown): LastOrder | null {
-  const entry = value && typeof value === 'object' ? value as Record<string, unknown> : null;
+  const entry = value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
   if (!entry || typeof entry.token !== 'string' || !entry.token || !Array.isArray(entry.items)) return null;
   const items = entry.items.flatMap((raw): RepeatItem[] => {
-    const item = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+    const item = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
     if (typeof item.productId !== 'string' || typeof item.name !== 'string' || !(Number(item.quantity) > 0)) return [];
-    const options = Array.isArray(item.options) ? item.options.filter((option): option is OrderItemOption => Boolean(option) && typeof option.groupId === 'string' && typeof option.optionId === 'string') : undefined;
-    return [{ productId: item.productId, name: item.name, quantity: Number(item.quantity), unitPrice: Number(item.unitPrice) || 0, ...(options?.length ? { options } : {}), ...(typeof item.note === 'string' && item.note ? { note: item.note } : {}) }];
+    const options = Array.isArray(item.options)
+      ? item.options.filter(
+          (option): option is OrderItemOption =>
+            Boolean(option) && typeof option.groupId === 'string' && typeof option.optionId === 'string'
+        )
+      : undefined;
+    return [
+      {
+        productId: item.productId,
+        name: item.name,
+        quantity: Number(item.quantity),
+        unitPrice: Number(item.unitPrice) || 0,
+        ...(options?.length ? { options } : {}),
+        ...(typeof item.note === 'string' && item.note ? { note: item.note } : {})
+      }
+    ];
   });
   if (!items.length) return null;
-  return { token: entry.token, orderNumber: Number(entry.orderNumber) || 0, total: Number(entry.total) || 0, createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : '', items };
+  return {
+    token: entry.token,
+    orderNumber: Number(entry.orderNumber) || 0,
+    total: Number(entry.total) || 0,
+    createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : '',
+    items
+  };
 }

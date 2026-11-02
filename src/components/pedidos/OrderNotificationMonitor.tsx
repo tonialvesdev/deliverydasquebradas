@@ -7,7 +7,13 @@ import { Icon } from '../Icon';
 export const ORDER_RECEIVED_EVENT = 'maispedido:order-received';
 
 type OrderOrigin = 'site' | 'whatsapp' | 'pdv' | 'ifood';
-type OrderReceivedDetail = { id?: string | number; customer?: string; summary?: string; total?: string; origin?: OrderOrigin };
+type OrderReceivedDetail = {
+  id?: string | number;
+  customer?: string;
+  summary?: string;
+  total?: string;
+  origin?: OrderOrigin;
+};
 type OrderAlert = {
   id: string;
   origin: OrderOrigin;
@@ -31,7 +37,7 @@ const originLabel: Record<OrderOrigin, string> = { site: 'Site', whatsapp: 'What
 function storedValue<T>(key: string, fallback: T): T {
   try {
     const value = window.localStorage.getItem(key);
-    return value ? JSON.parse(value) as T : fallback;
+    return value ? (JSON.parse(value) as T) : fallback;
   } catch {
     return fallback;
   }
@@ -46,7 +52,10 @@ function looksLikeOrder(message: WhatsAppMessage) {
   const normalized = message.text.toLocaleLowerCase('pt-BR');
   const directOrder = /\b(pedido|pedir|fechar o pedido)\b/.test(normalized);
   const buyingIntent = /\b(quero|vou querer|gostaria de|manda|envia)\b/.test(normalized);
-  const menuItem = /\b(pizza|combo|calabresa|marguerita|portuguesa|frango|hamburguer|lanche|refrigerante|suco|bebida)\b/.test(normalized);
+  const menuItem =
+    /\b(pizza|combo|calabresa|marguerita|portuguesa|frango|hamburguer|lanche|refrigerante|suco|bebida)\b/.test(
+      normalized
+    );
   return directOrder || (buyingIntent && menuItem);
 }
 
@@ -71,11 +80,22 @@ function whatsappAlert(message: WhatsAppMessage): OrderAlert {
   };
 }
 
-const notificationTime = (value: string) => new Date(value).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const notificationTime = (value: string) =>
+  new Date(value).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-export function OrderNotificationMonitor({ businessId, onOpenOrders }: { businessId: string; onOpenOrders?: () => void }) {
-  const [alerts, setAlerts] = useState<OrderAlert[]>(() => storedValue<OrderAlert[]>(notificationStorageKey(businessId), []));
-  const [settings, setSettings] = useState<NotificationSettings>(() => storedValue<NotificationSettings>(settingsStorageKey(businessId), { volume: .85, repeat: true, mutedUntil: 0 }));
+export function OrderNotificationMonitor({
+  businessId,
+  onOpenOrders
+}: {
+  businessId: string;
+  onOpenOrders?: () => void;
+}) {
+  const [alerts, setAlerts] = useState<OrderAlert[]>(() =>
+    storedValue<OrderAlert[]>(notificationStorageKey(businessId), [])
+  );
+  const [settings, setSettings] = useState<NotificationSettings>(() =>
+    storedValue<NotificationSettings>(settingsStorageKey(businessId), { volume: 0.85, repeat: true, mutedUntil: 0 })
+  );
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState(Date.now());
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -101,27 +121,51 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     const audio = audioRef.current;
     const currentSettings = settingsRef.current;
     const now = Date.now();
-    if (!audio || currentSettings.volume <= 0 || (!force && currentSettings.mutedUntil > now) || (!force && now - lastPlaybackRef.current < 2_500)) return;
+    if (
+      !audio ||
+      currentSettings.volume <= 0 ||
+      (!force && currentSettings.mutedUntil > now) ||
+      (!force && now - lastPlaybackRef.current < 2_500)
+    )
+      return;
     lastPlaybackRef.current = now;
     audio.volume = currentSettings.volume;
     audio.muted = false;
     audio.currentTime = 0;
-    void audio.play().then(() => { pendingPlaybackRef.current = false; }).catch(() => { pendingPlaybackRef.current = true; });
+    void audio
+      .play()
+      .then(() => {
+        pendingPlaybackRef.current = false;
+      })
+      .catch(() => {
+        pendingPlaybackRef.current = true;
+      });
   }, []);
 
-  const addAlerts = useCallback((incoming: OrderAlert[]) => {
-    const existing = new Set(alertsRef.current.map((alert) => alert.id));
-    const fresh = incoming.filter((alert) => !existing.has(alert.id));
-    if (!fresh.length) return;
-    setAlerts((current) => [...fresh, ...current].slice(0, 80));
-    window.setTimeout(() => playNotification(), 0);
-    // No app desktop com a janela na bandeja, o aviso também aparece no Windows.
-    window.maispedidoDesktop?.avisarPedido?.(fresh.length === 1 ? fresh[0].title : `${fresh.length} pedidos novos`, fresh.length === 1 ? fresh[0].summary : fresh.map((alert) => alert.title).slice(0, 3).join(' · '));
-  }, [playNotification]);
+  const addAlerts = useCallback(
+    (incoming: OrderAlert[]) => {
+      const existing = new Set(alertsRef.current.map((alert) => alert.id));
+      const fresh = incoming.filter((alert) => !existing.has(alert.id));
+      if (!fresh.length) return;
+      setAlerts((current) => [...fresh, ...current].slice(0, 80));
+      window.setTimeout(() => playNotification(), 0);
+      // No app desktop com a janela na bandeja, o aviso também aparece no Windows.
+      window.maispedidoDesktop?.avisarPedido?.(
+        fresh.length === 1 ? fresh[0].title : `${fresh.length} pedidos novos`,
+        fresh.length === 1
+          ? fresh[0].summary
+          : fresh
+              .map((alert) => alert.title)
+              .slice(0, 3)
+              .join(' · ')
+      );
+    },
+    [playNotification]
+  );
 
   const markAllViewed = useCallback(() => {
     const viewedAt = new Date().toISOString();
-    setAlerts((current) => current.map((alert) => alert.viewedAt ? alert : { ...alert, viewedAt }));
+    setAlerts((current) => current.map((alert) => (alert.viewedAt ? alert : { ...alert, viewedAt })));
   }, []);
 
   const openCenter = useCallback(() => {
@@ -131,13 +175,21 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
 
   useEffect(() => {
     alertsRef.current = alerts;
-    try { window.localStorage.setItem(notificationStorageKey(businessId), JSON.stringify(alerts)); } catch { /* mantém a sessão atual */ }
+    try {
+      window.localStorage.setItem(notificationStorageKey(businessId), JSON.stringify(alerts));
+    } catch {
+      /* mantém a sessão atual */
+    }
   }, [alerts, businessId]);
 
   useEffect(() => {
     settingsRef.current = settings;
     if (audioRef.current) audioRef.current.volume = settings.volume;
-    try { window.localStorage.setItem(settingsStorageKey(businessId), JSON.stringify(settings)); } catch { /* mantém a sessão atual */ }
+    try {
+      window.localStorage.setItem(settingsStorageKey(businessId), JSON.stringify(settings));
+    } catch {
+      /* mantém a sessão atual */
+    }
   }, [businessId, settings]);
 
   useEffect(() => {
@@ -153,24 +205,34 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
 
     const unlockAudio = () => {
       audio.muted = true;
-      void audio.play().then(() => {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.muted = false;
-        if (pendingPlaybackRef.current) { lastPlaybackRef.current = 0; playNotification(); }
-      }).catch(() => { audio.muted = false; });
+      void audio
+        .play()
+        .then(() => {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.muted = false;
+          if (pendingPlaybackRef.current) {
+            lastPlaybackRef.current = 0;
+            playNotification();
+          }
+        })
+        .catch(() => {
+          audio.muted = false;
+        });
       document.removeEventListener('pointerdown', unlockAudio);
       document.removeEventListener('keydown', unlockAudio);
     };
     const receiveLocalOrder = (event: Event) => {
       const detail = (event as CustomEvent<OrderReceivedDetail>).detail ?? {};
-      addAlerts([{
-        id: `pdv:${detail.id ?? crypto.randomUUID()}`,
-        origin: detail.origin ?? 'pdv',
-        title: detail.customer ? `Pedido de ${detail.customer}` : 'Novo pedido no PDV',
-        summary: [detail.summary, detail.total].filter(Boolean).join(' · ') || 'Pedido registrado no balcão',
-        createdAt: new Date().toISOString()
-      }]);
+      addAlerts([
+        {
+          id: `pdv:${detail.id ?? crypto.randomUUID()}`,
+          origin: detail.origin ?? 'pdv',
+          title: detail.customer ? `Pedido de ${detail.customer}` : 'Novo pedido no PDV',
+          summary: [detail.summary, detail.total].filter(Boolean).join(' · ') || 'Pedido registrado no balcão',
+          createdAt: new Date().toISOString()
+        }
+      ]);
     };
 
     document.addEventListener('pointerdown', unlockAudio);
@@ -198,7 +260,7 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
 
   useEffect(() => {
     if (!feed.orders && !feed.messages) return;
-    const seen = seenAlerts.current ??= storedSeenOrders(businessId);
+    const seen = (seenAlerts.current ??= storedSeenOrders(businessId));
     const now = Date.now();
     const received: OrderAlert[] = [];
 
@@ -214,10 +276,20 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     };
 
     // A lista traz pedidos de todas as origens; PDV e WhatsApp já são avisados pelo evento local e pelas mensagens.
-    if (feed.orders) collect('orders', feed.orders.filter((order) => (order.source ?? 'site') === 'site' || order.source === 'ifood').map(storefrontAlert));
+    if (feed.orders)
+      collect(
+        'orders',
+        feed.orders
+          .filter((order) => (order.source ?? 'site') === 'site' || order.source === 'ifood')
+          .map(storefrontAlert)
+      );
     if (feed.messages) collect('messages', feed.messages.filter(looksLikeOrder).map(whatsappAlert));
 
-    try { window.localStorage.setItem(seenStorageKey(businessId), JSON.stringify([...seen].slice(-1_000))); } catch { /* o aviso continua valendo nesta sessão */ }
+    try {
+      window.localStorage.setItem(seenStorageKey(businessId), JSON.stringify([...seen].slice(-1_000)));
+    } catch {
+      /* o aviso continua valendo nesta sessão */
+    }
     addAlerts(received.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
   }, [addAlerts, businessId, feed.messages, feed.orders]);
 
@@ -225,11 +297,15 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     if (!open) return;
     const close = (event: MouseEvent | KeyboardEvent) => {
       if (event instanceof KeyboardEvent && event.key === 'Escape') return setOpen(false);
-      if (event instanceof MouseEvent && panelRef.current && !panelRef.current.contains(event.target as Node)) setOpen(false);
+      if (event instanceof MouseEvent && panelRef.current && !panelRef.current.contains(event.target as Node))
+        setOpen(false);
     };
     window.setTimeout(() => document.addEventListener('mousedown', close), 0);
     document.addEventListener('keydown', close);
-    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
   }, [open]);
 
   const mutedMinutes = Math.max(1, Math.ceil((settings.mutedUntil - clock) / 60_000));
@@ -240,46 +316,172 @@ export function OrderNotificationMonitor({ businessId, onOpenOrders }: { busines
     ? `${mover.position.x > viewport.width / 2 ? 'is-right' : 'is-left'} ${opensUp ? 'is-up' : 'is-down'}`
     : 'is-right is-down';
   // Altura que sobra para o painel do lado em que ele abre (34 = ícone, 8 = respiro, 8 = margem).
-  const panelRoom = mover.position ? (opensUp ? mover.position.y - 16 : viewport.height - mover.position.y - 50) : undefined;
-  const centerStyle = mover.position ? { left: mover.position.x, top: mover.position.y, right: 'auto', '--notification-room': `${Math.max(200, panelRoom ?? 0)}px` } as React.CSSProperties : undefined;
+  const panelRoom = mover.position
+    ? opensUp
+      ? mover.position.y - 16
+      : viewport.height - mover.position.y - 50
+    : undefined;
+  const centerStyle = mover.position
+    ? ({
+        left: mover.position.x,
+        top: mover.position.y,
+        right: 'auto',
+        '--notification-room': `${Math.max(200, panelRoom ?? 0)}px`
+      } as React.CSSProperties)
+    : undefined;
 
-  return <div className={`order-notification-center ${placement}${mover.position ? ' is-moved' : ''}${mover.dragging ? ' is-dragging' : ''}`} style={centerStyle} ref={panelRef}>
-    <button type="button" ref={triggerRef} {...mover.handlers} className={`order-notification-trigger ${unread.length ? 'has-unread' : ''}`} aria-label={`Notificações de pedidos${unread.length ? `, ${unread.length} novas` : ''}`} aria-expanded={open} aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown" title="Arraste para mover o ícone (ou use Shift + setas)" onClick={() => { if (mover.wasDragged()) return; if (open) setOpen(false); else openCenter(); }}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-      {unread.length > 0 && <b>{unread.length > 99 ? '99+' : unread.length}</b>}
-    </button>
+  return (
+    <div
+      className={`order-notification-center ${placement}${mover.position ? ' is-moved' : ''}${mover.dragging ? ' is-dragging' : ''}`}
+      style={centerStyle}
+      ref={panelRef}
+    >
+      <button
+        type="button"
+        ref={triggerRef}
+        {...mover.handlers}
+        className={`order-notification-trigger ${unread.length ? 'has-unread' : ''}`}
+        aria-label={`Notificações de pedidos${unread.length ? `, ${unread.length} novas` : ''}`}
+        aria-expanded={open}
+        aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
+        title="Arraste para mover o ícone (ou use Shift + setas)"
+        onClick={() => {
+          if (mover.wasDragged()) return;
+          if (open) setOpen(false);
+          else openCenter();
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+        </svg>
+        {unread.length > 0 && <b>{unread.length > 99 ? '99+' : unread.length}</b>}
+      </button>
 
-    {!open && !mover.dragging && newestUnread && <button type="button" className="order-notification-toast" onClick={openCenter}>
-      <i className={`origin-${newestUnread.origin}`} aria-hidden="true" />
-      <span><small>Novo pedido · {originLabel[newestUnread.origin]}</small><strong>{newestUnread.title}</strong><em>{newestUnread.summary}</em></span>
-      <b>Ver</b>
-    </button>}
+      {!open && !mover.dragging && newestUnread && (
+        <button type="button" className="order-notification-toast" onClick={openCenter}>
+          <i className={`origin-${newestUnread.origin}`} aria-hidden="true" />
+          <span>
+            <small>Novo pedido · {originLabel[newestUnread.origin]}</small>
+            <strong>{newestUnread.title}</strong>
+            <em>{newestUnread.summary}</em>
+          </span>
+          <b>Ver</b>
+        </button>
+      )}
 
-    {open && !mover.dragging && <section className="order-notification-panel" role="dialog" aria-label="Central de notificações de pedidos">
-      <header><div><span className="notification-live-dot" aria-hidden="true" /><span><strong>Pedidos recebidos</strong><small>{alerts.length ? `${alerts.length} registro${alerts.length === 1 ? '' : 's'} recente${alerts.length === 1 ? '' : 's'}` : 'Nenhum pedido recebido'}</small></span></div><button type="button" aria-label="Fechar notificações" onClick={() => setOpen(false)}>×</button></header>
+      {open && !mover.dragging && (
+        <section className="order-notification-panel" role="dialog" aria-label="Central de notificações de pedidos">
+          <header>
+            <div>
+              <span className="notification-live-dot" aria-hidden="true" />
+              <span>
+                <strong>Pedidos recebidos</strong>
+                <small>
+                  {alerts.length
+                    ? `${alerts.length} registro${alerts.length === 1 ? '' : 's'} recente${alerts.length === 1 ? '' : 's'}`
+                    : 'Nenhum pedido recebido'}
+                </small>
+              </span>
+            </div>
+            <button type="button" aria-label="Fechar notificações" onClick={() => setOpen(false)}>
+              ×
+            </button>
+          </header>
 
-      <div className="order-notification-controls">
-        <label><span><strong>Volume do alerta</strong><small>{Math.round(settings.volume * 100)}%</small></span><input type="range" min="0" max="100" value={Math.round(settings.volume * 100)} onChange={(event) => setSettings((current) => ({ ...current, volume: Number(event.target.value) / 100 }))} /></label>
-        <div className="notification-control-actions">
-          <button type="button" onClick={() => playNotification(true)}><span aria-hidden="true"><Icon name="play" /></span> Testar som</button>
-          <button type="button" className={muted ? 'is-muted' : ''} onClick={() => setSettings((current) => ({ ...current, mutedUntil: muted ? 0 : Date.now() + 30 * 60_000 }))}>{muted ? `Retomar som (${mutedMinutes} min)` : 'Silenciar por 30 min'}</button>
-        </div>
-        <label className="notification-repeat"><span><strong>Repetir até visualizar</strong><small>A cada 25 segundos</small></span><input type="checkbox" checked={settings.repeat} onChange={(event) => setSettings((current) => ({ ...current, repeat: event.target.checked }))} /></label>
-      </div>
+          <div className="order-notification-controls">
+            <label>
+              <span>
+                <strong>Volume do alerta</strong>
+                <small>{Math.round(settings.volume * 100)}%</small>
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={Math.round(settings.volume * 100)}
+                onChange={(event) =>
+                  setSettings((current) => ({ ...current, volume: Number(event.target.value) / 100 }))
+                }
+              />
+            </label>
+            <div className="notification-control-actions">
+              <button type="button" onClick={() => playNotification(true)}>
+                <span aria-hidden="true">
+                  <Icon name="play" />
+                </span>{' '}
+                Testar som
+              </button>
+              <button
+                type="button"
+                className={muted ? 'is-muted' : ''}
+                onClick={() =>
+                  setSettings((current) => ({ ...current, mutedUntil: muted ? 0 : Date.now() + 30 * 60_000 }))
+                }
+              >
+                {muted ? `Retomar som (${mutedMinutes} min)` : 'Silenciar por 30 min'}
+              </button>
+            </div>
+            <label className="notification-repeat">
+              <span>
+                <strong>Repetir até visualizar</strong>
+                <small>A cada 25 segundos</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.repeat}
+                onChange={(event) => setSettings((current) => ({ ...current, repeat: event.target.checked }))}
+              />
+            </label>
+          </div>
 
-      <div className="order-notification-list">
-        {alerts.map((alert) => <article key={alert.id} className={`notification-order origin-${alert.origin}`}>
-          <i aria-hidden="true" />
-          <div><span><b>{originLabel[alert.origin]}</b><time>{notificationTime(alert.createdAt)}</time></span><strong>{alert.title}</strong><p>{alert.summary}</p></div>
-        </article>)}
-        {!alerts.length && <div className="notification-empty"><span aria-hidden="true">✓</span><strong>Tudo acompanhado</strong><p>Os novos pedidos do site, WhatsApp e PDV aparecerão aqui.</p></div>}
-      </div>
+          <div className="order-notification-list">
+            {alerts.map((alert) => (
+              <article key={alert.id} className={`notification-order origin-${alert.origin}`}>
+                <i aria-hidden="true" />
+                <div>
+                  <span>
+                    <b>{originLabel[alert.origin]}</b>
+                    <time>{notificationTime(alert.createdAt)}</time>
+                  </span>
+                  <strong>{alert.title}</strong>
+                  <p>{alert.summary}</p>
+                </div>
+              </article>
+            ))}
+            {!alerts.length && (
+              <div className="notification-empty">
+                <span aria-hidden="true">✓</span>
+                <strong>Tudo acompanhado</strong>
+                <p>Os novos pedidos do site, WhatsApp e PDV aparecerão aqui.</p>
+              </div>
+            )}
+          </div>
 
-      <footer>
-        {mover.position && <button type="button" onClick={mover.reset}>Restaurar posição do ícone</button>}
-        {alerts.length > 0 && <button type="button" onClick={() => setAlerts([])}>Limpar histórico</button>}
-        <button type="button" className="notification-open-orders" onClick={() => { markAllViewed(); setOpen(false); onOpenOrders?.(); }}>Abrir central de pedidos</button>
-      </footer>
-    </section>}
-  </div>;
+          <footer>
+            {mover.position && (
+              <button type="button" onClick={mover.reset}>
+                Restaurar posição do ícone
+              </button>
+            )}
+            {alerts.length > 0 && (
+              <button type="button" onClick={() => setAlerts([])}>
+                Limpar histórico
+              </button>
+            )}
+            <button
+              type="button"
+              className="notification-open-orders"
+              onClick={() => {
+                markAllViewed();
+                setOpen(false);
+                onOpenOrders?.();
+              }}
+            >
+              Abrir central de pedidos
+            </button>
+          </footer>
+        </section>
+      )}
+    </div>
+  );
 }

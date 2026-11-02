@@ -13,7 +13,16 @@ async function carregar() {
   const repositorio = await import('../database/repository');
   fechar = repositorio.closeDatabases;
   const senha = await import('./password');
-  await repositorio.writeCollection('users', [{ id: 'u1', name: 'Ana Souza', email: 'ana@loja.com', password: senha.hashPassword('antiga123'), businessId: 'b1', createdAt: '' }]);
+  await repositorio.writeCollection('users', [
+    {
+      id: 'u1',
+      name: 'Ana Souza',
+      email: 'ana@loja.com',
+      password: senha.hashPassword('antiga123'),
+      businessId: 'b1',
+      createdAt: ''
+    }
+  ]);
   return { ...repositorio, ...senha, ...(await import('./passwordReset')) };
 }
 
@@ -76,7 +85,8 @@ describe('limite de tentativas', () => {
 
   it('acertar a senha zera as tentativas', () => {
     const limite = new AttemptLimiter(2, 60_000);
-    limite.record('ana'); limite.record('ana');
+    limite.record('ana');
+    limite.record('ana');
     expect(limite.blockedFor('ana')).toBeGreaterThan(0);
     limite.reset('ana');
     expect(limite.blockedFor('ana')).toBe(0);

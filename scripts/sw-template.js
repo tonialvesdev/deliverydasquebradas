@@ -12,20 +12,26 @@ const PRECACHE = __PRECACHE__;
 const CACHE = `maispedido-app-${VERSION}`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    // Um arquivo que falhe não impede os outros: o que faltar é guardado quando for usado.
-    await Promise.allSettled(['/', ...PRECACHE].map((url) => cache.add(new Request(url, { cache: 'reload' }))));
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      // Um arquivo que falhe não impede os outros: o que faltar é guardado quando for usado.
+      await Promise.allSettled(['/', ...PRECACHE].map((url) => cache.add(new Request(url, { cache: 'reload' }))));
+      await self.skipWaiting();
+    })()
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const names = await caches.keys();
-    await Promise.all(names.filter((name) => name.startsWith('maispedido-app-') && name !== CACHE).map((name) => caches.delete(name)));
-    await self.clients.claim();
-  })());
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names.filter((name) => name.startsWith('maispedido-app-') && name !== CACHE).map((name) => caches.delete(name))
+      );
+      await self.clients.claim();
+    })()
+  );
 });
 
 self.addEventListener('fetch', (event) => {
@@ -35,27 +41,35 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
 
   if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        // Todas as rotas do sistema entregam o mesmo index.html: guarda como "/".
-        // O cardápio público (/pedido/loja) vem com a prévia do link da loja no <head>: essa cópia não serve de "/" para o painel.
-        if (response.ok && !url.pathname.startsWith('/pedido/')) void caches.open(CACHE).then((cache) => cache.put('/', response.clone()));
-        return response;
-      } catch {
-        return (await caches.match('/')) || Response.error();
-      }
-    })());
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+          // Todas as rotas do sistema entregam o mesmo index.html: guarda como "/".
+          // O cardápio público (/pedido/loja) vem com a prévia do link da loja no <head>: essa cópia não serve de "/" para o painel.
+          if (response.ok && !url.pathname.startsWith('/pedido/'))
+            void caches.open(CACHE).then((cache) => cache.put('/', response.clone()));
+          return response;
+        } catch {
+          return (await caches.match('/')) || Response.error();
+        }
+      })()
+    );
     return;
   }
 
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok && (url.pathname.startsWith('/assets/') || /\.(png|svg|ico|woff2?|webp|jpg)$/.test(url.pathname))) {
-      void caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
-    }
-    return response;
-  })());
+  event.respondWith(
+    (async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (
+        response.ok &&
+        (url.pathname.startsWith('/assets/') || /\.(png|svg|ico|woff2?|webp|jpg)$/.test(url.pathname))
+      ) {
+        void caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+      }
+      return response;
+    })()
+  );
 });

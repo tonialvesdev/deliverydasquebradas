@@ -37,7 +37,10 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
   }, []);
 
   const orders = feed.orders ?? [];
-  const queue = useMemo(() => kitchenQueue(orders, prepTimes).filter((ticket) => !moving.has(ticket.id)), [orders, prepTimes, moving]);
+  const queue = useMemo(
+    () => kitchenQueue(orders, prepTimes).filter((ticket) => !moving.has(ticket.id)),
+    [orders, prepTimes, moving]
+  );
   const ready = recentlyReady(orders, now).filter((ticket) => !moving.has(ticket.id));
   const late = queue.filter((ticket) => urgencyOf(ticket, now) === 'late').length;
 
@@ -50,12 +53,15 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
     });
   }, [feed.orders, queue]);
 
-  useEffect(() => { saveStoredValue(checkedKey, checked); }, [checked, checkedKey]);
+  useEffect(() => {
+    saveStoredValue(checkedKey, checked);
+  }, [checked, checkedKey]);
 
   const toggleItem = (orderId: string, index: number) => {
     setChecked((current) => {
       const items = new Set(current[orderId] ?? []);
-      if (items.has(index)) items.delete(index); else items.add(index);
+      if (items.has(index)) items.delete(index);
+      else items.add(index);
       return { ...current, [orderId]: [...items] };
     });
   };
@@ -69,7 +75,15 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
       setError(reason instanceof Error ? reason.message : failure);
     } finally {
       // O feed traz o pedido já na coluna nova; até lá ele fica escondido para não piscar.
-      window.setTimeout(() => setMoving((current) => { const next = new Set(current); next.delete(orderId); return next; }), 1500);
+      window.setTimeout(
+        () =>
+          setMoving((current) => {
+            const next = new Set(current);
+            next.delete(orderId);
+            return next;
+          }),
+        1500
+      );
     }
   };
 
@@ -82,25 +96,46 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
     <section className={`kitchen-display${fullscreen ? ' is-fullscreen' : ''}`} ref={rootRef}>
       <header className="kitchen-header">
         <div>
-          {!fullscreen && <button type="button" className="kitchen-back" onClick={onBack}>‹ Início</button>}
+          {!fullscreen && (
+            <button type="button" className="kitchen-back" onClick={onBack}>
+              ‹ Início
+            </button>
+          )}
           <h1>Cozinha</h1>
           <p>{feed.connected ? 'Atualizando em tempo real' : 'Reconectando… os pedidos continuam sendo consultados'}</p>
         </div>
         <dl className="kitchen-counters">
-          <div><dt>Na fila</dt><dd>{queue.length}</dd></div>
-          <div className={late ? 'is-late' : ''}><dt>Atrasados</dt><dd>{late}</dd></div>
-          <div><dt>Prontos (30 min)</dt><dd>{ready.length}</dd></div>
+          <div>
+            <dt>Na fila</dt>
+            <dd>{queue.length}</dd>
+          </div>
+          <div className={late ? 'is-late' : ''}>
+            <dt>Atrasados</dt>
+            <dd>{late}</dd>
+          </div>
+          <div>
+            <dt>Prontos (30 min)</dt>
+            <dd>{ready.length}</dd>
+          </div>
         </dl>
-        <button type="button" className="kitchen-fullscreen" onClick={toggleFullscreen}>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</button>
+        <button type="button" className="kitchen-fullscreen" onClick={toggleFullscreen}>
+          {fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+        </button>
       </header>
 
-      {error && <p className="kitchen-error" role="alert">{error}</p>}
+      {error && (
+        <p className="kitchen-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="kitchen-body">
         <div className="kitchen-queue" aria-label="Pedidos em preparo">
           {feed.orders === null && <p className="kitchen-empty">Carregando pedidos…</p>}
           {feed.orders !== null && queue.length === 0 && (
-            <p className="kitchen-empty"><strong>Nenhum pedido em preparo.</strong> Assim que um pedido for aceito, ele aparece aqui.</p>
+            <p className="kitchen-empty">
+              <strong>Nenhum pedido em preparo.</strong> Assim que um pedido for aceito, ele aparece aqui.
+            </p>
           )}
           {queue.map((ticket) => {
             const urgency = urgencyOf(ticket, now);
@@ -110,20 +145,41 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
                 <header>
                   <strong>#{ticket.number}</strong>
                   <span className={`kitchen-service is-${ticket.fulfillment}`}>{ticket.service}</span>
-                  <span className="kitchen-timer" role="timer" aria-label={URGENCY_LABEL[urgency]}>{urgency === 'late' ? '+' : ''}{timerText(ticket.deadline, now)}</span>
+                  <span className="kitchen-timer" role="timer" aria-label={URGENCY_LABEL[urgency]}>
+                    {urgency === 'late' ? '+' : ''}
+                    {timerText(ticket.deadline, now)}
+                  </span>
                 </header>
-                <small className="kitchen-meta">{ticket.customer} · entrou {elapsedText(ticket.startedAt, now)}</small>
+                <small className="kitchen-meta">
+                  {ticket.customer} · entrou {elapsedText(ticket.startedAt, now)}
+                </small>
                 <ul>
                   {ticket.items.map((item, index) => (
                     <li key={`${item.name}-${index}`}>
-                      <button type="button" className={done.has(index) ? 'is-done' : ''} aria-pressed={done.has(index)} onClick={() => toggleItem(ticket.id, index)}>
-                        <b>{item.quantity}x</b> {item.name}{item.details && <small className="kitchen-item-details">{item.details}</small>}
+                      <button
+                        type="button"
+                        className={done.has(index) ? 'is-done' : ''}
+                        aria-pressed={done.has(index)}
+                        onClick={() => toggleItem(ticket.id, index)}
+                      >
+                        <b>{item.quantity}x</b> {item.name}
+                        {item.details && <small className="kitchen-item-details">{item.details}</small>}
                       </button>
                     </li>
                   ))}
                 </ul>
-                {ticket.note && <p className="kitchen-note"><b>Obs.:</b> {ticket.note}</p>}
-                <button type="button" className="kitchen-ready" onClick={() => void move(ticket.id, 'delivery', 'Não foi possível marcar como pronto.')}>Pronto</button>
+                {ticket.note && (
+                  <p className="kitchen-note">
+                    <b>Obs.:</b> {ticket.note}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="kitchen-ready"
+                  onClick={() => void move(ticket.id, 'delivery', 'Não foi possível marcar como pronto.')}
+                >
+                  Pronto
+                </button>
               </article>
             );
           })}
@@ -134,8 +190,18 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
           {ready.length === 0 && <p className="kitchen-empty-small">Nenhum pedido pronto na última meia hora.</p>}
           {ready.map((ticket) => (
             <div key={ticket.id} className="kitchen-ready-item">
-              <div><strong>#{ticket.number}</strong><small>{ticket.service} · {elapsedText(ticket.readyAt, now)}</small></div>
-              <button type="button" onClick={() => void move(ticket.id, 'preparing', 'Não foi possível voltar o pedido para o preparo.')}>Voltar ao preparo</button>
+              <div>
+                <strong>#{ticket.number}</strong>
+                <small>
+                  {ticket.service} · {elapsedText(ticket.readyAt, now)}
+                </small>
+              </div>
+              <button
+                type="button"
+                onClick={() => void move(ticket.id, 'preparing', 'Não foi possível voltar o pedido para o preparo.')}
+              >
+                Voltar ao preparo
+              </button>
             </div>
           ))}
         </aside>

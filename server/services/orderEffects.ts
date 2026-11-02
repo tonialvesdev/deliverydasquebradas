@@ -30,7 +30,12 @@ export async function applyOrderEffects(business: Business, order: StorefrontOrd
   if (options.notify === false) return;
   // Assíncrono e sem esperar: o WhatsApp pode demorar ou falhar sem atrasar o painel.
   const task: Promise<void> = notifyOrderStatus(business, order, options.previousStatus)
-    .then(() => undefined, (error) => { void reportServerError(error, `aviso do pedido ${order.orderNumber}`); })
+    .then(
+      () => undefined,
+      (error) => {
+        void reportServerError(error, `aviso do pedido ${order.orderNumber}`);
+      }
+    )
     .finally(() => pending.delete(task));
   pending.add(task);
 }

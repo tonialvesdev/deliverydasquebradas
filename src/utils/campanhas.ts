@@ -29,16 +29,46 @@ export const MAX_RECIPIENTS = 500;
 /** Pedidos até este tempo depois do envio contam como retorno da campanha. */
 export const RESULT_WINDOW_DAYS = 15;
 
-export const CAMPAIGN_PRESETS: { id: string; label: string; stages: LifecycleStage[]; name: string; message: string }[] = [
-  { id: 'comeback', label: 'Trazer de volta quem sumiu', stages: ['at_risk', 'inactive'], name: 'Volta pra gente', message: 'Oi, {nome}! Aqui é da {loja}. Faz tempo que você não pede com a gente e sentimos sua falta. Use o cupom {cupom} no próximo pedido: {cardapio}' },
-  { id: 'second', label: 'Segundo pedido', stages: ['first'], name: 'Segundo pedido', message: 'Oi, {nome}! Obrigado por pedir na {loja}. Que tal repetir? Com o cupom {cupom} o próximo sai com desconto: {cardapio}' },
-  { id: 'loyal', label: 'Agradecer quem pede sempre', stages: ['recurring', 'recovered'], name: 'Clientes fiéis', message: 'Oi, {nome}! Você é um dos clientes mais especiais da {loja}. Preparamos um presente: cupom {cupom}. Peça aqui: {cardapio}' },
+export const CAMPAIGN_PRESETS: {
+  id: string;
+  label: string;
+  stages: LifecycleStage[];
+  name: string;
+  message: string;
+}[] = [
+  {
+    id: 'comeback',
+    label: 'Trazer de volta quem sumiu',
+    stages: ['at_risk', 'inactive'],
+    name: 'Volta pra gente',
+    message:
+      'Oi, {nome}! Aqui é da {loja}. Faz tempo que você não pede com a gente e sentimos sua falta. Use o cupom {cupom} no próximo pedido: {cardapio}'
+  },
+  {
+    id: 'second',
+    label: 'Segundo pedido',
+    stages: ['first'],
+    name: 'Segundo pedido',
+    message:
+      'Oi, {nome}! Obrigado por pedir na {loja}. Que tal repetir? Com o cupom {cupom} o próximo sai com desconto: {cardapio}'
+  },
+  {
+    id: 'loyal',
+    label: 'Agradecer quem pede sempre',
+    stages: ['recurring', 'recovered'],
+    name: 'Clientes fiéis',
+    message:
+      'Oi, {nome}! Você é um dos clientes mais especiais da {loja}. Preparamos um presente: cupom {cupom}. Peça aqui: {cardapio}'
+  }
 ];
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name.trim();
 
 /** Mensagem pronta para um cliente. Sem cupom, a frase do cupom é tirada com cuidado. */
-export function renderCampaignMessage(template: string, data: { name: string; business: string; coupon?: string; menuUrl?: string }) {
+export function renderCampaignMessage(
+  template: string,
+  data: { name: string; business: string; coupon?: string; menuUrl?: string }
+) {
   let text = template;
   if (!data.coupon) text = text.replace(/[^.!?\n]*\{cupom\}[^.!?:\n]*[.!?:]?/g, ' ');
   return text
@@ -77,7 +107,12 @@ export function campaignResults(campaign: Pick<Campaign, 'recipients'>, orders: 
     if (order.status === 'cancelled' || order.totalPending) continue;
     const key = phoneKey(order.customerPhone ?? '');
     const sentAt = byPhone.get(key);
-    if (!sentAt || order.createdAt < sentAt || Date.parse(order.createdAt) - Date.parse(sentAt) > RESULT_WINDOW_DAYS * 86_400_000) continue;
+    if (
+      !sentAt ||
+      order.createdAt < sentAt ||
+      Date.parse(order.createdAt) - Date.parse(sentAt) > RESULT_WINDOW_DAYS * 86_400_000
+    )
+      continue;
     buyers.add(key);
     revenue += order.total;
   }

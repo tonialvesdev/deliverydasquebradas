@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import QRCode from 'qrcode';
 import { securityApi, type PrivacyRequestView, type TwoFactorStatus } from '../../services/api/security';
 
-const errorText = (reason: unknown, fallback: string) => reason instanceof Error ? reason.message : fallback;
-const day = (iso?: string) => iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
+const errorText = (reason: unknown, fallback: string) => (reason instanceof Error ? reason.message : fallback);
+const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
 /** Segredo em grupos de 4, para digitar no aplicativo sem se perder. */
 const grouped = (secret: string) => secret.replace(/(.{4})/g, '$1 ').trim();
 
@@ -29,12 +29,35 @@ function RecoveryCodes({ codes, title, onDone }: { codes: string[]; title: strin
   return (
     <div className="two-factor-panel">
       <strong>{title}</strong>
-      <p>Guarde estes códigos num lugar seguro (papel, gerenciador de senhas). Se perder o celular, cada um deles entra uma vez no lugar do código do aplicativo. <b>Eles não aparecem de novo.</b></p>
-      <ol className="two-factor-codes" aria-label="Códigos de recuperação">{codes.map((code) => <li key={code}><code>{code}</code></li>)}</ol>
+      <p>
+        Guarde estes códigos num lugar seguro (papel, gerenciador de senhas). Se perder o celular, cada um deles entra
+        uma vez no lugar do código do aplicativo. <b>Eles não aparecem de novo.</b>
+      </p>
+      <ol className="two-factor-codes" aria-label="Códigos de recuperação">
+        {codes.map((code) => (
+          <li key={code}>
+            <code>{code}</code>
+          </li>
+        ))}
+      </ol>
       <div className="location-actions">
-        <button type="button" onClick={() => { void navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => undefined); }}>{copied ? 'Copiados' : 'Copiar'}</button>
-        <button type="button" onClick={download}>Baixar .txt</button>
-        <button type="submit" onClick={onDone}>Já guardei</button>
+        <button
+          type="button"
+          onClick={() => {
+            void navigator.clipboard
+              ?.writeText(text)
+              .then(() => setCopied(true))
+              .catch(() => undefined);
+          }}
+        >
+          {copied ? 'Copiados' : 'Copiar'}
+        </button>
+        <button type="button" onClick={download}>
+          Baixar .txt
+        </button>
+        <button type="submit" onClick={onDone}>
+          Já guardei
+        </button>
       </div>
     </div>
   );
@@ -47,15 +70,29 @@ export function TwoFactorRow() {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const load = () => securityApi.twoFactorStatus().then(setStatus).catch((reason) => setFeedback(errorText(reason, 'Não foi possível carregar a verificação em duas etapas.')));
-  useEffect(() => { void load(); }, []);
+  const load = () =>
+    securityApi
+      .twoFactorStatus()
+      .then(setStatus)
+      .catch((reason) => setFeedback(errorText(reason, 'Não foi possível carregar a verificação em duas etapas.')));
+  useEffect(() => {
+    void load();
+  }, []);
 
   const run = async (work: () => Promise<void>, fallback: string) => {
-    setBusy(true); setFeedback('');
-    try { await work(); } catch (reason) { setFeedback(errorText(reason, fallback)); } finally { setBusy(false); }
+    setBusy(true);
+    setFeedback('');
+    try {
+      await work();
+    } catch (reason) {
+      setFeedback(errorText(reason, fallback));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const field = (event: FormEvent<HTMLFormElement>, name: string) => String(new FormData(event.currentTarget).get(name) ?? '');
+  const field = (event: FormEvent<HTMLFormElement>, name: string) =>
+    String(new FormData(event.currentTarget).get(name) ?? '');
 
   const start = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -99,36 +136,99 @@ export function TwoFactorRow() {
     }, 'Não foi possível desativar.');
   };
 
-  const cancel = () => { setStep({ kind: 'idle' }); setFeedback(''); };
+  const cancel = () => {
+    setStep({ kind: 'idle' });
+    setFeedback('');
+  };
   const enabled = Boolean(status?.enabled);
-  const description = !status ? 'Carregando…'
-    : status.demo ? 'A conta de demonstração é compartilhada e não usa verificação em duas etapas.'
-    : enabled ? `Ativa desde ${day(status.enabledAt)} · ${status.recoveryRemaining} ${status.recoveryRemaining === 1 ? 'código de recuperação restante' : 'códigos de recuperação restantes'}`
-    : 'Além da senha, o login pede um código do aplicativo autenticador do celular.';
+  const description = !status
+    ? 'Carregando…'
+    : status.demo
+      ? 'A conta de demonstração é compartilhada e não usa verificação em duas etapas.'
+      : enabled
+        ? `Ativa desde ${day(status.enabledAt)} · ${status.recoveryRemaining} ${status.recoveryRemaining === 1 ? 'código de recuperação restante' : 'códigos de recuperação restantes'}`
+        : 'Além da senha, o login pede um código do aplicativo autenticador do celular.';
 
   return (
     <>
       {status?.recommended && !enabled && !status.demo && (
         <div className="two-factor-alert" role="alert">
           <strong>Ative a verificação em duas etapas nesta conta de administrador.</strong>
-          <span>Ela dá acesso a todas as lojas, planos e links de redefinição de senha. Só a senha é pouco: se ela vazar, quem tiver o código do seu celular ainda é o único que entra.</span>
+          <span>
+            Ela dá acesso a todas as lojas, planos e links de redefinição de senha. Só a senha é pouco: se ela vazar,
+            quem tiver o código do seu celular ainda é o único que entra.
+          </span>
         </div>
       )}
       <div className={`settings-row location-row two-factor-row${step.kind !== 'idle' ? ' is-editing' : ''}`}>
         <span>Verificação em duas etapas</span>
-        {step.kind === 'idle' && <>
-          <div className="settings-value"><strong>{enabled ? 'Aplicativo autenticador' : 'Desativada'}</strong><small>{feedback || description}</small></div>
-          {status && !status.demo && (enabled
-            ? <div className="two-factor-actions"><span className="settings-badge verified">Ativa</span><button type="button" onClick={() => { setFeedback(''); setStep({ kind: 'regenerate' }); }}>Novos códigos</button><button type="button" onClick={() => { setFeedback(''); setStep({ kind: 'disable' }); }}>Desativar</button></div>
-            : <button type="button" onClick={() => { setFeedback(''); setStep({ kind: 'password' }); }}>Ativar</button>)}
-        </>}
+        {step.kind === 'idle' && (
+          <>
+            <div className="settings-value">
+              <strong>{enabled ? 'Aplicativo autenticador' : 'Desativada'}</strong>
+              <small>{feedback || description}</small>
+            </div>
+            {status &&
+              !status.demo &&
+              (enabled ? (
+                <div className="two-factor-actions">
+                  <span className="settings-badge verified">Ativa</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeedback('');
+                      setStep({ kind: 'regenerate' });
+                    }}
+                  >
+                    Novos códigos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeedback('');
+                      setStep({ kind: 'disable' });
+                    }}
+                  >
+                    Desativar
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeedback('');
+                    setStep({ kind: 'password' });
+                  }}
+                >
+                  Ativar
+                </button>
+              ))}
+          </>
+        )}
 
         {step.kind === 'password' && (
           <form className="location-editor two-factor-editor" onSubmit={start}>
-            <p className="two-factor-lead">Para começar, confirme sua senha. Depois você vai ler um QR Code com o aplicativo autenticador do celular (Google Authenticator, Microsoft Authenticator, Authy…).</p>
-            <label><span>Senha atual</span><input name="password" type="password" autoComplete="current-password" required autoFocus /></label>
-            <div className="location-actions"><button type="submit" disabled={busy}>{busy ? 'Aguarde…' : 'Continuar'}</button><button type="button" disabled={busy} onClick={cancel}>Cancelar</button></div>
-            {feedback && <small className="location-feedback" role="alert">{feedback}</small>}
+            <p className="two-factor-lead">
+              Para começar, confirme sua senha. Depois você vai ler um QR Code com o aplicativo autenticador do celular
+              (Google Authenticator, Microsoft Authenticator, Authy…).
+            </p>
+            <label>
+              <span>Senha atual</span>
+              <input name="password" type="password" autoComplete="current-password" required autoFocus />
+            </label>
+            <div className="location-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Aguarde…' : 'Continuar'}
+              </button>
+              <button type="button" disabled={busy} onClick={cancel}>
+                Cancelar
+              </button>
+            </div>
+            {feedback && (
+              <small className="location-feedback" role="alert">
+                {feedback}
+              </small>
+            )}
           </form>
         )}
 
@@ -137,15 +237,46 @@ export function TwoFactorRow() {
             <div className="two-factor-scan">
               <img src={step.qr} width={200} height={200} alt="QR Code para o aplicativo autenticador" />
               <div>
-                <p><b>1.</b> No aplicativo, toque em adicionar conta e leia o QR Code.</p>
-                <p><b>2.</b> Não dá para ler? Digite este código no aplicativo (chave de configuração, baseada em tempo):</p>
-                <code className="two-factor-secret" data-secret={step.secret}>{grouped(step.secret)}</code>
-                <p><b>3.</b> Digite o código de 6 dígitos que aparecer.</p>
+                <p>
+                  <b>1.</b> No aplicativo, toque em adicionar conta e leia o QR Code.
+                </p>
+                <p>
+                  <b>2.</b> Não dá para ler? Digite este código no aplicativo (chave de configuração, baseada em tempo):
+                </p>
+                <code className="two-factor-secret" data-secret={step.secret}>
+                  {grouped(step.secret)}
+                </code>
+                <p>
+                  <b>3.</b> Digite o código de 6 dígitos que aparecer.
+                </p>
               </div>
             </div>
-            <label><span>Código de 6 dígitos</span><input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required autoFocus placeholder="000000" /></label>
-            <div className="location-actions"><button type="submit" disabled={busy}>{busy ? 'Conferindo…' : 'Ativar'}</button><button type="button" disabled={busy} onClick={cancel}>Cancelar</button></div>
-            {feedback && <small className="location-feedback" role="alert">{feedback}</small>}
+            <label>
+              <span>Código de 6 dígitos</span>
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9 ]{6,7}"
+                maxLength={7}
+                required
+                autoFocus
+                placeholder="000000"
+              />
+            </label>
+            <div className="location-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Conferindo…' : 'Ativar'}
+              </button>
+              <button type="button" disabled={busy} onClick={cancel}>
+                Cancelar
+              </button>
+            </div>
+            {feedback && (
+              <small className="location-feedback" role="alert">
+                {feedback}
+              </small>
+            )}
           </form>
         )}
 
@@ -153,24 +284,73 @@ export function TwoFactorRow() {
 
         {step.kind === 'regenerate' && (
           <form className="location-editor two-factor-editor" onSubmit={regenerate}>
-            <p className="two-factor-lead">Os códigos de recuperação atuais deixam de valer. Para gerar novos, digite o código do aplicativo.</p>
-            <label><span>Código do aplicativo</span><input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={14} required autoFocus placeholder="000000" /></label>
-            <div className="location-actions"><button type="submit" disabled={busy}>{busy ? 'Gerando…' : 'Gerar códigos'}</button><button type="button" disabled={busy} onClick={cancel}>Cancelar</button></div>
-            {feedback && <small className="location-feedback" role="alert">{feedback}</small>}
+            <p className="two-factor-lead">
+              Os códigos de recuperação atuais deixam de valer. Para gerar novos, digite o código do aplicativo.
+            </p>
+            <label>
+              <span>Código do aplicativo</span>
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={14}
+                required
+                autoFocus
+                placeholder="000000"
+              />
+            </label>
+            <div className="location-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Gerando…' : 'Gerar códigos'}
+              </button>
+              <button type="button" disabled={busy} onClick={cancel}>
+                Cancelar
+              </button>
+            </div>
+            {feedback && (
+              <small className="location-feedback" role="alert">
+                {feedback}
+              </small>
+            )}
           </form>
         )}
 
         {step.kind === 'disable' && (
           <form className="location-editor two-factor-editor password-editor" onSubmit={disable}>
-            <p className="two-factor-lead">Sem a verificação, só a senha protege sua conta. Confirme com a senha e um código do aplicativo (ou de recuperação).</p>
-            <label><span>Senha atual</span><input name="password" type="password" autoComplete="current-password" required autoFocus /></label>
-            <label><span>Código</span><input name="code" autoComplete="one-time-code" maxLength={14} required placeholder="000000" /></label>
-            <div className="location-actions"><button type="submit" disabled={busy}>{busy ? 'Aguarde…' : 'Desativar'}</button><button type="button" disabled={busy} onClick={cancel}>Cancelar</button></div>
-            {feedback && <small className="location-feedback" role="alert">{feedback}</small>}
+            <p className="two-factor-lead">
+              Sem a verificação, só a senha protege sua conta. Confirme com a senha e um código do aplicativo (ou de
+              recuperação).
+            </p>
+            <label>
+              <span>Senha atual</span>
+              <input name="password" type="password" autoComplete="current-password" required autoFocus />
+            </label>
+            <label>
+              <span>Código</span>
+              <input name="code" autoComplete="one-time-code" maxLength={14} required placeholder="000000" />
+            </label>
+            <div className="location-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Aguarde…' : 'Desativar'}
+              </button>
+              <button type="button" disabled={busy} onClick={cancel}>
+                Cancelar
+              </button>
+            </div>
+            {feedback && (
+              <small className="location-feedback" role="alert">
+                {feedback}
+              </small>
+            )}
           </form>
         )}
       </div>
-      {status?.secretUnreadable && <p className="two-factor-alert" role="alert">A chave do servidor mudou e o código do aplicativo não confere mais. Entre com um código de recuperação, desative e ative de novo.</p>}
+      {status?.secretUnreadable && (
+        <p className="two-factor-alert" role="alert">
+          A chave do servidor mudou e o código do aplicativo não confere mais. Entre com um código de recuperação,
+          desative e ative de novo.
+        </p>
+      )}
     </>
   );
 }
@@ -178,7 +358,7 @@ export function TwoFactorRow() {
 const REQUEST_LABEL: Record<PrivacyRequestView['type'], string> = {
   customer_export: 'Exportação dos dados de um cliente',
   customer_anonymize: 'Exclusão dos dados de um cliente',
-  account_export: 'Exportação dos dados da conta',
+  account_export: 'Exportação dos dados da conta'
 };
 
 /** LGPD: "Exportar meus dados" e, para o dono, o registro das solicitações atendidas. */
@@ -187,36 +367,74 @@ export function PrivacyRows({ isOwner }: { isOwner: boolean }) {
   const [feedback, setFeedback] = useState('');
   const [requests, setRequests] = useState<PrivacyRequestView[] | null>(null);
 
-  const loadRequests = () => { if (isOwner) securityApi.privacyRequests().then(({ requests: list }) => setRequests(list)).catch(() => setRequests([])); };
+  const loadRequests = () => {
+    if (isOwner)
+      securityApi
+        .privacyRequests()
+        .then(({ requests: list }) => setRequests(list))
+        .catch(() => setRequests([]));
+  };
   useEffect(loadRequests, [isOwner]);
 
   const exportData = async () => {
-    setBusy(true); setFeedback('');
+    setBusy(true);
+    setFeedback('');
     try {
       const name = await securityApi.exportAccount();
       setFeedback(`Arquivo ${name} baixado.`);
       loadRequests();
-    } catch (reason) { setFeedback(errorText(reason, 'Não foi possível exportar.')); }
-    finally { setBusy(false); }
+    } catch (reason) {
+      setFeedback(errorText(reason, 'Não foi possível exportar.'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <>
       <div className="settings-row">
         <span>Meus dados (LGPD)</span>
-        <div className="settings-value"><strong>Exportar meus dados</strong><small>{feedback || (isOwner ? 'Arquivo JSON com sua conta e os dados da loja (cardápio, pedidos, clientes…). Senhas e tokens de integração não entram.' : 'Arquivo JSON com os dados da sua conta.')}</small></div>
-        <button type="button" disabled={busy} onClick={() => void exportData()}>{busy ? 'Gerando…' : 'Exportar'}</button>
+        <div className="settings-value">
+          <strong>Exportar meus dados</strong>
+          <small>
+            {feedback ||
+              (isOwner
+                ? 'Arquivo JSON com sua conta e os dados da loja (cardápio, pedidos, clientes…). Senhas e tokens de integração não entram.'
+                : 'Arquivo JSON com os dados da sua conta.')}
+          </small>
+        </div>
+        <button type="button" disabled={busy} onClick={() => void exportData()}>
+          {busy ? 'Gerando…' : 'Exportar'}
+        </button>
       </div>
       {isOwner && (
         <div className="settings-row privacy-log-row">
           <span>Solicitações LGPD</span>
           <div className="settings-value">
             <strong>Registro para comprovação</strong>
-            <small>Exportações e exclusões feitas pela ficha do cliente no CRM ficam registradas aqui: quem pediu, quando e o quê. Nenhum dado pessoal do cliente é guardado no registro.</small>
+            <small>
+              Exportações e exclusões feitas pela ficha do cliente no CRM ficam registradas aqui: quem pediu, quando e o
+              quê. Nenhum dado pessoal do cliente é guardado no registro.
+            </small>
             {requests && requests.length > 0 && (
               <ul className="privacy-log">
                 {requests.slice(0, 8).map((item) => (
-                  <li key={item.id}><b>{REQUEST_LABEL[item.type]}</b><span>{new Date(item.createdAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {item.requestedBy.name || item.requestedBy.email} · {item.subject}{item.orderNumbers?.length ? ` (pedidos ${item.orderNumbers.map((number) => `#${number}`).join(', ')})` : ''}</span></li>
+                  <li key={item.id}>
+                    <b>{REQUEST_LABEL[item.type]}</b>
+                    <span>
+                      {new Date(item.createdAt).toLocaleString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}{' '}
+                      · {item.requestedBy.name || item.requestedBy.email} · {item.subject}
+                      {item.orderNumbers?.length
+                        ? ` (pedidos ${item.orderNumbers.map((number) => `#${number}`).join(', ')})`
+                        : ''}
+                    </span>
+                  </li>
                 ))}
               </ul>
             )}

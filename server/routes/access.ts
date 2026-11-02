@@ -15,99 +15,189 @@ const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancel
 const planIds: SubscriptionPlanId[] = [...SOFTWARE_PLANS, 'traffic_management'];
 
 /** Pedido de contratação feito pela tela de planos (a cobrança ainda é manual). */
-export interface PlanInterest { id: string; userId: string; planId: SubscriptionPlanId; createdAt: string; }
+export interface PlanInterest {
+  id: string;
+  userId: string;
+  planId: SubscriptionPlanId;
+  createdAt: string;
+}
 
 async function currentUser(userId: string) {
   return (await readCollection<User>('users')).find((item) => item.id === userId);
 }
 
-router.get('/', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
-  const user = await currentUser(req.userId!);
-  if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
-  res.json({ access: await getAccessSummary(user) });
-}));
+router.get(
+  '/',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const user = await currentUser(req.userId!);
+    if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    res.json({ access: await getAccessSummary(user) });
+  })
+);
 
-router.post('/interest', requireAuth, requirePermission('team'), wrap(async (req: AuthenticatedRequest, res) => {
-  // Sem pagamento integrado: registra o pedido para o administrador ativar depois de receber.
-  const planId = req.body?.planId as SubscriptionPlanId;
-  if (!planIds.includes(planId)) return res.status(400).json({ message: 'Plano inválido.' });
-  await mutateCollection<PlanInterest, undefined>('plan-interests', (items) => ({
-    items: [...items.filter((item) => item.userId !== req.userId || item.planId !== planId), { id: randomUUID(), userId: req.userId!, planId, createdAt: new Date().toISOString() }],
-    result: undefined,
-  }));
-  res.status(202).json({ message: 'Pedido recebido! Nossa equipe vai falar com você para combinar o pagamento e ativar o plano.' });
-}));
-
-router.get('/admin/users', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
-  const admin = await currentUser(req.userId!);
-  if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
-  const users = await readCollection<User>('users');
-  const subscriptions = await readCollection<Subscription>('subscriptions');
-  const interests = await readCollection<PlanInterest>('plan-interests');
-  // Só o "sim/não" da verificação em duas etapas: o segredo fica em outra coleção e nunca sai daqui.
-  const withTwoFactor = await usersWithTwoFactor();
-  res.json({ users: users.map(({ password, ...user }) => ({ ...user, twoFactorEnabled: withTwoFactor.has(user.id), subscriptions: subscriptions.filter((item) => item.userId === user.id), interests: interests.filter((item) => item.userId === user.id) })) });
-}));
-
-router.put('/admin/users/:userId/subscriptions/:planId', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
-  const admin = await currentUser(req.userId!);
-  if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
-  const planId = req.params.planId as SubscriptionPlanId;
-  const userId = String(req.params.userId);
-  const status = req.body?.status as SubscriptionStatus;
-  if (!planIds.includes(planId) || !statuses.includes(status)) return res.status(400).json({ message: 'Plano ou status inválido.' });
-  if (!(await currentUser(userId))) return res.status(404).json({ message: 'Usuário não encontrado.' });
-  const now = new Date().toISOString();
-  const subscription = await mutateCollection<Subscription, Subscription>('subscriptions', (items) => {
-    const index = items.findIndex((item) => item.userId === userId && item.planId === planId);
-    const limits = req.body?.limits && typeof req.body.limits === 'object' ? req.body.limits as Partial<Record<AgentId, number>> : undefined;
-    const base = { userId, planId, status, limits, currentPeriodEndsAt: req.body?.currentPeriodEndsAt, updatedAt: now };
-    if (index < 0) {
-      const created: Subscription = { id: randomUUID(), ...base, createdAt: now, startedAt: status === 'active' ? now : undefined };
-      return { items: [...items, created], result: created };
-    }
-    const next = [...items]; next[index] = { ...next[index], ...base, limits: limits ?? next[index].limits, cancelledAt: status === 'cancelled' ? now : next[index].cancelledAt };
-    return { items: next, result: next[index] };
-  });
-  // Os planos do sistema são um só por vez: ativar um encerra os outros.
-  if (status === 'active' && SOFTWARE_PLANS.includes(planId as SoftwarePlanId)) {
-    await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
-      const others = items.some((item) => item.userId === userId && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) && item.status === 'active');
-      return others ? { items: items.map((item) => item.userId === userId && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) && item.status === 'active' ? { ...item, status: 'cancelled' as const, cancelledAt: now, updatedAt: now } : item), result: undefined } : null;
-    });
-  }
-  await mutateCollection<PlanInterest, undefined>('plan-interests', (items) => items.some((item) => item.userId === userId && item.planId === planId) ? { items: items.filter((item) => item.userId !== userId || item.planId !== planId), result: undefined } : null);
-  if (planId === 'traffic_management') {
-    await mutateCollection<User, undefined>('users', (items) => ({
-      items: items.map((user) => user.id !== userId || user.role === 'admin' ? user : { ...user, role: status === 'active' ? 'traffic_client' : 'user' }),
-      result: undefined,
+router.post(
+  '/interest',
+  requireAuth,
+  requirePermission('team'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    // Sem pagamento integrado: registra o pedido para o administrador ativar depois de receber.
+    const planId = req.body?.planId as SubscriptionPlanId;
+    if (!planIds.includes(planId)) return res.status(400).json({ message: 'Plano inválido.' });
+    await mutateCollection<PlanInterest, undefined>('plan-interests', (items) => ({
+      items: [
+        ...items.filter((item) => item.userId !== req.userId || item.planId !== planId),
+        { id: randomUUID(), userId: req.userId!, planId, createdAt: new Date().toISOString() }
+      ],
+      result: undefined
     }));
-  }
-  res.json({ subscription });
-}));
+    res.status(202).json({
+      message: 'Pedido recebido! Nossa equipe vai falar com você para combinar o pagamento e ativar o plano.'
+    });
+  })
+);
+
+router.get(
+  '/admin/users',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = await currentUser(req.userId!);
+    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const users = await readCollection<User>('users');
+    const subscriptions = await readCollection<Subscription>('subscriptions');
+    const interests = await readCollection<PlanInterest>('plan-interests');
+    // Só o "sim/não" da verificação em duas etapas: o segredo fica em outra coleção e nunca sai daqui.
+    const withTwoFactor = await usersWithTwoFactor();
+    res.json({
+      users: users.map(({ password, ...user }) => ({
+        ...user,
+        twoFactorEnabled: withTwoFactor.has(user.id),
+        subscriptions: subscriptions.filter((item) => item.userId === user.id),
+        interests: interests.filter((item) => item.userId === user.id)
+      }))
+    });
+  })
+);
+
+router.put(
+  '/admin/users/:userId/subscriptions/:planId',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = await currentUser(req.userId!);
+    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const planId = req.params.planId as SubscriptionPlanId;
+    const userId = String(req.params.userId);
+    const status = req.body?.status as SubscriptionStatus;
+    if (!planIds.includes(planId) || !statuses.includes(status))
+      return res.status(400).json({ message: 'Plano ou status inválido.' });
+    if (!(await currentUser(userId))) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    const now = new Date().toISOString();
+    const subscription = await mutateCollection<Subscription, Subscription>('subscriptions', (items) => {
+      const index = items.findIndex((item) => item.userId === userId && item.planId === planId);
+      const limits =
+        req.body?.limits && typeof req.body.limits === 'object'
+          ? (req.body.limits as Partial<Record<AgentId, number>>)
+          : undefined;
+      const base = {
+        userId,
+        planId,
+        status,
+        limits,
+        currentPeriodEndsAt: req.body?.currentPeriodEndsAt,
+        updatedAt: now
+      };
+      if (index < 0) {
+        const created: Subscription = {
+          id: randomUUID(),
+          ...base,
+          createdAt: now,
+          startedAt: status === 'active' ? now : undefined
+        };
+        return { items: [...items, created], result: created };
+      }
+      const next = [...items];
+      next[index] = {
+        ...next[index],
+        ...base,
+        limits: limits ?? next[index].limits,
+        cancelledAt: status === 'cancelled' ? now : next[index].cancelledAt
+      };
+      return { items: next, result: next[index] };
+    });
+    // Os planos do sistema são um só por vez: ativar um encerra os outros.
+    if (status === 'active' && SOFTWARE_PLANS.includes(planId as SoftwarePlanId)) {
+      await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
+        const others = items.some(
+          (item) =>
+            item.userId === userId &&
+            item.planId !== planId &&
+            SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) &&
+            item.status === 'active'
+        );
+        return others
+          ? {
+              items: items.map((item) =>
+                item.userId === userId &&
+                item.planId !== planId &&
+                SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) &&
+                item.status === 'active'
+                  ? { ...item, status: 'cancelled' as const, cancelledAt: now, updatedAt: now }
+                  : item
+              ),
+              result: undefined
+            }
+          : null;
+      });
+    }
+    await mutateCollection<PlanInterest, undefined>('plan-interests', (items) =>
+      items.some((item) => item.userId === userId && item.planId === planId)
+        ? { items: items.filter((item) => item.userId !== userId || item.planId !== planId), result: undefined }
+        : null
+    );
+    if (planId === 'traffic_management') {
+      await mutateCollection<User, undefined>('users', (items) => ({
+        items: items.map((user) =>
+          user.id !== userId || user.role === 'admin'
+            ? user
+            : { ...user, role: status === 'active' ? 'traffic_client' : 'user' }
+        ),
+        result: undefined
+      }));
+    }
+    res.json({ subscription });
+  })
+);
 
 /** Suporte: link de redefinição de senha para enviar ao cliente (WhatsApp, e-mail). Vale 1 hora. */
-router.post('/admin/users/:userId/password-link', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
-  const admin = await currentUser(req.userId!);
-  if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
-  const user = await currentUser(String(req.params.userId));
-  if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
-  const token = await createPasswordReset(user.id);
-  res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 60_000 });
-}));
+router.post(
+  '/admin/users/:userId/password-link',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = await currentUser(req.userId!);
+    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const user = await currentUser(String(req.params.userId));
+    if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    const token = await createPasswordReset(user.id);
+    res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 60_000 });
+  })
+);
 
 /**
  * Suporte: desliga a verificação em duas etapas de quem perdeu o celular e os códigos de
  * recuperação. Só o administrador faz, depois de confirmar a identidade do cliente por fora.
  */
-router.post('/admin/users/:userId/two-factor/disable', requireAuth, wrap(async (req: AuthenticatedRequest, res) => {
-  const admin = await currentUser(req.userId!);
-  if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
-  const user = await currentUser(String(req.params.userId));
-  if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
-  const removed = await disableTwoFactor(user.id);
-  console.warn(`[maispedido] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
-  res.json({ disabled: Boolean(removed) });
-}));
+router.post(
+  '/admin/users/:userId/two-factor/disable',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = await currentUser(req.userId!);
+    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const user = await currentUser(String(req.params.userId));
+    if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    const removed = await disableTwoFactor(user.id);
+    console.warn(`[maispedido] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
+    res.json({ disabled: Boolean(removed) });
+  })
+);
 
 export default router;

@@ -14,16 +14,19 @@ const router = Router();
 const perIp = new AttemptLimiter(30, 10 * 60_000);
 const perInstallation = new AttemptLimiter(200, 10 * 60_000);
 
-router.post('/', wrap(async (req, res) => {
-  const key = req.ip ?? 'desconhecido';
-  if (perIp.blockedFor(key)) return res.status(204).end();
-  perIp.record(key);
-  // Do navegador não aceita "origin": esse campo identifica outra instalação, e só vem pela rota com chave.
-  const input = sanitizeErrorInput({ ...req.body, origin: undefined }, 'client');
-  if (!input || input.source === 'server') return res.status(204).end();
-  await reportError(input);
-  res.status(204).end();
-}));
+router.post(
+  '/',
+  wrap(async (req, res) => {
+    const key = req.ip ?? 'desconhecido';
+    if (perIp.blockedFor(key)) return res.status(204).end();
+    perIp.record(key);
+    // Do navegador não aceita "origin": esse campo identifica outra instalação, e só vem pela rota com chave.
+    const input = sanitizeErrorInput({ ...req.body, origin: undefined }, 'client');
+    if (!input || input.source === 'server') return res.status(204).end();
+    await reportError(input);
+    res.status(204).end();
+  })
+);
 
 const sameKey = (given: string, expected: string) => {
   const a = Buffer.from(given);
@@ -32,17 +35,21 @@ const sameKey = (given: string, expected: string) => {
 };
 
 /** Servidor central: recebe os erros que as instalações repassam (ERROR_REPORT_FORWARD_URL). */
-router.post('/ingest', wrap(async (req, res) => {
-  const expected = process.env.ERROR_INGEST_KEY?.trim();
-  if (!expected || !sameKey(req.header('x-error-report-key') ?? '', expected)) return res.status(403).json({ message: 'Chave inválida.' });
-  const input = sanitizeErrorInput(req.body, 'desktop');
-  if (!input) return res.status(400).json({ message: 'Erro inválido.' });
-  const origin = input.origin || req.ip || 'instalação';
-  if (perInstallation.blockedFor(origin)) return res.status(204).end();
-  perInstallation.record(origin);
-  await reportError({ ...input, origin });
-  res.status(204).end();
-}));
+router.post(
+  '/ingest',
+  wrap(async (req, res) => {
+    const expected = process.env.ERROR_INGEST_KEY?.trim();
+    if (!expected || !sameKey(req.header('x-error-report-key') ?? '', expected))
+      return res.status(403).json({ message: 'Chave inválida.' });
+    const input = sanitizeErrorInput(req.body, 'desktop');
+    if (!input) return res.status(400).json({ message: 'Erro inválido.' });
+    const origin = input.origin || req.ip || 'instalação';
+    if (perInstallation.blockedFor(origin)) return res.status(204).end();
+    perInstallation.record(origin);
+    await reportError({ ...input, origin });
+    res.status(204).end();
+  })
+);
 
 async function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const user = await findOne<User & { id: string }>('users', req.userId!);
@@ -50,18 +57,33 @@ async function requireAdmin(req: AuthenticatedRequest, res: Response, next: Next
   next();
 }
 
-router.get('/', requireAuth, wrap(requireAdmin), wrap(async (_req, res) => {
-  res.json(await listErrorReports());
-}));
+router.get(
+  '/',
+  requireAuth,
+  wrap(requireAdmin),
+  wrap(async (_req, res) => {
+    res.json(await listErrorReports());
+  })
+);
 
-router.delete('/', requireAuth, wrap(requireAdmin), wrap(async (_req, res) => {
-  res.json({ removed: (await deleteErrorReports()) ?? 0 });
-}));
+router.delete(
+  '/',
+  requireAuth,
+  wrap(requireAdmin),
+  wrap(async (_req, res) => {
+    res.json({ removed: (await deleteErrorReports()) ?? 0 });
+  })
+);
 
-router.delete('/:id', requireAuth, wrap(requireAdmin), wrap(async (req, res) => {
-  const removed = await deleteErrorReports(String(req.params.id));
-  if (!removed) return res.status(404).json({ message: 'Registro não encontrado.' });
-  res.json({ removed });
-}));
+router.delete(
+  '/:id',
+  requireAuth,
+  wrap(requireAdmin),
+  wrap(async (req, res) => {
+    const removed = await deleteErrorReports(String(req.params.id));
+    if (!removed) return res.status(404).json({ message: 'Registro não encontrado.' });
+    res.json({ removed });
+  })
+);
 
 export default router;

@@ -11,7 +11,7 @@ import {
   notABackup,
   readLogicalBackup,
   writeLogicalBackup,
-  type BackupSummary,
+  type BackupSummary
 } from './logicalBackup';
 
 /**
@@ -56,7 +56,12 @@ const KEY_SCHEMA = 1;
 /** Quanto uma gravação espera outra antes de desistir com erro (equivale ao busy_timeout do SQLite). */
 const LOCK_TIMEOUT = '30s';
 
-const COLUMNS: Record<IndexedField, string> = { id: 'item_id', businessId: 'business_id', userId: 'user_id', accessToken: 'access_token' };
+const COLUMNS: Record<IndexedField, string> = {
+  id: 'item_id',
+  businessId: 'business_id',
+  userId: 'user_id',
+  accessToken: 'access_token'
+};
 
 /** Lotes de gravação: poucas idas ao banco sem montar uma consulta gigante. */
 const BATCH_ROWS = 500;
@@ -92,7 +97,11 @@ function sslFromEnv(env: NodeJS.ProcessEnv): PoolConfig['ssl'] {
   const caFile = env.DATABASE_SSL_CA?.trim();
   let ca: string | undefined;
   if (caFile) {
-    try { ca = readFileSync(caFile, 'utf8'); } catch (error) { throw new Error(`Não foi possível ler DATABASE_SSL_CA (${caFile}): ${(error as Error).message}`); }
+    try {
+      ca = readFileSync(caFile, 'utf8');
+    } catch (error) {
+      throw new Error(`Não foi possível ler DATABASE_SSL_CA (${caFile}): ${(error as Error).message}`);
+    }
   }
   if (!mode) return ca ? { ca } : undefined;
   if (FALSE_VALUES.includes(mode)) return false;
@@ -113,8 +122,16 @@ export function poolConfigFromEnv(env: NodeJS.ProcessEnv = process.env): PoolCon
   if (!connectionString) throw new Error('DATABASE_URL não definida.');
   const size = env.DATABASE_POOL_SIZE?.trim();
   const max = size ? Number(size) : 10;
-  if (!Number.isInteger(max) || max < 1 || max > 1000) throw new Error('DATABASE_POOL_SIZE deve ser um número inteiro de 1 a 1000.');
-  return { connectionString, max, ssl: sslFromEnv(env), connectionTimeoutMillis: 10_000, idleTimeoutMillis: 30_000, application_name: 'maispedido' };
+  if (!Number.isInteger(max) || max < 1 || max > 1000)
+    throw new Error('DATABASE_POOL_SIZE deve ser um número inteiro de 1 a 1000.');
+  return {
+    connectionString,
+    max,
+    ssl: sslFromEnv(env),
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    application_name: 'maispedido'
+  };
 }
 
 /** Servidor e banco da DATABASE_URL, sem usuário nem senha (para mensagens e logs). */
@@ -147,14 +164,18 @@ function connectionError(error: unknown): Error {
     EAI_AGAIN: 'o endereço do servidor não foi encontrado. Confira o nome do servidor na DATABASE_URL.',
     ETIMEDOUT: 'o servidor não respondeu a tempo.',
     '28P01': 'usuário ou senha incorretos.',
-    '28000': 'acesso recusado pelo servidor. Confira usuário, senha e as regras de acesso (pg_hba.conf / lista de IPs liberados).',
+    '28000':
+      'acesso recusado pelo servidor. Confira usuário, senha e as regras de acesso (pg_hba.conf / lista de IPs liberados).',
     '3D000': 'o banco de dados não existe. Crie-o antes (CREATE DATABASE).',
-    '42501': 'o usuário não tem permissão para criar as tabelas do MaisPedido.',
+    '42501': 'o usuário não tem permissão para criar as tabelas do MaisPedido.'
   };
   let reason = reasons[code ?? ''];
   if (!reason && /timeout/i.test(message)) reason = 'o servidor não respondeu a tempo.';
-  if (!reason && /certificate|self[- ]signed|ssl|tls/i.test(message)) reason = `falha no SSL (${message}). Confira DATABASE_SSL e DATABASE_SSL_CA.`;
-  return new Error(`Não foi possível usar o banco Postgres em ${describeDatabaseUrl()}: ${reason ?? message}`, { cause: error });
+  if (!reason && /certificate|self[- ]signed|ssl|tls/i.test(message))
+    reason = `falha no SSL (${message}). Confira DATABASE_SSL e DATABASE_SSL_CA.`;
+  return new Error(`Não foi possível usar o banco Postgres em ${describeDatabaseUrl()}: ${reason ?? message}`, {
+    cause: error
+  });
 }
 
 /** Abre uma transação, roda `work` e confirma; em qualquer erro, desfaz tudo. */
@@ -163,7 +184,7 @@ async function transaction<T>(pool: Pool, begin: string, work: (client: PoolClie
   try {
     await client.query(begin);
   } catch (error) {
-    client.release(isServerError(error) ? undefined : error as Error);
+    client.release(isServerError(error) ? undefined : (error as Error));
     throw error;
   }
   try {
@@ -188,11 +209,17 @@ async function migrate(pool: Pool) {
   await transaction(pool, 'BEGIN', async (client) => {
     await client.query('SELECT pg_advisory_xact_lock($1, $2)', [LOCK_DATABASE, KEY_SCHEMA]);
     await client.query(SCHEMA);
-    const { rows } = await client.query<{ value: string }>(`SELECT value FROM ${META_TABLE} WHERE key = 'versao-do-esquema'`);
+    const { rows } = await client.query<{ value: string }>(
+      `SELECT value FROM ${META_TABLE} WHERE key = 'versao-do-esquema'`
+    );
     const version = rows[0] ? Number(rows[0].value) : 0;
-    if (version > SCHEMA_VERSION) throw new Error('as tabelas foram criadas por uma versão mais nova do MaisPedido. Atualize o sistema.');
+    if (version > SCHEMA_VERSION)
+      throw new Error('as tabelas foram criadas por uma versão mais nova do MaisPedido. Atualize o sistema.');
     if (version < SCHEMA_VERSION) {
-      await client.query(`INSERT INTO ${META_TABLE} (key, value) VALUES ('versao-do-esquema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [String(SCHEMA_VERSION)]);
+      await client.query(
+        `INSERT INTO ${META_TABLE} (key, value) VALUES ('versao-do-esquema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+        [String(SCHEMA_VERSION)]
+      );
     }
   });
 }
@@ -204,7 +231,9 @@ function connection(): Promise<Pool> {
     // Erro de configuração (DATABASE_POOL_SIZE, DATABASE_SSL…) já vem com a explicação certa.
     const pool = createPool();
     // Sem este ouvinte, uma conexão ociosa derrubada pelo provedor encerraria o processo.
-    pool.on('error', (error) => console.warn('[maispedido] uma conexão com o Postgres caiu e será reaberta:', error.message));
+    pool.on('error', (error) =>
+      console.warn('[maispedido] uma conexão com o Postgres caiu e será reaberta:', error.message)
+    );
     try {
       await migrate(pool);
       return pool;
@@ -241,7 +270,7 @@ async function withClient<T>(work: (client: PoolClient) => Promise<T>): Promise<
     client.release();
     return result;
   } catch (error) {
-    client.release(isServerError(error) ? undefined : error as Error);
+    client.release(isServerError(error) ? undefined : (error as Error));
     throw error;
   }
 }
@@ -251,17 +280,24 @@ async function inCollectionTransaction<T>(name: string, work: (client: PoolClien
   // READ COMMITTED explícito: cada comando enxerga o que foi confirmado até ali, então a
   // leitura feita depois de ganhar a trava já inclui a gravação de quem a tinha antes.
   // (Em REPEATABLE READ a "foto" seria tirada antes de esperar a trava e uma gravação se perderia.)
-  return transaction(await connection(), `BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`, async (client) => {
-    await client.query('SELECT pg_advisory_xact_lock_shared($1, $2)', [LOCK_DATABASE, KEY_ALL_DATA]);
-    await client.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [LOCK_COLLECTION, name]);
-    return work(client);
-  });
+  return transaction(
+    await connection(),
+    `BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`,
+    async (client) => {
+      await client.query('SELECT pg_advisory_xact_lock_shared($1, $2)', [LOCK_DATABASE, KEY_ALL_DATA]);
+      await client.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [LOCK_COLLECTION, name]);
+      return work(client);
+    }
+  );
 }
 
 /* ---------- leitura e gravação ---------- */
 
 async function loadRows(client: PoolClient, name: string): Promise<string[]> {
-  const { rows } = await client.query<{ data: string }>(`SELECT data FROM ${RECORDS_TABLE} WHERE collection = $1 ORDER BY position`, [name]);
+  const { rows } = await client.query<{ data: string }>(
+    `SELECT data FROM ${RECORDS_TABLE} WHERE collection = $1 ORDER BY position`,
+    [name]
+  );
   return rows.map((row) => row.data);
 }
 
@@ -283,7 +319,11 @@ async function insertRows(client: PoolClient, rows: RecordRow[], upsert: boolean
   while (start < rows.length) {
     let end = start;
     let characters = 0;
-    while (end < rows.length && end - start < BATCH_ROWS && (end === start || characters + rows[end].data.length <= BATCH_CHARACTERS)) {
+    while (
+      end < rows.length &&
+      end - start < BATCH_ROWS &&
+      (end === start || characters + rows[end].data.length <= BATCH_CHARACTERS)
+    ) {
       characters += rows[end].data.length;
       end++;
     }
@@ -292,7 +332,12 @@ async function insertRows(client: PoolClient, rows: RecordRow[], upsert: boolean
     await client.query(
       `INSERT INTO ${RECORDS_TABLE} (collection, position, data, item_id, business_id, user_id, access_token)
        SELECT * FROM unnest($1::text[], $2::int[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[]) ${conflict}`,
-      [batch.map((row) => row.collection), batch.map((row) => row.position), batch.map((row) => row.data), ...[0, 1, 2, 3].map((column) => indexed.map((values) => values[column]))]
+      [
+        batch.map((row) => row.collection),
+        batch.map((row) => row.position),
+        batch.map((row) => row.data),
+        ...[0, 1, 2, 3].map((column) => indexed.map((values) => values[column]))
+      ]
     );
     start = end;
   }
@@ -305,7 +350,8 @@ async function replaceRows(client: PoolClient, name: string, previous: string[],
     if (previous[position] !== next[position]) changed.push({ collection: name, position, data: next[position] });
   }
   await insertRows(client, changed, true);
-  if (previous.length > next.length) await client.query(`DELETE FROM ${RECORDS_TABLE} WHERE collection = $1 AND position >= $2`, [name, next.length]);
+  if (previous.length > next.length)
+    await client.query(`DELETE FROM ${RECORDS_TABLE} WHERE collection = $1 AND position >= $2`, [name, next.length]);
 }
 
 export async function readCollection<T>(name: string): Promise<T[]> {
@@ -316,12 +362,25 @@ export async function readCollection<T>(name: string): Promise<T[]> {
 export async function readCollectionBy<T>(name: string, field: IndexedField, value: string): Promise<T[]> {
   // `field` vem de uma lista fixa (IndexedField), nunca do usuário: seguro de interpolar.
   const column = COLUMNS[field];
-  const { rows } = await withClient((client) => client.query<{ data: string }>(`SELECT data FROM ${RECORDS_TABLE} WHERE collection = $1 AND ${column} = $2 ORDER BY position`, [name, value]));
-  return parseRows<T>(name, rows.map((row) => row.data));
+  const { rows } = await withClient((client) =>
+    client.query<{ data: string }>(
+      `SELECT data FROM ${RECORDS_TABLE} WHERE collection = $1 AND ${column} = $2 ORDER BY position`,
+      [name, value]
+    )
+  );
+  return parseRows<T>(
+    name,
+    rows.map((row) => row.data)
+  );
 }
 
 export async function findOne<T>(name: string, id: string): Promise<T | undefined> {
-  const { rows } = await withClient((client) => client.query<{ data: string }>(`SELECT data FROM ${RECORDS_TABLE} WHERE collection = $1 AND item_id = $2 ORDER BY position LIMIT 1`, [name, id]));
+  const { rows } = await withClient((client) =>
+    client.query<{ data: string }>(
+      `SELECT data FROM ${RECORDS_TABLE} WHERE collection = $1 AND item_id = $2 ORDER BY position LIMIT 1`,
+      [name, id]
+    )
+  );
   return rows[0] ? parseRows<T>(name, [rows[0].data])[0] : undefined;
 }
 
@@ -330,7 +389,10 @@ export async function writeCollection<T>(name: string, data: T[]): Promise<void>
   await inCollectionTransaction(name, async (client) => replaceRows(client, name, await loadRows(client, name), next));
 }
 
-export async function mutateCollection<T, R>(name: string, mutate: (items: T[]) => { items: T[]; result: R } | null): Promise<R | null> {
+export async function mutateCollection<T, R>(
+  name: string,
+  mutate: (items: T[]) => { items: T[]; result: R } | null
+): Promise<R | null> {
   return inCollectionTransaction(name, async (client) => {
     const previous = await loadRows(client, name);
     const outcome = mutate(parseRows<T>(name, previous));
@@ -349,11 +411,14 @@ export type CollectionTotals = Record<string, { records: number; characters: num
 
 /** Quantidade de documentos e de caracteres por coleção (para conferir uma migração). */
 export async function collectionTotals(client?: PoolClient): Promise<CollectionTotals> {
-  const query = (target: PoolClient) => target.query<{ collection: string; records: number; characters: string }>(
-    `SELECT collection, count(*)::int AS records, coalesce(sum(length(data)), 0)::text AS characters FROM ${RECORDS_TABLE} GROUP BY collection ORDER BY collection`
-  );
+  const query = (target: PoolClient) =>
+    target.query<{ collection: string; records: number; characters: string }>(
+      `SELECT collection, count(*)::int AS records, coalesce(sum(length(data)), 0)::text AS characters FROM ${RECORDS_TABLE} GROUP BY collection ORDER BY collection`
+    );
   const { rows } = client ? await query(client) : await withClient(query);
-  return Object.fromEntries(rows.map((row) => [row.collection, { records: row.records, characters: Number(row.characters) }]));
+  return Object.fromEntries(
+    rows.map((row) => [row.collection, { records: row.records, characters: Number(row.characters) }])
+  );
 }
 
 export type ReplaceOptions = {
@@ -371,45 +436,57 @@ export type ReplaceOptions = {
  * `rows` vem agrupado por coleção; as posições são renumeradas 0, 1, 2… na ordem recebida.
  * Enquanto isso, leituras continuam vendo os dados antigos e gravações esperam.
  */
-export async function replaceAllRecords(rows: AsyncIterable<RecordRow> | Iterable<RecordRow>, options: ReplaceOptions = {}): Promise<BackupSummary> {
-  return transaction(await connection(), `BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`, async (client) => {
-    await client.query('SELECT pg_advisory_xact_lock($1, $2)', [LOCK_DATABASE, KEY_ALL_DATA]);
-    if (options.requireEmpty) {
-      const { rows: existing } = await client.query<{ has: boolean }>(`SELECT EXISTS (SELECT 1 FROM ${RECORDS_TABLE}) AS has`);
-      if (existing[0]?.has) throw new DestinationNotEmptyError('O banco Postgres de destino já tem dados.');
-    }
-    await client.query(`DELETE FROM ${RECORDS_TABLE}`);
+export async function replaceAllRecords(
+  rows: AsyncIterable<RecordRow> | Iterable<RecordRow>,
+  options: ReplaceOptions = {}
+): Promise<BackupSummary> {
+  return transaction(
+    await connection(),
+    `BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`,
+    async (client) => {
+      await client.query('SELECT pg_advisory_xact_lock($1, $2)', [LOCK_DATABASE, KEY_ALL_DATA]);
+      if (options.requireEmpty) {
+        const { rows: existing } = await client.query<{ has: boolean }>(
+          `SELECT EXISTS (SELECT 1 FROM ${RECORDS_TABLE}) AS has`
+        );
+        if (existing[0]?.has) throw new DestinationNotEmptyError('O banco Postgres de destino já tem dados.');
+      }
+      await client.query(`DELETE FROM ${RECORDS_TABLE}`);
 
-    const seen = new Set<string>();
-    let current: string | undefined;
-    let position = 0;
-    let records = 0;
-    let batch: RecordRow[] = [];
-    let characters = 0;
-    for await (const row of rows) {
-      if (row.collection !== current) {
-        if (seen.has(row.collection)) throw new Error(`A coleção "${row.collection}" veio em partes separadas.`);
-        seen.add(row.collection);
-        current = row.collection;
-        position = 0;
+      const seen = new Set<string>();
+      let current: string | undefined;
+      let position = 0;
+      let records = 0;
+      let batch: RecordRow[] = [];
+      let characters = 0;
+      for await (const row of rows) {
+        if (row.collection !== current) {
+          if (seen.has(row.collection)) throw new Error(`A coleção "${row.collection}" veio em partes separadas.`);
+          seen.add(row.collection);
+          current = row.collection;
+          position = 0;
+        }
+        batch.push({ collection: row.collection, position: position++, data: row.data });
+        characters += row.data.length;
+        records++;
+        if (batch.length >= BATCH_ROWS || characters >= BATCH_CHARACTERS) {
+          await insertRows(client, batch, false);
+          batch = [];
+          characters = 0;
+        }
       }
-      batch.push({ collection: row.collection, position: position++, data: row.data });
-      characters += row.data.length;
-      records++;
-      if (batch.length >= BATCH_ROWS || characters >= BATCH_CHARACTERS) {
-        await insertRows(client, batch, false);
-        batch = [];
-        characters = 0;
+      await insertRows(client, batch, false);
+      const summary = { records, collections: seen.size };
+      if (options.meta) {
+        await client.query(
+          `INSERT INTO ${META_TABLE} (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+          [options.meta.key, options.meta.value]
+        );
       }
+      await options.verify?.(client, summary);
+      return summary;
     }
-    await insertRows(client, batch, false);
-    const summary = { records, collections: seen.size };
-    if (options.meta) {
-      await client.query(`INSERT INTO ${META_TABLE} (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [options.meta.key, options.meta.value]);
-    }
-    await options.verify?.(client, summary);
-    return summary;
-  });
+  );
 }
 
 /** Documentos em ordem de coleção e posição, lidos aos poucos (o banco pode ser grande). */
@@ -417,8 +494,13 @@ async function* allRows(client: PoolClient): AsyncGenerator<RecordRow> {
   let after: RecordRow | undefined;
   for (;;) {
     const { rows } = after
-      ? await client.query<RecordRow>(`SELECT collection, position, data FROM ${RECORDS_TABLE} WHERE (collection, position) > ($1, $2) ORDER BY collection, position LIMIT ${EXPORT_PAGE}`, [after.collection, after.position])
-      : await client.query<RecordRow>(`SELECT collection, position, data FROM ${RECORDS_TABLE} ORDER BY collection, position LIMIT ${EXPORT_PAGE}`);
+      ? await client.query<RecordRow>(
+          `SELECT collection, position, data FROM ${RECORDS_TABLE} WHERE (collection, position) > ($1, $2) ORDER BY collection, position LIMIT ${EXPORT_PAGE}`,
+          [after.collection, after.position]
+        )
+      : await client.query<RecordRow>(
+          `SELECT collection, position, data FROM ${RECORDS_TABLE} ORDER BY collection, position LIMIT ${EXPORT_PAGE}`
+        );
     yield* rows;
     if (rows.length < EXPORT_PAGE) return;
     after = rows[rows.length - 1];
@@ -430,13 +512,18 @@ async function* allRows(client: PoolClient): AsyncGenerator<RecordRow> {
  * REPEATABLE READ: todas as páginas vêm do mesmo instante, sem travar quem grava.
  */
 export async function exportDatabase(target: string): Promise<BackupSummary> {
-  return transaction(await connection(), 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY', (client) => writeLogicalBackup(target, allRows(client), 'postgres'));
+  return transaction(await connection(), 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY', (client) =>
+    writeLogicalBackup(target, allRows(client), 'postgres')
+  );
 }
 
 /** Confere se o arquivo é uma exportação do MaisPedido íntegra antes de qualquer restauração. */
 export async function inspectBackupFile(file: string): Promise<BackupSummary> {
   if (!isLogicalBackupFile(file)) {
-    if (isSqliteFile(file)) throw new InvalidBackupError('Esta cópia está no formato do SQLite (.db). Com o banco Postgres, os dados de um arquivo .db são importados pelo comando "npm run db:migrar-postgres".');
+    if (isSqliteFile(file))
+      throw new InvalidBackupError(
+        'Esta cópia está no formato do SQLite (.db). Com o banco Postgres, os dados de um arquivo .db são importados pelo comando "npm run db:migrar-postgres".'
+      );
     throw notABackup();
   }
   return inspectLogicalBackup(file);

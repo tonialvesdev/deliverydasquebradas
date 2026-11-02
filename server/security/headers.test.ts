@@ -7,7 +7,8 @@ const sha = (text: string) => `'sha256-${createHash('sha256').update(text, 'utf8
 
 describe('cabeçalhos de segurança', () => {
   it('libera por hash só os scripts embutidos, não os externos', () => {
-    const html = '<head><script>\n  tema();\n</script><script type="module" src="/assets/a.js"></script></head><body><script>x()</script></body>';
+    const html =
+      '<head><script>\n  tema();\n</script><script type="module" src="/assets/a.js"></script></head><body><script>x()</script></body>';
     expect(inlineScriptHashes(html)).toEqual([sha('\n  tema();\n'), sha('x()')]);
   });
 

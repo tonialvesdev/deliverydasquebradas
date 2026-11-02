@@ -11,13 +11,23 @@ export async function sendEmail(message: { to: string; subject: string; text: st
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM!.trim(), to: [message.to], subject: message.subject, text: message.text, html: message.html }),
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM!.trim(),
+      to: [message.to],
+      subject: message.subject,
+      text: message.text,
+      html: message.html
+    }),
     signal: AbortSignal.timeout(10_000)
   });
   if (!response.ok) throw new Error(`O serviço de e-mail respondeu ${response.status}.`);
 }
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character]!);
+const escapeHtml = (value: string) =>
+  value.replace(
+    /[&<>"']/g,
+    (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character]!
+  );
 
 export function passwordResetEmail(name: string, link: string) {
   const first = name.trim().split(/\s+/)[0] || 'olá';

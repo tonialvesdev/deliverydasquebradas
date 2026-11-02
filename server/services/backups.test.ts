@@ -37,15 +37,26 @@ describe('cópias de segurança pelo painel', () => {
     const copia = await createManualBackup(new Date('2026-10-23T14:30:05Z'));
     expect(copia).toMatchObject({ name: 'manual-2026-10-23-143005.db', kind: 'manual' });
 
-    await writeCollection<Item>('clientes', [{ id: 'c1', name: 'Ana' }, { id: 'c2', name: 'Bruno' }]);
+    await writeCollection<Item>('clientes', [
+      { id: 'c1', name: 'Ana' },
+      { id: 'c2', name: 'Bruno' }
+    ]);
     const resultado = await restoreFromBackup(copia.name, new Date('2026-10-23T15:00:00Z'));
 
-    expect(resultado).toMatchObject({ records: 1, collections: 1, safetyBackup: 'antes-de-restaurar-2026-10-23-150000.db' });
+    expect(resultado).toMatchObject({
+      records: 1,
+      collections: 1,
+      safetyBackup: 'antes-de-restaurar-2026-10-23-150000.db'
+    });
     expect(await readCollection<Item>('clientes')).toEqual([{ id: 'c1', name: 'Ana' }]);
     // A restauração pode ser desfeita com a cópia guardada antes dela.
     await restoreFromBackup(resultado.safetyBackup, new Date('2026-10-23T15:01:00Z'));
     expect((await readCollection<Item>('clientes')).map((item) => item.id)).toEqual(['c1', 'c2']);
-    expect(listBackups().map((item) => item.kind).sort()).toEqual(['before-restore', 'before-restore', 'manual']);
+    expect(
+      listBackups()
+        .map((item) => item.kind)
+        .sort()
+    ).toEqual(['before-restore', 'before-restore', 'manual']);
   });
 
   it('recusa arquivo que não é cópia do MaisPedido sem mexer nos dados', async () => {
@@ -77,7 +88,8 @@ describe('cópias de segurança pelo painel', () => {
   });
 
   it('envia as cópias para a pasta extra e mantém só as mais recentes lá', async () => {
-    const { createManualBackup, readBackupSettings, runDailyBackup, setExtraDirectory, writeCollection } = await carregar();
+    const { createManualBackup, readBackupSettings, runDailyBackup, setExtraDirectory, writeCollection } =
+      await carregar();
     await writeCollection<Item>('clientes', [{ id: 'c1', name: 'Ana' }]);
     const nuvem = join(pasta, 'OneDrive');
     mkdirSync(nuvem);

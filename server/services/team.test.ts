@@ -6,12 +6,30 @@ import type { Business, Subscription, User } from '../../src/types';
 import { can, ROLE_PERMISSIONS } from '../../src/config/equipe';
 
 let directory = '';
-const dono: User = { id: 'dono', name: 'Dono', email: 'dono@x.com', businessId: 'loja', createdAt: '2026-01-01T00:00:00.000Z', password: 'x' };
-const atendente: User = { id: 'func', name: 'Ana', email: 'ana@x.com', businessId: 'loja', createdAt: new Date().toISOString(), teamRole: 'attendant' };
+const dono: User = {
+  id: 'dono',
+  name: 'Dono',
+  email: 'dono@x.com',
+  businessId: 'loja',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  password: 'x'
+};
+const atendente: User = {
+  id: 'func',
+  name: 'Ana',
+  email: 'ana@x.com',
+  businessId: 'loja',
+  createdAt: new Date().toISOString(),
+  teamRole: 'attendant'
+};
 const cozinha: User = { ...atendente, id: 'coz', email: 'coz@x.com', teamRole: 'kitchen' };
 const loja = { id: 'loja', userId: 'dono' } as Business;
 
-beforeEach(() => { directory = mkdtempSync(path.join(tmpdir(), 'maispedido-equipe-')); process.env.MAISPEDIDO_DATA_DIR = directory; process.env.COBRAR_PLANOS = '1'; });
+beforeEach(() => {
+  directory = mkdtempSync(path.join(tmpdir(), 'maispedido-equipe-'));
+  process.env.MAISPEDIDO_DATA_DIR = directory;
+  process.env.COBRAR_PLANOS = '1';
+});
 afterEach(async () => {
   (await import('../database/repository')).closeDatabases();
   delete process.env.MAISPEDIDO_DATA_DIR;
@@ -42,12 +60,31 @@ describe('papéis da equipe', () => {
     await repository.writeCollection<User>('users', [dono, atendente, cozinha]);
     await repository.writeCollection<Business>('businesses', [loja]);
     const agora = new Date().toISOString();
-    await repository.writeCollection<Subscription>('subscriptions', [{ id: 's', userId: 'dono', planId: 'essential', status: 'active', currentPeriodEndsAt: '2099-01-01T00:00:00.000Z', createdAt: agora, updatedAt: agora }]);
+    await repository.writeCollection<Subscription>('subscriptions', [
+      {
+        id: 's',
+        userId: 'dono',
+        planId: 'essential',
+        status: 'active',
+        currentPeriodEndsAt: '2099-01-01T00:00:00.000Z',
+        createdAt: agora,
+        updatedAt: agora
+      }
+    ]);
     const resumo = await getAccessSummary(atendente);
-    expect(resumo).toMatchObject({ plan: 'essential', planStatus: 'active', teamRole: 'attendant', permissions: ROLE_PERMISSIONS.attendant });
+    expect(resumo).toMatchObject({
+      plan: 'essential',
+      planStatus: 'active',
+      teamRole: 'attendant',
+      permissions: ROLE_PERMISSIONS.attendant
+    });
     // Sem a assinatura do dono, o funcionário (conta nova) também fica sem plano: não herda teste grátis.
     await repository.writeCollection<Subscription>('subscriptions', []);
-    expect(await getAccessSummary(cozinha)).toMatchObject({ plan: null, teamRole: 'kitchen', permissions: ['kitchen'] });
+    expect(await getAccessSummary(cozinha)).toMatchObject({
+      plan: null,
+      teamRole: 'kitchen',
+      permissions: ['kitchen']
+    });
     expect(await getAccessSummary(dono)).toMatchObject({ teamRole: 'owner' });
   });
 });

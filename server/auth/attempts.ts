@@ -7,11 +7,15 @@
 export class AttemptLimiter {
   private readonly attempts = new Map<string, number[]>();
 
-  constructor(private readonly max: number, private readonly windowMs: number) {}
+  constructor(
+    private readonly max: number,
+    private readonly windowMs: number
+  ) {}
 
   private recent(key: string, now: number) {
     const list = (this.attempts.get(key) ?? []).filter((time) => now - time < this.windowMs);
-    if (list.length) this.attempts.set(key, list); else this.attempts.delete(key);
+    if (list.length) this.attempts.set(key, list);
+    else this.attempts.delete(key);
     return list;
   }
 

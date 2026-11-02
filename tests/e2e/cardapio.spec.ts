@@ -1,4 +1,13 @@
-import { abrirPdv, cartaoDoPedido, entrarPelaApi, iniciarSessao, irParaEtapa, lojaDemo, type Loja, type Sessao } from './ajudas';
+import {
+  abrirPdv,
+  cartaoDoPedido,
+  entrarPelaApi,
+  iniciarSessao,
+  irParaEtapa,
+  lojaDemo,
+  type Loja,
+  type Sessao
+} from './ajudas';
 import { expect, test } from './fixtures';
 
 let sessao: Sessao;
@@ -18,8 +27,11 @@ test.describe('cardápio digital público', () => {
     await expect(page.getByRole('heading', { level: 2, name: loja.produto.name })).toBeVisible();
 
     // Adiciona o produto e abre o carrinho.
-    await page.getByRole('article').filter({ has: page.getByRole('heading', { level: 2, name: loja.produto.name }) })
-      .getByRole('button', { name: 'Adicionar', exact: true }).click();
+    await page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { level: 2, name: loja.produto.name }) })
+      .getByRole('button', { name: 'Adicionar', exact: true })
+      .click();
     const barra = page.getByRole('button', { name: /Ver carrinho/ });
     await expect(barra).toBeVisible();
     await barra.click();

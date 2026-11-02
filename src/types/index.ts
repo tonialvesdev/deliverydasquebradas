@@ -6,8 +6,21 @@ export type SubscriptionPlanId = 'essential' | 'crm' | 'crm_ai' | 'traffic_manag
 export type SubscriptionStatus = 'pending' | 'active' | 'past_due' | 'cancelled' | 'expired';
 export type AgentId = 'delivery_diagnostic' | 'leo' | 'bia' | 'nina' | 'max' | 'lia' | 'dante' | 'bruno';
 
-export interface User { id: string; name: string; email: string; password?: string; businessId: string; createdAt: string; role?: UserRole; avatarUrl?: string; /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string; /** Funcionário do estabelecimento (o dono não tem este campo). */ teamRole?: 'manager' | 'attendant' | 'kitchen'; }
-export interface SessionUser extends User { token: string; }
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  password?: string;
+  businessId: string;
+  createdAt: string;
+  role?: UserRole;
+  avatarUrl?: string;
+  /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string;
+  /** Funcionário do estabelecimento (o dono não tem este campo). */ teamRole?: 'manager' | 'attendant' | 'kitchen';
+}
+export interface SessionUser extends User {
+  token: string;
+}
 export interface Subscription {
   id: string;
   userId: string;
@@ -62,9 +75,51 @@ export interface AccessSummary {
   teamRole: import('../config/equipe').TeamRole;
   permissions: import('../config/equipe').Permission[];
 }
-export interface Business { id: string; userId: string; name: string; segment: string; city: string; state: string; description: string; averageTicket: number; monthlyRevenue: number; monthlyOrders: number; monthlyAdsInvestment: number; mainSalesChannel: string; secondarySalesChannels: string[]; instagram: string; whatsapp: string; website: string; goal: string; createdAt: string; updatedAt: string; }
-export interface Product { id: string; businessId: string; name: string; category: string; price: number; cost: number; active: boolean; salesVolume: number; createdAt: string; }
-export interface Customer { id: string; businessId: string; name: string; phone: string; totalOrders: number; totalSpent: number; averageTicket: number; lastOrderAt: string; createdAt: string; /** Etiquetas e anotações do CRM. */ tags?: string[]; notes?: string; }
+export interface Business {
+  id: string;
+  userId: string;
+  name: string;
+  segment: string;
+  city: string;
+  state: string;
+  description: string;
+  averageTicket: number;
+  monthlyRevenue: number;
+  monthlyOrders: number;
+  monthlyAdsInvestment: number;
+  mainSalesChannel: string;
+  secondarySalesChannels: string[];
+  instagram: string;
+  whatsapp: string;
+  website: string;
+  goal: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface Product {
+  id: string;
+  businessId: string;
+  name: string;
+  category: string;
+  price: number;
+  cost: number;
+  active: boolean;
+  salesVolume: number;
+  createdAt: string;
+}
+export interface Customer {
+  id: string;
+  businessId: string;
+  name: string;
+  phone: string;
+  totalOrders: number;
+  totalSpent: number;
+  averageTicket: number;
+  lastOrderAt: string;
+  createdAt: string;
+  /** Etiquetas e anotações do CRM. */ tags?: string[];
+  notes?: string;
+}
 
 /** Cliente como o CRM mostra: números, etapa no relacionamento e anotações. */
 export interface CrmCustomer {
@@ -136,8 +191,22 @@ export interface StoredLead {
   updatedAt: string;
 }
 
-export interface WhatsappLeadSuggestion { phone: string; name: string; lastMessageAt: string; preview: string; }
-export interface Order { id: string; businessId: string; customerId: string; total: number; items: string[]; channel: string; status: string; createdAt: string; }
+export interface WhatsappLeadSuggestion {
+  phone: string;
+  name: string;
+  lastMessageAt: string;
+  preview: string;
+}
+export interface Order {
+  id: string;
+  businessId: string;
+  customerId: string;
+  total: number;
+  items: string[];
+  channel: string;
+  status: string;
+  createdAt: string;
+}
 
 export interface MenuProduct {
   id: string;
@@ -155,7 +224,12 @@ export interface MenuProduct {
   promotion?: { name: string; originalPrice: number; until: string };
 }
 
-export interface ProductOption { id: string; name: string; price: number; available?: boolean; }
+export interface ProductOption {
+  id: string;
+  name: string;
+  price: number;
+  available?: boolean;
+}
 export interface ProductOptionGroup {
   id: string;
   name: string;
@@ -167,7 +241,13 @@ export interface ProductOptionGroup {
   options: ProductOption[];
 }
 /** Complemento escolhido num item do pedido (com nome e preço da época do pedido). */
-export interface OrderItemOption { groupId: string; group: string; optionId: string; name: string; price: number; }
+export interface OrderItemOption {
+  groupId: string;
+  group: string;
+  optionId: string;
+  name: string;
+  price: number;
+}
 
 export interface StoreAddress {
   cep: string;
@@ -224,10 +304,19 @@ export interface StorefrontSettings {
   updatedAt: string;
 }
 
-export interface StorePix { enabled: boolean; key: string; keyType: import('../utils/pix').PixKeyType; receiverName: string; city: string; }
+export interface StorePix {
+  enabled: boolean;
+  key: string;
+  keyType: import('../utils/pix').PixKeyType;
+  receiverName: string;
+  city: string;
+}
 
 /** Turno de funcionamento ("18:00" às "02:00" passa da meia-noite). */
-export interface OpeningShift { start: string; end: string; }
+export interface OpeningShift {
+  start: string;
+  end: string;
+}
 export interface OpeningHours {
   enabled: boolean;
   /** Turnos de cada dia, de domingo (0) a sábado (6). Dia sem turno = fechado. */
@@ -261,8 +350,26 @@ export interface StorefrontDelivery {
 }
 
 export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'delivery' | 'finished' | 'cancelled';
-export interface StorefrontOrderItem { productId: string; name: string; quantity: number; unitPrice: number; total: number; options?: OrderItemOption[]; note?: string; }
-export interface StorefrontCustomerAddress { cep: string; street: string; number: string; complement: string; neighborhood: string; city: string; state: string; latitude?: number; longitude?: number; }
+export interface StorefrontOrderItem {
+  productId: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+  options?: OrderItemOption[];
+  note?: string;
+}
+export interface StorefrontCustomerAddress {
+  cep: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  latitude?: number;
+  longitude?: number;
+}
 /** De onde o pedido entrou. Pedidos antigos, sem o campo, vieram do cardápio digital. */
 export type OrderSource = 'site' | 'pdv' | 'whatsapp' | 'ifood';
 export type OrderFulfillment = 'delivery' | 'pickup' | 'table';
@@ -374,7 +481,14 @@ export interface IfoodOrderInfo {
   /** Cancelado pelo iFood ou pelo cliente no app do iFood. */
   cancelledByIfood?: boolean;
   /** Cliente pediu cancelamento ou reembolso pelo app (plataforma de negociação do iFood). */
-  dispute?: { id: string; action?: string; message?: string; expiresAt?: string; timeoutAction?: string; createdAt: string };
+  dispute?: {
+    id: string;
+    action?: string;
+    message?: string;
+    expiresAt?: string;
+    timeoutAction?: string;
+    createdAt: string;
+  };
   /** Aviso para a equipe (ex.: "O iFood cancelou o pedido") e falha da última sincronização. */
   notice?: string;
   syncError?: string;
@@ -403,11 +517,23 @@ export interface IfoodIntegrationStatus {
   autoAccept: boolean;
 }
 
-export interface OrderReview { rating: number; comment?: string; createdAt: string; }
+export interface OrderReview {
+  rating: number;
+  comment?: string;
+  createdAt: string;
+}
 
 /** Gateways que a loja pode conectar para receber dos clientes (cada loja usa a própria conta). */
 export type OnlinePaymentProvider = 'mercadopago' | 'asaas';
-export type OnlinePaymentStatus = 'creating' | 'pending' | 'paid' | 'expired' | 'cancelled' | 'failed' | 'refund_pending' | 'refunded';
+export type OnlinePaymentStatus =
+  | 'creating'
+  | 'pending'
+  | 'paid'
+  | 'expired'
+  | 'cancelled'
+  | 'failed'
+  | 'refund_pending'
+  | 'refunded';
 /** Resumo do pagamento online gravado no pedido (o detalhe fica em server/services/payments). */
 export interface OrderOnlinePayment {
   provider: OnlinePaymentProvider;
@@ -480,7 +606,11 @@ export interface PublicStorefront {
 /** Cupom como o cliente vê no checkout (sem limites nem contagem de uso). */
 export type PublicCoupon = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder'> & { description: string };
 
-export interface Recommendation { title: string; description: string; category: ScoreCategory; }
+export interface Recommendation {
+  title: string;
+  description: string;
+  category: ScoreCategory;
+}
 
 /** Aviso sobre dado informado que não bate com o resto — ver coherence.ts. */
 export interface CoherenceIssue {
@@ -490,8 +620,19 @@ export interface CoherenceIssue {
   suggestion?: string;
 }
 
-export interface WeekdayShare { weekday: number; label: string; short: string; orders: number; share: number; index: number; }
-export interface ChannelShare { channel: string; orders: number; share: number; }
+export interface WeekdayShare {
+  weekday: number;
+  label: string;
+  short: string;
+  orders: number;
+  share: number;
+  index: number;
+}
+export interface ChannelShare {
+  channel: string;
+  orders: number;
+  share: number;
+}
 
 /** Padrões extraídos dos pedidos reais — ver orders.ts. */
 export interface OrdersInsights {
@@ -533,11 +674,33 @@ export interface Diagnostic {
   createdAt: string;
 }
 
-export interface DashboardData { user: User; business: Business; diagnostic: Diagnostic; access: AccessSummary; }
-export interface OrderImportIssue { line: number; message: string; }
-export interface OrderImportResult { imported: number; skipped: number; issues: OrderImportIssue[]; diagnostic: Diagnostic; }
-export interface SalesPeriodMetrics { from: string; to: string; revenue: number; orders: number; averageTicket: number; }
-export interface SalesPeriodSummary { current: SalesPeriodMetrics; previous: SalesPeriodMetrics; }
+export interface DashboardData {
+  user: User;
+  business: Business;
+  diagnostic: Diagnostic;
+  access: AccessSummary;
+}
+export interface OrderImportIssue {
+  line: number;
+  message: string;
+}
+export interface OrderImportResult {
+  imported: number;
+  skipped: number;
+  issues: OrderImportIssue[];
+  diagnostic: Diagnostic;
+}
+export interface SalesPeriodMetrics {
+  from: string;
+  to: string;
+  revenue: number;
+  orders: number;
+  averageTicket: number;
+}
+export interface SalesPeriodSummary {
+  current: SalesPeriodMetrics;
+  previous: SalesPeriodMetrics;
+}
 
 export interface WhatsAppStatus {
   configured: boolean;

@@ -1,37 +1,224 @@
 /* Animações (@keyframes) usadas em todo o sistema. */
-@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes route-spin{to{transform:rotate(360deg)}}
-@keyframes skeleton-sweep{from{background-position:200% 0}to{background-position:-200% 0}}
-@keyframes pulse{50%{transform:scale(1.08);opacity:.72}}
-@keyframes storefront-preview-fade{from{opacity:0}}
-@keyframes storefront-preview-rise{from{opacity:.4;transform:translateY(14px) scale(.98)}}
-@keyframes notice-in{from{opacity:0;transform:translateY(-6px) scale(.99)}}
-@keyframes hero-copy-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes station-in{from{opacity:0;transform:translate(24px,18px) rotate(4deg) scale(.96)}to{opacity:1;transform:rotate(1.2deg)}}
-@keyframes live-pulse{50%{box-shadow:0 0 0 8px rgba(197,236,85,0)}}
-@keyframes order-alert-in{from{opacity:0;transform:translateY(-7px) scale(.98)}}
-@keyframes order-panel-in{from{opacity:0;transform:translateY(-5px) scale(.985)}}
-@keyframes preview-arrive{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:none}}
-@keyframes panel-swap{from{opacity:.2;transform:translateY(4px)}}
-@keyframes chart-rise{from{transform:scaleY(.1)}}
-@keyframes demo-scene-in{from{opacity:.2;transform:translateX(10px)}to{opacity:1;transform:none}}
-@keyframes message-arrive{from{opacity:0;transform:translateY(10px) scale(.98)}}
-@keyframes demo-bar{from{width:0!important}}
-@keyframes demo-progress{to{width:100%}}
-@keyframes demo-lead-travel{0%,25%{left:10px}34%,59%{left:calc(33.333333% + 13.333333px)}68%,92%{left:calc(66.666667% + 16.666667px)}100%{left:10px}}
-@keyframes report-line-in{to{stroke-dashoffset:0}}
-@keyframes report-source-in{from{width:0!important}}
-@keyframes agent-card-in{from{opacity:0;transform:translateY(8px)}}
-@keyframes account-in{from{opacity:0;transform:translateY(7px) scale(.98)}}
-@keyframes account-page-in{from{opacity:.2;transform:translateX(8px)}}
-@keyframes demo-chat-follow{0%,44%{transform:translateY(0)}62%,100%{transform:translateY(-82px)}}
-@keyframes demo-chat-compact-follow{
-  0%,44%{transform:scale(.78)}
-  62%,100%{transform:translateY(-45px) scale(.78)}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-@keyframes demo-chat-first-exit{
-  0%,44%{opacity:1}
-  58%,100%{opacity:0}
+@keyframes route-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
-@keyframes theme-icon-in{from{opacity:0;transform:rotate(-70deg) scale(.6)}to{opacity:1;transform:none}}
-@keyframes theme-toggle-ring{0%{box-shadow:0 0 0 0 rgba(50,115,255,.55)}100%{box-shadow:0 0 0 14px rgba(50,115,255,0)}}
+@keyframes skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.72;
+  }
+}
+@keyframes storefront-preview-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes storefront-preview-rise {
+  from {
+    opacity: 0.4;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+}
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes station-in {
+  from {
+    opacity: 0;
+    transform: translate(24px, 18px) rotate(4deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(1.2deg);
+  }
+}
+@keyframes live-pulse {
+  50% {
+    box-shadow: 0 0 0 8px rgba(197, 236, 85, 0);
+  }
+}
+@keyframes order-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.98);
+  }
+}
+@keyframes order-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.985);
+  }
+}
+@keyframes preview-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes panel-swap {
+  from {
+    opacity: 0.2;
+    transform: translateY(4px);
+  }
+}
+@keyframes chart-rise {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes demo-scene-in {
+  from {
+    opacity: 0.2;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes message-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes demo-bar {
+  from {
+    width: 0 !important;
+  }
+}
+@keyframes demo-progress {
+  to {
+    width: 100%;
+  }
+}
+@keyframes demo-lead-travel {
+  0%,
+  25% {
+    left: 10px;
+  }
+  34%,
+  59% {
+    left: calc(33.333333% + 13.333333px);
+  }
+  68%,
+  92% {
+    left: calc(66.666667% + 16.666667px);
+  }
+  100% {
+    left: 10px;
+  }
+}
+@keyframes report-line-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes report-source-in {
+  from {
+    width: 0 !important;
+  }
+}
+@keyframes agent-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes account-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.98);
+  }
+}
+@keyframes account-page-in {
+  from {
+    opacity: 0.2;
+    transform: translateX(8px);
+  }
+}
+@keyframes demo-chat-follow {
+  0%,
+  44% {
+    transform: translateY(0);
+  }
+  62%,
+  100% {
+    transform: translateY(-82px);
+  }
+}
+@keyframes demo-chat-compact-follow {
+  0%,
+  44% {
+    transform: scale(0.78);
+  }
+  62%,
+  100% {
+    transform: translateY(-45px) scale(0.78);
+  }
+}
+@keyframes demo-chat-first-exit {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes theme-toggle-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(50, 115, 255, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(50, 115, 255, 0);
+  }
+}

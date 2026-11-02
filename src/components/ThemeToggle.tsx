@@ -15,14 +15,20 @@ export function ThemeToggle({ floating = false }: { floating?: boolean }) {
       onClick={(event) => {
         // Teclado (Enter/Espaço) não tem coordenada: o círculo sai do centro do botão.
         const box = event.currentTarget.getBoundingClientRect();
-        toggle(event.detail ? { x: event.clientX, y: event.clientY } : { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+        toggle(
+          event.detail
+            ? { x: event.clientX, y: event.clientY }
+            : { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+        );
       }}
       aria-label={`Ativar ${label.toLowerCase()}`}
       title={label}
     >
       <span className={`theme-toggle-icon ${isDark ? 'is-moon' : 'is-sun'}`} aria-hidden="true">
         {isDark ? (
-          <svg key="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>
+          <svg key="moon" viewBox="0 0 24 24">
+            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+          </svg>
         ) : (
           <svg key="sun" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4.2" />

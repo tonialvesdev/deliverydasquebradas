@@ -24,7 +24,10 @@ export function PhoneDemo() {
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
-    if (typeof IntersectionObserver !== 'function') { setLive(true); return; }
+    if (typeof IntersectionObserver !== 'function') {
+      setLive(true);
+      return;
+    }
     const observer = new IntersectionObserver(([entry]) => setLive(entry.isIntersecting), { threshold: 0.25 });
     observer.observe(element);
     return () => observer.disconnect();
@@ -46,42 +49,82 @@ export function PhoneDemo() {
             <span className="phone-notch" />
 
             <div className={view(0)}>
-              <header><strong>Burger da Casa</strong><em>Aberto · 30–40 min</em></header>
-              <nav>{['Lanches', 'Combos', 'Bebidas'].map((label, index) => <span key={label} className={index === 0 ? 'is-on' : ''}>{label}</span>)}</nav>
+              <header>
+                <strong>Burger da Casa</strong>
+                <em>Aberto · 30–40 min</em>
+              </header>
+              <nav>
+                {['Lanches', 'Combos', 'Bebidas'].map((label, index) => (
+                  <span key={label} className={index === 0 ? 'is-on' : ''}>
+                    {label}
+                  </span>
+                ))}
+              </nav>
               <ul>
                 {MENU.map((item) => (
                   <li key={item.name}>
-                    <span className="phone-art"><ProductArt category={item.category} name={item.name} /></span>
-                    <span><b>{item.name}</b><small>{item.text}</small><strong>{item.price}</strong></span>
+                    <span className="phone-art">
+                      <ProductArt category={item.category} name={item.name} />
+                    </span>
+                    <span>
+                      <b>{item.name}</b>
+                      <small>{item.text}</small>
+                      <strong>{item.price}</strong>
+                    </span>
                     <i>+</i>
                   </li>
                 ))}
               </ul>
-              <footer><span>Ver carrinho · 3 itens</span><b>R$ 73,00</b></footer>
+              <footer>
+                <span>Ver carrinho · 3 itens</span>
+                <b>R$ 73,00</b>
+              </footer>
             </div>
 
             <div className={view(1)}>
-              <header><strong>Seu pedido</strong><em>Entrega · 35 min</em></header>
+              <header>
+                <strong>Seu pedido</strong>
+                <em>Entrega · 35 min</em>
+              </header>
               <ul>
                 {[MENU[0], MENU[2]].map((item, index) => (
                   <li key={item.name}>
-                    <span className="phone-art"><ProductArt category={item.category} name={item.name} /></span>
-                    <span><b>{item.name}</b><small>{item.price}</small></span>
+                    <span className="phone-art">
+                      <ProductArt category={item.category} name={item.name} />
+                    </span>
+                    <span>
+                      <b>{item.name}</b>
+                      <small>{item.price}</small>
+                    </span>
                     <em className="phone-qty">− {index === 0 ? 2 : 1} +</em>
                   </li>
                 ))}
               </ul>
               <dl>
-                <div><dt>Subtotal</dt><dd>R$ 73,00</dd></div>
-                <div><dt>Entrega</dt><dd>R$ 6,00</dd></div>
-                <div className="is-total"><dt>Total</dt><dd>R$ 79,00</dd></div>
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd>R$ 73,00</dd>
+                </div>
+                <div>
+                  <dt>Entrega</dt>
+                  <dd>R$ 6,00</dd>
+                </div>
+                <div className="is-total">
+                  <dt>Total</dt>
+                  <dd>R$ 79,00</dd>
+                </div>
               </dl>
               <p className="phone-pay">Pix · pague na entrega</p>
-              <footer className="is-button"><span>Finalizar pedido</span></footer>
+              <footer className="is-button">
+                <span>Finalizar pedido</span>
+              </footer>
             </div>
 
             <div className={`${view(2)} is-done`}>
-              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" /><path d="m20 33 8 8 16-17" /></svg>
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="28" />
+                <path d="m20 33 8 8 16-17" />
+              </svg>
               <strong>Pedido confirmado!</strong>
               <small>#1847 · Pix aprovado</small>
               <ol>
@@ -98,7 +141,15 @@ export function PhoneDemo() {
       <div className="phone-shadow" aria-hidden="true" />
       <div className="phone-dots" role="group" aria-label="Telas do cardápio digital">
         {SCREENS.map((label, index) => (
-          <button key={label} type="button" className={step === index ? 'is-on' : ''} aria-pressed={step === index} onClick={() => setStep(index)}>{label}</button>
+          <button
+            key={label}
+            type="button"
+            className={step === index ? 'is-on' : ''}
+            aria-pressed={step === index}
+            onClick={() => setStep(index)}
+          >
+            {label}
+          </button>
         ))}
       </div>
     </div>

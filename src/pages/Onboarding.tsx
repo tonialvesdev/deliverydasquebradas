@@ -6,7 +6,14 @@ import { useAppSession } from '../context/session';
 
 const segments = ['Hamburgueria', 'Pizzaria', 'Açaíteria', 'Hot Dog', 'Pastelaria', 'Lanchonete', 'Doceria', 'Outro'];
 const channels = ['iFood', 'WhatsApp', 'Site', 'Instagram', 'Outro'];
-const goals = ['Vender mais', 'Aumentar ticket', 'Conseguir mais clientes', 'Aumentar recompra', 'Melhorar anúncios', 'Aumentar faturamento'];
+const goals = [
+  'Vender mais',
+  'Aumentar ticket',
+  'Conseguir mais clientes',
+  'Aumentar recompra',
+  'Melhorar anúncios',
+  'Aumentar faturamento'
+];
 
 type Values = Record<string, string | number | string[]>;
 
@@ -31,7 +38,9 @@ function validateStep(step: number, values: Values): Problem {
     case 2: {
       const city = required('city', 'Informe a cidade.');
       if (city.message) return city;
-      return asText(values.state).length === 2 ? {} : { field: 'state', message: 'Use a sigla do estado, com 2 letras (ex.: SP).' };
+      return asText(values.state).length === 2
+        ? {}
+        : { field: 'state', message: 'Use a sigla do estado, com 2 letras (ex.: SP).' };
     }
     case 3:
       return positive('averageTicket', 'Informe o ticket médio em reais.');
@@ -41,7 +50,12 @@ function validateStep(step: number, values: Values): Problem {
       return positive('monthlyOrders', 'Informe quantos pedidos você recebe por mês.');
     case 6:
       // Zero é uma resposta válida aqui: "não invisto em anúncios".
-      return asNumber(values.monthlyAdsInvestment) >= 0 ? {} : { field: 'monthlyAdsInvestment', message: 'Informe o investimento mensal em anúncios. Se não investe, deixe 0,00.' };
+      return asNumber(values.monthlyAdsInvestment) >= 0
+        ? {}
+        : {
+            field: 'monthlyAdsInvestment',
+            message: 'Informe o investimento mensal em anúncios. Se não investe, deixe 0,00.'
+          };
     case 7:
       return required('mainSalesChannel', 'Escolha o canal principal de vendas.');
     case 8:
@@ -69,25 +83,143 @@ export function Onboarding() {
   const moneyProps = (field: string) => ({ fieldInvalid: problem.field === field });
   const secondary = values.secondarySalesChannels as string[];
   const screens = [
-    <Field label="Nome do negócio" name="name" value={String(values.name || '')} onChange={(e) => update('name', e.target.value)} {...fieldProps('name')} required />,
-    <label className="field" data-invalid={problem.field === 'segment' ? 'true' : undefined}><span>Segmento</span><select name="segment" value={String(values.segment || '')} onChange={(e) => update('segment', e.target.value)} {...fieldProps('segment')} required><option value="">Selecione</option>{segments.map((item) => <option key={item}>{item}</option>)}</select></label>,
+    <Field
+      label="Nome do negócio"
+      name="name"
+      value={String(values.name || '')}
+      onChange={(e) => update('name', e.target.value)}
+      {...fieldProps('name')}
+      required
+    />,
+    <label className="field" data-invalid={problem.field === 'segment' ? 'true' : undefined}>
+      <span>Segmento</span>
+      <select
+        name="segment"
+        value={String(values.segment || '')}
+        onChange={(e) => update('segment', e.target.value)}
+        {...fieldProps('segment')}
+        required
+      >
+        <option value="">Selecione</option>
+        {segments.map((item) => (
+          <option key={item}>{item}</option>
+        ))}
+      </select>
+    </label>,
     <div className="inline-fields">
-      <Field label="Cidade" name="city" value={String(values.city || '')} onChange={(e) => update('city', e.target.value)} {...fieldProps('city')} required />
-      <Field label="Estado" name="state" maxLength={2} value={String(values.state || '')} onChange={(e) => update('state', e.target.value.toUpperCase())} {...fieldProps('state')} required />
+      <Field
+        label="Cidade"
+        name="city"
+        value={String(values.city || '')}
+        onChange={(e) => update('city', e.target.value)}
+        {...fieldProps('city')}
+        required
+      />
+      <Field
+        label="Estado"
+        name="state"
+        maxLength={2}
+        value={String(values.state || '')}
+        onChange={(e) => update('state', e.target.value.toUpperCase())}
+        {...fieldProps('state')}
+        required
+      />
     </div>,
-    <MoneyInput label="Ticket médio (R$)" name="averageTicket" value={asMoney(values.averageTicket)} onValueChange={(value) => update('averageTicket', value ?? Number.NaN)} {...moneyProps('averageTicket')} required />,
-    <MoneyInput label="Faturamento mensal (R$)" name="monthlyRevenue" value={asMoney(values.monthlyRevenue)} onValueChange={(value) => update('monthlyRevenue', value ?? Number.NaN)} {...moneyProps('monthlyRevenue')} required />,
-    <Field label="Pedidos aproximados por mês" name="monthlyOrders" type="number" min="1" inputMode="numeric" value={asInput(values.monthlyOrders)} onChange={(e) => update('monthlyOrders', e.target.value === '' ? Number.NaN : Number(e.target.value))} {...fieldProps('monthlyOrders')} required />,
-    <MoneyInput label="Investimento mensal em anúncios (R$)" name="monthlyAdsInvestment" value={asMoney(values.monthlyAdsInvestment)} onValueChange={(value) => update('monthlyAdsInvestment', value ?? Number.NaN)} {...moneyProps('monthlyAdsInvestment')} required />,
+    <MoneyInput
+      label="Ticket médio (R$)"
+      name="averageTicket"
+      value={asMoney(values.averageTicket)}
+      onValueChange={(value) => update('averageTicket', value ?? Number.NaN)}
+      {...moneyProps('averageTicket')}
+      required
+    />,
+    <MoneyInput
+      label="Faturamento mensal (R$)"
+      name="monthlyRevenue"
+      value={asMoney(values.monthlyRevenue)}
+      onValueChange={(value) => update('monthlyRevenue', value ?? Number.NaN)}
+      {...moneyProps('monthlyRevenue')}
+      required
+    />,
+    <Field
+      label="Pedidos aproximados por mês"
+      name="monthlyOrders"
+      type="number"
+      min="1"
+      inputMode="numeric"
+      value={asInput(values.monthlyOrders)}
+      onChange={(e) => update('monthlyOrders', e.target.value === '' ? Number.NaN : Number(e.target.value))}
+      {...fieldProps('monthlyOrders')}
+      required
+    />,
+    <MoneyInput
+      label="Investimento mensal em anúncios (R$)"
+      name="monthlyAdsInvestment"
+      value={asMoney(values.monthlyAdsInvestment)}
+      onValueChange={(value) => update('monthlyAdsInvestment', value ?? Number.NaN)}
+      {...moneyProps('monthlyAdsInvestment')}
+      required
+    />,
     <div className="choice-set" {...fieldProps('mainSalesChannel')}>
       <span>Canal principal</span>
-      {channels.map((item, index) => <label key={item}><input type="radio" required={index === 0} name="main" checked={values.mainSalesChannel === item} onChange={() => update('mainSalesChannel', item)} />{item}</label>)}
+      {channels.map((item, index) => (
+        <label key={item}>
+          <input
+            type="radio"
+            required={index === 0}
+            name="main"
+            checked={values.mainSalesChannel === item}
+            onChange={() => update('mainSalesChannel', item)}
+          />
+          {item}
+        </label>
+      ))}
       <span>Outros canais</span>
-      {channels.filter((item) => item !== values.mainSalesChannel).map((item) => <label key={item}><input type="checkbox" checked={secondary.includes(item)} onChange={() => update('secondarySalesChannels', secondary.includes(item) ? secondary.filter((value) => value !== item) : [...secondary, item])} />{item}</label>)}
+      {channels
+        .filter((item) => item !== values.mainSalesChannel)
+        .map((item) => (
+          <label key={item}>
+            <input
+              type="checkbox"
+              checked={secondary.includes(item)}
+              onChange={() =>
+                update(
+                  'secondarySalesChannels',
+                  secondary.includes(item) ? secondary.filter((value) => value !== item) : [...secondary, item]
+                )
+              }
+            />
+            {item}
+          </label>
+        ))}
     </div>,
-    <label className="field"><span>Principal objetivo</span><select name="goal" value={String(values.goal || '')} onChange={(e) => update('goal', e.target.value)} {...fieldProps('goal')} required><option value="">Selecione</option>{goals.map((item) => <option key={item}>{item}</option>)}</select></label>
+    <label className="field">
+      <span>Principal objetivo</span>
+      <select
+        name="goal"
+        value={String(values.goal || '')}
+        onChange={(e) => update('goal', e.target.value)}
+        {...fieldProps('goal')}
+        required
+      >
+        <option value="">Selecione</option>
+        {goals.map((item) => (
+          <option key={item}>{item}</option>
+        ))}
+      </select>
+    </label>
   ];
-  const titles = ['Qual é o nome do negócio?', 'Em qual segmento você atua?', 'Onde o delivery está?', 'Qual é o ticket médio?', 'Quanto fatura por mês?', 'Quantos pedidos recebe?', 'Investe em anúncios?', 'Por onde vende?', 'Qual é a principal meta?'];
+  const titles = [
+    'Qual é o nome do negócio?',
+    'Em qual segmento você atua?',
+    'Onde o delivery está?',
+    'Qual é o ticket médio?',
+    'Quanto fatura por mês?',
+    'Quantos pedidos recebe?',
+    'Investe em anúncios?',
+    'Por onde vende?',
+    'Qual é a principal meta?'
+  ];
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -108,16 +240,33 @@ export function Onboarding() {
   return (
     <main className="onboarding">
       <div className="onboarding-panel">
-        <p className="eyebrow">DIAGNÓSTICO GRATUITO · {step + 1} DE {screens.length}</p>
+        <p className="eyebrow">
+          DIAGNÓSTICO GRATUITO · {step + 1} DE {screens.length}
+        </p>
         <div className="progress">
           <i style={{ width: `${((step + 1) / screens.length) * 100}%` }} />
         </div>
         <h1>{titles[step]}</h1>
         <form onSubmit={submit} noValidate>
           {screens[step]}
-          {problem.message && <p className="error field-error" role="alert">{problem.message}</p>}
+          {problem.message && (
+            <p className="error field-error" role="alert">
+              {problem.message}
+            </p>
+          )}
           <div className="step-actions">
-            {step > 0 && <Button type="button" secondary onClick={() => { setProblem({}); setStep(step - 1); }}>Voltar</Button>}
+            {step > 0 && (
+              <Button
+                type="button"
+                secondary
+                onClick={() => {
+                  setProblem({});
+                  setStep(step - 1);
+                }}
+              >
+                Voltar
+              </Button>
+            )}
             <Button type="submit">{step === screens.length - 1 ? 'Ver meu diagnóstico' : 'Continuar'}</Button>
           </div>
         </form>

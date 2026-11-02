@@ -23,7 +23,15 @@ router.get(
       (await runDiagnostic(business));
 
     res.json({
-      user: { id: user.id, name: user.name, email: user.email, businessId: user.businessId, createdAt: user.createdAt, role: user.role, avatarUrl: user.avatarUrl },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        businessId: user.businessId,
+        createdAt: user.createdAt,
+        role: user.role,
+        avatarUrl: user.avatarUrl
+      },
       business,
       diagnostic,
       access: await getAccessSummary(user)

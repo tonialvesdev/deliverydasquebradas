@@ -1,5 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import type { AbandonedCheckout, Business, Customer, MetaLead, Order, StorefrontOrder, StoredLead, User, WhatsAppMessage } from '../../src/types';
+import type {
+  AbandonedCheckout,
+  Business,
+  Customer,
+  MetaLead,
+  Order,
+  StorefrontOrder,
+  StoredLead,
+  User,
+  WhatsAppMessage
+} from '../../src/types';
 import type { Campaign } from '../../src/utils/campanhas';
 import { cashbackBalance } from '../../src/utils/cashback';
 import { metaLeadContact, phoneKey } from '../../src/utils/crm';
@@ -64,10 +74,15 @@ async function findCustomer(businessId: string, customerId: string) {
 
 /* ---------- exportação do titular ---------- */
 
-const leadMatches = (lead: MetaLead, matches: (value?: string) => boolean) => matches(metaLeadContact(lead.fields).phone);
+const leadMatches = (lead: MetaLead, matches: (value?: string) => boolean) =>
+  matches(metaLeadContact(lead.fields).phone);
 
 /** Tudo o que a loja guarda sobre o cliente, em JSON legível. */
-export async function exportCustomerData(business: Pick<Business, 'id' | 'name' | 'city' | 'state'>, customerId: string, now = new Date()) {
+export async function exportCustomerData(
+  business: Pick<Business, 'id' | 'name' | 'city' | 'state'>,
+  customerId: string,
+  now = new Date()
+) {
   const found = await findCustomer(business.id, customerId);
   if (!found) return null;
   const { customer, records, matches } = found;
@@ -80,10 +95,12 @@ export async function exportCustomerData(business: Pick<Business, 'id' | 'name' 
     readCollectionBy<Campaign>('crm-campaigns', 'businessId', business.id),
     readCollectionBy<FiscalInvoice>('fiscal-invoices', 'businessId', business.id),
     readCollectionBy<StoredAttendant>('ai-attendant', 'businessId', business.id),
-    readCollectionBy<OnlineCharge>('online-payments', 'businessId', business.id),
+    readCollectionBy<OnlineCharge>('online-payments', 'businessId', business.id)
   ]);
   const ids = new Set(records.map((item) => item.id));
-  const own = orders.filter((order) => matches(order.customerPhone)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const own = orders
+    .filter((order) => matches(order.customerPhone))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const orderIds = new Set(own.map((order) => order.id));
   const paused = Object.entries(attendant[0]?.paused ?? {}).filter(([contact]) => matches(contact));
 
@@ -95,30 +112,83 @@ export async function exportCustomerData(business: Pick<Business, 'id' | 'name' 
     pedidos: own.map(({ businessId: _businessId, publicToken: _token, courierId: _courierId, ...order }) => order),
     cashback: cashbackBalance(own, now),
     avaliacoes: own.filter((order) => order.review).map((order) => ({ pedido: order.orderNumber, ...order.review })),
-    checkoutsAbandonados: checkouts.filter((item) => matches(item.customerPhone) || (item.checkoutId && own.some((order) => order.checkoutId === item.checkoutId))).map(({ businessId: _businessId, ...item }) => item),
+    checkoutsAbandonados: checkouts
+      .filter(
+        (item) =>
+          matches(item.customerPhone) || (item.checkoutId && own.some((order) => order.checkoutId === item.checkoutId))
+      )
+      .map(({ businessId: _businessId, ...item }) => item),
     leads: [
       ...leads.filter((lead) => matches(lead.phone)).map(({ businessId: _businessId, ...lead }) => lead),
-      ...metaLeads.filter((lead) => leadMatches(lead, matches)).map((lead) => ({ id: lead.id, source: 'meta', fields: lead.fields, status: lead.status, createdAt: lead.createdAt || lead.receivedAt })),
+      ...metaLeads
+        .filter((lead) => leadMatches(lead, matches))
+        .map((lead) => ({
+          id: lead.id,
+          source: 'meta',
+          fields: lead.fields,
+          status: lead.status,
+          createdAt: lead.createdAt || lead.receivedAt
+        }))
     ],
-    mensagensWhatsapp: messages.filter((message) => matches(message.from) || matches(message.to)).map(({ businessId: _businessId, providerId: _providerId, ...message }) => message),
-    campanhas: campaigns.flatMap((campaign) => campaign.recipients.filter((item) => ids.has(item.customerId) || matches(item.phone)).map((item) => ({ campanha: campaign.name, criadaEm: campaign.createdAt, mensagemEnviadaEm: item.sentAt ?? null }))),
-    notasFiscais: invoices.filter((invoice) => orderIds.has(invoice.orderId)).map((invoice) => ({ pedido: invoice.orderNumber, numero: invoice.number, serie: invoice.series, chave: invoice.accessKey, situacao: invoice.status, ambiente: invoice.environment, emitidaEm: invoice.createdAt })),
+    mensagensWhatsapp: messages
+      .filter((message) => matches(message.from) || matches(message.to))
+      .map(({ businessId: _businessId, providerId: _providerId, ...message }) => message),
+    campanhas: campaigns.flatMap((campaign) =>
+      campaign.recipients
+        .filter((item) => ids.has(item.customerId) || matches(item.phone))
+        .map((item) => ({
+          campanha: campaign.name,
+          criadaEm: campaign.createdAt,
+          mensagemEnviadaEm: item.sentAt ?? null
+        }))
+    ),
+    notasFiscais: invoices
+      .filter((invoice) => orderIds.has(invoice.orderId))
+      .map((invoice) => ({
+        pedido: invoice.orderNumber,
+        numero: invoice.number,
+        serie: invoice.series,
+        chave: invoice.accessKey,
+        situacao: invoice.status,
+        ambiente: invoice.environment,
+        emitidaEm: invoice.createdAt
+      })),
     // Pagamentos online (Pix automático, maquininha): valores, situação e o CPF informado, sem ids internos do provedor.
-    pagamentosOnline: charges.filter((charge) => orderIds.has(charge.orderId)).map((charge) => ({ tipo: charge.kind, provedor: charge.provider, situacao: charge.status, valor: charge.amountCents / 100, cpfInformado: charge.payerDocument, criadoEm: charge.createdAt, pagoEm: charge.paidAt })),
+    pagamentosOnline: charges
+      .filter((charge) => orderIds.has(charge.orderId))
+      .map((charge) => ({
+        tipo: charge.kind,
+        provedor: charge.provider,
+        situacao: charge.status,
+        valor: charge.amountCents / 100,
+        cpfInformado: charge.payerDocument,
+        criadoEm: charge.createdAt,
+        pagoEm: charge.paidAt
+      })),
     consentimentos: {
-      observacao: 'O sistema não guarda consentimentos de marketing separados. As mensagens e campanhas enviadas pelo WhatsApp aparecem acima.',
-      atendenteIaPausadoAte: paused.map(([, until]) => until),
-    },
+      observacao:
+        'O sistema não guarda consentimentos de marketing separados. As mensagens e campanhas enviadas pelo WhatsApp aparecem acima.',
+      atendenteIaPausadoAte: paused.map(([, until]) => until)
+    }
   };
 }
 
 /* ---------- anonimização do titular ---------- */
 
-export type AnonymizeResult = { error: string; status: number } | { counts: Record<string, number>; orderNumbers: number[] };
+export type AnonymizeResult =
+  | { error: string; status: number }
+  | { counts: Record<string, number>; orderNumbers: number[] };
 
 /** Pedido mantido para o caixa, os relatórios e o fisco, sem nada que identifique o cliente. */
 function anonymousOrder(order: StorefrontOrder, now: string): StorefrontOrder {
-  const { address: _address, addressText: _addressText, note: _note, cancelMessage: _cancelMessage, checkoutId: _checkoutId, ...rest } = order;
+  const {
+    address: _address,
+    addressText: _addressText,
+    note: _note,
+    cancelMessage: _cancelMessage,
+    checkoutId: _checkoutId,
+    ...rest
+  } = order;
   return {
     ...rest,
     customerName: ANONYMOUS_NAME,
@@ -126,7 +196,7 @@ function anonymousOrder(order: StorefrontOrder, now: string): StorefrontOrder {
     items: order.items.map(({ note: _itemNote, ...item }) => item),
     // A nota da avaliação fica (estatística da loja); o comentário, que pode identificar a pessoa, sai.
     review: order.review ? { rating: order.review.rating, createdAt: order.review.createdAt } : undefined,
-    updatedAt: now,
+    updatedAt: now
   } as StorefrontOrder;
 }
 
@@ -134,7 +204,11 @@ function anonymousOrder(order: StorefrontOrder, now: string): StorefrontOrder {
  * Apaga ou anonimiza os dados do cliente em todas as coleções da loja. Recusa se houver
  * pedido em andamento (a entrega ainda precisa do endereço e do telefone).
  */
-export async function anonymizeCustomer(businessId: string, customerId: string, now = new Date()): Promise<AnonymizeResult> {
+export async function anonymizeCustomer(
+  businessId: string,
+  customerId: string,
+  now = new Date()
+): Promise<AnonymizeResult> {
   const found = await findCustomer(businessId, customerId);
   if (!found) return { error: 'Cliente não encontrado.', status: 404 };
   const { records, matches } = found;
@@ -146,85 +220,102 @@ export async function anonymizeCustomer(businessId: string, customerId: string, 
   const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', businessId);
   const own = orders.filter((order) => matches(order.customerPhone));
   const active = own.find((order) => ACTIVE_STATUSES.has(order.status));
-  if (active) return { error: `O pedido #${active.orderNumber} ainda está em andamento. Conclua ou cancele antes de excluir os dados.`, status: 409 };
+  if (active)
+    return {
+      error: `O pedido #${active.orderNumber} ainda está em andamento. Conclua ou cancele antes de excluir os dados.`,
+      status: 409
+    };
   const orderIds = new Set(own.map((order) => order.id));
   const checkoutIds = new Set(own.map((order) => order.checkoutId).filter(Boolean));
 
-  counts.pedidos = (await mutateCollection<StorefrontOrder, number>('storefront-orders', (items) => {
-    let changed = 0;
-    const next = items.map((order) => {
-      if (order.businessId !== businessId || !(orderIds.has(order.id) || matches(order.customerPhone))) return order;
-      changed += 1;
-      return anonymousOrder(order, stamp);
-    });
-    return changed ? { items: next, result: changed } : null;
-  })) ?? 0;
+  counts.pedidos =
+    (await mutateCollection<StorefrontOrder, number>('storefront-orders', (items) => {
+      let changed = 0;
+      const next = items.map((order) => {
+        if (order.businessId !== businessId || !(orderIds.has(order.id) || matches(order.customerPhone))) return order;
+        changed += 1;
+        return anonymousOrder(order, stamp);
+      });
+      return changed ? { items: next, result: changed } : null;
+    })) ?? 0;
 
   // Pagamentos online: o registro financeiro fica (valor e situação), o CPF do pagador sai.
-  counts.pagamentos = (await mutateCollection<OnlineCharge, number>('online-payments', (items) => {
-    let changed = 0;
-    const next = items.map((charge) => {
-      if (charge.businessId !== businessId || !orderIds.has(charge.orderId) || !charge.payerDocument) return charge;
-      changed += 1;
-      const { payerDocument: _document, ...rest } = charge;
-      return rest;
-    });
-    return changed ? { items: next, result: changed } : null;
-  })) ?? 0;
+  counts.pagamentos =
+    (await mutateCollection<OnlineCharge, number>('online-payments', (items) => {
+      let changed = 0;
+      const next = items.map((charge) => {
+        if (charge.businessId !== businessId || !orderIds.has(charge.orderId) || !charge.payerDocument) return charge;
+        changed += 1;
+        const { payerDocument: _document, ...rest } = charge;
+        return rest;
+      });
+      return changed ? { items: next, result: changed } : null;
+    })) ?? 0;
 
   // Base de análise: o id do cliente tem o telefone (site-<loja>-<telefone>).
-  counts.analise = (await mutateCollection<Order, number>('orders', (items) => {
-    let changed = 0;
-    const next = items.map((order) => {
-      if (order.businessId !== businessId || !(customerIds.has(order.customerId) || orderIds.has(order.id))) return order;
-      changed += 1;
-      return { ...order, customerId: anonymousId };
-    });
-    return changed ? { items: next, result: changed } : null;
-  })) ?? 0;
+  counts.analise =
+    (await mutateCollection<Order, number>('orders', (items) => {
+      let changed = 0;
+      const next = items.map((order) => {
+        if (order.businessId !== businessId || !(customerIds.has(order.customerId) || orderIds.has(order.id)))
+          return order;
+        changed += 1;
+        return { ...order, customerId: anonymousId };
+      });
+      return changed ? { items: next, result: changed } : null;
+    })) ?? 0;
 
-  const remove = async <T extends { id: string; businessId: string }>(name: string, hit: (item: T) => boolean) => (await mutateCollection<T, number>(name, (items) => {
-    const next = items.filter((item) => !(item.businessId === businessId && hit(item)));
-    return next.length === items.length ? null : { items: next, result: items.length - next.length };
-  })) ?? 0;
+  const remove = async <T extends { id: string; businessId: string }>(name: string, hit: (item: T) => boolean) =>
+    (await mutateCollection<T, number>(name, (items) => {
+      const next = items.filter((item) => !(item.businessId === businessId && hit(item)));
+      return next.length === items.length ? null : { items: next, result: items.length - next.length };
+    })) ?? 0;
 
   counts.cadastro = await remove<Customer>('customers', (item) => customerIds.has(item.id) || matches(item.phone));
-  counts.checkoutsAbandonados = await remove<AbandonedCheckout>('abandoned-checkouts', (item) => matches(item.customerPhone) || checkoutIds.has(item.checkoutId));
+  counts.checkoutsAbandonados = await remove<AbandonedCheckout>(
+    'abandoned-checkouts',
+    (item) => matches(item.customerPhone) || checkoutIds.has(item.checkoutId)
+  );
   counts.leads = await remove<StoredLead>('crm-leads', (item) => matches(item.phone));
   counts.leadsMeta = await remove<MetaLead>('meta-leads', (item) => leadMatches(item, matches));
-  counts.mensagens = await remove<WhatsAppMessage>('whatsapp-messages', (item) => matches(item.from) || matches(item.to));
+  counts.mensagens = await remove<WhatsAppMessage>(
+    'whatsapp-messages',
+    (item) => matches(item.from) || matches(item.to)
+  );
 
   // Campanhas: o envio continua contando nos resultados, mas sem nome nem telefone.
-  counts.campanhas = (await mutateCollection<Campaign, number>('crm-campaigns', (items) => {
-    let changed = 0;
-    const next = items.map((campaign) => {
-      if (campaign.businessId !== businessId) return campaign;
-      let touched = false;
-      const recipients = campaign.recipients.map((item) => {
-        if (!(customerIds.has(item.customerId) || matches(item.phone))) return item;
-        touched = true;
-        return { ...item, customerId: anonymousId, name: ANONYMOUS_NAME, phone: '' };
+  counts.campanhas =
+    (await mutateCollection<Campaign, number>('crm-campaigns', (items) => {
+      let changed = 0;
+      const next = items.map((campaign) => {
+        if (campaign.businessId !== businessId) return campaign;
+        let touched = false;
+        const recipients = campaign.recipients.map((item) => {
+          if (!(customerIds.has(item.customerId) || matches(item.phone))) return item;
+          touched = true;
+          return { ...item, customerId: anonymousId, name: ANONYMOUS_NAME, phone: '' };
+        });
+        if (!touched) return campaign;
+        changed += 1;
+        return { ...campaign, recipients };
       });
-      if (!touched) return campaign;
-      changed += 1;
-      return { ...campaign, recipients };
-    });
-    return changed ? { items: next, result: changed } : null;
-  })) ?? 0;
+      return changed ? { items: next, result: changed } : null;
+    })) ?? 0;
 
   // Atendente de IA: a pausa por contato é guardada pelo telefone.
-  counts.atendenteIa = (await mutateCollection<StoredAttendant, number>('ai-attendant', (items) => {
-    let changed = 0;
-    const next = items.map((item) => {
-      if (item.businessId !== businessId) return item;
-      const entries = Object.entries(item.paused ?? {});
-      const kept = entries.filter(([contact]) => !matches(contact));
-      if (kept.length === entries.length) return item;
-      changed += entries.length - kept.length;
-      return { ...item, paused: Object.fromEntries(kept) };
-    });
-    return changed ? { items: next, result: changed } : null;
-  })) ?? 0;
+  counts.atendenteIa =
+    (await mutateCollection<StoredAttendant, number>('ai-attendant', (items) => {
+      let changed = 0;
+      const next = items.map((item) => {
+        if (item.businessId !== businessId) return item;
+        const entries = Object.entries(item.paused ?? {});
+        const kept = entries.filter(([contact]) => !matches(contact));
+        if (kept.length === entries.length) return item;
+        changed += entries.length - kept.length;
+        return { ...item, paused: Object.fromEntries(kept) };
+      });
+      return changed ? { items: next, result: changed } : null;
+    })) ?? 0;
 
   return { counts, orderNumbers: own.map((order) => order.orderNumber).sort((a, b) => a - b) };
 }
@@ -233,21 +324,44 @@ export async function anonymizeCustomer(businessId: string, customerId: string, 
 
 export async function recordPrivacyRequest(request: Omit<PrivacyRequest, 'id' | 'createdAt'>, now = new Date()) {
   const entry: PrivacyRequest = { ...request, id: randomUUID(), createdAt: now.toISOString() };
-  await mutateCollection<PrivacyRequest, undefined>(PRIVACY_REQUESTS, (items) => ({ items: [...items, entry], result: undefined }));
+  await mutateCollection<PrivacyRequest, undefined>(PRIVACY_REQUESTS, (items) => ({
+    items: [...items, entry],
+    result: undefined
+  }));
   return entry;
 }
 
 export async function privacyRequests(businessId: string) {
-  return (await readCollectionBy<PrivacyRequest>(PRIVACY_REQUESTS, 'businessId', businessId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return (await readCollectionBy<PrivacyRequest>(PRIVACY_REQUESTS, 'businessId', businessId)).sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt)
+  );
 }
 
 /* ---------- exportação da conta ---------- */
 
 /** Coleções da loja (por businessId) que entram na exportação do dono. */
 const BUSINESS_COLLECTIONS = [
-  'storefront-settings', 'storefront-delivery', 'menu-products', 'products', 'storefront-orders', 'orders', 'customers', 'coupons', 'promotions',
-  'couriers', 'crm-leads', 'meta-leads', 'crm-campaigns', 'whatsapp-messages', 'abandoned-checkouts', 'cash-sessions', 'fiscal-settings',
-  'fiscal-invoices', 'ai-attendant', 'diagnostics', 'privacy-requests',
+  'storefront-settings',
+  'storefront-delivery',
+  'menu-products',
+  'products',
+  'storefront-orders',
+  'orders',
+  'customers',
+  'coupons',
+  'promotions',
+  'couriers',
+  'crm-leads',
+  'meta-leads',
+  'crm-campaigns',
+  'whatsapp-messages',
+  'abandoned-checkouts',
+  'cash-sessions',
+  'fiscal-settings',
+  'fiscal-invoices',
+  'ai-attendant',
+  'diagnostics',
+  'privacy-requests'
 ];
 
 // Credenciais nunca saem na exportação: tokens de integração, senhas, segredos e chaves criptografadas.
@@ -257,7 +371,11 @@ const SECRET_FIELD = /token|secret|password|encrypted|apikey|api_key/i;
 export function withoutSecrets(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutSecrets);
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([key]) => !SECRET_FIELD.test(key)).map(([key, item]) => [key, withoutSecrets(item)]));
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .filter(([key]) => !SECRET_FIELD.test(key))
+      .map(([key, item]) => [key, withoutSecrets(item)])
+  );
 }
 
 /**
@@ -271,7 +389,7 @@ export async function exportAccountData(user: User, business: Business | null, i
     formato: 'MaisPedido — dados da conta (LGPD, art. 18)',
     geradoEm: now.toISOString(),
     conta: withoutSecrets(account),
-    assinaturas: withoutSecrets(subscriptions),
+    assinaturas: withoutSecrets(subscriptions)
   };
   if (!isOwner || !business) return { ...base, observacao: 'Os dados da loja ficam com o dono do estabelecimento.' };
   const collections: Record<string, unknown> = {};
@@ -279,7 +397,14 @@ export async function exportAccountData(user: User, business: Business | null, i
     const items = await readCollectionBy<Record<string, unknown>>(name, 'businessId', business.id);
     if (items.length) collections[name] = withoutSecrets(items);
   }
-  const team = (await readCollectionBy<User>('users', 'businessId', business.id)).filter((item) => item.id !== user.id)
-    .map((item) => ({ id: item.id, name: item.name, email: item.email, teamRole: item.teamRole, createdAt: item.createdAt }));
+  const team = (await readCollectionBy<User>('users', 'businessId', business.id))
+    .filter((item) => item.id !== user.id)
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      email: item.email,
+      teamRole: item.teamRole,
+      createdAt: item.createdAt
+    }));
   return { ...base, estabelecimento: withoutSecrets(business), equipe: team, colecoes: collections };
 }

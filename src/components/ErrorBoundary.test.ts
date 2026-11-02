@@ -74,7 +74,10 @@ describe('ErrorBoundary', () => {
   it('registra erro de evento e promessa rejeitada sem derrubar a interface', () => {
     const boundary = new ErrorBoundary({ children: null });
     const { logged } = withSilencedConsole(() => {
-      boundary.handleWindowError({ error: new Error('quebrou num clique'), message: 'quebrou num clique' } as ErrorEvent);
+      boundary.handleWindowError({
+        error: new Error('quebrou num clique'),
+        message: 'quebrou num clique'
+      } as ErrorEvent);
       boundary.handleRejection({ reason: new Error('promessa solta') } as PromiseRejectionEvent);
     });
 

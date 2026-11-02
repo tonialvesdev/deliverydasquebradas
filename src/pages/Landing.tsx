@@ -11,15 +11,39 @@ import { PhoneDemo } from '../components/landing/PhoneDemo';
 import { useReveal } from '../components/motion';
 import { smoothScrollTo } from '../utils/scroll';
 
-const agents = ['Leo · Vendas e ticket', 'Bia · Marketing e conteúdo', 'Nina · Fidelização', 'Max · Tráfego pago', 'Lia · Criativos', 'Dante · Gestão', 'Bruno · Financeiro'];
+const agents = [
+  'Leo · Vendas e ticket',
+  'Bia · Marketing e conteúdo',
+  'Nina · Fidelização',
+  'Max · Tráfego pago',
+  'Lia · Criativos',
+  'Dante · Gestão',
+  'Bruno · Financeiro'
+];
 const areas = ['Marketing', 'Ticket médio', 'Vendas', 'Fidelização', 'Tráfego', 'Oferta'];
 const areaScores = [74, 62, 80, 48, 70, 76];
 const features: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'cart', title: 'Cardápio digital', text: 'Link próprio para o cliente pedir pelo celular, com pagamento e acompanhamento.' },
+  {
+    icon: 'cart',
+    title: 'Cardápio digital',
+    text: 'Link próprio para o cliente pedir pelo celular, com pagamento e acompanhamento.'
+  },
   { icon: 'receipt', title: 'PDV e caixa', text: 'Balcão, mesas e fechamento de caixa conferido, online ou offline.' },
-  { icon: 'flame', title: 'Cozinha em tempo real', text: 'Pedidos novos aparecem na hora, em colunas, com aviso sonoro.' },
-  { icon: 'scooter', title: 'Entregas e rota', text: 'Link para o entregador, mapa e o botão "Entreguei" no celular dele.' },
-  { icon: 'users', title: 'CRM e campanhas', text: 'Segmente clientes e dispare campanhas para quem pode voltar a pedir.' },
+  {
+    icon: 'flame',
+    title: 'Cozinha em tempo real',
+    text: 'Pedidos novos aparecem na hora, em colunas, com aviso sonoro.'
+  },
+  {
+    icon: 'scooter',
+    title: 'Entregas e rota',
+    text: 'Link para o entregador, mapa e o botão "Entreguei" no celular dele.'
+  },
+  {
+    icon: 'users',
+    title: 'CRM e campanhas',
+    text: 'Segmente clientes e dispare campanhas para quem pode voltar a pedir.'
+  },
   { icon: 'bot', title: 'Atendente de IA', text: 'Responde no WhatsApp, tira dúvidas do cardápio e já anota o pedido.' }
 ];
 
@@ -37,11 +61,19 @@ export function Landing() {
         <div className="landing-header-inner">
           <Logo />
           <nav>
-            <a href="#sistema" onClick={goto('sistema')}>O sistema</a>
-            <a href="#como-funciona" onClick={goto('como-funciona')}>Como funciona</a>
-            <a href="#diagnostico" onClick={goto('diagnostico')}>Diagnóstico</a>
+            <a href="#sistema" onClick={goto('sistema')}>
+              O sistema
+            </a>
+            <a href="#como-funciona" onClick={goto('como-funciona')}>
+              Como funciona
+            </a>
+            <a href="#diagnostico" onClick={goto('diagnostico')}>
+              Diagnóstico
+            </a>
             <Link to="/login">Entrar</Link>
-            <Link className="mini-cta" to="/cadastro">Começar agora</Link>
+            <Link className="mini-cta" to="/cadastro">
+              Começar agora
+            </Link>
             <ThemeToggle />
           </nav>
         </div>
@@ -52,26 +84,47 @@ export function Landing() {
           <div className="hero-copy">
             <p className="eyebrow">Inteligência para delivery</p>
             <h1>Seu time de IA para vender mais no delivery.</h1>
-            <p>O MaisPedido AI analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar pedidos, ticket médio e recompra.</p>
+            <p>
+              O MaisPedido AI analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar
+              pedidos, ticket médio e recompra.
+            </p>
             <div className="actions">
-              <Link className="button" to="/cadastro">Fazer diagnóstico gratuito</Link>
-              <a className="button secondary" href="#como-funciona" onClick={goto('como-funciona')}>Conhecer o MaisPedido AI</a>
+              <Link className="button" to="/cadastro">
+                Fazer diagnóstico gratuito
+              </Link>
+              <a className="button secondary" href="#como-funciona" onClick={goto('como-funciona')}>
+                Conhecer o MaisPedido AI
+              </a>
             </div>
           </div>
           <div className="hero-station" aria-label="Prévia do diagnóstico do delivery">
-            <div className="station-topline"><span>Central de pedidos</span><b><i /> ao vivo</b></div>
+            <div className="station-topline">
+              <span>Central de pedidos</span>
+              <b>
+                <i /> ao vivo
+              </b>
+            </div>
             <div className="station-grid">
               <div className="hero-score">
                 <small>Delivery score</small>
-                <strong>67<span>/100</span></strong>
+                <strong>
+                  67<span>/100</span>
+                </strong>
                 <b>Boa base</b>
-                <div className="score-orbit" aria-hidden="true"><i /></div>
+                <div className="score-orbit" aria-hidden="true">
+                  <i />
+                </div>
               </div>
               <div className="order-ticket">
-                <div><span>Pedido #1842</span><b>em preparo</b></div>
+                <div>
+                  <span>Pedido #1842</span>
+                  <b>em preparo</b>
+                </div>
                 <p>2 × Smash da casa</p>
                 <p>1 × Batata crocante</p>
-                <small>Ticket <strong>R$ 74</strong></small>
+                <small>
+                  Ticket <strong>R$ 74</strong>
+                </small>
               </div>
               <div className="station-insight">
                 <span>Oportunidade detectada</span>
@@ -84,12 +137,17 @@ export function Landing() {
         <section id="sistema" className="section showcase">
           <p className="eyebrow">O sistema por dentro</p>
           <h2>Do pedido à entrega, tudo num painel só.</h2>
-          <p className="showcase-lead">Cardápio, caixa, cozinha, entregas e clientes conversam entre si. Você acompanha cada pedido sem trocar de tela.</p>
+          <p className="showcase-lead">
+            Cardápio, caixa, cozinha, entregas e clientes conversam entre si. Você acompanha cada pedido sem trocar de
+            tela.
+          </p>
           <PanelMockup />
           <div className="features">
             {features.map((feature) => (
               <TiltCard as="article" key={feature.title} className="feature">
-                <span className="feature-icon"><Icon name={feature.icon} /></span>
+                <span className="feature-icon">
+                  <Icon name={feature.icon} />
+                </span>
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
               </TiltCard>
@@ -101,13 +159,18 @@ export function Landing() {
           <div className="phone-copy">
             <p className="eyebrow">Cardápio digital</p>
             <h2>Seu cliente pede em poucos toques.</h2>
-            <p>Do cardápio ao pedido confirmado, o caminho é curto: ele escolhe, revisa o carrinho e paga. Você recebe na hora no painel.</p>
+            <p>
+              Do cardápio ao pedido confirmado, o caminho é curto: ele escolhe, revisa o carrinho e paga. Você recebe na
+              hora no painel.
+            </p>
             <ul>
               <li>Link e QR Code com a cara da sua loja</li>
               <li>Pix, cartão e dinheiro na entrega</li>
               <li>Acompanhamento do pedido pelo cliente</li>
             </ul>
-            <Link className="button" to="/cadastro">Criar meu cardápio</Link>
+            <Link className="button" to="/cadastro">
+              Criar meu cardápio
+            </Link>
           </div>
           <PhoneDemo />
         </section>
@@ -116,9 +179,21 @@ export function Landing() {
           <p className="eyebrow">Simples e direto</p>
           <h2>Entenda onde agir primeiro.</h2>
           <div className="three">
-            <article><i>01</i><h3>Conte sobre seu delivery</h3><p>Dados rápidos sobre vendas, canais e seus objetivos.</p></article>
-            <article><i>02</i><h3>Receba seu diagnóstico</h3><p>Um score claro revela o que está segurando o crescimento.</p></article>
-            <article><i>03</i><h3>Execute melhores ações</h3><p>Recomendações práticas feitas para o momento do negócio.</p></article>
+            <article>
+              <i>01</i>
+              <h3>Conte sobre seu delivery</h3>
+              <p>Dados rápidos sobre vendas, canais e seus objetivos.</p>
+            </article>
+            <article>
+              <i>02</i>
+              <h3>Receba seu diagnóstico</h3>
+              <p>Um score claro revela o que está segurando o crescimento.</p>
+            </article>
+            <article>
+              <i>03</i>
+              <h3>Execute melhores ações</h3>
+              <p>Recomendações práticas feitas para o momento do negócio.</p>
+            </article>
           </div>
         </section>
 
@@ -130,7 +205,10 @@ export function Landing() {
           </div>
           <div className="analysis-list">
             {areas.map((item, i) => (
-              <div key={item}><span>{item}</span><b>{areaScores[i]}</b></div>
+              <div key={item}>
+                <span>{item}</span>
+                <b>{areaScores[i]}</b>
+              </div>
             ))}
           </div>
         </section>
@@ -152,8 +230,12 @@ export function Landing() {
 
         {/* Azul-noite fixo para o texto do botão limão: inline para o tema escuro (gerado a partir do CSS) não inverter. */}
         <section className="final-cta" style={{ '--cta-ink': '#101833' } as CSSProperties}>
-          <h2>O próximo pedido melhor pode começar <em>agora.</em></h2>
-          <Link className="button" to="/cadastro">Fazer diagnóstico gratuito</Link>
+          <h2>
+            O próximo pedido melhor pode começar <em>agora.</em>
+          </h2>
+          <Link className="button" to="/cadastro">
+            Fazer diagnóstico gratuito
+          </Link>
         </section>
       </main>
     </>

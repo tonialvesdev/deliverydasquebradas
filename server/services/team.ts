@@ -5,12 +5,21 @@ import { readCollectionBy } from '../database/repository';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 
 /** Papel do usuário no estabelecimento: quem criou o estabelecimento é o dono. */
-export function teamRoleOf(user: Pick<User, 'id' | 'teamRole'>, business: Pick<Business, 'userId'> | undefined): TeamRole {
+export function teamRoleOf(
+  user: Pick<User, 'id' | 'teamRole'>,
+  business: Pick<Business, 'userId'> | undefined
+): TeamRole {
   if (business && business.userId === user.id) return 'owner';
   return user.teamRole ?? 'owner';
 }
 
-export type TeamContext = { user: User; business: Business | undefined; owner: User; role: TeamRole; permissions: Permission[] };
+export type TeamContext = {
+  user: User;
+  business: Business | undefined;
+  owner: User;
+  role: TeamRole;
+  permissions: Permission[];
+};
 
 /**
  * Usuário logado, o estabelecimento e o dono dele. Para o funcionário, plano,
@@ -35,8 +44,13 @@ export function requirePermission(...needed: Permission[]) {
       if (!user) return res.status(401).json({ message: 'Sessão inválida.' });
       const context = await teamContext(user);
       if (can(context.permissions, ...needed)) return next();
-      res.status(403).json({ message: 'Seu usuário não tem acesso a esta área. Peça ao dono do estabelecimento.', code: 'permission_required' });
-    } catch (error) { next(error); }
+      res.status(403).json({
+        message: 'Seu usuário não tem acesso a esta área. Peça ao dono do estabelecimento.',
+        code: 'permission_required'
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 }
 

@@ -19,7 +19,11 @@ export const canPrintDirectly = () => typeof window !== 'undefined' && Boolean(w
  * ligado, vai para a impressora escolhida sem perguntar; senão, abre a janela de
  * impressão do navegador. Devolve a mensagem de erro, ou null se deu certo.
  */
-export async function printHtml(html: string, settings: DirectPrintSettings, windowName: string): Promise<string | null> {
+export async function printHtml(
+  html: string,
+  settings: DirectPrintSettings,
+  windowName: string
+): Promise<string | null> {
   if (settings.directPrint && window.maispedidoDesktop?.imprimir) {
     const result = await window.maispedidoDesktop.imprimir(html, settings.deviceName);
     return result.ok ? null : result.message || 'A impressora não respondeu.';
@@ -29,7 +33,10 @@ export async function printHtml(html: string, settings: DirectPrintSettings, win
   popup.document.write(html);
   popup.document.close();
   // Comandado daqui, sem <script> na janela: ela herda a CSP do sistema, que bloqueia script embutido.
-  const print = () => { popup.focus(); popup.print(); };
+  const print = () => {
+    popup.focus();
+    popup.print();
+  };
   popup.onafterprint = () => popup.close();
   if (popup.document.readyState === 'complete') print();
   else popup.addEventListener('load', print, { once: true });

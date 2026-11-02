@@ -44,7 +44,9 @@ describe('sessão por token assinado', () => {
   it('recusa token com payload trocado (assinatura não confere)', async () => {
     const { createSession, getSessionUserId } = await loadSessionModule();
     const [versao, , assinatura] = createSession('user-burger').split('.');
-    const payloadFalso = Buffer.from(JSON.stringify({ sub: 'user-pizza', exp: Math.floor(Date.now() / 1000) + 600 })).toString('base64url');
+    const payloadFalso = Buffer.from(
+      JSON.stringify({ sub: 'user-pizza', exp: Math.floor(Date.now() / 1000) + 600 })
+    ).toString('base64url');
 
     expect(getSessionUserId(`${versao}.${payloadFalso}.${assinatura}`)).toBeNull();
   });

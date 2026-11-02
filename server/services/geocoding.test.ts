@@ -1,10 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearGeocodingCache, geocodeAddress } from './geocoding';
 
-const endereco = { cep: '22790-000', street: 'Rua São Jorge', number: '400', neighborhood: 'Centro', city: 'Rio de Janeiro', state: 'RJ' };
-const resposta = [{ lat: '-22.95', lon: '-43.38', display_name: 'Rua São Jorge, 400', address: { house_number: '400' } }];
+const endereco = {
+  cep: '22790-000',
+  street: 'Rua São Jorge',
+  number: '400',
+  neighborhood: 'Centro',
+  city: 'Rio de Janeiro',
+  state: 'RJ'
+};
+const resposta = [
+  { lat: '-22.95', lon: '-43.38', display_name: 'Rua São Jorge, 400', address: { house_number: '400' } }
+];
 
-afterEach(() => { vi.unstubAllGlobals(); clearGeocodingCache(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  clearGeocodingCache();
+});
 
 describe('localização do endereço', () => {
   it('consulta o mapa uma vez por endereço, mesmo com pedidos simultâneos ou escrita diferente', async () => {
@@ -19,7 +31,8 @@ describe('localização do endereço', () => {
   });
 
   it('não guarda falha do serviço: tenta de novo na próxima vez', async () => {
-    const fetchMock = vi.fn()
+    const fetchMock = vi
+      .fn()
       .mockResolvedValueOnce(new Response('limite', { status: 429 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(resposta)));
     vi.stubGlobal('fetch', fetchMock);

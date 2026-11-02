@@ -20,14 +20,18 @@ const listeners = new Set<Listener>();
 
 export function onOrderChange(listener: Listener) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** Nunca lança nem espera: cada ouvinte roda em segundo plano e cuida das próprias falhas. */
 export function notifyOrderChange(change: OrderChange) {
   for (const listener of listeners) {
     try {
-      void Promise.resolve(listener(change)).catch((error) => console.warn('[maispedido] integração de pedidos falhou:', (error as Error)?.message));
+      void Promise.resolve(listener(change)).catch((error) =>
+        console.warn('[maispedido] integração de pedidos falhou:', (error as Error)?.message)
+      );
     } catch (error) {
       console.warn('[maispedido] integração de pedidos falhou:', (error as Error)?.message);
     }

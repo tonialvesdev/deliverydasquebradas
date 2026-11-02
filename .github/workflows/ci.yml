@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Formatação (Prettier)
+        run: npm run format:check || (echo "::error::Rode 'npm run format' e envie os arquivos formatados." && exit 1)
       - name: Testes
         run: npm test
       - name: Tipos e build da interface

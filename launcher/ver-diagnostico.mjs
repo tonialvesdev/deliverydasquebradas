@@ -7,7 +7,9 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.env.MAISPEDIDO_DATA_DIR = path.join(raiz, 'data');
 
 // No Windows o import dinâmico precisa de URL, não de caminho absoluto.
-const { runDiagnostic } = await import(pathToFileURL(path.join(raiz, 'server', 'services', 'diagnosticService.ts')).href);
+const { runDiagnostic } = await import(
+  pathToFileURL(path.join(raiz, 'server', 'services', 'diagnosticService.ts')).href
+);
 const { readCollection } = await import(pathToFileURL(path.join(raiz, 'server', 'database', 'jsonRepository.ts')).href);
 
 const alvo = process.argv[2];
@@ -22,12 +24,18 @@ for (const negocio of escolhidos) {
 
   if (d.orders) {
     const o = d.orders;
-    console.log(`PEDIDOS  ${o.totalOrders} pedidos em ${o.days} dias | ticket ${o.averageTicket} | receita ${o.revenue.toFixed(0)} | ${o.ordersPerDay}/dia`);
+    console.log(
+      `PEDIDOS  ${o.totalOrders} pedidos em ${o.days} dias | ticket ${o.averageTicket} | receita ${o.revenue.toFixed(0)} | ${o.ordersPerDay}/dia`
+    );
     console.log(`  por dia: ${o.weekdays.map((w) => `${w.short} ${w.share}%`).join('  ')}`);
-    console.log(`  forte: ${o.busiest.label} (${o.busiest.share}%)   fraco: ${o.quietest.label} (${o.quietest.share}%)`);
+    console.log(
+      `  forte: ${o.busiest.label} (${o.busiest.share}%)   fraco: ${o.quietest.label} (${o.quietest.share}%)`
+    );
     console.log(`  pico: ${o.peakHour} (${o.peakHourShare}%)   almoço: ${o.lunchShare}%   jantar: ${o.dinnerShare}%`);
     console.log(`  canais: ${o.channels.map((c) => `${c.channel} ${c.share}%`).join('  ')}`);
-    console.log(`  recompra: ${o.returningRate}% (${o.returningCustomers}/${o.totalCustomers})   baixo volume: ${o.lowVolume}`);
+    console.log(
+      `  recompra: ${o.returningRate}% (${o.returningCustomers}/${o.totalCustomers})   baixo volume: ${o.lowVolume}`
+    );
   } else {
     console.log('PEDIDOS  sem pedidos suficientes');
   }

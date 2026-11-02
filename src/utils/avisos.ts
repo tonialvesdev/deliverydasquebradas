@@ -19,15 +19,40 @@ export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: str
   { id: 'loja', label: 'Nome da loja', example: 'Pizzaria Bella' },
   { id: 'link', label: 'Link de acompanhamento', example: 'https://seusite.com/pedido/status/…' },
   { id: 'total', label: 'Total do pedido', example: 'R$ 58,90' },
-  { id: 'motivo', label: 'Motivo do cancelamento', example: 'Cliente desistiu' },
+  { id: 'motivo', label: 'Motivo do cancelamento', example: 'Cliente desistiu' }
 ];
 
 export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaultText: string }[] = [
-  { id: 'accepted', label: 'Pedido aceito', when: 'Quando o pedido é aceito e entra em preparo.', defaultText: 'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}' },
-  { id: 'out_for_delivery', label: 'Saiu para entrega', when: 'Quando um pedido de entrega sai com o entregador.', defaultText: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}' },
-  { id: 'ready_for_pickup', label: 'Pronto para retirada', when: 'Quando um pedido de retirada fica pronto.', defaultText: '{cliente}, seu pedido #{pedido} está pronto para retirada na {loja}. Pode vir buscar!' },
-  { id: 'finished', label: 'Pedido concluído', when: 'Quando o pedido é finalizado.', defaultText: 'Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}' },
-  { id: 'cancelled', label: 'Pedido cancelado', when: 'Quando o pedido é cancelado pela mudança de etapa (veja a observação abaixo).', defaultText: '{cliente}, infelizmente o pedido #{pedido} na {loja} foi cancelado. {motivo}' },
+  {
+    id: 'accepted',
+    label: 'Pedido aceito',
+    when: 'Quando o pedido é aceito e entra em preparo.',
+    defaultText: 'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}'
+  },
+  {
+    id: 'out_for_delivery',
+    label: 'Saiu para entrega',
+    when: 'Quando um pedido de entrega sai com o entregador.',
+    defaultText: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'
+  },
+  {
+    id: 'ready_for_pickup',
+    label: 'Pronto para retirada',
+    when: 'Quando um pedido de retirada fica pronto.',
+    defaultText: '{cliente}, seu pedido #{pedido} está pronto para retirada na {loja}. Pode vir buscar!'
+  },
+  {
+    id: 'finished',
+    label: 'Pedido concluído',
+    when: 'Quando o pedido é finalizado.',
+    defaultText: 'Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}'
+  },
+  {
+    id: 'cancelled',
+    label: 'Pedido cancelado',
+    when: 'Quando o pedido é cancelado pela mudança de etapa (veja a observação abaixo).',
+    defaultText: '{cliente}, infelizmente o pedido #{pedido} na {loja} foi cancelado. {motivo}'
+  }
 ];
 
 export interface NoticeStepConfig {
@@ -42,23 +67,37 @@ export interface NoticeStepConfig {
   templateParams: NoticeVariable[];
 }
 
-export interface NoticeSettings { steps: Record<NoticeStep, NoticeStepConfig>; }
+export interface NoticeSettings {
+  steps: Record<NoticeStep, NoticeStepConfig>;
+}
 
 export const defaultNotices = (): NoticeSettings => ({
-  steps: Object.fromEntries(NOTICE_STEPS.map((step) => [step.id, { enabled: false, text: step.defaultText, templateName: '', templateLanguage: 'pt_BR', templateParams: [] }])) as unknown as Record<NoticeStep, NoticeStepConfig>,
+  steps: Object.fromEntries(
+    NOTICE_STEPS.map((step) => [
+      step.id,
+      { enabled: false, text: step.defaultText, templateName: '', templateLanguage: 'pt_BR', templateParams: [] }
+    ])
+  ) as unknown as Record<NoticeStep, NoticeStepConfig>
 });
 
-const isVariable = (value: unknown): value is NoticeVariable => NOTICE_VARIABLES.some((variable) => variable.id === value);
-const clip = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+const isVariable = (value: unknown): value is NoticeVariable =>
+  NOTICE_VARIABLES.some((variable) => variable.id === value);
+const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 /** Aceita só o formato esperado: o que não veio (ou veio errado) continua como estava. */
 export function sanitizeNotices(value: unknown, previous: NoticeSettings = defaultNotices()): NoticeSettings {
-  const input = value && typeof value === 'object' ? (value as { steps?: Record<string, Partial<NoticeStepConfig>> }).steps ?? {} : {};
+  const input =
+    value && typeof value === 'object'
+      ? ((value as { steps?: Record<string, Partial<NoticeStepConfig>> }).steps ?? {})
+      : {};
   const steps = {} as Record<NoticeStep, NoticeStepConfig>;
   for (const step of NOTICE_STEPS) {
     const before = previous.steps[step.id];
     const raw = input[step.id];
-    if (!raw || typeof raw !== 'object') { steps[step.id] = before; continue; }
+    if (!raw || typeof raw !== 'object') {
+      steps[step.id] = before;
+      continue;
+    }
     const text = clip(raw.text, 1000);
     const name = clip(raw.templateName, 512).toLowerCase();
     const language = clip(raw.templateLanguage, 12);
@@ -68,14 +107,19 @@ export function sanitizeNotices(value: unknown, previous: NoticeSettings = defau
       // Nome de modelo da Meta: minúsculas, números e sublinhado.
       templateName: /^[a-z0-9_]*$/.test(name) ? name : before.templateName,
       templateLanguage: /^[a-z]{2}(_[A-Z]{2})?$/.test(language) ? language : before.templateLanguage,
-      templateParams: Array.isArray(raw.templateParams) ? raw.templateParams.filter(isVariable).slice(0, 8) : before.templateParams,
+      templateParams: Array.isArray(raw.templateParams)
+        ? raw.templateParams.filter(isVariable).slice(0, 8)
+        : before.templateParams
     };
   }
   return { steps };
 }
 
 /** Etapa do aviso para o status do pedido, ou null quando não há aviso (aguardando aceite, mesa). */
-export function noticeStepFor(order: { status: StorefrontOrderStatus; fulfillment: OrderFulfillment }): NoticeStep | null {
+export function noticeStepFor(order: {
+  status: StorefrontOrderStatus;
+  fulfillment: OrderFulfillment;
+}): NoticeStep | null {
   if (order.fulfillment === 'table') return null;
   if (order.status === 'preparing') return 'accepted';
   if (order.status === 'delivery') return order.fulfillment === 'pickup' ? 'ready_for_pickup' : 'out_for_delivery';
@@ -86,7 +130,11 @@ export function noticeStepFor(order: { status: StorefrontOrderStatus; fulfillmen
 
 /** Troca {cliente}, {pedido}… pelo valor; o que ficar sem valor some e os espaços sobrando são arrumados. */
 export function renderNotice(text: string, values: Record<NoticeVariable, string>) {
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => isVariable(name) ? values[name] : match).replace(/[ \t]{2,}/g, ' ').replace(/ +([.,!?])/g, '$1').trim();
+  return text
+    .replace(/\{(\w+)\}/g, (match, name: string) => (isVariable(name) ? values[name] : match))
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([.,!?])/g, '$1')
+    .trim();
 }
 
 /**

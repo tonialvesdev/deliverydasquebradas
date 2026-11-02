@@ -64,7 +64,8 @@ export function hotp(secret: Buffer, counter: number, digits = TOTP_DIGITS) {
 /** Passo de 30 s do instante informado (o "T" da RFC 6238). */
 export const totpStep = (timeMs: number) => Math.floor(timeMs / 1000 / TOTP_PERIOD_SECONDS);
 
-export const totp = (secret: Buffer, timeMs = Date.now(), digits = TOTP_DIGITS) => hotp(secret, totpStep(timeMs), digits);
+export const totp = (secret: Buffer, timeMs = Date.now(), digits = TOTP_DIGITS) =>
+  hotp(secret, totpStep(timeMs), digits);
 
 const sameCode = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -73,11 +74,20 @@ const sameCode = (a: string, b: string) => a.length === b.length && timingSafeEq
  * adiantado ou atrasado). Devolve o passo que bateu, ou null. Passos até `lastUsedStep`
  * são recusados: o mesmo código não serve duas vezes (anti-replay).
  */
-export function matchTotp(secret: Buffer, code: string, timeMs = Date.now(), lastUsedStep = -1, window = 1): number | null {
+export function matchTotp(
+  secret: Buffer,
+  code: string,
+  timeMs = Date.now(),
+  lastUsedStep = -1,
+  window = 1
+): number | null {
   if (!/^\d{6}$/.test(code)) return null;
   const current = totpStep(timeMs);
   // O passo atual primeiro; depois os vizinhos.
-  const candidates = [current, ...Array.from({ length: window }, (_, index) => [current - index - 1, current + index + 1]).flat()];
+  const candidates = [
+    current,
+    ...Array.from({ length: window }, (_, index) => [current - index - 1, current + index + 1]).flat()
+  ];
   for (const step of candidates) {
     if (step < 0 || step <= lastUsedStep) continue;
     if (sameCode(hotp(secret, step), code)) return step;
@@ -88,6 +98,12 @@ export function matchTotp(secret: Buffer, code: string, timeMs = Date.now(), las
 /** Endereço otpauth:// do QR Code. O rótulo "MaisPedido:email" identifica a conta no aplicativo. */
 export function otpauthUri(secretBase32: string, account: string, issuer = TOTP_ISSUER) {
   const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`;
-  const params = new URLSearchParams({ secret: secretBase32, issuer, algorithm: 'SHA1', digits: String(TOTP_DIGITS), period: String(TOTP_PERIOD_SECONDS) });
+  const params = new URLSearchParams({
+    secret: secretBase32,
+    issuer,
+    algorithm: 'SHA1',
+    digits: String(TOTP_DIGITS),
+    period: String(TOTP_PERIOD_SECONDS)
+  });
   return `otpauth://totp/${label}?${params.toString()}`;
 }

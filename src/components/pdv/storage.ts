@@ -10,7 +10,7 @@ export const legacyOrdersKey = (businessId: string) => storageKey(businessId, 'o
 export function storedValue<T>(key: string, fallback: T): T {
   try {
     const value = window.localStorage.getItem(key);
-    return value ? JSON.parse(value) as T : fallback;
+    return value ? (JSON.parse(value) as T) : fallback;
   } catch {
     return fallback;
   }

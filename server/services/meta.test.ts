@@ -18,11 +18,13 @@ describe('integração Meta', () => {
   });
 
   it('transforma os campos de Lead Ads em dados utilizáveis pelo CRM', () => {
-    expect(mapMetaLeadFields([
-      { name: 'full_name', values: ['Marina Costa'] },
-      { name: 'phone_number', values: ['+55 11 99999-0000'] },
-      { name: 'interesses', values: ['delivery', 'promoções'] }
-    ])).toEqual({
+    expect(
+      mapMetaLeadFields([
+        { name: 'full_name', values: ['Marina Costa'] },
+        { name: 'phone_number', values: ['+55 11 99999-0000'] },
+        { name: 'interesses', values: ['delivery', 'promoções'] }
+      ])
+    ).toEqual({
       full_name: 'Marina Costa',
       phone_number: '+55 11 99999-0000',
       interesses: 'delivery, promoções'
