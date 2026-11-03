@@ -40,6 +40,7 @@ import statusNoticeRoutes from './routes/statusNotices';
 import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
 import automationRoutes from './routes/automations';
+import aiAgentRoutes from './routes/aiAgents';
 import { startAutomationWorker } from './services/automations';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
@@ -102,6 +103,8 @@ export function createApp() {
   // Fotos do catálogo são enviadas em data URL; somente esta rota autenticada
   // recebe um limite maior. As rotas públicas continuam limitadas a 2 MB.
   app.use('/api/storefront/catalog', express.json({ limit: '25mb' }));
+  // O gestor de cardápio salva produtos (com as fotos) e categorias juntos: mesmo limite do /catalog.
+  app.use('/api/storefront/menu', express.json({ limit: '25mb' }));
   app.use(express.json({ limit: '2mb' }));
   // Saúde do servidor: o app desktop confere o endereço da nuvem por aqui, e serve para monitor de disponibilidade.
   app.get('/api/health', (_req, res) => {
@@ -144,6 +147,7 @@ export function createApp() {
   app.use('/api/payments', paymentRoutes);
   app.use('/api/ifood', ifoodRoutes);
   app.use('/api/automations', automationRoutes);
+  app.use('/api/ai-agents', aiAgentRoutes);
   app.use('/api/security', securityRoutes);
   app.use('/api/privacy', privacyRoutes);
 

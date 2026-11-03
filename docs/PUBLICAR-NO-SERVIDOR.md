@@ -87,6 +87,19 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    chamada paga à API do Claude, cobrada na conta dona da chave. O atendente usa o WhatsApp
    oficial (Cloud API) já conectado; cada loja liga o seu em **Atendente de IA** e pode testar
    pelo próprio painel antes de ligar.
+9. Equipe de IA (opcional): cada agente responde por uma IA diferente, escolhida pelo que ela faz
+   melhor. Hoje respondem o **Leo** (vendas, Claude Haiku), a **Lia** (criativos, Claude Sonnet, com
+   imagens por GPT Image e FLUX) e o **Bruno** (financeiro, DeepSeek). Coloque só as chaves das IAs que
+   for usar: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` (platform.openai.com), `GEMINI_API_KEY`
+   (aistudio.google.com), `DEEPSEEK_API_KEY` (platform.deepseek.com) e `BFL_API_KEY` (bfl.ai). Agente
+   sem a chave da IA dele aparece como "não configurado". Para trocar a IA de um agente, sem mexer no
+   código: `AI_AGENT_BRUNO=anthropic:claude-opus-5-5`, por exemplo.
+   - Cada conversa e cada imagem é uma chamada paga, cobrada na conta de cada fornecedor. O plano CRM AI
+     limita os usos por agente; fora dele, vale `AI_FREE_MONTHLY_LIMIT` (padrão 20 por mês).
+   - Os agentes recebem só o cardápio e números agregados da loja, nunca nome, telefone ou endereço de
+     cliente. O DeepSeek processa os dados na China; a Política de Privacidade já informa isso.
+   - Antes de fixar a IA de um agente, teste: rode as mesmas 20 perguntas reais em duas IAs e compare as
+     respostas sem saber qual é qual. O modelo e o preço de cada fornecedor mudam com frequência.
 
 ### Antes de abrir para clientes
 

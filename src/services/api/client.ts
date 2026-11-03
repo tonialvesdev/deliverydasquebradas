@@ -39,6 +39,7 @@ import type { Campaign, CampaignResults } from '../../utils/campanhas';
 import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { AutomationKind, AutomationSettings } from '../../utils/automacoes';
+import type { AgentId } from '../../types';
 
 /** Um envio das automações, como o painel mostra. */
 export type AutomationSendRow = {
@@ -616,6 +617,30 @@ export const api = {
       undefined,
       false
     ),
+  /** Equipe de IA: qual IA cada agente usa e se está pronta. */
+  aiAgents: () =>
+    request<{
+      agents: {
+        id: AgentId;
+        provider: string;
+        providerLabel: string;
+        model: string;
+        live: boolean;
+        ready: boolean;
+        aggregateOnly: boolean;
+      }[];
+      images: { gpt: boolean; flux: boolean };
+    }>('/api/ai-agents'),
+  agentChat: (agent: AgentId, messages: { role: 'user' | 'agent'; text: string }[]) =>
+    request<{ reply: string; provider: string; model: string }>(`/api/ai-agents/${agent}/chat`, {
+      method: 'POST',
+      body: JSON.stringify({ messages })
+    }),
+  liaImage: (input: { prompt: string; engine: 'gpt' | 'flux'; format: 'square' | 'story' | 'wide' }) =>
+    request<{ dataUrl: string; engine: 'gpt' | 'flux'; model: string }>('/api/ai-agents/lia/image', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
   automations: () => request<AutomationsResponse>('/api/automations'),
   saveAutomations: (settings: AutomationSettings) =>
     request<AutomationSettings>('/api/automations', { method: 'PUT', body: JSON.stringify(settings) }),

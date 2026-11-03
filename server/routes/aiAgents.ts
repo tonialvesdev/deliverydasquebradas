@@ -1,0 +1,139 @@
+import { Router, type Response } from 'express';
+import type { AgentId, User } from '../../src/types';
+import {
+  AGGREGATE_ONLY_PROVIDERS,
+  agentAi,
+  DEFAULT_AGENT_AI,
+  IMAGE_FORMATS,
+  LIVE_AGENTS,
+  PROVIDER_LABEL,
+  type ImageEngine,
+  type ImageFormat
+} from '../../src/utils/agentesIA';
+import { AttemptLimiter } from '../auth/attempts';
+import { readCollectionBy } from '../database/repository';
+import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
+import { agentUsageCount, authorizeAgent, consumeAgentUsage } from '../services/access';
+import { agentContext, agentSystem, chatTurns } from '../services/ai/agents';
+import {
+  AiNotConfiguredError,
+  AiProviderError,
+  generateImage,
+  generateText,
+  imageReady,
+  providerReady
+} from '../services/ai/providers';
+import { currentBusiness } from '../services/currentBusiness';
+import { reportServerError } from '../services/errorReports';
+import { teamContext } from '../services/team';
+import { wrap } from '../utils/asyncHandler';
+
+/**
+ * Equipe de IA: cada agente responde pela IA escolhida para ele (src/utils/agentesIA.ts).
+ * Conta no limite do plano; sem limite no plano, vale um teto mensal por agente (AI_FREE_MONTHLY_LIMIT,
+ * padrão 20) para a conta da IA não crescer sem controle.
+ */
+const router = Router();
+router.use(requireAuth);
+
+/** Até 10 pedidos por minuto por pessoa (cada um é uma chamada paga). */
+const perUser = new AttemptLimiter(10, 60_000);
+type LiveAgent = keyof typeof DEFAULT_AGENT_AI;
+const isLive = (id: string): id is LiveAgent => (LIVE_AGENTS as string[]).includes(id);
+const freeLimit = () => Math.max(1, Number(process.env.AI_FREE_MONTHLY_LIMIT) || 20);
+
+async function allow(req: AuthenticatedRequest, res: Response, agent: AgentId) {
+  const [user] = await readCollectionBy<User>('users', 'id', req.userId!);
+  if (!user) return res.status(401).json({ message: 'Sessão inválida.' }) && null;
+  const access = await authorizeAgent(user, agent);
+  if (!access.allowed) return res.status(access.status).json({ message: access.message }) && null;
+  const owner = (await teamContext(user)).owner;
+  if (access.agent.limit === null && (await agentUsageCount(owner.id, agent)) >= freeLimit())
+    return (
+      res.status(429).json({
+        message: `Você usou ${freeLimit() === 1 ? 'a conversa' : `as ${freeLimit()} conversas`} deste mês com este agente. No plano CRM AI o limite é maior.`
+      }) && null
+    );
+  if (perUser.blockedFor(user.id))
+    return res.status(429).json({ message: 'Muitos pedidos seguidos. Aguarde um minuto.' }) && null;
+  perUser.record(user.id);
+  return { user, owner };
+}
+
+function aiError(res: Response, error: unknown, where: string) {
+  if (error instanceof AiNotConfiguredError)
+    return res.status(503).json({ message: error.message, notConfigured: true });
+  if (error instanceof AiProviderError) return res.status(502).json({ message: error.message });
+  void reportServerError(error, where);
+  return res.status(500).json({ message: 'Não foi possível falar com a IA agora. Tente de novo.' });
+}
+
+/** Qual IA cada agente usa e se a chave dela está configurada (o painel mostra no topo do chat). */
+router.get(
+  '/',
+  wrap(async (_req, res) => {
+    res.json({
+      agents: Object.keys(DEFAULT_AGENT_AI).map((id) => {
+        const choice = agentAi(id as LiveAgent, process.env);
+        return {
+          id,
+          provider: choice.provider,
+          providerLabel: PROVIDER_LABEL[choice.provider],
+          model: choice.model,
+          live: isLive(id),
+          ready: providerReady(choice.provider),
+          aggregateOnly: AGGREGATE_ONLY_PROVIDERS.includes(choice.provider)
+        };
+      }),
+      images: { gpt: imageReady('gpt'), flux: imageReady('flux') }
+    });
+  })
+);
+
+router.post(
+  '/:id/chat',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const id = String(req.params.id);
+    if (!isLive(id)) return res.status(404).json({ message: 'Este agente ainda está em preparação.' });
+    const turns = chatTurns(req.body?.messages);
+    if (!turns) return res.status(400).json({ message: 'Escreva uma pergunta para o agente.' });
+    const allowed = await allow(req, res, id);
+    if (!allowed) return;
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const choice = agentAi(id, process.env);
+    try {
+      const result = await generateText(choice, {
+        system: agentSystem(id),
+        context: await agentContext(id, business),
+        turns
+      });
+      await consumeAgentUsage(allowed.owner.id, id);
+      res.json({ reply: result.text, provider: choice.provider, model: choice.model });
+    } catch (error) {
+      aiError(res, error, `agente ${id}`);
+    }
+  })
+);
+
+/** Lia: gera a imagem do anúncio. GPT Image para arte com texto; FLUX para foto realista do prato. */
+router.post(
+  '/lia/image',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim().slice(0, 1500) : '';
+    const engine: ImageEngine = req.body?.engine === 'flux' ? 'flux' : 'gpt';
+    const format: ImageFormat = req.body?.format in IMAGE_FORMATS ? req.body.format : 'square';
+    if (prompt.length < 10) return res.status(400).json({ message: 'Descreva a imagem com um pouco mais de detalhe.' });
+    const allowed = await allow(req, res, 'lia');
+    if (!allowed) return;
+    try {
+      const image = await generateImage({ engine, prompt, format });
+      await consumeAgentUsage(allowed.owner.id, 'lia');
+      res.json(image);
+    } catch (error) {
+      aiError(res, error, 'imagem da Lia');
+    }
+  })
+);
+
+export default router;

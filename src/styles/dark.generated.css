@@ -691,6 +691,18 @@
 :root[data-theme="dark"] .agent-workspace-chart i{background:rgba(50,115,255,0.35)}
 :root[data-theme="dark"] .agent-chat-body{background:#282c38}
 :root[data-theme="dark"] .agent-conversation .agent-chat-messages{background:#1f2531}
+:root[data-theme="dark"] .agent-api-status.is-ready{border-color:#365544;background:#1a3123;color:#9ac8ad}
+:root[data-theme="dark"] .agent-api-status.is-ready i{background:#2faf78;box-shadow:0 0 0 4px rgba(47,175,120,0.238)}
+:root[data-theme="dark"] .agent-chat-messages article.is-error p{color:#e4777c}
+:root[data-theme="dark"] .agent-chat-messages article.is-thinking p{color:#8a91a8}
+:root[data-theme="dark"] .agent-image-studio{border:1px solid #353c48;background:#282c38}
+:root[data-theme="dark"] .agent-image-studio textarea,:root[data-theme="dark"] .agent-image-studio select{border:1px solid #333d4e;background:#1e283c;color:#a3a9b7}
+:root[data-theme="dark"] .agent-image-options label{border:1.5px solid #333d4e}
+:root[data-theme="dark"] .agent-image-options label.active{border-color:#cc53d3;background:#371445}
+:root[data-theme="dark"] .agent-image-options small{color:#8a91a8}
+:root[data-theme="dark"] .agent-image-studio > button{border:0;background:#cc53d3;color:#ffffff}
+:root[data-theme="dark"] .agent-image-error{color:#e4777c}
+:root[data-theme="dark"] .agent-image-studio figure a{color:#6493f7}
 :root[data-theme="dark"] .order-notification-trigger:hover,:root[data-theme="dark"] .order-notification-trigger:focus-visible{border-color:#394b70;color:#6a96f0;outline:0}
 :root[data-theme="dark"] .order-notification-trigger svg{fill:none;stroke:currentColor}
 :root[data-theme="dark"] .order-notification-trigger.has-unread{border-color:#68222e;background:#44141a;color:#e6758b}

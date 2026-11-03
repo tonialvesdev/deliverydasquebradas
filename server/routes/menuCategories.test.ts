@@ -259,3 +259,18 @@ describe('pedido pelo cardápio digital', () => {
     expect(comArea.settings.deliveryEnabled).toBe(true);
   });
 });
+
+describe('gestor de cardápio: tamanho do envio', () => {
+  it('salva cardápio com fotos passando de 2 MB pela rota /menu (mesmo limite do /catalog)', async () => {
+    const c = await iniciar();
+    // 5 fotos de ~600 KB: ~3 MB no total, cada uma dentro do limite de 700 KB por foto.
+    const foto = `data:image/jpeg;base64,${'A'.repeat(600_000)}`;
+    const produtos = Array.from({ length: 5 }, (_, i) => item(`p${i}`, 'Pizzas', { image: foto }));
+    const salvo = await c.chamar('PUT', '/api/storefront/menu', {
+      products: produtos,
+      categories: [{ name: 'Pizzas' }]
+    });
+    expect(salvo.status).toBe(200);
+    expect(salvo.corpo.products).toHaveLength(5);
+  });
+});

@@ -17,9 +17,9 @@ var __export = (target, all) => {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key4 of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key4) && key4 !== except)
-        __defProp(to, key4, { get: () => from[key4], enumerable: !(desc = __getOwnPropDesc(from, key4)) || desc.enumerable });
+    for (let key5 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key5) && key5 !== except)
+        __defProp(to, key5, { get: () => from[key5], enumerable: !(desc = __getOwnPropDesc(from, key5)) || desc.enumerable });
   }
   return to;
 };
@@ -154,11 +154,11 @@ var require_depd = __commonJS({
           break;
         }
       }
-      var key4 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
-      if (key4 !== void 0 && key4 in this._warned) {
+      var key5 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
+      if (key5 !== void 0 && key5 in this._warned) {
         return;
       }
-      this._warned[key4] = true;
+      this._warned[key5] = true;
       var msg = message;
       if (!msg) {
         msg = callSite === depSite || !callSite.name ? defaultMessage(depSite) : defaultMessage(callSite);
@@ -478,7 +478,7 @@ var require_content_type = __commonJS({
       }
       var obj = new ContentType(type.toLowerCase());
       if (index !== -1) {
-        var key4;
+        var key5;
         var match;
         var value;
         PARAM_REGEXP.lastIndex = index;
@@ -487,7 +487,7 @@ var require_content_type = __commonJS({
             throw new TypeError("invalid parameter format");
           }
           index += match[0].length;
-          key4 = match[1].toLowerCase();
+          key5 = match[1].toLowerCase();
           value = match[2];
           if (value.charCodeAt(0) === 34) {
             value = value.slice(1, -1);
@@ -495,7 +495,7 @@ var require_content_type = __commonJS({
               value = value.replace(QESC_REGEXP, "$1");
             }
           }
-          obj.parameters[key4] = value;
+          obj.parameters[key5] = value;
         }
         if (index !== header2.length) {
           throw new TypeError("invalid parameter format");
@@ -805,9 +805,9 @@ var require_http_errors = __commonJS({
         err.expose = status < 500;
         err.status = err.statusCode = status;
       }
-      for (var key4 in props) {
-        if (key4 !== "status" && key4 !== "statusCode") {
-          err[key4] = props[key4];
+      for (var key5 in props) {
+        if (key5 !== "status" && key5 !== "statusCode") {
+          err[key5] = props[key5];
         }
       }
       return err;
@@ -1223,13 +1223,13 @@ var require_node = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key4) {
-      return /^debug_/i.test(key4);
-    }).reduce(function(obj, key4) {
-      var prop = key4.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key5) {
+      return /^debug_/i.test(key5);
+    }).reduce(function(obj, key5) {
+      var prop = key5.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key4];
+      var val = process.env[key5];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -1435,17 +1435,17 @@ var require_safer = __commonJS({
     var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     var safer = {};
-    var key4;
-    for (key4 in buffer) {
-      if (!buffer.hasOwnProperty(key4)) continue;
-      if (key4 === "SlowBuffer" || key4 === "Buffer") continue;
-      safer[key4] = buffer[key4];
+    var key5;
+    for (key5 in buffer) {
+      if (!buffer.hasOwnProperty(key5)) continue;
+      if (key5 === "SlowBuffer" || key5 === "Buffer") continue;
+      safer[key5] = buffer[key5];
     }
     var Safer = safer.Buffer = {};
-    for (key4 in Buffer2) {
-      if (!Buffer2.hasOwnProperty(key4)) continue;
-      if (key4 === "allocUnsafe" || key4 === "allocUnsafeSlow") continue;
-      Safer[key4] = Buffer2[key4];
+    for (key5 in Buffer2) {
+      if (!Buffer2.hasOwnProperty(key5)) continue;
+      if (key5 === "allocUnsafe" || key5 === "allocUnsafeSlow") continue;
+      Safer[key5] = Buffer2[key5];
     }
     safer.Buffer.prototype = Buffer2.prototype;
     if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -4809,8 +4809,8 @@ var require_lib = __commonJS({
             enc = codecDef;
             break;
           case "object":
-            for (var key4 in codecDef)
-              codecOptions[key4] = codecDef[key4];
+            for (var key5 in codecDef)
+              codecOptions[key5] = codecDef[key5];
             if (!codecOptions.encodingName)
               codecOptions.encodingName = enc;
             enc = codecDef.type;
@@ -5429,7 +5429,7 @@ var require_media_typer = __commonJS({
       }
       var index = string.indexOf(";");
       var type = index !== -1 ? string.substr(0, index) : string;
-      var key4;
+      var key5;
       var match;
       var obj = splitType(type);
       var params = {};
@@ -5440,12 +5440,12 @@ var require_media_typer = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key4 = match[1].toLowerCase();
+        key5 = match[1].toLowerCase();
         value = match[2];
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(qescRegExp, "$1");
         }
-        params[key4] = value;
+        params[key5] = value;
       }
       if (index !== -1 && index !== string.length) {
         throw new TypeError("invalid parameter format");
@@ -14338,9 +14338,9 @@ var require_json = __commonJS({
     function normalizeJsonSyntaxError(error, obj) {
       var keys = Object.getOwnPropertyNames(error);
       for (var i = 0; i < keys.length; i++) {
-        var key4 = keys[i];
-        if (key4 !== "stack" && key4 !== "message") {
-          delete error[key4];
+        var key5 = keys[i];
+        if (key5 !== "stack" && key5 !== "message") {
+          delete error[key5];
         }
       }
       error.stack = obj.stack.replace(error.message, obj.message);
@@ -14688,8 +14688,8 @@ var require_object_inspect = __commonJS({
       if (isMap(obj)) {
         var mapParts = [];
         if (mapForEach) {
-          mapForEach.call(obj, function(value, key4) {
-            mapParts.push(inspect(key4, obj, true) + " => " + inspect(value, obj));
+          mapForEach.call(obj, function(value, key5) {
+            mapParts.push(inspect(key5, obj, true) + " => " + inspect(value, obj));
           });
         }
         return collectionOf("Map", mapSize.call(obj), mapParts, indent);
@@ -14807,11 +14807,11 @@ var require_object_inspect = __commonJS({
       }
       return false;
     }
-    var hasOwn2 = Object.prototype.hasOwnProperty || function(key4) {
-      return key4 in this;
+    var hasOwn2 = Object.prototype.hasOwnProperty || function(key5) {
+      return key5 in this;
     };
-    function has2(obj, key4) {
-      return hasOwn2.call(obj, key4);
+    function has2(obj, key5) {
+      return hasOwn2.call(obj, key5);
     }
     function toStr(obj) {
       return objectToString.call(obj);
@@ -15002,19 +15002,19 @@ var require_object_inspect = __commonJS({
           symMap["$" + syms[k]] = syms[k];
         }
       }
-      for (var key4 in obj) {
-        if (!has2(obj, key4)) {
+      for (var key5 in obj) {
+        if (!has2(obj, key5)) {
           continue;
         }
-        if (isArr && String(Number(key4)) === key4 && key4 < obj.length) {
+        if (isArr && String(Number(key5)) === key5 && key5 < obj.length) {
           continue;
         }
-        if (hasShammedSymbols && symMap["$" + key4] instanceof Symbol) {
+        if (hasShammedSymbols && symMap["$" + key5] instanceof Symbol) {
           continue;
-        } else if ($test.call(/[^\w$]/, key4)) {
-          xs.push(inspect(key4, obj) + ": " + inspect(obj[key4], obj));
+        } else if ($test.call(/[^\w$]/, key5)) {
+          xs.push(inspect(key5, obj) + ": " + inspect(obj[key5], obj));
         } else {
-          xs.push(key4 + ": " + inspect(obj[key4], obj));
+          xs.push(key5 + ": " + inspect(obj[key5], obj));
         }
       }
       if (typeof gOPS === "function") {
@@ -15035,11 +15035,11 @@ var require_side_channel_list = __commonJS({
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
-    var listGetNode = function(list, key4, isDelete) {
+    var listGetNode = function(list, key5, isDelete) {
       var prev = list;
       var curr;
       for (; (curr = prev.next) != null; prev = curr) {
-        if (curr.key === key4) {
+        if (curr.key === key5) {
           prev.next = curr.next;
           if (!isDelete) {
             curr.next = /** @type {NonNullable<typeof list.next>} */
@@ -15050,60 +15050,60 @@ var require_side_channel_list = __commonJS({
         }
       }
     };
-    var listGet = function(objects, key4) {
+    var listGet = function(objects, key5) {
       if (!objects) {
         return void 0;
       }
-      var node = listGetNode(objects, key4);
+      var node = listGetNode(objects, key5);
       return node && node.value;
     };
-    var listSet = function(objects, key4, value) {
-      var node = listGetNode(objects, key4);
+    var listSet = function(objects, key5, value) {
+      var node = listGetNode(objects, key5);
       if (node) {
         node.value = value;
       } else {
         objects.next = /** @type {import('./list.d.ts').ListNode<typeof value, typeof key>} */
         {
           // eslint-disable-line no-param-reassign, no-extra-parens
-          key: key4,
+          key: key5,
           next: objects.next,
           value
         };
       }
     };
-    var listHas = function(objects, key4) {
+    var listHas = function(objects, key5) {
       if (!objects) {
         return false;
       }
-      return !!listGetNode(objects, key4);
+      return !!listGetNode(objects, key5);
     };
-    var listDelete = function(objects, key4) {
+    var listDelete = function(objects, key5) {
       if (objects) {
-        return listGetNode(objects, key4, true);
+        return listGetNode(objects, key5, true);
       }
     };
     module2.exports = function getSideChannelList() {
       var $o;
       var channel = {
-        assert: function(key4) {
-          if (!channel.has(key4)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key4));
+        assert: function(key5) {
+          if (!channel.has(key5)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key5));
           }
         },
-        "delete": function(key4) {
-          var deletedNode = listDelete($o, key4);
+        "delete": function(key5) {
+          var deletedNode = listDelete($o, key5);
           if (deletedNode && $o && !$o.next) {
             $o = void 0;
           }
           return !!deletedNode;
         },
-        get: function(key4) {
-          return listGet($o, key4);
+        get: function(key5) {
+          return listGet($o, key5);
         },
-        has: function(key4) {
-          return listHas($o, key4);
+        has: function(key5) {
+          return listHas($o, key5);
         },
-        set: function(key4, value) {
+        set: function(key5, value) {
           if (!$o) {
             $o = {
               next: void 0
@@ -15112,7 +15112,7 @@ var require_side_channel_list = __commonJS({
           listSet(
             /** @type {NonNullable<typeof $o>} */
             $o,
-            key4,
+            key5,
             value
           );
         }
@@ -15958,14 +15958,14 @@ var require_side_channel_map = __commonJS({
     function getSideChannelMap() {
       var $m;
       var channel = {
-        assert: function(key4) {
-          if (!channel.has(key4)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key4));
+        assert: function(key5) {
+          if (!channel.has(key5)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key5));
           }
         },
-        "delete": function(key4) {
+        "delete": function(key5) {
           if ($m) {
-            var result = $mapDelete($m, key4);
+            var result = $mapDelete($m, key5);
             if ($mapSize($m) === 0) {
               $m = void 0;
             }
@@ -15973,22 +15973,22 @@ var require_side_channel_map = __commonJS({
           }
           return false;
         },
-        get: function(key4) {
+        get: function(key5) {
           if ($m) {
-            return $mapGet($m, key4);
+            return $mapGet($m, key5);
           }
         },
-        has: function(key4) {
+        has: function(key5) {
           if ($m) {
-            return $mapHas($m, key4);
+            return $mapHas($m, key5);
           }
           return false;
         },
-        set: function(key4, value) {
+        set: function(key5, value) {
           if (!$m) {
             $m = new $Map();
           }
-          $mapSet($m, key4, value);
+          $mapSet($m, key5, value);
         }
       };
       return channel;
@@ -16016,50 +16016,50 @@ var require_side_channel_weakmap = __commonJS({
         var $wm;
         var $m;
         var channel = {
-          assert: function(key4) {
-            if (!channel.has(key4)) {
-              throw new $TypeError("Side channel does not contain " + inspect(key4));
+          assert: function(key5) {
+            if (!channel.has(key5)) {
+              throw new $TypeError("Side channel does not contain " + inspect(key5));
             }
           },
-          "delete": function(key4) {
-            if ($WeakMap && key4 && (typeof key4 === "object" || typeof key4 === "function")) {
+          "delete": function(key5) {
+            if ($WeakMap && key5 && (typeof key5 === "object" || typeof key5 === "function")) {
               if ($wm) {
-                return $weakMapDelete($wm, key4);
+                return $weakMapDelete($wm, key5);
               }
             } else if (getSideChannelMap) {
               if ($m) {
-                return $m["delete"](key4);
+                return $m["delete"](key5);
               }
             }
             return false;
           },
-          get: function(key4) {
-            if ($WeakMap && key4 && (typeof key4 === "object" || typeof key4 === "function")) {
+          get: function(key5) {
+            if ($WeakMap && key5 && (typeof key5 === "object" || typeof key5 === "function")) {
               if ($wm) {
-                return $weakMapGet($wm, key4);
+                return $weakMapGet($wm, key5);
               }
             }
-            return $m && $m.get(key4);
+            return $m && $m.get(key5);
           },
-          has: function(key4) {
-            if ($WeakMap && key4 && (typeof key4 === "object" || typeof key4 === "function")) {
+          has: function(key5) {
+            if ($WeakMap && key5 && (typeof key5 === "object" || typeof key5 === "function")) {
               if ($wm) {
-                return $weakMapHas($wm, key4);
+                return $weakMapHas($wm, key5);
               }
             }
-            return !!$m && $m.has(key4);
+            return !!$m && $m.has(key5);
           },
-          set: function(key4, value) {
-            if ($WeakMap && key4 && (typeof key4 === "object" || typeof key4 === "function")) {
+          set: function(key5, value) {
+            if ($WeakMap && key5 && (typeof key5 === "object" || typeof key5 === "function")) {
               if (!$wm) {
                 $wm = new $WeakMap();
               }
-              $weakMapSet($wm, key4, value);
+              $weakMapSet($wm, key5, value);
             } else if (getSideChannelMap) {
               if (!$m) {
                 $m = getSideChannelMap();
               }
-              $m.set(key4, value);
+              $m.set(key5, value);
             }
           }
         };
@@ -16082,26 +16082,26 @@ var require_side_channel = __commonJS({
     module2.exports = function getSideChannel() {
       var $channelData;
       var channel = {
-        assert: function(key4) {
-          if (!channel.has(key4)) {
-            var keyDesc = key4 && Object(key4) === key4 ? "the given object key" : inspect(key4);
+        assert: function(key5) {
+          if (!channel.has(key5)) {
+            var keyDesc = key5 && Object(key5) === key5 ? "the given object key" : inspect(key5);
             throw new $TypeError("Side channel does not contain " + keyDesc);
           }
         },
-        "delete": function(key4) {
-          return !!$channelData && $channelData["delete"](key4);
+        "delete": function(key5) {
+          return !!$channelData && $channelData["delete"](key5);
         },
-        get: function(key4) {
-          return $channelData && $channelData.get(key4);
+        get: function(key5) {
+          return $channelData && $channelData.get(key5);
         },
-        has: function(key4) {
-          return !!$channelData && $channelData.has(key4);
+        has: function(key5) {
+          return !!$channelData && $channelData.has(key5);
         },
-        set: function(key4, value) {
+        set: function(key5, value) {
           if (!$channelData) {
             $channelData = makeChannel();
           }
-          $channelData.set(key4, value);
+          $channelData.set(key5, value);
         }
       };
       return channel;
@@ -16189,16 +16189,16 @@ var require_utils = __commonJS({
       }
       return obj;
     };
-    var setProperty = function setProperty2(obj, key4, value) {
-      if (key4 === "__proto__" && defineProperty) {
-        defineProperty(obj, key4, {
+    var setProperty = function setProperty2(obj, key5, value) {
+      if (key5 === "__proto__" && defineProperty) {
+        defineProperty(obj, key5, {
           configurable: true,
           enumerable: true,
           value,
           writable: true
         });
       } else {
-        obj[key4] = value;
+        obj[key5] = value;
       }
     };
     var merge = function merge2(target, source, options) {
@@ -16274,19 +16274,19 @@ var require_utils = __commonJS({
         }
         return target;
       }
-      return Object.keys(source).reduce(function(acc, key4) {
-        var value = source[key4];
-        if (has2.call(acc, key4)) {
-          setProperty(acc, key4, merge2(acc[key4], value, options));
+      return Object.keys(source).reduce(function(acc, key5) {
+        var value = source[key5];
+        if (has2.call(acc, key5)) {
+          setProperty(acc, key5, merge2(acc[key5], value, options));
         } else {
-          setProperty(acc, key4, value);
+          setProperty(acc, key5, value);
         }
         if (isOverflow(source) && !isOverflow(acc)) {
           markOverflow(acc, getMaxIndex(source));
         }
         if (isOverflow(acc)) {
-          var keyNum = parseInt(key4, 10);
-          if (String(keyNum) === key4 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
+          var keyNum = parseInt(key5, 10);
+          if (String(keyNum) === key5 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
             setMaxIndex(acc, keyNum);
           }
         }
@@ -16294,8 +16294,8 @@ var require_utils = __commonJS({
       }, mergeTarget);
     };
     var assign = function assignSingleSource(target, source) {
-      return Object.keys(source).reduce(function(acc, key4) {
-        setProperty(acc, key4, source[key4]);
+      return Object.keys(source).reduce(function(acc, key5) {
+        setProperty(acc, key5, source[key5]);
         return acc;
       }, target);
     };
@@ -16371,10 +16371,10 @@ var require_utils = __commonJS({
         var obj = item.obj[item.prop];
         var keys = Object.keys(obj);
         for (var j = 0; j < keys.length; ++j) {
-          var key4 = keys[j];
-          var val = obj[key4];
+          var key5 = keys[j];
+          var val = obj[key5];
           if (typeof val === "object" && val !== null && !refs.has(val)) {
-            queue[queue.length] = { obj, prop: key4 };
+            queue[queue.length] = { obj, prop: key5 };
             refs.set(val, true);
           }
         }
@@ -16454,8 +16454,8 @@ var require_stringify = __commonJS({
         return prefix + "[]";
       },
       comma: "comma",
-      indices: function indices(prefix, key4) {
-        return prefix + "[" + key4 + "]";
+      indices: function indices(prefix, key5) {
+        return prefix + "[" + key5 + "]";
       },
       repeat: function repeat(prefix) {
         return prefix;
@@ -16567,12 +16567,12 @@ var require_stringify = __commonJS({
         return adjustedPrefix + "[]";
       }
       for (var j = 0; j < objKeys.length; ++j) {
-        var key4 = objKeys[j];
-        var value = typeof key4 === "object" && key4 && typeof key4.value !== "undefined" ? key4.value : obj[key4];
+        var key5 = objKeys[j];
+        var value = typeof key5 === "object" && key5 && typeof key5.value !== "undefined" ? key5.value : obj[key5];
         if (skipNulls && value === null) {
           continue;
         }
-        var encodedKey = allowDots && encodeDotInKeys ? String(key4).replace(/\./g, "%2E") : String(key4);
+        var encodedKey = allowDots && encodeDotInKeys ? String(key5).replace(/\./g, "%2E") : String(key5);
         var keyPrefix = isArray2(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjustedPrefix, encodedKey) : adjustedPrefix : adjustedPrefix + (allowDots ? "." + encodedKey : "[" + encodedKey + "]");
         sideChannel.set(object, step);
         var valueSideChannel = getSideChannel();
@@ -16692,15 +16692,15 @@ var require_stringify = __commonJS({
       }
       var sideChannel = getSideChannel();
       for (var i = 0; i < objKeys.length; ++i) {
-        var key4 = objKeys[i];
-        if (typeof key4 === "undefined" || key4 === null) {
+        var key5 = objKeys[i];
+        if (typeof key5 === "undefined" || key5 === null) {
           continue;
         }
-        var value = obj[key4];
+        var value = obj[key5];
         if (options.skipNulls && value === null) {
           continue;
         }
-        var encodedKey = options.encodeDotInKeys ? String(key4).replace(/\./g, "%2E") : String(key4);
+        var encodedKey = options.encodeDotInKeys ? String(key5).replace(/\./g, "%2E") : String(key5);
         pushToArray(keys, stringify2(
           value,
           encodedKey,
@@ -16831,19 +16831,19 @@ var require_parse = __commonJS({
         var part = parts[i];
         var bracketEqualsPos = part.indexOf("]=");
         var pos = bracketEqualsPos === -1 ? part.indexOf("=") : bracketEqualsPos + 1;
-        var key4;
+        var key5;
         var val;
         if (pos === -1) {
-          key4 = options.decoder(part, defaults2.decoder, charset, "key");
+          key5 = options.decoder(part, defaults2.decoder, charset, "key");
           val = options.strictNullHandling ? null : "";
         } else {
-          key4 = options.decoder(part.slice(0, pos), defaults2.decoder, charset, "key");
-          if (key4 !== null) {
+          key5 = options.decoder(part.slice(0, pos), defaults2.decoder, charset, "key");
+          if (key5 !== null) {
             val = utils.maybeMap(
               parseArrayValue(
                 part.slice(pos + 1),
                 options,
-                isArray2(obj[key4]) ? obj[key4].length : 0
+                isArray2(obj[key5]) ? obj[key5].length : 0
               ),
               function(encodedVal) {
                 return options.decoder(encodedVal, defaults2.decoder, charset, "value");
@@ -16860,18 +16860,18 @@ var require_parse = __commonJS({
         if (options.comma && isArray2(val) && val.length > options.arrayLimit) {
           val = utils.combine([], val, options.arrayLimit, options.plainObjects, options.throwOnLimitExceeded);
         }
-        if (key4 !== null) {
-          var existing = has2.call(obj, key4);
+        if (key5 !== null) {
+          var existing = has2.call(obj, key5);
           if (existing && (options.duplicates === "combine" || part.indexOf("[]=") > -1)) {
-            obj[key4] = utils.combine(
-              obj[key4],
+            obj[key5] = utils.combine(
+              obj[key5],
               val,
               options.arrayLimit,
               options.plainObjects,
               options.throwOnLimitExceeded
             );
           } else if (!existing || options.duplicates === "last") {
-            obj[key4] = val;
+            obj[key5] = val;
           }
         }
       }
@@ -16924,18 +16924,18 @@ var require_parse = __commonJS({
       return leaf;
     };
     var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
-      var key4 = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
+      var key5 = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
       if (options.depth <= 0) {
-        if (!options.plainObjects && has2.call(Object.prototype, key4)) {
+        if (!options.plainObjects && has2.call(Object.prototype, key5)) {
           if (!options.allowPrototypes) {
             return;
           }
         }
-        return [key4];
+        return [key5];
       }
       var segments = [];
-      var first = key4.indexOf("[");
-      var parent = first >= 0 ? key4.slice(0, first) : key4;
+      var first = key5.indexOf("[");
+      var parent = first >= 0 ? key5.slice(0, first) : key5;
       if (parent) {
         if (!options.plainObjects && has2.call(Object.prototype, parent)) {
           if (!options.allowPrototypes) {
@@ -16944,7 +16944,7 @@ var require_parse = __commonJS({
         }
         segments[segments.length] = parent;
       }
-      var n = key4.length;
+      var n = key5.length;
       var open = first;
       var collected = 0;
       while (open >= 0 && collected < options.depth) {
@@ -16952,7 +16952,7 @@ var require_parse = __commonJS({
         var i = open + 1;
         var close = -1;
         while (i < n && close < 0) {
-          var cu = key4.charCodeAt(i);
+          var cu = key5.charCodeAt(i);
           if (cu === 91) {
             level += 1;
           } else if (cu === 93) {
@@ -16964,23 +16964,23 @@ var require_parse = __commonJS({
           i += 1;
         }
         if (close < 0) {
-          segments[segments.length] = "[" + key4.slice(open) + "]";
+          segments[segments.length] = "[" + key5.slice(open) + "]";
           return segments;
         }
-        var seg = key4.slice(open, close + 1);
+        var seg = key5.slice(open, close + 1);
         var content = seg.slice(1, -1);
         if (!options.plainObjects && has2.call(Object.prototype, content) && !options.allowPrototypes) {
           return;
         }
         segments[segments.length] = seg;
         collected += 1;
-        open = key4.indexOf("[", close + 1);
+        open = key5.indexOf("[", close + 1);
       }
       if (open >= 0) {
         if (options.strictDepth === true) {
           throw new RangeError("Input depth exceeded depth option of " + options.depth + " and strictDepth is true");
         }
-        segments[segments.length] = "[" + key4.slice(open) + "]";
+        segments[segments.length] = "[" + key5.slice(open) + "]";
       }
       return segments;
     };
@@ -17054,8 +17054,8 @@ var require_parse = __commonJS({
       var obj = options.plainObjects ? { __proto__: null } : {};
       var keys = Object.keys(tempObj);
       for (var i = 0; i < keys.length; ++i) {
-        var key4 = keys[i];
-        var newObj = parseKeys(key4, tempObj[key4], options, typeof str === "string");
+        var key5 = keys[i];
+        var newObj = parseKeys(key5, tempObj[key5], options, typeof str === "string");
         obj = utils.merge(obj, newObj, options);
       }
       if (options.allowSparse === true) {
@@ -17668,13 +17668,13 @@ var require_node2 = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key4) {
-      return /^debug_/i.test(key4);
-    }).reduce(function(obj, key4) {
-      var prop = key4.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key5) {
+      return /^debug_/i.test(key5);
+    }).reduce(function(obj, key5) {
+      var prop = key5.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key4];
+      var val = process.env[key5];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -17998,8 +17998,8 @@ var require_finalhandler = __commonJS({
       var headers = /* @__PURE__ */ Object.create(null);
       var keys = Object.keys(err.headers);
       for (var i = 0; i < keys.length; i++) {
-        var key4 = keys[i];
-        headers[key4] = err.headers[key4];
+        var key5 = keys[i];
+        headers[key5] = err.headers[key5];
       }
       return headers;
     }
@@ -18074,8 +18074,8 @@ var require_finalhandler = __commonJS({
       }
       var keys = Object.keys(headers);
       for (var i = 0; i < keys.length; i++) {
-        var key4 = keys[i];
-        res.setHeader(key4, headers[key4]);
+        var key5 = keys[i];
+        res.setHeader(key5, headers[key5]);
       }
     }
   }
@@ -18387,13 +18387,13 @@ var require_node3 = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key4) {
-      return /^debug_/i.test(key4);
-    }).reduce(function(obj, key4) {
-      var prop = key4.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key5) {
+      return /^debug_/i.test(key5);
+    }).reduce(function(obj, key5) {
+      var prop = key5.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key4];
+      var val = process.env[key5];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -18582,7 +18582,7 @@ var require_path_to_regexp = __commonJS({
       }
       path9 = path9.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
-        function(match, slash, format, key4, capture, star, optional, offset) {
+        function(match, slash, format, key5, capture, star, optional, offset) {
           if (match[0] === "\\") {
             backtrack += match;
             pos += 2;
@@ -18617,7 +18617,7 @@ var require_path_to_regexp = __commonJS({
             return m2 === "*" ? "(.*)" : m2;
           }) : backtrack ? "((?:(?!/|" + backtrack + ").)+?)" : "([^/" + format + "]+?)";
           keys.push({
-            name: key4,
+            name: key5,
             optional: !!optional,
             offset: offset + extraOffset
           });
@@ -18719,8 +18719,8 @@ var require_layer = __commonJS({
       var keys = this.keys;
       var params = this.params;
       for (var i = 1; i < match2.length; i++) {
-        var key4 = keys[i - 1];
-        var prop = key4.name;
+        var key5 = keys[i - 1];
+        var prop = key5.name;
         var val = decode_param(match2[i]);
         if (val !== void 0 || !hasOwnProperty.call(params, prop)) {
           params[prop] = val;
@@ -18906,8 +18906,8 @@ var require_utils_merge = __commonJS({
   "node_modules/utils-merge/index.js"(exports2, module2) {
     exports2 = module2.exports = function(a, b) {
       if (a && b) {
-        for (var key4 in b) {
-          a[key4] = b[key4];
+        for (var key5 in b) {
+          a[key5] = b[key5];
         }
       }
       return a;
@@ -18933,17 +18933,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router35(req, res, next) {
-        router35.handle(req, res, next);
+      function router36(req, res, next) {
+        router36.handle(req, res, next);
       }
-      setPrototypeOf(router35, proto);
-      router35.params = {};
-      router35._params = [];
-      router35.caseSensitive = opts.caseSensitive;
-      router35.mergeParams = opts.mergeParams;
-      router35.strict = opts.strict;
-      router35.stack = [];
-      return router35;
+      setPrototypeOf(router36, proto);
+      router36.params = {};
+      router36._params = [];
+      router36.caseSensitive = opts.caseSensitive;
+      router36.mergeParams = opts.mergeParams;
+      router36.strict = opts.strict;
+      router36.stack = [];
+      return router36;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -19101,7 +19101,7 @@ var require_router = __commonJS({
       var i = 0;
       var name;
       var paramIndex = 0;
-      var key4;
+      var key5;
       var paramVal;
       var paramCallbacks;
       var paramCalled;
@@ -19113,8 +19113,8 @@ var require_router = __commonJS({
           return done();
         }
         paramIndex = 0;
-        key4 = keys[i++];
-        name = key4.name;
+        key5 = keys[i++];
+        name = key5.name;
         paramVal = req.params[name];
         paramCallbacks = params[name];
         paramCalled = called[name];
@@ -19134,7 +19134,7 @@ var require_router = __commonJS({
       }
       function paramCallback(err) {
         var fn = paramCallbacks[paramIndex++];
-        paramCalled.value = req.params[key4.name];
+        paramCalled.value = req.params[key5.name];
         if (err) {
           paramCalled.error = err;
           param(err);
@@ -19142,7 +19142,7 @@ var require_router = __commonJS({
         }
         if (!fn) return param();
         try {
-          fn(req, res, paramCallback, paramVal, key4.name);
+          fn(req, res, paramCallback, paramVal, key5.name);
         } catch (e) {
           paramCallback(e);
         }
@@ -19432,8 +19432,8 @@ var require_safe_buffer = __commonJS({
     var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
-      for (var key4 in src) {
-        dst[key4] = src[key4];
+      for (var key5 in src) {
+        dst[key5] = src[key5];
       }
     }
     if (Buffer2.from && Buffer2.alloc && Buffer2.allocUnsafe && Buffer2.allocUnsafeSlow) {
@@ -19590,7 +19590,7 @@ var require_content_disposition = __commonJS({
       }
       var index = match[0].length;
       var type = match[1].toLowerCase();
-      var key4;
+      var key5;
       var names = [];
       var params = {};
       var value;
@@ -19600,25 +19600,25 @@ var require_content_disposition = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key4 = match[1].toLowerCase();
+        key5 = match[1].toLowerCase();
         value = match[2];
-        if (names.indexOf(key4) !== -1) {
+        if (names.indexOf(key5) !== -1) {
           throw new TypeError("invalid duplicate parameter");
         }
-        names.push(key4);
-        if (key4.indexOf("*") + 1 === key4.length) {
-          key4 = key4.slice(0, -1);
+        names.push(key5);
+        if (key5.indexOf("*") + 1 === key5.length) {
+          key5 = key5.slice(0, -1);
           value = decodefield(value);
-          params[key4] = value;
+          params[key5] = value;
           continue;
         }
-        if (typeof params[key4] === "string") {
+        if (typeof params[key5] === "string") {
           continue;
         }
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(QESC_REGEXP, "$1");
         }
-        params[key4] = value;
+        params[key5] = value;
       }
       if (index !== -1 && index !== string.length) {
         throw new TypeError("invalid parameter format");
@@ -19953,13 +19953,13 @@ var require_node4 = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key4) {
-      return /^debug_/i.test(key4);
-    }).reduce(function(obj, key4) {
-      var prop = key4.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key5) {
+      return /^debug_/i.test(key5);
+    }).reduce(function(obj, key5) {
+      var prop = key5.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key4];
+      var val = process.env[key5];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -20982,8 +20982,8 @@ var require_send = __commonJS({
     function setHeaders(res, headers) {
       var keys = Object.keys(headers);
       for (var i = 0; i < keys.length; i++) {
-        var key4 = keys[i];
-        res.setHeader(key4, headers[key4]);
+        var key5 = keys[i];
+        res.setHeader(key5, headers[key5]);
       }
     }
   }
@@ -21976,7 +21976,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router35 = require_router();
+    var Router36 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22041,7 +22041,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router35({
+        this._router = new Router36({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22050,17 +22050,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle(req, res, callback) {
-      var router35 = this._router;
+      var router36 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router35) {
+      if (!router36) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router35.handle(req, res, done);
+      router36.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22080,15 +22080,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router35 = this._router;
+      var router36 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router35.use(path9, fn2);
+          return router36.use(path9, fn2);
         }
         debug(".use app under %s", path9);
         fn2.mountpath = path9;
         fn2.parent = this;
-        router35.use(path9, function mounted_app(req, res, next) {
+        router36.use(path9, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -22556,14 +22556,14 @@ var require_mediaType = __commonJS({
         var kvps = splitParameters(match[3]).map(splitKeyValuePair);
         for (var j = 0; j < kvps.length; j++) {
           var pair = kvps[j];
-          var key4 = pair[0].toLowerCase();
+          var key5 = pair[0].toLowerCase();
           var val = pair[1];
           var value = val && val[0] === '"' && val[val.length - 1] === '"' ? val.substr(1, val.length - 2) : val;
-          if (key4 === "q") {
+          if (key5 === "q") {
             q = parseFloat(value);
             break;
           }
-          params[key4] = value;
+          params[key5] = value;
         }
       }
       return {
@@ -22649,15 +22649,15 @@ var require_mediaType = __commonJS({
     }
     function splitKeyValuePair(str) {
       var index = str.indexOf("=");
-      var key4;
+      var key5;
       var val;
       if (index === -1) {
-        key4 = str;
+        key5 = str;
       } else {
-        key4 = str.substr(0, index);
+        key5 = str.substr(0, index);
         val = str.substr(index + 1);
       }
-      return [key4, val];
+      return [key5, val];
     }
     function splitMediaTypes(accept) {
       var accepts = accept.split(",");
@@ -23045,8 +23045,8 @@ var require_cookie = __commonJS({
         }
         var keyStartIdx = startIndex(str, index, eqIdx);
         var keyEndIdx = endIndex(str, eqIdx, keyStartIdx);
-        var key4 = str.slice(keyStartIdx, keyEndIdx);
-        if (!__hasOwnProperty.call(obj, key4)) {
+        var key5 = str.slice(keyStartIdx, keyEndIdx);
+        if (!__hasOwnProperty.call(obj, key5)) {
           var valStartIdx = startIndex(str, eqIdx + 1, endIdx);
           var valEndIdx = endIndex(str, endIdx, valStartIdx);
           if (str.charCodeAt(valStartIdx) === 34 && str.charCodeAt(valEndIdx - 1) === 34) {
@@ -23054,7 +23054,7 @@ var require_cookie = __commonJS({
             valEndIdx--;
           }
           var val = str.slice(valStartIdx, valEndIdx);
-          obj[key4] = tryDecode(val, dec);
+          obj[key5] = tryDecode(val, dec);
         }
         index = endIdx + 1;
       } while (index < len);
@@ -23524,9 +23524,9 @@ var require_response = __commonJS({
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
         for (var i = 0; i < keys.length; i++) {
-          var key4 = keys[i];
-          if (key4.toLowerCase() !== "content-disposition") {
-            headers[key4] = opts.headers[key4];
+          var key5 = keys[i];
+          if (key5.toLowerCase() !== "content-disposition") {
+            headers[key5] = opts.headers[key5];
           }
         }
       }
@@ -23545,11 +23545,11 @@ var require_response = __commonJS({
       var keys = Object.keys(obj).filter(function(v) {
         return v !== "default";
       });
-      var key4 = keys.length > 0 ? req.accepts(keys) : false;
+      var key5 = keys.length > 0 ? req.accepts(keys) : false;
       this.vary("Accept");
-      if (key4) {
-        this.set("Content-Type", normalizeType(key4).value);
-        obj[key4](req, this, next);
+      if (key5) {
+        this.set("Content-Type", normalizeType(key5).value);
+        obj[key5](req, this, next);
       } else if (obj.default) {
         obj.default(req, this, next);
       } else {
@@ -23590,8 +23590,8 @@ var require_response = __commonJS({
         }
         this.setHeader(field2, value);
       } else {
-        for (var key4 in field2) {
-          this.set(key4, field2[key4]);
+        for (var key5 in field2) {
+          this.set(key5, field2[key5]);
         }
       }
       return this;
@@ -23905,7 +23905,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router35 = require_router();
+    var Router36 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23928,7 +23928,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router35;
+    exports2.Router = Router36;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -24024,9 +24024,9 @@ var require_object_assign = __commonJS({
       var symbols;
       for (var s = 1; s < arguments.length; s++) {
         from = Object(arguments[s]);
-        for (var key4 in from) {
-          if (hasOwnProperty.call(from, key4)) {
-            to[key4] = from[key4];
+        for (var key5 in from) {
+          if (hasOwnProperty.call(from, key5)) {
+            to[key5] = from[key5];
           }
         }
         if (getOwnPropertySymbols) {
@@ -25548,6 +25548,12 @@ async function authorizeAgent(user, agentId) {
     return { allowed: false, status: 429, message: "Voc\xEA atingiu o limite de uso deste per\xEDodo." };
   return { allowed: true, summary, agent };
 }
+async function agentUsageCount(userId, agentId) {
+  const period = currentPeriod();
+  return (await readCollectionBy2("agent-usage", "userId", userId)).find(
+    (item) => item.agentId === agentId && item.periodStart === period.start
+  )?.count ?? 0;
+}
 async function consumeAgentUsage(userId, agentId) {
   const period = currentPeriod();
   await mutateCollection2("agent-usage", (items) => {
@@ -25694,7 +25700,7 @@ var init_currentBusiness = __esm({
 
 // src/utils/atividades.ts
 function businessChangeSummary(before, after) {
-  const changed = Object.keys(BUSINESS_LABELS).filter((key4) => JSON.stringify(before[key4]) !== JSON.stringify(after[key4])).map((key4) => BUSINESS_LABELS[key4]);
+  const changed = Object.keys(BUSINESS_LABELS).filter((key5) => JSON.stringify(before[key5]) !== JSON.stringify(after[key5])).map((key5) => BUSINESS_LABELS[key5]);
   return changed.length ? `Alterou: ${changed.join(", ")}` : "";
 }
 function menuChangeSummary(before, after) {
@@ -25748,12 +25754,12 @@ function categoryChangeSummary(before, after) {
 }
 function settingsChangeSummary(before, after) {
   const changes = [];
-  for (const key4 of Object.keys(SETTING_LABELS)) {
-    const old = before[key4] ?? (typeof after[key4] === "boolean" ? false : void 0);
-    if (JSON.stringify(old) === JSON.stringify(after[key4] ?? (typeof old === "boolean" ? false : void 0))) continue;
-    const to = shown(after[key4]);
+  for (const key5 of Object.keys(SETTING_LABELS)) {
+    const old = before[key5] ?? (typeof after[key5] === "boolean" ? false : void 0);
+    if (JSON.stringify(old) === JSON.stringify(after[key5] ?? (typeof old === "boolean" ? false : void 0))) continue;
+    const to = shown(after[key5]);
     changes.push(
-      typeof after[key4] === "object" ? SETTING_LABELS[key4] : `${SETTING_LABELS[key4]}: ${shown(old) ? `${shown(old)} \u2192 ` : ""}${to}`
+      typeof after[key5] === "object" ? SETTING_LABELS[key5] : `${SETTING_LABELS[key5]}: ${shown(old) ? `${shown(old)} \u2192 ` : ""}${to}`
     );
   }
   const pixChanged = JSON.stringify(before.pix ?? null) !== JSON.stringify(after.pix ?? null);
@@ -26127,7 +26133,7 @@ var init_whatsapp = __esm({
         ["graphVersion", "WHATSAPP_GRAPH_VERSION"],
         ["encryptionKey", "WHATSAPP_TOKEN_ENCRYPTION_KEY"]
       ];
-      return values.filter(([key4]) => !config[key4]).map(([, name]) => name);
+      return values.filter(([key5]) => !config[key5]).map(([, name]) => name);
     };
     OUTSIDE_WINDOW_CODE = 131047;
   }
@@ -26241,9 +26247,9 @@ function cleanTags(value) {
   for (const raw3 of value) {
     if (typeof raw3 !== "string") continue;
     const tag = raw3.trim().replace(/\s+/g, " ").slice(0, 24);
-    const key4 = tag.toLocaleLowerCase("pt-BR");
-    if (!tag || seen.has(key4)) continue;
-    seen.add(key4);
+    const key5 = tag.toLocaleLowerCase("pt-BR");
+    if (!tag || seen.has(key5)) continue;
+    seen.add(key5);
     tags.push(tag);
     if (tags.length === 10) break;
   }
@@ -26266,10 +26272,10 @@ var init_crm = __esm({
     phoneDigits = (phone) => phone.replace(/\D/g, "");
     pick = (fields, names) => {
       const entries = Object.entries(fields).map(
-        ([key4, value]) => [key4.toLowerCase().replace(/[\s-]+/g, "_"), value]
+        ([key5, value]) => [key5.toLowerCase().replace(/[\s-]+/g, "_"), value]
       );
       for (const name of names) {
-        const found = entries.find(([key4]) => key4 === name);
+        const found = entries.find(([key5]) => key5 === name);
         if (found && found[1].trim()) return found[1].trim();
       }
       return "";
@@ -26419,8 +26425,8 @@ function ordersByCustomer(orders) {
   const map = /* @__PURE__ */ new Map();
   for (const order of orders) {
     if (order.status === "cancelled" || order.source === "ifood" || !validPhone(order.customerPhone)) continue;
-    const key4 = phoneKey(order.customerPhone);
-    map.set(key4, [...map.get(key4) ?? [], order]);
+    const key5 = phoneKey(order.customerPhone);
+    map.set(key5, [...map.get(key5) ?? [], order]);
   }
   for (const list of map.values()) list.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   return map;
@@ -26468,16 +26474,16 @@ function automationCandidates(kind, config, data, now2 = /* @__PURE__ */ new Dat
     }
     return list;
   }
-  for (const [key4, orders] of customers) {
+  for (const [key5, orders] of customers) {
     const last = orders[orders.length - 1];
     const sinceLast = at - Date.parse(last.createdAt);
     const { phone, name, ...values } = base2(last.customerPhone, last.customerName);
     if (kind === "reactivation") {
       if (orders.length < 1 || sinceLast < config.days * DAY5 || sinceLast > (config.days + 30) * DAY5) continue;
-      list.push({ kind, key: `${kind}:${key4}:${last.id}`, phone, name, values });
+      list.push({ kind, key: `${kind}:${key5}:${last.id}`, phone, name, values });
     } else if (kind === "second_order") {
       if (orders.length !== 1 || sinceLast < config.days * DAY5 || sinceLast > (config.days + 7) * DAY5) continue;
-      list.push({ kind, key: `${kind}:${key4}`, phone, name, values });
+      list.push({ kind, key: `${kind}:${key5}`, phone, name, values });
     } else if (kind === "cashback_expiring") {
       const { balance, nextExpiry } = cashbackBalance(orders, now2);
       if (!nextExpiry || balance <= 0) continue;
@@ -26485,7 +26491,7 @@ function automationCandidates(kind, config, data, now2 = /* @__PURE__ */ new Dat
       if (left <= 0 || left > config.days * DAY5) continue;
       list.push({
         kind,
-        key: `${kind}:${key4}:${nextExpiry.expiresAt}`,
+        key: `${kind}:${key5}:${nextExpiry.expiresAt}`,
         phone,
         name,
         values: { ...values, saldo: brl2(balance), vencimento: dayLabel(nextExpiry.expiresAt) }
@@ -27019,14 +27025,14 @@ async function recentNotices(businessId, limit2 = 20) {
   return (await readCollectionBy2(LOG, "businessId", businessId)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit2);
 }
 function contactKey(phone) {
-  const key4 = phoneKey(phone);
-  return key4.length === 11 && key4[2] === "9" ? key4.slice(0, 2) + key4.slice(3) : key4;
+  const key5 = phoneKey(phone);
+  return key5.length === 11 && key5[2] === "9" ? key5.slice(0, 2) + key5.slice(3) : key5;
 }
 async function windowOpen(businessId, to, now2) {
-  const key4 = contactKey(to);
+  const key5 = contactKey(to);
   const messages = await readCollectionBy2("whatsapp-messages", "businessId", businessId);
   return messages.some(
-    (message) => message.direction === "incoming" && contactKey(message.from) === key4 && now2 - Date.parse(message.createdAt) < WINDOW_MS && now2 >= Date.parse(message.createdAt) - 6e4
+    (message) => message.direction === "incoming" && contactKey(message.from) === key5 && now2 - Date.parse(message.createdAt) < WINDOW_MS && now2 >= Date.parse(message.createdAt) - 6e4
   );
 }
 async function claim(entry, now2) {
@@ -27586,14 +27592,14 @@ async function searchNominatim(parameters) {
   return await response.json();
 }
 function geocodeAddress(address) {
-  const key4 = cacheKey(address);
+  const key5 = cacheKey(address);
   const now2 = Date.now();
-  const saved = cache.get(key4);
+  const saved = cache.get(key5);
   if (saved && saved.expiresAt > now2) return saved.result;
   const result = lookupAddress(address);
-  cache.set(key4, { expiresAt: now2 + CACHE_TTL_MS, result });
+  cache.set(key5, { expiresAt: now2 + CACHE_TTL_MS, result });
   result.catch(() => {
-    if (cache.get(key4)?.result === result) cache.delete(key4);
+    if (cache.get(key5)?.result === result) cache.delete(key5);
   });
   if (cache.size > CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value);
   return result;
@@ -28833,9 +28839,9 @@ async function gatewaySettingsFor(businessId) {
   const [saved] = await readCollectionBy2(SETTINGS3, "businessId", businessId);
   return fromStored(saved, businessId);
 }
-async function gatewaySettingsByWebhookKey(key4) {
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(key4)) return null;
-  const saved = (await readCollection2(SETTINGS3)).find((item) => item.webhookKey === key4);
+async function gatewaySettingsByWebhookKey(key5) {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(key5)) return null;
+  const saved = (await readCollection2(SETTINGS3)).find((item) => item.webhookKey === key5);
   return saved ? fromStored(saved, saved.businessId) : null;
 }
 async function persist(value) {
@@ -29263,8 +29269,8 @@ async function chargeByProviderId(businessId, provider, providerId, kind) {
     (item) => item.provider === provider && item.providerId === providerId && (!kind || item.kind === kind)
   );
 }
-async function handleMercadoPagoWebhook(key4, request) {
-  const settings = await gatewaySettingsByWebhookKey(key4);
+async function handleMercadoPagoWebhook(key5, request) {
+  const settings = await gatewaySettingsByWebhookKey(key5);
   if (!settings) return 404;
   const body = request.body && typeof request.body === "object" ? request.body : {};
   const dataId = asText(request.query["data.id"]) ?? asText(body.data?.id);
@@ -29287,8 +29293,8 @@ async function handleMercadoPagoWebhook(key4, request) {
     return error instanceof GatewayError && (error.unreachable || error.status >= 500) ? 500 : 200;
   }
 }
-async function handleAsaasWebhook(key4, request) {
-  const settings = await gatewaySettingsByWebhookKey(key4);
+async function handleAsaasWebhook(key5, request) {
+  const settings = await gatewaySettingsByWebhookKey(key5);
   if (!settings) return 404;
   const expected = settings.asaas.webhookToken;
   const received = header(request, "asaas-access-token") ?? "";
@@ -29325,16 +29331,16 @@ async function refundOrderPayment(businessId, orderId) {
   if (reserved === "busy")
     return { error: "O estorno deste pedido j\xE1 foi pedido. Aguarde a confirma\xE7\xE3o do provedor.", status: 409 };
   const settings = await gatewaySettingsFor(businessId);
-  const key4 = `${reserved.id}-refund`;
+  const key5 = `${reserved.id}-refund`;
   try {
     let status = "refund_pending";
     let providerStatus;
     if (reserved.provider === "mercadopago" && reserved.kind === "pix") {
-      const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId, key4);
+      const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId, key5);
       providerStatus = `refund/${refund.status}`;
       if (refund.status === "approved") status = "refunded";
     } else if (reserved.provider === "mercadopago") {
-      const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId, key4);
+      const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId, key5);
       providerStatus = refunded.status;
       if (refunded.status === "refunded") status = "refunded";
     } else {
@@ -29709,12 +29715,12 @@ async function recordOrderEffects(order, previous) {
     return { items: order.totalPending ? rest : [...rest, analytics], result: void 0 };
   });
 }
-function limitPublicRequest(key4) {
+function limitPublicRequest(key5) {
   const now2 = Date.now();
-  const recent = (requestWindows.get(key4) ?? []).filter((time) => now2 - time < 6e4);
+  const recent = (requestWindows.get(key5) ?? []).filter((time) => now2 - time < 6e4);
   if (recent.length >= 12) return false;
   recent.push(now2);
-  requestWindows.set(key4, recent);
+  requestWindows.set(key5, recent);
   return true;
 }
 async function findCoupon(businessId, rawCode) {
@@ -29723,9 +29729,9 @@ async function findCoupon(businessId, rawCode) {
   return (await readCollectionBy2("coupons", "businessId", businessId)).find((coupon) => coupon.code === code) ?? null;
 }
 function customerOrders(orders, businessId, phone) {
-  const key4 = phoneKey(phone);
-  if (key4.length < 10) return [];
-  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key4);
+  const key5 = phoneKey(phone);
+  if (key5.length < 10) return [];
+  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key5);
 }
 async function markCheckoutConverted(order) {
   await mutateCollection2("abandoned-checkouts", (items) => {
@@ -29811,13 +29817,13 @@ function parsePixSettings(value, previous) {
   if (value === void 0) return { value: previous };
   const input = value && typeof value === "object" ? value : {};
   const enabled = input.enabled === true;
-  const key4 = normalizePixKey(text3(input.key, 120));
+  const key5 = normalizePixKey(text3(input.key, 120));
   const receiverName = text3(input.receiverName, 25);
   const city = text3(input.city, 15);
-  if (enabled && !key4) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
+  if (enabled && !key5) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
   if (enabled && (receiverName.length < 2 || city.length < 2))
     return { error: "Informe o nome de quem recebe e a cidade, como aparecem no app do banco." };
-  return { value: { enabled, key: key4?.key ?? "", keyType: key4?.type ?? "random", receiverName, city } };
+  return { value: { enabled, key: key5?.key ?? "", keyType: key5?.type ?? "random", receiverName, city } };
 }
 async function businessCatalog(businessId) {
   const products = await readCollectionBy2("menu-products", "businessId", businessId);
@@ -30444,10 +30450,10 @@ var init_storefront = __esm({
         if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
         const keys = Object.keys(req.body ?? {});
         const groups = [];
-        if (keys.some((key4) => key4 === "acceptingOrders" || key4 === "autoAcceptOrders"))
+        if (keys.some((key5) => key5 === "acceptingOrders" || key5 === "autoAcceptOrders"))
           groups.push(["orders", "settings"]);
-        if (keys.some((key4) => key4.startsWith("cashback"))) groups.push(["settings"]);
-        if (keys.some((key4) => !["acceptingOrders", "autoAcceptOrders"].includes(key4) && !key4.startsWith("cashback")))
+        if (keys.some((key5) => key5.startsWith("cashback"))) groups.push(["settings"]);
+        if (keys.some((key5) => !["acceptingOrders", "autoAcceptOrders"].includes(key5) && !key5.startsWith("cashback")))
           groups.push(["settings"]);
         for (const needed of groups)
           if (!await hasPermission(req.userId, ...needed))
@@ -30902,11 +30908,11 @@ async function attributeOrder(order) {
   });
 }
 async function recordOptOut(businessId, phone, now2 = /* @__PURE__ */ new Date()) {
-  const key4 = phoneKey(phone);
+  const key5 = phoneKey(phone);
   await mutateCollection2(OPT_OUTS, (items) => ({
     items: [
-      ...items.filter((item) => item.id !== `${businessId}:${key4}`),
-      { id: `${businessId}:${key4}`, businessId, phone: key4, at: now2.toISOString() }
+      ...items.filter((item) => item.id !== `${businessId}:${key5}`),
+      { id: `${businessId}:${key5}`, businessId, phone: key5, at: now2.toISOString() }
     ],
     result: true
   }));
@@ -31040,10 +31046,10 @@ async function sendToCustomer(business, settings, candidate, senders, now2) {
     return false;
   }
 }
-async function sendToOwner(business, settings, kind, key4, values, senders, now2) {
+async function sendToOwner(business, settings, kind, key5, values, senders, now2) {
   const reserved = await claim2(
     {
-      id: key4,
+      id: key5,
       businessId: business.id,
       kind,
       phone: "",
@@ -31440,8 +31446,8 @@ function isEmptyObj(obj) {
     return false;
   return true;
 }
-function hasOwn(obj, key4) {
-  return Object.prototype.hasOwnProperty.call(obj, key4);
+function hasOwn(obj, key5) {
+  return Object.prototype.hasOwnProperty.call(obj, key5);
 }
 function isObj(obj) {
   return obj != null && typeof obj === "object" && !Array.isArray(obj);
@@ -31530,13 +31536,13 @@ function getBrowserInfo() {
     { key: "firefox", pattern: /Firefox(?:\W+(\d+)\.(\d+)(?:\.(\d+))?)?/ },
     { key: "safari", pattern: /(?:Version\W+(\d+)\.(\d+)(?:\.(\d+))?)?(?:\W+Mobile\S*)?\W+Safari/ }
   ];
-  for (const { key: key4, pattern } of browserPatterns) {
+  for (const { key: key5, pattern } of browserPatterns) {
     const match = pattern.exec(navigator.userAgent);
     if (match) {
       const major = match[1] || 0;
       const minor = match[2] || 0;
       const patch = match[3] || 0;
-      return { browser: key4, version: `${major}.${minor}.${patch}` };
+      return { browser: key5, version: `${major}.${minor}.${patch}` };
     }
   }
   return null;
@@ -31798,7 +31804,7 @@ var init_utils = __esm({
   "node_modules/@anthropic-ai/sdk/internal/qs/utils.mjs"() {
     init_formats();
     init_values();
-    has = (obj, key4) => (has = Object.hasOwn ?? Function.prototype.call.bind(Object.prototype.hasOwnProperty), has(obj, key4));
+    has = (obj, key5) => (has = Object.hasOwn ?? Function.prototype.call.bind(Object.prototype.hasOwnProperty), has(obj, key5));
     hex_table = /* @__PURE__ */ (() => {
       const array = [];
       for (let i = 0; i < 256; ++i) {
@@ -31938,15 +31944,15 @@ function inner_stringify(object, prefix, generateArrayPrefix, commaRoundTrip, al
     return adjusted_prefix + "[]";
   }
   for (let j = 0; j < obj_keys.length; ++j) {
-    const key4 = obj_keys[j];
+    const key5 = obj_keys[j];
     const value = (
       // @ts-ignore
-      typeof key4 === "object" && typeof key4.value !== "undefined" ? key4.value : obj[key4]
+      typeof key5 === "object" && typeof key5.value !== "undefined" ? key5.value : obj[key5]
     );
     if (skipNulls && value === null) {
       continue;
     }
-    const encoded_key = allowDots && encodeDotInKeys ? key4.replace(/\./g, "%2E") : key4;
+    const encoded_key = allowDots && encodeDotInKeys ? key5.replace(/\./g, "%2E") : key5;
     const key_prefix = isArray(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjusted_prefix, encoded_key) : adjusted_prefix : adjusted_prefix + (allowDots ? "." + encoded_key : "[" + encoded_key + "]");
     sideChannel.set(object, step);
     const valueSideChannel = /* @__PURE__ */ new WeakMap();
@@ -32063,13 +32069,13 @@ function stringify(object, opts = {}) {
   }
   const sideChannel = /* @__PURE__ */ new WeakMap();
   for (let i = 0; i < obj_keys.length; ++i) {
-    const key4 = obj_keys[i];
-    if (options.skipNulls && obj[key4] === null) {
+    const key5 = obj_keys[i];
+    if (options.skipNulls && obj[key5] === null) {
       continue;
     }
     push_to_array(keys, inner_stringify(
-      obj[key4],
-      key4,
+      obj[key5],
+      key5,
       // @ts-expect-error
       generateArrayPrefix,
       commaRoundTrip,
@@ -32111,8 +32117,8 @@ var init_stringify = __esm({
         return String(prefix) + "[]";
       },
       comma: "comma",
-      indices(prefix, key4) {
-        return String(prefix) + "[" + key4 + "]";
+      indices(prefix, key5) {
+        return String(prefix) + "[" + key5 + "]";
       },
       repeat(prefix) {
         return String(prefix);
@@ -33943,38 +33949,38 @@ var init_uploads = __esm({
         throw new TypeError("The provided fetch function does not support file uploads with the current global FormData class.");
       }
       const form2 = new FormData();
-      await Promise.all(Object.entries(body || {}).map(([key4, value]) => addFormValue(form2, key4, value, stripFilenames)));
+      await Promise.all(Object.entries(body || {}).map(([key5, value]) => addFormValue(form2, key5, value, stripFilenames)));
       return form2;
     };
-    addFormValue = async (form2, key4, value, stripFilenames) => {
+    addFormValue = async (form2, key5, value, stripFilenames) => {
       if (value === void 0)
         return;
       if (value == null) {
-        throw new TypeError(`Received null for "${key4}"; to pass null in FormData, you must use the string 'null'`);
+        throw new TypeError(`Received null for "${key5}"; to pass null in FormData, you must use the string 'null'`);
       }
       if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-        form2.append(key4, String(value));
+        form2.append(key5, String(value));
       } else if (value instanceof Response) {
         let options = {};
         const contentType = value.headers.get("Content-Type");
         if (contentType) {
           options = { type: contentType };
         }
-        form2.append(key4, makeFile([await value.blob()], getName(value, stripFilenames), options));
+        form2.append(key5, makeFile([await value.blob()], getName(value, stripFilenames), options));
       } else if (isAsyncIterable(value)) {
-        form2.append(key4, makeFile([await new Response(ReadableStreamFrom(value)).blob()], getName(value, stripFilenames)));
+        form2.append(key5, makeFile([await new Response(ReadableStreamFrom(value)).blob()], getName(value, stripFilenames)));
       } else if (value instanceof Blob) {
         const isFile = typeof File !== "undefined" && value instanceof File;
         const name = isFile ? value.name : getName(value, stripFilenames);
-        form2.append(key4, makeFile([value], name, { type: value.type }));
+        form2.append(key5, makeFile([value], name, { type: value.type }));
       } else if (Array.isArray(value)) {
-        await Promise.all(value.map((entry) => addFormValue(form2, key4 + "[]", entry, stripFilenames)));
+        await Promise.all(value.map((entry) => addFormValue(form2, key5 + "[]", entry, stripFilenames)));
       } else if (typeof value.then === "function") {
-        throw new TypeError(`Received a Promise for "${key4}"; await it first, e.g. \`await toFile(...)\``);
+        throw new TypeError(`Received a Promise for "${key5}"; await it first, e.g. \`await toFile(...)\``);
       } else if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
-        throw new TypeError(`Received ${value.constructor.name} for "${key4}"; to upload raw bytes, wrap them with \`await toFile(bytes, 'filename')\``);
+        throw new TypeError(`Received ${value.constructor.name} for "${key5}"; to upload raw bytes, wrap them with \`await toFile(bytes, 'filename')\``);
       } else if (typeof value === "object") {
-        await Promise.all(Object.entries(value).map(([name, prop]) => addFormValue(form2, `${key4}[${name}]`, prop, stripFilenames)));
+        await Promise.all(Object.entries(value).map(([name, prop]) => addFormValue(form2, `${key5}[${name}]`, prop, stripFilenames)));
       } else {
         throw new TypeError(`Invalid value given to form, expected a string, number, boolean, object, Array, File or Blob but got ${value} instead`);
       }
@@ -34540,9 +34546,9 @@ var init_parser2 = __esm({
 // node_modules/@anthropic-ai/sdk/internal/message-stream-utils.mjs
 function withLazyInput(prev, jsonBuf) {
   const next = {};
-  for (const key4 of Object.keys(prev)) {
-    if (key4 !== "input")
-      next[key4] = prev[key4];
+  for (const key5 of Object.keys(prev)) {
+    if (key5 !== "input")
+      next[key5] = prev[key5];
   }
   Object.defineProperty(next, JSON_BUF_PROPERTY, { value: jsonBuf, enumerable: false, writable: true });
   let input;
@@ -36890,17 +36896,17 @@ var require_sha256 = __commonJS({
       var HMAC = (
         /** @class */
         (function() {
-          function HMAC2(key4) {
+          function HMAC2(key5) {
             this.inner = new Hash();
             this.outer = new Hash();
             this.blockSize = this.inner.blockSize;
             this.digestLength = this.inner.digestLength;
             var pad = new Uint8Array(this.blockSize);
-            if (key4.length > this.blockSize) {
-              new Hash().update(key4).finish(pad).clean();
+            if (key5.length > this.blockSize) {
+              new Hash().update(key5).finish(pad).clean();
             } else {
-              for (var i = 0; i < key4.length; i++) {
-                pad[i] = key4[i];
+              for (var i = 0; i < key5.length; i++) {
+                pad[i] = key5[i];
               }
             }
             for (var i = 0; i < pad.length; i++) {
@@ -36961,8 +36967,8 @@ var require_sha256 = __commonJS({
       }
       exports3.hash = hash;
       exports3["default"] = hash;
-      function hmac(key4, data) {
-        var h = new HMAC(key4).update(data);
+      function hmac(key5, data) {
+        var h = new HMAC(key5).update(data);
         var digest = h.digest();
         h.clean();
         return digest;
@@ -36985,7 +36991,7 @@ var require_sha256 = __commonJS({
         counter[0]++;
       }
       var hkdfSalt = new Uint8Array(exports3.digestLength);
-      function hkdf(key4, salt, info, length) {
+      function hkdf(key5, salt, info, length) {
         if (salt === void 0) {
           salt = hkdfSalt;
         }
@@ -36993,7 +36999,7 @@ var require_sha256 = __commonJS({
           length = 32;
         }
         var counter = new Uint8Array([1]);
-        var okm = hmac(salt, key4);
+        var okm = hmac(salt, key5);
         var hmac_ = new HMAC(okm);
         var buffer = new Uint8Array(hmac_.digestLength);
         var bufpos = buffer.length;
@@ -37141,8 +37147,8 @@ var require_dist = __commonJS({
         var _a2;
         const jsonParse = (_a2 = options === null || options === void 0 ? void 0 : options.jsonParse) !== null && _a2 !== void 0 ? _a2 : true;
         const normalizedHeaders = {};
-        for (const key4 of Object.keys(headers)) {
-          normalizedHeaders[key4.toLowerCase()] = headers[key4];
+        for (const key5 of Object.keys(headers)) {
+          normalizedHeaders[key5.toLowerCase()] = headers[key5];
         }
         const msgId = normalizedHeaders["webhook-id"];
         const msgSignature = normalizedHeaders["webhook-signature"];
@@ -37596,10 +37602,10 @@ var init_poller = __esm({
                   log.error("poll failed permanently, stopping poller", { error: String(e) });
                   throw e;
                 }
-                const wait = applyJitter(backoff2(attempt));
-                log.warn("poll failed, backing off", { error: String(e), backoff_ms: wait });
+                const wait2 = applyJitter(backoff2(attempt));
+                log.warn("poll failed, backing off", { error: String(e), backoff_ms: wait2 });
                 attempt++;
-                await sleep(wait, __classPrivateFieldGet(this, _WorkPoller_controller, "f").signal);
+                await sleep(wait2, __classPrivateFieldGet(this, _WorkPoller_controller, "f").signal);
                 continue;
               }
               attempt = 0;
@@ -39991,10 +39997,10 @@ function readOnlyRootFor(ctx, target) {
 }
 function scrubbedShellEnv() {
   const env3 = {};
-  for (const [key4, value] of Object.entries(process.env)) {
-    if (key4.startsWith("ANTHROPIC_"))
+  for (const [key5, value] of Object.entries(process.env)) {
+    if (key5.startsWith("ANTHROPIC_"))
       continue;
-    env3[key4] = value;
+    env3[key5] = value;
   }
   return env3;
 }
@@ -40708,10 +40714,10 @@ async function forceStop(client3, work, log, requestOptions) {
 }
 function serverLeaseState(e) {
   let node = e instanceof APIError ? e.error : void 0;
-  for (const key4 of ["error", "details", "current_state"]) {
+  for (const key5 of ["error", "details", "current_state"]) {
     if (!isObj(node))
       return {};
-    node = node[key4];
+    node = node[key5];
   }
   return isObj(node) ? node : {};
 }
@@ -48361,7 +48367,7 @@ function toolDefinition(tool) {
   const apiKeys = BETA_CLIENT_TOOL_UNION_KEYS;
   const fields = "toJSON" in tool && typeof tool.toJSON === "function" ? tool.toJSON() : tool;
   return {
-    ...Object.fromEntries(Object.entries(fields).filter(([key4]) => apiKeys.includes(key4))),
+    ...Object.fromEntries(Object.entries(fields).filter(([key5]) => apiKeys.includes(key5))),
     ...wasCreatedByStainlessHelper(tool) && { [SDK_HELPER_SYMBOL]: tool[SDK_HELPER_SYMBOL] }
   };
 }
@@ -52161,7 +52167,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express35 = __toESM(require_express2(), 1);
+var import_express36 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs10 = require("node:fs");
@@ -52204,25 +52210,25 @@ var AttemptLimiter = class {
     this.windowMs = windowMs;
   }
   attempts = /* @__PURE__ */ new Map();
-  recent(key4, now2) {
-    const list = (this.attempts.get(key4) ?? []).filter((time) => now2 - time < this.windowMs);
-    if (list.length) this.attempts.set(key4, list);
-    else this.attempts.delete(key4);
+  recent(key5, now2) {
+    const list = (this.attempts.get(key5) ?? []).filter((time) => now2 - time < this.windowMs);
+    if (list.length) this.attempts.set(key5, list);
+    else this.attempts.delete(key5);
     return list;
   }
   /** Milissegundos até poder tentar de novo, ou 0 se está liberado. */
-  blockedFor(key4, now2 = Date.now()) {
-    const list = this.recent(key4, now2);
+  blockedFor(key5, now2 = Date.now()) {
+    const list = this.recent(key5, now2);
     return list.length >= this.max ? this.windowMs - (now2 - list[0]) : 0;
   }
-  record(key4, now2 = Date.now()) {
-    const list = this.recent(key4, now2);
+  record(key5, now2 = Date.now()) {
+    const list = this.recent(key5, now2);
     list.push(now2);
-    this.attempts.set(key4, list);
+    this.attempts.set(key5, list);
     if (this.attempts.size > 1e4) this.attempts.delete(this.attempts.keys().next().value);
   }
-  reset(key4) {
-    this.attempts.delete(key4);
+  reset(key5) {
+    this.attempts.delete(key5);
   }
 };
 var minutesText = (ms) => {
@@ -53008,7 +53014,7 @@ function calculateCategories(business, products = [], customers = []) {
 function calculateDeliveryScore(categories) {
   return clamp(
     Object.keys(SCORING.weights).reduce(
-      (total, key4) => total + categories[key4] * SCORING.weights[key4],
+      (total, key5) => total + categories[key5] * SCORING.weights[key5],
       0
     )
   );
@@ -53374,7 +53380,7 @@ async function runDiagnostic(business) {
     score: calculateDeliveryScore(categories),
     categories,
     mainProblem: findMainProblem(categories),
-    secondaryProblems: Object.entries(categories).sort((a, b) => a[1] - b[1]).slice(1, 3).map(([key4]) => key4),
+    secondaryProblems: Object.entries(categories).sort((a, b) => a[1] - b[1]).slice(1, 3).map(([key5]) => key5),
     recommendations: getRecommendations(business, categories, { orders: ordersInsights, issues }),
     issues,
     orders: ordersInsights,
@@ -53443,17 +53449,17 @@ function validateBusinessUpdate(input) {
     return { message: "Dados do estabelecimento inv\xE1lidos." };
   const body = input;
   const result = {};
-  for (const key4 of textFields)
-    if (key4 in body) {
-      if (typeof body[key4] !== "string" || body[key4].trim().length > 160) return { message: `Campo ${key4} inv\xE1lido.` };
-      result[key4] = body[key4].trim();
+  for (const key5 of textFields)
+    if (key5 in body) {
+      if (typeof body[key5] !== "string" || body[key5].trim().length > 160) return { message: `Campo ${key5} inv\xE1lido.` };
+      result[key5] = body[key5].trim();
     }
-  for (const key4 of numberFields)
-    if (key4 in body) {
-      const value = body[key4];
+  for (const key5 of numberFields)
+    if (key5 in body) {
+      const value = body[key5];
       if (typeof value !== "number" || !Number.isFinite(value) || value < 0)
-        return { message: `Campo ${key4} deve ser um n\xFAmero positivo.` };
-      result[key4] = value;
+        return { message: `Campo ${key5} deve ser um n\xFAmero positivo.` };
+      result[key5] = value;
     }
   if ("secondarySalesChannels" in body) {
     if (!Array.isArray(body.secondarySalesChannels) || body.secondarySalesChannels.some((item) => typeof item !== "string"))
@@ -53503,8 +53509,8 @@ function parseCsv(csv) {
   if (row.some(Boolean)) rows.push(row);
   return rows;
 }
-function findColumn(headers, key4) {
-  return headers.findIndex((header2) => HEADER_ALIASES[key4].includes(normalizeHeader(header2)));
+function findColumn(headers, key5) {
+  return headers.findIndex((header2) => HEADER_ALIASES[key5].includes(normalizeHeader(header2)));
 }
 function parseAmount(value) {
   const amount3 = Number(
@@ -54203,19 +54209,19 @@ async function answer(business, contact, origin) {
   publishLiveEvent(business.id, "whatsapp");
 }
 async function runConversation(business, contact, origin) {
-  const key4 = `${business.id}:${contact}`;
-  if (running2.has(key4)) {
-    running2.set(key4, true);
+  const key5 = `${business.id}:${contact}`;
+  if (running2.has(key5)) {
+    running2.set(key5, true);
     return;
   }
-  running2.set(key4, false);
+  running2.set(key5, false);
   try {
     do {
-      running2.set(key4, false);
+      running2.set(key5, false);
       await answer(business, contact, origin);
-    } while (running2.get(key4));
+    } while (running2.get(key5));
   } finally {
-    running2.delete(key4);
+    running2.delete(key5);
   }
 }
 async function handleIncomingMessages(received, origin) {
@@ -54387,7 +54393,7 @@ function getMetaServerMissing() {
     ["encryptionKey", "META_TOKEN_ENCRYPTION_KEY"],
     ["publicBaseUrl", "META_PUBLIC_BASE_URL"]
   ];
-  return required.filter(([key4]) => !config[key4]).map(([, name]) => name);
+  return required.filter(([key5]) => !config[key5]).map(([, name]) => name);
 }
 var normalizeMetaId = (value) => typeof value === "string" ? value.replace(/\D/g, "") : "";
 var encryptionKey = () => (0, import_node_crypto27.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
@@ -55202,11 +55208,11 @@ init_team();
 init_storefront();
 var router16 = (0, import_express16.Router)();
 var hits = /* @__PURE__ */ new Map();
-function limited(key4) {
+function limited(key5) {
   const now2 = Date.now();
-  const recent = (hits.get(key4) ?? []).filter((time) => now2 - time < 6e4);
+  const recent = (hits.get(key5) ?? []).filter((time) => now2 - time < 6e4);
   recent.push(now2);
-  hits.set(key4, recent);
+  hits.set(key5, recent);
   return recent.length > 30;
 }
 async function courierByToken(token) {
@@ -55401,13 +55407,13 @@ function selectRecipients(customers, filter) {
   const tag = filter.tag?.trim().toLowerCase();
   const seen = /* @__PURE__ */ new Set();
   return customers.filter((customer) => {
-    const key4 = phoneKey(customer.phone);
-    if (key4.length < 10 || seen.has(key4)) return false;
+    const key5 = phoneKey(customer.phone);
+    if (key5.length < 10 || seen.has(key5)) return false;
     const tags = customer.tags.map((item) => item.toLowerCase());
     if (tags.includes(NO_CAMPAIGN_TAG)) return false;
     if (filter.stages.length && !filter.stages.includes(customer.stage)) return false;
     if (tag && !tags.includes(tag)) return false;
-    seen.add(key4);
+    seen.add(key5);
     return true;
   });
 }
@@ -55418,11 +55424,11 @@ function campaignResults(campaign, orders) {
   let revenue = 0;
   for (const order of orders) {
     if (order.status === "cancelled" || order.totalPending) continue;
-    const key4 = phoneKey(order.customerPhone ?? "");
-    const sentAt = byPhone.get(key4);
+    const key5 = phoneKey(order.customerPhone ?? "");
+    const sentAt = byPhone.get(key5);
     if (!sentAt || order.createdAt < sentAt || Date.parse(order.createdAt) - Date.parse(sentAt) > RESULT_WINDOW_DAYS * 864e5)
       continue;
-    buyers.add(key4);
+    buyers.add(key5);
     revenue += order.total;
   }
   return { sent: sent.length, ordered: buyers.size, revenue: Math.round(revenue * 100) / 100 };
@@ -55598,8 +55604,8 @@ router17.get(
     const customer = customers.find((item) => item.id === req.params.id);
     if (!customer) return res.status(404).json({ message: "Cliente n\xE3o encontrado." });
     const [summary] = crmCustomers([customer], orders);
-    const key4 = phoneKey(customer.phone);
-    const cashback = cashbackBalance(orders.filter((order) => phoneKey(order.customerPhone) === key4));
+    const key5 = phoneKey(customer.phone);
+    const cashback = cashbackBalance(orders.filter((order) => phoneKey(order.customerPhone) === key5));
     res.json({ customer: summary, ...customerHistory(customer, orders), cashback });
   })
 );
@@ -55855,8 +55861,8 @@ function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
     const idleMs = now2.getTime() - Date.parse(checkout.updatedAt);
     let current = checkout;
     if (checkout.status !== "converted") {
-      const key4 = phoneKey(checkout.customerPhone);
-      const order = valid2.filter((item) => phoneKey(item.customerPhone) === key4 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+      const key5 = phoneKey(checkout.customerPhone);
+      const order = valid2.filter((item) => phoneKey(item.customerPhone) === key5 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
       if (order) current = { ...checkout, status: "converted", convertedOrderNumber: order.orderNumber };
     }
     if (current.status === "converted" && !current.contactedAt) continue;
@@ -55882,8 +55888,8 @@ function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
 function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
   const byPhone = /* @__PURE__ */ new Map();
   for (const order of orders) {
-    const key4 = phoneKey(order.customerPhone);
-    if (key4.length >= 10) byPhone.set(key4, [...byPhone.get(key4) ?? [], order]);
+    const key5 = phoneKey(order.customerPhone);
+    if (key5.length >= 10) byPhone.set(key5, [...byPhone.get(key5) ?? [], order]);
   }
   const customers = [];
   for (const own of byPhone.values()) {
@@ -56356,9 +56362,9 @@ function cashSummary(session, orders, now2 = /* @__PURE__ */ new Date()) {
   };
   const list = sessionOrders(session, orders, now2);
   for (const order of list) {
-    const key4 = order.totalPending ? "pending" : order.payment;
-    byPayment[key4].count += 1;
-    byPayment[key4].total = cents8(byPayment[key4].total + (order.totalPending ? 0 : order.total));
+    const key5 = order.totalPending ? "pending" : order.payment;
+    byPayment[key5].count += 1;
+    byPayment[key5].total = cents8(byPayment[key5].total + (order.totalPending ? 0 : order.total));
   }
   const withdrawals = cents8(
     session.movements.filter((item) => item.type === "withdrawal").reduce((sum, item) => sum + item.amount, 0)
@@ -56729,9 +56735,9 @@ var perInstallation = new AttemptLimiter(200, 10 * 6e4);
 router24.post(
   "/",
   wrap(async (req, res) => {
-    const key4 = req.ip ?? "desconhecido";
-    if (perIp.blockedFor(key4)) return res.status(204).end();
-    perIp.record(key4);
+    const key5 = req.ip ?? "desconhecido";
+    if (perIp.blockedFor(key5)) return res.status(204).end();
+    perIp.record(key5);
     const input = sanitizeErrorInput({ ...req.body, origin: void 0 }, "client");
     if (!input || input.source === "server") return res.status(204).end();
     await reportError(input);
@@ -57308,7 +57314,7 @@ function pickPreviewImage(products) {
   return null;
 }
 function previewTags(preview) {
-  const tag = (attribute, key4, value) => `<meta ${attribute}="${key4}" content="${escapeHtml2(value)}" />`;
+  const tag = (attribute, key5, value) => `<meta ${attribute}="${key5}" content="${escapeHtml2(value)}" />`;
   return [
     `<link rel="canonical" href="${escapeHtml2(preview.url)}" />`,
     tag("property", "og:type", "website"),
@@ -58793,8 +58799,8 @@ var FULL_CODES = {
 };
 var fullCode = (event) => event.fullCode?.toUpperCase() || FULL_CODES[event.code?.toUpperCase()] || event.code?.toUpperCase() || "";
 var meta = (event, ...keys) => {
-  for (const key4 of keys) {
-    const value = event.metadata?.[key4];
+  for (const key5 of keys) {
+    const value = event.metadata?.[key5];
     if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
   }
   return void 0;
@@ -58942,7 +58948,7 @@ async function runIfoodPollingCycle(now2 = Date.now()) {
         } catch (error) {
           failed++;
           const failures = (next.failures ?? 0) + 1;
-          const wait = Math.min(MAX_BACKOFF_MS, POLL_INTERVAL_MS * 2 ** (failures - 1));
+          const wait2 = Math.min(MAX_BACKOFF_MS, POLL_INTERVAL_MS * 2 ** (failures - 1));
           const status = error instanceof IfoodApiError && error.status === 429 ? "Limite de requisi\xE7\xF5es do iFood" : failureText(error);
           await saveConnection(businessId, {
             lastPollAt: new Date(now2).toISOString(),
@@ -58950,7 +58956,7 @@ async function runIfoodPollingCycle(now2 = Date.now()) {
             lastError: status,
             lastErrorAt: new Date(now2).toISOString(),
             failures,
-            nextPollAt: failures > 1 ? new Date(now2 + wait).toISOString() : void 0
+            nextPollAt: failures > 1 ? new Date(now2 + wait2).toISOString() : void 0
           }).catch(() => void 0);
           if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:polling");
         }
@@ -59142,17 +59148,505 @@ router32.put(
 );
 var automations_default = router32;
 
+// server/routes/aiAgents.ts
+var import_express33 = __toESM(require_express2(), 1);
+
+// src/utils/agentesIA.ts
+var PROVIDER_LABEL = {
+  anthropic: "Claude (Anthropic)",
+  openai: "GPT (OpenAI)",
+  google: "Gemini (Google)",
+  deepseek: "DeepSeek"
+};
+var PROVIDER_KEY = {
+  anthropic: "ANTHROPIC_API_KEY",
+  openai: "OPENAI_API_KEY",
+  google: "GEMINI_API_KEY",
+  deepseek: "DEEPSEEK_API_KEY"
+};
+var DEFAULT_AGENT_AI = {
+  bia: { provider: "anthropic", model: "claude-sonnet-5-5" },
+  leo: { provider: "anthropic", model: "claude-haiku-5-5" },
+  nina: { provider: "google", model: "gemini-3.8-flash" },
+  max: { provider: "google", model: "gemini-3.8-flash" },
+  lia: { provider: "anthropic", model: "claude-sonnet-5-5" },
+  dante: { provider: "anthropic", model: "claude-opus-5-5" },
+  bruno: { provider: "deepseek", model: "deepseek-v4-pro" }
+};
+var LIVE_AGENTS = ["leo", "lia", "bruno"];
+var AGGREGATE_ONLY_PROVIDERS = ["deepseek"];
+var PROVIDERS = ["anthropic", "openai", "google", "deepseek"];
+function parseAiChoice(value) {
+  const match = value?.trim().match(/^([a-z]+):([A-Za-z0-9._-]{2,80})$/);
+  if (!match || !PROVIDERS.includes(match[1])) return null;
+  return { provider: match[1], model: match[2] };
+}
+function agentAi(agent, env3) {
+  return parseAiChoice(env3[`AI_AGENT_${agent.toUpperCase()}`]) ?? DEFAULT_AGENT_AI[agent];
+}
+var IMAGE_FORMATS = {
+  square: { label: "Quadrado (feed)", gpt: "1024x1024", width: 1024, height: 1024 },
+  story: { label: "Vertical (stories)", gpt: "1024x1536", width: 1024, height: 1536 },
+  wide: { label: "Horizontal (banner)", gpt: "1536x1024", width: 1536, height: 1024 }
+};
+
+// server/routes/aiAgents.ts
+init_repository();
+init_requireAuth();
+init_access();
+
+// server/services/ai/agents.ts
+init_cardapio();
+init_estoque();
+init_orderStatus();
+init_repository();
+init_menuCategories();
+init_stock();
+var DAY11 = 864e5;
+var brl4 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+var pct = (part, total) => total ? `${Math.round(part / total * 100)}%` : "0%";
+var COMMON = `Voc\xEA faz parte da Equipe de IA do MaisPedido, um sistema de delivery. Fala com o dono ou a equipe da loja (nunca com o cliente final).
+Regras:
+- Responda em portugu\xEAs do Brasil, direto e pr\xE1tico. Frases curtas. Use listas quando ajudar.
+- Use s\xF3 os n\xFAmeros do bloco "Dados da loja". Nunca invente n\xFAmero, pre\xE7o, prazo ou resultado. Se faltar dado, diga o que falta.
+- N\xE3o pe\xE7a nem mencione dados pessoais de clientes.
+- Se a pergunta fugir da sua \xE1rea, diga em uma frase e sugira o agente certo da equipe.`;
+var ROLES = {
+  leo: `Voc\xEA \xE9 o Leo, de Vendas. Ajuda a converter conversas em pedidos: escreve mensagens de WhatsApp prontas para copiar (curtas, amig\xE1veis, com chamada para a\xE7\xE3o), follow-ups para quem n\xE3o finalizou, respostas a obje\xE7\xF5es (pre\xE7o, demora, taxa de entrega) e ofertas para aumentar o ticket. Ao escrever uma mensagem para cliente, entregue o texto pronto entre aspas e no m\xE1ximo 3 varia\xE7\xF5es.`,
+  lia: `Voc\xEA \xE9 a Lia, de Criativos. Cria conceitos de an\xFAncio, roteiros curtos de v\xEDdeo (at\xE9 30 s, com cenas numeradas), legendas e dire\xE7\xE3o de fotos para os produtos do card\xE1pio. Quando sugerir uma imagem, termine com uma linha "Prompt para gerar a imagem:" seguida de uma descri\xE7\xE3o visual em portugu\xEAs, objetiva, que caiba em 3 linhas (prato, enquadramento, luz, fundo, texto que deve aparecer na arte, se houver).`,
+  bruno: `Voc\xEA \xE9 o Bruno, do Financeiro. Interpreta os n\xFAmeros j\xE1 calculados pelo sistema: faturamento, ticket m\xE9dio, cancelamentos, formas de pagamento, descontos, CMV e margem. Aponta onde o dinheiro est\xE1 escapando e o que fazer, em ordem de impacto. N\xE3o refa\xE7a contas que o sistema j\xE1 fez; se precisar de uma conta nova, mostre a f\xF3rmula com os n\xFAmeros usados.`
+};
+async function loadData(business) {
+  const [orders, products] = await Promise.all([
+    readCollectionBy2("storefront-orders", "businessId", business.id),
+    readCollectionBy2("menu-products", "businessId", business.id)
+  ]);
+  return { business, orders, products };
+}
+function storeBlock({ business, products }, categories, withDescriptions) {
+  const menu = menuFor(products, categories, "storefront");
+  const lines = menu.slice(0, 120).map((product) => {
+    const price = product.optionGroups?.length ? `a partir de ${brl4(product.price)}` : brl4(product.price);
+    const extra = withDescriptions && product.description ? ` \u2014 ${product.description.slice(0, 140)}` : "";
+    return `- [${product.category}] ${product.name}: ${price}${product.soldOut ? " (esgotado)" : ""}${extra}`;
+  });
+  return [
+    `Loja: ${business.name}${business.segment ? ` (${business.segment})` : ""}${business.city ? `, ${business.city}` : ""}.`,
+    `Card\xE1pio \xE0 venda agora (${menu.length} itens${menu.length > 120 ? ", mostrando 120" : ""}):`,
+    ...lines
+  ].join("\n");
+}
+function periodNumbers(orders, from, to) {
+  const inPeriod = orders.filter((order) => {
+    const at = Date.parse(order.createdAt);
+    return at >= from && at < to;
+  });
+  const valid2 = inPeriod.filter((order) => order.status !== "cancelled");
+  const revenue = valid2.reduce((sum, order) => sum + order.total, 0);
+  const by = (pick2) => [...valid2.reduce((map, order) => map.set(pick2(order), (map.get(pick2(order)) ?? 0) + 1), /* @__PURE__ */ new Map())].map(([name, count]) => `${name} ${pct(count, valid2.length)}`).join(", ");
+  return {
+    orders: valid2.length,
+    cancelled: inPeriod.length - valid2.length,
+    revenue,
+    ticket: valid2.length ? revenue / valid2.length : 0,
+    deliveryFees: valid2.reduce((sum, order) => sum + (order.deliveryFee ?? 0), 0),
+    discounts: valid2.reduce((sum, order) => sum + (order.discount ?? 0), 0),
+    cashback: valid2.reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0),
+    payments: by(
+      (order) => ({ pix: "Pix", card: "cart\xE3o", cash: "dinheiro" })[order.payment] ?? String(order.payment)
+    ),
+    channels: by(
+      (order) => order.fulfillment === "delivery" ? "entrega" : order.fulfillment === "pickup" ? "retirada" : "mesa"
+    )
+  };
+}
+function numbersBlock(title, numbers) {
+  return [
+    `${title}: ${numbers.orders} pedidos, ${brl4(numbers.revenue)} de faturamento, ticket m\xE9dio ${brl4(numbers.ticket)}.`,
+    `  Cancelados: ${numbers.cancelled} (${pct(numbers.cancelled, numbers.orders + numbers.cancelled)} dos pedidos).`,
+    `  Pagamento: ${numbers.payments || "sem pedidos"}. Forma: ${numbers.channels || "sem pedidos"}.`,
+    `  Taxas de entrega: ${brl4(numbers.deliveryFees)}. Descontos de cupom: ${brl4(numbers.discounts)}. Cashback usado: ${brl4(numbers.cashback)}.`
+  ].join("\n");
+}
+async function agentContext(agent, business, now2 = /* @__PURE__ */ new Date()) {
+  const data = await loadData(business);
+  const categories = await menuCategories(business.id, data.products);
+  const at = now2.getTime();
+  const last30 = periodNumbers(data.orders, at - 30 * DAY11, at);
+  const parts = ["Dados da loja", storeBlock(data, categories, agent === "lia")];
+  if (agent === "leo") {
+    const checkouts = await readCollectionBy2("abandoned-checkouts", "businessId", business.id);
+    const open = checkouts.filter((item) => item.status === "open" && at - Date.parse(item.updatedAt) < 7 * DAY11);
+    parts.push(numbersBlock("\xDAltimos 30 dias", last30));
+    parts.push(
+      `Carrinhos abandonados nos \xFAltimos 7 dias (sem finalizar): ${open.length}, somando ${brl4(open.reduce((sum, item) => sum + item.subtotal, 0))}.`
+    );
+  }
+  if (agent === "bruno") {
+    const previous = periodNumbers(data.orders, at - 60 * DAY11, at - 30 * DAY11);
+    parts.push(numbersBlock("\xDAltimos 30 dias", last30), numbersBlock("30 dias anteriores", previous));
+    const [ingredients, recipes] = await Promise.all([
+      readCollectionBy2(INGREDIENTS, "businessId", business.id),
+      readCollectionBy2(RECIPES, "businessId", business.id)
+    ]);
+    if (recipes.length) {
+      const report2 = cmvReport(
+        data.orders,
+        recipes,
+        ingredients,
+        saoPauloDay(new Date(at - 30 * DAY11)),
+        saoPauloDay(now2)
+      );
+      parts.push(
+        `CMV (fichas t\xE9cnicas, \xFAltimos 30 dias): ${brl4(report2.cmv)} sobre ${brl4(report2.revenue)} \u2014 margem bruta ${brl4(report2.grossMargin)} (${report2.grossMarginPercent}%). Cobertura das fichas: ${report2.coveragePercent}% do faturamento.`,
+        ...report2.products.slice(0, 10).map((item) => `  - ${item.name}: ${item.quantity} vendidos, ${brl4(item.revenue)}, CMV ${brl4(item.cmv)}`)
+      );
+    } else parts.push("CMV: a loja ainda n\xE3o cadastrou fichas t\xE9cnicas (custo dos produtos).");
+  }
+  return parts.join("\n\n");
+}
+var agentSystem = (agent) => `${COMMON}
+
+${ROLES[agent] ?? ""}`.trim();
+function chatTurns(raw3) {
+  if (!Array.isArray(raw3)) return null;
+  const turns = raw3.slice(-12).map((item) => {
+    const value = item && typeof item === "object" ? item : {};
+    const content = typeof value.text === "string" ? value.text.trim().slice(0, 2e3) : "";
+    return { role: value.role === "user" ? "user" : "assistant", content };
+  }).filter((turn) => turn.content);
+  while (turns.length && turns[0].role !== "user") turns.shift();
+  return turns.length && turns[turns.length - 1].role === "user" ? turns : null;
+}
+
+// server/services/ai/providers.ts
+init_sdk();
+var AiNotConfiguredError = class extends Error {
+  constructor(provider) {
+    super(`${PROVIDER_LABEL[provider]} n\xE3o est\xE1 configurado no servidor (falta ${PROVIDER_KEY[provider]}).`);
+    this.name = "AiNotConfiguredError";
+  }
+};
+var AiProviderError = class extends Error {
+  constructor(provider, detail) {
+    super(`${provider === "flux" ? "FLUX" : PROVIDER_LABEL[provider]}: ${detail}`);
+    this.name = "AiProviderError";
+  }
+};
+var TIMEOUT_MS3 = 9e4;
+var key4 = (provider) => {
+  const value = process.env[PROVIDER_KEY[provider]]?.trim();
+  if (!value) throw new AiNotConfiguredError(provider);
+  return value;
+};
+var providerReady = (provider) => Boolean(process.env[PROVIDER_KEY[provider]]?.trim());
+var imageReady = (engine) => Boolean(engine === "gpt" ? process.env.OPENAI_API_KEY?.trim() : process.env.BFL_API_KEY?.trim());
+async function postJson(provider, url, headers, body) {
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS3)
+    });
+  } catch (error) {
+    throw new AiProviderError(
+      provider,
+      `sem resposta (${error.name === "TimeoutError" ? "tempo esgotado" : "falha de rede"}).`
+    );
+  }
+  const text10 = await response.text();
+  let json2 = null;
+  try {
+    json2 = text10 ? JSON.parse(text10) : null;
+  } catch {
+  }
+  if (!response.ok) {
+    const message = json2?.error?.message ?? json2?.detail ?? "";
+    throw new AiProviderError(
+      provider,
+      `erro ${response.status}${message ? ` \u2014 ${String(message).slice(0, 200)}` : ""}.`
+    );
+  }
+  if (json2 === null) throw new AiProviderError(provider, "resposta vazia ou inv\xE1lida.");
+  return json2;
+}
+var anthropicClient;
+var anthropic3 = () => anthropicClient ??= new Anthropic({ timeout: TIMEOUT_MS3, maxRetries: 2 });
+async function claude(model, system, context4, turns, maxTokens) {
+  key4("anthropic");
+  const systemBlocks = [
+    { type: "text", text: system },
+    // Contexto da loja em cache: a próxima pergunta da mesma conversa paga ~10% por ele.
+    { type: "text", text: context4, cache_control: { type: "ephemeral" } }
+  ];
+  const response = model.startsWith("claude-haiku") ? await anthropic3().messages.create({
+    model,
+    max_tokens: maxTokens,
+    output_config: { effort: "low" },
+    system: systemBlocks,
+    messages: turns
+  }) : await anthropic3().beta.messages.create({
+    model,
+    max_tokens: maxTokens,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    system: systemBlocks,
+    messages: turns
+  });
+  if (response.stop_reason === "refusal") throw new AiProviderError("anthropic", "a IA recusou este pedido.");
+  const text10 = response.content.map((block) => block.type === "text" ? block.text : "").join("").trim();
+  if (!text10) throw new AiProviderError("anthropic", "resposta sem texto.");
+  return { text: text10, inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
+}
+async function gpt(model, system, context4, turns, maxTokens) {
+  const json2 = await postJson(
+    "openai",
+    "https://api.openai.com/v1/responses",
+    { Authorization: `Bearer ${key4("openai")}` },
+    {
+      model,
+      instructions: `${system}
+
+${context4}`,
+      input: turns.map((turn) => ({ role: turn.role, content: turn.content })),
+      max_output_tokens: maxTokens
+    }
+  );
+  if (json2.status && json2.status !== "completed")
+    throw new AiProviderError("openai", `resposta n\xE3o conclu\xEDda (${String(json2.status)}).`);
+  const output = Array.isArray(json2.output) ? json2.output : [];
+  const text10 = output.filter((item) => item.type === "message").flatMap((item) => Array.isArray(item.content) ? item.content : []).filter((part) => part.type === "output_text").map((part) => part.text ?? "").join("").trim();
+  if (!text10) throw new AiProviderError("openai", "resposta sem texto.");
+  const usage = json2.usage ?? {};
+  return { text: text10, inputTokens: usage.input_tokens ?? 0, outputTokens: usage.output_tokens ?? 0 };
+}
+async function gemini(model, system, context4, turns, maxTokens) {
+  const json2 = await postJson(
+    "google",
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    { "x-goog-api-key": key4("google") },
+    {
+      systemInstruction: { parts: [{ text: `${system}
+
+${context4}` }] },
+      contents: turns.map((turn) => ({
+        role: turn.role === "assistant" ? "model" : "user",
+        parts: [{ text: turn.content }]
+      })),
+      generationConfig: { maxOutputTokens: maxTokens }
+    }
+  );
+  const candidate = json2.candidates?.[0];
+  const text10 = (candidate?.content?.parts ?? []).map((part) => part.text ?? "").join("").trim();
+  if (!text10)
+    throw new AiProviderError(
+      "google",
+      candidate?.finishReason ? `sem texto (${candidate.finishReason}).` : "resposta sem texto."
+    );
+  const usage = json2.usageMetadata ?? {};
+  return { text: text10, inputTokens: usage.promptTokenCount ?? 0, outputTokens: usage.candidatesTokenCount ?? 0 };
+}
+async function deepseek(model, system, context4, turns, maxTokens) {
+  const json2 = await postJson(
+    "deepseek",
+    "https://api.deepseek.com/chat/completions",
+    { Authorization: `Bearer ${key4("deepseek")}` },
+    {
+      model,
+      messages: [{ role: "system", content: `${system}
+
+${context4}` }, ...turns],
+      max_tokens: maxTokens,
+      stream: false
+    }
+  );
+  const text10 = String(
+    json2.choices?.[0]?.message?.content ?? ""
+  ).trim();
+  if (!text10) throw new AiProviderError("deepseek", "resposta sem texto.");
+  const usage = json2.usage ?? {};
+  return { text: text10, inputTokens: usage.prompt_tokens ?? 0, outputTokens: usage.completion_tokens ?? 0 };
+}
+var TEXT = { anthropic: claude, openai: gpt, google: gemini, deepseek };
+function generateText(choice, input) {
+  return TEXT[choice.provider](choice.model, input.system, input.context, input.turns, input.maxTokens ?? 2e3);
+}
+async function gptImage(prompt, format) {
+  const model = process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2.5-sunburst";
+  const json2 = await postJson(
+    "openai",
+    "https://api.openai.com/v1/images/generations",
+    { Authorization: `Bearer ${key4("openai")}` },
+    {
+      model,
+      prompt,
+      size: IMAGE_FORMATS[format].gpt,
+      quality: "medium",
+      output_format: "jpeg",
+      n: 1
+    }
+  );
+  const b64 = json2.data?.[0]?.b64_json;
+  if (!b64) throw new AiProviderError("openai", "a imagem n\xE3o veio na resposta.");
+  return { dataUrl: `data:image/jpeg;base64,${b64}`, engine: "gpt", model };
+}
+var bflUrl = (value) => {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === "https:" && (url.hostname === "bfl.ai" || url.hostname.endsWith(".bfl.ai")) ? url : null;
+  } catch {
+    return null;
+  }
+};
+var wait = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
+async function fluxImage(prompt, format, pollEveryMs = 800) {
+  const apiKey = process.env.BFL_API_KEY?.trim();
+  if (!apiKey) throw new AiProviderError("flux", `n\xE3o est\xE1 configurado no servidor (falta BFL_API_KEY).`);
+  const model = process.env.BFL_IMAGE_MODEL?.trim() || "flux-2-pro";
+  const { width, height } = IMAGE_FORMATS[format];
+  const started = await postJson(
+    "flux",
+    `https://api.bfl.ai/v1/${encodeURIComponent(model)}`,
+    { "x-key": apiKey },
+    { prompt, width, height }
+  );
+  const polling = bflUrl(started.polling_url);
+  if (!polling) throw new AiProviderError("flux", "endere\xE7o de consulta inv\xE1lido na resposta.");
+  const deadline = Date.now() + TIMEOUT_MS3;
+  while (Date.now() < deadline) {
+    await wait(pollEveryMs);
+    const response = await fetch(polling, { headers: { "x-key": apiKey }, signal: AbortSignal.timeout(15e3) });
+    if (!response.ok) throw new AiProviderError("flux", `erro ${response.status} ao consultar a imagem.`);
+    const status = await response.json();
+    if (status.status === "Ready") {
+      const sample = bflUrl(status.result?.sample);
+      if (!sample) throw new AiProviderError("flux", "endere\xE7o da imagem inv\xE1lido na resposta.");
+      const image = await fetch(sample, { signal: AbortSignal.timeout(3e4) });
+      if (!image.ok) throw new AiProviderError("flux", `erro ${image.status} ao baixar a imagem.`);
+      const type = image.headers.get("content-type")?.split(";")[0] || "image/jpeg";
+      const bytes = Buffer.from(await image.arrayBuffer());
+      return { dataUrl: `data:${type};base64,${bytes.toString("base64")}`, engine: "flux", model };
+    }
+    if (status.status === "Error" || status.status === "Failed")
+      throw new AiProviderError("flux", "a gera\xE7\xE3o falhou. Tente descrever a imagem de outro jeito.");
+  }
+  throw new AiProviderError("flux", "a imagem demorou demais. Tente de novo.");
+}
+function generateImage(input, pollEveryMs) {
+  return input.engine === "gpt" ? gptImage(input.prompt, input.format) : fluxImage(input.prompt, input.format, pollEveryMs);
+}
+
+// server/routes/aiAgents.ts
+init_currentBusiness();
+init_errorReports();
+init_team();
+init_asyncHandler();
+var router33 = (0, import_express33.Router)();
+router33.use(requireAuth);
+var perUser = new AttemptLimiter(10, 6e4);
+var isLive = (id) => LIVE_AGENTS.includes(id);
+var freeLimit = () => Math.max(1, Number(process.env.AI_FREE_MONTHLY_LIMIT) || 20);
+async function allow(req, res, agent) {
+  const [user] = await readCollectionBy2("users", "id", req.userId);
+  if (!user) return res.status(401).json({ message: "Sess\xE3o inv\xE1lida." }) && null;
+  const access2 = await authorizeAgent(user, agent);
+  if (!access2.allowed) return res.status(access2.status).json({ message: access2.message }) && null;
+  const owner = (await teamContext(user)).owner;
+  if (access2.agent.limit === null && await agentUsageCount(owner.id, agent) >= freeLimit())
+    return res.status(429).json({
+      message: `Voc\xEA usou ${freeLimit() === 1 ? "a conversa" : `as ${freeLimit()} conversas`} deste m\xEAs com este agente. No plano CRM AI o limite \xE9 maior.`
+    }) && null;
+  if (perUser.blockedFor(user.id))
+    return res.status(429).json({ message: "Muitos pedidos seguidos. Aguarde um minuto." }) && null;
+  perUser.record(user.id);
+  return { user, owner };
+}
+function aiError(res, error, where) {
+  if (error instanceof AiNotConfiguredError)
+    return res.status(503).json({ message: error.message, notConfigured: true });
+  if (error instanceof AiProviderError) return res.status(502).json({ message: error.message });
+  void reportServerError(error, where);
+  return res.status(500).json({ message: "N\xE3o foi poss\xEDvel falar com a IA agora. Tente de novo." });
+}
+router33.get(
+  "/",
+  wrap(async (_req, res) => {
+    res.json({
+      agents: Object.keys(DEFAULT_AGENT_AI).map((id) => {
+        const choice = agentAi(id, process.env);
+        return {
+          id,
+          provider: choice.provider,
+          providerLabel: PROVIDER_LABEL[choice.provider],
+          model: choice.model,
+          live: isLive(id),
+          ready: providerReady(choice.provider),
+          aggregateOnly: AGGREGATE_ONLY_PROVIDERS.includes(choice.provider)
+        };
+      }),
+      images: { gpt: imageReady("gpt"), flux: imageReady("flux") }
+    });
+  })
+);
+router33.post(
+  "/:id/chat",
+  wrap(async (req, res) => {
+    const id = String(req.params.id);
+    if (!isLive(id)) return res.status(404).json({ message: "Este agente ainda est\xE1 em prepara\xE7\xE3o." });
+    const turns = chatTurns(req.body?.messages);
+    if (!turns) return res.status(400).json({ message: "Escreva uma pergunta para o agente." });
+    const allowed2 = await allow(req, res, id);
+    if (!allowed2) return;
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const choice = agentAi(id, process.env);
+    try {
+      const result = await generateText(choice, {
+        system: agentSystem(id),
+        context: await agentContext(id, business),
+        turns
+      });
+      await consumeAgentUsage(allowed2.owner.id, id);
+      res.json({ reply: result.text, provider: choice.provider, model: choice.model });
+    } catch (error) {
+      aiError(res, error, `agente ${id}`);
+    }
+  })
+);
+router33.post(
+  "/lia/image",
+  wrap(async (req, res) => {
+    const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim().slice(0, 1500) : "";
+    const engine = req.body?.engine === "flux" ? "flux" : "gpt";
+    const format = req.body?.format in IMAGE_FORMATS ? req.body.format : "square";
+    if (prompt.length < 10) return res.status(400).json({ message: "Descreva a imagem com um pouco mais de detalhe." });
+    const allowed2 = await allow(req, res, "lia");
+    if (!allowed2) return;
+    try {
+      const image = await generateImage({ engine, prompt, format });
+      await consumeAgentUsage(allowed2.owner.id, "lia");
+      res.json(image);
+    } catch (error) {
+      aiError(res, error, "imagem da Lia");
+    }
+  })
+);
+var aiAgents_default = router33;
+
 // server/app.ts
 init_automations();
 
 // server/routes/security.ts
-var import_express33 = __toESM(require_express2(), 1);
+var import_express34 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_asyncHandler();
 init_activity();
-var router33 = (0, import_express33.Router)();
-router33.use(requireAuth);
+var router34 = (0, import_express34.Router)();
+router34.use(requireAuth);
 var passwordByUser = new AttemptLimiter(8, 15 * 6e4);
 var tooMany2 = (ms) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 var DEMO_MESSAGE = "A conta de demonstra\xE7\xE3o \xE9 compartilhada e n\xE3o usa verifica\xE7\xE3o em duas etapas. Ative na sua conta pr\xF3pria.";
@@ -59178,7 +59672,7 @@ function codeError(check) {
     body: { message: "C\xF3digo incorreto. Use o c\xF3digo que aparece agora no aplicativo ou um c\xF3digo de recupera\xE7\xE3o." }
   };
 }
-router33.get(
+router34.get(
   "/two-factor",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -59190,7 +59684,7 @@ router33.get(
     });
   })
 );
-router33.post(
+router34.post(
   "/two-factor/setup",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -59203,7 +59697,7 @@ router33.post(
     res.json(result);
   })
 );
-router33.post(
+router34.post(
   "/two-factor/confirm",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -59215,7 +59709,7 @@ router33.post(
     res.json({ recoveryCodes: result.recoveryCodes, message: "Verifica\xE7\xE3o em duas etapas ativada." });
   })
 );
-router33.post(
+router34.post(
   "/two-factor/recovery-codes",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -59230,7 +59724,7 @@ router33.post(
     res.json({ recoveryCodes, message: "C\xF3digos novos gerados. Os anteriores n\xE3o valem mais." });
   })
 );
-router33.post(
+router34.post(
   "/two-factor/disable",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -59247,10 +59741,10 @@ router33.post(
     res.json({ message: "Verifica\xE7\xE3o em duas etapas desativada." });
   })
 );
-var security_default = router33;
+var security_default = router34;
 
 // server/routes/privacy.ts
-var import_express34 = __toESM(require_express2(), 1);
+var import_express35 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_team();
@@ -59265,11 +59759,11 @@ var ANONYMOUS_NAME = "Cliente removido";
 var PRIVACY_REQUESTS = "privacy-requests";
 var ACTIVE_STATUSES = /* @__PURE__ */ new Set(["waiting", "preparing", "delivery"]);
 function phoneMatcher(phone) {
-  const key4 = phoneKey(phone);
+  const key5 = phoneKey(phone);
   const raw3 = phone.trim();
   return (value) => {
     if (!value) return false;
-    if (key4.length >= 10) return phoneKey(value) === key4;
+    if (key5.length >= 10) return phoneKey(value) === key5;
     return Boolean(raw3) && value.trim() === raw3;
   };
 }
@@ -59508,7 +60002,7 @@ function withoutSecrets(value) {
   if (Array.isArray(value)) return value.map(withoutSecrets);
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(
-    Object.entries(value).filter(([key4]) => !SECRET_FIELD.test(key4)).map(([key4, item]) => [key4, withoutSecrets(item)])
+    Object.entries(value).filter(([key5]) => !SECRET_FIELD.test(key5)).map(([key5, item]) => [key5, withoutSecrets(item)])
   );
 }
 async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */ new Date()) {
@@ -59539,8 +60033,8 @@ async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */
 // server/routes/privacy.ts
 init_asyncHandler();
 init_activity();
-var router34 = (0, import_express34.Router)();
-router34.use(requireAuth);
+var router35 = (0, import_express35.Router)();
+router35.use(requireAuth);
 var passwordByUser2 = new AttemptLimiter(8, 15 * 6e4);
 var ANONYMIZE_CONFIRMATION = "EXCLUIR";
 var day = (date = /* @__PURE__ */ new Date()) => date.toISOString().slice(0, 10);
@@ -59554,7 +60048,7 @@ async function requester(req) {
   const user = await findOne2("users", req.userId);
   return user ? { userId: user.id, name: user.name, email: user.email } : { userId: req.userId, name: "", email: "" };
 }
-router34.get(
+router35.get(
   "/customers/:id/export",
   requirePermission("customers"),
   wrap(async (req, res) => {
@@ -59572,7 +60066,7 @@ router34.get(
     sendJsonFile(res, `dados-do-cliente-${day()}.json`, data);
   })
 );
-router34.post(
+router35.post(
   "/customers/:id/anonymize",
   requirePermission("customers"),
   wrap(async (req, res) => {
@@ -59614,7 +60108,7 @@ router34.post(
     });
   })
 );
-router34.get(
+router35.get(
   "/account/export",
   wrap(async (req, res) => {
     const user = await findOne2("users", req.userId);
@@ -59632,7 +60126,7 @@ router34.get(
     sendJsonFile(res, `meus-dados-maispedido-${day()}.json`, data);
   })
 );
-router34.get(
+router35.get(
   "/requests",
   requirePermission("team"),
   wrap(async (req, res) => {
@@ -59641,7 +60135,7 @@ router34.get(
     res.json({ requests: (await privacyRequests(business.id)).slice(0, 100) });
   })
 );
-var privacy_default = router34;
+var privacy_default = router35;
 
 // server/app.ts
 init_errorReports();
@@ -59667,7 +60161,7 @@ async function initializeApplication() {
   if (startAutomationWorker()) console.log("[maispedido] automa\xE7\xF5es do CRM ligadas (verifica\xE7\xE3o a cada minuto).");
 }
 function createApp() {
-  const app = (0, import_express35.default)();
+  const app = (0, import_express36.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy)
@@ -59680,8 +60174,9 @@ function createApp() {
   app.use(securityHeaders(hasWeb ? webIndex : void 0));
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express35.default.json({ limit: "25mb" }));
-  app.use(import_express35.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express36.default.json({ limit: "25mb" }));
+  app.use("/api/storefront/menu", import_express36.default.json({ limit: "25mb" }));
+  app.use(import_express36.default.json({ limit: "2mb" }));
   app.get("/api/health", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json({
@@ -59720,13 +60215,14 @@ function createApp() {
   app.use("/api/payments", payments_default);
   app.use("/api/ifood", ifood_default);
   app.use("/api/automations", automations_default);
+  app.use("/api/ai-agents", aiAgents_default);
   app.use("/api/security", security_default);
   app.use("/api/privacy", privacy_default);
   const downloadsDirectory = import_node_path5.default.resolve(process.env.MAISPEDIDO_DOWNLOADS_DIR?.trim() || "downloads");
   if ((0, import_node_fs10.existsSync)(downloadsDirectory)) {
     app.use(
       "/downloads",
-      import_express35.default.static(downloadsDirectory, {
+      import_express36.default.static(downloadsDirectory, {
         index: false,
         maxAge: "1h",
         setHeaders: (res, file) => {
@@ -59738,7 +60234,7 @@ function createApp() {
   if (hasWeb) {
     app.get("/pedido/:slug/imagem", storefrontPreviewImage);
     app.get("/pedido/:slug", storefrontPage(webIndex));
-    app.use(import_express35.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
+    app.use(import_express36.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.setHeader("Cache-Control", "no-cache");

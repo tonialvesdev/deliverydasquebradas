@@ -281,6 +281,16 @@ export async function authorizeAgent(user: User, agentId: AgentId) {
   return { allowed: true as const, summary, agent };
 }
 
+/** Quantas vezes o agente já foi usado neste período (vale também para quem não tem limite no plano). */
+export async function agentUsageCount(userId: string, agentId: AgentId) {
+  const period = currentPeriod();
+  return (
+    (await readCollectionBy<AgentUsage>('agent-usage', 'userId', userId)).find(
+      (item) => item.agentId === agentId && item.periodStart === period.start
+    )?.count ?? 0
+  );
+}
+
 export async function consumeAgentUsage(userId: string, agentId: AgentId) {
   const period = currentPeriod();
   await mutateCollection<AgentUsage, undefined>('agent-usage', (items) => {

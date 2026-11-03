@@ -191,6 +191,28 @@ export function PrivacyPolicy() {
           seguem as políticas da Meta.
         </li>
         <li>
+          <strong>Inteligência artificial</strong>, só nos recursos de IA que o estabelecimento usar:
+          <ul>
+            <li>
+              <strong>Anthropic (Claude)</strong>: recebe as mensagens do WhatsApp quando o Atendente de IA está ligado
+              (incluindo o nome e o texto do cliente), o cardápio enviado na importação com IA e as perguntas feitas aos
+              agentes da Equipe de IA, com dados da loja.
+            </li>
+            <li>
+              <strong>OpenAI, Google (Gemini) e DeepSeek</strong>: recebem as perguntas feitas aos agentes da Equipe de
+              IA e números agregados da loja (cardápio, faturamento, quantidade de pedidos), <em>sem</em> nome, telefone
+              ou endereço de clientes.
+            </li>
+            <li>
+              <strong>OpenAI e Black Forest Labs (FLUX)</strong>: recebem só a descrição da imagem pedida ao agente de
+              criativos.
+            </li>
+          </ul>
+          Esses serviços ficam fora do Brasil (Estados Unidos e, no caso do DeepSeek, China): há transferência
+          internacional de dados, feita para executar o serviço contratado (art. 33 da LGPD). Por isso o DeepSeek só
+          recebe números agregados.
+        </li>
+        <li>
           <strong>Hospedagem</strong>: o provedor onde o Sistema está instalado guarda o banco de dados.
         </li>
       </ul>

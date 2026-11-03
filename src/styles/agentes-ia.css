@@ -575,3 +575,110 @@
   pointer-events: auto;
   background: var(--surface-muted);
 }
+
+/* Agente conectado a uma IA de verdade: status verde, erro destacado, "pensando" e estúdio de imagem da Lia. */
+.agent-api-status.is-ready {
+  border-color: #c9ead8;
+  background: #f1fbf5;
+  color: #1f7a45;
+}
+.agent-api-status.is-ready i {
+  background: #2faf78;
+  box-shadow: 0 0 0 4px rgba(47, 175, 120, 0.14);
+}
+.agent-chat-messages article p {
+  white-space: pre-wrap;
+}
+.agent-chat-messages article.is-error p {
+  color: var(--danger);
+}
+.agent-chat-messages article.is-thinking p {
+  color: var(--muted);
+  font-style: italic;
+}
+.agent-image-studio {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+.agent-image-studio > strong {
+  font-size: 14px;
+}
+.agent-image-studio textarea,
+.agent-image-studio select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fbfcfe;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.agent-image-studio textarea {
+  resize: vertical;
+}
+.agent-image-options {
+  display: grid;
+  gap: 6px;
+}
+.agent-image-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.agent-image-options label.active {
+  border-color: #cc53d3;
+  background: #fdf8ff;
+}
+.agent-image-options small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.agent-image-studio > button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #cc53d3;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.agent-image-studio > button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.agent-image-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+.agent-image-studio figure {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.agent-image-studio figure img {
+  width: 100%;
+  border-radius: var(--radius);
+}
+.agent-image-studio figure a {
+  justify-self: start;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
