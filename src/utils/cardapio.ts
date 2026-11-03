@@ -8,6 +8,8 @@ import { weekMinute } from './horario';
  */
 
 export type MenuChannel = 'storefront' | 'pdv';
+/** O que as regras de exibição usam de uma categoria (serve também para a cópia local, sem id da loja). */
+export type CategoryRule = Pick<MenuCategory, 'name' | 'paused' | 'schedule' | 'channels'>;
 
 export const MAX_CATEGORIES = 80;
 const DAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -66,7 +68,7 @@ export function completeCategories<T extends { name: string }>(
   saved: T[],
   products: Pick<MenuProduct, 'category'>[],
   businessId: string,
-  makeId: () => string
+  makeId: (name: string) => string
 ): (T | MenuCategory)[] {
   const list: (T | MenuCategory)[] = [...saved];
   const known = new Set(list.map((category) => key(category.name)));
@@ -74,7 +76,7 @@ export function completeCategories<T extends { name: string }>(
     const name = product.category.trim();
     if (!name || known.has(key(name))) continue;
     known.add(key(name));
-    list.push({ id: makeId(), businessId, name });
+    list.push({ id: makeId(name), businessId, name });
   }
   return list;
 }
@@ -107,11 +109,11 @@ export function sanitizeCategories(value: unknown, businessId: string, makeId: (
   return list;
 }
 
-export const findCategory = (categories: MenuCategory[], name: string) =>
+export const findCategory = (categories: CategoryRule[], name: string) =>
   categories.find((category) => key(category.name) === key(name));
 
 /** A categoria aparece neste canal agora? */
-export function categoryVisible(category: MenuCategory | undefined, channel: MenuChannel, now = new Date()) {
+export function categoryVisible(category: CategoryRule | undefined, channel: MenuChannel, now = new Date()) {
   if (!category) return true;
   if (category.paused || category.channels?.[channel] === false) return false;
   return scheduleOpen(category.schedule, now);
@@ -120,7 +122,7 @@ export function categoryVisible(category: MenuCategory | undefined, channel: Men
 /** O item aparece neste canal agora? (Esgotado aparece, apagado; pausado ou fora do horário, não.) */
 export function productVisible(
   product: MenuProduct | Omit<MenuProduct, 'businessId'>,
-  categories: MenuCategory[],
+  categories: CategoryRule[],
   channel: MenuChannel,
   now = new Date()
 ) {
@@ -132,7 +134,7 @@ export function productVisible(
 }
 
 /** Produtos na ordem do cardápio: pela ordem das categorias e, dentro delas, pela ordem cadastrada. */
-export function sortByCategory<T extends Pick<MenuProduct, 'category'>>(products: T[], categories: MenuCategory[]) {
+export function sortByCategory<T extends Pick<MenuProduct, 'category'>>(products: T[], categories: CategoryRule[]) {
   const position = new Map(categories.map((category, index) => [key(category.name), index]));
   return products
     .map((product, index) => ({ product, index, at: position.get(key(product.category)) ?? categories.length }))
@@ -143,7 +145,7 @@ export function sortByCategory<T extends Pick<MenuProduct, 'category'>>(products
 /** O cardápio que um canal mostra agora: só o que aparece, na ordem das categorias. */
 export function menuFor<T extends MenuProduct | Omit<MenuProduct, 'businessId'>>(
   products: T[],
-  categories: MenuCategory[],
+  categories: CategoryRule[],
   channel: MenuChannel,
   now = new Date()
 ) {
@@ -156,7 +158,7 @@ export function menuFor<T extends MenuProduct | Omit<MenuProduct, 'businessId'>>
 /** Por que este item não pode ser pedido agora (ou null se pode). */
 export function orderBlock(
   product: MenuProduct | undefined,
-  categories: MenuCategory[],
+  categories: CategoryRule[],
   channel: MenuChannel,
   now = new Date()
 ): string | null {

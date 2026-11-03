@@ -47,7 +47,7 @@ import { notifyOrderChange } from '../services/orderHooks';
 import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
-import { recordActivity, recordMenuChange, recordSettingsChange } from '../services/activity';
+import { recordActivity, recordCategoryChange, recordMenuChange, recordSettingsChange } from '../services/activity';
 import {
   cleanPayerDocument,
   ensurePixCharge,
@@ -497,7 +497,13 @@ router.post(
     const items: StorefrontOrderItem[] = [];
     for (const requestedItem of requested) {
       const product = catalog.find((item) => item.id === requestedItem.productId);
-      const blocked = orderBlock(product, categories, 'storefront');
+      // Agendado: o item precisa estar à venda na hora da entrega (o almoço executivo das 11h às 15h
+      // não pode ser agendado para as 20h), além de agora (o cliente só vê o que está à venda agora).
+      const blocked =
+        orderBlock(product, categories, 'storefront') ??
+        (scheduledFor && orderBlock(product, categories, 'storefront', new Date(scheduledFor))
+          ? 'não está disponível no horário agendado'
+          : null);
       if (product && blocked)
         return res.status(400).json({ message: `${product.name} ${blocked}. Tire do carrinho para continuar.` });
       const quantity = Math.floor(amount(requestedItem.quantity));
@@ -970,9 +976,14 @@ router.put(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     if (!Array.isArray(req.body?.categories)) return res.status(400).json({ message: 'Categorias inválidas.' });
+    const previousCategories = await menuCategories(
+      business.id,
+      await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id)
+    );
     const saved = await saveCatalog(req, business);
     if ('status' in saved) return res.status(saved.status).json({ message: saved.message });
     const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);
+    await recordCategoryChange(req, previousCategories, categories);
     res.json({ products: saved.products, categories });
   })
 );

@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import type { Business, StorefrontSettings } from '../../types';
 import { api } from '../../services/api/client';
-import { loadMenuCatalog, saveMenuCatalog, type MenuCatalogProduct } from '../../services/menuCatalog';
+import {
+  loadMenuCatalog,
+  loadMenuCategories,
+  saveMenuCatalog,
+  saveMenuCategories,
+  type MenuCatalogProduct
+} from '../../services/menuCatalog';
 import { completeCategories, menuQuality, scheduleText, type MenuProblem } from '../../utils/cardapio';
 import { startingPrice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
@@ -47,7 +53,7 @@ type Form = { product?: MenuCatalogProduct; category: string } | null;
 export function MenuManager({ business, onBack }: { business: Business; onBack: () => void }) {
   const [menu, setMenu] = useState<MenuState>(() => {
     const products = loadMenuCatalog(business.id);
-    return { products, categories: completeCategories([], products, business.id, newId) };
+    return { products, categories: completeCategories(loadMenuCategories(business.id), products, business.id, newId) };
   });
   const { products, categories } = menu;
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
@@ -79,11 +85,12 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
         if (!active) return;
         setStorefront(settings);
         if (remote.length) {
-          setMenu({
+          const loaded = {
             products: remote,
             categories: completeCategories(remoteCategories ?? [], remote, business.id, newId)
-          });
-          saveMenuCatalog(business.id, remote);
+          };
+          setMenu(loaded);
+          cache(loaded);
           return;
         }
         const migrated = await api.saveStorefrontCatalog(localProducts);
@@ -101,10 +108,16 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
     };
   }, [business.id]);
 
+  /** Cópia local (o PDV desta e de outras abas lê daqui, inclusive sem internet). */
+  const cache = (next: MenuState) => {
+    saveMenuCatalog(business.id, next.products);
+    saveMenuCategories(business.id, next.categories);
+  };
+
   /** Grava produtos e categorias. Em fila: o servidor recebe na ordem certa e só a última resposta atualiza a tela. */
   const persist = (next: MenuState, doneMessage = 'Cardápio publicado e atualizado.') => {
     setMenu(next);
-    saveMenuCatalog(business.id, next.products);
+    cache(next);
     setMessage('Salvando cardápio…');
     const request = ++saveRequest.current;
     saveQueue.current = saveQueue.current
@@ -114,7 +127,7 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
         (saved) => {
           if (request !== saveRequest.current) return;
           setMenu({ products: saved.products, categories: saved.categories });
-          saveMenuCatalog(business.id, saved.products);
+          cache(saved);
           setMessage(doneMessage);
         },
         (error) => {
@@ -488,6 +501,7 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
             categories={categoryNames}
             initialProblem={massProblem}
             onChange={persistProducts}
+            onMessage={setMessage}
             onEdit={(product) => setForm({ product, category: product.category })}
           />
         ) : (
@@ -738,6 +752,13 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
             onClose={() => setForm(null)}
             onSave={(product) => {
               const exists = products.some((item) => item.id === product.id);
+              // Excluído (pelo menu, pela categoria ou em massa) enquanto o formulário estava aberto:
+              // salvar não pode trazer o item de volta.
+              if (form.product && !exists) {
+                setForm(null);
+                setMessage(`${form.product.name} foi excluído enquanto você editava; nada foi salvo.`);
+                return;
+              }
               persistProducts(
                 exists ? products.map((item) => (item.id === product.id ? product : item)) : [...products, product],
                 exists ? 'Item salvo.' : `${product.name} adicionado ao cardápio.`

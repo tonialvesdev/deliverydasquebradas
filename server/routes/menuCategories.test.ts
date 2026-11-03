@@ -5,6 +5,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Business, MenuCategory, MenuProduct, PublicStorefront, User } from '../../src/types';
+import { scheduleSlots } from '../../src/utils/agendamento';
+import { weekMinute } from '../../src/utils/horario';
 
 const ambienteOriginal = { ...process.env };
 let pasta: string;
@@ -137,6 +139,47 @@ describe('categorias do cardápio', () => {
     expect(pausado.status).toBe(400);
     expect(pausado.corpo.message).toBe('pudim não está disponível agora. Tire do carrinho para continuar.');
     expect((await pedir('suco')).status).toBe(201);
+  });
+
+  it('pedido agendado só passa se o item estiver à venda na hora agendada', async () => {
+    const c = await iniciar();
+    const hoje = Math.floor(weekMinute(new Date()) / 1440);
+    await c.chamar('PUT', '/api/storefront/menu', {
+      products: [item('feijoada', 'Só hoje'), item('suco', 'Bebidas')],
+      categories: [{ name: 'Só hoje', schedule: { days: [hoje], start: '00:00', end: '23:59' } }, { name: 'Bebidas' }]
+    });
+    const scheduling = { enabled: true, minLeadMinutes: 60, maxDays: 2 };
+    await c.chamar('PUT', '/api/storefront/settings', { pickupEnabled: true, acceptingOrders: true, scheduling });
+    const painel = (await c.chamar('GET', '/api/storefront')).corpo;
+    // Primeiro horário oferecido amanhã (o cardápio oferece os mesmos).
+    const amanha = scheduleSlots(painel.settings, new Date()).find((dia) => dia.label === 'Amanhã')!.slots[0].value;
+    const agendar = (productId: string) =>
+      c.chamar('POST', `/api/storefront/public/${painel.settings.slug}/orders`, {
+        customerName: 'Ana',
+        customerPhone: '21988887777',
+        fulfillment: 'pickup',
+        payment: 'cash',
+        scheduledFor: amanha,
+        items: [{ productId, quantity: 1 }]
+      });
+    const fora = await agendar('feijoada');
+    expect(fora.status).toBe(400);
+    expect(fora.corpo.message).toBe(
+      'feijoada não está disponível no horário agendado. Tire do carrinho para continuar.'
+    );
+    expect((await agendar('suco')).status).toBe(201);
+  });
+
+  it('o registro de atividades conta a pausa da categoria, sem "nova/removida" falsas no cardápio antigo', async () => {
+    const c = await iniciar();
+    // Cardápio antigo: categorias ainda não salvas, só nos produtos. O painel lê e devolve com os mesmos ids.
+    const { categories } = (await c.chamar('GET', '/api/storefront')).corpo as { categories: MenuCategory[] };
+    await c.chamar('PUT', '/api/storefront/menu', {
+      products: [item('pizza', 'Pizzas'), item('suco', 'Bebidas')],
+      categories: categories.map((category) => (category.name === 'Bebidas' ? { ...category, paused: true } : category))
+    });
+    const registros = (await c.chamar('GET', '/api/activity')).corpo.items as { details: string }[];
+    expect(registros.map((registro) => registro.details)).toEqual(['Bebidas: categoria pausada']);
   });
 
   it('salvar só os produtos (PDV, importação) mantém as categorias e acrescenta as novas no fim', async () => {

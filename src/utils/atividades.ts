@@ -3,7 +3,7 @@
  * aparece na tela e o tipo usado no filtro, para o servidor (que grava) e o painel (que mostra) concordarem.
  */
 
-import type { Business, MenuProduct, StorefrontSettings } from '../types';
+import type { Business, MenuCategory, MenuProduct, StorefrontSettings } from '../types';
 
 export type ActivityCategory =
   | 'pedidos'
@@ -137,14 +137,53 @@ export function menuChangeSummary(before: MenuProduct[], after: MenuProduct[]) {
     if (old.price !== product.price) lines.push(`${product.name}: preço ${brl(old.price)} → ${brl(product.price)}`);
     if (old.available !== product.available)
       lines.push(`${product.name}: ${product.available ? 'disponível' : 'indisponível'}`);
+    else if (Boolean(old.soldOut) !== Boolean(product.soldOut))
+      lines.push(`${product.name}: ${product.soldOut ? 'esgotado' : 'à venda de novo'}`);
     else if (
       old.price === product.price &&
-      JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? []]) !==
-        JSON.stringify([product.name, product.description, product.category, product.optionGroups ?? []])
+      JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? [], old.schedule, old.image]) !==
+        JSON.stringify([
+          product.name,
+          product.description,
+          product.category,
+          product.optionGroups ?? [],
+          product.schedule,
+          product.image
+        ])
     )
       lines.push(`${product.name}: editado`);
   }
   for (const product of before) if (!current.has(product.id)) lines.push(`removido: ${product.name}`);
+  return lines.length > 4
+    ? `${lines.slice(0, 4).join(' · ')} · e mais ${lines.length - 4}`.slice(0, 300)
+    : lines.join(' · ').slice(0, 300);
+}
+
+/** Resumo das mudanças nas categorias: criadas, excluídas, renomeadas, pausadas, horário, canais e ordem. */
+export function categoryChangeSummary(
+  before: Pick<MenuCategory, 'id' | 'name' | 'paused' | 'schedule' | 'channels'>[],
+  after: Pick<MenuCategory, 'id' | 'name' | 'paused' | 'schedule' | 'channels'>[]
+) {
+  const previous = new Map(before.map((category) => [category.id, category]));
+  const current = new Set(after.map((category) => category.id));
+  const lines: string[] = [];
+  for (const category of after) {
+    const old = previous.get(category.id);
+    if (!old) {
+      lines.push(`categoria nova: ${category.name}`);
+      continue;
+    }
+    if (old.name !== category.name) lines.push(`categoria ${old.name} → ${category.name}`);
+    if (Boolean(old.paused) !== Boolean(category.paused))
+      lines.push(`${category.name}: ${category.paused ? 'categoria pausada' : 'categoria liberada'}`);
+    if (JSON.stringify([old.schedule, old.channels]) !== JSON.stringify([category.schedule, category.channels]))
+      lines.push(`${category.name}: horário ou canais alterados`);
+  }
+  for (const category of before) if (!current.has(category.id)) lines.push(`categoria removida: ${category.name}`);
+  // Ordem: só conta entre as categorias que continuam (criar ou excluir não é "reordenar").
+  const kept = (list: { id: string }[]) =>
+    list.filter((item) => previous.has(item.id) && current.has(item.id)).map((item) => item.id);
+  if (!lines.length && kept(before).join() !== kept(after).join()) lines.push('ordem das categorias alterada');
   return lines.length > 4
     ? `${lines.slice(0, 4).join(' · ')} · e mais ${lines.length - 4}`.slice(0, 300)
     : lines.join(' · ').slice(0, 300);

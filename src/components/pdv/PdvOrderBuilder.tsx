@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type StaffOrderPayload } from '../../services/api/client';
 import { isNetworkError, queueOfflineOrder } from '../../services/offlineOrders';
-import { menuProductTone, type MenuCatalogProduct } from '../../services/menuCatalog';
+import { menuProductTone, type MenuCatalogCategory, type MenuCatalogProduct } from '../../services/menuCatalog';
 import { ProductArt } from '../ProductArt';
-import type { MenuCategory, StorefrontOrder } from '../../types';
+import type { StorefrontOrder } from '../../types';
 import { menuFor } from '../../utils/cardapio';
 import { completeAddress, useAutoCep, useDeliveryQuote } from '../../hooks/useDeliveryQuote';
 import { CategoryIcon } from './CategoryIcon';
@@ -23,7 +23,7 @@ type Props = {
   businessId: string;
   products: MenuCatalogProduct[];
   /** Ordem, pausa, horário e canal das categorias (o PDV mostra o que está liberado para ele). */
-  categories: MenuCategory[];
+  categories: MenuCatalogCategory[];
   /** Endereço público da loja, necessário para calcular a taxa de entrega. */
   storefrontSlug: string;
   /** Pedidos do quadro, para saber quais mesas estão ocupadas. */
@@ -129,10 +129,17 @@ export function PdvOrderBuilder({
     onError: () => setFormError('Não foi possível salvar este rascunho neste computador.')
   });
 
+  // O PDV fica aberto o dia todo: a cada minuto confere de novo os horários (a categoria "Almoço"
+  // aparece às 11h e some às 15h sem precisar recarregar a tela).
+  const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
+  useEffect(() => {
+    const timer = window.setInterval(() => setMinute(Math.floor(Date.now() / 60_000)), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
   // Pausado, fora do horário ou de categoria fora do PDV não aparece; esgotado aparece, mas não entra no pedido.
   const availableProducts = useMemo(
-    () => menuFor(catalogProducts, menuCategories, 'pdv'),
-    [catalogProducts, menuCategories]
+    () => menuFor(catalogProducts, menuCategories, 'pdv', new Date(minute * 60_000)),
+    [catalogProducts, menuCategories, minute]
   );
   const categories = useMemo(
     () => ['Todos', ...Array.from(new Set(availableProducts.map((product) => product.category)))],

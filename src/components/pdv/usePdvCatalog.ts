@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
-import type { MenuCategory } from '../../types';
 import {
   loadMenuCatalog,
+  loadMenuCategories,
   menuCatalogStorageKey,
+  menuCategoriesStorageKey,
   saveMenuCatalog,
+  saveMenuCategories,
+  type MenuCatalogCategory,
   type MenuCatalogProduct
 } from '../../services/menuCatalog';
 
@@ -15,15 +18,20 @@ import {
 export function usePdvCatalog(businessId: string) {
   const [products, setProducts] = useState<MenuCatalogProduct[]>(() => loadMenuCatalog(businessId));
   const [storefrontSlug, setStorefrontSlug] = useState('');
-  // Ordem, pausa, horário e canal de cada categoria (até o servidor responder, vale a ordem dos produtos).
-  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  // Ordem, pausa, horário e canal de cada categoria: a cópia local vale até o servidor responder
+  // (e sem internet), para o PDV nunca mostrar categoria pausada.
+  const [categories, setCategories] = useState<MenuCatalogCategory[]>(() => loadMenuCategories(businessId));
 
-  const refreshCatalog = useCallback(() => setProducts(loadMenuCatalog(businessId)), [businessId]);
+  const refreshCatalog = useCallback(() => {
+    setProducts(loadMenuCatalog(businessId));
+    setCategories(loadMenuCategories(businessId));
+  }, [businessId]);
 
   // O cardápio editado em outra aba chega pelo evento de armazenamento.
   useEffect(() => {
     const syncCatalog = (event: StorageEvent) => {
-      if (event.key === menuCatalogStorageKey(businessId)) refreshCatalog();
+      if (event.key === menuCatalogStorageKey(businessId) || event.key === menuCategoriesStorageKey(businessId))
+        refreshCatalog();
     };
     window.addEventListener('storage', syncCatalog);
     return () => window.removeEventListener('storage', syncCatalog);
@@ -38,6 +46,7 @@ export function usePdvCatalog(businessId: string) {
         if (!active) return;
         setStorefrontSlug(settings.slug);
         setCategories(remoteCategories ?? []);
+        saveMenuCategories(businessId, remoteCategories ?? []);
         if (remote.length) {
           setProducts(remote);
           saveMenuCatalog(businessId, remote);

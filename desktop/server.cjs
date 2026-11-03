@@ -48013,10 +48013,40 @@ function menuChangeSummary(before, after) {
     if (old.price !== product.price) lines.push(`${product.name}: pre\xE7o ${brl(old.price)} \u2192 ${brl(product.price)}`);
     if (old.available !== product.available)
       lines.push(`${product.name}: ${product.available ? "dispon\xEDvel" : "indispon\xEDvel"}`);
-    else if (old.price === product.price && JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? []]) !== JSON.stringify([product.name, product.description, product.category, product.optionGroups ?? []]))
+    else if (Boolean(old.soldOut) !== Boolean(product.soldOut))
+      lines.push(`${product.name}: ${product.soldOut ? "esgotado" : "\xE0 venda de novo"}`);
+    else if (old.price === product.price && JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? [], old.schedule, old.image]) !== JSON.stringify([
+      product.name,
+      product.description,
+      product.category,
+      product.optionGroups ?? [],
+      product.schedule,
+      product.image
+    ]))
       lines.push(`${product.name}: editado`);
   }
   for (const product of before) if (!current.has(product.id)) lines.push(`removido: ${product.name}`);
+  return lines.length > 4 ? `${lines.slice(0, 4).join(" \xB7 ")} \xB7 e mais ${lines.length - 4}`.slice(0, 300) : lines.join(" \xB7 ").slice(0, 300);
+}
+function categoryChangeSummary(before, after) {
+  const previous = new Map(before.map((category) => [category.id, category]));
+  const current = new Set(after.map((category) => category.id));
+  const lines = [];
+  for (const category of after) {
+    const old = previous.get(category.id);
+    if (!old) {
+      lines.push(`categoria nova: ${category.name}`);
+      continue;
+    }
+    if (old.name !== category.name) lines.push(`categoria ${old.name} \u2192 ${category.name}`);
+    if (Boolean(old.paused) !== Boolean(category.paused))
+      lines.push(`${category.name}: ${category.paused ? "categoria pausada" : "categoria liberada"}`);
+    if (JSON.stringify([old.schedule, old.channels]) !== JSON.stringify([category.schedule, category.channels]))
+      lines.push(`${category.name}: hor\xE1rio ou canais alterados`);
+  }
+  for (const category of before) if (!current.has(category.id)) lines.push(`categoria removida: ${category.name}`);
+  const kept = (list) => list.filter((item) => previous.has(item.id) && current.has(item.id)).map((item) => item.id);
+  if (!lines.length && kept(before).join() !== kept(after).join()) lines.push("ordem das categorias alterada");
   return lines.length > 4 ? `${lines.slice(0, 4).join(" \xB7 ")} \xB7 e mais ${lines.length - 4}`.slice(0, 300) : lines.join(" \xB7 ").slice(0, 300);
 }
 var SETTING_LABELS = {
@@ -48097,6 +48127,10 @@ async function recordActivity(req, action, details = "") {
 }
 async function recordMenuChange(req, before, after) {
   const summary = menuChangeSummary(before, after);
+  if (summary) await recordActivity(req, "menu.update", summary);
+}
+async function recordCategoryChange(req, before, after) {
+  const summary = categoryChangeSummary(before, after);
   if (summary) await recordActivity(req, "menu.update", summary);
 }
 async function recordSettingsChange(req, before, after) {
@@ -49207,7 +49241,7 @@ function completeCategories(saved, products, businessId, makeId) {
     const name = product.category.trim();
     if (!name || known.has(key2(name))) continue;
     known.add(key2(name));
-    list.push({ id: makeId(), businessId, name });
+    list.push({ id: makeId(name), businessId, name });
   }
   return list;
 }
@@ -49262,16 +49296,17 @@ function orderBlock(product, categories, channel, now2 = /* @__PURE__ */ new Dat
 // server/services/menuCategories.ts
 var import_node_crypto14 = require("node:crypto");
 var MENU_CATEGORIES = "menu-categories";
+var derivedId = (name) => `categoria:${name.trim().toLocaleLowerCase("pt-BR")}`.slice(0, 100);
 async function menuCategories(businessId, products) {
   const [saved] = await readCollectionBy2(MENU_CATEGORIES, "businessId", businessId);
-  return completeCategories(saved?.categories ?? [], products, businessId, import_node_crypto14.randomUUID);
+  return completeCategories(saved?.categories ?? [], products, businessId, derivedId);
 }
 async function saveMenuCategories(businessId, raw3, products) {
   const categories = completeCategories(
     sanitizeCategories(raw3, businessId, import_node_crypto14.randomUUID),
     products,
     businessId,
-    import_node_crypto14.randomUUID
+    derivedId
   );
   const record = { id: businessId, businessId, categories, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   await mutateCollection2(MENU_CATEGORIES, (items) => ({
@@ -51988,7 +52023,7 @@ router7.post(
     const items = [];
     for (const requestedItem of requested) {
       const product = catalog.find((item) => item.id === requestedItem.productId);
-      const blocked = orderBlock(product, categories, "storefront");
+      const blocked = orderBlock(product, categories, "storefront") ?? (scheduledFor && orderBlock(product, categories, "storefront", new Date(scheduledFor)) ? "n\xE3o est\xE1 dispon\xEDvel no hor\xE1rio agendado" : null);
       if (product && blocked)
         return res.status(400).json({ message: `${product.name} ${blocked}. Tire do carrinho para continuar.` });
       const quantity = Math.floor(amount2(requestedItem.quantity));
@@ -52375,9 +52410,14 @@ router7.put(
     const business = await currentBusiness(req.userId);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     if (!Array.isArray(req.body?.categories)) return res.status(400).json({ message: "Categorias inv\xE1lidas." });
+    const previousCategories = await menuCategories(
+      business.id,
+      await readCollectionBy2("menu-products", "businessId", business.id)
+    );
     const saved = await saveCatalog(req, business);
     if ("status" in saved) return res.status(saved.status).json({ message: saved.message });
     const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);
+    await recordCategoryChange(req, previousCategories, categories);
     res.json({ products: saved.products, categories });
   })
 );

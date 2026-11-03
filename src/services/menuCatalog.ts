@@ -1,8 +1,28 @@
-import type { MenuProduct } from '../types';
+import type { MenuCategory, MenuProduct } from '../types';
 
 export type MenuCatalogProduct = Omit<MenuProduct, 'businessId'> & { businessId?: string };
+export type MenuCatalogCategory = Omit<MenuCategory, 'businessId'> & { businessId?: string };
 
 export const menuCatalogStorageKey = (businessId: string) => `maispedido:menu-products:${businessId}`;
+export const menuCategoriesStorageKey = (businessId: string) => `maispedido:menu-categories:${businessId}`;
+
+/** Cópia local das categorias (ordem, pausa, horário, canal): o PDV sem internet continua respeitando. */
+export function loadMenuCategories(businessId: string): MenuCatalogCategory[] {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(menuCategoriesStorageKey(businessId)) || '[]');
+    return Array.isArray(parsed) ? (parsed as MenuCatalogCategory[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveMenuCategories(businessId: string, categories: MenuCatalogCategory[]) {
+  try {
+    window.localStorage.setItem(menuCategoriesStorageKey(businessId), JSON.stringify(categories));
+  } catch {
+    /* armazenamento indisponível: as categorias continuam vindo do servidor */
+  }
+}
 
 export function loadMenuCatalog(businessId: string): MenuCatalogProduct[] {
   try {

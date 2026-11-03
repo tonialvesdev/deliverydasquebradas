@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { MenuProduct, StorefrontSettings, User } from '../../src/types';
+import type { MenuCategory, MenuProduct, StorefrontSettings, User } from '../../src/types';
 import {
   ACTIVITY_ACTIONS,
   ACTIVITY_MAX_PER_BUSINESS,
   ACTIVITY_RETENTION_DAYS,
+  categoryChangeSummary,
   menuChangeSummary,
   settingsChangeSummary,
   type ActivityAction,
@@ -65,6 +66,15 @@ export async function recordMenuChange(
   after: MenuProduct[]
 ) {
   const summary = menuChangeSummary(before, after);
+  if (summary) await recordActivity(req, 'menu.update', summary);
+}
+
+export async function recordCategoryChange(
+  req: Pick<AuthenticatedRequest, 'userId'>,
+  before: MenuCategory[],
+  after: MenuCategory[]
+) {
+  const summary = categoryChangeSummary(before, after);
   if (summary) await recordActivity(req, 'menu.update', summary);
 }
 

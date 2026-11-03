@@ -15,6 +15,8 @@ type Props = {
   initialProblem?: ProblemFilter;
   onChange: (products: MenuCatalogProduct[], message: string) => void;
   onEdit: (product: MenuCatalogProduct) => void;
+  /** Aviso sem mudar nada (ex.: reajuste recusado). */
+  onMessage: (message: string) => void;
 };
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
@@ -24,7 +26,7 @@ const STATUS_LABEL = { on: 'À venda', soldout: 'Esgotado', paused: 'Pausado' } 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** Todos os itens numa tabela: filtrar, marcar vários e mudar de uma vez (esgotar, pausar, preço, categoria). */
-export function MenuMassEdit({ products, categories, initialProblem = 'all', onChange, onEdit }: Props) {
+export function MenuMassEdit({ products, categories, initialProblem = 'all', onChange, onEdit, onMessage }: Props) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -57,15 +59,17 @@ export function MenuMassEdit({ products, categories, initialProblem = 'all', onC
   const done = (word: string) => `${count} ${word}${chosen.size === 1 ? '' : 's'}`;
 
   const bulkPrice = () => {
-    const value = Number(adjustValue.replace(',', '.'));
-    if (!Number.isFinite(value) || value === 0) return;
+    // Aceita "10", "10%", "-5", "2,50" e "R$ 2,50".
+    const value = Number(adjustValue.replace(/%|R\$|\s/g, '').replace(',', '.'));
+    if (!Number.isFinite(value) || value === 0)
+      return onMessage('Reajuste inválido: use um número, como 10 (aumenta 10%) ou -5 (desconta 5%).');
     const next = updateProducts(products, chosen, (product) => ({
       ...product,
       price: adjustPrice(product.price, adjustMode, value)
     }));
     // Item sem escolha obrigatória não pode ficar com preço zero (o servidor recusaria o cardápio todo).
     if (next.some((product) => chosen.has(product.id) && product.price <= 0 && !hasRequiredChoice(product)))
-      return onChange(products, 'O reajuste deixaria algum item com preço zero. Use um desconto menor.');
+      return onMessage('O reajuste deixaria algum item com preço zero. Use um desconto menor.');
     const label =
       adjustMode === 'percent'
         ? `${value > 0 ? '+' : ''}${value}%`

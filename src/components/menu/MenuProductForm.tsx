@@ -87,6 +87,12 @@ export function MenuProductForm({ product, defaultCategory, categories, products
           ? 'Preencha nome, categoria e um preço válido.'
           : 'Preencha nome, categoria e um preço válido. Para preço zero, crie uma escolha obrigatória (ex.: Tamanho).'
       );
+    if (!categories.includes(draft.category))
+      return setMessage(
+        draft.category
+          ? `A categoria "${draft.category}" mudou de nome ou foi excluída. Escolha a categoria de novo.`
+          : 'Escolha a categoria do item.'
+      );
     if (scheduled && !scheduleReady(schedule))
       return setMessage('Escolha os dias e um horário de início diferente do fim.');
     onSave({
@@ -169,6 +175,12 @@ export function MenuProductForm({ product, defaultCategory, categories, products
           <label>
             Categoria
             <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
+              {/* A categoria foi renomeada ou excluída com o formulário aberto: mostra o nome antigo para a pessoa trocar. */}
+              {!categories.includes(draft.category) && (
+                <option value={draft.category} disabled>
+                  {draft.category || 'Escolha a categoria'}
+                </option>
+              )}
               {categories.map((category) => (
                 <option key={category} value={category}>
                   {category}
