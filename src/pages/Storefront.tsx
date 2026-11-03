@@ -183,6 +183,7 @@ export function Storefront() {
   const [address, setAddress] = useState<AddressDraft>(emptyAddress);
   const [payment, setPayment] = useState<'pix' | 'cash' | 'card'>('pix');
   const [changeFor, setChangeFor] = useState('');
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   /** CPF do pagador: só pedido quando o Pix automático da loja é pelo Asaas (exigência do Asaas). */
   const [payerDocument, setPayerDocument] = useState('');
   const [note, setNote] = useState('');
@@ -530,6 +531,43 @@ export function Storefront() {
     );
   };
 
+  // Link da mensagem de carrinho abandonado (?carrinho=…): se este navegador já tem o carrinho, nada muda;
+  // se não (abriu em outro aparelho), busca os itens guardados e monta o carrinho de novo.
+  const resumeId = searchParams.get('carrinho');
+  const resumeHandled = useRef('');
+  useEffect(() => {
+    if (!resumeId || !store || resumeHandled.current === resumeId) return;
+    resumeHandled.current = resumeId;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('carrinho');
+        return next;
+      },
+      { replace: true }
+    );
+    if (cart.length) return setRepeatNotice({ tone: 'ok', text: 'Seu pedido continua guardado no carrinho.' });
+    api
+      .publicCheckout(slug, resumeId)
+      .then(({ items }) => {
+        const result = rebuildCart(
+          items.map((item) => {
+            const product = products.find((candidate) => candidate.id === item.productId);
+            return { ...item, name: product?.name ?? 'Item', unitPrice: product?.price ?? 0, options: [], note: '' };
+          }),
+          products
+        );
+        if (result.lines.length) setCart((current) => mergeCartLines(current, result.lines));
+        setRepeatNotice(
+          result.lines.length
+            ? { tone: 'ok', text: 'Seu pedido estava guardado: os itens já estão no carrinho.' }
+            : { tone: 'warn', text: 'Os itens daquele pedido não estão disponíveis agora.' }
+        );
+      })
+      .catch(() => setRepeatNotice({ tone: 'warn', text: 'Aquele carrinho não está mais guardado.' }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeId, store]);
+
   // Link "Pedir de novo" da página de acompanhamento (?repetir=código): busca o pedido, enche o carrinho e tira o parâmetro do endereço.
   useEffect(() => {
     if (!repeatToken || !store || repeatHandled.current === repeatToken) return;
@@ -590,6 +628,7 @@ export function Storefront() {
         useCashback: cashbackApplied > 0,
         checkoutId,
         scheduledFor: selectedSlot || undefined,
+        marketingOptIn: marketingOptIn || undefined,
         items: cartItems.map((item) => ({
           productId: item.id,
           quantity: item.quantity,
@@ -1229,6 +1268,17 @@ export function Storefront() {
               {error}
             </p>
           )}
+          {/* Consentimento para ofertas (LGPD): começa desmarcado; sem ele, só as mensagens do próprio pedido. */}
+          <label className="storefront-optin">
+            <input
+              type="checkbox"
+              checked={marketingOptIn}
+              onChange={(event) => setMarketingOptIn(event.target.checked)}
+            />
+            <span>
+              Quero receber ofertas e cupons da {store.business.name} no WhatsApp. Para sair, é só responder “SAIR”.
+            </span>
+          </label>
           <p className="storefront-privacy">
             Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este
             pedido.{' '}

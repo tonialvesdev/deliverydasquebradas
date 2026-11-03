@@ -53,6 +53,7 @@ export const ACTIVITY_ACTIONS = {
   'settings.payment': { label: 'Alterou o pagamento (Pix)', category: 'configuracoes' },
   'settings.whatsapp': { label: 'Conectou o WhatsApp', category: 'configuracoes' },
   'settings.notices': { label: 'Alterou os avisos de status no WhatsApp', category: 'configuracoes' },
+  'settings.automations': { label: 'Alterou as automações do CRM', category: 'configuracoes' },
   'fiscal.settings': { label: 'Alterou a configuração fiscal', category: 'fiscal' },
   'fiscal.issue': { label: 'Emitiu uma NFC-e', category: 'fiscal' },
   'fiscal.cancel': { label: 'Cancelou uma NFC-e', category: 'fiscal' },

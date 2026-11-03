@@ -226,6 +226,21 @@ o WhatsApp conectado. Falhas ficam registradas e não atrapalham o andamento do 
 cancelamento feito pelo botão **Cancelar pedido** do PDV continua usando a mensagem do
 motivo e a opção de avisar escolhida ali.
 
+**Automações no WhatsApp (plano CRM).** Em **Clientes → Automações**, cada loja liga as que quiser
+(tudo começa desligado): carrinho abandonado, cliente sumido, segundo pedido, pedir avaliação,
+cashback vencendo, alerta de nota ruim e resumo do dia. O servidor confere a cada minuto o que está
+na hora de enviar (`AUTOMATIONS=0` desliga; rode **um processo só**, como no resto do sistema).
+
+- Ofertas (cliente sumido, segundo pedido, cashback) só vão para quem marcou "quero receber ofertas"
+  no cardápio, no máximo uma por cliente a cada 7 dias, e só no horário escolhido pela loja.
+- Quem responde **SAIR** no WhatsApp fica fora das automações (os avisos do pedido continuam).
+- Fora das 24 horas, igual aos avisos: só com **modelo aprovado** na Meta, que cobra cada envio de
+  marketing na conta da loja. Sem modelo, a mensagem fora da janela é registrada como "não enviada".
+- Alerta de nota ruim e resumo do dia vão por e-mail (precisa de `RESEND_API_KEY`/`EMAIL_FROM`) e,
+  se a loja cadastrar, para o WhatsApp do dono (um número diferente do da loja).
+- Pedido feito até 7 dias depois de uma mensagem conta como resultado dela; a tela mostra
+  quantos pedidos e quanto cada automação trouxe.
+
 ## 10. Estoque e registro de atividades
 
 Nada a configurar no servidor. O estoque baixa quando o pedido é aceito (entra em preparo) e

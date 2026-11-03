@@ -1,7 +1,10 @@
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { Router, raw } from 'express';
-import type { WhatsAppMessage } from '../../src/types';
-import { mutateCollection } from '../database/repository';
+import type { Business, WhatsAppMessage } from '../../src/types';
+import { isOptOutMessage } from '../../src/utils/automacoes';
+import { mutateCollection, readCollection } from '../database/repository';
+import { handleOptOut } from '../services/automations';
+import { reportServerError } from '../services/errorReports';
 import { publishLiveEvent } from '../services/liveEvents';
 import { handleIncomingMessages } from '../services/atendente';
 import { publicOrigin } from '../auth/passwordReset';
@@ -80,8 +83,17 @@ router.post(
       publishLiveEvent(businessId, 'whatsapp')
     );
     res.sendStatus(200);
+    // "SAIR": o cliente sai das automações e recebe a confirmação (o atendente de IA não responde essa mensagem).
+    const optOuts = fresh.filter((message) => isOptOutMessage(message.text));
+    for (const message of optOuts) {
+      const business = (await readCollection<Business>('businesses')).find((item) => item.id === message.businessId);
+      await handleOptOut(message.businessId, message.from, business?.name ?? 'loja').catch((error) =>
+        reportServerError(error, 'descadastro do WhatsApp')
+      );
+    }
+    const forAttendant = fresh.filter((message) => !optOuts.includes(message));
     // O atendente de IA responde depois: a Meta espera o 200 em poucos segundos.
-    if (fresh.length) void handleIncomingMessages(fresh, publicOrigin(req));
+    if (forAttendant.length) void handleIncomingMessages(forAttendant, publicOrigin(req));
   })
 );
 

@@ -1426,6 +1426,11 @@
 @media (max-width: 760px){:root[data-theme="dark"] .activity-table tr:last-child{border-bottom:0}}
 @media (max-width: 760px){:root[data-theme="dark"] .activity-table td{border:0}}
 @media (max-width: 760px){:root[data-theme="dark"] .activity-table td:nth-child(4){color:#9198a5}}
+:root[data-theme="dark"] .automation-results article{border:1px solid #353c48;background:#282c38}
+:root[data-theme="dark"] .automation-results span,:root[data-theme="dark"] .automation-results small{color:#8a91a8}
+:root[data-theme="dark"] .automation-stat{color:#8a91a8}
+:root[data-theme="dark"] .automation-tag{background:#2b200c;color:#dbc294}
+:root[data-theme="dark"] .automation-template > summary{color:#9198a5}
 :root[data-theme="dark"] .admin-page{color:#bbc2d7}
 :root[data-theme="dark"] .admin-back{color:#9196a1}
 :root[data-theme="dark"] .admin-back:hover{color:#6493f7}
@@ -2112,6 +2117,8 @@
 :root[data-theme="dark"] .storefront-stars{color:#f7c064}
 :root[data-theme="dark"] .storefront-stars i{color:#cfd8e6}
 :root[data-theme="dark"] .storefront-privacy{color:#8a91a8}
+:root[data-theme="dark"] .storefront-optin{color:#c6cbda}
+:root[data-theme="dark"] .storefront-optin input{accent-color:#6d99ee}
 :root[data-theme="dark"] .storefront-field-hint{color:#8a91a8}
 :root[data-theme="dark"] .storefront-estimates .storefront-cashback-badge{border-color:#3e6354;background:#1a2e25;color:#9dd9c7}
 :root[data-theme="dark"] .storefront-cashback label{border:1px dashed #8fd3b6;background:#1a2e25}

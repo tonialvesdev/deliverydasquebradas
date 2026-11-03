@@ -443,6 +443,8 @@ export interface StorefrontOrder {
   courierAssignedAt?: string;
   /** Avaliação deixada pelo cliente na página de acompanhamento. */
   review?: OrderReview;
+  /** O cliente marcou "quero receber ofertas no WhatsApp" neste pedido (consentimento para as automações de oferta). */
+  marketingOptIn?: boolean;
   /** Cashback usado para pagar parte deste pedido (já descontado do total). */
   cashbackUsed?: number;
   /** Cashback ganho quando o pedido foi concluído, e até quando vale. */

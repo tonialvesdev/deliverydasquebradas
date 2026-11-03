@@ -28,6 +28,8 @@ import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
 import { menuCategories, saveMenuCategories } from '../services/menuCategories';
+import { attributeOrder, notifyBadReview } from '../services/automations';
+import { reportServerError } from '../services/errorReports';
 import { normalizePixKey, pixPayload } from '../../src/utils/pix';
 import { scheduleConfig, validateSchedule } from '../../src/utils/agendamento';
 import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
@@ -626,6 +628,8 @@ router.post(
           pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined,
           changeFor,
           note: text(req.body?.note, 500) || undefined,
+          // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
+          marketingOptIn: req.body?.marketingOptIn === true ? true : undefined,
           status,
           acceptedAt: status === 'preparing' ? now.toISOString() : undefined,
           createdAt: now.toISOString(),
@@ -641,6 +645,10 @@ router.post(
     if (created.checkoutId) await markCheckoutConverted(created);
     await recordOrderEffects(created);
     await applyOrderEffects(resolved.business, created);
+    // Resultado das automações: pedido até 7 dias depois de uma mensagem para este cliente.
+    await attributeOrder(created).catch((error) =>
+      reportServerError(error, `resultado do pedido ${created.orderNumber}`)
+    );
     // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
     // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
     if (pixProvider)
@@ -907,7 +915,24 @@ router.post(
     if (!outcome) return res.status(500).json({ message: 'Não foi possível salvar a avaliação.' });
     if ('status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
     publishLiveEvent(outcome.order.businessId, 'orders');
+    // Nota 3 ou menor: o dono fica sabendo na hora (se ligou o alerta). Sem esperar: não atrasa o cliente.
+    void notifyBadReview(outcome.order).catch((error) => reportServerError(error, 'alerta de nota ruim'));
     res.status(201).json(outcome.order);
+  })
+);
+
+/** Link do carrinho guardado (mensagem de carrinho abandonado): só os itens, sem nome nem telefone. */
+router.get(
+  '/public/:slug/checkouts/:checkoutId',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`carrinho:${req.ip}`)) return res.status(429).json({ message: 'Muitas tentativas.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const checkout = (
+      await readCollectionBy<AbandonedCheckout>('abandoned-checkouts', 'businessId', resolved.business.id)
+    ).find((item) => item.checkoutId === String(req.params.checkoutId) && item.status !== 'converted');
+    if (!checkout) return res.status(404).json({ message: 'Esse carrinho não está mais guardado.' });
+    res.json({ items: checkout.items.map((item) => ({ productId: item.productId, quantity: item.quantity })) });
   })
 );
 
@@ -1269,6 +1294,10 @@ router.post(
     if (outcome.created) {
       await recordOrderEffects(outcome.order);
       await applyOrderEffects(business, outcome.order);
+      // O cliente que recebeu a mensagem pode pedir pelo telefone ou no balcão: também conta como resultado.
+      await attributeOrder(outcome.order).catch((error) =>
+        reportServerError(error, `resultado do pedido ${outcome.order.orderNumber}`)
+      );
       publishLiveEvent(business.id, 'orders');
     }
     res.status(outcome.created ? 201 : 200).json(outcome.order);

@@ -209,6 +209,17 @@ export const MODULES: ModuleEntry[] = [
     requires: 'crm'
   },
   {
+    id: 'crm-automations',
+    label: 'Automações no WhatsApp',
+    navLabel: 'Automações',
+    description: 'Carrinho abandonado, cliente sumido, avaliação e resumo do dia, saindo sozinhos.',
+    icon: 'repeat',
+    color: '#1fa855',
+    group: 'CRM',
+    action: { kind: 'module', module: 'crm-automations' },
+    requires: 'crm'
+  },
+  {
     id: 'promotions',
     label: 'Promoções programadas',
     navLabel: 'Promoções',
@@ -378,7 +389,15 @@ export const SIDEBAR_GROUPS: { id: string; title: string; modules: string[] }[] 
   {
     id: 'clientes',
     title: 'Clientes',
-    modules: ['crm-customers', 'crm-relationship', 'crm-funnel', 'crm-campaigns', 'satisfaction', 'robot']
+    modules: [
+      'crm-customers',
+      'crm-relationship',
+      'crm-funnel',
+      'crm-campaigns',
+      'crm-automations',
+      'satisfaction',
+      'robot'
+    ]
   },
   { id: 'integracoes', title: 'Pagamentos e integrações', modules: ['payment', 'ifood', 'invoices', 'status-notices'] },
   { id: 'configuracoes', title: 'Configurações', modules: ['delivery', 'hours', 'printer', 'team', 'activity'] }
@@ -468,6 +487,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   'crm-relationship': 'customers',
   'crm-funnel': 'customers',
   'crm-campaigns': 'customers',
+  'crm-automations': 'customers',
   recovery: 'customers',
   cashback: 'customers',
   hours: 'settings',

@@ -469,3 +469,84 @@
     max-width: none;
   }
 }
+
+/* Automações no WhatsApp (CRM): resultados, configurações gerais e números de cada automação. */
+.automation-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.automation-results article {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+.automation-results span,
+.automation-results small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.automation-results strong {
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.automation-general,
+.automation-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.automation-general {
+  margin-bottom: 8px;
+}
+.automation-numbers:empty {
+  display: none;
+}
+.automation-stat {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.notice-step > header:has(.automation-stat) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.automation-tag {
+  justify-self: start;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff3dc;
+  color: #8a5a00;
+  font-size: 11px;
+  font-weight: 800;
+}
+.automation-template {
+  display: grid;
+  gap: 10px;
+}
+.automation-template > summary {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.automation-template[open] > summary {
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .automation-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notice-step > header:has(.automation-stat) {
+    flex-direction: column;
+  }
+}

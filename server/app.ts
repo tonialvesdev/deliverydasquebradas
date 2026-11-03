@@ -39,6 +39,8 @@ import activityRoutes from './routes/activity';
 import statusNoticeRoutes from './routes/statusNotices';
 import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
+import automationRoutes from './routes/automations';
+import { startAutomationWorker } from './services/automations';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
@@ -70,6 +72,8 @@ export async function initializeApplication() {
   } catch (error) {
     console.warn('[maispedido] não foi possível iniciar a integração iFood:', (error as Error).message);
   }
+  // Automações do CRM: confere a cada minuto o que está na hora de enviar (desliga com AUTOMATIONS=0).
+  if (startAutomationWorker()) console.log('[maispedido] automações do CRM ligadas (verificação a cada minuto).');
 }
 
 export function createApp() {
@@ -139,6 +143,7 @@ export function createApp() {
   // Pagamentos online da loja (Pix automático, maquininha, webhooks dos gateways).
   app.use('/api/payments', paymentRoutes);
   app.use('/api/ifood', ifoodRoutes);
+  app.use('/api/automations', automationRoutes);
   app.use('/api/security', securityRoutes);
   app.use('/api/privacy', privacyRoutes);
 

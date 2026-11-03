@@ -38,6 +38,28 @@ import type { CashSession, CashSummary } from '../../utils/caixa';
 import type { Campaign, CampaignResults } from '../../utils/campanhas';
 import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
+import type { AutomationKind, AutomationSettings } from '../../utils/automacoes';
+
+/** Um envio das automações, como o painel mostra. */
+export type AutomationSendRow = {
+  id: string;
+  kind: AutomationKind;
+  name: string;
+  status: 'sending' | 'sent' | 'failed' | 'skipped';
+  mode?: 'text' | 'template' | 'email';
+  error?: string;
+  couponCode?: string;
+  at: string;
+  convertedOrderNumber?: number;
+  revenue?: number;
+};
+export type AutomationsResponse = {
+  settings: AutomationSettings;
+  stats: Record<AutomationKind, { sent: number; failed: number; skipped: number; orders: number; revenue: number }>;
+  recent: AutomationSendRow[];
+  whatsappConnected: boolean;
+  emailConfigured: boolean;
+};
 import type { CashbackBalance, CashbackConfig } from '../../utils/cashback';
 import type { ParsedMenu } from '../../utils/importarCardapio';
 import type { CmvReport, Ingredient, Recipe, RecipeLine, StockMovement } from '../../utils/estoque';
@@ -587,6 +609,16 @@ export const api = {
     request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   publicStorefront: (slug: string) =>
     request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
+  /** Itens do carrinho guardado (link da mensagem de carrinho abandonado). */
+  publicCheckout: (slug: string, checkoutId: string) =>
+    request<{ items: { productId: string; quantity: number }[] }>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/checkouts/${encodeURIComponent(checkoutId)}`,
+      undefined,
+      false
+    ),
+  automations: () => request<AutomationsResponse>('/api/automations'),
+  saveAutomations: (settings: AutomationSettings) =>
+    request<AutomationSettings>('/api/automations', { method: 'PUT', body: JSON.stringify(settings) }),
   storefrontQuote: (
     slug: string,
     payload: {

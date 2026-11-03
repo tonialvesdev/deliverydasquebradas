@@ -27,6 +27,7 @@ const CustomersPanel = lazyNamed(() => import('./crm/CustomersPanel'), 'Customer
 const RelationshipPanel = lazyNamed(() => import('./crm/RelationshipPanel'), 'RelationshipPanel');
 const SalesFunnelPanel = lazyNamed(() => import('./crm/SalesFunnelPanel'), 'SalesFunnelPanel');
 const CampaignsPanel = lazyNamed(() => import('./crm/CampaignsPanel'), 'CampaignsPanel');
+const AutomationsPanel = lazyNamed(() => import('./crm/AutomationsPanel'), 'AutomationsPanel');
 const AttendantPanel = lazyNamed(() => import('./ia/AttendantPanel'), 'AttendantPanel');
 const StockPanel = lazyNamed(() => import('./gestao/StockPanel'), 'StockPanel');
 const StatusNoticesPanel = lazyNamed(() => import('./gestao/StatusNoticesPanel'), 'StatusNoticesPanel');
@@ -55,6 +56,7 @@ export type OperationsModule =
   | 'crm-relationship'
   | 'crm-funnel'
   | 'crm-campaigns'
+  | 'crm-automations'
   | 'stock'
   | 'status-notices'
   | 'activity'
@@ -81,6 +83,7 @@ type ComingSoonModule = Exclude<
   | 'crm-relationship'
   | 'crm-funnel'
   | 'crm-campaigns'
+  | 'crm-automations'
   | 'robot'
   | 'stock'
   | 'status-notices'
@@ -139,6 +142,15 @@ const CRM_MODULES: Partial<
       'Leads dos formulários da Meta e das conversas do WhatsApp',
       'Etapas de contato e negociação',
       'O lead que faz pedido vai sozinho para "Ganhou"'
+    ]
+  },
+  'crm-automations': {
+    title: 'Automações no WhatsApp',
+    description: 'Mensagens que saem sozinhas na hora certa, com cupom pessoal e o resultado medido em reais.',
+    benefits: [
+      'Carrinho abandonado, cliente sumido, segundo pedido e cashback vencendo',
+      'Pede avaliação e avisa o dono na hora quando a nota é ruim',
+      'Mostra quantos pedidos e quanto cada automação trouxe'
     ]
   },
   'crm-campaigns': {
@@ -284,6 +296,7 @@ function OperationsModulePanelContent({
   if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} />;
   if (module === 'robot') return <AttendantPanel onBack={onBack} />;
   if (module === 'crm-campaigns') return <CampaignsPanel businessName={business.name} onBack={onBack} />;
+  if (module === 'crm-automations') return <AutomationsPanel onBack={onBack} />;
   if (module === 'stock') return <StockPanel onBack={onBack} />;
   if (module === 'status-notices') return <StatusNoticesPanel onBack={onBack} />;
   if (module === 'activity') return <ActivityPanel onBack={onBack} />;

@@ -90,13 +90,13 @@ export async function recentNotices(businessId: string, limit = 20) {
 }
 
 /** Número comparável: sem o 55 e sem o 9 extra dos celulares (a Meta ainda entrega alguns números do Brasil sem ele). */
-function contactKey(phone: string) {
+export function contactKey(phone: string) {
   const key = phoneKey(phone);
   return key.length === 11 && key[2] === '9' ? key.slice(0, 2) + key.slice(3) : key;
 }
 
 /** Última mensagem que o cliente mandou para a loja, se estiver dentro das 24 horas. */
-async function windowOpen(businessId: string, to: string, now: number) {
+export async function windowOpen(businessId: string, to: string, now: number) {
   const key = contactKey(to);
   const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', businessId);
   return messages.some(

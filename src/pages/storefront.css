@@ -992,6 +992,23 @@
   line-height: 1.5;
   text-align: center;
 }
+/* Consentimento para ofertas no WhatsApp: discreto, desmarcado por padrão. */
+.storefront-optin {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--storefront-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.storefront-optin input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: #1f62e5;
+}
 @media (max-width: 560px) {
   .storefront-checkout > header {
     flex-direction: column;
