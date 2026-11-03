@@ -55,7 +55,9 @@ jobs:
             echo "::warning::Sem CSC_LINK: o instalador sai sem assinatura digital."
           fi
 
-      - name: Gerar instalador e versão portátil
+      # O desktop:package confere o app empacotado (scripts/verificar-pacote.mjs) e falha se achar
+      # segredo, banco de dados ou dado pessoal: nesse caso nada é publicado.
+      - name: Gerar instalador e versão portátil (e conferir que não leva segredo)
         env:
           MAISPEDIDO_RELEASE_DIR: release-out
           MAISPEDIDO_CLOUD_URL: ${{ vars.MAISPEDIDO_CLOUD_URL }}

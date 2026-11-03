@@ -423,7 +423,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
     notice === 'expired'
       ? 'Sua sessão expirou por segurança. Entre novamente para continuar de onde parou.'
       : notice === 'auth'
-        ? 'Entre na sua conta para continuar o diagnóstico do seu delivery.'
+        ? 'Entre na sua conta para continuar.'
         : (passedNotice ?? '');
 
   return (

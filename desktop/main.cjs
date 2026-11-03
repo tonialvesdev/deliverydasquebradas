@@ -517,7 +517,8 @@ async function createWindow() {
   contents.once('did-finish-load', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();
   });
-  await contents.loadURL(appOrigin).catch(() => undefined);
+  // O app é da loja: abre direto no painel (sem login, o painel leva à tela de entrar), não na página de vendas.
+  await contents.loadURL(new URL('/dashboard', appOrigin).toString()).catch(() => undefined);
   setupAutoUpdate();
 }
 

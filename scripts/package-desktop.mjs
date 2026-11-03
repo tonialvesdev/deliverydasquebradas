@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { verifyPackage } from './verificar-pacote.mjs';
 
 /**
  * Gera o instalador (NSIS) e a versão portátil. O NSIS sai com o latest.yml e o .blockmap:
@@ -36,5 +37,20 @@ execFileSync(
     `--config.directories.output=${output}`
   ],
   { stdio: 'inherit' }
+);
+
+// Nenhum segredo, banco de dados ou dado pessoal pode ir para as lojas: confere o app.asar e falha se achar.
+const check = verifyPackage(output);
+console.log(`\nVerificados ${check.files} arquivos e ${check.secretsChecked} segredos deste build.`);
+if (check.problems.length) {
+  console.error('\nO pacote tem dados que não podem ir para as lojas (instalador NÃO deve ser distribuído):');
+  for (const problem of check.problems) console.error(`- ${problem}`);
+  process.exit(1);
+}
+console.log('Pacote limpo: nenhum segredo, banco de dados ou dado pessoal.');
+console.log(
+  check.config.cloudUrl
+    ? `Abre na nuvem: ${check.config.cloudUrl}`
+    : '[aviso] Sem MAISPEDIDO_CLOUD_URL: o app instalado abre no modo "só neste computador".'
 );
 console.log(`\nExecutáveis gerados em: ${output}\n`);

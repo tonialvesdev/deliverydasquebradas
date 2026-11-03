@@ -55469,8 +55469,9 @@ router24.post(
     const input = sanitizeErrorInput(req.body, "desktop");
     if (!input) return res.status(400).json({ message: "Erro inv\xE1lido." });
     const origin = input.origin || req.ip || "instala\xE7\xE3o";
-    if (perInstallation.blockedFor(origin)) return res.status(204).end();
-    perInstallation.record(origin);
+    const limitKey = req.ip || origin;
+    if (perInstallation.blockedFor(limitKey)) return res.status(204).end();
+    perInstallation.record(limitKey);
     await reportError({ ...input, origin });
     res.status(204).end();
   })
