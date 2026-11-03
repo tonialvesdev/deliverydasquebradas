@@ -44,8 +44,11 @@ router.post(
     const input = sanitizeErrorInput(req.body, 'desktop');
     if (!input) return res.status(400).json({ message: 'Erro inválido.' });
     const origin = input.origin || req.ip || 'instalação';
-    if (perInstallation.blockedFor(origin)) return res.status(204).end();
-    perInstallation.record(origin);
+    // A chave vai dentro do instalador (dá para extrair): o limite conta pelo IP, que quem envia não escolhe,
+    // e não pela "origem" do corpo (trocar a origem a cada envio escaparia do limite).
+    const limitKey = req.ip || origin;
+    if (perInstallation.blockedFor(limitKey)) return res.status(204).end();
+    perInstallation.record(limitKey);
     await reportError({ ...input, origin });
     res.status(204).end();
   })
