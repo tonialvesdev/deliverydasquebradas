@@ -170,6 +170,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
       <PdvOrderBuilder
         businessId={businessId}
         products={catalog.products}
+        categories={catalog.categories}
         storefrontSlug={catalog.storefrontSlug}
         orders={pdv.orders}
         editingOrder={builderStart.editingOrder}

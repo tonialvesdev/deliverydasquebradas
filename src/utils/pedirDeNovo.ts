@@ -35,7 +35,7 @@ export function rebuildCart(items: RepeatItem[], products: MenuProduct[]): Repea
   const repriced: string[] = [];
   for (const item of items) {
     const product = products.find((candidate) => candidate.id === item.productId);
-    if (!product || product.available === false) {
+    if (!product || product.available === false || product.soldOut) {
       unavailable.push({ name: item.name, reason: 'não está mais disponível' });
       continue;
     }

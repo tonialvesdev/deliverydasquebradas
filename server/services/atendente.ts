@@ -14,6 +14,8 @@ import {
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { defaultSettings, publicSlug } from '../routes/storefront';
 import { getAccessSummary } from './access';
+import { menuCategories } from './menuCategories';
+import { menuFor } from '../../src/utils/cardapio';
 import { publishLiveEvent } from './liveEvents';
 import { getConnectionForBusiness, sendWhatsAppText } from './whatsapp';
 
@@ -69,7 +71,8 @@ export async function contextFor(business: Business, instructions: string, origi
   return storeContext({
     businessName: business.name,
     settings,
-    products,
+    // O mesmo cardápio que o cliente vê agora (sem categoria pausada ou fora do horário).
+    products: menuFor(products, await menuCategories(business.id, products), 'storefront'),
     instructions,
     menuUrl: `${origin}/pedido/${settings.slug || publicSlug(business)}`
   });

@@ -3,7 +3,8 @@ import { api, type StaffOrderPayload } from '../../services/api/client';
 import { isNetworkError, queueOfflineOrder } from '../../services/offlineOrders';
 import { menuProductTone, type MenuCatalogProduct } from '../../services/menuCatalog';
 import { ProductArt } from '../ProductArt';
-import type { StorefrontOrder } from '../../types';
+import type { MenuCategory, StorefrontOrder } from '../../types';
+import { menuFor } from '../../utils/cardapio';
 import { completeAddress, useAutoCep, useDeliveryQuote } from '../../hooks/useDeliveryQuote';
 import { CategoryIcon } from './CategoryIcon';
 import { money, occupiedTables as findOccupiedTables } from './orders';
@@ -21,6 +22,8 @@ const addressKey = (cep: string, street: string, number: string, city: string, s
 type Props = {
   businessId: string;
   products: MenuCatalogProduct[];
+  /** Ordem, pausa, horário e canal das categorias (o PDV mostra o que está liberado para ele). */
+  categories: MenuCategory[];
   /** Endereço público da loja, necessário para calcular a taxa de entrega. */
   storefrontSlug: string;
   /** Pedidos do quadro, para saber quais mesas estão ocupadas. */
@@ -41,6 +44,7 @@ type Props = {
 export function PdvOrderBuilder({
   businessId,
   products: catalogProducts,
+  categories: menuCategories,
   storefrontSlug,
   orders,
   editingOrder,
@@ -125,7 +129,11 @@ export function PdvOrderBuilder({
     onError: () => setFormError('Não foi possível salvar este rascunho neste computador.')
   });
 
-  const availableProducts = useMemo(() => catalogProducts.filter((product) => product.available), [catalogProducts]);
+  // Pausado, fora do horário ou de categoria fora do PDV não aparece; esgotado aparece, mas não entra no pedido.
+  const availableProducts = useMemo(
+    () => menuFor(catalogProducts, menuCategories, 'pdv'),
+    [catalogProducts, menuCategories]
+  );
   const categories = useMemo(
     () => ['Todos', ...Array.from(new Set(availableProducts.map((product) => product.category)))],
     [availableProducts]
@@ -388,8 +396,10 @@ export function PdvOrderBuilder({
             {filteredProducts.map((product) => (
               <button
                 type="button"
-                className="pdv-product-card"
+                className={`pdv-product-card${product.soldOut ? ' is-sold-out' : ''}`}
                 key={product.id}
+                disabled={product.soldOut}
+                title={product.soldOut ? 'Esgotado: libere no Gestor de cardápio' : undefined}
                 onClick={() => (product.optionGroups?.length ? setChoosing(product) : changeQuantity(product.id, 1))}
               >
                 <span
@@ -406,10 +416,18 @@ export function PdvOrderBuilder({
                   <small>{product.description}</small>
                 </span>
                 <span className="pdv-product-price">
-                  {product.optionGroups?.length ? `a partir de ${money(startingPrice(product))}` : money(product.price)}{' '}
-                  <i aria-hidden="true">
-                    <Icon name="plus" />
-                  </i>
+                  {product.soldOut ? (
+                    'Esgotado'
+                  ) : (
+                    <>
+                      {product.optionGroups?.length
+                        ? `a partir de ${money(startingPrice(product))}`
+                        : money(product.price)}{' '}
+                      <i aria-hidden="true">
+                        <Icon name="plus" />
+                      </i>
+                    </>
+                  )}
                 </span>
               </button>
             ))}

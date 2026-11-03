@@ -68,7 +68,7 @@ export function storeContext(input: {
   if (settings.minimumOrder > 0) lines.push(`Pedido mínimo: ${money(settings.minimumOrder)}.`);
   if (settings.pix?.enabled) lines.push('Aceita Pix pelo cardápio (o QR Code aparece ao finalizar o pedido).');
   if (settings.scheduling?.enabled) lines.push('Aceita pedidos agendados pelo cardápio.');
-  const available = input.products.filter((product) => product.available);
+  const available = input.products.filter((product) => product.available && !product.soldOut);
   if (available.length) {
     lines.push('', 'Cardápio (produtos disponíveis):');
     const byCategory = new Map<string, MenuProduct[]>();

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
+import type { MenuCategory } from '../../types';
 import {
   loadMenuCatalog,
   menuCatalogStorageKey,
@@ -14,6 +15,8 @@ import {
 export function usePdvCatalog(businessId: string) {
   const [products, setProducts] = useState<MenuCatalogProduct[]>(() => loadMenuCatalog(businessId));
   const [storefrontSlug, setStorefrontSlug] = useState('');
+  // Ordem, pausa, horário e canal de cada categoria (até o servidor responder, vale a ordem dos produtos).
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
 
   const refreshCatalog = useCallback(() => setProducts(loadMenuCatalog(businessId)), [businessId]);
 
@@ -31,9 +34,10 @@ export function usePdvCatalog(businessId: string) {
     const localProducts = loadMenuCatalog(businessId);
     api
       .storefrontAdmin()
-      .then(async ({ products: remote, settings }) => {
+      .then(async ({ products: remote, settings, categories: remoteCategories }) => {
         if (!active) return;
         setStorefrontSlug(settings.slug);
+        setCategories(remoteCategories ?? []);
         if (remote.length) {
           setProducts(remote);
           saveMenuCatalog(businessId, remote);
@@ -53,5 +57,5 @@ export function usePdvCatalog(businessId: string) {
     };
   }, [businessId]);
 
-  return { products, storefrontSlug, refreshCatalog };
+  return { products, categories, storefrontSlug, refreshCatalog };
 }

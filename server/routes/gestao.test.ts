@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import type { Business, MenuProduct, StorefrontOrder, User } from '../../src/types';
 import type { ActivityRecord } from '../../src/utils/atividades';
 import type { Ingredient, Recipe } from '../../src/utils/estoque';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 
 // Cada teste sobe o app inteiro; com a suíte toda rodando em paralelo o padrão de 5 s pode não bastar.
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -360,7 +361,8 @@ describe('rotas de estoque', () => {
     await c.writeCollection<StorefrontOrder>('storefront-orders', [
       pedido({ status: 'finished', createdAt: new Date().toISOString() })
     ]);
-    const hoje = new Date().toISOString().slice(0, 10);
+    // O relatório conta o dia de São Paulo: entre 21h e meia-noite o dia em UTC já é o seguinte.
+    const hoje = saoPauloDay(new Date());
     const relatorio = await c.chamar(dono, 'GET', `/api/stock/report?from=${hoje}&to=${hoje}`);
     // 2 pizzas x 0,25 kg x R$ 21 = R$ 10,50 de CMV sobre R$ 80,00.
     expect(relatorio.corpo).toMatchObject({ orders: 1, revenue: 80, cmv: 10.5, grossMargin: 69.5 });

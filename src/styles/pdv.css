@@ -657,6 +657,17 @@
   outline: 3px solid rgba(50, 115, 255, 0.2);
   outline-offset: 1px;
 }
+/* Esgotado: aparece apagado e não entra no pedido. */
+.pdv-product-card.is-sold-out {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.pdv-product-card.is-sold-out:hover {
+  border-color: inherit;
+  box-shadow: none;
+  transform: none;
+}
 .pdv-product-symbol.tone-1 {
   background: #e8efff;
   color: #225fc9;

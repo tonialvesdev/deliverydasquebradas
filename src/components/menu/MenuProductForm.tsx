@@ -1,0 +1,251 @@
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import type { MenuCatalogProduct } from '../../services/menuCatalog';
+import { squareImage } from '../../utils/image';
+import { hasRequiredChoice } from '../../utils/productOptions';
+import { Icon } from '../Icon';
+import { fromDraftGroups, OptionGroupsEditor, toDraftGroups } from './OptionGroupsEditor';
+import { newId } from './menuEditor';
+import { DEFAULT_SCHEDULE, ScheduleFields, scheduleReady } from './ScheduleFields';
+
+type Props = {
+  /** Produto em edição; sem ele, é um item novo na categoria `defaultCategory`. */
+  product?: MenuCatalogProduct;
+  defaultCategory: string;
+  categories: string[];
+  /** Os outros itens, para copiar os adicionais de um deles. */
+  products: MenuCatalogProduct[];
+  onSave: (product: MenuCatalogProduct) => void;
+  onClose: () => void;
+};
+
+/** Formulário de item do cardápio: foto, nome, descrição, categoria, preço, adicionais e disponibilidade. */
+export function MenuProductForm({ product, defaultCategory, categories, products, onSave, onClose }: Props) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState(() => ({
+    name: product?.name ?? '',
+    description: product?.description ?? '',
+    category: product?.category ?? defaultCategory,
+    price: product ? product.price.toFixed(2).replace('.', ',') : '',
+    available: product?.available ?? true,
+    soldOut: Boolean(product?.soldOut),
+    image: product?.image ?? '',
+    optionGroups: toDraftGroups(product?.optionGroups)
+  }));
+  const [scheduled, setScheduled] = useState(Boolean(product?.schedule));
+  const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
+  const [message, setMessage] = useState('');
+  const withOptions = products.filter((item) => item.id !== product?.id && item.optionGroups?.length);
+  const requiredChoice = draft.optionGroups.some((group) => group.min >= 1);
+
+  const handleImage = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    // A foto é recortada e reduzida aqui: uma foto de celular de vários MB vira ~100 KB,
+    // que cabe no banco e abre rápido no cardápio do cliente.
+    squareImage(file, { size: 640 })
+      .then((image) => {
+        setDraft((current) => ({ ...current, image }));
+        setMessage('');
+      })
+      .catch((error) => {
+        setMessage(error instanceof Error ? error.message : 'Não foi possível usar essa foto.');
+        event.target.value = '';
+      });
+  };
+
+  const copyOptions = (id: string) => {
+    const source = products.find((item) => item.id === id);
+    if (!source?.optionGroups?.length) return;
+    // Cópia com ids novos: editar os adicionais deste item não mexe no outro.
+    const copied = toDraftGroups(
+      source.optionGroups.map((group) => ({
+        ...group,
+        id: newId(),
+        options: group.options.map((option) => ({ ...option, id: newId() }))
+      }))
+    );
+    setDraft((current) => ({ ...current, optionGroups: [...current.optionGroups, ...copied] }));
+    setMessage(`Adicionais de "${source.name}" copiados. Confira e salve.`);
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const price = Number(String(draft.price || '0').replace(',', '.'));
+    const parsedGroups = fromDraftGroups(draft.optionGroups);
+    if ('error' in parsedGroups) return setMessage(parsedGroups.error);
+    // Preço base zero só com escolha obrigatória (o preço vem do tamanho, por exemplo).
+    const zeroAllowed = hasRequiredChoice({ optionGroups: parsedGroups.groups });
+    if (
+      !draft.name.trim() ||
+      !draft.category.trim() ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      (price === 0 && !zeroAllowed)
+    )
+      return setMessage(
+        zeroAllowed
+          ? 'Preencha nome, categoria e um preço válido.'
+          : 'Preencha nome, categoria e um preço válido. Para preço zero, crie uma escolha obrigatória (ex.: Tamanho).'
+      );
+    if (scheduled && !scheduleReady(schedule))
+      return setMessage('Escolha os dias e um horário de início diferente do fim.');
+    onSave({
+      id: product?.id ?? newId(),
+      name: draft.name.trim(),
+      description: draft.description.trim(),
+      category: draft.category.trim(),
+      price,
+      available: draft.available,
+      ...(draft.soldOut ? { soldOut: true } : {}),
+      ...(scheduled ? { schedule } : {}),
+      image: draft.image || undefined,
+      optionGroups: parsedGroups.groups.length ? parsedGroups.groups : undefined
+    });
+  };
+
+  return (
+    <aside
+      className="menu-product-form-panel"
+      aria-label={product ? 'Editar produto do cardápio' : 'Adicionar item ao cardápio'}
+    >
+      <header>
+        <div>
+          <span>{product ? 'Produto existente' : 'Novo produto'}</span>
+          <h2>{product ? 'Editar produto' : 'Adicionar item'}</h2>
+        </div>
+        <button type="button" aria-label="Fechar formulário" onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <form onSubmit={submit}>
+        <div
+          className={`menu-photo-upload${draft.image ? ' has-image' : ''}`}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          {draft.image ? (
+            <img src={draft.image} alt="Pré-visualização do produto" />
+          ) : (
+            <div>
+              <b aria-hidden="true">
+                <Icon name="camera" />
+              </b>
+              <strong>Adicionar foto</strong>
+              <span>JPG, PNG ou WebP · até 10 MB</span>
+            </div>
+          )}
+          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
+          {draft.image && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setDraft((current) => ({ ...current, image: '' }));
+                if (fileInputRef.current) fileInputRef.current.value = '';
+              }}
+            >
+              Trocar foto
+            </button>
+          )}
+        </div>
+        <label>
+          Nome do produto
+          <input
+            required
+            value={draft.name}
+            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+            placeholder="Ex.: Pizza Portuguesa"
+          />
+        </label>
+        <label>
+          Descrição
+          <textarea
+            value={draft.description}
+            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+            placeholder="Ingredientes ou detalhes do item"
+            rows={3}
+          />
+        </label>
+        <div className="menu-form-row">
+          <label>
+            Categoria
+            <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {requiredChoice ? 'Preço base (R$)' : 'Preço (R$)'}
+            <input
+              required={!requiredChoice}
+              inputMode="decimal"
+              value={draft.price}
+              onChange={(event) => setDraft({ ...draft, price: event.target.value })}
+              placeholder="0,00"
+            />
+          </label>
+        </div>
+        <OptionGroupsEditor
+          groups={draft.optionGroups}
+          onChange={(optionGroups) => setDraft((current) => ({ ...current, optionGroups }))}
+        />
+        {withOptions.length > 0 && (
+          <label className="menu-copy-options">
+            Copiar adicionais de outro item
+            <select value="" onChange={(event) => copyOptions(event.target.value)}>
+              <option value="">Escolha o item…</option>
+              {withOptions.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} ({item.optionGroups!.map((group) => group.name).join(', ')})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="menu-availability">
+          <input
+            type="checkbox"
+            checked={draft.available}
+            onChange={(event) => setDraft({ ...draft, available: event.target.checked })}
+          />
+          <span>
+            <strong>Produto à venda</strong>
+            <small>Desmarcado, o item fica pausado: some do cardápio digital e do PDV.</small>
+          </span>
+        </label>
+        <label className="menu-availability">
+          <input
+            type="checkbox"
+            checked={draft.soldOut}
+            onChange={(event) => setDraft({ ...draft, soldOut: event.target.checked })}
+          />
+          <span>
+            <strong>Esgotado</strong>
+            <small>Continua no cardápio com o selo "Esgotado", mas ninguém consegue pedir.</small>
+          </span>
+        </label>
+        <label className="menu-availability">
+          <input type="checkbox" checked={scheduled} onChange={(event) => setScheduled(event.target.checked)} />
+          <span>
+            <strong>Só em alguns dias e horários</strong>
+            <small>Ex.: almoço executivo de segunda a sexta, das 11h às 15h.</small>
+          </span>
+        </label>
+        {scheduled && <ScheduleFields value={schedule} onChange={setSchedule} />}
+        {message && (
+          <p className="menu-dialog-error" role="status">
+            {message}
+          </p>
+        )}
+        <div className="menu-form-actions">
+          <button type="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button type="submit">{product ? 'Salvar alterações' : 'Salvar produto'}</button>
+        </div>
+      </form>
+    </aside>
+  );
+}

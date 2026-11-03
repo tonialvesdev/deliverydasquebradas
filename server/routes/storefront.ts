@@ -26,6 +26,8 @@ import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/util
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
+import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
+import { menuCategories, saveMenuCategories } from '../services/menuCategories';
 import { normalizePixKey, pixPayload } from '../../src/utils/pix';
 import { scheduleConfig, validateSchedule } from '../../src/utils/agendamento';
 import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
@@ -354,7 +356,8 @@ router.get(
       settings: resolved.settings,
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
-      products: savedProducts.filter((item) => item.available),
+      // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
+      products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), 'storefront'),
       couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some(
         (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date()))
       ),
@@ -490,9 +493,13 @@ router.post(
         }[])
       : [];
     const catalog = await liveCatalog(resolved.business.id);
+    const categories = await menuCategories(resolved.business.id, catalog);
     const items: StorefrontOrderItem[] = [];
     for (const requestedItem of requested) {
-      const product = catalog.find((item) => item.id === requestedItem.productId && item.available);
+      const product = catalog.find((item) => item.id === requestedItem.productId);
+      const blocked = orderBlock(product, categories, 'storefront');
+      if (product && blocked)
+        return res.status(400).json({ message: `${product.name} ${blocked}. Tire do carrinho para continuar.` });
       const quantity = Math.floor(amount(requestedItem.quantity));
       if (!product || quantity < 1 || quantity > 50)
         return res.status(400).json({ message: 'Revise os itens do carrinho.' });
@@ -893,19 +900,20 @@ router.get(
     const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
     const delivery =
       (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id))[0] ?? null;
-    res.json({ settings, products, delivery });
+    res.json({ settings, products, delivery, categories: await menuCategories(business.id, products) });
   })
 );
 
-router.put(
-  '/catalog',
-  requirePermission('menu'),
-  wrap(async (req: AuthenticatedRequest, res) => {
-    const business = await currentBusiness(req.userId!);
-    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-    if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
-      return res.status(400).json({ message: 'Catálogo inválido.' });
-    const products: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => ({
+/** Confere e grava os produtos do cardápio. Devolve os produtos gravados ou o erro para o painel. */
+async function saveCatalog(
+  req: AuthenticatedRequest,
+  business: Business
+): Promise<{ products: MenuProduct[] } | { status: number; message: string }> {
+  if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
+    return { status: 400, message: 'Catálogo inválido.' };
+  const products: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => {
+    const schedule = sanitizeSchedule(item.schedule);
+    return {
       id: text(item.id, 100) || randomUUID(),
       businessId: business.id,
       name: text(item.name, 100),
@@ -913,29 +921,59 @@ router.put(
       category: text(item.category, 80),
       price: amount(item.price),
       available: item.available !== false,
+      ...(item.soldOut === true ? { soldOut: true } : {}),
+      ...(schedule ? { schedule } : {}),
       image: validImage(item.image),
       optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID)
-    }));
-    // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
-    if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item))))
-      return res.status(400).json({ message: 'Preencha nome, categoria e preço de todos os produtos.' });
-    // Cortar o texto da imagem a corromperia; o painel já reduz as fotos antes de enviar.
-    if (
-      req.body.products.some(
-        (item: Record<string, unknown>) =>
-          typeof item.image === 'string' && item.image.length > MAX_PRODUCT_IMAGE_LENGTH
-      )
+    };
+  });
+  // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
+  if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item))))
+    return { status: 400, message: 'Preencha nome, categoria e preço de todos os produtos.' };
+  // Cortar o texto da imagem a corromperia; o painel já reduz as fotos antes de enviar.
+  if (
+    req.body.products.some(
+      (item: Record<string, unknown>) => typeof item.image === 'string' && item.image.length > MAX_PRODUCT_IMAGE_LENGTH
     )
-      return res.status(413).json({
-        message: 'Uma das fotos é grande demais. Envie a foto de novo pelo gestor de cardápio para ela ser reduzida.'
-      });
-    const previousProducts = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
-    await mutateCollection<MenuProduct, undefined>('menu-products', (items) => ({
-      items: [...items.filter((item) => item.businessId !== business.id), ...products],
-      result: undefined
-    }));
-    await recordMenuChange(req, previousProducts, products);
-    res.json(products);
+  )
+    return {
+      status: 413,
+      message: 'Uma das fotos é grande demais. Envie a foto de novo pelo gestor de cardápio para ela ser reduzida.'
+    };
+  const previousProducts = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
+  await mutateCollection<MenuProduct, undefined>('menu-products', (items) => ({
+    items: [...items.filter((item) => item.businessId !== business.id), ...products],
+    result: undefined
+  }));
+  await recordMenuChange(req, previousProducts, products);
+  return { products };
+}
+
+/** Só os produtos (PDV, importação, telas antigas): as categorias salvas continuam como estão. */
+router.put(
+  '/catalog',
+  requirePermission('menu'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const saved = await saveCatalog(req, business);
+    if ('status' in saved) return res.status(saved.status).json({ message: saved.message });
+    res.json(saved.products);
+  })
+);
+
+/** Produtos e categorias juntos (gestor de cardápio): renomear uma categoria muda os dois de uma vez. */
+router.put(
+  '/menu',
+  requirePermission('menu'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    if (!Array.isArray(req.body?.categories)) return res.status(400).json({ message: 'Categorias inválidas.' });
+    const saved = await saveCatalog(req, business);
+    if ('status' in saved) return res.status(saved.status).json({ message: saved.message });
+    const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);
+    res.json({ products: saved.products, categories });
   })
 );
 

@@ -255,10 +255,10 @@ export function Storefront() {
   );
   const visibleProducts = category === 'Todos' ? products : products.filter((product) => product.category === category);
   const categoryIndicator = useCategoryIndicator(category, categories, !checkout);
-  // Itens do carrinho com o preço dos complementos. Se o cardápio mudou e a escolha não vale mais, o item sai.
+  // Itens do carrinho com o preço dos complementos. Se o cardápio mudou (item esgotou, sumiu ou a escolha não vale mais), o item sai.
   const cartItems = cart.flatMap((line) => {
     const product = products.find((item) => item.id === line.productId);
-    if (!product) return [];
+    if (!product || product.soldOut) return [];
     const chosen = resolveSelection(product, line.options);
     if ('error' in chosen) return [];
     return [
@@ -696,9 +696,14 @@ export function Storefront() {
           </nav>
           <section key={category} className="storefront-products" aria-label="Produtos">
             {visibleProducts.map((product, index) => (
-              <article key={product.id} style={{ '--i': Math.min(index, 10) } as CSSProperties}>
+              <article
+                key={product.id}
+                className={product.soldOut ? 'is-sold-out' : undefined}
+                style={{ '--i': Math.min(index, 10) } as CSSProperties}
+              >
                 <div className="storefront-product-visual">
                   <ProductVisual product={product} />
+                  {product.soldOut && <span className="storefront-sold-out">Esgotado</span>}
                 </div>
                 <div className="storefront-product-copy">
                   <small>{product.category}</small>
@@ -718,7 +723,11 @@ export function Storefront() {
                     )}
                   </strong>
                 </div>
-                {product.optionGroups?.length ? (
+                {product.soldOut ? (
+                  <button className="storefront-add" type="button" disabled>
+                    Esgotado
+                  </button>
+                ) : product.optionGroups?.length ? (
                   <button
                     className="storefront-add"
                     type="button"

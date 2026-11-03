@@ -192,6 +192,32 @@
   font-weight: 900;
   letter-spacing: -0.04em;
 }
+/* Item esgotado: continua no cardápio, apagado e com o selo, mas sem botão de adicionar. */
+.storefront-product-visual {
+  position: relative;
+}
+.storefront-products article.is-sold-out .storefront-product-visual > :not(.storefront-sold-out),
+.storefront-products article.is-sold-out .storefront-product-copy {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.storefront-product-visual .storefront-sold-out {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(23, 35, 74, 0.85);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.storefront-add:disabled {
+  background: #eef0f4;
+  color: var(--storefront-muted);
+  cursor: not-allowed;
+}
 .storefront-product-copy {
   min-width: 0;
 }

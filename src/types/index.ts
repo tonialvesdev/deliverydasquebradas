@@ -215,13 +215,37 @@ export interface MenuProduct {
   description: string;
   category: string;
   price: number;
+  /** false = pausado: some do cardápio digital e do PDV. */
   available: boolean;
+  /** Esgotado: continua aparecendo (apagado, com o selo "Esgotado"), mas não dá para pedir. */
+  soldOut?: boolean;
+  /** Só aparece nesses dias e horário (sem isso, sempre que a loja estiver aberta). */
+  schedule?: MenuSchedule;
   image?: string;
   /** Complementos: tamanho, sabores, adicionais (ver src/utils/productOptions.ts). */
   optionGroups?: ProductOptionGroup[];
   /** Promoção valendo agora (só no cardápio público, calculada pelo servidor). */
   discountPercent?: number;
   promotion?: { name: string; originalPrice: number; until: string };
+}
+
+/** Dias (0 = domingo) e horário em que um item ou categoria aparece. "18:00"–"02:00" passa da meia-noite. */
+export interface MenuSchedule {
+  days: number[];
+  start: string;
+  end: string;
+}
+
+/** Categoria do cardápio: a ordem da lista é a ordem no cardápio digital e no PDV. */
+export interface MenuCategory {
+  id: string;
+  businessId: string;
+  name: string;
+  /** Pausada: a categoria inteira some do cardápio digital e do PDV. */
+  paused?: boolean;
+  schedule?: MenuSchedule;
+  /** Onde a categoria aparece (sem isso, em todos). */
+  channels?: { storefront: boolean; pdv: boolean };
 }
 
 export interface ProductOption {

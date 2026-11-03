@@ -1,0 +1,754 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import type { Business, StorefrontSettings } from '../../types';
+import { api } from '../../services/api/client';
+import { loadMenuCatalog, saveMenuCatalog, type MenuCatalogProduct } from '../../services/menuCatalog';
+import { completeCategories, menuQuality, scheduleText, type MenuProblem } from '../../utils/cardapio';
+import { startingPrice } from '../../utils/productOptions';
+import { Icon } from '../Icon';
+import { ProductArt } from '../ProductArt';
+import { CategoryIcon } from '../pdv/CategoryIcon';
+import { ActionMenu } from './ActionMenu';
+import { MenuCategoryDialog } from './MenuCategoryDialog';
+import { MenuImportDialog } from './MenuImportDialog';
+import { MenuMassEdit } from './MenuMassEdit';
+import { MenuProductForm } from './MenuProductForm';
+import { isOff, MenuSoldOutDialog } from './MenuSoldOutDialog';
+import {
+  deleteCategory,
+  duplicateCategory,
+  duplicateProduct,
+  moveInList,
+  moveProduct,
+  newId,
+  productsOf,
+  saveCategory,
+  updateProducts,
+  type EditableCategory,
+  type MenuState
+} from './menuEditor';
+import { PriceInput } from './PriceInput';
+
+const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+/** Selos da categoria na lista: pausada, com horário ou fora de um canal. */
+function categoryBadges(category: EditableCategory) {
+  return [
+    ...(category.paused ? [{ text: 'Pausada', tone: 'paused' }] : []),
+    ...(category.schedule ? [{ text: scheduleText(category.schedule), tone: 'schedule' }] : []),
+    ...(category.channels?.storefront === false ? [{ text: 'Só no PDV', tone: 'channel' }] : []),
+    ...(category.channels?.pdv === false ? [{ text: 'Só no cardápio digital', tone: 'channel' }] : [])
+  ];
+}
+
+type Form = { product?: MenuCatalogProduct; category: string } | null;
+
+/** Gestor de cardápio: categorias, itens, esgotados, edição em massa e qualidade do cadastro. */
+export function MenuManager({ business, onBack }: { business: Business; onBack: () => void }) {
+  const [menu, setMenu] = useState<MenuState>(() => {
+    const products = loadMenuCatalog(business.id);
+    return { products, categories: completeCategories([], products, business.id, newId) };
+  });
+  const { products, categories } = menu;
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const saveRequest = useRef(0);
+  const [view, setView] = useState<'board' | 'mass'>('board');
+  const [massProblem, setMassProblem] = useState<MenuProblem | 'all'>('all');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [categorySearch, setCategorySearch] = useState('');
+  const [itemSearch, setItemSearch] = useState('');
+  const [form, setForm] = useState<Form>(null);
+  const [editingCategory, setEditingCategory] = useState<{ category: EditableCategory; isNew: boolean } | null>(null);
+  const [soldOutOpen, setSoldOutOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
+  const dragged = useRef<{ kind: 'category' | 'product'; id: string } | null>(null);
+  const itemsRef = useRef<HTMLElement>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const storefrontUrl = storefront
+    ? `${String(import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/pedido/${storefront.slug}`
+    : '';
+
+  useEffect(() => {
+    let active = true;
+    const localProducts = loadMenuCatalog(business.id);
+    api
+      .storefrontAdmin()
+      .then(async ({ products: remote, settings, categories: remoteCategories }) => {
+        if (!active) return;
+        setStorefront(settings);
+        if (remote.length) {
+          setMenu({
+            products: remote,
+            categories: completeCategories(remoteCategories ?? [], remote, business.id, newId)
+          });
+          saveMenuCatalog(business.id, remote);
+          return;
+        }
+        const migrated = await api.saveStorefrontCatalog(localProducts);
+        if (active)
+          setMenu({
+            products: migrated,
+            categories: completeCategories(remoteCategories ?? [], migrated, business.id, newId)
+          });
+      })
+      .catch((error) => {
+        if (active) setMessage(error instanceof Error ? error.message : 'Não foi possível sincronizar o cardápio.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [business.id]);
+
+  /** Grava produtos e categorias. Em fila: o servidor recebe na ordem certa e só a última resposta atualiza a tela. */
+  const persist = (next: MenuState, doneMessage = 'Cardápio publicado e atualizado.') => {
+    setMenu(next);
+    saveMenuCatalog(business.id, next.products);
+    setMessage('Salvando cardápio…');
+    const request = ++saveRequest.current;
+    saveQueue.current = saveQueue.current
+      .catch(() => undefined)
+      .then(() => api.saveMenu(next.products, next.categories))
+      .then(
+        (saved) => {
+          if (request !== saveRequest.current) return;
+          setMenu({ products: saved.products, categories: saved.categories });
+          saveMenuCatalog(business.id, saved.products);
+          setMessage(doneMessage);
+        },
+        (error) => {
+          if (request === saveRequest.current)
+            setMessage(error instanceof Error ? error.message : 'Não foi possível publicar o cardápio.');
+        }
+      );
+  };
+  const persistProducts = (nextProducts: MenuCatalogProduct[], doneMessage?: string) =>
+    persist(
+      { products: nextProducts, categories: completeCategories(categories, nextProducts, business.id, newId) },
+      doneMessage
+    );
+
+  const selected = categories.find((category) => category.id === selectedId) ?? categories[0];
+  const quality = menuQuality(products);
+  const offCount = products.filter(isOff).length + categories.filter((category) => category.paused).length;
+  const categoryNames = categories.map((category) => category.name);
+
+  const visibleCategories = useMemo(() => {
+    const term = categorySearch.trim().toLocaleLowerCase('pt-BR');
+    return term ? categories.filter((category) => category.name.toLocaleLowerCase('pt-BR').includes(term)) : categories;
+  }, [categories, categorySearch]);
+  const items = useMemo(() => {
+    if (!selected) return [];
+    const term = itemSearch.trim().toLocaleLowerCase('pt-BR');
+    return productsOf(products, selected.name).filter(
+      (product) => !term || `${product.name} ${product.description}`.toLocaleLowerCase('pt-BR').includes(term)
+    );
+  }, [products, selected, itemSearch]);
+
+  const setProduct = (id: string, change: Partial<MenuCatalogProduct>, doneMessage: string) =>
+    persistProducts(
+      products.map((product) => (product.id === id ? { ...product, ...change } : product)),
+      doneMessage
+    );
+
+  const openMass = (problem: MenuProblem | 'all') => {
+    setMassProblem(problem);
+    setForm(null);
+    setView('mass');
+  };
+
+  // Arrastar e soltar: categorias entre si, produtos dentro da categoria. Só a alça "⋮⋮" começa o
+  // arraste (com a linha inteira arrastável, o mouse não conseguiria selecionar o texto do preço).
+  const handleProps = (kind: 'category' | 'product', id: string) => ({
+    draggable: !categorySearch && !itemSearch,
+    onDragStart: (event: DragEvent<HTMLElement>) => {
+      dragged.current = { kind, id };
+      event.dataTransfer.effectAllowed = 'move';
+      const row = event.currentTarget.closest('li');
+      if (row) event.dataTransfer.setDragImage(row, 16, 16);
+    },
+    onDragEnd: () => {
+      dragged.current = null;
+      setDropTarget(null);
+    }
+  });
+  const dropProps = (kind: 'category' | 'product', id: string) => ({
+    onDragOver: (event: DragEvent) => {
+      if (dragged.current?.kind !== kind || dragged.current.id === id) return;
+      event.preventDefault();
+      setDropTarget(id);
+    },
+    onDragLeave: () => setDropTarget((current) => (current === id ? null : current)),
+    onDrop: (event: DragEvent) => {
+      event.preventDefault();
+      const from = dragged.current;
+      dragged.current = null;
+      setDropTarget(null);
+      if (!from || from.kind !== kind || from.id === id) return;
+      if (kind === 'category')
+        persist({ products, categories: moveInList(categories, from.id, id) }, 'Ordem das categorias salva.');
+      else persistProducts(moveProduct(products, from.id, id), 'Ordem dos itens salva.');
+    }
+  });
+
+  const saveCategoryDialog = (category: EditableCategory) => {
+    const result = saveCategory(menu, category);
+    if ('error' in result) return result.error;
+    const isNew = !categories.some((item) => item.id === category.id);
+    persist(result, isNew ? `Categoria "${category.name.trim()}" criada.` : 'Categoria salva.');
+    setSelectedId(category.id);
+    setEditingCategory(null);
+    return null;
+  };
+
+  const categoryActions = (category: EditableCategory, index: number) => {
+    const inside = productsOf(products, category.name);
+    return [
+      { label: 'Editar categoria', onSelect: () => setEditingCategory({ category, isNew: false }) },
+      {
+        label: 'Duplicar com os itens',
+        onSelect: () => persist(duplicateCategory(menu, category.id), `Categoria "${category.name}" duplicada.`)
+      },
+      {
+        label: category.paused ? 'Liberar categoria' : 'Pausar categoria',
+        onSelect: () =>
+          persist(
+            {
+              products,
+              categories: categories.map((item) =>
+                item.id === category.id ? { ...item, paused: category.paused ? undefined : true } : item
+              )
+            },
+            category.paused ? `"${category.name}" voltou ao cardápio.` : `"${category.name}" pausada.`
+          )
+      },
+      {
+        label: 'Esgotar todos os itens',
+        disabled: !inside.length || inside.every((item) => item.soldOut),
+        onSelect: () =>
+          persistProducts(
+            updateProducts(products, new Set(inside.map((item) => item.id)), (item) => ({ ...item, soldOut: true })),
+            `Todos os itens de "${category.name}" esgotados.`
+          )
+      },
+      {
+        label: 'Liberar todos os itens',
+        disabled: !inside.some(isOff),
+        onSelect: () =>
+          persistProducts(
+            updateProducts(products, new Set(inside.map((item) => item.id)), (item) => ({
+              ...item,
+              soldOut: false,
+              available: true
+            })),
+            `Itens de "${category.name}" à venda.`
+          )
+      },
+      'divider' as const,
+      {
+        label: 'Subir',
+        disabled: index === 0,
+        onSelect: () => persist({ products, categories: moveInList(categories, category.id, 'up') }, 'Ordem salva.')
+      },
+      {
+        label: 'Descer',
+        disabled: index === categories.length - 1,
+        onSelect: () => persist({ products, categories: moveInList(categories, category.id, 'down') }, 'Ordem salva.')
+      },
+      'divider' as const,
+      {
+        label: 'Excluir categoria',
+        danger: true,
+        onSelect: () => {
+          const warning = inside.length
+            ? `Excluir "${category.name}" e ${plural(inside.length, 'item', 'itens')} dela? Isso não pode ser desfeito.`
+            : `Excluir a categoria "${category.name}"?`;
+          if (!window.confirm(warning)) return;
+          persist(deleteCategory(menu, category.id), `Categoria "${category.name}" excluída.`);
+          setSelectedId(null);
+        }
+      }
+    ];
+  };
+
+  const productActions = (product: MenuCatalogProduct, index: number, total: number) => [
+    { label: 'Editar item', onSelect: () => setForm({ product, category: product.category }) },
+    {
+      label: 'Duplicar item',
+      onSelect: () => persistProducts(duplicateProduct(products, product.id), 'Item duplicado.')
+    },
+    {
+      label: product.available === false ? 'Voltar a vender' : 'Pausar (esconder)',
+      onSelect: () =>
+        setProduct(
+          product.id,
+          { available: product.available === false },
+          product.available === false ? `${product.name} voltou ao cardápio.` : `${product.name} pausado.`
+        )
+    },
+    'divider' as const,
+    {
+      label: 'Subir',
+      disabled: index === 0 || Boolean(itemSearch),
+      onSelect: () => persistProducts(moveProduct(products, product.id, 'up'), 'Ordem salva.')
+    },
+    {
+      label: 'Descer',
+      disabled: index === total - 1 || Boolean(itemSearch),
+      onSelect: () => persistProducts(moveProduct(products, product.id, 'down'), 'Ordem salva.')
+    },
+    'divider' as const,
+    {
+      label: 'Excluir item',
+      danger: true,
+      onSelect: () => {
+        if (!window.confirm(`Excluir "${product.name}" do cardápio?`)) return;
+        persistProducts(
+          products.filter((item) => item.id !== product.id),
+          `${product.name} excluído.`
+        );
+        if (form?.product?.id === product.id) setForm(null);
+      }
+    }
+  ];
+
+  return (
+    <section className="operations-module menu-catalog" style={{ '--module-accent': '#58677c' } as CSSProperties}>
+      <header className="operations-module-header menu-catalog-header">
+        <div>
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Catálogo de vendas</p>
+          <h1>Gestor de cardápio</h1>
+          <span>Categorias, itens, preços, esgotados e horários, tudo num lugar só.</span>
+        </div>
+        <div className="menu-header-actions">
+          <button className="menu-import-button" type="button" onClick={() => setImportOpen(true)}>
+            Importar com IA
+          </button>
+          <button
+            className="menu-add-button"
+            type="button"
+            disabled={!categories.length}
+            title={categories.length ? undefined : 'Crie uma categoria primeiro'}
+            onClick={() => {
+              setView('board');
+              setForm({ category: selected?.name ?? '' });
+            }}
+          >
+            <Icon name="plus" /> Adicionar item
+          </button>
+        </div>
+      </header>
+
+      <section className="menu-quality" aria-label="Qualidade do cardápio">
+        <div className="menu-quality-score">
+          <span>Qualidade do cardápio</span>
+          <strong>{quality.score}%</strong>
+          <i aria-hidden="true">
+            <b style={{ width: `${quality.score}%` }} />
+          </i>
+          <small>
+            {plural(products.length, 'item', 'itens')} em {plural(categories.length, 'categoria', 'categorias')}
+          </small>
+        </div>
+        <button type="button" onClick={() => openMass('photo')} className={quality.photoPercent < 80 ? 'is-warn' : ''}>
+          <strong>{quality.photoPercent}%</strong>
+          <span>com foto</span>
+          <small>{quality.photoPercent < 100 ? 'Ver itens sem foto' : 'Tudo com foto'}</small>
+        </button>
+        <button
+          type="button"
+          onClick={() => openMass('description')}
+          className={quality.descriptionPercent < 80 ? 'is-warn' : ''}
+        >
+          <strong>{quality.descriptionPercent}%</strong>
+          <span>com descrição</span>
+          <small>{quality.descriptionPercent < 100 ? 'Ver itens sem descrição' : 'Tudo descrito'}</small>
+        </button>
+        <button type="button" onClick={() => setSoldOutOpen(true)} className={offCount ? 'is-alert' : ''}>
+          <strong>{offCount}</strong>
+          <span>esgotados ou pausados</span>
+          <small>{offCount ? 'Ver e liberar' : 'Tudo à venda'}</small>
+        </button>
+      </section>
+
+      {storefront && (
+        <section className="menu-publish-card">
+          <div>
+            <span>Link público do cardápio</span>
+            <strong>{storefrontUrl}</strong>
+            <small>
+              {storefront.acceptingOrders ? 'Loja aberta para novos pedidos' : 'Loja pausada para novos pedidos'}
+            </small>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(storefrontUrl);
+                setMessage('Link do cardápio copiado.');
+              }}
+            >
+              Copiar link
+            </button>
+            <a href={storefrontUrl} target="_blank" rel="noreferrer">
+              Abrir cardápio
+            </a>
+            <button
+              type="button"
+              className={storefront.acceptingOrders ? 'is-pause' : ''}
+              onClick={() => {
+                void api
+                  .saveStorefrontSettings({ acceptingOrders: !storefront.acceptingOrders })
+                  .then(setStorefront)
+                  .catch((error) =>
+                    setMessage(error instanceof Error ? error.message : 'Não foi possível alterar a loja.')
+                  );
+              }}
+            >
+              {storefront.acceptingOrders ? 'Pausar pedidos' : 'Receber pedidos'}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <nav className="menu-tabs" aria-label="Modo do gestor">
+        <button
+          type="button"
+          className={view === 'board' ? 'active' : ''}
+          aria-pressed={view === 'board'}
+          onClick={() => setView('board')}
+        >
+          Categorias e itens
+        </button>
+        <button
+          type="button"
+          className={view === 'mass' ? 'active' : ''}
+          aria-pressed={view === 'mass'}
+          onClick={() => openMass('all')}
+        >
+          Edição em massa
+        </button>
+      </nav>
+
+      {message && (
+        <div className="menu-form-message" role="status">
+          {message}
+        </div>
+      )}
+      {importOpen && (
+        <MenuImportDialog
+          products={products}
+          onClose={() => setImportOpen(false)}
+          onImport={(next, doneMessage) => {
+            setImportOpen(false);
+            persistProducts(next, doneMessage);
+          }}
+        />
+      )}
+      {editingCategory && (
+        <MenuCategoryDialog
+          category={editingCategory.category}
+          isNew={editingCategory.isNew}
+          onSave={saveCategoryDialog}
+          onClose={() => setEditingCategory(null)}
+        />
+      )}
+      {soldOutOpen && (
+        <MenuSoldOutDialog
+          products={products}
+          categories={categories}
+          onRelease={(ids) =>
+            persistProducts(
+              updateProducts(products, new Set(ids), (item) => ({ ...item, soldOut: false, available: true })),
+              ids.length === 1 ? 'Item à venda de novo.' : `${ids.length} itens à venda de novo.`
+            )
+          }
+          onReleaseCategory={(id) =>
+            persist(
+              {
+                products,
+                categories: categories.map((item) => (item.id === id ? { ...item, paused: undefined } : item))
+              },
+              'Categoria liberada.'
+            )
+          }
+          onClose={() => setSoldOutOpen(false)}
+        />
+      )}
+
+      <div className={`menu-catalog-layout${form ? ' form-is-open' : ''}`}>
+        {view === 'mass' ? (
+          <MenuMassEdit
+            key={massProblem}
+            products={products}
+            categories={categoryNames}
+            initialProblem={massProblem}
+            onChange={persistProducts}
+            onEdit={(product) => setForm({ product, category: product.category })}
+          />
+        ) : (
+          <div className="menu-board">
+            <aside className="menu-board-categories" aria-label="Categorias">
+              <div className="menu-board-tools">
+                <button
+                  type="button"
+                  className="menu-new-category"
+                  onClick={() => setEditingCategory({ category: { id: newId(), name: '' }, isNew: true })}
+                >
+                  <Icon name="plus" /> Nova categoria
+                </button>
+                <input
+                  type="search"
+                  value={categorySearch}
+                  onChange={(event) => setCategorySearch(event.target.value)}
+                  placeholder="Buscar categoria"
+                  aria-label="Buscar categoria"
+                />
+              </div>
+              <ol className="menu-category-list">
+                {visibleCategories.map((category) => {
+                  const index = categories.indexOf(category);
+                  const inside = productsOf(products, category.name);
+                  const off = inside.filter(isOff).length;
+                  return (
+                    <li
+                      key={category.id}
+                      className={`${selected?.id === category.id ? 'active' : ''}${category.paused ? ' is-paused' : ''}${dropTarget === category.id ? ' is-drop-target' : ''}`}
+                      {...dropProps('category', category.id)}
+                    >
+                      <span
+                        className="menu-drag-handle"
+                        aria-hidden="true"
+                        title="Arraste para mudar a ordem"
+                        {...handleProps('category', category.id)}
+                      >
+                        ⋮⋮
+                      </span>
+                      <button
+                        type="button"
+                        className="menu-category-pick"
+                        aria-current={selected?.id === category.id}
+                        onClick={() => {
+                          setSelectedId(category.id);
+                          setItemSearch('');
+                          // No celular os itens ficam abaixo da lista de categorias: leva até eles.
+                          if (window.matchMedia('(max-width: 900px)').matches)
+                            requestAnimationFrame(() =>
+                              itemsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                            );
+                        }}
+                      >
+                        <span className="menu-category-icon" aria-hidden="true">
+                          <CategoryIcon category={category.name} />
+                        </span>
+                        <span>
+                          <strong>{category.name}</strong>
+                          <small>
+                            {plural(inside.length, 'item', 'itens')}
+                            {off ? ` · ${off} fora de venda` : ''}
+                          </small>
+                        </span>
+                      </button>
+                      <ActionMenu
+                        label={`Ações da categoria ${category.name}`}
+                        actions={categoryActions(category, index)}
+                      />
+                      {categoryBadges(category).length > 0 && (
+                        <span className="menu-badges">
+                          {categoryBadges(category).map((badge) => (
+                            <em key={badge.text} className={`is-${badge.tone}`}>
+                              {badge.text}
+                            </em>
+                          ))}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              {!categories.length && (
+                <p className="menu-board-empty">
+                  Crie a primeira categoria (ex.: Pizzas, Lanches, Bebidas) para cadastrar itens.
+                </p>
+              )}
+              {categories.length > 0 && !visibleCategories.length && (
+                <p className="menu-board-empty">Nenhuma categoria com “{categorySearch}”.</p>
+              )}
+            </aside>
+
+            <section
+              ref={itemsRef}
+              className="menu-board-items"
+              aria-label={selected ? `Itens de ${selected.name}` : 'Itens'}
+            >
+              {selected ? (
+                <>
+                  <header>
+                    <div>
+                      <h2>{selected.name}</h2>
+                      <span>
+                        {plural(productsOf(products, selected.name).length, 'item', 'itens')} · arraste para mudar a
+                        ordem
+                      </span>
+                    </div>
+                    <div className="menu-board-items-tools">
+                      <input
+                        type="search"
+                        value={itemSearch}
+                        onChange={(event) => setItemSearch(event.target.value)}
+                        placeholder="Buscar item"
+                        aria-label={`Buscar item em ${selected.name}`}
+                      />
+                      <button
+                        type="button"
+                        className="menu-add-inline"
+                        onClick={() => setForm({ category: selected.name })}
+                      >
+                        <Icon name="plus" /> Item
+                      </button>
+                    </div>
+                  </header>
+                  {selected.paused && (
+                    <p className="menu-board-note">
+                      Categoria pausada: nada dela aparece para o cliente nem no PDV.{' '}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          persist(
+                            {
+                              products,
+                              categories: categories.map((item) =>
+                                item.id === selected.id ? { ...item, paused: undefined } : item
+                              )
+                            },
+                            'Categoria liberada.'
+                          )
+                        }
+                      >
+                        Liberar agora
+                      </button>
+                    </p>
+                  )}
+                  <ol className="menu-item-list">
+                    {items.map((product, index) => (
+                      <li
+                        key={product.id}
+                        className={`${isOff(product) ? 'is-off' : ''}${dropTarget === product.id ? ' is-drop-target' : ''}`}
+                        {...dropProps('product', product.id)}
+                      >
+                        <span
+                          className="menu-drag-handle"
+                          aria-hidden="true"
+                          title="Arraste para mudar a ordem"
+                          {...handleProps('product', product.id)}
+                        >
+                          ⋮⋮
+                        </span>
+                        <span className="menu-item-photo">
+                          {product.image ? (
+                            <img src={product.image} alt="" />
+                          ) : (
+                            <ProductArt category={product.category} name={product.name} />
+                          )}
+                          {product.soldOut && <em>Esgotado</em>}
+                        </span>
+                        <button
+                          type="button"
+                          className="menu-item-copy"
+                          onClick={() => setForm({ product, category: product.category })}
+                        >
+                          <strong>{product.name}</strong>
+                          <small>
+                            {product.available === false
+                              ? 'Pausado · não aparece para o cliente'
+                              : product.schedule
+                                ? scheduleText(product.schedule)
+                                : product.description || 'Sem descrição'}
+                          </small>
+                          {product.optionGroups?.length ? (
+                            <em>{product.optionGroups.map((group) => group.name).join(' · ')}</em>
+                          ) : null}
+                        </button>
+                        {product.optionGroups?.length ? (
+                          <span className="menu-item-from" title="O preço final vem dos adicionais escolhidos">
+                            a partir de {money(startingPrice(product))}
+                          </span>
+                        ) : (
+                          <PriceInput
+                            key={product.price}
+                            product={product}
+                            onCommit={(price) =>
+                              setProduct(product.id, { price }, `Preço de ${product.name}: ${money(price)}.`)
+                            }
+                          />
+                        )}
+                        <label
+                          className="menu-soldout-switch"
+                          title={product.soldOut ? 'Liberar para venda' : 'Marcar como esgotado'}
+                        >
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            checked={Boolean(product.soldOut)}
+                            onChange={() =>
+                              setProduct(
+                                product.id,
+                                { soldOut: !product.soldOut },
+                                product.soldOut ? `${product.name} à venda de novo.` : `${product.name} esgotado.`
+                              )
+                            }
+                          />
+                          <span>Esgotado</span>
+                        </label>
+                        <ActionMenu
+                          label={`Ações de ${product.name}`}
+                          actions={productActions(product, index, items.length)}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                  {!items.length && (
+                    <div className="menu-category-empty">
+                      <strong>{itemSearch ? `Nenhum item com “${itemSearch}”` : 'Nenhum item nesta categoria'}</strong>
+                      {!itemSearch && <span>Use “+ Item” para cadastrar o primeiro.</span>}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="menu-category-empty">
+                  <strong>Comece pelas categorias</strong>
+                  <span>Crie “Pizzas”, “Bebidas”… e depois cadastre os itens de cada uma.</span>
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {form && (
+          <MenuProductForm
+            key={form.product?.id ?? `novo-${form.category}`}
+            product={form.product}
+            defaultCategory={form.category || categoryNames[0] || ''}
+            categories={categoryNames}
+            products={products}
+            onClose={() => setForm(null)}
+            onSave={(product) => {
+              const exists = products.some((item) => item.id === product.id);
+              persistProducts(
+                exists ? products.map((item) => (item.id === product.id ? product : item)) : [...products, product],
+                exists ? 'Item salvo.' : `${product.name} adicionado ao cardápio.`
+              );
+              const category = categories.find((item) => item.name === product.category);
+              if (category) setSelectedId(category.id);
+              setForm(null);
+            }}
+          />
+        )}
+      </div>
+    </section>
+  );
+}

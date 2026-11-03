@@ -10,6 +10,7 @@ import type {
   WhatsappLeadSuggestion,
   PublicCoupon,
   Diagnostic,
+  MenuCategory,
   MenuProduct,
   MetaIntegrationStatus,
   MetaLead,
@@ -547,11 +548,23 @@ export const api = {
       { method: 'POST', body: JSON.stringify(payload) }
     ),
   storefrontAdmin: () =>
-    request<{ settings: StorefrontSettings; products: MenuProduct[]; delivery: StorefrontDelivery | null }>(
-      '/api/storefront'
-    ),
+    request<{
+      settings: StorefrontSettings;
+      products: MenuProduct[];
+      delivery: StorefrontDelivery | null;
+      categories: MenuCategory[];
+    }>('/api/storefront'),
   saveStorefrontCatalog: (products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>) =>
     request<MenuProduct[]>('/api/storefront/catalog', { method: 'PUT', body: JSON.stringify({ products }) }),
+  /** Produtos e categorias juntos (gestor de cardápio). */
+  saveMenu: (
+    products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>,
+    categories: Array<Omit<MenuCategory, 'businessId'> | MenuCategory>
+  ) =>
+    request<{ products: MenuProduct[]; categories: MenuCategory[] }>('/api/storefront/menu', {
+      method: 'PUT',
+      body: JSON.stringify({ products, categories })
+    }),
   saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) =>
     request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
   saveStorefrontSettings: (settings: Partial<StorefrontSettings>) =>

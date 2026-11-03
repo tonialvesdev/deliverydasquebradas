@@ -344,6 +344,7 @@ const BUSINESS_COLLECTIONS = [
   'storefront-settings',
   'storefront-delivery',
   'menu-products',
+  'menu-categories',
   'products',
   'storefront-orders',
   'orders',
