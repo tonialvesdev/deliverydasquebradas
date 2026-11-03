@@ -578,7 +578,8 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding: 25px;
+  /* Embaixo, espaço para o botão flutuante de tema não cobrir o último link. */
+  padding: 25px 25px 84px;
   background: var(--storefront-paper);
   color: var(--storefront-ink);
   text-align: center;
@@ -702,6 +703,10 @@
   gap: 12px;
   color: #5f6980;
   font-size: 13px;
+}
+/* A página centraliza o texto; o item (com a linha de adicionais embaixo) fica alinhado à esquerda. */
+.storefront-tracking-items div > span {
+  text-align: left;
 }
 .storefront-empty {
   padding: 50px 20px;

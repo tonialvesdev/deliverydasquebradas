@@ -212,3 +212,50 @@ describe('categorias do cardápio', () => {
     expect(salvo.corpo.categories[0].schedule).toEqual({ days: [5, 6], start: '18:00', end: '02:00' });
   });
 });
+
+describe('pedido pelo cardápio digital', () => {
+  it('troco para menos que o total é recusado; para mais, passa', async () => {
+    const c = await iniciar();
+    await c.chamar('PUT', '/api/storefront/settings', { pickupEnabled: true, acceptingOrders: true });
+    const slug = (await c.chamar('GET', '/api/storefront')).corpo.settings.slug;
+    const pedir = (changeFor: number) =>
+      c.chamar('POST', `/api/storefront/public/${slug}/orders`, {
+        customerName: 'Ana',
+        customerPhone: '21988887777',
+        fulfillment: 'pickup',
+        payment: 'cash',
+        changeFor,
+        items: [{ productId: 'pizza', quantity: 2 }]
+      });
+    const pouco = await pedir(15);
+    expect(pouco.status).toBe(422);
+    expect(pouco.corpo.message).toMatch(
+      /^O troco precisa ser para um valor igual ou maior que o total \(R\$\s20,00\)\.$/
+    );
+    const certo = await pedir(50);
+    expect(certo.status).toBe(201);
+    expect(certo.corpo.changeFor).toBe(50);
+  });
+
+  it('sem área de entrega ativa, o cardápio não oferece entrega', async () => {
+    const c = await iniciar();
+    await c.chamar('PUT', '/api/storefront/settings', { deliveryEnabled: true, pickupEnabled: true });
+    const slug = (await c.chamar('GET', '/api/storefront')).corpo.settings.slug;
+    const semArea = (await c.chamar('GET', `/api/storefront/public/${slug}`)).corpo as PublicStorefront;
+    expect(semArea.settings.deliveryEnabled).toBe(false);
+    await c.chamar('PUT', '/api/storefront/delivery', {
+      address: {
+        cep: '22031070',
+        street: 'Rua A',
+        number: '1',
+        complement: '',
+        neighborhood: 'B',
+        city: 'Rio',
+        state: 'RJ'
+      },
+      zones: [{ name: 'Centro', center: [-22.97, -43.18], radiusKm: 3, fee: 5, minimumOrder: 0, active: true }]
+    });
+    const comArea = (await c.chamar('GET', `/api/storefront/public/${slug}`)).corpo as PublicStorefront;
+    expect(comArea.settings.deliveryEnabled).toBe(true);
+  });
+});

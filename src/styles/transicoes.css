@@ -49,7 +49,10 @@ body:has([role='dialog'][aria-modal='true']) .theme-toggle-floating {
   opacity: 0;
   pointer-events: none;
 }
-
+/* Com a barra do carrinho no cardápio, o botão de tema sobe (cobria o total do carrinho). */
+body:has(.storefront-cart-bar) .theme-toggle-floating {
+  transform: translateY(-74px);
+}
 /* Cópia que "voa" até o carrinho. */
 .motion-fly-ghost {
   position: fixed;

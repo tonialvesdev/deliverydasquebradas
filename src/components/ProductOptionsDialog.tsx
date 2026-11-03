@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MenuProduct, OrderItemOption } from '../types';
-import { defaultSelection, groupRule, resolveSelection, type OptionSelection } from '../utils/productOptions';
+import {
+  defaultSelection,
+  groupRule,
+  resolveSelection,
+  startingPrice,
+  type OptionSelection
+} from '../utils/productOptions';
 import { ProductArt } from './ProductArt';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -104,7 +110,8 @@ export function ProductOptionsDialog({
           <div>
             <h2 id="options-title">{product.name}</h2>
             {product.description && <p>{product.description}</p>}
-            <b>{groups.length ? `A partir de ${money(product.price)}` : money(product.price)}</b>
+            {/* O mesmo "a partir de" do cardápio: com o tamanho obrigatório mais barato (e a promoção, se houver). */}
+            <b>{groups.length ? `A partir de ${money(startingPrice(product))}` : money(startingPrice(product))}</b>
           </div>
           <button type="button" className="options-close" onClick={onClose} aria-label="Fechar">
             ×

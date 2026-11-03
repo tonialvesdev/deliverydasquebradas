@@ -59,3 +59,38 @@ test.describe('cardápio digital público', () => {
     await expect(cartaoDoPedido(page, cliente)).toBeVisible();
   });
 });
+
+test.describe('cardápio digital: item que esgota no carrinho', () => {
+  test('sai do carrinho com aviso e não volta sozinho quando a loja libera', async ({ page, request }) => {
+    const cabecalho = { 'x-session-token': sessao.token };
+    const painel = await (await request.get('/api/storefront', { headers: cabecalho })).json();
+    const produtos = painel.products as { id: string; name: string; soldOut?: boolean }[];
+    const salvar = (lista: unknown[]) =>
+      request.put('/api/storefront/catalog', { headers: cabecalho, data: { products: lista } });
+    const cartao = (nome: string) =>
+      page.getByRole('article').filter({ has: page.getByRole('heading', { level: 2, name: nome }) });
+
+    await page.goto(`/pedido/${loja.slug}`);
+    await cartao(loja.produto.name).getByRole('button', { name: 'Adicionar', exact: true }).click();
+    await expect(page.getByRole('button', { name: /Ver carrinho/ })).toBeVisible();
+
+    // A loja esgota o item enquanto ele está no carrinho.
+    expect(
+      (await salvar(produtos.map((item) => (item.id === loja.produto.id ? { ...item, soldOut: true } : item)))).ok()
+    ).toBeTruthy();
+    try {
+      await page.reload();
+      await expect(page.getByRole('status').filter({ hasText: loja.produto.name })).toContainText(
+        'não está mais disponível e saiu do seu carrinho'
+      );
+      await expect(page.getByRole('button', { name: /Ver carrinho/ })).toBeHidden();
+      await expect(cartao(loja.produto.name).getByRole('button', { name: 'Esgotado' })).toBeDisabled();
+    } finally {
+      await salvar(produtos);
+    }
+    // Liberado de novo, o item não reaparece sozinho no carrinho.
+    await page.reload();
+    await expect(cartao(loja.produto.name).getByRole('button', { name: 'Adicionar', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Ver carrinho/ })).toBeHidden();
+  });
+});

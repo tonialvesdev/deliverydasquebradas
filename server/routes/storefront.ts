@@ -344,6 +344,12 @@ router.get(
     if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
     const savedProducts = await liveCatalog(resolved.business.id);
     const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
+    // Sem nenhuma área de entrega ativa, a entrega não é oferecida: o cliente não preenche o endereço à toa
+    // para só no fim descobrir que não entregamos (o pedido seria recusado de qualquer jeito).
+    const zones = (
+      await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id)
+    )[0]?.zones;
+    const deliveryEnabled = resolved.settings.deliveryEnabled && Boolean(zones?.some((zone) => zone.active));
     const response: PublicStorefront = {
       business: {
         name: resolved.business.name,
@@ -353,7 +359,7 @@ router.get(
         whatsapp: resolved.business.whatsapp,
         instagram: resolved.business.instagram
       },
-      settings: resolved.settings,
+      settings: { ...resolved.settings, deliveryEnabled },
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
       // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
@@ -581,6 +587,16 @@ router.post(
                 discountKind: coupon?.kind
               })
             : 0;
+        const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
+        // Troco para menos que o total não faz sentido (o entregador sairia sem saber quanto levar).
+        const changeFor = payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined;
+        if (changeFor !== undefined && changeFor < total)
+          return {
+            items: orders,
+            result: {
+              error: `O troco precisa ser para um valor igual ou maior que o total (${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}).`
+            }
+          };
         const orderNumber = nextOrderNumber(orders, resolved.business.id);
         // Agendado espera em "Novos": vai para o preparo perto do horário.
         const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
@@ -599,7 +615,7 @@ router.post(
           items,
           subtotal,
           deliveryFee: quote.fee,
-          total: Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100),
+          total,
           couponCode: coupon?.code,
           discount: discount || undefined,
           discountKind: coupon?.kind,
@@ -608,7 +624,7 @@ router.post(
           scheduledFor,
           payment,
           pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined,
-          changeFor: payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined,
+          changeFor,
           note: text(req.body?.note, 500) || undefined,
           status,
           acceptedAt: status === 'preparing' ? now.toISOString() : undefined,

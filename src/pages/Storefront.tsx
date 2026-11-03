@@ -175,6 +175,8 @@ export function Storefront() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Falha ao carregar o cardápio (separado dos avisos da finalização: a atualização a cada 10 s não apaga esses).
+  const [loadError, setLoadError] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
@@ -211,10 +213,10 @@ export function Storefront() {
         .then((value) => {
           if (!active) return;
           setStore(value);
-          setError('');
+          setLoadError('');
         })
         .catch((reason) => {
-          if (active && firstLoad) setError(reason instanceof Error ? reason.message : 'Cardápio indisponível.');
+          if (active && firstLoad) setLoadError(reason instanceof Error ? reason.message : 'Cardápio indisponível.');
         })
         .finally(() => {
           if (!active) return;
@@ -240,6 +242,33 @@ export function Storefront() {
   useEffect(() => {
     saveStoredValue(cartKey(slug), cart);
   }, [cart, slug]);
+
+  // Começa numa forma de receber que a loja oferece (loja só de retirada não abre pedindo endereço).
+  useEffect(() => {
+    if (!store) return;
+    const { deliveryEnabled, pickupEnabled } = store.settings;
+    if (fulfillment === 'delivery' && !deliveryEnabled && pickupEnabled) setFulfillment('pickup');
+    else if (fulfillment === 'pickup' && !pickupEnabled && deliveryEnabled) setFulfillment('delivery');
+  }, [store, fulfillment]);
+
+  // Item que esgotou, saiu do cardápio ou mudou de complementos com ele no carrinho: sai do carrinho de vez
+  // (não volta sozinho quando a loja liberar) e o cliente fica sabendo o que aconteceu.
+  useEffect(() => {
+    if (!store) return;
+    const gone = cart.filter((line) => {
+      const product = store.products.find((item) => item.id === line.productId);
+      return !product || product.soldOut || 'error' in resolveSelection(product, line.options);
+    });
+    if (!gone.length) return;
+    setCart((current) => current.filter((line) => !gone.some((item) => item.key === line.key)));
+    const names = [
+      ...new Set(gone.map((line) => store.products.find((item) => item.id === line.productId)?.name ?? 'Um item'))
+    ];
+    const text = `${names.join(', ')} ${names.length === 1 ? 'não está mais disponível e saiu' : 'não estão mais disponíveis e saíram'} do seu carrinho.`;
+    if (checkout) setError(text);
+    else setRepeatNotice({ tone: 'warn', text });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store]);
 
   const products = store?.products ?? [];
   // Cardápio aberto pelo QR Code da mesa (?mesa=4): pede só o nome e não tem entrega.
@@ -361,6 +390,9 @@ export function Storefront() {
       )
     : null;
   const orderTotal = Math.max(0, Math.round((subtotal + fee - discount - cashbackApplied) * 100) / 100);
+  // "100", "100,00", "R$ 1.000,00": só com vírgula o ponto é de milhar.
+  const changeRaw = changeFor.trim().replace(/^R\$\s*/, '');
+  const changeValue = Number(changeRaw.includes(',') ? changeRaw.replace(/\./g, '').replace(',', '.') : changeRaw);
 
   // Recuperador de vendas: com nome, WhatsApp e itens, o checkout em andamento fica salvo para a
   // loja poder ajudar se o cliente não finalizar. Um id por checkout, guardado neste navegador.
@@ -521,6 +553,18 @@ export function Storefront() {
   const finishOrder = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!cartItems.length) return setError('Seu carrinho está vazio.');
+    // As mesmas regras do servidor, conferidas antes de enviar (na mesa o WhatsApp é opcional).
+    const phoneDigits = customerPhone.replace(/\D/g, '');
+    const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+    if (customerName.trim().length < 2) return setError('Informe seu nome.');
+    if (tableMode ? phoneDigits.length > 0 && !phoneOk : !phoneOk)
+      return setError('Informe um WhatsApp válido, com DDD. Ex.: (11) 99999-9999.');
+    if (payment === 'cash' && changeFor.trim()) {
+      if (!Number.isFinite(changeValue) || changeValue < orderTotal)
+        return setError(
+          `O troco precisa ser para um valor igual ou maior que o total (${money(orderTotal)}). Deixe em branco se não precisar de troco.`
+        );
+    }
     if (!tableMode && fulfillment === 'delivery' && !deliveryAddressComplete)
       return setError('Informe o CEP e o endereço completo para continuar.');
     if (!tableMode && fulfillment === 'delivery' && quote.status !== 'ready')
@@ -539,7 +583,7 @@ export function Storefront() {
         tableNumber,
         address: tableMode ? undefined : address,
         payment,
-        changeFor: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : undefined,
+        changeFor: payment === 'cash' && changeFor.trim() ? changeValue : undefined,
         note,
         payerDocument: needsDocument ? payerDocument : undefined,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
@@ -579,7 +623,7 @@ export function Storefront() {
     return (
       <main className="storefront-state">
         <strong>Cardápio indisponível</strong>
-        <p>{error}</p>
+        <p>{loadError}</p>
         <Link to="/">Voltar ao MaisPedido</Link>
       </main>
     );
@@ -604,8 +648,8 @@ export function Storefront() {
           {store.business.state}
         </p>
         <div className="storefront-estimates">
-          <span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span>
-          <span>Retirada em {store.settings.estimatedPickupMinutes} min</span>
+          {store.settings.deliveryEnabled && <span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span>}
+          {store.settings.pickupEnabled && <span>Retirada em {store.settings.estimatedPickupMinutes} min</span>}
           {store.opening && !store.opening.open && (
             <span className="storefront-closed-badge">
               {store.opening.text}
@@ -774,7 +818,14 @@ export function Storefront() {
           )}
         </>
       ) : (
-        <form className="storefront-checkout" onSubmit={finishOrder}>
+        <form
+          className="storefront-checkout"
+          onSubmit={finishOrder}
+          // O aviso de erro some assim que o cliente corrige algum campo.
+          onChange={() => {
+            if (error) setError('');
+          }}
+        >
           <header>
             <button type="button" onClick={() => setCheckout(false)}>
               ‹ Voltar ao cardápio
@@ -1024,7 +1075,10 @@ export function Storefront() {
                         ? 'Pix (QR Code logo depois do pedido)'
                         : 'Pix'
                   ],
-                  ['card', 'Cartão na entrega'],
+                  [
+                    'card',
+                    tableMode ? 'Cartão na mesa' : fulfillment === 'pickup' ? 'Cartão na retirada' : 'Cartão na entrega'
+                  ],
                   ['cash', 'Dinheiro']
                 ] as const
               ).map(([value, label]) => (
@@ -1399,8 +1453,15 @@ export function StorefrontOrderTracking() {
           {trackingSteps.map((step, index) => (
             <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}>
               <i>{index < currentIndex ? '✓' : index + 1}</i>
-              <span>{step.label}</span>
-              {step.status === 'delivery' && order.status === 'delivery' && (
+              <span>
+                {/* A terceira etapa depende de como o cliente recebe: retirada não "sai para entrega". */}
+                {step.status === 'delivery' && order.fulfillment === 'pickup'
+                  ? 'Pronto para retirada'
+                  : step.status === 'delivery' && order.fulfillment === 'table'
+                    ? 'A caminho da mesa'
+                    : step.label}
+              </span>
+              {step.status === 'delivery' && order.status === 'delivery' && order.fulfillment === 'delivery' && (
                 <span className="storefront-moto-road" aria-hidden="true">
                   <MotoIcon />
                 </span>
