@@ -29,9 +29,17 @@ export const MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
 /**
  * Copiar e restaurar mexem no banco de todas as lojas: valem no computador onde o
  * sistema está instalado (versão desktop) ou para o administrador (servidor).
+ *
+ * "Este computador" só vale fora de um servidor de produção (app desktop, launcher ou
+ * desenvolvimento): atrás de um proxy que não repassa o IP do visitante, toda requisição
+ * da internet chega como se viesse do próprio servidor, e qualquer dono de loja baixaria
+ * ou substituiria o banco de todas as lojas.
  */
+const localMachineAllowed = () =>
+  process.env.MAISPEDIDO_COMPUTADOR_LOCAL === '1' || process.env.NODE_ENV !== 'production';
+
 const requireBackupAccess = wrap(async (req: AuthenticatedRequest, res, next) => {
-  if (isLocalMachineRequest(req) && (await hasPermission(req.userId!, 'team'))) return next();
+  if (localMachineAllowed() && isLocalMachineRequest(req) && (await hasPermission(req.userId!, 'team'))) return next();
   const user = await findOne<User & { id: string }>('users', req.userId!);
   if (user?.role === 'admin') return next();
   res.status(403).json({

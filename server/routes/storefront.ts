@@ -39,7 +39,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { wrap } from '../utils/asyncHandler';
 import { currentBusiness } from '../services/currentBusiness';
 import { businessFeatures, requireFeature } from '../services/access';
-import { geocodeAddress } from '../services/geocoding';
+import { geocodeAddress, isGeocodeCached } from '../services/geocoding';
 import { couponUsage } from '../services/couponUsage';
 import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
@@ -421,6 +421,10 @@ router.post(
       return res.status(400).json({ message: 'Preencha o endereço completo para calcular a entrega.' });
     if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
       return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
+    // A cotação é pública e se repete a cada mudança no carrinho; só endereço novo vai ao mapa,
+    // e esse tem limite por visitante (senão um robô esgota o mapa de todas as lojas).
+    if (address && !isGeocodeCached(address) && !limitPublicRequest(`mapa:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas consultas de endereço. Aguarde um minuto e tente novamente.' });
     let point: [number, number] | undefined;
     try {
       point = address ? await addressPoint(address) : undefined;

@@ -23,7 +23,23 @@ type NominatimResult = {
 
 const normalizeNumber = (value: string) => value.toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]/g, '');
 
-async function searchNominatim(parameters: URLSearchParams) {
+/**
+ * O Nominatim aceita 1 consulta por segundo por servidor e bloqueia quem passa disso: aí o
+ * cálculo de entrega para em todas as lojas. As consultas saem em fila, uma por vez e
+ * espaçadas, mesmo que muitos endereços novos cheguem juntos.
+ */
+const NOMINATIM_INTERVAL_MS = process.env.VITEST ? 0 : 1_100;
+let nominatimQueue: Promise<unknown> = Promise.resolve();
+
+function searchNominatim(parameters: URLSearchParams) {
+  const turn = nominatimQueue.then(() => requestNominatim(parameters));
+  nominatimQueue = turn
+    .catch(() => undefined)
+    .then(() => new Promise((done) => setTimeout(done, NOMINATIM_INTERVAL_MS)));
+  return turn;
+}
+
+async function requestNominatim(parameters: URLSearchParams) {
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
     headers: {
       'User-Agent': 'MaisPedidoAI/0.1 (delivery-address-geocoding)',
@@ -49,6 +65,12 @@ const cacheKey = (address: GeocodingAddress) =>
   [address.cep.replace(/\D/g, ''), address.street, address.number, address.city, address.state]
     .map((part) => part.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim())
     .join('|');
+
+/** O endereço já foi consultado (ou está sendo): não vai ao mapa de novo. */
+export function isGeocodeCached(address: GeocodingAddress) {
+  const saved = cache.get(cacheKey(address));
+  return Boolean(saved && saved.expiresAt > Date.now());
+}
 
 export function geocodeAddress(address: GeocodingAddress): Promise<GeocodingResult | null> {
   const key = cacheKey(address);

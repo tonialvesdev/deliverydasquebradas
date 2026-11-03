@@ -126,6 +126,8 @@ async function principal() {
   const ambiente = {
     ...process.env,
     MOSTRAR_CREDENCIAIS_DEMO: '1',
+    // Cópias de segurança pelo próprio computador (server/routes/backup.ts).
+    MAISPEDIDO_COMPUTADOR_LOCAL: '1',
     FORCE_COLOR: '1'
   };
 

@@ -290,6 +290,8 @@ function configurePrivateStorage(connection) {
   process.env.MAISPEDIDO_LAN_TEST_ENABLED = connection.lan ? 'true' : 'false';
   // A senha da demonstração é pública: com a rede liberada, ela só entra deste computador.
   process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL = '1';
+  // Cópias de segurança pelo próprio computador da loja (server/routes/backup.ts).
+  process.env.MAISPEDIDO_COMPUTADOR_LOCAL = '1';
   delete process.env.MOSTRAR_CREDENCIAIS_DEMO;
   delete process.env.DEMO_EMAIL;
   process.env.MAISPEDIDO_RELEASE = app.getVersion();

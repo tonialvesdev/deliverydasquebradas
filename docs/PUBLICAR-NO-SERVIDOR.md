@@ -21,7 +21,7 @@ Preencha o `.env`. Obrigatório para vender:
 | `MAISPEDIDO_WEB_DIR` | `./dist` |
 | `PUBLIC_APP_URL` e `VITE_PUBLIC_APP_URL` | o endereço do sistema, ex.: `https://app.seudominio.com.br` |
 | `TRUST_PROXY` | `1` se houver Nginx, Cloudflare ou o proxy do provedor na frente |
-| `ADMIN_EMAILS` | o seu e-mail (cadastre-se no sistema com ele) |
+| `ADMIN_EMAILS` | o seu e-mail. Deixe em branco na primeira subida: só vira administrador a conta que já existia quando o e-mail entrou aqui (veja o passo 1 de "Depois de subir") |
 | `ASAAS_API_KEY`, `ASAAS_AMBIENTE`, `ASAAS_WEBHOOK_TOKEN` | opcional: cobrança automática dos planos pelo Asaas (veja o passo 7) |
 | `COBRAR_PLANOS` | `1` para cobrar os planos: contas novas testam o CRM por 14 dias e, sem plano ativo, param de receber pedidos novos |
 | `VITE_EMPRESA_*` e `VITE_SUPORTE_*` | razão social, CNPJ, cidade e contatos do suporte |
@@ -64,8 +64,11 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
 
 ## 4. Depois de subir
 
-1. Abra o sistema, cadastre-se com o e-mail de `ADMIN_EMAILS` e confira se aparece
-   **Conta → Segurança → Administração**.
+1. Abra o sistema e cadastre-se com o seu e-mail. Depois coloque esse e-mail em
+   `ADMIN_EMAILS`, reinicie o servidor e confira se aparece **Conta → Segurança → Administração**.
+   A ordem importa: o cadastro é aberto e não confirma o e-mail, então uma conta criada
+   depois que o e-mail entrou na lista não vira administradora (o log do servidor avisa).
+   Tirar o e-mail da lista e reiniciar tira o acesso.
 2. Em **Conta → Cópias de segurança**, faça uma cópia e baixe o arquivo.
 3. Configure uma cópia fora do servidor, por exemplo um `cron` diário que copie
    `MAISPEDIDO_DATA_DIR/backups` para outro lugar (outro servidor, S3, Google Drive

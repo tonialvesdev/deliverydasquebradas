@@ -14,7 +14,6 @@ import {
 } from '../auth/passwordReset';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
-import { isAdminEmail } from '../services/admins';
 import { demoLoginBlocked, isDemoEmail } from '../services/demoAccount';
 import { createChallenge, redeemChallenge, twoFactorEnabled } from '../auth/twoFactor';
 import { findOne } from '../database/repository';
@@ -68,8 +67,7 @@ router.post(
       email: normalizedEmail,
       password: hashPassword(String(password)),
       businessId,
-      createdAt: now(),
-      ...(isAdminEmail(normalizedEmail) ? { role: 'admin' as const } : {})
+      createdAt: now()
     };
     const business: Business = {
       id: businessId,
