@@ -25227,30 +25227,6 @@ var init_email = __esm({
   }
 });
 
-// server/services/admins.ts
-async function ensureAdmins() {
-  const emails = adminEmails();
-  if (!emails.length) return;
-  await mutateCollection2("users", (users) => {
-    let changed = false;
-    const next = users.map((user) => {
-      if (!emails.includes(user.email) || user.role === "admin") return user;
-      changed = true;
-      return { ...user, role: "admin" };
-    });
-    return changed ? { items: next, result: void 0 } : null;
-  });
-}
-var adminEmails, isAdminEmail;
-var init_admins = __esm({
-  "server/services/admins.ts"() {
-    "use strict";
-    init_repository();
-    adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(/[,;\s]+/).map((email) => email.trim().toLowerCase()).filter(Boolean);
-    isAdminEmail = (email) => adminEmails().includes(email.trim().toLowerCase());
-  }
-});
-
 // server/utils/asyncHandler.ts
 function wrap(handler) {
   return (req, res, next) => {
@@ -26708,6 +26684,47 @@ var init_coupons = __esm({
   }
 });
 
+// server/services/admins.ts
+async function ensureAdmins(now2 = /* @__PURE__ */ new Date()) {
+  const emails = adminEmails();
+  const seen = await mutateCollection2(SEEN, (items) => {
+    const kept = items.filter((item) => emails.includes(item.email));
+    const added = emails.filter((email) => !kept.some((item) => item.email === email)).map((email) => ({ id: email, email, since: now2.toISOString() }));
+    const next = [...kept, ...added];
+    const result = new Map(next.map((item) => [item.email, Date.parse(item.since)]));
+    return { items: next, result };
+  });
+  if (!seen) return;
+  const late = [];
+  await mutateCollection2("users", (users) => {
+    let changed = false;
+    const next = users.map((user) => {
+      const since = seen.get(user.email);
+      const eligible = since !== void 0 && !user.teamRole && Date.parse(user.createdAt) <= since;
+      if (since !== void 0 && !eligible && !user.teamRole) late.push(user.email);
+      if (eligible === (user.role === "admin")) return user;
+      changed = true;
+      if (eligible) return { ...user, role: "admin" };
+      const { role: _role, ...rest } = user;
+      return rest;
+    });
+    return changed ? { items: next, result: void 0 } : null;
+  });
+  for (const email of late)
+    console.warn(
+      `[maispedido] ${email} est\xE1 em ADMIN_EMAILS, mas a conta foi criada depois: n\xE3o virou administrador. Se a conta \xE9 sua, tire o e-mail da lista, reinicie, coloque de novo e reinicie outra vez.`
+    );
+}
+var adminEmails, SEEN;
+var init_admins = __esm({
+  "server/services/admins.ts"() {
+    "use strict";
+    init_repository();
+    adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(/[,;\s]+/).map((email) => email.trim().toLowerCase()).filter(Boolean);
+    SEEN = "admin-emails-seen";
+  }
+});
+
 // server/services/errorReports.ts
 function sanitizeErrorInput(body, fallbackSource = "client") {
   if (!body || typeof body !== "object") return null;
@@ -27580,7 +27597,12 @@ var init_agendamento = __esm({
 });
 
 // server/services/geocoding.ts
-async function searchNominatim(parameters) {
+function searchNominatim(parameters) {
+  const turn = nominatimQueue.then(() => requestNominatim(parameters));
+  nominatimQueue = turn.catch(() => void 0).then(() => new Promise((done) => setTimeout(done, NOMINATIM_INTERVAL_MS)));
+  return turn;
+}
+async function requestNominatim(parameters) {
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
     headers: {
       "User-Agent": "MaisPedidoAI/0.1 (delivery-address-geocoding)",
@@ -27590,6 +27612,10 @@ async function searchNominatim(parameters) {
   });
   if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
   return await response.json();
+}
+function isGeocodeCached(address) {
+  const saved = cache.get(cacheKey(address));
+  return Boolean(saved && saved.expiresAt > Date.now());
 }
 function geocodeAddress(address) {
   const key5 = cacheKey(address);
@@ -27639,11 +27665,13 @@ async function lookupAddress(address) {
     displayName: selected.display_name
   };
 }
-var normalizeNumber, CACHE_TTL_MS, CACHE_MAX_ENTRIES, cache, cacheKey;
+var normalizeNumber, NOMINATIM_INTERVAL_MS, nominatimQueue, CACHE_TTL_MS, CACHE_MAX_ENTRIES, cache, cacheKey;
 var init_geocoding = __esm({
   "server/services/geocoding.ts"() {
     "use strict";
     normalizeNumber = (value) => value.toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]/g, "");
+    NOMINATIM_INTERVAL_MS = process.env.VITEST ? 0 : 1100;
+    nominatimQueue = Promise.resolve();
     CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
     CACHE_MAX_ENTRIES = 1e3;
     cache = /* @__PURE__ */ new Map();
@@ -29997,6 +30025,8 @@ var init_storefront = __esm({
           return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
         if (fulfillment === "delivery" && !delivery?.zones.some((zone2) => zone2.active))
           return res.status(422).json({ message: "Sinto muito, n\xE3o entregamos na sua regi\xE3o" });
+        if (address && !isGeocodeCached(address) && !limitPublicRequest(`mapa:${req.ip}`))
+          return res.status(429).json({ message: "Muitas consultas de endere\xE7o. Aguarde um minuto e tente novamente." });
         let point;
         try {
           point = address ? await addressPoint(address) : void 0;
@@ -52295,7 +52325,6 @@ var resetLink = (req, token) => `${publicOrigin(req)}/redefinir-senha/${token}`;
 // server/routes/auth.ts
 init_requireAuth();
 init_email();
-init_admins();
 
 // server/services/demoAccount.ts
 var import_node_crypto4 = require("node:crypto");
@@ -52810,8 +52839,7 @@ router.post(
       email: normalizedEmail,
       password: hashPassword(String(password)),
       businessId,
-      createdAt: now(),
-      ...isAdminEmail(normalizedEmail) ? { role: "admin" } : {}
+      createdAt: now()
     };
     const business = {
       id: businessId,
@@ -54909,8 +54937,9 @@ init_asyncHandler();
 init_team();
 var router14 = (0, import_express14.Router)();
 var MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
+var localMachineAllowed = () => process.env.MAISPEDIDO_COMPUTADOR_LOCAL === "1" || false;
 var requireBackupAccess = wrap(async (req, res, next) => {
-  if (isLocalMachineRequest(req) && await hasPermission(req.userId, "team")) return next();
+  if (localMachineAllowed() && isLocalMachineRequest(req) && await hasPermission(req.userId, "team")) return next();
   const user = await findOne2("users", req.userId);
   if (user?.role === "admin") return next();
   res.status(403).json({
