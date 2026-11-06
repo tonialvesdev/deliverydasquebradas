@@ -207,3 +207,10 @@ describe('quem recebe cada automação', () => {
     expect(resumo.text).toContain('mais vendido: Calabresa (2)');
   });
 });
+
+describe('cashback em pausa', () => {
+  it('o aviso de cashback vencendo fica fora das automações que rodam', async () => {
+    const { ACTIVE_AUTOMATIONS } = await import('./automacoes');
+    expect(ACTIVE_AUTOMATIONS.some((item) => item.id === 'cashback_expiring')).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 import type { AbandonedCheckout, StorefrontOrder } from '../types';
-import { cashbackBalance } from './cashback';
+import { CASHBACK_PAUSED, cashbackBalance } from './cashback';
 import { phoneKey, whatsappNumber } from './crm';
 import { saoPauloDay } from './orderStatus';
 import { weekMinute } from './horario';
@@ -139,6 +139,9 @@ export const AUTOMATIONS: AutomationDefinition[] = [
     fields: ['time']
   }
 ];
+
+/** As que podem rodar agora: com o cashback em pausa, ninguém recebe aviso de crédito vencendo. */
+export const ACTIVE_AUTOMATIONS = AUTOMATIONS.filter((item) => !CASHBACK_PAUSED || item.id !== 'cashback_expiring');
 
 export const automationDefinition = (kind: AutomationKind) => AUTOMATIONS.find((item) => item.id === kind)!;
 const isKind = (value: unknown): value is AutomationKind => AUTOMATIONS.some((item) => item.id === value);

@@ -44,11 +44,13 @@ export function PanelMockup() {
           <i />
           <i />
           <i />
-          <span>maispedido.ai / pedidos</span>
+          <span>Exemplo ilustrativo</span>
         </div>
         <div className="mockup-body">
           <aside className="mockup-side">
-            <span className="mockup-mark">+</span>
+            <span className="mockup-mark">
+              <img src="/favicon.svg" alt="" />
+            </span>
             {SIDE.map((name, index) => (
               <span key={name} className={index === 1 ? 'is-on' : ''}>
                 <Icon name={name} />

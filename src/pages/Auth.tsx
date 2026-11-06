@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Field, Logo, WindowChrome } from '../components/ui';
+import { IllustrativeTag, Button, Field, Logo, WindowChrome } from '../components/ui';
 import { api } from '../services/api/client';
 import { useAppSession } from '../context/session';
 import { clearSessionExpired, wasSessionExpired } from '../services/session/store';
@@ -31,7 +31,7 @@ const demoScenes = [
   { id: 'funnel', label: 'CRM · Funil' },
   { id: 'report', label: 'Relatórios · CRM' },
   { id: 'team', label: 'Equipe de IA' },
-  { id: 'assistant', label: 'Nina · Fidelização' },
+  { id: 'assistant', label: 'Leo · Vendas' },
   { id: 'diagnostic', label: 'Diagnóstico' },
   { id: 'orders', label: 'Pedidos' }
 ] as const;
@@ -73,6 +73,7 @@ function AuthProductPreview() {
         <p>Bem-vindo,</p>
         <h2>Delivery do Futuro</h2>
         <span>Inteligência prática para vender mais todos os dias.</span>
+        <IllustrativeTag />
       </div>
       <div className="demo-player">
         <WindowChrome title="MaisPedidos" context={demoScenes.find((item) => item.id === scene)?.label} />

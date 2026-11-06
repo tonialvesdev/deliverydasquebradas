@@ -114,6 +114,48 @@ afterEach(async () => {
   Object.assign(process.env, ambienteOriginal);
 });
 
+describe('cashback em pausa', () => {
+  it('com saldo e a loja com cashback ligado, ninguém usa nem ganha crédito', async () => {
+    const { repositorio, rotas, lojaResolvida, pedidos } = await iniciar();
+    await repositorio.writeCollection<StorefrontSettings>('storefront-settings', [
+      ajustes('b', { cashbackEnabled: true, cashbackPercent: 10 })
+    ]);
+    const agora = Date.now();
+    await repositorio.writeCollection<StorefrontOrder>('storefront-orders', [
+      {
+        id: 'antigo',
+        publicToken: 'antigo',
+        businessId: 'b',
+        orderNumber: 2001,
+        customerName: 'Ana',
+        customerPhone: '5521988887777',
+        fulfillment: 'pickup',
+        items: [],
+        subtotal: 100,
+        deliveryFee: 0,
+        total: 100,
+        payment: 'cash',
+        status: 'finished',
+        cashbackEarned: 10,
+        cashbackEarnedAt: new Date(agora - 86_400_000).toISOString(),
+        cashbackExpiresAt: new Date(agora + 86_400_000).toISOString(),
+        createdAt: new Date(agora - 86_400_000).toISOString(),
+        updatedAt: new Date(agora - 86_400_000).toISOString()
+      } as StorefrontOrder
+    ]);
+    const store = await lojaResolvida();
+    expect(store.settings.cashbackEnabled).toBe(false);
+    const resultado = await rotas.createStorefrontOrder(store, pedidoBalcao({ useCashback: true }));
+    if ('error' in resultado) throw new Error(resultado.error);
+    expect(resultado.order.cashbackUsed).toBeUndefined();
+    expect(resultado.order.total).toBe(80);
+    await rotas.changeOrderStatus(store.business, resultado.order.id, 'finished');
+    const gravado = (await pedidos()).find((item) => item.id === resultado.order.id);
+    expect(gravado?.status).toBe('finished');
+    expect(gravado?.cashbackEarned).toBeUndefined();
+  });
+});
+
 describe('criação do pedido', () => {
   it('preço, taxa e total saem da loja, mesmo que quem chama mande outros valores', async () => {
     const { rotas, lojaResolvida } = await iniciar();

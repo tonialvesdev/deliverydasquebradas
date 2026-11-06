@@ -1,10 +1,10 @@
 MAISPEDIDO AI — INSTALAÇÃO PARA WINDOWS
 
 Arquivos
-1. MaisPedido AI Setup 0.1.1.exe
+1. MaisPedidos Setup 0.1.1.exe
    Instalador recomendado. Cria atalhos no Menu Iniciar e, se escolhido, na Área de Trabalho.
 
-2. MaisPedido AI 0.1.1.exe
+2. MaisPedidos 0.1.1.exe
    Versão portátil. Pode ser executada sem instalar.
 
 Requisitos

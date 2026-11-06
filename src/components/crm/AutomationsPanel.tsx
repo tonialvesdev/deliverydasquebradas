@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { api, type AutomationsResponse } from '../../services/api/client';
 import {
   AUTOMATION_VARIABLES,
+  ACTIVE_AUTOMATIONS,
   AUTOMATIONS,
   renderAutomation,
   type AutomationConfig,
@@ -219,7 +220,7 @@ export function AutomationsPanel({ onBack }: { onBack: () => void }) {
           )}
 
           <div className="notice-steps">
-            {AUTOMATIONS.map((definition) => {
+            {ACTIVE_AUTOMATIONS.map((definition) => {
               const config = settings.kinds[definition.id];
               const stats = view.stats[definition.id];
               return (

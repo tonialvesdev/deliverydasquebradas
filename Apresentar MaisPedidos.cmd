@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title MaisPedido AI - Apresentacao
+title MaisPedidos - Apresentacao
 cd /d "%~dp0"
 
-if exist "launcher\MaisPedido AI.exe" (
-  start "" "launcher\MaisPedido AI.exe"
+if exist "launcher\MaisPedidos.exe" (
+  start "" "launcher\MaisPedidos.exe"
   exit /b 0
 )
 

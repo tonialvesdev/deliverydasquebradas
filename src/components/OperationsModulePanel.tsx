@@ -4,6 +4,7 @@ import type { AccessSummary, Business } from '../types';
 import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
 import { PanelFallback } from './PanelFallback';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
+import { CASHBACK_PAUSED } from '../utils/cashback';
 import { lazyNamed } from '../utils/lazyNamed';
 
 // Cada módulo é um arquivo à parte, baixado só quando alguém o abre.
@@ -220,7 +221,7 @@ function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack:
           Faz parte do plano <b>{crm.name}</b> ({formatPlanPrice(crm.price)}/mês)
           {content.plan
             ? ', junto com tudo do CRM e os agentes de IA.'
-            : ', junto com clientes, funis, recuperador de vendas e cashback.'}
+            : ', junto com clientes, funis e recuperador de vendas.'}
         </p>
         <Link className="plan-locked-cta" to="/planos">
           Conhecer o plano {crm.name}
@@ -250,6 +251,21 @@ function OperationsModulePanelContent({
   access: AccessSummary;
   onBack: () => void;
 }) {
+  if (module === 'cashback' && CASHBACK_PAUSED)
+    return (
+      <section className="operations-module operations-coming-soon">
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Venda mais</p>
+          <h1>
+            Cashback <em className="coming-soon-tag">Em pausa</em>
+          </h1>
+          <span>O cashback está pausado: ninguém ganha nem usa crédito por enquanto.</span>
+        </header>
+      </section>
+    );
   if (!allowedArea(access.permissions, module))
     return (
       <section className="operations-module operations-coming-soon">

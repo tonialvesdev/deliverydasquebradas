@@ -1,18 +1,18 @@
-# Compila o launcher nativo (MaisPedido AI.exe) usando o csc.exe do .NET Framework.
+# Compila o launcher nativo (MaisPedidos.exe) usando o csc.exe do .NET Framework.
 # Não precisa de SDK: usa o compilador que já vem no Windows.
 #
 #   powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 #
-# Saída: MaisPedido AI.exe na raiz do projeto + WebView2Loader.dll ao lado.
+# Saída: MaisPedidos.exe na raiz do projeto + WebView2Loader.dll ao lado.
 
 $ErrorActionPreference = 'Stop'
 $launcher = Split-Path -Parent $MyInvocation.MyCommand.Path
 $raiz = Split-Path -Parent $launcher
 # O aplicativo fica todo numa pasta: executável + bibliotecas juntos, sem sujar a raiz.
-$saida = Join-Path $launcher 'MaisPedido AI.exe'
+$saida = Join-Path $launcher 'MaisPedidos.exe'
 
 Write-Host ''
-Write-Host '  Compilando o launcher do MaisPedido AI' -ForegroundColor Green
+Write-Host '  Compilando o launcher do MaisPedidos' -ForegroundColor Green
 Write-Host ('  ' + ('-' * 56))
 
 # 1. Compilador: preferimos o Roslyn (Visual Studio / Build Tools), que compila
@@ -102,5 +102,5 @@ foreach ($antigo in @('MaisPedido AI.exe', 'Microsoft.Web.WebView2.Core.dll', 'M
 $tamanho = [math]::Round((Get-Item $saida).Length / 1KB, 0)
 Write-Host ''
 Write-Host "  pronto: $saida ($tamanho KB)" -ForegroundColor Green
-Write-Host "  abra com duplo clique em 'launcher\MaisPedido AI.exe'" -ForegroundColor DarkGray
+Write-Host "  abra com duplo clique em 'launcher\MaisPedidos.exe'" -ForegroundColor DarkGray
 Write-Host ''

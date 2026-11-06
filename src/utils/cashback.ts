@@ -9,6 +9,13 @@ import type { StorefrontOrder, StorefrontSettings } from '../types';
  * Cancelar ou reabrir um pedido corrige o saldo sozinho.
  */
 
+/**
+ * Cashback em pausa: ninguém ganha nem usa crédito, e a tela e a automação ficam fora do ar. As regras da loja e o
+ * saldo já calculado ficam guardados. Para voltar, troque para false e confirme o telefone do cliente antes de ele
+ * usar o saldo: hoje, quem digita o número de outra pessoa consegue ver e gastar o crédito dela.
+ */
+export const CASHBACK_PAUSED: boolean = true;
+
 export type CashbackConfig = { enabled: boolean; percent: number; minimumOrder: number; validityDays: number };
 
 export const DEFAULT_CASHBACK: CashbackConfig = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };

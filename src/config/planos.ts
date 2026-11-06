@@ -69,7 +69,7 @@ export const PLAN_CATALOG: PlanInfo[] = [
       'Base de clientes com histórico, etiquetas e anotações',
       'Funil de relacionamento e funil de vendas',
       'Recuperador de vendas',
-      'Cashback (programa de fidelidade)'
+      'Cashback (programa de fidelidade) (Em pausa)'
     ]
   },
   {
@@ -101,7 +101,7 @@ export const TRAFFIC_PLAN = {
   note: 'A verba dos anúncios é paga direto à Meta e não está incluída. Precisa de um plano do sistema ativo (a partir do Essencial) para medir os resultados. Quer que o cliente volte depois do primeiro pedido? Some o plano CRM ou CRM AI.'
 };
 
-type FeatureRow = { label: string; from: SoftwarePlanId; soon?: boolean };
+type FeatureRow = { label: string; from: SoftwarePlanId; soon?: boolean; paused?: boolean };
 
 /** Tabela de comparação da tela de planos. */
 export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
@@ -138,7 +138,7 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Funil de relacionamento (em risco, inativos, recorrentes)', from: 'crm' },
       { label: 'Funil de vendas com leads da Meta e do WhatsApp', from: 'crm' },
       { label: 'Recuperador de vendas (pedidos não finalizados)', from: 'crm' },
-      { label: 'Cashback', from: 'crm' }
+      { label: 'Cashback', from: 'crm', paused: true }
     ]
   },
   {

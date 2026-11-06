@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { Logo } from '../components/ui';
+import { IllustrativeTag, Logo } from '../components/ui';
 import { Icon } from '../components/Icon';
 import type { IconName } from '../components/Icon';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -100,9 +100,7 @@ export function Landing() {
           <div className="hero-station" aria-label="Prévia do diagnóstico do delivery">
             <div className="station-topline">
               <span>Central de pedidos</span>
-              <b>
-                <i /> ao vivo
-              </b>
+              <IllustrativeTag />
             </div>
             <div className="station-grid">
               <div className="hero-score">
@@ -172,7 +170,10 @@ export function Landing() {
               Criar meu cardápio
             </Link>
           </div>
-          <PhoneDemo />
+          <div className="phone-demo-with-tag">
+            <IllustrativeTag />
+            <PhoneDemo />
+          </div>
         </section>
 
         <section id="como-funciona" className="section">
@@ -204,6 +205,7 @@ export function Landing() {
             <p>Analisamos ticket médio, volume de pedidos, investimento, canais, oferta e potencial de recompra.</p>
           </div>
           <div className="analysis-list">
+            <IllustrativeTag />
             {areas.map((item, i) => (
               <div key={item}>
                 <span>{item}</span>

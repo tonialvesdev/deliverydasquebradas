@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CASHBACK_PAUSED } from '../../utils/cashback';
 import type { IconName } from '../../components/Icon';
 import type { OperationsModule } from '../../components/OperationsModulePanel';
 import type { AgentId } from '../../types';
@@ -27,6 +28,8 @@ export type ModuleEntry = {
   /** Recurso do plano que o módulo exige. */
   requires?: 'crm' | 'ai';
   soon?: boolean;
+  /** Texto do selo quando `soon` não é "Em breve". */
+  soonLabel?: string;
   /** Nome mais curto para o menu lateral (o cartão do Início usa o completo). */
   navLabel?: string;
   counter?: ModuleCounter;
@@ -257,7 +260,9 @@ export const MODULES: ModuleEntry[] = [
     color: '#c5fc14',
     group: 'Venda mais',
     action: { kind: 'module', module: 'cashback' },
-    requires: 'crm'
+    requires: 'crm',
+    soon: CASHBACK_PAUSED,
+    soonLabel: 'Em pausa'
   },
   {
     id: 'overview',

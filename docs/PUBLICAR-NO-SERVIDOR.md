@@ -184,7 +184,7 @@ Para publicar uma versão:
 
 1. Defina `MAISPEDIDO_DOWNLOADS_DIR` no servidor (ex.: `/var/lib/maispedido-downloads`) e
    crie dentro dela a pasta `desktop`.
-2. Copie para essa pasta `desktop` o `MaisPedido AI Setup X.Y.Z.exe`, o `.blockmap` e, **por
+2. Copie para essa pasta `desktop` o `MaisPedidos Setup X.Y.Z.exe`, o `.blockmap` e, **por
    último**, o `latest.yml`. O release do GitHub faz isso sozinho se você cadastrar os segredos
    `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_PATH`.
 

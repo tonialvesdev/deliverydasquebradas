@@ -565,3 +565,41 @@ svg.icon {
 .pdv-column.preparing .pdv-order > button {
   color: var(--on-brand);
 }
+.illustrative-tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--text);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  white-space: nowrap;
+}
+.analysis-list > .illustrative-tag,
+.demo-heading > .illustrative-tag {
+  display: block;
+  margin-bottom: 10px;
+}
+.demo-heading > .illustrative-tag {
+  margin: 10px 0 0;
+}
+.phone-demo-with-tag {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.mockup-mark {
+  background: transparent;
+  box-shadow: none;
+}
+.mockup-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

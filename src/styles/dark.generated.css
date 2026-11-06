@@ -2052,6 +2052,8 @@
 :root[data-theme="dark"] .operation-credit.is-info strong,:root[data-theme="dark"] .operation-credit.is-info small{color:#0f0f0f}
 :root[data-theme="dark"] .final-cta h2 em{color:#c5fc14}
 :root[data-theme="dark"] .pdv-column.preparing .pdv-order > button{color:#0f0f0f}
+:root[data-theme="dark"] .illustrative-tag{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .mockup-mark{background:transparent;box-shadow:none}
 :root[data-theme="dark"] .storefront-shell{background:#1a1a1a;color:#cfcfcf}
 :root[data-theme="dark"] .storefront-hero{background:#1b1b1b;border-bottom:1px solid #3f3f3f}
 :root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle, rgba(197,252,20,0.13), rgba(197,252,20,0.04) 55%, transparent 70%)}

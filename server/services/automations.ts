@@ -9,6 +9,7 @@ import type {
   WhatsAppMessage
 } from '../../src/types';
 import {
+  ACTIVE_AUTOMATIONS,
   AUTOMATIONS,
   automationCandidates,
   automationDefinition,
@@ -492,7 +493,7 @@ export async function runAutomationsFor(
   senders: AutomationSenders = realSenders
 ) {
   const settings = await automationSettingsFor(businessId);
-  const enabled = AUTOMATIONS.filter((item) => settings.kinds[item.id].enabled).map((item) => item.id);
+  const enabled = ACTIVE_AUTOMATIONS.filter((item) => settings.kinds[item.id].enabled).map((item) => item.id);
   if (!enabled.length) return 0;
   const business = (await readCollection<Business>('businesses')).find((item) => item.id === businessId);
   if (!business || !(await businessFeatures(businessId)).includes('crm')) return 0;

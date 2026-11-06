@@ -34,7 +34,13 @@ import { reportServerError } from '../services/errorReports';
 import { normalizePixKey, pixPayload } from '../../src/utils/pix';
 import { scheduleConfig, validateSchedule } from '../../src/utils/agendamento';
 import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
-import { cashbackBalance, cashbackConfig, cashbackEarning, cashbackToUse } from '../../src/utils/cashback';
+import {
+  CASHBACK_PAUSED,
+  cashbackBalance,
+  cashbackConfig,
+  cashbackEarning,
+  cashbackToUse
+} from '../../src/utils/cashback';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
@@ -147,7 +153,7 @@ export async function resolvePublicStore(slug: string) {
   const settings: StorefrontSettings = {
     ...base,
     acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open,
-    cashbackEnabled: Boolean(base.cashbackEnabled) && features.includes('crm')
+    cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes('crm')
   };
   // Pode receber pedido agendado: loja não pausada e plano ativo (mesmo fora do horário).
   const orderable = base.acceptingOrders && features.includes('operations');
@@ -1620,7 +1626,7 @@ export async function changeOrderStatus(
   extra: (order: StorefrontOrder) => Partial<StorefrontOrder> | null = () => ({})
 ) {
   const features = await businessFeatures(business.id);
-  const cashback = cashbackConfig(features.includes('crm') ? await settingsFor(business) : null);
+  const cashback = cashbackConfig(!CASHBACK_PAUSED && features.includes('crm') ? await settingsFor(business) : null);
   let previousStatus: StorefrontOrderStatus | undefined;
   const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
     const index = orders.findIndex((item) => item.id === orderId && item.businessId === business.id);

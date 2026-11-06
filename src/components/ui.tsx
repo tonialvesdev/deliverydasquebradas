@@ -13,6 +13,9 @@ export const Logo = () => (
   </div>
 );
 
+/** Selo das telas de exemplo das páginas públicas: nomes, pedidos e números ali não são de nenhuma loja. */
+export const IllustrativeTag = () => <span className="illustrative-tag">Exemplo ilustrativo</span>;
+
 export function WindowChrome({
   title = 'MaisPedidos',
   context,

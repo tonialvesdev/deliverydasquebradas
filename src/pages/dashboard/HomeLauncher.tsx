@@ -58,7 +58,7 @@ export function HomeLauncher({
     const isPinned = pins.includes(entry.id);
     const count = entry.counter ? counters[entry.counter] : undefined;
     const status = entry.soon
-      ? { label: 'Em breve', tone: 'soon' }
+      ? { label: entry.soonLabel ?? 'Em breve', tone: 'soon' }
       : locked
         ? { label: `Plano ${PLAN_NAMES[entry.requires === 'ai' ? 'crm_ai' : 'crm']}`, tone: 'plan' }
         : { label: 'Disponível', tone: 'ok' };
