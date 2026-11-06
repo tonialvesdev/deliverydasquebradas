@@ -14,7 +14,7 @@ import {
 } from './previaLink';
 
 const INDEX =
-  '<!doctype html>\n<html lang="pt-BR">\n  <head>\n    <meta charset="UTF-8" />\n    <title>MaisPedido AI</title>\n    <meta name="description" content="Diagnóstico inteligente para delivery." />\n  </head>\n  <body><div id="root"></div></body>\n</html>\n';
+  '<!doctype html>\n<html lang="pt-BR">\n  <head>\n    <meta charset="UTF-8" />\n    <title>MaisPedidos</title>\n    <meta name="description" content="Diagnóstico inteligente para delivery." />\n  </head>\n  <body><div id="root"></div></body>\n</html>\n';
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const base: LinkPreview = {
@@ -53,7 +53,7 @@ describe('index.html com a prévia', () => {
   it('troca título e descrição e acrescenta as tags OG e do Twitter', () => {
     const html = withPreview(INDEX, base);
     expect(html).toContain('<title>Pizzaria · Cardápio</title>');
-    expect(html).not.toContain('MaisPedido AI');
+    expect(html).not.toContain('<title>MaisPedidos');
     expect(html).not.toContain('Diagnóstico inteligente');
     expect(html.match(/<meta name="description"/g)).toHaveLength(1);
     for (const tag of [

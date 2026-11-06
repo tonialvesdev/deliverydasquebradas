@@ -34,7 +34,7 @@ async function asaas<T>(path: string, init: { method?: string; body?: unknown } 
     headers: {
       'content-type': 'application/json',
       access_token: process.env.ASAAS_API_KEY!.trim(),
-      'User-Agent': 'MaisPedidoAI'
+      'User-Agent': 'MaisPedidos'
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body)
   });
@@ -126,8 +126,12 @@ export function applyPaymentEvent(
   }
   if (event === 'PAYMENT_OVERDUE' && subscription.status !== 'cancelled')
     return { ...subscription, status: 'past_due', updatedAt: at };
-  if (event === 'SUBSCRIPTION_DELETED' || event === 'SUBSCRIPTION_INACTIVATED')
+  if (event === 'SUBSCRIPTION_DELETED' || event === 'SUBSCRIPTION_INACTIVATED') {
+    // A própria loja cancelou a renovação: o aviso do Asaas chega na hora, mas o período já pago continua valendo.
+    const paidUntil = subscription.currentPeriodEndsAt ? Date.parse(subscription.currentPeriodEndsAt) : 0;
+    if (subscription.renewalCancelled && subscription.status === 'active' && paidUntil > now.getTime()) return null;
     return { ...subscription, status: 'cancelled', cancelledAt: at, updatedAt: at };
+  }
   return null;
 }
 
@@ -174,7 +178,7 @@ export async function startCheckout(user: User, planId: SoftwarePlanId, document
       value: plan.price,
       nextDueDate: today(),
       cycle: 'MONTHLY',
-      description: `MaisPedido AI · plano ${plan.name}`,
+      description: `MaisPedidos · plano ${plan.name}`,
       externalReference: `${user.id}:${planId}`
     }
   });

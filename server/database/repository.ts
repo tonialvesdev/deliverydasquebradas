@@ -316,7 +316,7 @@ export async function backupDatabase(now = new Date()): Promise<string | null> {
 
 export { InvalidBackupError, type BackupSummary };
 
-/** Confere se o arquivo é uma cópia do MaisPedido íntegra antes de qualquer restauração. */
+/** Confere se o arquivo é uma cópia do MaisPedidos íntegra antes de qualquer restauração. */
 export async function inspectBackup(file: string): Promise<BackupSummary> {
   if (usingPostgres()) return (await postgres()).inspectBackupFile(file);
   // A exportação do Postgres (.json.gz) também é aceita: leva os dados de volta para o SQLite.
@@ -324,7 +324,7 @@ export async function inspectBackup(file: string): Promise<BackupSummary> {
   return inspectSqliteBackup(file);
 }
 
-/** Validação de um arquivo .db do MaisPedido (também usada pela migração para o Postgres). */
+/** Validação de um arquivo .db do MaisPedidos (também usada pela migração para o Postgres). */
 export function inspectSqliteBackup(file: string): BackupSummary {
   if (!isSqliteFile(file)) throw notABackup();
 
@@ -403,7 +403,7 @@ async function restoreSqliteFromLogical(source: string) {
 
 /* ---------- leitura de um arquivo .db avulso (migração para o Postgres) ---------- */
 
-/** Documentos de um arquivo .db do MaisPedido, em ordem, sem alterá-lo. */
+/** Documentos de um arquivo .db do MaisPedidos, em ordem, sem alterá-lo. */
 export function* readSqliteRecords(file: string, pageSize = 500): Generator<RecordRow> {
   const db = new DatabaseSync(file, { readOnly: true });
   try {

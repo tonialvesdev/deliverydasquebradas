@@ -42,7 +42,7 @@ function searchNominatim(parameters: URLSearchParams) {
 async function requestNominatim(parameters: URLSearchParams) {
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
     headers: {
-      'User-Agent': 'MaisPedidoAI/0.1 (delivery-address-geocoding)',
+      'User-Agent': 'MaisPedidos/0.1 (delivery-address-geocoding)',
       'Accept-Language': 'pt-BR,pt;q=0.9'
     },
     signal: AbortSignal.timeout(8_000)

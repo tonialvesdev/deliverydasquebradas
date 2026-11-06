@@ -25,13 +25,13 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 .kitchen-back:hover {
-  color: var(--blue);
+  color: var(--brand-text);
 }
 .kitchen-header h1 {
   margin: 0;
@@ -83,8 +83,8 @@
   cursor: pointer;
 }
 .kitchen-fullscreen:hover {
-  border-color: #9db9ff;
-  color: var(--blue);
+  border-color: #cecece;
+  color: var(--brand-text);
 }
 .kitchen-error {
   margin: 0;
@@ -110,7 +110,7 @@
   grid-column: 1/-1;
   margin: 0;
   padding: 48px 24px;
-  border: 2px dashed #dce3ee;
+  border: 2px dashed #e5e5e5;
   border-radius: var(--radius-lg);
   color: var(--muted);
   font-size: 15px;
@@ -131,7 +131,7 @@
   border-top: 6px solid var(--success-bright);
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 6px 18px rgba(28, 39, 68, 0.06);
+  box-shadow: 0 6px 18px rgba(48, 48, 48, 0.06);
 }
 .kitchen-ticket.is-soon {
   border-top-color: #e8a317;
@@ -152,8 +152,8 @@
 .kitchen-service {
   padding: 4px 9px;
   border-radius: 999px;
-  background: var(--blue-soft);
-  color: var(--blue-dark);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 800;
 }
@@ -205,11 +205,11 @@
   margin-right: 4px;
 }
 .kitchen-ticket li button:hover {
-  border-color: #cbd8ef;
+  border-color: #dddddd;
 }
 .kitchen-ticket li button.is-done {
   background: var(--surface-soft);
-  color: #9aa3b5;
+  color: #a8a8a8;
   text-decoration: line-through;
 }
 .kitchen-note {
@@ -284,8 +284,8 @@
   white-space: nowrap;
 }
 .kitchen-ready-item button:hover {
-  border-color: #9db9ff;
-  color: var(--blue);
+  border-color: #cecece;
+  color: var(--brand-text);
 }
 @media (max-width: 900px) {
   .kitchen-display {

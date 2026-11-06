@@ -4,6 +4,7 @@ import { api } from '../../services/api/client';
 import { IMAGE_ENGINE_LABEL, IMAGE_FORMATS, type ImageEngine, type ImageFormat } from '../../utils/agentesIA';
 import { AGENT_CHAT_PROFILES, AGENT_WORKSPACES } from './agents';
 import { AgentAvatar } from './Avatars';
+import { LiaVideoStudio } from './LiaVideoStudio';
 import { Icon } from '../../components/Icon';
 
 type AgentStatus = Awaited<ReturnType<typeof api.aiAgents>>;
@@ -88,7 +89,15 @@ function ImageStudio({ images, suggestion }: { images: AgentStatus['images']; su
   );
 }
 
-export function AgentChat({ agent, onBack }: { agent: AgentAccess; onBack: () => void }) {
+export function AgentChat({
+  agent,
+  businessName,
+  onBack
+}: {
+  agent: AgentAccess;
+  businessName: string;
+  onBack: () => void;
+}) {
   const profile = AGENT_CHAT_PROFILES[agent.id];
   const workspace = AGENT_WORKSPACES[agent.id] || { title: agent.name, metrics: [], panelTitle: 'Visão do período' };
   const firstName = agent.name.split(/\s+—\s+/)[0];
@@ -113,7 +122,7 @@ export function AgentChat({ agent, onBack }: { agent: AgentAccess; onBack: () =>
   const ai = status?.agents.find((item) => item.id === agent.id);
   const live = Boolean(ai?.live && ai.ready);
   const statusText = !ai?.live
-    ? 'Em preparação'
+    ? 'Em desenvolvimento'
     : ai.ready
       ? `${ai.providerLabel} · ${ai.model}`
       : `${ai.providerLabel} não configurado`;
@@ -198,7 +207,10 @@ export function AgentChat({ agent, onBack }: { agent: AgentAccess; onBack: () =>
             ))}
           </div>
           {agent.id === 'lia' && status ? (
-            <ImageStudio images={status.images} suggestion={promptFrom(lastLiaReply)} />
+            <>
+              <ImageStudio images={status.images} suggestion={promptFrom(lastLiaReply)} />
+              <LiaVideoStudio businessName={businessName} />
+            </>
           ) : (
             <div className="agent-workspace-chart">
               <strong>{workspace.panelTitle}</strong>
@@ -246,7 +258,7 @@ export function AgentChat({ agent, onBack }: { agent: AgentAccess; onBack: () =>
             </div>
             <p>
               {!ai?.live
-                ? 'Este agente ainda está em preparação.'
+                ? 'Este agente ainda está em desenvolvimento.'
                 : !ai.ready
                   ? `As respostas começam quando a chave de ${ai.providerLabel} for configurada no servidor.`
                   : ai.aggregateOnly

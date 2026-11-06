@@ -14,16 +14,16 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: System.Reflection.AssemblyTitle("MaisPedido AI")]
-[assembly: System.Reflection.AssemblyProduct("MaisPedido AI")]
-[assembly: System.Reflection.AssemblyDescription("Launcher de apresentacao do MaisPedido AI")]
+[assembly: System.Reflection.AssemblyTitle("MaisPedidos")]
+[assembly: System.Reflection.AssemblyProduct("MaisPedidos")]
+[assembly: System.Reflection.AssemblyDescription("Launcher de apresentacao do MaisPedidos")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
 
 namespace MaisPedidoLauncher
 {
     // ---------------------------------------------------------------------
-    // Conversa com a API local do MaisPedido.
+    // Conversa com a API local do MaisPedidos.
     // ---------------------------------------------------------------------
     internal static class Api
     {
@@ -148,7 +148,7 @@ namespace MaisPedidoLauncher
         public static void Iniciar()
         {
             RaizDoProjeto = LocalizarRaiz();
-            if (RaizDoProjeto == null) throw new InvalidOperationException("Não encontrei o package.json do MaisPedido a partir de " + AppDomain.CurrentDomain.BaseDirectory);
+            if (RaizDoProjeto == null) throw new InvalidOperationException("Não encontrei o package.json do MaisPedidos a partir de " + AppDomain.CurrentDomain.BaseDirectory);
 
             var node = LocalizarNode();
             var tsx = Path.Combine(RaizDoProjeto, "node_modules", "tsx", "dist", "cli.mjs");
@@ -255,7 +255,7 @@ namespace MaisPedidoLauncher
             {
                 if (!apiOk)
                 {
-                    status("Iniciando os serviços do MaisPedido...");
+                    status("Iniciando os serviços do MaisPedidos...");
                     apiOk = await Task.Run(() => Api.ServicoNoAr(Api.Base + "/api/demo"));
                 }
                 if (apiOk && !webOk)
@@ -480,7 +480,7 @@ namespace MaisPedidoLauncher
             }
 
             // Título centralizado com o ícone do sistema (quadrado azul com "+").
-            var titulo = string.IsNullOrEmpty(Text) ? "MaisPedido AI" : Text;
+            var titulo = string.IsNullOrEmpty(Text) ? "MaisPedidos" : Text;
             var corTitulo = !ativa ? (escuro ? Color.FromArgb(125, 125, 132) : Color.FromArgb(154, 154, 160)) : (escuro ? Color.FromArgb(228, 228, 231) : Color.FromArgb(58, 58, 63));
             var tamanho = TextRenderer.MeasureText(g, titulo, Font, Size.Empty, TextFormatFlags.NoPadding);
             var largura = 16 + 7 + tamanho.Width;
@@ -639,7 +639,7 @@ namespace MaisPedidoLauncher
         private void CriarBandeja()
         {
             var menu = new ContextMenuStrip();
-            var abrir = new ToolStripMenuItem("Abrir MaisPedido AI", null, (s, e) => MostrarDaBandeja());
+            var abrir = new ToolStripMenuItem("Abrir MaisPedidos", null, (s, e) => MostrarDaBandeja());
             abrir.Font = new Font(abrir.Font, FontStyle.Bold);
             menu.Items.Add(abrir);
             menu.Items.Add(new ToolStripSeparator());
@@ -647,7 +647,7 @@ namespace MaisPedidoLauncher
             bandeja = new NotifyIcon
             {
                 Icon = Icon ?? SystemIcons.Application,
-                Text = "MaisPedido AI",
+                Text = "MaisPedidos",
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -668,7 +668,7 @@ namespace MaisPedidoLauncher
             Hide();
             if (avisoBandejaMostrado) return;
             avisoBandejaMostrado = true;
-            bandeja.ShowBalloonTip(6000, "O MaisPedido AI continua aberto",
+            bandeja.ShowBalloonTip(6000, "O MaisPedidos continua aberto",
                 "Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.", ToolTipIcon.Info);
         }
 
@@ -683,13 +683,13 @@ namespace MaisPedidoLauncher
         {
             if (Visible && WindowState != FormWindowState.Minimized) return;
             titulo = string.IsNullOrEmpty(titulo) ? "Novo pedido" : (titulo.Length > 60 ? titulo.Substring(0, 60) : titulo);
-            texto = string.IsNullOrEmpty(texto) ? "Abra o MaisPedido AI para ver." : (texto.Length > 200 ? texto.Substring(0, 200) : texto);
+            texto = string.IsNullOrEmpty(texto) ? "Abra o MaisPedidos para ver." : (texto.Length > 200 ? texto.Substring(0, 200) : texto);
             bandeja.ShowBalloonTip(8000, titulo, texto, ToolTipIcon.Info);
         }
 
         private void Montar()
         {
-            Text = "MaisPedido AI";
+            Text = "MaisPedidos";
             // Sem a moldura do Windows: a barra no estilo macOS (BarraTituloMac) faz esse papel.
             FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1180, 760);
@@ -904,11 +904,11 @@ namespace MaisPedidoLauncher
             cartao.Paint += (s, e) => ControlPaint.DrawBorder(e.Graphics, cartao.ClientRectangle, borda, ButtonBorderStyle.Solid);
 
             var selo = new Label { Text = "●", Font = new Font("Segoe UI", 15f), ForeColor = verdeEscuro, AutoSize = true, Location = new Point(26, 26) };
-            var marca = new Label { Text = "MaisPedido AI", Font = new Font("Segoe UI Semibold", 15f), ForeColor = escuro, AutoSize = true, Location = new Point(48, 26) };
+            var marca = new Label { Text = "MaisPedidos", Font = new Font("Segoe UI Semibold", 15f), ForeColor = escuro, AutoSize = true, Location = new Point(48, 26) };
             var titulo = new Label { Text = "Entre na sua conta.", Font = new Font("Georgia", 20f, FontStyle.Bold), ForeColor = escuro, AutoSize = true, Location = new Point(28, 84) };
             var legenda = new Label
             {
-                Text = "Acesso ao ambiente de apresentação do MaisPedido AI.",
+                Text = "Acesso ao ambiente de apresentação do MaisPedidos.",
                 ForeColor = cinza,
                 AutoSize = false,
                 Size = new Size(384, 36),
@@ -977,7 +977,7 @@ namespace MaisPedidoLauncher
 
             rotuloStatus = new Label
             {
-                Text = "Iniciando os serviços do MaisPedido...",
+                Text = "Iniciando os serviços do MaisPedidos...",
                 ForeColor = cinza,
                 AutoSize = false,
                 Height = 22,
@@ -1021,7 +1021,7 @@ namespace MaisPedidoLauncher
             try
             {
                 var endereco = await Servicos.EsperarProntoAsync(texto => rotuloStatus.Text = texto, 120);
-                rotuloStatus.Text = "Abrindo o MaisPedido...";
+                rotuloStatus.Text = "Abrindo o MaisPedidos...";
                 await AbrirLoginWebAsync(endereco);
             }
             catch (Exception ex)
@@ -1318,7 +1318,7 @@ namespace MaisPedidoLauncher
                 "localStorage.removeItem('maispedido_session'); sessionStorage.removeItem('maispedido_session_expired'); 'ok'"
             );
             await NavegarEEsperarAsync(endereco + "/login");
-            Text = "MaisPedido AI";
+            Text = "MaisPedidos";
             abas.SelectedTab = paginaSistema;
             ExibirJanela();
         }
@@ -1336,7 +1336,7 @@ namespace MaisPedidoLauncher
             await NavegarEEsperarAsync(origem + "/login");
             await navegador.CoreWebView2.ExecuteScriptAsync(script);
 
-            Text = string.IsNullOrEmpty(nome) ? "MaisPedido AI" : "MaisPedido AI — " + nome;
+            Text = string.IsNullOrEmpty(nome) ? "MaisPedidos" : "MaisPedidos — " + nome;
             abas.SelectedTab = paginaSistema;
             navegador.CoreWebView2.Navigate(origem + "/dashboard");
         }
@@ -1367,7 +1367,7 @@ namespace MaisPedidoLauncher
             if (!resposta.Ok) return;
 
             var nome = ExtrairAninhado(resposta.Corpo, "\"user\"", "name");
-            Text = string.IsNullOrEmpty(nome) ? "MaisPedido AI" : "MaisPedido AI — " + nome;
+            Text = string.IsNullOrEmpty(nome) ? "MaisPedidos" : "MaisPedidos — " + nome;
             abas.SelectedTab = paginaSistema;
             navegador.CoreWebView2.Navigate(endereco + "/dashboard");
         }

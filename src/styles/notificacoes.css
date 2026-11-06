@@ -14,8 +14,8 @@
 }
 .order-notification-trigger:hover,
 .order-notification-trigger:focus-visible {
-  border-color: #91ade7;
-  color: #2867ea;
+  border-color: #bcbcbc;
+  color: var(--brand-text);
   outline: 0;
   transform: translateY(-1px);
 }
@@ -62,20 +62,20 @@
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
   background: #fff;
-  color: #29354e;
+  color: #3c3c3c;
   text-align: left;
-  box-shadow: 0 18px 46px rgba(25, 38, 68, 0.18);
+  box-shadow: 0 18px 46px rgba(47, 47, 47, 0.18);
   cursor: pointer;
   animation: order-alert-in 0.24s var(--ease-spring) both;
 }
 .order-notification-toast:hover {
-  border-color: #afc2e6;
+  border-color: #cbcbcb;
 }
 .order-notification-toast > i {
   width: 9px;
   height: 42px;
   border-radius: var(--radius-sm);
-  background: var(--blue);
+  background: var(--brand);
 }
 .order-notification-toast > i.origin-whatsapp {
   background: #20ad72;
@@ -110,8 +110,8 @@
 .order-notification-toast > b {
   padding: 7px 9px;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: #2867ea;
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 11px;
 }
 .order-notification-panel {
@@ -122,11 +122,11 @@
   flex-direction: column;
   top: 41px;
   right: 0;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-lg);
   background: #fff;
-  color: #23324f;
-  box-shadow: 0 28px 70px rgba(20, 32, 59, 0.23);
+  color: #393939;
+  box-shadow: 0 28px 70px rgba(40, 40, 40, 0.23);
   overflow: hidden;
   animation: order-panel-in 0.2s var(--ease-spring) both;
 }
@@ -138,7 +138,7 @@
   gap: 12px;
   padding: 14px 15px 13px 18px;
   border-bottom: 1px solid var(--line-soft);
-  background: #fbfcff;
+  background: #fdfdfd;
 }
 .order-notification-panel > header > div {
   display: flex;
@@ -171,20 +171,20 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #687187;
+  color: #787878;
   font: 500 22px/1 var(--body);
   cursor: pointer;
 }
 .order-notification-panel > header > button:hover {
-  background: #e3eafa;
-  color: #2d5fbd;
+  background: #efefef;
+  color: var(--brand-text);
 }
 .order-notification-controls {
   display: grid;
   gap: 12px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--surface-soft);
-  background: #fbfcfe;
+  background: #fdfdfd;
 }
 .order-notification-controls > label {
   display: grid;
@@ -200,13 +200,13 @@
   font-size: 11px;
 }
 .order-notification-controls label small {
-  color: #6a7587;
+  color: #797979;
   font-size: 11px;
 }
 .order-notification-controls input[type='range'] {
   width: 100%;
   height: 4px;
-  accent-color: var(--blue);
+  accent-color: var(--brand);
   cursor: pointer;
 }
 .notification-control-actions {
@@ -225,11 +225,11 @@
   cursor: pointer;
 }
 .notification-control-actions button:first-child {
-  color: var(--blue-hover);
+  color: var(--brand-text);
 }
 .notification-control-actions button:hover {
-  border-color: #9db6e7;
-  background: #f5f8ff;
+  border-color: #c2c2c2;
+  background: #fafafa;
 }
 .notification-control-actions button.is-muted {
   border-color: #f1c5cd;
@@ -246,7 +246,7 @@
   margin: 0;
   appearance: none;
   border-radius: 999px;
-  background: #cbd3df;
+  background: #d5d5d5;
   cursor: pointer;
   transition: background 0.18s ease;
 }
@@ -263,7 +263,7 @@
   transition: transform 0.18s ease;
 }
 .notification-repeat input:checked {
-  background: var(--blue);
+  background: var(--brand);
 }
 .notification-repeat input:checked::after {
   transform: translateX(16px);
@@ -285,7 +285,7 @@
   height: 9px;
   margin-top: 4px;
   border-radius: 3px;
-  background: var(--blue);
+  background: var(--brand);
 }
 .notification-order.origin-whatsapp > i {
   background: #20ad72;
@@ -347,7 +347,7 @@
 .notification-empty p {
   max-width: 250px;
   margin: 0;
-  color: #6c7587;
+  color: #7a7a7a;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -375,12 +375,12 @@
   color: var(--text);
 }
 .order-notification-panel > footer .notification-open-orders {
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .order-notification-panel > footer .notification-open-orders:hover {
-  background: var(--blue-hover);
-  color: #fff;
+  background: var(--brand-hover);
+  color: var(--on-brand);
 }
 @media (max-width: 800px) {
   .order-notification-center {
@@ -430,11 +430,11 @@
   position: relative;
   display: grid;
   place-items: center;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-sm);
   background: #fff;
-  color: #687187;
-  box-shadow: 0 4px 12px rgba(31, 45, 75, 0.08);
+  color: #787878;
+  box-shadow: 0 4px 12px rgba(53, 53, 53, 0.08);
   width: 34px;
   height: 34px;
   touch-action: none;
@@ -448,8 +448,8 @@
 .order-notification-center.is-dragging .order-notification-trigger {
   cursor: grabbing;
   transform: scale(1.14);
-  border-color: var(--blue);
-  box-shadow: 0 12px 28px rgba(31, 45, 75, 0.3);
+  border-color: var(--brand-line);
+  box-shadow: 0 12px 28px rgba(53, 53, 53, 0.3);
   transition: none;
 }
 .order-notification-center.is-left .order-notification-panel,

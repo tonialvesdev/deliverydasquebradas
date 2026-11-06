@@ -454,7 +454,7 @@ async function renewPix(business: Business, contact: string, orderId: string, or
     return sendBotText(
       business,
       contact,
-      `O pedido #${order.orderNumber} foi cancelado porque o pagamento não foi feito a tempo. Se quiser, é só pedir de novo.`
+      `O pedido #${order.orderNumber} foi cancelado. Se quiser, é só pedir de novo.`
     );
   return sendPixCode(business, contact, order, origin, true);
 }

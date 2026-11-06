@@ -90,7 +90,7 @@ export function CashbackPanel({ onBack, canEdit = true }: { onBack: () => void; 
   const example = draft ? Math.round(100 * parseBrl(draft.percent || '0')) / 100 : 0;
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#0f9f6e' } as React.CSSProperties}>
+    <section className="operations-module store-tool" style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}>
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
           ‹ Início

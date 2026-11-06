@@ -114,6 +114,18 @@ afterEach(async () => {
 });
 
 describe('registro de atividades nas rotas', () => {
+  it('pedido cancelado deixa de esperar o pagamento: um Pix pago depois não libera nem avisa o cliente', async () => {
+    const c = await iniciar();
+    await c.writeCollection<StorefrontOrder>('storefront-orders', [
+      pedido({ status: 'waiting', awaitingPayment: true })
+    ]);
+    const resposta = await c.chamar(gerente, 'POST', '/api/storefront/orders/o1/cancel', { reason: 'out_of_stock' });
+    expect(resposta.status).toBe(200);
+    const [gravado] = await c.readCollection<StorefrontOrder>('storefront-orders');
+    expect(gravado.status).toBe('cancelled');
+    expect(gravado.awaitingPayment).toBeUndefined();
+  });
+
   it('cancelar pedido registra quem cancelou, o pedido e o motivo, e devolve o estoque', async () => {
     const c = await iniciar();
     await c.writeCollection<StorefrontOrder>('storefront-orders', [pedido()]);

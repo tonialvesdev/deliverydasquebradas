@@ -59,7 +59,7 @@
   cursor: pointer;
 }
 .choice-set label:has(input:checked) {
-  border-color: var(--accent);
+  border-color: var(--brand-line);
   background: #fff1ec;
 }
 @media (max-width: 760px) {
@@ -79,8 +79,8 @@
   font-size: 34px;
   font-weight: 600;
   border-radius: 20px;
-  color: #fff;
-  background: var(--blue);
+  color: var(--on-brand);
+  background: var(--brand);
   box-shadow: 7px 8px 0 var(--lime);
 }
 .onboarding-panel {
@@ -107,13 +107,13 @@
   gap: 16px;
 }
 .pricing-top a:not(.logo) {
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
 .pricing-top a:not(.logo):hover {
-  color: var(--blue);
+  color: var(--brand-text);
 }
 .pricing-hero {
   margin-top: 40px;
@@ -130,7 +130,7 @@
 .pricing-hero p:not(.eyebrow) {
   max-width: 620px;
   margin: 0 auto;
-  color: #5d6880;
+  color: #6f6f6f;
   line-height: 1.6;
 }
 .pricing-current {
@@ -147,7 +147,7 @@
   gap: 3px;
 }
 .pricing-current small {
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
@@ -157,7 +157,7 @@
   font-size: 18px;
 }
 .pricing-current span {
-  color: #4b5670;
+  color: #5e5e5e;
   font-size: 14px;
 }
 .pricing-current.is-warn {
@@ -174,8 +174,8 @@
   margin-top: 14px;
   padding: 12px 16px;
   border-radius: var(--radius);
-  background: var(--blue-soft);
-  color: var(--blue-dark);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-weight: 700;
 }
 .pricing-grid {
@@ -211,10 +211,10 @@
   border: 2px solid transparent;
   background:
     linear-gradient(var(--paper), var(--paper)) padding-box,
-    conic-gradient(from var(--angle, 0deg), var(--blue), var(--accent), var(--lime), var(--blue)) border-box;
+    conic-gradient(from var(--angle, 0deg), var(--brand), var(--accent), var(--lime), var(--brand)) border-box;
   box-shadow:
     var(--elev-3),
-    0 14px 36px rgba(50, 115, 255, 0.16);
+    0 14px 36px rgba(197, 252, 20, 0.16);
   animation: pricing-border-spin 6s linear infinite;
 }
 @keyframes pricing-border-spin {
@@ -236,15 +236,15 @@
   left: 24px;
   padding: 4px 11px;
   border-radius: 999px;
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
 }
 .pricing-tagline {
   margin: 0;
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -291,7 +291,7 @@
   min-height: 44px;
   margin-top: auto;
   padding: 0 18px;
-  border: 1px solid #cfd8ea;
+  border: 1px solid #dddddd;
   border-radius: var(--radius);
   background: #fff;
   color: var(--ink);
@@ -301,9 +301,9 @@
 }
 .pricing-card button.is-primary,
 .pricing-traffic button.is-primary {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pricing-card button:hover:not(:disabled),
 .pricing-traffic button:hover:not(:disabled) {
@@ -359,7 +359,7 @@
 .pricing-group th {
   padding-top: 18px;
   background: var(--surface-muted);
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -370,7 +370,7 @@
   font-weight: 900;
 }
 .pricing-check .is-off {
-  color: #c3cad8;
+  color: #cecece;
   font-weight: 600;
 }
 .pricing-soon {
@@ -392,7 +392,7 @@
   padding: 28px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
-  background: linear-gradient(120deg, #f7f5ff, #fff 55%);
+  background: linear-gradient(120deg, #fafafa, #fff 55%);
   box-shadow: var(--elev-2);
 }
 .pricing-traffic h2 {
@@ -405,7 +405,7 @@
 }
 .pricing-note {
   margin: 14px 0 0;
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 13px;
   line-height: 1.55;
 }
@@ -461,7 +461,7 @@
 }
 .pricing-faq details p {
   margin: 0 0 16px;
-  color: #4b5670;
+  color: #5e5e5e;
   line-height: 1.6;
 }
 @media (max-width: 900px) {
@@ -534,7 +534,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(18, 27, 52, 0.55);
+  background: rgba(35, 35, 35, 0.55);
   backdrop-filter: blur(6px);
 }
 .pricing-checkout {
@@ -561,7 +561,7 @@
 }
 .pricing-checkout p {
   margin: 0;
-  color: #4b5670;
+  color: #5e5e5e;
   line-height: 1.55;
 }
 .pricing-checkout label {
@@ -590,7 +590,7 @@
 .pricing-checkout button {
   min-height: 42px;
   padding: 0 16px;
-  border: 1px solid #cfd8ea;
+  border: 1px solid #dddddd;
   border-radius: var(--radius);
   background: #fff;
   color: inherit;
@@ -599,12 +599,12 @@
   cursor: pointer;
 }
 .pricing-checkout button.is-primary {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pricing-checkout-link {
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font-weight: 800;
 }
 .pricing > .pricing-checkout-backdrop {

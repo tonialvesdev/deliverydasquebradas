@@ -1,5 +1,5 @@
 /**
- * Dados de quem vende o MaisPedido. Aparecem nos Termos de uso, na Política de
+ * Dados de quem vende o MaisPedidos. Aparecem nos Termos de uso, na Política de
  * privacidade e nos avisos de suporte. São lidos das variáveis VITE_* no momento
  * do build (arquivo .env), para não precisar mexer no código.
  */
@@ -7,7 +7,7 @@ const env = import.meta.env;
 const value = (name: string) => String(env[name] ?? '').trim();
 
 export const EMPRESA = {
-  marca: value('VITE_EMPRESA_MARCA') || 'MaisPedido AI',
+  marca: value('VITE_EMPRESA_MARCA') || 'MaisPedidos',
   razaoSocial: value('VITE_EMPRESA_RAZAO_SOCIAL'),
   cnpj: value('VITE_EMPRESA_CNPJ'),
   cidade: value('VITE_EMPRESA_CIDADE'),

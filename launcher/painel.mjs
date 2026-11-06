@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Launcher de apresentação do MaisPedido AI.
+ * Launcher de apresentação do MaisPedidos.
  *
  * Sobe a API e a interface, espera as duas responderem, mostra as credenciais de
  * demonstração e abre o navegador já na tela de login. Encerrar com Ctrl+C.
@@ -36,7 +36,7 @@ function banner(credenciais, urlFinal) {
   const linha = '─'.repeat(62);
   console.log('');
   console.log(cores.verde(linha));
-  console.log(`  ${cores.negrito('MaisPedido AI')} ${cores.cinza('· ambiente de apresentação')}`);
+  console.log(`  ${cores.negrito('MaisPedidos')} ${cores.cinza('· ambiente de apresentação')}`);
   console.log(cores.verde(linha));
   console.log(`  Sistema:     ${cores.negrito(urlFinal)}`);
   console.log(`  API:         ${API}`);

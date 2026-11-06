@@ -44,7 +44,7 @@ export function TwoFactorLoginStep({
       <p className="auth-two-factor-hint">
         {recovery
           ? 'Use um dos códigos que você guardou ao ativar a verificação. Cada código vale uma vez só.'
-          : 'Abra o aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…) e digite o código de 6 dígitos do MaisPedido.'}
+          : 'Abra o aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…) e digite o código de 6 dígitos do MaisPedidos.'}
       </p>
       {recovery ? (
         <Field

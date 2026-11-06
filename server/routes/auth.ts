@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import type { Business, User } from '../../src/types';
-import { mutateCollection, readCollection, writeCollection } from '../database/repository';
+import { mutateCollection, readCollection } from '../database/repository';
 import { createSession } from '../auth/session';
 import { hashPassword, passwordNeedsUpgrade, verifyPassword } from '../auth/password';
 import { AttemptLimiter, minutesText } from '../auth/attempts';
@@ -100,8 +100,10 @@ router.post(
 
     if (!created) return res.status(409).json({ message: 'Este email já está em uso.' });
 
-    const businesses = await readCollection<Business>('businesses');
-    await writeCollection('businesses', [...businesses, business]);
+    await mutateCollection<Business, true>('businesses', (businesses) => ({
+      items: [...businesses, business],
+      result: true
+    }));
 
     res.status(201).json({ user: publicUser(user), business, token: createSession(user.id) });
   })
@@ -123,9 +125,9 @@ router.post(
       return res.status(401).json({ message: 'Email ou senha inválidos.' });
     }
     if (demoLoginBlocked(email, req.socket.remoteAddress)) {
-      return res
-        .status(403)
-        .json({ message: 'A conta de demonstração só pode ser usada no computador onde o MaisPedido está instalado.' });
+      return res.status(403).json({
+        message: 'A conta de demonstração só pode ser usada no computador onde o MaisPedidos está instalado.'
+      });
     }
     loginByEmail.reset(emailKey);
     if (passwordNeedsUpgrade(user.password)) {

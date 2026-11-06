@@ -6,7 +6,7 @@ export function DashboardSkeleton() {
   return (
     <div className="system-desktop">
       <div className="system-window">
-        <WindowChrome title="MaisPedido" context="Carregando" />
+        <WindowChrome title="MaisPedidos" context="Carregando" />
         <div className="app-shell" aria-busy="true" aria-live="polite">
           <aside>
             <Skeleton className="skeleton-logo" />

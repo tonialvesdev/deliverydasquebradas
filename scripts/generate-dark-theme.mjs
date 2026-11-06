@@ -3,8 +3,8 @@
  *
  * Em vez de manter uma segunda folha de estilos à mão, cada regra que usa cor
  * ganha uma versão `:root[data-theme="dark"] <seletor>` com as cores remapeadas
- * por papel (fundo, texto, borda, sombra). Os acentos da marca (azul, violeta,
- * lima, âmbar) são mantidos; superfícies e textos neutros são invertidos.
+ * por papel (fundo, texto, borda, sombra). Os acentos da marca (verde-limão,
+ * âmbar) são mantidos; superfícies e textos neutros são invertidos.
  *
  * Rode `npm run theme:dark` depois de editar qualquer CSS de src/. O `npm run build`
  * já regenera o arquivo.
@@ -32,8 +32,11 @@ const SOURCES = [
   'pages/courier.css'
 ];
 const SCOPE = ':root[data-theme="dark"]';
-const PAGE = '#0e1424';
-const PAGE_TEXT = '#e6ebf8';
+const ON_BRAND = '#0f0f0f';
+const BRAND_TEXT = '#4d6300';
+const BRAND = { r: 197, g: 252, b: 20 };
+const PAGE = '#101010';
+const PAGE_TEXT = '#f2f2f2';
 
 /* ---------- cores ---------- */
 
@@ -138,13 +141,14 @@ const isAccent = ({ s, l }) => s > 0.35 && l > 0.3 && l < 0.78;
 
 function remap(color, kind) {
   let { h, s, l } = rgbToHsl(color.r, color.g, color.b);
-  // Cinzas neutros ganham o matiz azulado da paleta, para não destoar do fundo noturno.
+  // Papéis fixos da marca: o texto sobre o verde não inverte, e o texto verde-oliva do tema claro vira o verde.
+  const hex = formatColor({ ...color, a: 1 });
+  if (kind === 'text' && (hex === ON_BRAND || hex === '#c5fc14' || hex === '#a3d60b')) return color;
+  if (kind === 'text' && hex === BRAND_TEXT) return { ...BRAND, a: color.a };
+  // Cinzas continuam neutros: o fundo noturno é grafite.
   const neutral = s < 0.15;
-  if (neutral) {
-    h = 225;
-    s = 0.3;
-  }
-  const hsl = { h, s: neutral ? 0 : s, l };
+  if (neutral) s = 0;
+  const hsl = { h, s, l };
   let next = null;
 
   if (kind === 'shadow') {
@@ -155,7 +159,8 @@ function remap(color, kind) {
   if (kind === 'bg') {
     if (isAccent(hsl) || l < 0.5) return color;
     let nl;
-    if (l >= 0.9) nl = 0.07 + (l - 0.9) * 1.2;
+    if (l >= 0.9)
+      nl = 0.065 + (l - 0.9) * 0.41; // #fff vira #1b1b1b, e o fundo claro vira #101010.
     else nl = 0.24 + (0.9 - l) * 0.55;
     next = { ...hslToRgb(h, s * 0.55, nl), a: color.a };
   } else if (kind === 'border') {
@@ -320,12 +325,12 @@ function build() {
   const base = [
     `${SCOPE}{color-scheme:dark}`,
     `${SCOPE},${SCOPE} body{background:${PAGE};color:${PAGE_TEXT}}`,
-    `${SCOPE} ::selection{background:#3273ff;color:#fff}`,
+    `${SCOPE} ::selection{background:#c5fc14;color:#0f0f0f}`,
     `${SCOPE} img{filter:brightness(.92)}`,
     // A prévia do cupom simula papel térmico: continua clara nos dois temas.
     `${SCOPE} .thermal-receipt{background:#fffdf3;color:#151515}`,
     `${SCOPE} .thermal-receipt *{color:#151515;border-color:#8a8a8a}`,
-    `${SCOPE} .agent-face,${SCOPE} .agent-avatar img,${SCOPE} .pdv-product-symbol img{filter:none}`
+    `${SCOPE} .agent-face,${SCOPE} .agent-avatar img,${SCOPE} .pdv-product-symbol img,${SCOPE} .logo img{filter:none}`
   ];
   // Os ajustes finais vão por último para prevalecer sobre as regras geradas.
   fs.writeFileSync(OUTPUT, `${header}${out.join('\n')}\n${base.join('\n')}\n`);

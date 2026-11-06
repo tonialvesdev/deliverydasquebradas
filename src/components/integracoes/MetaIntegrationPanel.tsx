@@ -138,7 +138,7 @@ export function MetaIntegrationPanel() {
         <div>
           <i>2</i>
           <span>
-            <strong>MaisPedido CRM</strong>
+            <strong>MaisPedidos CRM</strong>
             <small>recebe e qualifica</small>
           </span>
         </div>

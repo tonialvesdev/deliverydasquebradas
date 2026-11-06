@@ -16,6 +16,7 @@ import { api, ApiError } from '../services/api/client';
 import type { AgentId, Business, DashboardData, SalesPeriodSummary, StorefrontSettings } from '../types';
 import { CATEGORY_LABELS } from '../agents/diagnostic/config';
 import { getScoreClassification } from '../agents/diagnostic/scoring';
+import { MilestoneCard } from './dashboard/MilestoneCard';
 import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
 import { SECTIONS } from './dashboard/agents';
@@ -469,7 +470,7 @@ export function Dashboard() {
   return (
     <div className="system-desktop">
       <div className="system-window">
-        <WindowChrome title="MaisPedido" context={business.name} themeToggle>
+        <WindowChrome title="MaisPedidos" context={business.name} themeToggle>
           <OrderNotificationMonitor businessId={business.id} onOpenOrders={() => openOperationalView('pdv')} />
           <AutoPrintStation businessId={business.id} businessName={business.name} />
         </WindowChrome>
@@ -560,18 +561,23 @@ export function Dashboard() {
               ) : operationsModule ? (
                 <OperationsModulePanel module={operationsModule} business={business} access={access} onBack={goHome} />
               ) : selectedAgent ? (
-                <AgentChat key={selectedAgent.id} agent={selectedAgent} onBack={goHome} />
+                <AgentChat key={selectedAgent.id} agent={selectedAgent} businessName={business.name} onBack={goHome} />
               ) : homeView || !allowedArea(access.permissions, 'visao-geral') ? (
-                <HomeLauncher
-                  userId={data.user.id}
-                  firstName={data.user.name.split(' ')[0]}
-                  businessName={business.name}
-                  access={access}
-                  counters={moduleCounters}
-                  lowStock={lowStock}
-                  onOpen={openModuleEntry}
-                  onOpenMenu={() => setNavOpen((current) => !current)}
-                />
+                <>
+                  {access.permissions.includes('reports') && (
+                    <MilestoneCard businessId={business.id} businessName={business.name} />
+                  )}
+                  <HomeLauncher
+                    userId={data.user.id}
+                    firstName={data.user.name.split(' ')[0]}
+                    businessName={business.name}
+                    access={access}
+                    counters={moduleCounters}
+                    lowStock={lowStock}
+                    onOpen={openModuleEntry}
+                    onOpenMenu={() => setNavOpen((current) => !current)}
+                  />
+                </>
               ) : (
                 <>
                   <header>
@@ -745,13 +751,18 @@ export function Dashboard() {
                     </div>
                     <Card className="categories">
                       <h3>Notas por área</h3>
-                      {Object.entries(diagnostic.categories).map(([key, value]) => (
+                      {Object.entries(diagnostic.categories).map(([key, value], index) => (
                         <div className="bar" key={key}>
                           <span>{CATEGORY_LABELS[key as keyof typeof CATEGORY_LABELS]}</span>
                           <i>
                             <b
                               className={barsReady ? 'is-filled' : ''}
-                              style={{ '--bar-width': `${value}%` } as React.CSSProperties}
+                              style={
+                                {
+                                  '--bar-width': `${value}%`,
+                                  transitionDelay: `${index * 90}ms`
+                                } as React.CSSProperties
+                              }
                             />
                           </i>
                           <strong>{value}</strong>

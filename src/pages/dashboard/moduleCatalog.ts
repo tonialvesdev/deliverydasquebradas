@@ -49,7 +49,7 @@ export const MODULES: ModuleEntry[] = [
     navLabel: 'Pedidos e salão',
     description: 'Balcão, delivery, mesas do salão e pedidos do cardápio digital num quadro só.',
     icon: 'receipt',
-    color: '#3273ff',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'view', view: 'pdv' },
     counter: 'waiting'
@@ -59,7 +59,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'WhatsApp',
     description: 'Conversas com os clientes, que podem virar pedido.',
     icon: 'chat',
-    color: '#1fa855',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'view', view: 'whatsapp' }
   },
@@ -68,7 +68,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Cozinha · KDS',
     description: 'A fila de preparo na tela da cozinha.',
     icon: 'flame',
-    color: '#e0702b',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'kds' },
     counter: 'preparing'
@@ -78,7 +78,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Gestor de cardápio',
     description: 'Produtos, preços, fotos e o que está disponível.',
     icon: 'list',
-    color: '#7653bd',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'menu' }
   },
@@ -87,7 +87,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Áreas de entrega',
     description: 'Onde você entrega e quanto custa a taxa.',
     icon: 'pin',
-    color: '#16806d',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'view', view: 'delivery' }
   },
@@ -96,7 +96,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Entregadores',
     description: 'Equipe de entrega e o acerto de cada um.',
     icon: 'scooter',
-    color: '#d46b1d',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'couriers' }
   },
@@ -105,7 +105,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Pedidos agendados',
     description: 'O cliente escolhe dia e horário no cardápio; você vê a agenda.',
     icon: 'calendar',
-    color: '#3273ff',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'scheduled' }
   },
@@ -115,7 +115,7 @@ export const MODULES: ModuleEntry[] = [
     description: 'Abertura com troco, sangrias e o fechamento conferido.',
     navLabel: 'Caixa',
     icon: 'wallet',
-    color: '#218154',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'cash' }
   },
@@ -124,7 +124,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Ficha técnica e estoque',
     description: 'Insumos, receitas dos produtos, baixa automática nos pedidos, custo (CMV) e margem.',
     icon: 'inbox',
-    color: '#b8741a',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'stock' },
     counter: 'lowStock'
@@ -135,7 +135,7 @@ export const MODULES: ModuleEntry[] = [
     navLabel: 'Pagamentos',
     description: 'Pix no cardápio (com confirmação automática por gateway) e maquininha integrada ao PDV.',
     icon: 'card',
-    color: '#218154',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'payment' }
   },
@@ -144,7 +144,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'iFood',
     description: 'Pedidos do iFood no mesmo quadro do PDV, com as etapas atualizadas no iFood.',
     icon: 'plug',
-    color: '#d4202c',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'ifood' }
   },
@@ -153,7 +153,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Notas fiscais',
     description: 'Emissão de NFC-e a partir dos pedidos.',
     icon: 'doc',
-    color: '#16806d',
+    color: '#c5fc14',
     group: 'Pedidos e operação',
     action: { kind: 'module', module: 'invoices' }
   },
@@ -162,7 +162,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Mesas e QR Code',
     description: 'Um QR por mesa: o cliente pede pelo celular, direto para a cozinha.',
     icon: 'table',
-    color: '#d46b1d',
+    color: '#c5fc14',
     group: 'Salão',
     action: { kind: 'module', module: 'salon-settings' }
   },
@@ -171,7 +171,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Clientes',
     description: 'Ficha de cada cliente com histórico, etiquetas e anotações.',
     icon: 'users',
-    color: '#2457c5',
+    color: '#c5fc14',
     group: 'CRM',
     action: { kind: 'module', module: 'crm-customers' },
     requires: 'crm'
@@ -181,7 +181,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Relacionamento',
     description: 'Quem pede sempre, quem sumiu e quem está em risco.',
     icon: 'repeat',
-    color: '#cc53d3',
+    color: '#c5fc14',
     group: 'CRM',
     action: { kind: 'module', module: 'crm-relationship' },
     requires: 'crm',
@@ -192,7 +192,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Funil de vendas',
     description: 'Contatos da Meta e do WhatsApp até o primeiro pedido.',
     icon: 'funnel',
-    color: '#7653bd',
+    color: '#c5fc14',
     group: 'CRM',
     action: { kind: 'module', module: 'crm-funnel' },
     requires: 'crm'
@@ -203,7 +203,7 @@ export const MODULES: ModuleEntry[] = [
     navLabel: 'Campanhas',
     description: 'Mensagem com cupom para quem sumiu, para o segundo pedido ou para os fiéis.',
     icon: 'megaphone',
-    color: '#1fa855',
+    color: '#c5fc14',
     group: 'CRM',
     action: { kind: 'module', module: 'crm-campaigns' },
     requires: 'crm'
@@ -214,7 +214,7 @@ export const MODULES: ModuleEntry[] = [
     navLabel: 'Automações',
     description: 'Carrinho abandonado, cliente sumido, avaliação e resumo do dia, saindo sozinhos.',
     icon: 'repeat',
-    color: '#1fa855',
+    color: '#c5fc14',
     group: 'CRM',
     action: { kind: 'module', module: 'crm-automations' },
     requires: 'crm'
@@ -225,7 +225,7 @@ export const MODULES: ModuleEntry[] = [
     navLabel: 'Promoções',
     description: 'Desconto automático por dia e horário, como a terça da pizza ou o combo do dia.',
     icon: 'percent',
-    color: '#d4447c',
+    color: '#c5fc14',
     group: 'Venda mais',
     action: { kind: 'module', module: 'promotions' }
   },
@@ -234,7 +234,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Cupons',
     description: 'Códigos de desconto para o cardápio digital.',
     icon: 'tag',
-    color: '#d4447c',
+    color: '#c5fc14',
     group: 'Venda mais',
     action: { kind: 'module', module: 'coupons' }
   },
@@ -243,7 +243,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Recuperador de vendas',
     description: 'Pedidos começados no cardápio e não finalizados.',
     icon: 'cart',
-    color: '#e0702b',
+    color: '#c5fc14',
     group: 'Venda mais',
     action: { kind: 'module', module: 'recovery' },
     requires: 'crm',
@@ -254,7 +254,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Cashback',
     description: 'Crédito de volta para o cliente pedir de novo.',
     icon: 'coins',
-    color: '#0f9f6e',
+    color: '#c5fc14',
     group: 'Venda mais',
     action: { kind: 'module', module: 'cashback' },
     requires: 'crm'
@@ -264,7 +264,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Visão geral',
     description: 'Faturamento, ticket médio e a nota do seu delivery.',
     icon: 'gauge',
-    color: '#3273ff',
+    color: '#c5fc14',
     group: 'Análises',
     action: { kind: 'section', id: 'visao-geral' }
   },
@@ -273,7 +273,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Diagnóstico',
     description: 'Onde o delivery pode ganhar mais força.',
     icon: 'trend',
-    color: '#16806d',
+    color: '#c5fc14',
     group: 'Análises',
     action: { kind: 'section', id: 'diagnostico' }
   },
@@ -282,7 +282,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Satisfação',
     description: 'Notas e comentários dos pedidos.',
     icon: 'star',
-    color: '#e8a317',
+    color: '#c5fc14',
     group: 'Análises',
     action: { kind: 'module', module: 'satisfaction' }
   },
@@ -291,7 +291,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Equipe de IA',
     description: 'Bia, Leo e os agentes de fidelização, tráfego, criativos, gestão e financeiro.',
     icon: 'sparkles',
-    color: '#cc53d3',
+    color: '#c5fc14',
     group: 'Inteligência artificial',
     action: { kind: 'agent', agent: 'bia' }
   },
@@ -300,7 +300,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Atendente de IA',
     description: 'Responde as dúvidas no WhatsApp e manda o link do cardápio.',
     icon: 'bot',
-    color: '#3273ff',
+    color: '#c5fc14',
     group: 'Inteligência artificial',
     action: { kind: 'module', module: 'robot' },
     requires: 'ai'
@@ -310,7 +310,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Horário de funcionamento',
     description: 'O cardápio digital abre e fecha sozinho nos seus horários.',
     icon: 'clock',
-    color: '#16806d',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'module', module: 'hours' }
   },
@@ -319,7 +319,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Equipe',
     description: 'Funcionários com acesso ao sistema e o que cada um pode fazer.',
     icon: 'badge',
-    color: '#2457c5',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'module', module: 'team' }
   },
@@ -329,7 +329,7 @@ export const MODULES: ModuleEntry[] = [
     navLabel: 'Avisos no WhatsApp',
     description: 'Avisa o cliente quando o pedido é aceito, sai para entrega, fica pronto ou é concluído.',
     icon: 'bell',
-    color: '#1fa855',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'module', module: 'status-notices' }
   },
@@ -338,7 +338,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Registro de atividades',
     description: 'Quem cancelou pedidos, mexeu em preços, caixa, equipe e configurações.',
     icon: 'pulse',
-    color: '#6b7590',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'module', module: 'activity' }
   },
@@ -347,7 +347,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Impressora',
     description: 'Comanda impressa direto, sem janela de impressão.',
     icon: 'printer',
-    color: '#6b7590',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'view', view: 'printer' }
   },
@@ -356,7 +356,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Conta e delivery',
     description: 'Dados do estabelecimento, equipe, senha e cópias de segurança.',
     icon: 'user',
-    color: '#6b7590',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'account' }
   },
@@ -365,7 +365,7 @@ export const MODULES: ModuleEntry[] = [
     label: 'Planos',
     description: 'Seu plano e o que cada um libera.',
     icon: 'shield',
-    color: '#2457c5',
+    color: '#c5fc14',
     group: 'Configurações',
     action: { kind: 'plans' }
   }

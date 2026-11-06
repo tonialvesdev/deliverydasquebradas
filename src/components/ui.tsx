@@ -4,12 +4,17 @@ import { ThemeToggle } from './ThemeToggle';
 
 export const Logo = () => (
   <div className="logo">
-    <span aria-hidden="true">+</span> MaisPedido <b>AI</b>
+    <span aria-hidden="true">
+      <img src="/favicon.svg" alt="" />
+    </span>
+    <strong className="logo-name">
+      Mais<b>Pedidos</b>
+    </strong>
   </div>
 );
 
 export function WindowChrome({
-  title = 'MaisPedido AI',
+  title = 'MaisPedidos',
   context,
   themeToggle = false,
   children

@@ -38,13 +38,13 @@ const demoScenes = [
 
 type DemoScene = (typeof demoScenes)[number]['id'];
 const previewAgents = [
-  { id: 'bia', name: 'Bia', role: 'Marketing' },
-  { id: 'leo', name: 'Leo', role: 'Vendas' },
-  { id: 'nina', name: 'Nina', role: 'Fidelização' },
-  { id: 'max', name: 'Max', role: 'Tráfego' },
-  { id: 'lia', name: 'Lia', role: 'Criativos' },
-  { id: 'dante', name: 'Dante', role: 'Gestão' },
-  { id: 'bruno', name: 'Bruno', role: 'Financeiro' }
+  { id: 'bia', name: 'Bia', role: 'Marketing', live: false },
+  { id: 'leo', name: 'Leo', role: 'Vendas', live: true },
+  { id: 'nina', name: 'Nina', role: 'Fidelização', live: false },
+  { id: 'max', name: 'Max', role: 'Tráfego', live: false },
+  { id: 'lia', name: 'Lia', role: 'Criativos', live: true },
+  { id: 'dante', name: 'Dante', role: 'Gestão', live: false },
+  { id: 'bruno', name: 'Bruno', role: 'Financeiro', live: true }
 ] as const;
 
 function AuthProductPreview() {
@@ -68,14 +68,14 @@ function AuthProductPreview() {
   };
 
   return (
-    <section className="auth-preview" aria-label="Demonstração do MaisPedido AI">
+    <section className="auth-preview" aria-label="Demonstração do MaisPedidos">
       <div className="demo-heading">
         <p>Bem-vindo,</p>
         <h2>Delivery do Futuro</h2>
         <span>Inteligência prática para vender mais todos os dias.</span>
       </div>
       <div className="demo-player">
-        <WindowChrome title="MaisPedido" context={demoScenes.find((item) => item.id === scene)?.label} />
+        <WindowChrome title="MaisPedidos" context={demoScenes.find((item) => item.id === scene)?.label} />
         <div className="demo-screen" key={scene}>
           {scene === 'funnel' && (
             <div className="demo-funnel">
@@ -193,7 +193,7 @@ function AuthProductPreview() {
                   <span>Especialistas para cada área do delivery</span>
                 </div>
                 <b>
-                  <i /> 7 agentes
+                  <i /> 3 agentes prontos
                 </b>
               </header>
               <main>
@@ -204,14 +204,18 @@ function AuthProductPreview() {
                       <strong>{agent.name}</strong>
                       <span>{agent.role}</span>
                     </div>
-                    <i aria-label="Disponível" />
+                    {agent.live ? (
+                      <i aria-label="Disponível" />
+                    ) : (
+                      <em className="demo-agent-soon">Em desenvolvimento</em>
+                    )}
                   </article>
                 ))}
               </main>
               <footer>
-                <span className="agent-face agent-face-nina" aria-hidden="true" />
+                <span className="agent-face agent-face-leo" aria-hidden="true" />
                 <div>
-                  <strong>Nina encontrou uma oportunidade</strong>
+                  <strong>Leo encontrou uma oportunidade</strong>
                   <span>126 clientes têm alta chance de recompra.</span>
                 </div>
                 <b>Ver sugestão</b>
@@ -221,9 +225,9 @@ function AuthProductPreview() {
           {scene === 'assistant' && (
             <div className="demo-conversation">
               <header>
-                <span className="agent-face agent-face-nina" aria-hidden="true" />
+                <span className="agent-face agent-face-leo" aria-hidden="true" />
                 <div>
-                  <strong>Nina</strong>
+                  <strong>Leo</strong>
                   <span>Fidelização · online</span>
                 </div>
                 <b>IA de recompra</b>

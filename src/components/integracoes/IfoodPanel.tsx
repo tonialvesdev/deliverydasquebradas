@@ -28,7 +28,7 @@ function since(iso: string | undefined, now: number) {
 }
 
 /**
- * Integração com o iFood: a loja vincula o aplicativo do MaisPedido no Portal do Parceiro
+ * Integração com o iFood: a loja vincula o aplicativo do MaisPedidos no Portal do Parceiro
  * (código de vínculo + código de autorização) e os pedidos do iFood passam a entrar no PDV.
  */
 export function IfoodPanel({ businessId, onBack }: { businessId: string; onBack: () => void }) {
@@ -130,7 +130,7 @@ export function IfoodPanel({ businessId, onBack }: { businessId: string; onBack:
   return (
     <section
       className="operations-module store-tool ifood-panel"
-      style={{ '--module-accent': '#d4202c' } as CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
@@ -211,7 +211,7 @@ export function IfoodPanel({ businessId, onBack }: { businessId: string; onBack:
                     Gere o <b>código de vínculo</b> aqui.
                   </li>
                   <li>
-                    Abra o <b>Portal do Parceiro</b> do iFood com o usuário da loja e autorize o aplicativo MaisPedido
+                    Abra o <b>Portal do Parceiro</b> do iFood com o usuário da loja e autorize o aplicativo MaisPedidos
                     com esse código.
                   </li>
                   <li>
@@ -347,7 +347,7 @@ export function IfoodPanel({ businessId, onBack }: { businessId: string; onBack:
             <div className="store-tool-form">
               <strong>Antes de começar</strong>
               <p className="store-tool-hint">
-                O aplicativo do MaisPedido precisa estar <b>homologado pelo iFood</b> para receber pedidos reais.
+                O aplicativo do MaisPedidos precisa estar <b>homologado pelo iFood</b> para receber pedidos reais.
                 Enquanto a homologação não termina, só lojas de teste do iFood funcionam.
               </p>
               <p className="store-tool-hint">

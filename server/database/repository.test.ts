@@ -356,7 +356,7 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     ]);
   });
 
-  it('recusa arquivo que não é cópia do MaisPedido', async () => {
+  it('recusa arquivo que não é cópia do MaisPedidos', async () => {
     const { InvalidBackupError, inspectBackup } = await load();
     const falso = join(pasta, 'planilha.db');
     writeFileSync(falso, 'isto não é um banco');
@@ -364,7 +364,7 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     writeFileSync(outroGzip, gzipSync('{"qualquer":"coisa"}\n'));
 
     await expect(inspectBackup(falso)).rejects.toThrow(InvalidBackupError);
-    await expect(inspectBackup(outroGzip)).rejects.toThrow('não é uma cópia de segurança do MaisPedido');
+    await expect(inspectBackup(outroGzip)).rejects.toThrow('não é uma cópia de segurança do MaisPedidos');
   });
 });
 
@@ -541,7 +541,7 @@ describe('esquema do Postgres', () => {
     await (await testPglite()).exec("UPDATE maispedido_meta SET value = '99' WHERE key = 'versao-do-esquema'");
 
     const segunda = await loadRepository('postgres');
-    await expect(segunda.prepareDatabase()).rejects.toThrow(/versão mais nova do MaisPedido/);
+    await expect(segunda.prepareDatabase()).rejects.toThrow(/versão mais nova do MaisPedidos/);
   });
 
   it('explica a falha de conexão e tenta de novo na próxima chamada', async () => {

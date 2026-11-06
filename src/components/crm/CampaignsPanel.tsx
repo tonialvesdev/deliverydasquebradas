@@ -143,7 +143,7 @@ export function CampaignsPanel({ businessName, onBack }: { businessName: string;
   return (
     <section
       className="operations-module store-tool crm campaigns-panel"
-      style={{ '--module-accent': '#1f8a4c' } as React.CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={open ? () => setOpenId(null) : onBack}>

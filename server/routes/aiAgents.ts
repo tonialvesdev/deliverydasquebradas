@@ -94,7 +94,7 @@ router.post(
   '/:id/chat',
   wrap(async (req: AuthenticatedRequest, res) => {
     const id = String(req.params.id);
-    if (!isLive(id)) return res.status(404).json({ message: 'Este agente ainda está em preparação.' });
+    if (!isLive(id)) return res.status(404).json({ message: 'Este agente ainda está em desenvolvimento.' });
     const turns = chatTurns(req.body?.messages);
     if (!turns) return res.status(400).json({ message: 'Escreva uma pergunta para o agente.' });
     const allowed = await allow(req, res, id);
@@ -122,7 +122,7 @@ router.post(
   wrap(async (req: AuthenticatedRequest, res) => {
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim().slice(0, 1500) : '';
     const engine: ImageEngine = req.body?.engine === 'flux' ? 'flux' : 'gpt';
-    const format: ImageFormat = req.body?.format in IMAGE_FORMATS ? req.body.format : 'square';
+    const format: ImageFormat = Object.hasOwn(IMAGE_FORMATS, String(req.body?.format)) ? req.body.format : 'square';
     if (prompt.length < 10) return res.status(400).json({ message: 'Descreva a imagem com um pouco mais de detalhe.' });
     const allowed = await allow(req, res, 'lia');
     if (!allowed) return;

@@ -3,7 +3,7 @@
 .final-cta p {
   font-size: 18px;
   line-height: 1.6;
-  color: #545d70;
+  color: #626262;
   max-width: 640px;
 }
 .actions {
@@ -16,7 +16,7 @@
 }
 .hero-score hr {
   border: 0;
-  border-top: 1px solid #dce3ee;
+  border-top: 1px solid #e5e5e5;
   margin: 25px 0;
 }
 .hero-score p {
@@ -31,7 +31,7 @@
   color: #fff;
 }
 .band p:not(.eyebrow) {
-  color: #caceda;
+  color: #d2d2d2;
   font-size: 17px;
   line-height: 1.6;
 }
@@ -92,7 +92,7 @@
   transform: translateY(var(--lift));
 }
 .landing-header nav a:not(.mini-cta):hover {
-  color: var(--blue-dark);
+  color: var(--brand-text);
 }
 .landing-header {
   position: sticky;
@@ -133,7 +133,7 @@
   right: 0;
 }
 .mini-cta {
-  color: #fff;
+  color: var(--on-brand);
   padding: 11px 17px;
 }
 .hero {
@@ -185,7 +185,7 @@
   background: var(--lime);
   top: -7px;
   right: 74px;
-  box-shadow: 0 0 0 8px rgba(197, 236, 85, 0.15);
+  box-shadow: 0 0 0 8px rgba(197, 252, 20, 0.15);
 }
 .station-topline {
   display: flex;
@@ -193,7 +193,7 @@
   align-items: center;
   padding: 7px 8px 18px;
   font-size: 12px;
-  color: #b9bfca;
+  color: #c2c2c2;
 }
 .station-topline > b {
   font-size: 11px;
@@ -259,8 +259,8 @@
   position: absolute;
   inset: -13px;
   border: 13px solid transparent;
-  border-top-color: var(--accent);
-  border-left-color: var(--accent);
+  border-top-color: var(--brand-line);
+  border-left-color: var(--brand-line);
   border-radius: 50%;
 }
 .score-orbit i {
@@ -276,14 +276,14 @@
 .station-insight {
   border-radius: 4px 16px 16px 16px;
   padding: 18px;
-  background: #333947;
+  background: #3d3d3d;
 }
 .order-ticket > div {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-  color: #b9bfca;
+  color: #c2c2c2;
 }
 .order-ticket > div b {
   color: var(--amber);
@@ -299,7 +299,7 @@
   margin-top: 17px;
   padding-top: 13px;
   border-top: 1px dashed var(--text-soft);
-  color: #b9bfca;
+  color: #c2c2c2;
 }
 .order-ticket small strong {
   color: #fff;
@@ -318,7 +318,7 @@
   max-width: 760px;
 }
 .band .eyebrow {
-  color: var(--lime);
+  color: var(--brand-text);
 }
 .band .eyebrow::before {
   background: var(--lime);
@@ -364,7 +364,7 @@
 }
 .final-cta h2 em {
   font-style: normal;
-  color: var(--lime);
+  color: var(--brand-text);
 }
 .hero-copy > * {
   animation: hero-copy-in 0.7s var(--ease-spring) both;
@@ -432,21 +432,21 @@
   }
 }
 .mini-cta {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--brand);
+  border-color: var(--brand-line);
 }
 .mini-cta:hover {
-  background: #205fdc;
-  border-color: #205fdc;
+  background: #a3d60b;
+  border-color: #8fb800;
 }
 .station-topline i {
   display: inline-block;
-  box-shadow: 0 0 0 4px rgba(197, 236, 85, 0.12);
+  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.12);
   animation: live-pulse 1.8s ease-in-out infinite;
   background: var(--lime);
 }
 .order-ticket {
-  background: rgba(21, 31, 80, 0.42);
+  background: rgba(51, 51, 51, 0.42);
 }
 .station-insight {
   color: #fff;
@@ -460,11 +460,11 @@
   bottom: -130px;
   font: 700 340px/1 var(--display);
   transform: rotate(8deg);
-  color: rgba(217, 246, 90, 0.09);
+  color: rgba(197, 252, 20, 0.09);
 }
 .analysis-list div {
   justify-content: space-between;
-  border-bottom: 1px solid #2c3447;
+  border-bottom: 1px solid #3a3a3a;
   padding: 15px 4px;
   transition:
     padding 0.22s ease,
@@ -477,7 +477,7 @@
   position: relative;
   z-index: 1;
   gap: 0;
-  border-top: 1px solid #404755;
+  border-top: 1px solid #4a4a4a;
   border-top-color: rgba(255, 255, 255, 0.2);
 }
 /* Faixa final: azul-noite da marca com brilhos violeta e azul; o limão fica só no destaque e no botão.
@@ -488,21 +488,20 @@
   position: relative;
   overflow: hidden;
   color: #fff;
-  background: radial-gradient(60% 80% at 12% 8%, rgba(204, 83, 211, 0.38), transparent 62%),
-    radial-gradient(55% 75% at 92% 96%, rgba(50, 115, 255, 0.62), transparent 62%),
-    linear-gradient(135deg, #0f1838 0%, #1a2a6c 55%, #25195f 100%);
+  background: radial-gradient(60% 80% at 12% 8%, rgba(197, 252, 20, 0.14), transparent 62%),
+    radial-gradient(55% 75% at 92% 96%, rgba(197, 252, 20, 0.1), transparent 62%), #101010;
 }
 .final-cta .button {
   position: relative;
   z-index: 1;
   background: var(--lime);
-  border-color: var(--lime);
+  border-color: var(--brand-line);
   color: var(--cta-ink);
-  box-shadow: 0 14px 34px rgba(217, 246, 90, 0.22);
+  box-shadow: 0 14px 34px rgba(197, 252, 20, 0.22);
 }
 .final-cta .button:hover {
   background: var(--lime);
-  border-color: var(--lime);
+  border-color: var(--brand-line);
   color: var(--cta-ink);
   filter: brightness(1.06);
   transform: translateY(-1px);
@@ -520,7 +519,7 @@
   box-shadow: none;
 }
 .hero-station {
-  background: var(--blue);
+  background: var(--brand);
   box-shadow: var(--elev-3);
   border: 0;
 }
@@ -561,13 +560,13 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #f4f7ff;
+  background: #fafafa;
   border-bottom: 1px solid var(--line-soft);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   /* Fundo sólido: com vidro translúcido, os títulos grandes da página apareciam através do cabeçalho. */
   .landing-header::before {
-    background: #f4f7ff;
+    background: #fafafa;
   }
 }
 @supports (animation-timeline: scroll()) {
@@ -694,8 +693,8 @@
   opacity: 0;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(50, 115, 255, 0.17),
-    rgba(204, 83, 211, 0.07) 45%,
+    rgba(197, 252, 20, 0.17),
+    rgba(197, 252, 20, 0.07) 45%,
     transparent 72%
   );
   transition: opacity var(--t-base) var(--ease);
@@ -737,7 +736,7 @@
   content: '';
   position: absolute;
   inset: 6% 4% -8%;
-  background: radial-gradient(closest-side, rgba(50, 115, 255, 0.22), rgba(204, 83, 211, 0.1) 62%, transparent);
+  background: radial-gradient(closest-side, rgba(197, 252, 20, 0.22), rgba(197, 252, 20, 0.1) 62%, transparent);
   filter: blur(36px);
 }
 .mockup {
@@ -799,8 +798,8 @@
   height: 30px;
   margin-bottom: 10px;
   border-radius: var(--radius-sm);
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: 700 18px var(--display);
 }
 .mockup-side > span:not(.mockup-mark) {
@@ -813,8 +812,8 @@
   font-size: 19px;
 }
 .mockup-side > .is-on {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .mockup-main {
   display: grid;
@@ -935,7 +934,7 @@
   box-shadow: var(--elev-1);
 }
 .feature:hover {
-  border-color: #b8caff;
+  border-color: #dcdcdc;
   box-shadow: var(--elev-3);
 }
 .feature-icon {
@@ -944,8 +943,8 @@
   width: 42px;
   height: 42px;
   border-radius: var(--radius);
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 21px;
 }
 .feature h3 {
@@ -1018,7 +1017,7 @@
   height: 380px;
   margin-left: -190px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(50, 115, 255, 0.2), rgba(204, 83, 211, 0.08) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(197, 252, 20, 0.2), rgba(197, 252, 20, 0.08) 60%, transparent);
   filter: blur(24px);
 }
 .phone {
@@ -1048,7 +1047,7 @@
   position: absolute;
   inset: 0;
   border-radius: 44px;
-  background: #101a3c;
+  background: #262626;
 }
 .phone-body::before {
   transform: translateZ(-5px);
@@ -1058,11 +1057,11 @@
 }
 .phone::after {
   transform: translateZ(-15px);
-  background: #0b1230;
+  background: #1e1e1e;
 }
 .phone-body::after {
   transform: translateZ(-20px);
-  background: #070c20;
+  background: #141414;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .phone-screen {
@@ -1129,8 +1128,8 @@
   font-weight: 800;
 }
 .phone-view nav .is-on {
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .phone-view ul {
   display: grid;
@@ -1170,7 +1169,7 @@
   line-height: 1.3;
 }
 .phone-view li strong {
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font-size: 12px;
 }
 .phone-view li > i {
@@ -1179,8 +1178,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font-size: 15px;
   font-style: normal;
   font-weight: 700;
@@ -1201,8 +1200,8 @@
   margin-top: auto;
   padding: 12px 14px;
   border-radius: 14px;
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font-size: 12px;
   font-weight: 800;
 }
@@ -1311,11 +1310,11 @@
   background: var(--success-bright);
 }
 .phone-view.is-done li.is-now {
-  color: var(--blue-dark);
+  color: var(--brand-text);
 }
 .phone-view.is-done li.is-now::before {
-  background: var(--blue);
-  box-shadow: 0 0 0 4px rgba(50, 115, 255, 0.18);
+  background: var(--brand);
+  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.18);
 }
 .phone-view.is-done p {
   margin: 14px 0 0;
@@ -1331,7 +1330,7 @@
   height: 28px;
   margin-top: 30px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(20, 28, 50, 0.3), transparent);
+  background: radial-gradient(closest-side, rgba(35, 35, 35, 0.3), transparent);
   filter: blur(4px);
 }
 .phone-dots {
@@ -1356,13 +1355,13 @@
     border-color var(--t-base) var(--ease);
 }
 .phone-dots button:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--brand-line);
+  color: var(--brand-text);
 }
 .phone-dots button.is-on {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 @keyframes phone-sway {
   from {

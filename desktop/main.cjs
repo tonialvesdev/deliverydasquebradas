@@ -111,7 +111,7 @@ function buildTrayMenu() {
   const connection = loadConnection();
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Abrir MaisPedido AI', click: showWindow },
+      { label: 'Abrir MaisPedidos', click: showWindow },
       {
         label: connection.mode === 'cloud' ? 'Conexão: na nuvem…' : 'Conexão: só este computador…',
         click: openConnectionWindow
@@ -169,7 +169,7 @@ function setupAutoUpdate() {
         content:
           'A versão ' +
           updateReady +
-          ' será instalada quando o MaisPedido AI for fechado. Para instalar agora, use o ícone perto do relógio.',
+          ' será instalada quando o MaisPedidos for fechado. Para instalar agora, use o ícone perto do relógio.',
         iconType: 'info'
       });
   });
@@ -180,12 +180,12 @@ function setupAutoUpdate() {
   setInterval(check, 6 * 60 * 60 * 1000).unref?.();
 }
 
-/** Confere se o endereço responde como um servidor do MaisPedido. */
+/** Confere se o endereço responde como um servidor do MaisPedidos. */
 async function checkServer(origin) {
   try {
     const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(8000) });
     const body = await response.json().catch(() => null);
-    return response.ok && body?.app === 'maispedido' ? '' : 'Esse endereço não parece ser um servidor do MaisPedido.';
+    return response.ok && body?.app === 'maispedido' ? '' : 'Esse endereço não parece ser um servidor do MaisPedidos.';
   } catch {
     return 'Não foi possível falar com esse endereço. Confira se está certo e se há internet.';
   }
@@ -197,7 +197,7 @@ function openConnectionWindow() {
     return;
   }
   connectionWindow = new BrowserWindow({
-    title: 'Conexão do MaisPedido AI',
+    title: 'Conexão do MaisPedidos',
     width: 560,
     height: 600,
     resizable: false,
@@ -205,7 +205,7 @@ function openConnectionWindow() {
     maximizable: false,
     icon: iconPath(),
     autoHideMenuBar: true,
-    backgroundColor: '#f4f7ff',
+    backgroundColor: '#f6f6f2',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -271,7 +271,7 @@ function showWindow() {
  */
 function createTray() {
   tray = new Tray(iconPath());
-  tray.setToolTip('MaisPedido AI');
+  tray.setToolTip('MaisPedidos');
   buildTrayMenu();
   tray.on('click', showWindow);
   tray.on('balloon-click', showWindow);
@@ -328,14 +328,14 @@ async function createWindow() {
   const appOrigin = connection.mode === 'cloud' ? connection.cloudUrl : await startLocalApplication(connection);
   const isMac = process.platform === 'darwin';
   mainWindow = new BaseWindow({
-    title: 'MaisPedido AI',
+    title: 'MaisPedidos',
     width: 1440,
     height: 920,
     minWidth: 1024,
     minHeight: 700,
     show: false,
     frame: false,
-    backgroundColor: '#f4f7ff',
+    backgroundColor: '#f6f6f2',
     icon: iconPath(),
     // No Mac, os botões são os do próprio sistema, posicionados dentro da nossa barra.
     ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 13 } } : {})
@@ -394,7 +394,7 @@ async function createWindow() {
       return;
     titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
     // O fundo da própria janela acompanha o tema (é ele que aparece ao redimensionar ou em qualquer fresta).
-    const fundo = tema === 'dark' ? '#0e1424' : '#f4f7ff';
+    const fundo = tema === 'dark' ? '#101010' : '#f6f6f2';
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(fundo);
     appView.setBackgroundColor(fundo);
   });
@@ -471,7 +471,7 @@ async function createWindow() {
     if (!trayHintShown && tray) {
       trayHintShown = true;
       tray.displayBalloon({
-        title: 'O MaisPedido AI continua aberto',
+        title: 'O MaisPedidos continua aberto',
         content:
           'Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.',
         iconType: 'info'
@@ -539,7 +539,7 @@ else {
     .catch((error) => {
       reportMainError(error);
       dialog.showErrorBox(
-        'MaisPedido AI',
+        'MaisPedidos',
         `Não foi possível iniciar o sistema.\n\n${error instanceof Error ? error.message : String(error)}`
       );
       app.quit();

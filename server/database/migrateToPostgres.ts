@@ -19,7 +19,7 @@ import {
 } from './postgres';
 
 /**
- * Copia todos os dados de um SQLite do MaisPedido para o Postgres da DATABASE_URL.
+ * Copia todos os dados de um SQLite do MaisPedidos para o Postgres da DATABASE_URL.
  *
  *   npm run db:migrar-postgres                 (origem: MAISPEDIDO_DATA_DIR/maispedido.db)
  *   npm run db:migrar-postgres -- --substituir (apaga o que já houver no Postgres)
@@ -57,7 +57,7 @@ export async function migrateSqliteToPostgres(options: {
     throw new MigrationError(
       `Banco SQLite não encontrado em ${source}. Defina MAISPEDIDO_DATA_DIR (a pasta onde está o maispedido.db) ou use --origem.`
     );
-  // Recusa arquivo que não seja um banco do MaisPedido íntegro, com a mesma checagem da restauração.
+  // Recusa arquivo que não seja um banco do MaisPedidos íntegro, com a mesma checagem da restauração.
   inspectSqliteBackup(source);
   const expected = sqliteCollectionTotals(source);
 

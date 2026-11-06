@@ -43,7 +43,7 @@ const requireBackupAccess = wrap(async (req: AuthenticatedRequest, res, next) =>
   const user = await findOne<User & { id: string }>('users', req.userId!);
   if (user?.role === 'admin') return next();
   res.status(403).json({
-    message: 'Disponível só no computador onde o MaisPedido está instalado ou para o administrador do sistema.'
+    message: 'Disponível só no computador onde o MaisPedidos está instalado ou para o administrador do sistema.'
   });
 });
 
@@ -106,7 +106,7 @@ router.post(
   wrap(async (req, res) => {
     const declared = Number(req.header('content-length'));
     if (declared > MAX_RESTORE_BYTES)
-      return res.status(413).json({ message: 'Arquivo grande demais para uma cópia do MaisPedido.' });
+      return res.status(413).json({ message: 'Arquivo grande demais para uma cópia do MaisPedidos.' });
 
     const file = uploadPath();
     let received = 0;
@@ -115,7 +115,7 @@ router.post(
         received += chunk.length;
         done(
           received > MAX_RESTORE_BYTES
-            ? new InvalidBackupError('Arquivo grande demais para uma cópia do MaisPedido.')
+            ? new InvalidBackupError('Arquivo grande demais para uma cópia do MaisPedidos.')
             : null,
           chunk
         );

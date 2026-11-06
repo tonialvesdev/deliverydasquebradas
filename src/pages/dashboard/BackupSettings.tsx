@@ -205,7 +205,7 @@ export function BackupSettings() {
           <input
             value={extraDirectory}
             maxLength={400}
-            placeholder="C:\Users\voce\OneDrive\MaisPedido"
+            placeholder="C:\Users\voce\OneDrive\MaisPedidos"
             onChange={(event) => {
               setExtraDirectory(event.target.value);
               setFolderFeedback('');

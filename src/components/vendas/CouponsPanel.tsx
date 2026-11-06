@@ -150,7 +150,7 @@ export function CouponsPanel({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#d4447c' } as React.CSSProperties}>
+    <section className="operations-module store-tool" style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}>
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
           ‹ Início

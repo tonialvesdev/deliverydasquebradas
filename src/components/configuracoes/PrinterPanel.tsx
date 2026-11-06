@@ -274,7 +274,7 @@ export function PrinterPanel({
                 </label>
               ) : (
                 <small>
-                  A comanda automática sai pelo app MaisPedido para Windows, instalado no computador da impressora. O
+                  A comanda automática sai pelo app MaisPedidos para Windows, instalado no computador da impressora. O
                   navegador não imprime sem abrir a janela de impressão.
                 </small>
               )}

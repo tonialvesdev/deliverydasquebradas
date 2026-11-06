@@ -37,7 +37,7 @@ export const DEFAULT_AGENT_AI: Record<Exclude<AgentId, 'delivery_diagnostic'>, A
   bruno: { provider: 'deepseek', model: 'deepseek-v4-pro' }
 };
 
-/** Agentes que já respondem de verdade. Os outros mostram o aviso de "em preparação". */
+/** Agentes que já respondem de verdade. Os outros mostram o aviso de "em desenvolvimento". */
 export const LIVE_AGENTS: AgentId[] = ['leo', 'lia', 'bruno'];
 
 /**

@@ -20,7 +20,7 @@ export async function testPglite(): Promise<PGlite> {
   return shared;
 }
 
-/** Apaga as tabelas do MaisPedido: o próximo uso recria o esquema do zero. */
+/** Apaga as tabelas do MaisPedidos: o próximo uso recria o esquema do zero. */
 export async function resetPglite() {
   const db = await testPglite();
   await db.exec('DROP TABLE IF EXISTS maispedido_records; DROP TABLE IF EXISTS maispedido_meta;');

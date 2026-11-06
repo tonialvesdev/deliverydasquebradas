@@ -663,7 +663,7 @@ export function Storefront() {
       <main className="storefront-state">
         <strong>Cardápio indisponível</strong>
         <p>{loadError}</p>
-        <Link to="/">Voltar ao MaisPedido</Link>
+        <Link to="/">Voltar ao MaisPedidos</Link>
       </main>
     );
 
@@ -1618,7 +1618,7 @@ export function StorefrontOrderTracking() {
             Pedir de novo
           </Link>
         )}
-        <Link to="/">Conheça o MaisPedido</Link>
+        <Link to="/">Conheça o MaisPedidos</Link>
       </section>
     </main>
   );

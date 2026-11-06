@@ -143,7 +143,7 @@ export const AUTOMATIONS: AutomationDefinition[] = [
 export const automationDefinition = (kind: AutomationKind) => AUTOMATIONS.find((item) => item.id === kind)!;
 const isKind = (value: unknown): value is AutomationKind => AUTOMATIONS.some((item) => item.id === value);
 const isVariable = (value: unknown): value is AutomationVariable =>
-  typeof value === 'string' && value in AUTOMATION_VARIABLES;
+  typeof value === 'string' && Object.hasOwn(AUTOMATION_VARIABLES, value);
 
 export interface AutomationConfig {
   enabled: boolean;

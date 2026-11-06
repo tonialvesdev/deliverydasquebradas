@@ -1,5 +1,5 @@
 /**
- * Planos do MaisPedido. Um único lugar com nomes, preços, o que cada plano libera
+ * Planos do MaisPedidos. Um único lugar com nomes, preços, o que cada plano libera
  * e a tabela de comparação: o servidor usa para liberar os recursos e a tela de
  * planos usa para explicar. Para mudar um preço, mude aqui.
  *
@@ -79,7 +79,8 @@ export const PLAN_CATALOG: PlanInfo[] = [
     tagline: 'Para ter uma equipe de IA trabalhando com você.',
     highlights: [
       'Tudo do CRM',
-      'Os 7 agentes de IA: marketing, vendas, fidelização, tráfego, criativos, gestão e financeiro',
+      'Agentes de IA: Leo (vendas), Lia (criativos) e Bruno (financeiro)',
+      'Bia (marketing), Nina (fidelização), Max (tráfego) e Dante (gestão) (Em desenvolvimento)',
       'Diagnóstico aprofundado do delivery',
       'Atendente de IA no WhatsApp'
     ]
@@ -143,8 +144,10 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
   {
     group: 'Inteligência artificial',
     rows: [
-      { label: 'Assistentes Bia (marketing) e Leo (vendas)', from: 'essential' },
-      { label: 'Agentes Nina, Max, Lia, Dante e Bruno', from: 'crm_ai' },
+      { label: 'Assistente Leo (vendas)', from: 'essential' },
+      { label: 'Agentes Lia (criativos) e Bruno (financeiro)', from: 'crm_ai' },
+      { label: 'Assistente Bia (marketing)', from: 'essential', soon: true },
+      { label: 'Agentes Nina (fidelização), Max (tráfego) e Dante (gestão)', from: 'crm_ai', soon: true },
       { label: 'Diagnóstico aprofundado', from: 'crm_ai' },
       { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' }
     ]

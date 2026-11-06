@@ -114,7 +114,7 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
   return (
     <section
       className="operations-module store-tool crm crm-board-page"
-      style={{ '--module-accent': '#7653bd' } as React.CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

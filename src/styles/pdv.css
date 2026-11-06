@@ -60,8 +60,8 @@
   border-color: #f6df87;
 }
 .pdv-column.delivery {
-  background: #e6f1ff;
-  border-color: #c2d9ff;
+  background: #f3f3f3;
+  border-color: #e1e1e1;
 }
 .pdv-column.finished {
   background: var(--stage-done-soft);
@@ -95,7 +95,7 @@
   background: var(--stage-preparing);
 }
 .pdv-column.delivery > header i {
-  background: #3273df;
+  background: #c5fc14;
 }
 .pdv-column.finished > header i {
   background: var(--stage-done);
@@ -127,7 +127,7 @@
   scrollbar-gutter: stable;
 }
 .pdv-order-list:focus-visible {
-  outline: 2px solid rgba(50, 115, 255, 0.48);
+  outline: 2px solid rgba(143, 184, 0, 0.48);
   outline-offset: -2px;
   border-radius: var(--radius);
 }
@@ -139,11 +139,11 @@
   border-radius: 999px;
 }
 .pdv-order-list::-webkit-scrollbar-thumb {
-  background: rgba(61, 73, 96, 0.28);
+  background: rgba(79, 79, 79, 0.28);
   border-radius: 999px;
 }
 .pdv-order-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(61, 73, 96, 0.42);
+  background: rgba(79, 79, 79, 0.42);
 }
 .pdv-order > header {
   display: flex;
@@ -151,7 +151,7 @@
   justify-content: space-between;
 }
 .pdv-order > header strong {
-  color: #2e3953;
+  color: #414141;
   font-size: 15px;
 }
 .pdv-order time {
@@ -170,14 +170,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: #687187;
+  color: #787878;
   font-size: 13px;
   line-height: 1.4;
 }
 .pdv-order li::before {
   content: '×';
   margin-right: 5px;
-  color: #a4abba;
+  color: #afafaf;
 }
 .pdv-order-meta {
   display: flex;
@@ -189,7 +189,7 @@
   border-top: 1px solid var(--surface-soft);
 }
 .pdv-order-meta span {
-  color: #6e7483;
+  color: #797979;
   font-size: 12px;
 }
 .pdv-order-meta strong {
@@ -221,7 +221,8 @@
   background: var(--stage-preparing);
 }
 .pdv-column.delivery .pdv-order > button {
-  background: #3273df;
+  background: #c5fc14;
+  color: var(--on-brand);
 }
 .pdv-order > button:hover:not(:disabled) {
   filter: brightness(0.94);
@@ -235,7 +236,7 @@
   place-items: center;
   min-height: 130px;
   padding: 20px;
-  color: rgba(60, 70, 85, 0.48);
+  color: rgba(73, 73, 73, 0.48);
   text-align: center;
 }
 .pdv-empty span {
@@ -260,7 +261,7 @@
   transform-origin: top left;
   will-change: transform;
   overflow: hidden;
-  box-shadow: 0 18px 38px rgba(50, 73, 120, 0.2);
+  box-shadow: 0 18px 38px rgba(85, 85, 85, 0.2);
 }
 .pdv-moving-order.from-waiting > button {
   background: var(--stage-waiting);
@@ -269,7 +270,7 @@
   background: var(--stage-preparing);
 }
 .pdv-moving-order.from-delivery > button {
-  background: #3273df;
+  background: #c5fc14;
 }
 .pdv-customer {
   display: grid;
@@ -286,7 +287,7 @@
   padding: 0 5px;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #59647a;
+  color: #6a6a6a;
   font-size: 12px;
   font-weight: 850;
 }
@@ -299,14 +300,14 @@
   font-size: 13px;
 }
 .pdv-customer a {
-  color: #687187;
+  color: #787878;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
 }
 .pdv-customer a:hover {
-  color: var(--blue);
+  color: var(--brand-text);
   text-decoration: underline;
 }
 .pdv-address {
@@ -317,14 +318,14 @@
   padding: 9px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  background: #fafbfc;
-  color: #59647a;
+  background: #fbfbfb;
+  color: #6a6a6a;
   font-size: 12px;
   line-height: 1.4;
 }
 .pdv-address span {
   flex: 0 0 auto;
-  color: #44516a;
+  color: #575757;
   font-size: 13px;
   line-height: 1;
 }
@@ -335,7 +336,7 @@
 }
 .pdv-order-meta > span i {
   font-style: normal;
-  color: #6b778f;
+  color: #7d7d7d;
   font-size: 12px;
 }
 @media (max-width: 1180px) {
@@ -374,7 +375,7 @@
     border: 0;
     border-radius: var(--radius);
     background: transparent;
-    color: #687187;
+    color: #787878;
     font: inherit;
     font-size: 12px;
     cursor: pointer;
@@ -384,8 +385,8 @@
   }
   .pdv-tabs button.active {
     background: #fff;
-    color: #23324f;
-    box-shadow: 0 3px 10px rgba(42, 52, 74, 0.1);
+    color: #393939;
+    box-shadow: 0 3px 10px rgba(58, 58, 58, 0.1);
   }
   .pdv-tabs button.waiting.active {
     color: var(--stage-waiting-text);
@@ -394,7 +395,7 @@
     color: var(--stage-preparing-text);
   }
   .pdv-tabs button.delivery.active {
-    color: #2d65c7;
+    color: var(--brand-text);
   }
   .pdv-tabs button.finished.active {
     color: var(--stage-done-text);
@@ -431,13 +432,13 @@
   padding: 0 16px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 7px 17px rgba(50, 115, 255, 0.2);
+  box-shadow: 0 7px 17px rgba(197, 252, 20, 0.2);
   transition:
     background 0.18s ease,
     transform 0.18s ease;
@@ -448,11 +449,11 @@
   line-height: 1;
 }
 .pdv-new-order:hover {
-  background: var(--blue-hover);
+  background: var(--brand-hover);
   transform: translateY(-1px);
 }
 .pdv-new-order:focus-visible {
-  outline: 3px solid rgba(50, 115, 255, 0.25);
+  outline: 3px solid rgba(143, 184, 0, 0.25);
   outline-offset: 2px;
 }
 .pdv-order-builder {
@@ -481,13 +482,13 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #465370;
+  color: #5b5b5b;
   font-size: 24px;
   cursor: pointer;
 }
 .pdv-back:hover {
-  border-color: #aec3f9;
-  color: var(--blue);
+  border-color: #d3d3d3;
+  color: var(--brand-text);
 }
 .pdv-builder-status {
   display: flex;
@@ -496,16 +497,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(330px, 390px);
   min-height: clamp(610px, calc(100dvh - 225px), 780px);
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 18px 45px rgba(45, 58, 91, 0.08);
+  box-shadow: 0 18px 45px rgba(68, 68, 68, 0.08);
   overflow: hidden;
 }
 .pdv-catalog {
   min-width: 0;
   padding: 20px;
-  background: #fbfcff;
+  background: #fdfdfd;
 }
 .pdv-catalog-tools {
   display: grid;
@@ -518,17 +519,17 @@
   gap: 10px;
   height: 42px;
   padding: 0 13px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius);
   background: #fff;
   color: var(--muted);
 }
 .pdv-product-search:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(50, 115, 255, 0.1);
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
 }
 .pdv-product-search input::placeholder {
-  color: #a4abba;
+  color: #afafaf;
 }
 .pdv-category-strip {
   display: flex;
@@ -538,7 +539,7 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  scrollbar-color: #c8d6f2 transparent;
+  scrollbar-color: #dddddd transparent;
   scrollbar-width: thin;
 }
 .pdv-category-strip::-webkit-scrollbar {
@@ -546,7 +547,7 @@
 }
 .pdv-category-strip::-webkit-scrollbar-thumb {
   border-radius: var(--radius-sm);
-  background: #c8d6f2;
+  background: #dddddd;
 }
 .pdv-category-strip button {
   min-height: 64px;
@@ -558,20 +559,20 @@
   cursor: pointer;
 }
 .pdv-category-strip button:hover {
-  border-color: #aec3f9;
-  background: #fbfcff;
-  color: var(--blue-hover);
+  border-color: #d3d3d3;
+  background: #fdfdfd;
+  color: var(--brand-text);
   transform: translateY(-1px);
 }
 .pdv-category-strip button:focus-visible {
-  outline: 3px solid rgba(50, 115, 255, 0.2);
+  outline: 3px solid rgba(143, 184, 0, 0.2);
   outline-offset: 2px;
 }
 .pdv-category-strip button.active {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-  color: var(--blue-dark);
-  box-shadow: 0 5px 14px rgba(50, 115, 255, 0.13);
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: 0 5px 14px rgba(197, 252, 20, 0.13);
 }
 .pdv-category-icon {
   display: grid;
@@ -579,8 +580,8 @@
   height: 42px;
   place-items: center;
   border-radius: var(--radius);
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .pdv-category-icon svg {
   width: 25px;
@@ -593,8 +594,8 @@
   stroke-linejoin: round;
 }
 .pdv-category-strip button.active .pdv-category-icon {
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pdv-category-copy {
   display: grid;
@@ -610,7 +611,7 @@
   font-weight: 650;
 }
 .pdv-category-strip button.active .pdv-category-copy small {
-  color: #6380ba;
+  color: #8f8f8f;
 }
 .pdv-products-heading {
   display: flex;
@@ -649,12 +650,12 @@
     transform 0.16s ease;
 }
 .pdv-product-card:hover {
-  border-color: #a9bffc;
-  box-shadow: 0 9px 20px rgba(49, 77, 137, 0.09);
+  border-color: #d3d3d3;
+  box-shadow: 0 9px 20px rgba(197, 252, 20, 0.09);
   transform: translateY(-1px);
 }
 .pdv-product-card:focus-visible {
-  outline: 3px solid rgba(50, 115, 255, 0.2);
+  outline: 3px solid rgba(143, 184, 0, 0.2);
   outline-offset: 1px;
 }
 /* Esgotado: aparece apagado e não entra no pedido. */
@@ -669,19 +670,19 @@
   transform: none;
 }
 .pdv-product-symbol.tone-1 {
-  background: #e8efff;
-  color: #225fc9;
+  background: #f3f3f3;
+  color: var(--brand-text);
 }
 .pdv-product-symbol.tone-2 {
   background: #edf7d3;
   color: #587300;
 }
 .pdv-product-symbol.tone-3 {
-  background: #f9e9f8;
-  color: #984096;
+  background: #f1f1f1;
+  color: #6c6c6c;
 }
 .pdv-product-copy small {
-  color: #6d7583;
+  color: #787878;
 }
 .pdv-product-empty {
   grid-column: 1/-1;
@@ -724,9 +725,9 @@
 }
 .pdv-cart-empty > span {
   display: grid;
-  border: 1px dashed #b6bfd3;
+  border: 1px dashed #c4c4c4;
   border-radius: var(--radius);
-  color: #69748c;
+  color: #7b7b7b;
 }
 .pdv-cart-empty p {
   margin: 5px 0 0;
@@ -739,19 +740,19 @@
 .pdv-quantity {
   display: flex;
   align-items: center;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .pdv-quantity button {
   border: 0;
   background: var(--surface-muted);
-  color: #5d6880;
+  color: #6f6f6f;
   cursor: pointer;
 }
 .pdv-quantity button:hover {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .pdv-quantity b {
   text-align: center;
@@ -767,8 +768,8 @@
 }
 .pdv-fulfillment button.active {
   background: #fff;
-  color: #225fc9;
-  box-shadow: 0 2px 7px rgba(42, 57, 88, 0.1);
+  color: var(--brand-text);
+  box-shadow: 0 2px 7px rgba(65, 65, 65, 0.1);
 }
 .pdv-customer-fields {
   grid-template-columns: 1fr 1fr;
@@ -778,21 +779,21 @@
 }
 .pdv-customer-fields input:focus,
 .pdv-payment select:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(50, 115, 255, 0.1);
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.1);
 }
 .pdv-totals > span,
 .pdv-totals > strong {
   display: flex;
   justify-content: space-between;
-  color: #6c7587;
+  color: #7a7a7a;
   font-size: 12px;
 }
 .pdv-totals b {
   color: var(--text);
 }
 .pdv-create-order:hover {
-  background: var(--blue-hover);
+  background: var(--brand-hover);
 }
 .pdv-create-order span {
   font-size: 17px;
@@ -808,7 +809,7 @@
 }
 .pdv-cep-status {
   align-self: center;
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
@@ -825,13 +826,13 @@
   border: 1px solid #a9dfc9;
   border-radius: var(--radius-sm);
   background: #effaf5;
-  color: #087a57;
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 750;
 }
 .pdv-delivery-feedback.is-loading {
   border-color: var(--line);
-  background: #f5f8ff;
+  background: #fafafa;
   color: var(--text);
 }
 .pdv-delivery-feedback.is-error {
@@ -840,7 +841,7 @@
   color: #b4233b;
 }
 .pdv-create-order:disabled:hover {
-  background: var(--blue);
+  background: var(--brand);
 }
 .pdv-draft-backdrop {
   position: fixed;
@@ -849,7 +850,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(18, 27, 52, 0.58);
+  background: rgba(35, 35, 35, 0.58);
   backdrop-filter: blur(8px);
 }
 .pdv-draft-dialog {
@@ -857,10 +858,10 @@
   width: min(440px, 100%);
   gap: 18px;
   padding: 26px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 30px 80px rgba(18, 31, 62, 0.3);
+  box-shadow: 0 30px 80px rgba(40, 40, 40, 0.3);
 }
 .pdv-draft-mark {
   display: grid;
@@ -868,8 +869,8 @@
   height: 48px;
   place-items: center;
   border-radius: var(--radius-lg);
-  background: var(--blue-soft);
-  color: #2867ea;
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 22px;
 }
 .pdv-draft-dialog small {
@@ -879,13 +880,13 @@
 }
 .pdv-draft-dialog h2 {
   margin: 5px 0 7px;
-  color: #1f2c49;
+  color: #343434;
   font-size: 25px;
   letter-spacing: -0.035em;
 }
 .pdv-draft-dialog p {
   margin: 0;
-  color: #6a7589;
+  color: #7a7a7a;
   font-size: 13px;
   line-height: 1.55;
 }
@@ -900,13 +901,13 @@
   padding: 11px 12px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
-  background: #fbfcff;
-  color: #6c7587;
+  background: #fdfdfd;
+  color: #7a7a7a;
   font-size: 12px;
 }
 .pdv-draft-summary b {
   overflow: hidden;
-  color: #34415c;
+  color: #484848;
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -921,22 +922,22 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #5d6880;
+  color: #6f6f6f;
   font: inherit;
   font-size: 13px;
   font-weight: 850;
   cursor: pointer;
 }
 .pdv-draft-actions button.primary {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pdv-draft-actions button:hover {
-  border-color: #91ade7;
+  border-color: #bcbcbc;
 }
 .pdv-draft-actions button.primary:hover {
-  background: var(--blue-hover);
+  background: var(--brand-hover);
 }
 @media (max-width: 1100px) {
   .pdv-builder {
@@ -1045,8 +1046,8 @@
 .pdv-builder-status strong {
   padding: 9px 12px;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: var(--blue-hover);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 14px;
 }
 .pdv-product-search input {
@@ -1064,7 +1065,7 @@
 }
 .pdv-drafts {
   padding: 0 13px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius);
   background: #fff;
   color: var(--muted);
@@ -1164,7 +1165,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #34415c;
+  color: #484848;
   font-weight: 800;
   font-size: 13px;
 }
@@ -1172,8 +1173,8 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-style: normal;
   width: 24px;
   height: 24px;
@@ -1203,7 +1204,7 @@
 .pdv-cart > header > button {
   border: 0;
   background: transparent;
-  color: var(--accent-dark);
+  color: var(--brand-text);
   font: inherit;
   font-weight: 750;
   cursor: pointer;
@@ -1213,8 +1214,8 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: #e8efff;
-  color: #2a66d5;
+  background: #f3f3f3;
+  color: var(--brand-text);
   width: 38px;
   height: 38px;
   font-size: 16px;
@@ -1227,7 +1228,7 @@
   font-size: 22px;
 }
 .pdv-cart-empty strong {
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 14px;
 }
 .pdv-cart-empty p {
@@ -1287,7 +1288,7 @@
 }
 .pdv-checkout {
   border-top: 1px solid var(--line-soft);
-  background: #fbfcfe;
+  background: #fdfdfd;
   padding: 15px 19px 19px;
 }
 .pdv-fulfillment button {
@@ -1310,10 +1311,10 @@
 .pdv-payment select {
   width: 100%;
   min-width: 0;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-sm);
   background: #fff;
-  color: #34415c;
+  color: #484848;
   font: inherit;
   outline: 0;
   height: 39px;
@@ -1335,7 +1336,7 @@
 }
 .pdv-totals > strong {
   margin-top: 2px;
-  color: #34415c;
+  color: #484848;
   font-size: 13px;
 }
 .pdv-totals > strong b {
@@ -1357,8 +1358,8 @@
   width: 100%;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
   font-weight: 850;
   cursor: pointer;
@@ -1424,10 +1425,10 @@
   box-shadow: 0 0 0 3px rgba(38, 147, 75, 0.12);
 }
 .pdv-accept-settings {
-  border: 1px solid rgba(82, 94, 118, 0.16);
+  border: 1px solid rgba(100, 100, 100, 0.16);
   border-radius: var(--radius);
   background: #fff;
-  box-shadow: 0 4px 12px rgba(48, 57, 78, 0.04);
+  box-shadow: 0 4px 12px rgba(63, 63, 63, 0.04);
   overflow: hidden;
 }
 .pdv-prep-summary {
@@ -1437,7 +1438,7 @@
   min-height: 38px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--surface-soft);
-  color: #4f5b73;
+  color: #616161;
   font-size: 12px;
   line-height: 1.35;
   flex-wrap: wrap;
@@ -1446,7 +1447,7 @@
   white-space: nowrap;
 }
 .pdv-prep-summary strong {
-  color: #29354e;
+  color: #3c3c3c;
 }
 .pdv-prep-summary button {
   margin-left: auto;
@@ -1454,14 +1455,14 @@
   border: 0;
   border-bottom: 1px solid currentColor;
   background: transparent;
-  color: #44516a;
+  color: #575757;
   font: inherit;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
 .pdv-prep-summary button:hover {
-  color: var(--blue);
+  color: var(--brand-text);
 }
 .pdv-auto-accept {
   display: flex;
@@ -1469,7 +1470,7 @@
   gap: 9px;
   min-height: 38px;
   padding: 8px 10px;
-  color: #34415c;
+  color: #484848;
   font-size: 12px;
   font-weight: 750;
 }
@@ -1481,7 +1482,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #caceda;
+  background: #d2d2d2;
   cursor: pointer;
   transition: background 0.18s ease;
 }
@@ -1493,17 +1494,17 @@
   height: 14px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(32, 42, 61, 0.25);
+  box-shadow: 0 1px 4px rgba(47, 47, 47, 0.25);
   transition: transform 0.18s var(--ease-spring);
 }
 .pdv-auto-accept > button.is-on {
-  background: #18a8ed;
+  background: #c5fc14;
 }
 .pdv-auto-accept > button.is-on i {
   transform: translateX(15px);
 }
 .pdv-auto-accept > button:focus-visible {
-  outline: 3px solid rgba(24, 168, 237, 0.22);
+  outline: 3px solid rgba(143, 184, 0, 0.22);
   outline-offset: 2px;
 }
 .pdv-accept-settings.is-editing {
@@ -1517,7 +1518,7 @@
   margin-bottom: 9px;
 }
 .pdv-accept-settings > header strong {
-  color: #29354e;
+  color: #3c3c3c;
   font-size: 13px;
 }
 .pdv-accept-settings > header span {
@@ -1555,19 +1556,19 @@
   min-width: 0;
   height: 29px;
   padding: 0 6px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-sm);
-  background: #fbfcfe;
-  color: #2c3754;
+  background: #fdfdfd;
+  color: #404040;
   font: inherit;
   font-size: 12px;
   font-weight: 750;
   outline: 0;
 }
 .pdv-prep-fields input:focus {
-  border-color: var(--blue);
+  border-color: var(--brand-line);
   background: #fff;
-  box-shadow: 0 0 0 2px rgba(50, 115, 255, 0.1);
+  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.1);
 }
 .pdv-accept-settings > p {
   margin: 8px 0 0;
@@ -1583,7 +1584,7 @@
 }
 .pdv-prep-actions button {
   min-height: 30px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--text-soft);
@@ -1593,16 +1594,16 @@
   cursor: pointer;
 }
 .pdv-prep-actions button:last-child {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pdv-prep-actions button:hover:first-child {
-  border-color: #aebddb;
-  color: #225fc9;
+  border-color: #c4c4c4;
+  color: var(--brand-text);
 }
 .pdv-prep-actions button:hover:last-child {
-  background: var(--blue-hover);
+  background: var(--brand-hover);
 }
 @media (max-width: 1180px) and (min-width: 681px) {
   .pdv-prep-summary {
@@ -1670,7 +1671,7 @@
 .pdv-table-picker {
   margin: 0 0 12px;
   padding: 11px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius);
   background: #ffffff;
 }
@@ -1686,17 +1687,17 @@
   gap: 2px;
 }
 .pdv-table-picker > header strong {
-  color: #34465a;
+  color: #474747;
   font-size: 14px;
 }
 .pdv-table-picker > header > div:first-child span {
-  color: #8997a1;
+  color: #959595;
   font-size: 12px;
 }
 .pdv-table-legend {
   display: flex;
   gap: 7px;
-  color: #6b757f;
+  color: #757575;
   font-size: 12px;
 }
 .pdv-table-legend span {
@@ -1764,10 +1765,10 @@
   background: var(--stage-done-soft);
 }
 .pdv-table-grid > button.is-free.is-selected {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-  color: var(--blue-hover);
-  box-shadow: 0 0 0 2px rgba(50, 115, 255, 0.13);
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.13);
 }
 .pdv-table-grid > button.is-occupied {
   border-color: #f0c2c4;
@@ -1777,7 +1778,7 @@
   opacity: 1;
 }
 .pdv-table-grid > button:focus-visible {
-  outline: 3px solid rgba(50, 115, 255, 0.2);
+  outline: 3px solid rgba(143, 184, 0, 0.2);
   outline-offset: 1px;
 }
 .pdv-add-table {
@@ -1788,10 +1789,10 @@
   width: 100%;
   min-height: 31px;
   margin-top: 8px;
-  border: 1px dashed #aebdca;
+  border: 1px dashed #bcbcbc;
   border-radius: var(--radius-sm);
   background: #fff;
-  color: #52677a;
+  color: #666666;
   font: inherit;
   font-size: 12px;
   font-weight: 800;
@@ -1801,9 +1802,9 @@
   font-size: 14px;
 }
 .pdv-add-table:hover:not(:disabled) {
-  border-color: var(--blue);
-  color: var(--blue);
-  background: #f5f8ff;
+  border-color: var(--brand-line);
+  color: var(--brand-text);
+  background: #fafafa;
 }
 .pdv-add-table:disabled {
   cursor: not-allowed;
@@ -1846,12 +1847,12 @@
     transform 0.16s ease;
 }
 .pdv-order[role='button']:hover {
-  border-color: #adc2ef;
-  box-shadow: 0 10px 23px rgba(40, 58, 96, 0.12);
+  border-color: #cecece;
+  box-shadow: 0 10px 23px rgba(68, 68, 68, 0.12);
   transform: translateY(-1px);
 }
 .pdv-order[role='button']:focus-visible {
-  outline: 3px solid rgba(50, 115, 255, 0.22);
+  outline: 3px solid rgba(143, 184, 0, 0.22);
   outline-offset: 1px;
 }
 .pdv-order-detail {
@@ -1864,7 +1865,7 @@
   gap: 18px;
   margin-bottom: 10px;
   padding: 12px 14px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-lg);
   background: #fff;
 }
@@ -1900,8 +1901,8 @@
   color: var(--stage-preparing-text);
 }
 .pdv-detail-identity > b.stage-delivery {
-  background: #dfeaff;
-  color: #2d5fbd;
+  background: #efefef;
+  color: var(--brand-text);
 }
 .pdv-detail-identity > b.stage-finished {
   background: var(--stage-done-soft);
@@ -1929,20 +1930,20 @@
   cursor: pointer;
 }
 .pdv-detail-actions button:hover {
-  border-color: #9cb7ee;
-  color: var(--blue-hover);
+  border-color: #c5c5c5;
+  color: var(--brand-text);
 }
 .pdv-detail-actions button.primary {
   display: flex;
   align-items: center;
   gap: 10px;
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pdv-detail-actions button.primary:hover {
-  background: var(--blue-hover);
-  color: #fff;
+  background: var(--brand-hover);
+  color: var(--on-brand);
 }
 .pdv-detail-actions button.primary span {
   font-size: 16px;
@@ -1955,8 +1956,8 @@
   min-height: 38px;
   margin-bottom: 10px;
   border-radius: var(--radius);
-  background: #e9f5fb;
-  color: #39738f;
+  background: #f2f2f2;
+  color: #646464;
   font-size: 14px;
   font-weight: 800;
 }
@@ -1971,8 +1972,8 @@
   color: var(--stage-waiting-text);
 }
 .pdv-detail-deadline.stage-delivery {
-  background: #e8efff;
-  color: #3266bf;
+  background: #f3f3f3;
+  color: var(--brand-text);
 }
 .pdv-detail-deadline.stage-finished {
   background: var(--success-soft);
@@ -1982,11 +1983,11 @@
   display: grid;
   grid-template-columns: minmax(240px, 290px) minmax(0, 1fr);
   min-height: clamp(540px, calc(100dvh - 255px), 760px);
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-lg);
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 16px 38px rgba(46, 61, 95, 0.07);
+  box-shadow: 0 16px 38px rgba(71, 71, 71, 0.07);
 }
 .pdv-detail-sidebar {
   display: flex;
@@ -2029,7 +2030,7 @@
 .pdv-detail-sidebar article strong,
 .pdv-detail-sidebar article a {
   overflow: hidden;
-  color: #3273c8;
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 750;
   text-decoration: none;
@@ -2058,7 +2059,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px;
-  color: #4b5670;
+  color: #5e5e5e;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -2069,7 +2070,7 @@
 }
 .pdv-detail-sidebar summary i {
   font-style: normal;
-  color: #6094d1;
+  color: var(--brand-text);
 }
 .pdv-detail-sidebar details > div {
   display: grid;
@@ -2081,7 +2082,7 @@
   grid-template-columns: 42px 1fr;
   gap: 7px;
   margin: 0;
-  color: #6b7590;
+  color: #7e7e7e;
   font-size: 12px;
 }
 .pdv-detail-sidebar details b {
@@ -2138,8 +2139,8 @@
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-  background: #eef2fb;
-  color: #4d6386;
+  background: #f4f4f4;
+  color: #6a6a6a;
   font-size: 13px;
   font-weight: 850;
 }
@@ -2148,7 +2149,7 @@
   gap: 5px;
 }
 .pdv-detail-items article strong {
-  color: #34415c;
+  color: #484848;
   font-size: 15px;
 }
 .pdv-detail-items article small {
@@ -2168,16 +2169,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #6a7589;
+  color: #7a7a7a;
   font-size: 14px;
 }
 .pdv-detail-totals b {
-  color: #34415c;
+  color: #484848;
 }
 .pdv-detail-totals > strong {
   padding-top: 9px;
-  border-top: 1px solid #dfe3e9;
-  color: #2c3754;
+  border-top: 1px solid #e4e4e4;
+  color: #404040;
   font-size: 14px;
 }
 .pdv-detail-totals > strong b {
@@ -2256,20 +2257,20 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  box-shadow: 0 6px 16px rgba(48, 65, 101, 0.05);
+  box-shadow: 0 6px 16px rgba(74, 74, 74, 0.05);
   transition:
     border-color 0.18s ease,
     box-shadow 0.18s ease;
 }
 .pdv-order-search:focus-within {
-  border-color: #86a9f5;
-  box-shadow: 0 0 0 3px rgba(50, 115, 255, 0.1);
+  border-color: #bebebe;
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
 }
 .pdv-order-search svg {
   width: 17px;
   height: 17px;
   fill: none;
-  stroke: #5273a9;
+  stroke: #7e7e7e;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
@@ -2280,12 +2281,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #2c3754;
+  color: #404040;
   font: inherit;
   font-size: 15px;
 }
 .pdv-order-search input::placeholder {
-  color: #9aa3b5;
+  color: #a8a8a8;
 }
 .pdv-order-search input::-webkit-search-cancel-button {
   display: none;
@@ -2297,15 +2298,15 @@
   height: 27px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #eef2fb;
-  color: #60708e;
+  background: #f4f4f4;
+  color: #777777;
   font: inherit;
   font-size: 16px;
   cursor: pointer;
 }
 .pdv-order-search button:hover {
-  background: #e3eafa;
-  color: var(--blue);
+  background: #efefef;
+  color: var(--brand-text);
 }
 .pdv-search-result {
   color: var(--muted);
@@ -2367,7 +2368,7 @@
 .pdv-preparation-timer.is-counter {
   border-color: #bfe6d6;
   background: #effaf5;
-  color: #21775c;
+  color: var(--brand-text);
 }
 .pdv-preparation-timer.is-overdue {
   border-color: #f0c2c4;
@@ -2416,12 +2417,12 @@
   flex: 1 1 auto;
   gap: 3px;
   min-width: 0;
-  color: #59647a;
+  color: #6a6a6a;
   font-size: 12px;
   line-height: 1.4;
 }
 .pdv-address-content > small {
-  color: #6c7587;
+  color: #7a7a7a;
   font-size: 12px;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -2442,7 +2443,7 @@
 }
 .pdv-order {
   padding: 15px;
-  border: 1px solid rgba(52, 64, 90, 0.09);
+  border: 1px solid rgba(71, 71, 71, 0.09);
   background: #fff;
   border-radius: var(--radius);
   border-color: var(--line-soft);
@@ -2500,7 +2501,7 @@
 }
 .pdv-detail-cancel p {
   margin: 6px 0;
-  color: #4b5670;
+  color: #5e5e5e;
   font-size: 13px;
   font-style: italic;
   line-height: 1.5;
@@ -2551,9 +2552,9 @@
   align-items: center;
   gap: 9px;
   padding: 10px 12px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: var(--radius);
-  color: #2c3a5a;
+  color: #434343;
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
@@ -2575,7 +2576,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #1f2c49;
+  color: #343434;
   font: inherit;
   font-size: 14px;
   line-height: 1.5;
@@ -2587,7 +2588,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font: inherit;
   font-size: 12.5px;
   font-weight: 800;
@@ -2597,7 +2598,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #2c3a5a;
+  color: #434343;
   font-size: 14px;
   font-weight: 700;
 }
@@ -2649,7 +2650,7 @@
   border-left: 4px solid #1fa855;
   border-radius: var(--radius);
   background: #f2fbf5;
-  color: #2c3a5a;
+  color: #434343;
   font-size: 14px;
   line-height: 1.55;
 }
@@ -2667,8 +2668,8 @@
   color: #9a6200;
 }
 .pdv-order-pix.is-claimed {
-  background: #e8efff;
-  color: var(--blue-dark);
+  background: #f3f3f3;
+  color: var(--brand-text);
 }
 .pdv-order-pix.is-paid {
   background: var(--success-soft);
@@ -2714,7 +2715,7 @@
 .pdv-order-online.is-expired,
 .pdv-order-online.is-refunded {
   background: var(--surface-soft);
-  color: #5d6880;
+  color: #6f6f6f;
 }
 .pdv-order-online.is-failed {
   background: var(--danger-soft);
@@ -2738,19 +2739,19 @@
   padding: 8px 13px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
 }
 .pdv-point-charge:hover {
-  background: var(--blue-hover);
+  background: var(--brand-hover);
 }
 .pdv-draft-dialog .pdv-point-amount {
   display: block;
-  color: #1f2c49;
+  color: #343434;
   font-size: 34px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
@@ -2782,9 +2783,9 @@
   cursor: pointer;
 }
 .pdv-point-methods label.active {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pdv-point-methods input {
   position: absolute;
@@ -2792,7 +2793,7 @@
   pointer-events: none;
 }
 .pdv-point-methods label:focus-within {
-  outline: 3px solid rgba(50, 115, 255, 0.25);
+  outline: 3px solid rgba(143, 184, 0, 0.25);
   outline-offset: 2px;
 }
 .pdv-point-status {
@@ -2825,7 +2826,7 @@
 .pdv-point-status.is-expired,
 .pdv-point-status.is-refunded {
   background: var(--surface-soft);
-  color: #5d6880 !important;
+  color: #6f6f6f !important;
 }
 .pdv-point-status.is-failed {
   background: var(--danger-soft);
@@ -2842,9 +2843,9 @@
   }
 }
 .pdv-cancel-actions button.primary {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .pdv-refund {
   justify-self: start;
@@ -2906,8 +2907,8 @@
   margin: -2px 0 8px;
   padding: 5px 9px;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: var(--blue-dark);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 800;
 }

@@ -2,7 +2,6 @@ import { Suspense, type ComponentProps, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { AccessSummary, Business } from '../types';
 import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
-import { Icon } from './Icon';
 import { PanelFallback } from './PanelFallback';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { lazyNamed } from '../utils/lazyNamed';
@@ -102,7 +101,7 @@ const COMING_SOON: Record<
   advanced: {
     eyebrow: 'Saúde da operação',
     title: 'Gestão avançada',
-    accent: '#7653bd',
+    accent: '#c5fc14',
     description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
     planned: [
       'Financeiro: contas a pagar e a receber',
@@ -198,7 +197,7 @@ function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack:
   return (
     <section
       className="operations-module operations-coming-soon plan-locked"
-      style={{ '--module-accent': '#3273ff' } as CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

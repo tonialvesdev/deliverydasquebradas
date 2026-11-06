@@ -27,7 +27,7 @@ Acesso de demonstração
 - Ela só entra no próprio computador: celulares e outros aparelhos da rede não conseguem usá-la.
 
 Importante
-- Conexão (ícone perto do relógio > Conexão): "Na nuvem" usa o servidor do MaisPedido e todos os computadores e celulares da loja veem os mesmos pedidos. Sem internet, o PDV continua lançando pedidos e envia tudo quando a conexão volta. "Só neste computador" mantém um banco local, sem sincronizar com outros computadores. Nesse modo, o sistema só abre neste computador; para usar celulares e tablets da loja (cozinha, garçom), marque "Liberar para celulares e tablets no Wi-Fi da loja". Não marque se o Wi-Fi for aberto a clientes.
+- Conexão (ícone perto do relógio > Conexão): "Na nuvem" usa o servidor do MaisPedidos e todos os computadores e celulares da loja veem os mesmos pedidos. Sem internet, o PDV continua lançando pedidos e envia tudo quando a conexão volta. "Só neste computador" mantém um banco local, sem sincronizar com outros computadores. Nesse modo, o sistema só abre neste computador; para usar celulares e tablets da loja (cozinha, garçom), marque "Liberar para celulares e tablets no Wi-Fi da loja". Não marque se o Wi-Fi for aberto a clientes.
 - O instalador se atualiza sozinho: a versão nova é baixada em segundo plano e instalada quando o app é fechado. A versão portátil não se atualiza.
 - Tokens e credenciais de integrações externas não acompanham o instalador e devem ser configurados no computador de destino.
 - O desinstalador preserva os dados locais para evitar perda acidental.

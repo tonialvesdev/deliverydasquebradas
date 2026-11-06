@@ -14,7 +14,7 @@ let fechar: (() => Promise<void>) | undefined;
 
 const hash = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-/** Cria um SQLite do MaisPedido com dados, como o de uma instalação que já está rodando. */
+/** Cria um SQLite do MaisPedidos com dados, como o de uma instalação que já está rodando. */
 async function sqliteComDados() {
   delete process.env.DATABASE_URL;
   vi.resetModules();
@@ -103,7 +103,7 @@ describe('migração do SQLite para o Postgres', () => {
     expect(await readCollection<Item>('users')).toEqual([{ id: 'u1', name: 'Dona', businessId: 'l1' }]);
   });
 
-  it('recusa origem inexistente ou que não é banco do MaisPedido', async () => {
+  it('recusa origem inexistente ou que não é banco do MaisPedidos', async () => {
     const { InvalidBackupError, migrateSqliteToPostgres, MigrationError } = await carregarMigracao();
     await expect(migrateSqliteToPostgres({ source: join(pasta, 'nao-existe.db') })).rejects.toThrow(MigrationError);
 

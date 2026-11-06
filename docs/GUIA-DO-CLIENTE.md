@@ -1,4 +1,4 @@
-# MaisPedido — primeiros passos
+# MaisPedidos — primeiros passos
 
 Guia para o estabelecimento começar a vender. Leva cerca de 30 minutos.
 

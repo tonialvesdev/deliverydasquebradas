@@ -197,7 +197,8 @@ router.delete(
 // ---------- Campanhas por segmento ----------
 
 const MAX_CAMPAIGNS = 100;
-const isStage = (value: unknown): value is LifecycleStage => typeof value === 'string' && value in LIFECYCLE_LABEL;
+const isStage = (value: unknown): value is LifecycleStage =>
+  typeof value === 'string' && Object.hasOwn(LIFECYCLE_LABEL, value);
 const campaignView = (campaign: Campaign, orders: StorefrontOrder[]) => ({
   ...campaign,
   results: campaignResults(campaign, orders)

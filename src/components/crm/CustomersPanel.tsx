@@ -97,7 +97,7 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
   return (
     <section
       className="operations-module store-tool crm"
-      style={{ '--module-accent': '#3273ff' } as React.CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

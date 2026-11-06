@@ -1,5 +1,5 @@
 /*
- * Service worker do MaisPedido (gerado no build pelo vite.config.ts a partir deste modelo).
+ * Service worker do MaisPedidos (gerado no build pelo vite.config.ts a partir deste modelo).
  *
  * Guarda os arquivos do sistema (JS, CSS, fontes) para a tela abrir mesmo sem internet.
  * - Navegação (abrir uma página): tenta o servidor primeiro; sem conexão, usa a última cópia.

@@ -55,6 +55,30 @@ describe('cobrança: regras', () => {
     expect(applyPaymentEvent(base, 'PAYMENT_CONFIRMED', { id: 'p', dueDate: 'lixo' }, agora)).toBeNull();
   });
 
+  it('cancelar a renovação mantém o período já pago, mesmo com o aviso de exclusão do Asaas', () => {
+    const pago = {
+      ...base,
+      status: 'active' as const,
+      renewalCancelled: true,
+      currentPeriodEndsAt: new Date(agora.getTime() + 10 * 86_400_000).toISOString()
+    };
+    expect(applyPaymentEvent(pago, 'SUBSCRIPTION_DELETED', undefined, agora)).toBeNull();
+    // Sem pedido de cancelamento, ou com o período já vencido, a exclusão encerra a assinatura.
+    expect(
+      applyPaymentEvent({ ...pago, renewalCancelled: undefined }, 'SUBSCRIPTION_DELETED', undefined, agora)
+    ).toMatchObject({
+      status: 'cancelled'
+    });
+    expect(
+      applyPaymentEvent(
+        { ...pago, currentPeriodEndsAt: new Date(agora.getTime() - 1000).toISOString() },
+        'SUBSCRIPTION_DELETED',
+        undefined,
+        agora
+      )
+    ).toMatchObject({ status: 'cancelled' });
+  });
+
   it('token do aviso', () => {
     process.env.ASAAS_WEBHOOK_TOKEN = 'segredo-123';
     expect(validWebhookToken('segredo-123')).toBe(true);

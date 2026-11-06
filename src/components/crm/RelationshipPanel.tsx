@@ -40,7 +40,7 @@ export function RelationshipPanel({ businessName, onBack }: { businessName: stri
   return (
     <section
       className="operations-module store-tool crm crm-board-page"
-      style={{ '--module-accent': '#2f9e5b' } as React.CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

@@ -25,17 +25,17 @@
   display: grid;
   place-items: center;
   min-height: 320px;
-  color: #69748c;
+  color: #7b7b7b;
 }
 .whatsapp-setup {
   display: grid;
   grid-template-columns: 62px minmax(0, 1fr);
   gap: 20px;
   padding: 30px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: 20px;
-  background: linear-gradient(120deg, #f5f8ff, #fff 55%, #fdf8ff);
-  box-shadow: 0 16px 38px rgba(52, 64, 100, 0.07);
+  background: linear-gradient(120deg, #fafafa, #fff 55%, #fcfcfc);
+  box-shadow: 0 16px 38px rgba(76, 76, 76, 0.07);
 }
 .whatsapp-mark {
   display: grid;
@@ -52,22 +52,22 @@
   font-size: 26px;
 }
 .whatsapp-setup p {
-  color: #6b7590;
+  color: #7e7e7e;
   line-height: 1.6;
 }
 .whatsapp-setup ol {
   grid-column: 2;
   margin: 5px 0;
   padding-left: 20px;
-  color: #4b5670;
+  color: #5e5e5e;
   font-size: 13px;
   line-height: 2;
 }
 .whatsapp-setup code {
   padding: 2px 6px;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: var(--blue-hover);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .whatsapp-benefits {
   grid-column: 2;
@@ -94,16 +94,16 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border: 1px solid #e2d5e9;
+  border: 1px solid #dfdfdf;
   border-radius: var(--radius);
-  background: #fdf8ff;
+  background: #fcfcfc;
 }
 .whatsapp-admin-note strong {
-  color: #87348d;
+  color: var(--brand-text);
   font-size: 15px;
 }
 .whatsapp-admin-note span {
-  color: #7e7183;
+  color: #7a7a7a;
   font-size: 13px;
 }
 .whatsapp-workspace {
@@ -114,10 +114,10 @@
 }
 .whatsapp-inbox,
 .whatsapp-composer {
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 14px 34px rgba(52, 64, 100, 0.06);
+  box-shadow: 0 14px 34px rgba(76, 76, 76, 0.06);
 }
 .whatsapp-inbox {
   display: flex;
@@ -131,7 +131,7 @@
   align-items: center;
   padding: 16px 20px;
   border-bottom: 1px solid var(--line-soft);
-  background: #fbfcff;
+  background: #fdfdfd;
 }
 .whatsapp-inbox > header > div {
   display: flex;
@@ -143,7 +143,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 0 4px rgba(217, 246, 90, 0.25);
+  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.25);
 }
 .whatsapp-inbox > header strong {
   font-size: 15px;
@@ -159,7 +159,7 @@
   gap: 12px;
   padding: 22px;
   overflow-y: auto;
-  background: #fbfcfe;
+  background: #fdfdfd;
 }
 .whatsapp-empty {
   margin: auto;
@@ -183,14 +183,14 @@
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 5px 14px rgba(52, 64, 100, 0.05);
+  box-shadow: 0 5px 14px rgba(76, 76, 76, 0.05);
 }
 .whatsapp-messages article.outgoing {
   align-self: flex-end;
   border: 0;
   border-radius: 16px 16px 4px 16px;
-  background: linear-gradient(135deg, var(--blue), #675ce6);
-  color: #fff;
+  background: linear-gradient(135deg, var(--brand), #c5fc14);
+  color: var(--on-brand);
 }
 .whatsapp-messages article > div {
   display: flex;
@@ -227,7 +227,7 @@
   display: grid;
   gap: 8px;
   margin-bottom: 16px;
-  color: #4b5670;
+  color: #5e5e5e;
   font-size: 14px;
   font-weight: 700;
 }
@@ -237,7 +237,7 @@
   padding: 12px 13px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcff;
+  background: #fdfdfd;
   resize: vertical;
   font: inherit;
   color: var(--ink);
@@ -245,14 +245,14 @@
 .whatsapp-composer input:focus,
 .whatsapp-composer textarea:focus {
   outline: 0;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(50, 115, 255, 0.13);
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.13);
   background: #fff;
 }
 .whatsapp-composer > small {
   display: block;
   margin: -9px 0 15px;
-  color: #929aaf;
+  color: #a1a1a1;
   font-size: 12px;
   text-align: right;
 }
@@ -300,10 +300,10 @@
   position: relative;
   margin: 26px 0 8px;
   padding: 22px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: 20px;
-  background: linear-gradient(135deg, #f5f8ff 0%, #fff 52%, #fdf8ff 100%);
-  box-shadow: 0 16px 38px rgba(46, 61, 99, 0.07);
+  background: linear-gradient(135deg, #fafafa 0%, #fff 52%, #fcfcfc 100%);
+  box-shadow: 0 16px 38px rgba(73, 73, 73, 0.07);
   overflow: hidden;
 }
 .meta-integration-card::before {
@@ -311,10 +311,10 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: linear-gradient(180deg, var(--blue), var(--accent));
+  background: linear-gradient(180deg, var(--brand), var(--accent));
 }
 .meta-integration-card.is-connected::before {
-  background: linear-gradient(180deg, var(--lime), var(--blue));
+  background: linear-gradient(180deg, var(--lime), var(--brand));
 }
 .meta-integration-card > header {
   display: flex;
@@ -335,11 +335,11 @@
   width: 42px;
   height: 42px;
   border-radius: var(--radius);
-  background: linear-gradient(145deg, var(--blue), #675ce6 58%, var(--accent));
-  color: #fff;
+  background: linear-gradient(145deg, var(--brand), #c5fc14 58%, var(--accent));
+  color: var(--on-brand);
   font-size: 16px;
   font-weight: 900;
-  box-shadow: 0 8px 18px rgba(50, 115, 255, 0.2);
+  box-shadow: 0 8px 18px rgba(197, 252, 20, 0.2);
 }
 .meta-integration-title h3 {
   margin: 0;
@@ -355,10 +355,10 @@
 .meta-connection-badge {
   flex: 0 0 auto;
   padding: 7px 10px;
-  border: 1px solid #e2d5e9;
+  border: 1px solid #dfdfdf;
   border-radius: 999px;
-  background: #fcf7fd;
-  color: #99469d;
+  background: #fafafa;
+  color: #727272;
   font-size: 12px;
   font-weight: 850;
 }
@@ -391,8 +391,8 @@
   width: 24px;
   height: 24px;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 12px;
   font-style: normal;
   font-weight: 900;
@@ -413,7 +413,7 @@
   white-space: nowrap;
 }
 .meta-data-flow > b {
-  color: #a7b2c8;
+  color: #b8b8b8;
   font-size: 15px;
 }
 .meta-status-grid {
@@ -433,7 +433,7 @@
 }
 .meta-status-grid article > strong {
   overflow: hidden;
-  color: #35405f;
+  color: #4a4a4a;
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -456,7 +456,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d7dce5;
+  background: #dedede;
   box-shadow: 0 0 0 3px var(--surface-soft);
 }
 .meta-state-mark.is-ready {
@@ -464,23 +464,23 @@
 }
 .meta-state-mark.is-ready i {
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(217, 246, 90, 0.3);
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.3);
 }
 .meta-server-notice {
   display: grid;
   gap: 4px;
   margin-top: 13px;
   padding: 12px 14px;
-  border: 1px solid #eadced;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius);
-  background: #fdf8ff;
+  background: #fcfcfc;
 }
 .meta-server-notice strong {
-  color: #873b8c;
+  color: #646464;
   font-size: 13px;
 }
 .meta-server-notice span {
-  color: #7e7183;
+  color: #7a7a7a;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -509,12 +509,12 @@
 .meta-connect-form label {
   display: grid;
   gap: 7px;
-  color: #4b5670;
+  color: #5e5e5e;
   font-size: 12px;
   font-weight: 800;
 }
 .meta-connect-form label > span small {
-  color: #98a0b0;
+  color: #a4a4a4;
   font-size: 12px;
   font-weight: 500;
 }
@@ -524,16 +524,16 @@
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcff;
+  background: #fdfdfd;
   color: var(--ink);
   font: inherit;
   font-size: 14px;
 }
 .meta-connect-form input:focus {
   outline: 0;
-  border-color: var(--blue);
+  border-color: var(--brand-line);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(50, 115, 255, 0.11);
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.11);
 }
 .meta-token-field {
   grid-column: 1/-1;
@@ -548,8 +548,8 @@
   padding: 10px 13px;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--blue), #675ce6);
-  color: #fff;
+  background: linear-gradient(135deg, var(--brand), #c5fc14);
+  color: var(--on-brand);
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -557,14 +557,14 @@
 }
 .meta-form-actions button:disabled {
   background: var(--line-soft);
-  color: #9aa3b5;
+  color: #a8a8a8;
   cursor: not-allowed;
 }
 .meta-form-actions button.secondary,
 .meta-connection-actions button {
   border-color: var(--line);
   background: #fff;
-  color: #4b5670;
+  color: #5e5e5e;
 }
 .meta-security-note {
   grid-column: 1/-1;
@@ -575,7 +575,7 @@
 }
 .meta-security-note span {
   margin-right: 5px;
-  color: var(--accent);
+  color: var(--brand-text);
 }
 .meta-connection-details {
   display: grid;
@@ -598,7 +598,7 @@
 }
 .meta-connection-details strong {
   overflow: hidden;
-  color: #35405f;
+  color: #4a4a4a;
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -689,7 +689,7 @@
 .meta-form-actions button,
 .meta-connection-actions button,
 .meta-brand-mark {
-  background: var(--blue);
+  background: var(--brand);
 }
 .whatsapp-setup,
 .meta-integration-card {
@@ -774,8 +774,8 @@
 .ifood-status.is-pending_code,
 .ifood-status.is-waiting_permission,
 .ifood-status.is-choose_merchant {
-  background: var(--blue-soft);
-  color: var(--blue-dark);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .ifood-status.is-reauth {
   background: var(--danger-soft);
@@ -861,7 +861,7 @@
 }
 .ifood-portal {
   justify-self: start;
-  color: var(--module-accent);
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 800;
   text-decoration: underline;
@@ -886,7 +886,7 @@
 }
 .ifood-field input:focus,
 .ifood-field select:focus {
-  border-color: var(--module-accent);
+  border-color: var(--brand-line);
   outline: 0;
 }
 .ifood-unlink {

@@ -1,4 +1,4 @@
-# Publicar o MaisPedido num servidor
+# Publicar o MaisPedidos num servidor
 
 Roteiro para colocar o sistema no ar para clientes pagantes. Vale para qualquer
 servidor Linux com Node.js 22.5 ou mais novo (VPS, Railway, Render, Fly.io etc.).
@@ -277,7 +277,7 @@ de aplicação descartável (sem disco persistente para o banco). O sistema func
 
 > Os dados ficam corretos mesmo com dois processos gravando ao mesmo tempo, mas as atualizações
 > ao vivo do painel e o limite de tentativas de login ainda valem por processo. Continue com um
-> processo do MaisPedido por vez.
+> processo do MaisPedidos por vez.
 
 O **app desktop continua sempre no SQLite** do próprio computador, mesmo que a máquina tenha
 `DATABASE_URL` definida. No modo "na nuvem", ele usa o banco deste servidor, seja qual for.
@@ -351,14 +351,14 @@ criptografadas com chave derivada do `SESSION_SECRET` (trocá-lo obriga a inform
 Sem gateway conectado, continua o Pix pela chave da loja com conferência manual.
 ## 13. iFood (pedidos do iFood no PDV)
 
-O MaisPedido usa a **Merchant API** do iFood como **aplicativo distribuído**: um único
+O MaisPedidos usa a **Merchant API** do iFood como **aplicativo distribuído**: um único
 aplicativo do SaaS, e cada loja autoriza esse aplicativo no Portal do Parceiro com um
 código de vínculo. O servidor guarda os tokens de cada loja criptografados e busca os
 eventos de todas as lojas vinculadas a cada 30 segundos (o polling também mantém a loja
 aberta no app do iFood).
 
 1. Crie a conta em [developer.ifood.com.br](https://developer.ifood.com.br) com o CNPJ da
-   empresa do MaisPedido e cadastre um aplicativo **distribuído** com os módulos
+   empresa do MaisPedidos e cadastre um aplicativo **distribuído** com os módulos
    **Merchant**, **Order** e **Events**.
 2. Copie o *client id* e o *client secret* para o `.env` e reinicie:
    ```

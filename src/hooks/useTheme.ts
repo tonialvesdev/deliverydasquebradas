@@ -6,7 +6,7 @@ export type Theme = 'light' | 'dark';
 /** Mesma chave lida pelo script do index.html, que aplica o tema antes da primeira pintura. */
 export const THEME_KEY = 'maispedido-theme';
 
-const THEME_COLORS: Record<Theme, string> = { light: '#f4f7ff', dark: '#0e1424' };
+const THEME_COLORS: Record<Theme, string> = { light: '#f6f6f2', dark: '#101010' };
 const listeners = new Set<() => void>();
 
 function storedTheme(): Theme | null {

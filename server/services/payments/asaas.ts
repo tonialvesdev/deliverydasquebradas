@@ -3,7 +3,7 @@ import { GatewayError } from './mercadoPago';
 
 /**
  * Cliente da API do Asaas com a chave DA LOJA. Não confundir com server/services/billing.ts,
- * que usa a conta do dono do MaisPedido para cobrar os planos.
+ * que usa a conta do dono do MaisPedidos para cobrar os planos.
  *
  * Pix automático: cliente (POST /v3/customers, nome e CPF/CNPJ obrigatórios) + cobrança
  * billingType PIX (POST /v3/payments) + QR Code (GET /v3/payments/{id}/pixQrCode).
@@ -24,7 +24,7 @@ async function call<T>(credentials: Credentials, method: string, path: string, b
   try {
     response = await fetch(`${base(credentials.environment)}${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json', access_token: credentials.apiKey, 'User-Agent': 'MaisPedidoAI' },
+      headers: { 'Content-Type': 'application/json', access_token: credentials.apiKey, 'User-Agent': 'MaisPedidos' },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });

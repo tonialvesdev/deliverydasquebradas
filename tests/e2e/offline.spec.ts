@@ -2,7 +2,6 @@ import {
   abrirModulo,
   abrirPdv,
   cartaoDoPedido,
-  criarPedidoNoBalcao,
   entrarPelaApi,
   iniciarSessao,
   irParaEtapa,

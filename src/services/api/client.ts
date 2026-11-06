@@ -573,6 +573,7 @@ export const api = {
       '/api/geocoding/address',
       { method: 'POST', body: JSON.stringify(payload) }
     ),
+  orderMilestone: () => request<{ orders: number; milestone: number | null }>('/api/storefront/milestone'),
   storefrontAdmin: () =>
     request<{
       settings: StorefrontSettings;

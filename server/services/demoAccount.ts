@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Business, MenuProduct, Subscription, User } from '../../src/types';
-import { defaultDataDirectoryPath, mutateCollection, readCollection, writeCollection } from '../database/repository';
+import { defaultDataDirectoryPath, mutateCollection, readCollection } from '../database/repository';
 import { hashPassword } from '../auth/password';
 
 /**
@@ -154,8 +154,10 @@ export async function ensureDemoAccount(): Promise<void> {
     });
 
     if (criado) {
-      const businesses = await readCollection<Business>('businesses');
-      await writeCollection('businesses', [...businesses, business]);
+      await mutateCollection<Business, true>('businesses', (businesses) => ({
+        items: [...businesses, business],
+        result: true
+      }));
       demoUser = user;
     } else {
       demoUser = (await readCollection<User>('users')).find((item) => item.email === email);

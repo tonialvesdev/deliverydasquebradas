@@ -276,3 +276,24 @@ describe('rota pública do cardápio', () => {
     expect(await semItens.json()).toEqual({ message: 'Revise os itens do carrinho.' });
   });
 });
+
+describe('marco de pedidos', () => {
+  it('conta só os pedidos que valem, e só a loja de quem pediu', async () => {
+    const { repositorio } = await iniciar();
+    const pedido = (id: string, businessId: string, status: string) => ({ id, businessId, status });
+    await repositorio.writeCollection('storefront-orders', [
+      ...Array.from({ length: 100 }, (_, indice) => pedido(`p${indice}`, 'b', 'finished')),
+      pedido('cancelado', 'b', 'cancelled'),
+      pedido('de-outra-loja', 'c', 'finished')
+    ]);
+    await repositorio.writeCollection<User>('users', [dono]);
+    const { createApp } = await import('../app');
+    const { createSession } = await import('../auth/session');
+    servidor = createApp().listen(0);
+    await new Promise((resolve) => servidor!.once('listening', resolve));
+    const url = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/storefront/milestone`;
+    expect((await fetch(url)).status).toBe(401);
+    const resposta = await fetch(url, { headers: { 'x-session-token': createSession(dono.id) } });
+    expect(await resposta.json()).toEqual({ orders: 100, milestone: 100 });
+  });
+});

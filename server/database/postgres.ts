@@ -48,7 +48,7 @@ export const RECORDS_TABLE = 'maispedido_records';
 export const META_TABLE = 'maispedido_meta';
 const SCHEMA_VERSION = 1;
 
-// Chaves das travas consultivas (pares de inteiros, só do MaisPedido).
+// Chaves das travas consultivas (pares de inteiros, só do MaisPedidos).
 const LOCK_DATABASE = 0x4d50;
 const LOCK_COLLECTION = 0x4d51;
 const KEY_ALL_DATA = 0;
@@ -167,7 +167,7 @@ function connectionError(error: unknown): Error {
     '28000':
       'acesso recusado pelo servidor. Confira usuário, senha e as regras de acesso (pg_hba.conf / lista de IPs liberados).',
     '3D000': 'o banco de dados não existe. Crie-o antes (CREATE DATABASE).',
-    '42501': 'o usuário não tem permissão para criar as tabelas do MaisPedido.'
+    '42501': 'o usuário não tem permissão para criar as tabelas do MaisPedidos.'
   };
   let reason = reasons[code ?? ''];
   if (!reason && /timeout/i.test(message)) reason = 'o servidor não respondeu a tempo.';
@@ -214,7 +214,7 @@ async function migrate(pool: Pool) {
     );
     const version = rows[0] ? Number(rows[0].value) : 0;
     if (version > SCHEMA_VERSION)
-      throw new Error('as tabelas foram criadas por uma versão mais nova do MaisPedido. Atualize o sistema.');
+      throw new Error('as tabelas foram criadas por uma versão mais nova do MaisPedidos. Atualize o sistema.');
     if (version < SCHEMA_VERSION) {
       await client.query(
         `INSERT INTO ${META_TABLE} (key, value) VALUES ('versao-do-esquema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
@@ -517,7 +517,7 @@ export async function exportDatabase(target: string): Promise<BackupSummary> {
   );
 }
 
-/** Confere se o arquivo é uma exportação do MaisPedido íntegra antes de qualquer restauração. */
+/** Confere se o arquivo é uma exportação do MaisPedidos íntegra antes de qualquer restauração. */
 export async function inspectBackupFile(file: string): Promise<BackupSummary> {
   if (!isLogicalBackupFile(file)) {
     if (isSqliteFile(file))

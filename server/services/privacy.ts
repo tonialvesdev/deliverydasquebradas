@@ -85,7 +85,7 @@ export async function exportCustomerData(
 ) {
   const found = await findCustomer(business.id, customerId);
   if (!found) return null;
-  const { customer, records, matches } = found;
+  const { records, matches } = found;
   const [orders, checkouts, leads, metaLeads, messages, campaigns, invoices, attendant, charges] = await Promise.all([
     readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
     readCollectionBy<AbandonedCheckout>('abandoned-checkouts', 'businessId', business.id),
@@ -105,7 +105,7 @@ export async function exportCustomerData(
   const paused = Object.entries(attendant[0]?.paused ?? {}).filter(([contact]) => matches(contact));
 
   return {
-    formato: 'MaisPedido — dados do titular (LGPD, art. 18)',
+    formato: 'MaisPedidos — dados do titular (LGPD, art. 18)',
     geradoEm: now.toISOString(),
     controlador: { estabelecimento: business.name, cidade: [business.city, business.state].filter(Boolean).join('/') },
     cadastro: records.map(({ businessId: _businessId, ...item }) => item),
@@ -391,7 +391,7 @@ export async function exportAccountData(user: User, business: Business | null, i
   const { password: _password, ...account } = user;
   const subscriptions = await readCollectionBy<Record<string, unknown>>('subscriptions', 'userId', user.id);
   const base = {
-    formato: 'MaisPedido — dados da conta (LGPD, art. 18)',
+    formato: 'MaisPedidos — dados da conta (LGPD, art. 18)',
     geradoEm: now.toISOString(),
     conta: withoutSecrets(account),
     assinaturas: withoutSecrets(subscriptions)

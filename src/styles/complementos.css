@@ -6,7 +6,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(18, 27, 52, 0.55);
+  background: rgba(35, 35, 35, 0.55);
   backdrop-filter: blur(6px);
 }
 .options-dialog {
@@ -17,8 +17,8 @@
   overflow: hidden;
   border-radius: 20px;
   background: #fff;
-  color: #1f2c49;
-  box-shadow: 0 30px 80px rgba(18, 31, 62, 0.32);
+  color: #343434;
+  box-shadow: 0 30px 80px rgba(40, 40, 40, 0.32);
   outline: 0;
 }
 .options-header {
@@ -52,12 +52,12 @@
 }
 .options-header p {
   margin: 0 0 6px;
-  color: #6b778f;
+  color: #7d7d7d;
   font-size: 13px;
   line-height: 1.4;
 }
 .options-header b {
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font-size: 14px;
 }
 .options-close {
@@ -124,8 +124,8 @@
   cursor: pointer;
 }
 .options-option.is-checked {
-  border-color: var(--blue);
-  background: #f5f8ff;
+  border-color: var(--brand-line);
+  background: #fafafa;
 }
 .options-option.is-unavailable {
   opacity: 0.55;
@@ -135,7 +135,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--blue);
+  accent-color: var(--brand);
 }
 .options-option span {
   display: grid;
@@ -187,7 +187,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: var(--radius);
 }
 .options-quantity button {
@@ -196,7 +196,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #1f2c49;
+  color: #343434;
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
@@ -211,15 +211,15 @@
   padding: 0 16px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
 }
 .options-confirm:disabled {
-  background: #c8d1e2;
+  background: #d5d5d5;
   cursor: not-allowed;
 }
 @media (max-width: 560px) {
@@ -239,7 +239,7 @@
   display: grid;
   gap: 10px;
   padding: 14px;
-  border: 1px dashed #cfd8ea;
+  border: 1px dashed #dddddd;
   border-radius: var(--radius-lg);
   background: #ffffff;
 }
@@ -298,7 +298,7 @@
 }
 .menu-option-rules em {
   margin-bottom: 8px;
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
@@ -349,7 +349,7 @@
   justify-self: start;
   border: 0;
   background: none;
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -368,18 +368,18 @@
 }
 .menu-option-templates button {
   padding: 6px 10px;
-  border: 1px solid #cfd8ea;
+  border: 1px solid #dddddd;
   border-radius: 999px;
   background: #fff;
-  color: #2c3a5a;
+  color: #434343;
   font: inherit;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
 .menu-option-templates button:hover {
-  border-color: var(--blue);
-  color: var(--blue-hover);
+  border-color: var(--brand-line);
+  color: var(--brand-text);
 }
 .menu-option-tip {
   margin: 0;
@@ -390,7 +390,7 @@
 .menu-product-options-tag {
   display: block;
   margin-top: 4px;
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font-size: 11.5px;
   font-style: normal;
   font-weight: 700;

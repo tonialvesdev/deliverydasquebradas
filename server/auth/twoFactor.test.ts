@@ -79,7 +79,7 @@ describe('ativação da verificação em duas etapas', () => {
     const agora = new Date('2026-10-29T12:00:00Z');
     const inicio = await modulo.startSetup('u1', 'ana@loja.com', agora);
     if ('error' in inicio) throw new Error(inicio.error);
-    expect(inicio.uri).toContain('otpauth://totp/MaisPedido:ana%40loja.com');
+    expect(inicio.uri).toContain('otpauth://totp/MaisPedidos:ana%40loja.com');
     expect((await modulo.twoFactorStatus('u1')).enabled).toBe(false);
 
     expect(await modulo.confirmSetup('u1', '000000', agora)).toHaveProperty('error');

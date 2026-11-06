@@ -10,7 +10,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 // Este arquivo define a largura de cada checagem: não precisa repetir nos dois projetos.
-test.beforeEach(({ page }, testInfo) => {
+test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'as larguras são definidas dentro do teste');
 });
 

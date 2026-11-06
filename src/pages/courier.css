@@ -7,7 +7,7 @@
   min-height: 100vh;
   margin: 0 auto;
   padding: 20px 16px 40px;
-  background: #f5f8ff;
+  background: #fafafa;
   color: var(--ink);
   font-family: var(--body, system-ui), sans-serif;
 }
@@ -16,7 +16,7 @@
   text-align: center;
 }
 .courier-header small {
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
@@ -49,8 +49,8 @@
   background: #fff;
 }
 .courier-order.is-delivery {
-  border-color: #9ec0ff;
-  box-shadow: 0 8px 24px rgba(36, 94, 215, 0.1);
+  border-color: #cfcfcf;
+  box-shadow: 0 8px 24px rgba(197, 252, 20, 0.1);
 }
 .courier-order header {
   display: flex;
@@ -67,8 +67,8 @@
   font-weight: 800;
 }
 .courier-order.is-delivery header em {
-  background: #e8efff;
-  color: var(--blue-hover);
+  background: #f3f3f3;
+  color: var(--brand-text);
 }
 .courier-order h2 {
   margin: 0;
@@ -76,7 +76,7 @@
 }
 .courier-address {
   margin: 0;
-  color: #2c3a5a;
+  color: #434343;
   font-size: 15px;
   line-height: 1.45;
 }
@@ -88,9 +88,9 @@
 .courier-links a {
   flex: 1 1 90px;
   padding: 10px;
-  border: 1px solid #cfd8ea;
+  border: 1px solid #dddddd;
   border-radius: var(--radius);
-  color: var(--blue-hover);
+  color: var(--brand-text);
   font-weight: 800;
   text-align: center;
   text-decoration: none;
@@ -117,8 +117,8 @@
   min-height: 52px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--blue-hover);
-  color: #fff;
+  background: var(--brand-hover);
+  color: var(--on-brand);
   font: inherit;
   font-size: 16px;
   font-weight: 800;

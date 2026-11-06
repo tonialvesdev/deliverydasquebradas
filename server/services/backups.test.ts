@@ -59,7 +59,7 @@ describe('cópias de segurança pelo painel', () => {
     ).toEqual(['before-restore', 'before-restore', 'manual']);
   });
 
-  it('recusa arquivo que não é cópia do MaisPedido sem mexer nos dados', async () => {
+  it('recusa arquivo que não é cópia do MaisPedidos sem mexer nos dados', async () => {
     const { InvalidBackupError, readCollection, restoreFromFile, writeCollection } = await carregar();
     await writeCollection<Item>('clientes', [{ id: 'c1', name: 'Ana' }]);
     const falso = join(pasta, 'planilha.db');

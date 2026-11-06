@@ -6,31 +6,31 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
     />
-    <title>Conexão do MaisPedido AI</title>
+    <title>Conexão do MaisPedidos</title>
     <style>
       :root {
-        --ink: #17234a;
-        --text: #52607b;
-        --line: #d8e0ef;
-        --blue: #3273ff;
-        --blue-soft: #eef3ff;
+        --ink: #101010;
+        --text: #555555;
+        --line: #deded8;
+        --blue: #c5fc14;
+        --blue-soft: #f3fbd6;
         --danger: #c62828;
         --ok: #1b7f4b;
-        --bg: #f4f7ff;
+        --bg: #f6f6f2;
         --card: #fff;
         color-scheme: light;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --ink: #e8ecf6;
-          --text: #a7b0c4;
-          --line: #2f3850;
-          --blue: #5b8fff;
-          --blue-soft: #1a2440;
+          --ink: #f2f2f2;
+          --text: #b5b5b5;
+          --line: #333333;
+          --blue: #c5fc14;
+          --blue-soft: #20260f;
           --danger: #ff7b7b;
           --ok: #5fd39a;
-          --bg: #11151f;
-          --card: #181d2a;
+          --bg: #101010;
+          --card: #1b1b1b;
           color-scheme: dark;
         }
       }
@@ -141,7 +141,7 @@
       button.primary {
         border-color: var(--blue);
         background: var(--blue);
-        color: #fff;
+        color: #0f0f0f;
       }
       button:disabled {
         opacity: 0.6;
@@ -158,7 +158,7 @@
     <form id="form">
       <label class="option"
         ><input type="radio" name="mode" value="cloud" /><strong>Na nuvem (recomendado)</strong
-        ><span>Usa o servidor do MaisPedido pela internet.</span></label
+        ><span>Usa o servidor do MaisPedidos pela internet.</span></label
       >
       <div class="url" id="url-box">
         <input

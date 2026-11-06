@@ -101,7 +101,7 @@ export function HomeLauncher({
           <h1>
             {greeting()}, {firstName}
           </h1>
-          <p>Tudo o que o MaisPedido faz, num lugar só. Fixe os módulos que você mais usa.</p>
+          <p>Tudo o que o MaisPedidos faz, num lugar só. Fixe os módulos que você mais usa.</p>
         </div>
         <button type="button" className="nav-toggle" onClick={onOpenMenu}>
           <span aria-hidden="true">

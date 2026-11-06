@@ -71,7 +71,7 @@ export function StatusNoticesPanel({ onBack }: { onBack: () => void }) {
   return (
     <section
       className="operations-module store-tool notices-panel"
-      style={{ '--module-accent': '#1fa855' } as CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

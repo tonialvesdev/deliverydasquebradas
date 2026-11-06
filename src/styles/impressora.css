@@ -12,7 +12,7 @@
 .printer-header > div > span {
   display: block;
   margin-top: 8px;
-  color: #6f7b94;
+  color: #828282;
   font-size: 13px;
 }
 .thermal-only-badge {
@@ -20,7 +20,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 13px;
-  border: 1px solid #cfd8ea;
+  border: 1px solid #dddddd;
   border-radius: 999px;
   background: #effaf5;
   color: #287358;
@@ -31,8 +31,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #20b486;
-  box-shadow: 0 0 0 4px rgba(32, 180, 134, 0.13);
+  background: #a3d60b;
+  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.13);
 }
 .printer-workspace {
   display: grid;
@@ -42,10 +42,10 @@
 }
 .printer-settings,
 .receipt-preview {
-  border: 1px solid #dce3ee;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 16px 38px rgba(46, 61, 95, 0.07);
+  box-shadow: 0 16px 38px rgba(71, 71, 71, 0.07);
   overflow: hidden;
 }
 .printer-settings {
@@ -66,8 +66,8 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius);
-  background: #f0eaff;
-  color: #704bb6;
+  background: #f4f4f4;
+  color: #818181;
   font-size: 17px;
 }
 .printer-intro > div {
@@ -78,7 +78,7 @@
   font-size: 13px;
 }
 .printer-intro small {
-  color: #838ca2;
+  color: #939393;
   font-size: 12px;
 }
 .printer-settings > label,
@@ -87,7 +87,7 @@
 .printer-formatting > label {
   display: grid;
   gap: 7px;
-  color: #44516a;
+  color: #575757;
   font-size: 13px;
   font-weight: 800;
 }
@@ -103,15 +103,15 @@
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
-  color: #34415c;
+  background: #fdfdfd;
+  color: #484848;
   font: inherit;
   font-size: 14px;
   outline: 0;
 }
 .printer-settings select:focus {
-  border-color: #8baafa;
-  box-shadow: 0 0 0 3px rgba(50, 115, 255, 0.1);
+  border-color: #c3c3c3;
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
   background: #fff;
 }
 .printer-advanced {
@@ -124,7 +124,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 15px 16px;
-  color: #34415c;
+  color: #484848;
   font-size: 14px;
   font-weight: 850;
   cursor: pointer;
@@ -151,17 +151,17 @@
   margin: 0;
   padding: 15px 16px;
   border: 0;
-  border-bottom: 1px solid #e7ebf2;
+  border-bottom: 1px solid #ededed;
 }
 .printer-advanced legend {
   padding: 0;
-  color: #34415c;
+  color: #484848;
   font-size: 13px;
   font-weight: 850;
 }
 .printer-advanced fieldset > p {
   margin: 4px 0 12px;
-  color: #8a93a8;
+  color: #999999;
   font-size: 12px;
 }
 .printer-radios {
@@ -180,7 +180,7 @@
 }
 .printer-radios input,
 .printer-check input {
-  accent-color: var(--blue);
+  accent-color: var(--brand);
 }
 .printer-check {
   display: flex !important;
@@ -189,7 +189,7 @@
   gap: 9px !important;
   margin: 0;
   padding: 13px 16px;
-  border-bottom: 1px solid #e7ebf2;
+  border-bottom: 1px solid #ededed;
   cursor: pointer;
 }
 .printer-check input {
@@ -208,7 +208,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   padding: 14px 16px;
-  border-bottom: 1px solid #e7ebf2;
+  border-bottom: 1px solid #ededed;
 }
 .printer-stepper {
   display: grid;
@@ -221,7 +221,7 @@
 .printer-stepper button {
   border: 0;
   background: var(--surface-soft);
-  color: #6b778f;
+  color: #7d7d7d;
   font-size: 15px;
   cursor: pointer;
 }
@@ -254,33 +254,33 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #4b5670;
+  color: #5e5e5e;
   font: inherit;
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
 }
 .printer-actions .printer-save {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .printer-actions .printer-save:hover {
-  background: var(--blue-hover);
+  background: var(--brand-hover);
 }
 .printer-test:hover {
-  border-color: #a9bdf0;
-  color: var(--blue-hover);
-  background: #fbfcff;
+  border-color: #cdcdcd;
+  color: var(--brand-text);
+  background: #fdfdfd;
 }
 .printer-feedback {
   margin: -9px 2px 0;
-  color: #7c879b;
+  color: #8b8b8b;
   font-size: 12px;
   text-align: right;
 }
 .printer-feedback.is-saved {
-  color: #16805e;
+  color: var(--brand-text);
 }
 .receipt-preview {
   position: sticky;
@@ -293,7 +293,7 @@
   gap: 10px;
   padding: 16px 18px;
   border-bottom: 1px solid var(--line-soft);
-  background: #fbfcfe;
+  background: #fdfdfd;
 }
 .receipt-preview > header > div {
   display: grid;
@@ -304,7 +304,7 @@
 }
 .receipt-preview > header span,
 .receipt-preview > header small {
-  color: #8a93a8;
+  color: #999999;
   font-size: 12px;
 }
 .receipt-stage {
@@ -419,7 +419,7 @@
     9px/1.16 'Courier New',
     Courier,
     monospace;
-  filter: drop-shadow(0 14px 16px rgba(40, 45, 58, 0.16));
+  filter: drop-shadow(0 14px 16px rgba(49, 49, 49, 0.16));
   font-size: 12px;
   line-height: 1.2;
 }
@@ -431,7 +431,7 @@
   padding: 9px 11px;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -441,7 +441,7 @@
   gap: 10px;
   margin: 0;
   padding: 12px;
-  border: 1px solid #e3e6ec;
+  border: 1px solid #e8e8e8;
   border-radius: 10px;
 }
 .printer-auto legend {

@@ -228,7 +228,7 @@ export function Plans() {
                   <tr key={row.label}>
                     <td>
                       {row.label}
-                      {row.soon && <em className="pricing-soon">Em breve</em>}
+                      {row.soon && <em className="pricing-soon">Em desenvolvimento</em>}
                     </td>
                     {SOFTWARE_PLANS.map((id) => (
                       <td key={id} className="pricing-check">

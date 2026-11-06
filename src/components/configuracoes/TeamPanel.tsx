@@ -98,7 +98,7 @@ export function TeamPanel({ onBack }: { onBack: () => void }) {
   return (
     <section
       className="operations-module store-tool team-panel"
-      style={{ '--module-accent': '#2457c5' } as React.CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

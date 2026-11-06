@@ -3,7 +3,7 @@
   font-size: 11px;
   letter-spacing: 1px;
   font-weight: 700;
-  color: var(--blue-dark);
+  color: var(--brand-text);
 }
 .app-shell {
   display: grid;
@@ -24,7 +24,7 @@
 }
 .score-card strong small {
   font: 16px var(--body);
-  color: #a3abbd;
+  color: #b0b0b0;
 }
 .score-line i {
   height: 100%;
@@ -83,7 +83,7 @@
 }
 .access-overview span {
   font-size: 13px;
-  color: #5d6880;
+  color: #6f6f6f;
 }
 .access-overview .button {
   margin: 0;
@@ -128,7 +128,7 @@
   border: 0;
   background: none;
   padding: 13px 6px;
-  color: #5d6880;
+  color: #6f6f6f;
   font-weight: 600;
   cursor: pointer;
   transition: color var(--t-fast) var(--ease);
@@ -150,7 +150,7 @@
 .warnings {
   margin: 0 0 26px;
   padding: 22px;
-  border: 1px solid #c8d1e2;
+  border: 1px solid #d5d5d5;
   border-radius: var(--radius-sm);
   background: #fff;
 }
@@ -197,7 +197,7 @@
   padding: 3px 8px;
   border-radius: 4px;
   background: var(--line);
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -214,7 +214,7 @@
 .warnings li small {
   display: block;
   margin-top: 5px;
-  color: #5d6880;
+  color: #6f6f6f;
   line-height: 1.5;
 }
 .orders-section {
@@ -223,7 +223,7 @@
 }
 .orders-period {
   margin: 10px 0 26px;
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 14px;
 }
 .orders-grid {
@@ -289,7 +289,7 @@
 }
 .orders-chart li.is-best .orders-day,
 .orders-chart li.is-best .orders-value {
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font-weight: 700;
 }
 .orders-chart li.is-worst .orders-day,
@@ -298,7 +298,7 @@
   font-weight: 700;
 }
 .orders-day {
-  color: #5a6277;
+  color: #696969;
 }
 .orders-bar {
   height: 8px;
@@ -309,7 +309,7 @@
 .orders-bar i {
   display: block;
   height: 100%;
-  background: var(--blue);
+  background: var(--brand);
   border-radius: inherit;
   transition: width var(--t-slow) var(--ease-out);
 }
@@ -330,7 +330,7 @@
   margin: 18px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--surface-soft);
-  color: #5d6880;
+  color: #6f6f6f;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -351,7 +351,7 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 13px;
-  color: #5a6277;
+  color: #696969;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--surface-soft);
 }
@@ -375,7 +375,7 @@
 .bar i b {
   display: block;
   height: 100%;
-  background: var(--blue);
+  background: var(--brand);
   border-radius: inherit;
   width: 0;
 }
@@ -450,7 +450,7 @@
   display: none;
   align-items: center;
   gap: 8px;
-  border: 1px solid #cfd8ea;
+  border: 1px solid #dddddd;
   background: #fff;
   border-radius: var(--radius-sm);
   padding: 11px 14px;
@@ -463,7 +463,7 @@
 }
 .nav-toggle:hover {
   background: var(--surface-soft);
-  border-color: #b6bfd3;
+  border-color: #c4c4c4;
 }
 .header-actions {
   display: flex;
@@ -540,7 +540,7 @@
   padding: 30px 22px;
 }
 .app-shell > aside .logo b {
-  color: var(--lime);
+  color: var(--brand-text);
 }
 .app-shell > aside .logo span {
   box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.25);
@@ -548,7 +548,7 @@
 .app-shell > aside nav a {
   font-size: 14px;
   border-radius: var(--radius);
-  color: #b9bfca;
+  color: #c2c2c2;
   padding: 12px 14px;
 }
 .app-shell > aside nav .active {
@@ -557,7 +557,7 @@
   color: var(--ink);
 }
 .app-shell > aside nav a:hover {
-  background: #2c313e;
+  background: #353535;
   color: #fff;
 }
 .dashboard-storefront-button {
@@ -566,7 +566,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 46px;
-  color: #fff;
+  color: var(--on-brand);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -599,7 +599,7 @@
   gap: 20px;
   padding: 20px 22px;
   margin-bottom: 25px;
-  border-left: 5px solid var(--lime);
+  border-left: 5px solid var(--brand-line);
   box-shadow: 0 8px 30px rgba(24, 32, 27, 0.05);
 }
 .score-card {
@@ -683,7 +683,7 @@
   top: 0;
   bottom: 0;
   width: 3px;
-  background: linear-gradient(var(--blue), var(--accent));
+  background: linear-gradient(var(--brand), var(--accent));
 }
 .metric-comparison {
   display: block;
@@ -718,7 +718,7 @@
 }
 .bar i,
 .orders-bar {
-  background: #dce3ee;
+  background: #e5e5e5;
 }
 .bar i b,
 .orders-bar i {
@@ -735,8 +735,8 @@
   min-width: 34px;
   height: 34px;
   padding: 0 10px;
-  background: #dce3ef;
-  color: var(--blue-dark);
+  background: #e6e6e6;
+  color: var(--brand-text);
   font-weight: 700;
   border-radius: var(--radius);
 }
@@ -767,7 +767,7 @@
     border-right: 0;
   }
   .app-shell > aside nav a {
-    color: #b9bfca;
+    color: #c2c2c2;
   }
   .header-actions {
     margin-left: auto;
@@ -800,31 +800,31 @@
 .system-window {
   min-height: calc(100vh - 44px);
   margin: 0 auto;
-  border: 1px solid #cfd4dc;
+  border: 1px solid #d6d6d6;
 }
 .system-window > .app-shell {
   min-height: calc(100vh - 87px);
 }
 .system-window .app-shell > aside {
-  background: #fafbfc;
-  color: #30343a;
-  border-right: 1px solid #e1e2e8;
+  background: #fbfbfb;
+  color: #353535;
+  border-right: 1px solid #e4e4e4;
 }
 .system-window .app-shell > aside nav a {
-  color: #696e76;
+  color: #707070;
 }
 .system-window .logout {
-  color: #71757d;
+  color: #777777;
 }
 .system-window .logout:hover {
   background: var(--surface-soft);
-  color: #20242b;
+  color: #262626;
 }
 .system-window .dashboard {
   background: #fff;
 }
 .system-window .score-card {
-  background: #20242b;
+  background: #262626;
   box-shadow: none;
 }
 .system-window .score-card > b {
@@ -832,11 +832,11 @@
   color: #168457;
 }
 .system-window .score-line i {
-  background: linear-gradient(90deg, #087bea, #7258ff);
+  background: linear-gradient(90deg, #a3d60b, #c5fc14);
 }
 .system-window .bar i b,
 .system-window .orders-bar i {
-  background: linear-gradient(90deg, #087bea, #7258ff);
+  background: linear-gradient(90deg, #a3d60b, #c5fc14);
 }
 @media (max-width: 800px) {
   .system-desktop {
@@ -854,31 +854,31 @@
     z-index: 35;
   }
   .system-window .app-shell > aside {
-    background: #fafbfc;
+    background: #fbfbfb;
   }
 }
 .system-window .app-shell > aside .logo b {
-  color: var(--blue);
+  color: var(--brand-text);
 }
 .system-window .app-shell > aside .logo span {
   box-shadow: none;
-  background: var(--blue);
+  background: var(--brand);
 }
 .system-window .app-shell > aside nav .active {
-  background: var(--blue-soft);
-  color: #185bdc;
-  box-shadow: inset 3px 0 0 var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 .system-window .app-shell > aside nav a:hover {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .system-window .access-overview {
-  background: linear-gradient(100deg, #f5f8ff, #fff 45%);
+  background: linear-gradient(100deg, #fafafa, #fff 45%);
 }
 .system-window .problem {
-  background: #fdf5ff;
-  border-left-color: var(--accent);
+  background: #fafafa;
+  border-left-color: var(--brand-line);
 }
 .score-card,
 .system-window .score-card {
@@ -899,17 +899,17 @@
 }
 .metric-grid .card:hover {
   transform: none;
-  border-color: #afc6ff;
-  box-shadow: inset 0 -3px 0 var(--blue);
+  border-color: #d7d7d7;
+  box-shadow: inset 0 -3px 0 var(--brand);
 }
 .system-window .bar i b,
 .system-window .orders-bar i,
 .bar i b,
 .orders-bar i {
-  background: linear-gradient(90deg, var(--blue), var(--accent));
+  background: linear-gradient(90deg, var(--brand), var(--accent));
 }
 .orders-label {
-  color: var(--accent-dark);
+  color: var(--brand-text);
 }
 .orders-import {
   display: grid;
@@ -918,10 +918,10 @@
   gap: 28px;
   margin: 0 0 42px;
   padding: 27px 29px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: var(--radius-lg);
-  background: linear-gradient(115deg, #f5f8ff 0%, #fff 54%, #fdf8ff 100%);
-  box-shadow: 0 12px 32px rgba(52, 64, 100, 0.055);
+  background: linear-gradient(115deg, #fafafa 0%, #fff 54%, #fcfcfc 100%);
+  box-shadow: 0 12px 32px rgba(76, 76, 76, 0.055);
   position: relative;
   z-index: 1;
 }
@@ -946,18 +946,18 @@
 .orders-import-message {
   max-width: 320px;
   margin: 0;
-  color: #3159ac;
+  color: var(--brand-text);
   font-size: 15px;
   line-height: 1.45;
 }
 .orders-import-message.warning {
-  color: #8c3d91;
+  color: #676767;
 }
 .orders-import-action ul {
   max-width: 360px;
   margin: 0;
   padding-left: 19px;
-  color: #8c3d91;
+  color: #676767;
   font-size: 14px;
 }
 .overview {
@@ -1021,8 +1021,8 @@
 .account-trigger:hover,
 .account-menu.is-open .account-trigger {
   background: #fff;
-  border-color: #dce3ef;
-  box-shadow: 0 8px 22px rgba(52, 64, 100, 0.08);
+  border-color: #e6e6e6;
+  box-shadow: 0 8px 22px rgba(76, 76, 76, 0.08);
 }
 .account-avatar {
   display: grid;
@@ -1030,16 +1030,16 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  color: #fff;
+  color: var(--on-brand);
   font-size: 14px;
   font-weight: 800;
-  box-shadow: 0 0 0 3px var(--blue-soft);
+  box-shadow: 0 0 0 3px var(--brand-soft);
 }
 .account-avatar.large {
   width: 45px;
   height: 45px;
   font-size: 13px;
-  box-shadow: 0 0 0 4px var(--blue-soft);
+  box-shadow: 0 0 0 4px var(--brand-soft);
 }
 .account-avatar img {
   display: block;
@@ -1064,7 +1064,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #6b738b;
+  color: #7b7b7b;
   font-size: 12px;
 }
 .account-chevron {
@@ -1083,10 +1083,10 @@
   width: min(330px, 100%);
   max-width: 100%;
   padding: 16px;
-  border: 1px solid #dce3ef;
+  border: 1px solid #e6e6e6;
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 20px 48px rgba(40, 54, 92, 0.18);
+  box-shadow: 0 20px 48px rgba(66, 66, 66, 0.18);
   color: var(--ink);
   animation: account-in 0.22s var(--ease-spring) both;
 }
@@ -1113,7 +1113,7 @@
   font-size: 13px;
 }
 .account-popover > header small {
-  color: #6b7590;
+  color: #7e7e7e;
   font-size: 12px;
 }
 .account-actions {
@@ -1134,7 +1134,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #253153;
+  color: #3c3c3c;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -1144,9 +1144,9 @@
     color 0.18s ease;
 }
 .account-actions button:hover {
-  border-color: #a9bffc;
-  background: #f5f8ff;
-  color: var(--blue);
+  border-color: #d3d3d3;
+  background: #fafafa;
+  color: var(--brand-text);
 }
 .account-switch {
   width: calc(100% + 32px);
@@ -1159,8 +1159,8 @@
   color: var(--muted);
 }
 .account-switch:hover {
-  background: #fbfcff;
-  color: var(--accent);
+  background: #fdfdfd;
+  color: var(--brand-text);
 }
 .account-switch span {
   display: grid;
@@ -1168,8 +1168,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #f0e8f7;
-  color: var(--accent);
+  background: #f0f0f0;
+  color: var(--brand-text);
   font-size: 13px;
 }
 .app-shell > aside nav .ai-team-toggle {
@@ -1181,20 +1181,20 @@
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  color: #696e76;
+  color: #707070;
   font: inherit;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 .app-shell > aside nav .ai-team-toggle:hover {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .app-shell > aside nav .ai-team-toggle.active {
-  background: var(--blue-soft);
-  color: #185bdc;
-  box-shadow: inset 3px 0 0 var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 .ai-team-toggle > i {
   width: 7px;
@@ -1263,7 +1263,7 @@
     transform 0.18s ease;
 }
 .sidebar-ai-team button:hover {
-  background: var(--blue-soft);
+  background: var(--brand-soft);
   transform: translateX(2px);
 }
 .sidebar-ai-team button > span:not(.agent-face) {
@@ -1289,11 +1289,11 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #cfd4dc;
+  background: #d6d6d6;
 }
 .sidebar-ai-team button > i.is-online {
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(217, 246, 90, 0.25);
+  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.25);
 }
 .sidebar-ai-team button.is-locked {
   opacity: 0.55;
@@ -1348,9 +1348,9 @@
   }
 }
 .sidebar-ai-team button.is-selected {
-  background: var(--blue-soft);
-  color: var(--blue);
-  box-shadow: inset 3px 0 0 var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 .app-shell > aside nav {
   gap: 7px;
@@ -1374,10 +1374,10 @@
 }
 @media (min-width: 1880px) {
   .sidebar-operations {
-    border: 1px solid rgba(128, 151, 198, 0.22);
+    border: 1px solid rgba(163, 163, 163, 0.22);
     border-radius: var(--radius-lg);
     background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 12px 32px rgba(50, 75, 130, 0.1);
+    box-shadow: 0 12px 32px rgba(90, 90, 90, 0.1);
   }
 }
 @media (min-width: 761px) and (max-width: 1280px) {
@@ -1490,7 +1490,7 @@
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 10px 26px rgba(45, 67, 112, 0.08);
+  box-shadow: 0 10px 26px rgba(79, 79, 79, 0.08);
 }
 .operation-group-title {
   display: block;
@@ -1518,7 +1518,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #687187;
+  color: #787878;
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -1530,7 +1530,7 @@
 }
 .app-shell > aside nav .sidebar-operation-item:hover {
   background: var(--surface-muted);
-  color: #25385e;
+  color: #424242;
 }
 .sidebar-operation-item .operation-icon {
   display: grid;
@@ -1539,8 +1539,8 @@
   width: 19px;
   height: 19px;
   border-radius: var(--radius-sm);
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 12px;
   font-style: normal;
   font-weight: 850;
@@ -1585,7 +1585,7 @@
 }
 .operation-tag.is-soon {
   background: var(--surface-soft) !important;
-  color: #6b7590 !important;
+  color: #7e7e7e !important;
 }
 .operation-credit {
   padding: 8px 9px;
@@ -1642,7 +1642,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-color: #c8d1e2 transparent;
+    scrollbar-color: #d5d5d5 transparent;
     scrollbar-width: thin;
     transform: none;
     left: max(14px, calc((100vw - 1600px) / 2 - 182px));
@@ -1660,7 +1660,7 @@
 }
 .system-window > .app-shell {
   flex: 1;
-  background: #fafbfc;
+  background: #fbfbfb;
 }
 .metric-grid {
   display: grid;
@@ -1671,7 +1671,7 @@
   flex-direction: column;
   justify-content: space-between;
   background: #fff;
-  border-color: #dce3ef;
+  border-color: #e6e6e6;
   min-width: 0;
 }
 .metric-grid strong {
@@ -1715,10 +1715,10 @@
 .system-window .orders-bar i,
 .score-line i,
 .system-window .score-line i {
-  background: var(--blue);
+  background: var(--brand);
 }
 .account-avatar {
-  background: var(--blue);
+  background: var(--brand);
 }
 .score-line {
   height: 6px;
@@ -1755,7 +1755,7 @@
   border-left-color: var(--line-soft);
 }
 .system-desktop {
-  background: #e7ebf5;
+  background: #eeeeee;
 }
 .system-window {
   width: min(100%, 1600px);
@@ -1778,14 +1778,14 @@
   height: 19px;
 }
 .operation-tag.is-plan {
-  background: var(--blue-soft) !important;
-  color: var(--blue-dark) !important;
+  background: var(--brand-soft) !important;
+  color: var(--brand-text) !important;
 }
 .operation-credit.is-ok {
   background: var(--success);
 }
 .operation-credit.is-info {
-  background: var(--blue-dark);
+  background: var(--brand-dark);
 }
 .operation-credit.is-warn {
   background: #b86b00;
@@ -1858,8 +1858,8 @@
   cursor: pointer;
 }
 .sidebar-compact-toggle:hover {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .sidebar-search {
   display: flex;
@@ -1881,8 +1881,8 @@
     color 0.16s ease;
 }
 .sidebar-search:hover {
-  border-color: #a9bffc;
-  color: var(--blue);
+  border-color: #d3d3d3;
+  color: var(--brand-text);
 }
 .sidebar-search > span:first-child {
   display: grid;
@@ -1944,7 +1944,7 @@
   cursor: pointer;
 }
 .operation-group-toggle:hover {
-  color: var(--blue);
+  color: var(--brand-text);
 }
 .operation-group-toggle .icon {
   flex: 0 0 auto;
@@ -2082,7 +2082,7 @@
   border-radius: var(--radius-lg);
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 30px 80px rgba(20, 30, 60, 0.3);
+  box-shadow: 0 30px 80px rgba(40, 40, 40, 0.3);
   overflow: hidden;
 }
 .command-palette[open] {
@@ -2090,7 +2090,7 @@
   flex-direction: column;
 }
 .command-palette::backdrop {
-  background: rgba(14, 20, 36, 0.45);
+  background: rgba(25, 25, 25, 0.45);
   backdrop-filter: blur(3px);
 }
 .command-palette-search {
@@ -2133,7 +2133,7 @@
   cursor: pointer;
 }
 .command-palette li.is-selected {
-  background: var(--blue-soft);
+  background: var(--brand-soft);
 }
 .command-palette li strong {
   display: block;
@@ -2159,8 +2159,8 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--item-color, var(--blue)) 13%, transparent);
-  color: var(--item-color, var(--blue));
+  background: color-mix(in srgb, var(--item-color, var(--brand)) 13%, transparent);
+  color: var(--brand-text);
   font-size: 17px;
 }
 .command-palette li.command-palette-empty {
@@ -2185,4 +2185,39 @@
   .sidebar-search kbd {
     display: none;
   }
+}
+
+.milestone-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--line, #e8e8e8);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.milestone-card > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+.milestone-card .eyebrow {
+  margin: 0;
+}
+.milestone-card strong {
+  font-size: 28px;
+}
+.milestone-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.milestone-card-canvas {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
 }

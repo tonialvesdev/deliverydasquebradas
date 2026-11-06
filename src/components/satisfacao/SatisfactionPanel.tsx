@@ -41,7 +41,7 @@ export function SatisfactionPanel({ onBack }: { onBack: () => void }) {
   const largest = summary ? Math.max(1, ...summary.distribution) : 1;
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#e0a100' } as React.CSSProperties}>
+    <section className="operations-module store-tool" style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}>
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
           ‹ Início

@@ -27,6 +27,7 @@ import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } 
 import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
+import { reachedMilestone } from '../../src/utils/marcos';
 import { menuCategories, saveMenuCategories } from '../services/menuCategories';
 import { attributeOrder, notifyBadReview } from '../services/automations';
 import { reportServerError } from '../services/errorReports';
@@ -336,6 +337,8 @@ function limitPublicRequest(key: string) {
   if (recent.length >= 12) return false;
   recent.push(now);
   requestWindows.set(key, recent);
+  // Muitos visitantes diferentes: a chave mais antiga sai, para a memória do servidor não crescer sem fim.
+  if (requestWindows.size > 10_000) requestWindows.delete(requestWindows.keys().next().value!);
   return true;
 }
 
@@ -1076,12 +1079,13 @@ router.post(
       return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
     const updated = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
       const index = orders.findIndex((item) => item.publicToken === req.params.token);
-      if (index < 0 || orders[index].payment !== 'pix' || orders[index].paidAt) return null;
+      if (index < 0 || orders[index].payment !== 'pix' || orders[index].paidAt || orders[index].status === 'cancelled')
+        return null;
       const next = [...orders];
       next[index] = { ...orders[index], pixClaimedAt: orders[index].pixClaimedAt ?? new Date().toISOString() };
       return { items: next, result: next[index] };
     });
-    if (!updated) return res.status(404).json({ message: 'Pedido não encontrado ou já pago.' });
+    if (!updated) return res.status(404).json({ message: 'Pedido não encontrado, já pago ou cancelado.' });
     publishLiveEvent(updated.businessId, 'orders');
     res.json({ ok: true });
   })
@@ -1246,7 +1250,7 @@ router.put(
       fee: amount(zone.fee),
       minimumOrder: amount(zone.minimumOrder),
       active: zone.active !== false,
-      color: text(zone.color, 20) || '#3273ff',
+      color: text(zone.color, 20) || '#8fb800',
       points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : undefined
     }));
     const address =
@@ -1443,6 +1447,20 @@ async function businessCatalog(businessId: string) {
   return products;
 }
 
+/** Marco de pedidos da loja, contando só os pedidos que valem: sem cancelados e sem os de valor a confirmar. */
+router.get(
+  '/milestone',
+  requirePermission('reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const orders = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)).filter(
+      (order) => order.status !== 'cancelled' && !order.totalPending
+    ).length;
+    res.json({ orders, milestone: reachedMilestone(orders) });
+  })
+);
+
 /** Pedido lançado no PDV ou importado do WhatsApp. */
 router.post(
   '/orders',
@@ -1494,12 +1512,14 @@ router.post(
     );
     if (!outcome) return res.status(500).json({ message: 'Não foi possível registrar o pedido.' });
     if (outcome.created) {
-      await recordOrderEffects(outcome.order);
-      await applyOrderEffects(business, outcome.order);
-      // O cliente que recebeu a mensagem pode pedir pelo telefone ou no balcão: também conta como resultado.
-      await attributeOrder(outcome.order).catch((error) =>
-        reportServerError(error, `resultado do pedido ${outcome.order.orderNumber}`)
-      );
+      try {
+        await recordOrderEffects(outcome.order);
+        await applyOrderEffects(business, outcome.order);
+        // O cliente que recebeu a mensagem pode pedir pelo telefone ou no balcão: também conta como resultado.
+        await attributeOrder(outcome.order);
+      } catch (error) {
+        void reportServerError(error, `etapas do pedido ${outcome.order.orderNumber}`);
+      }
       publishLiveEvent(business.id, 'orders');
     }
     res.status(outcome.created ? 201 : 200).json(outcome.order);
@@ -1689,6 +1709,7 @@ router.post(
         const order: StorefrontOrder = {
           ...orders[index],
           status: 'cancelled',
+          awaitingPayment: undefined,
           cancelReason: reason,
           cancelMessage: message,
           cancelledAt: now,

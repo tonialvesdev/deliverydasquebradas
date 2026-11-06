@@ -10,17 +10,17 @@
 .menu-import-button {
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--blue);
+  border: 1px solid var(--brand-line);
   border-radius: var(--radius);
   background: var(--paper);
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font: inherit;
   font-size: 14px;
   font-weight: 850;
   cursor: pointer;
 }
 .menu-import-button:hover {
-  background: var(--blue-soft);
+  background: var(--brand-soft);
 }
 .menu-import-backdrop {
   position: fixed;
@@ -29,7 +29,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(18, 27, 52, 0.55);
+  background: rgba(35, 35, 35, 0.55);
   backdrop-filter: blur(6px);
 }
 .menu-import-dialog {
@@ -41,7 +41,7 @@
   border-radius: 20px;
   background: var(--paper);
   color: var(--text);
-  box-shadow: 0 30px 80px rgba(18, 31, 62, 0.32);
+  box-shadow: 0 30px 80px rgba(40, 40, 40, 0.32);
   outline: 0;
 }
 .menu-import-dialog > header {
@@ -53,7 +53,7 @@
   border-bottom: 1px solid var(--surface-soft);
 }
 .menu-import-dialog > header span {
-  color: var(--blue);
+  color: var(--brand-text);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -120,8 +120,8 @@
   padding: 10px 16px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
   font-size: 14px;
   font-weight: 800;
@@ -212,8 +212,8 @@
 }
 .menu-import-primary {
   border: 0;
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .menu-import-primary:disabled {
   opacity: 0.55;
@@ -254,7 +254,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--paper);
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font: inherit;
   font-size: 12px;
   font-weight: 800;
@@ -294,7 +294,7 @@
   width: 18px;
   height: 18px;
   margin-top: 9px;
-  accent-color: var(--blue);
+  accent-color: var(--brand);
 }
 .menu-import-fields {
   display: grid;
@@ -324,7 +324,7 @@
   line-height: 1.45;
 }
 .menu-import-from {
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 800;
 }
@@ -342,7 +342,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--blue-dark);
+  color: var(--brand-text);
   font: inherit;
   font-size: 12px;
   font-weight: 800;

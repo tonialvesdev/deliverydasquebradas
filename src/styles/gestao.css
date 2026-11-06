@@ -22,7 +22,7 @@
 }
 .stock-alert.is-info {
   border-color: var(--line);
-  background: var(--blue-soft);
+  background: var(--brand-soft);
 }
 .home-stock-alert {
   display: flex;
@@ -135,7 +135,7 @@
 }
 .recipe-line select:focus,
 .recipe-line input:focus {
-  border-color: var(--module-accent);
+  border-color: var(--brand-line);
   outline: 0;
   box-shadow: 0 0 0 3px rgba(184, 116, 26, 0.14);
 }
@@ -176,7 +176,7 @@
   cursor: pointer;
 }
 .recipe-add:hover {
-  border-color: var(--module-accent);
+  border-color: var(--brand-line);
   color: var(--ink);
 }
 .recipe-summary {
@@ -250,7 +250,7 @@
   background: #fff;
 }
 .notice-step.is-on {
-  border-color: var(--module-accent);
+  border-color: var(--brand-line);
 }
 .notice-toggle {
   display: flex;
@@ -289,7 +289,7 @@
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcff;
+  background: #fdfdfd;
   color: var(--ink);
   font: inherit;
   font-size: 14px;
@@ -304,7 +304,7 @@
 .notice-field textarea:focus,
 .notice-field input:focus,
 .notice-param select:focus {
-  border-color: var(--module-accent);
+  border-color: var(--brand-line);
   background: #fff;
   box-shadow: 0 0 0 3px rgba(31, 168, 85, 0.14);
 }

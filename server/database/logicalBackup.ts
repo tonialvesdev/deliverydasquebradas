@@ -32,7 +32,7 @@ export type BackupSummary = { records: number; collections: number };
 /** Arquivo recusado para restauração; a mensagem é para o usuário. */
 export class InvalidBackupError extends Error {}
 
-export const notABackup = () => new InvalidBackupError('O arquivo não é uma cópia de segurança do MaisPedido.');
+export const notABackup = () => new InvalidBackupError('O arquivo não é uma cópia de segurança do MaisPedidos.');
 export const damagedBackup = () => new InvalidBackupError('A cópia de segurança está danificada e não pode ser usada.');
 
 const GZIP_MAGIC = [0x1f, 0x8b];
@@ -148,7 +148,7 @@ function parseLine(line: string): Record<string, unknown> {
 
 /**
  * Lê e valida o arquivo, devolvendo os documentos na ordem. Qualquer problema
- * (não é cópia do MaisPedido, gzip corrompido, posições fora de ordem, arquivo
+ * (não é cópia do MaisPedidos, gzip corrompido, posições fora de ordem, arquivo
  * cortado) lança InvalidBackupError — inclusive depois de já ter devolvido linhas,
  * por isso quem restaura precisa estar dentro de uma transação.
  */
@@ -172,7 +172,7 @@ export async function* readLogicalBackup(file: string): AsyncGenerator<RecordRow
         if (value.formato !== FORMAT) throw notABackup();
         if (typeof value.versao !== 'number' || value.versao > VERSION)
           throw new InvalidBackupError(
-            'Esta cópia foi feita por uma versão mais nova do MaisPedido. Atualize o sistema antes de restaurar.'
+            'Esta cópia foi feita por uma versão mais nova do MaisPedidos. Atualize o sistema antes de restaurar.'
           );
         continue;
       }

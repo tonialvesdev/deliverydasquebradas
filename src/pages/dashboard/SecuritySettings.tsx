@@ -18,7 +18,7 @@ type Step =
 /** Códigos de recuperação: mostrados uma vez, com copiar e baixar. */
 function RecoveryCodes({ codes, title, onDone }: { codes: string[]; title: string; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
-  const text = `MaisPedido — códigos de recuperação\nCada código vale uma vez.\n\n${codes.join('\n')}\n`;
+  const text = `MaisPedidos — códigos de recuperação\nCada código vale uma vez.\n\n${codes.join('\n')}\n`;
   const download = () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));

@@ -159,7 +159,7 @@ function alertAdmins(report: ErrorReport) {
   for (const to of recipients) {
     void sendEmail({
       to,
-      subject: `[MaisPedido] Erro novo: ${report.message.slice(0, 80)}`,
+      subject: `[MaisPedidos] Erro novo: ${report.message.slice(0, 80)}`,
       text,
       html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape(text)}</pre>`
     }).catch(() => undefined);

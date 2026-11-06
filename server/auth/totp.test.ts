@@ -37,7 +37,7 @@ describe('TOTP (RFC 6238, SHA-1)', () => {
     for (const [segundos, codigo] of vetores) expect(totp(RFC_SECRET, segundos * 1000, 8)).toBe(codigo);
   });
 
-  it('em 6 dígitos (o que o MaisPedido usa) dá o final do vetor', () => {
+  it('em 6 dígitos (o que o MaisPedidos usa) dá o final do vetor', () => {
     for (const [segundos, codigo] of vetores) expect(totp(RFC_SECRET, segundos * 1000)).toBe(codigo.slice(-6));
   });
 
@@ -74,12 +74,12 @@ describe('segredo e QR Code', () => {
     expect(() => base32Decode('1111')).toThrow();
   });
 
-  it('monta o endereço otpauth com o emissor MaisPedido', () => {
+  it('monta o endereço otpauth com o emissor MaisPedidos', () => {
     const uri = otpauthUri('GEZDGNBVGY3TQOJQ', 'ana@loja.com');
-    expect(uri.startsWith('otpauth://totp/MaisPedido:ana%40loja.com?')).toBe(true);
+    expect(uri.startsWith('otpauth://totp/MaisPedidos:ana%40loja.com?')).toBe(true);
     const params = new URL(uri).searchParams;
     expect(params.get('secret')).toBe('GEZDGNBVGY3TQOJQ');
-    expect(params.get('issuer')).toBe('MaisPedido');
+    expect(params.get('issuer')).toBe('MaisPedidos');
     expect(params.get('digits')).toBe('6');
     expect(params.get('period')).toBe('30');
   });

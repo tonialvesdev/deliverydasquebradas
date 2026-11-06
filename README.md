@@ -1,6 +1,6 @@
-# MaisPedido AI
+# MaisPedidos
 
-Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos, cardápio, clientes, áreas de entrega e indicadores do negócio em um único painel, com diagnóstico operacional e recomendações baseadas nos dados cadastrados.
+Plataforma de gestão para operações de delivery. O MaisPedidos reúne pedidos, cardápio, clientes, áreas de entrega e indicadores do negócio em um único painel, com diagnóstico operacional e recomendações baseadas nos dados cadastrados.
 
 ## Funcionalidades
 
@@ -30,6 +30,7 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - avaliação do pedido pelo cliente (1 a 5 estrelas) e painel de satisfação;
 - CRM: base de clientes com ficha (histórico, etiquetas, anotações e WhatsApp), funil de relacionamento automático (primeiro pedido, recorrente, recuperado, em risco, inativo) e funil de vendas com os leads da Meta, conversas do WhatsApp sem pedido e cadastro manual;
 - configuração de áreas e taxas de entrega no mapa;
+- vídeos para redes sociais gerados no navegador, sem servidor de vídeo: a Lia cria um Reel vertical de um produto do cardápio, com nome, foto e preço cadastrados, e a tela inicial comemora marcos de pedidos (100, 500, 1.000…) com um vídeo para postar. Saem em MP4 no Chrome e no Edge;
 - impressão de pedidos: pelo botão ou, com a comanda automática ligada, sozinha quando o pedido entra em preparo. A fila fica no servidor e o app desktop marcado como "computador de impressão" imprime; com dois computadores ligados, só um imprime cada comanda;
 - integração com WhatsApp Cloud API;
 - integração com Meta Pixel, Conversions API e Lead Ads;
@@ -163,7 +164,7 @@ Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da past
 - **Cópia de segurança:** a cada dia de uso (conferido de hora em hora, para o PDV que fica aberto dias seguidos) o sistema guarda uma cópia consistente em `backups/maispedido-AAAA-MM-DD.db`, mantendo as 7 mais recentes. Em **Conta → Cópias de segurança** dá para:
   - fazer uma cópia na hora (`backups/manual-…`, as 10 mais recentes) ou baixar o banco inteiro como arquivo `.db`;
   - escolher uma **pasta extra** (ex.: uma pasta do OneDrive ou do Google Drive), que recebe uma cópia a cada nova cópia: é o jeito de ter backup fora do computador sem pagar servidor;
-  - **restaurar** uma cópia guardada ou um arquivo `.db` enviado. O arquivo é conferido antes (precisa ser uma cópia íntegra do MaisPedido), a troca é feita numa única transação e os dados de antes ficam em `backups/antes-de-restaurar-…`, para desfazer.
+  - **restaurar** uma cópia guardada ou um arquivo `.db` enviado. O arquivo é conferido antes (precisa ser uma cópia íntegra do MaisPedidos), a troca é feita numa única transação e os dados de antes ficam em `backups/antes-de-restaurar-…`, para desfazer.
 
   Copiar e restaurar mexem nos dados de todas as lojas: funcionam no computador onde o sistema está instalado (app desktop) ou para administradores (`ADMIN_EMAILS`). Pedidos vindos da rede local, do proxy do Vite ou de um túnel (Cloudflare) de quem não é administrador recebem 403.
 - **Escala:** o SQLite atende bem uma loja ou um conjunto pequeno de lojas num mesmo computador. Para várias instâncias do servidor em máquinas diferentes, migre para um banco de rede.

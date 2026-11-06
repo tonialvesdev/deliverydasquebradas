@@ -233,7 +233,7 @@ async function resolveMerchants(
   );
   const available = merchants.filter((merchant) => !takenElsewhere.has(merchant.id));
   if (!available.length)
-    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no MaisPedido.' };
+    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no MaisPedidos.' };
   if (available.length === 1)
     return { status: 'connected', merchants: available, merchantId: available[0].id, merchantName: available[0].name };
   return { status: 'choose_merchant', merchants: available, merchantId: undefined, merchantName: undefined };
@@ -299,7 +299,7 @@ export async function chooseIfoodMerchant(businessId: string, merchantId: unknow
     (item) => item.businessId !== businessId && item.merchantId === merchant.id
   );
   if (taken)
-    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no MaisPedido.', status: 409 };
+    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no MaisPedidos.', status: 409 };
   await saveConnection(businessId, { status: 'connected', merchantId: merchant.id, merchantName: merchant.name });
   return { ok: true };
 }

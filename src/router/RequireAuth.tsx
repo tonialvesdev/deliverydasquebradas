@@ -12,7 +12,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user } = useAppSession();
 
   useEffect(() => {
-    if (!user) document.title = 'Entrar · MaisPedido AI';
+    if (!user) document.title = 'Entrar · MaisPedidos';
   }, [user]);
 
   if (!user) {

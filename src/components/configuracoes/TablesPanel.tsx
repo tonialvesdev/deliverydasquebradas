@@ -83,7 +83,7 @@ export function TablesPanel({ onBack, businessName }: { onBack: () => void; busi
   return (
     <section
       className="operations-module store-tool tables-panel"
-      style={{ '--module-accent': '#d46b1d' } as React.CSSProperties}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

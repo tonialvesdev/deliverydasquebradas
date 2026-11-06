@@ -35,7 +35,7 @@ async function start() {
   }
 
   const server = app.listen(port, () => {
-    console.log(`MaisPedido API on port ${port}`);
+    console.log(`MaisPedidos API on port ${port}`);
     const credentials = demoCredentials();
     if (credentials) console.log(`[maispedido] acesso de demonstração: ${credentials.email} / ${credentials.password}`);
   });

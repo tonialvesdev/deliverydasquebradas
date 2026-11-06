@@ -75,7 +75,7 @@ export const ACTIVITY_ACTIONS = {
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
 
 export const isActivityAction = (value: unknown): value is ActivityAction =>
-  typeof value === 'string' && value in ACTIVITY_ACTIONS;
+  typeof value === 'string' && Object.hasOwn(ACTIVITY_ACTIONS, value);
 export const isActivityCategory = (value: unknown): value is ActivityCategory =>
   ACTIVITY_CATEGORIES.some((category) => category.id === value);
 

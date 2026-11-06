@@ -13,12 +13,12 @@ import { smoothScrollTo } from '../utils/scroll';
 
 const agents = [
   'Leo · Vendas e ticket',
-  'Bia · Marketing e conteúdo',
-  'Nina · Fidelização',
-  'Max · Tráfego pago',
   'Lia · Criativos',
-  'Dante · Gestão',
-  'Bruno · Financeiro'
+  'Bruno · Financeiro',
+  'Bia · Marketing (Em desenvolvimento)',
+  'Nina · Fidelização (Em desenvolvimento)',
+  'Max · Tráfego pago (Em desenvolvimento)',
+  'Dante · Gestão (Em desenvolvimento)'
 ];
 const areas = ['Marketing', 'Ticket médio', 'Vendas', 'Fidelização', 'Tráfego', 'Oferta'];
 const areaScores = [74, 62, 80, 48, 70, 76];
@@ -85,7 +85,7 @@ export function Landing() {
             <p className="eyebrow">Inteligência para delivery</p>
             <h1>Seu time de IA para vender mais no delivery.</h1>
             <p>
-              O MaisPedido AI analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar
+              O MaisPedidos analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar
               pedidos, ticket médio e recompra.
             </p>
             <div className="actions">
@@ -93,7 +93,7 @@ export function Landing() {
                 Fazer diagnóstico gratuito
               </Link>
               <a className="button secondary" href="#como-funciona" onClick={goto('como-funciona')}>
-                Conhecer o MaisPedido AI
+                Conhecer o MaisPedidos
               </a>
             </div>
           </div>
@@ -228,8 +228,8 @@ export function Landing() {
           </div>
         </section>
 
-        {/* Azul-noite fixo para o texto do botão limão: inline para o tema escuro (gerado a partir do CSS) não inverter. */}
-        <section className="final-cta" style={{ '--cta-ink': '#101833' } as CSSProperties}>
+        {/* Preto fixo para o texto do botão limão: inline para o tema escuro (gerado a partir do CSS) não inverter. */}
+        <section className="final-cta" style={{ '--cta-ink': '#0f0f0f' } as CSSProperties}>
           <h2>
             O próximo pedido melhor pode começar <em>agora.</em>
           </h2>
