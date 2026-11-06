@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { WhatsAppMessage, WhatsAppStatus } from '../../types';
+import { readSignupEvent, type SignupSession } from '../../utils/whatsappSignup';
 
 const time = (value: string) => new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 type SignupConfig = { ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] };
-type SignupSession = { phone_number_id: string; waba_id: string };
 
 declare global {
   interface Window {
@@ -85,22 +85,11 @@ export function WhatsAppPanel() {
           reject(new Error('A autorização da Meta expirou. Tente novamente.'));
         }, 300000);
         const receive = (event: MessageEvent) => {
-          if (!['https://www.facebook.com', 'https://web.facebook.com'].includes(event.origin)) return;
-          let payload: any;
-          try {
-            payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-          } catch {
-            return;
-          }
-          if (payload?.type !== 'WA_EMBEDDED_SIGNUP') return;
-          if (payload.event === 'FINISH' && payload.data?.phone_number_id && payload.data?.waba_id) {
-            cleanup();
-            resolve(payload.data);
-          }
-          if (payload.event === 'CANCEL') {
-            cleanup();
-            reject(new Error('A conexão com a Meta foi cancelada.'));
-          }
+          const signupEvent = readSignupEvent(event.origin, event.data);
+          if (!signupEvent) return;
+          cleanup();
+          if (signupEvent.kind === 'done') resolve(signupEvent.session);
+          else reject(new Error(signupEvent.message));
         };
         const cleanup = () => {
           window.clearTimeout(timer);
@@ -118,7 +107,8 @@ export function WhatsAppPanel() {
             config_id: signup.configId,
             response_type: 'code',
             override_default_response_type: true,
-            extras: { setup: {}, featureType: '', sessionInfoVersion: '3' }
+            // Embedded Signup v4: os produtos vêm da configuração criada no painel da Meta.
+            extras: { setup: {} }
           }
         );
       });
@@ -174,6 +164,7 @@ export function WhatsAppPanel() {
             <h2>Conecte seu WhatsApp Business</h2>
             <p>
               Autorize o MaisPedido pelo ambiente seguro da Meta. Você continuará nesta tela durante todo o processo.
+              Depois, cadastre uma forma de pagamento no WhatsApp Manager: a Meta exige para concluir a conexão.
             </p>
           </div>
           <div className="whatsapp-benefits">

@@ -215,6 +215,12 @@ sozinha quando o pedido é finalizado.
 
 ## 9. Avisos de status no WhatsApp (modelos da Meta)
 
+**Conexão do número (Embedded Signup v4).** As versões 2 e 3 foram descontinuadas pela Meta em 15/10/2026. No painel do
+aplicativo, crie uma configuração de **Facebook Login for Business** com os produtos desejados e coloque o id dela em
+`WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID`. Confira o resultado em **WhatsApp → Embedded Signup Builder → Check a launch
+config**. O aplicativo precisa ser Tech Provider ou Solution Partner. Depois de conectar, a loja precisa cadastrar uma
+forma de pagamento no WhatsApp Manager. Número com verificação em duas etapas precisa desativá-la antes de conectar.
+
 O cliente final recebe uma mensagem quando o pedido é aceito, sai para entrega (ou fica
 pronto para retirada), é concluído ou cancelado. Sai pelo WhatsApp oficial (Cloud API) já
 conectado em **WhatsApp**, e cada loja liga as etapas em **Avisos de status no WhatsApp**

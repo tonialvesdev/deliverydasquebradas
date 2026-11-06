@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } from 'node:crypto';
 import type { WhatsAppStatus } from '../../src/types';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 
@@ -19,6 +19,8 @@ type WhatsAppConnection = {
   displayPhoneNumber: string;
   verifiedName: string;
   encryptedAccessToken: string;
+  /** PIN da verificação em duas etapas definido ao registrar o número. Necessário para registrar de novo. */
+  encryptedPin?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -122,6 +124,9 @@ async function graph<T>(path: string, accessToken: string, options?: RequestInit
   return body;
 }
 
+/** Código de erro da Meta quando o número já tem verificação em duas etapas com outro PIN. */
+const PIN_MISMATCH_CODE = 133005;
+
 export async function completeEmbeddedSignup(input: {
   businessId: string;
   code: string;
@@ -141,12 +146,37 @@ export async function completeEmbeddedSignup(input: {
   if (!tokenResponse.ok || !tokenBody.access_token)
     throw new Error(tokenBody.error?.message || 'A Meta não devolveu um token válido.');
 
-  const phone = await graph<{ id: string; display_phone_number?: string; verified_name?: string }>(
-    `${input.phoneNumberId}?fields=id,display_phone_number,verified_name`,
+  const phone = await graph<{
+    id: string;
+    display_phone_number?: string;
+    verified_name?: string;
+    is_on_biz_app?: boolean;
+    platform_type?: string;
+  }>(
+    `${input.phoneNumberId}?fields=id,display_phone_number,verified_name,is_on_biz_app,platform_type`,
     tokenBody.access_token
   );
   if (phone.id !== input.phoneNumberId) throw new Error('O número autorizado não corresponde ao número selecionado.');
   await graph(`${input.businessAccountId}/subscribed_apps`, tokenBody.access_token, { method: 'POST', body: '{}' });
+
+  // Sem o registro, o número não envia nem recebe. Quem também usa o app WhatsApp Business (coexistência) ou já está
+  // na Cloud API não passa por ele: o número já está registrado, e um PIN novo seria recusado.
+  let pin: string | undefined;
+  if (!phone.is_on_biz_app && phone.platform_type !== 'CLOUD_API') {
+    pin = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    try {
+      await graph(`${input.phoneNumberId}/register`, tokenBody.access_token, {
+        method: 'POST',
+        body: JSON.stringify({ messaging_product: 'whatsapp', pin })
+      });
+    } catch (error) {
+      if ((error as { code?: number }).code === PIN_MISMATCH_CODE)
+        throw new Error(
+          'Este número já tem verificação em duas etapas com outro PIN. Desative a verificação no WhatsApp Manager e conecte de novo.'
+        );
+      throw error;
+    }
+  }
 
   const now = new Date().toISOString();
   const connection: WhatsAppConnection = {
@@ -157,6 +187,7 @@ export async function completeEmbeddedSignup(input: {
     displayPhoneNumber: phone.display_phone_number || '',
     verifiedName: phone.verified_name || '',
     encryptedAccessToken: encrypt(tokenBody.access_token),
+    encryptedPin: pin ? encrypt(pin) : undefined,
     createdAt: now,
     updatedAt: now
   };
