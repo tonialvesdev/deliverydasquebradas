@@ -244,7 +244,7 @@ function AuthProductPreview() {
                   <div className="demo-chat-row ai">
                     <span className="agent-face agent-face-nina" aria-hidden="true" />
                     <p className="message ai">
-                      <b>Nina · IA</b>Oi, Camila! Separei uma oferta de recompra: 15% de desconto no seu combo favorito.
+                      <b>Leo · IA</b>Oi, Camila! Separei uma oferta de recompra: 15% de desconto no seu combo favorito.
                       <small>14:02</small>
                     </p>
                   </div>
@@ -257,7 +257,7 @@ function AuthProductPreview() {
                   <div className="demo-chat-row ai final">
                     <span className="agent-face agent-face-nina" aria-hidden="true" />
                     <p className="message ai">
-                      <b>Nina · IA</b>Claro! Use VOLTEI15 no próximo pedido. O cupom vale até domingo.
+                      <b>Leo · IA</b>Claro! Use VOLTEI15 no próximo pedido. O cupom vale até domingo.
                       <small>14:03</small>
                     </p>
                   </div>
