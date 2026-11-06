@@ -1,5 +1,11 @@
 /** Preferências de impressão guardadas na tela Impressora (por estabelecimento, neste computador). */
-export type DirectPrintSettings = { characters?: number; deviceName?: string; directPrint?: boolean };
+export type DirectPrintSettings = {
+  characters?: number;
+  deviceName?: string;
+  directPrint?: boolean;
+  /** Este computador imprime as comandas automáticas (app desktop). */
+  autoPrintStation?: boolean;
+};
 
 export const printerSettingsKey = (businessId: string) => `maispedido_thermal_printer_${businessId}`;
 
@@ -8,6 +14,20 @@ export function loadPrintSettings(businessId: string): DirectPrintSettings {
     return JSON.parse(window.localStorage.getItem(printerSettingsKey(businessId)) || '{}') as DirectPrintSettings;
   } catch {
     return {};
+  }
+}
+
+/** Identifica este computador na fila de impressão: a reserva de cada comanda é feita em nome dele. */
+export function printStationId(businessId: string) {
+  const key = `maispedido_print_station_${businessId}`;
+  try {
+    const saved = window.localStorage.getItem(key);
+    if (saved) return saved;
+    const created = crypto.randomUUID();
+    window.localStorage.setItem(key, created);
+    return created;
+  } catch {
+    return `sem-armazenamento-${businessId}`;
   }
 }
 

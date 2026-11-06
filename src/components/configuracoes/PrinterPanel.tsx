@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../Icon';
+import { api, type PrintSettingsView } from '../../services/api/client';
+import type { OrderSource, PrintJob } from '../../types';
 import { canPrintDirectly, printHtml, printerSettingsKey } from '../../utils/thermalPrint';
 import { saveStoredValue } from '../pdv/storage';
 
@@ -19,6 +21,8 @@ type PrinterSettings = {
   deviceName: string;
   /** Imprimir direto, sem abrir a janela de impressão (app desktop). */
   directPrint: boolean;
+  /** Este computador imprime as comandas automáticas (app desktop). */
+  autoPrintStation: boolean;
 };
 
 const DEFAULT_SETTINGS: PrinterSettings = {
@@ -34,11 +38,25 @@ const DEFAULT_SETTINGS: PrinterSettings = {
   fontHeight: 'standard',
   bold: true,
   deviceName: '',
-  directPrint: false
+  directPrint: false,
+  autoPrintStation: false
 };
 
 const PRINTERS = ['Bematech MP-4200 TH', 'Epson TM-T20X', 'Elgin i9', 'Daruma DR800', 'Outra térmica ESC/POS'];
 const storageKey = printerSettingsKey;
+const SOURCE_OPTIONS: [OrderSource, string][] = [
+  ['whatsapp', 'WhatsApp'],
+  ['site', 'Cardápio digital'],
+  ['ifood', 'iFood'],
+  ['pdv', 'PDV']
+];
+const JOB_STATUS: Record<PrintJob['status'], string> = {
+  pending: 'Na fila',
+  printing: 'Imprimindo',
+  sent: 'Enviada à impressora',
+  failed: 'Com erro',
+  skipped: 'Não impressa (pedido cancelado ou já impresso)'
+};
 
 function loadSettings(businessId: string): PrinterSettings {
   try {
@@ -78,6 +96,37 @@ export function PrinterPanel({
   const [printers, setPrinters] = useState<{ name: string; displayName: string }[] | null>(null);
   const [printFeedback, setPrintFeedback] = useState('');
   const desktop = canPrintDirectly();
+  const [autoPrint, setAutoPrint] = useState<PrintSettingsView | null>(null);
+  const [jobs, setJobs] = useState<PrintJob[]>([]);
+  const [autoFeedback, setAutoFeedback] = useState('');
+
+  const loadJobs = () =>
+    api
+      .printJobs()
+      .then(setJobs)
+      .catch(() => undefined);
+  useEffect(() => {
+    api
+      .printSettings()
+      .then(setAutoPrint)
+      .catch(() => undefined);
+    void loadJobs();
+  }, []);
+
+  const saveAutoPrint = async (next: PrintSettingsView) => {
+    setAutoPrint(next);
+    setAutoFeedback('');
+    try {
+      setAutoPrint(await api.savePrintSettings(next));
+      setAutoFeedback('Comanda automática salva.');
+    } catch (reason) {
+      setAutoFeedback(reason instanceof Error ? reason.message : 'Não foi possível salvar.');
+    }
+  };
+  const reprint = async (id: string) => {
+    await api.retryPrintJob(id).catch(() => undefined);
+    await loadJobs();
+  };
 
   useEffect(() => {
     if (!desktop) return;
@@ -172,6 +221,82 @@ export function PrinterPanel({
                 </span>
               </label>
             </>
+          )}
+          {autoPrint && (
+            <fieldset className="printer-auto">
+              <legend>Comanda automática</legend>
+              <label className="printer-check">
+                <input
+                  type="checkbox"
+                  checked={autoPrint.enabled}
+                  onChange={(event) => void saveAutoPrint({ ...autoPrint, enabled: event.target.checked })}
+                />
+                <span>
+                  <strong>Imprimir sozinho quando o pedido entrar em preparo</strong>
+                  <small>Pedido em Pix automático só imprime depois de pago. Cada pedido sai uma vez só.</small>
+                </span>
+              </label>
+              {autoPrint.enabled && (
+                <div className="printer-auto-sources">
+                  {SOURCE_OPTIONS.map(([source, label]) => (
+                    <label key={source}>
+                      <input
+                        type="checkbox"
+                        checked={autoPrint.sources.includes(source)}
+                        onChange={(event) =>
+                          void saveAutoPrint({
+                            ...autoPrint,
+                            sources: event.target.checked
+                              ? [...autoPrint.sources, source]
+                              : autoPrint.sources.filter((item) => item !== source)
+                          })
+                        }
+                      />{' '}
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              )}
+              {desktop ? (
+                <label className="printer-check">
+                  <input
+                    type="checkbox"
+                    checked={settings.autoPrintStation}
+                    onChange={(event) => update('autoPrintStation', event.target.checked)}
+                  />
+                  <span>
+                    <strong>Este computador imprime as comandas</strong>
+                    <small>
+                      O app precisa ficar aberto. Salve as configurações para valer. Se ele fechar, as comandas esperam
+                      na fila e o sistema avisa.
+                    </small>
+                  </span>
+                </label>
+              ) : (
+                <small>
+                  A comanda automática sai pelo app MaisPedido para Windows, instalado no computador da impressora. O
+                  navegador não imprime sem abrir a janela de impressão.
+                </small>
+              )}
+              {autoFeedback && <small role="status">{autoFeedback}</small>}
+              {jobs.length > 0 && (
+                <ul className="printer-auto-jobs">
+                  {jobs.slice(0, 8).map((job) => (
+                    <li key={job.id}>
+                      <span>
+                        #{job.orderNumber} · {JOB_STATUS[job.status]}
+                        {job.error ? ` (${job.error})` : ''}
+                      </span>
+                      {(job.status === 'failed' || job.status === 'sent') && (
+                        <button type="button" onClick={() => void reprint(job.id)}>
+                          {job.status === 'failed' ? 'Tentar de novo' : 'Reimprimir'}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
           )}
           <label>
             <span>Largura da impressão</span>

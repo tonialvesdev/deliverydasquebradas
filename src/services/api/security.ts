@@ -100,6 +100,12 @@ export const securityApi = {
   /** Segunda etapa do login (sem sessão ainda). */
   loginTwoFactor: (challenge: string, code: string) =>
     postJson<TwoFactorLoginResult>('/api/auth/login/two-factor', { challenge, code }),
+  retentionSettings: () => request<{ conversationDays: number }>('/api/privacy/retention', { cache: 'no-store' }),
+  saveRetentionSettings: (conversationDays: number) =>
+    request<{ conversationDays: number }>('/api/privacy/retention', {
+      method: 'PUT',
+      body: JSON.stringify({ conversationDays })
+    }),
   twoFactorStatus: () => request<TwoFactorStatus>('/api/security/two-factor', { cache: 'no-store' }),
   startTwoFactor: (password: string) =>
     request<{ secret: string; uri: string }>('/api/security/two-factor/setup', json({ password })),

@@ -32,7 +32,7 @@ import type {
 } from '../../types';
 import { clearStoredSession, getStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
-import type { AbandonedCheckout } from '../../types';
+import type { AbandonedCheckout, OrderSource, PrintJob } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 import type { CashSession, CashSummary } from '../../utils/caixa';
 import type { Campaign, CampaignResults } from '../../utils/campanhas';
@@ -291,6 +291,8 @@ export type OnlineChargeView = {
 };
 
 /** O que o entregador vê pelo link pessoal. */
+export type PrintSettingsView = { enabled: boolean; sources: OrderSource[] };
+
 export type AttendantStatus = {
   enabled: boolean;
   instructions: string;
@@ -763,6 +765,24 @@ export const api = {
   refundOrderPayment: (orderId: string) =>
     request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/refund`, { method: 'POST' }),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
+  printSettings: () => request<PrintSettingsView>('/api/printing/settings'),
+  savePrintSettings: (payload: PrintSettingsView) =>
+    request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  printJobs: () => request<PrintJob[]>('/api/printing/jobs'),
+  claimPrintJob: (stationId: string) =>
+    request<{ job: PrintJob; order: StorefrontOrder } | null>('/api/printing/jobs/claim', {
+      method: 'POST',
+      body: JSON.stringify({ stationId })
+    }),
+  reportPrintJob: (id: string, stationId: string, problem: string | null) =>
+    request<PrintJob>(`/api/printing/jobs/${encodeURIComponent(id)}/result`, {
+      method: 'POST',
+      body: JSON.stringify({ stationId, problem })
+    }),
+  retryPrintJob: (id: string) =>
+    request<PrintJob>(`/api/printing/jobs/${encodeURIComponent(id)}/retry`, { method: 'POST' }),
+  markOrderPrinted: (id: string) =>
+    request<{ printedAt: string }>(`/api/printing/orders/${encodeURIComponent(id)}/printed`, { method: 'POST' }),
   attendant: () => request<AttendantStatus>('/api/ai-attendant'),
   saveAttendant: (payload: { enabled: boolean; instructions: string; takeOrders: boolean }) =>
     request<{ enabled: boolean; instructions: string; takeOrders: boolean }>('/api/ai-attendant', {

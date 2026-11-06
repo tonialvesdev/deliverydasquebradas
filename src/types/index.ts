@@ -402,6 +402,34 @@ export type OrderFulfillment = 'delivery' | 'pickup' | 'table';
  * Pedido da loja, qualquer que seja a origem (cardápio digital, PDV ou WhatsApp).
  * Todos compartilham a mesma numeração por estabelecimento.
  */
+/** Comanda automática: uma por pedido, consumida pelo app desktop ligado como computador de impressão. */
+export interface PrintJob {
+  id: string;
+  businessId: string;
+  orderId: string;
+  orderNumber: number;
+  /** "sent": o Windows aceitou o trabalho. "skipped": o pedido foi cancelado ou já impresso à mão. */
+  status: 'pending' | 'printing' | 'sent' | 'failed' | 'skipped';
+  attempts: number;
+  /** Sai com a marca REIMPRESSÃO: já saiu antes, ou pode ter saído (o computador sumiu no meio). */
+  reprint: boolean;
+  claimedBy?: string;
+  claimedUntil?: number;
+  nextAttemptAt?: number;
+  error?: string;
+  sentAt?: string;
+  createdAt: string;
+}
+
+export interface PrintSettings {
+  id: string;
+  businessId: string;
+  enabled: boolean;
+  /** De quais origens a comanda sai sozinha. */
+  sources: OrderSource[];
+  updatedAt: string;
+}
+
 export interface StorefrontOrder {
   id: string;
   publicToken: string;
@@ -425,6 +453,8 @@ export interface StorefrontOrder {
   effectsPending?: boolean;
   /** Pix automático ainda não pago: o pedido não vai para a cozinha até o pagamento ser confirmado. */
   awaitingPayment?: boolean;
+  /** Primeira vez que a comanda saiu (automática ou pelo botão): as próximas são reimpressão. */
+  printedAt?: string;
   /** Momento em que o pedido foi aceito e entrou em preparo. */
   acceptedAt?: string;
   zoneId?: string;

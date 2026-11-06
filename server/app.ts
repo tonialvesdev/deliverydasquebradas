@@ -8,6 +8,7 @@ import dashboardRoutes from './routes/dashboard';
 import businessRoutes from './routes/businesses';
 import demoRoutes from './routes/demo';
 import accessRoutes from './routes/access';
+import printingRoutes from './routes/printing';
 import whatsappRoutes from './routes/whatsapp';
 import whatsappWebhookRoutes from './routes/whatsappWebhook';
 import profileRoutes from './routes/profile';
@@ -44,6 +45,7 @@ import aiAgentRoutes from './routes/aiAgents';
 import { startAttendantWorker } from './services/atendenteFila';
 import { startAutomationWorker } from './services/automations';
 import { startPaymentWorker } from './services/pagamentosPendentes';
+import { startDataRetentionWorker } from './services/retencaoDados';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
@@ -83,6 +85,8 @@ export async function initializeApplication() {
   startOrderEffectsWorker();
   // Pix automático: expira no provedor em 5 minutos, oferece outro e cancela o pedido sem pagamento.
   startPaymentWorker();
+  // LGPD: apaga o que passou do tempo de guarda (conversas, checkouts abandonados) e mascara CPF nas mensagens.
+  startDataRetentionWorker();
 }
 
 export function createApp() {
@@ -129,6 +133,7 @@ export function createApp() {
   app.use('/api/demo', demoRoutes);
   app.use('/api/access', accessRoutes);
   app.use('/api/whatsapp', whatsappRoutes);
+  app.use('/api/printing', printingRoutes);
   app.use('/api/profile', profileRoutes);
   app.use('/api/meta', metaRoutes);
   app.use('/api/geocoding', geocodingRoutes);

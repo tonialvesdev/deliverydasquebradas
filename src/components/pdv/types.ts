@@ -38,6 +38,10 @@ export type PdvOrder = {
   /** Lançado sem conexão: guardado neste computador, aguardando envio (src/services/offlineOrders.ts). */
   offline?: boolean;
   deliveryAddress?: StorefrontCustomerAddress;
+  /** Quando o pedido foi feito (ISO), para a comanda. */
+  createdAt?: string;
+  /** A comanda já saiu: a próxima impressão é reimpressão. */
+  printedAt?: string;
   lineItems?: StorefrontOrderItem[];
   totalPending?: boolean;
   /** Desconto do cupom do cardápio digital, já abatido do total. */

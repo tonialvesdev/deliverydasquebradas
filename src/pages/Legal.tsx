@@ -156,7 +156,8 @@ export function PrivacyPolicy() {
         <li>
           <strong>Clientes do estabelecimento:</strong> nome, telefone (WhatsApp), endereço de entrega, itens pedidos,
           forma de pagamento escolhida, cupom usado e avaliação do pedido — para receber, preparar, entregar e
-          acompanhar os pedidos.
+          acompanhar os pedidos. Quando o pagamento em Pix exige, também o CPF, informado no cardápio ou na conversa do
+          WhatsApp.
         </li>
         <li>
           <strong>Entregadores:</strong> nome, telefone e veículo, cadastrados pelo estabelecimento — para organizar as
@@ -225,9 +226,30 @@ export function PrivacyPolicy() {
 
       <h2>5. Por quanto tempo guardamos</h2>
       <p>
-        Os dados ficam guardados enquanto a conta do estabelecimento estiver ativa. Depois do cancelamento, podem ser
-        mantidos pelo prazo exigido por lei ou para exercício de direitos, e então são apagados. Cópias de segurança
-        automáticas são substituídas com o tempo (as diárias mais antigas são apagadas após 7 dias).
+        Os dados ficam guardados enquanto forem necessários para a finalidade de cada um, e são apagados automaticamente
+        nestes prazos:
+      </p>
+      <ul>
+        <li>
+          <strong>Conversas do WhatsApp:</strong> 6 meses, ou o prazo escolhido pelo estabelecimento (30 dias, 90 dias,
+          6 meses ou 1 ano).
+        </li>
+        <li>
+          <strong>CPF digitado na conversa do WhatsApp:</strong> fica escondido na mensagem depois de 24 horas.
+        </li>
+        <li>
+          <strong>Pedidos começados no WhatsApp e não confirmados:</strong> 24 horas.
+        </li>
+        <li>
+          <strong>Checkouts abandonados no cardápio:</strong> 90 dias.
+        </li>
+      </ul>
+      <p>
+        Pedidos, cobranças e notas fiscais são registros financeiros e fiscais: ficam guardados enquanto a conta do
+        estabelecimento estiver ativa e, depois do cancelamento, pelo prazo exigido por lei ou para exercício de
+        direitos, e então são apagados. Se o cliente pedir a exclusão, os dados que o identificam são retirados e só os
+        valores permanecem. Cópias de segurança automáticas são substituídas com o tempo (as diárias mais antigas são
+        apagadas após 7 dias), e o que foi apagado pode permanecer nelas até lá.
       </p>
 
       <h2>6. Segurança</h2>

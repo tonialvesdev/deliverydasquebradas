@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card, Button, WindowChrome } from '../components/ui';
 import { CoherenceWarnings, OrdersInsightsPanel } from '../components/pedidos/OrdersInsights';
 import { OrdersImport } from '../components/pedidos/OrdersImport';
+import { AutoPrintStation } from '../components/pedidos/AutoPrintStation';
 import { OrderNotificationMonitor } from '../components/pedidos/OrderNotificationMonitor';
 import type { OperationsModule } from '../components/OperationsModulePanel';
 import { PanelFallback } from '../components/PanelFallback';
@@ -470,6 +471,7 @@ export function Dashboard() {
       <div className="system-window">
         <WindowChrome title="MaisPedido" context={business.name} themeToggle>
           <OrderNotificationMonitor businessId={business.id} onOpenOrders={() => openOperationalView('pdv')} />
+          <AutoPrintStation businessId={business.id} businessName={business.name} />
         </WindowChrome>
         <div
           className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''} ${navCompact ? 'nav-compact' : ''}`}

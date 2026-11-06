@@ -110,6 +110,9 @@ export function PdvOrderDetail({
             onClick={() =>
               void printOrderReceipt(selectedOrder, businessId, businessName).then((problem) => {
                 if (problem) window.alert(problem);
+                // Marca no servidor: a próxima sai como reimpressão, e a automática não repete esta.
+                else if (selectedOrder.storefrontOrderId && !selectedOrder.offline)
+                  void api.markOrderPrinted(selectedOrder.storefrontOrderId).catch(() => undefined);
               })
             }
             aria-label="Imprimir comanda térmica"

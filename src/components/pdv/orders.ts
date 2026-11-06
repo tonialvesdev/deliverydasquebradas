@@ -148,6 +148,8 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
     stage: order.status === 'cancelled' ? 'finished' : order.status,
     source: SOURCE_LABELS[order.source ?? 'site'],
+    createdAt: order.createdAt,
+    printedAt: order.printedAt,
     subtotal: order.subtotal,
     deliveryFee: order.deliveryFee,
     fulfillment: order.fulfillment,

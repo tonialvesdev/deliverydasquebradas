@@ -4,6 +4,7 @@ import { MetaIntegrationPanel } from '../../components/integracoes/MetaIntegrati
 import { squareImage } from '../../utils/image';
 import { ProfileAvatar } from './Avatars';
 import { BackupSettings } from './BackupSettings';
+import { RetentionSettings } from './RetentionSettings';
 import { PrivacyRows, TwoFactorRow } from './SecuritySettings';
 import { api } from '../../services/api/client';
 import { useAppSession } from '../../context/session';
@@ -101,7 +102,7 @@ function ChangePasswordRow() {
 /** Foto de perfil: quadrada, 320 px. */
 const resizeAvatar = (file: File) => squareImage(file, { size: 320, maxBytes: 5 * 1024 * 1024 });
 
-type AccountSection = 'profile' | 'security' | 'billing' | 'integrations' | 'backup';
+type AccountSection = 'profile' | 'security' | 'billing' | 'integrations' | 'privacy' | 'backup';
 
 /** canManage: mexe nos dados do delivery e integrações. canSeePlan: plano e cópias de segurança (dono). */
 export function AccountSettings({
@@ -290,6 +291,18 @@ export function AccountSettings({
                 <Icon name="plug" />
               </span>{' '}
               Integrações
+            </button>
+          )}
+          {canManage && (
+            <button
+              type="button"
+              className={section === 'privacy' ? 'active' : ''}
+              onClick={() => setSection('privacy')}
+            >
+              <span>
+                <Icon name="database" />
+              </span>{' '}
+              Privacidade (LGPD)
             </button>
           )}
           {canSeePlan && (
@@ -554,6 +567,7 @@ export function AccountSettings({
             </form>
           </div>
         )}
+        {section === 'privacy' && canManage && <RetentionSettings />}
         {section === 'backup' && canSeePlan && <BackupSettings />}
       </div>
     </section>

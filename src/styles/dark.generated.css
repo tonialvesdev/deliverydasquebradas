@@ -1686,6 +1686,8 @@
 :root[data-theme="dark"] .thermal-receipt{background:#2d270d;color:#dbdde4;filter:drop-shadow(0 14px 16px rgba(40,45,58,0.272))}
 :root[data-theme="dark"] .receipt-stage{background:#1f2531}
 :root[data-theme="dark"] .printer-driver-note{background:#1f2531;color:#9196a1}
+:root[data-theme="dark"] .printer-auto{border:1px solid #393d45}
+:root[data-theme="dark"] .print-alert{border:1px solid #64463d;background:#3d1d12;color:#d0a79c;box-shadow:0 8px 24px rgba(0,0,0,0.238)}
 :root[data-theme="dark"] .operations-module{--module-accent:#3273ff;color:#c6cbda}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#8a91a8}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:var(--module-accent)}

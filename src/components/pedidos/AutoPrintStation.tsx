@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api } from '../../services/api/client';
+import { useLiveFeed } from '../../services/liveFeed';
+import { printQueueAlerts, runPrintRound } from '../../services/printStation';
+import type { PrintJob } from '../../types';
+import { loadPrintSettings, printStationId } from '../../utils/thermalPrint';
+import { printOrderReceipt } from '../pdv/printReceipt';
+import { storefrontOrder } from '../pdv/orders';
+
+const CHECK_INTERVAL_MS = 15_000;
+const NO_PREP_TIMES = { counterMin: 0, counterMax: 0, deliveryMin: 0, deliveryMax: 0 };
+
+/**
+ * Fica ligado enquanto o painel está aberto. No computador marcado como "de impressão", imprime as comandas da fila.
+ * Em qualquer computador, avisa a equipe quando uma comanda deu erro ou está parada.
+ */
+export function AutoPrintStation({ businessId, businessName }: { businessId: string; businessName: string }) {
+  const feed = useLiveFeed();
+  const [jobs, setJobs] = useState<PrintJob[]>([]);
+  const [retrying, setRetrying] = useState('');
+  const running = useRef(false);
+
+  const check = useCallback(async () => {
+    if (running.current) return;
+    running.current = true;
+    try {
+      const settings = loadPrintSettings(businessId);
+      if (settings.autoPrintStation && window.maispedidoDesktop?.imprimir) {
+        const stationId = printStationId(businessId);
+        await runPrintRound({
+          claim: () => api.claimPrintJob(stationId),
+          print: ({ job, order }) =>
+            printOrderReceipt(storefrontOrder(order, NO_PREP_TIMES), businessId, businessName, {
+              // Sai direto, sem janela: ninguém está na frente do computador para confirmar.
+              direct: true,
+              reprint: job.reprint
+            }),
+          report: (jobId, problem) => api.reportPrintJob(jobId, stationId, problem).catch(() => undefined)
+        });
+      }
+      setJobs(await api.printJobs());
+    } catch {
+      // Sem conexão ou sem permissão: a próxima volta tenta de novo.
+    } finally {
+      running.current = false;
+    }
+  }, [businessId, businessName]);
+
+  // Pedido mudou (o servidor avisa na hora) ou passou o intervalo de segurança.
+  useEffect(() => {
+    void check();
+  }, [check, feed.orders]);
+  useEffect(() => {
+    const timer = window.setInterval(() => void check(), CHECK_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [check]);
+
+  const { failed, stuck } = printQueueAlerts(jobs);
+  if (!failed.length && !stuck.length) return null;
+
+  const retry = async (id: string) => {
+    setRetrying(id);
+    await api.retryPrintJob(id).catch(() => undefined);
+    setRetrying('');
+    void check();
+  };
+
+  return (
+    <div className="print-alert" role="alert">
+      {stuck.length > 0 && (
+        <p>
+          {stuck.length === 1
+            ? `A comanda #${stuck[0].orderNumber} está parada`
+            : `${stuck.length} comandas estão paradas`}
+          : confira se o app está aberto no computador de impressão.
+        </p>
+      )}
+      {failed.slice(0, 3).map((job) => (
+        <p key={job.id}>
+          A comanda #{job.orderNumber} não imprimiu{job.error ? ` (${job.error})` : ''}. O pedido continua registrado.
+          <button type="button" disabled={retrying === job.id} onClick={() => void retry(job.id)}>
+            Imprimir de novo
+          </button>
+        </p>
+      ))}
+    </div>
+  );
+}

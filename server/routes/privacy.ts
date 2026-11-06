@@ -13,6 +13,7 @@ import {
   privacyRequests,
   recordPrivacyRequest
 } from '../services/privacy';
+import { retentionSettingsFor, saveRetentionSettings } from '../services/retencaoDados';
 import { wrap } from '../utils/asyncHandler';
 import { recordActivity } from '../services/activity';
 
@@ -41,6 +42,30 @@ async function requester(req: AuthenticatedRequest) {
   const user = await findOne<User>('users', req.userId!);
   return user ? { userId: user.id, name: user.name, email: user.email } : { userId: req.userId!, name: '', email: '' };
 }
+
+/** Tempo de guarda dos dados pessoais da loja. */
+router.get(
+  '/retention',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    res.json(await retentionSettingsFor(business.id));
+  })
+);
+
+router.put(
+  '/retention',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const saved = await saveRetentionSettings(business.id, req.body?.conversationDays);
+    if (!saved) return res.status(400).json({ message: 'Escolha um dos prazos oferecidos.' });
+    await recordActivity(req, 'privacy.retention', `Conversas guardadas por ${saved.conversationDays} dias`);
+    res.json(saved);
+  })
+);
 
 /** Exportação dos dados de um cliente (arquivo JSON para entregar ao titular). */
 router.get(

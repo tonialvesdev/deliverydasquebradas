@@ -30,7 +30,7 @@ Plataforma de gestão para operações de delivery. O MaisPedido reúne pedidos,
 - avaliação do pedido pelo cliente (1 a 5 estrelas) e painel de satisfação;
 - CRM: base de clientes com ficha (histórico, etiquetas, anotações e WhatsApp), funil de relacionamento automático (primeiro pedido, recorrente, recuperado, em risco, inativo) e funil de vendas com os leads da Meta, conversas do WhatsApp sem pedido e cadastro manual;
 - configuração de áreas e taxas de entrega no mapa;
-- impressão de pedidos;
+- impressão de pedidos: pelo botão ou, com a comanda automática ligada, sozinha quando o pedido entra em preparo. A fila fica no servidor e o app desktop marcado como "computador de impressão" imprime; com dois computadores ligados, só um imprime cada comanda;
 - integração com WhatsApp Cloud API;
 - integração com Meta Pixel, Conversions API e Lead Ads;
 - planos Essencial, CRM e CRM AI (cada um inclui o anterior) mais a gestão de tráfego pago à parte, com teste grátis de 14 dias, liberação dos módulos pelo plano e limites de uso das IAs. Com `COBRAR_PLANOS=1` (servidor hospedado) a cobrança vale; sem ela tudo fica liberado. Preços e itens em `src/config/planos.ts`.
@@ -170,6 +170,7 @@ Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da past
 
 - **Contas e acesso:** senhas com scrypt; limite de tentativas no login, no cadastro e na recuperação de senha; "Esqueci minha senha" por e-mail (Resend, opcional) ou por link gerado pelo administrador em `/admin`; trocar a senha encerra as outras sessões.
 - **Administração (`/admin`):** para os e-mails de `ADMIN_EMAILS`: lista de clientes, ativação e renovação manual de planos com data de vencimento e links de redefinição de senha.
+- **Tempo de guarda (LGPD):** conversas do WhatsApp são apagadas depois de 6 meses (a loja escolhe 30 dias, 90 dias, 6 meses ou 1 ano em **Conta → Privacidade**), checkouts abandonados depois de 90 dias, rascunhos de pedido depois de 24 horas, e CPF digitado na conversa é mascarado depois de 24 horas. Pedidos e notas fiscais não são apagados por tempo; são anonimizados a pedido do cliente. Confira de hora em hora.
 - **Termos e privacidade:** `/termos` e `/privacidade`, com os dados da empresa vindos das variáveis `VITE_EMPRESA_*` e `VITE_SUPORTE_*`.
 
 Para colocar no ar, siga [docs/PUBLICAR-NO-SERVIDOR.md](docs/PUBLICAR-NO-SERVIDOR.md). Para o cliente começar a usar, envie [docs/GUIA-DO-CLIENTE.md](docs/GUIA-DO-CLIENTE.md).
