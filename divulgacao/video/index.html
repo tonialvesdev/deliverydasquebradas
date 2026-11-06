@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>MaisPedidos: vídeo de apresentação</title>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('fonts/bricolage.woff2') format('woff2');
+        font-weight: 200 800;
+        font-stretch: 75% 100%;
+      }
+      @font-face {
+        font-family: 'Manrope';
+        src: url('fonts/manrope.woff2') format('woff2');
+        font-weight: 200 800;
+      }
+      :root {
+        --verde: #c5fc14;
+        --fundo: #101010;
+        --painel: #1b1b1b;
+        --branco: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--fundo);
+        overflow: hidden;
+      }
+      #palco {
+        position: relative;
+        overflow: hidden;
+        background: var(--fundo);
+        color: var(--branco);
+        font-family: 'Bricolage Grotesque', sans-serif;
+      }
+      .cena {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      .brilho {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(197, 252, 20, 0.16), rgba(197, 252, 20, 0));
+        pointer-events: none;
+      }
+      .frase {
+        position: absolute;
+        margin: 0;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+      }
+      .frase em {
+        font-style: normal;
+        color: var(--verde);
+      }
+      .painel {
+        position: absolute;
+        overflow: hidden;
+        background: var(--painel);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+      }
+      .painel img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1600px;
+        height: 900px;
+        transform-origin: 0 0;
+      }
+      #selo {
+        position: absolute;
+        display: none;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(197, 252, 20, 0.5);
+        background: rgba(16, 16, 16, 0.88);
+        font:
+          600 22px 'Manrope',
+          sans-serif;
+        color: var(--branco);
+      }
+      #luz {
+        position: absolute;
+        top: -10%;
+        height: 120%;
+        width: 34%;
+        background: linear-gradient(90deg, rgba(197, 252, 20, 0), rgba(197, 252, 20, 0.45), rgba(197, 252, 20, 0));
+        transform: skewX(-12deg);
+        display: none;
+      }
+      .marca {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        left: 0;
+        right: 0;
+      }
+      .marca svg {
+        display: block;
+        overflow: visible;
+      }
+      .nome {
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      .nome b {
+        color: var(--verde);
+        font-weight: 800;
+      }
+      .apoio {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 500;
+        text-align: center;
+      }
+      #cta {
+        display: inline-block;
+        padding: 18px 40px;
+        border-radius: 999px;
+        background: var(--verde);
+        color: var(--fundo);
+        font:
+          800 44px 'Manrope',
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="palco"></div>
+    <script>
+      // Cada quadro é calculado só a partir do tempo: window.seek(segundos) desenha aquele instante exato.
+      const params = new URLSearchParams(location.search);
+      const VERTICAL = params.get('formato') === 'vertical';
+      const CTA = params.get('cta') || '';
+      const LARGURA = VERTICAL ? 1080 : 1920;
+      const ALTURA = VERTICAL ? 1920 : 1080;
+      const DURACAO = 45;
+      const palco = document.getElementById('palco');
+      palco.style.width = `${LARGURA}px`;
+      palco.style.height = `${ALTURA}px`;
+
+      // Curva do MOTION.md: cubic-bezier(0.16, 1, 0.3, 1).
+      function bezier(p) {
+        const [x1, y1, x2, y2] = [0.16, 1, 0.3, 1];
+        const curva = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+        let baixo = 0;
+        let alto = 1;
+        for (let i = 0; i < 24; i++) {
+          const meio = (baixo + alto) / 2;
+          if (curva(x1, x2, meio) < p) baixo = meio;
+          else alto = meio;
+        }
+        return curva(y1, y2, (baixo + alto) / 2);
+      }
+      const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const entrada = (t, inicio, dur = 0.55) => bezier(limitar((t - inicio) / dur));
+      const saida = (t, inicio, dur = 0.3) => limitar((t - inicio) / dur) ** 2;
+      const misturar = (a, b, p) => a + (b - a) * p;
+
+      function criar(pai, classe, html = '') {
+        const el = document.createElement('div');
+        el.className = classe;
+        el.innerHTML = html;
+        pai.appendChild(el);
+        return el;
+      }
+
+      function caixa(el, x, y, w, h) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        if (w !== undefined) el.style.width = `${w}px`;
+        if (h !== undefined) el.style.height = `${h}px`;
+      }
+
+      // Símbolo oficial, igual a public/favicon.svg. As peças só entram em cena: o desenho não muda.
+      const SIMBOLO = `<svg viewBox="0 0 256 256" aria-hidden="true">
+        <g class="linhas" fill="#c5fc14">
+          <rect x="38.5" y="82" width="58.9" height="15.8" rx="7.8"/>
+          <rect x="16.9" y="115.1" width="74.7" height="16.5" rx="8.3"/>
+          <rect x="48.4" y="148.3" width="37.3" height="16.5" rx="8.3"/>
+        </g>
+        <g class="letra">
+          <path fill="#c5fc14" fill-rule="evenodd" d="M 91.1 47.6 193.1 47.6 202.3 49.3 212.2 53.3 219.7 58.3 228.0 66.7 233.8 75.7 237.9 86.5 239.6 97.3 238.8 113.1 234.6 128.0 230.5 136.3 217.2 152.0 211.4 156.2 195.7 162.8 184.0 164.5 137.6 164.5 135.1 166.9 134.2 170.2 128.5 206.7 126.8 208.4 96.1 208.4 119.3 74.1 115.2 70.0 90.3 70.0 87.0 65.8 87.0 60.0 88.7 51.7 Z M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"/>
+          <path fill="#ffffff" d="M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"/>
+          <path fill="#c5fc14" d="M 140.9 102.3 202.3 102.3 203.1 109.8 181.5 110.6 174.1 114.8 169.1 114.8 162.5 110.6 140.1 110.6 138.4 105.6 Z"/>
+          <path fill="#c5fc14" d="M 138.4 123.0 203.1 123.0 203.1 127.1 199.0 131.3 142.6 131.3 140.1 129.7 Z"/>
+        </g>
+      </svg>`;
+      const NOME = 'Mais<b>Pedidos</b>';
+
+      let manifesto = {};
+      const carregando = new Map();
+      function imagem(src) {
+        if (!carregando.has(src)) {
+          const img = new Image();
+          img.src = src;
+          carregando.set(
+            src,
+            img.decode().then(() => img)
+          );
+        }
+        return carregando.get(src);
+      }
+      function quadroEm(clipe, tempo) {
+        const quadros = manifesto[clipe].quadros;
+        let escolhido = quadros[0];
+        for (const quadro of quadros) {
+          if (quadro.t > tempo) break;
+          escolhido = quadro;
+        }
+        return `clipes/${clipe}/${escolhido.f}`;
+      }
+
+      const pendentes = [];
+      function mostrarTela(painel, clipe, tempo, foco) {
+        const src = quadroEm(clipe, tempo);
+        const img = painel.querySelector('img');
+        const largura = painel.offsetWidth;
+        const altura = painel.offsetHeight;
+        const x = largura / 2 - foco.x * foco.escala;
+        const y = altura / 2 - foco.y * foco.escala;
+        img.style.transform = `translate(${x}px, ${y}px) scale(${foco.escala})`;
+        if (img.dataset.src !== src) {
+          img.dataset.src = src;
+          pendentes.push(
+            imagem(src).then((pronta) => {
+              if (img.dataset.src === src) img.src = pronta.src;
+              return img.decode();
+            })
+          );
+        }
+      }
+      const criarPainel = (pai) => criar(pai, 'painel', '<img alt="" />');
+      const mesclarFoco = (a, b, p) => ({
+        x: misturar(a.x, b.x, p),
+        y: misturar(a.y, b.y, p),
+        escala: misturar(a.escala, b.escala, p)
+      });
+
+      function frase(pai, html, x, y, largura, tamanho, alinhar = 'left') {
+        const el = document.createElement('p');
+        el.className = 'frase';
+        el.innerHTML = html;
+        el.style.fontSize = `${tamanho}px`;
+        el.style.textAlign = alinhar;
+        caixa(el, x, y, largura);
+        pai.appendChild(el);
+        return el;
+      }
+      function animarFrase(el, t, inicio, fim) {
+        const p = entrada(t, inicio);
+        const s = saida(t, fim);
+        el.style.opacity = p * (1 - s);
+        el.style.transform = `translateY(${(1 - p) * 24 - s * 12}px)`;
+      }
+
+      // Áreas de cada formato. No vertical, tudo fica dentro da área segura (y 360 a 1420, fora dos 120 px à direita).
+      const A = VERTICAL
+        ? {
+            fraseX: 60,
+            fraseY: 380,
+            fraseL: 860,
+            fraseT: 72,
+            pX: 40,
+            pY: 660,
+            pL: 920,
+            pA: 760
+          }
+        : null;
+
+      const cenas = [];
+      function cena(inicio, fim, montar) {
+        const raiz = criar(palco, 'cena');
+        const desenhar = montar(raiz);
+        cenas.push({ inicio, fim, raiz, desenhar });
+      }
+
+      function montarMarca(raiz, tamanho, topo, nomeTam) {
+        const marca = criar(raiz, 'marca', SIMBOLO);
+        marca.style.top = `${topo}px`;
+        const svg = marca.querySelector('svg');
+        svg.style.width = `${tamanho}px`;
+        svg.style.height = `${tamanho}px`;
+        const nome = criar(marca, 'nome', NOME);
+        nome.style.fontSize = `${nomeTam}px`;
+        return { marca, svg, nome };
+      }
+
+      // Cena 1: impacto.
+      cena(0, 4, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const lado = VERTICAL ? 900 : 1000;
+        caixa(brilho, (LARGURA - lado) / 2, (ALTURA - lado) / 2 - 40, lado, lado);
+        const topo = VERTICAL ? 580 : 230;
+        const { marca, svg, nome } = montarMarca(raiz, VERTICAL ? 420 : 400, topo, VERTICAL ? 116 : 132);
+        const linhas = [...svg.querySelectorAll('.linhas rect')];
+        const letra = svg.querySelector('.letra');
+        return (t) => {
+          linhas.forEach((linha, i) => {
+            const p = entrada(t, 0.15 + i * 0.1, 0.5);
+            linha.style.transform = `translateX(${(1 - p) * -160}px)`;
+            linha.style.opacity = p;
+          });
+          const p = entrada(t, 0.35, 0.6);
+          letra.style.opacity = p;
+          letra.style.transform = `translateX(${(1 - p) * 26}px)`;
+          const n = entrada(t, 1.0);
+          nome.style.opacity = n;
+          nome.style.transform = `translateY(${(1 - n) * 24}px)`;
+          brilho.style.opacity = entrada(t, 0.3, 1.2);
+          marca.style.opacity = 1 - saida(t, 3.7);
+        };
+      });
+
+      // Cena 2: contexto, só tipografia.
+      cena(4, 9, (raiz) => {
+        const tamanho = VERTICAL ? 84 : 112;
+        const x = VERTICAL ? 60 : 200;
+        const y = VERTICAL ? 560 : 300;
+        const passo = VERTICAL ? 130 : 150;
+        const textos = ['Pedido em um lugar.', 'Cliente <em>em outro.</em>', 'Caixa <em>em outro.</em>'];
+        const els = textos.map((html, i) => frase(raiz, html, x, y + i * passo, VERTICAL ? 900 : 1500, tamanho));
+        return (t) => {
+          els.forEach((el, i) => animarFrase(el, t, 4.25 + i * 1.2, 8.65));
+        };
+      });
+
+      // Cena 3: PDV.
+      cena(9, 17, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const painel = criarPainel(raiz);
+        const texto = VERTICAL
+          ? frase(raiz, 'Balcão, delivery e mesa <em>num quadro só.</em>', A.fraseX, A.fraseY, A.fraseL, A.fraseT)
+          : frase(raiz, 'Balcão, delivery e mesa <em>num quadro só.</em>', 110, 62, 1700, 72);
+        if (VERTICAL) {
+          caixa(painel, A.pX, A.pY, A.pL, A.pA);
+          caixa(brilho, 40, 620, 920, 900);
+        } else {
+          caixa(painel, 110, 196, 1700, 930);
+          caixa(brilho, 300, 60, 1320, 1100);
+          painel.style.transformOrigin = '50% 0';
+        }
+        const de = VERTICAL ? { x: 630, y: 640, escala: 1.5 } : { x: 925, y: 610, escala: 1.42 };
+        const ate = VERTICAL ? { x: 630, y: 640, escala: 1.58 } : { x: 925, y: 610, escala: 1.5 };
+        return (t) => {
+          const local = t - 9;
+          const p = entrada(t, 9);
+          const giro = misturar(5, 2, limitar(local / 8));
+          painel.style.opacity = p;
+          painel.style.transform = VERTICAL
+            ? `translateY(${(1 - p) * 40}px)`
+            : `translateY(${(1 - p) * 40}px) perspective(2200px) rotateX(${giro}deg)`;
+          brilho.style.opacity = p;
+          mostrarTela(painel, 'pdv', local - 0.4, mesclarFoco(de, ate, limitar(local / 8)));
+          animarFrase(texto, t, 9.5, 16.65);
+        };
+      });
+
+      // Cena 4: o mesmo pedido, do cardápio à cozinha.
+      cena(17, 23, (raiz) => {
+        const cardapio = criarPainel(raiz);
+        const cozinha = criarPainel(raiz);
+        const texto = VERTICAL
+          ? frase(raiz, 'Do cardápio à cozinha, <em>em tempo real.</em>', A.fraseX, A.fraseY, A.fraseL, A.fraseT)
+          : frase(raiz, 'Do cardápio à cozinha, <em>em tempo real.</em>', 110, 56, 1700, 72);
+        const [x, y, l, a] = VERTICAL ? [A.pX, A.pY, A.pL, A.pA] : [210, 180, 1500, 844];
+        caixa(cardapio, x, y, l, a);
+        caixa(cozinha, x, y, l, a);
+        const focoCardapio = VERTICAL ? { x: 800, y: 450, escala: 0.86 } : { x: 800, y: 450, escala: 0.9375 };
+        const focoCozinha = VERTICAL ? { x: 1200, y: 300, escala: 1.3 } : { x: 800, y: 450, escala: 0.9375 };
+        const troca = 20.4;
+        return (t) => {
+          const p = entrada(t, troca, 0.5);
+          cardapio.style.display = p >= 1 ? 'none' : 'block';
+          cozinha.style.display = t < troca ? 'none' : 'block';
+          cardapio.style.transform = `translateX(${-p * (LARGURA + 40)}px)`;
+          cozinha.style.transform = `translateX(${(1 - p) * (LARGURA + 40)}px)`;
+          const e = entrada(t, 17);
+          cardapio.style.opacity = e;
+          // A gravação do cardápio é acelerada 1,5x.
+          if (t < troca + 0.5) {
+            // No vertical, a câmera aproxima quando o formulário aparece, para dar para ler no celular.
+            const foco = VERTICAL
+              ? mesclarFoco(focoCardapio, { x: 800, y: 640, escala: 1.25 }, entrada(t, 18.6, 0.6))
+              : focoCardapio;
+            mostrarTela(cardapio, 'cardapio', (t - 17) * 1.5, foco);
+          }
+          if (t >= troca) {
+            // O pedido chega à cozinha aos 3,603 s da gravação: aqui, isso acontece com a tela já parada.
+            mostrarTela(cozinha, 'cozinha', 3.603 + (t - 21.3), focoCozinha);
+          }
+          animarFrase(texto, t, 17.4, 22.65);
+        };
+      });
+
+      // Cena 5: CRM.
+      cena(23, 30, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const painel = criarPainel(raiz);
+        let texto;
+        if (VERTICAL) {
+          texto = frase(
+            raiz,
+            'Saiba <em>quem voltou</em> e quem está sumindo.',
+            A.fraseX,
+            A.fraseY,
+            A.fraseL,
+            A.fraseT
+          );
+          caixa(painel, A.pX, A.pY, A.pL, A.pA);
+          caixa(brilho, 40, 620, 920, 900);
+        } else {
+          texto = frase(raiz, 'Saiba <em>quem voltou</em><br />e quem está<br />sumindo.', 90, 380, 545, 68);
+          caixa(painel, 640, 90, 1400, 900);
+          caixa(brilho, 200, 90, 1100, 900);
+        }
+        const de = VERTICAL ? { x: 700, y: 520, escala: 1.15 } : { x: 1000, y: 450, escala: 0.98 };
+        const ate = VERTICAL ? { x: 1340, y: 300, escala: 1.4 } : { x: 1000, y: 450, escala: 1.02 };
+        return (t) => {
+          const local = t - 23;
+          const p = entrada(t, 23);
+          const v = VERTICAL ? entrada(t, 27, 0.8) : limitar(local / 7);
+          painel.style.opacity = p;
+          painel.style.transform = VERTICAL
+            ? `translateY(${(1 - p) * 40}px)`
+            : `translateX(${(1 - p) * 60}px) perspective(2400px) rotateY(${-4 * (1 - limitar(local / 7) * 0.5)}deg)`;
+          brilho.style.opacity = p;
+          mostrarTela(painel, 'crm', local - 0.2, mesclarFoco(de, ate, v));
+          animarFrase(texto, t, 23.4, 29.65);
+        };
+      });
+
+      // Cena 6a: Diagnóstico. É calculado por regras, então a frase não fala em IA.
+      cena(30, 34, (raiz) => {
+        const painel = criarPainel(raiz);
+        const brilho = criar(raiz, 'brilho');
+        raiz.insertBefore(brilho, painel);
+        let texto;
+        if (VERTICAL) {
+          texto = frase(
+            raiz,
+            'Um diagnóstico com <em>os dados da sua loja.</em>',
+            A.fraseX,
+            A.fraseY,
+            A.fraseL,
+            A.fraseT
+          );
+          caixa(painel, A.pX, 760, A.pL, 530);
+          caixa(brilho, 40, 620, 920, 800);
+        } else {
+          texto = frase(raiz, 'Um diagnóstico com <em>os dados da sua loja.</em>', 130, 170, 1660, 76);
+          caixa(painel, 130, 390, 1660, 470);
+          caixa(brilho, 300, 200, 1320, 860);
+        }
+        const de = VERTICAL ? { x: 1230, y: 254, escala: 1.56 } : { x: 928, y: 252, escala: 1.36 };
+        const ate = VERTICAL ? { x: 1230, y: 254, escala: 1.61 } : { x: 928, y: 252, escala: 1.4 };
+        return (t) => {
+          const p = entrada(t, 30);
+          painel.style.opacity = p;
+          painel.style.transform = `translateY(${(1 - p) * 40}px)`;
+          brilho.style.opacity = p;
+          mostrarTela(painel, 'diagnostico', 99, mesclarFoco(de, ate, limitar((t - 30) / 4)));
+          animarFrase(texto, t, 30.4, 33.65);
+        };
+      });
+
+      // Cena 6b: a conversa real do Leo, sem resposta simulada.
+      cena(34, 38, (raiz) => {
+        const painel = criarPainel(raiz);
+        const brilho = criar(raiz, 'brilho');
+        raiz.insertBefore(brilho, painel);
+        let texto;
+        if (VERTICAL) {
+          texto = frase(raiz, 'E <em>IA</em> para ajudar nas vendas.', A.fraseX, A.fraseY, A.fraseL, A.fraseT);
+          caixa(painel, 100, 640, 780, 770);
+          caixa(brilho, 40, 560, 900, 900);
+        } else {
+          texto = frase(raiz, 'E <em>IA</em> para ajudar nas vendas.', 110, 370, 800, 92);
+          caixa(painel, 1000, 150, 800, 780);
+          caixa(brilho, 800, 40, 1100, 1000);
+        }
+        const de = VERTICAL ? { x: 1282, y: 435, escala: 1.82 } : { x: 1282, y: 435, escala: 1.87 };
+        const ate = VERTICAL ? { x: 1282, y: 435, escala: 1.87 } : { x: 1282, y: 435, escala: 1.92 };
+        return (t) => {
+          const p = entrada(t, 34);
+          painel.style.opacity = p;
+          painel.style.transform = VERTICAL
+            ? `translateY(${(1 - p) * 40}px)`
+            : `translateX(${(1 - p) * 60}px) perspective(2000px) rotateY(${-6 + limitar((t - 34) / 4) * 3}deg)`;
+          brilho.style.opacity = p;
+          mostrarTela(painel, 'leo', 99, mesclarFoco(de, ate, limitar((t - 34) / 4)));
+          animarFrase(texto, t, 34.4, 37.65);
+        };
+      });
+
+      // Cena 7: chamada final.
+      cena(38, 45, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const lado = VERTICAL ? 900 : 1000;
+        caixa(brilho, (LARGURA - lado) / 2, (ALTURA - lado) / 2 - 80, lado, lado);
+        const topo = VERTICAL ? 440 : 150;
+        const { marca, nome } = montarMarca(raiz, VERTICAL ? 320 : 320, topo, VERTICAL ? 104 : 116);
+        const linha = criar(marca, 'apoio', 'PDV, CRM e IA no mesmo sistema.');
+        linha.style.fontSize = VERTICAL ? '48px' : '52px';
+        linha.style.marginTop = '30px';
+        linha.style.maxWidth = VERTICAL ? '880px' : 'none';
+        let botao = null;
+        if (CTA) {
+          const area = criar(marca, 'apoio');
+          area.style.marginTop = '44px';
+          botao = document.createElement('span');
+          botao.id = 'cta';
+          botao.textContent = CTA;
+          area.appendChild(botao);
+        }
+        return (t) => {
+          brilho.style.opacity = entrada(t, 38, 1);
+          const p = entrada(t, 38.1);
+          marca.querySelector('svg').style.opacity = p;
+          marca.querySelector('svg').style.transform = `scale(${0.96 + p * 0.04})`;
+          const n = entrada(t, 38.5);
+          nome.style.opacity = n;
+          nome.style.transform = `translateY(${(1 - n) * 24}px)`;
+          const l = entrada(t, 39.1);
+          linha.style.opacity = l;
+          linha.style.transform = `translateY(${(1 - l) * 24}px)`;
+          if (botao) botao.style.opacity = entrada(t, 39.7);
+          marca.style.opacity = 1 - limitar((t - 44.5) / 0.5);
+          brilho.style.opacity = Math.min(brilho.style.opacity, 1 - limitar((t - 44.5) / 0.5));
+        };
+      });
+
+      const selo = document.createElement('div');
+      selo.id = 'selo';
+      selo.textContent = 'Dados de demonstração';
+      palco.appendChild(selo);
+      if (VERTICAL) {
+        selo.style.left = '60px';
+        selo.style.top = '596px';
+      } else {
+        selo.style.right = '36px';
+        selo.style.bottom = '28px';
+      }
+
+      const luz = document.createElement('div');
+      luz.id = 'luz';
+      palco.appendChild(luz);
+      // Passagem curta de luz na troca da cena 2 para a 3.
+      const PASSAGENS = [8.8];
+
+      window.seek = async (t) => {
+        pendentes.length = 0;
+        for (const item of cenas) {
+          const ativa = t >= item.inicio && t < item.fim;
+          item.raiz.style.display = ativa ? 'block' : 'none';
+          if (ativa) item.desenhar(t);
+        }
+        selo.style.display = t >= 9.4 && t < 34 ? 'block' : 'none';
+        const passagem = PASSAGENS.find((inicio) => t >= inicio && t < inicio + 0.4);
+        luz.style.display = passagem === undefined ? 'none' : 'block';
+        if (passagem !== undefined) {
+          luz.style.left = `${misturar(-40, 110, (t - passagem) / 0.4)}%`;
+        }
+        await Promise.all(pendentes);
+      };
+
+      window.pronto = (async () => {
+        const resposta = await fetch('clipes/manifesto.txt');
+        for (const clipe of await resposta.json()) manifesto[clipe.nome] = clipe;
+        await Promise.all([
+          document.fonts.load("800 72px 'Bricolage Grotesque'"),
+          document.fonts.load("500 52px 'Manrope'"),
+          document.fonts.load("800 44px 'Manrope'")
+        ]);
+        await window.seek(0);
+      })();
+
+      if (!params.has('render')) {
+        window.pronto.then(() => {
+          const inicio = performance.now();
+          const passo = () => {
+            window.seek(((performance.now() - inicio) / 1000) % DURACAO);
+            requestAnimationFrame(passo);
+          };
+          passo();
+        });
+      }
+    </script>
+  </body>
+</html>
