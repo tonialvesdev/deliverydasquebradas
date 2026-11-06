@@ -3,7 +3,7 @@ import { Router, raw } from 'express';
 import type { Business, WhatsAppMessage } from '../../src/types';
 import { isOptOutMessage } from '../../src/utils/automacoes';
 import { mutateCollection, readCollection } from '../database/repository';
-import { handleOptOut } from '../services/automations';
+import { handleOptOut, recordOptOut } from '../services/automations';
 import { reportServerError } from '../services/errorReports';
 import { publishLiveEvent } from '../services/liveEvents';
 import { enqueueReplies } from '../services/atendenteFila';
@@ -74,6 +74,8 @@ router.post(
     const origin = publicOrigin(req);
     const notOptOut = (message: WhatsAppMessage) => !isOptOutMessage(message.text);
     await enqueueReplies(received.filter(notOptOut), origin);
+    // Também antes de gravar: um "SAIR" não pode se perder numa queda. Repetir não muda nada, e erro aqui devolve 500.
+    for (const message of received) if (!notOptOut(message)) await recordOptOut(message.businessId, message.from);
     // A Meta reenvia o mesmo aviso quando não recebe resposta a tempo: mensagem repetida não entra (nem é respondida) de novo.
     const fresh = received.length
       ? ((await mutateCollection<WhatsAppMessage, WhatsAppMessage[]>('whatsapp-messages', (items) => {

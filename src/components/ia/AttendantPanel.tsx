@@ -24,6 +24,7 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
   const [status, setStatus] = useState<AttendantStatus | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [instructions, setInstructions] = useState('');
+  const [takeOrders, setTakeOrders] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -39,6 +40,7 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
         setStatus(value);
         setEnabled(value.enabled);
         setInstructions(value.instructions);
+        setTakeOrders(value.takeOrders);
       })
       .catch((reason) => setError(reason instanceof Error ? reason.message : 'Não foi possível carregar o atendente.'));
   useEffect(() => {
@@ -53,9 +55,10 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
     setError('');
     setMessage('');
     try {
-      const saved = await api.saveAttendant({ enabled: nextEnabled, instructions });
+      const saved = await api.saveAttendant({ enabled: nextEnabled, instructions, takeOrders });
       setEnabled(saved.enabled);
       setInstructions(saved.instructions);
+      setTakeOrders(saved.takeOrders);
       setStatus((current) => current && { ...current, ...saved });
       setMessage(
         saved.enabled ? 'Atendente ligado: ele responde as novas mensagens do WhatsApp.' : 'Atendente desligado.'
@@ -181,6 +184,16 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
                 onChange={(event) => setInstructions(event.target.value)}
               />
             </label>
+            <label className="attendant-take-orders">
+              <input type="checkbox" checked={takeOrders} onChange={(event) => setTakeOrders(event.target.checked)} />
+              <span>
+                <strong>Anotar pedidos pelo WhatsApp</strong>
+                <small>
+                  A IA monta o pedido na conversa e envia um resumo com o valor calculado pelo sistema. O pedido só é
+                  registrado quando o cliente toca em "Confirmar pedido".
+                </small>
+              </span>
+            </label>
             <div className="store-tool-actions">
               <button type="button" disabled={saving} onClick={() => void save(enabled)}>
                 Salvar informações
@@ -201,7 +214,10 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
             )}
             <p className="store-tool-hint">
               Quando alguém da equipe responde um cliente pelo sistema, a IA fica fora dessa conversa por 12 horas. Ela
-              não anota pedidos nem confirma pagamentos: o pedido é feito pelo cardápio.
+              nunca confirma pagamentos.{' '}
+              {takeOrders
+                ? 'A tela de teste abaixo só tira dúvidas: ela não monta pedidos.'
+                : 'O pedido é feito pelo cardápio.'}
             </p>
           </div>
 

@@ -278,6 +278,9 @@ export async function anonymizeCustomer(
   );
   counts.leads = await remove<StoredLead>('crm-leads', (item) => matches(item.phone));
   counts.leadsMeta = await remove<MetaLead>('meta-leads', (item) => leadMatches(item, matches));
+  counts.rascunhosDePedido = await remove<{ id: string; businessId: string; contact: string }>('order-drafts', (item) =>
+    matches(item.contact)
+  );
   counts.mensagens = await remove<WhatsAppMessage>(
     'whatsapp-messages',
     (item) => matches(item.from) || matches(item.to)
@@ -356,6 +359,7 @@ const BUSINESS_COLLECTIONS = [
   'meta-leads',
   'crm-campaigns',
   'whatsapp-messages',
+  'order-drafts',
   'abandoned-checkouts',
   'cash-sessions',
   'fiscal-settings',

@@ -189,6 +189,40 @@ export async function sendWhatsAppText(businessId: string, to: string, text: str
   return providerId;
 }
 
+export type WhatsAppButton = { id: string; title: string };
+
+/** Mensagem com até 3 botões de resposta. O toque do cliente volta pelo webhook com o `id` do botão. */
+export async function sendWhatsAppButtons(businessId: string, to: string, text: string, buttons: WhatsAppButton[]) {
+  const connection = await getConnectionForBusiness(businessId);
+  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
+  const body = await graph<{ messages?: { id: string }[] }>(
+    `${connection.phoneNumberId}/messages`,
+    decrypt(connection.encryptedAccessToken),
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'interactive',
+        interactive: {
+          type: 'button',
+          body: { text },
+          action: {
+            buttons: buttons.map((button) => ({
+              type: 'reply',
+              reply: { id: button.id, title: button.title.slice(0, 20) }
+            }))
+          }
+        }
+      })
+    }
+  );
+  const providerId = body.messages?.[0]?.id;
+  if (!providerId) throw new Error('A Meta não devolveu o identificador da mensagem.');
+  return providerId;
+}
+
 /** Código de erro da Meta quando a janela de 24 h com o cliente já fechou (só modelo aprovado passa). */
 export const OUTSIDE_WINDOW_CODE = 131047;
 

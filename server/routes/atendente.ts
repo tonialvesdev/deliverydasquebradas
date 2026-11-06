@@ -58,6 +58,7 @@ router.get(
     res.json({
       enabled: settings.enabled,
       instructions: settings.instructions,
+      takeOrders: settings.takeOrders === true,
       configured: attendantConfigured(),
       whatsappConnected: Boolean(connection),
       handoffs,
@@ -72,7 +73,11 @@ router.put(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const saved = await updateAttendantSettings(business.id, req.body);
-    res.json({ enabled: saved?.enabled ?? false, instructions: saved?.instructions ?? '' });
+    res.json({
+      enabled: saved?.enabled ?? false,
+      instructions: saved?.instructions ?? '',
+      takeOrders: saved?.takeOrders === true
+    });
   })
 );
 

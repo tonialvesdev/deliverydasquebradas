@@ -1,5 +1,4 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { randomUUID } from 'node:crypto';
 import type { Business, MenuProduct, StorefrontSettings, User, WhatsAppMessage } from '../../src/types';
 import {
   ATTENDANT_RULES,
@@ -7,6 +6,8 @@ import {
   DEFAULT_ATTENDANT,
   HUMAN_PAUSE_HOURS,
   onlyUnreadableSinceReply,
+  ORDERING_RULES,
+  unansweredMessages,
   sanitizeAttendant,
   shouldReply,
   storeContext,
@@ -19,8 +20,10 @@ import { defaultSettings, publicSlug } from '../routes/storefront';
 import { getAccessSummary } from './access';
 import { menuCategories } from './menuCategories';
 import { menuFor } from '../../src/utils/cardapio';
-import { publishLiveEvent } from './liveEvents';
-import { getConnectionForBusiness, sendWhatsAppText } from './whatsapp';
+import { sendBotText } from './atendenteEnvio';
+import { reportServerError } from './errorReports';
+import { draftState, handleOrderButton, ORDER_TOOLS, rememberLocation, runOrderTool } from './pedidoWhatsapp';
+import { getConnectionForBusiness } from './whatsapp';
 
 /**
  * Atendente de IA no WhatsApp (plano CRM AI). Usa a API do Claude com a chave
@@ -65,7 +68,7 @@ export const updateAttendantSettings = (businessId: string, value: unknown) =>
   saveAttendant(businessId, (current) => ({ ...current, ...sanitizeAttendant(value) }));
 
 /** Informações da loja que a IA usa para responder. */
-export async function contextFor(business: Business, instructions: string, origin: string) {
+export async function contextFor(business: Business, instructions: string, origin: string, withIds = false) {
   const [[saved], products] = await Promise.all([
     readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', business.id),
     readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id)
@@ -77,7 +80,8 @@ export async function contextFor(business: Business, instructions: string, origi
     // O mesmo cardápio que o cliente vê agora (sem categoria pausada ou fora do horário).
     products: menuFor(products, await menuCategories(business.id, products), 'storefront'),
     instructions,
-    menuUrl: `${origin}/pedido/${settings.slug || publicSlug(business)}`
+    menuUrl: `${origin}/pedido/${settings.slug || publicSlug(business)}`,
+    withIds
   });
 }
 
@@ -91,6 +95,15 @@ const REPLY_SCHEMA = {
   additionalProperties: false
 };
 
+/** Ferramentas de pedido de uma conversa. O limite de passos evita a IA rodar sem fim gastando a chave da loja. */
+const MAX_TOOL_STEPS = 6;
+type OrderingTools = {
+  definitions: Anthropic.Beta.BetaToolUnion[];
+  state: string;
+  run: (name: string, input: Record<string, unknown>) => Promise<{ content: string; isError?: boolean }>;
+  summarySent: () => boolean;
+};
+
 const HANDOFF_FALLBACK: AttendantReply = {
   reply: 'Vou chamar alguém da equipe para te ajudar, só um instante!',
   handoff: true
@@ -99,31 +112,55 @@ const HANDOFF_FALLBACK: AttendantReply = {
 /** Pede a resposta ao Claude. Em recusa, corte ou resposta estranha, passa para a equipe. */
 export async function generateReply(
   context: string,
-  turns: { role: 'user' | 'assistant'; content: string }[]
+  turns: { role: 'user' | 'assistant'; content: string }[],
+  ordering?: OrderingTools
 ): Promise<AttendantReply> {
   if (!turns.length) return HANDOFF_FALLBACK;
-  const response = await anthropic().beta.messages.create({
-    model: MODEL,
-    max_tokens: 4000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
-    system: [
-      { type: 'text', text: ATTENDANT_RULES },
-      { type: 'text', text: context, cache_control: { type: 'ephemeral' } }
-    ],
-    messages: turns
-  });
-  if (response.stop_reason !== 'end_turn') return HANDOFF_FALLBACK;
-  const text = response.content.find((block) => block.type === 'text');
-  if (!text || text.type !== 'text') return HANDOFF_FALLBACK;
-  try {
-    const parsed = JSON.parse(text.text) as Partial<AttendantReply>;
-    const reply = typeof parsed.reply === 'string' ? parsed.reply.trim().slice(0, 1500) : '';
-    return reply ? { reply, handoff: parsed.handoff === true } : HANDOFF_FALLBACK;
-  } catch {
-    return HANDOFF_FALLBACK;
+  const messages: Anthropic.Beta.BetaMessageParam[] = [...turns];
+  for (let step = 0; step < MAX_TOOL_STEPS; step++) {
+    const response = await anthropic().beta.messages.create({
+      model: MODEL,
+      max_tokens: 4000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
+      ...(ordering ? { tools: ordering.definitions } : {}),
+      system: [
+        { type: 'text', text: ordering ? ORDERING_RULES : ATTENDANT_RULES },
+        { type: 'text', text: context, cache_control: { type: 'ephemeral' } },
+        ...(ordering ? [{ type: 'text' as const, text: ordering.state }] : [])
+      ],
+      messages
+    });
+    if (response.stop_reason === 'tool_use' && ordering) {
+      const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+      for (const block of response.content) {
+        if (block.type !== 'tool_use') continue;
+        // Erro em uma ferramenta volta para a IA explicar ao cliente, em vez de derrubar a conversa.
+        const result = await ordering.run(block.name, (block.input ?? {}) as Record<string, unknown>).catch((error) => {
+          void reportServerError(error, `ferramenta ${block.name} do atendente`);
+          return { content: 'Não foi possível concluir agora. Passe a conversa para a equipe.', isError: true };
+        });
+        results.push({ type: 'tool_result', tool_use_id: block.id, content: result.content, is_error: result.isError });
+      }
+      messages.push({ role: 'assistant', content: response.content }, { role: 'user', content: results });
+      continue;
+    }
+    if (response.stop_reason !== 'end_turn') return HANDOFF_FALLBACK;
+    const text = response.content.find((block) => block.type === 'text');
+    if (!text || text.type !== 'text')
+      return ordering?.summarySent() ? { reply: '', handoff: false } : HANDOFF_FALLBACK;
+    try {
+      const parsed = JSON.parse(text.text) as Partial<AttendantReply>;
+      const reply = typeof parsed.reply === 'string' ? parsed.reply.trim().slice(0, 1500) : '';
+      if (reply) return { reply, handoff: parsed.handoff === true };
+      // Resposta vazia só faz sentido depois do resumo: quem falou com o cliente foi o sistema.
+      return ordering?.summarySent() ? { reply: '', handoff: false } : HANDOFF_FALLBACK;
+    } catch {
+      return HANDOFF_FALLBACK;
+    }
   }
+  return HANDOFF_FALLBACK;
 }
 
 /**
@@ -141,12 +178,30 @@ export async function answerConversation(business: Business, contact: string, or
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .at(-1);
   if (lastIncoming && isOptOutMessage(lastIncoming.text)) return;
+  // Botão de pedido: quem decide é o sistema, sem a IA no caminho.
+  const unanswered = unansweredMessages(messages, contact);
+  const pressed = unanswered.filter((message) => message.kind === 'button' && message.replyId).at(-1);
+  if (pressed?.replyId && (await handleOrderButton(business, contact, pressed.replyId, origin))) return;
+  let summarySent = false;
+  if (settings.takeOrders) await rememberLocation(business.id, contact, unanswered);
   const result = onlyUnreadableSinceReply(messages, contact)
     ? { reply: UNREADABLE_REPLY, handoff: false }
     : await generateReply(
-        await contextFor(business, settings.instructions, origin),
-        conversationFor(messages, contact)
+        await contextFor(business, settings.instructions, origin, settings.takeOrders),
+        conversationFor(messages, contact),
+        settings.takeOrders
+          ? {
+              definitions: ORDER_TOOLS,
+              state: await draftState(business.id, contact),
+              run: (name, input) =>
+                runOrderTool(business, contact, name, input, () => {
+                  summarySent = true;
+                }),
+              summarySent: () => summarySent
+            }
+          : undefined
       );
+  if (!result.reply) return;
   // A equipe pode ter respondido enquanto a IA pensava: nesse caso, nada sai.
   const fresh = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
   if (
@@ -163,30 +218,12 @@ export async function answerConversation(business: Business, contact: string, or
 }
 
 async function deliver(business: Business, contact: string, result: AttendantReply) {
-  const providerId = await sendWhatsAppText(business.id, contact, result.reply);
-  const sent: WhatsAppMessage = {
-    id: randomUUID(),
-    businessId: business.id,
-    providerId,
-    direction: 'outgoing',
-    from: 'business',
-    to: contact,
-    text: result.reply,
-    status: 'sent',
-    createdAt: new Date().toISOString(),
-    bot: true,
-    handoff: result.handoff || undefined
-  };
-  await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({
-    items: [...items, sent],
-    result: true
-  }));
+  await sendBotText(business, contact, result.reply, result.handoff);
   if (result.handoff)
     await saveAttendant(business.id, (current) => ({
       ...current,
       paused: { ...current.paused, [contact]: new Date(Date.now() + HUMAN_PAUSE_HOURS * 3_600_000).toISOString() }
     }));
-  publishLiveEvent(business.id, 'whatsapp');
 }
 
 /** A IA não conseguiu responder depois de várias tentativas: avisa o cliente e a conversa passa para a equipe. */

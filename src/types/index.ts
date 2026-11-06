@@ -423,6 +423,8 @@ export interface StorefrontOrder {
   totalPending?: boolean;
   /** Pedido gravado, mas ainda faltam etapas seguintes (cliente, estoque, cobrança, avisos): o servidor conclui depois. */
   effectsPending?: boolean;
+  /** Pix automático ainda não pago: o pedido não vai para a cozinha até o pagamento ser confirmado. */
+  awaitingPayment?: boolean;
   /** Momento em que o pedido foi aceito e entrou em preparo. */
   acceptedAt?: string;
   zoneId?: string;

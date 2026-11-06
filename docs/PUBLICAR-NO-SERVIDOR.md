@@ -334,7 +334,7 @@ Cada loja conecta a **própria** conta (não é a conta do Asaas que cobra os pl
 
 - **Pix automático**: Mercado Pago (access token de produção + assinatura secreta do webhook)
   ou Asaas (chave de API, ambiente sandbox/produção + token do webhook). O pedido em Pix ganha
-  um QR dinâmico de 30 minutos e fica pago sozinho. No Asaas o checkout pede o CPF do pagador.
+  um QR dinâmico de 5 minutos (o pedido espera em "Novos" até ser pago e é cancelado 30 minutos depois de o último Pix vencer) e fica pago sozinho. No Asaas o checkout pede o CPF do pagador.
 - **Maquininha**: Mercado Pago Point em modo PDV; o PDV envia o valor do pedido para ela.
 
 A tela mostra as URLs de webhook prontas para copiar

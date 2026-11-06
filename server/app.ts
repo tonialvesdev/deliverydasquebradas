@@ -43,6 +43,7 @@ import automationRoutes from './routes/automations';
 import aiAgentRoutes from './routes/aiAgents';
 import { startAttendantWorker } from './services/atendenteFila';
 import { startAutomationWorker } from './services/automations';
+import { startPaymentWorker } from './services/pagamentosPendentes';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
@@ -80,6 +81,8 @@ export async function initializeApplication() {
   if (startAttendantWorker()) console.log('[maispedido] fila do atendente de IA ligada.');
   // Pedidos gravados que não terminaram as etapas seguintes (servidor caiu no meio ou algo falhou).
   startOrderEffectsWorker();
+  // Pix automático: expira no provedor em 5 minutos, oferece outro e cancela o pedido sem pagamento.
+  startPaymentWorker();
 }
 
 export function createApp() {

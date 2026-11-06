@@ -431,6 +431,17 @@ describe('fila do atendente de IA', () => {
     expect(await itens()).toHaveLength(0);
   });
 
+  it('queda ao receber "SAIR": o descadastro já valeu, mesmo sem a mensagem gravada', async () => {
+    const { repositorio, avisar } = await iniciar();
+    antesDeGravarMensagens = async () => {
+      antesDeGravarMensagens = undefined;
+      throw new Error('queda simulada');
+    };
+    expect((await avisar(mensagemDeTexto('m1', 'SAIR'))).status).toBe(500);
+    const descadastros = await repositorio.readCollection<{ id: string; phone: string }>('automation-optouts');
+    expect(descadastros).toHaveLength(1);
+  });
+
   it('"SAIR" no fim da conversa: a IA não responde em cima do descadastro', async () => {
     const { fila, avisar, naHora } = await iniciar();
     await avisar(mensagemDeTexto('m1', 'oi'));

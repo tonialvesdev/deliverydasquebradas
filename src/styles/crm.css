@@ -902,6 +902,17 @@
 .attendant-on {
   color: var(--success);
 }
+.attendant-take-orders {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.attendant-take-orders span {
+  display: grid;
+  gap: 2px;
+}
 .attendant-hint {
   margin: -6px 0 0;
 }

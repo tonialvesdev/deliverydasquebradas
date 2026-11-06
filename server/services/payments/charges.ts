@@ -5,7 +5,8 @@ import type {
   OrderOnlinePayment,
   StorefrontOrder
 } from '../../../src/types';
-import { findOne, mutateCollection, readCollectionBy } from '../../database/repository';
+import { findOne, mutateCollection, readCollection, readCollectionBy } from '../../database/repository';
+import { notifyOrderPaid } from '../orderHooks';
 import { publishLiveEvent } from '../liveEvents';
 import { reportError } from '../errorReports';
 import { validCpf, validCnpj } from '../fiscal/nfce';
@@ -50,7 +51,7 @@ import {
  * - aviso de pagamento (webhook) nunca é confiado: só serve para consultarmos o provedor.
  */
 const CHARGES = 'online-payments';
-export const PIX_TTL_MS = 30 * 60_000;
+export const PIX_TTL_MS = 5 * 60_000;
 export const POINT_TTL_MS = 10 * 60_000;
 /** Reserva "criando" mais antiga que isto é de uma tentativa que caiu no meio: pode tentar de novo. */
 const CREATING_STALE_MS = 2 * 60_000;
@@ -175,6 +176,7 @@ async function syncOrder(charge: OnlineCharge) {
     return { items: list, result: next };
   });
   if (updated) publishLiveEvent(charge.businessId, 'orders');
+  if (updated?.awaitingPayment && updated.paidAt) notifyOrderPaid(updated);
   return updated;
 }
 
@@ -476,6 +478,26 @@ export async function ensurePixCharge(
     if (failed) await syncOrder(failed);
     return { error: errorMessage(error), code: 'provider_failed' };
   }
+}
+
+/**
+ * Pix que passou do prazo: cancela de verdade no provedor (no Asaas o código continuaria pagável) e marca como expirado.
+ * Se o cliente pagou no último instante, a cobrança fica como paga. Devolve as que expiraram.
+ */
+export async function expireOverduePix(now = Date.now()) {
+  const overdue = (await readCollection<OnlineCharge>(CHARGES)).filter(
+    (item) => item.kind === 'pix' && item.status === 'pending' && item.expiresAt && Date.parse(item.expiresAt) <= now
+  );
+  const expired: OnlineCharge[] = [];
+  for (const charge of overdue) {
+    try {
+      const result = await retirePix(await gatewaySettingsFor(charge.businessId), charge);
+      if (result.status === 'expired') expired.push(result);
+    } catch (error) {
+      report(charge.provider, 'expirar Pix', error);
+    }
+  }
+  return expired;
 }
 
 /** Pedido cancelado: o Pix ainda aberto é cancelado no provedor para o cliente não pagar à toa. Nunca lança. */

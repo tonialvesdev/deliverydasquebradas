@@ -37,3 +37,22 @@ export function notifyOrderChange(change: OrderChange) {
     }
   }
 }
+
+type PaidListener = (order: StorefrontOrder) => Promise<void> | void;
+const paidListeners = new Set<PaidListener>();
+
+/** Quem reage à confirmação de um pagamento online (liberar o pedido, avisar o cliente). */
+export function onOrderPaid(listener: PaidListener) {
+  paidListeners.add(listener);
+  return () => {
+    paidListeners.delete(listener);
+  };
+}
+
+/** Nunca lança nem espera. Se o servidor cair aqui, a verificação de pagamentos libera o pedido depois. */
+export function notifyOrderPaid(order: StorefrontOrder) {
+  for (const listener of paidListeners)
+    void Promise.resolve()
+      .then(() => listener(order))
+      .catch((error) => console.warn('[maispedido] pagamento confirmado:', (error as Error)?.message));
+}

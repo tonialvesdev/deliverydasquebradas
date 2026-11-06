@@ -225,9 +225,10 @@ export function PaymentGatewayPanel() {
           )}
         </div>
         <p className="payment-gateway-lead">
-          Com um gateway conectado, cada pedido em Pix ganha um QR Code próprio que vale por 30 minutos. Quando o
-          cliente paga, o pedido fica pago sozinho no PDV, sem conferir o extrato. O dinheiro cai na conta da sua loja
-          no provedor.
+          Com um gateway conectado, cada pedido em Pix ganha um QR Code próprio que vale por 5 minutos. Quando o cliente
+          paga, o pedido fica pago sozinho no PDV, sem conferir o extrato. Até lá ele espera em "Novos" e não vai para a
+          cozinha; sem pagamento, é cancelado 30 minutos depois de o último Pix vencer. O dinheiro cai na conta da sua
+          loja no provedor.
         </p>
         <fieldset className="store-tool-segmented">
           <legend>Quem gera o Pix</legend>

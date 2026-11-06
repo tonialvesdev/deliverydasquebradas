@@ -294,6 +294,7 @@ export type OnlineChargeView = {
 export type AttendantStatus = {
   enabled: boolean;
   instructions: string;
+  takeOrders: boolean;
   configured: boolean;
   whatsappConnected: boolean;
   repliesWeek: number;
@@ -763,8 +764,8 @@ export const api = {
     request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/refund`, { method: 'POST' }),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
   attendant: () => request<AttendantStatus>('/api/ai-attendant'),
-  saveAttendant: (payload: { enabled: boolean; instructions: string }) =>
-    request<{ enabled: boolean; instructions: string }>('/api/ai-attendant', {
+  saveAttendant: (payload: { enabled: boolean; instructions: string; takeOrders: boolean }) =>
+    request<{ enabled: boolean; instructions: string; takeOrders: boolean }>('/api/ai-attendant', {
       method: 'PUT',
       body: JSON.stringify(payload)
     }),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuProduct, StorefrontSettings, WhatsAppMessage } from '../types';
-import { conversationFor, sanitizeAttendant, shouldReply, storeContext } from './atendente';
+import { conversationFor, MAX_REPLIES_PER_HOUR, sanitizeAttendant, shouldReply, storeContext } from './atendente';
 
 const agora = new Date('2026-10-25T18:00:00.000Z'); // 15:00 em São Paulo, domingo
 const msg = (
@@ -144,14 +144,18 @@ describe('atendente de IA', () => {
         now: agora
       })
     ).toMatchObject({ reason: 'answered' });
-    const muitas = Array.from({ length: 12 }, (_, i) => msg('outgoing', 'r', 50 - i, { bot: true }));
+    const muitas = Array.from({ length: MAX_REPLIES_PER_HOUR }, (_, i) => msg('outgoing', 'r', 50 - i, { bot: true }));
     expect(
       shouldReply({ settings: ligado, messages: [...muitas, msg('incoming', 'Oi', 1)], contact: contato, now: agora })
     ).toMatchObject({ reason: 'limit' });
   });
 
   it('limpa as configurações', () => {
-    expect(sanitizeAttendant({ enabled: 'sim', instructions: '  x  ' })).toEqual({ enabled: false, instructions: 'x' });
-    expect(sanitizeAttendant(null)).toEqual({ enabled: false, instructions: '' });
+    expect(sanitizeAttendant({ enabled: 'sim', instructions: '  x  ' })).toEqual({
+      enabled: false,
+      instructions: 'x',
+      takeOrders: false
+    });
+    expect(sanitizeAttendant(null)).toEqual({ enabled: false, instructions: '', takeOrders: false });
   });
 });

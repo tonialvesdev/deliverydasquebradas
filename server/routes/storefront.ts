@@ -45,7 +45,7 @@ import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
 import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
-import { notifyOrderChange } from '../services/orderHooks';
+import { notifyOrderChange, onOrderPaid } from '../services/orderHooks';
 import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
@@ -482,31 +482,37 @@ export type NewOrderOptions = {
    * nem repetir estoque, cobrança ou avisos. Vem de quem chama, nunca dos dados recebidos.
    */
   externalId?: string;
+  /** Localização enviada pelo cliente: vale no lugar de procurar o endereço no mapa. Vem de quem chama. */
+  point?: [number, number];
 };
 
 export type NewOrderResult =
   | { order: StorefrontOrder; created: boolean }
   | { error: string; status: 400 | 404 | 409 | 422 | 500 | 503 };
 
-/**
- * Cria um pedido com as regras da loja: horário, itens à venda, preço do cardápio, taxa da área de entrega, cupom,
- * cashback e troco, e dispara o que vem depois (cliente, estoque, cobrança Pix, avisos). Único caminho para pedidos
- * feitos pelo cliente, qualquer que seja o canal: valores vindos de fora nunca definem preço, taxa ou total.
- */
-export async function createStorefrontOrder(
-  resolved: NonNullable<Awaited<ReturnType<typeof resolvePublicStore>>>,
+type ResolvedStore = NonNullable<Awaited<ReturnType<typeof resolvePublicStore>>>;
+type PreparedOrder = {
+  scheduledFor?: string;
+  tableNumber?: number;
+  customerName: string;
+  customerPhone: string;
+  items: StorefrontOrderItem[];
+  subtotal: number;
+  fulfillment: OrderFulfillment;
+  address?: StorefrontCustomerAddress;
+  quote: { fee: number; zoneId?: string };
+  payment: StorefrontOrder['payment'];
+  pixProvider: ReturnType<typeof activePixProvider>;
+  payerDocument: string;
+};
+
+/** Confere tudo o que não depende dos outros pedidos: loja aberta, itens à venda, preços, endereço, taxa e pagamento. */
+async function prepareNewOrder(
+  resolved: ResolvedStore,
   input: NewOrderInput,
-  { source = 'site', externalId }: NewOrderOptions = {}
-): Promise<NewOrderResult> {
+  knownPoint?: [number, number]
+): Promise<PreparedOrder | { error: string; status: 400 | 404 | 409 | 422 | 503 }> {
   const businessId = resolved.business.id;
-  const sameOperation = (order: StorefrontOrder) => order.businessId === businessId && order.externalId === externalId;
-  // Antes das validações: a repetição recebe o pedido que já existe, mesmo que a loja tenha fechado ou o item acabado.
-  if (externalId) {
-    const existing = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', businessId)).find(
-      sameOperation
-    );
-    if (existing) return { order: existing, created: false };
-  }
   if (!resolved.settings.enabled) return { status: 404, error: 'Cardápio não encontrado.' };
   // Agendado: vale mesmo com a loja fechada pelo horário, desde que não esteja pausada.
   const schedule = input.scheduledFor ? validateSchedule(resolved.settings, input.scheduledFor) : null;
@@ -591,7 +597,7 @@ export async function createStorefrontOrder(
     return { status: 422, error: 'Sinto muito, não entregamos na sua região' };
   let point: [number, number] | undefined;
   try {
-    point = address ? await addressPoint(address) : undefined;
+    point = knownPoint ?? (address ? await addressPoint(address) : undefined);
   } catch {
     return { status: 503, error: 'Não foi possível consultar o mapa agora. Tente novamente.' };
   }
@@ -608,6 +614,71 @@ export async function createStorefrontOrder(
   const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(input.payerDocument) : '';
   if (pixProvider === 'asaas' && !payerDocument)
     return { status: 400, error: 'Informe um CPF válido para pagar com Pix.' };
+  return {
+    scheduledFor,
+    tableNumber,
+    customerName,
+    customerPhone,
+    items,
+    subtotal,
+    fulfillment,
+    address,
+    quote,
+    payment,
+    pixProvider,
+    payerDocument
+  };
+}
+
+/** Quanto o pedido custaria agora, sem gravar nada (sem cupom nem cashback): usado no resumo do atendente de IA. */
+export async function quoteStorefrontOrder(resolved: ResolvedStore, input: NewOrderInput, point?: [number, number]) {
+  const prepared = await prepareNewOrder(resolved, input, point);
+  if ('error' in prepared) return prepared;
+  const { items, subtotal, quote, fulfillment } = prepared;
+  return {
+    items,
+    subtotal,
+    fulfillment,
+    deliveryFee: quote.fee,
+    total: Math.round((subtotal + quote.fee) * 100) / 100
+  };
+}
+
+/**
+ * Cria um pedido com as regras da loja: horário, itens à venda, preço do cardápio, taxa da área de entrega, cupom,
+ * cashback e troco, e dispara o que vem depois (cliente, estoque, cobrança Pix, avisos). Único caminho para pedidos
+ * feitos pelo cliente, qualquer que seja o canal: valores vindos de fora nunca definem preço, taxa ou total.
+ */
+export async function createStorefrontOrder(
+  resolved: ResolvedStore,
+  input: NewOrderInput,
+  { source = 'site', externalId, point }: NewOrderOptions = {}
+): Promise<NewOrderResult> {
+  const businessId = resolved.business.id;
+  const sameOperation = (order: StorefrontOrder) => order.businessId === businessId && order.externalId === externalId;
+  // Antes das validações: a repetição recebe o pedido que já existe, mesmo que a loja tenha fechado ou o item acabado.
+  if (externalId) {
+    const existing = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', businessId)).find(
+      sameOperation
+    );
+    if (existing) return { order: existing, created: false };
+  }
+  const prepared = await prepareNewOrder(resolved, input, point);
+  if ('error' in prepared) return prepared;
+  const {
+    scheduledFor,
+    tableNumber,
+    customerName,
+    customerPhone,
+    items,
+    subtotal,
+    fulfillment,
+    address,
+    quote,
+    payment,
+    pixProvider,
+    payerDocument
+  } = prepared;
   const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
   if (input.couponCode && !coupon)
     return { status: 422, error: 'Cupom não encontrado. Remova o cupom para continuar.' };
@@ -651,7 +722,9 @@ export async function createStorefrontOrder(
       };
     const orderNumber = nextOrderNumber(orders, businessId);
     // Agendado espera em "Novos": vai para o preparo perto do horário.
-    const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
+    // Pix automático: não vai para a cozinha antes de pago (na mesa, o cliente já está sendo atendido).
+    const awaitingPayment = Boolean(pixProvider && payment === 'pix' && fulfillment !== 'table' && total > 0);
+    const status = scheduledFor || awaitingPayment ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
     const order: StorefrontOrder = {
       id: randomUUID(),
       publicToken: randomUUID().replace(/-/g, ''),
@@ -677,6 +750,7 @@ export async function createStorefrontOrder(
       scheduledFor,
       payment,
       pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined,
+      awaitingPayment: awaitingPayment || undefined,
       changeFor,
       note: text(input.note, 500) || undefined,
       // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
@@ -1491,6 +1565,30 @@ router.patch(
 );
 
 /**
+ * Pagamento confirmado: o pedido deixa de esperar e, com o aceite automático ligado, vai para o preparo.
+ * Agendado continua em "Novos" até perto da hora. Pode ser chamada de novo: só a primeira muda alguma coisa.
+ */
+export async function releasePaidOrder(orderId: string) {
+  const released = await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
+    const index = orders.findIndex((item) => item.id === orderId);
+    if (index < 0 || !orders[index].awaitingPayment || !orders[index].paidAt) return null;
+    const next = [...orders];
+    next[index] = { ...orders[index], awaitingPayment: undefined, updatedAt: new Date().toISOString() };
+    return { items: next, result: next[index] };
+  });
+  if (!released) return null;
+  const business = (await readCollectionBy<Business>('businesses', 'id', released.businessId))[0];
+  if (!business) return released;
+  publishLiveEvent(business.id, 'orders');
+  const settings = await settingsFor(business);
+  if (settings.autoAcceptOrders && released.status === 'waiting' && !released.scheduledFor)
+    return (await changeOrderStatus(business, released.id, 'preparing')) ?? released;
+  return released;
+}
+
+onOrderPaid((order) => releasePaidOrder(order.id).then(() => undefined));
+
+/**
  * Muda a etapa do pedido com tudo o que vem junto: cashback (nasce ao concluir e some
  * se deixar de estar concluído), cancelamento desfeito ao reabrir, números do cliente
  * e aviso ao painel. Usada pelo painel e pelo link do entregador.
@@ -1513,6 +1611,8 @@ export async function changeOrderStatus(
     const now = new Date().toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === 'preparing' ? now : undefined);
     const order: StorefrontOrder = { ...orders[index], ...additions, status, acceptedAt, updatedAt: now };
+    // A equipe aceitou ou encerrou o pedido: ele não está mais esperando o pagamento para andar.
+    if (status !== 'waiting') order.awaitingPayment = undefined;
     // Reabrir um pedido cancelado apaga o cancelamento.
     if (status !== 'cancelled')
       Object.assign(order, {
@@ -1686,7 +1786,8 @@ router.patch(
     });
     if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
     publishLiveEvent(business.id, 'orders');
-    res.json(updated);
+    // A equipe confirmou o pagamento à mão: vale como se o provedor tivesse avisado.
+    res.json((paid && (await releasePaidOrder(updated.id))) || updated);
   })
 );
 

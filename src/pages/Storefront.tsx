@@ -1756,7 +1756,7 @@ function AutomaticPixCard({
     return (
       <section className="storefront-pix is-expired">
         <h2>O Pix expirou</h2>
-        <p>O código vale por 30 minutos. Se você ainda não pagou, gere um novo Pix com o mesmo valor.</p>
+        <p>O código vale por 5 minutos. Se você ainda não pagou, gere um novo Pix com o mesmo valor.</p>
         <PixRetry
           token={token}
           hasStaticPix={false}

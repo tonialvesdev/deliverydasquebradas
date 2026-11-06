@@ -48,7 +48,7 @@ function storedSeenOrders(businessId: string) {
 }
 
 function looksLikeOrder(message: WhatsAppMessage) {
-  if (message.direction !== 'incoming') return false;
+  if (message.direction !== 'incoming' || (message.kind && message.kind !== 'text')) return false;
   const normalized = message.text.toLocaleLowerCase('pt-BR');
   const directOrder = /\b(pedido|pedir|fechar o pedido)\b/.test(normalized);
   const buyingIntent = /\b(quero|vou querer|gostaria de|manda|envia)\b/.test(normalized);
@@ -63,7 +63,7 @@ function storefrontAlert(order: StorefrontOrder): OrderAlert {
   const itemCount = order.items.reduce((total, item) => total + item.quantity, 0);
   return {
     id: `storefront:${order.id}`,
-    origin: order.source === 'ifood' ? 'ifood' : 'site',
+    origin: order.source === 'ifood' ? 'ifood' : order.source === 'whatsapp' ? 'whatsapp' : 'site',
     title: `Pedido #${order.orderNumber}${order.ifood ? ` · iFood ${order.ifood.displayId}` : ''} · ${order.customerName}`,
     summary: `${itemCount} ${itemCount === 1 ? 'item' : 'itens'} · ${order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
     createdAt: order.createdAt
