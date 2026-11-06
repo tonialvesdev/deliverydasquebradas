@@ -36,7 +36,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-leaflet": "^4.2.1",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.13",
@@ -49,21 +50,20 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "concurrently": "^9.1.0",
-    "electron": "^39.8.10",
-    "electron-builder": "^26.15.3",
-    "esbuild": "^0.25.12",
+    "@vitejs/plugin-react": "^6.2.1",
+    "concurrently": "^10.0.6",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "prettier": "3.3.3",
-    "shadcn": "^4.21.4",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
-    "vite": "6.0.0",
-    "vitest": "^2.1.5"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
   },
   "build": {
     "appId": "com.maispedido.desktop",
-    "productName": "MaisPedido AI",
+    "productName": "MaisPedidos",
     "directories": {
       "output": "release-desktop-v2"
     },
@@ -95,7 +95,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MaisPedido AI",
+      "shortcutName": "MaisPedidos",
       "deleteAppDataOnUninstall": false
     }
   }
