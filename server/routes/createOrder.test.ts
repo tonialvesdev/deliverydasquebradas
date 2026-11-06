@@ -1,0 +1,278 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type {
+  Business,
+  Customer,
+  MenuProduct,
+  Order,
+  StorefrontDelivery,
+  StorefrontOrder,
+  StorefrontSettings,
+  User
+} from '../../src/types';
+
+const ambienteOriginal = { ...process.env };
+let pasta: string;
+let servidor: Server | undefined;
+let fechar: (() => void) | undefined;
+let esperarEfeitos: (() => Promise<unknown>) | undefined;
+
+const dono: User = {
+  id: 'dono',
+  name: 'Marina Dona',
+  email: 'dono@x.com',
+  businessId: 'b',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  password: 'x'
+};
+const loja = { id: 'b', userId: 'dono', name: 'Pizzaria Bella', city: 'Rio', state: 'RJ' } as Business;
+const outraLoja = { id: 'c', userId: 'dono', name: 'Outra Loja', city: 'Rio', state: 'RJ' } as Business;
+const ajustes = (businessId: string, extra: Partial<StorefrontSettings> = {}): StorefrontSettings => ({
+  id: businessId,
+  businessId,
+  slug: `loja-${businessId}`,
+  enabled: true,
+  acceptingOrders: true,
+  deliveryEnabled: true,
+  pickupEnabled: true,
+  defaultDeliveryFee: 6,
+  minimumOrder: 0,
+  estimatedDeliveryMinutes: 50,
+  estimatedPickupMinutes: 25,
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...extra
+});
+const pizza = (businessId: string, extra: Partial<MenuProduct> = {}) =>
+  ({
+    id: `pizza-${businessId}`,
+    businessId,
+    name: 'Pizza',
+    description: '',
+    category: 'Pizzas',
+    price: 40,
+    available: true,
+    ...extra
+  }) as MenuProduct;
+const areaDeEntrega = (businessId: string): StorefrontDelivery =>
+  ({
+    id: businessId,
+    businessId,
+    address: null,
+    zones: [{ id: 'z1', name: 'Centro', active: true, fee: 7.5, radiusKm: 50, center: [-22.9, -43.2] }]
+  }) as unknown as StorefrontDelivery;
+
+const pedidoBalcao = (extra: Record<string, unknown> = {}) => ({
+  customerName: 'Ana',
+  customerPhone: '5521988887777',
+  fulfillment: 'pickup',
+  payment: 'cash',
+  items: [{ productId: 'pizza-b', quantity: 2 }],
+  ...extra
+});
+
+async function iniciar() {
+  vi.resetModules();
+  // O mapa é um serviço externo: aqui o endereço sempre cai no centro da área de entrega.
+  vi.doMock('../services/geocoding', async (original) => ({
+    ...(await original<typeof import('../services/geocoding')>()),
+    geocodeAddress: async () => ({ latitude: -22.9, longitude: -43.2 })
+  }));
+  const repositorio = await import('../database/repository');
+  fechar = repositorio.closeDatabases;
+  await repositorio.writeCollection<User>('users', [dono]);
+  await repositorio.writeCollection<Business>('businesses', [loja, outraLoja]);
+  await repositorio.writeCollection<StorefrontSettings>('storefront-settings', [ajustes('b'), ajustes('c')]);
+  await repositorio.writeCollection<MenuProduct>('menu-products', [pizza('b'), pizza('c', { price: 55 })]);
+  await repositorio.writeCollection<StorefrontDelivery>('storefront-delivery', [areaDeEntrega('b')]);
+  const rotas = await import('./storefront');
+  esperarEfeitos = (await import('../services/orderEffects')).settleOrderEffects;
+  const lojaResolvida = async (businessId = 'b') => (await rotas.resolvePublicStore(`loja-${businessId}`))!;
+  const pedidos = () => repositorio.readCollection<StorefrontOrder>('storefront-orders');
+  return { repositorio, rotas, lojaResolvida, pedidos };
+}
+
+beforeEach(() => {
+  pasta = mkdtempSync(join(tmpdir(), 'mp-criar-pedido-'));
+  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
+  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+});
+afterEach(async () => {
+  await esperarEfeitos?.();
+  esperarEfeitos = undefined;
+  await new Promise((resolve) => (servidor ? servidor.close(resolve) : resolve(undefined)));
+  servidor = undefined;
+  fechar?.();
+  fechar = undefined;
+  vi.doUnmock('../services/geocoding');
+  rmSync(pasta, { recursive: true, force: true });
+  for (const chave of Object.keys(process.env)) if (!(chave in ambienteOriginal)) delete process.env[chave];
+  Object.assign(process.env, ambienteOriginal);
+});
+
+describe('criação do pedido', () => {
+  it('preço, taxa e total saem da loja, mesmo que quem chama mande outros valores', async () => {
+    const { rotas, lojaResolvida } = await iniciar();
+    const resultado = await rotas.createStorefrontOrder(await lojaResolvida(), {
+      ...pedidoBalcao({ fulfillment: 'delivery' }),
+      address: {
+        cep: '20000000',
+        street: 'Rua A',
+        number: '10',
+        neighborhood: 'Centro',
+        city: 'Rio',
+        state: 'RJ'
+      },
+      items: [{ productId: 'pizza-b', quantity: 2, unitPrice: 0.01, total: 0.02 }],
+      subtotal: 0.02,
+      deliveryFee: 0,
+      total: 0.02
+    } as never);
+    expect(resultado).toMatchObject({
+      created: true,
+      order: { subtotal: 80, deliveryFee: 7.5, total: 87.5, zoneId: 'z1', items: [{ unitPrice: 40, total: 80 }] }
+    });
+  });
+
+  it('registra o canal e atualiza o cliente e os indicadores', async () => {
+    const { rotas, repositorio, lojaResolvida } = await iniciar();
+    const resultado = await rotas.createStorefrontOrder(await lojaResolvida(), pedidoBalcao(), {
+      source: 'whatsapp',
+      externalId: 'rascunho-1'
+    });
+    expect(resultado).toMatchObject({ created: true, order: { source: 'whatsapp', externalId: 'rascunho-1' } });
+    const [cliente] = await repositorio.readCollection<Customer>('customers');
+    expect(cliente).toMatchObject({ totalOrders: 1, totalSpent: 80 });
+    const [analise] = await repositorio.readCollection<Order>('orders');
+    expect(analise).toMatchObject({ channel: 'WhatsApp', total: 80 });
+  });
+
+  it('pedido recusado devolve o motivo e não grava nada', async () => {
+    const { rotas, lojaResolvida, pedidos } = await iniciar();
+    const loja = await lojaResolvida();
+    await expect(rotas.createStorefrontOrder(loja, pedidoBalcao({ items: [] }))).resolves.toMatchObject({
+      status: 400
+    });
+    await expect(
+      rotas.createStorefrontOrder(loja, pedidoBalcao({ items: [{ productId: 'nao-existe', quantity: 1 }] }))
+    ).resolves.toMatchObject({ status: 400 });
+    await expect(rotas.createStorefrontOrder(loja, pedidoBalcao({ customerPhone: '123' }))).resolves.toMatchObject({
+      status: 400
+    });
+    await expect(rotas.createStorefrontOrder(loja, pedidoBalcao({ changeFor: 10 }))).resolves.toMatchObject({
+      status: 422
+    });
+    await expect(
+      rotas.createStorefrontOrder({ ...loja, settings: { ...loja.settings, acceptingOrders: false } }, pedidoBalcao())
+    ).resolves.toMatchObject({ status: 409 });
+    await expect(
+      rotas.createStorefrontOrder({ ...loja, settings: { ...loja.settings, enabled: false } }, pedidoBalcao())
+    ).resolves.toMatchObject({ status: 404 });
+    expect(await pedidos()).toHaveLength(0);
+  });
+});
+
+describe('pedido repetido', () => {
+  it('a mesma operação devolve o mesmo pedido, sem criar outro nem contar de novo para o cliente', async () => {
+    const { rotas, repositorio, lojaResolvida, pedidos } = await iniciar();
+    const loja = await lojaResolvida();
+    const primeiro = await rotas.createStorefrontOrder(loja, pedidoBalcao(), { externalId: 'rascunho-1' });
+    const segundo = await rotas.createStorefrontOrder(loja, pedidoBalcao(), { externalId: 'rascunho-1' });
+    expect(primeiro).toMatchObject({ created: true });
+    expect(segundo).toMatchObject({ created: false });
+    if ('error' in primeiro || 'error' in segundo) throw new Error('não deveria recusar');
+    expect(segundo.order.id).toBe(primeiro.order.id);
+    expect(await pedidos()).toHaveLength(1);
+    expect((await repositorio.readCollection<Customer>('customers'))[0].totalOrders).toBe(1);
+    expect(await repositorio.readCollection<Order>('orders')).toHaveLength(1);
+  });
+
+  it('duas repetições ao mesmo tempo criam um pedido só', async () => {
+    const { rotas, lojaResolvida, pedidos } = await iniciar();
+    const loja = await lojaResolvida();
+    const resultados = await Promise.all(
+      Array.from({ length: 5 }, () => rotas.createStorefrontOrder(loja, pedidoBalcao(), { externalId: 'rascunho-1' }))
+    );
+    expect(resultados.filter((item) => 'created' in item && item.created)).toHaveLength(1);
+    expect(await pedidos()).toHaveLength(1);
+  });
+
+  it('a repetição recebe o pedido existente mesmo com a loja já fechada ou o item esgotado', async () => {
+    const { rotas, repositorio, lojaResolvida, pedidos } = await iniciar();
+    const loja = await lojaResolvida();
+    await rotas.createStorefrontOrder(loja, pedidoBalcao(), { externalId: 'rascunho-1' });
+    await repositorio.writeCollection<MenuProduct>('menu-products', [pizza('b', { soldOut: true })]);
+    const fechada = { ...loja, settings: { ...loja.settings, acceptingOrders: false } };
+    await expect(
+      rotas.createStorefrontOrder(fechada, pedidoBalcao(), { externalId: 'rascunho-1' })
+    ).resolves.toMatchObject({ created: false });
+    expect(await pedidos()).toHaveLength(1);
+  });
+
+  it('operações diferentes são pedidos diferentes, com a numeração da loja', async () => {
+    const { rotas, lojaResolvida, pedidos } = await iniciar();
+    const loja = await lojaResolvida();
+    await rotas.createStorefrontOrder(loja, pedidoBalcao(), { externalId: 'rascunho-1' });
+    await rotas.createStorefrontOrder(loja, pedidoBalcao(), { externalId: 'rascunho-2' });
+    expect((await pedidos()).map((pedido) => pedido.orderNumber)).toEqual([2001, 2002]);
+  });
+
+  it('o mesmo identificador em outra loja não devolve o pedido da primeira', async () => {
+    const { rotas, lojaResolvida, pedidos } = await iniciar();
+    const primeira = await rotas.createStorefrontOrder(await lojaResolvida('b'), pedidoBalcao(), {
+      externalId: 'rascunho-1'
+    });
+    const segunda = await rotas.createStorefrontOrder(
+      await lojaResolvida('c'),
+      pedidoBalcao({ items: [{ productId: 'pizza-c', quantity: 1 }] }),
+      { externalId: 'rascunho-1' }
+    );
+    expect(primeira).toMatchObject({ created: true, order: { businessId: 'b' } });
+    expect(segunda).toMatchObject({ created: true, order: { businessId: 'c', total: 55 } });
+    expect(await pedidos()).toHaveLength(2);
+  });
+});
+
+describe('rota pública do cardápio', () => {
+  it('canal e identificador vindos do navegador são ignorados', async () => {
+    const { pedidos } = await iniciar();
+    const { createApp } = await import('../app');
+    servidor = createApp().listen(0);
+    await new Promise((resolve) => servidor!.once('listening', resolve));
+    const url = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/storefront/public/loja-b/orders`;
+    const enviar = () =>
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pedidoBalcao({ source: 'whatsapp', externalId: 'forjado' }))
+      });
+    expect((await enviar()).status).toBe(201);
+    expect((await enviar()).status).toBe(201);
+    const gravados = await pedidos();
+    expect(gravados).toHaveLength(2);
+    expect(gravados.every((pedido) => pedido.source === 'site' && pedido.externalId === undefined)).toBe(true);
+  });
+
+  it('continua respondendo a recusa com o status e a mensagem de antes', async () => {
+    await iniciar();
+    const { createApp } = await import('../app');
+    servidor = createApp().listen(0);
+    await new Promise((resolve) => servidor!.once('listening', resolve));
+    const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/storefront/public`;
+    const enviar = (slug: string, corpo: unknown) =>
+      fetch(`${base}/${slug}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo)
+      });
+    const semLoja = await enviar('nao-existe', pedidoBalcao());
+    expect(semLoja.status).toBe(404);
+    const semItens = await enviar('loja-b', pedidoBalcao({ items: [] }));
+    expect(semItens.status).toBe(400);
+    expect(await semItens.json()).toEqual({ message: 'Revise os itens do carrinho.' });
+  });
+});

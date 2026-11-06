@@ -455,212 +455,271 @@ router.post(
   })
 );
 
+/** Dados de um pedido novo como chegam do canal: nada aqui é confiável, tudo é conferido em `createStorefrontOrder`. */
+export type NewOrderInput = {
+  customerName?: unknown;
+  customerPhone?: unknown;
+  fulfillment?: unknown;
+  tableNumber?: unknown;
+  scheduledFor?: unknown;
+  items?: unknown;
+  address?: unknown;
+  payment?: unknown;
+  payerDocument?: unknown;
+  changeFor?: unknown;
+  couponCode?: unknown;
+  useCashback?: unknown;
+  checkoutId?: unknown;
+  note?: unknown;
+  marketingOptIn?: unknown;
+};
+
+export type NewOrderOptions = {
+  /** Canal do pedido. Vem de quem chama, nunca dos dados recebidos. */
+  source?: Extract<OrderSource, 'site' | 'whatsapp'>;
+  /**
+   * Identificador da operação na origem: repetir com o mesmo valor devolve o pedido já criado, sem criar outro
+   * nem repetir estoque, cobrança ou avisos. Vem de quem chama, nunca dos dados recebidos.
+   */
+  externalId?: string;
+};
+
+export type NewOrderResult =
+  | { order: StorefrontOrder; created: boolean }
+  | { error: string; status: 400 | 404 | 409 | 422 | 500 | 503 };
+
+/**
+ * Cria um pedido com as regras da loja: horário, itens à venda, preço do cardápio, taxa da área de entrega, cupom,
+ * cashback e troco, e dispara o que vem depois (cliente, estoque, cobrança Pix, avisos). Único caminho para pedidos
+ * feitos pelo cliente, qualquer que seja o canal: valores vindos de fora nunca definem preço, taxa ou total.
+ */
+export async function createStorefrontOrder(
+  resolved: NonNullable<Awaited<ReturnType<typeof resolvePublicStore>>>,
+  input: NewOrderInput,
+  { source = 'site', externalId }: NewOrderOptions = {}
+): Promise<NewOrderResult> {
+  const businessId = resolved.business.id;
+  const sameOperation = (order: StorefrontOrder) => order.businessId === businessId && order.externalId === externalId;
+  // Antes das validações: a repetição recebe o pedido que já existe, mesmo que a loja tenha fechado ou o item acabado.
+  if (externalId) {
+    const existing = (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', businessId)).find(
+      sameOperation
+    );
+    if (existing) return { order: existing, created: false };
+  }
+  if (!resolved.settings.enabled) return { status: 404, error: 'Cardápio não encontrado.' };
+  // Agendado: vale mesmo com a loja fechada pelo horário, desde que não esteja pausada.
+  const schedule = input.scheduledFor ? validateSchedule(resolved.settings, input.scheduledFor) : null;
+  if (schedule && 'error' in schedule) return { status: 400, error: schedule.error };
+  const scheduledFor = schedule?.scheduledFor;
+  if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders)
+    return {
+      status: 409,
+      error:
+        resolved.opening.open || !resolved.orderable
+          ? 'A loja não está aceitando pedidos agora.'
+          : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.`
+    };
+
+  const tableOrdering = resolved.settings.tableOrdering;
+  const tableNumber = input.fulfillment === 'table' ? Math.floor(Number(input.tableNumber)) : undefined;
+  if (
+    tableNumber !== undefined &&
+    (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables))
+  )
+    return { status: 400, error: 'Esta mesa não está disponível para pedidos pelo QR Code. Chame o atendente.' };
+  if (tableNumber !== undefined && scheduledFor) return { status: 400, error: 'Pedido na mesa não pode ser agendado.' };
+  const customerName = text(input.customerName, 80);
+  const customerPhone = text(input.customerPhone, 24);
+  const phoneDigits = customerPhone.replace(/\D/g, '');
+  const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+  if (customerName.length < 2 || (tableNumber === undefined ? !phoneOk : phoneDigits.length > 0 && !phoneOk))
+    return {
+      status: 400,
+      error:
+        tableNumber === undefined
+          ? 'Informe nome e WhatsApp válidos.'
+          : 'Informe seu nome (e um WhatsApp válido, se quiser informar).'
+    };
+  const requested = Array.isArray(input.items)
+    ? (input.items.slice(0, 60) as {
+        productId?: unknown;
+        quantity?: unknown;
+        options?: unknown;
+        note?: unknown;
+      }[])
+    : [];
+  const catalog = await liveCatalog(businessId);
+  const categories = await menuCategories(businessId, catalog);
+  const items: StorefrontOrderItem[] = [];
+  for (const requestedItem of requested) {
+    const product = catalog.find((item) => item.id === requestedItem.productId);
+    // Agendado: o item precisa estar à venda na hora da entrega (o almoço executivo das 11h às 15h
+    // não pode ser agendado para as 20h), além de agora (o cliente só vê o que está à venda agora).
+    const blocked =
+      orderBlock(product, categories, 'storefront') ??
+      (scheduledFor && orderBlock(product, categories, 'storefront', new Date(scheduledFor))
+        ? 'não está disponível no horário agendado'
+        : null);
+    if (product && blocked)
+      return { status: 400, error: `${product.name} ${blocked}. Tire do carrinho para continuar.` };
+    const quantity = Math.floor(amount(requestedItem.quantity));
+    if (!product || quantity < 1 || quantity > 50) return { status: 400, error: 'Revise os itens do carrinho.' };
+    // O preço sai do cardápio e dos complementos escolhidos, nunca de quem chamou.
+    const chosen = resolveSelection(product, requestedItem.options);
+    if ('error' in chosen) return { status: 400, error: chosen.error };
+    const note = text(requestedItem.note, 140);
+    items.push({
+      productId: product.id,
+      name: product.name,
+      quantity,
+      unitPrice: chosen.unitPrice,
+      total: Math.round(chosen.unitPrice * quantity * 100) / 100,
+      ...(chosen.options.length ? { options: chosen.options } : {}),
+      ...(note ? { note } : {})
+    });
+  }
+  if (!items.length) return { status: 400, error: 'Revise os itens do carrinho.' };
+  const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+  const fulfillment: OrderFulfillment =
+    tableNumber !== undefined ? 'table' : input.fulfillment === 'pickup' ? 'pickup' : 'delivery';
+  let address = fulfillment === 'delivery' ? publicDeliveryAddress(input.address) : undefined;
+  if (fulfillment === 'delivery' && !address)
+    return { status: 400, error: 'Preencha o endereço completo para entrega.' };
+  const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', businessId))[0];
+  if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
+    return { status: 422, error: 'Sinto muito, não entregamos na sua região' };
+  let point: [number, number] | undefined;
+  try {
+    point = address ? await addressPoint(address) : undefined;
+  } catch {
+    return { status: 503, error: 'Não foi possível consultar o mapa agora. Tente novamente.' };
+  }
+  if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
+  // Mesa: sem taxa e sem pedido mínimo de entrega.
+  const quote =
+    fulfillment === 'table'
+      ? { fee: 0, minimumOrder: 0, zoneId: undefined }
+      : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+  if ('error' in quote) return { status: 422, error: quote.error as string };
+  const payment = input.payment === 'cash' || input.payment === 'card' ? input.payment : 'pix';
+  // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca de quem chamou.
+  const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(businessId)) : null;
+  const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(input.payerDocument) : '';
+  if (pixProvider === 'asaas' && !payerDocument)
+    return { status: 400, error: 'Informe um CPF válido para pagar com Pix.' };
+  const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
+  if (input.couponCode && !coupon)
+    return { status: 422, error: 'Cupom não encontrado. Remova o cupom para continuar.' };
+  const now = new Date();
+  const outcome = await mutateCollection<
+    StorefrontOrder,
+    { order: StorefrontOrder; created: boolean } | { error: string }
+  >('storefront-orders', (orders) => {
+    // Conferido de novo dentro da transação: duas repetições ao mesmo tempo passam juntas pela consulta lá de cima.
+    const existing = externalId ? orders.find(sameOperation) : undefined;
+    if (existing) return { items: orders, result: { order: existing, created: false } };
+    // Limite de usos conferido dentro da transação: dois pedidos ao mesmo tempo não passam do limite.
+    const problem = coupon
+      ? couponProblem(coupon, {
+          subtotal,
+          fulfillment,
+          now,
+          ...couponUsage(orders, businessId, coupon.code, customerPhone)
+        })
+      : null;
+    if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
+    const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
+    // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
+    const cashbackUsed =
+      input.useCashback === true && cashbackConfig(resolved.settings).enabled
+        ? cashbackToUse(cashbackBalance(customerOrders(orders, businessId, customerPhone), now).balance, {
+            subtotal,
+            discount,
+            discountKind: coupon?.kind
+          })
+        : 0;
+    const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
+    // Troco para menos que o total não faz sentido (o entregador sairia sem saber quanto levar).
+    const changeFor = payment === 'cash' ? amount(input.changeFor) || undefined : undefined;
+    if (changeFor !== undefined && changeFor < total)
+      return {
+        items: orders,
+        result: {
+          error: `O troco precisa ser para um valor igual ou maior que o total (${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}).`
+        }
+      };
+    const orderNumber = nextOrderNumber(orders, businessId);
+    // Agendado espera em "Novos": vai para o preparo perto do horário.
+    const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
+    const order: StorefrontOrder = {
+      id: randomUUID(),
+      publicToken: randomUUID().replace(/-/g, ''),
+      businessId,
+      orderNumber,
+      source,
+      externalId,
+      customerName,
+      customerPhone,
+      fulfillment,
+      tableNumber,
+      address,
+      zoneId: quote.zoneId,
+      items,
+      subtotal,
+      deliveryFee: quote.fee,
+      total,
+      couponCode: coupon?.code,
+      discount: discount || undefined,
+      discountKind: coupon?.kind,
+      cashbackUsed: cashbackUsed || undefined,
+      checkoutId: text(input.checkoutId, 64) || undefined,
+      scheduledFor,
+      payment,
+      pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined,
+      changeFor,
+      note: text(input.note, 500) || undefined,
+      // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
+      marketingOptIn: input.marketingOptIn === true ? true : undefined,
+      status,
+      acceptedAt: status === 'preparing' ? now.toISOString() : undefined,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString()
+    };
+    return { items: [...orders, order], result: { order, created: true } };
+  });
+  if (!outcome) return { status: 500, error: 'Não foi possível criar o pedido.' };
+  if ('error' in outcome) return { status: 422, error: outcome.error };
+  if (!outcome.created) return outcome;
+  const created = outcome.order;
+
+  if (created.checkoutId) await markCheckoutConverted(created);
+  await recordOrderEffects(created);
+  await applyOrderEffects(resolved.business, created);
+  // Resultado das automações: pedido até 7 dias depois de uma mensagem para este cliente.
+  await attributeOrder(created).catch((error) =>
+    reportServerError(error, `resultado do pedido ${created.orderNumber}`)
+  );
+  // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
+  // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
+  if (pixProvider)
+    await ensurePixCharge(created, { document: payerDocument, storeName: resolved.business.name }).catch(
+      () => undefined
+    );
+  publishLiveEvent(businessId, 'orders');
+  return outcome;
+}
+
 router.post(
   '/public/:slug/orders',
   wrap(async (req, res) => {
     if (!limitPublicRequest(`${req.ip}:${req.params.slug}`))
       return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
     const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-    // Agendado: vale mesmo com a loja fechada pelo horário, desde que não esteja pausada.
-    const schedule = req.body?.scheduledFor ? validateSchedule(resolved.settings, req.body.scheduledFor) : null;
-    if (schedule && 'error' in schedule) return res.status(400).json({ message: schedule.error });
-    const scheduledFor = schedule?.scheduledFor;
-    if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders)
-      return res.status(409).json({
-        message:
-          resolved.opening.open || !resolved.orderable
-            ? 'A loja não está aceitando pedidos agora.'
-            : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.`
-      });
-
-    const tableOrdering = resolved.settings.tableOrdering;
-    const tableNumber = req.body?.fulfillment === 'table' ? Math.floor(Number(req.body?.tableNumber)) : undefined;
-    if (
-      tableNumber !== undefined &&
-      (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables))
-    )
-      return res
-        .status(400)
-        .json({ message: 'Esta mesa não está disponível para pedidos pelo QR Code. Chame o atendente.' });
-    if (tableNumber !== undefined && scheduledFor)
-      return res.status(400).json({ message: 'Pedido na mesa não pode ser agendado.' });
-    const customerName = text(req.body?.customerName, 80);
-    const customerPhone = text(req.body?.customerPhone, 24);
-    const phoneDigits = customerPhone.replace(/\D/g, '');
-    const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
-    if (customerName.length < 2 || (tableNumber === undefined ? !phoneOk : phoneDigits.length > 0 && !phoneOk))
-      return res.status(400).json({
-        message:
-          tableNumber === undefined
-            ? 'Informe nome e WhatsApp válidos.'
-            : 'Informe seu nome (e um WhatsApp válido, se quiser informar).'
-      });
-    const requested = Array.isArray(req.body?.items)
-      ? (req.body.items.slice(0, 60) as {
-          productId?: unknown;
-          quantity?: unknown;
-          options?: unknown;
-          note?: unknown;
-        }[])
-      : [];
-    const catalog = await liveCatalog(resolved.business.id);
-    const categories = await menuCategories(resolved.business.id, catalog);
-    const items: StorefrontOrderItem[] = [];
-    for (const requestedItem of requested) {
-      const product = catalog.find((item) => item.id === requestedItem.productId);
-      // Agendado: o item precisa estar à venda na hora da entrega (o almoço executivo das 11h às 15h
-      // não pode ser agendado para as 20h), além de agora (o cliente só vê o que está à venda agora).
-      const blocked =
-        orderBlock(product, categories, 'storefront') ??
-        (scheduledFor && orderBlock(product, categories, 'storefront', new Date(scheduledFor))
-          ? 'não está disponível no horário agendado'
-          : null);
-      if (product && blocked)
-        return res.status(400).json({ message: `${product.name} ${blocked}. Tire do carrinho para continuar.` });
-      const quantity = Math.floor(amount(requestedItem.quantity));
-      if (!product || quantity < 1 || quantity > 50)
-        return res.status(400).json({ message: 'Revise os itens do carrinho.' });
-      // O preço sai do cardápio e dos complementos escolhidos, nunca do navegador.
-      const chosen = resolveSelection(product, requestedItem.options);
-      if ('error' in chosen) return res.status(400).json({ message: chosen.error });
-      const note = text(requestedItem.note, 140);
-      items.push({
-        productId: product.id,
-        name: product.name,
-        quantity,
-        unitPrice: chosen.unitPrice,
-        total: Math.round(chosen.unitPrice * quantity * 100) / 100,
-        ...(chosen.options.length ? { options: chosen.options } : {}),
-        ...(note ? { note } : {})
-      });
-    }
-    if (!items.length) return res.status(400).json({ message: 'Revise os itens do carrinho.' });
-    const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
-    const fulfillment: OrderFulfillment =
-      tableNumber !== undefined ? 'table' : req.body?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
-    let address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
-    if (fulfillment === 'delivery' && !address)
-      return res.status(400).json({ message: 'Preencha o endereço completo para entrega.' });
-    const delivery = (
-      await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id)
-    )[0];
-    if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
-      return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
-    let point: [number, number] | undefined;
-    try {
-      point = address ? await addressPoint(address) : undefined;
-    } catch {
-      return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
-    }
-    if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
-    // Mesa: sem taxa e sem pedido mínimo de entrega.
-    const quote =
-      fulfillment === 'table'
-        ? { fee: 0, minimumOrder: 0, zoneId: undefined }
-        : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-    if ('error' in quote) return res.status(422).json({ message: quote.error });
-    const payment = req.body?.payment === 'cash' || req.body?.payment === 'card' ? req.body.payment : 'pix';
-    // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca do navegador.
-    const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(resolved.business.id)) : null;
-    const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(req.body?.payerDocument) : '';
-    if (pixProvider === 'asaas' && !payerDocument)
-      return res.status(400).json({ message: 'Informe um CPF válido para pagar com Pix.' });
-    const coupon = req.body?.couponCode ? await findCoupon(resolved.business.id, req.body.couponCode) : null;
-    if (req.body?.couponCode && !coupon)
-      return res.status(422).json({ message: 'Cupom não encontrado. Remova o cupom para continuar.' });
-    const now = new Date();
-    const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder } | { error: string }>(
-      'storefront-orders',
-      (orders) => {
-        // Limite de usos conferido dentro da transação: dois pedidos ao mesmo tempo não passam do limite.
-        const problem = coupon
-          ? couponProblem(coupon, {
-              subtotal,
-              fulfillment,
-              now,
-              ...couponUsage(orders, resolved.business.id, coupon.code, customerPhone)
-            })
-          : null;
-        if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
-        const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
-        // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
-        const cashbackUsed =
-          req.body?.useCashback === true && cashbackConfig(resolved.settings).enabled
-            ? cashbackToUse(cashbackBalance(customerOrders(orders, resolved.business.id, customerPhone), now).balance, {
-                subtotal,
-                discount,
-                discountKind: coupon?.kind
-              })
-            : 0;
-        const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
-        // Troco para menos que o total não faz sentido (o entregador sairia sem saber quanto levar).
-        const changeFor = payment === 'cash' ? amount(req.body?.changeFor) || undefined : undefined;
-        if (changeFor !== undefined && changeFor < total)
-          return {
-            items: orders,
-            result: {
-              error: `O troco precisa ser para um valor igual ou maior que o total (${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}).`
-            }
-          };
-        const orderNumber = nextOrderNumber(orders, resolved.business.id);
-        // Agendado espera em "Novos": vai para o preparo perto do horário.
-        const status = scheduledFor ? 'waiting' : initialStorefrontOrderStatus(resolved.settings);
-        const order: StorefrontOrder = {
-          id: randomUUID(),
-          publicToken: randomUUID().replace(/-/g, ''),
-          businessId: resolved.business.id,
-          orderNumber,
-          source: 'site',
-          customerName,
-          customerPhone,
-          fulfillment,
-          tableNumber,
-          address,
-          zoneId: quote.zoneId,
-          items,
-          subtotal,
-          deliveryFee: quote.fee,
-          total,
-          couponCode: coupon?.code,
-          discount: discount || undefined,
-          discountKind: coupon?.kind,
-          cashbackUsed: cashbackUsed || undefined,
-          checkoutId: text(req.body?.checkoutId, 64) || undefined,
-          scheduledFor,
-          payment,
-          pixOnline: payment === 'pix' && (resolved.settings.pix?.enabled || pixProvider) ? true : undefined,
-          changeFor,
-          note: text(req.body?.note, 500) || undefined,
-          // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
-          marketingOptIn: req.body?.marketingOptIn === true ? true : undefined,
-          status,
-          acceptedAt: status === 'preparing' ? now.toISOString() : undefined,
-          createdAt: now.toISOString(),
-          updatedAt: now.toISOString()
-        };
-        return { items: [...orders, order], result: { order } };
-      }
-    );
-    if (!outcome) return res.status(500).json({ message: 'Não foi possível criar o pedido.' });
-    if ('error' in outcome) return res.status(422).json({ message: outcome.error });
-    const created = outcome.order;
-
-    if (created.checkoutId) await markCheckoutConverted(created);
-    await recordOrderEffects(created);
-    await applyOrderEffects(resolved.business, created);
-    // Resultado das automações: pedido até 7 dias depois de uma mensagem para este cliente.
-    await attributeOrder(created).catch((error) =>
-      reportServerError(error, `resultado do pedido ${created.orderNumber}`)
-    );
-    // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
-    // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
-    if (pixProvider)
-      await ensurePixCharge(created, { document: payerDocument, storeName: resolved.business.name }).catch(
-        () => undefined
-      );
-    publishLiveEvent(created.businessId, 'orders');
-    res.status(201).json(created);
+    if (!resolved) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const result = await createStorefrontOrder(resolved, req.body ?? {});
+    if ('error' in result) return res.status(result.status).json({ message: result.error });
+    res.status(201).json(result.order);
   })
 );
 
