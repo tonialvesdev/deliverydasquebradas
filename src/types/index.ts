@@ -421,6 +421,8 @@ export interface StorefrontOrder {
   paymentLabel?: string;
   /** Valor ainda não confirmado com o cliente. */
   totalPending?: boolean;
+  /** Pedido gravado, mas ainda faltam etapas seguintes (cliente, estoque, cobrança, avisos): o servidor conclui depois. */
+  effectsPending?: boolean;
   /** Momento em que o pedido foi aceito e entrou em preparo. */
   acceptedAt?: string;
   zoneId?: string;
@@ -753,6 +755,13 @@ export interface WhatsAppMessage {
   bot?: boolean;
   /** A IA passou a conversa para a equipe. */
   handoff?: boolean;
+  /** Tipo da mensagem recebida; `text` é sempre o que aparece no painel. Sem tipo: texto (mensagens antigas). */
+  kind?: 'text' | 'button' | 'location' | 'audio' | 'media';
+  /** Botão ou item de lista escolhido pelo cliente. */
+  replyId?: string;
+  location?: { latitude: number; longitude: number };
+  /** Identificador do arquivo na Meta (áudio, imagem…). */
+  mediaId?: string;
 }
 
 export interface MetaIntegrationStatus {

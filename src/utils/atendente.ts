@@ -128,6 +128,20 @@ export function conversationFor(messages: WhatsAppMessage[], contact: string, no
   return turns;
 }
 
+/** Resposta fixa para áudio e arquivo sem legenda: a IA não tem o que ler e o cliente não pode ficar sem resposta. */
+export const UNREADABLE_REPLY =
+  'Ainda não consigo ouvir áudios nem ver arquivos por aqui. Pode me escrever o que precisa? Se preferir falar com alguém da equipe, é só pedir.';
+
+/** Tudo o que o cliente mandou desde a última resposta é áudio ou arquivo sem legenda? */
+export function onlyUnreadableSinceReply(messages: WhatsAppMessage[], contact: string) {
+  const own = messages
+    .filter((message) => (message.direction === 'incoming' ? message.from : message.to) === contact)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const lastReply = own.map((message) => message.direction).lastIndexOf('outgoing');
+  const unanswered = own.slice(lastReply + 1);
+  return unanswered.length > 0 && unanswered.every((message) => message.kind === 'audio' || message.kind === 'media');
+}
+
 export type ReplyDecision =
   | { reply: true }
   | { reply: false; reason: 'disabled' | 'human' | 'paused' | 'limit' | 'answered' };

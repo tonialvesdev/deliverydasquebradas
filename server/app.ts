@@ -14,7 +14,7 @@ import profileRoutes from './routes/profile';
 import metaRoutes from './routes/meta';
 import metaWebhookRoutes from './routes/metaWebhook';
 import geocodingRoutes from './routes/geocoding';
-import storefrontRoutes from './routes/storefront';
+import storefrontRoutes, { startOrderEffectsWorker } from './routes/storefront';
 import runtimeRoutes from './routes/runtime';
 import backupRoutes from './routes/backup';
 import couponRoutes from './routes/coupons';
@@ -41,6 +41,7 @@ import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
 import automationRoutes from './routes/automations';
 import aiAgentRoutes from './routes/aiAgents';
+import { startAttendantWorker } from './services/atendenteFila';
 import { startAutomationWorker } from './services/automations';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
@@ -75,6 +76,10 @@ export async function initializeApplication() {
   }
   // Automações do CRM: confere a cada minuto o que está na hora de enviar (desliga com AUTOMATIONS=0).
   if (startAutomationWorker()) console.log('[maispedido] automações do CRM ligadas (verificação a cada minuto).');
+  // Atendente de IA: responde as conversas da fila, inclusive as que ficaram para trás num reinício.
+  if (startAttendantWorker()) console.log('[maispedido] fila do atendente de IA ligada.');
+  // Pedidos gravados que não terminaram as etapas seguintes (servidor caiu no meio ou algo falhou).
+  startOrderEffectsWorker();
 }
 
 export function createApp() {

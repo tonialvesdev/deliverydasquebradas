@@ -684,7 +684,9 @@ export async function createStorefrontOrder(
       status,
       acceptedAt: status === 'preparing' ? now.toISOString() : undefined,
       createdAt: now.toISOString(),
-      updatedAt: now.toISOString()
+      updatedAt: now.toISOString(),
+      // Gravado junto com o pedido: se o servidor cair antes de terminar as etapas seguintes, a marca fica.
+      effectsPending: true
     };
     return { items: [...orders, order], result: { order, created: true } };
   });
@@ -692,22 +694,85 @@ export async function createStorefrontOrder(
   if ('error' in outcome) return { status: 422, error: outcome.error };
   if (!outcome.created) return outcome;
   const created = outcome.order;
+  // O pedido já vale: uma falha daqui em diante não pode dizer ao cliente que deu errado (ele pediria de novo).
+  try {
+    await completeOrderEffects(resolved.business, created, payerDocument);
+  } catch (error) {
+    void reportServerError(error, `etapas do pedido ${created.orderNumber}`);
+  }
+  publishLiveEvent(businessId, 'orders');
+  return { order: { ...created, effectsPending: undefined }, created: true };
+}
 
-  if (created.checkoutId) await markCheckoutConverted(created);
-  await recordOrderEffects(created);
-  await applyOrderEffects(resolved.business, created);
+const clearOrderEffects = (orderId: string) =>
+  mutateCollection<StorefrontOrder, true>('storefront-orders', (orders) => {
+    const index = orders.findIndex((item) => item.id === orderId);
+    if (index < 0 || !orders[index].effectsPending) return null;
+    const next = [...orders];
+    next[index] = { ...orders[index], effectsPending: undefined };
+    return { items: next, result: true };
+  });
+
+/** Etapas depois de gravar o pedido. Todas podem ser refeitas sem contar nada duas vezes. */
+async function completeOrderEffects(business: Business, order: StorefrontOrder, payerDocument?: string) {
+  if (order.checkoutId) await markCheckoutConverted(order);
+  await recordOrderEffects(order);
+  await applyOrderEffects(business, order);
   // Resultado das automações: pedido até 7 dias depois de uma mensagem para este cliente.
-  await attributeOrder(created).catch((error) =>
-    reportServerError(error, `resultado do pedido ${created.orderNumber}`)
-  );
+  await attributeOrder(order).catch((error) => reportServerError(error, `resultado do pedido ${order.orderNumber}`));
   // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
   // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
-  if (pixProvider)
-    await ensurePixCharge(created, { document: payerDocument, storeName: resolved.business.name }).catch(
-      () => undefined
-    );
-  publishLiveEvent(businessId, 'orders');
-  return outcome;
+  if (order.payment === 'pix' && activePixProvider(await gatewaySettingsFor(order.businessId)))
+    await ensurePixCharge(order, { document: payerDocument, storeName: business.name }).catch(() => undefined);
+  await clearOrderEffects(order.id);
+}
+
+/** Espera antes de considerar perdidas as etapas de um pedido: dá tempo de a criação em andamento terminar. */
+export const EFFECTS_RETRY_AFTER_MS = 2 * 60_000;
+/** Depois disso a falha não vai se resolver sozinha: para de tentar e fica registrada para o administrador. */
+export const EFFECTS_GIVE_UP_AFTER_MS = 24 * 3_600_000;
+
+/** Conclui as etapas dos pedidos que ficaram pela metade (servidor reiniciou ou algo falhou). */
+export async function retryPendingOrderEffects(now = Date.now()) {
+  const pending = (await readCollection<StorefrontOrder>('storefront-orders')).filter(
+    (order) => order.effectsPending && now - Date.parse(order.createdAt) >= EFFECTS_RETRY_AFTER_MS
+  );
+  if (!pending.length) return;
+  const businesses = await readCollection<Business>('businesses');
+  for (const order of pending) {
+    const business = businesses.find((item) => item.id === order.businessId);
+    try {
+      if (!business || now - Date.parse(order.createdAt) >= EFFECTS_GIVE_UP_AFTER_MS) {
+        await clearOrderEffects(order.id);
+        void reportServerError(
+          new Error('As etapas seguintes do pedido não terminaram em 24 horas.'),
+          `etapas do pedido ${order.orderNumber}`
+        );
+        continue;
+      }
+      await completeOrderEffects(business, order);
+      publishLiveEvent(order.businessId, 'orders');
+    } catch (error) {
+      void reportServerError(error, `etapas do pedido ${order.orderNumber}`);
+    }
+  }
+}
+
+let orderEffectsTimer: ReturnType<typeof setInterval> | undefined;
+let orderEffectsRunning = false;
+
+export function startOrderEffectsWorker() {
+  if (orderEffectsTimer) return;
+  orderEffectsTimer = setInterval(() => {
+    if (orderEffectsRunning) return;
+    orderEffectsRunning = true;
+    retryPendingOrderEffects()
+      .catch((error) => void reportServerError(error, 'etapas pendentes dos pedidos'))
+      .finally(() => {
+        orderEffectsRunning = false;
+      });
+  }, 60_000);
+  orderEffectsTimer.unref();
 }
 
 router.post(

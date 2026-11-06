@@ -6,11 +6,14 @@ import {
   conversationFor,
   DEFAULT_ATTENDANT,
   HUMAN_PAUSE_HOURS,
+  onlyUnreadableSinceReply,
   sanitizeAttendant,
   shouldReply,
   storeContext,
+  UNREADABLE_REPLY,
   type AttendantSettings
 } from '../../src/utils/atendente';
+import { isOptOutMessage } from '../../src/utils/automacoes';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { defaultSettings, publicSlug } from '../routes/storefront';
 import { getAccessSummary } from './access';
@@ -123,18 +126,27 @@ export async function generateReply(
   }
 }
 
-/** Uma resposta por vez em cada conversa; mensagem que chega no meio entra na próxima rodada. */
-const running = new Map<string, boolean>();
-
-async function answer(business: Business, contact: string, origin: string) {
+/**
+ * Responde a conversa, se ela ainda pede resposta. Quem chama é a fila (atendenteFila.ts), que garante uma resposta
+ * por vez em cada conversa e tenta de novo se der erro.
+ */
+export async function answerConversation(business: Business, contact: string, origin: string) {
   const settings = await attendantFor(business.id);
   const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
   const decision = shouldReply({ settings, messages, contact, pausedUntil: settings.paused[contact] });
   if (!decision.reply) return;
-  const result = await generateReply(
-    await contextFor(business, settings.instructions, origin),
-    conversationFor(messages, contact)
-  );
+  // "SAIR" é tratado pelo descadastro, que já confirma ao cliente: a IA não responde em cima.
+  const lastIncoming = messages
+    .filter((message) => message.direction === 'incoming' && message.from === contact)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .at(-1);
+  if (lastIncoming && isOptOutMessage(lastIncoming.text)) return;
+  const result = onlyUnreadableSinceReply(messages, contact)
+    ? { reply: UNREADABLE_REPLY, handoff: false }
+    : await generateReply(
+        await contextFor(business, settings.instructions, origin),
+        conversationFor(messages, contact)
+      );
   // A equipe pode ter respondido enquanto a IA pensava: nesse caso, nada sai.
   const fresh = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
   if (
@@ -147,6 +159,10 @@ async function answer(business: Business, contact: string, origin: string) {
     )
   )
     return;
+  await deliver(business, contact, result);
+}
+
+async function deliver(business: Business, contact: string, result: AttendantReply) {
   const providerId = await sendWhatsAppText(business.id, contact, result.reply);
   const sent: WhatsAppMessage = {
     id: randomUUID(),
@@ -173,46 +189,22 @@ async function answer(business: Business, contact: string, origin: string) {
   publishLiveEvent(business.id, 'whatsapp');
 }
 
-async function runConversation(business: Business, contact: string, origin: string) {
-  const key = `${business.id}:${contact}`;
-  if (running.has(key)) {
-    running.set(key, true);
-    return;
-  }
-  running.set(key, false);
-  try {
-    do {
-      running.set(key, false);
-      await answer(business, contact, origin);
-    } while (running.get(key));
-  } finally {
-    running.delete(key);
-  }
+/** A IA não conseguiu responder depois de várias tentativas: avisa o cliente e a conversa passa para a equipe. */
+export async function handOffAfterFailure(business: Business, contact: string) {
+  await deliver(business, contact, HANDOFF_FALLBACK);
 }
 
-/** Chamado pelo webhook depois de guardar as mensagens novas (já respondeu 200 para a Meta). */
-export async function handleIncomingMessages(received: WhatsAppMessage[], origin: string) {
-  if (!attendantConfigured() || !received.length) return;
-  const byConversation = new Map<string, WhatsAppMessage>();
-  for (const message of received)
-    if (message.direction === 'incoming') byConversation.set(`${message.businessId}:${message.from}`, message);
-  await Promise.all(
-    [...byConversation.values()].map(async (message) => {
-      try {
-        const [business] = await readCollectionBy<Business>('businesses', 'id', message.businessId);
-        if (!business) return;
-        const [[owner], settings, connection] = await Promise.all([
-          readCollectionBy<User>('users', 'id', business.userId),
-          attendantFor(business.id),
-          getConnectionForBusiness(business.id)
-        ]);
-        // Mesma regra do painel: o plano do dono precisa liberar a IA.
-        if (!owner || !settings.enabled || !connection || !(await getAccessSummary(owner)).features.includes('ai'))
-          return;
-        await runConversation(business, message.from, origin);
-      } catch (error) {
-        console.error('[atendente de IA]', error instanceof Error ? error.message : error);
-      }
-    })
-  );
+/** A loja está com o atendente ligado, o WhatsApp conectado e um plano que libera a IA? Devolve a loja, se sim. */
+export async function eligibleBusiness(businessId: string) {
+  const [business] = await readCollectionBy<Business>('businesses', 'id', businessId);
+  if (!business) return null;
+  const [[owner], settings, connection] = await Promise.all([
+    readCollectionBy<User>('users', 'id', business.userId),
+    attendantFor(business.id),
+    getConnectionForBusiness(business.id)
+  ]);
+  // Mesma regra do painel: o plano do dono precisa liberar a IA.
+  if (!owner || !settings.enabled || !connection || !(await getAccessSummary(owner)).features.includes('ai'))
+    return null;
+  return business;
 }
