@@ -21,6 +21,7 @@
     "test:e2e": "npm run build && npm run build:server && playwright test",
     "desktop:prepare": "node scripts/build-desktop.mjs",
     "desktop:package": "node scripts/package-desktop.mjs",
+    "desktop:clientes": "node scripts/instalador-clientes.mjs",
     "build:server": "node scripts/build-server.mjs",
     "start:prod": "node dist-server/index.cjs",
     "db:migrar-postgres": "tsx server/database/migrateToPostgres.ts"

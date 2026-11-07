@@ -1,7 +1,7 @@
 # Gera o instalador do Windows ao criar uma tag de versão (ex.: git tag v0.2.0 && git push --tags).
 #
 # Configuração no GitHub (Settings > Secrets and variables > Actions):
-#   Variables: MAISPEDIDO_CLOUD_URL  endereço do servidor na nuvem (https://app.seudominio.com.br)
+#   Variables: MAISPEDIDO_CLOUD_URL  endereço do servidor na nuvem (obrigatório: sem ele, o build para)
 #   Secrets:   ERROR_REPORT_KEY      igual à ERROR_INGEST_KEY do servidor (erros dos computadores chegam lá)
 #              CSC_LINK, CSC_KEY_PASSWORD  certificado de assinatura (.pfx em base64) e a senha; opcionais
 #              DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH  para enviar a atualização ao servidor; opcionais
@@ -55,14 +55,15 @@ jobs:
             echo "::warning::Sem CSC_LINK: o instalador sai sem assinatura digital."
           fi
 
-      # O desktop:package confere o app empacotado (scripts/verificar-pacote.mjs) e falha se achar
-      # segredo, banco de dados ou dado pessoal: nesse caso nada é publicado.
-      - name: Gerar instalador e versão portátil (e conferir que não leva segredo)
+      # O desktop:clientes para se o servidor não responder e confere o app empacotado
+      # (scripts/verificar-pacote.mjs), falhando se achar segredo, banco de dados ou dado pessoal:
+      # nesses casos nada é publicado.
+      - name: Gerar instalador e versão portátil (e conferir servidor e segredos)
         env:
           MAISPEDIDO_RELEASE_DIR: release-out
           MAISPEDIDO_CLOUD_URL: ${{ vars.MAISPEDIDO_CLOUD_URL }}
           ERROR_REPORT_KEY: ${{ secrets.ERROR_REPORT_KEY }}
-        run: npm run desktop:package
+        run: npm run desktop:clientes
 
       - name: Arquivos da atualização
         shell: bash

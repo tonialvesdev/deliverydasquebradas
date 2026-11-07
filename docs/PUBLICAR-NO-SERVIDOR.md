@@ -159,12 +159,11 @@ O app desktop pode funcionar de dois jeitos, escolhidos no ícone perto do reló
 **Gerar o instalador** (no Windows):
 
 ```bash
-set MAISPEDIDO_CLOUD_URL=https://app.seudominio.com.br
 set ERROR_REPORT_KEY=<o mesmo valor de ERROR_INGEST_KEY>
-npm run desktop:package
+npm run desktop:clientes -- https://app.seudominio.com.br
 ```
 
-Com `MAISPEDIDO_CLOUD_URL`, o app instalado sempre abre na nuvem e não oferece o modo "só neste computador". É esse o instalador dos clientes. O mais prático é deixar o
+O app instalado sempre abre nesse servidor e não oferece o modo "só neste computador". É esse o instalador dos clientes. O comando para, sem gerar nada, se o endereço for inválido ou se o servidor não responder. Para o seu próprio computador, use `npm run desktop:package`, que gera a versão local e não deve ser distribuída. O mais prático é deixar o
 GitHub Actions gerar: configure em **Settings → Secrets and variables → Actions** a
 variável `MAISPEDIDO_CLOUD_URL` e o segredo `ERROR_REPORT_KEY`. Depois suba a versão
 no `package.json` e crie a tag:
