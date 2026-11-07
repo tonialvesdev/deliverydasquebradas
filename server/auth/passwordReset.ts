@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Request } from 'express';
 import type { User } from '../../src/types';
+import { MIN_PASSWORD_LENGTH } from '../../src/config/conta';
 import { mutateCollection } from '../database/repository';
 import { hashPassword } from './password';
 
@@ -14,7 +15,7 @@ export interface PasswordReset {
 }
 
 export const RESET_TTL_MS = 60 * 60 * 1000;
-export const MIN_PASSWORD_LENGTH = 6;
+export { MIN_PASSWORD_LENGTH };
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
@@ -56,16 +57,17 @@ export async function redeemPasswordReset(
   });
   if (!reset || reset === 'invalid')
     return { error: 'Este link de redefinição é inválido ou já venceu. Peça um link novo.' };
-  const user = await setPassword(reset.userId, newPassword, now);
+  const user = await setPassword(reset.userId, newPassword, now, { emailProven: true });
   return user ? { user } : { error: 'Conta não encontrada.' };
 }
 
 /** Grava a senha nova e marca o momento, para derrubar as sessões abertas antes dele. */
-export async function setPassword(userId: string, newPassword: string, now = new Date()) {
+export async function setPassword(userId: string, newPassword: string, now = new Date(), { emailProven = false } = {}) {
   return mutateCollection<User, User>('users', (users) => {
     const index = users.findIndex((item) => item.id === userId);
     if (index < 0) return null;
-    const user = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now.toISOString() };
+    const user: User = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now.toISOString() };
+    if (emailProven) user.emailPendingSince = undefined;
     const next = [...users];
     next[index] = user;
     return { items: next, result: user };

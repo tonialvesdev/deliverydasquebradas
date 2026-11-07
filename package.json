@@ -78,7 +78,6 @@
       "desktop/offline.html",
       "desktop/config.json",
       "desktop/server.cjs",
-      "desktop/demo-account.json",
       "launcher/maispedido.ico",
       "package.json"
     ],

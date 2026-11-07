@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAppSession } from '../context/session';
-import { wasSessionExpired } from '../services/session/store';
+import { getAfterSignIn, wasSessionExpired } from '../services/session/store';
 
 /**
  * Protege as rotas privadas.
@@ -28,6 +28,6 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
  */
 export function RedirectIfAuthenticated({ children }: { children: React.ReactNode }) {
   const { user } = useAppSession();
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to={getAfterSignIn()} replace />;
   return <>{children}</>;
 }

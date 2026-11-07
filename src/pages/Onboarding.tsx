@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { getSignupBusinessName, setAfterSignIn } from '../services/session/store';
 import { useNavigate } from 'react-router-dom';
 import { Button, Field } from '../components/ui';
 import { MoneyInput } from '../components/MoneyInput';
@@ -69,7 +70,7 @@ export function Onboarding() {
   const { user } = useAppSession();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<Values>({ secondarySalesChannels: [] });
+  const [values, setValues] = useState<Values>(() => ({ name: getSignupBusinessName(), secondarySalesChannels: [] }));
   const [problem, setProblem] = useState<Problem>({});
 
   // O guard de rota (RequireAuth) já garante sessão válida antes de renderizar esta tela.
@@ -234,6 +235,7 @@ export function Onboarding() {
     // `user` só pode ser nulo se a sessão cair entre dois passos; nesse caso o
     // guard de rota já está redirecionando para o login.
     if (!user) return;
+    setAfterSignIn('/dashboard');
     navigate('/processando', { state: { businessId: user.businessId, values } });
   }
 

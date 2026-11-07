@@ -15,6 +15,10 @@ export interface User {
   createdAt: string;
   role?: UserRole;
   avatarUrl?: string;
+  /** Conta nova que ainda não confirmou o e-mail: o cardápio não abre até lá. */
+  emailPendingSince?: string;
+  /** Calculado pelo servidor para o painel mostrar o aviso. */
+  emailPending?: boolean;
   /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string;
   /** Funcionário do estabelecimento (o dono não tem este campo). */ teamRole?: 'manager' | 'attendant' | 'kitchen';
 }

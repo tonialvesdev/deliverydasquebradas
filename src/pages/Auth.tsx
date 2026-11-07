@@ -1,9 +1,15 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { MIN_PASSWORD_LENGTH, PASSWORD_HINT } from '../config/conta';
 import { IllustrativeTag, Button, Field, Logo, WindowChrome } from '../components/ui';
 import { api } from '../services/api/client';
 import { useAppSession } from '../context/session';
-import { clearSessionExpired, wasSessionExpired } from '../services/session/store';
+import {
+  setAfterSignIn,
+  setSignupBusinessName,
+  clearSessionExpired,
+  wasSessionExpired
+} from '../services/session/store';
 import { Icon } from '../components/Icon';
 import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
 import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
@@ -415,6 +421,8 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
       if (isTwoFactorChallenge(result)) return setChallenge(result.challenge);
       const session = result as Awaited<ReturnType<typeof api.login>>;
       clearSessionExpired();
+      setAfterSignIn(register ? '/onboarding' : '/dashboard');
+      if (register) setSignupBusinessName(String(data.businessName ?? ''));
       signIn({ ...session.user, token: session.token });
       navigate(register ? '/onboarding' : '/dashboard');
     } catch (err) {
@@ -442,6 +450,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
             challenge={challenge}
             onSuccess={(result) => {
               clearSessionExpired();
+              setAfterSignIn('/dashboard');
               signIn({ ...result.user, token: result.token });
               navigate('/dashboard');
             }}
@@ -486,8 +495,8 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
               type="password"
               autoComplete={register ? 'new-password' : 'current-password'}
               required
-              minLength={6}
-              placeholder="Mínimo 6 caracteres"
+              minLength={MIN_PASSWORD_LENGTH}
+              placeholder={PASSWORD_HINT}
             />
             {!register && (
               <Link className="auth-forgot" to="/esqueci-senha">

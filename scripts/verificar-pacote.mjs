@@ -30,9 +30,9 @@ const PATTERNS = {
   'token da Meta': /\bEAA[A-Za-z0-9]{60,}/
 };
 
-/** Arquivos que nunca podem ir: banco, cópias, ambiente, segredo de sessão. */
+/** Arquivos que nunca podem ir: banco, cópias, ambiente, segredo de sessão, conta de demonstração. */
 const FORBIDDEN_FILE =
-  /(\.db|\.db-wal|\.db-shm|\.sqlite|\.env(\..+)?|session-secret|\.pfx|\.p12|\.pem)$|(^|\/)backups\//i;
+  /(\.db|\.db-wal|\.db-shm|\.sqlite|\.env(\..+)?|session-secret|\.pfx|\.p12|\.pem|demo-account\.json)$|(^|\/)backups\//i;
 
 function secretValues() {
   const values = new Map();

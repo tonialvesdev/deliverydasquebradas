@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 /**
  * Prepara o app desktop: interface (dist), servidor local (desktop/server.cjs) e
@@ -17,7 +17,6 @@ const shell = (command) =>
 
 shell('npm run build');
 mkdirSync('desktop', { recursive: true });
-copyFileSync('data/demo-account.json', 'desktop/demo-account.json');
 
 const env = (name) => (process.env[name] ?? '').trim().replace(/\/$/, '');
 writeFileSync(

@@ -25347,24 +25347,108 @@ var init_session = __esm({
   }
 });
 
-// server/middleware/requireAuth.ts
-function requireAuth(req, res, next) {
-  const session = getSession(req.header("x-session-token"));
-  if (!session) return expired(res);
-  findOne2("users", session.userId).then((user) => {
-    if (!user) return expired(res);
-    if (user.passwordChangedAt && session.issuedAt < Date.parse(user.passwordChangedAt)) return expired(res);
-    req.userId = session.userId;
-    next();
-  }).catch(next);
+// server/auth/password.ts
+function hashPassword(password) {
+  const salt = (0, import_node_crypto2.randomBytes)(16).toString("hex");
+  const digest = (0, import_node_crypto2.scryptSync)(password, salt, KEY_LENGTH).toString("hex");
+  return `${PREFIX}$${salt}$${digest}`;
 }
-var expired;
-var init_requireAuth = __esm({
-  "server/middleware/requireAuth.ts"() {
+function verifyPassword(password, stored) {
+  if (!stored) return false;
+  const [prefix, salt, digest] = stored.split("$");
+  if (prefix !== PREFIX || !salt || !digest) return stored === password;
+  try {
+    const expected = Buffer.from(digest, "hex");
+    const received = (0, import_node_crypto2.scryptSync)(password, salt, expected.length);
+    return expected.length === received.length && (0, import_node_crypto2.timingSafeEqual)(expected, received);
+  } catch {
+    return false;
+  }
+}
+function passwordNeedsUpgrade(stored) {
+  return Boolean(stored && !stored.startsWith(`${PREFIX}$`));
+}
+var import_node_crypto2, PREFIX, KEY_LENGTH;
+var init_password = __esm({
+  "server/auth/password.ts"() {
     "use strict";
-    init_session();
+    import_node_crypto2 = require("node:crypto");
+    PREFIX = "scrypt";
+    KEY_LENGTH = 64;
+  }
+});
+
+// src/config/conta.ts
+var MIN_PASSWORD_LENGTH, PASSWORD_HINT;
+var init_conta = __esm({
+  "src/config/conta.ts"() {
+    "use strict";
+    MIN_PASSWORD_LENGTH = 8;
+    PASSWORD_HINT = `M\xEDnimo ${MIN_PASSWORD_LENGTH} caracteres`;
+  }
+});
+
+// server/auth/passwordReset.ts
+async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date(), ttlMs = RESET_TTL_MS) {
+  const token = (0, import_node_crypto3.randomBytes)(32).toString("base64url");
+  const reset = {
+    id: (0, import_node_crypto3.randomUUID)(),
+    userId,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(now2.getTime() + ttlMs).toISOString(),
+    createdAt: now2.toISOString()
+  };
+  await mutateCollection2("password-resets", (items) => ({
+    // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
+    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), reset],
+    result: void 0
+  }));
+  return token;
+}
+async function redeemPasswordReset(token, newPassword, now2 = /* @__PURE__ */ new Date()) {
+  if (newPassword.length < MIN_PASSWORD_LENGTH)
+    return { error: `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` };
+  const tokenHash = hashToken(token);
+  const reset = await mutateCollection2("password-resets", (items) => {
+    const found = items.find((item) => item.tokenHash === tokenHash);
+    if (!found || new Date(found.expiresAt) <= now2)
+      return { items: items.filter((item) => new Date(item.expiresAt) > now2), result: "invalid" };
+    return { items: items.filter((item) => item.userId !== found.userId), result: found };
+  });
+  if (!reset || reset === "invalid")
+    return { error: "Este link de redefini\xE7\xE3o \xE9 inv\xE1lido ou j\xE1 venceu. Pe\xE7a um link novo." };
+  const user = await setPassword(reset.userId, newPassword, now2, { emailProven: true });
+  return user ? { user } : { error: "Conta n\xE3o encontrada." };
+}
+async function setPassword(userId, newPassword, now2 = /* @__PURE__ */ new Date(), { emailProven = false } = {}) {
+  return mutateCollection2("users", (users) => {
+    const index = users.findIndex((item) => item.id === userId);
+    if (index < 0) return null;
+    const user = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now2.toISOString() };
+    if (emailProven) user.emailPendingSince = void 0;
+    const next = [...users];
+    next[index] = user;
+    return { items: next, result: user };
+  });
+}
+function publicOrigin(req) {
+  const configured = process.env.PUBLIC_APP_URL?.trim() || process.env.VITE_PUBLIC_APP_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  const origin = req.header("origin");
+  if (origin && /^https?:\/\/[^/]+$/.test(origin)) return origin;
+  return `${req.protocol}://${req.get("host")}`;
+}
+var import_node_crypto3, RESET_TTL_MS, hashToken, resetLink;
+var init_passwordReset = __esm({
+  "server/auth/passwordReset.ts"() {
+    "use strict";
+    import_node_crypto3 = require("node:crypto");
+    init_conta();
     init_repository();
-    expired = (res) => res.status(401).json({ message: "Sua sess\xE3o expirou. Entre novamente." });
+    init_password();
+    RESET_TTL_MS = 60 * 60 * 1e3;
+    hashToken = (token) => (0, import_node_crypto3.createHash)("sha256").update(token).digest("hex");
+    resetLink = (req, token) => `${publicOrigin(req)}/redefinir-senha/${token}`;
   }
 });
 
@@ -25400,6 +25484,20 @@ Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.`,
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5"><p>Ol\xE1, ${escapeHtml(first)}!</p><p>Recebemos um pedido para redefinir a senha da sua conta no MaisPedidos.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#101010;color:#fff;text-decoration:none;font-weight:bold">Criar senha nova</a></p><p style="color:#6f7890;font-size:13px">O link vale por 1 hora. Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.</p></div>`
   };
 }
+function emailConfirmationEmail(name, link) {
+  const first = name.trim().split(/\s+/)[0] || "ol\xE1";
+  return {
+    subject: "Confirme seu e-mail no MaisPedidos",
+    text: `Ol\xE1, ${first}!
+
+Falta pouco para publicar o seu card\xE1pio. Abra o link abaixo em at\xE9 7 dias para confirmar o seu e-mail:
+
+${link}
+
+Se n\xE3o foi voc\xEA quem criou esta conta, ignore este e-mail.`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5"><p>Ol\xE1, ${escapeHtml(first)}!</p><p>Falta pouco para publicar o seu card\xE1pio. Confirme o seu e-mail para a loja come\xE7ar a receber pedidos.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#101010;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Confirmar e-mail</a></p><p style="color:#555555;font-size:13px">O link vale por 7 dias. Se n\xE3o foi voc\xEA quem criou esta conta, ignore este e-mail.</p></div>`
+  };
+}
 var emailConfigured, escapeHtml;
 var init_email = __esm({
   "server/services/email.ts"() {
@@ -25409,6 +25507,82 @@ var init_email = __esm({
       /[&<>"']/g,
       (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character]
     );
+  }
+});
+
+// server/auth/emailConfirmation.ts
+async function createEmailConfirmation(userId, now2 = /* @__PURE__ */ new Date()) {
+  const token = (0, import_node_crypto4.randomBytes)(32).toString("base64url");
+  const confirmation = {
+    id: (0, import_node_crypto4.randomUUID)(),
+    userId,
+    tokenHash: hashToken2(token),
+    expiresAt: new Date(now2.getTime() + CONFIRMATION_TTL_MS).toISOString()
+  };
+  await mutateCollection2(COLLECTION, (items) => ({
+    // Um link novo invalida os anteriores da mesma conta; os vencidos de todos saem junto.
+    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), confirmation],
+    result: void 0
+  }));
+  return token;
+}
+function clearEmailPending(userId) {
+  return mutateCollection2("users", (users) => {
+    const index = users.findIndex((item) => item.id === userId);
+    if (index < 0) return null;
+    const next = [...users];
+    next[index] = { ...users[index], emailPendingSince: void 0 };
+    return { items: next, result: next[index] };
+  });
+}
+async function redeemEmailConfirmation(token, now2 = /* @__PURE__ */ new Date()) {
+  const tokenHash = hashToken2(token);
+  const found = await mutateCollection2(COLLECTION, (items) => {
+    const match = items.find((item) => item.tokenHash === tokenHash && new Date(item.expiresAt) > now2);
+    return { items: items.filter((item) => item !== match && new Date(item.expiresAt) > now2), result: match ?? null };
+  });
+  return found ? clearEmailPending(found.userId) : null;
+}
+async function sendConfirmationEmail(req, user) {
+  const token = await createEmailConfirmation(user.id);
+  await sendEmail({
+    to: user.email,
+    ...emailConfirmationEmail(user.name, `${publicOrigin(req)}/confirmar-email/${token}`)
+  });
+}
+var import_node_crypto4, COLLECTION, CONFIRMATION_TTL_MS, hashToken2, emailPending;
+var init_emailConfirmation = __esm({
+  "server/auth/emailConfirmation.ts"() {
+    "use strict";
+    import_node_crypto4 = require("node:crypto");
+    init_repository();
+    init_email();
+    init_passwordReset();
+    COLLECTION = "email-confirmations";
+    CONFIRMATION_TTL_MS = 7 * 24 * 36e5;
+    hashToken2 = (token) => (0, import_node_crypto4.createHash)("sha256").update(token).digest("hex");
+    emailPending = (user) => Boolean(user?.emailPendingSince && emailConfigured());
+  }
+});
+
+// server/middleware/requireAuth.ts
+function requireAuth(req, res, next) {
+  const session = getSession(req.header("x-session-token"));
+  if (!session) return expired(res);
+  findOne2("users", session.userId).then((user) => {
+    if (!user) return expired(res);
+    if (user.passwordChangedAt && session.issuedAt < Date.parse(user.passwordChangedAt)) return expired(res);
+    req.userId = session.userId;
+    next();
+  }).catch(next);
+}
+var expired;
+var init_requireAuth = __esm({
+  "server/middleware/requireAuth.ts"() {
+    "use strict";
+    init_session();
+    init_repository();
+    expired = (res) => res.status(401).json({ message: "Sua sess\xE3o expirou. Entre novamente." });
   }
 });
 
@@ -26029,7 +26203,7 @@ async function recordActivity(req, action, details = "") {
     const businessId = context4.business.id;
     const now2 = /* @__PURE__ */ new Date();
     const record2 = {
-      id: (0, import_node_crypto10.randomUUID)(),
+      id: (0, import_node_crypto11.randomUUID)(),
       businessId,
       userId: user.id,
       userName: user.name?.trim() || "Equipe",
@@ -26087,11 +26261,11 @@ async function listActivity(businessId, filter) {
     people: [...people.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
   };
 }
-var import_node_crypto10, ACTIVITY_COLLECTION, DAY2, dayStart;
+var import_node_crypto11, ACTIVITY_COLLECTION, DAY2, dayStart;
 var init_activity = __esm({
   "server/services/activity.ts"() {
     "use strict";
-    import_node_crypto10 = require("node:crypto");
+    import_node_crypto11 = require("node:crypto");
     init_atividades();
     init_repository();
     init_team();
@@ -26364,7 +26538,7 @@ async function completeEmbeddedSignup(input) {
   await graph(`${input.businessAccountId}/subscribed_apps`, tokenBody.access_token, { method: "POST", body: "{}" });
   let pin;
   if (!phone.is_on_biz_app && phone.platform_type !== "CLOUD_API") {
-    pin = String((0, import_node_crypto12.randomInt)(0, 1e6)).padStart(6, "0");
+    pin = String((0, import_node_crypto13.randomInt)(0, 1e6)).padStart(6, "0");
     try {
       await graph(`${input.phoneNumberId}/register`, tokenBody.access_token, {
         method: "POST",
@@ -26475,17 +26649,17 @@ async function sendWhatsAppTemplate(businessId, to, template) {
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
   return providerId;
 }
-var import_node_crypto12, env, key, encrypt, decrypt, serverMissing, PIN_MISMATCH_CODE, OUTSIDE_WINDOW_CODE;
+var import_node_crypto13, env, key, encrypt, decrypt, serverMissing, PIN_MISMATCH_CODE, OUTSIDE_WINDOW_CODE;
 var init_whatsapp = __esm({
   "server/services/whatsapp.ts"() {
     "use strict";
-    import_node_crypto12 = require("node:crypto");
+    import_node_crypto13 = require("node:crypto");
     init_repository();
     env = (name) => process.env[name]?.trim() || "";
-    key = () => (0, import_node_crypto12.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
+    key = () => (0, import_node_crypto13.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
     encrypt = (plain2) => {
-      const iv = (0, import_node_crypto12.randomBytes)(12);
-      const cipher = (0, import_node_crypto12.createCipheriv)("aes-256-gcm", key(), iv);
+      const iv = (0, import_node_crypto13.randomBytes)(12);
+      const cipher = (0, import_node_crypto13.createCipheriv)("aes-256-gcm", key(), iv);
       const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
       return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
         "."
@@ -26493,7 +26667,7 @@ var init_whatsapp = __esm({
     };
     decrypt = (value) => {
       const [iv, tag, encrypted] = value.split(".");
-      const decipher = (0, import_node_crypto12.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
+      const decipher = (0, import_node_crypto13.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
       decipher.setAuthTag(Buffer.from(tag, "base64url"));
       return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
     };
@@ -27147,7 +27321,7 @@ async function recordError(input, now2 = /* @__PURE__ */ new Date()) {
     const fingerprint = errorFingerprint(input);
     const at = now2.toISOString();
     const outcome = await mutateCollection2(
-      COLLECTION2,
+      COLLECTION3,
       (items) => {
         const index = items.findIndex((item) => item.fingerprint === fingerprint);
         if (index >= 0) {
@@ -27163,7 +27337,7 @@ async function recordError(input, now2 = /* @__PURE__ */ new Date()) {
           return { items: next, result: { report: next[index], isNew: false } };
         }
         const report2 = {
-          id: (0, import_node_crypto14.randomUUID)(),
+          id: (0, import_node_crypto15.randomUUID)(),
           fingerprint,
           ...input,
           release: input.release || release() || void 0,
@@ -27233,10 +27407,10 @@ function reportServerError(error, url) {
   return reportError({ source: "server", message: value.message || value.name, stack: value.stack, url });
 }
 async function listErrorReports() {
-  return (await readCollection2(COLLECTION2)).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
+  return (await readCollection2(COLLECTION3)).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
 }
 async function deleteErrorReports(id) {
-  return mutateCollection2(COLLECTION2, (items) => {
+  return mutateCollection2(COLLECTION3, (items) => {
     const next = id ? items.filter((item) => item.id !== id) : [];
     return next.length === items.length ? null : { items: next, result: items.length - next.length };
   });
@@ -27252,21 +27426,21 @@ function installProcessErrorHandlers() {
     void reportServerError(error);
   });
 }
-var import_node_crypto14, COLLECTION2, MAX_ERROR_REPORTS, ALERTS_PER_HOUR, alertTimes, clip2, stackHead, errorFingerprint, release, processHandlersInstalled;
+var import_node_crypto15, COLLECTION3, MAX_ERROR_REPORTS, ALERTS_PER_HOUR, alertTimes, clip2, stackHead, errorFingerprint, release, processHandlersInstalled;
 var init_errorReports = __esm({
   "server/services/errorReports.ts"() {
     "use strict";
-    import_node_crypto14 = require("node:crypto");
+    import_node_crypto15 = require("node:crypto");
     init_repository();
     init_admins();
     init_email();
-    COLLECTION2 = "error-reports";
+    COLLECTION3 = "error-reports";
     MAX_ERROR_REPORTS = 300;
     ALERTS_PER_HOUR = 5;
     alertTimes = [];
     clip2 = (value, max) => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : void 0;
     stackHead = (stack) => (stack ?? "").split("\n").map((line) => line.trim()).find((line) => line.startsWith("at ") || line.includes("@"))?.replace(/:\d+(:\d+)?\)?$/, "") ?? "";
-    errorFingerprint = (input) => (0, import_node_crypto14.createHash)("sha1").update(`${input.origin ?? ""}|${input.source}|${input.message.replace(/\d+/g, "#")}|${stackHead(input.stack)}`).digest("hex").slice(0, 16);
+    errorFingerprint = (input) => (0, import_node_crypto15.createHash)("sha1").update(`${input.origin ?? ""}|${input.source}|${input.message.replace(/\d+/g, "#")}|${stackHead(input.stack)}`).digest("hex").slice(0, 16);
     release = () => process.env.npm_package_version || process.env.MAISPEDIDO_RELEASE || "";
     processHandlersInstalled = false;
   }
@@ -27529,7 +27703,7 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     }
     const sentAt = (/* @__PURE__ */ new Date()).toISOString();
     const message = {
-      id: (0, import_node_crypto15.randomUUID)(),
+      id: (0, import_node_crypto16.randomUUID)(),
       businessId: business.id,
       providerId,
       direction: "outgoing",
@@ -27553,11 +27727,11 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     return "failed";
   }
 }
-var import_node_crypto15, SETTINGS2, LOG, WINDOW_MS, SENDING_TIMEOUT_MS, LOG_MAX_PER_BUSINESS, LOG_DAYS, finish;
+var import_node_crypto16, SETTINGS2, LOG, WINDOW_MS, SENDING_TIMEOUT_MS, LOG_MAX_PER_BUSINESS, LOG_DAYS, finish;
 var init_orderNotices = __esm({
   "server/services/orderNotices.ts"() {
     "use strict";
-    import_node_crypto15 = require("node:crypto");
+    import_node_crypto16 = require("node:crypto");
     init_cancelamento();
     init_avisos();
     init_crm();
@@ -27874,7 +28048,7 @@ async function menuCategories(businessId, products) {
 }
 async function saveMenuCategories(businessId, raw3, products) {
   const categories = completeCategories(
-    sanitizeCategories(raw3, businessId, import_node_crypto16.randomUUID),
+    sanitizeCategories(raw3, businessId, import_node_crypto17.randomUUID),
     products,
     businessId,
     derivedId
@@ -27886,11 +28060,11 @@ async function saveMenuCategories(businessId, raw3, products) {
   }));
   return categories;
 }
-var import_node_crypto16, MENU_CATEGORIES, derivedId;
+var import_node_crypto17, MENU_CATEGORIES, derivedId;
 var init_menuCategories = __esm({
   "server/services/menuCategories.ts"() {
     "use strict";
-    import_node_crypto16 = require("node:crypto");
+    import_node_crypto17 = require("node:crypto");
     init_cardapio();
     init_repository();
     MENU_CATEGORIES = "menu-categories";
@@ -28445,8 +28619,8 @@ var init_nfce = __esm({
 // server/services/fiscal/invoices.ts
 function encryptToken(plain2) {
   if (!plain2) return void 0;
-  const iv = (0, import_node_crypto17.randomBytes)(12);
-  const cipher = (0, import_node_crypto17.createCipheriv)("aes-256-gcm", tokenKey(), iv);
+  const iv = (0, import_node_crypto18.randomBytes)(12);
+  const cipher = (0, import_node_crypto18.createCipheriv)("aes-256-gcm", tokenKey(), iv);
   const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -28456,7 +28630,7 @@ function decryptToken(value) {
   if (!value) return "";
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto17.createDecipheriv)("aes-256-gcm", tokenKey(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto18.createDecipheriv)("aes-256-gcm", tokenKey(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
   } catch {
@@ -28560,11 +28734,11 @@ async function issueInvoiceForOrder(businessId, orderId, options = {}) {
     if (items.some((item) => item.orderId === orderId && (item.status === "authorized" || item.status === "processing")))
       return { items, result: "exists" };
     const invoice2 = {
-      id: (0, import_node_crypto17.randomUUID)(),
+      id: (0, import_node_crypto18.randomUUID)(),
       businessId,
       orderId,
       orderNumber: order.orderNumber,
-      ref: `mp${order.orderNumber}-${(0, import_node_crypto17.randomUUID)().slice(0, 8)}`,
+      ref: `mp${order.orderNumber}-${(0, import_node_crypto18.randomUUID)().slice(0, 8)}`,
       environment: settings.environment,
       status: "processing",
       total: built.total,
@@ -28620,18 +28794,18 @@ async function autoIssueOnFinish(order) {
     console.warn("[maispedido] emiss\xE3o autom\xE1tica da NFC-e:", error.message);
   }
 }
-var import_node_crypto17, SETTINGS3, tokenKey, INVOICES, fiscalConfigured, onlyDigits;
+var import_node_crypto18, SETTINGS3, tokenKey, INVOICES, fiscalConfigured, onlyDigits;
 var init_invoices = __esm({
   "server/services/fiscal/invoices.ts"() {
     "use strict";
-    import_node_crypto17 = require("node:crypto");
+    import_node_crypto18 = require("node:crypto");
     init_session();
     init_repository();
     init_nfce();
     SETTINGS3 = "fiscal-settings";
     tokenKey = () => {
       const fromEnv = process.env.FISCAL_TOKEN_ENCRYPTION_KEY?.trim();
-      return fromEnv ? (0, import_node_crypto17.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("fiscal-token");
+      return fromEnv ? (0, import_node_crypto18.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("fiscal-token");
     };
     INVOICES = "fiscal-invoices";
     fiscalConfigured = (settings) => Boolean(settings.token && validCnpj(settings.cnpj));
@@ -28798,7 +28972,7 @@ async function applyConsumption(order, delta, reason) {
       const line = ingredient.businessId === order.businessId ? delta.find((item) => item.ingredientId === ingredient.id) : void 0;
       if (!line) return ingredient;
       made.push({
-        id: (0, import_node_crypto18.randomUUID)(),
+        id: (0, import_node_crypto19.randomUUID)(),
         businessId: order.businessId,
         ingredientId: ingredient.id,
         ingredientName: ingredient.name,
@@ -28873,7 +29047,7 @@ async function recordManualMovement(businessId, ingredientId, input) {
       }
       const updated = { ...ingredient, stock: round3(ingredient.stock + change), cost, updatedAt: at };
       const movement = {
-        id: (0, import_node_crypto18.randomUUID)(),
+        id: (0, import_node_crypto19.randomUUID)(),
         businessId,
         ingredientId,
         ingredientName: ingredient.name,
@@ -28893,11 +29067,11 @@ async function recordManualMovement(businessId, ingredientId, input) {
   await appendMovements(businessId, [outcome.movement]);
   return outcome;
 }
-var import_node_crypto18, INGREDIENTS, RECIPES, MOVEMENTS, LEDGER, MAX_MOVEMENTS_PER_BUSINESS, LEDGER_DAYS, CONSUMING, consumesStock;
+var import_node_crypto19, INGREDIENTS, RECIPES, MOVEMENTS, LEDGER, MAX_MOVEMENTS_PER_BUSINESS, LEDGER_DAYS, CONSUMING, consumesStock;
 var init_stock = __esm({
   "server/services/stock.ts"() {
     "use strict";
-    import_node_crypto18 = require("node:crypto");
+    import_node_crypto19 = require("node:crypto");
     init_estoque();
     init_repository();
     INGREDIENTS = "stock-ingredients";
@@ -29029,9 +29203,9 @@ function mpValidSignature(secret, signatureHeader, requestId, dataId) {
   const ids = dataId ? [.../* @__PURE__ */ new Set([dataId, dataId.toLowerCase()])] : [""];
   return ids.some((id) => {
     const manifest = `${id ? `id:${id};` : ""}${requestId ? `request-id:${requestId};` : ""}ts:${ts};`;
-    const expected = Buffer.from((0, import_node_crypto19.createHmac)("sha256", secret).update(manifest).digest("hex"));
+    const expected = Buffer.from((0, import_node_crypto20.createHmac)("sha256", secret).update(manifest).digest("hex"));
     const actual = Buffer.from(received.toLowerCase());
-    return expected.length === actual.length && (0, import_node_crypto19.timingSafeEqual)(expected, actual);
+    return expected.length === actual.length && (0, import_node_crypto20.timingSafeEqual)(expected, actual);
   });
 }
 async function mpListTerminals(token) {
@@ -29089,11 +29263,11 @@ function mpOrderStatus(status) {
       return "pending";
   }
 }
-var import_node_crypto19, API, TIMEOUT_MS, GatewayError, reais2, mpGetPayment, mpCancelPayment, mpRefundPayment, mpGetOrder, mpRefundOrder;
+var import_node_crypto20, API, TIMEOUT_MS, GatewayError, reais2, mpGetPayment, mpCancelPayment, mpRefundPayment, mpGetOrder, mpRefundOrder;
 var init_mercadoPago = __esm({
   "server/services/payments/mercadoPago.ts"() {
     "use strict";
-    import_node_crypto19 = require("node:crypto");
+    import_node_crypto20 = require("node:crypto");
     API = "https://api.mercadopago.com";
     TIMEOUT_MS = 2e4;
     GatewayError = class extends Error {
@@ -29224,8 +29398,8 @@ var init_asaas = __esm({
 // server/services/payments/secrets.ts
 function encryptSecret2(plain2) {
   if (!plain2) return void 0;
-  const iv = (0, import_node_crypto20.randomBytes)(12);
-  const cipher = (0, import_node_crypto20.createCipheriv)("aes-256-gcm", key3(), iv);
+  const iv = (0, import_node_crypto21.randomBytes)(12);
+  const cipher = (0, import_node_crypto21.createCipheriv)("aes-256-gcm", key3(), iv);
   const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -29235,18 +29409,18 @@ function decryptSecret2(value) {
   if (!value) return "";
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto20.createDecipheriv)("aes-256-gcm", key3(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto21.createDecipheriv)("aes-256-gcm", key3(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
   } catch {
     return "";
   }
 }
-var import_node_crypto20, key3, secretHint;
+var import_node_crypto21, key3, secretHint;
 var init_secrets = __esm({
   "server/services/payments/secrets.ts"() {
     "use strict";
-    import_node_crypto20 = require("node:crypto");
+    import_node_crypto21 = require("node:crypto");
     init_session();
     key3 = () => deriveSecretKey("payment-gateway");
     secretHint = (value) => value ? `\u2022\u2022\u2022\u2022${value.slice(-4)}` : "";
@@ -29394,15 +29568,15 @@ async function saveGatewaySettings(businessId, body) {
   await persist(value);
   return { value };
 }
-var import_node_crypto21, SETTINGS4, newWebhookKey, mercadoPagoConnected, asaasConnected, pointReady, secretInput, objectInput;
+var import_node_crypto22, SETTINGS4, newWebhookKey, mercadoPagoConnected, asaasConnected, pointReady, secretInput, objectInput;
 var init_settings = __esm({
   "server/services/payments/settings.ts"() {
     "use strict";
-    import_node_crypto21 = require("node:crypto");
+    import_node_crypto22 = require("node:crypto");
     init_repository();
     init_secrets();
     SETTINGS4 = "payment-gateway-settings";
-    newWebhookKey = () => (0, import_node_crypto21.randomBytes)(18).toString("base64url");
+    newWebhookKey = () => (0, import_node_crypto22.randomBytes)(18).toString("base64url");
     mercadoPagoConnected = (settings) => Boolean(settings.mercadoPago.accessToken);
     asaasConnected = (settings) => Boolean(settings.asaas.apiKey);
     pointReady = (settings) => mercadoPagoConnected(settings) && Boolean(settings.mercadoPago.terminalId);
@@ -29607,7 +29781,7 @@ async function ensurePixCharge(given, options = {}) {
         return { items, result: { charge: latest, create: false } };
       const attempt = (latest?.attempt ?? 0) + 1;
       const charge = {
-        id: (0, import_node_crypto22.randomUUID)(),
+        id: (0, import_node_crypto23.randomUUID)(),
         businessId: order.businessId,
         orderId: order.id,
         orderNumber: order.orderNumber,
@@ -29774,7 +29948,7 @@ async function handleAsaasWebhook(key5, request) {
   const expected = settings.asaas.webhookToken;
   const received = header(request, "asaas-access-token") ?? "";
   const a = Buffer.from(received), b = Buffer.from(expected);
-  if (!expected || a.length !== b.length || !(0, import_node_crypto22.timingSafeEqual)(a, b)) return 401;
+  if (!expected || a.length !== b.length || !(0, import_node_crypto23.timingSafeEqual)(a, b)) return 401;
   const body = request.body && typeof request.body === "object" ? request.body : {};
   const paymentId = asText(body.payment?.id);
   if (!paymentId) return 200;
@@ -29877,7 +30051,7 @@ async function startPointCharge(businessId, orderId, method) {
       }
       const attempt = (latest?.attempt ?? 0) + 1;
       const charge = {
-        id: (0, import_node_crypto22.randomUUID)(),
+        id: (0, import_node_crypto23.randomUUID)(),
         businessId,
         orderId,
         orderNumber: order.orderNumber,
@@ -29957,11 +30131,11 @@ async function cancelPointCharge(businessId, orderId) {
     return { error: errorMessage(error), status: 502 };
   }
 }
-var import_node_crypto22, CHARGES, PIX_TTL_MS, POINT_TTL_MS, CREATING_STALE_MS, PIX_CHECK_INTERVAL_MS, POINT_CHECK_INTERVAL_MS, toCents, nowIso, errorMessage, latestOf, summaryOf, chargeable, header, asText;
+var import_node_crypto23, CHARGES, PIX_TTL_MS, POINT_TTL_MS, CREATING_STALE_MS, PIX_CHECK_INTERVAL_MS, POINT_CHECK_INTERVAL_MS, toCents, nowIso, errorMessage, latestOf, summaryOf, chargeable, header, asText;
 var init_charges = __esm({
   "server/services/payments/charges.ts"() {
     "use strict";
-    import_node_crypto22 = require("node:crypto");
+    import_node_crypto23 = require("node:crypto");
     init_repository();
     init_orderHooks();
     init_liveEvents();
@@ -30071,12 +30245,15 @@ async function resolvePublicStore(slug) {
   const features = await businessFeatures(business.id);
   const base2 = saved ?? defaultSettings(business);
   const opening = openingStatus(base2.openingHours);
+  const [owner] = business.userId ? await readCollectionBy2("users", "id", business.userId) : [];
+  const published = !emailPending(owner);
   const settings = {
     ...base2,
-    acceptingOrders: base2.acceptingOrders && features.includes("operations") && opening.open,
+    enabled: base2.enabled && published,
+    acceptingOrders: base2.acceptingOrders && features.includes("operations") && opening.open && published,
     cashbackEnabled: !CASHBACK_PAUSED && Boolean(base2.cashbackEnabled) && features.includes("crm")
   };
-  const orderable = base2.acceptingOrders && features.includes("operations");
+  const orderable = base2.acceptingOrders && features.includes("operations") && published;
   return { business, settings, features, opening, orderable };
 }
 function validPoint(value) {
@@ -30369,8 +30546,8 @@ async function createStorefrontOrder(resolved, input, { source = "site", externa
     const awaitingPayment = Boolean(pixProvider && payment === "pix" && fulfillment !== "table" && total > 0);
     const status = scheduledFor || awaitingPayment ? "waiting" : initialStorefrontOrderStatus(resolved.settings);
     const order = {
-      id: (0, import_node_crypto23.randomUUID)(),
-      publicToken: (0, import_node_crypto23.randomUUID)().replace(/-/g, ""),
+      id: (0, import_node_crypto24.randomUUID)(),
+      publicToken: (0, import_node_crypto24.randomUUID)().replace(/-/g, ""),
       businessId,
       orderNumber,
       source,
@@ -30507,7 +30684,7 @@ async function saveCatalog(req, business) {
   const products = req.body.products.map((item) => {
     const schedule = sanitizeSchedule(item.schedule);
     return {
-      id: text3(item.id, 100) || (0, import_node_crypto23.randomUUID)(),
+      id: text3(item.id, 100) || (0, import_node_crypto24.randomUUID)(),
       businessId: business.id,
       name: text3(item.name, 100),
       description: text3(item.description, 500),
@@ -30517,7 +30694,7 @@ async function saveCatalog(req, business) {
       ...item.soldOut === true ? { soldOut: true } : {},
       ...schedule ? { schedule } : {},
       image: validImage(item.image),
-      optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto23.randomUUID)
+      optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto24.randomUUID)
     };
   });
   if (products.some((item) => !item.name || !item.category || item.price <= 0 && !hasRequiredChoice(item)))
@@ -30629,11 +30806,12 @@ async function changeOrderStatus(business, orderId, status, extra = () => ({})) 
   if (previousStatus && previousStatus !== status) notifyOrderChange({ order: updated, previousStatus });
   return updated;
 }
-var import_node_crypto23, import_express8, router8, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, text3, amount2, slugify, publicSlug, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, findByToken, storefront_default;
+var import_node_crypto24, import_express8, router8, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, text3, amount2, slugify, publicSlug, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, findByToken, storefront_default;
 var init_storefront = __esm({
   "server/routes/storefront.ts"() {
     "use strict";
-    import_node_crypto23 = require("node:crypto");
+    import_node_crypto24 = require("node:crypto");
+    init_emailConfirmation();
     import_express8 = __toESM(require_express2(), 1);
     init_coupons();
     init_crm();
@@ -30853,7 +31031,7 @@ var init_storefront = __esm({
           const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 864e5);
           const before = index >= 0 ? all[index] : void 0;
           const checkout = {
-            id: before?.id ?? (0, import_node_crypto23.randomUUID)(),
+            id: before?.id ?? (0, import_node_crypto24.randomUUID)(),
             businessId: resolved.business.id,
             checkoutId,
             customerName,
@@ -31032,7 +31210,7 @@ var init_storefront = __esm({
         if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
         const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
         const zones = rawZones.map((zone2, index) => ({
-          id: text3(zone2.id, 100) || (0, import_node_crypto23.randomUUID)(),
+          id: text3(zone2.id, 100) || (0, import_node_crypto24.randomUUID)(),
           name: text3(zone2.name, 80) || `\xC1rea ${index + 1}`,
           center: validPoint(zone2.center) ? zone2.center : [0, 0],
           radiusKm: amount2(zone2.radiusKm),
@@ -31202,8 +31380,8 @@ data: {}
             if (existing) return { items: orders, result: { order: existing, created: false } };
             const order = {
               ...parsed.value,
-              id: (0, import_node_crypto23.randomUUID)(),
-              publicToken: (0, import_node_crypto23.randomUUID)().replace(/-/g, ""),
+              id: (0, import_node_crypto24.randomUUID)(),
+              publicToken: (0, import_node_crypto24.randomUUID)().replace(/-/g, ""),
               businessId: business.id,
               orderNumber: nextOrderNumber(orders, business.id),
               source,
@@ -31351,7 +31529,7 @@ data: {}
             const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage);
             const sentAt = (/* @__PURE__ */ new Date()).toISOString();
             const message = {
-              id: (0, import_node_crypto23.randomUUID)(),
+              id: (0, import_node_crypto24.randomUUID)(),
               businessId: business.id,
               providerId,
               direction: "outgoing",
@@ -31573,10 +31751,10 @@ async function createCoupon(businessId, kind, config, now2) {
   return mutateCollection2("coupons", (items) => {
     let code = "";
     do
-      code = prefix + (0, import_node_crypto24.randomBytes)(4).toString("hex").slice(0, 5).toUpperCase();
+      code = prefix + (0, import_node_crypto25.randomBytes)(4).toString("hex").slice(0, 5).toUpperCase();
     while (items.some((item) => item.businessId === businessId && item.code === code));
     const coupon = {
-      id: (0, import_node_crypto24.randomUUID)(),
+      id: (0, import_node_crypto25.randomUUID)(),
       businessId,
       code,
       kind: "percent",
@@ -31614,7 +31792,7 @@ async function deliverWhatsApp(businessId, to, config, values, senders, now2) {
     providerId = await sendTemplate();
   } else return { skipped: "Fora da janela de 24 horas e sem modelo aprovado configurado." };
   const message = {
-    id: (0, import_node_crypto24.randomUUID)(),
+    id: (0, import_node_crypto25.randomUUID)(),
     businessId,
     providerId,
     direction: "outgoing",
@@ -31852,11 +32030,11 @@ async function handleOptOut(businessId, from, storeName) {
     `Pronto! Voc\xEA n\xE3o vai mais receber ofertas da ${storeName} por aqui. Os avisos dos seus pedidos continuam.`
   ).catch(() => void 0);
 }
-var import_node_crypto24, SETTINGS5, LOG2, OPT_OUTS, DAY6, SENDING_TIMEOUT_MS2, LOG_DAYS2, LOG_MAX_PER_BUSINESS2, MAX_SENDS_PER_RUN, ATTRIBUTION_DAYS, MAX_ATTEMPTS2, realSenders, finish2, CUSTOMER_KINDS, timer, running;
+var import_node_crypto25, SETTINGS5, LOG2, OPT_OUTS, DAY6, SENDING_TIMEOUT_MS2, LOG_DAYS2, LOG_MAX_PER_BUSINESS2, MAX_SENDS_PER_RUN, ATTRIBUTION_DAYS, MAX_ATTEMPTS2, realSenders, finish2, CUSTOMER_KINDS, timer, running;
 var init_automations = __esm({
   "server/services/automations.ts"() {
     "use strict";
-    import_node_crypto24 = require("node:crypto");
+    import_node_crypto25 = require("node:crypto");
     init_automacoes();
     init_coupons();
     init_crm();
@@ -52809,34 +52987,10 @@ var import_node_fs10 = require("node:fs");
 
 // server/routes/auth.ts
 var import_express = __toESM(require_express2(), 1);
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 init_repository();
 init_session();
-
-// server/auth/password.ts
-var import_node_crypto2 = require("node:crypto");
-var PREFIX = "scrypt";
-var KEY_LENGTH = 64;
-function hashPassword(password) {
-  const salt = (0, import_node_crypto2.randomBytes)(16).toString("hex");
-  const digest = (0, import_node_crypto2.scryptSync)(password, salt, KEY_LENGTH).toString("hex");
-  return `${PREFIX}$${salt}$${digest}`;
-}
-function verifyPassword(password, stored) {
-  if (!stored) return false;
-  const [prefix, salt, digest] = stored.split("$");
-  if (prefix !== PREFIX || !salt || !digest) return stored === password;
-  try {
-    const expected = Buffer.from(digest, "hex");
-    const received = (0, import_node_crypto2.scryptSync)(password, salt, expected.length);
-    return expected.length === received.length && (0, import_node_crypto2.timingSafeEqual)(expected, received);
-  } catch {
-    return false;
-  }
-}
-function passwordNeedsUpgrade(stored) {
-  return Boolean(stored && !stored.startsWith(`${PREFIX}$`));
-}
+init_password();
 
 // server/auth/attempts.ts
 var AttemptLimiter = class {
@@ -52873,71 +53027,18 @@ var minutesText = (ms) => {
   return `${minutes4} ${minutes4 === 1 ? "minuto" : "minutos"}`;
 };
 
-// server/auth/passwordReset.ts
-var import_node_crypto3 = require("node:crypto");
-init_repository();
-var RESET_TTL_MS = 60 * 60 * 1e3;
-var MIN_PASSWORD_LENGTH = 6;
-var hashToken = (token) => (0, import_node_crypto3.createHash)("sha256").update(token).digest("hex");
-async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date(), ttlMs = RESET_TTL_MS) {
-  const token = (0, import_node_crypto3.randomBytes)(32).toString("base64url");
-  const reset = {
-    id: (0, import_node_crypto3.randomUUID)(),
-    userId,
-    tokenHash: hashToken(token),
-    expiresAt: new Date(now2.getTime() + ttlMs).toISOString(),
-    createdAt: now2.toISOString()
-  };
-  await mutateCollection2("password-resets", (items) => ({
-    // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
-    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), reset],
-    result: void 0
-  }));
-  return token;
-}
-async function redeemPasswordReset(token, newPassword, now2 = /* @__PURE__ */ new Date()) {
-  if (newPassword.length < MIN_PASSWORD_LENGTH)
-    return { error: `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` };
-  const tokenHash = hashToken(token);
-  const reset = await mutateCollection2("password-resets", (items) => {
-    const found = items.find((item) => item.tokenHash === tokenHash);
-    if (!found || new Date(found.expiresAt) <= now2)
-      return { items: items.filter((item) => new Date(item.expiresAt) > now2), result: "invalid" };
-    return { items: items.filter((item) => item.userId !== found.userId), result: found };
-  });
-  if (!reset || reset === "invalid")
-    return { error: "Este link de redefini\xE7\xE3o \xE9 inv\xE1lido ou j\xE1 venceu. Pe\xE7a um link novo." };
-  const user = await setPassword(reset.userId, newPassword, now2);
-  return user ? { user } : { error: "Conta n\xE3o encontrada." };
-}
-async function setPassword(userId, newPassword, now2 = /* @__PURE__ */ new Date()) {
-  return mutateCollection2("users", (users) => {
-    const index = users.findIndex((item) => item.id === userId);
-    if (index < 0) return null;
-    const user = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now2.toISOString() };
-    const next = [...users];
-    next[index] = user;
-    return { items: next, result: user };
-  });
-}
-function publicOrigin(req) {
-  const configured = process.env.PUBLIC_APP_URL?.trim() || process.env.VITE_PUBLIC_APP_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  const origin = req.header("origin");
-  if (origin && /^https?:\/\/[^/]+$/.test(origin)) return origin;
-  return `${req.protocol}://${req.get("host")}`;
-}
-var resetLink = (req, token) => `${publicOrigin(req)}/redefinir-senha/${token}`;
-
 // server/routes/auth.ts
+init_passwordReset();
+init_emailConfirmation();
 init_requireAuth();
 init_email();
 
 // server/services/demoAccount.ts
-var import_node_crypto4 = require("node:crypto");
+var import_node_crypto5 = require("node:crypto");
 var import_node_fs5 = require("node:fs");
 var import_node_path3 = __toESM(require("node:path"), 1);
 init_repository();
+init_password();
 function demoEnabled() {
   if (process.env.DESATIVAR_DEMO === "1") return false;
   if (false) return true;
@@ -53023,8 +53124,8 @@ async function ensureDemoAccount() {
   const existente = users.find((user) => user.email === email);
   let demoUser = existente;
   if (!demoUser) {
-    const userId = (0, import_node_crypto4.randomUUID)();
-    const businessId = (0, import_node_crypto4.randomUUID)();
+    const userId = (0, import_node_crypto5.randomUUID)();
+    const businessId = (0, import_node_crypto5.randomUUID)();
     const user = {
       id: userId,
       name: seed.userName,
@@ -53076,12 +53177,13 @@ async function ensureDemoAccount() {
 }
 
 // server/auth/twoFactor.ts
-var import_node_crypto6 = require("node:crypto");
+var import_node_crypto7 = require("node:crypto");
 init_repository();
 init_session();
+init_password();
 
 // server/auth/totp.ts
-var import_node_crypto5 = require("node:crypto");
+var import_node_crypto6 = require("node:crypto");
 var TOTP_DIGITS = 6;
 var TOTP_PERIOD_SECONDS = 30;
 var TOTP_ISSUER = "MaisPedidos";
@@ -53101,17 +53203,17 @@ function base32Encode(data) {
   if (bits > 0) output += BASE32[value << 5 - bits & 31];
   return output;
 }
-var generateTotpSecret = () => (0, import_node_crypto5.randomBytes)(20);
+var generateTotpSecret = () => (0, import_node_crypto6.randomBytes)(20);
 function hotp(secret, counter, digits5 = TOTP_DIGITS) {
   const message = Buffer.alloc(8);
   message.writeBigUInt64BE(BigInt(counter));
-  const hash = (0, import_node_crypto5.createHmac)("sha1", secret).update(message).digest();
+  const hash = (0, import_node_crypto6.createHmac)("sha1", secret).update(message).digest();
   const offset = hash[hash.length - 1] & 15;
   const binary = (hash[offset] & 127) << 24 | hash[offset + 1] << 16 | hash[offset + 2] << 8 | hash[offset + 3];
   return String(binary % 10 ** digits5).padStart(digits5, "0");
 }
 var totpStep = (timeMs) => Math.floor(timeMs / 1e3 / TOTP_PERIOD_SECONDS);
-var sameCode = (a, b) => a.length === b.length && (0, import_node_crypto5.timingSafeEqual)(Buffer.from(a), Buffer.from(b));
+var sameCode = (a, b) => a.length === b.length && (0, import_node_crypto6.timingSafeEqual)(Buffer.from(a), Buffer.from(b));
 function matchTotp(secret, code, timeMs = Date.now(), lastUsedStep = -1, window2 = 1) {
   if (!/^\d{6}$/.test(code)) return null;
   const current = totpStep(timeMs);
@@ -53138,7 +53240,7 @@ function otpauthUri(secretBase32, account, issuer = TOTP_ISSUER) {
 }
 
 // server/auth/twoFactor.ts
-var COLLECTION = "two-factor";
+var COLLECTION2 = "two-factor";
 var CHALLENGES = "two-factor-challenges";
 var CHALLENGE_TTL_MS = 5 * 6e4;
 var MAX_CHALLENGE_ATTEMPTS = 5;
@@ -53148,11 +53250,11 @@ var RECOVERY_CODE_COUNT = 10;
 var PENDING_TTL_MS = 15 * 6e4;
 var secretKey = () => {
   const fromEnv = process.env.TWO_FACTOR_ENCRYPTION_KEY?.trim();
-  return fromEnv ? (0, import_node_crypto6.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("two-factor-totp");
+  return fromEnv ? (0, import_node_crypto7.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("two-factor-totp");
 };
 function encryptSecret(secret) {
-  const iv = (0, import_node_crypto6.randomBytes)(12);
-  const cipher = (0, import_node_crypto6.createCipheriv)("aes-256-gcm", secretKey(), iv);
+  const iv = (0, import_node_crypto7.randomBytes)(12);
+  const cipher = (0, import_node_crypto7.createCipheriv)("aes-256-gcm", secretKey(), iv);
   const encrypted = Buffer.concat([cipher.update(secret), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -53162,7 +53264,7 @@ function decryptSecret(value) {
   if (!value) return null;
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto6.createDecipheriv)("aes-256-gcm", secretKey(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto7.createDecipheriv)("aes-256-gcm", secretKey(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]);
   } catch {
@@ -53171,7 +53273,7 @@ function decryptSecret(value) {
 }
 var RECOVERY_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 function newRecoveryCode() {
-  const chars = Array.from({ length: 10 }, () => RECOVERY_ALPHABET[(0, import_node_crypto6.randomInt)(RECOVERY_ALPHABET.length)]).join("");
+  const chars = Array.from({ length: 10 }, () => RECOVERY_ALPHABET[(0, import_node_crypto7.randomInt)(RECOVERY_ALPHABET.length)]).join("");
   return `${chars.slice(0, 5)}-${chars.slice(5)}`;
 }
 function generateRecoveryCodes() {
@@ -53186,7 +53288,7 @@ function codeKind(input) {
   if (recovery.length === 10) return { kind: "recovery", code: recovery };
   return null;
 }
-var twoFactorRecord = (userId) => findOne2(COLLECTION, userId);
+var twoFactorRecord = (userId) => findOne2(COLLECTION2, userId);
 var isTwoFactorActive = (record2) => Boolean(record2?.secretEncrypted);
 async function twoFactorEnabled(userId) {
   return isTwoFactorActive(await twoFactorRecord(userId));
@@ -53204,7 +53306,7 @@ async function twoFactorStatus(userId) {
 }
 async function usersWithTwoFactor() {
   return new Set(
-    (await readCollection2(COLLECTION)).filter(isTwoFactorActive).map((item) => item.userId)
+    (await readCollection2(COLLECTION2)).filter(isTwoFactorActive).map((item) => item.userId)
   );
 }
 var blankRecord = (userId, now2) => ({
@@ -53214,7 +53316,7 @@ var blankRecord = (userId, now2) => ({
   updatedAt: now2.toISOString()
 });
 async function saveRecord(userId, change) {
-  return mutateCollection2(COLLECTION, (items) => {
+  return mutateCollection2(COLLECTION2, (items) => {
     const index = items.findIndex((item) => item.id === userId);
     const next = change(index >= 0 ? items[index] : blankRecord(userId, /* @__PURE__ */ new Date()));
     if (!next) return null;
@@ -53269,7 +53371,7 @@ async function confirmSetup(userId, code, now2 = /* @__PURE__ */ new Date()) {
   return { recoveryCodes: codes.plain };
 }
 async function disableTwoFactor(userId) {
-  return mutateCollection2(COLLECTION, (items) => {
+  return mutateCollection2(COLLECTION2, (items) => {
     const next = items.filter((item) => item.id !== userId);
     return next.length === items.length ? null : { items: next, result: true };
   });
@@ -53336,10 +53438,10 @@ async function regenerateRecoveryCodes(userId, now2 = /* @__PURE__ */ new Date()
   );
   return saved ? codes.plain : null;
 }
-var hashToken2 = (token) => (0, import_node_crypto6.createHash)("sha256").update(token).digest("hex");
+var hashToken3 = (token) => (0, import_node_crypto7.createHash)("sha256").update(token).digest("hex");
 async function createChallenge(userId, now2 = /* @__PURE__ */ new Date()) {
-  const token = (0, import_node_crypto6.randomBytes)(32).toString("base64url");
-  const tokenHash = hashToken2(token);
+  const token = (0, import_node_crypto7.randomBytes)(32).toString("base64url");
+  const tokenHash = hashToken3(token);
   const challenge = {
     id: tokenHash,
     userId,
@@ -53362,7 +53464,7 @@ var expiredChallenge = {
 };
 async function redeemChallenge(token, code, now2 = /* @__PURE__ */ new Date()) {
   if (!token) return expiredChallenge;
-  const tokenHash = hashToken2(token);
+  const tokenHash = hashToken3(token);
   const found = await findChallenge(tokenHash, now2);
   if (!found) return expiredChallenge;
   const check = await verifySecondFactor(found.userId, code, now2);
@@ -53425,6 +53527,8 @@ var publicUser = (user) => ({
 var loginByEmail = new AttemptLimiter(8, 15 * 6e4);
 var loginByIp = new AttemptLimiter(30, 15 * 6e4);
 var registerByIp = new AttemptLimiter(10, 60 * 6e4);
+var resendByUser = new AttemptLimiter(5, 60 * 6e4);
+var confirmByIp = new AttemptLimiter(30, 15 * 6e4);
 var forgotByIp = new AttemptLimiter(5, 15 * 6e4);
 var forgotByEmail = new AttemptLimiter(3, 60 * 6e4);
 var tooMany = (ms) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
@@ -53438,17 +53542,21 @@ router.post(
     registerByIp.record(ipKey);
     const { name, email, password, businessName } = req.body ?? {};
     const normalizedEmail = clean(email).toLowerCase();
-    if (![name, normalizedEmail, password, businessName].every(clean) || !normalizedEmail.includes("@") || String(password).length < 6) {
-      return res.status(400).json({ message: "Preencha nome, email v\xE1lido, senha de 6 caracteres e estabelecimento." });
+    if (![name, normalizedEmail, password, businessName].every(clean) || !normalizedEmail.includes("@") || String(password).length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        message: `Preencha nome, email v\xE1lido, senha de ${MIN_PASSWORD_LENGTH} caracteres e estabelecimento.`
+      });
     }
-    const businessId = (0, import_node_crypto7.randomUUID)();
+    const businessId = (0, import_node_crypto8.randomUUID)();
     const user = {
-      id: (0, import_node_crypto7.randomUUID)(),
+      id: (0, import_node_crypto8.randomUUID)(),
       name: clean(name),
       email: normalizedEmail,
       password: hashPassword(String(password)),
       businessId,
-      createdAt: now()
+      createdAt: now(),
+      // Só com e-mail configurado: sem ele ninguém conseguiria confirmar, e a loja ficaria travada para sempre.
+      ...emailConfigured() ? { emailPendingSince: now() } : {}
     };
     const business = {
       id: businessId,
@@ -53480,6 +53588,10 @@ router.post(
       items: [...businesses, business],
       result: true
     }));
+    if (user.emailPendingSince)
+      void sendConfirmationEmail(req, user).catch(
+        (error) => console.warn("[maispedido] e-mail de confirma\xE7\xE3o n\xE3o enviado:", error.message)
+      );
     res.status(201).json({ user: publicUser(user), business, token: createSession(user.id) });
   })
 );
@@ -53587,6 +53699,39 @@ router.post(
   })
 );
 router.post(
+  "/email/confirm",
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? "";
+    const blocked = confirmByIp.blockedFor(ipKey);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    const user = await redeemEmailConfirmation(clean(req.body?.token));
+    if (!user) {
+      confirmByIp.record(ipKey);
+      return res.status(400).json({ message: "Este link \xE9 inv\xE1lido, j\xE1 foi usado ou venceu. Pe\xE7a outro no painel." });
+    }
+    res.json({ message: "E-mail confirmado. Seu card\xE1pio j\xE1 pode receber pedidos." });
+  })
+);
+router.post(
+  "/email/resend",
+  requireAuth,
+  wrap(async (req, res) => {
+    const user = (await readCollection2("users")).find((item) => item.id === req.userId);
+    if (!user) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
+    if (!emailPending(user)) return res.status(409).json({ message: "Este e-mail j\xE1 est\xE1 confirmado." });
+    const blocked = resendByUser.blockedFor(user.id);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    resendByUser.record(user.id);
+    try {
+      await sendConfirmationEmail(req, user);
+    } catch (error) {
+      console.warn("[maispedido] e-mail de confirma\xE7\xE3o n\xE3o enviado:", error.message);
+      return res.status(500).json({ message: "N\xE3o foi poss\xEDvel enviar o e-mail agora. Tente de novo em instantes." });
+    }
+    res.json({ message: "Enviamos um link novo." });
+  })
+);
+router.post(
   "/password/change",
   requireAuth,
   wrap(async (req, res) => {
@@ -53609,10 +53754,11 @@ var auth_default = router;
 
 // server/routes/dashboard.ts
 var import_express2 = __toESM(require_express2(), 1);
+init_emailConfirmation();
 init_repository();
 
 // server/services/diagnosticService.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 
 // src/agents/diagnostic/config.ts
 var SCORING = {
@@ -54016,7 +54162,7 @@ async function runDiagnostic(business) {
   const ordersInsights = analyzeOrders(orders, customers);
   const issues = checkBusinessCoherence(business, products, customers, orders);
   const diagnostic = {
-    id: (0, import_node_crypto8.randomUUID)(),
+    id: (0, import_node_crypto9.randomUUID)(),
     businessId: business.id,
     score: calculateDeliveryScore(categories),
     categories,
@@ -54056,7 +54202,8 @@ router2.get(
         businessId: user.businessId,
         createdAt: user.createdAt,
         role: user.role,
-        avatarUrl: user.avatarUrl
+        avatarUrl: user.avatarUrl,
+        emailPending: emailPending(user)
       },
       business,
       diagnostic,
@@ -54111,7 +54258,7 @@ function validateBusinessUpdate(input) {
 }
 
 // server/validation/orders.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 var MAX_ROWS = 5e3;
 var normalizeHeader = (value) => value.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 var HEADER_ALIASES = {
@@ -54202,7 +54349,7 @@ function validateOrdersCsv(csv, businessId) {
       return;
     }
     orders.push({
-      id: (0, import_node_crypto9.randomUUID)(),
+      id: (0, import_node_crypto10.randomUUID)(),
       businessId,
       customerId: (customerIdIndex >= 0 ? row[customerIdIndex] : "")?.trim() || "",
       total: Number(total.toFixed(2)),
@@ -54359,12 +54506,13 @@ var demo_default = router4;
 
 // server/routes/access.ts
 var import_express5 = __toESM(require_express2(), 1);
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 init_repository();
 init_requireAuth();
 init_access();
 init_planos();
 init_asyncHandler();
+init_passwordReset();
 init_team();
 var router5 = (0, import_express5.Router)();
 var statuses = ["pending", "active", "past_due", "cancelled", "expired"];
@@ -54391,7 +54539,7 @@ router5.post(
     await mutateCollection2("plan-interests", (items) => ({
       items: [
         ...items.filter((item) => item.userId !== req.userId || item.planId !== planId),
-        { id: (0, import_node_crypto11.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }
+        { id: (0, import_node_crypto12.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }
       ],
       result: void 0
     }));
@@ -54446,7 +54594,7 @@ router5.put(
       };
       if (index < 0) {
         const created = {
-          id: (0, import_node_crypto11.randomUUID)(),
+          id: (0, import_node_crypto12.randomUUID)(),
           ...base2,
           createdAt: now2,
           startedAt: status === "active" ? now2 : void 0
@@ -54610,7 +54758,7 @@ router6.post(
 var printing_default = router6;
 
 // server/routes/whatsapp.ts
-var import_node_crypto13 = require("node:crypto");
+var import_node_crypto14 = require("node:crypto");
 var import_express7 = __toESM(require_express2(), 1);
 init_repository();
 init_liveEvents();
@@ -54680,7 +54828,7 @@ router7.post(
     try {
       const providerId = await sendWhatsAppText(businessId, to, text11);
       const message = {
-        id: (0, import_node_crypto13.randomUUID)(),
+        id: (0, import_node_crypto14.randomUUID)(),
         businessId,
         providerId,
         direction: "outgoing",
@@ -54704,7 +54852,7 @@ router7.post(
 var whatsapp_default = router7;
 
 // server/routes/whatsappWebhook.ts
-var import_node_crypto27 = require("node:crypto");
+var import_node_crypto28 = require("node:crypto");
 var import_express9 = __toESM(require_express2(), 1);
 init_automacoes();
 init_repository();
@@ -54857,13 +55005,13 @@ init_menuCategories();
 init_cardapio();
 
 // server/services/atendenteEnvio.ts
-var import_node_crypto25 = require("node:crypto");
+var import_node_crypto26 = require("node:crypto");
 init_repository();
 init_liveEvents();
 init_whatsapp();
 async function record(business, contact, text11, providerId, handoff) {
   const sent = {
-    id: (0, import_node_crypto25.randomUUID)(),
+    id: (0, import_node_crypto26.randomUUID)(),
     businessId: business.id,
     providerId,
     direction: "outgoing",
@@ -54895,7 +55043,7 @@ async function sendBotButtons(business, contact, text11, buttons, shortText) {
 init_errorReports();
 
 // server/services/pedidoWhatsapp.ts
-var import_node_crypto26 = require("node:crypto");
+var import_node_crypto27 = require("node:crypto");
 init_crm();
 init_productOptions();
 init_repository();
@@ -54903,19 +55051,19 @@ init_storefront();
 init_errorReports();
 init_orderHooks();
 init_charges();
-var COLLECTION3 = "order-drafts";
+var COLLECTION4 = "order-drafts";
 var DRAFT_DAYS = 1;
 var money3 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 var text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var openDraft = async (businessId, contact) => (await readCollectionBy2(COLLECTION3, "businessId", businessId)).find(
+var openDraft = async (businessId, contact) => (await readCollectionBy2(COLLECTION4, "businessId", businessId)).find(
   (draft) => draft.contact === contact && draft.status === "open"
 );
-var saveDraft = (draft) => mutateCollection2(COLLECTION3, (drafts) => {
+var saveDraft = (draft) => mutateCollection2(COLLECTION4, (drafts) => {
   const saved = { ...draft, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   return { items: [...drafts.filter((item) => item.id !== draft.id), saved], result: saved };
 });
 var newDraft = (businessId, contact) => ({
-  id: (0, import_node_crypto26.randomUUID)(),
+  id: (0, import_node_crypto27.randomUUID)(),
   businessId,
   contact,
   revision: 0,
@@ -55180,7 +55328,7 @@ async function sendPixCode(business, contact, order, origin, renew = false) {
   await sendBotText(business, contact, outcome.charge.code);
 }
 async function confirmOrder(business, contact, draftId, revision, origin) {
-  const [draft] = (await readCollectionBy2(COLLECTION3, "businessId", business.id)).filter(
+  const [draft] = (await readCollectionBy2(COLLECTION4, "businessId", business.id)).filter(
     (item) => item.id === draftId && item.contact === contact
   );
   if (!draft || draft.revision !== revision) {
@@ -55283,7 +55431,7 @@ async function offerNewPix(business, charge) {
   );
 }
 async function purgeOldDrafts(now2 = Date.now()) {
-  await mutateCollection2(COLLECTION3, (drafts) => {
+  await mutateCollection2(COLLECTION4, (drafts) => {
     const kept = drafts.filter((draft) => now2 - Date.parse(draft.updatedAt) < DRAFT_DAYS * 864e5);
     return kept.length === drafts.length ? null : { items: kept, result: true };
   });
@@ -55302,16 +55450,16 @@ onOrderPaid(async (order) => {
 // server/services/atendente.ts
 init_whatsapp();
 var MODEL = process.env.ANTHROPIC_MODEL?.trim() || "claude-opus-5-5";
-var COLLECTION4 = "ai-attendant";
+var COLLECTION5 = "ai-attendant";
 var attendantConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
 var client = null;
 var anthropic = () => client ??= new Anthropic({ timeout: 6e4, maxRetries: 2 });
 async function attendantFor(businessId) {
-  const [saved] = await readCollectionBy2(COLLECTION4, "businessId", businessId);
+  const [saved] = await readCollectionBy2(COLLECTION5, "businessId", businessId);
   return saved ?? { ...DEFAULT_ATTENDANT, id: businessId, businessId, paused: {}, updatedAt: "" };
 }
 async function saveAttendant(businessId, change) {
-  return mutateCollection2(COLLECTION4, (items) => {
+  return mutateCollection2(COLLECTION5, (items) => {
     const index = items.findIndex((item) => item.businessId === businessId);
     const current = index >= 0 ? items[index] : { ...DEFAULT_ATTENDANT, id: businessId, businessId, paused: {}, updatedAt: "" };
     const next = { ...change(current), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
@@ -55456,7 +55604,7 @@ async function eligibleBusiness(businessId) {
 
 // server/services/atendenteFila.ts
 init_errorReports();
-var COLLECTION5 = "attendant-queue";
+var COLLECTION6 = "attendant-queue";
 var DEBOUNCE_MS = 3e3;
 var MAX_WAIT_MS = 15e3;
 var LOCK_MS = 4 * 6e4;
@@ -55472,7 +55620,7 @@ async function enqueueReplies(messages, origin, now2 = Date.now()) {
   const wanted = [];
   for (const message of conversations.values()) if (await eligibleBusiness(message.businessId)) wanted.push(message);
   if (!wanted.length) return;
-  await mutateCollection2(COLLECTION5, (jobs) => {
+  await mutateCollection2(COLLECTION6, (jobs) => {
     const next = [...jobs];
     for (const message of wanted) {
       const id = `${message.businessId}:${message.from}`;
@@ -55497,20 +55645,20 @@ async function enqueueReplies(messages, origin, now2 = Date.now()) {
   });
 }
 var isDue = (job, now2) => job.dueAt <= now2 && (job.lockedUntil ?? 0) <= now2;
-var claim3 = (id, now2) => mutateCollection2(COLLECTION5, (jobs) => {
+var claim3 = (id, now2) => mutateCollection2(COLLECTION6, (jobs) => {
   const job = jobs.find((item) => item.id === id);
   if (!job || !isDue(job, now2)) return null;
   const claimed = { ...job, lockedUntil: now2 + LOCK_MS };
   return { items: jobs.map((item) => item.id === id ? claimed : item), result: claimed };
 });
-var finish3 = (claimed, now2) => mutateCollection2(COLLECTION5, (jobs) => {
+var finish3 = (claimed, now2) => mutateCollection2(COLLECTION6, (jobs) => {
   const job = jobs.find((item) => item.id === claimed.id);
   if (!job) return null;
   if (job.version === claimed.version) return { items: jobs.filter((item) => item !== job), result: true };
   const again = { ...job, firstAt: now2, lockedUntil: void 0, attempts: 0 };
   return { items: jobs.map((item) => item === job ? again : item), result: true };
 });
-var retryLater = (claimed, now2) => mutateCollection2(COLLECTION5, (jobs) => {
+var retryLater = (claimed, now2) => mutateCollection2(COLLECTION6, (jobs) => {
   const job = jobs.find((item) => item.id === claimed.id);
   if (!job) return null;
   const attempts2 = job.attempts + 1;
@@ -55540,7 +55688,7 @@ async function runJob(job, now2) {
 }
 var active = /* @__PURE__ */ new Set();
 async function processAttendantQueue(now2 = Date.now()) {
-  const jobs = await readCollection2(COLLECTION5);
+  const jobs = await readCollection2(COLLECTION6);
   const due = jobs.filter((job) => isDue(job, now2) && !active.has(job.id));
   const batch = due.slice(0, Math.max(0, MAX_PARALLEL - active.size));
   for (const job of batch) active.add(job.id);
@@ -55561,6 +55709,7 @@ function startAttendantWorker() {
 }
 
 // server/routes/whatsappWebhook.ts
+init_passwordReset();
 init_whatsapp();
 
 // server/services/whatsappInbound.ts
@@ -55635,9 +55784,9 @@ router9.post(
     const config = getMetaConfig();
     const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
     const signature = req.header("x-hub-signature-256") || "";
-    const expected = `sha256=${(0, import_node_crypto27.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
+    const expected = `sha256=${(0, import_node_crypto28.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
     const valid2 = Boolean(
-      config.appSecret && signature.length === expected.length && (0, import_node_crypto27.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected))
+      config.appSecret && signature.length === expected.length && (0, import_node_crypto28.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected))
     );
     if (!valid2) return res.sendStatus(401);
     const payload = JSON.parse(body.toString("utf8"));
@@ -55658,7 +55807,7 @@ router9.post(
           if (!content || !item.id || !item.from) continue;
           received.push({
             ...content,
-            id: (0, import_node_crypto27.randomUUID)(),
+            id: (0, import_node_crypto28.randomUUID)(),
             businessId: connection2.businessId,
             providerId: item.id,
             direction: "incoming",
@@ -55744,7 +55893,7 @@ init_repository();
 init_requireAuth();
 
 // server/services/meta.ts
-var import_node_crypto28 = require("node:crypto");
+var import_node_crypto29 = require("node:crypto");
 init_repository();
 var env2 = (name) => process.env[name]?.trim() || "";
 function getMetaServerConfig() {
@@ -55768,10 +55917,10 @@ function getMetaServerMissing() {
   return required.filter(([key5]) => !config[key5]).map(([, name]) => name);
 }
 var normalizeMetaId = (value) => typeof value === "string" ? value.replace(/\D/g, "") : "";
-var encryptionKey = () => (0, import_node_crypto28.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
+var encryptionKey = () => (0, import_node_crypto29.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
 function encryptSecret3(value) {
-  const iv = (0, import_node_crypto28.randomBytes)(12);
-  const cipher = (0, import_node_crypto28.createCipheriv)("aes-256-gcm", encryptionKey(), iv);
+  const iv = (0, import_node_crypto29.randomBytes)(12);
+  const cipher = (0, import_node_crypto29.createCipheriv)("aes-256-gcm", encryptionKey(), iv);
   const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -55780,7 +55929,7 @@ function encryptSecret3(value) {
 function decryptSecret3(value) {
   const [iv, tag, encrypted] = value.split(".");
   if (!iv || !tag || !encrypted) throw new Error("A credencial Meta armazenada est\xE1 inv\xE1lida. Reconecte a integra\xE7\xE3o.");
-  const decipher = (0, import_node_crypto28.createDecipheriv)("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
+  const decipher = (0, import_node_crypto29.createDecipheriv)("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
 }
@@ -55884,8 +56033,8 @@ async function disconnectMetaIntegration(businessId) {
 function verifyMetaSignature(body, signature) {
   const secret = getMetaServerConfig().appSecret;
   if (!secret || !signature) return false;
-  const expected = `sha256=${(0, import_node_crypto28.createHmac)("sha256", secret).update(body).digest("hex")}`;
-  return signature.length === expected.length && (0, import_node_crypto28.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
+  const expected = `sha256=${(0, import_node_crypto29.createHmac)("sha256", secret).update(body).digest("hex")}`;
+  return signature.length === expected.length && (0, import_node_crypto29.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
 }
 function mapMetaLeadFields(fieldData) {
   return Object.fromEntries(
@@ -56140,7 +56289,7 @@ function isLocalMachineRequest(req) {
 
 // server/services/backups.ts
 var import_node_fs6 = require("node:fs");
-var import_node_crypto29 = require("node:crypto");
+var import_node_crypto30 = require("node:crypto");
 var import_node_path4 = __toESM(require("node:path"), 1);
 init_repository();
 var KINDS = [
@@ -56187,7 +56336,7 @@ function setExtraDirectory(value) {
     );
   if (!(0, import_node_fs6.existsSync)(directory) || !(0, import_node_fs6.statSync)(directory).isDirectory())
     throw new InvalidBackupError("Pasta n\xE3o encontrada. Crie a pasta antes e confira o caminho.");
-  const probe = import_node_path4.default.join(directory, `.maispedido-teste-${(0, import_node_crypto29.randomUUID)()}`);
+  const probe = import_node_path4.default.join(directory, `.maispedido-teste-${(0, import_node_crypto30.randomUUID)()}`);
   try {
     (0, import_node_fs6.writeFileSync)(probe, "ok");
     (0, import_node_fs6.rmSync)(probe, { force: true });
@@ -56247,14 +56396,14 @@ async function createManualBackup(now2 = /* @__PURE__ */ new Date()) {
 async function exportBackup() {
   const directory = backupDirectoryPath();
   (0, import_node_fs6.mkdirSync)(directory, { recursive: true });
-  const file = import_node_path4.default.join(directory, `exportacao-${(0, import_node_crypto29.randomUUID)()}.tmp`);
+  const file = import_node_path4.default.join(directory, `exportacao-${(0, import_node_crypto30.randomUUID)()}.tmp`);
   await snapshotDatabase(file);
   return file;
 }
 function uploadPath() {
   const directory = backupDirectoryPath();
   (0, import_node_fs6.mkdirSync)(directory, { recursive: true });
-  return import_node_path4.default.join(directory, `envio-${(0, import_node_crypto29.randomUUID)()}.tmp`);
+  return import_node_path4.default.join(directory, `envio-${(0, import_node_crypto30.randomUUID)()}.tmp`);
 }
 async function restoreFromFile2(file, now2 = /* @__PURE__ */ new Date()) {
   const summary = await inspectBackup(file);
@@ -56373,7 +56522,7 @@ router15.put("/settings", (req, res) => {
 var backup_default = router15;
 
 // server/routes/coupons.ts
-var import_node_crypto30 = require("node:crypto");
+var import_node_crypto31 = require("node:crypto");
 var import_express16 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
@@ -56452,7 +56601,7 @@ router16.post(
       if (coupons.some((item) => item.businessId === business.id && item.code === parsed.value.code))
         return { items: coupons, result: null };
       const coupon = {
-        id: (0, import_node_crypto30.randomUUID)(),
+        id: (0, import_node_crypto31.randomUUID)(),
         businessId: business.id,
         ...parsed.value,
         createdAt: now2,
@@ -56523,7 +56672,7 @@ router16.delete(
 var coupons_default = router16;
 
 // server/routes/couriers.ts
-var import_node_crypto31 = require("node:crypto");
+var import_node_crypto32 = require("node:crypto");
 var import_express17 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
@@ -56671,7 +56820,7 @@ router17.post(
       const next = [...couriers];
       next[index] = {
         ...couriers[index],
-        accessToken: (0, import_node_crypto31.randomBytes)(24).toString("base64url"),
+        accessToken: (0, import_node_crypto32.randomBytes)(24).toString("base64url"),
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
       };
       return { items: next, result: next[index] };
@@ -56718,7 +56867,7 @@ router17.post(
     if ("error" in parsed) return res.status(400).json({ message: parsed.error });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const courier = {
-      id: (0, import_node_crypto31.randomUUID)(),
+      id: (0, import_node_crypto32.randomUUID)(),
       businessId: business.id,
       ...parsed.value,
       createdAt: now2,
@@ -56768,7 +56917,7 @@ router17.delete(
 var couriers_default = router17;
 
 // server/routes/crm.ts
-var import_node_crypto32 = require("node:crypto");
+var import_node_crypto33 = require("node:crypto");
 var import_express18 = __toESM(require_express2(), 1);
 
 // src/utils/campanhas.ts
@@ -57026,7 +57175,7 @@ router18.post(
       return res.status(400).json({ message: "Informe um WhatsApp v\xE1lido com DDD." });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const lead = {
-      id: (0, import_node_crypto32.randomUUID)(),
+      id: (0, import_node_crypto33.randomUUID)(),
       businessId: business.id,
       source: req.body?.source === "whatsapp" ? "whatsapp" : "manual",
       name,
@@ -57150,7 +57299,7 @@ router18.post(
         message: `O segmento tem ${recipients.length} clientes. O limite por campanha \xE9 ${MAX_RECIPIENTS}: use uma etiqueta para dividir.`
       });
     const campaign = {
-      id: (0, import_node_crypto32.randomUUID)(),
+      id: (0, import_node_crypto33.randomUUID)(),
       businessId: business.id,
       name,
       message,
@@ -57348,13 +57497,14 @@ var retention_default = router19;
 init_admins();
 
 // server/routes/team.ts
-var import_node_crypto33 = require("node:crypto");
+var import_node_crypto34 = require("node:crypto");
 var import_express20 = __toESM(require_express2(), 1);
 init_equipe();
 init_activity();
 init_repository();
 init_requireAuth();
 init_team();
+init_passwordReset();
 init_asyncHandler();
 var router20 = (0, import_express20.Router)();
 router20.use(requireAuth, requirePermission("team"));
@@ -57407,7 +57557,7 @@ router20.post(
         };
       if (users.filter((user) => user.businessId === business.id).length >= MAX_MEMBERS)
         return { items: users, result: { status: 409, message: `O limite \xE9 de ${MAX_MEMBERS} pessoas na equipe.` } };
-      const member = { id: (0, import_node_crypto33.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
+      const member = { id: (0, import_node_crypto34.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
       return { items: [...users, member], result: member };
     });
     if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel cadastrar." });
@@ -57476,7 +57626,7 @@ init_requireAuth();
 init_team();
 
 // server/services/billing.ts
-var import_node_crypto34 = require("node:crypto");
+var import_node_crypto35 = require("node:crypto");
 init_planos();
 init_repository();
 var billingEnabled = () => Boolean(process.env.ASAAS_API_KEY?.trim());
@@ -57559,7 +57709,7 @@ function validWebhookToken(received) {
   const expected = process.env.ASAAS_WEBHOOK_TOKEN?.trim();
   if (!expected || !received) return false;
   const a = Buffer.from(received), b = Buffer.from(expected);
-  return a.length === b.length && (0, import_node_crypto34.timingSafeEqual)(a, b);
+  return a.length === b.length && (0, import_node_crypto35.timingSafeEqual)(a, b);
 }
 var today = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
 async function startCheckout(user, planId, document2) {
@@ -57600,7 +57750,7 @@ async function startCheckout(user, planId, document2) {
     items: [
       ...items.filter((item) => !(item.userId === user.id && item.planId === planId && item.status === "pending")),
       {
-        id: (0, import_node_crypto34.randomUUID)(),
+        id: (0, import_node_crypto35.randomUUID)(),
         userId: user.id,
         planId,
         status: "pending",
@@ -57718,7 +57868,7 @@ router21.post(
 var billing_default = router21;
 
 // server/routes/cash.ts
-var import_node_crypto35 = require("node:crypto");
+var import_node_crypto36 = require("node:crypto");
 var import_express22 = __toESM(require_express2(), 1);
 
 // src/utils/caixa.ts
@@ -57778,7 +57928,7 @@ init_activity();
 init_atividades();
 var router22 = (0, import_express22.Router)();
 router22.use(requireAuth, requirePermission("orders"));
-var COLLECTION6 = "cash-sessions";
+var COLLECTION7 = "cash-sessions";
 var HISTORY_LIMIT2 = 30;
 var MAX_MOVEMENTS = 200;
 var text9 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -57797,7 +57947,7 @@ router22.get(
     const { business } = await context2(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const [sessions, orders] = await Promise.all([
-      readCollectionBy2(COLLECTION6, "businessId", business.id),
+      readCollectionBy2(COLLECTION7, "businessId", business.id),
       readCollectionBy2("storefront-orders", "businessId", business.id)
     ]);
     const current = sessions.find((session) => !session.closedAt);
@@ -57813,11 +57963,11 @@ router22.post(
     const openingAmount = parseAmount2(req.body?.openingAmount ?? 0);
     if (Number.isNaN(openingAmount))
       return res.status(400).json({ message: "Informe o valor do troco (ex.: 100,00)." });
-    const opened = await mutateCollection2(COLLECTION6, (sessions) => {
+    const opened = await mutateCollection2(COLLECTION7, (sessions) => {
       if (sessions.some((session2) => session2.businessId === business.id && !session2.closedAt))
         return { items: sessions, result: null };
       const session = {
-        id: (0, import_node_crypto35.randomUUID)(),
+        id: (0, import_node_crypto36.randomUUID)(),
         businessId: business.id,
         openedAt: (/* @__PURE__ */ new Date()).toISOString(),
         openedBy: userName,
@@ -57844,12 +57994,12 @@ router22.post(
       return res.status(400).json({ message: "Informe um valor maior que zero." });
     if (type === "withdrawal" && !note)
       return res.status(400).json({ message: "Diga o motivo da sangria (ex.: dep\xF3sito no banco, pagamento do g\xE1s)." });
-    const outcome = await mutateCollection2(COLLECTION6, (sessions) => {
+    const outcome = await mutateCollection2(COLLECTION7, (sessions) => {
       const index = sessions.findIndex((session) => session.businessId === business.id && !session.closedAt);
       if (index < 0) return null;
       if (sessions[index].movements.length >= MAX_MOVEMENTS) return { items: sessions, result: "full" };
       const movement = {
-        id: (0, import_node_crypto35.randomUUID)(),
+        id: (0, import_node_crypto36.randomUUID)(),
         type,
         amount: amount3,
         note,
@@ -57880,7 +58030,7 @@ router22.post(
     const countedCash = parseAmount2(req.body?.countedCash);
     if (Number.isNaN(countedCash))
       return res.status(400).json({ message: "Informe quanto dinheiro tem na gaveta (pode ser 0)." });
-    const closed = await mutateCollection2(COLLECTION6, (sessions) => {
+    const closed = await mutateCollection2(COLLECTION7, (sessions) => {
       const index = sessions.findIndex((session) => session.businessId === business.id && !session.closedAt);
       if (index < 0) return null;
       const next = [...sessions];
@@ -57903,6 +58053,7 @@ var cash_default = router22;
 
 // server/routes/atendente.ts
 var import_express23 = __toESM(require_express2(), 1);
+init_passwordReset();
 init_repository();
 init_requireAuth();
 init_access();
@@ -58010,7 +58161,7 @@ router23.post(
 var atendente_default = router23;
 
 // server/routes/promotions.ts
-var import_node_crypto36 = require("node:crypto");
+var import_node_crypto37 = require("node:crypto");
 var import_express24 = __toESM(require_express2(), 1);
 init_promocoes();
 init_repository();
@@ -58047,7 +58198,7 @@ router24.post(
       if (items.filter((item) => item.businessId === business.id).length >= MAX_PROMOTIONS)
         return { items, result: null };
       const promotion = {
-        id: (0, import_node_crypto36.randomUUID)(),
+        id: (0, import_node_crypto37.randomUUID)(),
         businessId: business.id,
         ...parsed.value,
         createdAt: now2,
@@ -58104,7 +58255,7 @@ router24.delete(
 var promotions_default = router24;
 
 // server/routes/errors.ts
-var import_node_crypto37 = require("node:crypto");
+var import_node_crypto38 = require("node:crypto");
 var import_express25 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
@@ -58128,7 +58279,7 @@ router25.post(
 var sameKey = (given, expected) => {
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
-  return a.length === b.length && (0, import_node_crypto37.timingSafeEqual)(a, b);
+  return a.length === b.length && (0, import_node_crypto38.timingSafeEqual)(a, b);
 };
 router25.post(
   "/ingest",
@@ -58302,7 +58453,7 @@ init_requireAuth();
 
 // server/services/cardapioIA.ts
 init_sdk();
-var import_node_crypto38 = require("node:crypto");
+var import_node_crypto39 = require("node:crypto");
 init_coupons();
 
 // src/utils/importarCardapio.ts
@@ -58559,7 +58710,7 @@ var MENU_SCHEMA = {
   required: ["products", "notes"],
   additionalProperties: false
 };
-function menuFromReply(reply, newId = import_node_crypto38.randomUUID) {
+function menuFromReply(reply, newId = import_node_crypto39.randomUUID) {
   if (reply.stop_reason === "refusal")
     throw new MenuImportError("A IA n\xE3o p\xF4de ler este arquivo. Tente outra foto ou cole o texto do card\xE1pio.");
   if (reply.stop_reason === "max_tokens")
@@ -58665,7 +58816,7 @@ var import_node_fs8 = require("node:fs");
 init_storefront();
 
 // server/services/previaLink.ts
-var import_node_crypto39 = require("node:crypto");
+var import_node_crypto40 = require("node:crypto");
 var escapeHtml2 = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 var oneLine2 = (value, max) => {
   const text11 = value.replace(/\s+/g, " ").trim();
@@ -58689,7 +58840,7 @@ function pickPreviewImage(products) {
     return {
       mime: `image/${match[1]}`,
       bytes,
-      version: (0, import_node_crypto39.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
+      version: (0, import_node_crypto40.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
     };
   }
   return null;
@@ -58791,12 +58942,12 @@ var storefrontPreviewImage = wrap(async (req, res) => {
 });
 
 // server/security/headers.ts
-var import_node_crypto40 = require("node:crypto");
+var import_node_crypto41 = require("node:crypto");
 var import_node_fs9 = require("node:fs");
 function inlineScriptHashes(html) {
   const hashes = [];
   for (const match of html.replace(/\r\n?/g, "\n").matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
-    hashes.push(`'sha256-${(0, import_node_crypto40.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
+    hashes.push(`'sha256-${(0, import_node_crypto41.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
   }
   return hashes;
 }
@@ -58845,7 +58996,7 @@ function webCacheHeaders(res, file) {
 }
 
 // server/routes/stock.ts
-var import_node_crypto41 = require("node:crypto");
+var import_node_crypto42 = require("node:crypto");
 var import_express28 = __toESM(require_express2(), 1);
 init_atividades();
 init_estoque();
@@ -58929,7 +59080,7 @@ router28.post(
       if (own.some((item) => item.name.toLocaleLowerCase("pt-BR") === parsed.value.name.toLocaleLowerCase("pt-BR")))
         return { items, result: "duplicate" };
       const ingredient = {
-        id: (0, import_node_crypto41.randomUUID)(),
+        id: (0, import_node_crypto42.randomUUID)(),
         businessId: business.id,
         ...parsed.value,
         createdAt: now2,
@@ -59154,6 +59305,7 @@ var activity_default = router29;
 
 // server/routes/statusNotices.ts
 var import_express30 = __toESM(require_express2(), 1);
+init_passwordReset();
 init_requireAuth();
 init_activity();
 init_currentBusiness();
@@ -59195,6 +59347,7 @@ var statusNotices_default = router30;
 
 // server/routes/payments.ts
 var import_express31 = __toESM(require_express2(), 1);
+init_passwordReset();
 init_requireAuth();
 init_currentBusiness();
 init_team();
@@ -59417,7 +59570,7 @@ init_requireAuth();
 init_currentBusiness();
 
 // server/services/ifood/service.ts
-var import_node_crypto42 = require("node:crypto");
+var import_node_crypto43 = require("node:crypto");
 init_session();
 init_repository();
 init_storefront();
@@ -59750,12 +59903,12 @@ var PERMISSION_RETRY_MS = 2 * 6e4;
 var MAX_BACKOFF_MS = 5 * 6e4;
 var secretKey2 = () => {
   const fromEnv = process.env.IFOOD_TOKEN_ENCRYPTION_KEY?.trim();
-  return fromEnv ? (0, import_node_crypto42.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
+  return fromEnv ? (0, import_node_crypto43.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
 };
 function encrypt2(plain2) {
   if (!plain2) return void 0;
-  const iv = (0, import_node_crypto42.randomBytes)(12);
-  const cipher = (0, import_node_crypto42.createCipheriv)("aes-256-gcm", secretKey2(), iv);
+  const iv = (0, import_node_crypto43.randomBytes)(12);
+  const cipher = (0, import_node_crypto43.createCipheriv)("aes-256-gcm", secretKey2(), iv);
   const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -59765,7 +59918,7 @@ function decrypt2(value) {
   if (!value) return "";
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto42.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto43.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
   } catch {
@@ -59781,7 +59934,7 @@ async function saveConnection(businessId, changes, replace = false) {
     const current = items.find((item) => item.businessId === businessId);
     const next = {
       ...replace ? {} : current,
-      id: current?.id ?? (0, import_node_crypto42.randomUUID)(),
+      id: current?.id ?? (0, import_node_crypto43.randomUUID)(),
       businessId,
       status: current?.status ?? "disconnected",
       ...changes,
@@ -60031,8 +60184,8 @@ async function importIfoodOrder(businessId, ifoodOrderId) {
       if (already) return { items: orders, result: { order: already, created: false } };
       const order = {
         ...mapped,
-        id: (0, import_node_crypto42.randomUUID)(),
-        publicToken: (0, import_node_crypto42.randomUUID)().replace(/-/g, ""),
+        id: (0, import_node_crypto43.randomUUID)(),
+        publicToken: (0, import_node_crypto43.randomUUID)().replace(/-/g, ""),
         businessId,
         orderNumber: nextOrderNumber(orders, businessId),
         status,
@@ -60481,6 +60634,7 @@ var ifood_default = router32;
 
 // server/routes/automations.ts
 var import_express33 = __toESM(require_express2(), 1);
+init_passwordReset();
 init_requireAuth();
 init_access();
 init_automations();
@@ -61169,6 +61323,7 @@ function startDataRetentionWorker() {
 var import_express35 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
+init_password();
 init_asyncHandler();
 init_activity();
 var router35 = (0, import_express35.Router)();
@@ -61275,9 +61430,10 @@ init_repository();
 init_requireAuth();
 init_team();
 init_currentBusiness();
+init_password();
 
 // server/services/privacy.ts
-var import_node_crypto43 = require("node:crypto");
+var import_node_crypto44 = require("node:crypto");
 init_cashback();
 init_crm();
 init_repository();
@@ -61400,7 +61556,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   const { records, matches } = found;
   const stamp2 = now2.toISOString();
   const customerIds = new Set(records.map((item) => item.id));
-  const anonymousId = `removido-${(0, import_node_crypto43.randomUUID)()}`;
+  const anonymousId = `removido-${(0, import_node_crypto44.randomUUID)()}`;
   const counts2 = {};
   const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
   const own = orders.filter((order) => matches(order.customerPhone));
@@ -61491,7 +61647,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   return { counts: counts2, orderNumbers: own.map((order) => order.orderNumber).sort((a, b) => a - b) };
 }
 async function recordPrivacyRequest(request, now2 = /* @__PURE__ */ new Date()) {
-  const entry = { ...request, id: (0, import_node_crypto43.randomUUID)(), createdAt: now2.toISOString() };
+  const entry = { ...request, id: (0, import_node_crypto44.randomUUID)(), createdAt: now2.toISOString() };
   await mutateCollection2(PRIVACY_REQUESTS, (items) => ({
     items: [...items, entry],
     result: void 0

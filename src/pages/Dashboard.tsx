@@ -21,6 +21,7 @@ import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
 import { SECTIONS } from './dashboard/agents';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
+import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
@@ -96,6 +97,21 @@ export function Dashboard() {
       /* sem armazenamento: só nesta tela */
     }
   };
+
+  const emailPending = Boolean(data?.user.emailPending);
+  useEffect(() => {
+    if (!emailPending) return;
+    const check = () => {
+      void api
+        .dashboard()
+        .then((result) => {
+          if (!result.user.emailPending) setData(result);
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener('focus', check);
+    return () => window.removeEventListener('focus', check);
+  }, [emailPending]);
 
   useEffect(() => {
     if (!user) return;
@@ -219,7 +235,7 @@ export function Dashboard() {
   const updateAvatar = async (avatarUrl: string) => {
     if (!data) return;
     const profile = await api.updateProfile({ avatarUrl });
-    setData((current) => (current ? { ...current, user: profile.user } : current));
+    setData((current) => (current ? { ...current, user: { ...current.user, ...profile.user } } : current));
   };
 
   const updateLocation = async (location: Pick<Business, 'city' | 'state'>) => {
@@ -534,6 +550,7 @@ export function Dashboard() {
             ref={mainRef}
             className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}
           >
+            {data.user.emailPending && <EmailConfirmBanner email={data.user.email} />}
             <PlanBanner access={access} />
             <Suspense fallback={<PanelFallback />}>
               {accountView ? (

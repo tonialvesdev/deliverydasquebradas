@@ -443,6 +443,9 @@ export const api = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
+  confirmEmail: (token: string) =>
+    request<{ message: string }>('/api/auth/email/confirm', { method: 'POST', body: JSON.stringify({ token }) }),
+  resendEmailConfirmation: () => request<{ message: string }>('/api/auth/email/resend', { method: 'POST' }),
   forgotPassword: (email: string) =>
     request<{ emailSent: boolean; message: string }>(
       '/api/auth/password/forgot',

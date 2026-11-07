@@ -18,6 +18,7 @@ const Storefront = lazyNamed(() => import('../pages/Storefront'), 'Storefront');
 const StorefrontOrderTracking = lazyNamed(() => import('../pages/Storefront'), 'StorefrontOrderTracking');
 const ForgotPassword = lazyNamed(() => import('../pages/PasswordRecovery'), 'ForgotPassword');
 const ResetPassword = lazyNamed(() => import('../pages/PasswordRecovery'), 'ResetPassword');
+const ConfirmEmail = lazyNamed(() => import('../pages/PasswordRecovery'), 'ConfirmEmail');
 const TermsOfUse = lazyNamed(() => import('../pages/Legal'), 'TermsOfUse');
 const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy');
 const CourierPage = lazyNamed(() => import('../pages/CourierPage'), 'CourierPage');
@@ -48,6 +49,7 @@ export function AppRouter() {
             }
           />
           <Route path="/redefinir-senha/:token" element={<ResetPassword />} />
+          <Route path="/confirmar-email/:token" element={<ConfirmEmail />} />
           <Route
             path="/admin"
             element={

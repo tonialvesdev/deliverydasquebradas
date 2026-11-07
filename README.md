@@ -68,9 +68,22 @@ npm run dev
 
 A interface ficará disponível em `http://localhost:5173` e a API em `http://localhost:3001`.
 
+## Criação de conta
+
+1. A pessoa cria a conta em `/cadastro` com nome, e-mail, senha (mínimo 8 caracteres) e nome da loja, sem aprovação.
+2. Com `RESEND_API_KEY` e `EMAIL_FROM`, ela recebe um link de confirmação. Até clicar, explora o painel, mas o cardápio não abre e a loja não recebe pedidos. Sem essas variáveis, nada fica travado.
+3. O onboarding faz o diagnóstico da loja.
+4. Com `COBRAR_PLANOS=1`, a conta testa o plano CRM por 14 dias, sem cartão. Sem plano ativo, os pedidos novos param, mas os dados ficam guardados.
+5. Funcionários entram por convite do dono.
+6. O instalador gerado com `MAISPEDIDO_CLOUD_URL` só abre no servidor, com a mesma conta do navegador.
+
 ## Conta de demonstração
 
-O ambiente local cria uma conta de demonstração no primeiro início:
+A conta existe só no ambiente de desenvolvimento e no launcher de apresentação (`Apresentar MaisPedidos.cmd`). O instalador não a traz: a instalação nasce vazia.
+
+Para usá-la também no app instalado, nesta máquina, defina a variável de ambiente `MAISPEDIDO_DEMO_SEED_FILE` com o caminho de `data/demo-account.json`.
+
+O ambiente local cria a conta no primeiro início:
 
 | Campo | Valor |
 | --- | --- |

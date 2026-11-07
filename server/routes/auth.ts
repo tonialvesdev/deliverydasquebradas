@@ -12,6 +12,7 @@ import {
   resetLink,
   setPassword
 } from '../auth/passwordReset';
+import { emailPending, redeemEmailConfirmation, sendConfirmationEmail } from '../auth/emailConfirmation';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
 import { demoLoginBlocked, isDemoEmail } from '../services/demoAccount';
@@ -36,6 +37,9 @@ const publicUser = (user: User) => ({
 const loginByEmail = new AttemptLimiter(8, 15 * 60_000);
 const loginByIp = new AttemptLimiter(30, 15 * 60_000);
 const registerByIp = new AttemptLimiter(10, 60 * 60_000);
+/** Confirmação de e-mail: 5 reenvios por hora por conta e 30 códigos errados por IP a cada 15 minutos. */
+const resendByUser = new AttemptLimiter(5, 60 * 60_000);
+const confirmByIp = new AttemptLimiter(30, 15 * 60_000);
 const forgotByIp = new AttemptLimiter(5, 15 * 60_000);
 const forgotByEmail = new AttemptLimiter(3, 60 * 60_000);
 const tooMany = (ms: number) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
@@ -55,9 +59,11 @@ router.post(
     if (
       ![name, normalizedEmail, password, businessName].every(clean) ||
       !normalizedEmail.includes('@') ||
-      String(password).length < 6
+      String(password).length < MIN_PASSWORD_LENGTH
     ) {
-      return res.status(400).json({ message: 'Preencha nome, email válido, senha de 6 caracteres e estabelecimento.' });
+      return res.status(400).json({
+        message: `Preencha nome, email válido, senha de ${MIN_PASSWORD_LENGTH} caracteres e estabelecimento.`
+      });
     }
 
     const businessId = randomUUID();
@@ -67,7 +73,9 @@ router.post(
       email: normalizedEmail,
       password: hashPassword(String(password)),
       businessId,
-      createdAt: now()
+      createdAt: now(),
+      // Só com e-mail configurado: sem ele ninguém conseguiria confirmar, e a loja ficaria travada para sempre.
+      ...(emailConfigured() ? { emailPendingSince: now() } : {})
     };
     const business: Business = {
       id: businessId,
@@ -104,6 +112,12 @@ router.post(
       items: [...businesses, business],
       result: true
     }));
+
+    // Sem esperar: e-mail lento ou fora do ar não atrasa nem impede o cadastro. O painel oferece o reenvio.
+    if (user.emailPendingSince)
+      void sendConfirmationEmail(req, user).catch((error) =>
+        console.warn('[maispedido] e-mail de confirmação não enviado:', (error as Error).message)
+      );
 
     res.status(201).json({ user: publicUser(user), business, token: createSession(user.id) });
   })
@@ -223,6 +237,43 @@ router.post(
     // Quem errou a senha várias vezes e redefiniu pelo link já pode entrar com a nova.
     loginByEmail.reset(result.user.email);
     res.json({ message: 'Senha alterada. Entre com a senha nova.' });
+  })
+);
+
+/** Confirma o e-mail pelo código do link. */
+router.post(
+  '/email/confirm',
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? '';
+    const blocked = confirmByIp.blockedFor(ipKey);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    const user = await redeemEmailConfirmation(clean(req.body?.token));
+    if (!user) {
+      confirmByIp.record(ipKey);
+      return res.status(400).json({ message: 'Este link é inválido, já foi usado ou venceu. Peça outro no painel.' });
+    }
+    res.json({ message: 'E-mail confirmado. Seu cardápio já pode receber pedidos.' });
+  })
+);
+
+/** Envia outro link de confirmação (o anterior deixa de valer). */
+router.post(
+  '/email/resend',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const user = (await readCollection<User>('users')).find((item) => item.id === req.userId);
+    if (!user) return res.status(404).json({ message: 'Conta não encontrada.' });
+    if (!emailPending(user)) return res.status(409).json({ message: 'Este e-mail já está confirmado.' });
+    const blocked = resendByUser.blockedFor(user.id);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    resendByUser.record(user.id);
+    try {
+      await sendConfirmationEmail(req, user);
+    } catch (error) {
+      console.warn('[maispedido] e-mail de confirmação não enviado:', (error as Error).message);
+      return res.status(500).json({ message: 'Não foi possível enviar o e-mail agora. Tente de novo em instantes.' });
+    }
+    res.json({ message: 'Enviamos um link novo.' });
   })
 );
 

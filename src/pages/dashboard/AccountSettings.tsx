@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MIN_PASSWORD_LENGTH } from '../../config/conta';
 import { Link } from 'react-router-dom';
 import { MetaIntegrationPanel } from '../../components/integracoes/MetaIntegrationPanel';
 import { squareImage } from '../../utils/image';
@@ -51,11 +52,23 @@ function ChangePasswordRow() {
           </label>
           <label>
             <span>Senha nova</span>
-            <input name="newPassword" type="password" autoComplete="new-password" minLength={6} required />
+            <input
+              name="newPassword"
+              type="password"
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              required
+            />
           </label>
           <label>
             <span>Repita a senha nova</span>
-            <input name="confirm" type="password" autoComplete="new-password" minLength={6} required />
+            <input
+              name="confirm"
+              type="password"
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              required
+            />
           </label>
           <div className="location-actions">
             <button type="submit" disabled={saving}>

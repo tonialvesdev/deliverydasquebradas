@@ -14,17 +14,14 @@ Requisitos
 
 Privacidade e separação de dados
 - O pacote não contém o banco, o arquivo .env nem o segredo de sessão da máquina onde foi gerado.
-- No primeiro uso, o sistema cria um banco local isolado, a conta de demonstração e um segredo exclusivo no perfil do usuário do Windows.
+- No primeiro uso, o sistema cria um banco local vazio e isolado e um segredo exclusivo no perfil do usuário do Windows.
 - Os dados ficam em: %APPDATA%\maispedido-ai\private
 - Pedidos e configurações locais são vinculados ao identificador do estabelecimento autenticado.
 - A opção “Lembrar meus dados” guarda somente o e-mail; a senha não é armazenada no navegador.
 - Senhas cadastradas no banco local são protegidas com hash scrypt e salt aleatório.
 
-Acesso de demonstração
-- Email: demo@maispedido.ai
-- Senha: maispedido2026
-- Essa conta é criada separadamente em cada computador e não compartilha pedidos ou configurações com outras instalações.
-- Ela só entra no próprio computador: celulares e outros aparelhos da rede não conseguem usá-la.
+Primeiro acesso
+- Na tela de entrada, use "Criar conta" para cadastrar a sua loja.
 
 Importante
 - Conexão (ícone perto do relógio > Conexão): "Na nuvem" usa o servidor do MaisPedidos e todos os computadores e celulares da loja veem os mesmos pedidos. Sem internet, o PDV continua lançando pedidos e envia tudo quando a conexão volta. "Só neste computador" mantém um banco local, sem sincronizar com outros computadores. Nesse modo, o sistema só abre neste computador; para usar celulares e tablets da loja (cozinha, garçom), marque "Liberar para celulares e tablets no Wi-Fi da loja". Não marque se o Wi-Fi for aberto a clientes.

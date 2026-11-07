@@ -115,3 +115,20 @@ export function subscribeToSessionChanges(listener: () => void) {
     window.removeEventListener('storage', onStorage);
   };
 }
+
+/**
+ * Para onde ir logo depois de entrar. A tela de login redireciona assim que a sessão aparece, antes de qualquer
+ * outra navegação; por isso quem acabou de se cadastrar precisa avisar antes de abrir a sessão.
+ */
+let afterSignIn = '/dashboard';
+export const setAfterSignIn = (path: string) => {
+  afterSignIn = path;
+};
+export const getAfterSignIn = () => afterSignIn;
+
+/** Nome da loja digitado no cadastro: o onboarding não pergunta de novo. */
+let signupBusinessName = '';
+export const setSignupBusinessName = (name: string) => {
+  signupBusinessName = name;
+};
+export const getSignupBusinessName = () => signupBusinessName;

@@ -17,8 +17,8 @@ import { hashPassword } from '../auth/password';
 
 /**
  * A senha da demonstração está no repositório: num servidor público ela daria
- * acesso a qualquer um. Por isso, em produção a conta só é criada no app desktop
- * (que indica o próprio arquivo de demonstração) ou com HABILITAR_DEMO=1.
+ * acesso a qualquer um. Por isso, em produção a conta só é criada com HABILITAR_DEMO=1 ou com
+ * MAISPEDIDO_DEMO_SEED_FILE. O instalador não traz nem um nem outro: a instalação nasce sem ela.
  */
 export function demoEnabled() {
   if (process.env.DESATIVAR_DEMO === '1') return false;

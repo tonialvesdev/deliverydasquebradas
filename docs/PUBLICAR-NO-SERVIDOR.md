@@ -164,7 +164,7 @@ set ERROR_REPORT_KEY=<o mesmo valor de ERROR_INGEST_KEY>
 npm run desktop:package
 ```
 
-Com `MAISPEDIDO_CLOUD_URL`, o app instalado já abre na nuvem. O mais prático é deixar o
+Com `MAISPEDIDO_CLOUD_URL`, o app instalado sempre abre na nuvem e não oferece o modo "só neste computador". É esse o instalador dos clientes. O mais prático é deixar o
 GitHub Actions gerar: configure em **Settings → Secrets and variables → Actions** a
 variável `MAISPEDIDO_CLOUD_URL` e o segredo `ERROR_REPORT_KEY`. Depois suba a versão
 no `package.json` e crie a tag:

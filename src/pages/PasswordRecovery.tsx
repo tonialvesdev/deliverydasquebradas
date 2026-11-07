@@ -1,4 +1,5 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { MIN_PASSWORD_LENGTH, PASSWORD_HINT } from '../config/conta';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Button, Field, Logo } from '../components/ui';
 import { contatoSuporte } from '../config/empresa';
@@ -115,8 +116,8 @@ export function ResetPassword() {
             type="password"
             autoComplete="new-password"
             required
-            minLength={6}
-            placeholder="Mínimo 6 caracteres"
+            minLength={MIN_PASSWORD_LENGTH}
+            placeholder={PASSWORD_HINT}
           />
           <Field
             label="Repita a senha nova"
@@ -124,7 +125,7 @@ export function ResetPassword() {
             type="password"
             autoComplete="new-password"
             required
-            minLength={6}
+            minLength={MIN_PASSWORD_LENGTH}
           />
           {error && (
             <p className="error" role="alert">
@@ -138,6 +139,45 @@ export function ResetPassword() {
             <Link to="/esqueci-senha">Pedir outro link</Link>
           </p>
         </form>
+      </section>
+    </main>
+  );
+}
+
+/** Página do link enviado por e-mail: confirma assim que abre. */
+export function ConfirmEmail() {
+  const { token = '' } = useParams();
+  const [state, setState] = useState<{ ok: boolean; message: string } | null>(null);
+  // O link vale uma vez: nada de confirmar de novo se o React montar a tela duas vezes.
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    api
+      .confirmEmail(token)
+      .then((result) => setState({ ok: true, message: result.message }))
+      .catch((reason) =>
+        setState({ ok: false, message: reason instanceof Error ? reason.message : 'Não foi possível confirmar agora.' })
+      );
+  }, [token]);
+
+  return (
+    <main className="auth auth-split auth-single">
+      <section className="auth-side">
+        <Link className="auth-home" to="/">
+          <Logo />
+        </Link>
+        <div className="auth-box">
+          <p className="eyebrow">Confirmação de e-mail</p>
+          <h1>{!state ? 'Confirmando…' : state.ok ? 'Tudo certo!' : 'Não deu para confirmar.'}</h1>
+          {state && <p role={state.ok ? 'status' : 'alert'}>{state.message}</p>}
+          {state && (
+            <p className="auth-switch">
+              <Link to="/dashboard">Abrir o painel</Link>
+            </p>
+          )}
+        </div>
       </section>
     </main>
   );

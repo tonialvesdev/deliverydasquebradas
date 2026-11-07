@@ -68,7 +68,7 @@ describe('redefinição de senha', () => {
     const primeiro = await createPasswordReset('u1');
     const segundo = await createPasswordReset('u1');
     expect(await redeemPasswordReset(primeiro, 'nova-senha')).toHaveProperty('error');
-    expect(await redeemPasswordReset(segundo, '123')).toEqual({ error: expect.stringMatching(/pelo menos 6/) });
+    expect(await redeemPasswordReset(segundo, '123')).toEqual({ error: expect.stringMatching(/pelo menos 8/) });
     expect(await redeemPasswordReset(segundo, 'nova-senha')).toHaveProperty('user');
   });
 });

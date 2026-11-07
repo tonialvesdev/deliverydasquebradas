@@ -67,8 +67,16 @@ function serverOrigin(value) {
 
 const defaultCloudUrl = () => serverOrigin(process.env.MAISPEDIDO_CLOUD_URL || buildConfig.cloudUrl);
 
+/**
+ * Instalador dos clientes: gerado com o endereço do servidor, sempre abre nele. O modo "só neste computador" fica de
+ * fora, porque nele cada computador teria um banco separado, e os dados se perderiam junto com a máquina.
+ */
+const managedCloudUrl = () => serverOrigin(buildConfig.cloudUrl);
+
 /** Escolha deste computador; sem escolha salva, usa a nuvem do build (se houver) ou o modo local de sempre. */
 function loadConnection() {
+  const managed = managedCloudUrl();
+  if (managed) return { mode: 'cloud', cloudUrl: managed };
   const saved = readJson(connectionFile(), null);
   // lan: o servidor local aceita os celulares e tablets do Wi-Fi da loja. Desligado, só este computador acessa.
   if (saved?.mode === 'local')
@@ -112,10 +120,14 @@ function buildTrayMenu() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Abrir MaisPedidos', click: showWindow },
-      {
-        label: connection.mode === 'cloud' ? 'Conexão: na nuvem…' : 'Conexão: só este computador…',
-        click: openConnectionWindow
-      },
+      ...(managedCloudUrl()
+        ? []
+        : [
+            {
+              label: connection.mode === 'cloud' ? 'Conexão: na nuvem…' : 'Conexão: só este computador…',
+              click: openConnectionWindow
+            }
+          ]),
       ...(updateReady ? [{ label: 'Reiniciar e atualizar (versão ' + updateReady + ')', click: installUpdate }] : []),
       { type: 'separator' },
       {
@@ -192,6 +204,7 @@ async function checkServer(origin) {
 }
 
 function openConnectionWindow() {
+  if (managedCloudUrl()) return;
   if (connectionWindow && !connectionWindow.isDestroyed()) {
     connectionWindow.focus();
     return;
@@ -228,7 +241,7 @@ const fromConnectionWindow = (event) =>
 
 ipcMain.handle('conexao:ler', (event) => (fromConnectionWindow(event) ? loadConnection() : null));
 ipcMain.handle('conexao:salvar', async (event, escolha) => {
-  if (!fromConnectionWindow(event)) return { ok: false, message: 'Pedido inválido.' };
+  if (!fromConnectionWindow(event) || managedCloudUrl()) return { ok: false, message: 'Pedido inválido.' };
   const mode = escolha?.mode === 'cloud' ? 'cloud' : 'local';
   const cloudUrl = serverOrigin(escolha?.cloudUrl);
   if (mode === 'cloud') {
@@ -282,11 +295,12 @@ function configurePrivateStorage(connection) {
   const dataDirectory = path.join(privateRoot, 'data');
   fs.mkdirSync(dataDirectory, { recursive: true });
   process.env.NODE_ENV = 'production';
-  delete process.env.DESATIVAR_DEMO;
   process.env.MAISPEDIDO_DATA_DIR = dataDirectory;
   process.env.MAISPEDIDO_SESSION_SECRET_FILE = path.join(privateRoot, 'session-secret');
   process.env.MAISPEDIDO_WEB_DIR = path.join(app.getAppPath(), 'dist');
-  process.env.MAISPEDIDO_DEMO_SEED_FILE = path.join(app.getAppPath(), 'desktop', 'demo-account.json');
+  // O instalador não traz conta de demonstração: o banco nasce vazio. Só com MAISPEDIDO_DEMO_SEED_FILE já definida
+  // no computador (a máquina de quem desenvolve) a conta é criada.
+  delete process.env.HABILITAR_DEMO;
   process.env.MAISPEDIDO_LAN_TEST_ENABLED = connection.lan ? 'true' : 'false';
   // A senha da demonstração é pública: com a rede liberada, ela só entra deste computador.
   process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL = '1';
@@ -490,7 +504,9 @@ async function createWindow() {
   // Nuvem fora do alcance na abertura (e sem a cópia do service worker): tela de sem conexão.
   contents.on('did-fail-load', (_event, code, _description, url, isMainFrame) => {
     if (!isMainFrame || connection.mode !== 'cloud' || code === -3 || !sameOrigin(url, appOrigin)) return;
-    void contents.loadFile(path.join(__dirname, 'offline.html'), { query: { url: appOrigin } });
+    void contents.loadFile(path.join(__dirname, 'offline.html'), {
+      query: { ...(managedCloudUrl() ? { gerenciado: '1' } : {}), url: appOrigin }
+    });
   });
   ipcMain.on('sistema:abrir-conexao', (event) => {
     if (fromApp(event)) openConnectionWindow();

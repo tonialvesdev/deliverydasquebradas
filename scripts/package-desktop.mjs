@@ -51,6 +51,6 @@ console.log('Pacote limpo: nenhum segredo, banco de dados ou dado pessoal.');
 console.log(
   check.config.cloudUrl
     ? `Abre na nuvem: ${check.config.cloudUrl}`
-    : '[aviso] Sem MAISPEDIDO_CLOUD_URL: o app instalado abre no modo "só neste computador".'
+    : '[aviso] Sem MAISPEDIDO_CLOUD_URL: o app abre "só neste computador". Não distribua este instalador a clientes.'
 );
 console.log(`\nExecutáveis gerados em: ${output}\n`);

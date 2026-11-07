@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { emailPending } from '../auth/emailConfirmation';
 import type { Business, Diagnostic, User } from '../../src/types';
 import { readCollection } from '../database/repository';
 import { runDiagnostic } from '../services/diagnosticService';
@@ -30,7 +31,8 @@ router.get(
         businessId: user.businessId,
         createdAt: user.createdAt,
         role: user.role,
-        avatarUrl: user.avatarUrl
+        avatarUrl: user.avatarUrl,
+        emailPending: emailPending(user)
       },
       business,
       diagnostic,

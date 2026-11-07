@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { emailPending } from '../auth/emailConfirmation';
 import { Router } from 'express';
 import type {
   AbandonedCheckout,
@@ -6,6 +7,7 @@ import type {
   StorefrontOrderItem,
   WhatsAppMessage,
   Business,
+  User,
   Coupon,
   Courier,
   Customer,
@@ -150,13 +152,17 @@ export async function resolvePublicStore(slug: string) {
   const base = saved ?? defaultSettings(business);
   // Fora do horário de funcionamento a loja também fica fechada (a pausa manual continua valendo).
   const opening = openingStatus(base.openingHours);
+  // Conta nova sem o e-mail confirmado: o cardápio ainda não foi publicado.
+  const [owner] = business.userId ? await readCollectionBy<User>('users', 'id', business.userId) : [];
+  const published = !emailPending(owner);
   const settings: StorefrontSettings = {
     ...base,
-    acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open,
+    enabled: base.enabled && published,
+    acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open && published,
     cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes('crm')
   };
   // Pode receber pedido agendado: loja não pausada e plano ativo (mesmo fora do horário).
-  const orderable = base.acceptingOrders && features.includes('operations');
+  const orderable = base.acceptingOrders && features.includes('operations') && published;
   return { business, settings, features, opening, orderable };
 }
 

@@ -105,6 +105,8 @@
       document.getElementById('retry').addEventListener('click', () => {
         if (/^https?:\/\//.test(target)) location.href = target;
       });
+      // Instalador dos clientes: só existe a conexão com o servidor, não há o que trocar.
+      if (new URLSearchParams(location.search).get('gerenciado')) document.getElementById('change').hidden = true;
       document.getElementById('change').addEventListener('click', () => window.maispedidoDesktop?.abrirConexao?.());
       // Volta sozinho quando a internet voltar.
       window.addEventListener('online', () => {

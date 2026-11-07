@@ -37,3 +37,12 @@ export function passwordResetEmail(name: string, link: string) {
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5"><p>Olá, ${escapeHtml(first)}!</p><p>Recebemos um pedido para redefinir a senha da sua conta no MaisPedidos.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#101010;color:#fff;text-decoration:none;font-weight:bold">Criar senha nova</a></p><p style="color:#6f7890;font-size:13px">O link vale por 1 hora. Se não foi você, ignore este e-mail: sua senha continua a mesma.</p></div>`
   };
 }
+
+export function emailConfirmationEmail(name: string, link: string) {
+  const first = name.trim().split(/\s+/)[0] || 'olá';
+  return {
+    subject: 'Confirme seu e-mail no MaisPedidos',
+    text: `Olá, ${first}!\n\nFalta pouco para publicar o seu cardápio. Abra o link abaixo em até 7 dias para confirmar o seu e-mail:\n\n${link}\n\nSe não foi você quem criou esta conta, ignore este e-mail.`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5"><p>Olá, ${escapeHtml(first)}!</p><p>Falta pouco para publicar o seu cardápio. Confirme o seu e-mail para a loja começar a receber pedidos.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#101010;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Confirmar e-mail</a></p><p style="color:#555555;font-size:13px">O link vale por 7 dias. Se não foi você quem criou esta conta, ignore este e-mail.</p></div>`
+  };
+}
