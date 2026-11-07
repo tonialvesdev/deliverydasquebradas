@@ -116,9 +116,20 @@ describe('pedidos do PDV sem conexão', () => {
     expect(pendingOfflineOrders('b1').map((item) => item.payload.customerName)).toEqual(['Bruno']);
   });
 
-  it('só falha de rede conta como "sem conexão"', () => {
+  it('só falha de rede ou temporária conta como "sem conexão"', () => {
     expect(isNetworkError(new ApiError('x', 0))).toBe(true);
+    expect(isNetworkError(new ApiError('Não foi possível consultar o mapa agora.', 503))).toBe(true);
     expect(isNetworkError(new ApiError('x', 400))).toBe(false);
+    expect(isNetworkError(new ApiError('x', 500))).toBe(false);
     expect(isNetworkError(new Error('x'))).toBe(false);
+  });
+
+  it('falha temporária com mensagem do servidor não descarta o pedido guardado', async () => {
+    fakeWindow();
+    queueOfflineOrder('b1', payload('Ana'), 0);
+    createStaffOrder.mockRejectedValueOnce(new ApiError('Não foi possível consultar o mapa agora.', 503));
+    const result = await flushOfflineOrders('b1');
+    expect(result?.rejected).toEqual([]);
+    expect(pendingOfflineOrders('b1')).toHaveLength(1);
   });
 });

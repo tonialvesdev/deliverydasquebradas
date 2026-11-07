@@ -48,8 +48,13 @@ function save(businessId: string, queue: QueuedOrder[]) {
   window.dispatchEvent(new CustomEvent(OFFLINE_ORDERS_EVENT, { detail: { businessId, count: queue.length } }));
 }
 
-/** Falha de rede (servidor fora do ar, internet caiu), e não recusa do servidor. */
-export const isNetworkError = (error: unknown) => error instanceof ApiError && error.status === 0;
+/**
+ * Falha de rede (servidor fora do ar, internet caiu) ou temporária (502/503/504, como o mapa fora do ar), e não
+ * recusa do servidor: o pedido fica guardado para tentar de novo, em vez de ser descartado.
+ */
+export const isNetworkError = (error: unknown) =>
+  error instanceof ApiError &&
+  (error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504);
 
 const randomId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto

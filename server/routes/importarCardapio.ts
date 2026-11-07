@@ -19,7 +19,6 @@ import { MenuImportError } from '../../src/utils/importarCardapio';
 /**
  * Importação do cardápio com IA (Gestor de cardápio). Esta rota só LÊ o cardápio e devolve uma prévia;
  * quem grava é o painel, pela rota de sempre (PUT /api/storefront/catalog), que revalida preços e complementos.
- * Os códigos 501/424 (e não 503/502) são de propósito: o painel trata 502/503 como "sem conexão".
  */
 const router = Router();
 router.use(requireAuth, requirePermission('menu'));

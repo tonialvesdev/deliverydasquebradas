@@ -110,8 +110,13 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
     return offlineFallback();
   }
 
-  // 502/503/504 vêm do proxy (Nginx, Cloudflare) quando o servidor está fora do ar: é falta de conexão, não recusa.
-  if (response.status === 502 || response.status === 503 || response.status === 504) return offlineFallback();
+  const body = (await response.json().catch(() => null)) as { message?: string } | null;
+
+  // 502/503/504 sem mensagem nossa vêm do proxy (Nginx, Cloudflare), com o servidor fora do ar: é falta de conexão.
+  // Com mensagem, quem respondeu foi o servidor, contando que um serviço externo falhou: a pessoa precisa ler o motivo.
+  if ((response.status === 502 || response.status === 503 || response.status === 504) && !body?.message) {
+    return offlineFallback();
+  }
 
   // Sessão inválida (servidor reiniciou, token expirado): limpa o estado local
   // uma única vez para que a aplicação redirecione em vez de travar numa tela sem saída.
@@ -120,8 +125,6 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
     markSessionExpired();
     throw new ApiError('Sua sessão expirou. Entre novamente.', 401);
   }
-
-  const body = (await response.json().catch(() => null)) as { message?: string } | null;
 
   if (!response.ok) {
     throw new ApiError(body?.message || 'Não foi possível concluir a solicitação.', response.status);

@@ -104,7 +104,7 @@ describe('importação do cardápio com IA (rota)', () => {
     expect(resposta.status).toBe(401);
   });
 
-  it('sem a chave da API responde com mensagem clara (e sem 502/503, que o painel trata como "sem conexão")', async () => {
+  it('sem a chave da API responde com mensagem clara', async () => {
     delete process.env.ANTHROPIC_API_KEY;
     const resposta = await post(foto);
     expect(resposta.status).toBe(501);
