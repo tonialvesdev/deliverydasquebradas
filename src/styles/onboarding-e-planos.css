@@ -284,7 +284,7 @@
   position: absolute;
   left: 0;
   color: var(--success-bright);
-  font-weight: 900;
+  font-weight: 800;
 }
 .pricing-card button,
 .pricing-traffic button {
@@ -367,7 +367,7 @@
 .pricing-check span {
   color: var(--success-bright);
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 800;
 }
 .pricing-check .is-off {
   color: #cecece;

@@ -44,7 +44,7 @@ test.describe('movimento reduzido', () => {
     await abrirModulo(page, 'Clientes');
     await expect(page.getByRole('heading', { level: 1, name: 'Clientes' })).toBeVisible();
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-    await abrirModulo(page, 'Pedidos (PDV)');
+    await abrirModulo(page, 'PDV');
     await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
   });

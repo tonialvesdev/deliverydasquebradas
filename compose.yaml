@@ -1,0 +1,74 @@
+# MaisPedidos em Docker: definição comum a todos os ambientes.
+# Guia completo: docs/DOCKER.md
+#
+#   Neste computador (teste):  docker compose up -d --build
+#                              (junta este arquivo com o compose.override.yaml e abre em http://localhost:3001)
+#   No servidor (produção):    docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+#                              (com HTTPS; ou defina COMPOSE_FILE no .env e use só "docker compose up -d")
+#   Com Postgres:              acrescente -f compose.postgres.yaml
+#
+# Sozinho, este arquivo não publica nenhuma porta: quem decide como o sistema é acessado é o
+# arquivo do ambiente (override para teste local, prod para o servidor).
+
+name: maispedidos
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Entram na interface na hora da compilação (não são segredos). Mudou? Reconstrua com --build.
+        VITE_PUBLIC_APP_URL: ${VITE_PUBLIC_APP_URL:-}
+        VITE_EMPRESA_MARCA: ${VITE_EMPRESA_MARCA:-MaisPedidos}
+        VITE_EMPRESA_RAZAO_SOCIAL: ${VITE_EMPRESA_RAZAO_SOCIAL:-}
+        VITE_EMPRESA_CNPJ: ${VITE_EMPRESA_CNPJ:-}
+        VITE_EMPRESA_CIDADE: ${VITE_EMPRESA_CIDADE:-}
+        VITE_SUPORTE_EMAIL: ${VITE_SUPORTE_EMAIL:-}
+        VITE_SUPORTE_WHATSAPP: ${VITE_SUPORTE_WHATSAPP:-}
+        VITE_DOCUMENTOS_VERSAO: ${VITE_DOCUMENTOS_VERSAO:-}
+        MAISPEDIDO_RELEASE: ${MAISPEDIDO_RELEASE:-}
+    image: maispedidos:${MAISPEDIDO_RELEASE:-local}
+    restart: unless-stopped
+    # Chaves e senhas ficam no .env (que não vai para o repositório nem para a imagem).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Estes valores são do contêiner e valem mesmo que o .env diga outra coisa.
+      NODE_ENV: production
+      PORT: '3001'
+      MAISPEDIDO_WEB_DIR: /app/dist
+      MAISPEDIDO_DATA_DIR: /data
+      MAISPEDIDO_DOWNLOADS_DIR: /downloads
+      MAISPEDIDO_SESSION_SECRET_FILE: /data/.session-secret
+      MAISPEDIDO_ENV_FILE: /app/.env.ausente
+    volumes:
+      # Banco de dados (SQLite) e cópias de segurança. É o volume que NÃO pode ser perdido.
+      - dados:/data
+      # Instaladores e atualizações do app desktop, servidos em /downloads.
+      - downloads:/downloads
+    networks:
+      - interna
+    # O processo não é root, não ganha privilégios e só grava nos volumes e no /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    # O servidor fecha o banco ao receber o sinal de parada; 20 s é folga para terminar.
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+
+volumes:
+  dados:
+  downloads:
+
+networks:
+  interna:

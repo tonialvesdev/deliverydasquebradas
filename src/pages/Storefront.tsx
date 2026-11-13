@@ -115,6 +115,8 @@ function ProductVisual({ product }: { product: MenuProduct }) {
 const visualOf = (element: Element | null) =>
   element?.closest('article')?.querySelector<HTMLElement>('.storefront-product-visual') ?? null;
 const CART_TARGET = '.storefront-cart-bar > b';
+/** Mesma lista vazia enquanto o cardápio não chega: as categorias não são recalculadas a cada renderização. */
+const NO_PRODUCTS: PublicStorefront['products'] = [];
 
 /** Destaque das categorias: uma pílula que desliza até a categoria escolhida. */
 function useCategoryIndicator(category: string, categories: string[], visible: boolean) {
@@ -271,7 +273,7 @@ export function Storefront() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
-  const products = store?.products ?? [];
+  const products = store?.products ?? NO_PRODUCTS;
   // Cardápio aberto pelo QR Code da mesa (?mesa=4): pede só o nome e não tem entrega.
   const tableParam = Math.floor(Number(searchParams.get('mesa')));
   const tableNumber =

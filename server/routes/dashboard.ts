@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { emailPending } from '../auth/emailConfirmation';
 import type { Business, Diagnostic, User } from '../../src/types';
-import { readCollection } from '../database/repository';
+import { findOne, readCollectionBy } from '../database/repository';
 import { runDiagnostic } from '../services/diagnosticService';
 import { getAccessSummary } from '../services/access';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
@@ -13,14 +13,15 @@ router.get(
   '/',
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
-    const user = (await readCollection<User>('users')).find((item) => item.id === req.userId);
+    // Buscas pelo índice (id e loja): o painel não carrega os dados das outras lojas para abrir.
+    const user = await findOne<User>('users', req.userId!);
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
 
-    const business = (await readCollection<Business>('businesses')).find((item) => item.id === user.businessId);
+    const business = user.businessId ? await findOne<Business>('businesses', user.businessId) : undefined;
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
 
     const diagnostic =
-      (await readCollection<Diagnostic>('diagnostics')).find((item) => item.businessId === business.id) ||
+      (await readCollectionBy<Diagnostic>('diagnostics', 'businessId', business.id))[0] ||
       (await runDiagnostic(business));
 
     res.json({

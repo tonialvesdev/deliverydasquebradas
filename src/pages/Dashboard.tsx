@@ -1,12 +1,11 @@
-import { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Card, Button, WindowChrome } from '../components/ui';
+import { AppBar, Card, Button } from '../components/ui';
 import { CoherenceWarnings, OrdersInsightsPanel } from '../components/pedidos/OrdersInsights';
 import { OrdersImport } from '../components/pedidos/OrdersImport';
 import { AutoPrintStation } from '../components/pedidos/AutoPrintStation';
 import { OrderNotificationMonitor } from '../components/pedidos/OrderNotificationMonitor';
-import type { OperationsModule } from '../components/OperationsModulePanel';
 import { PanelFallback } from '../components/PanelFallback';
 import { lazyNamed } from '../utils/lazyNamed';
 import { AnimatedNumber } from '../components/motion';
@@ -19,12 +18,18 @@ import { getScoreClassification } from '../agents/diagnostic/scoring';
 import { MilestoneCard } from './dashboard/MilestoneCard';
 import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
-import { SECTIONS } from './dashboard/agents';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
+import {
+  searchForEntry,
+  searchForModuleId,
+  VIEW_PARAM,
+  viewFromSearch,
+  viewKey as keyOfView
+} from './dashboard/dashboardView';
 import { useModuleCounters } from './dashboard/moduleCounters';
 import { CommandPalette } from './dashboard/CommandPalette';
 import { describePlan } from '../config/planos';
@@ -57,24 +62,22 @@ export function Dashboard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
   const [navOpen, setNavOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [accountView, setAccountView] = useState(false);
-  const [whatsappView, setWhatsAppView] = useState(false);
-  const [pdvView, setPdvView] = useState(false);
-  const [deliveryAreasView, setDeliveryAreasView] = useState(false);
-  const [printerView, setPrinterView] = useState(false);
-  const [operationsModule, setOperationsModule] = useState<OperationsModule | null>(null);
-  const [selectedAgentId, setSelectedAgentId] = useState<AgentId | null>(null);
   const [aiTeamOpen, setAiTeamOpen] = useState(false);
   const [periodFrom, setPeriodFrom] = useState('');
   const [periodTo, setPeriodTo] = useState('');
   const [salesPeriod, setSalesPeriod] = useState<SalesPeriodSummary | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
   const [periodError, setPeriodError] = useState('');
-  // Tela Início (cartões com todos os módulos): a primeira depois do login.
-  const [homeView, setHomeView] = useState(true);
+  // A tela aberta vem do endereço (/dashboard?tela=pdv): recarregar mantém a tela e o botão Voltar
+  // do navegador retorna à anterior. Sem parâmetro é o Início, a primeira tela depois do login.
+  const { view, entry: activeEntry } = useMemo(
+    () => viewFromSearch(location.search, data?.access),
+    [location.search, data?.access]
+  );
+  const viewKey = keyOfView(view);
+  const overviewSection = view.kind === 'overview' ? view.section : '';
   const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
   const preview = useStorefrontPreview(storefront);
   // Só anima as barras depois que o negócio apareceu: a largura sai de 0 para o valor real.
@@ -255,53 +258,77 @@ export function Dashboard() {
     setEditing((current) => !current);
   };
 
-  const editFromAccount = () => {
-    setAccountOpen(false);
-    setNavOpen(false);
-    setAccountView(true);
-    setHomeView(false);
-    setWhatsAppView(false);
-    setPdvView(false);
-    setDeliveryAreasView(false);
-    setPrinterView(false);
-    setOperationsModule(null);
-    setSelectedAgentId(null);
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+  /** Vai para uma tela do painel. O mesmo endereço não entra duas vezes no histórico: só rola até o topo ou a seção. */
+  const openSearch = (search: string) => {
+    if (search === location.search) {
+      if (overviewSection) smoothScrollTo(overviewSection, 24, false);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      setNavOpen(false);
+      return;
+    }
+    navigate({ pathname: '/dashboard', search });
   };
 
-  const kitchenOpened = useRef(false);
-  useEffect(() => {
-    if (!data || kitchenOpened.current || data.access.teamRole !== 'kitchen') return;
-    kitchenOpened.current = true;
-    setOperationsModule('kds');
-    setHomeView(false);
-  }, [data]);
+  const goHome = () => openSearch('');
 
-  const goHome = () => {
-    setHomeView(true);
-    setAccountView(false);
-    setWhatsAppView(false);
-    setPdvView(false);
-    setDeliveryAreasView(false);
-    setPrinterView(false);
-    setOperationsModule(null);
-    setSelectedAgentId(null);
-    setAiTeamOpen(false);
-    setNavOpen(false);
-    setActiveSection('visao-geral');
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+  const editFromAccount = () => {
+    setAccountOpen(false);
+    openSearch(searchForModuleId('account'));
+  };
+
+  const openAgent = (agentId: AgentId) => {
+    const agent = data?.access.agents.find((item) => item.id === agentId);
+    if (!agent?.available) {
+      navigate('/planos');
+      return;
+    }
+    openSearch(searchForModuleId('ai-team', agentId));
   };
 
   const openModuleEntry = (entry: ModuleEntry) => {
     if (data && !allowedArea(data.access.permissions, entryArea(entry))) return;
-    const { action } = entry;
-    if (action.kind === 'view') openOperationalView(action.view);
-    else if (action.kind === 'module') openOperationsModule(action.module);
-    else if (action.kind === 'section') goToSection(action.id);
-    else if (action.kind === 'agent') openAgent(action.agent);
-    else if (action.kind === 'account') editFromAccount();
-    else navigate('/planos');
+    if (entry.action.kind === 'plans') navigate('/planos');
+    else if (entry.action.kind === 'agent') openAgent(entry.action.agent);
+    else openSearch(searchForEntry(entry));
   };
+
+  // Cozinha: quem só cuida do preparo chega direto na tela dela. Vale só na chegada; se a pessoa
+  // já veio com o endereço de uma tela (ou voltou ao Início depois), fica onde escolheu.
+  const kitchenOpened = useRef(false);
+  const kitchenRole = data?.access.teamRole === 'kitchen';
+  useEffect(() => {
+    if (!kitchenRole || kitchenOpened.current) return;
+    kitchenOpened.current = true;
+    if (!new URLSearchParams(window.location.search).has(VIEW_PARAM))
+      navigate({ pathname: '/dashboard', search: searchForModuleId('kds') }, { replace: true });
+  }, [kitchenRole, navigate]);
+
+  // Ao trocar de tela: fecha o menu do celular e o da conta, e começa do topo (ou da seção pedida).
+  useEffect(() => {
+    if (!hasData) return;
+    setNavOpen(false);
+    setAccountOpen(false);
+    setAiTeamOpen(viewKey.startsWith('agent:'));
+    // Depois de desenhar: vindo de outra tela, a seção ainda não está na página.
+    const timer = window.setTimeout(() => {
+      if (overviewSection) smoothScrollTo(overviewSection, 24, false);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [hasData, viewKey, overviewSection]);
+
+  // Cada tela com o seu título de aba: dá para distinguir PDV, Cozinha e Caixa abertos lado a lado.
+  const selectedAgentName =
+    view.kind === 'agent'
+      ? data?.access.agents.find((agent) => agent.id === view.agent)?.name.split(/\s+—\s+/)[0]
+      : undefined;
+  const screenName = selectedAgentName ?? activeEntry?.label ?? 'Início';
+  useEffect(() => {
+    document.title = `${screenName} · MaisPedidos`;
+    return () => {
+      document.title = 'MaisPedidos';
+    };
+  }, [screenName]);
 
   const leaveAccount = () => {
     signOut();
@@ -316,72 +343,6 @@ export function Dashboard() {
       `${result.imported} pedido${result.imported === 1 ? '' : 's'} importado${result.imported === 1 ? '' : 's'} e diagnóstico recalculado.`
     );
     return result;
-  };
-
-  const goToSection = (id: string) => {
-    if (data && !allowedArea(data.access.permissions, id)) return;
-    setAccountView(false);
-    setWhatsAppView(false);
-    setPdvView(false);
-    setDeliveryAreasView(false);
-    setPrinterView(false);
-    setOperationsModule(null);
-    setSelectedAgentId(null);
-    setAiTeamOpen(false);
-    setActiveSection(id);
-    setNavOpen(false);
-    setHomeView(false);
-    // Vindo do Início, a seção ainda não está na tela: rola depois de desenhar.
-    window.setTimeout(() => smoothScrollTo(id), 0);
-  };
-
-  const openOperationalView = (view: 'whatsapp' | 'pdv' | 'delivery' | 'printer') => {
-    if (data && !allowedArea(data.access.permissions, view)) return;
-    setWhatsAppView(view === 'whatsapp');
-    setPdvView(view === 'pdv');
-    setDeliveryAreasView(view === 'delivery');
-    setPrinterView(view === 'printer');
-    setHomeView(false);
-    setOperationsModule(null);
-    setAccountView(false);
-    setSelectedAgentId(null);
-    setAiTeamOpen(false);
-    setNavOpen(false);
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-  };
-
-  const openOperationsModule = (module: OperationsModule) => {
-    setOperationsModule(module);
-    setHomeView(false);
-    setWhatsAppView(false);
-    setPdvView(false);
-    setDeliveryAreasView(false);
-    setPrinterView(false);
-    setAccountView(false);
-    setSelectedAgentId(null);
-    setAiTeamOpen(false);
-    setNavOpen(false);
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-  };
-
-  const openAgent = (agentId: AgentId) => {
-    const agent = data?.access.agents.find((item) => item.id === agentId);
-    if (!agent?.available) {
-      navigate('/planos');
-      return;
-    }
-    setActiveSection('equipe');
-    setSelectedAgentId(agentId);
-    setHomeView(false);
-    setAiTeamOpen(true);
-    setAccountView(false);
-    setWhatsAppView(false);
-    setPdvView(false);
-    setDeliveryAreasView(false);
-    setPrinterView(false);
-    setOperationsModule(null);
-    setNavOpen(false);
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
   };
 
   const applySalesPeriod = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -401,23 +362,6 @@ export function Dashboard() {
   };
 
   // Toda troca de tela (Início, módulos, PDV, conta, agentes) entra com a mesma transição curta.
-  const viewKey = accountView
-    ? 'account'
-    : whatsappView
-      ? 'whatsapp'
-      : pdvView
-        ? 'pdv'
-        : deliveryAreasView
-          ? 'delivery'
-          : printerView
-            ? 'printer'
-            : operationsModule
-              ? `module:${operationsModule}`
-              : selectedAgentId
-                ? `agent:${selectedAgentId}`
-                : homeView
-                  ? 'home'
-                  : 'overview';
   const mainRef = useRef<HTMLElement>(null);
   const shownView = useRef('');
   useLayoutEffect(() => {
@@ -480,16 +424,37 @@ export function Dashboard() {
     ['Anúncios', money(business.monthlyAdsInvestment), null],
     ['Meta', business.goal, null]
   ];
-  const selectedAgent = selectedAgentId ? access.agents.find((agent) => agent.id === selectedAgentId) : undefined;
+  const selectedAgent = view.kind === 'agent' ? access.agents.find((agent) => agent.id === view.agent) : undefined;
+  const accountView = view.kind === 'account';
+  const viewClass = {
+    home: 'home-dashboard',
+    overview: '',
+    account: 'account-dashboard',
+    whatsapp: 'whatsapp-dashboard',
+    pdv: 'pdv-dashboard',
+    delivery: 'delivery-areas-dashboard',
+    printer: 'printer-dashboard',
+    module: 'operations-module-dashboard',
+    agent: 'agent-dashboard'
+  }[view.kind];
   const storefrontUrl = preview.publicUrl;
 
   return (
     <div className="system-desktop">
       <div className="system-window">
-        <WindowChrome title="MaisPedidos" context={business.name} themeToggle>
-          <OrderNotificationMonitor businessId={business.id} onOpenOrders={() => openOperationalView('pdv')} />
+        <AppBar
+          store={business.name}
+          screen={screenName}
+          // Na conta não há menu lateral: o botão só aparece onde ele existe.
+          onMenu={accountView ? undefined : () => setNavOpen((current) => !current)}
+          menuOpen={navOpen}
+        >
+          <OrderNotificationMonitor
+            businessId={business.id}
+            onOpenOrders={() => openSearch(searchForModuleId('pdv'))}
+          />
           <AutoPrintStation businessId={business.id} businessName={business.name} />
-        </WindowChrome>
+        </AppBar>
         <div
           className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''} ${navCompact ? 'nav-compact' : ''}`}
         >
@@ -505,14 +470,9 @@ export function Dashboard() {
               data={data}
               initials={initials}
               hasOrders={Boolean(diagnostic.orders)}
-              activeSection={activeSection}
-              accountView={accountView}
-              whatsappView={whatsappView}
-              pdvView={pdvView}
-              deliveryAreasView={deliveryAreasView}
-              printerView={printerView}
-              operationsModule={operationsModule}
-              selectedAgentId={selectedAgentId}
+              activeId={activeEntry?.id ?? null}
+              homeActive={view.kind === 'home'}
+              selectedAgentId={view.kind === 'agent' ? view.agent : null}
               aiTeamOpen={aiTeamOpen}
               accountOpen={accountOpen}
               counters={moduleCounters}
@@ -536,9 +496,7 @@ export function Dashboard() {
                   setAccountOpen(true);
                 } else setAccountOpen((current) => !current);
               }}
-              onGoToSection={goToSection}
               onOpenAgent={openAgent}
-              homeView={homeView}
               onGoHome={goHome}
               onOpenModuleEntry={openModuleEntry}
               onOpenPlans={() => navigate('/planos')}
@@ -546,10 +504,7 @@ export function Dashboard() {
               onLeave={leaveAccount}
             />
           )}
-          <main
-            ref={mainRef}
-            className={`dashboard ${accountView ? 'account-dashboard' : ''} ${whatsappView ? 'whatsapp-dashboard' : ''} ${pdvView ? 'pdv-dashboard' : ''} ${deliveryAreasView ? 'delivery-areas-dashboard' : ''} ${printerView ? 'printer-dashboard' : ''} ${operationsModule ? 'operations-module-dashboard' : ''} ${selectedAgent ? 'agent-dashboard' : ''} ${homeView && !accountView && !whatsappView && !pdvView && !deliveryAreasView && !printerView && !operationsModule && !selectedAgent ? 'home-dashboard' : ''}`}
-          >
+          <main ref={mainRef} className={`dashboard ${viewClass}`}>
             {data.user.emailPending && <EmailConfirmBanner email={data.user.email} />}
             <PlanBanner access={access} />
             <Suspense fallback={<PanelFallback />}>
@@ -564,22 +519,22 @@ export function Dashboard() {
                   onLocationChange={updateLocation}
                   onIntegrationsChange={updateIntegrations}
                 />
-              ) : whatsappView ? (
+              ) : view.kind === 'whatsapp' ? (
                 <WhatsAppPanel />
-              ) : pdvView ? (
+              ) : view.kind === 'pdv' ? (
                 <PdvPanel businessId={business.id} businessName={business.name} />
-              ) : deliveryAreasView ? (
+              ) : view.kind === 'delivery' ? (
                 <DeliveryAreasPanel
                   businessId={business.id}
                   location={[business.city, business.state].filter(Boolean).join(' · ')}
                 />
-              ) : printerView ? (
+              ) : view.kind === 'printer' ? (
                 <PrinterPanel businessId={business.id} businessName={business.name} phone={business.whatsapp} />
-              ) : operationsModule ? (
-                <OperationsModulePanel module={operationsModule} business={business} access={access} onBack={goHome} />
+              ) : view.kind === 'module' ? (
+                <OperationsModulePanel module={view.module} business={business} access={access} onBack={goHome} />
               ) : selectedAgent ? (
                 <AgentChat key={selectedAgent.id} agent={selectedAgent} businessName={business.name} onBack={goHome} />
-              ) : homeView || !allowedArea(access.permissions, 'visao-geral') ? (
+              ) : view.kind !== 'overview' ? (
                 <>
                   {access.permissions.includes('reports') && (
                     <MilestoneCard businessId={business.id} businessName={business.name} />
@@ -587,37 +542,20 @@ export function Dashboard() {
                   <HomeLauncher
                     userId={data.user.id}
                     firstName={data.user.name.split(' ')[0]}
-                    businessName={business.name}
                     access={access}
                     counters={moduleCounters}
                     lowStock={lowStock}
                     onOpen={openModuleEntry}
-                    onOpenMenu={() => setNavOpen((current) => !current)}
                   />
                 </>
               ) : (
                 <>
                   <header>
                     <div>
-                      <p className="eyebrow">{business.name.toUpperCase()}</p>
-                      <h1>
-                        Olá, {data.user.name.split(' ')[0]} <span aria-hidden="true">👋</span>
-                      </h1>
-                      <p>Veja onde seu delivery pode ganhar mais força.</p>
+                      <h1>Visão geral</h1>
+                      <p>Faturamento, pedidos e onde o seu delivery pode ganhar mais força.</p>
                     </div>
                     <div className="header-actions">
-                      <button
-                        type="button"
-                        className="nav-toggle"
-                        aria-expanded={navOpen}
-                        aria-controls="dashboard-nav"
-                        onClick={() => setNavOpen((current) => !current)}
-                      >
-                        <span aria-hidden="true">
-                          <Icon name="menu" />
-                        </span>{' '}
-                        Menu
-                      </button>
                       {storefrontUrl && (
                         <>
                           <button
@@ -660,7 +598,7 @@ export function Dashboard() {
                   )}
                   <section className="access-overview card">
                     <div>
-                      <p className="eyebrow">SEU PLANO</p>
+                      <p className="eyebrow">Seu plano</p>
                       <h2>{planSituation.title}</h2>
                       <span>{planSituation.detail}</span>
                     </div>
@@ -681,7 +619,7 @@ export function Dashboard() {
                   <OrdersImport onImport={importOrders} />
                   <section id="visao-geral" className="overview">
                     <Card className="score-card">
-                      <p>DELIVERY SCORE</p>
+                      <p>Delivery Score</p>
                       <strong>
                         <AnimatedNumber value={diagnostic.score} />
                         <small>/100</small>
@@ -689,6 +627,11 @@ export function Dashboard() {
                       <b>{getScoreClassification(diagnostic.score)}</b>
                       <div className="score-line">
                         <i className={barsReady ? 'is-filled' : ''} style={{ width: `${diagnostic.score}%` }} />
+                      </div>
+                      {/* O cartão acompanha a altura dos indicadores: o espaço que sobrava vazio mostra onde agir. */}
+                      <div className="score-focus">
+                        Maior oportunidade agora
+                        <b>{CATEGORY_LABELS[diagnostic.mainProblem]}</b>
                       </div>
                     </Card>
                     <div className="metric-grid">
@@ -754,10 +697,10 @@ export function Dashboard() {
                   </section>
                   <section id="diagnostico" className="diagnostic">
                     <div>
-                      <p className="eyebrow">DIAGNÓSTICO DO DELIVERY</p>
+                      <p className="eyebrow">Diagnóstico do delivery</p>
                       <h2>Onde vale colocar energia agora.</h2>
                       <Card className="problem">
-                        <span>SEU PRINCIPAL GARGALO</span>
+                        <span>Seu principal gargalo</span>
                         <h3>{CATEGORY_LABELS[diagnostic.mainProblem]}</h3>
                         <p>
                           {diagnostic.mainProblem === 'loyalty'
@@ -789,7 +732,7 @@ export function Dashboard() {
                   </section>
                   {diagnostic.orders && <OrdersInsightsPanel orders={diagnostic.orders} />}
                   <section className="recommendations">
-                    <p className="eyebrow">PRÓXIMOS PASSOS</p>
+                    <p className="eyebrow">Próximos passos</p>
                     <h2>Recomendações para o seu momento.</h2>
                     <div className="three">
                       {diagnostic.recommendations.map((item, index) => (

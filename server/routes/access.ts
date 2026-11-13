@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { AgentId, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
 import { randomUUID } from 'node:crypto';
-import { mutateCollection, readCollection } from '../database/repository';
+import { findOne, mutateCollection, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { getAccessSummary } from '../services/access';
 import { SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
@@ -23,7 +23,7 @@ export interface PlanInterest {
 }
 
 async function currentUser(userId: string) {
-  return (await readCollection<User>('users')).find((item) => item.id === userId);
+  return findOne<User>('users', userId);
 }
 
 router.get(

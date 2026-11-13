@@ -4,9 +4,7 @@ import { build } from 'esbuild';
  * Servidor de produção num único arquivo (dist-server/index.cjs), executado com
  * "node" puro: não precisa do tsx nem das dependências de desenvolvimento no servidor.
  */
-await build({
-  entryPoints: ['server/index.ts'],
-  outfile: 'dist-server/index.cjs',
+const common = {
   bundle: true,
   platform: 'node',
   format: 'cjs',
@@ -16,4 +14,19 @@ await build({
   // O `pg` entra no arquivo; o "pg-native" (driver opcional em C) não é usado e fica de fora.
   external: ['pg-native'],
   logLevel: 'info'
+};
+
+await build({ ...common, entryPoints: ['server/index.ts'], outfile: 'dist-server/index.cjs' });
+
+/**
+ * Migração do SQLite para o Postgres num arquivo só (dist-server/migrar-postgres.cjs), para
+ * rodar onde não há os fontes: "node dist-server/migrar-postgres.cjs [--substituir] [--origem arquivo.db]".
+ * No formato CommonJS não existe import.meta.url; o trecho do script que depende dele
+ * (rodar direto pelo tsx) fica desligado, e quem inicia a migração é o migrateToPostgres.cli.ts.
+ */
+await build({
+  ...common,
+  entryPoints: ['server/database/migrateToPostgres.cli.ts'],
+  outfile: 'dist-server/migrar-postgres.cjs',
+  define: { 'import.meta.url': '""' }
 });

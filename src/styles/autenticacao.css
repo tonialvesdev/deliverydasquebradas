@@ -110,7 +110,7 @@
   line-height: 1.25;
 }
 .auth-remember small {
-  color: #787878;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.35;
 }
@@ -269,7 +269,7 @@
   flex-direction: column;
 }
 .demo-conversation > header span {
-  color: #777777;
+  color: var(--muted);
 }
 .demo-conversation > header > b {
   padding: 6px 10px;
@@ -309,14 +309,14 @@
 }
 .demo-diagnostic header span,
 .demo-orders header span {
-  color: #777777;
+  color: var(--muted);
 }
 .demo-diagnostic > header > b {
   font-size: 39px;
 }
 .demo-diagnostic > header > b small {
   font-size: 13px;
-  color: #777777;
+  color: var(--muted);
 }
 .demo-diagnostic > main {
   display: grid;
@@ -398,7 +398,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
   text-align: center;
-  color: #777777;
+  color: var(--muted);
 }
 .demo-orders > footer {
   display: grid;
@@ -420,7 +420,7 @@
   border: 1px solid #e4e4e4;
   border-radius: var(--radius-sm);
   background: #fbfbfb;
-  color: #777777;
+  color: var(--muted);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -563,7 +563,7 @@
   border: 1px solid #e5e5e5;
   border-radius: 999px;
   background: #fff;
-  color: #787878;
+  color: var(--muted);
 }
 .demo-funnel > main {
   --lead-slot-height: 86px;
@@ -649,7 +649,7 @@
 }
 .demo-moving-lead span {
   margin: 4px 0 6px;
-  color: #787878;
+  color: var(--muted);
 }
 .demo-moving-lead b {
   display: inline-flex;
@@ -668,7 +668,7 @@
   align-items: center;
   gap: 7px;
   padding: 10px 2px 0;
-  color: #787878;
+  color: var(--muted);
   font-size: 12px;
 }
 .demo-funnel > footer i {
@@ -700,7 +700,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #787878;
+  color: var(--muted);
   font-size: 12px;
 }
 .demo-report > header small i {
@@ -724,7 +724,7 @@
   background: #fff;
 }
 .demo-report-metrics span {
-  color: #797979;
+  color: var(--muted);
 }
 .demo-report-metrics strong {
   letter-spacing: -0.03em;
@@ -733,7 +733,7 @@
   color: var(--brand-text);
 }
 .demo-report-metrics small {
-  color: #a4a4a4;
+  color: var(--muted);
 }
 .demo-report-chart > header {
   display: flex;
@@ -741,7 +741,7 @@
   align-items: center;
 }
 .demo-report-chart > header span {
-  color: #777777;
+  color: var(--muted);
 }
 .demo-report-chart svg {
   overflow: visible;
@@ -824,7 +824,7 @@
   gap: 3px;
 }
 .demo-ai-team > header span {
-  color: #7a7a7a;
+  color: var(--muted);
 }
 .demo-ai-team > header > b {
   display: flex;
@@ -905,7 +905,7 @@
   gap: 2px;
 }
 .demo-ai-team > footer div span {
-  color: #7a7a7a;
+  color: var(--muted);
   font-size: 12px;
 }
 .demo-ai-team > footer > b {

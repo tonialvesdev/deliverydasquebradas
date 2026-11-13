@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Icon } from './Icon';
 import { ThemeToggle } from './ThemeToggle';
 
 export const Logo = () => (
@@ -15,6 +16,75 @@ export const Logo = () => (
 
 /** Selo das telas de exemplo das páginas públicas: nomes, pedidos e números ali não são de nenhuma loja. */
 export const IllustrativeTag = () => <span className="illustrative-tag">Exemplo ilustrativo</span>;
+
+/** O navegador está com internet? Atualiza sozinho quando a conexão cai ou volta. */
+function useOnline() {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  return online;
+}
+
+/**
+ * Barra superior do painel: onde a pessoa está (loja / tela), a situação da conexão, o tema e os avisos.
+ * No celular traz o botão do menu, que assim fica no mesmo lugar em todas as telas.
+ */
+export function AppBar({
+  store,
+  screen,
+  onMenu,
+  menuOpen = false,
+  children
+}: {
+  store: string;
+  screen?: string;
+  /** Abre e fecha o menu lateral no celular. Sem ela, o botão não aparece (ex.: tela da conta). */
+  onMenu?: () => void;
+  menuOpen?: boolean;
+  children?: ReactNode;
+}) {
+  const online = useOnline();
+  return (
+    <div className="window-chrome is-app">
+      {onMenu && (
+        <button
+          type="button"
+          className="window-menu"
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={menuOpen}
+          aria-controls="dashboard-nav"
+          onClick={onMenu}
+        >
+          <Icon name={menuOpen ? 'close' : 'menu'} />
+        </button>
+      )}
+      <div className="window-title">
+        <strong>{store}</strong>
+        {screen && (
+          <>
+            <b aria-hidden="true">/</b>
+            <span>{screen}</span>
+          </>
+        )}
+      </div>
+      <div className="window-end">
+        {/* aria-live (e não role="status"): as telas já têm o seu próprio aviso de status, e ele é único. */}
+        <span className={`window-status${online ? '' : ' is-offline'}`} aria-live="polite">
+          {online ? 'Online' : 'Sem internet'}
+        </span>
+        <ThemeToggle />
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function WindowChrome({
   title = 'MaisPedidos',

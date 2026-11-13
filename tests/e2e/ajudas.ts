@@ -99,7 +99,7 @@ export async function abrirModulo(page: Page, nome: string) {
 /** Abre o painel já logado e vai para o PDV. */
 export async function abrirPdv(page: Page) {
   await page.goto('/dashboard');
-  await abrirModulo(page, 'Pedidos (PDV)');
+  await abrirModulo(page, 'PDV');
   await expect(page.getByRole('heading', { name: 'PDV', exact: true })).toBeVisible();
 }
 

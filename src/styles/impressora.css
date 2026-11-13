@@ -12,7 +12,7 @@
 .printer-header > div > span {
   display: block;
   margin-top: 8px;
-  color: #828282;
+  color: var(--muted);
   font-size: 13px;
 }
 .thermal-only-badge {
@@ -67,7 +67,7 @@
   height: 38px;
   border-radius: var(--radius);
   background: #f4f4f4;
-  color: #818181;
+  color: var(--muted);
   font-size: 17px;
 }
 .printer-intro > div {
@@ -78,7 +78,7 @@
   font-size: 13px;
 }
 .printer-intro small {
-  color: #939393;
+  color: var(--muted);
   font-size: 12px;
 }
 .printer-settings > label,
@@ -126,7 +126,7 @@
   padding: 15px 16px;
   color: #484848;
   font-size: 14px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
   list-style: none;
 }
@@ -157,11 +157,11 @@
   padding: 0;
   color: #484848;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .printer-advanced fieldset > p {
   margin: 4px 0 12px;
-  color: #999999;
+  color: var(--muted);
   font-size: 12px;
 }
 .printer-radios {
@@ -221,7 +221,7 @@
 .printer-stepper button {
   border: 0;
   background: var(--surface-soft);
-  color: #7d7d7d;
+  color: var(--muted);
   font-size: 15px;
   cursor: pointer;
 }
@@ -275,7 +275,7 @@
 }
 .printer-feedback {
   margin: -9px 2px 0;
-  color: #8b8b8b;
+  color: var(--muted);
   font-size: 12px;
   text-align: right;
 }
@@ -304,7 +304,7 @@
 }
 .receipt-preview > header span,
 .receipt-preview > header small {
-  color: #999999;
+  color: var(--muted);
   font-size: 12px;
 }
 .receipt-stage {
@@ -369,7 +369,7 @@
   font-weight: 800;
 }
 .receipt-total {
-  font-weight: 900;
+  font-weight: 800;
 }
 @media (max-width: 1040px) {
   .printer-workspace {

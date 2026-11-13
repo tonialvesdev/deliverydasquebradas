@@ -25291,6 +25291,7 @@ function getSecret() {
       }
     }
     const generated = (0, import_node_crypto.randomBytes)(32).toString("hex");
+    (0, import_node_fs4.mkdirSync)(import_node_path2.default.dirname(secretFile), { recursive: true });
     (0, import_node_fs4.writeFileSync)(secretFile, `${generated}
 `, { encoding: "utf8", mode: 384 });
     cachedWarning ??= "SESSION_SECRET n\xE3o definido: segredo local guardado em .session-secret. Defina a vari\xE1vel antes de publicar.";
@@ -26023,9 +26024,9 @@ var init_access = __esm({
 
 // server/services/currentBusiness.ts
 async function currentBusiness(userId) {
-  const user = (await readCollection2("users")).find((item) => item.id === userId);
-  if (!user) return null;
-  return (await readCollection2("businesses")).find((item) => item.id === user.businessId) ?? null;
+  const user = await findOne2("users", userId);
+  if (!user?.businessId) return null;
+  return await findOne2("businesses", user.businessId) ?? null;
 }
 var init_currentBusiness = __esm({
   "server/services/currentBusiness.ts"() {
@@ -54189,11 +54190,11 @@ router2.get(
   "/",
   requireAuth,
   wrap(async (req, res) => {
-    const user = (await readCollection2("users")).find((item) => item.id === req.userId);
+    const user = await findOne2("users", req.userId);
     if (!user) return res.status(404).json({ message: "Usu\xE1rio n\xE3o encontrado." });
-    const business = (await readCollection2("businesses")).find((item) => item.id === user.businessId);
+    const business = user.businessId ? await findOne2("businesses", user.businessId) : void 0;
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const diagnostic = (await readCollection2("diagnostics")).find((item) => item.businessId === business.id) || await runDiagnostic(business);
+    const diagnostic = (await readCollectionBy2("diagnostics", "businessId", business.id))[0] || await runDiagnostic(business);
     res.json({
       user: {
         id: user.id,
@@ -54518,7 +54519,7 @@ var router5 = (0, import_express5.Router)();
 var statuses = ["pending", "active", "past_due", "cancelled", "expired"];
 var planIds = [...SOFTWARE_PLANS, "traffic_management"];
 async function currentUser(userId) {
-  return (await readCollection2("users")).find((item) => item.id === userId);
+  return findOne2("users", userId);
 }
 router5.get(
   "/",
@@ -54770,7 +54771,7 @@ init_activity();
 var router7 = (0, import_express7.Router)();
 var digits = (value) => typeof value === "string" ? value.replace(/\D/g, "") : "";
 async function businessIdFor(req) {
-  return (await readCollection2("users")).find((item) => item.id === req.userId)?.businessId || "";
+  return (req.userId ? await findOne2("users", req.userId) : void 0)?.businessId || "";
 }
 router7.get(
   "/status",
@@ -56096,7 +56097,7 @@ init_asyncHandler();
 init_team();
 var router11 = (0, import_express11.Router)();
 async function businessIdFor2(req) {
-  return (await readCollection2("users")).find((item) => item.id === req.userId)?.businessId || "";
+  return (req.userId ? await findOne2("users", req.userId) : void 0)?.businessId || "";
 }
 router11.get(
   "/status",
@@ -58955,10 +58956,11 @@ function contentSecurityPolicy(scriptHashes) {
   return [
     "default-src 'self'",
     `script-src 'self' ${scriptHashes.join(" ")} https://connect.facebook.net`.replace(/\s+/g, " ").trim(),
-    // React aplica estilos inline (style={...}) em vários componentes; as fontes vêm do Google Fonts.
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    // React aplica estilos inline (style={...}) em vários componentes. As fontes são do próprio
+    // servidor (src/styles/fontes.css): nenhum endereço de terceiros é liberado para estilo ou fonte.
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "font-src 'self' data:",
     "connect-src 'self' https:",
     "frame-src 'self' https:",
     "worker-src 'self' blob:",

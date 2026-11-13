@@ -70,7 +70,7 @@ export function MilestoneCard({ businessId, businessName }: { businessId: string
   return (
     <section className="milestone-card" aria-label="Marco de pedidos">
       <div>
-        <p className="eyebrow">MARCO ALCANÇADO</p>
+        <p className="eyebrow">Marco alcançado</p>
         <strong>
           <AnimatedNumber value={milestone} duration={1400} /> pedidos
         </strong>

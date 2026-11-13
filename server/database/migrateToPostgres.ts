@@ -100,11 +100,20 @@ async function main() {
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  main()
+/**
+ * Roda a migração com os argumentos da linha de comando. É o que o `npm run db:migrar-postgres`
+ * faz, e também a entrada do arquivo empacotado (dist-server/migrar-postgres.cjs), usado onde
+ * não há os fontes nem o tsx, como dentro do contêiner Docker.
+ */
+export function runMigrationFromCommandLine() {
+  return main()
     .catch((error) => {
       console.error(`Migração não concluída: ${(error as Error).message}`);
       process.exitCode = 1;
     })
     .finally(() => closePostgres());
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  void runMigrationFromCommandLine();
 }

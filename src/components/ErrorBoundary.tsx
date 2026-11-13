@@ -62,7 +62,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     return (
       <main className="loader">
         <div className="loader-box">
-          <p className="eyebrow">ALGO DEU ERRADO</p>
+          <p className="eyebrow">Algo deu errado</p>
           <h1>Encontramos um problema inesperado</h1>
           <p>A tela não conseguiu ser montada, mas seus dados estão salvos. Recarregue para continuar de onde parou.</p>
           <div className="loader-actions">

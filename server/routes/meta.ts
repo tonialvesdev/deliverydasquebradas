@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { MetaLead, User } from '../../src/types';
-import { readCollection } from '../database/repository';
+import { findOne, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import {
   connectMetaIntegration,
@@ -15,7 +15,7 @@ import { requirePermission } from '../services/team';
 const router = Router();
 
 async function businessIdFor(req: AuthenticatedRequest) {
-  return (await readCollection<User>('users')).find((item) => item.id === req.userId)?.businessId || '';
+  return (req.userId ? await findOne<User>('users', req.userId) : undefined)?.businessId || '';
 }
 
 router.get(

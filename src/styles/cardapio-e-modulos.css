@@ -27,13 +27,13 @@
   margin: 0 0 7px;
   color: var(--brand-text);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .operations-module-header > span {
   display: block;
   max-width: 660px;
   margin-top: 9px;
-  color: #7b7b7b;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -115,7 +115,7 @@
   background: #f4f4f4;
   color: #6f6f6f;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .operations-columns > section > div {
   display: grid;
@@ -220,7 +220,7 @@
 .menu-catalog {
   --menu-brand: #c5fc14;
   --menu-line: #e5e5e5;
-  --menu-muted: #8b8b8b;
+  --menu-muted: #6b6b6b;
 }
 .menu-catalog-header {
   display: flex;
@@ -248,7 +248,7 @@
   margin: 0 0 7px;
   color: var(--brand-text);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .menu-catalog-header > div > h1 {
   margin: 0;
@@ -260,7 +260,7 @@
   display: block;
   max-width: 660px;
   margin-top: 9px;
-  color: #7b7b7b;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -274,7 +274,7 @@
   color: var(--on-brand);
   font: inherit;
   font-size: 14px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(197, 252, 20, 0.2);
 }
@@ -443,7 +443,7 @@
 }
 .menu-product-copy small {
   overflow: hidden;
-  color: #7a7a7a;
+  color: var(--muted);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -480,10 +480,10 @@
   border: 0;
   border-radius: 999px;
   background: var(--surface-soft);
-  color: #797979;
+  color: var(--muted);
   font: inherit;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .menu-product-card > button i {
@@ -587,7 +587,7 @@
   display: grid;
   place-items: center;
   gap: 5px;
-  color: #777777;
+  color: var(--muted);
   text-align: center;
 }
 .menu-photo-upload > div > b {
@@ -604,7 +604,7 @@
   font-size: 13px;
 }
 .menu-photo-upload > div > span {
-  color: #9a9a9a;
+  color: var(--muted);
   font-size: 12px;
 }
 .menu-photo-upload > input {
@@ -685,13 +685,14 @@
   color: var(--text-soft);
   font: inherit;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .menu-form-actions button[type='submit'] {
   border-color: var(--menu-brand);
   background: var(--menu-brand);
-  color: #fff;
+  /* Texto escuro sobre o verde da marca (o branco não se lia). */
+  color: var(--on-brand);
 }
 @media (max-width: 1220px) {
   .menu-catalog-layout.form-is-open {
@@ -821,7 +822,7 @@
 .menu-category-select > div > button > span {
   visibility: hidden;
   color: var(--brand-text);
-  font-weight: 900;
+  font-weight: 800;
 }
 .menu-category-select > div > button[aria-selected='true'] > span {
   visibility: visible;
@@ -893,9 +894,9 @@
   height: 34px;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #7b7b7b;
+  color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 800;
 }
 .menu-category-filter > button > strong {
   min-width: 0;
@@ -927,7 +928,7 @@
   color: var(--brand-text);
 }
 .menu-category-filter > button.active > small {
-  color: #8f8f8f;
+  color: var(--muted);
 }
 .menu-category-filter > button:focus-visible {
   outline: 3px solid rgba(143, 184, 0, 0.18);
@@ -1011,13 +1012,13 @@
   border-radius: 999px;
   font: inherit;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .menu-product-status {
   padding: 5px 8px;
   background: var(--surface-soft);
-  color: #797979;
+  color: var(--muted);
 }
 .menu-product-status > i {
   width: 7px;
@@ -1076,9 +1077,9 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius);
-  color: #787878;
+  color: var(--muted);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   overflow: hidden;
   background: var(--surface-muted);
 }

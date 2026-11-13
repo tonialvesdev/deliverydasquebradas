@@ -153,7 +153,7 @@ export function PrinterPanel({
     <section className="printer-panel">
       <header className="printer-header">
         <div>
-          <p className="eyebrow">OPERAÇÃO</p>
+          <p className="eyebrow">Operação</p>
           <h1>Impressora</h1>
           <span>Configure a saída das comandas em impressoras térmicas.</span>
         </div>

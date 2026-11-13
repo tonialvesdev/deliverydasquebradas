@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -56,6 +56,8 @@ function getSecret(): Buffer {
       }
     }
     const generated = randomBytes(32).toString('hex');
+    // A pasta pode ainda não existir (ex.: pasta de dados nova): sem ela a gravação falhava e as sessões caíam a cada reinício.
+    mkdirSync(path.dirname(secretFile), { recursive: true });
     writeFileSync(secretFile, `${generated}\n`, { encoding: 'utf8', mode: 0o600 });
     cachedWarning ??=
       'SESSION_SECRET não definido: segredo local guardado em .session-secret. Defina a variável antes de publicar.';

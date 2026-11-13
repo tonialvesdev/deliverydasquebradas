@@ -5,6 +5,9 @@ import react from '@vitejs/plugin-react';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
+const MAP_PACKAGES = /[\\/]node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/;
+const QRCODE_PACKAGES = /[\\/]node_modules[\\/](qrcode|pngjs|dijkstrajs)[\\/]/;
+
 /**
  * Gera o dist/sw.js (modelo em scripts/sw-template.js) com a lista de arquivos do build,
  * para o sistema abrir sem internet. Só existe no build: no `npm run dev` não há service worker.
@@ -35,15 +38,24 @@ export default defineConfig({
   plugins: [react(), offlineServiceWorker()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Bibliotecas de terceiros em arquivos próprios: mudam raramente (o navegador reaproveita a cópia entre
         // versões do sistema) e o mapa e o QR Code só são baixados por quem abre uma tela que os usa.
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined;
-          if (/[\\/]node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/.test(id)) return 'vendor-mapa';
-          if (/[\\/]node_modules[\\/](qrcode|pngjs|dijkstrajs)[\\/]/.test(id)) return 'vendor-qrcode';
-          return 'vendor-react';
+        //
+        // A prioridade importa: um grupo leva junto as dependências do que captura. Sem ela, o grupo do mapa
+        // (o react-leaflet depende do React) ficava com o React e o React DOM, e o Leaflet inteiro era baixado
+        // em todas as páginas, inclusive no cardápio público. O grupo do React escolhe primeiro.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: (id) => id.includes('node_modules') && !MAP_PACKAGES.test(id) && !QRCODE_PACKAGES.test(id),
+              priority: 30
+            },
+            { name: 'vendor-mapa', test: MAP_PACKAGES, priority: 20 },
+            { name: 'vendor-qrcode', test: QRCODE_PACKAGES, priority: 20 }
+          ]
         }
       }
     }

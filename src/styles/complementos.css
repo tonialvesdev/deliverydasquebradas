@@ -52,7 +52,7 @@
 }
 .options-header p {
   margin: 0 0 6px;
-  color: #7d7d7d;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.4;
 }

@@ -25,6 +25,14 @@ describe('cabeçalhos de segurança', () => {
     expect(csp).toContain("frame-ancestors 'self'");
   });
 
+  it('fontes e estilos vêm só do próprio servidor, sem endereço de terceiros', () => {
+    const csp = contentSecurityPolicy([]);
+    const parte = (nome: string) => csp.split('; ').find((item) => item.startsWith(nome));
+    expect(parte('font-src')).toBe("font-src 'self' data:");
+    expect(parte('style-src')).toBe("style-src 'self' 'unsafe-inline'");
+    expect(csp).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+  });
+
   it('assets com hash ficam em cache por um ano; HTML e sw.js sempre conferidos', () => {
     const headers = (file: string) => {
       const setHeader = vi.fn();

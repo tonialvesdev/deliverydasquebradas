@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import type { AccessSummary } from '../../types';
-import { allowedArea, entryArea, MODULES, searchModules, type ModuleEntry } from './moduleCatalog';
+import { allowedArea, entryArea, groupTitle, MODULES, searchModules, type ModuleEntry } from './moduleCatalog';
 
 type Props = {
   open: boolean;
@@ -98,7 +98,6 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
             aria-selected={index === selected}
             data-index={index}
             className={index === selected ? 'is-selected' : undefined}
-            style={{ '--item-color': entry.color } as CSSProperties}
             onMouseMove={() => setSelected(index)}
             onClick={() => choose(entry)}
           >
@@ -109,7 +108,7 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
               <strong>{entry.label}</strong>
               <small>{entry.description}</small>
             </span>
-            <em>{entry.group}</em>
+            <em>{groupTitle(entry.group)}</em>
           </li>
         ))}
         {!results.length && (

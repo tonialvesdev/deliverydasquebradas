@@ -21,7 +21,7 @@ test.describe('gestor de cardápio', () => {
     const sessao = await entrarPelaApi(request);
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
-    await abrirModulo(page, 'Gestor de cardápio');
+    await abrirModulo(page, 'Cardápio');
     await expect(page.getByRole('heading', { level: 1, name: 'Gestor de cardápio' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Qualidade do cardápio' })).toBeVisible();
     const sufixo = info.project.name;

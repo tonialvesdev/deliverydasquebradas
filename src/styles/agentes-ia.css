@@ -115,7 +115,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #a4a4a4;
+  color: var(--muted);
   font-size: 13px;
 }
 .agent-workspace > header > span i {
@@ -139,7 +139,7 @@
   background: rgba(255, 255, 255, 0.84);
 }
 .agent-workspace-metrics span {
-  color: #7a7a7a;
+  color: var(--muted);
   font-size: 13px;
 }
 .agent-workspace-metrics strong {
@@ -200,7 +200,7 @@
   margin-bottom: 3px;
   color: var(--brand-text);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .agent-chat-messages article.user span {
   color: rgba(255, 255, 255, 0.7);
@@ -398,7 +398,7 @@
   margin-top: 12px;
   padding: 16px;
   border-radius: var(--radius-lg);
-  color: #7b7b7b;
+  color: var(--muted);
   min-height: 237px;
   background: var(--surface-soft);
 }
@@ -654,7 +654,7 @@
   color: var(--on-brand);
   font: inherit;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .agent-image-studio > button:disabled {

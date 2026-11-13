@@ -63,7 +63,7 @@
   font-size: 13px;
 }
 .delivery-map-toolbar span {
-  color: #7a7a7a;
+  color: var(--muted);
   font-size: 12px;
 }
 .delivery-map-toolbar small {
@@ -202,7 +202,7 @@
   color: var(--on-brand);
   font: inherit;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .store-address-save:hover {
@@ -221,7 +221,7 @@
   font-size: 14px;
 }
 .delivery-zone-form > header span {
-  color: #787878;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -338,7 +338,7 @@
 }
 .delivery-zone-list article span {
   overflow: hidden;
-  color: #787878;
+  color: var(--muted);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -529,7 +529,7 @@
   font-size: 14px;
 }
 .delivery-zone-awaiting span {
-  color: #7a7a7a;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
 }

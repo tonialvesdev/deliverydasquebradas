@@ -1,0 +1,17 @@
+# Ambiente local (teste neste computador). O Docker junta este arquivo ao compose.yaml sozinho
+# quando você roda "docker compose up" sem a opção -f.
+#
+# Aqui não há HTTPS nem proxy: o sistema abre em http://localhost:3001 e só este computador
+# consegue acessar (a porta fica presa ao endereço 127.0.0.1).
+# Não use este arquivo no servidor: lá vale o compose.prod.yaml.
+
+services:
+  app:
+    ports:
+      - '127.0.0.1:${PORTA_LOCAL:-3001}:3001'
+    environment:
+      PUBLIC_APP_URL: http://localhost:${PORTA_LOCAL:-3001}
+      # Sem proxy na frente.
+      TRUST_PROXY: ''
+      # Conta de demonstração (senha pública): só entra se você pedir, com HABILITAR_DEMO=1 no .env.
+      HABILITAR_DEMO: ${HABILITAR_DEMO:-}

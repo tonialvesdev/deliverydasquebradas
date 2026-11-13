@@ -1,0 +1,54 @@
+# O que NÃO entra no contexto de construção da imagem. Quanto menor o contexto, mais rápida a
+# construção; e nada de segredo, banco de dados ou material de divulgação vai parar na imagem.
+
+# Controle de versão e ferramentas
+.git
+.github
+.cursor
+.claude
+.vscode
+
+# Dependências e resultados de build (são gerados de novo dentro da imagem)
+node_modules
+dist
+dist-server
+*.tsbuildinfo
+test-results
+playwright-report
+.runtime-logs
+
+# App desktop e instaladores: não fazem parte do servidor
+release-desktop
+release-desktop-v2
+release-out
+.obsolete-builds
+downloads
+launcher
+desktop
+
+# Divulgação (vídeos e artes): grande e sem uso no servidor
+divulgacao
+
+# Segredos e configuração local: a imagem não leva nenhum deles
+.env
+.env.*
+!.env.example
+.session-secret
+
+# Banco de dados, cópias de segurança e dados de exemplo.
+# Só a conta de demonstração entra (o Dockerfile copia esse arquivo, e ela só existe com HABILITAR_DEMO=1).
+data/*
+!data/demo-account.json
+state
+
+# Documentação e arquivos soltos
+docs
+*.md
+.png
+Apresentar MaisPedidos.cmd
+
+# Arquivos do próprio Docker
+Dockerfile
+.dockerignore
+compose*.yaml
+docker

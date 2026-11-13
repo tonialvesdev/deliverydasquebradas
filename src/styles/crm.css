@@ -29,7 +29,7 @@
 }
 .crm-stage.is-recovered {
   background: #f4f4f4;
-  color: #787878;
+  color: var(--muted);
 }
 .crm-stage.is-at_risk {
   background: #fff3dc;

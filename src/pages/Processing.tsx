@@ -45,7 +45,7 @@ export function Processing() {
   return (
     <main className="processing">
       <div>
-        <p className="eyebrow">DIAGNÓSTICO DO DELIVERY</p>
+        <p className="eyebrow">Diagnóstico do delivery</p>
         <div className="processing-mark">+</div>
         <h1>{error || 'Analisando os dados do seu delivery...'}</h1>
         <p>

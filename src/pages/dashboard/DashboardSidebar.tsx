@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Logo } from '../../components/ui';
-import { Icon, type IconName } from '../../components/Icon';
-import type { OperationsModule } from '../../components/OperationsModulePanel';
+import { Icon } from '../../components/Icon';
 import type { AgentId, DashboardData } from '../../types';
-import { SECTIONS } from './agents';
 import { daysLeft, PLAN_NAMES } from '../../config/planos';
-import { allowedArea, entryArea, MODULES, SIDEBAR_GROUPS, usePinnedModules, type ModuleEntry } from './moduleCatalog';
+import {
+  allowedArea,
+  entryArea,
+  MODULE_GROUPS,
+  MODULES,
+  ORDERS_INSIGHTS_ENTRY,
+  usePinnedModules,
+  type ModuleEntry
+} from './moduleCatalog';
 import type { ModuleCounters } from './moduleCounters';
 import { AgentAvatar, ProfileAvatar } from './Avatars';
 
@@ -14,13 +20,9 @@ type Props = {
   initials: string;
   /** Há pedidos importados: libera o atalho "Seus pedidos". */
   hasOrders: boolean;
-  activeSection: string;
-  accountView: boolean;
-  whatsappView: boolean;
-  pdvView: boolean;
-  deliveryAreasView: boolean;
-  printerView: boolean;
-  operationsModule: OperationsModule | null;
+  /** Módulo do catálogo aberto agora (para marcar no menu), ou null no Início e na conta. */
+  activeId: string | null;
+  homeActive: boolean;
   selectedAgentId: AgentId | null;
   aiTeamOpen: boolean;
   accountOpen: boolean;
@@ -31,21 +33,12 @@ type Props = {
   onOpenSearch: () => void;
   onToggleAiTeam: () => void;
   onToggleAccount: () => void;
-  onGoToSection: (id: string) => void;
   onOpenAgent: (agentId: AgentId) => void;
-  homeView: boolean;
   onGoHome: () => void;
   onOpenModuleEntry: (entry: ModuleEntry) => void;
   onOpenPlans: () => void;
   onEditFromAccount: () => void;
   onLeave: () => void;
-};
-
-const SECTION_ICONS: Record<string, IconName> = {
-  'visao-geral': 'gauge',
-  diagnostico: 'trend',
-  pedidos: 'bag',
-  equipe: 'sparkles'
 };
 
 /** Resumo curto do plano para o atalho do menu. */
@@ -60,15 +53,19 @@ function sidebarPlan(access: DashboardData['access']) {
 }
 
 const collapsedKey = (userId: string) => `maispedido:menu-recolhido:${userId}`;
+/** Configurações se ajustam uma vez: quem ainda não mexeu nos grupos começa com esse fechado. */
+const COLLAPSED_BY_DEFAULT = ['configuracoes'];
 
 /** Grupos do menu que a pessoa fechou (neste navegador). */
 function useCollapsedGroups(userId: string) {
   const [collapsed, setCollapsed] = useState<string[]>(() => {
     try {
-      const value = JSON.parse(window.localStorage.getItem(collapsedKey(userId)) || '[]');
-      return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+      const saved = window.localStorage.getItem(collapsedKey(userId));
+      if (saved === null) return COLLAPSED_BY_DEFAULT;
+      const value = JSON.parse(saved);
+      return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : COLLAPSED_BY_DEFAULT;
     } catch {
-      return [];
+      return COLLAPSED_BY_DEFAULT;
     }
   });
   useEffect(() => {
@@ -86,27 +83,16 @@ function useCollapsedGroups(userId: string) {
   return { collapsed, toggle };
 }
 
-/** Qual módulo do catálogo está aberto agora (para marcar no menu). */
-function activeEntryId(
-  props: Pick<Props, 'whatsappView' | 'pdvView' | 'deliveryAreasView' | 'printerView' | 'operationsModule'>
-) {
-  if (props.whatsappView) return 'whatsapp';
-  if (props.pdvView) return 'pdv';
-  if (props.deliveryAreasView) return 'delivery';
-  if (props.printerView) return 'printer';
-  return props.operationsModule ?? null;
-}
-
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
-/** Menu lateral: seções do painel, módulos agrupados (do catálogo), equipe de IA e conta. */
+/** Menu lateral: Início, busca, módulos agrupados (os mesmos grupos do Início), equipe de IA e conta. */
 export function DashboardSidebar(props: Props) {
   const {
     data,
     initials,
     hasOrders,
-    activeSection,
-    accountView,
+    activeId,
+    homeActive,
     selectedAgentId,
     aiTeamOpen,
     accountOpen,
@@ -116,9 +102,7 @@ export function DashboardSidebar(props: Props) {
     onOpenSearch,
     onToggleAiTeam,
     onToggleAccount,
-    onGoToSection: goToSection,
     onOpenAgent: openAgent,
-    homeView,
     onGoHome,
     onOpenModuleEntry,
     onOpenPlans,
@@ -130,34 +114,60 @@ export function DashboardSidebar(props: Props) {
   const planChip = sidebarPlan(access);
   const { pins } = usePinnedModules(data.user.id);
   const { collapsed, toggle: toggleGroup } = useCollapsedGroups(data.user.id);
-  const activeId = activeEntryId(props);
-  const inModule = Boolean(activeId) || accountView || Boolean(selectedAgentId);
-  const onHome = homeView && !inModule;
   const visibleEntry = (entry: ModuleEntry | undefined): entry is ModuleEntry =>
     Boolean(entry) && !entry!.soon && allowed(entryArea(entry!));
   const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter(visibleEntry);
 
   const item = (entry: ModuleEntry, keyPrefix = '') => {
-    const label = entry.navLabel ?? entry.label;
+    const active = activeId === entry.id;
     const locked = entry.requires && !access.features.includes(entry.requires);
     const count = entry.counter ? counters[entry.counter] : undefined;
+    // A equipe de IA abre a lista dos agentes no próprio menu, em vez de ir direto para um deles.
+    if (entry.id === 'ai-team')
+      return (
+        <button
+          type="button"
+          key={keyPrefix + entry.id}
+          className={`sidebar-operation-item ai-team-toggle${aiTeamOpen || active ? ' active' : ''}`}
+          aria-expanded={aiTeamOpen}
+          aria-controls="sidebar-ai-agents"
+          title={compact ? entry.label : undefined}
+          onClick={onToggleAiTeam}
+        >
+          <span className="operation-icon" aria-hidden="true">
+            <Icon name={entry.icon} />
+          </span>
+          <span className="operation-label">{entry.label}</span>
+          <i aria-hidden="true" />
+        </button>
+      );
     return (
       <button
         type="button"
         key={keyPrefix + entry.id}
-        className={`sidebar-operation-item ${entry.id}-nav${activeId === entry.id ? ' active' : ''}`}
-        aria-current={activeId === entry.id ? 'page' : undefined}
-        title={compact ? label : undefined}
+        className={`sidebar-operation-item ${entry.id}-nav${active ? ' active' : ''}`}
+        aria-current={active ? 'page' : undefined}
+        title={compact ? entry.label : undefined}
         onClick={() => onOpenModuleEntry(entry)}
       >
         <span className="operation-icon" aria-hidden="true">
           <Icon name={entry.icon} />
         </span>
-        <span className="operation-label">{label}</span>
+        <span className="operation-label">{entry.label}</span>
         {count ? <span className="operation-count">{count > 99 ? '99+' : count}</span> : null}
         {locked && <span className="operation-tag is-plan">{entry.requires === 'ai' ? 'CRM AI' : 'CRM'}</span>}
       </button>
     );
+  };
+
+  /** Módulos do grupo que entram no menu, com o atalho "Seus pedidos" logo depois do Diagnóstico. */
+  const groupEntries = (groupId: string) => {
+    const entries = MODULES.filter((entry) => entry.group === groupId && entry.sidebar !== false);
+    if (groupId === ORDERS_INSIGHTS_ENTRY.group && hasOrders) {
+      const after = entries.findIndex((entry) => entry.id === 'diagnostic');
+      entries.splice(after + 1, 0, ORDERS_INSIGHTS_ENTRY);
+    }
+    return entries.filter(visibleEntry);
   };
 
   return (
@@ -187,10 +197,11 @@ export function DashboardSidebar(props: Props) {
         <span className="sidebar-search-label">Procurar módulo</span>
         <kbd>{isMac ? '⌘' : 'Ctrl'} K</kbd>
       </button>
-      <nav>
+      <nav aria-label="Módulos">
         <a
-          href="#inicio"
-          className={`sidebar-home ${onHome ? 'active' : ''}`}
+          href="/dashboard"
+          className={`sidebar-home ${homeActive ? 'active' : ''}`}
+          aria-current={homeActive ? 'page' : undefined}
           title={compact ? 'Início' : undefined}
           onClick={(event) => {
             event.preventDefault();
@@ -202,50 +213,15 @@ export function DashboardSidebar(props: Props) {
           </span>
           <span className="sidebar-link-label">Início</span>
         </a>
-        {SECTIONS.filter((section) => (section.id !== 'pedidos' || hasOrders) && allowed(section.id)).map((section) =>
-          section.id === 'equipe' ? (
-            <button
-              type="button"
-              key={section.id}
-              className={`ai-team-toggle ${aiTeamOpen ? 'active' : ''}`}
-              aria-expanded={aiTeamOpen}
-              aria-controls="sidebar-ai-agents"
-              title={compact ? section.label : undefined}
-              onClick={onToggleAiTeam}
-            >
-              <span className="sidebar-link-icon" aria-hidden="true">
-                <Icon name={SECTION_ICONS[section.id]} />
-              </span>
-              <span className="sidebar-link-label">{section.label}</span>
-              <i aria-hidden="true" />
-            </button>
-          ) : (
-            <a
-              key={section.id}
-              className={!onHome && !inModule && activeSection === section.id ? 'active' : ''}
-              href={`#${section.id}`}
-              title={compact ? section.label : undefined}
-              onClick={(event) => {
-                event.preventDefault();
-                goToSection(section.id);
-              }}
-            >
-              <span className="sidebar-link-icon" aria-hidden="true">
-                <Icon name={SECTION_ICONS[section.id]} />
-              </span>
-              <span className="sidebar-link-label">{section.label}</span>
-            </a>
-          )
-        )}
-        <div className="sidebar-operations" aria-label="Módulos">
+        <div className="sidebar-operations">
           {pinned.length > 0 && (
             <>
               <span className="operation-group-title">Fixados</span>
               {pinned.map((entry) => item(entry, 'fixado-'))}
             </>
           )}
-          {SIDEBAR_GROUPS.map((group, index) => {
-            const entries = group.modules.map((id) => MODULES.find((entry) => entry.id === id)).filter(visibleEntry);
+          {MODULE_GROUPS.map((group, index) => {
+            const entries = groupEntries(group.id);
             if (!entries.length) return null;
             // O grupo do módulo aberto fica sempre visível; no menu recolhido não há grupos fechados.
             const open = compact || !collapsed.includes(group.id) || entries.some((entry) => entry.id === activeId);

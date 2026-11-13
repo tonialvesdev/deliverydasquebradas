@@ -260,7 +260,10 @@ const PATHS = {
       <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
       <path d="M9 4.5v15" />
     </>
-  )
+  ),
+  // navegação
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />
 };
 
 export type IconName = keyof typeof PATHS;

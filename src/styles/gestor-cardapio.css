@@ -143,7 +143,7 @@
   color: var(--on-brand);
   font: inherit;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .menu-new-category svg.icon,
@@ -521,7 +521,7 @@
   color: var(--text-soft);
   font: inherit;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 .menu-actions-toggle:hover,
@@ -653,7 +653,7 @@
 .menu-dialog footer button.is-primary {
   border-color: var(--menu-brand);
   background: var(--menu-brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .menu-dialog-field {
   display: grid;
@@ -752,13 +752,13 @@
   color: var(--text-soft);
   font: inherit;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .menu-schedule-days button.active {
   border-color: var(--menu-brand);
   background: var(--menu-brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .menu-schedule-hours {
   display: flex;

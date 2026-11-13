@@ -1,0 +1,51 @@
+# Opcional: banco Postgres no lugar do SQLite embutido.
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml -f compose.postgres.yaml up -d --build
+#
+# Sem este arquivo o sistema usa o SQLite do volume "dados", que atende bem um servidor só e já
+# faz a cópia de segurança diária sozinho. Use o Postgres quando quiser as ferramentas dele
+# (pg_dump, réplica, recuperação a um ponto no tempo). Leia "Banco de dados" em docs/DOCKER.md
+# antes de trocar: os dados do SQLite precisam ser migrados uma vez.
+#
+# Exige no .env: POSTGRES_PASSWORD (uma senha longa, só com letras e números).
+
+services:
+  app:
+    environment:
+      DATABASE_URL: postgres://maispedido:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@db:5432/maispedido
+      # A conexão não sai da rede interna do Docker.
+      DATABASE_SSL: 'off'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: maispedido
+      POSTGRES_USER: maispedido
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+    volumes:
+      # Os dados do Postgres. É o volume que NÃO pode ser perdido quando este arquivo está em uso.
+      - pg_dados:/var/lib/postgresql/data
+    networks:
+      - interna
+    # Nenhuma porta publicada: o banco só é alcançado pelo sistema, na rede interna.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U maispedido -d maispedido']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    shm_size: 128mb
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+
+volumes:
+  pg_dados:

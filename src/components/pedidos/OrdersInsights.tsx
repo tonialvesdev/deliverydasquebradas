@@ -17,7 +17,7 @@ export function CoherenceWarnings({ issues }: { issues: CoherenceIssue[] }) {
     <section className={`warnings ${erros > 0 ? 'has-error' : ''}`} aria-label="Conferência dos dados informados">
       <header>
         <div>
-          <p className="eyebrow">CONFERÊNCIA DOS SEUS DADOS</p>
+          <p className="eyebrow">Conferência dos seus dados</p>
           <h2>{erros > 0 ? 'Encontramos uma incoerência nos números' : 'Vale conferir alguns pontos'}</h2>
         </div>
         <span className="warnings-count">{issues.length}</span>
@@ -48,7 +48,7 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
 
   return (
     <section id="pedidos" className="orders-section" aria-label="Leitura dos seus pedidos">
-      <p className="eyebrow">O QUE OS SEUS PEDIDOS MOSTRAM</p>
+      <p className="eyebrow">O que os seus pedidos mostram</p>
       <h2>Os padrões que passam despercebidos no dia a dia.</h2>
       <p className="orders-period">
         Base: {numero(orders.totalOrders)} pedidos entregues entre {orders.from.split('-').reverse().join('/')} e{' '}
@@ -58,7 +58,7 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
       <div className="orders-grid">
         <article className="orders-card">
           <header>
-            <span className="orders-label">DIA MAIS FORTE</span>
+            <span className="orders-label">Dia mais forte</span>
             <strong>{orders.busiest.label}</strong>
             <small>
               {orders.busiest.share}% dos pedidos · índice {orders.busiest.index}
@@ -67,7 +67,7 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
         </article>
         <article className="orders-card is-quiet">
           <header>
-            <span className="orders-label">DIA MAIS FRACO</span>
+            <span className="orders-label">Dia mais fraco</span>
             <strong>{orders.quietest.label}</strong>
             <small>
               {orders.quietest.share}% dos pedidos · índice {orders.quietest.index}
@@ -76,14 +76,14 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
         </article>
         <article className="orders-card">
           <header>
-            <span className="orders-label">HORÁRIO DE PICO</span>
+            <span className="orders-label">Horário de pico</span>
             <strong>{orders.peakHour}</strong>
             <small>{orders.peakHourShare}% dos pedidos do período</small>
           </header>
         </article>
         <article className="orders-card">
           <header>
-            <span className="orders-label">RECOMPRA</span>
+            <span className="orders-label">Recompra</span>
             <strong>{orders.returningRate}%</strong>
             <small>
               {numero(orders.returningCustomers)} de {numero(orders.totalCustomers)} clientes pediram 2+ vezes
@@ -116,19 +116,19 @@ export function OrdersInsightsPanel({ orders }: { orders: OrdersInsights }) {
 
         <div className="orders-side">
           <article className="orders-card is-plain">
-            <span className="orders-label">TICKET REAL NOS PEDIDOS</span>
+            <span className="orders-label">Ticket real nos pedidos</span>
             <strong>{moeda(orders.averageTicket)}</strong>
             <small>
               {numero(orders.ordersPerDay)} pedidos por dia em {orders.days} dias
             </small>
           </article>
           <article className="orders-card is-plain">
-            <span className="orders-label">PERÍODOS</span>
+            <span className="orders-label">Períodos</span>
             <strong>Almoço {orders.lunchShare}%</strong>
             <small>Jantar responde por {orders.dinnerShare}% dos pedidos</small>
           </article>
           <article className="orders-card is-plain">
-            <span className="orders-label">CANAIS</span>
+            <span className="orders-label">Canais</span>
             <ul className="orders-channels">
               {orders.channels.map((canal) => (
                 <li key={canal.channel}>

@@ -29,7 +29,16 @@ test.describe('painel', () => {
     // Clientes → Início → PDV
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
     await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
-    await abrirModulo(page, 'Pedidos (PDV)');
+    await abrirModulo(page, 'PDV');
+    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
+    // Cada tela tem o seu endereço e o seu título de aba.
+    await expect(page).toHaveURL(/\/dashboard\?tela=pdv$/);
+    await expect(page).toHaveTitle('PDV · MaisPedidos');
+
+    // O botão Voltar do navegador retorna à tela anterior do painel, em vez de sair dele.
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
+    await page.goForward();
     await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
 
     // Tema claro → escuro → claro, e o escolhido sobrevive a um recarregamento.
@@ -37,12 +46,9 @@ test.describe('painel', () => {
     expect(await tema()).toBe('light');
     await page.getByRole('button', { name: 'Ativar modo noite' }).first().click();
     await expect.poll(tema).toBe('dark');
+    // Recarregar mantém a tela em que a pessoa estava (antes voltava para o Início).
     await page.reload();
-    await expect(
-      page
-        .getByRole('heading', { level: 1, name: 'PDV', exact: true })
-        .or(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ }))
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
     expect(await tema()).toBe('dark');
     await page.getByRole('button', { name: 'Ativar modo claro' }).first().click();
     await expect.poll(tema).toBe('light');

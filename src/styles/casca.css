@@ -1,0 +1,395 @@
+/*
+ * Casca do painel: moldura, barra superior, menu lateral e o cabeçalho comum das telas.
+ *
+ * Vem depois de acabamento.css de propósito. As regras da casca estavam espalhadas por painel.css,
+ * base.css e acabamento.css e em parte se anulavam; o que vale agora para a casca está aqui.
+ * Três decisões guiam este arquivo:
+ * 1. A tela é do sistema, não de uma janela desenhada: sem moldura nem margem em volta (como já era no
+ *    app desktop), e a barra superior e o menu lateral ficam fixos enquanto o conteúdo rola.
+ * 2. Um tamanho de título por nível, igual em todas as telas (--fs-title e --fs-section).
+ * 3. O verde da marca fica para ação e para o que está ativo; texto de apoio usa os cinzas com contraste.
+ */
+
+/* ---------- Moldura ---------- */
+
+/* `clip` corta o conteúdo sem criar uma área de rolagem: com `hidden`, a barra superior e o menu
+   lateral (position: sticky) rolavam para fora junto com a página. */
+.system-window {
+  overflow: clip;
+}
+.system-window > .window-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+}
+@media (max-width: 1879px) {
+  .system-desktop {
+    padding: 0;
+  }
+  .system-window {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    /* Sem moldura não há canto arredondado para cortar. Na vertical o conteúdo pode passar do fim da
+       página: um menu aberto no último item da lista aumenta a rolagem, em vez de ficar cortado. */
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .system-window > .app-shell {
+    min-height: calc(100vh - var(--topbar-h));
+    min-height: calc(100dvh - var(--topbar-h));
+  }
+}
+@media (min-width: 761px) {
+  .system-window .app-shell > aside {
+    top: var(--topbar-h);
+    height: calc(100vh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h));
+    max-height: calc(100vh - var(--topbar-h));
+    max-height: calc(100dvh - var(--topbar-h));
+  }
+}
+.operations-module {
+  min-height: calc(100vh - var(--topbar-h));
+  min-height: calc(100dvh - var(--topbar-h));
+}
+
+/* ---------- Barra superior ---------- */
+
+.window-chrome.is-app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--topbar-h);
+  padding: 0 12px 0 18px;
+}
+.window-chrome.is-app .window-title {
+  flex: 1 1 auto;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.window-chrome.is-app .window-title strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.window-chrome.is-app .window-title b {
+  color: var(--line);
+  font-weight: 400;
+}
+.window-chrome.is-app .window-end {
+  flex: 0 0 auto;
+}
+.window-chrome.is-app .window-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.window-chrome.is-app .window-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success-bright);
+}
+.window-chrome.is-app .window-status.is-offline {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.window-chrome.is-app .window-status.is-offline::before {
+  background: var(--danger-bright);
+}
+.window-menu {
+  display: none;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease);
+}
+.window-menu:hover {
+  background: var(--surface-soft);
+}
+@media (max-width: 800px) {
+  /* No celular, "Online" some para dar lugar ao nome da tela; "Sem internet" continua aparecendo. */
+  .window-chrome.is-app .window-status:not(.is-offline) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .window-menu {
+    display: grid;
+  }
+  .window-chrome.is-app {
+    padding-left: 14px;
+  }
+}
+
+/* ---------- Menu lateral ---------- */
+
+.app-shell > aside nav .sidebar-operation-item {
+  min-height: 36px;
+  color: var(--text-soft);
+}
+.app-shell > aside nav .sidebar-operation-item:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.app-shell > aside nav .sidebar-operation-item.active {
+  font-weight: 700;
+}
+/* A equipe de IA é um item do grupo como os outros; a seta indica que ela abre a lista dos agentes. */
+.app-shell > aside nav .sidebar-operation-item.ai-team-toggle {
+  display: grid;
+  padding: 8px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.sidebar-operation-item.ai-team-toggle > i {
+  justify-self: end;
+  margin-right: 5px;
+}
+.operation-group-title {
+  color: var(--muted);
+  font-weight: 700;
+}
+@media (max-width: 1879px) {
+  /* A lista de módulos deixa de ser um cartão dentro do menu: uma moldura a menos em toda tela. */
+  .sidebar-operations {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+@media (max-width: 760px) {
+  /* Dedo no lugar do mouse: alvos de toque com pelo menos 44 px de altura. */
+  .app-shell > aside nav .sidebar-operation-item {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .app-shell > aside nav .sidebar-operation-item.ai-team-toggle {
+    font-size: 14px;
+  }
+}
+
+/* ---------- Conteúdo: margens e títulos ---------- */
+
+.dashboard {
+  padding: 28px clamp(20px, 3vw, 40px) 56px;
+}
+@media (max-width: 760px) {
+  .dashboard {
+    padding: 20px 16px 44px;
+  }
+}
+.dashboard > header {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 24px;
+  margin-bottom: 24px;
+}
+.dashboard > header h1 + p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+/* Um tamanho só para o título da tela, em todas as telas do painel. */
+.dashboard > header h1,
+.pdv-header h1,
+.pdv-builder-header h1,
+.kitchen-header h1,
+.whatsapp-header h1,
+.delivery-areas-header h1,
+.printer-header h1,
+.operations-module-header h1,
+.operations-module-empty > header h1,
+.menu-catalog-header > div > h1 {
+  font-size: var(--fs-title);
+  line-height: 1.15;
+}
+
+/* Rótulo de contexto acima do título: texto normal, sem caixa alta nem espaçamento entre letras. */
+.dashboard .eyebrow,
+.operations-module .eyebrow {
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Cabeçalho comum dos módulos: voltar, contexto, título e uma linha explicando a tela. */
+.operations-module {
+  padding-top: 24px;
+}
+.operations-module-header {
+  max-width: none;
+  margin-bottom: 22px;
+}
+.operations-module-header > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 12px -8px;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.operations-module-header > button:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.operations-module-header > p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.operations-module-header > span {
+  max-width: 76ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Visão geral ---------- */
+
+/* O título do período herdava o tamanho dos números dos indicadores e quebrava em duas linhas. */
+.metric-grid .sales-period-title strong {
+  font: 700 15px/1.3 var(--body);
+  letter-spacing: 0;
+}
+.score-card {
+  display: flex;
+  flex-direction: column;
+}
+.score-card > p {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.score-focus {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.score-focus b {
+  display: block;
+  margin-top: 2px;
+  color: #fff;
+  font: 700 20px/1.2 var(--display);
+}
+.dashboard .diagnostic {
+  padding: 44px 0;
+}
+.dashboard .diagnostic h2,
+.dashboard .recommendations h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.dashboard .recommendations {
+  padding-bottom: 24px;
+}
+/* O selo da nota ("Muito bom") fica do tamanho do texto, e não da largura do cartão. */
+.score-card > b {
+  align-self: flex-start;
+}
+
+/* ---------- Aviso de novo pedido ---------- */
+
+/*
+ * O aviso aparecia solto embaixo do sino e cobria o canto superior direito da tela, justamente onde
+ * ficam as ações principais (no PDV, o botão "Novo pedido"). Agora ele ocupa o espaço livre da própria
+ * barra superior, numa linha só: chama a atenção sem tapar nada do conteúdo.
+ * Só vale com o sino no lugar de origem; se a pessoa arrastou o sino, o aviso continua junto dele.
+ */
+.window-chrome.is-app .order-notification-center:not(.is-moved) {
+  position: static;
+}
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast {
+  top: 4px;
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 640px));
+  min-height: 34px;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 3px 5px 3px 10px;
+  border-radius: 999px;
+  box-shadow: var(--elev-3);
+}
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast > i {
+  width: 6px;
+  height: 18px;
+}
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast small,
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast em {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast strong {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast > b {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  /* Em telas estreitas o resumo do pedido (itens e valor) sai: ficam a origem e o nome. */
+  .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast em {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  /* No celular o aviso ocupa o trecho entre o botão do menu e os controles, por cima do nome da tela. */
+  .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast {
+    left: 46px;
+    right: 96px;
+    translate: none;
+    width: auto;
+    max-width: none;
+  }
+  .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast small {
+    display: none;
+  }
+}

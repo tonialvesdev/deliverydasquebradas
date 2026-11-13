@@ -3,7 +3,7 @@
  * telas depois, acabamento e tema noturno por último. O gerador do tema noturno
  * (scripts/generate-dark-theme.mjs) lê esta mesma lista.
  */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import './fontes.css';
 @import './animacoes.css';
 @import './base.css';
 @import './landing.css';
@@ -30,4 +30,5 @@
 @import './importar-cardapio.css';
 @import './gestor-cardapio.css';
 @import './acabamento.css';
+@import './casca.css';
 @import './dark.generated.css';

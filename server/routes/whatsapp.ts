@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { User, WhatsAppMessage } from '../../src/types';
-import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { findOne, mutateCollection, readCollectionBy } from '../database/repository';
 import { publishLiveEvent } from '../services/liveEvents';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import {
@@ -18,7 +18,7 @@ const router = Router();
 const digits = (value: unknown) => (typeof value === 'string' ? value.replace(/\D/g, '') : '');
 
 async function businessIdFor(req: AuthenticatedRequest) {
-  return (await readCollection<User>('users')).find((item) => item.id === req.userId)?.businessId || '';
+  return (req.userId ? await findOne<User>('users', req.userId) : undefined)?.businessId || '';
 }
 
 router.get(

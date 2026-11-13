@@ -80,12 +80,17 @@ async function iniciar() {
 }
 
 beforeEach(() => {
+  // O relógio do teste fica parado em `agora`: o envio grava a hora em que terminou com `new Date()`,
+  // e a atribuição de pedidos compara essa hora com a do pedido. Com o relógio real, o teste só
+  // passava enquanto a data de hoje fosse anterior a `agora`. Só o Date é trocado; os temporizadores não.
+  vi.setSystemTime(agora);
   pasta = mkdtempSync(join(tmpdir(), 'mp-automacoes-'));
   process.env.MAISPEDIDO_DATA_DIR = pasta;
   delete process.env.PUBLIC_APP_URL;
   delete process.env.VITE_PUBLIC_APP_URL;
 });
 afterEach(() => {
+  vi.useRealTimers();
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });

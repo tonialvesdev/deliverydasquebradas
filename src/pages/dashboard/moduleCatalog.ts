@@ -5,7 +5,7 @@ import type { OperationsModule } from '../../components/OperationsModulePanel';
 import type { AgentId } from '../../types';
 import type { Permission } from '../../config/equipe';
 
-/** O que acontece ao abrir um módulo da tela Início. */
+/** O que acontece ao abrir um módulo. */
 export type ModuleAction =
   | { kind: 'view'; view: 'whatsapp' | 'pdv' | 'delivery' | 'printer' }
   | { kind: 'module'; module: OperationsModule }
@@ -17,409 +17,442 @@ export type ModuleAction =
 /** Números ao vivo mostrados no cartão. */
 export type ModuleCounter = 'waiting' | 'preparing' | 'recovery' | 'atRisk' | 'lowStock';
 
+export type ModuleGroupId = 'operacao' | 'vendas' | 'clientes' | 'analises' | 'configuracoes';
+
 export type ModuleEntry = {
   id: string;
+  /** Parte do endereço da tela: /dashboard?tela=<slug>. Não mude depois de publicado (links salvos). */
+  slug: string;
+  /** Nome único do módulo: o mesmo no Início, no menu lateral, na busca e no título da aba. */
   label: string;
   description: string;
+  /** Outros nomes pelos quais a pessoa pode procurar (inclusive os nomes antigos do módulo). */
+  keywords?: string;
   icon: IconName;
-  color: string;
-  group: string;
+  group: ModuleGroupId;
   action: ModuleAction;
   /** Recurso do plano que o módulo exige. */
   requires?: 'crm' | 'ai';
   soon?: boolean;
   /** Texto do selo quando `soon` não é "Em breve". */
   soonLabel?: string;
-  /** Nome mais curto para o menu lateral (o cartão do Início usa o completo). */
-  navLabel?: string;
   counter?: ModuleCounter;
+  /** false: não entra na lista do menu lateral (a conta e os planos já ficam no rodapé dele). */
+  sidebar?: boolean;
 };
 
-export const MODULE_GROUPS = [
-  'Pedidos e operação',
-  'Salão',
-  'CRM',
-  'Venda mais',
-  'Análises',
-  'Inteligência artificial',
-  'Configurações'
+/**
+ * Grupos dos módulos, por uso. É uma lista só: o Início, o menu lateral e a busca mostram
+ * os mesmos grupos, na mesma ordem, do que se usa todo dia para o que se configura uma vez.
+ */
+export const MODULE_GROUPS: { id: ModuleGroupId; title: string }[] = [
+  { id: 'operacao', title: 'Operação' },
+  { id: 'vendas', title: 'Cardápio e vendas' },
+  { id: 'clientes', title: 'Clientes' },
+  { id: 'analises', title: 'Análises e IA' },
+  { id: 'configuracoes', title: 'Configurações' }
 ];
 
+export const groupTitle = (id: ModuleGroupId) => MODULE_GROUPS.find((group) => group.id === id)?.title ?? '';
+
 export const MODULES: ModuleEntry[] = [
+  // Operação: o que fica aberto durante o expediente.
   {
     id: 'pdv',
-    label: 'Pedidos (PDV)',
-    navLabel: 'Pedidos e salão',
-    description: 'Balcão, delivery, mesas do salão e pedidos do cardápio digital num quadro só.',
+    slug: 'pdv',
+    label: 'PDV',
+    description: 'Pedidos do balcão, do delivery, das mesas e do cardápio digital num quadro só.',
+    keywords: 'pedidos salão central de pedidos balcão novo pedido',
     icon: 'receipt',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
+    group: 'operacao',
     action: { kind: 'view', view: 'pdv' },
     counter: 'waiting'
   },
   {
-    id: 'whatsapp',
-    label: 'WhatsApp',
-    description: 'Conversas com os clientes, que podem virar pedido.',
-    icon: 'chat',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'view', view: 'whatsapp' }
-  },
-  {
     id: 'kds',
-    label: 'Cozinha · KDS',
+    slug: 'cozinha',
+    label: 'Cozinha',
     description: 'A fila de preparo na tela da cozinha.',
+    keywords: 'kds preparo',
     icon: 'flame',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
+    group: 'operacao',
     action: { kind: 'module', module: 'kds' },
     counter: 'preparing'
   },
   {
-    id: 'menu',
-    label: 'Gestor de cardápio',
-    description: 'Produtos, preços, fotos e o que está disponível.',
-    icon: 'list',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'module', module: 'menu' }
-  },
-  {
-    id: 'delivery',
-    label: 'Áreas de entrega',
-    description: 'Onde você entrega e quanto custa a taxa.',
-    icon: 'pin',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'view', view: 'delivery' }
-  },
-  {
-    id: 'couriers',
-    label: 'Entregadores',
-    description: 'Equipe de entrega e o acerto de cada um.',
-    icon: 'scooter',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'module', module: 'couriers' }
-  },
-  {
-    id: 'scheduled',
-    label: 'Pedidos agendados',
-    description: 'O cliente escolhe dia e horário no cardápio; você vê a agenda.',
-    icon: 'calendar',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'module', module: 'scheduled' }
-  },
-  {
     id: 'cash',
-    label: 'Controle de caixa',
+    slug: 'caixa',
+    label: 'Caixa',
     description: 'Abertura com troco, sangrias e o fechamento conferido.',
-    navLabel: 'Caixa',
+    keywords: 'controle de caixa fechamento sangria reforço',
     icon: 'wallet',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
+    group: 'operacao',
     action: { kind: 'module', module: 'cash' }
   },
   {
+    id: 'whatsapp',
+    slug: 'whatsapp',
+    label: 'WhatsApp',
+    description: 'Conversas com os clientes, que podem virar pedido.',
+    keywords: 'conversas mensagens atendimento',
+    icon: 'chat',
+    group: 'operacao',
+    action: { kind: 'view', view: 'whatsapp' }
+  },
+  {
+    id: 'scheduled',
+    slug: 'agendados',
+    label: 'Agendados',
+    description: 'Pedidos com dia e horário marcados pelo cliente no cardápio.',
+    keywords: 'pedidos agendados agenda encomenda',
+    icon: 'calendar',
+    group: 'operacao',
+    action: { kind: 'module', module: 'scheduled' }
+  },
+  {
+    id: 'couriers',
+    slug: 'entregadores',
+    label: 'Entregadores',
+    description: 'Equipe de entrega e o acerto de cada um.',
+    keywords: 'motoboy entregas acerto',
+    icon: 'scooter',
+    group: 'operacao',
+    action: { kind: 'module', module: 'couriers' }
+  },
+
+  // Cardápio e vendas
+  {
+    id: 'menu',
+    slug: 'cardapio',
+    label: 'Cardápio',
+    description: 'Produtos, preços, fotos e o que está disponível.',
+    keywords: 'gestor de cardápio produtos itens categorias esgotado',
+    icon: 'list',
+    group: 'vendas',
+    action: { kind: 'module', module: 'menu' }
+  },
+  {
     id: 'stock',
-    label: 'Ficha técnica e estoque',
-    description: 'Insumos, receitas dos produtos, baixa automática nos pedidos, custo (CMV) e margem.',
+    slug: 'estoque',
+    label: 'Estoque',
+    description: 'Insumos, ficha técnica dos produtos, baixa automática nos pedidos, custo (CMV) e margem.',
+    keywords: 'ficha técnica insumos cmv margem receita',
     icon: 'inbox',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
+    group: 'vendas',
     action: { kind: 'module', module: 'stock' },
     counter: 'lowStock'
   },
   {
-    id: 'payment',
-    label: 'Pagamentos (Pix e maquininha)',
-    navLabel: 'Pagamentos',
-    description: 'Pix no cardápio (com confirmação automática por gateway) e maquininha integrada ao PDV.',
-    icon: 'card',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'module', module: 'payment' }
-  },
-  {
-    id: 'ifood',
-    label: 'iFood',
-    description: 'Pedidos do iFood no mesmo quadro do PDV, com as etapas atualizadas no iFood.',
-    icon: 'plug',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'module', module: 'ifood' }
-  },
-  {
-    id: 'invoices',
-    label: 'Notas fiscais',
-    description: 'Emissão de NFC-e a partir dos pedidos.',
-    icon: 'doc',
-    color: '#c5fc14',
-    group: 'Pedidos e operação',
-    action: { kind: 'module', module: 'invoices' }
-  },
-  {
-    id: 'salon-settings',
-    label: 'Mesas e QR Code',
-    description: 'Um QR por mesa: o cliente pede pelo celular, direto para a cozinha.',
-    icon: 'table',
-    color: '#c5fc14',
-    group: 'Salão',
-    action: { kind: 'module', module: 'salon-settings' }
-  },
-  {
-    id: 'crm-customers',
-    label: 'Clientes',
-    description: 'Ficha de cada cliente com histórico, etiquetas e anotações.',
-    icon: 'users',
-    color: '#c5fc14',
-    group: 'CRM',
-    action: { kind: 'module', module: 'crm-customers' },
-    requires: 'crm'
-  },
-  {
-    id: 'crm-relationship',
-    label: 'Relacionamento',
-    description: 'Quem pede sempre, quem sumiu e quem está em risco.',
-    icon: 'repeat',
-    color: '#c5fc14',
-    group: 'CRM',
-    action: { kind: 'module', module: 'crm-relationship' },
-    requires: 'crm',
-    counter: 'atRisk'
-  },
-  {
-    id: 'crm-funnel',
-    label: 'Funil de vendas',
-    description: 'Contatos da Meta e do WhatsApp até o primeiro pedido.',
-    icon: 'funnel',
-    color: '#c5fc14',
-    group: 'CRM',
-    action: { kind: 'module', module: 'crm-funnel' },
-    requires: 'crm'
-  },
-  {
-    id: 'crm-campaigns',
-    label: 'Campanhas no WhatsApp',
-    navLabel: 'Campanhas',
-    description: 'Mensagem com cupom para quem sumiu, para o segundo pedido ou para os fiéis.',
-    icon: 'megaphone',
-    color: '#c5fc14',
-    group: 'CRM',
-    action: { kind: 'module', module: 'crm-campaigns' },
-    requires: 'crm'
-  },
-  {
-    id: 'crm-automations',
-    label: 'Automações no WhatsApp',
-    navLabel: 'Automações',
-    description: 'Carrinho abandonado, cliente sumido, avaliação e resumo do dia, saindo sozinhos.',
-    icon: 'repeat',
-    color: '#c5fc14',
-    group: 'CRM',
-    action: { kind: 'module', module: 'crm-automations' },
-    requires: 'crm'
-  },
-  {
     id: 'promotions',
-    label: 'Promoções programadas',
-    navLabel: 'Promoções',
+    slug: 'promocoes',
+    label: 'Promoções',
     description: 'Desconto automático por dia e horário, como a terça da pizza ou o combo do dia.',
+    keywords: 'promoções programadas desconto',
     icon: 'percent',
-    color: '#c5fc14',
-    group: 'Venda mais',
+    group: 'vendas',
     action: { kind: 'module', module: 'promotions' }
   },
   {
     id: 'coupons',
+    slug: 'cupons',
     label: 'Cupons',
     description: 'Códigos de desconto para o cardápio digital.',
+    keywords: 'cupom desconto código',
     icon: 'tag',
-    color: '#c5fc14',
-    group: 'Venda mais',
+    group: 'vendas',
     action: { kind: 'module', module: 'coupons' }
   },
   {
     id: 'recovery',
+    slug: 'recuperador',
     label: 'Recuperador de vendas',
     description: 'Pedidos começados no cardápio e não finalizados.',
+    keywords: 'carrinho abandonado checkout',
     icon: 'cart',
-    color: '#c5fc14',
-    group: 'Venda mais',
+    group: 'vendas',
     action: { kind: 'module', module: 'recovery' },
     requires: 'crm',
     counter: 'recovery'
   },
   {
     id: 'cashback',
+    slug: 'cashback',
     label: 'Cashback',
     description: 'Crédito de volta para o cliente pedir de novo.',
     icon: 'coins',
-    color: '#c5fc14',
-    group: 'Venda mais',
+    group: 'vendas',
     action: { kind: 'module', module: 'cashback' },
     requires: 'crm',
     soon: CASHBACK_PAUSED,
     soonLabel: 'Em pausa'
   },
+
+  // Clientes
+  {
+    id: 'crm-customers',
+    slug: 'clientes',
+    label: 'Clientes',
+    description: 'Ficha de cada cliente com histórico, etiquetas e anotações.',
+    keywords: 'crm base de clientes',
+    icon: 'users',
+    group: 'clientes',
+    action: { kind: 'module', module: 'crm-customers' },
+    requires: 'crm'
+  },
+  {
+    id: 'crm-relationship',
+    slug: 'relacionamento',
+    label: 'Relacionamento',
+    description: 'Quem pede sempre, quem sumiu e quem está em risco.',
+    keywords: 'crm recorrente inativo em risco',
+    icon: 'repeat',
+    group: 'clientes',
+    action: { kind: 'module', module: 'crm-relationship' },
+    requires: 'crm',
+    counter: 'atRisk'
+  },
+  {
+    id: 'crm-funnel',
+    slug: 'funil',
+    label: 'Funil de vendas',
+    description: 'Contatos da Meta e do WhatsApp até o primeiro pedido.',
+    keywords: 'crm leads meta',
+    icon: 'funnel',
+    group: 'clientes',
+    action: { kind: 'module', module: 'crm-funnel' },
+    requires: 'crm'
+  },
+  {
+    id: 'crm-campaigns',
+    slug: 'campanhas',
+    label: 'Campanhas',
+    description: 'Mensagem no WhatsApp com cupom para quem sumiu, para o segundo pedido ou para os fiéis.',
+    keywords: 'campanhas no whatsapp crm',
+    icon: 'megaphone',
+    group: 'clientes',
+    action: { kind: 'module', module: 'crm-campaigns' },
+    requires: 'crm'
+  },
+  {
+    id: 'crm-automations',
+    slug: 'automacoes',
+    label: 'Automações',
+    description: 'Carrinho abandonado, cliente sumido, avaliação e resumo do dia, saindo sozinhos pelo WhatsApp.',
+    keywords: 'automações no whatsapp crm',
+    icon: 'repeat',
+    group: 'clientes',
+    action: { kind: 'module', module: 'crm-automations' },
+    requires: 'crm'
+  },
+  {
+    id: 'satisfaction',
+    slug: 'satisfacao',
+    label: 'Satisfação',
+    description: 'Notas e comentários dos pedidos.',
+    keywords: 'avaliação estrelas',
+    icon: 'star',
+    group: 'clientes',
+    action: { kind: 'module', module: 'satisfaction' }
+  },
+
+  // Análises e IA
   {
     id: 'overview',
+    slug: 'visao-geral',
     label: 'Visão geral',
     description: 'Faturamento, ticket médio e a nota do seu delivery.',
+    keywords: 'relatório vendas delivery score',
     icon: 'gauge',
-    color: '#c5fc14',
-    group: 'Análises',
+    group: 'analises',
     action: { kind: 'section', id: 'visao-geral' }
   },
   {
     id: 'diagnostic',
+    slug: 'diagnostico',
     label: 'Diagnóstico',
     description: 'Onde o delivery pode ganhar mais força.',
+    keywords: 'gargalo recomendações',
     icon: 'trend',
-    color: '#c5fc14',
-    group: 'Análises',
+    group: 'analises',
     action: { kind: 'section', id: 'diagnostico' }
   },
   {
-    id: 'satisfaction',
-    label: 'Satisfação',
-    description: 'Notas e comentários dos pedidos.',
-    icon: 'star',
-    color: '#c5fc14',
-    group: 'Análises',
-    action: { kind: 'module', module: 'satisfaction' }
-  },
-  {
     id: 'ai-team',
+    slug: 'equipe-ia',
     label: 'Equipe de IA',
     description: 'Bia, Leo e os agentes de fidelização, tráfego, criativos, gestão e financeiro.',
+    keywords: 'agentes inteligência artificial',
     icon: 'sparkles',
-    color: '#c5fc14',
-    group: 'Inteligência artificial',
+    group: 'analises',
     action: { kind: 'agent', agent: 'bia' }
   },
   {
     id: 'robot',
+    slug: 'atendente-ia',
     label: 'Atendente de IA',
     description: 'Responde as dúvidas no WhatsApp e manda o link do cardápio.',
+    keywords: 'robô whatsapp inteligência artificial',
     icon: 'bot',
-    color: '#c5fc14',
-    group: 'Inteligência artificial',
+    group: 'analises',
     action: { kind: 'module', module: 'robot' },
     requires: 'ai'
   },
+
+  // Configurações: o que se ajusta uma vez e raramente muda.
+  {
+    id: 'delivery',
+    slug: 'areas-de-entrega',
+    label: 'Áreas de entrega',
+    description: 'Onde você entrega e quanto custa a taxa.',
+    keywords: 'taxa mapa raio bairro',
+    icon: 'pin',
+    group: 'configuracoes',
+    action: { kind: 'view', view: 'delivery' }
+  },
   {
     id: 'hours',
-    label: 'Horário de funcionamento',
+    slug: 'horarios',
+    label: 'Horários',
     description: 'O cardápio digital abre e fecha sozinho nos seus horários.',
+    keywords: 'horário de funcionamento abertura',
     icon: 'clock',
-    color: '#c5fc14',
-    group: 'Configurações',
+    group: 'configuracoes',
     action: { kind: 'module', module: 'hours' }
   },
   {
-    id: 'team',
-    label: 'Equipe',
-    description: 'Funcionários com acesso ao sistema e o que cada um pode fazer.',
-    icon: 'badge',
-    color: '#c5fc14',
-    group: 'Configurações',
-    action: { kind: 'module', module: 'team' }
+    id: 'salon-settings',
+    slug: 'mesas',
+    label: 'Mesas',
+    description: 'Um QR Code por mesa: o cliente pede pelo celular, direto para a cozinha.',
+    keywords: 'qr code salão',
+    icon: 'table',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'salon-settings' }
+  },
+  {
+    id: 'payment',
+    slug: 'pagamentos',
+    label: 'Pagamentos',
+    description: 'Pix no cardápio (com confirmação automática por gateway) e maquininha integrada ao PDV.',
+    keywords: 'pix maquininha mercado pago asaas',
+    icon: 'card',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'payment' }
+  },
+  {
+    id: 'invoices',
+    slug: 'notas-fiscais',
+    label: 'Notas fiscais',
+    description: 'Emissão de NFC-e a partir dos pedidos.',
+    keywords: 'nfce nfc-e fiscal',
+    icon: 'doc',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'invoices' }
+  },
+  {
+    id: 'ifood',
+    slug: 'ifood',
+    label: 'iFood',
+    description: 'Pedidos do iFood no mesmo quadro do PDV, com as etapas atualizadas no iFood.',
+    keywords: 'integração marketplace',
+    icon: 'plug',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'ifood' }
   },
   {
     id: 'status-notices',
-    label: 'Avisos de status no WhatsApp',
-    navLabel: 'Avisos no WhatsApp',
-    description: 'Avisa o cliente quando o pedido é aceito, sai para entrega, fica pronto ou é concluído.',
+    slug: 'avisos',
+    label: 'Avisos ao cliente',
+    description:
+      'Avisa o cliente pelo WhatsApp quando o pedido é aceito, sai para entrega, fica pronto ou é concluído.',
+    keywords: 'avisos de status no whatsapp avisos de pedido notificação',
     icon: 'bell',
-    color: '#c5fc14',
-    group: 'Configurações',
+    group: 'configuracoes',
     action: { kind: 'module', module: 'status-notices' }
   },
   {
-    id: 'activity',
-    label: 'Registro de atividades',
-    description: 'Quem cancelou pedidos, mexeu em preços, caixa, equipe e configurações.',
-    icon: 'pulse',
-    color: '#c5fc14',
-    group: 'Configurações',
-    action: { kind: 'module', module: 'activity' }
-  },
-  {
     id: 'printer',
+    slug: 'impressora',
     label: 'Impressora',
     description: 'Comanda impressa direto, sem janela de impressão.',
+    keywords: 'impressão comanda térmica',
     icon: 'printer',
-    color: '#c5fc14',
-    group: 'Configurações',
+    group: 'configuracoes',
     action: { kind: 'view', view: 'printer' }
   },
   {
+    id: 'team',
+    slug: 'equipe',
+    label: 'Equipe',
+    description: 'Funcionários com acesso ao sistema e o que cada um pode fazer.',
+    keywords: 'funcionários permissões convite',
+    icon: 'badge',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'team' }
+  },
+  {
+    id: 'activity',
+    slug: 'atividades',
+    label: 'Atividades',
+    description: 'Quem cancelou pedidos, mexeu em preços, caixa, equipe e configurações.',
+    keywords: 'registro de atividades auditoria histórico',
+    icon: 'pulse',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'activity' }
+  },
+  {
     id: 'account',
-    label: 'Conta e delivery',
-    description: 'Dados do estabelecimento, equipe, senha e cópias de segurança.',
+    slug: 'conta',
+    label: 'Conta',
+    description: 'Dados do estabelecimento, senha, privacidade e cópias de segurança.',
+    keywords: 'conta e delivery perfil senha backup',
     icon: 'user',
-    color: '#c5fc14',
-    group: 'Configurações',
-    action: { kind: 'account' }
+    group: 'configuracoes',
+    action: { kind: 'account' },
+    sidebar: false
   },
   {
     id: 'plans',
+    slug: 'planos',
     label: 'Planos',
     description: 'Seu plano e o que cada um libera.',
+    keywords: 'assinatura preço',
     icon: 'shield',
-    color: '#c5fc14',
-    group: 'Configurações',
-    action: { kind: 'plans' }
+    group: 'configuracoes',
+    action: { kind: 'plans' },
+    sidebar: false
   }
 ];
 
 /**
- * Grupos do menu lateral (por uso, não por plano). Cada módulo aparece uma vez só;
- * Visão geral e Diagnóstico ficam nos links do topo do menu.
+ * Atalho para a análise dos pedidos importados (uma seção da Visão geral).
+ * Só aparece no menu lateral, e só para quem já importou pedidos.
  */
-export const SIDEBAR_GROUPS: { id: string; title: string; modules: string[] }[] = [
-  {
-    id: 'operacao',
-    title: 'Operação',
-    modules: ['pdv', 'whatsapp', 'kds', 'cash', 'scheduled', 'couriers', 'salon-settings']
-  },
-  {
-    id: 'vendas',
-    title: 'Cardápio e vendas',
-    modules: ['menu', 'stock', 'promotions', 'coupons', 'cashback', 'recovery']
-  },
-  {
-    id: 'clientes',
-    title: 'Clientes',
-    modules: [
-      'crm-customers',
-      'crm-relationship',
-      'crm-funnel',
-      'crm-campaigns',
-      'crm-automations',
-      'satisfaction',
-      'robot'
-    ]
-  },
-  { id: 'integracoes', title: 'Pagamentos e integrações', modules: ['payment', 'ifood', 'invoices', 'status-notices'] },
-  { id: 'configuracoes', title: 'Configurações', modules: ['delivery', 'hours', 'printer', 'team', 'activity'] }
-];
+export const ORDERS_INSIGHTS_ENTRY: ModuleEntry = {
+  id: 'orders-insights',
+  slug: 'seus-pedidos',
+  label: 'Seus pedidos',
+  description: 'O que os pedidos importados mostram sobre o seu delivery.',
+  icon: 'bag',
+  group: 'analises',
+  action: { kind: 'section', id: 'pedidos' }
+};
 
-const normalizeSearch = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+const ENTRY_BY_SLUG = new Map([...MODULES, ORDERS_INSIGHTS_ENTRY].map((entry) => [entry.slug, entry]));
 
-/** Módulos que combinam com a busca (nome, descrição ou grupo, sem diferença de acento). */
+/** Módulo de um endereço (/dashboard?tela=<slug>), ou undefined se o endereço não existir. */
+export const entryBySlug = (slug: string) => ENTRY_BY_SLUG.get(slug);
+
+const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Módulos que combinam com a busca (nome, descrição, grupo ou outros nomes, sem diferença de acento). */
 export function searchModules(entries: ModuleEntry[], query: string) {
   const term = normalizeSearch(query.trim());
   return term
     ? entries.filter((entry) =>
-        normalizeSearch(`${entry.label} ${entry.navLabel ?? ''} ${entry.description} ${entry.group}`).includes(term)
+        normalizeSearch(
+          `${entry.label} ${entry.description} ${groupTitle(entry.group)} ${entry.keywords ?? ''}`
+        ).includes(term)
       )
     : entries;
 }
@@ -511,7 +544,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
 export const allowedArea = (permissions: readonly Permission[], area: string) =>
   !AREA_PERMISSION[area] || permissions.includes(AREA_PERMISSION[area]);
 
-/** Área do cartão do Início, para conferir a permissão. */
+/** Área do módulo, para conferir a permissão. */
 export function entryArea(entry: ModuleEntry) {
   const { action } = entry;
   if (action.kind === 'view') return action.view;

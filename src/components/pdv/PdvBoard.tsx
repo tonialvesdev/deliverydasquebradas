@@ -138,16 +138,49 @@ export function PdvBoard({
 
   return (
     <section className="pdv-panel">
+      {/* Título, busca e "Novo pedido" na mesma linha: o quadro começa mais alto e cabem mais pedidos na tela. */}
       <header className="pdv-header">
-        <div>
-          <p className="eyebrow">CENTRAL DE PEDIDOS</p>
+        <div className="pdv-header-title">
           <h1>PDV</h1>
           <span>Acompanhe cada pedido da entrada até a entrega.</span>
         </div>
-        <div className="pdv-header-actions">
-          <div className="pdv-live">
-            <i /> Operação aberta
+        <div className="pdv-board-toolbar">
+          <div className="pdv-order-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input
+              type="search"
+              value={orderSearch}
+              onChange={(event) => updateOrderSearch(event.target.value)}
+              placeholder="Buscar por cliente, pedido ou telefone"
+              aria-label="Buscar pedido por cliente, número do pedido ou telefone"
+            />
+            {orderSearch && (
+              <button type="button" onClick={() => setOrderSearch('')} aria-label="Limpar busca">
+                ×
+              </button>
+            )}
           </div>
+          {hasIfood && (
+            <button
+              type="button"
+              className={`pdv-ifood-filter${onlyIfood ? ' is-on' : ''}`}
+              aria-pressed={onlyIfood}
+              onClick={() => setOnlyIfood((current) => !current)}
+            >
+              <span aria-hidden="true">iFood</span>
+              {onlyIfood ? 'Mostrando só iFood' : 'Só pedidos do iFood'}
+            </button>
+          )}
+          {orderSearch && (
+            <span className="pdv-search-result" role="status">
+              {boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
+            </span>
+          )}
+        </div>
+        <div className="pdv-header-actions">
           <button type="button" className="pdv-new-order" onClick={onNewOrder}>
             <span>+</span> Novo pedido
           </button>
@@ -187,42 +220,6 @@ export function PdvBoard({
           </section>
         </div>
       )}
-      <div className="pdv-board-toolbar">
-        <div className="pdv-order-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4 4" />
-          </svg>
-          <input
-            type="search"
-            value={orderSearch}
-            onChange={(event) => updateOrderSearch(event.target.value)}
-            placeholder="Buscar por cliente, pedido ou telefone"
-            aria-label="Buscar pedido por cliente, número do pedido ou telefone"
-          />
-          {orderSearch && (
-            <button type="button" onClick={() => setOrderSearch('')} aria-label="Limpar busca">
-              ×
-            </button>
-          )}
-        </div>
-        {hasIfood && (
-          <button
-            type="button"
-            className={`pdv-ifood-filter${onlyIfood ? ' is-on' : ''}`}
-            aria-pressed={onlyIfood}
-            onClick={() => setOnlyIfood((current) => !current)}
-          >
-            <span aria-hidden="true">iFood</span>
-            {onlyIfood ? 'Mostrando só iFood' : 'Só pedidos do iFood'}
-          </button>
-        )}
-        {orderSearch && (
-          <span className="pdv-search-result" role="status">
-            {boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
-          </span>
-        )}
-      </div>
       <nav className="pdv-tabs" aria-label="Etapas dos pedidos">
         {STAGES.map((stage) => (
           <button
@@ -447,9 +444,17 @@ export function PdvBoard({
                           {order.customerOrders}
                         </span>
                         <h2>{order.customer}</h2>
-                        <a href={`tel:${order.phone.replace(/\D/g, '')}`} onClick={(event) => event.stopPropagation()}>
-                          {order.phone}
-                        </a>
+                        {/* Sem telefone não há o que discar: um texto curto no lugar de um link que não leva a nada. */}
+                        {order.phone.replace(/\D/g, '') ? (
+                          <a
+                            href={`tel:${order.phone.replace(/\D/g, '')}`}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            {order.phone}
+                          </a>
+                        ) : (
+                          <span className="pdv-customer-no-phone">Sem telefone</span>
+                        )}
                       </div>
                       <p className="pdv-address">
                         <span aria-hidden="true">

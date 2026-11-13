@@ -31,7 +31,7 @@ export function OrdersImport({ onImport }: { onImport: (csv: string) => Promise<
   return (
     <section className="orders-import" aria-label="Importar pedidos por CSV">
       <div>
-        <p className="eyebrow">DADOS REAIS</p>
+        <p className="eyebrow">Dados reais</p>
         <h2>Importe seus pedidos</h2>
         <p>
           CSV com <b>Data</b> e <b>Total</b>. Também aceitamos Canal, Cliente, Status e Itens.

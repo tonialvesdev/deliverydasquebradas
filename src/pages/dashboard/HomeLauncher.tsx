@@ -17,12 +17,10 @@ import { COUNTER_TEXT, type ModuleCounters } from './moduleCounters';
 type Props = {
   userId: string;
   firstName: string;
-  businessName: string;
   access: AccessSummary;
   counters: ModuleCounters;
   lowStock: StockAlerts | null;
   onOpen: (entry: ModuleEntry) => void;
-  onOpenMenu: () => void;
 };
 
 function greeting(now = new Date()) {
@@ -30,53 +28,131 @@ function greeting(now = new Date()) {
   return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 }
 
-/** Tela Início: todos os módulos em cartões, com busca, fixados e números do dia. */
-export function HomeLauncher({
-  userId,
-  firstName,
-  businessName,
-  access,
-  counters,
-  lowStock,
-  onOpen,
-  onOpenMenu
-}: Props) {
+/** "quinta-feira, 12 de novembro": a data por extenso, como aparece no fechamento do caixa. */
+function today(now = new Date()) {
+  return now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+type LiveTile = {
+  id: string;
+  entry: ModuleEntry;
+  value: number;
+  label: string;
+  action: string;
+  /** action: pede uma ação agora; alert: merece atenção; calm: só informa. */
+  tone: 'action' | 'alert' | 'calm';
+  detail?: string;
+};
+
+const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
+
+/**
+ * Tela Início: primeiro o que está acontecendo agora na loja (pedidos esperando, em preparo e o
+ * que pede atenção), depois os módulos, nos mesmos grupos do menu lateral.
+ */
+export function HomeLauncher({ userId, firstName, access, counters, lowStock, onOpen }: Props) {
   const [query, setQuery] = useState('');
   const { pins, toggle } = usePinnedModules(userId);
-  const stockEntry = MODULES.find((entry) => entry.id === 'stock');
+  const allowed = (entry: ModuleEntry | undefined): entry is ModuleEntry =>
+    Boolean(entry) && allowedArea(access.permissions, entryArea(entry!));
+  const byId = (id: string) => MODULES.find((entry) => entry.id === id);
 
   const visible = useMemo(() => {
     const mine = MODULES.filter((entry) => allowedArea(access.permissions, entryArea(entry)));
     return searchModules(mine, query);
   }, [query, access.permissions]);
-  const pinned = pins
-    .map((id) => MODULES.find((entry) => entry.id === id))
-    .filter((entry): entry is ModuleEntry => Boolean(entry) && allowedArea(access.permissions, entryArea(entry!)));
+  const pinned = pins.map(byId).filter(allowed);
+
+  // O que está acontecendo agora. Pedidos aparecem sempre (zero também informa: está tudo em dia);
+  // os avisos só aparecem quando há algo a fazer.
+  const live: LiveTile[] = [];
+  const pdv = byId('pdv');
+  const kitchen = [byId('kds'), pdv].find(allowed);
+  const recovery = byId('recovery');
+  const relationship = byId('crm-relationship');
+  const stock = byId('stock');
+  if (counters.waiting !== undefined && allowed(pdv))
+    live.push({
+      id: 'waiting',
+      entry: pdv,
+      value: counters.waiting,
+      label: plural(counters.waiting, 'pedido aguardando', 'pedidos aguardando'),
+      action: 'Abrir o PDV',
+      tone: counters.waiting > 0 ? 'action' : 'calm'
+    });
+  if (counters.preparing !== undefined && kitchen)
+    live.push({
+      id: 'preparing',
+      entry: kitchen,
+      value: counters.preparing,
+      label: 'em preparo',
+      action: kitchen.id === 'kds' ? 'Abrir a cozinha' : 'Abrir o PDV',
+      tone: 'calm'
+    });
+  if (counters.recovery && allowed(recovery))
+    live.push({
+      id: 'recovery',
+      entry: recovery,
+      value: counters.recovery,
+      label: plural(counters.recovery, 'pedido abandonado no cardápio', 'pedidos abandonados no cardápio'),
+      action: 'Recuperar',
+      tone: 'alert'
+    });
+  if (counters.atRisk && allowed(relationship))
+    live.push({
+      id: 'atRisk',
+      entry: relationship,
+      value: counters.atRisk,
+      label: plural(counters.atRisk, 'cliente em risco de sumir', 'clientes em risco de sumir'),
+      action: 'Ver quem são',
+      tone: 'alert'
+    });
+  if (lowStock && lowStock.count > 0 && allowed(stock))
+    live.push({
+      id: 'lowStock',
+      entry: stock,
+      value: lowStock.count,
+      label: plural(lowStock.count, 'insumo com estoque baixo', 'insumos com estoque baixo'),
+      action: 'Ver estoque',
+      tone: 'alert',
+      detail: `${lowStock.items
+        .slice(0, 3)
+        .map((item) => item.name)
+        .join(', ')}${lowStock.count > 3 ? ' e outros' : ''}`
+    });
 
   const card = (entry: ModuleEntry, keyPrefix = '') => {
     const locked = entry.requires && !access.features.includes(entry.requires);
     const isPinned = pins.includes(entry.id);
     const count = entry.counter ? counters[entry.counter] : undefined;
+    // Só o que foge do normal ganha selo: módulo em pausa ou de outro plano. "Disponível" em todos
+    // os cartões não informava nada e competia com os números do dia.
     const status = entry.soon
       ? { label: entry.soonLabel ?? 'Em breve', tone: 'soon' }
       : locked
         ? { label: `Plano ${PLAN_NAMES[entry.requires === 'ai' ? 'crm_ai' : 'crm']}`, tone: 'plan' }
-        : { label: 'Disponível', tone: 'ok' };
+        : null;
     return (
       <article
         key={keyPrefix + entry.id}
         className={`home-card${locked ? ' is-locked' : ''}${entry.soon ? ' is-soon' : ''}`}
-        style={{ '--card-color': entry.color } as React.CSSProperties}
       >
         <button type="button" className="home-card-open" onClick={() => onOpen(entry)}>
           <span className="home-card-icon" aria-hidden="true">
             <Icon name={entry.icon} />
           </span>
-          <strong>{entry.label}</strong>
-          <span className="home-card-text">{entry.description}</span>
-          <span className="home-card-footer">
-            <em className={`home-card-status is-${status.tone}`}>{status.label}</em>
-            {count ? <b className="home-card-count">{COUNTER_TEXT[entry.counter!](count)}</b> : null}
+          <span className="home-card-body">
+            <span className="home-card-title">
+              <strong>{entry.label}</strong>
+              {status && <em className={`home-card-status is-${status.tone}`}>{status.label}</em>}
+              {count ? (
+                <b className="home-card-count" title={COUNTER_TEXT[entry.counter!](count)}>
+                  {count > 99 ? '99+' : count}
+                  <span className="sr-only"> {COUNTER_TEXT[entry.counter!](count).replace(/^\d+\s*/, '')}</span>
+                </b>
+              ) : null}
+            </span>
+            <span className="home-card-text">{entry.description}</span>
           </span>
         </button>
         <button
@@ -97,50 +173,41 @@ export function HomeLauncher({
     <section className="home-launcher">
       <header className="home-header">
         <div>
-          <p className="eyebrow">{businessName}</p>
           <h1>
             {greeting()}, {firstName}
           </h1>
-          <p>Tudo o que o MaisPedidos faz, num lugar só. Fixe os módulos que você mais usa.</p>
+          <p>{today()}</p>
         </div>
-        <button type="button" className="nav-toggle" onClick={onOpenMenu}>
+        <label className="home-search">
           <span aria-hidden="true">
-            <Icon name="menu" />
-          </span>{' '}
-          Menu
-        </button>
+            <Icon name="search" />
+          </span>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Procurar módulo…"
+            aria-label="Procurar módulo"
+          />
+        </label>
       </header>
-      {lowStock && lowStock.count > 0 && stockEntry && (
-        <button type="button" className="home-stock-alert" onClick={() => onOpen(stockEntry)}>
-          <span aria-hidden="true">
-            <Icon name="inbox" />
-          </span>
-          <span>
-            <strong>
-              {lowStock.count === 1 ? '1 insumo com estoque baixo' : `${lowStock.count} insumos com estoque baixo`}
-            </strong>
-            <small>
-              {lowStock.items
-                .slice(0, 4)
-                .map((item) => item.name)
-                .join(', ')}
-              {lowStock.count > 4 ? ' e outros' : ''}
-            </small>
-          </span>
-          <em>Ver estoque ›</em>
-        </button>
+
+      {!query && live.length > 0 && (
+        <section className="home-now" aria-label="Agora na loja">
+          {live.map((tile) => (
+            <button
+              type="button"
+              key={tile.id}
+              className={`home-now-tile is-${tile.tone}`}
+              onClick={() => onOpen(tile.entry)}
+            >
+              <strong>{tile.value > 999 ? '999+' : tile.value}</strong>
+              <span>{tile.label}</span>
+              {tile.detail && <small>{tile.detail}</small>}
+              <em>{tile.action}</em>
+            </button>
+          ))}
+        </section>
       )}
-      <label className="home-search">
-        <span aria-hidden="true">
-          <Icon name="search" />
-        </span>
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Procurar módulo…"
-          aria-label="Procurar módulo"
-        />
-      </label>
 
       {!query && pinned.length > 0 && (
         <section className="home-group is-pinned" aria-label="Fixados">
@@ -149,16 +216,20 @@ export function HomeLauncher({
         </section>
       )}
       {MODULE_GROUPS.map((group) => {
-        const entries = visible.filter((entry) => entry.group === group);
+        const entries = visible.filter((entry) => entry.group === group.id);
         if (!entries.length) return null;
         return (
-          <section key={group} className="home-group" aria-label={group}>
-            <h2>{group}</h2>
+          <section key={group.id} className="home-group" aria-label={group.title}>
+            <h2>{group.title}</h2>
             <div className="home-grid">{entries.map((entry) => card(entry))}</div>
           </section>
         );
       })}
-      {!visible.length && <p className="home-empty">Nenhum módulo com “{query}”.</p>}
+      {!visible.length && (
+        <p className="home-empty">
+          Nenhum módulo com “{query}”. Tente outro nome, como “caixa”, “cupons” ou “impressora”.
+        </p>
+      )}
     </section>
   );
 }

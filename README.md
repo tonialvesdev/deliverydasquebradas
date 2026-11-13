@@ -187,7 +187,20 @@ Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da past
 - **Tempo de guarda (LGPD):** conversas do WhatsApp são apagadas depois de 6 meses (a loja escolhe 30 dias, 90 dias, 6 meses ou 1 ano em **Conta → Privacidade**), checkouts abandonados depois de 90 dias, rascunhos de pedido depois de 24 horas, e CPF digitado na conversa é mascarado depois de 24 horas. Pedidos e notas fiscais não são apagados por tempo; são anonimizados a pedido do cliente. Confira de hora em hora.
 - **Termos e privacidade:** `/termos` e `/privacidade`, com os dados da empresa vindos das variáveis `VITE_EMPRESA_*` e `VITE_SUPORTE_*`.
 
-Para colocar no ar, siga [docs/PUBLICAR-NO-SERVIDOR.md](docs/PUBLICAR-NO-SERVIDOR.md). Para o cliente começar a usar, envie [docs/GUIA-DO-CLIENTE.md](docs/GUIA-DO-CLIENTE.md).
+Para colocar no ar, siga [docs/PUBLICAR-NO-SERVIDOR.md](docs/PUBLICAR-NO-SERVIDOR.md) ou, com Docker, [docs/DOCKER.md](docs/DOCKER.md). Para o cliente começar a usar, envie [docs/GUIA-DO-CLIENTE.md](docs/GUIA-DO-CLIENTE.md).
+
+## Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build     # teste local em http://localhost:3001
+```
+
+Em produção entram o proxy com HTTPS automático e, se quiser, o Postgres. O passo a passo, as cópias de segurança e a restauração estão em [docs/DOCKER.md](docs/DOCKER.md).
+
+## Endereços das telas do painel
+
+Cada tela do painel tem o seu endereço (`/dashboard?tela=pdv`, `?tela=cozinha`, `?tela=caixa`…): recarregar mantém a tela, o botão Voltar do navegador retorna à anterior e dá para salvar nos favoritos. A lista de módulos, com nome, grupo e endereço, fica em `src/pages/dashboard/moduleCatalog.ts`.
 
 ## Pedidos em tempo real
 

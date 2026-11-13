@@ -24,10 +24,11 @@ export function contentSecurityPolicy(scriptHashes: string[]) {
   return [
     "default-src 'self'",
     `script-src 'self' ${scriptHashes.join(' ')} https://connect.facebook.net`.replace(/\s+/g, ' ').trim(),
-    // React aplica estilos inline (style={...}) em vários componentes; as fontes vêm do Google Fonts.
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    // React aplica estilos inline (style={...}) em vários componentes. As fontes são do próprio
+    // servidor (src/styles/fontes.css): nenhum endereço de terceiros é liberado para estilo ou fonte.
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "font-src 'self' data:",
     "connect-src 'self' https:",
     "frame-src 'self' https:",
     "worker-src 'self' blob:",

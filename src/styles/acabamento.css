@@ -129,7 +129,7 @@
 }
 .message small {
   display: block;
-  color: #9f9f9f;
+  color: var(--muted);
   text-align: right;
   margin-top: 3px;
 }

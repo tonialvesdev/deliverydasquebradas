@@ -362,7 +362,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     <section className="delivery-areas-panel">
       <header className="delivery-areas-header">
         <div>
-          <p className="eyebrow">LOGÍSTICA</p>
+          <p className="eyebrow">Logística</p>
           <h1>Áreas de entrega</h1>
           <span>Defina alcance, taxa e pedido mínimo para cada região.</span>
         </div>

@@ -98,7 +98,7 @@ test.describe('PDV sem conexão', () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator('.home-launcher')).toBeVisible();
-    await abrirModulo(page, 'Pedidos (PDV)');
+    await abrirModulo(page, 'PDV');
     await expect(page.getByRole('heading', { name: 'PDV', exact: true })).toBeVisible();
     await expect(page.locator('.pdv-new-order')).toBeVisible();
     await context.setOffline(false);

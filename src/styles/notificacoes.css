@@ -171,7 +171,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #787878;
+  color: var(--muted);
   font: 500 22px/1 var(--body);
   cursor: pointer;
 }
@@ -200,7 +200,7 @@
   font-size: 11px;
 }
 .order-notification-controls label small {
-  color: #797979;
+  color: var(--muted);
   font-size: 11px;
 }
 .order-notification-controls input[type='range'] {
@@ -347,7 +347,7 @@
 .notification-empty p {
   max-width: 250px;
   margin: 0;
-  color: #7a7a7a;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -433,7 +433,7 @@
   border: 1px solid #e5e5e5;
   border-radius: var(--radius-sm);
   background: #fff;
-  color: #787878;
+  color: var(--muted);
   box-shadow: 0 4px 12px rgba(53, 53, 53, 0.08);
   width: 34px;
   height: 34px;

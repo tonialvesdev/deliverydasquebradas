@@ -1,6 +1,6 @@
 :root {
   --storefront-ink: #292929;
-  --storefront-muted: #828282;
+  --storefront-muted: #6b6b6b;
   --storefront-line: #e8e8e8;
   --storefront-blue: #c5fc14;
   --storefront-green: #18a875;
@@ -52,7 +52,7 @@
   background: linear-gradient(135deg, var(--storefront-blue), #c5fc14);
   color: var(--on-brand);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
 }
 .storefront-brand > div {
   display: flex;
@@ -75,7 +75,7 @@
   padding: 8px 11px;
   border-radius: 999px;
   background: var(--surface-soft);
-  color: #797979;
+  color: var(--storefront-muted);
   font-size: 12px;
   font-weight: 750;
 }
@@ -189,7 +189,7 @@
 .storefront-product-visual span {
   color: var(--brand-text);
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.04em;
 }
 /* Item esgotado: continua no cardápio, apagado e com o selo, mas sem botão de adicionar. */
@@ -250,7 +250,7 @@
   background: var(--brand-soft);
   color: var(--brand-text);
   font: inherit;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 .storefront-add {
@@ -389,9 +389,10 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--storefront-blue);
-  color: #fff;
+  /* Texto escuro sobre o verde da marca: o branco ficava quase invisível (contraste 1,2:1). */
+  color: var(--on-brand);
   font: inherit;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .storefront-checkout {
@@ -410,7 +411,8 @@
   padding: 8px 0;
   border: 0;
   background: transparent;
-  color: var(--storefront-blue);
+  /* O verde-limão sobre fundo claro não se lê: no texto vale o verde escuro da marca. */
+  color: var(--brand-text);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -594,7 +596,7 @@
 }
 .storefront-state a,
 .storefront-tracking a {
-  color: var(--storefront-blue);
+  color: var(--brand-text);
   font-weight: 800;
 }
 .storefront-loader {
@@ -628,7 +630,7 @@
   background: var(--success-soft);
   color: var(--brand-text);
   font-size: 25px;
-  font-weight: 900;
+  font-weight: 800;
 }
 .storefront-tracking h1 {
   margin: 5px 0;
@@ -659,7 +661,7 @@
   align-items: center;
   gap: 12px;
   min-height: 52px;
-  color: #a4a4a4;
+  color: var(--storefront-muted);
 }
 .storefront-tracking li:not(:last-child)::after {
   content: '';
@@ -679,7 +681,7 @@
   background: #ededed;
   font-style: normal;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 800;
 }
 .storefront-tracking li.active {
   color: var(--storefront-ink);
@@ -688,7 +690,7 @@
 .storefront-tracking li.active i,
 .storefront-tracking li.active::after {
   background: var(--storefront-blue);
-  color: #fff;
+  color: var(--on-brand);
 }
 .storefront-tracking-items {
   display: grid;
@@ -958,9 +960,9 @@
   border: 0;
   border-radius: var(--radius);
   background: var(--storefront-blue);
-  color: #fff;
+  color: var(--on-brand);
   font: inherit;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
 }
 .storefront-review > button:disabled {
@@ -1580,7 +1582,7 @@
   color: var(--brand-text);
   font: inherit;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 .storefront-last-order a {
@@ -1632,7 +1634,7 @@
   margin: 18px 0 6px;
   border-radius: var(--radius);
   background: var(--storefront-blue);
-  color: #fff;
+  color: var(--on-brand);
 }
 @media (max-width: 640px) {
   .storefront-last-order,

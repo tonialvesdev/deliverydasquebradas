@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../services/api/client';
 import { useLiveFeed } from '../../services/liveFeed';
-import type { Business, StorefrontOrderStatus } from '../../types';
+import type { Business, StorefrontOrder, StorefrontOrderStatus } from '../../types';
 import { saveStoredValue, storageKey, storedValue } from '../pdv/storage';
 import { usePdvSettings } from '../pdv/usePdvSettings';
 import { elapsedText, kitchenQueue, pruneChecked, recentlyReady, timerText, urgencyOf } from './kitchen';
 
 const URGENCY_LABEL = { ok: 'No prazo', soon: 'Quase no limite', late: 'Atrasado' } as const;
+/** Mesma lista vazia enquanto os pedidos não chegam: a fila não é recalculada a cada segundo do relógio. */
+const NO_ORDERS: StorefrontOrder[] = [];
 
 /**
  * Tela da cozinha: os pedidos em preparo, do mais urgente ao mais folgado, com
@@ -36,7 +38,7 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
 
-  const orders = feed.orders ?? [];
+  const orders = feed.orders ?? NO_ORDERS;
   const queue = useMemo(
     () => kitchenQueue(orders, prepTimes).filter((ticket) => !moving.has(ticket.id)),
     [orders, prepTimes, moving]

@@ -1064,7 +1064,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #7b7b7b;
+  color: var(--muted);
   font-size: 12px;
 }
 .account-chevron {
@@ -1113,7 +1113,7 @@
   font-size: 13px;
 }
 .account-popover > header small {
-  color: #7e7e7e;
+  color: var(--muted);
   font-size: 12px;
 }
 .account-actions {
@@ -1518,7 +1518,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #787878;
+  color: var(--muted);
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -1543,7 +1543,7 @@
   color: var(--brand-text);
   font-size: 12px;
   font-style: normal;
-  font-weight: 850;
+  font-weight: 800;
 }
 .sidebar-operation-item .operation-label {
   display: block !important;
@@ -1571,7 +1571,7 @@
   padding: 3px 5px;
   border-radius: 999px !important;
   font-size: 11px !important;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -1585,7 +1585,7 @@
 }
 .operation-tag.is-soon {
   background: var(--surface-soft) !important;
-  color: #7e7e7e !important;
+  color: var(--muted) !important;
 }
 .operation-credit {
   padding: 8px 9px;

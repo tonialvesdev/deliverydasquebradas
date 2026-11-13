@@ -1,12 +1,12 @@
 import { Skeleton } from './motion';
-import { WindowChrome } from './ui';
+import { AppBar } from './ui';
 
 /** Estrutura cinza que ocupa o lugar do dashboard enquanto o diagnóstico carrega. */
 export function DashboardSkeleton() {
   return (
     <div className="system-desktop">
       <div className="system-window">
-        <WindowChrome title="MaisPedidos" context="Carregando" />
+        <AppBar store="MaisPedidos" screen="Carregando" />
         <div className="app-shell" aria-busy="true" aria-live="polite">
           <aside>
             <Skeleton className="skeleton-logo" />

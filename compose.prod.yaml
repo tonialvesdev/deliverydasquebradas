@@ -1,0 +1,53 @@
+# Produção: o sistema fica atrás de um proxy (Caddy) que cuida do HTTPS e da compressão.
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+#
+# O que este arquivo exige no .env (o Docker recusa subir sem eles):
+#   DOMINIO         endereço do sistema, sem https:// (ex.: app.seudominio.com.br)
+#   SESSION_SECRET  segredo das sessões (gere com: openssl rand -hex 32)
+#
+# O certificado HTTPS é emitido e renovado sozinho pelo Caddy (Let's Encrypt). Para isso o
+# domínio precisa apontar para este servidor e as portas 80 e 443 precisam estar liberadas.
+
+services:
+  app:
+    environment:
+      PUBLIC_APP_URL: https://${DOMINIO:?Defina DOMINIO no .env, por exemplo app.seudominio.com.br}
+      SESSION_SECRET: ${SESSION_SECRET:?Defina SESSION_SECRET no .env (gere com openssl rand -hex 32)}
+      # Um proxy na frente (o Caddy): o servidor passa a enxergar o IP real e o HTTPS de quem acessa.
+      TRUST_PROXY: '1'
+      # A conta de demonstração tem senha pública: nunca em produção.
+      HABILITAR_DEMO: ''
+    # A porta 3001 não é publicada: só o proxy fala com o sistema, pela rede interna.
+
+  proxy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - '80:80'
+      - '443:443'
+      # HTTP/3
+      - '443:443/udp'
+    environment:
+      DOMINIO: ${DOMINIO:?Defina DOMINIO no .env, por exemplo app.seudominio.com.br}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificados emitidos. Perder este volume obriga a emitir tudo de novo (há limite semanal).
+      - caddy_dados:/data
+      - caddy_config:/config
+    networks:
+      - interna
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+
+volumes:
+  caddy_dados:
+  caddy_config:
