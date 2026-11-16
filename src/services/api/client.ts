@@ -41,6 +41,7 @@ import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { AutomationKind, AutomationSettings } from '../../utils/automacoes';
 import type { AgentId } from '../../types';
+import type { LiveEstimate, RushSettings } from '../../utils/prazo';
 
 /** Um envio das automações, como o painel mostra. */
 export type AutomationSendRow = {
@@ -613,6 +614,14 @@ export const api = {
     }),
   saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) =>
     request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
+  rushStatus: () =>
+    request<{
+      rush: RushSettings;
+      base: { delivery: number; pickup: number };
+      estimate: LiveEstimate;
+      pausedUntil?: string;
+    }>('/api/storefront/settings/rush'),
+  resumeRush: () => request<{ ended: boolean }>('/api/storefront/settings/rush/resume', { method: 'POST' }),
   saveStorefrontSettings: (settings: Partial<StorefrontSettings>) =>
     request<StorefrontSettings>('/api/storefront/settings', { method: 'PUT', body: JSON.stringify(settings) }),
   storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),

@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import type { Business, StorefrontOrder, StorefrontOrderStatus, WhatsAppMessage } from '../../src/types';
 import { cancelReasonLabel } from '../../src/utils/cancelamento';
 import {
+  courierPhrase,
   defaultNotices,
+  forecastPhrase,
   noticeStepFor,
   renderNotice,
   sanitizeNotices,
@@ -14,6 +16,8 @@ import {
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { publishLiveEvent } from './liveEvents';
+import { estimateFor } from './prazo';
+import type { StorefrontSettings } from '../../src/types';
 import { getConnectionForBusiness, OUTSIDE_WINDOW_CODE, sendWhatsAppTemplate, sendWhatsAppText } from './whatsapp';
 
 /**
@@ -136,6 +140,80 @@ const finish = (entry: NoticeLog, change: Pick<NoticeLog, 'status'> & Partial<No
     result: true
   }));
 
+/** Minutos previstos para o pedido (prazo pela fila da cozinha, se ligado; senão, o prazo fixo). */
+async function forecastFor(businessId: string, order: StorefrontOrder) {
+  if (order.scheduledFor) return 0;
+  const [settings] = await readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', businessId);
+  if (!settings) return 0;
+  const estimate = await estimateFor(businessId, settings);
+  return order.fulfillment === 'pickup' ? estimate.pickup : estimate.delivery;
+}
+
+async function saveOutgoing(businessId: string, to: string, providerId: string, text: string) {
+  const message: WhatsAppMessage = {
+    id: randomUUID(),
+    businessId,
+    providerId,
+    direction: 'outgoing',
+    from: 'business',
+    to,
+    text,
+    status: 'sent',
+    createdAt: new Date().toISOString()
+  };
+  await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({
+    items: [...items, message],
+    result: true
+  }));
+  publishLiveEvent(businessId, 'whatsapp');
+}
+
+/**
+ * Entregador escolhido depois de o pedido já ter saído: o aviso de saída foi sem o nome, então vai uma mensagem
+ * curta dizendo quem leva. Só uma vez por pedido, só com o aviso de saída ligado e só dentro da janela de 24 h
+ * (fora dela a Meta exige modelo, e um modelo só para isso não compensa).
+ */
+export async function notifyCourierAssigned(business: Business, order: StorefrontOrder, now = Date.now()) {
+  if (order.status !== 'delivery' || order.fulfillment !== 'delivery' || !order.courierName) return 'no-step';
+  const settings = await noticeSettingsFor(business.id);
+  if (!settings.steps.out_for_delivery.enabled) return 'disabled';
+  // O aviso de saída já levou o nome (o entregador foi escolhido antes): nada a acrescentar.
+  const [departure] = (await readCollectionBy<NoticeLog>(LOG, 'businessId', business.id)).filter(
+    (item) => item.id === `${order.id}:out_for_delivery`
+  );
+  if (
+    !departure ||
+    departure.status !== 'sent' ||
+    Date.parse(departure.at) >= Date.parse(order.courierAssignedAt ?? '')
+  )
+    return 'unchanged';
+  const to = whatsappNumber(order.customerPhone);
+  if (!to || to.length < 12 || to.length > 15) return 'no-phone';
+  if (!(await windowOpen(business.id, to, now))) return 'skipped';
+  const entry: NoticeLog = {
+    id: `${order.id}:courier`,
+    businessId: business.id,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    step: 'out_for_delivery',
+    mode: 'text',
+    status: 'sending',
+    at: new Date(now).toISOString()
+  };
+  if (!(await claim(entry, now))) return 'duplicate';
+  const first = order.courierName.trim().split(/\s+/)[0];
+  const text = `Quem está levando o seu pedido #${order.orderNumber} é ${first}.`;
+  try {
+    await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text), text);
+    await finish(entry, { status: 'sent' });
+    return 'sent';
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Não foi possível enviar pelo WhatsApp.';
+    await finish(entry, { status: 'failed', error: reason.slice(0, 300) }).catch(() => undefined);
+    return 'failed';
+  }
+}
+
 /**
  * Avisa o cliente da nova etapa do pedido. Só envia uma vez por pedido e etapa, só se a etapa estiver ligada,
  * o pedido tiver telefone válido e a loja tiver o WhatsApp conectado. Devolve o que aconteceu (para testes e registro).
@@ -180,7 +258,9 @@ export async function notifyOrderStatus(
     loja: business.name,
     link: origin ? `${origin}/pedido/status/${order.publicToken}` : '',
     total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-    motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : ''
+    motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : '',
+    entregador: order.fulfillment === 'delivery' ? courierPhrase(order.courierName) : '',
+    previsao: step === 'accepted' ? forecastPhrase(await forecastFor(business.id, order)) : ''
   };
   const text = renderNotice(config.text, values);
   const hasTemplate = Boolean(config.templateName);

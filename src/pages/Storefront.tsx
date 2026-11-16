@@ -681,7 +681,11 @@ export function Storefront() {
         </div>
         <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}>
           <i />
-          {store.settings.acceptingOrders ? store.opening?.text || 'Aceitando pedidos' : 'Fechado agora'}
+          {store.settings.acceptingOrders
+            ? store.opening?.text || 'Aceitando pedidos'
+            : store.busyUntil
+              ? `Muitos pedidos agora · voltamos às ${new Date(store.busyUntil).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+              : 'Fechado agora'}
         </div>
         <h1>Seu pedido, do seu jeito.</h1>
         <p>

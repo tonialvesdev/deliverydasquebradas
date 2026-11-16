@@ -330,3 +330,34 @@ export async function answerDispute(token: string, disputeId: string, accept: bo
     })
   );
 }
+
+/* ---------- pausa da loja ---------- */
+
+/**
+ * Interrupção (pausa) temporária da loja no iFood: POST /merchant/v1.0/merchants/{id}/interruptions com o período.
+ * O próprio iFood reabre a loja no fim do período, mesmo se este servidor estiver fora do ar.
+ */
+export async function createInterruption(
+  token: string,
+  merchantId: string,
+  input: { id: string; description: string; start: string; end: string }
+) {
+  await accepted(
+    await call(`/merchant/v1.0/merchants/${encodeURIComponent(merchantId)}/interruptions`, {
+      token,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input)
+    })
+  );
+}
+
+/** Encerra uma pausa antes do fim (a loja decidiu voltar a receber pedidos). */
+export async function deleteInterruption(token: string, merchantId: string, interruptionId: string) {
+  await accepted(
+    await call(
+      `/merchant/v1.0/merchants/${encodeURIComponent(merchantId)}/interruptions/${encodeURIComponent(interruptionId)}`,
+      { token, method: 'DELETE' }
+    )
+  );
+}

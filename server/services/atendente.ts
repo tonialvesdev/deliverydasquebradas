@@ -20,6 +20,7 @@ import { isOptOutMessage } from '../../src/utils/automacoes';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { defaultSettings, publicSlug } from '../routes/storefront';
 import { getAccessSummary } from './access';
+import { withLiveEstimate } from './prazo';
 import { menuCategories } from './menuCategories';
 import { menuFor } from '../../src/utils/cardapio';
 import { sendBotText } from './atendenteEnvio';
@@ -77,7 +78,8 @@ export async function contextFor(business: Business, instructions: string, origi
     readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', business.id),
     readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id)
   ]);
-  const settings = saved ?? defaultSettings(business);
+  // Prazo pela fila da cozinha agora (quando a loja ligou o cálculo), não o número fixo.
+  const settings = await withLiveEstimate(business.id, saved ?? defaultSettings(business));
   return storeContext({
     businessName: business.name,
     settings,

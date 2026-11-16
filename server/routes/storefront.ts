@@ -59,6 +59,9 @@ import { notifyOrderChange, onOrderPaid } from '../services/orderHooks';
 import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
+import { notifyCourierAssigned } from '../services/orderNotices';
+import { checkRush, endRushPause, estimateFor, withLiveEstimate } from '../services/prazo';
+import { rushPaused, sanitizeRush, DEFAULT_RUSH } from '../../src/utils/prazo';
 import { recordActivity, recordCategoryChange, recordMenuChange, recordSettingsChange } from '../services/activity';
 import {
   cleanPayerDocument,
@@ -87,6 +90,9 @@ export const validImage = (value: unknown) =>
   value.length <= MAX_PRODUCT_IMAGE_LENGTH
     ? value
     : undefined;
+/** Hora de São Paulo (ex.: 20:35) para dizer ao cliente quando a loja volta. */
+const busyTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 const text = (value: unknown, max = 160) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const amount = (value: unknown, fallback = 0) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback;
@@ -156,15 +162,17 @@ export async function resolvePublicStore(slug: string) {
   // Conta nova sem o e-mail confirmado: o cardápio ainda não foi publicado.
   const [owner] = business.userId ? await readCollectionBy<User>('users', 'id', business.userId) : [];
   const published = !emailPending(owner);
+  // Cozinha cheia: o freio automático pausa a loja por alguns minutos (vale também para agendados).
+  const busy = rushPaused(base);
   const settings: StorefrontSettings = {
-    ...base,
+    ...(await withLiveEstimate(business.id, base)),
     enabled: base.enabled && published,
-    acceptingOrders: base.acceptingOrders && features.includes('operations') && opening.open && published,
+    acceptingOrders: base.acceptingOrders && !busy && features.includes('operations') && opening.open && published,
     cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes('crm')
   };
   // Pode receber pedido agendado: loja não pausada e plano ativo (mesmo fora do horário).
-  const orderable = base.acceptingOrders && features.includes('operations') && published;
-  return { business, settings, features, opening, orderable };
+  const orderable = base.acceptingOrders && !busy && features.includes('operations') && published;
+  return { business, settings, features, opening, orderable, busyUntil: busy ? base.rushPause!.until : undefined };
 }
 
 function validPoint(value: unknown): value is [number, number] {
@@ -380,6 +388,7 @@ router.get(
       settings: { ...resolved.settings, deliveryEnabled },
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
+      busyUntil: resolved.busyUntil,
       // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
       products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), 'storefront'),
       couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some(
@@ -537,8 +546,9 @@ async function prepareNewOrder(
   if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders)
     return {
       status: 409,
-      error:
-        resolved.opening.open || !resolved.orderable
+      error: resolved.busyUntil
+        ? `Estamos com muitos pedidos agora e voltamos a aceitar às ${busyTime(resolved.busyUntil)}.`
+        : resolved.opening.open || !resolved.orderable
           ? 'A loja não está aceitando pedidos agora.'
           : `Estamos fechados agora. ${resolved.opening.text}. Você pode agendar o pedido.`
     };
@@ -791,6 +801,8 @@ export async function createStorefrontOrder(
     void reportServerError(error, `etapas do pedido ${created.orderNumber}`);
   }
   publishLiveEvent(businessId, 'orders');
+  // Pedido novo aumenta a fila: o freio automático confere se a cozinha passou do limite.
+  void checkRush(businessId).catch((error) => reportServerError(error, 'freio automático da cozinha'));
   return { order: { ...created, effectsPending: undefined }, created: true };
 }
 
@@ -1335,6 +1347,38 @@ function parsePixSettings(
   return { value: { enabled, key: key?.key ?? '', keyType: key?.type ?? 'random', receiverName, city } };
 }
 
+/** Situação do prazo agora: a regra, a fila da cozinha, o prazo calculado e a pausa automática em andamento. */
+router.get(
+  '/settings/rush',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const settings = await settingsFor(business);
+    const rush = settings.rush ?? DEFAULT_RUSH;
+    const estimate = await estimateFor(business.id, { ...settings, rush: { ...rush, enabled: true } });
+    res.json({
+      rush,
+      base: { delivery: settings.estimatedDeliveryMinutes, pickup: settings.estimatedPickupMinutes },
+      estimate,
+      pausedUntil: rushPaused(settings) ? settings.rushPause!.until : undefined
+    });
+  })
+);
+
+/** "Voltar a receber agora": encerra a pausa automática da cozinha cheia (cardápio e iFood). */
+router.post(
+  '/settings/rush/resume',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    if (!(await hasPermission(req.userId!, 'orders', 'settings')))
+      return res.status(403).json({ message: 'Seu usuário não pode reabrir a loja.', code: 'permission_required' });
+    const ended = await endRushPause(business.id);
+    if (ended) await recordActivity(req, 'settings.rushResume');
+    res.json({ ended });
+  })
+);
+
 router.put(
   '/settings',
   wrap(async (req: AuthenticatedRequest, res) => {
@@ -1377,6 +1421,7 @@ router.put(
       minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder),
       estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
       estimatedPickupMinutes: amount(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes),
+      rush: req.body?.rush === undefined ? previous.rush : sanitizeRush(req.body.rush, previous.rush ?? DEFAULT_RUSH),
       ...cashbackSettings(req.body, previous),
       openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
       pix: pixSettings.value,
@@ -1537,6 +1582,8 @@ router.post(
         void reportServerError(error, `etapas do pedido ${outcome.order.orderNumber}`);
       }
       publishLiveEvent(business.id, 'orders');
+      // Pedido do balcão ou do WhatsApp também enche a cozinha: o freio automático confere.
+      void checkRush(business.id).catch((error) => reportServerError(error, 'freio automático da cozinha'));
     }
     res.status(outcome.created ? 201 : 200).json(outcome.order);
   })
@@ -1866,6 +1913,9 @@ router.patch(
     if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
     if ('message' in outcome) return res.status(400).json({ message: outcome.message });
     publishLiveEvent(business.id, 'orders');
+    // Pedido que já saiu sem entregador definido: o cliente fica sabendo quem leva.
+    if (courier)
+      void notifyCourierAssigned(business, outcome).catch((error) => reportServerError(error, 'aviso do entregador'));
     res.json(outcome);
   })
 );

@@ -330,6 +330,16 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'salon-settings' }
   },
   {
+    id: 'prazo',
+    slug: 'prazo',
+    label: 'Prazo e cozinha cheia',
+    description: 'Prazo de entrega que acompanha a fila da cozinha e pausa automática quando lota (cardápio e iFood).',
+    keywords: 'tempo de entrega previsão atraso pausar fila lotado',
+    icon: 'clock',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'prazo' }
+  },
+  {
     id: 'payment',
     slug: 'pagamentos',
     label: 'Pagamentos',
@@ -516,6 +526,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   advanced: 'reports',
   payment: 'settings',
   'salon-settings': 'settings',
+  prazo: 'settings',
   robot: 'ai',
   coupons: 'marketing',
   promotions: 'marketing',

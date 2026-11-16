@@ -29,6 +29,8 @@ import {
   refreshAccessToken,
   requestCancellation,
   requestUserCode,
+  createInterruption,
+  deleteInterruption,
   type IfoodCancellationReason,
   type IfoodEvent,
   type IfoodOrderAction,
@@ -866,6 +868,36 @@ export function startIfoodWorker(intervalMs = POLL_INTERVAL_MS) {
 export function stopIfoodWorker() {
   if (pollTimer) clearTimeout(pollTimer);
   pollTimer = undefined;
+}
+
+/* ---------- pausa por excesso de pedidos ---------- */
+
+/**
+ * Pausa a loja no iFood até `until` (freio automático da cozinha cheia). Devolve o id da pausa, ou null quando a
+ * loja não tem iFood vinculado. O iFood reabre sozinho no fim do período.
+ */
+export async function pauseIfoodUntil(businessId: string, until: Date, description: string) {
+  const connection = await connectionFor(businessId);
+  if (!ifoodConfigured() || !connection?.merchantId) return null;
+  const id = randomUUID();
+  const merchantId = connection.merchantId;
+  await withToken(businessId, (token) =>
+    createInterruption(token, merchantId, {
+      id,
+      description: description.slice(0, 100),
+      start: new Date().toISOString(),
+      end: until.toISOString()
+    })
+  );
+  return id;
+}
+
+/** Encerra antes do fim uma pausa criada por pauseIfoodUntil. */
+export async function resumeIfood(businessId: string, interruptionId: string) {
+  const connection = await connectionFor(businessId);
+  if (!ifoodConfigured() || !connection?.merchantId) return;
+  const merchantId = connection.merchantId;
+  await withToken(businessId, (token) => deleteInterruption(token, merchantId, interruptionId));
 }
 
 /* ---------- PDV → iFood ---------- */

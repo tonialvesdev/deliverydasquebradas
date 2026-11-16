@@ -329,6 +329,10 @@ export interface StorefrontSettings {
   scheduling?: { enabled: boolean; minLeadMinutes: number; maxDays: number };
   /** Pedido na mesa pelo QR Code: o cardápio aberto com ?mesa=N pede só o nome. */
   tableOrdering?: { enabled: boolean; tables: number };
+  /** Prazo calculado pela fila da cozinha e freio automático (src/utils/prazo.ts). */
+  rush?: import('../utils/prazo').RushSettings;
+  /** Pausa automática em andamento (cozinha cheia): a loja não aceita pedidos até `until`. */
+  rushPause?: { until: string; startedAt: string; ifoodInterruptionId?: string };
   updatedAt: string;
 }
 
@@ -663,6 +667,8 @@ export interface PublicStorefront {
   opening?: { open: boolean; text: string };
   /** A loja pode receber pedidos agendados agora (não está pausada), mesmo fora do horário. */
   orderable?: boolean;
+  /** Pausa automática por cozinha cheia: a loja volta a aceitar pedidos neste horário. */
+  busyUntil?: string;
   /** Pix automático (gateway da loja): o checkout pede o CPF quando o provedor exige. */
   pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
 }

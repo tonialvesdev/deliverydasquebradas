@@ -48,6 +48,7 @@ export const ACTIVITY_ACTIONS = {
   'team.link': { label: 'Gerou um link de acesso', category: 'equipe' },
   'team.remove': { label: 'Removeu um funcionário', category: 'equipe' },
   'settings.store': { label: 'Alterou as configurações da loja', category: 'configuracoes' },
+  'settings.rushResume': { label: 'Encerrou a pausa automática da cozinha', category: 'configuracoes' },
   'settings.delivery': { label: 'Alterou as áreas de entrega', category: 'configuracoes' },
   'settings.business': { label: 'Alterou os dados do estabelecimento', category: 'configuracoes' },
   'settings.payment': { label: 'Alterou o pagamento (Pix)', category: 'configuracoes' },
@@ -208,7 +209,8 @@ const SETTING_LABELS: Partial<Record<keyof StorefrontSettings, string>> = {
   cashbackValidityDays: 'cashback: validade (dias)',
   openingHours: 'horário de funcionamento',
   tableOrdering: 'pedido na mesa',
-  scheduling: 'agendamento'
+  scheduling: 'agendamento',
+  rush: 'prazo pela fila da cozinha'
 };
 
 const shown = (value: unknown) =>

@@ -137,6 +137,62 @@ describe('avisos de status no WhatsApp', () => {
     expect(enviadas).toHaveLength(1);
   });
 
+  it('aceito leva a previsão; saída leva o primeiro nome do entregador', async () => {
+    const c = await carregar();
+    await ligar(c, { accepted: {}, out_for_delivery: {} });
+    await clienteEscreveu(c, 2);
+    await c.writeCollection('storefront-settings', [
+      { id: 'b', businessId: 'b', estimatedDeliveryMinutes: 45, estimatedPickupMinutes: 20 }
+    ]);
+    await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting');
+    expect(envios()[0].text.body).toContain('em preparo. Previsão: cerca de 45 min. Acompanhe:');
+    await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', courierName: 'Leandro Silva' }), 'preparing');
+    expect(envios()[1].text.body).toBe(
+      'Boa notícia, Ana! Seu pedido #2001 saiu para entrega. Quem está levando: Leandro. Acompanhe: https://loja.exemplo.com/pedido/status/tok123'
+    );
+  });
+
+  it('sem entregador, a frase some sem deixar buraco no texto', async () => {
+    const c = await carregar();
+    await ligar(c, { out_for_delivery: {} });
+    await clienteEscreveu(c, 2);
+    await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery' }), 'preparing');
+    expect(envios()[0].text.body).toBe(
+      'Boa notícia, Ana! Seu pedido #2001 saiu para entrega. Acompanhe: https://loja.exemplo.com/pedido/status/tok123'
+    );
+  });
+
+  it('entregador escolhido depois da saída: manda uma vez quem está levando', async () => {
+    const c = await carregar();
+    await ligar(c, { out_for_delivery: {} });
+    await clienteEscreveu(c, 2);
+    const saiu = pedido({ status: 'delivery' });
+    await c.avisos.notifyOrderStatus(loja, saiu, 'preparing');
+    const depois = {
+      ...saiu,
+      courierName: 'Leandro Silva',
+      courierAssignedAt: new Date(Date.now() + 1000).toISOString()
+    };
+    expect(await c.avisos.notifyCourierAssigned(loja, depois)).toBe('sent');
+    expect(envios()[1].text.body).toBe('Quem está levando o seu pedido #2001 é Leandro.');
+    expect(await c.avisos.notifyCourierAssigned(loja, { ...depois, courierName: 'Outro' })).toBe('duplicate');
+    expect(envios()).toHaveLength(2);
+  });
+
+  it('entregador escolhido antes da saída não gera mensagem extra', async () => {
+    const c = await carregar();
+    await ligar(c, { out_for_delivery: {} });
+    await clienteEscreveu(c, 2);
+    const antes = pedido({
+      status: 'delivery',
+      courierName: 'Leandro',
+      courierAssignedAt: new Date(Date.now() - 60_000).toISOString()
+    });
+    await c.avisos.notifyOrderStatus(loja, antes, 'preparing');
+    expect(await c.avisos.notifyCourierAssigned(loja, antes)).toBe('unchanged');
+    expect(envios()).toHaveLength(1);
+  });
+
   it('fora das 24 h manda o modelo aprovado com os parâmetros na ordem configurada', async () => {
     const c = await carregar();
     await ligar(c, { accepted: { templateName: 'pedido_aceito', templateParams: ['cliente', 'pedido', 'loja'] } });
@@ -289,5 +345,17 @@ describe('configuração dos avisos', () => {
       templateParams: ['cliente', 'pedido']
     });
     expect(salvo.steps.finished).toMatchObject({ templateName: 'pedido_ok', templateLanguage: 'pt_BR' });
+  });
+
+  it('texto padrão antigo nunca editado ganha o padrão novo; texto editado fica como está', async () => {
+    const { sanitizeNotices } = await import('../../src/utils/avisos');
+    const salvo = sanitizeNotices({
+      steps: {
+        out_for_delivery: { text: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}' },
+        accepted: { text: 'Pedido #{pedido} aceito!' }
+      }
+    });
+    expect(salvo.steps.out_for_delivery.text).toContain('{entregador}');
+    expect(salvo.steps.accepted.text).toBe('Pedido #{pedido} aceito!');
   });
 });

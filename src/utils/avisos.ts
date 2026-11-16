@@ -11,7 +11,7 @@ import type { OrderFulfillment, StorefrontOrderStatus } from '../types';
 export type NoticeStep = 'accepted' | 'out_for_delivery' | 'ready_for_pickup' | 'finished' | 'cancelled';
 
 /** Dados do pedido que podem entrar na mensagem ({cliente}) ou nos parâmetros do modelo. */
-export type NoticeVariable = 'cliente' | 'pedido' | 'loja' | 'link' | 'total' | 'motivo';
+export type NoticeVariable = 'cliente' | 'pedido' | 'loja' | 'link' | 'total' | 'motivo' | 'entregador' | 'previsao';
 
 export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: string }[] = [
   { id: 'cliente', label: 'Nome do cliente', example: 'Ana' },
@@ -19,7 +19,17 @@ export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: str
   { id: 'loja', label: 'Nome da loja', example: 'Pizzaria Bella' },
   { id: 'link', label: 'Link de acompanhamento', example: 'https://seusite.com/pedido/status/…' },
   { id: 'total', label: 'Total do pedido', example: 'R$ 58,90' },
-  { id: 'motivo', label: 'Motivo do cancelamento', example: 'Cliente desistiu' }
+  { id: 'motivo', label: 'Motivo do cancelamento', example: 'Cliente desistiu' },
+  {
+    id: 'entregador',
+    label: 'Quem leva o pedido (some se nenhum entregador foi escolhido)',
+    example: 'Quem está levando: Leandro.'
+  },
+  {
+    id: 'previsao',
+    label: 'Previsão de entrega ou retirada (pela fila da cozinha, se ligada)',
+    example: 'Previsão: cerca de 45 min.'
+  }
 ];
 
 export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaultText: string }[] = [
@@ -27,13 +37,14 @@ export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaul
     id: 'accepted',
     label: 'Pedido aceito',
     when: 'Quando o pedido é aceito e entra em preparo.',
-    defaultText: 'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}'
+    defaultText:
+      'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. {previsao} Acompanhe: {link}'
   },
   {
     id: 'out_for_delivery',
     label: 'Saiu para entrega',
     when: 'Quando um pedido de entrega sai com o entregador.',
-    defaultText: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'
+    defaultText: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. {entregador} Acompanhe: {link}'
   },
   {
     id: 'ready_for_pickup',
@@ -54,6 +65,12 @@ export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaul
     defaultText: '{cliente}, infelizmente o pedido #{pedido} na {loja} foi cancelado. {motivo}'
   }
 ];
+
+/** Textos padrão de versões anteriores: quem nunca mexeu neles recebe o padrão atual. */
+const LEGACY_DEFAULTS: Partial<Record<NoticeStep, string>> = {
+  accepted: 'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}',
+  out_for_delivery: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'
+};
 
 export interface NoticeStepConfig {
   enabled: boolean;
@@ -98,7 +115,9 @@ export function sanitizeNotices(value: unknown, previous: NoticeSettings = defau
       steps[step.id] = before;
       continue;
     }
-    const text = clip(raw.text, 1000);
+    const typed = clip(raw.text, 1000);
+    // Texto padrão antigo, nunca editado: ganha o padrão novo (com o entregador e a previsão).
+    const text = LEGACY_DEFAULTS[step.id] === typed ? step.defaultText : typed;
     const name = clip(raw.templateName, 512).toLowerCase();
     const language = clip(raw.templateLanguage, 12);
     steps[step.id] = {
@@ -144,3 +163,12 @@ export function renderNotice(text: string, values: Record<NoticeVariable, string
 export function templateValues(params: NoticeVariable[], values: Record<NoticeVariable, string>) {
   return params.map((name) => values[name].replace(/\s+/g, ' ').trim().slice(0, 1024) || '-');
 }
+
+/** Frase do entregador para o aviso: só o primeiro nome (o cliente não precisa do nome completo). */
+export function courierPhrase(courierName?: string) {
+  const first = courierName?.trim().split(/\s+/)[0];
+  return first ? `Quem está levando: ${first}.` : '';
+}
+
+export const forecastPhrase = (minutes?: number) =>
+  minutes && minutes > 0 ? `Previsão: cerca de ${Math.round(minutes)} min.` : '';

@@ -21,6 +21,7 @@ const PaymentPanel = lazyNamed(() => import('./configuracoes/PaymentPanel'), 'Pa
 const ScheduledPanel = lazyNamed(() => import('./pedidos/ScheduledPanel'), 'ScheduledPanel');
 const CashPanel = lazyNamed(() => import('./pedidos/CashPanel'), 'CashPanel');
 const TablesPanel = lazyNamed(() => import('./configuracoes/TablesPanel'), 'TablesPanel');
+const PrazoPanel = lazyNamed(() => import('./configuracoes/PrazoPanel'), 'PrazoPanel');
 const CouriersPanel = lazyNamed(() => import('./entregadores/CouriersPanel'), 'CouriersPanel');
 const SatisfactionPanel = lazyNamed(() => import('./satisfacao/SatisfactionPanel'), 'SatisfactionPanel');
 const CustomersPanel = lazyNamed(() => import('./crm/CustomersPanel'), 'CustomersPanel');
@@ -43,6 +44,7 @@ export type OperationsModule =
   | 'advanced'
   | 'payment'
   | 'salon-settings'
+  | 'prazo'
   | 'robot'
   | 'coupons'
   | 'promotions'
@@ -77,6 +79,7 @@ type ComingSoonModule = Exclude<
   | 'scheduled'
   | 'cash'
   | 'salon-settings'
+  | 'prazo'
   | 'couriers'
   | 'satisfaction'
   | 'crm-customers'
@@ -301,6 +304,7 @@ function OperationsModulePanelContent({
   if (module === 'team') return <TeamPanel onBack={onBack} />;
   if (module === 'payment') return <PaymentPanel onBack={onBack} />;
   if (module === 'salon-settings') return <TablesPanel onBack={onBack} businessName={business.name} />;
+  if (module === 'prazo') return <PrazoPanel onBack={onBack} />;
   if (module === 'scheduled')
     return <ScheduledPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'cash') return <CashPanel onBack={onBack} canSeeHistory={access.permissions.includes('reports')} />;

@@ -666,3 +666,17 @@ svg.icon {
   color: #101010;
   font-weight: 600;
 }
+
+/* Prazo e cozinha cheia: aviso da pausa com o botão para reabrir. */
+.prazo-paused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Campos alinhados pela base mesmo com rótulos de uma ou duas linhas. */
+.prazo-grid {
+  align-items: end;
+}
