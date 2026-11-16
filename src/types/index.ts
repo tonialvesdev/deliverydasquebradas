@@ -798,6 +798,11 @@ export interface WhatsAppMessage {
   location?: { latitude: number; longitude: number };
   /** Identificador do arquivo na Meta (áudio, imagem…). */
   mediaId?: string;
+  /**
+   * Áudio passado para texto: `done` (o `text` passa a ser o que o cliente falou) ou `failed` (não deu para
+   * entender ou baixar; o `text` continua "Áudio enviado pelo cliente").
+   */
+  transcription?: 'done' | 'failed';
 }
 
 export interface MetaIntegrationStatus {

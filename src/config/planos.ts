@@ -149,7 +149,8 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Assistente Bia (marketing)', from: 'essential', soon: true },
       { label: 'Agentes Nina (fidelização), Max (tráfego) e Dante (gestão)', from: 'crm_ai', soon: true },
       { label: 'Diagnóstico aprofundado', from: 'crm_ai' },
-      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' }
+      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' },
+      { label: 'Atendente entende os áudios do cliente (transcrição)', from: 'crm_ai' }
     ]
   }
 ];

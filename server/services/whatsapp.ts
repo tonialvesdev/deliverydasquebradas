@@ -220,6 +220,45 @@ export async function sendWhatsAppText(businessId: string, to: string, text: str
   return providerId;
 }
 
+/** O arquivo vem de um endereço que a Meta informa: só seguimos os dela, para o token nunca ir a outro lugar. */
+const metaMediaUrl = (value: unknown) => {
+  try {
+    const url = new URL(String(value));
+    const host = url.hostname;
+    const trusted = ['fbsbx.com', 'facebook.com', 'fbcdn.net', 'whatsapp.net'].some(
+      (domain) => host === domain || host.endsWith(`.${domain}`)
+    );
+    return url.protocol === 'https:' && trusted ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Baixa um arquivo recebido (áudio, imagem…) pela Cloud API: GET /{media-id} devolve um endereço temporário e o
+ * tipo; o arquivo é baixado desse endereço com o mesmo token. `maxBytes` evita carregar arquivos enormes.
+ */
+export async function downloadWhatsAppMedia(businessId: string, mediaId: string, maxBytes: number) {
+  const connection = await getConnectionForBusiness(businessId);
+  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de baixar arquivos.');
+  const token = decrypt(connection.encryptedAccessToken);
+  const info = await graph<{ url?: string; mime_type?: string; file_size?: number }>(
+    encodeURIComponent(mediaId),
+    token
+  );
+  const url = metaMediaUrl(info.url);
+  if (!url) throw new Error('A Meta devolveu um endereço de arquivo inesperado.');
+  if (Number(info.file_size) > maxBytes) throw new Error('Arquivo grande demais.');
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!response.ok) throw new Error(`A Meta respondeu com status ${response.status} ao baixar o arquivo.`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength > maxBytes) throw new Error('Arquivo grande demais.');
+  return { bytes, mimeType: info.mime_type || response.headers.get('content-type') || 'application/octet-stream' };
+}
+
 export type WhatsAppButton = { id: string; title: string };
 
 /** Mensagem com até 3 botões de resposta. O toque do cliente volta pelo webhook com o `id` do botão. */

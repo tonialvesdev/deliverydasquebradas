@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { Business, MenuProduct, StorefrontSettings, User, WhatsAppMessage } from '../../src/types';
 import {
   ATTENDANT_RULES,
+  audiosToTranscribe,
   conversationFor,
   DEFAULT_ATTENDANT,
   HUMAN_PAUSE_HOURS,
@@ -11,7 +12,8 @@ import {
   sanitizeAttendant,
   shouldReply,
   storeContext,
-  UNREADABLE_REPLY,
+  transcribedText,
+  unreadableReply,
   type AttendantSettings
 } from '../../src/utils/atendente';
 import { isOptOutMessage } from '../../src/utils/automacoes';
@@ -22,8 +24,10 @@ import { menuCategories } from './menuCategories';
 import { menuFor } from '../../src/utils/cardapio';
 import { sendBotText } from './atendenteEnvio';
 import { reportServerError } from './errorReports';
+import { publishLiveEvent } from './liveEvents';
 import { draftState, handleOrderButton, ORDER_TOOLS, rememberLocation, runOrderTool } from './pedidoWhatsapp';
-import { getConnectionForBusiness } from './whatsapp';
+import { downloadWhatsAppMedia, getConnectionForBusiness } from './whatsapp';
+import { MAX_AUDIO_BYTES, transcribeAudio, transcriptionReady } from './ai/transcricao';
 
 /**
  * Atendente de IA no WhatsApp (plano CRM AI). Usa a API do Claude com a chave
@@ -169,7 +173,7 @@ export async function generateReply(
  */
 export async function answerConversation(business: Business, contact: string, origin: string) {
   const settings = await attendantFor(business.id);
-  const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
+  let messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
   const decision = shouldReply({ settings, messages, contact, pausedUntil: settings.paused[contact] });
   if (!decision.reply) return;
   // "SAIR" é tratado pelo descadastro, que já confirma ao cliente: a IA não responde em cima.
@@ -178,6 +182,9 @@ export async function answerConversation(business: Business, contact: string, or
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .at(-1);
   if (lastIncoming && isOptOutMessage(lastIncoming.text)) return;
+  // Áudio vira texto antes de a IA ler (cliente que pede por voz é atendido igual a quem escreve).
+  if (await transcribeAudios(business.id, contact, messages))
+    messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
   // Botão de pedido: quem decide é o sistema, sem a IA no caminho.
   const unanswered = unansweredMessages(messages, contact);
   const pressed = unanswered.filter((message) => message.kind === 'button' && message.replyId).at(-1);
@@ -185,7 +192,7 @@ export async function answerConversation(business: Business, contact: string, or
   let summarySent = false;
   if (settings.takeOrders) await rememberLocation(business.id, contact, unanswered);
   const result = onlyUnreadableSinceReply(messages, contact)
-    ? { reply: UNREADABLE_REPLY, handoff: false }
+    ? { reply: unreadableReply(messages, contact), handoff: false }
     : await generateReply(
         await contextFor(business, settings.instructions, origin, settings.takeOrders),
         conversationFor(messages, contact),
@@ -215,6 +222,43 @@ export async function answerConversation(business: Business, contact: string, or
   )
     return;
   await deliver(business, contact, result);
+}
+
+/**
+ * Passa para texto os áudios do cliente ainda sem resposta. Sem a chave da OpenAI, nada muda e o cliente recebe
+ * o pedido para escrever. Cada áudio é tentado uma vez: se falhar, fica marcado e o cliente é chamado a repetir.
+ * Devolve true se alguma mensagem mudou.
+ */
+export async function transcribeAudios(businessId: string, contact: string, messages: WhatsAppMessage[]) {
+  const pending = audiosToTranscribe(messages, contact);
+  if (!pending.length || !transcriptionReady()) return false;
+  // Nomes do cardápio como dica: a transcrição acerta melhor "calabresa", "X-tudo", "açaí".
+  const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId);
+  const keywords = products.filter((product) => product.available !== false).map((product) => product.name);
+  const results = new Map<string, Partial<Pick<WhatsAppMessage, 'text' | 'transcription'>>>();
+  for (const message of pending) {
+    try {
+      const audio = await downloadWhatsAppMedia(businessId, message.mediaId!, MAX_AUDIO_BYTES);
+      const transcript = await transcribeAudio(audio, { keywords });
+      results.set(
+        message.id,
+        transcript ? { text: transcribedText(transcript), transcription: 'done' } : { transcription: 'failed' }
+      );
+    } catch (error) {
+      await reportServerError(error, 'transcrição de áudio do WhatsApp');
+      results.set(message.id, { transcription: 'failed' });
+    }
+  }
+  await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({
+    items: items.map((item) => {
+      const change = results.get(item.id);
+      return change ? { ...item, ...change } : item;
+    }),
+    result: true
+  }));
+  // O painel troca "Áudio enviado pelo cliente" pelo que foi falado.
+  publishLiveEvent(businessId, 'whatsapp');
+  return true;
 }
 
 async function deliver(business: Business, contact: string, result: AttendantReply) {

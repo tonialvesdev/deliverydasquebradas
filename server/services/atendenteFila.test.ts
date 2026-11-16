@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Business, User, WhatsAppMessage } from '../../src/types';
-import { UNREADABLE_REPLY } from '../../src/utils/atendente';
+import { AUDIO_UNCLEAR_REPLY, UNREADABLE_REPLY } from '../../src/utils/atendente';
 import { parseInboundMessage } from './whatsappInbound';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -22,6 +22,8 @@ let fechar: (() => void) | undefined;
 let antesDeGravarMensagens: (() => Promise<void>) | undefined;
 const criarResposta = vi.fn();
 const enviarTexto = vi.fn();
+const baixarMidia = vi.fn();
+const transcrever = vi.fn();
 
 const loja = { id: 'b', userId: 'dono', name: 'Pizzaria', city: 'Rio', state: 'RJ' } as Business;
 const dono = { id: 'dono', name: 'Dona', email: 'd@x.com', businessId: 'b', password: 'x' } as User;
@@ -49,7 +51,12 @@ async function carregar() {
   }));
   vi.doMock('./whatsapp', async (original) => ({
     ...(await original<typeof import('./whatsapp')>()),
-    sendWhatsAppText: enviarTexto
+    sendWhatsAppText: enviarTexto,
+    downloadWhatsAppMedia: baixarMidia
+  }));
+  vi.doMock('./ai/transcricao', async (original) => ({
+    ...(await original<typeof import('./ai/transcricao')>()),
+    transcribeAudio: transcrever
   }));
   vi.doMock('../database/repository', async (original) => {
     const real = await original<typeof import('../database/repository')>();
@@ -67,7 +74,7 @@ async function carregar() {
   return { repositorio, fila };
 }
 
-async function iniciar({ ligado = true } = {}) {
+async function iniciar({ ligado = true, plano = 'crm_ai' } = {}) {
   const { repositorio, fila } = await carregar();
   await repositorio.writeCollection<User>('users', [dono]);
   await repositorio.writeCollection<Business>('businesses', [loja]);
@@ -75,7 +82,7 @@ async function iniciar({ ligado = true } = {}) {
     {
       id: 's1',
       userId: 'dono',
-      planId: 'crm_ai',
+      planId: plano,
       status: 'active',
       startedAt: '2026-01-01T00:00:00.000Z',
       currentPeriodEndsAt: '2099-01-01T00:00:00.000Z',
@@ -133,6 +140,8 @@ beforeEach(() => {
   process.env.META_APP_SECRET = SEGREDO;
   criarResposta.mockReset().mockResolvedValue(respostaDaIA('Oi! Como posso ajudar?'));
   enviarTexto.mockReset().mockResolvedValue('wamid.resposta');
+  baixarMidia.mockReset().mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]), mimeType: 'audio/ogg; codecs=opus' });
+  transcrever.mockReset().mockResolvedValue('quero uma pizza de calabresa');
 });
 afterEach(async () => {
   await new Promise((resolve) => (servidor ? servidor.close(resolve) : resolve(undefined)));
@@ -143,6 +152,7 @@ afterEach(async () => {
   vi.doUnmock('../database/repository');
   vi.doUnmock('@anthropic-ai/sdk');
   vi.doUnmock('./whatsapp');
+  vi.doUnmock('./ai/transcricao');
   rmSync(pasta, { recursive: true, force: true });
   for (const chave of Object.keys(process.env)) if (!(chave in ambienteOriginal)) delete process.env[chave];
   Object.assign(process.env, ambienteOriginal);
@@ -370,7 +380,7 @@ describe('fila do atendente de IA', () => {
     expect(ajustes.paused[CLIENTE]).toBeTruthy();
   });
 
-  it('áudio recebe a resposta fixa, sem gastar a IA', async () => {
+  it('sem a chave da OpenAI, áudio recebe a resposta fixa, sem gastar a IA', async () => {
     const { fila, avisar, mensagens, naHora } = await iniciar();
     await avisar({
       id: 'a1',
@@ -380,9 +390,76 @@ describe('fila do atendente de IA', () => {
       audio: { id: 'x' }
     });
     await fila.processAttendantQueue(naHora());
+    expect(baixarMidia).not.toHaveBeenCalled();
     expect(criarResposta).not.toHaveBeenCalled();
     expect(enviarTexto).toHaveBeenCalledWith('b', CLIENTE, UNREADABLE_REPLY);
     expect((await mensagens()).find((item) => item.direction === 'incoming')).toMatchObject({ kind: 'audio' });
+  });
+
+  const audio = (id: string) => ({
+    id,
+    from: CLIENTE,
+    timestamp: mensagemDeTexto('', '').timestamp,
+    type: 'audio',
+    audio: { id: `midia-${id}` }
+  });
+
+  it('com a chave da OpenAI, o áudio vira texto e a IA responde ao que foi falado', async () => {
+    process.env.OPENAI_API_KEY = 'chave-openai';
+    const { fila, avisar, mensagens, repositorio, naHora } = await iniciar();
+    await repositorio.writeCollection('menu-products', [
+      { id: 'p1', businessId: 'b', name: 'Pizza Calabresa', category: 'Pizzas', price: 50, available: true },
+      { id: 'p2', businessId: 'b', name: 'Esgotada', category: 'Pizzas', price: 10, available: false }
+    ]);
+    await avisar(audio('a1'));
+    await fila.processAttendantQueue(naHora());
+    expect(baixarMidia).toHaveBeenCalledWith('b', 'midia-a1', expect.any(Number));
+    expect(transcrever.mock.calls[0][1]).toEqual({ keywords: ['Pizza Calabresa'] });
+    expect(criarResposta).toHaveBeenCalledTimes(1);
+    const enviado = criarResposta.mock.calls[0][0].messages;
+    expect(enviado.at(-1).content).toContain('🎤 quero uma pizza de calabresa');
+    expect((await mensagens()).find((item) => item.direction === 'incoming')).toMatchObject({
+      kind: 'audio',
+      transcription: 'done',
+      text: '🎤 quero uma pizza de calabresa'
+    });
+  });
+
+  it('transcrição é do plano pago CRM AI: no plano CRM o áudio nem é baixado', async () => {
+    process.env.COBRAR_PLANOS = '1';
+    process.env.OPENAI_API_KEY = 'chave-openai';
+    const { fila, avisar, mensagens, naHora } = await iniciar({ plano: 'crm' });
+    await avisar(audio('a1'));
+    await fila.processAttendantQueue(naHora());
+    expect(baixarMidia).not.toHaveBeenCalled();
+    expect(transcrever).not.toHaveBeenCalled();
+    expect(criarResposta).not.toHaveBeenCalled();
+    expect((await mensagens()).find((item) => item.direction === 'incoming')?.transcription).toBeUndefined();
+  });
+
+  it('áudio que não deu para entender: pede para repetir, sem gastar a IA, e não tenta de novo', async () => {
+    process.env.OPENAI_API_KEY = 'chave-openai';
+    transcrever.mockResolvedValue('');
+    const { fila, avisar, mensagens, naHora } = await iniciar();
+    await avisar(audio('a1'));
+    await fila.processAttendantQueue(naHora());
+    expect(criarResposta).not.toHaveBeenCalled();
+    expect(enviarTexto).toHaveBeenCalledWith('b', CLIENTE, AUDIO_UNCLEAR_REPLY);
+    expect((await mensagens()).find((item) => item.direction === 'incoming')).toMatchObject({
+      transcription: 'failed',
+      text: 'Áudio enviado pelo cliente'
+    });
+    expect(transcrever).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha ao baixar o áudio da Meta também pede para repetir', async () => {
+    process.env.OPENAI_API_KEY = 'chave-openai';
+    baixarMidia.mockRejectedValue(new Error('Meta fora do ar'));
+    const { fila, avisar, naHora } = await iniciar();
+    await avisar(audio('a1'));
+    await fila.processAttendantQueue(naHora());
+    expect(transcrever).not.toHaveBeenCalled();
+    expect(enviarTexto).toHaveBeenCalledWith('b', CLIENTE, AUDIO_UNCLEAR_REPLY);
   });
 
   it('botão, localização e texto chegam à IA e ficam guardados com os dados de cada tipo', async () => {
