@@ -143,6 +143,48 @@ export const MODULES: ModuleEntry[] = [
     counter: 'lowStock'
   },
   {
+    id: 'menu-engineering',
+    slug: 'engenharia-de-cardapio',
+    label: 'Engenharia de cardápio',
+    description:
+      'Pratos estrela, burro de carga, quebra-cabeça e abacaxi pela venda e pela margem, com análise do Bruno.',
+    keywords: 'margem lucro preço prato matriz bruno cmv',
+    icon: 'trend',
+    group: 'vendas',
+    action: { kind: 'module', module: 'menu-engineering' }
+  },
+  {
+    id: 'forecast',
+    slug: 'previsao-e-compras',
+    label: 'Previsão e compras',
+    description: 'Pedidos previstos para os próximos 7 dias e a lista de compras de insumos pelas fichas técnicas.',
+    keywords: 'previsão demanda compras fornecedor insumos semana bruno',
+    icon: 'calendar',
+    group: 'vendas',
+    action: { kind: 'module', module: 'forecast' }
+  },
+  {
+    id: 'benchmark',
+    slug: 'comparar-com-o-mercado',
+    label: 'Comparar com o mercado',
+    description: 'Seu ticket, pedidos, cancelamentos, nota e recompra ao lado da mediana de lojas parecidas (anônimo).',
+    keywords: 'benchmark mercado concorrência comparação média segmento',
+    icon: 'gauge',
+    group: 'vendas',
+    action: { kind: 'module', module: 'benchmark' }
+  },
+  {
+    id: 'subscription-club',
+    slug: 'clube-de-assinatura',
+    label: 'Clube de assinatura',
+    description: 'Planos mensais da sua loja ("4 pizzas por mês"), com cobrança recorrente.',
+    keywords: 'assinatura clube recorrente mensal plano fidelidade',
+    icon: 'repeat',
+    group: 'vendas',
+    soon: true,
+    action: { kind: 'module', module: 'subscription-club' }
+  },
+  {
     id: 'promotions',
     slug: 'promocoes',
     label: 'Promoções',
@@ -542,6 +584,10 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   hours: 'settings',
   team: 'team',
   stock: 'menu',
+  'menu-engineering': 'reports',
+  forecast: 'reports',
+  benchmark: 'reports',
+  'subscription-club': 'customers',
   'status-notices': 'settings',
   activity: 'team',
   ifood: 'settings',

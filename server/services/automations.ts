@@ -27,14 +27,15 @@ import {
   type AutomationSettings,
   type AutomationVariable
 } from '../../src/utils/automacoes';
-import { localDay } from '../../src/utils/coupons';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { saoPauloDay } from '../../src/utils/orderStatus';
+import { isLowStock, type Ingredient } from '../../src/utils/estoque';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { businessFeatures } from './access';
 import { emailConfigured, sendEmail } from './email';
 import { reportServerError } from './errorReports';
 import { publishLiveEvent } from './liveEvents';
+import { INGREDIENTS } from './stock';
 import { contactKey, windowOpen } from './orderNotices';
 import { getConnectionForBusiness, OUTSIDE_WINDOW_CODE, sendWhatsAppTemplate, sendWhatsAppText } from './whatsapp';
 
@@ -273,7 +274,7 @@ async function storeSlug(business: Business) {
 /** Cupom pessoal: uso único, um por cliente, com validade. */
 async function createCoupon(businessId: string, kind: AutomationKind, config: AutomationConfig, now: Date) {
   const prefix = kind === 'reactivation' ? 'VOLTA' : 'MAIS';
-  const expiresOn = localDay(new Date(now.getTime() + config.couponDays * DAY));
+  const expiresOn = saoPauloDay(new Date(now.getTime() + config.couponDays * DAY));
   return mutateCollection<Coupon, Coupon>('coupons', (items) => {
     let code = '';
     do code = prefix + randomBytes(4).toString('hex').slice(0, 5).toUpperCase();
@@ -503,7 +504,11 @@ export async function runAutomationsFor(
   // Resumo do dia: uma vez por dia, depois do horário escolhido.
   if (enabled.includes('daily_summary') && pastTimeToday(settings.kinds.daily_summary.time, now)) {
     const day = saoPauloDay(now);
-    const summary = dailySummary(orders, day);
+    // Insumos no estoque mínimo entram no resumo: dá tempo de comprar antes de faltar.
+    const lowStock = (await readCollectionBy<Ingredient>(INGREDIENTS, 'businessId', businessId))
+      .filter(isLowStock)
+      .map((ingredient) => ingredient.name);
+    const summary = dailySummary(orders, day, { lowStock });
     if (
       await sendToOwner(
         business,

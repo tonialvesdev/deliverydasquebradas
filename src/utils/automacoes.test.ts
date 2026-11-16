@@ -206,6 +206,39 @@ describe('quem recebe cada automação', () => {
     expect(resumo).toMatchObject({ orders: 2, revenue: 80, cancelled: 1 });
     expect(resumo.text).toContain('mais vendido: Calabresa (2)');
   });
+
+  it('resumo do dia: compara com a semana passada, destaca nota ruim, estoque baixo e prevê amanhã', () => {
+    const hoje = '2026-11-09'; // segunda
+    const em = (dia: string, hora = '15:00') => new Date(`${dia}T${hora}:00-03:00`).toISOString();
+    const lista = [
+      pedido({ createdAt: em(hoje), total: 120 }),
+      pedido({
+        createdAt: em(hoje),
+        total: 30,
+        review: { rating: 2, comment: 'frio', createdAt: em(hoje, '20:00') }
+      } as never),
+      pedido({ createdAt: em('2026-11-02'), total: 100 }), // segunda passada
+      // Terças das últimas semanas: 3, 1, 2 pedidos (a mais antiga é antes do primeiro pedido e não conta).
+      ...[1, 2, 3].map(() => pedido({ createdAt: em('2026-11-03') })),
+      pedido({ createdAt: em('2026-10-27') }),
+      ...[1, 2].map(() => pedido({ createdAt: em('2026-10-20') }))
+    ];
+    const resumo = dailySummary(lista, hoje, { lowStock: ['Mussarela', 'Calabresa', 'Massa', 'Tomate'] });
+    expect(resumo.change).toBe(50);
+    expect(resumo.text).toContain('+50% sobre segunda passado');
+    expect(resumo.text).toContain('1 ruim(ns): vale ligar para o cliente');
+    expect(resumo.text).toContain('estoque baixo: Mussarela, Calabresa, Massa e outros');
+    expect(resumo.expectedTomorrow).toBe(2);
+    expect(resumo.text).toContain('amanhã (terça) costuma ter uns 2 pedidos');
+    expect(resumo.text).not.toContain('\n');
+  });
+
+  it('resumo do dia sem histórico: nada de comparação nem previsão inventada', () => {
+    const resumo = dailySummary([pedido({ createdAt: new Date('2026-11-09T18:00:00Z').toISOString() })], '2026-11-09');
+    expect(resumo.change).toBeNull();
+    expect(resumo.expectedTomorrow).toBe(0);
+    expect(resumo.text).not.toContain('amanhã');
+  });
 });
 
 describe('cashback em pausa', () => {

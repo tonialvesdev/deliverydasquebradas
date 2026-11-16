@@ -22,6 +22,9 @@ const ScheduledPanel = lazyNamed(() => import('./pedidos/ScheduledPanel'), 'Sche
 const CashPanel = lazyNamed(() => import('./pedidos/CashPanel'), 'CashPanel');
 const TablesPanel = lazyNamed(() => import('./configuracoes/TablesPanel'), 'TablesPanel');
 const PrazoPanel = lazyNamed(() => import('./configuracoes/PrazoPanel'), 'PrazoPanel');
+const BenchmarkPanel = lazyNamed(() => import('./relatorios/BenchmarkPanel'), 'BenchmarkPanel');
+const ForecastPanel = lazyNamed(() => import('./estoque/ForecastPanel'), 'ForecastPanel');
+const MenuEngineeringPanel = lazyNamed(() => import('./estoque/MenuEngineeringPanel'), 'MenuEngineeringPanel');
 const CouriersPanel = lazyNamed(() => import('./entregadores/CouriersPanel'), 'CouriersPanel');
 const SatisfactionPanel = lazyNamed(() => import('./satisfacao/SatisfactionPanel'), 'SatisfactionPanel');
 const CustomersPanel = lazyNamed(() => import('./crm/CustomersPanel'), 'CustomersPanel');
@@ -45,6 +48,10 @@ export type OperationsModule =
   | 'payment'
   | 'salon-settings'
   | 'prazo'
+  | 'menu-engineering'
+  | 'forecast'
+  | 'benchmark'
+  | 'subscription-club'
   | 'robot'
   | 'coupons'
   | 'promotions'
@@ -80,6 +87,9 @@ type ComingSoonModule = Exclude<
   | 'cash'
   | 'salon-settings'
   | 'prazo'
+  | 'menu-engineering'
+  | 'forecast'
+  | 'benchmark'
   | 'couriers'
   | 'satisfaction'
   | 'crm-customers'
@@ -113,6 +123,22 @@ const COMING_SOON: Record<
       'Compras e fornecedores'
     ],
     meanwhile: 'faturamento, ticket médio e recompra estão na Visão geral e no Diagnóstico.'
+  },
+  'subscription-club': {
+    eyebrow: 'Receita recorrente',
+    title: 'Clube de assinatura',
+    accent: '#c5fc14',
+    description:
+      'Planos mensais da sua loja, como "4 pizzas por mês" ou "marmita de segunda a sexta": o cliente paga todo mês e você sabe quanto vai entrar.',
+    planned: [
+      'Planos com preço, quantidade de pedidos por mês e itens que entram',
+      'Cobrança recorrente no Pix ou cartão pela conta da loja no Asaas',
+      'O assinante pede pelo cardápio ou pelo WhatsApp e o sistema desconta do saldo do mês',
+      'Pausa e cancelamento pelo próprio cliente, com aviso antes de cada cobrança',
+      'Painel com assinantes ativos, receita do mês e quem está para cancelar'
+    ],
+    meanwhile:
+      'o cupom para clientes fiéis e a automação "Segundo pedido" ajudam a criar o hábito de pedir na sua loja.'
   }
 };
 
@@ -305,6 +331,9 @@ function OperationsModulePanelContent({
   if (module === 'payment') return <PaymentPanel onBack={onBack} />;
   if (module === 'salon-settings') return <TablesPanel onBack={onBack} businessName={business.name} />;
   if (module === 'prazo') return <PrazoPanel onBack={onBack} />;
+  if (module === 'menu-engineering') return <MenuEngineeringPanel onBack={onBack} />;
+  if (module === 'benchmark') return <BenchmarkPanel onBack={onBack} />;
+  if (module === 'forecast') return <ForecastPanel onBack={onBack} businessName={business.name} />;
   if (module === 'scheduled')
     return <ScheduledPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'cash') return <CashPanel onBack={onBack} canSeeHistory={access.permissions.includes('reports')} />;

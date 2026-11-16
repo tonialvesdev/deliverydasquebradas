@@ -15,6 +15,7 @@ import { readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { agentUsageCount, authorizeAgent, consumeAgentUsage } from '../services/access';
 import { agentContext, agentSystem, chatTurns } from '../services/ai/agents';
+import { analysisInput, ANALYSES, isAnalysisKind } from '../services/ai/analises';
 import {
   AiNotConfiguredError,
   AiProviderError,
@@ -112,6 +113,43 @@ router.post(
       res.json({ reply: result.text, provider: choice.provider, model: choice.model });
     } catch (error) {
       aiError(res, error, `agente ${id}`);
+    }
+  })
+);
+
+/**
+ * Análise pronta (ex.: reclamações com o Leo): o sistema separa os dados e o agente da área explica e recomenda.
+ * Conta no mesmo limite de uso do agente.
+ */
+router.post(
+  '/analysis/:kind',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const kind = String(req.params.kind);
+    if (!isAnalysisKind(kind)) return res.status(404).json({ message: 'Análise não encontrada.' });
+    const { agent, personal } = ANALYSES[kind];
+    const choice = agentAi(agent, process.env);
+    if (personal && AGGREGATE_ONLY_PROVIDERS.includes(choice.provider))
+      return res.status(400).json({
+        message: `Esta análise usa comentários de clientes, e a IA configurada para este agente (${PROVIDER_LABEL[choice.provider]}) só recebe números agregados. Troque a IA do agente para usar.`
+      });
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const days = [7, 30, 90].includes(Number(req.body?.days)) ? Number(req.body.days) : 30;
+    const input = await analysisInput(kind, business, days);
+    // Sem dados, responde sem gastar a IA nem o limite.
+    if ('empty' in input) return res.json({ reply: input.empty, empty: true });
+    const allowed = await allow(req, res, agent);
+    if (!allowed) return;
+    try {
+      const result = await generateText(choice, {
+        system: agentSystem(agent),
+        context: input.context,
+        turns: [{ role: 'user', content: input.question }]
+      });
+      await consumeAgentUsage(allowed.owner.id, agent);
+      res.json({ reply: result.text, agent, counts: input.counts, provider: choice.provider, model: choice.model });
+    } catch (error) {
+      aiError(res, error, `análise ${kind}`);
     }
   })
 );

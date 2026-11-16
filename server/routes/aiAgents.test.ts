@@ -122,6 +122,15 @@ beforeEach(() => {
         }),
         { headers: { 'content-type': 'application/json' } }
       );
+    if (url.includes('api.openai.com/v1/responses'))
+      return new Response(
+        JSON.stringify({
+          status: 'completed',
+          output: [{ type: 'message', content: [{ type: 'output_text', text: 'Pizza chega fria às sextas.' }] }],
+          usage: { input_tokens: 1, output_tokens: 1 }
+        }),
+        { headers: { 'content-type': 'application/json' } }
+      );
     throw new Error(`chamada externa inesperada: ${url}`);
   });
 });
@@ -205,5 +214,85 @@ describe('Equipe de IA', () => {
     expect(segunda.status).toBe(429);
     expect(segunda.corpo.message).toContain('Você usou a conversa deste mês');
     expect(enviadosParaIA).toHaveLength(1);
+  });
+});
+
+describe('análise de reclamações (Leo)', () => {
+  const comReclamacao = async (c: Awaited<ReturnType<typeof iniciar>>) =>
+    c.writeCollection<StorefrontOrder>('storefront-orders', [
+      pedido(1, {
+        review: {
+          rating: 1,
+          comment: 'Chegou fria de novo. Joana aqui, me liga no 21 98765-4321',
+          createdAt: new Date().toISOString()
+        }
+      }),
+      pedido(2, { status: 'cancelled', cancelReason: 'store_busy' })
+    ]);
+
+  it('manda ao Leo as notas baixas e cancelamentos sem nome nem telefone do cliente', async () => {
+    process.env.OPENAI_API_KEY = 'chave-falsa';
+    process.env.AI_AGENT_LEO = 'openai:gpt-teste';
+    const c = await iniciar(true);
+    await comReclamacao(c);
+    const resposta = await c.chamar('POST', '/api/ai-agents/analysis/reclamacoes', { days: 30 });
+    expect(resposta.status).toBe(200);
+    expect(resposta.corpo).toMatchObject({ reply: 'Pizza chega fria às sextas.', agent: 'leo' });
+    expect(resposta.corpo.counts).toMatchObject({ badReviews: 1, cancelled: 1 });
+    const enviado = enviadosParaIA[0].corpo;
+    expect(enviado).toContain('Chegou fria de novo');
+    expect(enviado).toContain('Cancelamentos');
+    for (const pessoal of ['Joana', 'Sigilosa', '98765-4321', '21987654321', 'Rua Secreta'])
+      expect(enviado).not.toContain(pessoal);
+  });
+
+  it('IA que só recebe números agregados (DeepSeek) não recebe comentários de clientes', async () => {
+    process.env.DEEPSEEK_API_KEY = 'chave-falsa';
+    process.env.AI_AGENT_LEO = 'deepseek:deepseek-v4-pro';
+    const c = await iniciar(true);
+    await comReclamacao(c);
+    const resposta = await c.chamar('POST', '/api/ai-agents/analysis/reclamacoes', { days: 30 });
+    expect(resposta.status).toBe(400);
+    expect(resposta.corpo.message).toContain('só recebe números agregados');
+    expect(enviadosParaIA).toHaveLength(0);
+  });
+
+  it('sem reclamação no período, responde sem chamar a IA', async () => {
+    process.env.OPENAI_API_KEY = 'chave-falsa';
+    process.env.AI_AGENT_LEO = 'openai:gpt-teste';
+    const c = await iniciar(true);
+    await c.writeCollection<StorefrontOrder>('storefront-orders', [pedido(1)]);
+    const resposta = await c.chamar('POST', '/api/ai-agents/analysis/reclamacoes', { days: 7 });
+    expect(resposta.corpo).toMatchObject({ empty: true });
+    expect(enviadosParaIA).toHaveLength(0);
+    expect((await c.chamar('POST', '/api/ai-agents/analysis/inventada', {})).status).toBe(404);
+  });
+});
+
+describe('engenharia de cardápio (Bruno)', () => {
+  it('Bruno (DeepSeek) recebe a matriz só com pratos e números; sem ficha técnica, nem chama a IA', async () => {
+    process.env.DEEPSEEK_API_KEY = 'chave-falsa';
+    const c = await iniciar(true);
+    const semFicha = await c.chamar('POST', '/api/ai-agents/analysis/cardapio', { days: 30 });
+    expect(semFicha.corpo).toMatchObject({ empty: true });
+    expect(enviadosParaIA).toHaveLength(0);
+
+    await c.writeCollection('stock-ingredients', [{ id: 'i1', businessId: 'b1', name: 'Massa', unit: 'un', cost: 12 }]);
+    await c.writeCollection('stock-recipes', [
+      {
+        id: 'product:p1',
+        businessId: 'b1',
+        productId: 'p1',
+        lines: [{ ingredientId: 'i1', quantity: 1 }],
+        updatedAt: ''
+      }
+    ]);
+    const resposta = await c.chamar('POST', '/api/ai-agents/analysis/cardapio', { days: 30 });
+    expect(resposta.status).toBe(200);
+    expect(resposta.corpo).toMatchObject({ agent: 'bruno', reply: 'Margem caiu: revise a taxa.' });
+    const enviado = enviadosParaIA[0].corpo;
+    expect(enviado).toContain('Pizza Calabresa');
+    expect(enviado).toContain('Estrela');
+    for (const pessoal of ['Joana', 'Sigilosa', '21987654321', 'Rua Secreta']) expect(enviado).not.toContain(pessoal);
   });
 });

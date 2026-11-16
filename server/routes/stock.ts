@@ -21,6 +21,7 @@ import { recordActivity } from '../services/activity';
 import { currentBusiness } from '../services/currentBusiness';
 import { INGREDIENTS, MOVEMENTS, RECIPES, recordManualMovement } from '../services/stock';
 import { requirePermission } from '../services/team';
+import { demandForecastFor, menuEngineeringFor } from '../services/relatorios';
 import { wrap } from '../utils/asyncHandler';
 
 /**
@@ -341,6 +342,29 @@ router.get(
       readCollectionBy<Ingredient>(INGREDIENTS, 'businessId', business.id)
     ]);
     res.json(cmvReport(orders, recipes, ingredients, from, to));
+  })
+);
+
+/** Engenharia de cardápio: cada prato com ficha técnica num quadrante (vende muito/pouco × margem alta/baixa). */
+router.get(
+  '/menu-engineering',
+  requirePermission('menu', 'reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { business } = await context(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+    res.json(await menuEngineeringFor(business.id, days));
+  })
+);
+
+/** Previsão de pedidos dos próximos 7 dias e lista de compras pelas fichas técnicas. */
+router.get(
+  '/forecast',
+  requirePermission('menu', 'reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { business } = await context(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    res.json(await demandForecastFor(business.id));
   })
 );
 

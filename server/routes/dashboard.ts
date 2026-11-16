@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { emailPending } from '../auth/emailConfirmation';
-import type { Business, Diagnostic, User } from '../../src/types';
+import type { Business, Diagnostic, StorefrontOrder, User } from '../../src/types';
 import { findOne, readCollectionBy } from '../database/repository';
 import { runDiagnostic } from '../services/diagnosticService';
 import { getAccessSummary } from '../services/access';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
+import { benchmarkFor } from '../services/benchmark';
+import { currentBusiness } from '../services/currentBusiness';
+import { requirePermission } from '../services/team';
 
 const router = Router();
 
@@ -39,6 +42,19 @@ router.get(
       diagnostic,
       access: await getAccessSummary(user)
     });
+  })
+);
+
+/** Comparação anônima com lojas parecidas: os números da loja e a mediana do grupo (nunca de outra loja). */
+router.get(
+  '/benchmark',
+  requireAuth,
+  requirePermission('reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
+    res.json(await benchmarkFor(business, orders));
   })
 );
 

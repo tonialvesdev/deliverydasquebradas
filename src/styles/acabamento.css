@@ -667,6 +667,161 @@ svg.icon {
   font-weight: 600;
 }
 
+/* Cartão "pedir análise a um agente" (AiAnalysisCard): reclamações, cardápio, previsão. */
+.ai-analysis-card {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.ai-analysis-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+.ai-analysis-card header p {
+  margin: 0;
+  color: var(--muted);
+}
+.ai-analysis-card > button {
+  justify-self: start;
+}
+.ai-analysis-reply p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Engenharia de cardápio: os quatro quadrantes. */
+.menu-engineering-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.menu-engineering-quadrant {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.menu-engineering-quadrant h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+.menu-engineering-quadrant > p {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+.menu-engineering-quadrant .menu-engineering-action {
+  color: var(--ink);
+}
+.menu-engineering-quadrant.is-estrela {
+  border-color: var(--accent);
+}
+.menu-engineering-quadrant.is-abacaxi {
+  border-color: var(--danger);
+}
+.menu-engineering-quadrant ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-engineering-quadrant li {
+  display: grid;
+}
+.menu-engineering-quadrant li span,
+.menu-engineering-quadrant li.is-empty {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Previsão e compras: os 7 dias e a tabela de insumos. */
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.forecast-days article {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.forecast-days span,
+.forecast-days small {
+  color: var(--muted);
+}
+.forecast-days strong {
+  font-size: 1.6rem;
+}
+.forecast-title {
+  margin: 20px 0 8px;
+  font-size: 1.1rem;
+}
+.forecast-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.forecast-table th,
+.forecast-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.forecast-table tr.is-buy td:last-child {
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .forecast-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Comparar com o mercado: uma linha por métrica. */
+.benchmark-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.benchmark-list article {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.benchmark-list article.is-better {
+  border-left-color: var(--accent);
+}
+.benchmark-list article.is-worse {
+  border-left-color: var(--danger);
+}
+.benchmark-list span,
+.benchmark-list small {
+  color: var(--muted);
+}
+.benchmark-list strong {
+  font-size: 1.5rem;
+}
+.benchmark-list p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
 /* Prazo e cozinha cheia: aviso da pausa com o botão para reabrir. */
 .prazo-paused {
   display: flex;
@@ -679,4 +834,7 @@ svg.icon {
 /* Campos alinhados pela base mesmo com rótulos de uma ou duas linhas. */
 .prazo-grid {
   align-items: end;
+}
+.benchmark-list article {
+  align-content: start;
 }

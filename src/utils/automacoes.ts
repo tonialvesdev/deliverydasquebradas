@@ -419,26 +419,78 @@ export function automationCandidates(
   return list;
 }
 
-/** Números do dia (São Paulo) para o resumo do dono. */
-export function dailySummary(orders: StorefrontOrder[], day: string) {
+/** Dia (AAAA-MM-DD) somado de `days` dias, sem fuso: só a data muda. */
+export const shiftDay = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const weekdayOf = (day: string) => WEEKDAYS[new Date(`${day}T12:00:00Z`).getUTCDay()];
+
+/**
+ * Números do dia (São Paulo) para o resumo do dono: pedidos, faturamento e ticket, comparação com o mesmo dia da
+ * semana passada, o mais vendido, as avaliações (com as ruins em destaque), insumos acabando e quantos pedidos o
+ * dia de amanhã costuma ter (média das últimas 4 semanas). Uma linha só: o modelo da Meta não aceita quebra de linha.
+ */
+export function dailySummary(orders: StorefrontOrder[], day: string, extras: { lowStock?: string[] } = {}) {
+  const validOf = (target: string) =>
+    orders.filter((order) => saoPauloDay(order.createdAt) === target && order.status !== 'cancelled');
   const ofDay = orders.filter((order) => saoPauloDay(order.createdAt) === day);
-  const valid = ofDay.filter((order) => order.status !== 'cancelled');
-  const revenue = Math.round(valid.reduce((sum, order) => sum + order.total, 0) * 100) / 100;
+  const valid = validOf(day);
+  const sum = (list: StorefrontOrder[]) =>
+    Math.round(list.reduce((total, order) => total + order.total, 0) * 100) / 100;
+  const revenue = sum(valid);
   const counts = new Map<string, number>();
   for (const order of valid)
     for (const item of order.items) counts.set(item.name, (counts.get(item.name) ?? 0) + item.quantity);
   const top = [...counts].sort((a, b) => b[1] - a[1])[0];
   const reviews = orders.filter((order) => order.review && saoPauloDay(order.review.createdAt) === day);
-  const rating = reviews.length ? reviews.reduce((sum, order) => sum + order.review!.rating, 0) / reviews.length : 0;
+  const rating = reviews.length
+    ? reviews.reduce((total, order) => total + order.review!.rating, 0) / reviews.length
+    : 0;
+  const bad = reviews.filter((order) => order.review!.rating <= 3).length;
+
+  // Mesmo dia da semana passada: compara faturamento só quando houve venda lá.
+  const lastWeek = sum(validOf(shiftDay(day, -7)));
+  const change = lastWeek > 0 ? Math.round(((revenue - lastWeek) / lastWeek) * 100) : null;
+
+  // Amanhã: média de pedidos nas últimas 4 semanas, contando só semanas em que a loja já existia no sistema.
+  const firstDay = orders.reduce((first, order) => {
+    const value = saoPauloDay(order.createdAt);
+    return !first || value < first ? value : first;
+  }, '');
+  const tomorrow = shiftDay(day, 1);
+  const pastWeeks = [1, 2, 3, 4]
+    .map((week) => shiftDay(tomorrow, -7 * week))
+    .filter((past) => firstDay && past >= firstDay);
+  const expected = pastWeeks.length
+    ? Math.round(pastWeeks.reduce((total, past) => total + validOf(past).length, 0) / pastWeeks.length)
+    : 0;
+
+  const low = (extras.lowStock ?? []).slice(0, 3);
   const parts = [
     `${valid.length} ${valid.length === 1 ? 'pedido' : 'pedidos'}`,
     `${brl(revenue)} vendidos`,
+    change === null ? '' : `${change >= 0 ? '+' : ''}${change}% sobre ${weekdayOf(shiftDay(day, -7))} passado`,
     valid.length ? `ticket médio ${brl(revenue / valid.length)}` : '',
     ofDay.length - valid.length ? `${ofDay.length - valid.length} cancelado(s)` : '',
     top ? `mais vendido: ${top[0]} (${top[1]})` : '',
-    reviews.length ? `nota média ${rating.toFixed(1).replace('.', ',')} em ${reviews.length} avaliação(ões)` : ''
+    reviews.length
+      ? `nota média ${rating.toFixed(1).replace('.', ',')} em ${reviews.length} avaliação(ões)${bad ? `, ${bad} ruim(ns): vale ligar para o cliente` : ''}`
+      : '',
+    low.length
+      ? `estoque baixo: ${low.join(', ')}${(extras.lowStock?.length ?? 0) > low.length ? ' e outros' : ''}`
+      : '',
+    expected ? `amanhã (${weekdayOf(tomorrow)}) costuma ter uns ${expected} pedidos` : ''
   ].filter(Boolean);
-  return { orders: valid.length, revenue, cancelled: ofDay.length - valid.length, text: parts.join(' · ') };
+  return {
+    orders: valid.length,
+    revenue,
+    cancelled: ofDay.length - valid.length,
+    change,
+    badReviews: bad,
+    expectedTomorrow: expected,
+    text: parts.join(' · ')
+  };
 }
 
 /** Palavras que tiram o cliente das ofertas (respondidas no WhatsApp). */

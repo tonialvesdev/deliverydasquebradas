@@ -539,6 +539,19 @@ export const api = {
       '/api/runtime/local-network'
     ),
   access: () => request<{ access: AccessSummary }>('/api/access'),
+  aiAnalysis: (kind: 'reclamacoes' | 'cardapio' | 'previsao', days: number) =>
+    request<{ reply: string; empty?: boolean; agent?: string; counts?: Record<string, number> }>(
+      `/api/ai-agents/analysis/${kind}`,
+      { method: 'POST', body: JSON.stringify({ days }) }
+    ),
+  menuEngineering: (days: number) =>
+    request<import('../../utils/engenhariaCardapio').MenuEngineering>(`/api/stock/menu-engineering?days=${days}`),
+  demandForecast: () => request<import('../../utils/previsao').DemandForecast>('/api/stock/forecast'),
+  benchmark: () =>
+    request<{
+      own: import('../../utils/benchmark').StoreMetrics;
+      comparison: import('../../utils/benchmark').Comparison | null;
+    }>('/api/dashboard/benchmark'),
   offlineLicense: () =>
     request<{ license: string; publicKey: string; serverTime: number }>('/api/access/offline-license'),
   requestPlan: (planId: SubscriptionPlanId) =>

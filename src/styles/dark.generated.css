@@ -2073,6 +2073,21 @@
 :root[data-theme="dark"] .offline-guard-note{color:#999999}
 :root[data-theme="dark"] .offline-guard-actions button,:root[data-theme="dark"] .offline-guard-primary{border:1px solid #454545;background:transparent;color:inherit}
 :root[data-theme="dark"] .offline-guard-primary{border-color:#a3d60b;background:#a3d60b;color:#101010}
+:root[data-theme="dark"] .ai-analysis-card{border:1px solid #454545;background:#131313}
+:root[data-theme="dark"] .ai-analysis-card header p{color:#999999}
+:root[data-theme="dark"] .menu-engineering-quadrant{border:1px solid #454545;background:#131313}
+:root[data-theme="dark"] .menu-engineering-quadrant > p{color:#999999}
+:root[data-theme="dark"] .menu-engineering-quadrant .menu-engineering-action{color:#e5e5e5}
+:root[data-theme="dark"] .menu-engineering-quadrant.is-estrela{border-color:#a3d60b}
+:root[data-theme="dark"] .menu-engineering-quadrant.is-abacaxi{border-color:#b8252c}
+:root[data-theme="dark"] .menu-engineering-quadrant li span,:root[data-theme="dark"] .menu-engineering-quadrant li.is-empty{color:#999999}
+:root[data-theme="dark"] .forecast-days article{border:1px solid #454545;background:#131313}
+:root[data-theme="dark"] .forecast-days span,:root[data-theme="dark"] .forecast-days small{color:#999999}
+:root[data-theme="dark"] .forecast-table th,:root[data-theme="dark"] .forecast-table td{border-bottom:1px solid #454545}
+:root[data-theme="dark"] .benchmark-list article{border:1px solid #454545;border-left-width:4px;background:#131313}
+:root[data-theme="dark"] .benchmark-list article.is-better{border-left-color:#a3d60b}
+:root[data-theme="dark"] .benchmark-list article.is-worse{border-left-color:#b8252c}
+:root[data-theme="dark"] .benchmark-list span,:root[data-theme="dark"] .benchmark-list small{color:#999999}
 @media (max-width: 1879px){:root[data-theme="dark"] .system-window{border:0;box-shadow:none}}
 :root[data-theme="dark"] .window-chrome.is-app .window-title{color:#999999}
 :root[data-theme="dark"] .window-chrome.is-app .window-title strong{color:#e5e5e5}

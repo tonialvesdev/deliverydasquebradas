@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type ReviewSummary } from '../../services/api/client';
 import { LoadingRows } from '../ui';
 import { EmptyState } from '../EmptyState';
+import { AiAnalysisCard } from '../AiAnalysisCard';
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -67,6 +68,15 @@ export function SatisfactionPanel({ onBack }: { onBack: () => void }) {
           {error}
         </p>
       )}
+      {/* Mesmo sem avaliações, cancelamentos e conversas passadas para a equipe podem mostrar um padrão. */}
+      <AiAnalysisCard
+        kind="reclamacoes"
+        days={days}
+        agentName="Leo"
+        title="O que está gerando reclamação"
+        description="O Leo lê as notas baixas, os cancelamentos e as conversas do WhatsApp passadas para a equipe neste período (sem nome nem telefone dos clientes) e aponta os problemas que se repetem, com o que fazer."
+        action="Pedir análise ao Leo"
+      />
       {!summary && !error && <LoadingRows label="Carregando avaliações…" />}
       {summary && summary.count === 0 && (
         <EmptyState icon="star" title="Nenhuma avaliação neste período.">
