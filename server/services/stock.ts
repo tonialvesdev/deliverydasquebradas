@@ -120,9 +120,12 @@ export async function syncOrderStock(order: StorefrontOrder) {
       claim.delta,
       order.status === 'cancelled'
         ? 'Pedido cancelado'
-        : consumesStock(order.status)
-          ? 'Pedido alterado'
-          : 'Pedido reaberto'
+        : !consumesStock(order.status)
+          ? 'Pedido reaberto'
+          : claim.previous.length
+            ? 'Pedido alterado'
+            : // Primeira baixa do pedido: é a venda em si, e não uma alteração.
+              'Pedido aceito'
     );
   } catch (error) {
     // Não deixa o livro afirmar que baixou o que não baixou: a próxima sincronização tenta de novo.

@@ -22,7 +22,8 @@ import type {
   StorefrontOrderStatus,
   StorefrontSettings
 } from '../../src/types';
-import { couponDiscount, couponProblem, localDay, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
+import { couponDiscount, couponProblem, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
@@ -382,7 +383,7 @@ router.get(
       // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
       products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), 'storefront'),
       couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some(
-        (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= localDay(new Date()))
+        (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= saoPauloDay(new Date()))
       ),
       // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
       pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
@@ -1314,6 +1315,9 @@ function cashbackSettings(
   };
 }
 
+/** Liga/desliga vindo do painel: só verdadeiro ou falso valem; qualquer outra coisa ("false", 0, null) mantém o que estava. */
+const flag = (value: unknown, previous: boolean) => (typeof value === 'boolean' ? value : previous);
+
 /** Pix da loja: chave válida, nome (até 25) e cidade (até 15) como aparecem no app do banco. */
 function parsePixSettings(
   value: unknown,
@@ -1361,14 +1365,14 @@ router.put(
     const settings: StorefrontSettings = {
       ...previous,
       slug,
-      enabled: req.body?.enabled ?? previous.enabled,
-      acceptingOrders: req.body?.acceptingOrders ?? previous.acceptingOrders,
+      enabled: flag(req.body?.enabled, previous.enabled),
+      acceptingOrders: flag(req.body?.acceptingOrders, previous.acceptingOrders),
       autoAcceptOrders:
         typeof req.body?.autoAcceptOrders === 'boolean'
           ? req.body.autoAcceptOrders
           : (previous.autoAcceptOrders ?? false),
-      deliveryEnabled: req.body?.deliveryEnabled ?? previous.deliveryEnabled,
-      pickupEnabled: req.body?.pickupEnabled ?? previous.pickupEnabled,
+      deliveryEnabled: flag(req.body?.deliveryEnabled, previous.deliveryEnabled),
+      pickupEnabled: flag(req.body?.pickupEnabled, previous.pickupEnabled),
       defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
       minimumOrder: amount(req.body?.minimumOrder, previous.minimumOrder),
       estimatedDeliveryMinutes: amount(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
@@ -1645,6 +1649,8 @@ export async function changeOrderStatus(
     const order: StorefrontOrder = { ...orders[index], ...additions, status, acceptedAt, updatedAt: now };
     // A equipe aceitou ou encerrou o pedido: ele não está mais esperando o pagamento para andar.
     if (status !== 'waiting') order.awaitingPayment = undefined;
+    // Cancelado por aqui (e não pela tela de cancelamento): a hora do cancelamento também fica registrada.
+    if (status === 'cancelled') order.cancelledAt ??= now;
     // Reabrir um pedido cancelado apaga o cancelamento.
     if (status !== 'cancelled')
       Object.assign(order, {
@@ -1677,6 +1683,8 @@ export async function changeOrderStatus(
   }));
   // Cancelar (ou desfazer o cancelamento) muda os números do cliente.
   await refreshCustomer(updated);
+  // Pix automático ainda aberto: cancela no provedor para o cliente não pagar um pedido cancelado.
+  if (status === 'cancelled' && previousStatus !== 'cancelled') void retireOpenPix(business.id, updated.id);
   publishLiveEvent(business.id, 'orders');
   // NFC-e automática ao finalizar (se ligada): em segundo plano, sem atrasar a resposta.
   if (status === 'finished') void autoIssueOnFinish(updated);

@@ -229,6 +229,36 @@ describe('Pix automático no Mercado Pago', () => {
     ).toEqual(['pedido-1-pix-1', 'pedido-1-pix-2']);
   });
 
+  it('pedido cancelado pela mudança de etapa cancela o Pix aberto no provedor', async () => {
+    const { ensurePixCharge, readCollection, findOne } = await lojaComMercadoPago();
+    const chamadas = simularFetch((chamada) => {
+      if (chamada.method === 'POST') return { status: 201, body: pixCriado() };
+      if (chamada.method === 'GET') return { body: { id: 9001, status: 'pending' } };
+      return { body: { id: 9001, status: 'cancelled' } };
+    });
+    await ensurePixCharge(pedido as never);
+    const { changeOrderStatus } = await import('../../routes/storefront');
+    const cancelado = await changeOrderStatus(
+      { id: 'b1', userId: 'dono', name: 'Loja' } as never,
+      'pedido-1',
+      'cancelled'
+    );
+    expect(cancelado?.status).toBe('cancelled');
+    expect(cancelado?.cancelledAt).toBeTruthy();
+    // O cancelamento no provedor roda em segundo plano, sem atrasar a resposta ao painel.
+    await vi.waitFor(async () =>
+      expect((await readCollection<any>('online-payments')).map((item) => item.status)).toEqual(['expired'])
+    );
+    expect(
+      chamadas.some(
+        (chamada) =>
+          chamada.method === 'PUT' && chamada.url.endsWith('/v1/payments/9001') && chamada.body.status === 'cancelled'
+      )
+    ).toBe(true);
+    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.paidAt).toBeUndefined();
+    await (await import('../orderEffects')).settleOrderEffects();
+  });
+
   it('webhook com assinatura inválida é recusado sem consultar nada', async () => {
     const { ensurePixCharge, handleMercadoPagoWebhook, gatewaySettingsFor, findOne } = await lojaComMercadoPago();
     simularFetch(() => ({ status: 201, body: pixCriado() }));

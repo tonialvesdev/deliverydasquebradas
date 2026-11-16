@@ -384,3 +384,28 @@ describe('rotas de estoque', () => {
     expect(acoes).toEqual(expect.arrayContaining(['stock.ingredient', 'stock.movement', 'stock.recipe']));
   });
 });
+
+describe('relatório de entregadores', () => {
+  it('o período é contado em dias de Brasília, qualquer que seja o fuso do servidor', async () => {
+    const c = await iniciar();
+    await c.writeCollection('couriers', [
+      { id: 'e1', businessId: 'b', name: 'João', active: true, paymentPerDelivery: 5, createdAt: '', updatedAt: '' }
+    ]);
+    const entrega = (id: string, createdAt: string) =>
+      pedido({ id, fulfillment: 'delivery', deliveryFee: 6, status: 'finished', courierId: 'e1', createdAt });
+    await c.writeCollection<StorefrontOrder>('storefront-orders', [
+      // 22:30 do dia 20 em Brasília (já é dia 21 em UTC).
+      entrega('noite', '2026-10-21T01:30:00.000Z'),
+      // 00:30 do dia 21 em Brasília.
+      entrega('madrugada', '2026-10-21T03:30:00.000Z')
+    ]);
+    const dia20 = await c.chamar(dono, 'GET', '/api/couriers/report?from=2026-10-20&to=2026-10-20');
+    expect(dia20.status).toBe(200);
+    expect(dia20.corpo.rows).toEqual([expect.objectContaining({ courierId: 'e1', deliveries: 1, payout: 5 })]);
+    const dia21 = await c.chamar(dono, 'GET', '/api/couriers/report?from=2026-10-21&to=2026-10-21');
+    expect(dia21.corpo.rows).toEqual([expect.objectContaining({ deliveries: 1 })]);
+    const doisDias = await c.chamar(dono, 'GET', '/api/couriers/report?from=2026-10-20&to=2026-10-21');
+    expect(doisDias.corpo.rows).toEqual([expect.objectContaining({ deliveries: 2, payout: 10 })]);
+    expect((await c.chamar(dono, 'GET', '/api/couriers/report?from=2026-10-21&to=2026-10-20')).status).toBe(400);
+  });
+});

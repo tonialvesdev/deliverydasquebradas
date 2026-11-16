@@ -43,6 +43,15 @@ describe('cupons', () => {
     expect(describeCoupon(cupom({ kind: 'fixed', value: 5 }))).toMatch(/^R\$\s?5,00 de desconto$/);
   });
 
+  it('a validade segue o dia de Brasília, e não o do servidor (UTC)', () => {
+    // 22:30 do dia 23 em São Paulo já é dia 24 em UTC: o cupom que vence no dia 23 ainda vale.
+    const noite = { ...contexto, now: new Date('2026-10-24T01:30:00Z') };
+    expect(couponProblem(cupom({ expiresOn: '2026-10-23' }), noite)).toBeNull();
+    expect(
+      couponProblem(cupom({ expiresOn: '2026-10-23' }), { ...contexto, now: new Date('2026-10-24T03:30:00Z') })
+    ).toMatch(/expirou/);
+  });
+
   it('aceita um cupom válido', () => {
     expect(couponProblem(cupom(), contexto)).toBeNull();
     expect(couponProblem(cupom({ expiresOn: '2026-10-23' }), contexto)).toBeNull();

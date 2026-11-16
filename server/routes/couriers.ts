@@ -144,7 +144,7 @@ router.get(
   })
 );
 
-/** Entregas por entregador entre `from` e `to` (dias AAAA-MM-DD do horário local, inclusive). */
+/** Entregas por entregador entre `from` e `to` (dias AAAA-MM-DD no horário de Brasília, inclusive). */
 router.get(
   '/report',
   requirePermission('reports', 'settings'),
@@ -154,9 +154,11 @@ router.get(
     const from = String(req.query.from ?? '');
     const to = String(req.query.to ?? '');
     if (!DAY.test(from) || !DAY.test(to) || from > to) return res.status(400).json({ message: 'Período inválido.' });
-    const start = new Date(`${from}T00:00:00`);
-    const end = new Date(`${to}T00:00:00`);
-    end.setDate(end.getDate() + 1);
+    // Meia-noite de Brasília, e não a do servidor (em UTC as entregas da noite cairiam no dia seguinte).
+    const start = new Date(`${from}T00:00:00-03:00`);
+    const end = new Date(Date.parse(`${to}T00:00:00-03:00`) + 86_400_000);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
+      return res.status(400).json({ message: 'Período inválido.' });
     const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
     const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
     res.json(courierReport(orders, couriers, start, end));

@@ -75,6 +75,9 @@ describe('controle de caixa', () => {
   it('lê valores digitados em reais', () => {
     expect(parseAmount('1.234,56')).toBe(1234.56);
     expect(parseAmount('50')).toBe(50);
+    expect(parseAmount('1.234')).toBe(1234);
+    expect(parseAmount('12.345')).toBe(12345);
+    expect(parseAmount('12.50')).toBe(12.5);
     expect(parseAmount('50,5')).toBe(50.5);
     expect(parseAmount('R$ 20,00')).toBe(20);
     expect(parseAmount(12.345)).toBe(12.35);

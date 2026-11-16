@@ -100,7 +100,13 @@ export function parseAmount(value: unknown) {
     .trim()
     .replace(/\s|R\$/g, '');
   if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+([,.]\d{1,2})?$/.test(text)) return NaN;
-  const normalized = text.includes(',') ? text.replace(/\./g, '').replace(',', '.') : text;
+  // Com vírgula, o ponto é sempre de milhar; sem vírgula, "1.234" também é mil duzentos e trinta e quatro
+  // (e não 1,23), enquanto "12.5" e "12.50" continuam com o ponto como decimal.
+  const normalized = text.includes(',')
+    ? text.replace(/\./g, '').replace(',', '.')
+    : /^\d{1,3}(\.\d{3})+$/.test(text)
+      ? text.replace(/\./g, '')
+      : text;
   const parsed = Number(normalized);
   return parsed <= 1_000_000 ? cents(parsed) : NaN;
 }

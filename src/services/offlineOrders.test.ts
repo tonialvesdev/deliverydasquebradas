@@ -116,6 +116,53 @@ describe('pedidos do PDV sem conexão', () => {
     expect(pendingOfflineOrders('b1').map((item) => item.payload.customerName)).toEqual(['Bruno']);
   });
 
+  it('erro temporário do servidor (500) não descarta o pedido, e os seguintes são enviados', async () => {
+    fakeWindow();
+    queueOfflineOrder('b1', payload('Ana'), 1);
+    queueOfflineOrder('b1', payload('Bruno'), 1);
+    createStaffOrder
+      .mockRejectedValueOnce(new ApiError('Não foi possível concluir a operação.', 500))
+      .mockResolvedValueOnce({ id: 'srv-2', orderNumber: 3 });
+    const agora = Date.parse('2026-10-28T12:00:00Z');
+    const result = await flushOfflineOrders('b1', agora);
+    expect(result?.rejected).toEqual([]);
+    expect(result?.sent.map((entry) => entry.provisional.customerName)).toEqual(['Bruno']);
+    const [guardado] = pendingOfflineOrders('b1');
+    expect(guardado.payload.customerName).toBe('Ana');
+    expect(guardado.failedSince).toBe('2026-10-28T12:00:00.000Z');
+
+    // Na tentativa seguinte o servidor aceita: o pedido sobe normalmente.
+    createStaffOrder.mockResolvedValueOnce({ id: 'srv-1', orderNumber: 4 });
+    const depois = await flushOfflineOrders('b1', agora + 15_000);
+    expect(depois?.sent).toHaveLength(1);
+    expect(pendingOfflineOrders('b1')).toEqual([]);
+  });
+
+  it('erro temporário que dura 24 horas tira o pedido da fila com aviso', async () => {
+    fakeWindow();
+    queueOfflineOrder('b1', payload('Ana'), 1);
+    createStaffOrder.mockRejectedValue(new ApiError('Não foi possível concluir a operação.', 500));
+    const agora = Date.parse('2026-10-28T12:00:00Z');
+    await flushOfflineOrders('b1', agora);
+    const quaseUmDia = await flushOfflineOrders('b1', agora + 23 * 3_600_000);
+    expect(quaseUmDia?.rejected).toEqual([]);
+    expect(pendingOfflineOrders('b1')).toHaveLength(1);
+    const umDia = await flushOfflineOrders('b1', agora + 24 * 3_600_000);
+    expect(umDia?.rejected).toEqual([expect.objectContaining({ message: expect.stringContaining('24 horas') })]);
+    expect(pendingOfflineOrders('b1')).toEqual([]);
+  });
+
+  it('muitas requisições (429): para e mantém todos na fila', async () => {
+    fakeWindow();
+    queueOfflineOrder('b1', payload('Ana'), 1);
+    queueOfflineOrder('b1', payload('Bruno'), 1);
+    createStaffOrder.mockRejectedValueOnce(new ApiError('Muitas tentativas.', 429));
+    const result = await flushOfflineOrders('b1');
+    expect(createStaffOrder).toHaveBeenCalledTimes(1);
+    expect(result?.rejected).toEqual([]);
+    expect(pendingOfflineOrders('b1')).toHaveLength(2);
+  });
+
   it('só falha de rede ou temporária conta como "sem conexão"', () => {
     expect(isNetworkError(new ApiError('x', 0))).toBe(true);
     expect(isNetworkError(new ApiError('Não foi possível consultar o mapa agora.', 503))).toBe(true);

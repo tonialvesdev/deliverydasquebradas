@@ -235,7 +235,9 @@ export function cmvReport(
       cmv += itemCost;
       itemRevenue += item.total;
       if (covered) coveredRevenue += item.total;
-      const row = rows.get(item.productId) ?? {
+      // Item avulso (sem produto do cardápio) não tem id: cada nome é uma linha, em vez de todos somados numa só.
+      const key = item.productId || `avulso:${item.name.trim().toLocaleLowerCase('pt-BR')}`;
+      const row = rows.get(key) ?? {
         productId: item.productId,
         name: item.name,
         quantity: 0,
@@ -247,7 +249,7 @@ export function cmvReport(
       row.revenue += item.total;
       row.cmv += itemCost;
       row.hasRecipe = row.hasRecipe || covered;
-      rows.set(item.productId, row);
+      rows.set(key, row);
     }
   }
   const products = [...rows.values()]

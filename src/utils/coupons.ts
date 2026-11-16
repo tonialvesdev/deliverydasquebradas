@@ -1,4 +1,5 @@
 import type { Coupon, PublicCoupon } from '../types';
+import { saoPauloDay } from './orderStatus';
 
 /**
  * Regras dos cupons, iguais no servidor (que decide) e no checkout (que só mostra a prévia).
@@ -41,7 +42,7 @@ export function couponDiscount(coupon: Pick<Coupon, 'kind' | 'value'>, subtotal:
   return cents(Math.min(subtotal, coupon.value));
 }
 
-/** Data local AAAA-MM-DD, para comparar com a validade do cupom. */
+/** Data AAAA-MM-DD no relógio de quem está usando o painel (campos de data e períodos escolhidos na tela). */
 export const localDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
@@ -60,7 +61,8 @@ export function couponProblem(
   }
 ) {
   if (!coupon.active) return 'Este cupom não está mais ativo.';
-  if (coupon.expiresOn && localDay(context.now) > coupon.expiresOn) return 'Este cupom expirou.';
+  // Dia de Brasília, e não o do servidor: em UTC o cupom venceria às 21h do último dia.
+  if (coupon.expiresOn && saoPauloDay(context.now) > coupon.expiresOn) return 'Este cupom expirou.';
   if (coupon.maxUses !== undefined && context.uses >= coupon.maxUses) return 'Este cupom já atingiu o limite de usos.';
   if (coupon.onePerCustomer && context.customerUses > 0) return 'Você já usou este cupom.';
   if (context.subtotal < coupon.minimumOrder)
