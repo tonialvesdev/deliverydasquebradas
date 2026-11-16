@@ -62,6 +62,28 @@ export function setStoredSession(session: SessionUser): boolean {
   return true;
 }
 
+/**
+ * Dados da loja guardados no computador (cópias de pedidos com nome e telefone de clientes, cardápio, áreas de
+ * entrega, alertas). Saem junto com a conta: num computador usado por mais de uma loja, nada da anterior fica.
+ * Ficam as preferências do aparelho (impressora, tema, posição dos avisos), o rascunho do PDV e a fila de pedidos
+ * feitos sem internet que ainda não subiram: apagar a fila perderia vendas, e ela sobe quando a loja entrar de novo.
+ */
+const BUSINESS_DATA_KEYS = [
+  /^maispedido_pdv_.+_(orders_cache|orders)$/,
+  /^maispedido:menu-(products|categories):/,
+  /^maispedido_(delivery_areas|store_address|order_alerts|order_notifications)_/,
+  /^maispedido_offline_license$/
+];
+
+export function clearBusinessData(storage: Storage = window.localStorage) {
+  try {
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index) ?? '');
+    for (const key of keys) if (BUSINESS_DATA_KEYS.some((pattern) => pattern.test(key))) storage.removeItem(key);
+  } catch {
+    /* armazenamento bloqueado: nada a limpar */
+  }
+}
+
 export function clearStoredSession() {
   if (typeof window === 'undefined') return;
   try {
@@ -69,8 +91,9 @@ export function clearStoredSession() {
   } catch {
     /* nada a limpar */
   }
-  // As cópias das leituras da API (uso sem conexão) são da conta que saiu.
+  // As cópias das leituras da API (uso sem conexão), os dados da loja e a licença offline são da conta que saiu.
   void clearOfflineResponses();
+  clearBusinessData();
   emitSessionChange();
 }
 

@@ -618,3 +618,51 @@ svg.icon {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* Tela de bloqueio do uso sem internet (OfflineGuard): licença vencida ou conta suspensa. */
+.offline-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 16, 16, 0.72);
+}
+.offline-guard-card {
+  width: min(440px, 100%);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.offline-guard-card h2 {
+  margin: 0 0 8px;
+}
+.offline-guard-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.offline-guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.offline-guard-actions button,
+.offline-guard-primary {
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.offline-guard-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #101010;
+  font-weight: 600;
+}

@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { findOne, mutateCollection, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { getAccessSummary } from '../services/access';
+import { currentBusiness } from '../services/currentBusiness';
+import { issueOfflineLicense } from '../services/offlineLicense';
 import { SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { wrap } from '../utils/asyncHandler';
 import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
@@ -33,6 +35,27 @@ router.get(
     const user = await currentUser(req.userId!);
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
     res.json({ access: await getAccessSummary(user) });
+  })
+);
+
+/**
+ * Licença do uso sem internet (ver services/offlineLicense.ts). O painel busca ao abrir e de tempos em tempos;
+ * sem ela, ou vencida, o app não abre as cópias guardadas no computador.
+ */
+router.get(
+  '/offline-license',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const user = await currentUser(req.userId!);
+    if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    const business = await currentBusiness(user.id);
+    const { license, publicKey, payload } = issueOfflineLicense({
+      userId: user.id,
+      businessId: business?.id ?? '',
+      access: await getAccessSummary(user)
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ license, publicKey, serverTime: payload.issuedAt });
   })
 );
 

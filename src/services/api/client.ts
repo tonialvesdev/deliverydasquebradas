@@ -32,6 +32,7 @@ import type {
 } from '../../types';
 import { clearStoredSession, getStoredSession, getStoredToken, markSessionExpired } from '../session/store';
 import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
+import { offlineDenied, offlineVerdict } from '../offlineLicense';
 import type { AbandonedCheckout, OrderSource, PrintJob } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
 import type { CashSession, CashSummary } from '../../utils/caixa';
@@ -86,13 +87,23 @@ export class ApiError extends Error {
 async function request<T>(url: string, options?: RequestInit, handlesSessionExpiration = true): Promise<T> {
   const token = getStoredToken();
   // Leituras do painel guardam a última resposta boa: sem conexão, a tela abre com ela (ver offlineCache.ts).
+  // A licença do uso sem internet nunca sai de uma cópia: ela precisa vir do servidor agora.
   const offlineUser =
-    (options?.method ?? 'GET').toUpperCase() === 'GET' && handlesSessionExpiration && token
+    (options?.method ?? 'GET').toUpperCase() === 'GET' &&
+    handlesSessionExpiration &&
+    token &&
+    !url.includes('/offline-license')
       ? (getStoredSession()?.id ?? '')
       : '';
   const offlineFallback = async () => {
     const cached = offlineUser ? await readOfflineResponse<T>(offlineUser, url) : undefined;
-    if (cached !== undefined) return cached;
+    if (cached !== undefined) {
+      // Cópia guardada só vale com a licença em dia: sem ela (prazo sem internet passou, plano vencido, conta
+      // bloqueada, relógio voltado), a tela pede conexão em vez de abrir dados antigos.
+      const verdict = await offlineVerdict(offlineUser);
+      if (!verdict.ok) throw new ApiError(offlineDenied(verdict.reason), 0);
+      return cached;
+    }
     throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
   };
   let response: Response;
@@ -527,6 +538,8 @@ export const api = {
       '/api/runtime/local-network'
     ),
   access: () => request<{ access: AccessSummary }>('/api/access'),
+  offlineLicense: () =>
+    request<{ license: string; publicKey: string; serverTime: number }>('/api/access/offline-license'),
   requestPlan: (planId: SubscriptionPlanId) =>
     request<{ message: string }>('/api/access/interest', { method: 'POST', body: JSON.stringify({ planId }) }),
   updateBusiness: (id: string, payload: Partial<Business>) =>

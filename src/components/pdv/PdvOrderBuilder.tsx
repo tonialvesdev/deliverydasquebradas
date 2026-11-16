@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type StaffOrderPayload } from '../../services/api/client';
 import { isNetworkError, queueOfflineOrder } from '../../services/offlineOrders';
+import { assertOfflineAllowed } from '../../services/offlineLicense';
 import { menuProductTone, type MenuCatalogCategory, type MenuCatalogProduct } from '../../services/menuCatalog';
 import { ProductArt } from '../ProductArt';
 import type { StorefrontOrder } from '../../types';
@@ -301,6 +302,8 @@ export function PdvOrderBuilder({
       // Edição não entra na fila: o pedido original está no servidor e precisa dele para mudar.
       if (!editingOrder && isNetworkError(error)) {
         try {
+          // Sem licença em dia (prazo sem internet passou, conta bloqueada), o pedido não fica guardado.
+          await assertOfflineAllowed();
           const provisional = queueOfflineOrder(businessId, payload, Math.max(0, ...orders.map((order) => order.id)));
           removeStoredValue(draftKey(businessId));
           onSaved(provisional, { editing: undefined, itemCount: draftItemCount });

@@ -2068,6 +2068,11 @@
 :root[data-theme="dark"] .illustrative-tag{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
 :root[data-theme="dark"] .mockup-mark{background:transparent;box-shadow:none}
 :root[data-theme="dark"] .plan-banner > button{border:0;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .offline-guard{background:rgba(16,16,16,0.72)}
+:root[data-theme="dark"] .offline-guard-card{border:1px solid #454545;background:#171717;color:#e5e5e5}
+:root[data-theme="dark"] .offline-guard-note{color:#999999}
+:root[data-theme="dark"] .offline-guard-actions button,:root[data-theme="dark"] .offline-guard-primary{border:1px solid #454545;background:transparent;color:inherit}
+:root[data-theme="dark"] .offline-guard-primary{border-color:#a3d60b;background:#a3d60b;color:#101010}
 @media (max-width: 1879px){:root[data-theme="dark"] .system-window{border:0;box-shadow:none}}
 :root[data-theme="dark"] .window-chrome.is-app .window-title{color:#999999}
 :root[data-theme="dark"] .window-chrome.is-app .window-title strong{color:#e5e5e5}

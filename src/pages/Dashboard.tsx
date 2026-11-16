@@ -7,6 +7,8 @@ import { OrdersImport } from '../components/pedidos/OrdersImport';
 import { AutoPrintStation } from '../components/pedidos/AutoPrintStation';
 import { OrderNotificationMonitor } from '../components/pedidos/OrderNotificationMonitor';
 import { PanelFallback } from '../components/PanelFallback';
+import { OfflineGuard } from '../components/OfflineGuard';
+import { LICENSE_MESSAGES } from '../utils/licencaOffline';
 import { lazyNamed } from '../utils/lazyNamed';
 import { AnimatedNumber } from '../components/motion';
 import { DashboardSkeleton } from '../components/DashboardSkeleton';
@@ -377,7 +379,14 @@ export function Dashboard() {
     return (
       <main className="loader">
         <div className="loader-box">
-          <h1>Não conseguimos carregar seu diagnóstico</h1>
+          <h1>
+            {/* Uso sem internet negado (licença vencida, conta suspensa, relógio atrasado): o título diz o que fazer. */}
+            {error === LICENSE_MESSAGES.blocked
+              ? 'Acesso suspenso'
+              : Object.values(LICENSE_MESSAGES).includes(error)
+                ? 'Conecte-se à internet'
+                : 'Não conseguimos carregar seu diagnóstico'}
+          </h1>
           <p>{error || 'Tente novamente em instantes.'}</p>
           <div className="loader-actions">
             <Button onClick={() => window.location.reload()}>Tentar de novo</Button>
@@ -455,6 +464,7 @@ export function Dashboard() {
           />
           <AutoPrintStation businessId={business.id} businessName={business.name} />
         </AppBar>
+        <OfflineGuard />
         <div
           className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''} ${navCompact ? 'nav-compact' : ''}`}
         >
