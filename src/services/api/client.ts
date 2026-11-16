@@ -246,6 +246,8 @@ export type CashbackOverview = {
 
 /** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
 export type PublicOrder = StorefrontOrder & {
+  /** Entregador em rota com a página aberta: última posição conhecida. */
+  courierLocation?: { latitude: number; longitude: number; at: string };
   pix?: { code: string; receiver: string; key: string; amount: number };
   pixCharge?: PublicPixCharge;
   pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
@@ -908,6 +910,12 @@ export const api = {
     request<unknown>(
       `/api/couriers/public/${encodeURIComponent(token)}/orders/${encodeURIComponent(orderId)}`,
       { method: 'POST', body: JSON.stringify({ action }) },
+      false
+    ),
+  courierLocation: (token: string, point: { latitude: number; longitude: number; accuracy?: number }) =>
+    request<{ sharing: boolean }>(
+      `/api/couriers/public/${encodeURIComponent(token)}/location`,
+      { method: 'POST', body: JSON.stringify(point) },
       false
     ),
   team: () => request<{ members: TeamMember[] }>('/api/team'),

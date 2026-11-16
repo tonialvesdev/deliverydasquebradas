@@ -1,4 +1,6 @@
 import type { Courier, CourierVehicle, StorefrontOrder } from '../../src/types';
+import { LOCATION_MAX_AGE_MS } from '../../src/utils/rastreamento';
+import { mutateCollection, readCollectionBy } from '../database/repository';
 
 const VEHICLES: CourierVehicle[] = ['moto', 'bike', 'carro', 'outro'];
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
@@ -69,4 +71,33 @@ export function courierReport(orders: StorefrontOrder[], couriers: Courier[], fr
     rows: [...rows.values()].sort((a, b) => b.deliveries - a.deliveries || a.name.localeCompare(b.name)),
     unassigned: inPeriod.filter((order) => !order.courierId).length
   };
+}
+
+/* ---------- posição do entregador em rota ---------- */
+
+export const LOCATIONS = 'courier-locations';
+export type CourierLocation = {
+  id: string;
+  businessId: string;
+  courierId: string;
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+  at: string;
+};
+
+export const forgetLocation = (courierId: string) =>
+  mutateCollection<CourierLocation, true>(LOCATIONS, (items) =>
+    items.some((item) => item.id === courierId)
+      ? { items: items.filter((item) => item.id !== courierId), result: true }
+      : null
+  );
+
+/** Posição do entregador para o cliente de um pedido em rota (nunca de pedido entregue ou de outra etapa). */
+export async function courierLocationFor(order: StorefrontOrder, now = Date.now()) {
+  if (order.status !== 'delivery' || order.fulfillment !== 'delivery' || !order.courierId) return undefined;
+  const [location] = await readCollectionBy<CourierLocation>(LOCATIONS, 'id', order.courierId);
+  if (!location || location.businessId !== order.businessId || now - Date.parse(location.at) > LOCATION_MAX_AGE_MS)
+    return undefined;
+  return { latitude: location.latitude, longitude: location.longitude, at: location.at };
 }

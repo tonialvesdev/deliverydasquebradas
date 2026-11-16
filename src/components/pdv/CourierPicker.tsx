@@ -3,9 +3,14 @@ import { api } from '../../services/api/client';
 import type { Courier } from '../../types';
 import { Icon } from '../Icon';
 import type { PdvOrder } from './types';
+import { orderFulfillment } from './orders';
+import { kmLabel, nearbyDeliveries } from '../../utils/rastreamento';
 
 /** Escolha do entregador no detalhe de um pedido de entrega. */
-export function CourierPicker({ order }: { order: PdvOrder }) {
+export function CourierPicker({ order, orders = [] }: { order: PdvOrder; orders?: PdvOrder[] }) {
+  // Pedidos de entrega ainda na loja perto deste: dá para mandar com o mesmo entregador.
+  const withFulfillment = (item: PdvOrder) => ({ ...item, fulfillment: orderFulfillment(item) });
+  const nearby = nearbyDeliveries(withFulfillment(order), orders.map(withFulfillment)).slice(0, 3);
   const [couriers, setCouriers] = useState<Courier[] | null>(null);
   const [selected, setSelected] = useState(order.courierId ?? '');
   const [saving, setSaving] = useState(false);
@@ -79,6 +84,18 @@ export function CourierPicker({ order }: { order: PdvOrder }) {
           </select>
         )}
         {feedback && <small role="status">{feedback}</small>}
+        {nearby.length > 0 && (
+          <small className="pdv-courier-nearby">
+            Perto deste:{' '}
+            {nearby
+              .map(
+                ({ order: other, km }) =>
+                  `#${other.id} (${kmLabel(km)}${other.courierName ? `, com ${other.courierName.split(' ')[0]}` : ''})`
+              )
+              .join(', ')}
+            . Dá para mandar juntos com o mesmo entregador.
+          </small>
+        )}
       </div>
     </article>
   );

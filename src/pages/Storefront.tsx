@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type PublicOrder, type PublicPixCharge } from '../services/api/client';
 import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
@@ -16,6 +16,11 @@ import { weekSummary } from '../utils/horario';
 import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
 import { flyTo, withViewTransition } from '../utils/transicoes';
 import { SuccessCheck } from '../components/SuccessCheck';
+
+// O mapa (Leaflet) só baixa quando há entregador em rota com a posição ligada.
+const CourierMap = lazy(() =>
+  import('../components/storefront/CourierMap').then((module) => ({ default: module.CourierMap }))
+);
 import {
   lastOrderKey,
   lastOrderOf,
@@ -1525,6 +1530,11 @@ export function StorefrontOrderTracking() {
             </li>
           ))}
         </ol>
+        {order.status === 'delivery' && order.courierLocation && (
+          <Suspense fallback={null}>
+            <CourierMap location={order.courierLocation} destination={order.address} />
+          </Suspense>
+        )}
         {order.status === 'cancelled' && (
           <p className="storefront-error">
             Este pedido foi cancelado

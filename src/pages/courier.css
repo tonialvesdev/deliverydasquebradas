@@ -136,3 +136,18 @@
   font-size: 12px;
   text-align: center;
 }
+
+/* Aviso do compartilhamento da localização (entrega acompanhada pelo cliente). */
+.courier-sharing {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef7d4;
+  color: #2c3a00;
+  font-size: 0.9rem;
+}
+.courier-sharing.is-denied,
+.courier-sharing.is-unavailable {
+  background: #fdecec;
+  color: #7a1418;
+}

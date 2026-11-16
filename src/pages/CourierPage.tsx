@@ -2,7 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, type CourierView } from '../services/api/client';
 import { whatsappLink } from '../utils/crm';
+import { useCourierLocation, type SharingState } from '../hooks/useCourierLocation';
 import './courier.css';
+
+const SHARING_TEXT: Record<Exclude<SharingState, 'off'>, string> = {
+  asking: 'Permita a localização para o cliente acompanhar a entrega no mapa.',
+  on: 'Compartilhando sua localização com o cliente enquanto você está em rota. Deixe esta página aberta.',
+  denied:
+    'A localização está bloqueada no navegador. Libere nas configurações do site para o cliente acompanhar a entrega.',
+  unavailable: 'Não foi possível pegar sua localização agora. A entrega segue normal.'
+};
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -59,6 +68,9 @@ export function CourierPage() {
     return () => window.clearInterval(timer);
   }, [load]);
 
+  // Com pedido em rota, a posição vai para o servidor (só a última; apagada quando não há mais nada em rota).
+  const sharing = useCourierLocation(token, Boolean(view?.orders.some((order) => order.status === 'delivery')));
+
   const act = async (orderId: string, action: 'picked' | 'delivered') => {
     setBusy(orderId);
     try {
@@ -102,6 +114,11 @@ export function CourierPage() {
       {error && (
         <p className="courier-error" role="alert">
           {error}
+        </p>
+      )}
+      {sharing !== 'off' && (
+        <p className={`courier-sharing is-${sharing}`} role="status">
+          {SHARING_TEXT[sharing]}
         </p>
       )}
       {view.orders.map((order) => {

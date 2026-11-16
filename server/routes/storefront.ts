@@ -60,6 +60,7 @@ import { hasPermission, requirePermission } from '../services/team';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
 import { notifyCourierAssigned } from '../services/orderNotices';
+import { courierLocationFor } from '../services/couriers';
 import { checkRush, endRushPause, estimateFor, withLiveEstimate } from '../services/prazo';
 import { rushPaused, sanitizeRush, DEFAULT_RUSH } from '../../src/utils/prazo';
 import { recordActivity, recordCategoryChange, recordMenuChange, recordSettingsChange } from '../services/activity';
@@ -1036,6 +1037,8 @@ router.get(
       pix: staticPix,
       pixCharge,
       storeSlug,
+      // Entregador em rota com a página aberta: o cliente vê onde ele está.
+      courierLocation: await courierLocationFor(order),
       pixAutomatic: pixAutomatic ? { provider: pixAutomatic, requiresDocument: pixAutomatic === 'asaas' } : undefined
     });
   })

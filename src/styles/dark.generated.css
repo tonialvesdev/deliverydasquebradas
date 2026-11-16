@@ -1081,6 +1081,7 @@
 :root[data-theme="dark"] .pdv-order-search:focus-within{border-color:#8fb800;box-shadow:0 0 0 3px rgba(143,184,0,0.374)}
 :root[data-theme="dark"] .pdv-empty{color:#aaaaaa}
 :root[data-theme="dark"] .pdv-customer-no-phone{color:#999999}
+:root[data-theme="dark"] .pdv-courier-nearby{color:#c5fc14}
 :root[data-theme="dark"] .kitchen-display.is-fullscreen{background:#171717}
 :root[data-theme="dark"] .kitchen-back{border:0;background:none;color:#999999}
 :root[data-theme="dark"] .kitchen-back:hover{color:#c5fc14}
@@ -2252,6 +2253,8 @@
 :root[data-theme="dark"] .storefront-repeat-notice.is-warn{border-color:#675631;background:#231b0a;color:#d0be9c}
 :root[data-theme="dark"] .storefront-repeat-close{border:0;background:transparent;color:inherit}
 :root[data-theme="dark"] .storefront-tracking a.storefront-repeat-button{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .courier-map p.is-stale{color:#f7bb64}
+:root[data-theme="dark"] .courier-map-pin{background:#1b1b1b;box-shadow:0 2px 8px rgba(0,0,0,0.51)}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#e5e5e5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#aaaaaa}
@@ -2268,6 +2271,8 @@
 :root[data-theme="dark"] .courier-action{border:0;background:#a3d60b;color:#0f0f0f}
 :root[data-theme="dark"] .courier-action.is-done{background:#1f8a4c}
 :root[data-theme="dark"] .courier-footnote{color:#999999}
+:root[data-theme="dark"] .courier-sharing{background:#14170a;color:#e3ecc7}
+:root[data-theme="dark"] .courier-sharing.is-denied,:root[data-theme="dark"] .courier-sharing.is-unavailable{background:#210d0d;color:#d09c9e}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#101010;color:#f2f2f2}
 :root[data-theme="dark"] ::selection{background:#c5fc14;color:#0f0f0f}

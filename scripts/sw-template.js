@@ -47,7 +47,8 @@ self.addEventListener('fetch', (event) => {
           const response = await fetch(request);
           // Todas as rotas do sistema entregam o mesmo index.html: guarda como "/".
           // O cardápio público (/pedido/loja) vem com a prévia do link da loja no <head>: essa cópia não serve de "/" para o painel.
-          if (response.ok && !url.pathname.startsWith('/pedido/'))
+          // A página do entregador vem com a localização liberada no cabeçalho: também não serve de "/".
+          if (response.ok && !url.pathname.startsWith('/pedido/') && !url.pathname.startsWith('/entregador/'))
             void caches.open(CACHE).then((cache) => cache.put('/', response.clone()));
           return response;
         } catch {

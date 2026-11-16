@@ -3,11 +3,12 @@ import { Router } from 'express';
 import type { Business, Courier, StorefrontOrder } from '../../src/types';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
-import { courierReport, parseCourier } from '../services/couriers';
+import { courierReport, forgetLocation, LOCATIONS, parseCourier, type CourierLocation } from '../services/couriers';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
 import { requirePermission } from '../services/team';
 import { changeOrderStatus } from './storefront';
+import { validPoint } from '../../src/utils/rastreamento';
 
 /** Cadastro de entregadores e relatório de entregas (painel da loja). */
 const router = Router();
@@ -100,7 +101,49 @@ router.post(
       return action === 'delivered' ? { deliveredAt: new Date().toISOString() } : {};
     });
     if (!updated) return res.status(409).json({ message: 'Este pedido mudou na loja. Atualize a página.' });
+    // Sem mais nada em rota, a posição do entregador é apagada.
+    if (action === 'delivered') {
+      const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', found.business.id);
+      if (!orders.some((order) => order.courierId === found.courier.id && order.status === 'delivery'))
+        await forgetLocation(found.courier.id);
+    }
     res.json({ order: forCourier(updated) });
+  })
+);
+
+/**
+ * Posição do entregador em rota, mandada pela página dele a cada ~15 s. Fica só a última (sem histórico de
+ * trajeto) e só enquanto ele tem pedido em rota: o cliente desse pedido vê no mapa do acompanhamento.
+ */
+router.post(
+  '/public/:token/location',
+  wrap(async (req, res) => {
+    const token = String(req.params.token);
+    if (limited(`local:${token}`)) return res.status(429).json({ message: 'Muitas atualizações. Aguarde um minuto.' });
+    const found = await courierByToken(token);
+    if (!found) return res.status(404).json({ message: 'Link inválido. Peça um link novo à loja.' });
+    const point = { latitude: Number(req.body?.latitude), longitude: Number(req.body?.longitude) };
+    if (!validPoint(point)) return res.status(400).json({ message: 'Posição inválida.' });
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', found.business.id);
+    const inRoute = orders.some((order) => order.courierId === found.courier.id && order.status === 'delivery');
+    if (!inRoute) {
+      await forgetLocation(found.courier.id);
+      return res.json({ sharing: false });
+    }
+    const accuracy = Number(req.body?.accuracy);
+    const location: CourierLocation = {
+      id: found.courier.id,
+      businessId: found.business.id,
+      courierId: found.courier.id,
+      ...point,
+      accuracy: Number.isFinite(accuracy) && accuracy > 0 ? Math.round(accuracy) : undefined,
+      at: new Date().toISOString()
+    };
+    await mutateCollection<CourierLocation, true>(LOCATIONS, (items) => ({
+      items: [...items.filter((item) => item.id !== location.id), location],
+      result: true
+    }));
+    res.json({ sharing: true });
   })
 );
 

@@ -31,6 +31,8 @@ type Props = {
   onPaymentChange: (order: PdvOrder, paid: boolean) => void;
   /** Aviso no topo do PDV (maquininha, estorno). */
   onNotice?: (notice: string) => void;
+  /** Todos os pedidos do quadro: o seletor de entregador sugere os próximos para sair juntos. */
+  orders?: PdvOrder[];
 };
 
 /** Detalhe de um pedido: cliente, entrega, pagamento, itens e as ações da etapa. */
@@ -45,7 +47,8 @@ export function PdvOrderDetail({
   onCancelled,
   onReopen,
   onPaymentChange,
-  onNotice
+  onNotice,
+  orders = []
 }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const gateway = usePaymentGatewayStatus();
@@ -322,7 +325,7 @@ export function PdvOrderDetail({
             </div>
           </article>
           {orderFulfillment(selectedOrder) === 'delivery' && selectedOrder.storefrontOrderId && (
-            <CourierPicker order={selectedOrder} />
+            <CourierPicker order={selectedOrder} orders={orders} />
           )}
           <article>
             <span className="pdv-detail-icon" aria-hidden="true">

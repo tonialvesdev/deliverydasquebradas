@@ -1653,3 +1653,29 @@
     flex-basis: 100%;
   }
 }
+
+/* Mapa do entregador no acompanhamento do pedido. */
+.courier-map {
+  margin: 16px 0;
+}
+.courier-map-canvas {
+  height: 240px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.courier-map p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  opacity: 0.8;
+}
+.courier-map p.is-stale {
+  color: #9a5b00;
+}
+.courier-map-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-size: 22px;
+}

@@ -120,6 +120,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
     return (
       <PdvOrderDetail
         order={selectedOrder}
+        orders={pdv.orders}
         prepTimes={settings.prepTimes}
         businessId={businessId}
         businessName={businessName}

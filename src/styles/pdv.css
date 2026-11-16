@@ -3028,3 +3028,10 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+/* Sugestão de agrupar entregas próximas (seletor de entregador). */
+.pdv-courier-nearby {
+  display: block;
+  margin-top: 6px;
+  color: var(--accent-dark);
+}
