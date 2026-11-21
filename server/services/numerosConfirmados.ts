@@ -83,7 +83,7 @@ export async function codeSender(businessId?: string) {
 }
 
 export const NO_SENDER_MESSAGE =
-  'Nenhum WhatsApp conectado para mandar o código. Conecte o WhatsApp da loja (menu WhatsApp) e tente de novo.';
+  'O WhatsApp da loja não está conectado ao sistema. Na tela WhatsApp do menu, toque em "Gerar QR Code" e leia com o celular (a aba WhatsApp de cima do app não conta: ela é só para conversar).';
 
 /** Gera e envia o código para o número novo. Devolve até quando ele vale. */
 export async function requestPhoneCode(business: Business, kind: PhoneKind, rawPhone: unknown, now = Date.now()) {
@@ -102,11 +102,7 @@ export async function requestPhoneCode(business: Business, kind: PhoneKind, rawP
     throw new PhoneError('Muitos códigos pedidos. Tente de novo daqui a uma hora.', 429);
 
   const sender = await senderFor(business.id);
-  if (!sender)
-    throw new PhoneError(
-      'Para receber o código, conecte primeiro o WhatsApp da loja (menu WhatsApp, pelo QR Code ou número).',
-      409
-    );
+  if (!sender) throw new PhoneError(NO_SENDER_MESSAGE, 409);
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
   const sentAt = new Date(now).toISOString();

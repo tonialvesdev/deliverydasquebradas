@@ -101,7 +101,8 @@
 }
 .settings-row {
   display: grid;
-  grid-template-columns: minmax(150px, 0.7fr) minmax(260px, 1.4fr) auto;
+  /* Rótulo com largura fixa: o valor de todas as linhas começa no mesmo ponto. */
+  grid-template-columns: 210px minmax(0, 1fr) auto;
   align-items: center;
   gap: 30px;
   min-height: 112px;
@@ -458,7 +459,7 @@
     padding: 30px 24px;
   }
   .settings-row {
-    grid-template-columns: 120px 1fr auto;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
     gap: 16px;
   }
 }
@@ -719,7 +720,7 @@
   line-height: 1.4;
 }
 .privacy-log-row {
-  grid-template-columns: minmax(150px, 0.7fr) minmax(260px, 2fr);
+  grid-template-columns: 210px minmax(0, 1fr);
 }
 @media (max-width: 680px) {
   .two-factor-row.is-editing {
@@ -848,4 +849,43 @@
   background: #fdfdfd;
   color: var(--ink);
   font: inherit;
+}
+
+/*
+ * Linhas da Conta (Perfil, Segurança, Privacidade, Cópias…): a linha ganha um fundo ao passar o mouse,
+ * para mostrar onde ele está. O recuo negativo mantém o texto alinhado com o título da página.
+ */
+.account-settings .settings-row {
+  margin-inline: -18px;
+  padding-inline: 18px;
+  border-radius: var(--radius);
+  transition: background 0.18s ease;
+}
+.account-settings .settings-page > header {
+  margin-inline: -18px;
+  padding-inline: 18px;
+}
+.account-settings .settings-row:hover:not(.is-editing) {
+  background: var(--brand-soft);
+}
+.account-settings-nav nav button:hover:not(.active) {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+:root[data-theme='dark'] .account-settings .settings-row:hover:not(.is-editing),
+:root[data-theme='dark'] .account-settings .account-settings-nav nav button:hover:not(.active) {
+  background: rgba(197, 252, 20, 0.09);
+}
+:root[data-theme='dark'] .account-settings .account-settings-nav nav button:hover:not(.active) {
+  color: #e8ffa0;
+}
+@media (max-width: 680px) {
+  .account-settings .settings-row {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+  .account-settings .settings-page > header {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
 }

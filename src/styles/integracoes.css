@@ -1240,3 +1240,14 @@
     font-size: 32px;
   }
 }
+/* A aba WhatsApp do app (só para conversar) não é a conexão do sistema: explica na hora de conectar. */
+.wa-web-diferenca {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--ink) !important;
+  font-size: 13px;
+  line-height: 1.55 !important;
+}

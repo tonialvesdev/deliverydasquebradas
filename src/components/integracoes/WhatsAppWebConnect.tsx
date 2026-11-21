@@ -77,6 +77,11 @@ export function WhatsAppWebConnect({
             : 'Sem câmera: o WhatsApp mostra um campo para digitar um código de 8 letras.'}
         </p>
         <PassosNoCelular metodo={metodo} />
+        <p className="wa-web-diferenca">
+          <b>Já usa o WhatsApp na aba de cima do app?</b> Aquela aba é só para você conversar. O robô, os avisos do
+          Dante e os códigos de login usam esta conexão: conecte aqui também, no mesmo celular. O WhatsApp aceita até 4
+          aparelhos conectados ao mesmo tempo.
+        </p>
         <p className="wa-web-risco">
           <b>Conexão não oficial.</b> O WhatsApp pode bloquear números que enviam muitas mensagens por aqui. As
           mensagens saem uma de cada vez; para alto volume, prefira a API oficial da Meta.
