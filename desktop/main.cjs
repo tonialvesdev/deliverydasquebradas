@@ -128,7 +128,11 @@ function buildTrayMenu() {
               click: openConnectionWindow
             }
           ]),
-      ...(updateReady ? [{ label: 'Reiniciar e atualizar (versão ' + updateReady + ')', click: installUpdate }] : []),
+      ...(updateReady
+        ? [{ label: 'Reiniciar e atualizar (versão ' + updateReady + ')', click: installUpdate }]
+        : updateOffered && !updateDownloading
+          ? [{ label: 'Atualizar para a versão ' + updateOffered + '…', click: () => void offerUpdate() }]
+          : []),
       { type: 'separator' },
       {
         label: 'Sair',
@@ -144,14 +148,20 @@ function buildTrayMenu() {
 function installUpdate() {
   if (!autoUpdater || !updateReady) return;
   quitting = true;
+  // Instala sem as telas do instalador e abre o MaisPedidos de novo, já na versão nova.
   autoUpdater.quitAndInstall(true, true);
 }
 
 /**
- * Atualização automática (electron-updater, instalador NSIS). Baixa em segundo plano e instala
- * quando o app fecha: nunca reinicia sozinho no meio do expediente. A versão portátil não se
- * atualiza (não tem instalador); baixe a nova versão manualmente.
+ * Atualização (electron-updater, instalador NSIS). Ao abrir, o app confere se há versão nova e
+ * pergunta: "Atualizar agora" baixa (com o progresso na barra de tarefas) e reinicia já na versão
+ * nova; "Depois" não baixa nada e a pergunta volta na próxima abertura (ou pelo ícone perto do
+ * relógio). Enquanto o app fica aberto, confere de novo a cada 6 horas. A versão portátil não se
+ * atualiza (não tem instalador): baixe a nova versão manualmente.
  */
+let updateOffered = null;
+let updateDownloading = false;
+
 function setupAutoUpdate() {
   const connection = loadConnection();
   const feed = String(
@@ -161,35 +171,93 @@ function setupAutoUpdate() {
   )
     .trim()
     .replace(/\/$/, '');
-  if (!app.isPackaged || !feed || process.env.PORTABLE_EXECUTABLE_DIR) return;
+  if (!app.isPackaged || !feed || process.env.PORTABLE_EXECUTABLE_DIR || autoUpdater) return;
   try {
     ({ autoUpdater } = require('electron-updater'));
   } catch {
     return;
   }
   autoUpdater.setFeedURL({ provider: 'generic', url: feed });
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  // Só baixa depois que a loja aceita. Quem escolhe "Depois" não instala nada ao fechar.
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.disableWebInstaller = true;
-  autoUpdater.on('error', (error) => console.warn('[maispedido] atualização:', error?.message || error));
-  autoUpdater.on('update-downloaded', (info) => {
-    updateReady = info?.version || 'nova';
-    buildTrayMenu();
-    if (tray)
-      tray.displayBalloon({
-        title: 'Atualização pronta',
-        content:
-          'A versão ' +
-          updateReady +
-          ' será instalada quando o MaisPedidos for fechado. Para instalar agora, use o ícone perto do relógio.',
-        iconType: 'info'
+  autoUpdater.on('error', (error) => {
+    console.warn('[maispedido] atualização:', error?.message || error);
+    if (!updateDownloading) return;
+    updateDownloading = false;
+    setUpdateProgress(-1);
+    if (mainWindow && !mainWindow.isDestroyed())
+      void dialog.showMessageBox(mainWindow, {
+        type: 'warning',
+        title: 'Atualização',
+        message: 'Não foi possível baixar a atualização.',
+        detail: 'Confira a internet. O MaisPedidos vai perguntar de novo na próxima vez que abrir.',
+        buttons: ['OK'],
+        noLink: true
       });
   });
+  autoUpdater.on('update-available', (info) => {
+    updateOffered = info?.version || 'nova';
+    buildTrayMenu();
+    void offerUpdate();
+  });
+  autoUpdater.on('download-progress', (progress) => setUpdateProgress((progress?.percent || 0) / 100));
+  autoUpdater.on('update-downloaded', (info) => {
+    updateReady = info?.version || updateOffered || 'nova';
+    updateDownloading = false;
+    setUpdateProgress(-1);
+    buildTrayMenu();
+    installUpdate();
+  });
   const check = () => {
-    autoUpdater.checkForUpdates().catch(() => undefined);
+    if (!updateDownloading && !updateReady) autoUpdater.checkForUpdates().catch(() => undefined);
   };
-  setTimeout(check, 30_000).unref?.();
+  // Logo depois de abrir (a janela já está na tela) e a cada 6 horas.
+  setTimeout(check, 4_000).unref?.();
   setInterval(check, 6 * 60 * 60 * 1000).unref?.();
+}
+
+/** Barra de progresso no ícone da barra de tarefas (-1 tira a barra). */
+function setUpdateProgress(value) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(value);
+}
+
+let offering = false;
+
+/** Pergunta se a loja quer atualizar agora. Uma pergunta por vez, sempre com a janela à vista. */
+async function offerUpdate() {
+  if (offering || updateDownloading || updateReady || !updateOffered || !autoUpdater) return;
+  offering = true;
+  try {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (!mainWindow.isVisible()) showWindow();
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Atualização disponível',
+      message: `Nova versão do MaisPedidos: ${updateOffered}`,
+      detail:
+        `Você está na versão ${app.getVersion()}. Ao atualizar, o MaisPedidos baixa a versão nova e ` +
+        'reinicia sozinho em cerca de um minuto. Pedidos e configurações continuam como estão.',
+      buttons: ['Atualizar agora', 'Depois'],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true
+    });
+    if (response !== 0) return;
+    updateDownloading = true;
+    setUpdateProgress(2);
+    if (Notification.isSupported())
+      new Notification({
+        title: 'Baixando a atualização',
+        body: `A versão ${updateOffered} está sendo baixada. O MaisPedidos reinicia sozinho quando terminar.`
+      }).show();
+    await autoUpdater.downloadUpdate();
+  } catch (error) {
+    console.warn('[maispedido] atualização:', error?.message || error);
+  } finally {
+    offering = false;
+  }
 }
 
 /** Confere se o endereço responde como um servidor do MaisPedidos. */
