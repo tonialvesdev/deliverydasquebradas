@@ -95,6 +95,32 @@ const emptyAddress: AddressDraft = {
   state: ''
 };
 
+/**
+ * Contagem para o Relatório do cardápio: produto aberto ("view") ou adicionado ("add"). Vai em lote a cada
+ * 4 segundos e ao sair da página (keepalive). Nada pessoal: só o produto e o tipo.
+ */
+const menuEvents: { slug: string; productId: string; type: 'view' | 'add' }[] = [];
+let menuEventsTimer: number | undefined;
+function flushMenuEvents() {
+  window.clearTimeout(menuEventsTimer);
+  menuEventsTimer = undefined;
+  const bySlug = new Map<string, { productId: string; type: 'view' | 'add' }[]>();
+  for (const { slug, ...event } of menuEvents.splice(0)) bySlug.set(slug, [...(bySlug.get(slug) ?? []), event]);
+  for (const [slug, events] of bySlug)
+    void fetch(`/api/storefront/public/${encodeURIComponent(slug)}/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ events }),
+      keepalive: true
+    }).catch(() => undefined);
+}
+function trackMenu(slug: string, productId: string, type: 'view' | 'add') {
+  menuEvents.push({ slug, productId, type });
+  if (menuEvents.length >= 40) return flushMenuEvents();
+  menuEventsTimer ??= window.setTimeout(flushMenuEvents, 4000);
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', flushMenuEvents);
+
 /** Texto para comparar na busca: sem acento, sem maiúscula. */
 const normalizeSearch = (value: string) =>
   value
@@ -137,7 +163,7 @@ function ProductVisual({ product }: { product: MenuProduct }) {
 }
 
 const visualOf = (element: Element | null) =>
-  element?.closest('article')?.querySelector<HTMLElement>('.storefront-product-visual') ?? null;
+  element?.closest('article, .storefront-highlight')?.querySelector<HTMLElement>('.storefront-product-visual') ?? null;
 const CART_TARGET = '.storefront-cart-bar > b';
 /** Mesma lista vazia enquanto o cardápio não chega: as categorias não são recalculadas a cada renderização. */
 const NO_PRODUCTS: PublicStorefront['products'] = [];
@@ -319,6 +345,10 @@ export function Storefront() {
     : category === 'Todos'
       ? products
       : products.filter((product) => product.category === category);
+  const byId = (id: string) => products.find((product) => product.id === id);
+  const highlightProducts = (store?.highlights?.productIds ?? [])
+    .map(byId)
+    .filter((product): product is MenuProduct => Boolean(product && !product.soldOut));
   // Em "Todos" (sem busca), os produtos vêm separados por categoria, com o título de cada uma.
   const productSections =
     category === 'Todos' && !searchTerm
@@ -504,6 +534,7 @@ export function Storefront() {
    * complementos, a foto do card se expande até a janela de escolha.
    */
   const addProduct = (product: MenuProduct, from?: Element | null) => {
+    if (slug) trackMenu(slug, product.id, 'view');
     const photo = visualOf(from ?? null);
     if (product.optionGroups?.length) {
       if (!photo) return setChoosing({ product });
@@ -528,6 +559,7 @@ export function Storefront() {
       return;
     }
     const key = lineKey(product.id);
+    if (slug) trackMenu(slug, product.id, 'add');
     flyTo(photo, CART_TARGET);
     setCart((current) =>
       current.some((line) => line.key === key)
@@ -537,6 +569,7 @@ export function Storefront() {
   };
 
   const confirmChoice = (product: MenuProduct, choice: OptionsChoice, editKey?: string) => {
+    if (!editKey && slug) trackMenu(slug, product.id, 'add');
     if (!editKey) flyTo(document.querySelector('.options-dialog .options-photo'), CART_TARGET);
     const key = lineKey(product.id, choice.selection, choice.note);
     setCart((current) => {
@@ -711,6 +744,12 @@ export function Storefront() {
     );
 
   const appearance = store.settings.appearance;
+  // "Peça também": as sugestões da loja que ainda não estão no carrinho (até 4).
+  const upsellProducts = (store.upsellIds ?? [])
+    .filter((id) => !cart.some((line) => line.productId === id))
+    .map(byId)
+    .filter((product): product is MenuProduct => Boolean(product && !product.soldOut))
+    .slice(0, 4);
 
   return (
     <main className="storefront-shell">
@@ -862,6 +901,32 @@ export function Storefront() {
                   ? `${visibleProducts.length} ${visibleProducts.length === 1 ? 'resultado' : 'resultados'} para "${search.trim()}"`
                   : `Nada encontrado para "${search.trim()}".`}
               </p>
+            )}
+            {!searchTerm && category === 'Todos' && highlightProducts.length > 0 && (
+              <section className="storefront-highlights" aria-label={store.highlights!.title}>
+                <h2 className="storefront-section-title">{store.highlights!.title}</h2>
+                <div className="storefront-highlights-row">
+                  {highlightProducts.map((product, index) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      className="storefront-highlight"
+                      onClick={(event) => addProduct(product, event.currentTarget)}
+                    >
+                      <span className="storefront-product-visual">
+                        <ProductVisual product={product} />
+                        {store.highlights!.title === 'Mais pedidos' && <b>{index + 1}º</b>}
+                      </span>
+                      <strong>{product.name}</strong>
+                      <small>
+                        {product.optionGroups?.length
+                          ? `A partir de ${money(startingPrice(product))}`
+                          : money(startingPrice(product))}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              </section>
             )}
             {productSections.map((section) => (
               <section
@@ -1482,6 +1547,30 @@ export function Storefront() {
                 </article>
               ))}
             </div>
+            {upsellProducts.length > 0 && (
+              <div className="storefront-upsell">
+                <small>Peça também</small>
+                <div>
+                  {upsellProducts.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      onClick={(event) => addProduct(product, event.currentTarget)}
+                      aria-label={`Adicionar ${product.name}`}
+                    >
+                      <span className="storefront-product-visual">
+                        <ProductVisual product={product} />
+                      </span>
+                      <span>
+                        <strong>{product.name}</strong>
+                        <small>{money(startingPrice(product))}</small>
+                      </span>
+                      <b aria-hidden="true">+</b>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <footer>
               <div>
                 <span>Subtotal</span>

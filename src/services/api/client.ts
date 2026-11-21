@@ -724,6 +724,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input)
     }),
+  menuReport: (days: number) =>
+    request<{ days: number; tracked: boolean; rows: import('../../utils/relatorioCardapio').MenuReportRow[] }>(
+      `/api/storefront/menu-report?days=${days}`
+    ),
+  /** Lia gera a foto do produto a partir do nome e da descrição. */
+  liaProductPhoto: (input: { name: string; description: string; category: string }) =>
+    request<{ dataUrl: string; engine: 'gpt' | 'flux'; model: string }>('/api/ai-agents/lia/product-photo', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
   automations: () => request<AutomationsResponse>('/api/automations'),
   saveAutomations: (settings: AutomationSettings) =>
     request<AutomationSettings>('/api/automations', { method: 'PUT', body: JSON.stringify(settings) }),

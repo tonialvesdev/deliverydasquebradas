@@ -319,6 +319,16 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'section', id: 'diagnostico' }
   },
   {
+    id: 'menu-report',
+    slug: 'relatorio-do-cardapio',
+    label: 'Relatório do cardápio',
+    description: 'Produtos que muita gente abre e pouca gente pede, campeões e os que ninguém vê.',
+    keywords: 'conversão visualizações aberturas produtos mais vendidos',
+    icon: 'trend',
+    group: 'analises',
+    action: { kind: 'module', module: 'menu-report' }
+  },
+  {
     id: 'ai-team',
     slug: 'equipe-ia',
     label: 'Equipe de IA',
@@ -593,6 +603,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   cashback: 'customers',
   hours: 'settings',
   'storefront-look': 'settings',
+  'menu-report': 'reports',
   team: 'team',
   stock: 'menu',
   'menu-engineering': 'reports',

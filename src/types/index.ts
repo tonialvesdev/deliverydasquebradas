@@ -401,6 +401,10 @@ export interface StorefrontSettings {
   rushPause?: { until: string; startedAt: string; ifoodInterruptionId?: string };
   /** Aparência do cardápio digital (Configurações → Seu cardápio digital). */
   appearance?: StorefrontAppearance;
+  /** Destaques no topo do cardápio: os mais pedidos (automático) ou os escolhidos pela loja, na ordem dela. */
+  highlights?: { mode: 'auto' | 'manual'; productIds: string[]; title?: string };
+  /** "Peça também": produtos sugeridos no carrinho, na ordem escolhida pela loja. */
+  upsell?: { productIds: string[] };
   updatedAt: string;
 }
 
@@ -754,6 +758,10 @@ export interface PublicStorefront {
   busyUntil?: string;
   /** Pix automático (gateway da loja): o checkout pede o CPF quando o provedor exige. */
   pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
+  /** Destaques do topo, já resolvidos (ids na ordem) e o título da faixa. */
+  highlights?: { title: string; productIds: string[] };
+  /** "Peça também" do carrinho (ids na ordem da loja). */
+  upsellIds?: string[];
 }
 
 /** Cupom como o cliente vê no checkout (sem limites nem contagem de uso). */

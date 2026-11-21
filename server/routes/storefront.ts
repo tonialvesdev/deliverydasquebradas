@@ -30,6 +30,12 @@ import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { applyOptionLibrary, sanitizeOptionLibrary } from '../../src/utils/optionLibrary';
+import {
+  bestSellers,
+  computeMenuReport,
+  saoPauloDay as menuStatsDay,
+  type MenuStatsDay
+} from '../../src/utils/relatorioCardapio';
 import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
@@ -60,6 +66,7 @@ import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 import { notifyOrderChange, onOrderPaid } from '../services/orderHooks';
 import { hasPermission, requirePermission } from '../services/team';
+import { AttemptLimiter } from '../auth/attempts';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
 import { notifyCourierAssigned } from '../services/orderNotices';
@@ -116,6 +123,34 @@ function sanitizeAppearance(value: unknown, previous?: StorefrontAppearance): St
   if (headline) appearance.headline = headline;
   if (tagline) appearance.tagline = tagline;
   return Object.keys(appearance).length ? appearance : undefined;
+}
+
+/** Pedidos da loja nos últimos `days` dias (para os "Mais pedidos" e o relatório do cardápio). */
+async function recentOrders(businessId: string, days: number) {
+  const since = Date.now() - days * 86_400_000;
+  return (await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', businessId)).filter(
+    (order) => Date.parse(order.createdAt) >= since
+  );
+}
+
+/** Lista de ids de produto vinda do painel (sem repetir, até `max`). */
+const productIdList = (value: unknown, max: number) =>
+  Array.isArray(value) ? [...new Set(value.map((id) => text(id, 100)).filter(Boolean))].slice(0, max) : [];
+
+/** Destaques do topo: desligado (undefined), mais pedidos (auto) ou escolhidos (manual). */
+function sanitizeHighlights(value: unknown, previous?: StorefrontSettings['highlights']) {
+  if (value === undefined) return previous;
+  if (!value || typeof value !== 'object') return undefined;
+  const input = value as Record<string, unknown>;
+  if (input.mode !== 'auto' && input.mode !== 'manual') return undefined;
+  const title = text(input.title, 40);
+  return { mode: input.mode, productIds: productIdList(input.productIds, 12), ...(title ? { title } : {}) } as const;
+}
+
+function sanitizeUpsell(value: unknown, previous?: StorefrontSettings['upsell']) {
+  if (value === undefined) return previous;
+  const productIds = productIdList((value as Record<string, unknown> | null)?.productIds, 8);
+  return productIds.length ? { productIds } : undefined;
 }
 
 /** Foto de perfil do dono da loja (a conta sem cargo de equipe), usada como logo quando não há logo próprio. */
@@ -437,6 +472,24 @@ router.get(
       // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
       pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
     };
+    // Destaques e "Peça também": só produtos que o cliente consegue pedir agora (à venda e não esgotados).
+    const orderable = response.products.filter((product) => !product.soldOut).map((product) => product.id);
+    const highlightSettings = resolved.settings.highlights;
+    if (highlightSettings) {
+      const productIds =
+        highlightSettings.mode === 'manual'
+          ? highlightSettings.productIds.filter((id) => orderable.includes(id))
+          : bestSellers(await recentOrders(resolved.business.id, 30), orderable);
+      if (productIds.length)
+        response.highlights = {
+          title: highlightSettings.title || (highlightSettings.mode === 'auto' ? 'Mais pedidos' : 'Destaques'),
+          productIds
+        };
+    }
+    const upsellIds = resolved.settings.upsell?.productIds.filter((id) => orderable.includes(id)) ?? [];
+    if (upsellIds.length) response.upsellIds = upsellIds;
+    // O painel guarda as listas; o cliente recebe só o resultado acima.
+    response.settings = { ...response.settings, highlights: undefined, upsell: undefined };
     res.json(response);
   })
 );
@@ -1209,7 +1262,75 @@ router.get(
   })
 );
 
+/** Aberturas e adições do cardápio digital: até 300 avisos a cada 15 minutos por IP (o cardápio manda em lotes). */
+const menuEventsByIp = new AttemptLimiter(300, 15 * 60_000);
+/** Dias de contagem guardados por loja (o relatório olha no máximo 90). */
+const MENU_STATS_DAYS = 120;
+
+/**
+ * Cardápio digital: o cliente abriu ou adicionou produtos. Só conta (nada pessoal é gravado): por produto, por dia.
+ * Alimenta o Relatório do cardápio ("muita gente abre e pouca gente pede").
+ */
+router.post(
+  '/public/:slug/events',
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? '';
+    if (menuEventsByIp.blockedFor(ipKey)) return res.status(204).end();
+    menuEventsByIp.record(ipKey);
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved) return res.status(204).end();
+    const catalog = new Set((await liveCatalog(resolved.business.id)).map((product) => product.id));
+    const rawEvents: Record<string, unknown>[] = Array.isArray(req.body?.events) ? req.body.events.slice(0, 50) : [];
+    const events: { productId: string; type: 'views' | 'adds' }[] = rawEvents.flatMap(
+      (raw: Record<string, unknown>) => {
+        const productId = text(raw?.productId, 100);
+        const type = raw?.type === 'add' ? 'adds' : raw?.type === 'view' ? 'views' : null;
+        return type && catalog.has(productId) ? [{ productId, type: type as 'views' | 'adds' }] : [];
+      }
+    );
+    if (!events.length) return res.status(204).end();
+    const businessId = resolved.business.id;
+    const day = menuStatsDay(new Date());
+    const oldest = menuStatsDay(new Date(Date.now() - MENU_STATS_DAYS * 86_400_000));
+    await mutateCollection<MenuStatsDay, undefined>('menu-stats', (items) => {
+      const id = `${businessId}:${day}`;
+      const current = items.find((item) => item.id === id) ?? { id, businessId, day, views: {}, adds: {} };
+      const next = { ...current, views: { ...current.views }, adds: { ...current.adds } };
+      for (const event of events) next[event.type][event.productId] = (next[event.type][event.productId] ?? 0) + 1;
+      return {
+        items: [
+          ...items.filter((item) => item.id !== id && !(item.businessId === businessId && item.day < oldest)),
+          next
+        ],
+        result: undefined
+      };
+    });
+    res.status(204).end();
+  })
+);
+
 router.use(requireAuth);
+
+/** Relatório do cardápio: aberturas, adições, pedidos e faturamento por produto nos últimos 7, 30 ou 90 dias. */
+router.get(
+  '/menu-report',
+  requirePermission('reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+    const firstDay = menuStatsDay(new Date(Date.now() - (days - 1) * 86_400_000));
+    const stats = (await readCollectionBy<MenuStatsDay>('menu-stats', 'businessId', business.id)).filter(
+      (item) => item.day >= firstDay
+    );
+    const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
+    res.json({
+      days,
+      tracked: stats.length > 0,
+      rows: computeMenuReport(products, stats, await recentOrders(business.id, days))
+    });
+  })
+);
 
 router.get(
   '/',
@@ -1503,6 +1624,8 @@ router.put(
       ...cashbackSettings(req.body, previous),
       openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
       appearance: sanitizeAppearance(req.body?.appearance, previous.appearance),
+      highlights: sanitizeHighlights(req.body?.highlights, previous.highlights),
+      upsell: sanitizeUpsell(req.body?.upsell, previous.upsell),
       pix: pixSettings.value,
       tableOrdering:
         req.body?.tableOrdering === undefined

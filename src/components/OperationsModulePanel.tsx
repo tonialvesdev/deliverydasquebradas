@@ -17,6 +17,7 @@ const RecoveryPanel = lazyNamed(() => import('./vendas/RecoveryPanel'), 'Recover
 const CashbackPanel = lazyNamed(() => import('./vendas/CashbackPanel'), 'CashbackPanel');
 const HoursPanel = lazyNamed(() => import('./configuracoes/HoursPanel'), 'HoursPanel');
 const StorefrontLookPanel = lazyNamed(() => import('./configuracoes/StorefrontLookPanel'), 'StorefrontLookPanel');
+const MenuReportPanel = lazyNamed(() => import('./gestao/MenuReportPanel'), 'MenuReportPanel');
 const TeamPanel = lazyNamed(() => import('./configuracoes/TeamPanel'), 'TeamPanel');
 const PaymentPanel = lazyNamed(() => import('./configuracoes/PaymentPanel'), 'PaymentPanel');
 const ScheduledPanel = lazyNamed(() => import('./pedidos/ScheduledPanel'), 'ScheduledPanel');
@@ -41,6 +42,7 @@ const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPan
 
 export type OperationsModule =
   | 'storefront-look'
+  | 'menu-report'
   | 'scheduled'
   | 'cash'
   | 'menu'
@@ -77,6 +79,7 @@ type ComingSoonModule = Exclude<
   OperationsModule,
   | 'invoices'
   | 'storefront-look'
+  | 'menu-report'
   | 'menu'
   | 'kds'
   | 'coupons'
@@ -333,6 +336,7 @@ function OperationsModulePanelContent({
   if (module === 'recovery') return <RecoveryPanel onBack={onBack} />;
   if (module === 'cashback') return <CashbackPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'hours') return <HoursPanel onBack={onBack} />;
+  if (module === 'menu-report') return <MenuReportPanel onBack={onBack} />;
   if (module === 'storefront-look')
     return <StorefrontLookPanel onBack={onBack} businessName={business.name} profilePhoto={profilePhoto} />;
   if (module === 'team') return <TeamPanel onBack={onBack} />;

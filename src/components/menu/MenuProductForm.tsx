@@ -2,7 +2,8 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { OptionLibraryGroup } from '../../types';
 import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
-import { squareImage, urlToDataUrl } from '../../utils/image';
+import { squareDataUrl, squareImage, urlToDataUrl } from '../../utils/image';
+import { api } from '../../services/api/client';
 import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
 import { fromDraftGroups, OptionGroupsEditor, toDraftGroups } from './OptionGroupsEditor';
@@ -47,6 +48,28 @@ export function MenuProductForm({
   const [scheduled, setScheduled] = useState(Boolean(product?.schedule));
   const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
   const [message, setMessage] = useState('');
+  const [generating, setGenerating] = useState(false);
+
+  /** Lia cria a foto do prato pelo nome e pela descrição (leva alguns segundos). */
+  const generatePhoto = async () => {
+    if (draft.name.trim().length < 2) return setMessage('Escreva o nome do produto antes de pedir a foto para a Lia.');
+    setGenerating(true);
+    setMessage('A Lia está criando a foto. Leva uns 20 a 60 segundos…');
+    try {
+      const result = await api.liaProductPhoto({
+        name: draft.name.trim(),
+        description: draft.description.trim(),
+        category: draft.category.trim()
+      });
+      const image = await squareDataUrl(result.dataUrl, 640);
+      setDraft((current) => ({ ...current, image }));
+      setMessage('Foto criada pela Lia. Gostou? É só salvar. Não gostou? Peça outra.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'A Lia não conseguiu criar a foto agora.');
+    } finally {
+      setGenerating(false);
+    }
+  };
   // Um modelo pode trazer listas novas para a biblioteca: ficam aqui até salvar o produto.
   const [library, setLibrary] = useState(savedLibrary);
   const libraryChanged = library !== savedLibrary;
@@ -195,6 +218,7 @@ export function MenuProductForm({
             </div>
           )}
           <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
+          {generating && <span className="menu-photo-generating">A Lia está criando a foto…</span>}
           {draft.image && (
             <button
               type="button"
@@ -208,6 +232,10 @@ export function MenuProductForm({
             </button>
           )}
         </div>
+        <button type="button" className="menu-lia-photo" disabled={generating} onClick={() => void generatePhoto()}>
+          <span className="agent-face agent-face-lia" aria-hidden="true" />
+          {generating ? 'Criando a foto…' : draft.image ? 'Pedir outra foto para a Lia' : 'Gerar foto com a Lia'}
+        </button>
         <label>
           Nome do produto
           <input

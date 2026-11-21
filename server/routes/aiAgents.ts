@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express';
+import { productPhotoPrompt } from '../services/ai/fotoProduto';
 import type { AgentId, User } from '../../src/types';
 import {
   AGGREGATE_ONLY_PROVIDERS,
@@ -170,6 +171,34 @@ router.post(
       res.json(image);
     } catch (error) {
       aiError(res, error, 'imagem da Lia');
+    }
+  })
+);
+
+/**
+ * Lia: foto do produto para o cardápio (Gestor de cardápio → produto → "Gerar foto com a Lia").
+ * Foto realista pelo FLUX quando estiver configurado; senão, GPT Image. O texto vem do nome e da descrição.
+ */
+router.post(
+  '/lia/product-photo',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 100) : '';
+    const description = typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 400) : '';
+    const category = typeof req.body?.category === 'string' ? req.body.category.trim().slice(0, 80) : '';
+    if (name.length < 2) return res.status(400).json({ message: 'Dê um nome ao produto antes de gerar a foto.' });
+    const allowed = await allow(req, res, 'lia');
+    if (!allowed) return;
+    const engine: ImageEngine = imageReady('flux') ? 'flux' : 'gpt';
+    try {
+      const image = await generateImage({
+        engine,
+        prompt: productPhotoPrompt({ name, description, category }),
+        format: 'square'
+      });
+      await consumeAgentUsage(allowed.owner.id, 'lia');
+      res.json(image);
+    } catch (error) {
+      aiError(res, error, 'foto de produto da Lia');
     }
   })
 );

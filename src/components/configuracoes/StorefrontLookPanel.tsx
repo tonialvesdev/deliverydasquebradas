@@ -1,10 +1,85 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { api } from '../../services/api/client';
-import type { StorefrontAppearance, StorefrontSettings } from '../../types';
+import type { MenuProduct, StorefrontAppearance, StorefrontSettings } from '../../types';
 import { coverImage, squareImage } from '../../utils/image';
 import { CardapioDigitalDialog, enderecoPublico } from '../pdv/CardapioDigitalDialog';
 
 const DEFAULT_HEADLINE = 'Seu pedido, do seu jeito.';
+
+type HighlightMode = 'off' | 'auto' | 'manual';
+
+/** Lista de produtos escolhidos, na ordem que a loja quer: subir, descer, tirar e acrescentar. */
+function ProductPicker({
+  products,
+  value,
+  max,
+  onChange,
+  emptyText
+}: {
+  products: MenuProduct[];
+  value: string[];
+  max: number;
+  onChange: (ids: string[]) => void;
+  emptyText: string;
+}) {
+  const chosen = value
+    .map((id) => products.find((product) => product.id === id))
+    .filter((product): product is MenuProduct => Boolean(product));
+  const move = (index: number, delta: -1 | 1) => {
+    const next = [...value];
+    const target = index + delta;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+  return (
+    <div className="storefront-look-picker">
+      {chosen.length ? (
+        <ol>
+          {chosen.map((product, index) => (
+            <li key={product.id}>
+              <span>
+                {index + 1}. {product.name}
+              </span>
+              <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Subir">
+                ↑
+              </button>
+              <button
+                type="button"
+                onClick={() => move(index, 1)}
+                disabled={index === chosen.length - 1}
+                aria-label="Descer"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((id) => id !== product.id))}
+                aria-label={`Tirar ${product.name}`}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <small>{emptyText}</small>
+      )}
+      {chosen.length < max && (
+        <select value="" onChange={(event) => event.target.value && onChange([...value, event.target.value])}>
+          <option value="">+ Acrescentar produto…</option>
+          {products
+            .filter((product) => !value.includes(product.id) && product.available)
+            .map((product) => (
+              <option key={product.id} value={product.id}>
+                {product.name} ({product.category})
+              </option>
+            ))}
+        </select>
+      )}
+    </div>
+  );
+}
 
 const initials = (name: string) =>
   name
@@ -35,15 +110,25 @@ export function StorefrontLookPanel({
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [linkOpen, setLinkOpen] = useState(false);
+  const [products, setProducts] = useState<MenuProduct[]>([]);
+  const [highlightMode, setHighlightMode] = useState<HighlightMode>('off');
+  const [highlightIds, setHighlightIds] = useState<string[]>([]);
+  const [highlightTitle, setHighlightTitle] = useState('');
+  const [upsellIds, setUpsellIds] = useState<string[]>([]);
   const logoInput = useRef<HTMLInputElement>(null);
   const coverInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     api
       .storefrontAdmin()
-      .then(({ settings: loaded }) => {
+      .then(({ settings: loaded, products: loadedProducts }) => {
         setSettings(loaded);
         setLook(loaded.appearance ?? {});
+        setProducts(loadedProducts);
+        setHighlightMode(loaded.highlights?.mode ?? 'off');
+        setHighlightIds(loaded.highlights?.productIds ?? []);
+        setHighlightTitle(loaded.highlights?.title ?? '');
+        setUpsellIds(loaded.upsell?.productIds ?? []);
       })
       .catch((reason) => setError(reason instanceof Error ? reason.message : 'Não foi possível carregar o cardápio.'));
   }, []);
@@ -69,7 +154,19 @@ export function StorefrontLookPanel({
     setSaving(true);
     setError('');
     try {
-      const saved = await api.saveStorefrontSettings({ appearance: look });
+      const saved = await api.saveStorefrontSettings({
+        appearance: look,
+        highlights:
+          highlightMode === 'off'
+            ? // null desliga (undefined seria "manter como está" no servidor).
+              (null as unknown as undefined)
+            : {
+                mode: highlightMode,
+                productIds: highlightIds,
+                ...(highlightTitle.trim() ? { title: highlightTitle.trim() } : {})
+              },
+        upsell: { productIds: upsellIds }
+      });
       setSettings(saved);
       setLook(saved.appearance ?? {});
       setMessage('Cardápio digital atualizado. Os clientes já veem a nova aparência.');
@@ -175,6 +272,73 @@ export function StorefrontLookPanel({
                 onChange={(event) => change({ tagline: event.target.value })}
               />
             </label>
+            <div className="storefront-look-section">
+              <h2>Organização do cardápio</h2>
+              <small>
+                A ordem das categorias e dos produtos você muda no Gestor de cardápio, arrastando. Aqui ficam os
+                destaques do topo e as sugestões do carrinho.
+              </small>
+            </div>
+            <div className="storefront-look-field">
+              <strong>Destaques no topo</strong>
+              <div className="storefront-look-modes" role="radiogroup" aria-label="Destaques no topo">
+                {(
+                  [
+                    ['off', 'Sem destaques'],
+                    ['auto', 'Mais pedidos (automático)'],
+                    ['manual', 'Escolher os produtos']
+                  ] as [HighlightMode, string][]
+                ).map(([mode, label]) => (
+                  <label key={mode} className={highlightMode === mode ? 'active' : ''}>
+                    <input
+                      type="radio"
+                      name="destaques"
+                      checked={highlightMode === mode}
+                      onChange={() => {
+                        setHighlightMode(mode);
+                        setMessage('');
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {highlightMode === 'auto' && (
+                <small>
+                  Os produtos que mais saíram nos últimos 30 dias, atualizados sozinhos. Aparecem quando houver pelo
+                  menos 3 produtos vendidos.
+                </small>
+              )}
+              {highlightMode === 'manual' && (
+                <ProductPicker
+                  products={products}
+                  value={highlightIds}
+                  max={12}
+                  onChange={setHighlightIds}
+                  emptyText="Escolha os produtos e a ordem em que aparecem."
+                />
+              )}
+              {highlightMode !== 'off' && (
+                <input
+                  value={highlightTitle}
+                  maxLength={40}
+                  placeholder={highlightMode === 'auto' ? 'Título: Mais pedidos' : 'Título: Destaques'}
+                  aria-label="Título dos destaques"
+                  onChange={(event) => setHighlightTitle(event.target.value)}
+                />
+              )}
+            </div>
+            <div className="storefront-look-field">
+              <strong>Peça também (no carrinho)</strong>
+              <small>Sugestões que aparecem no carrinho antes de fechar o pedido: bebida, sobremesa, porção…</small>
+              <ProductPicker
+                products={products}
+                value={upsellIds}
+                max={8}
+                onChange={setUpsellIds}
+                emptyText="Nenhuma sugestão. Escolha até 8 produtos."
+              />
+            </div>
             <div className="store-tool-actions">
               <button type="button" onClick={() => setLinkOpen(true)}>
                 Link e QR Code

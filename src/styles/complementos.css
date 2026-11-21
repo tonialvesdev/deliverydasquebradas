@@ -836,3 +836,49 @@
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Lia: foto do produto gerada por IA (cadastro do produto). */
+.menu-lia-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.menu-lia-photo:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.menu-lia-photo .agent-face {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-size: cover;
+}
+.menu-photo-generating {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--brand-text);
+  font-size: 13px;
+  font-weight: 800;
+  animation: menu-photo-pulse 1.4s ease-in-out infinite;
+}
+@keyframes menu-photo-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}

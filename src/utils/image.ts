@@ -138,3 +138,33 @@ export async function urlToDataUrl(url: string) {
     reader.readAsDataURL(blob);
   });
 }
+
+/** Recorta o centro de uma imagem (data URL) num quadrado e reduz para `size` px em JPEG. */
+export function squareDataUrl(dataUrl: string, size = 640, quality = 0.84) {
+  return new Promise<string>((resolve, reject) => {
+    const image = new Image();
+    image.onerror = () => reject(new Error('Não foi possível abrir a imagem gerada.'));
+    image.onload = () => {
+      const crop = Math.min(image.naturalWidth, image.naturalHeight);
+      const output = Math.min(size, crop);
+      const canvas = document.createElement('canvas');
+      canvas.width = output;
+      canvas.height = output;
+      const context = canvas.getContext('2d');
+      if (!context) return reject(new Error('Não foi possível preparar a imagem.'));
+      context.drawImage(
+        image,
+        (image.naturalWidth - crop) / 2,
+        (image.naturalHeight - crop) / 2,
+        crop,
+        crop,
+        0,
+        0,
+        output,
+        output
+      );
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    image.src = dataUrl;
+  });
+}

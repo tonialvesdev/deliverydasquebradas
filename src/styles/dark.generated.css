@@ -1332,8 +1332,8 @@
 :root[data-theme="dark"] .invoice-inline label{color:#999999}
 :root[data-theme="dark"] .invoice-inline input,:root[data-theme="dark"] .invoice-inline select{border:1px solid #454545;background:#1a1a1a;color:#e5e5e5}
 :root[data-theme="dark"] .storefront-look-field small{color:#999999}
-:root[data-theme="dark"] .storefront-look-field input{border:1px solid #454545;background:#1a1a1a;color:#e5e5e5;outline:0}
-:root[data-theme="dark"] .storefront-look-field input:focus{border-color:#8fb800;box-shadow:0 0 0 3px rgba(255,255,255,0.012)}
+:root[data-theme="dark"] .storefront-look-field input:not([type='radio']){border:1px solid #454545;background:#1a1a1a;color:#e5e5e5;outline:0}
+:root[data-theme="dark"] .storefront-look-field input:not([type='radio']):focus{border-color:#8fb800;box-shadow:0 0 0 3px rgba(255,255,255,0.012)}
 :root[data-theme="dark"] .storefront-look-logo > span,:root[data-theme="dark"] .storefront-look-brand > span{background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .storefront-look-buttons button,:root[data-theme="dark"] .storefront-look-form .store-tool-actions a{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
 :root[data-theme="dark"] .storefront-look-buttons button:hover,:root[data-theme="dark"] .storefront-look-form .store-tool-actions a:hover{border-color:#4c4c4c;color:#c5fc14}
@@ -1342,6 +1342,28 @@
 :root[data-theme="dark"] .storefront-look-hero.has-cover{color:#ffffff}
 :root[data-theme="dark"] .storefront-look-hero.has-cover::before{background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.62))}
 :root[data-theme="dark"] .storefront-look-hero.has-cover h2,:root[data-theme="dark"] .storefront-look-hero.has-cover strong{color:#ffffff}
+:root[data-theme="dark"] .storefront-look-section{border-top:1px solid #404040}
+:root[data-theme="dark"] .storefront-look-section small{color:#999999}
+:root[data-theme="dark"] .storefront-look-modes label{border:1px solid #454545}
+:root[data-theme="dark"] .storefront-look-modes label.active{border-color:#8fb800;background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .storefront-look-modes input{accent-color:#c5fc14}
+:root[data-theme="dark"] .storefront-look-picker li{border:1px solid #404040}
+:root[data-theme="dark"] .storefront-look-picker li button{border:1px solid #454545;background:#1b1b1b;color:#aaaaaa}
+:root[data-theme="dark"] .storefront-look-picker select{border:1px solid #454545;background:#1a1a1a;color:#e5e5e5}
+:root[data-theme="dark"] .menu-report .store-tool-periods button.active{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .menu-report-loading,:root[data-theme="dark"] .menu-report-notice{border:1px dashed #454545;color:#999999}
+:root[data-theme="dark"] .menu-report-cards > div{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .menu-report-cards small{color:#999999}
+:root[data-theme="dark"] .menu-report-attention{border:1px solid #685631;background:#231b0a;color:#d5c5a6}
+:root[data-theme="dark"] .menu-report-table{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .menu-report-row{border-top:1px solid #404040}
+:root[data-theme="dark"] .menu-report-row.is-head{border-top:0;background:#191919;color:#999999}
+:root[data-theme="dark"] .menu-report-row:not(.is-head):hover{background:#161a0a}
+:root[data-theme="dark"] .menu-report-name small{color:#999999}
+:root[data-theme="dark"] .menu-report-tag.is-campeao{background:#4d5825;color:#d4e2a8}
+:root[data-theme="dark"] .menu-report-tag.is-abre-e-nao-pede{background:#201609;color:#f7af64}
+:root[data-theme="dark"] .menu-report-tag.is-ninguem-abre{background:#151515;color:#a4a4a4}
+@media (max-width: 760px){:root[data-theme="dark"] .menu-report-row > span[data-label]::before{color:#999999}}
 :root[data-theme="dark"] .crm-muted{color:#999999}
 :root[data-theme="dark"] .crm-stage.is-first{background:#161a0a;color:#c5fc14}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#0f1a14;color:#9ac8ad}
@@ -2011,6 +2033,8 @@
 :root[data-theme="dark"] .menu-examples small{color:#999999}
 :root[data-theme="dark"] .menu-examples-photos{border:1px solid #8fb800;background:#161a0a}
 :root[data-theme="dark"] .menu-examples-photos button{border:0;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .menu-lia-photo{border:1px solid #8fb800;background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .menu-photo-generating{background:rgba(27,27,27,0.82);color:#c5fc14}
 :root[data-theme="dark"] .motion-fly-ghost{box-shadow:0 14px 34px rgba(38,38,38,0.476)}
 :root[data-theme="dark"] .success-check{fill:none;stroke:currentColor}
 :root[data-theme="dark"] .store-tool-message.is-success{color:#c5fc14}
@@ -2407,6 +2431,16 @@
 :root[data-theme="dark"][data-theme='dark'] .storefront-search input{border-color:#3f3f3f;background-color:#222222;color:#eeeeee}
 :root[data-theme="dark"][data-theme='dark'] .storefront-search button{background:#333333;color:#999999}
 :root[data-theme="dark"][data-theme='dark'] .storefront-section-title{color:#f1f1f1}
+:root[data-theme="dark"] .storefront-highlight{border:1px solid #3f3f3f;background:#1b1b1b;color:#cfcfcf}
+:root[data-theme="dark"] .storefront-highlight:hover{border-color:#b5e012}
+:root[data-theme="dark"] .storefront-highlight .storefront-product-visual b{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .storefront-highlight small{color:#999999}
+:root[data-theme="dark"] .storefront-upsell{border-top:1px solid #3f3f3f}
+:root[data-theme="dark"] .storefront-upsell > small{color:#999999}
+:root[data-theme="dark"] .storefront-upsell button{border:1px solid #3f3f3f;background:#1b1b1b;color:#cfcfcf}
+:root[data-theme="dark"] .storefront-upsell button small{color:#999999}
+:root[data-theme="dark"] .storefront-upsell button > b{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"][data-theme='dark'] .storefront-highlight,:root[data-theme="dark"][data-theme='dark'] .storefront-upsell button{border-color:#3a3a3a;background:#222222;color:#eeeeee}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#e5e5e5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#aaaaaa}
