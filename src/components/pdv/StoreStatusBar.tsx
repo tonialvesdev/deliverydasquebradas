@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api/client';
-import type { StorefrontSettings, WhatsAppStatus } from '../../types';
+import type { StorefrontDelivery, StorefrontSettings, WhatsAppStatus } from '../../types';
 import { openingStatus } from '../../utils/horario';
 import { Icon, type IconName } from '../Icon';
 import { CardapioDigitalDialog } from './CardapioDigitalDialog';
@@ -45,6 +45,7 @@ function Item({
 export function StoreStatusBar({ loja }: { loja: string }) {
   const navigate = useNavigate();
   const [vitrine, setVitrine] = useState<StorefrontSettings | null>(null);
+  const [entrega, setEntrega] = useState<StorefrontDelivery | null | undefined>(undefined);
   const [whatsapp, setWhatsapp] = useState<WhatsAppStatus | null>(null);
   const [atendente, setAtendente] = useState<{ enabled: boolean; configured: boolean } | null>(null);
   const [impressao, setImpressao] = useState<{ enabled: boolean } | null>(null);
@@ -55,7 +56,10 @@ export function StoreStatusBar({ loja }: { loja: string }) {
   const carregar = useCallback(() => {
     api
       .storefrontAdmin()
-      .then(({ settings }) => setVitrine(settings))
+      .then(({ settings, delivery }) => {
+        setVitrine(settings);
+        setEntrega(delivery);
+      })
       .catch(() => undefined);
     api
       .whatsappStatus()
@@ -96,6 +100,25 @@ export function StoreStatusBar({ loja }: { loja: string }) {
               valor: horario?.text ? horario.text.replace('Aberto até', 'Aberta até') : 'Aberta',
               situacao: 'ok',
               titulo: 'Clique para pausar os pedidos novos.'
+            };
+
+  // Sem área de entrega ativa, o cardápio digital só oferece retirada: o aviso fica à vista no PDV.
+  const areasAtivas = entrega?.zones.filter((zona) => zona.active).length ?? 0;
+  const entregaSituacao: { valor: string; situacao: Situacao; titulo: string } =
+    entrega === undefined || !vitrine
+      ? { valor: '…', situacao: 'aviso', titulo: '' }
+      : !vitrine.deliveryEnabled
+        ? { valor: 'Desligada', situacao: 'aviso', titulo: 'A entrega está desligada no cardápio digital.' }
+        : !areasAtivas
+          ? {
+              valor: 'Sem área',
+              situacao: 'erro',
+              titulo: 'Sem área de entrega cadastrada, o cardápio digital só aceita retirada. Clique para cadastrar.'
+            }
+          : {
+              valor: areasAtivas === 1 ? '1 área' : `${areasAtivas} áreas`,
+              situacao: 'ok',
+              titulo: 'Abrir as áreas de entrega'
             };
 
   const alternarPausa = async () => {
@@ -141,6 +164,14 @@ export function StoreStatusBar({ loja }: { loja: string }) {
           situacao={lojaSituacao.situacao}
           titulo={lojaSituacao.titulo}
           onClick={() => void alternarPausa()}
+        />
+        <Item
+          icone="scooter"
+          rotulo="Entrega"
+          valor={entregaSituacao.valor}
+          situacao={entregaSituacao.situacao}
+          titulo={entregaSituacao.titulo}
+          onClick={() => abrir('areas-de-entrega')}
         />
         <Item
           icone="chat"

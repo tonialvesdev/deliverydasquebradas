@@ -958,6 +958,12 @@ export function Storefront() {
                   Retirada <small>Busque no balcão</small>
                 </button>
               </div>
+              {!store.settings.deliveryEnabled && (
+                <p className="storefront-field-hint">
+                  {store.business.name} ainda não faz entregas pelo cardápio digital. Por enquanto, só retirada no
+                  local.
+                </p>
+              )}
               {fulfillment === 'delivery' && (
                 <div className="storefront-address">
                   <label className="storefront-cep">

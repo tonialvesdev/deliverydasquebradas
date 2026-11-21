@@ -47,7 +47,7 @@ test.describe('gestor de cardápio', () => {
     const formulario = page.getByRole('complementary', { name: 'Adicionar item ao cardápio' });
     await formulario.getByPlaceholder('Ex.: Pizza Portuguesa').fill('Prato do dia');
     await formulario.getByPlaceholder('0,00').fill('29,90');
-    await expect(formulario.getByRole('combobox').first()).toHaveValue(categoria);
+    await expect(formulario.getByRole('combobox', { name: 'Categoria' })).toHaveValue(categoria);
     await formulario.getByRole('button', { name: 'Salvar produto' }).click();
     const itens = page.getByRole('region', { name: `Itens de ${categoria}` });
     await expect(itens.getByText('Prato do dia')).toBeVisible();
