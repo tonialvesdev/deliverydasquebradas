@@ -37,7 +37,7 @@ Arquivos:
 
 ## 1. Instalar o Docker
 
-**No servidor (Linux, recomendado: Ubuntu 22.04 ou 24.04):**
+**No servidor (Linux, recomendado: Ubuntu 26.04 LTS; 24.04 e 22.04 também servem):**
 
 ```bash
 curl -fsSL https://get.docker.com | sudo sh
@@ -66,7 +66,8 @@ docker compose up -d --build
 
 Abra `http://localhost:3001` e crie uma conta em **Criar conta**. Só este computador acessa: a porta fica
 presa ao endereço `127.0.0.1`. Para usar a conta de demonstração nesse teste, coloque `HABILITAR_DEMO=1`
-no `.env` e suba de novo (`demo@maispedido.ai` / `maispedido2026`). Nunca faça isso num servidor público.
+no `.env` e suba de novo (`demo@maispedido.ai` / `maispedido2026`). Nunca faça isso num servidor público. Em
+produção o `compose.prod.yaml` já impede: ele força `HABILITAR_DEMO` vazio e a conta não é criada.
 
 Para desenvolver (editar o código e ver a mudança na hora), o Docker não é necessário: continue com
 `npm run dev`.
@@ -107,7 +108,8 @@ docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 docker compose up -d --build
 ```
 
-O certificado HTTPS é emitido na primeira subida (leva alguns segundos). Depois siga o
+O certificado HTTPS é emitido na primeira subida (leva alguns segundos). O sistema nasce sem nenhuma
+conta, nem a de demonstração: abra o endereço, crie a sua em **Criar conta** e depois siga o
 "Antes de abrir para clientes" de `docs/PUBLICAR-NO-SERVIDOR.md`.
 
 As variáveis `VITE_*` entram na interface **na construção da imagem**. Mudou alguma? Rode de novo com `--build`.

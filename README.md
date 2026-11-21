@@ -100,7 +100,7 @@ O ambiente local cria a conta no primeiro início:
 | E-mail | `demo@maispedido.ai` |
 | Senha | `maispedido2026` |
 
-As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta. Com `NODE_ENV=production` a conta **não** é criada (a senha está no repositório), exceto no app desktop ou com `HABILITAR_DEMO=1`.
+As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta. Com `NODE_ENV=production` a conta **não** é criada (a senha está no repositório), exceto com `HABILITAR_DEMO=1` ou `MAISPEDIDO_DEMO_SEED_FILE`. No servidor de produção em Docker (`compose.prod.yaml`) ela nunca é criada: o arquivo força `HABILITAR_DEMO` vazio. Lá, crie sua própria conta em **Criar conta**.
 
 ## Scripts
 
