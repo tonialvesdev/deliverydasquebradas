@@ -1,23 +1,21 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
-import type { WhatsAppMessage, WhatsAppStatus } from '../../types';
+import type { WhatsAppStatus } from '../../types';
 import { readSignupEvent, type SignupSession } from '../../utils/whatsappSignup';
-import { useLiveFeed } from '../../services/liveFeed';
 import { abrirWhatsAppWeb } from '../ui';
 import { WhatsAppWebConnect, type MetodoWeb } from './WhatsAppWebConnect';
 
 type Aba = MetodoWeb | 'meta';
-const STATUS: Record<string, string> = {
-  sent: 'enviada',
-  delivered: 'entregue',
-  read: 'lida',
-  received: 'recebida',
-  failed: 'não enviada'
-};
 /** Enquanto a conexão está em andamento (QR, código, reconexão), a tela confere o estado a cada 2 segundos. */
 const ACOMPANHAR: string[] = ['iniciando', 'qr', 'codigo', 'reconectando'];
 
-const time = (value: string) => new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+/** O que depende desta conexão: aparece no cartão para a pessoa saber por que manter conectado. */
+const USOS = [
+  'Atendente de IA respondendo os clientes',
+  'Avisos do pedido para o cliente (aceito, saiu para entrega…)',
+  'Resumo do dia e cancelamentos do Dante para o responsável',
+  'Códigos de login em duas etapas e de confirmação de número'
+];
 type SignupConfig = { ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] };
 
 declare global {
@@ -58,18 +56,11 @@ async function loadMetaSdk(config: SignupConfig) {
 export function WhatsAppPanel() {
   const [status, setStatus] = useState<WhatsAppStatus | null>(null);
   const [signup, setSignup] = useState<SignupConfig | null>(null);
-  const [messages, setMessages] = useState<WhatsAppMessage[]>([]);
-  const [to, setTo] = useState('');
-  const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState('');
   const [aba, setAba] = useState<Aba>('qr');
   const [desconectando, setDesconectando] = useState(false);
-  // Mensagens novas chegam pelo canal ao vivo do painel; a lista local cobre o primeiro carregamento e os envios.
-  const live = useLiveFeed();
-  const lista = live.messages && live.messages.length >= messages.length ? live.messages : messages;
   const webStatus = status?.web?.status ?? '';
   useEffect(() => {
     if (!ACOMPANHAR.includes(webStatus)) return;
@@ -81,14 +72,6 @@ export function WhatsAppPanel() {
     }, 2000);
     return () => window.clearInterval(timer);
   }, [webStatus]);
-  // Conectou pelo WhatsApp Web: traz as conversas que já chegaram.
-  useEffect(() => {
-    if (!status?.configured) return;
-    api
-      .whatsappMessages()
-      .then(setMessages)
-      .catch(() => undefined);
-  }, [status?.configured]);
 
   const desconectarWeb = async () => {
     if (!window.confirm('Desconectar o WhatsApp da loja? O MaisPedidos para de receber e enviar mensagens.')) return;
@@ -105,11 +88,10 @@ export function WhatsAppPanel() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.whatsappStatus(), api.whatsappMessages(), api.whatsappSignupConfig()])
-      .then(([nextStatus, nextMessages, nextSignup]) => {
+    Promise.all([api.whatsappStatus(), api.whatsappSignupConfig()])
+      .then(([nextStatus, nextSignup]) => {
         if (active) {
           setStatus(nextStatus);
-          setMessages(nextMessages);
           setSignup(nextSignup);
         }
       })
@@ -172,33 +154,16 @@ export function WhatsAppPanel() {
     }
   };
 
-  const send = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError('');
-    setSending(true);
-    try {
-      const sent = await api.sendWhatsAppMessage(to, text);
-      setMessages((current) => [...current, sent]);
-      setText('');
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Não foi possível enviar a mensagem.');
-    } finally {
-      setSending(false);
-    }
-  };
-
   return (
     <section className="whatsapp-panel">
       <header className="whatsapp-header">
         <div>
           <p className="eyebrow">WhatsApp</p>
-          <h1>Conversas do delivery</h1>
+          <h1>Conexão do WhatsApp</h1>
           <span>
-            {status?.provider === 'web'
-              ? 'Conectado como no WhatsApp Web: as mensagens da loja chegam e saem por aqui.'
-              : status?.provider === 'meta'
-                ? 'Conectado pela API oficial da Meta.'
-                : 'Conecte o WhatsApp da loja pelo QR Code, pelo número ou pela API oficial da Meta.'}
+            {status?.configured
+              ? 'O WhatsApp da loja está ligado ao sistema. Para conversar, use a aba WhatsApp lá em cima.'
+              : 'Conecte o WhatsApp da loja pelo QR Code, pelo número ou pela API oficial da Meta.'}
           </span>
         </div>
         <button type="button" className="button secondary whatsapp-web-link" onClick={abrirWhatsAppWeb}>
@@ -256,84 +221,41 @@ export function WhatsAppPanel() {
       )}
 
       {!loading && status?.configured && (
-        <div className="whatsapp-workspace">
-          <div className="whatsapp-inbox">
-            <header>
-              <div>
-                <i className={webStatus === 'reconectando' ? 'is-reconectando' : ''} />
-                <strong>{status.verifiedName || 'WhatsApp conectado'}</strong>
-              </div>
+        <div className="wa-conexao">
+          <div className="wa-conexao-topo">
+            <span
+              className={`wa-conexao-ponto${webStatus === 'reconectando' ? ' is-reconectando' : ''}`}
+              aria-hidden="true"
+            />
+            <div>
+              <strong>{webStatus === 'reconectando' ? 'Reconectando…' : 'Conectado'}</strong>
               <small>
+                {status.verifiedName ? `${status.verifiedName} · ` : ''}
                 {status.displayPhoneNumber
                   ? `+${status.displayPhoneNumber.replace(/^\+/, '')}`
                   : `Phone ID ${status.phoneNumberId}`}
-                {status.provider === 'web' && (webStatus === 'reconectando' ? ' · reconectando…' : ' · WhatsApp Web')}
+                {status.provider === 'web' ? ' · pelo QR Code ou número' : ' · API oficial da Meta'}
               </small>
-              {status.provider === 'web' && (
-                <button
-                  type="button"
-                  className="wa-desconectar"
-                  onClick={() => void desconectarWeb()}
-                  disabled={desconectando}
-                >
-                  {desconectando ? 'Desconectando…' : 'Desconectar'}
-                </button>
-              )}
-            </header>
-            <div className="whatsapp-messages" aria-live="polite">
-              {lista.length === 0 && (
-                <div className="whatsapp-empty">
-                  <strong>Nenhuma conversa ainda</strong>
-                  <span>As mensagens recebidas pelo WhatsApp da loja aparecem aqui.</span>
-                </div>
-              )}
-              {lista.map((message) => (
-                <article key={message.id} className={message.direction}>
-                  <div>
-                    <strong>
-                      {message.direction === 'incoming' ? message.contactName || message.from : `Para ${message.to}`}
-                      {message.bot && (
-                        <em className="whatsapp-bot-tag">
-                          {message.handoff ? 'IA · passou para a equipe' : 'Atendente de IA'}
-                        </em>
-                      )}
-                    </strong>
-                    <small>{time(message.createdAt)}</small>
-                  </div>
-                  <p>{message.text}</p>
-                  <span>{STATUS[message.status] ?? message.status}</span>
-                </article>
-              ))}
             </div>
+            {status.provider === 'web' && (
+              <button
+                type="button"
+                className="wa-desconectar"
+                onClick={() => void desconectarWeb()}
+                disabled={desconectando}
+              >
+                {desconectando ? 'Desconectando…' : 'Desconectar'}
+              </button>
+            )}
           </div>
-          <form className="whatsapp-composer" onSubmit={send}>
-            <h2>Nova mensagem</h2>
-            <label>
-              <span>Número com DDI e DDD</span>
-              <input
-                value={to}
-                onChange={(event) => setTo(event.target.value)}
-                inputMode="tel"
-                placeholder="5511999999999"
-                required
-              />
-            </label>
-            <label>
-              <span>Mensagem</span>
-              <textarea
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                maxLength={4096}
-                rows={7}
-                placeholder="Digite a mensagem..."
-                required
-              />
-            </label>
-            <small>{text.length}/4096</small>
-            <button className="button" disabled={sending}>
-              {sending ? 'Enviando...' : 'Enviar pelo WhatsApp'}
-            </button>
-          </form>
+          <div className="wa-conexao-usos">
+            <span>Esta conexão é usada para:</span>
+            <ul>
+              {USOS.map((uso) => (
+                <li key={uso}>{uso}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
       {error && (

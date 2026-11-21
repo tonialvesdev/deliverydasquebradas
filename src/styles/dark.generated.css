@@ -1679,6 +1679,13 @@
 :root[data-theme="dark"] .whatsapp-inbox > header i.is-reconectando{background:#f0c95a;box-shadow:0 0 0 4px rgba(255,255,255,0.025)}
 :root[data-theme="dark"] .wa-desconectar{border:1px solid #454545;background:#1b1b1b;color:#cfcfcf}
 :root[data-theme="dark"] .wa-web-diferenca{border:1px solid #8fb800;background:#161a0a;color:#e5e5e5!important}
+:root[data-theme="dark"] .wa-conexao{border:1px solid #454545;background:#1b1b1b}
+:root[data-theme="dark"] .wa-conexao-topo small{color:#999999}
+:root[data-theme="dark"] .wa-conexao-ponto{background:#25d366;box-shadow:0 0 0 5px rgba(37,211,102,0.306)}
+:root[data-theme="dark"] .wa-conexao-ponto.is-reconectando{background:#f0b429;box-shadow:0 0 0 5px rgba(255,255,255,0.02)}
+:root[data-theme="dark"] .wa-conexao-usos{border-top:1px solid #404040;color:#999999}
+:root[data-theme="dark"] .wa-conexao-usos li{color:#e5e5e5}
+:root[data-theme="dark"] .wa-conexao-usos li::before{color:#c5fc14}
 :root[data-theme="dark"] .delivery-areas-header > div:first-child > span{color:#999999}
 :root[data-theme="dark"] .delivery-areas-summary{border:1px solid #385144;background:#101d17;color:#c5fc14}
 :root[data-theme="dark"] .delivery-areas-workspace{border:1px solid #404040;background:#1b1b1b;box-shadow:0 18px 44px rgba(68,68,68,0.136)}

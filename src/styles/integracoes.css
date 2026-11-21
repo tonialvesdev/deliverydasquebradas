@@ -1251,3 +1251,76 @@
   font-size: 13px;
   line-height: 1.55 !important;
 }
+/* WhatsApp conectado: só a situação da conexão (as conversas ficam na aba WhatsApp do app). */
+.wa-conexao {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.wa-conexao-topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wa-conexao-topo > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.wa-conexao-topo strong {
+  font-size: 18px;
+}
+.wa-conexao-topo small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.wa-conexao-ponto {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: 0 0 0 5px rgba(37, 211, 102, 0.18);
+}
+.wa-conexao-ponto.is-reconectando {
+  background: #f0b429;
+  box-shadow: 0 0 0 5px rgba(240, 180, 41, 0.2);
+}
+.wa-conexao-usos {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+.wa-conexao-usos ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wa-conexao-usos li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.wa-conexao-usos li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--brand-text);
+  font-weight: 800;
+}
+@media (max-width: 680px) {
+  .wa-conexao {
+    padding: 18px;
+  }
+  .wa-conexao-topo {
+    flex-wrap: wrap;
+  }
+}
