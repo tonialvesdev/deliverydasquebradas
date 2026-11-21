@@ -1372,14 +1372,6 @@
     scrollbar-width: thin;
   }
 }
-@media (min-width: 1880px) {
-  .sidebar-operations {
-    border: 1px solid rgba(163, 163, 163, 0.22);
-    border-radius: var(--radius-lg);
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 12px 32px rgba(90, 90, 90, 0.1);
-  }
-}
 @media (min-width: 761px) and (max-width: 1280px) {
   .system-desktop {
     padding: 12px;
@@ -1477,11 +1469,6 @@
   margin: 0;
   line-height: 1.25;
   overflow: hidden;
-}
-@media (min-width: 1880px) {
-  .sidebar-operations {
-    padding: 8px;
-  }
 }
 .sidebar-operations {
   display: grid;
@@ -1613,50 +1600,6 @@
 .operation-credit small {
   font-size: 12px;
   opacity: 0.82;
-}
-@media (min-width: 1880px) {
-  .operation-group-title {
-    padding-right: 6px;
-    padding-left: 6px;
-    font-size: 12px;
-  }
-  .operation-credit {
-    padding: 7px 6px;
-  }
-  .operation-credit strong {
-    font-size: 12px;
-  }
-  .system-window {
-    margin-right: auto;
-    margin-left: max(196px, calc((100vw - 1600px) / 2));
-  }
-  .sidebar-operations {
-    position: fixed;
-    z-index: 30;
-    backdrop-filter: blur(12px);
-    overflow: hidden;
-    top: 22px;
-    bottom: auto;
-    max-height: calc(100vh - 44px);
-    gap: 2px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-color: #d5d5d5 transparent;
-    scrollbar-width: thin;
-    transform: none;
-    left: max(14px, calc((100vw - 1600px) / 2 - 182px));
-    width: 174px;
-  }
-  .app-shell > aside nav .sidebar-operations .sidebar-operation-item {
-    min-height: 36px;
-    padding: 7px 6px;
-    font-size: 12px;
-    grid-template-columns: 19px minmax(0, 1fr) max-content;
-    column-gap: 9px;
-    padding-right: 7px;
-    padding-left: 7px;
-  }
 }
 .system-window > .app-shell {
   flex: 1;
@@ -1979,7 +1922,7 @@
   }
 }
 /* Menu recolhido: só nas telas em que o menu fica dentro da janela (no celular ele é gaveta). */
-@media (min-width: 761px) and (max-width: 1879px) {
+@media (min-width: 761px) {
   .sidebar-compact-toggle {
     display: grid;
   }

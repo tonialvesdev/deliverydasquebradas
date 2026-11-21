@@ -549,7 +549,6 @@
 :root[data-theme="dark"] .sidebar-ai-team button > i.is-online{background:#c5fc14;box-shadow:0 0 0 3px rgba(255,255,255,0.025)}
 :root[data-theme="dark"] .sidebar-ai-team button.is-locked .agent-face{filter:grayscale(0.65)}
 :root[data-theme="dark"] .sidebar-ai-team button.is-selected{background:#161a0a;color:#c5fc14;box-shadow:inset 3px 0 0 rgba(255,255,255,0.1)}
-@media (min-width: 1880px){:root[data-theme="dark"] .sidebar-operations{border:1px solid rgba(80,80,80,0.22);background:rgba(27,27,27,0.9);box-shadow:0 12px 32px rgba(90,90,90,0.17)}}
 :root[data-theme="dark"] .sidebar-operations{border:1px solid #404040;background:#1b1b1b;box-shadow:0 10px 26px rgba(79,79,79,0.136)}
 :root[data-theme="dark"] .operation-group-title{color:#999999}
 :root[data-theme="dark"] .operation-group-divider{border-top:1px solid #3d3d3d}
@@ -561,7 +560,6 @@
 :root[data-theme="dark"] .operation-tag.is-free{background:#465a25!important;color:#c0d59d!important}
 :root[data-theme="dark"] .operation-tag.is-soon{background:#131313!important;color:#999999!important}
 :root[data-theme="dark"] .operation-credit > span:first-child{background:#5f511c;color:#f7bf64}
-@media (min-width: 1880px){:root[data-theme="dark"] .sidebar-operations{scrollbar-color:#464646 transparent}}
 :root[data-theme="dark"] .system-window > .app-shell{background:#191919}
 :root[data-theme="dark"] .metric-grid .card{background:#1b1b1b;border-color:#404040}
 :root[data-theme="dark"] .bar i b,:root[data-theme="dark"] .orders-bar i,:root[data-theme="dark"] .system-window .bar i b,:root[data-theme="dark"] .system-window .orders-bar i,:root[data-theme="dark"] .score-line i,:root[data-theme="dark"] .system-window .score-line i{background:#c5fc14}
@@ -2097,7 +2095,7 @@
 :root[data-theme="dark"] .art-dot.is-lime{fill:#c5fc14}
 :root[data-theme="dark"] .art-dot.is-amber{fill:#f1ce69}
 :root[data-theme="dark"] .empty-art-tile{border:1px solid #404040;background:#1b1b1b;box-shadow:0 1px 2px rgba(35,35,35,0.085), 0 6px 20px rgba(35,35,35,0.119);color:#c5fc14}
-@media (max-width: 1879px){:root[data-theme="dark"][data-desktop] .system-window{border:0;box-shadow:none}}
+:root[data-theme="dark"][data-desktop] .system-window{border:0;box-shadow:none}
 :root[data-theme="dark"] .logo span,:root[data-theme="dark"] .app-shell > aside .logo span,:root[data-theme="dark"] .system-window .app-shell > aside .logo span{background:transparent;box-shadow:none}
 :root[data-theme="dark"] .logo b,:root[data-theme="dark"] .app-shell > aside .logo b,:root[data-theme="dark"] .system-window .app-shell > aside .logo b{color:#c5fc14}
 :root[data-theme="dark"] .band .eyebrow{color:#c5fc14}
@@ -2129,7 +2127,7 @@
 :root[data-theme="dark"] .benchmark-list article.is-better{border-left-color:#a3d60b}
 :root[data-theme="dark"] .benchmark-list article.is-worse{border-left-color:#b8252c}
 :root[data-theme="dark"] .benchmark-list span,:root[data-theme="dark"] .benchmark-list small{color:#999999}
-@media (max-width: 1879px){:root[data-theme="dark"] .system-window{border:0;box-shadow:none}}
+:root[data-theme="dark"] .system-window{border:0;box-shadow:none}
 :root[data-theme="dark"] .window-chrome.is-app .window-title{color:#999999}
 :root[data-theme="dark"] .window-chrome.is-app .window-title strong{color:#e5e5e5}
 :root[data-theme="dark"] .window-chrome.is-app .window-title b{color:#deded8}
@@ -2142,7 +2140,7 @@
 :root[data-theme="dark"] .app-shell > aside nav .sidebar-operation-item{color:#aaaaaa}
 :root[data-theme="dark"] .app-shell > aside nav .sidebar-operation-item:hover{background:#131313;color:#e5e5e5}
 :root[data-theme="dark"] .operation-group-title{color:#999999}
-@media (max-width: 1879px){:root[data-theme="dark"] .sidebar-operations{border:0;background:transparent;box-shadow:none}}
+:root[data-theme="dark"] .sidebar-operations{border:0;background:transparent;box-shadow:none}
 :root[data-theme="dark"] .operations-module-header > button:hover{background:#131313;color:#e5e5e5}
 :root[data-theme="dark"] .operations-module-header > p{color:#999999}
 :root[data-theme="dark"] .operations-module-header > span{color:#999999}

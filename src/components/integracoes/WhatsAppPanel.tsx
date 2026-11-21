@@ -3,9 +3,17 @@ import { api } from '../../services/api/client';
 import type { WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { readSignupEvent, type SignupSession } from '../../utils/whatsappSignup';
 import { useLiveFeed } from '../../services/liveFeed';
+import { abrirWhatsAppWeb } from '../ui';
 import { WhatsAppWebConnect, type MetodoWeb } from './WhatsAppWebConnect';
 
 type Aba = MetodoWeb | 'meta';
+const STATUS: Record<string, string> = {
+  sent: 'enviada',
+  delivered: 'entregue',
+  read: 'lida',
+  received: 'recebida',
+  failed: 'não enviada'
+};
 /** Enquanto a conexão está em andamento (QR, código, reconexão), a tela confere o estado a cada 2 segundos. */
 const ACOMPANHAR: string[] = ['iniciando', 'qr', 'codigo', 'reconectando'];
 
@@ -193,14 +201,9 @@ export function WhatsAppPanel() {
                 : 'Conecte o WhatsApp da loja pelo QR Code, pelo número ou pela API oficial da Meta.'}
           </span>
         </div>
-        <a
-          className="button secondary whatsapp-web-link"
-          href="https://web.whatsapp.com/"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <button type="button" className="button secondary whatsapp-web-link" onClick={abrirWhatsAppWeb}>
           Abrir WhatsApp Web
-        </a>
+        </button>
       </header>
 
       {loading && <div className="whatsapp-state">Carregando integração...</div>}
@@ -298,7 +301,7 @@ export function WhatsAppPanel() {
                     <small>{time(message.createdAt)}</small>
                   </div>
                   <p>{message.text}</p>
-                  <span>{message.status}</span>
+                  <span>{STATUS[message.status] ?? message.status}</span>
                 </article>
               ))}
             </div>

@@ -22,28 +22,26 @@
   top: 0;
   z-index: 35;
 }
-@media (max-width: 1879px) {
-  .system-desktop {
-    padding: 0;
-  }
-  .system-window {
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
-    min-height: 100dvh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    /* Sem moldura não há canto arredondado para cortar. Na vertical o conteúdo pode passar do fim da
-       página: um menu aberto no último item da lista aumenta a rolagem, em vez de ficar cortado. */
-    overflow-x: clip;
-    overflow-y: visible;
-  }
-  .system-window > .app-shell {
-    min-height: calc(100vh - var(--topbar-h));
-    min-height: calc(100dvh - var(--topbar-h));
-  }
+.system-desktop {
+  padding: 0;
+}
+.system-window {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  /* Sem moldura não há canto arredondado para cortar. Na vertical o conteúdo pode passar do fim da
+     página: um menu aberto no último item da lista aumenta a rolagem, em vez de ficar cortado. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.system-window > .app-shell {
+  min-height: calc(100vh - var(--topbar-h));
+  min-height: calc(100dvh - var(--topbar-h));
 }
 @media (min-width: 761px) {
   .system-window .app-shell > aside {
@@ -177,15 +175,13 @@
   color: var(--muted);
   font-weight: 700;
 }
-@media (max-width: 1879px) {
-  /* A lista de módulos deixa de ser um cartão dentro do menu: uma moldura a menos em toda tela. */
-  .sidebar-operations {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
+/* A lista de módulos deixa de ser um cartão dentro do menu: uma moldura a menos em toda tela. */
+.sidebar-operations {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 @media (max-width: 760px) {
   /* Dedo no lugar do mouse: alvos de toque com pelo menos 44 px de altura. */

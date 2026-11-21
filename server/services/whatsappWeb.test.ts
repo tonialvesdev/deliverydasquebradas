@@ -326,6 +326,22 @@ describe('mensagens pelo WhatsApp Web', () => {
   });
 });
 
+describe('mensagens da própria loja (enviadas pelo celular)', () => {
+  it('figurinha enviada pela loja não aparece como "enviada pelo cliente"', async () => {
+    const { conectar, mensagens } = await iniciar();
+    await conectar();
+    ultimo().emitir(
+      'messages.upsert',
+      recebida('FIG', '5511988887777@s.whatsapp.net', { stickerMessage: {} }, { fromMe: true })
+    );
+    await esperar(async () => (await mensagens()).some((item) => item.providerId === 'FIG'));
+    expect((await mensagens()).find((item) => item.providerId === 'FIG')).toMatchObject({
+      direction: 'outgoing',
+      text: 'Figurinha enviada'
+    });
+  });
+});
+
 describe('desconectar', () => {
   it('pelo celular: a conexão sai e o painel avisa', async () => {
     const { conectar, status } = await iniciar();

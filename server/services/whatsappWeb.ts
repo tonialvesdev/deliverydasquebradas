@@ -492,7 +492,8 @@ async function aoReceber(sessao: Sessao, dados: { type?: string; messages?: WebM
         direction: 'outgoing',
         from: 'business',
         to: contato,
-        text: conteudo.text,
+        // A loja mandou pelo celular: "Figurinha enviada pelo cliente" vira "Figurinha enviada".
+        text: conteudo.text.replace(/ (enviad[ao]) pelo cliente$/, ' $1'),
         status: 'sent',
         createdAt: criadaEm
       });
