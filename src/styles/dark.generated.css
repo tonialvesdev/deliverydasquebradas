@@ -2149,6 +2149,9 @@
 :root[data-theme="dark"] .score-focus{border-top:1px solid rgba(51,51,51,0.16);color:rgba(255,255,255,0.72)}
 :root[data-theme="dark"] .score-focus b{color:#ffffff}
 :root[data-theme="dark"] .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast{box-shadow:0 2px 4px rgba(35,35,35,0.085), 0 12px 32px rgba(35,35,35,0.187)}
+:root[data-theme="dark"] .window-whatsapp{border:1px solid rgba(37,211,102,0.45);background:rgba(37,211,102,0.1);color:#6eeca8}
+:root[data-theme="dark"] .window-whatsapp:hover{border-color:#25d366;background:rgba(37,211,102,0.18)}
+:root[data-theme="dark"][data-theme='dark'] .window-whatsapp{color:#75e69e}
 :root[data-theme="dark"] .storefront-shell{background:#1a1a1a;color:#cfcfcf}
 :root[data-theme="dark"] .storefront-hero{background:#1b1b1b;border-bottom:1px solid #3f3f3f}
 :root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle, rgba(197,252,20,0.13), rgba(197,252,20,0.04) 55%, transparent 70%)}

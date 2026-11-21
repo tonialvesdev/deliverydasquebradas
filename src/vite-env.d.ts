@@ -15,5 +15,7 @@ interface Window {
     imprimir?: (html: string, deviceName?: string) => Promise<{ ok: boolean; message?: string }>;
     /** Aviso do Windows de pedido novo; o app só mostra se a janela estiver escondida ou minimizada. */
     avisarPedido?: (titulo: string, texto: string) => void;
+    /** Mostra a aba WhatsApp (WhatsApp Web dentro do app). */
+    abrirWhatsApp?: () => void;
   };
 }

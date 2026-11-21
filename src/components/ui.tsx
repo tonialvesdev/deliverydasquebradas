@@ -33,6 +33,15 @@ function useOnline() {
 }
 
 /**
+ * WhatsApp Web: no app instalado abre dentro do próprio app (aba WhatsApp, ao lado do sistema).
+ * No navegador abre numa aba nova: o WhatsApp não deixa a página dele ser embutida em outro site.
+ */
+export function abrirWhatsAppWeb() {
+  if (window.maispedidoDesktop?.abrirWhatsApp) window.maispedidoDesktop.abrirWhatsApp();
+  else window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer');
+}
+
+/**
  * Barra superior do painel: onde a pessoa está (loja / tela), a situação da conexão, o tema e os avisos.
  * No celular traz o botão do menu, que assim fica no mesmo lugar em todas as telas.
  */
@@ -74,6 +83,19 @@ export function AppBar({
           </>
         )}
       </div>
+      <button
+        type="button"
+        className="window-whatsapp"
+        onClick={abrirWhatsAppWeb}
+        title={
+          window.maispedidoDesktop?.abrirWhatsApp
+            ? 'Abrir o WhatsApp Web aqui no app'
+            : 'Abrir o WhatsApp Web numa aba nova'
+        }
+      >
+        <Icon name="chat" />
+        <span>WhatsApp</span>
+      </button>
       <div className="window-end">
         {/* aria-live (e não role="status"): as telas já têm o seu próprio aviso de status, e ele é único. */}
         <span className={`window-status${online ? '' : ' is-offline'}`} aria-live="polite">

@@ -393,3 +393,51 @@
     display: none;
   }
 }
+
+/* Botão do WhatsApp Web ao lado de "Loja / Tela" (ui.tsx, AppBar). */
+.window-chrome.is-app .window-title {
+  flex: 0 1 auto;
+}
+.window-chrome.is-app .window-end {
+  margin-left: auto;
+}
+.window-whatsapp {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(37, 211, 102, 0.45);
+  border-radius: 999px;
+  background: rgba(37, 211, 102, 0.1);
+  color: #128c4a;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+.window-whatsapp:hover {
+  border-color: #25d366;
+  background: rgba(37, 211, 102, 0.18);
+}
+.window-whatsapp .icon {
+  width: 15px;
+  height: 15px;
+}
+:root[data-theme='dark'] .window-whatsapp {
+  color: #4ade80;
+}
+@media (max-width: 560px) {
+  .window-whatsapp span {
+    display: none;
+  }
+  .window-whatsapp {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+}
