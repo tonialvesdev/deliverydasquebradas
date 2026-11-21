@@ -90,7 +90,9 @@ export const PLAN_CATALOG: PlanInfo[] = [
 export const TRAFFIC_PLAN = {
   id: 'traffic_management' as const,
   name: PLAN_NAMES.traffic_management,
-  price: 1500,
+  /** Preço com desconto (metade do cheio). O cheio aparece riscado ao lado. */
+  price: 750,
+  fullPrice: 1500,
   tagline: 'Nossa equipe cuida dos seus anúncios no Instagram e no Facebook.',
   highlights: [
     'Criação e gestão das campanhas na Meta',

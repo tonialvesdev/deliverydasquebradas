@@ -263,6 +263,12 @@ export function Plans() {
           <p className="pricing-note">{TRAFFIC_PLAN.note}</p>
         </div>
         <aside>
+          <span className="pricing-off">
+            <s aria-label={`De ${formatPlanPrice(TRAFFIC_PLAN.fullPrice)}`}>
+              {formatPlanPrice(TRAFFIC_PLAN.fullPrice)}
+            </s>
+            <em>50% off</em>
+          </span>
           <strong className="pricing-price">
             {formatPlanPrice(TRAFFIC_PLAN.price)}
             <small>/mês</small>

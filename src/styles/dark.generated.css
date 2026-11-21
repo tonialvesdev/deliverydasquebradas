@@ -232,6 +232,12 @@
 :root[data-theme="dark"] .download-card-icon{background:#161a0a;color:#c5fc14}
 :root[data-theme="dark"] .download-requisitos,:root[data-theme="dark"] .download-status{color:#aaaaaa}
 :root[data-theme="dark"] .download-ajuda{color:#aaaaaa}
+:root[data-theme="dark"] .final-cta-download{color:#d2d2d2}
+:root[data-theme="dark"] .final-cta .final-cta-download a{color:#c5fc14}
+:root[data-theme="dark"] .landing-plans-lead{color:#aaaaaa}
+:root[data-theme="dark"] .pricing-cta{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .pricing-cta.is-primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .pricing-cta:hover{filter:brightness(0.96)}
 :root[data-theme="dark"] .team p{color:#999999}
 :root[data-theme="dark"] .auth-switch{color:#999999}
 :root[data-theme="dark"] .team{border-top:1px solid #454545}
@@ -355,6 +361,9 @@
 :root[data-theme="dark"] .auth-two-factor-links button:hover{color:#e5e5e5}
 :root[data-theme="dark"] .auth-two-factor-help{color:#999999}
 :root[data-theme="dark"] .demo-agent-soon{color:#999999}
+:root[data-theme="dark"] .google-login-divisor{color:#999999}
+:root[data-theme="dark"] .google-login-divisor::before,:root[data-theme="dark"] .google-login-divisor::after{background:#434343}
+:root[data-theme="dark"] .auth-closed-text{color:#aaaaaa}
 :root[data-theme="dark"] .onboarding-panel{border:1px solid #454545;background:#1b1b1b}
 :root[data-theme="dark"] .choice-set label{border:1px solid #454545;background:#1b1b1b}
 :root[data-theme="dark"] .choice-set label:has(input:checked){border-color:#8fb800;background:#24110a}
@@ -412,6 +421,8 @@
 :root[data-theme="dark"] .pricing-checkout button{border:1px solid #444444;background:#1b1b1b;color:inherit}
 :root[data-theme="dark"] .pricing-checkout button.is-primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pricing-checkout-link{color:#c5fc14}
+:root[data-theme="dark"] .pricing-off{color:#999999}
+:root[data-theme="dark"] .pricing-off em{background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .score-card p{color:#c5fc14}
 :root[data-theme="dark"] .score-card strong small{color:#999999}
 :root[data-theme="dark"] .bar i{background:#131313}
@@ -1503,6 +1514,14 @@
 :root[data-theme="dark"] .admin-security-alert{border:1px solid #5b3133;background:#250b0b;color:#c1c1c1}
 :root[data-theme="dark"] .admin-security-alert strong{color:#e4777c}
 :root[data-theme="dark"] .admin-security-alert a{color:#c5fc14}
+:root[data-theme="dark"] .admin-nova-conta{border:1px solid #454545;background:#1b1b1b}
+:root[data-theme="dark"] .admin-nova-conta header p{color:#999999}
+:root[data-theme="dark"] .admin-nova-conta label{color:#cfcfcf}
+:root[data-theme="dark"] .admin-nova-conta input{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .admin-nova-conta button,:root[data-theme="dark"] .admin-nova-conta-acoes a{border:1px solid #454545;background:#1b1b1b;color:#cfcfcf}
+:root[data-theme="dark"] .admin-nova-conta button.primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .admin-nova-conta-pronta{border:1px solid #8fb800;background:#161a0a}
+:root[data-theme="dark"] .admin-nova-conta-pronta dt{color:#999999}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#999999}
 :root[data-theme="dark"] .whatsapp-state{color:#999999}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #404040;background:linear-gradient(120deg, #191919, #1b1b1b 55%, #1a1a1a);box-shadow:0 16px 38px rgba(76,76,76,0.119)}

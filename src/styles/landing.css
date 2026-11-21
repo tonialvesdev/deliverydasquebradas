@@ -1614,8 +1614,13 @@
 }
 .final-cta-download {
   margin: 22px 0 0;
+  color: #d2d2d2;
   font-size: 15px;
-  opacity: 0.8;
+}
+/* A faixa final é sempre escura: o link usa o verde-limão da marca nos dois temas. */
+.final-cta .final-cta-download a {
+  color: var(--lime);
+  font-weight: 700;
 }
 @media (max-width: 860px) {
   .download-hero {
@@ -1624,5 +1629,76 @@
   }
   .download-card {
     padding: 24px;
+  }
+}
+
+/* Planos na página inicial (LandingPlans.tsx): os cartões usam o visual da tela de planos. */
+.landing-plans-lead {
+  margin: 12px 0 0;
+  max-width: 620px;
+  color: var(--text-soft);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.landing-plans .pricing-card h3,
+.landing-plans .pricing-traffic h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.landing-plans .pricing-traffic h3 {
+  margin: 4px 0 6px;
+}
+.landing-plans .pricing-grid {
+  margin-top: 40px;
+}
+.pricing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  text-align: center;
+  transition: filter var(--t-fast) var(--ease);
+}
+.pricing-cta.is-primary {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.pricing-cta:hover {
+  filter: brightness(0.96);
+}
+.pricing-traffic aside .pricing-cta {
+  margin-top: 0;
+}
+
+/* Cabeçalho no celular: logo, botão do consultor e tema cabem na linha sem encostar. */
+.mini-cta-curto {
+  display: none;
+}
+@media (max-width: 480px) {
+  .landing-header-inner {
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .landing-header nav {
+    gap: 8px;
+  }
+  .mini-cta-longo {
+    display: none;
+  }
+  .mini-cta-curto {
+    display: inline;
+  }
+  .landing-header .mini-cta {
+    padding: 10px 14px;
   }
 }

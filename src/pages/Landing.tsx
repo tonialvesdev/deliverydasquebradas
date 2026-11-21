@@ -8,6 +8,7 @@ import { TiltCard } from '../components/TiltCard';
 import { FloatingOrders } from '../components/landing/FloatingOrders';
 import { PanelMockup } from '../components/landing/PanelMockup';
 import { LandingHeader } from '../components/landing/LandingHeader';
+import { LandingPlans } from '../components/landing/LandingPlans';
 import { PhoneDemo } from '../components/landing/PhoneDemo';
 import { useReveal } from '../components/motion';
 import { smoothScrollTo } from '../utils/scroll';
@@ -222,6 +223,8 @@ export function Landing() {
             ))}
           </div>
         </section>
+
+        <LandingPlans />
 
         {/* Preto fixo para o texto do botão limão: inline para o tema escuro (gerado a partir do CSS) não inverter. */}
         <section className="final-cta" style={{ '--cta-ink': '#0f0f0f' } as CSSProperties}>

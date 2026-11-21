@@ -7,7 +7,8 @@ import { Logo } from '../ui';
 const secoes = [
   { id: 'sistema', label: 'O sistema' },
   { id: 'como-funciona', label: 'Como funciona' },
-  { id: 'diagnostico', label: 'Diagnóstico' }
+  { id: 'diagnostico', label: 'Diagnóstico' },
+  { id: 'planos', label: 'Planos' }
 ];
 
 /**
@@ -45,8 +46,15 @@ export function LandingHeader({ naInicial = false }: { naInicial?: boolean }) {
           <Link to="/download" aria-current={naInicial ? undefined : 'page'}>
             Download
           </Link>
-          <a className="mini-cta" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
-            Falar com um consultor
+          <a
+            className="mini-cta"
+            href={linkConsultor()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Falar com um consultor no WhatsApp"
+          >
+            <span className="mini-cta-longo">Falar com um consultor</span>
+            <span className="mini-cta-curto">Consultor</span>
           </a>
           <ThemeToggle />
         </nav>
