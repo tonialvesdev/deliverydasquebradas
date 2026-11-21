@@ -1201,3 +1201,7 @@ p {
   position: fixed;
   z-index: 1450;
 }
+.agents small.is-ready {
+  color: var(--brand-text);
+  font-weight: 800;
+}

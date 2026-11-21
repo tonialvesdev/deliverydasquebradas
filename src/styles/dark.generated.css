@@ -91,6 +91,7 @@
 :root[data-theme="dark"] .theme-toggle-icon.is-moon svg{fill:currentColor}
 :root[data-theme="dark"] .theme-toggle{border:1.5px solid rgba(143,184,0,0.5);background:rgba(197,252,20,0.1);color:#c5fc14}
 :root[data-theme="dark"] .theme-toggle-floating{background:#1b1b1b;box-shadow:0 1px 2px rgba(35,35,35,0.085), 0 6px 20px rgba(35,35,35,0.102)}
+:root[data-theme="dark"] .agents small.is-ready{color:#c5fc14}
 :root[data-theme="dark"] .hero > div > p:not(.eyebrow),:root[data-theme="dark"] .final-cta p{color:#9f9f9f}
 :root[data-theme="dark"] .hero-score hr{border:0;border-top:1px solid #404040}
 :root[data-theme="dark"] .hero-score p{color:#aaaaaa}

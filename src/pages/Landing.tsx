@@ -12,15 +12,18 @@ import { LandingPlans } from '../components/landing/LandingPlans';
 import { PhoneDemo } from '../components/landing/PhoneDemo';
 import { useReveal } from '../components/motion';
 import { smoothScrollTo } from '../utils/scroll';
+import { AgentAvatar } from './dashboard/Avatars';
+import type { AgentId } from '../types';
 
-const agents = [
-  'Leo · Vendas e ticket',
-  'Lia · Criativos',
-  'Bruno · Financeiro',
-  'Bia · Marketing (Em desenvolvimento)',
-  'Nina · Fidelização (Em desenvolvimento)',
-  'Max · Tráfego pago (Em desenvolvimento)',
-  'Dante · Gestão (Em desenvolvimento)'
+/** Equipe de IA na página inicial: foto (a mesma do painel), especialidade e se já está disponível. */
+const agents: { id: AgentId; name: string; area: string; ready: boolean }[] = [
+  { id: 'leo', name: 'Leo', area: 'vendas e ticket', ready: true },
+  { id: 'lia', name: 'Lia', area: 'criativos', ready: true },
+  { id: 'bruno', name: 'Bruno', area: 'financeiro', ready: true },
+  { id: 'bia', name: 'Bia', area: 'marketing', ready: false },
+  { id: 'nina', name: 'Nina', area: 'fidelização', ready: false },
+  { id: 'max', name: 'Max', area: 'tráfego pago', ready: false },
+  { id: 'dante', name: 'Dante', area: 'gestão', ready: false }
 ];
 const areas = ['Marketing', 'Ticket médio', 'Vendas', 'Fidelização', 'Tráfego', 'Oferta'];
 const areaScores = [74, 62, 80, 48, 70, 76];
@@ -214,11 +217,13 @@ export function Landing() {
           <h2>Agentes que vão crescer com o seu delivery.</h2>
           <div className="agents">
             {agents.map((agent) => (
-              <article key={agent}>
-                <span>IA</span>
-                <h3>{agent.split(' · ')[0]}</h3>
-                <p>Especialista em {agent.split(' · ')[1].toLowerCase()}.</p>
-                <small>Disponível futuramente</small>
+              <article key={agent.id}>
+                <AgentAvatar id={agent.id} />
+                <h3>{agent.name}</h3>
+                <p>Especialista em {agent.area}.</p>
+                <small className={agent.ready ? 'is-ready' : undefined}>
+                  {agent.ready ? 'Disponível' : 'Em desenvolvimento'}
+                </small>
               </article>
             ))}
           </div>
