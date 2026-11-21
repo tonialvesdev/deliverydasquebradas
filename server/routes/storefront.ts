@@ -424,9 +424,7 @@ router.get(
       settings: {
         ...resolved.settings,
         deliveryEnabled,
-        appearance: resolved.settings.appearance
-          ? { ...resolved.settings.appearance, logo: undefined }
-          : undefined
+        appearance: resolved.settings.appearance ? { ...resolved.settings.appearance, logo: undefined } : undefined
       },
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
