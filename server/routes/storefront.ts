@@ -21,6 +21,7 @@ import type {
   StorefrontDelivery,
   StorefrontOrder,
   StorefrontOrderStatus,
+  StorefrontAppearance,
   StorefrontSettings
 } from '../../src/types';
 import { couponDiscount, couponProblem, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
@@ -93,6 +94,36 @@ export const validImage = (value: unknown) =>
   value.length <= MAX_PRODUCT_IMAGE_LENGTH
     ? value
     : undefined;
+/** Capa do cardápio: horizontal, pode ser um pouco maior que a foto de produto. */
+const MAX_COVER_LENGTH = 900_000;
+
+/** Aparência do cardápio vinda do painel. Foto inválida ou grande demais é descartada; texto é cortado. */
+function sanitizeAppearance(value: unknown, previous?: StorefrontAppearance): StorefrontAppearance | undefined {
+  if (value === undefined) return previous;
+  if (!value || typeof value !== 'object') return undefined;
+  const input = value as Record<string, unknown>;
+  const image = (raw: unknown, max: number) =>
+    typeof raw === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(raw) && raw.length <= max
+      ? raw
+      : undefined;
+  const appearance: StorefrontAppearance = {};
+  const logo = image(input.logo, MAX_PRODUCT_IMAGE_LENGTH);
+  const cover = image(input.cover, MAX_COVER_LENGTH);
+  const headline = text(input.headline, 60);
+  const tagline = text(input.tagline, 160);
+  if (logo) appearance.logo = logo;
+  if (cover) appearance.cover = cover;
+  if (headline) appearance.headline = headline;
+  if (tagline) appearance.tagline = tagline;
+  return Object.keys(appearance).length ? appearance : undefined;
+}
+
+/** Foto de perfil do dono da loja (a conta sem cargo de equipe), usada como logo quando não há logo próprio. */
+async function ownerAvatar(businessId: string) {
+  const users = await readCollectionBy<User>('users', 'businessId', businessId);
+  return users.find((user) => !user.teamRole && user.avatarUrl)?.avatarUrl;
+}
+
 /** Hora de São Paulo (ex.: 20:35) para dizer ao cliente quando a loja volta. */
 const busyTime = (iso: string) =>
   new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -386,9 +417,17 @@ router.get(
         city: resolved.business.city,
         state: resolved.business.state,
         whatsapp: resolved.business.whatsapp,
-        instagram: resolved.business.instagram
+        instagram: resolved.business.instagram,
+        logo: resolved.settings.appearance?.logo || (await ownerAvatar(resolved.business.id))
       },
-      settings: { ...resolved.settings, deliveryEnabled },
+      // O logo já vai em business.logo: não manda a mesma foto duas vezes.
+      settings: {
+        ...resolved.settings,
+        deliveryEnabled,
+        appearance: resolved.settings.appearance
+          ? { ...resolved.settings.appearance, logo: undefined }
+          : undefined
+      },
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
       busyUntil: resolved.busyUntil,
@@ -1465,6 +1504,7 @@ router.put(
       rush: req.body?.rush === undefined ? previous.rush : sanitizeRush(req.body.rush, previous.rush ?? DEFAULT_RUSH),
       ...cashbackSettings(req.body, previous),
       openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
+      appearance: sanitizeAppearance(req.body?.appearance, previous.appearance),
       pix: pixSettings.value,
       tableOrdering:
         req.body?.tableOrdering === undefined

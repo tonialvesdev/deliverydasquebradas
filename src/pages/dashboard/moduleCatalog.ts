@@ -352,6 +352,16 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'view', view: 'delivery' }
   },
   {
+    id: 'storefront-look',
+    slug: 'seu-cardapio-digital',
+    label: 'Seu cardápio digital',
+    description: 'Logo, capa e o texto do topo do cardápio que o cliente abre, com link e QR Code.',
+    keywords: 'aparência logo capa foto perfil vitrine link qr code',
+    icon: 'store',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'storefront-look' }
+  },
+  {
     id: 'hours',
     slug: 'horarios',
     label: 'Horários',
@@ -582,6 +592,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   recovery: 'customers',
   cashback: 'customers',
   hours: 'settings',
+  'storefront-look': 'settings',
   team: 'team',
   stock: 'menu',
   'menu-engineering': 'reports',

@@ -79,3 +79,62 @@ export function fitImage(
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * Capa do cardápio digital: recorta o centro na proporção 12:5 (larga, como uma faixa) e reduz para até
+ * 1200 px de largura em JPEG. Uma foto de celular vira algo em torno de 100–250 KB.
+ */
+export function coverImage(file: File, { width = 1200, quality = 0.8 }: { width?: number; quality?: number } = {}) {
+  return new Promise<string>((resolve, reject) => {
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) return reject(new Error('Escolha uma imagem JPG, PNG ou WebP.'));
+    if (file.size > 15 * 1024 * 1024) return reject(new Error('A foto deve ter no máximo 15 MB.'));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Não foi possível abrir essa imagem.'));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Não foi possível abrir essa imagem.'));
+      image.onload = () => {
+        const ratio = 12 / 5;
+        let cropWidth = image.naturalWidth;
+        let cropHeight = cropWidth / ratio;
+        if (cropHeight > image.naturalHeight) {
+          cropHeight = image.naturalHeight;
+          cropWidth = cropHeight * ratio;
+        }
+        const outputWidth = Math.round(Math.min(width, cropWidth));
+        const canvas = document.createElement('canvas');
+        canvas.width = outputWidth;
+        canvas.height = Math.round(outputWidth / ratio);
+        const context = canvas.getContext('2d');
+        if (!context) return reject(new Error('Não foi possível preparar essa imagem.'));
+        context.drawImage(
+          image,
+          (image.naturalWidth - cropWidth) / 2,
+          (image.naturalHeight - cropHeight) / 2,
+          cropWidth,
+          cropHeight,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Foto publicada no próprio site (ex.: /exemplos-cardapio/pizza.webp) como data URL, para gravar no produto. */
+export async function urlToDataUrl(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Foto não encontrada.');
+  const blob = await response.blob();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Não foi possível ler a foto.'));
+    reader.onload = () => resolve(String(reader.result));
+    reader.readAsDataURL(blob);
+  });
+}

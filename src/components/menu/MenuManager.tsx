@@ -13,6 +13,7 @@ import { startingPrice } from '../../utils/productOptions';
 import { applyOptionLibrary } from '../../utils/optionLibrary';
 import { buildExamples, SEGMENTS, type Segment } from '../../utils/modelosCardapio';
 import { MenuExamplesDialog } from './MenuExamplesDialog';
+import { urlToDataUrl } from '../../utils/image';
 import { OptionLibraryDialog } from './OptionLibraryDialog';
 import { Icon } from '../Icon';
 import { ProductArt } from '../ProductArt';
@@ -794,9 +795,19 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
         {examplesOpen && (
           <MenuExamplesDialog
             onClose={() => setExamplesOpen(false)}
-            onAdd={(segments: Segment[]) => {
+            onAdd={async (segments: Segment[]) => {
               setExamplesOpen(false);
               const built = buildExamples(segments, library, newId);
+              setMessage('Preparando os exemplos e as fotos…');
+              // Foto que não carregar (sem internet, por exemplo) só deixa o produto sem foto.
+              const images = await Promise.all(
+                built.products.map((product) =>
+                  built.photos[product.id] ? urlToDataUrl(built.photos[product.id]).catch(() => undefined) : undefined
+                )
+              );
+              built.products.forEach((product, index) => {
+                if (images[index]) product.image = images[index];
+              });
               const known = (name: string) =>
                 categories.some((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
               const newCategories = built.categories

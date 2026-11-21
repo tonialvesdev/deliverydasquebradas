@@ -341,3 +341,25 @@ describe('exemplos de cardápio', () => {
     }
   });
 });
+
+describe('fotos dos exemplos', () => {
+  it('todo produto de exemplo tem foto, e o arquivo existe com licença livre registrada', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const fontes = JSON.parse(readFileSync('public/exemplos-cardapio/fontes.json', 'utf8')) as Record<
+      string,
+      { licenca: string }
+    >;
+    const built = buildExamples(
+      SEGMENTS.map((segment) => segment.id),
+      [],
+      newId
+    );
+    for (const product of built.products) {
+      const foto = built.photos[product.id];
+      expect(foto, product.name).toMatch(/^\/exemplos-cardapio\/[a-z0-9-]+\.webp$/);
+      expect(existsSync(`public${foto}`), foto).toBe(true);
+      const nome = foto.replace('/exemplos-cardapio/', '').replace('.webp', '');
+      expect(fontes[nome]?.licenca.toLowerCase(), nome).toMatch(/^(cc0|public domain|pdm)/);
+    }
+  });
+});

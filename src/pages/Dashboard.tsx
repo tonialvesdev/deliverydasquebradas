@@ -553,7 +553,13 @@ export function Dashboard() {
               ) : view.kind === 'printer' ? (
                 <PrinterPanel businessId={business.id} businessName={business.name} phone={business.whatsapp} />
               ) : view.kind === 'module' ? (
-                <OperationsModulePanel module={view.module} business={business} access={access} onBack={goHome} />
+                <OperationsModulePanel
+                  module={view.module}
+                  business={business}
+                  access={access}
+                  onBack={goHome}
+                  profilePhoto={data.user.avatarUrl}
+                />
               ) : selectedAgent ? (
                 <AgentChat key={selectedAgent.id} agent={selectedAgent} businessName={business.name} onBack={goHome} />
               ) : view.kind !== 'overview' ? (

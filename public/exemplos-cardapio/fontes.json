@@ -1,0 +1,210 @@
+{
+  "pizza-grande": {
+    "arquivo": "pizza-grande.webp",
+    "busca": "pizza margherita",
+    "titulo": "Pizza Margherita",
+    "autor": "sarahstierch",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/7633518@N08/54051657108"
+  },
+  "pizza-media": {
+    "arquivo": "pizza-media.webp",
+    "busca": "pepperoni pizza",
+    "titulo": "Pepperoni pizza",
+    "autor": "sarahstierch",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/7633518@N08/54094419060"
+  },
+  "pizza-broto": {
+    "arquivo": "pizza-broto.webp",
+    "busca": "personal pizza",
+    "titulo": "McDonald's Pizza",
+    "autor": "dankeck",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/140641142@N05/27651717463"
+  },
+  "combo-pizzas": {
+    "arquivo": "combo-pizzas.webp",
+    "busca": "two pizzas",
+    "titulo": "File:Two Pizzas on my dish.jpg",
+    "autor": "VladimirWorkspace",
+    "licenca": "CC0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Two_Pizzas_on_my_dish.jpg"
+  },
+  "refrigerante": {
+    "arquivo": "refrigerante.webp",
+    "busca": "soft drink glass ice",
+    "titulo": "File:Glass cola.jpg",
+    "autor": "pic_p_ter",
+    "licenca": "Public domain",
+    "origem": "https://commons.wikimedia.org/wiki/File:Glass_cola.jpg"
+  },
+  "x-burguer": {
+    "arquivo": "x-burguer.webp",
+    "busca": "hamburger cheese lettuce",
+    "titulo": "food_burger_009_homemade_with_cheddar_and_bacon",
+    "autor": "Juhele_CZ",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/96541566@N06/53157430348"
+  },
+  "x-bacon": {
+    "arquivo": "x-bacon.webp",
+    "busca": "hamburger cheese lettuce",
+    "titulo": "food_burger_008_homemade_with_cheddar_and_bacon",
+    "autor": "Juhele_CZ",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/96541566@N06/53157140069"
+  },
+  "smash-duplo": {
+    "arquivo": "smash-duplo.webp",
+    "busca": "double burger",
+    "titulo": "Double Burger",
+    "autor": "Dennis S. Hurd",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/43296902@N00/48507156171"
+  },
+  "batata-frita": {
+    "arquivo": "batata-frita.webp",
+    "busca": "fries basket",
+    "titulo": null,
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/5941760/free-public-domain-cc0-photo"
+  },
+  "acai-copo": {
+    "arquivo": "acai-copo.webp",
+    "busca": "acai bowl",
+    "titulo": "Healthy smoothie acai bowl berries",
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/3282999/free-photo-image-organic-food-healthy-breakfast-bowl"
+  },
+  "acai-500": {
+    "arquivo": "acai-500.webp",
+    "busca": "acai bowl",
+    "titulo": "Free image smoothie bowl table",
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/5921785/photo-image-public-domain-blue-purple"
+  },
+  "barca-acai": {
+    "arquivo": "barca-acai.webp",
+    "busca": "acai bowl",
+    "titulo": "Acai Smoothie Bowls",
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/3289689/free-photo-image-acai-bowl-chocolate-strawberries-raspberries"
+  },
+  "combo-sushi": {
+    "arquivo": "combo-sushi.webp",
+    "busca": "sushi set",
+    "titulo": "Sushi set, Japanese food",
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/6022878/photo-image-public-domain-food-free"
+  },
+  "combo-sushi-40": {
+    "arquivo": "combo-sushi-40.webp",
+    "busca": "sushi",
+    "titulo": "File:2009, sushi in Otaru.jpg",
+    "autor": "Syced",
+    "licenca": "CC0",
+    "origem": "https://commons.wikimedia.org/wiki/File:2009,_sushi_in_Otaru.jpg"
+  },
+  "monte-sushi": {
+    "arquivo": "monte-sushi.webp",
+    "busca": "sushi rolls",
+    "titulo": "Public Domain Sushi Rolls Photo, Home made",
+    "autor": "qubodup",
+    "licenca": "cc0",
+    "origem": "https://www.flickr.com/photos/21051491@N02/8194090932"
+  },
+  "temaki": {
+    "arquivo": "temaki.webp",
+    "busca": "hand roll sushi",
+    "titulo": "File:Temaki saumon-avocat et Temaki thon-concombre en février 2023.jpg",
+    "autor": "Benoît Prieur",
+    "licenca": "CC0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Temaki_saumon-avocat_et_Temaki_thon-concombre_en_f%C3%A9vrier_2023.jpg"
+  },
+  "marmita-p": {
+    "arquivo": "marmita-p.webp",
+    "busca": "rice and beans",
+    "titulo": "A white bowl filled with a variety of colorful foods. The dish includes yellow plantains, a smooth grayish-purple sauce, a mix of steamed greens with chopped vegetables, rice with beans, and several pieces of meat",
+    "autor": "Bonface Maina",
+    "licenca": "cc0",
+    "origem": "https://wordpress.org/photos/photo/17369b423d/"
+  },
+  "marmita-m": {
+    "arquivo": "marmita-m.webp",
+    "busca": "rice beans meat plate",
+    "titulo": "A white plate with white rice, French fries, a bowl of meat in red sauce, and a bowl of red bean stew.",
+    "autor": "diegolopez97",
+    "licenca": "cc0",
+    "origem": "https://wordpress.org/photos/photo/4186a5710a/"
+  },
+  "marmita-g": {
+    "arquivo": "marmita-g.webp",
+    "busca": "rice chicken plate",
+    "titulo": "File:Plate of food with matooke, rice, greens, beans ground nuts and chicken.jpg",
+    "autor": "Samson Ssemakadde",
+    "licenca": "CC0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Plate_of_food_with_matooke,_rice,_greens,_beans_ground_nuts_and_chicken.jpg"
+  },
+  "feijoada": {
+    "arquivo": "feijoada.webp",
+    "busca": "feijoada dish",
+    "titulo": "File:Feijoada à brasileira 3.jpg",
+    "autor": "Wilfredor",
+    "licenca": "CC0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_3.jpg"
+  },
+  "pizza-frango": {
+    "arquivo": "pizza-frango.webp",
+    "busca": "chicken pizza",
+    "titulo": "File:Chicken pizza with capsicum.jpg",
+    "autor": "Indhuja ramachandran",
+    "licenca": "CC0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Chicken_pizza_with_capsicum.jpg"
+  },
+  "combo-casal": {
+    "arquivo": "combo-casal.webp",
+    "busca": "pizza arugula",
+    "titulo": "A freshly baked Italian pizza topped with arugula, cherry tomatoes, thin slices of prosciutto, and generous shavings of parmesan, served in an open takeaway box.",
+    "autor": "KafleG",
+    "licenca": "cc0",
+    "origem": "https://wordpress.org/photos/photo/412685c7eb/"
+  },
+  "pizza-calabresa": {
+    "arquivo": "pizza-calabresa.webp",
+    "busca": "salami pizza",
+    "titulo": "Salami pizza mushroom onion food",
+    "autor": "Jakub Kapusnak",
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/448303/delicious-pizza-being-served-restaurant"
+  },
+  "pizza-especial": {
+    "arquivo": "pizza-especial.webp",
+    "busca": "pizza arugula",
+    "titulo": "Free pizza image",
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/5927635/free-pizza-image-public-domain-food-cc0-photo"
+  },
+  "suco": {
+    "arquivo": "suco.webp",
+    "busca": "orange juice glass",
+    "titulo": "Lemon Juice",
+    "autor": "WDnet Studio",
+    "licenca": "cc0",
+    "origem": "https://stocksnap.io/photo/lemon-juice-VWZSB0VCZ8"
+  },
+  "acai-700": {
+    "arquivo": "acai-700.webp",
+    "busca": "acai bowl",
+    "titulo": "Free berries smoothie bowl",
+    "autor": null,
+    "licenca": "cc0",
+    "origem": "https://www.rawpixel.com/image/5927584/photo-image-public-domain-blue-fruit"
+  }
+}

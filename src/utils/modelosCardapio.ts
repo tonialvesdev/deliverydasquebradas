@@ -49,6 +49,8 @@ type GroupSeed = Omit<ProductOptionGroup, 'id' | 'options' | 'libraryId' | 'show
 };
 type ProductSeed = {
   name: string;
+  /** Foto de exemplo (domínio público) em /exemplos-cardapio/<photo>.webp. */
+  photo?: string;
   description: string;
   category: string;
   price: number;
@@ -280,6 +282,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
     products: [
       {
         name: 'Pizza Grande (8 fatias)',
+        photo: 'pizza-grande',
         description: 'Até 2 sabores (meio a meio). Cobramos pelo sabor de maior valor.',
         category: 'Pizzas',
         price: 0,
@@ -290,6 +293,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Pizza Média (6 fatias)',
+        photo: 'pizza-media',
         description: 'Até 2 sabores (meio a meio). Cobramos pelo sabor de maior valor.',
         category: 'Pizzas',
         price: 0,
@@ -300,6 +304,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Pizza Broto (4 fatias)',
+        photo: 'pizza-broto',
         description: 'Um sabor, ideal para uma pessoa.',
         category: 'Pizzas',
         price: 0,
@@ -310,6 +315,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Combo 2 Pizzas Grandes + Refri 2L',
+        photo: 'combo-pizzas',
         description:
           'Duas pizzas grandes de até 2 sabores cada e um refrigerante de 2 litros. Sabores especiais têm acréscimo.',
         category: 'Combos de pizza',
@@ -368,6 +374,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Refrigerante 2L',
+        photo: 'refrigerante',
         description: 'Gelado.',
         category: 'Bebidas',
         price: 14,
@@ -394,6 +401,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
     products: [
       {
         name: 'X-Burguer',
+        photo: 'x-burguer',
         description: 'Pão brioche, hambúrguer 150 g, queijo prato, alface, tomate e maionese da casa.',
         category: 'Lanches',
         price: 24.9,
@@ -401,6 +409,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'X-Bacon',
+        photo: 'x-bacon',
         description: 'Pão brioche, hambúrguer 150 g, cheddar, bacon crocante e cebola roxa.',
         category: 'Lanches',
         price: 29.9,
@@ -408,6 +417,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Smash Duplo',
+        photo: 'smash-duplo',
         description: 'Dois smash de 90 g, cheddar duplo e molho especial.',
         category: 'Lanches',
         price: 34.9,
@@ -415,6 +425,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Batata frita',
+        photo: 'batata-frita',
         description: 'Batata crocante com sal e alecrim. O 1º molho é por nossa conta.',
         category: 'Porções',
         price: 0,
@@ -455,6 +466,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
     products: [
       {
         name: 'Açaí 300 ml',
+        photo: 'acai-copo',
         description: '3 complementos grátis. A partir do 4º, R$ 2 cada.',
         category: 'Açaí no copo',
         price: 15,
@@ -462,6 +474,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Açaí 500 ml',
+        photo: 'acai-500',
         description: '4 complementos grátis. A partir do 5º, R$ 2 cada.',
         category: 'Açaí no copo',
         price: 20,
@@ -469,6 +482,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Açaí 700 ml',
+        photo: 'acai-700',
         description: '5 complementos grátis. A partir do 6º, R$ 2 cada.',
         category: 'Açaí no copo',
         price: 26,
@@ -476,6 +490,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Barca de açaí 1 L (2 pessoas)',
+        photo: 'barca-acai',
         description: '6 complementos grátis e 2 coberturas.',
         category: 'Barcas',
         price: 39.9,
@@ -489,6 +504,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
     products: [
       {
         name: 'Combo 20 peças',
+        photo: 'combo-sushi',
         description: '8 uramaki filadélfia, 6 hot filadélfia, 4 niguiri de salmão e 2 sashimis.',
         category: 'Combos',
         price: 59.9,
@@ -496,6 +512,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Combo 40 peças (2 pessoas)',
+        photo: 'combo-sushi-40',
         description: '16 uramaki, 10 hot, 8 niguiri, 6 sashimis.',
         category: 'Combos',
         price: 109.9,
@@ -503,6 +520,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Monte seu combo – 30 peças',
+        photo: 'monte-sushi',
         description: 'Escolha 30 peças do jeito que quiser (até 10 de cada).',
         category: 'Monte seu combo',
         price: 89.9,
@@ -513,6 +531,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Temaki',
+        photo: 'temaki',
         description: 'Cone de alga com arroz, recheio e cebolinha.',
         category: 'Temakis',
         price: 0,
@@ -551,6 +570,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
     products: [
       {
         name: 'Marmita P (500 ml)',
+        photo: 'marmita-p',
         description: '1 proteína e 2 acompanhamentos.',
         category: 'Marmitas',
         price: 18,
@@ -558,6 +578,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Marmita M (750 ml)',
+        photo: 'marmita-m',
         description: '1 proteína e 3 acompanhamentos.',
         category: 'Marmitas',
         price: 22,
@@ -565,6 +586,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Marmita G (1 L)',
+        photo: 'marmita-g',
         description: '1 proteína e 4 acompanhamentos.',
         category: 'Marmitas',
         price: 27,
@@ -572,6 +594,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       },
       {
         name: 'Feijoada completa (sábado)',
+        photo: 'feijoada',
         description: 'Feijoada, arroz, couve, farofa, torresmo e laranja. Só aos sábados, no almoço.',
         category: 'Prato do dia',
         price: 34.9,
@@ -594,6 +617,8 @@ const SEEDS: Record<Segment, SegmentSeed> = {
 };
 
 type NewId = () => string;
+/** Fotos de exemplo publicadas com o site (todas CC0 ou domínio público; fontes em fontes.json). */
+const photoUrl = (photo: string) => `/exemplos-cardapio/${photo}.webp`;
 const same = (a: string, b: string) => a.trim().toLocaleLowerCase('pt-BR') === b.trim().toLocaleLowerCase('pt-BR');
 
 /** Lista da biblioteca do exemplo, ou a que a loja já tem com o mesmo nome. */
@@ -650,6 +675,8 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
   const nextLibrary = [...library];
   const categories: string[] = [];
   const products: Omit<MenuProduct, 'businessId'>[] = [];
+  /** Endereço da foto de cada produto novo (a tela converte e grava na foto do produto). */
+  const photos: Record<string, string> = {};
   for (const segment of segments) {
     const seed = SEEDS[segment];
     const libraryByKey = new Map<string, OptionLibraryGroup>();
@@ -660,9 +687,11 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
     }
     for (const category of seed.categories)
       if (!categories.some((item) => same(item, category))) categories.push(category);
-    for (const product of seed.products)
+    for (const product of seed.products) {
+      const id = newId();
+      if (product.photo) photos[id] = photoUrl(product.photo);
       products.push({
-        id: newId(),
+        id,
         name: product.name,
         description: product.description,
         category: product.category,
@@ -671,9 +700,10 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
         ...(product.schedule ? { schedule: product.schedule } : {}),
         ...(product.groups ? { optionGroups: buildGroups(product.groups, libraryByKey, newId) } : {})
       });
+    }
   }
   // As opções dos grupos ligados vêm da biblioteca já na tela (o servidor faz de novo ao salvar).
-  return { library: nextLibrary, categories, products: applyOptionLibrary(products, nextLibrary) };
+  return { library: nextLibrary, categories, products: applyOptionLibrary(products, nextLibrary), photos };
 }
 
 /** Modelos para "Começar de um modelo" no cadastro de produto: um por exemplo. */
@@ -705,5 +735,9 @@ export function buildTemplate(templateId: string, library: OptionLibraryGroup[],
     price: seed.price,
     optionGroups: buildGroups(seed.groups ?? [], libraryByKey, newId)
   };
-  return { product: applyOptionLibrary([product], nextLibrary)[0], library: nextLibrary };
+  return {
+    product: applyOptionLibrary([product], nextLibrary)[0],
+    library: nextLibrary,
+    photo: seed.photo ? photoUrl(seed.photo) : undefined
+  };
 }

@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { OptionLibraryGroup } from '../../types';
 import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
-import { squareImage } from '../../utils/image';
+import { squareImage, urlToDataUrl } from '../../utils/image';
 import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
 import { fromDraftGroups, OptionGroupsEditor, toDraftGroups } from './OptionGroupsEditor';
@@ -63,6 +63,11 @@ export function MenuProductForm({
       optionGroups: toDraftGroups(built.product.optionGroups)
     }));
     setMessage(`Modelo "${built.product.name}" aplicado. Ajuste nomes e preços e salve.`);
+    // A foto de exemplo entra se o produto ainda não tem foto.
+    if (built.photo)
+      void urlToDataUrl(built.photo)
+        .then((image) => setDraft((current) => (current.image ? current : { ...current, image })))
+        .catch(() => undefined);
   };
   const withOptions = products.filter((item) => item.id !== product?.id && item.optionGroups?.length);
   const requiredChoice = draft.optionGroups.some((group) => group.min >= 1);

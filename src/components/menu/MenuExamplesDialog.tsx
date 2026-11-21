@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SEGMENTS, type Segment } from '../../utils/modelosCardapio';
 
 type Props = {
-  onAdd: (segments: Segment[]) => void;
+  onAdd: (segments: Segment[]) => void | Promise<void>;
   onClose: () => void;
 };
 
@@ -18,7 +18,7 @@ export function MenuExamplesDialog({ onAdd, onClose }: Props) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (chosen.length) onAdd(chosen);
+    if (chosen.length) void onAdd(chosen);
   };
 
   return (

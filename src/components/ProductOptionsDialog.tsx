@@ -218,7 +218,8 @@ export function ProductOptionsDialog({
                     const unavailable = option.available === false;
                     const priceText =
                       option.price > 0
-                        ? group.pricing === 'sum'
+                        ? // Com preço base (combo), "a mais cara" também é acréscimo: mostra o "+".
+                          group.pricing === 'sum' || product.price > 0
                           ? `+ ${money(option.price)}`
                           : money(option.price)
                         : group.extraPrice && !group.freeCount

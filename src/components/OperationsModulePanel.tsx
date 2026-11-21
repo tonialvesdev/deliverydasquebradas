@@ -16,6 +16,7 @@ const InvoicesPanel = lazyNamed(() => import('./fiscal/InvoicesPanel'), 'Invoice
 const RecoveryPanel = lazyNamed(() => import('./vendas/RecoveryPanel'), 'RecoveryPanel');
 const CashbackPanel = lazyNamed(() => import('./vendas/CashbackPanel'), 'CashbackPanel');
 const HoursPanel = lazyNamed(() => import('./configuracoes/HoursPanel'), 'HoursPanel');
+const StorefrontLookPanel = lazyNamed(() => import('./configuracoes/StorefrontLookPanel'), 'StorefrontLookPanel');
 const TeamPanel = lazyNamed(() => import('./configuracoes/TeamPanel'), 'TeamPanel');
 const PaymentPanel = lazyNamed(() => import('./configuracoes/PaymentPanel'), 'PaymentPanel');
 const ScheduledPanel = lazyNamed(() => import('./pedidos/ScheduledPanel'), 'ScheduledPanel');
@@ -39,6 +40,7 @@ const ActivityPanel = lazyNamed(() => import('./gestao/ActivityPanel'), 'Activit
 const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPanel');
 
 export type OperationsModule =
+  | 'storefront-look'
   | 'scheduled'
   | 'cash'
   | 'menu'
@@ -74,6 +76,7 @@ export type OperationsModule =
 type ComingSoonModule = Exclude<
   OperationsModule,
   | 'invoices'
+  | 'storefront-look'
   | 'menu'
   | 'kds'
   | 'coupons'
@@ -273,12 +276,15 @@ function OperationsModulePanelContent({
   module,
   business,
   access,
-  onBack
+  onBack,
+  profilePhoto
 }: {
   module: OperationsModule;
   business: Business;
   access: AccessSummary;
   onBack: () => void;
+  /** Foto de perfil da conta: o logo do cardápio digital enquanto a loja não escolher outro. */
+  profilePhoto?: string;
 }) {
   if (module === 'cashback' && CASHBACK_PAUSED)
     return (
@@ -327,6 +333,8 @@ function OperationsModulePanelContent({
   if (module === 'recovery') return <RecoveryPanel onBack={onBack} />;
   if (module === 'cashback') return <CashbackPanel onBack={onBack} canEdit={access.permissions.includes('settings')} />;
   if (module === 'hours') return <HoursPanel onBack={onBack} />;
+  if (module === 'storefront-look')
+    return <StorefrontLookPanel onBack={onBack} businessName={business.name} profilePhoto={profilePhoto} />;
   if (module === 'team') return <TeamPanel onBack={onBack} />;
   if (module === 'payment') return <PaymentPanel onBack={onBack} />;
   if (module === 'salon-settings') return <TablesPanel onBack={onBack} businessName={business.name} />;

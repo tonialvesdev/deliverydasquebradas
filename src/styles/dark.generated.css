@@ -1330,6 +1330,17 @@
 :root[data-theme="dark"] .invoice-inline{border-top:1px solid #3d3d3d}
 :root[data-theme="dark"] .invoice-inline label{color:#999999}
 :root[data-theme="dark"] .invoice-inline input,:root[data-theme="dark"] .invoice-inline select{border:1px solid #454545;background:#1a1a1a;color:#e5e5e5}
+:root[data-theme="dark"] .storefront-look-field small{color:#999999}
+:root[data-theme="dark"] .storefront-look-field input{border:1px solid #454545;background:#1a1a1a;color:#e5e5e5;outline:0}
+:root[data-theme="dark"] .storefront-look-field input:focus{border-color:#8fb800;box-shadow:0 0 0 3px rgba(255,255,255,0.012)}
+:root[data-theme="dark"] .storefront-look-logo > span,:root[data-theme="dark"] .storefront-look-brand > span{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .storefront-look-buttons button,:root[data-theme="dark"] .storefront-look-form .store-tool-actions a{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .storefront-look-buttons button:hover,:root[data-theme="dark"] .storefront-look-form .store-tool-actions a:hover{border-color:#4c4c4c;color:#c5fc14}
+:root[data-theme="dark"] .storefront-look-preview > small{color:#999999}
+:root[data-theme="dark"] .storefront-look-hero{border:1px solid #404040;background:#1b1b1b;color:#cfcfcf}
+:root[data-theme="dark"] .storefront-look-hero.has-cover{color:#ffffff}
+:root[data-theme="dark"] .storefront-look-hero.has-cover::before{background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.62))}
+:root[data-theme="dark"] .storefront-look-hero.has-cover h2,:root[data-theme="dark"] .storefront-look-hero.has-cover strong{color:#ffffff}
 :root[data-theme="dark"] .crm-muted{color:#999999}
 :root[data-theme="dark"] .crm-stage.is-first{background:#161a0a;color:#c5fc14}
 :root[data-theme="dark"] .crm-stage.is-recurring{background:#0f1a14;color:#9ac8ad}
@@ -2378,6 +2389,21 @@
 :root[data-theme="dark"] .storefront-tracking a.storefront-repeat-button{background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .courier-map p.is-stale{color:#f7bb64}
 :root[data-theme="dark"] .courier-map-pin{background:#1b1b1b;box-shadow:0 2px 8px rgba(0,0,0,0.51)}
+:root[data-theme="dark"] .storefront-logo{box-shadow:0 0 0 1px rgba(0,0,0,0.102)}
+:root[data-theme="dark"] .storefront-hero.has-cover{color:#ffffff;background:#1d1d1d}
+:root[data-theme="dark"] .storefront-hero.has-cover::before{background:linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.62) 100%)}
+:root[data-theme="dark"] .storefront-hero.has-cover h1{color:#ffffff}
+:root[data-theme="dark"] .storefront-hero.has-cover .storefront-brand small,:root[data-theme="dark"] .storefront-hero.has-cover > p{color:rgba(255,255,255,0.85)}
+:root[data-theme="dark"] .storefront-hero.has-cover .storefront-estimates span{border-color:rgba(51,51,51,0.25);background:rgba(0,0,0,0.35);color:#ffffff}
+:root[data-theme="dark"] .storefront-search input{border:1px solid #3f3f3f;background:#1b1b1b
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 16px center;color:#cfcfcf;outline:0}
+:root[data-theme="dark"] .storefront-search input:focus{border-color:#b5e012;box-shadow:0 0 0 3px rgba(255,255,255,0.022)}
+:root[data-theme="dark"] .storefront-search button{border:0;background:#131313;color:#999999}
+:root[data-theme="dark"] .storefront-search-result{color:#999999}
+:root[data-theme="dark"][data-theme='dark'] .storefront-search input{border-color:#3f3f3f;background-color:#222222;color:#eeeeee}
+:root[data-theme="dark"][data-theme='dark'] .storefront-search button{background:#333333;color:#999999}
+:root[data-theme="dark"][data-theme='dark'] .storefront-section-title{color:#f1f1f1}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#e5e5e5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#aaaaaa}

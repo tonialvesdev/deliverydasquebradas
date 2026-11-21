@@ -399,7 +399,21 @@ export interface StorefrontSettings {
   rush?: import('../utils/prazo').RushSettings;
   /** Pausa automática em andamento (cozinha cheia): a loja não aceita pedidos até `until`. */
   rushPause?: { until: string; startedAt: string; ifoodInterruptionId?: string };
+  /** Aparência do cardápio digital (Configurações → Seu cardápio digital). */
+  appearance?: StorefrontAppearance;
   updatedAt: string;
+}
+
+/** Como o cardápio digital se apresenta ao cliente. Tudo opcional: sem nada, vale o padrão. */
+export interface StorefrontAppearance {
+  /** Logo da loja (data URL). Sem ele, o cardápio usa a foto de perfil da conta do dono. */
+  logo?: string;
+  /** Foto de capa no topo do cardápio (data URL, horizontal). */
+  cover?: string;
+  /** Título grande do topo (padrão: "Seu pedido, do seu jeito."). */
+  headline?: string;
+  /** Frase abaixo do título (padrão: a descrição da loja). */
+  tagline?: string;
 }
 
 export interface StorePix {
@@ -724,7 +738,10 @@ export interface Courier {
 }
 
 export interface PublicStorefront {
-  business: Pick<Business, 'name' | 'description' | 'city' | 'state' | 'whatsapp' | 'instagram'>;
+  business: Pick<Business, 'name' | 'description' | 'city' | 'state' | 'whatsapp' | 'instagram'> & {
+    /** Logo do cardápio ou, sem ele, a foto de perfil do dono. */
+    logo?: string;
+  };
   settings: StorefrontSettings;
   products: MenuProduct[];
   /** Há cupom ativo: o checkout mostra o campo de cupom. */

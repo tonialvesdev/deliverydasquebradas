@@ -76,6 +76,27 @@ export function demoLoginBlocked(email: string, remoteAddress: string | undefine
   return demoCredentials()?.email === email;
 }
 
+/** Foto de cada produto da demonstração (arquivos em public/exemplos-cardapio, CC0 ou domínio público). */
+const DEMO_PHOTOS: Record<string, string> = {
+  'frango-catupiry': 'pizza-frango',
+  'combo-casal': 'combo-casal',
+  'pizza-calabresa': 'pizza-calabresa',
+  'frango-especial': 'pizza-especial',
+  'suco-natural': 'suco'
+};
+
+/** Foto de exemplo como data URL, lida da pasta do site já compilado (ou de public/, em desenvolvimento). */
+function examplePhoto(file: string) {
+  const folders = [process.env.MAISPEDIDO_WEB_DIR, 'dist', 'public'].filter((folder): folder is string =>
+    Boolean(folder)
+  );
+  for (const folder of folders) {
+    const candidate = path.resolve(folder, 'exemplos-cardapio', `${file}.webp`);
+    if (existsSync(candidate)) return `data:image/webp;base64,${readFileSync(candidate).toString('base64')}`;
+  }
+  return undefined;
+}
+
 const DEMO_PRODUCTS: Omit<MenuProduct, 'businessId'>[] = [
   {
     id: 'frango-catupiry',
@@ -175,6 +196,25 @@ export async function ensureDemoAccount(): Promise<void> {
           result: undefined
         }
   );
+  // Fotos de exemplo (domínio público) nos produtos da demonstração que ainda estão sem foto.
+  const photos = new Map(
+    Object.entries(DEMO_PHOTOS)
+      .map(([id, file]) => [id, examplePhoto(file)] as const)
+      .filter((entry): entry is readonly [string, string] => Boolean(entry[1]))
+  );
+  if (photos.size)
+    await mutateCollection<MenuProduct, undefined>('menu-products', (items) => {
+      const missing = items.some((item) => item.businessId === demoBusinessId && !item.image && photos.has(item.id));
+      if (!missing) return null;
+      return {
+        items: items.map((item) =>
+          item.businessId === demoBusinessId && !item.image && photos.has(item.id)
+            ? { ...item, image: photos.get(item.id) }
+            : item
+        ),
+        result: undefined
+      };
+    });
   await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
     const index = items.findIndex((item) => item.userId === demoUser!.id && item.planId === 'crm_ai');
     const base: Subscription = {

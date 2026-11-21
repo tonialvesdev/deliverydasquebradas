@@ -6,6 +6,7 @@ import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
 import { ProductArt } from '../components/ProductArt';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { removeStoredValue, saveStoredValue, storedValue } from '../components/pdv/storage';
 import { cashbackConfig, cashbackEarning, cashbackToUse, type CashbackBalance } from '../utils/cashback';
 import { phoneKey } from '../utils/crm';
@@ -94,6 +95,24 @@ const emptyAddress: AddressDraft = {
   state: ''
 };
 
+/** Texto para comparar na busca: sem acento, sem maiúscula. */
+const normalizeSearch = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+/** Iniciais da loja no lugar do logo ("Texas Burger" → "TB"). */
+const storeInitials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase() || 'MP';
+
 /** Foto do produto: enquanto carrega, o fundo brilha; ao chegar, aparece desfocando. */
 function ProductVisual({ product }: { product: MenuProduct }) {
   const [loaded, setLoaded] = useState(false);
@@ -177,6 +196,7 @@ export function Storefront() {
   /** Produto com complementos aberto para escolher (ou item do carrinho sendo editado). */
   const [choosing, setChoosing] = useState<{ product: MenuProduct; editKey?: string } | null>(null);
   const [category, setCategory] = useState('Todos');
+  const [search, setSearch] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
   const [checkout, setCheckout] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -290,7 +310,23 @@ export function Storefront() {
     () => ['Todos', ...Array.from(new Set(products.map((product) => product.category)))],
     [products]
   );
-  const visibleProducts = category === 'Todos' ? products : products.filter((product) => product.category === category);
+  // Busca sem acento e sem maiúscula ("acai" acha "Açaí"); com busca, a categoria escolhida não filtra.
+  const searchTerm = normalizeSearch(search);
+  const visibleProducts = searchTerm
+    ? products.filter((product) =>
+        normalizeSearch(`${product.name} ${product.description} ${product.category}`).includes(searchTerm)
+      )
+    : category === 'Todos'
+      ? products
+      : products.filter((product) => product.category === category);
+  // Em "Todos" (sem busca), os produtos vêm separados por categoria, com o título de cada uma.
+  const productSections =
+    category === 'Todos' && !searchTerm
+      ? categories
+          .slice(1)
+          .map((name) => ({ name, items: visibleProducts.filter((product) => product.category === name) }))
+          .filter((section) => section.items.length)
+      : [{ name: '', items: visibleProducts }];
   const categoryIndicator = useCategoryIndicator(category, categories, !checkout);
   // Itens do carrinho com o preço dos complementos. Se o cardápio mudou (item esgotou, sumiu ou a escolha não vale mais), o item sai.
   const cartItems = cart.flatMap((line) => {
@@ -674,11 +710,18 @@ export function Storefront() {
       </main>
     );
 
+  const appearance = store.settings.appearance;
+
   return (
     <main className="storefront-shell">
-      <header className="storefront-hero">
+      <header className={`storefront-hero${appearance?.cover ? ' has-cover' : ''}`}>
+        {appearance?.cover && <img className="storefront-cover" src={appearance.cover} alt="" aria-hidden="true" />}
         <div className="storefront-brand">
-          <span>MP</span>
+          {store.business.logo ? (
+            <img className="storefront-logo" src={store.business.logo} alt={`Logo de ${store.business.name}`} />
+          ) : (
+            <span>{storeInitials(store.business.name)}</span>
+          )}
           <div>
             <small>Pedido direto</small>
             <strong>{store.business.name}</strong>
@@ -692,10 +735,14 @@ export function Storefront() {
               ? `Muitos pedidos agora · voltamos às ${new Date(store.busyUntil).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
               : 'Fechado agora'}
         </div>
-        <h1>Seu pedido, do seu jeito.</h1>
+        <h1>{appearance?.headline || 'Seu pedido, do seu jeito.'}</h1>
         <p>
-          {store.business.description || `Cardápio de ${store.business.name}`} · {store.business.city}/
-          {store.business.state}
+          {[
+            appearance?.tagline || store.business.description || `Cardápio de ${store.business.name}`,
+            [store.business.city, store.business.state].filter(Boolean).join('/')
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
         <div className="storefront-estimates">
           {store.settings.deliveryEnabled && <span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span>}
@@ -775,97 +822,136 @@ export function Storefront() {
               </div>
             </section>
           )}
+          {products.length > 6 && (
+            <div className="storefront-search">
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar no cardápio"
+                aria-label="Buscar no cardápio"
+                enterKeyHint="search"
+              />
+              {search && (
+                <button type="button" onClick={() => setSearch('')} aria-label="Limpar a busca">
+                  ×
+                </button>
+              )}
+            </div>
+          )}
           <nav className="storefront-categories" aria-label="Categorias" ref={categoryIndicator.navRef}>
             <span className="storefront-category-indicator" aria-hidden="true" style={categoryIndicator.style} />
             {categories.map((item) => (
               <button
                 key={item}
                 type="button"
-                className={category === item ? 'active' : ''}
-                onClick={() => setCategory(item)}
+                className={category === item && !searchTerm ? 'active' : ''}
+                onClick={() => {
+                  setCategory(item);
+                  setSearch('');
+                }}
               >
                 {item}
               </button>
             ))}
           </nav>
-          <section key={category} className="storefront-products" aria-label="Produtos">
-            {visibleProducts.map((product, index) => (
-              <article
-                key={product.id}
-                className={product.soldOut ? 'is-sold-out' : undefined}
-                style={{ '--i': Math.min(index, 10) } as CSSProperties}
+          <div key={`${category}|${searchTerm}`} className="storefront-sections">
+            {searchTerm && (
+              <p className="storefront-search-result" role="status">
+                {visibleProducts.length
+                  ? `${visibleProducts.length} ${visibleProducts.length === 1 ? 'resultado' : 'resultados'} para "${search.trim()}"`
+                  : `Nada encontrado para "${search.trim()}".`}
+              </p>
+            )}
+            {productSections.map((section) => (
+              <section
+                key={section.name || 'lista'}
+                className="storefront-products"
+                aria-label={section.name || 'Produtos'}
               >
-                <div className="storefront-product-visual">
-                  <ProductVisual product={product} />
-                  {product.soldOut && <span className="storefront-sold-out">Esgotado</span>}
-                </div>
-                <div className="storefront-product-copy">
-                  <small>{product.category}</small>
-                  <h2>{product.name}</h2>
-                  <p>{product.description}</p>
-                  {product.promotion && (
-                    <em className="storefront-promo-tag">
-                      {product.promotion.name} · até {product.promotion.until}
-                    </em>
-                  )}
-                  <strong>
-                    {product.optionGroups?.length
-                      ? `A partir de ${money(startingPrice(product))}`
-                      : money(startingPrice(product))}
-                    {product.promotion && (
-                      <s className="storefront-promo-original">{money(product.promotion.originalPrice)}</s>
+                {section.name && <h2 className="storefront-section-title">{section.name}</h2>}
+                {section.items.map((product, index) => (
+                  <article
+                    key={product.id}
+                    className={product.soldOut ? 'is-sold-out' : undefined}
+                    style={{ '--i': Math.min(index, 10) } as CSSProperties}
+                  >
+                    <div className="storefront-product-visual">
+                      <ProductVisual product={product} />
+                      {product.soldOut && <span className="storefront-sold-out">Esgotado</span>}
+                    </div>
+                    <div className="storefront-product-copy">
+                      {!section.name && <small>{product.category}</small>}
+                      <h2>{product.name}</h2>
+                      <p>{product.description}</p>
+                      {product.promotion && (
+                        <em className="storefront-promo-tag">
+                          {product.promotion.name} · até {product.promotion.until}
+                        </em>
+                      )}
+                      <strong>
+                        {product.optionGroups?.length
+                          ? `A partir de ${money(startingPrice(product))}`
+                          : money(startingPrice(product))}
+                        {product.promotion && (
+                          <s className="storefront-promo-original">{money(product.promotion.originalPrice)}</s>
+                        )}
+                      </strong>
+                    </div>
+                    {product.soldOut ? (
+                      <button className="storefront-add" type="button" disabled>
+                        Esgotado
+                      </button>
+                    ) : product.optionGroups?.length ? (
+                      <button
+                        className="storefront-add"
+                        type="button"
+                        onClick={(event) => addProduct(product, event.currentTarget)}
+                      >
+                        {quantityOf(product.id) ? `Escolher · ${quantityOf(product.id)} no carrinho` : 'Escolher'}
+                      </button>
+                    ) : quantityOf(product.id) ? (
+                      <div className="storefront-stepper">
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(lineKey(product.id), -1)}
+                          aria-label={`Remover ${product.name}`}
+                        >
+                          −
+                        </button>
+                        <b key={quantityOf(product.id)}>{quantityOf(product.id)}</b>
+                        <button
+                          type="button"
+                          onClick={(event) => addProduct(product, event.currentTarget)}
+                          aria-label={`Adicionar ${product.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        className="storefront-add"
+                        type="button"
+                        onClick={(event) => addProduct(product, event.currentTarget)}
+                      >
+                        Adicionar
+                      </button>
                     )}
-                  </strong>
-                </div>
-                {product.soldOut ? (
-                  <button className="storefront-add" type="button" disabled>
-                    Esgotado
-                  </button>
-                ) : product.optionGroups?.length ? (
-                  <button
-                    className="storefront-add"
-                    type="button"
-                    onClick={(event) => addProduct(product, event.currentTarget)}
-                  >
-                    {quantityOf(product.id) ? `Escolher · ${quantityOf(product.id)} no carrinho` : 'Escolher'}
-                  </button>
-                ) : quantityOf(product.id) ? (
-                  <div className="storefront-stepper">
-                    <button
-                      type="button"
-                      onClick={() => changeQuantity(lineKey(product.id), -1)}
-                      aria-label={`Remover ${product.name}`}
-                    >
-                      −
-                    </button>
-                    <b key={quantityOf(product.id)}>{quantityOf(product.id)}</b>
-                    <button
-                      type="button"
-                      onClick={(event) => addProduct(product, event.currentTarget)}
-                      aria-label={`Adicionar ${product.name}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    className="storefront-add"
-                    type="button"
-                    onClick={(event) => addProduct(product, event.currentTarget)}
-                  >
-                    Adicionar
-                  </button>
-                )}
-              </article>
+                  </article>
+                ))}
+              </section>
             ))}
-          </section>
-          {!visibleProducts.length && (
+          </div>
+          {!visibleProducts.length && !searchTerm && (
             <div className="storefront-empty">
               {products.length
                 ? 'Nenhum produto disponível nesta categoria.'
                 : 'O cardápio está sendo montado. Volte em breve!'}
             </div>
           )}
+          <footer className="storefront-footer">
+            <ThemeToggle />
+          </footer>
         </>
       ) : (
         <form

@@ -27,12 +27,15 @@ const Admin = lazyNamed(() => import('../pages/Admin'), 'Admin');
 
 // Landing, download e painel já têm o botão de tema no próprio cabeçalho.
 const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard']);
+/** Cardápio digital: o botão de tema fica no rodapé (flutuando, ele cobria os botões "Escolher" no celular). */
+const isStorefrontMenu = (pathname: string) =>
+  pathname.startsWith('/pedido/') && !pathname.startsWith('/pedido/status/');
 
 export function AppRouter() {
   const { pathname } = useLocation();
   return (
     <PageTransition>
-      {!ROUTES_WITH_OWN_THEME_TOGGLE.has(pathname) && <ThemeToggle floating />}
+      {!ROUTES_WITH_OWN_THEME_TOGGLE.has(pathname) && !isStorefrontMenu(pathname) && <ThemeToggle floating />}
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
