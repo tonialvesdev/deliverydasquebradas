@@ -298,27 +298,24 @@ namespace MaisPedidoLauncher
     }
 
     // ---------------------------------------------------------------------
-    // Barra de título no estilo macOS. A janela não usa a moldura do Windows:
-    // esta barra desenha os três botões, o título e cuida de arrastar a janela.
+    // Barra de título no estilo do Windows 11. A janela não usa a moldura do
+    // Windows: esta barra desenha ícone, título, minimizar, maximizar e fechar,
+    // nas cores do tema do sistema (claro ou noite), e cuida de arrastar a janela.
     // ---------------------------------------------------------------------
-    internal sealed class BarraTituloMac : Control
+    internal sealed class BarraTitulo : Control
     {
-        public const int Altura = 38;
+        public const int Altura = 32;
+        private const int LarguraBotao = 46;
         private const int WmNcHitTest = 0x0084;
         private const int HtTransparent = -1;
         /// <summary>Faixa nas bordas que fica para a janela (redimensionar), não para a barra.</summary>
         private const int MargemRedimensionar = 5;
 
-        private readonly Rectangle[] botoes =
-        {
-            new Rectangle(14, 13, 12, 12),  // fechar
-            new Rectangle(34, 13, 12, 12),  // minimizar
-            new Rectangle(54, 13, 12, 12)   // maximizar
-        };
         private int pressionado = -1;
-        private bool mouseNosBotoes;
+        private int sobre = -1;
         private bool escuro;
         private bool ativa = true;
+        private bool maximizada;
         private Point inicioArraste;
         private bool podeArrastar;
 
@@ -331,7 +328,10 @@ namespace MaisPedidoLauncher
         /// <summary>Com a janela maximizada não há borda para redimensionar.</summary>
         public bool RedimensionarPelasBordas { get; set; }
 
-        public BarraTituloMac()
+        /// <summary>Ícone mostrado à esquerda do título.</summary>
+        public Icon Icone { get; set; }
+
+        public BarraTitulo()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             // A barra nunca recebe foco: clicar nela não tira o foco do WebView (outro processo).
@@ -340,7 +340,7 @@ namespace MaisPedidoLauncher
             TabStop = false;
             Dock = DockStyle.Top;
             Height = Altura;
-            Font = new Font("Segoe UI Semibold", 9.75f);
+            Font = new Font("Segoe UI", 9f);
             AccessibleRole = AccessibleRole.TitleBar;
             RedimensionarPelasBordas = true;
         }
@@ -357,8 +357,26 @@ namespace MaisPedidoLauncher
             set { if (ativa == value) return; ativa = value; Invalidate(); }
         }
 
-        public Color CorDeFundo { get { return escuro ? Color.FromArgb(42, 42, 45) : Color.FromArgb(242, 242, 244); } }
-        public Color CorDaBorda { get { return escuro ? Color.FromArgb(22, 22, 24) : Color.FromArgb(214, 214, 218); } }
+        /// <summary>Maximizada: o botão do meio vira "Restaurar" (dois quadrados).</summary>
+        public bool Maximizada
+        {
+            get { return maximizada; }
+            set { if (maximizada == value) return; maximizada = value; Invalidate(); }
+        }
+
+        /// <summary>Mesmas cores do fundo do sistema: #f6f6f4 no tema claro e #171717 no tema noite.</summary>
+        public Color CorDeFundo { get { return escuro ? Color.FromArgb(23, 23, 23) : Color.FromArgb(246, 246, 244); } }
+        /// <summary>A borda de redimensionar usa a cor do fundo: fica invisível em volta do sistema.</summary>
+        public Color CorDaBorda { get { return CorDeFundo; } }
+        private Color CorDaLinha { get { return escuro ? Color.FromArgb(38, 38, 38) : Color.FromArgb(228, 228, 224); } }
+        private Color CorDoTexto
+        {
+            get
+            {
+                if (!ativa) return escuro ? Color.FromArgb(122, 122, 122) : Color.FromArgb(138, 138, 134);
+                return escuro ? Color.FromArgb(236, 236, 236) : Color.FromArgb(31, 31, 31);
+            }
+        }
 
         protected override void OnTextChanged(EventArgs e)
         {
@@ -366,24 +384,23 @@ namespace MaisPedidoLauncher
             Invalidate();
         }
 
-        private int BotaoEm(Point ponto)
+        /// <summary>Área de cada botão, da direita para a esquerda: 0 fechar, 1 maximizar, 2 minimizar.</summary>
+        private Rectangle AreaDoBotao(int indice)
         {
-            for (var i = 0; i < botoes.Length; i++)
-            {
-                var area = botoes[i];
-                area.Inflate(3, 3);
-                if (area.Contains(ponto)) return i;
-            }
-            return -1;
+            return new Rectangle(Width - LarguraBotao * (indice + 1), 0, LarguraBotao, Height - 1);
         }
 
-        private static readonly Rectangle GrupoDosBotoes = new Rectangle(10, 9, 60, 20);
+        private int BotaoEm(Point ponto)
+        {
+            for (var i = 0; i < 3; i++) if (AreaDoBotao(i).Contains(ponto)) return i;
+            return -1;
+        }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            var sobre = GrupoDosBotoes.Contains(e.Location);
-            if (sobre != mouseNosBotoes) { mouseNosBotoes = sobre; Invalidate(); }
+            var agora = BotaoEm(e.Location);
+            if (agora != sobre) { sobre = agora; Invalidate(); }
             // O arraste só começa depois de alguns pixels: assim o duplo clique continua funcionando.
             if (podeArrastar && e.Button == MouseButtons.Left && (Math.Abs(e.X - inicioArraste.X) > 3 || Math.Abs(e.Y - inicioArraste.Y) > 3))
             {
@@ -395,7 +412,7 @@ namespace MaisPedidoLauncher
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            if (mouseNosBotoes) { mouseNosBotoes = false; Invalidate(); }
+            if (sobre >= 0) { sobre = -1; Invalidate(); }
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -416,19 +433,20 @@ namespace MaisPedidoLauncher
             podeArrastar = false;
             Invalidate();
             if (e.Button != MouseButtons.Left || botao < 0 || BotaoEm(e.Location) != botao) return;
-            var evento = botao == 0 ? Fechar : botao == 1 ? Minimizar : AlternarMaximizar;
+            var evento = botao == 0 ? Fechar : botao == 1 ? AlternarMaximizar : Minimizar;
             if (evento == null) return;
             // Solta o mouse e executa depois que este clique termina: minimizar ou fechar a janela
             // no meio do tratamento do clique deixava a janela travada ao voltar.
             Capture = false;
+            sobre = -1;
             BeginInvoke((MethodInvoker)(() => evento(this, EventArgs.Empty)));
         }
 
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
-            // Como no Mac: duplo clique na barra (fora dos botões) maximiza ou restaura.
-            if (e.Button == MouseButtons.Left && !GrupoDosBotoes.Contains(e.Location) && AlternarMaximizar != null)
+            // Como no Windows: duplo clique na barra (fora dos botões) maximiza ou restaura.
+            if (e.Button == MouseButtons.Left && BotaoEm(e.Location) < 0 && AlternarMaximizar != null)
             {
                 Capture = false;
                 BeginInvoke((MethodInvoker)(() => AlternarMaximizar(this, EventArgs.Empty)));
@@ -448,59 +466,68 @@ namespace MaisPedidoLauncher
         {
             var g = e.Graphics;
             g.Clear(CorDeFundo);
-            using (var caneta = new Pen(CorDaBorda)) g.DrawLine(caneta, 0, Height - 1, Width, Height - 1);
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var caneta = new Pen(CorDaLinha)) g.DrawLine(caneta, 0, Height - 1, Width, Height - 1);
 
-            Color[] preenchimento = { Color.FromArgb(255, 95, 87), Color.FromArgb(254, 188, 46), Color.FromArgb(40, 200, 64) };
-            Color[] contorno = { Color.FromArgb(226, 70, 63), Color.FromArgb(225, 161, 22), Color.FromArgb(20, 174, 43) };
-            Color[] simbolo = { Color.FromArgb(77, 0, 0), Color.FromArgb(153, 87, 0), Color.FromArgb(0, 101, 0) };
-            var apagado = !ativa && !mouseNosBotoes;
-            for (var i = 0; i < botoes.Length; i++)
+            // Ícone e título à esquerda, como no Windows.
+            var x = 12;
+            if (Icone != null)
             {
-                var area = botoes[i];
-                var fundo = apagado ? (escuro ? Color.FromArgb(74, 74, 78) : Color.FromArgb(212, 212, 216)) : preenchimento[i];
-                var borda = apagado ? (escuro ? Color.FromArgb(60, 60, 64) : Color.FromArgb(196, 196, 201)) : contorno[i];
-                if (pressionado == i) fundo = ControlPaint.Dark(fundo, 0.1f);
-                using (var pincel = new SolidBrush(fundo)) g.FillEllipse(pincel, area.X, area.Y, area.Width - 1, area.Height - 1);
-                using (var caneta = new Pen(borda, 0.8f)) g.DrawEllipse(caneta, area.X, area.Y, area.Width - 1, area.Height - 1);
-                if (!mouseNosBotoes) continue;
-                // Símbolos só com o mouse sobre os botões, como no Mac.
-                var cx = area.X + 5.5f; var cy = area.Y + 5.5f;
-                using (var caneta = new Pen(simbolo[i], 1.3f))
-                using (var pincel = new SolidBrush(simbolo[i]))
+                try
                 {
-                    if (i == 0) { g.DrawLine(caneta, cx - 2.4f, cy - 2.4f, cx + 2.4f, cy + 2.4f); g.DrawLine(caneta, cx + 2.4f, cy - 2.4f, cx - 2.4f, cy + 2.4f); }
-                    else if (i == 1) g.DrawLine(caneta, cx - 2.8f, cy, cx + 2.8f, cy);
-                    else
+                    using (var pequeno = new Icon(Icone, 16, 16)) g.DrawIcon(pequeno, new Rectangle(x, (Height - 16) / 2, 16, 16));
+                    x += 16 + 10;
+                }
+                catch { }
+            }
+            var titulo = string.IsNullOrEmpty(Text) ? "MaisPedidos" : Text;
+            var tamanho = TextRenderer.MeasureText(g, titulo, Font, Size.Empty, TextFormatFlags.NoPadding);
+            var limite = Math.Max(0, AreaDoBotao(2).Left - x - 8);
+            TextRenderer.DrawText(g, titulo, Font, new Rectangle(x, (Height - tamanho.Height) / 2, limite, tamanho.Height + 2), CorDoTexto,
+                TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+
+            // Botões: fundo ao passar o mouse; fechar fica vermelho, como no Windows.
+            for (var i = 0; i < 3; i++)
+            {
+                var area = AreaDoBotao(i);
+                var cor = CorDoTexto;
+                if (sobre == i || pressionado == i)
+                {
+                    Color fundoBotao;
+                    if (i == 0)
                     {
-                        g.FillPolygon(pincel, new[] { new PointF(cx - 2.8f, cy + 2.8f), new PointF(cx - 2.8f, cy - 0.8f), new PointF(cx + 0.8f, cy + 2.8f) });
-                        g.FillPolygon(pincel, new[] { new PointF(cx + 2.8f, cy - 2.8f), new PointF(cx + 2.8f, cy + 0.8f), new PointF(cx - 0.8f, cy - 2.8f) });
+                        fundoBotao = pressionado == i ? Color.FromArgb(200, 64, 49) : Color.FromArgb(196, 43, 28);
+                        cor = Color.White;
                     }
+                    else if (escuro) fundoBotao = Color.FromArgb(pressionado == i ? 10 : 20, 255, 255, 255);
+                    else fundoBotao = Color.FromArgb(pressionado == i ? 26 : 15, 0, 0, 0);
+                    using (var pincel = new SolidBrush(fundoBotao)) g.FillRectangle(pincel, area);
+                }
+                var cx = area.X + area.Width / 2;
+                var cy = area.Y + area.Height / 2;
+                using (var caneta = new Pen(cor, 1f))
+                {
+                    if (i == 0)
+                    {
+                        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                        g.DrawLine(caneta, cx - 5, cy - 5, cx + 5, cy + 5);
+                        g.DrawLine(caneta, cx + 5, cy - 5, cx - 5, cy + 5);
+                        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
+                    }
+                    else if (i == 1)
+                    {
+                        if (maximizada)
+                        {
+                            g.DrawRectangle(caneta, cx - 5, cy - 3, 7, 7);
+                            g.DrawLine(caneta, cx - 3, cy - 3, cx - 3, cy - 5);
+                            g.DrawLine(caneta, cx - 3, cy - 5, cx + 4, cy - 5);
+                            g.DrawLine(caneta, cx + 4, cy - 5, cx + 4, cy + 2);
+                            g.DrawLine(caneta, cx + 4, cy + 2, cx + 2, cy + 2);
+                        }
+                        else g.DrawRectangle(caneta, cx - 5, cy - 5, 10, 10);
+                    }
+                    else g.DrawLine(caneta, cx - 5, cy, cx + 5, cy);
                 }
             }
-
-            // Título centralizado com o ícone do sistema (quadrado azul com "+").
-            var titulo = string.IsNullOrEmpty(Text) ? "MaisPedidos" : Text;
-            var corTitulo = !ativa ? (escuro ? Color.FromArgb(125, 125, 132) : Color.FromArgb(154, 154, 160)) : (escuro ? Color.FromArgb(228, 228, 231) : Color.FromArgb(58, 58, 63));
-            var tamanho = TextRenderer.MeasureText(g, titulo, Font, Size.Empty, TextFormatFlags.NoPadding);
-            var largura = 16 + 7 + tamanho.Width;
-            var x = Math.Max(80, (Width - largura) / 2);
-            var icone = new Rectangle(x, (Height - 16) / 2, 16, 16);
-            using (var caminho = new System.Drawing.Drawing2D.GraphicsPath())
-            {
-                caminho.AddArc(icone.X, icone.Y, 9, 9, 180, 90);
-                caminho.AddArc(icone.Right - 9, icone.Y, 9, 9, 270, 90);
-                caminho.AddArc(icone.Right - 9, icone.Bottom - 9, 9, 9, 0, 90);
-                caminho.AddArc(icone.X, icone.Bottom - 9, 9, 9, 90, 90);
-                caminho.CloseFigure();
-                using (var pincel = new SolidBrush(ativa ? Color.FromArgb(50, 115, 255) : corTitulo)) g.FillPath(pincel, caminho);
-            }
-            using (var caneta = new Pen(Color.White, 1.6f))
-            {
-                g.DrawLine(caneta, icone.X + 8, icone.Y + 4.5f, icone.X + 8, icone.Y + 11.5f);
-                g.DrawLine(caneta, icone.X + 4.5f, icone.Y + 8, icone.X + 11.5f, icone.Y + 8);
-            }
-            TextRenderer.DrawText(g, titulo, Font, new Point(icone.Right + 7, (Height - tamanho.Height) / 2), corTitulo, TextFormatFlags.NoPadding);
         }
     }
 
@@ -547,6 +574,8 @@ namespace MaisPedidoLauncher
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int atributo, ref int valor, int tamanho);
 
         private const int DwmwaWindowCornerPreference = 33;
+        private const int DwmwaUseImmersiveDarkMode = 20;
+        private const int DwmwaBorderColor = 34;
         private const int DwmwcpRound = 2;
         private const int WsMinimizeBox = 0x00020000;
         private const int WsMaximizeBox = 0x00010000;
@@ -560,6 +589,11 @@ namespace MaisPedidoLauncher
         private const uint SwpFrameChanged = 0x0020;
         private const int GwlStyle = -16;
         private const int WmStyleChanging = 0x007C;
+        private const int WmNcPaint = 0x0085;
+        private const int WmNcActivate = 0x0086;
+        private const int WmSetText = 0x000C;
+        private const int WmSetIcon = 0x0080;
+        private const int WsVisible = 0x10000000;
 
         [StructLayout(LayoutKind.Sequential)]
         private struct EstiloJanela
@@ -596,7 +630,7 @@ namespace MaisPedidoLauncher
         private Label rotuloErro;
         private Label rotuloDica;
         private WebView2 navegador;
-        private BarraTituloMac barra;
+        private BarraTitulo barra;
         private bool ocupado;
 
         // Bandeja do Windows: fechar a janela só a esconde e o sistema segue rodando.
@@ -690,7 +724,7 @@ namespace MaisPedidoLauncher
         private void Montar()
         {
             Text = "MaisPedidos";
-            // Sem a moldura do Windows: a barra no estilo macOS (BarraTituloMac) faz esse papel.
+            // Sem a moldura do Windows: a barra no estilo do Windows 11 (BarraTitulo) faz esse papel.
             FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1180, 760);
             MinimumSize = new Size(960, 640);
@@ -723,7 +757,7 @@ namespace MaisPedidoLauncher
             };
             Controls.Add(conteudo);
 
-            barra = new BarraTituloMac { Text = Text };
+            barra = new BarraTitulo { Text = Text, Icone = Icon, Escuro = TemaEscuroDoWindows() };
             // Fechar: WM_CLOSE posto na fila, como o Windows faz no Alt+F4. Fechar de dentro do clique
             // (Close() ou SC_CLOSE) travava a janela se o foco tinha passado pelo WebView antes de minimizar.
             // O WinForms trata esse WM_CLOSE como "fechado pelo Gerenciador de Tarefas": a marca diz que foi o botão.
@@ -765,7 +799,7 @@ namespace MaisPedidoLauncher
             SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, SwpNoSize | SwpNoMove | SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
             try
             {
-                // Windows 11: cantos arredondados como numa janela do Mac. Em versões antigas é ignorado.
+                // Windows 11: cantos arredondados, como as janelas do sistema. Em versões antigas é ignorado.
                 var preferencia = DwmwcpRound;
                 DwmSetWindowAttribute(Handle, DwmwaWindowCornerPreference, ref preferencia, sizeof(int));
                 // Uma linha de "moldura" estendida devolve a sombra nativa à janela sem moldura.
@@ -773,6 +807,7 @@ namespace MaisPedidoLauncher
                 DwmExtendFrameIntoClientArea(Handle, ref margens);
             }
             catch { }
+            AplicarCorDoContorno();
         }
 
         /// <summary>Borda fina para redimensionar (some quando maximizada) na cor da barra.</summary>
@@ -782,7 +817,46 @@ namespace MaisPedidoLauncher
             var maximizada = WindowState == FormWindowState.Maximized;
             Padding = maximizada ? Padding.Empty : new Padding(BordaRedimensionar, 0, BordaRedimensionar, BordaRedimensionar);
             barra.RedimensionarPelasBordas = !maximizada;
+            barra.Maximizada = maximizada;
             BackColor = barra.CorDaBorda;
+            if (paginaSistema != null) paginaSistema.BackColor = barra.CorDeFundo;
+            AplicarCorDoContorno();
+        }
+
+        /// <summary>
+        /// O Windows 11 desenha um contorno de 1 px em volta de toda janela, numa cor clara padrão: aparecia
+        /// como um traço branco em volta do sistema no tema noite. Aqui o contorno ganha a cor do fundo do
+        /// tema e o Windows passa a tratar a janela como escura ou clara. Em versões antigas é ignorado.
+        /// </summary>
+        private void AplicarCorDoContorno()
+        {
+            if (!IsHandleCreated || barra == null) return;
+            try
+            {
+                var escura = barra.Escuro ? 1 : 0;
+                DwmSetWindowAttribute(Handle, DwmwaUseImmersiveDarkMode, ref escura, sizeof(int));
+                var cor = barra.CorDeFundo;
+                var corDoContorno = cor.R | (cor.G << 8) | (cor.B << 16);
+                DwmSetWindowAttribute(Handle, DwmwaBorderColor, ref corDoContorno, sizeof(int));
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Tema do Windows (Configurações, Personalização, Cores, "modo do aplicativo"). Vale até a
+        /// página avisar o tema do sistema: assim a janela já nasce na cor certa, sem borda clara piscando.
+        /// </summary>
+        private static bool TemaEscuroDoWindows()
+        {
+            try
+            {
+                using (var chave = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                {
+                    var valor = chave == null ? null : chave.GetValue("AppsUseLightTheme");
+                    return valor is int && (int)valor == 0;
+                }
+            }
+            catch { return false; }
         }
 
         /// <summary>
@@ -861,6 +935,31 @@ namespace MaisPedidoLauncher
             if (m.Msg == WmNcCalcSize && m.WParam != IntPtr.Zero)
             {
                 m.Result = IntPtr.Zero;
+                return;
+            }
+            // Sem isto, o Windows desenhava por um instante a moldura clássica (barra azul com
+            // "MaisPedidos", minimizar, maximizar e fechar e bordas claras) ao abrir e ao ativar a
+            // janela, antes de a nossa barra aparecer por cima.
+            if (m.Msg == WmNcPaint)
+            {
+                m.Result = IntPtr.Zero;
+                return;
+            }
+            if (m.Msg == WmNcActivate)
+            {
+                // lParam = -1: o Windows troca o estado ativo sem redesenhar a moldura.
+                m.LParam = new IntPtr(-1);
+                base.WndProc(ref m);
+                return;
+            }
+            // Trocar o título ou o ícone faz o Windows pintar a barra clássica direto na tela.
+            // Com a janela marcada como invisível durante a troca, nada é pintado.
+            if ((m.Msg == WmSetText || m.Msg == WmSetIcon) && IsHandleCreated)
+            {
+                var estilo = GetWindowLong(Handle, GwlStyle);
+                if ((estilo & WsVisible) != 0) SetWindowLong(Handle, GwlStyle, estilo & ~WsVisible);
+                base.WndProc(ref m);
+                if ((estilo & WsVisible) != 0) SetWindowLong(Handle, GwlStyle, estilo);
                 return;
             }
             // O WinForms reaplica os estilos do CreateParams (ex.: ao mudar a opacidade); mantém o WS_THICKFRAME.
@@ -1131,10 +1230,12 @@ namespace MaisPedidoLauncher
             // desacelera a página e o som e o aviso de pedido novo atrasam.
             var opcoes = new CoreWebView2EnvironmentOptions("--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
             var ambiente = await CoreWebView2Environment.CreateAsync(null, pastaDados, opcoes);
-            navegador = new WebView2 { Dock = DockStyle.Fill };
+            // Fundo do navegador na cor do tema: sem isto ele aparece branco enquanto a página carrega.
+            navegador = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = barra.CorDeFundo };
             paginaSistema.Controls.Add(navegador);
             await navegador.EnsureCoreWebView2Async(ambiente);
 
+            AplicarTemaNoNavegador();
             navegador.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
             navegador.CoreWebView2.Settings.IsStatusBarEnabled = false;
             navegador.CoreWebView2.Settings.AreDevToolsEnabled = false;
@@ -1155,6 +1256,8 @@ namespace MaisPedidoLauncher
                 {
                     barra.Escuro = mensagem == "tema:dark";
                     AtualizarMoldura();
+                    navegador.DefaultBackgroundColor = barra.CorDeFundo;
+                    AplicarTemaNoNavegador();
                     return;
                 }
                 if (mensagem.StartsWith("{") && OrigemLocal(e.Source)) await ResponderImpressaoAsync(mensagem);
@@ -1164,6 +1267,21 @@ namespace MaisPedidoLauncher
                 e.Handled = true;
                 try { Process.Start(e.Uri); } catch { }
             };
+        }
+
+        /// <summary>
+        /// O navegador interno desenha a barra de rolagem e os controles nativos no tema do Windows, não
+        /// no do sistema: com o Windows claro e o sistema no tema noite, a barra de rolagem aparecia
+        /// branca na lateral. Aqui o navegador passa a seguir o tema do sistema.
+        /// </summary>
+        private void AplicarTemaNoNavegador()
+        {
+            try
+            {
+                navegador.CoreWebView2.Profile.PreferredColorScheme =
+                    barra.Escuro ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light;
+            }
+            catch { }
         }
 
         /// <summary>

@@ -8,23 +8,41 @@
     />
     <title>MaisPedidos</title>
     <style>
-      /* Barra de título no estilo do macOS. Fica numa área própria, acima do sistema. */
+      /*
+       * Barra de título no estilo do Windows 11: ícone e nome à esquerda, minimizar, maximizar e
+       * fechar à direita. As cores acompanham o tema do sistema (claro ou noite) e, antes de o
+       * sistema avisar o tema, a preferência do Windows.
+       */
       :root {
-        --bar: #f2f2f4;
-        --bar-border: #d6d6da;
-        --title: #3a3a3f;
-        --title-blur: #9a9aa0;
-        --light-blur: #d4d4d8;
-        --light-blur-border: #c4c4c9;
+        --bar: #f6f6f4;
+        --bar-border: #e4e4e0;
+        --title: #1f1f1f;
+        --title-blur: #8a8a86;
+        --hover: rgba(0, 0, 0, 0.06);
+        --press: rgba(0, 0, 0, 0.1);
+        --glyph: #1f1f1f;
         color-scheme: light;
       }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bar: #101010;
+          --bar-border: #262626;
+          --title: #ececec;
+          --title-blur: #7a7a7a;
+          --hover: rgba(255, 255, 255, 0.08);
+          --press: rgba(255, 255, 255, 0.04);
+          --glyph: #ececec;
+          color-scheme: dark;
+        }
+      }
       :root[data-theme='dark'] {
-        --bar: #2a2a2d;
-        --bar-border: #161618;
-        --title: #e4e4e7;
-        --title-blur: #7d7d84;
-        --light-blur: #4a4a4e;
-        --light-blur-border: #3c3c40;
+        --bar: #101010;
+        --bar-border: #262626;
+        --title: #ececec;
+        --title-blur: #7a7a7a;
+        --hover: rgba(255, 255, 255, 0.08);
+        --press: rgba(255, 255, 255, 0.04);
+        --glyph: #ececec;
         color-scheme: dark;
       }
       * {
@@ -37,17 +55,13 @@
         overflow: hidden;
       }
       body {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        padding: 0 14px;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
         background: var(--bar);
         border-bottom: 1px solid var(--bar-border);
         font:
-          600 13px/1 -apple-system,
-          BlinkMacSystemFont,
-          'SF Pro Text',
-          'Segoe UI Variable Text',
+          400 12px/1 'Segoe UI Variable Text',
           'Segoe UI',
           system-ui,
           sans-serif;
@@ -60,92 +74,18 @@
           background-color 0.2s ease,
           color 0.2s ease;
       }
-      /* Só os botões deixam de arrastar: sem justify-self, o grupo esticaria por toda a coluna. */
-      .lights {
-        display: flex;
-        gap: 8px;
-        justify-self: start;
-        -webkit-app-region: no-drag;
-      }
-      /* Como no Mac, os botões da janela não entram na navegação por Tab (Alt+F4 e Win+setas continuam valendo). */
-      .light {
-        position: relative;
-        display: grid;
-        place-items: center;
-        width: 12px;
-        height: 12px;
-        padding: 0;
-        border: 0.5px solid var(--border);
-        border-radius: 50%;
-        background: var(--fill);
-        cursor: default;
-        outline: none;
-      }
-      .close {
-        --fill: #ff5f57;
-        --border: #e2463f;
-        --glyph: #4d0000;
-      }
-      .minimize {
-        --fill: #febc2e;
-        --border: #e1a116;
-        --glyph: #995700;
-      }
-      .maximize {
-        --fill: #28c840;
-        --border: #14ae2b;
-        --glyph: #006500;
-      }
-      .light:active {
-        filter: brightness(0.82);
-      }
-      /* Como no Mac, os símbolos só aparecem com o mouse sobre os três botões. */
-      .light svg {
-        width: 8px;
-        height: 8px;
-        opacity: 0;
-        stroke: var(--glyph);
-        fill: none;
-        stroke-width: 1.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .lights:hover .light svg {
-        opacity: 1;
-      }
-      .maximize svg {
-        fill: var(--glyph);
-        stroke: none;
-      }
-      /* Janela sem foco: botões e título apagados. */
-      body.blurred .light:not(:hover) {
-        --fill: var(--light-blur);
-        --border: var(--light-blur-border);
-      }
-      body.blurred .lights:not(:hover) .light svg {
-        opacity: 0;
-      }
-      body.blurred .title {
-        color: var(--title-blur);
-      }
       .title {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 10px;
+        padding-left: 12px;
         white-space: nowrap;
-        letter-spacing: -0.01em;
       }
       .title i {
         display: grid;
         place-items: center;
         width: 16px;
         height: 16px;
-        border-radius: 5px;
-        background: transparent;
-        color: #0f0f0f;
-        font:
-          800 11px/1 system-ui,
-          sans-serif;
         font-style: normal;
       }
       .title i svg {
@@ -153,24 +93,74 @@
         width: 16px;
         height: 16px;
       }
-      /* No macOS os botões nativos do sistema ocupam este lugar. */
-      body[data-platform='darwin'] .lights {
-        visibility: hidden;
+      body.blurred .title {
+        color: var(--title-blur);
+      }
+      .controls {
+        display: flex;
+        -webkit-app-region: no-drag;
+      }
+      /* Como no Windows, os botões da janela não entram na navegação por Tab (Alt+F4 e Win+setas valem). */
+      .controls button {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--glyph);
+        cursor: default;
+        outline: none;
+        transition: background-color 0.1s ease;
+      }
+      .controls button:hover {
+        background: var(--hover);
+      }
+      .controls button:active {
+        background: var(--press);
+      }
+      .controls svg {
+        width: 10px;
+        height: 10px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1;
+        shape-rendering: crispEdges;
+      }
+      #close svg {
+        shape-rendering: geometricPrecision;
+      }
+      /* Fechar fica vermelho, como no Windows. */
+      #close:hover {
+        background: #c42b1c;
+        color: #fff;
+      }
+      #close:active {
+        background: #c84031;
+        color: #fff;
+      }
+      body.blurred .controls button:not(:hover) {
+        color: var(--title-blur);
+      }
+      /* Maximizada: o botão vira "Restaurar" (dois quadrados). */
+      .restore,
+      body[data-maximized='true'] .maximize-glyph {
+        display: none;
+      }
+      body[data-maximized='true'] .restore {
+        display: block;
+      }
+      /* No macOS os botões nativos do sistema ficam à esquerda: o título dá espaço a eles. */
+      body[data-platform='darwin'] .controls {
+        display: none;
+      }
+      body[data-platform='darwin'] .title {
+        padding-left: 80px;
       }
     </style>
   </head>
   <body>
-    <div class="lights">
-      <button type="button" tabindex="-1" class="light close" id="close" aria-label="Fechar" title="Fechar">
-        <svg viewBox="0 0 8 8"><path d="M1.6 1.6 6.4 6.4M6.4 1.6 1.6 6.4" /></svg>
-      </button>
-      <button type="button" tabindex="-1" class="light minimize" id="minimize" aria-label="Minimizar" title="Minimizar">
-        <svg viewBox="0 0 8 8"><path d="M1.3 4h5.4" /></svg>
-      </button>
-      <button type="button" tabindex="-1" class="light maximize" id="maximize" aria-label="Maximizar" title="Maximizar">
-        <svg viewBox="0 0 8 8"><path d="M1.4 6.6V2.6l4 4ZM6.6 1.4v4l-4-4Z" /></svg>
-      </button>
-    </div>
     <div class="title" id="title">
       <i aria-hidden="true"
         ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
@@ -197,7 +187,23 @@
           /></svg></i
       ><span>MaisPedidos</span>
     </div>
-    <div></div>
+    <div class="controls">
+      <button type="button" tabindex="-1" id="minimize" aria-label="Minimizar" title="Minimizar">
+        <svg viewBox="0 0 10 10"><path d="M0 5.5h10" /></svg>
+      </button>
+      <button type="button" tabindex="-1" id="maximize" aria-label="Maximizar" title="Maximizar">
+        <svg viewBox="0 0 10 10">
+          <rect class="maximize-glyph" x="0.5" y="0.5" width="9" height="9" />
+          <g class="restore">
+            <rect x="0.5" y="2.5" width="7" height="7" />
+            <path d="M2.5 2.5V0.5h7v7h-2" />
+          </g>
+        </svg>
+      </button>
+      <button type="button" tabindex="-1" id="close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 10 10"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" /></svg>
+      </button>
+    </div>
     <script>
       // "janela" já é global (vem do preload): aqui usamos outro nome.
       const controles = window.janela;
@@ -205,9 +211,9 @@
       document.getElementById('close').addEventListener('click', () => controles.fechar());
       document.getElementById('minimize').addEventListener('click', () => controles.minimizar());
       document.getElementById('maximize').addEventListener('click', () => controles.alternarMaximizar());
-      // Duplo clique na barra maximiza/restaura, como no Mac.
+      // Duplo clique na barra maximiza/restaura, como no Windows.
       document.body.addEventListener('dblclick', (event) => {
-        if (!event.target.closest('.lights')) controles.alternarMaximizar();
+        if (!event.target.closest('.controls')) controles.alternarMaximizar();
       });
       controles.aoMudarEstado(({ maximizada, focada }) => {
         document.body.classList.toggle('blurred', !focada);

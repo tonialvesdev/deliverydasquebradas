@@ -133,7 +133,7 @@ Prepare e empacote a aplicação com:
 npm run desktop:package
 ```
 
-A janela do aplicativo usa uma barra de título no estilo macOS (`desktop/titlebar.html`): botões de fechar, minimizar e maximizar, arraste pela barra e duplo clique para maximizar. Ela acompanha o tema claro/noite do sistema.
+A janela do aplicativo usa uma barra de título no estilo do Windows 11 (`desktop/titlebar.html`): ícone e nome à esquerda, minimizar, maximizar/restaurar e fechar (vermelho ao passar o mouse) à direita, arraste pela barra e duplo clique para maximizar. Ela acompanha o tema claro/noite do sistema.
 
 Os instaladores são gerados em uma pasta temporária informada ao final do comando. O pacote inclui a interface, a API e o banco local, sem exigir uma instalação separada do Node.js na máquina de destino.
 

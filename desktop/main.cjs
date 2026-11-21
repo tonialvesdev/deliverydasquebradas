@@ -18,8 +18,8 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // Pasta de dados alternativa (testes e desenvolvimento), para não misturar com o app instalado.
 if (process.env.MAISPEDIDO_USER_DATA_DIR) app.setPath('userData', process.env.MAISPEDIDO_USER_DATA_DIR);
 
-/** Altura da barra de título no estilo macOS (desktop/titlebar.html). */
-const TITLEBAR_HEIGHT = 38;
+/** Altura da barra de título no estilo do Windows 11 (desktop/titlebar.html). */
+const TITLEBAR_HEIGHT = 32;
 
 let mainWindow = null;
 let titleView = null;
@@ -332,8 +332,8 @@ async function startLocalApplication(connection) {
 }
 
 /**
- * A janela não tem moldura do Windows: em cima fica a barra no estilo macOS
- * (titlebar.html) e, logo abaixo, o sistema. São duas áreas separadas, então o
+ * A janela não tem moldura do sistema: em cima fica a nossa barra no estilo do Windows 11
+ * (titlebar.html), com as cores do tema do sistema, e logo abaixo o sistema. São duas áreas separadas, então o
  * sistema continua com a altura e a rolagem de sempre.
  */
 async function createWindow() {
@@ -352,7 +352,7 @@ async function createWindow() {
     backgroundColor: '#f6f6f2',
     icon: iconPath(),
     // No Mac, os botões são os do próprio sistema, posicionados dentro da nossa barra.
-    ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 13 } } : {})
+    ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 12, y: 9 } } : {})
   });
 
   const secure = { contextIsolation: true, nodeIntegration: false, sandbox: true };
