@@ -169,6 +169,18 @@ describe('conectar pelo QR Code', () => {
   });
 });
 
+describe('sem a biblioteca (app instalado no modo "só neste computador")', () => {
+  it('avisa que a conexão por QR Code é do sistema na nuvem', async () => {
+    const { chamar, token, status, web } = await iniciar();
+    web.usarFabricaDeSocket(async () => {
+      throw Object.assign(new Error("Cannot find package 'baileys'"), { code: 'ERR_MODULE_NOT_FOUND' });
+    });
+    await chamar('POST', '/api/whatsapp/web/start', { metodo: 'qr' }, token);
+    await esperar(async () => (await status()).web?.status === 'erro');
+    expect((await status()).web.mensagem).toMatch(/nuvem/);
+  });
+});
+
 describe('conectar pelo número', () => {
   it('exige DDI e DDD e devolve o código de 8 letras para digitar no celular', async () => {
     const { chamar, token, status } = await iniciar();

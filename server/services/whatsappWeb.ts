@@ -248,10 +248,16 @@ async function abrirSessao(businessId: string, metodo: MetodoConexao, telefonePe
   try {
     criado = await fabrica(pastaDaSessao(businessId), () => undefined);
   } catch (erro) {
-    reportServerError(erro, 'WhatsApp Web: iniciar');
+    // O app instalado no computador não leva a biblioteca: lá o WhatsApp fica conectado no servidor da nuvem.
+    const semBiblioteca = /ERR_MODULE_NOT_FOUND|Cannot find (module|package) 'baileys'/.test(
+      `${(erro as { code?: string }).code ?? ''} ${(erro as Error).message ?? ''}`
+    );
+    if (!semBiblioteca) reportServerError(erro, 'WhatsApp Web: iniciar');
     mudarEstado(sessaoBase, {
       status: 'erro',
-      mensagem: 'Não foi possível iniciar a conexão com o WhatsApp agora. Tente de novo em instantes.'
+      mensagem: semBiblioteca
+        ? 'A conexão pelo QR Code ou pelo número funciona no sistema na nuvem. Neste modo "só neste computador", use a API oficial da Meta.'
+        : 'Não foi possível iniciar a conexão com o WhatsApp agora. Tente de novo em instantes.'
     });
     return sessaoBase;
   }

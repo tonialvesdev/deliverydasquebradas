@@ -1,6 +1,6 @@
 {
   "name": "maispedido-ai",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
@@ -81,7 +81,11 @@
       "desktop/config.json",
       "desktop/server.cjs",
       "launcher/maispedido.ico",
-      "package.json"
+      "package.json",
+      "!**/node_modules/baileys/**",
+      "!**/node_modules/whatsapp-rust-bridge/**",
+      "!**/node_modules/libsignal/**",
+      "!**/node_modules/music-metadata/**"
     ],
     "asar": true,
     "win": {
