@@ -405,6 +405,37 @@ async function startLocalApplication(connection) {
  * (titlebar.html), com as cores do tema do sistema, e logo abaixo o sistema. São duas áreas separadas, então o
  * sistema continua com a altura e a rolagem de sempre.
  */
+/**
+ * Endereço da conversa no WhatsApp Web para um link de WhatsApp (wa.me, api.whatsapp.com, whatsapp://),
+ * mantendo o número e a mensagem. Outros endereços: null.
+ */
+function conversaWhatsApp(url) {
+  let endereco;
+  try {
+    endereco = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = endereco.hostname.replace(/^www\./, '');
+  let phone = '';
+  if (endereco.protocol === 'whatsapp:') phone = endereco.searchParams.get('phone') || '';
+  else if (!/^https?:$/.test(endereco.protocol)) return null;
+  else if (host === 'wa.me') phone = endereco.pathname.replace(/\D/g, '');
+  else if (host === 'api.whatsapp.com' || (host === 'web.whatsapp.com' && endereco.pathname.startsWith('/send')))
+    phone = endereco.searchParams.get('phone') || '';
+  else return null;
+  // Montado à mão: com encodeURIComponent os espaços viram %20 (o "+" do URLSearchParams pode chegar literal).
+  const partes = [];
+  phone = phone.replace(/\D/g, '');
+  if (phone) partes.push(`phone=${phone}`);
+  const texto = endereco.searchParams.get('text');
+  if (texto) partes.push(`text=${encodeURIComponent(texto)}`);
+  return `https://web.whatsapp.com/send${partes.length ? `?${partes.join('&')}` : ''}`;
+}
+
+/** Abre um link de WhatsApp na aba do app (definido quando a janela existe). Devolve se era link de WhatsApp. */
+let linkWhatsApp = () => false;
+
 async function createWindow() {
   // Na nuvem, o servidor local nem sobe: os dados vêm do servidor central e a impressão continua por aqui.
   const connection = loadConnection();
@@ -500,7 +531,7 @@ async function createWindow() {
     if (titleView && !titleView.webContents.isDestroyed())
       titleView.webContents.send('janela:aba-estado', { aba: abaAtiva, naoLidas });
   };
-  const criarWhatsApp = () => {
+  const criarWhatsApp = (urlInicial = WHATSAPP_URL) => {
     if (whatsappView || !mainWindow || mainWindow.isDestroyed()) return;
     const sessao = session.fromPartition('persist:whatsapp');
     // O WhatsApp Web só abre em navegadores que ele conhece: o app se apresenta como o Chrome do qual é feito.
@@ -557,7 +588,7 @@ async function createWindow() {
     whatsappView.setVisible(false);
     mainWindow.contentView.addChildView(whatsappView);
     layout();
-    void conteudo.loadURL(WHATSAPP_URL);
+    void conteudo.loadURL(urlInicial);
     // Da próxima vez, o WhatsApp já carrega ao abrir o app: chegam os avisos e a contagem de não lidas.
     try {
       fs.writeFileSync(marcaWhatsApp, JSON.stringify({ usado: true }));
@@ -573,6 +604,22 @@ async function createWindow() {
     appView.setVisible(abaAtiva === 'sistema');
     (abaAtiva === 'whatsapp' ? whatsappView : appView).webContents.focus();
     avisarAba();
+  };
+  /**
+   * Links de WhatsApp do sistema ("Chamar no WhatsApp", "Enviar link" do cardápio…) abrem a conversa na aba
+   * WhatsApp do próprio app, com a mensagem já escrita, em vez de irem para o navegador.
+   */
+  const abrirConversa = (endereco) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (!whatsappView) criarWhatsApp(endereco);
+    else void whatsappView.webContents.loadURL(endereco);
+    mostrarAba('whatsapp');
+  };
+  linkWhatsApp = (url) => {
+    const conversa = conversaWhatsApp(url);
+    if (!conversa) return false;
+    abrirConversa(conversa);
+    return true;
   };
   ipcMain.on('janela:aba', (event, aba) => {
     if (fromTitle(event)) mostrarAba(aba);
@@ -672,11 +719,14 @@ async function createWindow() {
 
   const contents = appView.webContents;
   contents.setWindowOpenHandler(({ url }) => {
+    if (linkWhatsApp(url)) return { action: 'deny' };
     if (/^https:\/\//i.test(url) || sameOrigin(url, appOrigin)) void shell.openExternal(url);
     return { action: 'deny' };
   });
   contents.on('will-navigate', (event, url) => {
-    if (!sameOrigin(url, appOrigin)) event.preventDefault();
+    if (sameOrigin(url, appOrigin)) return;
+    event.preventDefault();
+    linkWhatsApp(url);
   });
   // Nuvem fora do alcance na abertura (e sem a cópia do service worker): tela de sem conexão.
   contents.on('did-fail-load', (_event, code, _description, url, isMainFrame) => {
