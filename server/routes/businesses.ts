@@ -13,6 +13,7 @@ import { currentBusiness } from '../services/currentBusiness';
 import { requirePermission } from '../services/team';
 import { recordActivity } from '../services/activity';
 import { businessChangeSummary } from '../../src/utils/atividades';
+import { storePhoneLocked } from '../services/numerosConfirmados';
 
 const router = Router();
 
@@ -65,6 +66,11 @@ router.put(
     // para que duas atualizações simultâneas não se sobrescrevam.
     const allowed = await businessFor(req);
     if (!allowed) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    // WhatsApp confirmado por código só muda por outro código (Conta → Perfil).
+    if (storePhoneLocked(allowed, validation.value.whatsapp))
+      return res.status(409).json({
+        message: 'O WhatsApp da loja está confirmado. Para trocar, use "Trocar número" em Conta → Perfil.'
+      });
     const business = await mutateCollection<Business, Business | null>('businesses', (businesses) => {
       const index = businesses.findIndex((item) => item.id === allowed.id);
       if (index < 0) return null;

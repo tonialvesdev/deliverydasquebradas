@@ -46,7 +46,7 @@ export function sanitizeOpeningHours(value: unknown, previous?: OpeningHours): O
 }
 
 /** Intervalos da semana em minutos (o turno que passa da meia-noite continua no dia seguinte). */
-function intervals(hours: OpeningHours) {
+export function intervals(hours: OpeningHours) {
   return hours.week.flatMap((shifts, day) =>
     shifts.map((shift) => {
       const start = day * 1440 + minutes(shift.start);

@@ -97,10 +97,34 @@ export interface Business {
   secondarySalesChannels: string[];
   instagram: string;
   whatsapp: string;
+  /** WhatsApp da loja confirmado por código: a partir daí só muda com outro código. */
+  whatsappVerifiedAt?: string;
+  /** WhatsApp do responsável (só com código): recebe do Dante o resumo do dia e os cancelamentos. */
+  ownerWhatsapp?: string;
+  ownerWhatsappVerifiedAt?: string;
+  ownerAlerts?: OwnerAlerts;
   website: string;
   goal: string;
   createdAt: string;
   updatedAt: string;
+}
+/** O que o Dante (gestor da Equipe de IA) manda no WhatsApp do responsável. */
+export interface OwnerAlerts {
+  /** Resumo do dia quando a loja fecha. */
+  dailyReport: boolean;
+  /** Pedido cancelado: motivo e valor, na hora. */
+  cancellations: boolean;
+}
+/** WhatsApp da loja e do responsável, como a tela da Conta mostra. */
+export interface StoreContacts {
+  whatsapp: string;
+  whatsappVerifiedAt?: string;
+  ownerWhatsapp: string;
+  ownerWhatsappVerifiedAt?: string;
+  ownerAlerts: OwnerAlerts;
+  /** Último resumo enviado pelo Dante e o último erro de envio, se houver. */
+  lastReportAt?: string;
+  lastError?: string;
 }
 export interface Product {
   id: string;

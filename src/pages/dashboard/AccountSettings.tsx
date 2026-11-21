@@ -13,6 +13,7 @@ import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
 import { describePlan } from '../../config/planos';
 import { SENHA_TROCADA } from './SenhaProvisoriaBanner';
+import { ContatosLoja } from './ContatosLoja';
 
 /** Troca de senha de quem está logado. Ao trocar, as outras sessões abertas deixam de valer. */
 function ChangePasswordRow() {
@@ -129,7 +130,8 @@ export function AccountSettings({
   onBack,
   onAvatarChange,
   onLocationChange,
-  onIntegrationsChange
+  onIntegrationsChange,
+  onBusinessChange
 }: {
   data: DashboardData;
   initials: string;
@@ -139,6 +141,8 @@ export function AccountSettings({
   onAvatarChange: (avatarUrl: string) => Promise<void>;
   onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>;
   onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void>;
+  /** Loja atualizada por fora do formulário (ex.: número confirmado por código). */
+  onBusinessChange?: (business: Business) => void;
 }) {
   const [section, setSection] = useState<AccountSection>('profile');
   const [avatarSaving, setAvatarSaving] = useState(false);
@@ -437,6 +441,13 @@ export function AccountSettings({
                 </>
               )}
             </div>
+            <ContatosLoja
+              canManage={canManage}
+              onBusinessChange={(business) => {
+                setWhatsapp(business.whatsapp || '');
+                onBusinessChange?.(business);
+              }}
+            />
             <div className="settings-row">
               <span>Canais conectados</span>
               <div className="settings-value">
@@ -553,34 +564,47 @@ export function AccountSettings({
                 </small>
               )}
             </form>
-            <form
-              className="settings-row integration-channel-row"
-              onSubmit={(event) => saveIntegration(event, 'whatsapp')}
-            >
-              <span>WhatsApp</span>
-              <label className="integration-channel-field">
-                <span>Número com DDD</span>
-                <input
-                  value={whatsapp}
-                  maxLength={24}
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="(11) 99999-9999"
-                  onChange={(event) => {
-                    setWhatsapp(event.target.value);
-                    setIntegrationFeedback((current) => ({ ...current, whatsapp: '' }));
-                  }}
-                />
-              </label>
-              <button type="submit" disabled={integrationSaving !== null}>
-                {integrationSaving === 'whatsapp' ? 'Salvando…' : 'Salvar'}
-              </button>
-              {integrationFeedback.whatsapp && (
-                <small className="integration-channel-feedback" role="status">
-                  {integrationFeedback.whatsapp}
-                </small>
-              )}
-            </form>
+            {data.business.whatsappVerifiedAt ? (
+              <div className="settings-row">
+                <span>WhatsApp</span>
+                <div className="settings-value">
+                  <strong>{data.business.whatsapp}</strong>
+                  <small>Confirmado por código. Para trocar, use "Trocar número" em Perfil.</small>
+                </div>
+                <button type="button" onClick={() => setSection('profile')}>
+                  Ir para Perfil
+                </button>
+              </div>
+            ) : (
+              <form
+                className="settings-row integration-channel-row"
+                onSubmit={(event) => saveIntegration(event, 'whatsapp')}
+              >
+                <span>WhatsApp</span>
+                <label className="integration-channel-field">
+                  <span>Número com DDD</span>
+                  <input
+                    value={whatsapp}
+                    maxLength={24}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="(11) 99999-9999"
+                    onChange={(event) => {
+                      setWhatsapp(event.target.value);
+                      setIntegrationFeedback((current) => ({ ...current, whatsapp: '' }));
+                    }}
+                  />
+                </label>
+                <button type="submit" disabled={integrationSaving !== null}>
+                  {integrationSaving === 'whatsapp' ? 'Salvando…' : 'Salvar'}
+                </button>
+                {integrationFeedback.whatsapp && (
+                  <small className="integration-channel-feedback" role="status">
+                    {integrationFeedback.whatsapp}
+                  </small>
+                )}
+              </form>
+            )}
           </div>
         )}
         {section === 'privacy' && canManage && <RetentionSettings />}

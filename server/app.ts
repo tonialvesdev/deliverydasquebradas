@@ -43,6 +43,8 @@ import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
 import automationRoutes from './routes/automations';
 import aiAgentRoutes from './routes/aiAgents';
+import storeContactRoutes from './routes/contatosLoja';
+import { startOwnerReports } from './services/gestorDante';
 import { startAttendantWorker } from './services/atendenteFila';
 import { startAutomationWorker } from './services/automations';
 import { startPaymentWorker } from './services/pagamentosPendentes';
@@ -86,6 +88,8 @@ export async function initializeApplication() {
   startOrderEffectsWorker();
   // Pix automático: expira no provedor em 5 minutos, oferece outro e cancela o pedido sem pagamento.
   startPaymentWorker();
+  // Dante no WhatsApp do responsável: resumo do dia ao fechar a loja e aviso de cada pedido cancelado.
+  startOwnerReports();
   // LGPD: apaga o que passou do tempo de guarda (conversas, checkouts abandonados) e mascara CPF nas mensagens.
   startDataRetentionWorker();
   // WhatsApp Web (QR Code ou número): as lojas conectadas voltam sozinhas, com a sessão salva (desliga com WHATSAPP_WEB=0).
@@ -167,6 +171,7 @@ export function createApp() {
   app.use('/api/ifood', ifoodRoutes);
   app.use('/api/automations', automationRoutes);
   app.use('/api/ai-agents', aiAgentRoutes);
+  app.use('/api/store-contacts', storeContactRoutes);
   app.use('/api/security', securityRoutes);
   app.use('/api/privacy', privacyRoutes);
 

@@ -663,6 +663,12 @@
 :root[data-theme="dark"] .privacy-log li{border:1px solid #404040;background:#171717}
 :root[data-theme="dark"] .privacy-log b{color:#e5e5e5}
 :root[data-theme="dark"] .privacy-log span{color:#999999}
+:root[data-theme="dark"] .contact-phone-actions button{border:1px solid #454545;background:#1b1b1b;color:#cfcfcf}
+:root[data-theme="dark"] .contact-phone-actions button:hover{border-color:#4c4c4c;background:#191919;color:#c5fc14}
+:root[data-theme="dark"] .contact-phone-editor .location-feedback{color:#999999}
+:root[data-theme="dark"] .owner-alerts label input{accent-color:#c5fc14}
+:root[data-theme="dark"] .owner-alerts-error{color:#e4777c!important}
+:root[data-theme="dark"] .location-editor select{border:1px solid #454545;background:#1a1a1a;color:#e5e5e5}
 :root[data-theme="dark"] .agent-face-bia{background-image:url('../assets/agent-bia.jpg')}
 :root[data-theme="dark"] .agent-face-leo{background-image:url('../assets/agent-leo.jpg')}
 :root[data-theme="dark"] .agent-face-max{background-image:url('../assets/agent-max.jpg')}

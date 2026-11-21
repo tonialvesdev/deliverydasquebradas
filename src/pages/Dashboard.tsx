@@ -539,6 +539,7 @@ export function Dashboard() {
                   onAvatarChange={updateAvatar}
                   onLocationChange={updateLocation}
                   onIntegrationsChange={updateIntegrations}
+                  onBusinessChange={(business) => setData((current) => (current ? { ...current, business } : current))}
                 />
               ) : view.kind === 'whatsapp' ? (
                 <WhatsAppPanel />

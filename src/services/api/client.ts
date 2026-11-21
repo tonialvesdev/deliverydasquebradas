@@ -40,7 +40,7 @@ import type { Campaign, CampaignResults } from '../../utils/campanhas';
 import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { AutomationKind, AutomationSettings } from '../../utils/automacoes';
-import type { AgentId } from '../../types';
+import type { AgentId, OwnerAlerts, StoreContacts } from '../../types';
 import type { LiveEstimate, RushSettings } from '../../utils/prazo';
 
 /** Um envio das automações, como o painel mostra. */
@@ -569,6 +569,21 @@ export const api = {
     request<{ license: string; publicKey: string; serverTime: number }>('/api/access/offline-license'),
   requestPlan: (planId: SubscriptionPlanId) =>
     request<{ message: string }>('/api/access/interest', { method: 'POST', body: JSON.stringify({ planId }) }),
+  storeContacts: () => request<StoreContacts>('/api/store-contacts'),
+  requestPhoneCode: (kind: 'store' | 'owner', phone: string) =>
+    request<{ expiresAt: string; phone: string; resendAfterMs: number }>('/api/store-contacts/code', {
+      method: 'POST',
+      body: JSON.stringify({ kind, phone })
+    }),
+  confirmPhoneCode: (kind: 'store' | 'owner', code: string) =>
+    request<{ contacts: StoreContacts; business: Business }>('/api/store-contacts/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ kind, code })
+    }),
+  saveOwnerAlerts: (alerts: Partial<OwnerAlerts>) =>
+    request<StoreContacts>('/api/store-contacts/alerts', { method: 'PUT', body: JSON.stringify(alerts) }),
+  sendTestReport: () =>
+    request<{ orders: number; revenue: number }>('/api/store-contacts/test-report', { method: 'POST' }),
   updateBusiness: (id: string, payload: Partial<Business>) =>
     request<{ business: Business; diagnostic: Diagnostic }>(`/api/businesses/${id}`, {
       method: 'PUT',
