@@ -1,13 +1,8 @@
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { Router, raw } from 'express';
-import type { Business, WhatsAppMessage } from '../../src/types';
-import { isOptOutMessage } from '../../src/utils/automacoes';
-import { mutateCollection, readCollection } from '../database/repository';
-import { handleOptOut, recordOptOut } from '../services/automations';
-import { reportServerError } from '../services/errorReports';
-import { publishLiveEvent } from '../services/liveEvents';
-import { enqueueReplies } from '../services/atendenteFila';
+import type { WhatsAppMessage } from '../../src/types';
 import { publicOrigin } from '../auth/passwordReset';
+import { confirmarDescadastros, gravarRecebidas } from '../services/whatsappRecebidas';
 import { findConnectionByPhoneNumberId, getMetaConfig } from '../services/whatsapp';
 import { parseInboundMessage } from '../services/whatsappInbound';
 import { wrap } from '../utils/asyncHandler';
@@ -69,41 +64,9 @@ router.post(
           });
         }
       }
-    // Antes de gravar: se o servidor cair aqui no meio, a Meta reenvia e nada se perde. Depois de gravada, a mensagem
-    // reenviada conta como repetida e não entraria mais na fila. Erro aqui devolve 500, e a Meta reenvia.
-    const origin = publicOrigin(req);
-    const notOptOut = (message: WhatsAppMessage) => !isOptOutMessage(message.text);
-    await enqueueReplies(received.filter(notOptOut), origin);
-    // Também antes de gravar: um "SAIR" não pode se perder numa queda. Repetir não muda nada, e erro aqui devolve 500.
-    for (const message of received) if (!notOptOut(message)) await recordOptOut(message.businessId, message.from);
-    // A Meta reenvia o mesmo aviso quando não recebe resposta a tempo: mensagem repetida não entra (nem é respondida) de novo.
-    const fresh = received.length
-      ? ((await mutateCollection<WhatsAppMessage, WhatsAppMessage[]>('whatsapp-messages', (items) => {
-          const known = new Set(items.map((item) => item.providerId));
-          const added = received.filter(
-            (message, index) =>
-              !known.has(message.providerId) &&
-              received.findIndex((other) => other.providerId === message.providerId) === index
-          );
-          return added.length ? { items: [...items, ...added], result: added } : null;
-        })) ?? [])
-      : [];
-    new Set(fresh.map((message) => message.businessId)).forEach((businessId) =>
-      publishLiveEvent(businessId, 'whatsapp')
-    );
-    // De novo: a fila pode ter rodado antes de a mensagem estar gravada e encerrado a conversa como já respondida.
-    await enqueueReplies(fresh.filter(notOptOut), origin).catch((error) =>
-      reportServerError(error, 'fila do atendente de IA')
-    );
+    const fresh = await gravarRecebidas(received, publicOrigin(req));
     res.sendStatus(200);
-    // "SAIR": o cliente sai das automações e recebe a confirmação (o atendente de IA não responde essa mensagem).
-    const optOuts = fresh.filter((message) => isOptOutMessage(message.text));
-    for (const message of optOuts) {
-      const business = (await readCollection<Business>('businesses')).find((item) => item.id === message.businessId);
-      await handleOptOut(message.businessId, message.from, business?.name ?? 'loja').catch((error) =>
-        reportServerError(error, 'descadastro do WhatsApp')
-      );
-    }
+    await confirmarDescadastros(fresh);
   })
 );
 

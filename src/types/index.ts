@@ -774,8 +774,23 @@ export interface SalesPeriodSummary {
   previous: SalesPeriodMetrics;
 }
 
+/** Conexão pelo jeito do WhatsApp Web (QR Code ou número), como o servidor informa à tela. */
+export interface WhatsAppWebState {
+  status: 'desconectado' | 'iniciando' | 'qr' | 'codigo' | 'conectado' | 'reconectando' | 'expirado' | 'erro';
+  metodo?: 'qr' | 'numero';
+  qr?: string;
+  codigo?: string;
+  telefone?: string;
+  nome?: string;
+  mensagem?: string;
+  atualizadoEm: string;
+}
+
 export interface WhatsAppStatus {
   configured: boolean;
+  /** Qual conexão a loja usa: 'meta' (oficial) ou 'web' (QR Code ou número). */
+  provider?: 'meta' | 'web';
+  web?: WhatsAppWebState;
   signupReady?: boolean;
   missing: string[];
   phoneNumberId?: string;

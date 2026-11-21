@@ -598,6 +598,13 @@ export const api = {
       body: JSON.stringify({ code, phoneNumberId, businessAccountId })
     }),
   whatsappMessages: () => request<WhatsAppMessage[]>('/api/whatsapp/messages'),
+  /** Conexão pelo jeito do WhatsApp Web: QR Code ou código para digitar no celular. */
+  startWhatsAppWeb: (metodo: 'qr' | 'numero', telefone?: string) =>
+    request<WhatsAppStatus>('/api/whatsapp/web/start', {
+      method: 'POST',
+      body: JSON.stringify({ metodo, telefone })
+    }),
+  disconnectWhatsAppWeb: () => request<WhatsAppStatus>('/api/whatsapp/web/disconnect', { method: 'POST' }),
   sendWhatsAppMessage: (to: string, text: string) =>
     request<WhatsAppMessage>('/api/whatsapp/messages', { method: 'POST', body: JSON.stringify({ to, text }) }),
   metaStatus: () => request<MetaIntegrationStatus>('/api/meta/status'),

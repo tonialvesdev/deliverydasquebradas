@@ -18,7 +18,13 @@ import { mutateCollection, readCollectionBy } from '../database/repository';
 import { publishLiveEvent } from './liveEvents';
 import { estimateFor } from './prazo';
 import type { StorefrontSettings } from '../../src/types';
-import { getConnectionForBusiness, OUTSIDE_WINDOW_CODE, sendWhatsAppTemplate, sendWhatsAppText } from './whatsapp';
+import {
+  getConnectionForBusiness,
+  OUTSIDE_WINDOW_CODE,
+  semJanelaDe24Horas,
+  sendWhatsAppTemplate,
+  sendWhatsAppText
+} from './whatsapp';
 
 /**
  * Avisos de status do pedido no WhatsApp para o cliente final. Sai pela conexão oficial (Cloud API) da loja:
@@ -101,6 +107,8 @@ export function contactKey(phone: string) {
 
 /** Última mensagem que o cliente mandou para a loja, se estiver dentro das 24 horas. */
 export async function windowOpen(businessId: string, to: string, now: number) {
+  // Pelo WhatsApp Web não existe a janela de 24 horas: a mensagem sai como texto.
+  if (await semJanelaDe24Horas(businessId)) return true;
   const key = contactKey(to);
   const messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', businessId);
   return messages.some(

@@ -25,6 +25,7 @@ import retentionRoutes from './routes/retention';
 import { runDailyBackup } from './services/backups';
 import { ensureDemoAccount } from './services/demoAccount';
 import { ensureAdmins } from './services/admins';
+import { retomarConexoesWeb } from './services/whatsappWeb';
 import teamRoutes from './routes/team';
 import billingRoutes from './routes/billing';
 import cashRoutes from './routes/cash';
@@ -87,6 +88,11 @@ export async function initializeApplication() {
   startPaymentWorker();
   // LGPD: apaga o que passou do tempo de guarda (conversas, checkouts abandonados) e mascara CPF nas mensagens.
   startDataRetentionWorker();
+  // WhatsApp Web (QR Code ou número): as lojas conectadas voltam sozinhas, com a sessão salva (desliga com WHATSAPP_WEB=0).
+  if (process.env.WHATSAPP_WEB?.trim() !== '0')
+    void retomarConexoesWeb().catch((error) =>
+      console.warn('[maispedido] não foi possível reconectar o WhatsApp Web:', (error as Error).message)
+    );
 }
 
 export function createApp() {

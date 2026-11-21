@@ -12,7 +12,9 @@ const common = {
   sourcemap: true,
   minify: false,
   // O `pg` entra no arquivo; o "pg-native" (driver opcional em C) não é usado e fica de fora.
-  external: ['pg-native'],
+  // O "baileys" (WhatsApp Web) carrega arquivos WebAssembly do próprio pacote: fica em node_modules
+  // e só é carregado quando alguma loja conecta pelo QR Code ou pelo número.
+  external: ['pg-native', 'baileys'],
   logLevel: 'info'
 };
 

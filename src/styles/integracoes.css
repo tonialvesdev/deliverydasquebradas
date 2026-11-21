@@ -127,6 +127,8 @@
 }
 .whatsapp-inbox > header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
@@ -1059,5 +1061,182 @@
   }
   .ifood-connection-head {
     flex-wrap: wrap;
+  }
+}
+
+/* Conexão pelo jeito do WhatsApp Web: abas, QR Code e código (WhatsAppWebConnect.tsx). */
+.wa-abas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+.wa-abas button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wa-abas button[aria-selected='true'] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.wa-web {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 16px 38px rgba(76, 76, 76, 0.07);
+}
+.wa-web-texto h2 {
+  font-size: 26px;
+}
+.wa-web-texto > p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.wa-web-passos {
+  margin: 16px 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.9;
+}
+.wa-web-risco {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #f0d9a8;
+  border-radius: var(--radius);
+  background: #fff8e8;
+  color: #6b4e12 !important;
+  font-size: 13px;
+  line-height: 1.55 !important;
+}
+.wa-web-caixa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 320px;
+  padding: 22px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  text-align: center;
+}
+.wa-web-qr {
+  width: 264px;
+  max-width: 100%;
+  height: auto;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: #fff;
+}
+.wa-web-caixa small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.wa-web-espera {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.wa-web-rotulo {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wa-web-codigo {
+  font-family: var(--display);
+  font-size: 40px;
+  letter-spacing: 0.12em;
+}
+.wa-web-numero {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.wa-web-numero label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.wa-web-numero input {
+  height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.whatsapp-inbox > header i.is-reconectando {
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.25);
+}
+.wa-desconectar {
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wa-desconectar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+@media (max-width: 860px) {
+  .wa-web {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+  /* No celular, o QR Code (ou o código) vem antes das instruções. */
+  .wa-web-caixa {
+    order: -1;
+    min-height: 260px;
+  }
+}
+@media (max-width: 560px) {
+  .wa-abas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 14px;
+  }
+  .wa-abas button {
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+  .wa-web {
+    padding: 16px;
+  }
+  .wa-web-codigo {
+    font-size: 32px;
   }
 }

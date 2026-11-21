@@ -10,11 +10,16 @@ import {
   getWhatsAppStatus,
   sendWhatsAppText
 } from '../services/whatsapp';
+import { desconectarWeb, iniciarConexaoWeb } from '../services/whatsappWeb';
+import { AttemptLimiter } from '../auth/attempts';
 import { wrap } from '../utils/asyncHandler';
 import { requirePermission } from '../services/team';
 import { recordActivity } from '../services/activity';
 
 const router = Router();
+/** Gerar QR Code ou código é barato para nós e caro para o WhatsApp: limite por loja e por IP. */
+const inicioPorLoja = new AttemptLimiter(12, 15 * 60_000);
+const inicioPorIp = new AttemptLimiter(30, 15 * 60_000);
 const digits = (value: unknown) => (typeof value === 'string' ? value.replace(/\D/g, '') : '');
 
 async function businessIdFor(req: AuthenticatedRequest) {
@@ -53,6 +58,51 @@ router.post(
         .status(502)
         .json({ message: error instanceof Error ? error.message : 'Não foi possível concluir a conexão com a Meta.' });
     }
+  })
+);
+
+/**
+ * Conexão pelo jeito do WhatsApp Web: QR Code (`metodo: 'qr'`) ou código para digitar no celular
+ * (`metodo: 'numero'`, com o número da loja). A tela acompanha pelo /status (e pelos avisos ao vivo).
+ */
+router.post(
+  '/web/start',
+  requireAuth,
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const businessId = await businessIdFor(req);
+    if (!businessId) return res.status(404).json({ message: 'Conta não encontrada.' });
+    const metodo = req.body?.metodo === 'numero' ? 'numero' : 'qr';
+    const ip = req.ip ?? '';
+    const bloqueado = inicioPorLoja.blockedFor(businessId) || inicioPorIp.blockedFor(ip);
+    if (bloqueado) return res.status(429).json({ message: 'Muitas tentativas de conexão. Aguarde alguns minutos.' });
+    inicioPorLoja.record(businessId);
+    inicioPorIp.record(ip);
+    try {
+      await iniciarConexaoWeb(businessId, metodo, typeof req.body?.telefone === 'string' ? req.body.telefone : '');
+    } catch (error) {
+      return res.status(400).json({ message: error instanceof Error ? error.message : 'Não foi possível iniciar.' });
+    }
+    await recordActivity(
+      req,
+      'settings.whatsapp',
+      metodo === 'numero' ? 'WhatsApp Web (número)' : 'WhatsApp Web (QR Code)'
+    );
+    res.json(await getWhatsAppStatus(businessId));
+  })
+);
+
+/** Desconecta o WhatsApp Web: sai do "aparelho conectado" no celular e apaga a sessão guardada. */
+router.post(
+  '/web/disconnect',
+  requireAuth,
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const businessId = await businessIdFor(req);
+    if (!businessId) return res.status(404).json({ message: 'Conta não encontrada.' });
+    await desconectarWeb(businessId);
+    await recordActivity(req, 'settings.whatsapp', 'WhatsApp Web desconectado');
+    res.json(await getWhatsAppStatus(businessId));
   })
 );
 

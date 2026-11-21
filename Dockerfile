@@ -3,9 +3,10 @@
 # Imagem do MaisPedidos (interface + API num processo só).
 # Guia de uso: docs/DOCKER.md
 #
-# Duas etapas: a primeira compila; a segunda leva só o que roda. O servidor é um arquivo único
-# (dist-server/index.cjs) e o banco SQLite vem embutido no Node, então a imagem final não tem
-# node_modules, compilador nem os fontes.
+# Três etapas: a primeira compila, a segunda instala só as dependências de produção e a terceira
+# leva o que roda. O servidor é um arquivo único (dist-server/index.cjs) e o banco SQLite vem
+# embutido no Node. Só o WhatsApp Web (biblioteca "baileys", com arquivos WebAssembly) é carregado
+# de node_modules; a imagem final não tem compilador, ferramentas de desenvolvimento nem os fontes.
 
 # Mesma versão principal do Node usada nos testes automáticos (.github/workflows/ci.yml).
 ARG NODE_VERSION=22.23
@@ -50,7 +51,18 @@ ENV VITE_PUBLIC_APP_URL=$VITE_PUBLIC_APP_URL \
 
 RUN npm run build && npm run build:server
 
-# ---------- Etapa 2: execução ----------
+# ---------- Etapa 2: dependências de produção ----------
+# Versões travadas pelo package-lock. Sem scripts de instalação: nenhum pacote roda código ao instalar.
+FROM node:${NODE_VERSION}-bookworm-slim AS deps
+WORKDIR /app
+ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1 \
+    npm_config_fund=false \
+    npm_config_audit=false \
+    npm_config_update_notifier=false
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts
+
+# ---------- Etapa 3: execução ----------
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 
 # Versão mostrada em /api/health e nos registros de erro.
@@ -74,6 +86,7 @@ WORKDIR /app
 # (sem privilégio), que já existe na imagem oficial.
 RUN mkdir -p /data /downloads/desktop && chown -R node:node /data /downloads
 
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/dist-server/index.cjs /app/dist-server/migrar-postgres.cjs /app/dist-server/criar-conta.cjs ./dist-server/
 # Só o arquivo da conta de demonstração (sem dados de cliente). Ela só é criada com HABILITAR_DEMO=1.

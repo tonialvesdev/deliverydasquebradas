@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { WhatsAppMessage, WhatsAppStatus } from '../../types';
 import { readSignupEvent, type SignupSession } from '../../utils/whatsappSignup';
+import { useLiveFeed } from '../../services/liveFeed';
+import { WhatsAppWebConnect, type MetodoWeb } from './WhatsAppWebConnect';
+
+type Aba = MetodoWeb | 'meta';
+/** Enquanto a conexão está em andamento (QR, código, reconexão), a tela confere o estado a cada 2 segundos. */
+const ACOMPANHAR: string[] = ['iniciando', 'qr', 'codigo', 'reconectando'];
 
 const time = (value: string) => new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 type SignupConfig = { ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] };
@@ -51,6 +57,43 @@ export function WhatsAppPanel() {
   const [sending, setSending] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState('');
+  const [aba, setAba] = useState<Aba>('qr');
+  const [desconectando, setDesconectando] = useState(false);
+  // Mensagens novas chegam pelo canal ao vivo do painel; a lista local cobre o primeiro carregamento e os envios.
+  const live = useLiveFeed();
+  const lista = live.messages && live.messages.length >= messages.length ? live.messages : messages;
+  const webStatus = status?.web?.status ?? '';
+  useEffect(() => {
+    if (!ACOMPANHAR.includes(webStatus)) return;
+    const timer = window.setInterval(() => {
+      api
+        .whatsappStatus()
+        .then(setStatus)
+        .catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [webStatus]);
+  // Conectou pelo WhatsApp Web: traz as conversas que já chegaram.
+  useEffect(() => {
+    if (!status?.configured) return;
+    api
+      .whatsappMessages()
+      .then(setMessages)
+      .catch(() => undefined);
+  }, [status?.configured]);
+
+  const desconectarWeb = async () => {
+    if (!window.confirm('Desconectar o WhatsApp da loja? O MaisPedidos para de receber e enviar mensagens.')) return;
+    setDesconectando(true);
+    setError('');
+    try {
+      setStatus(await api.disconnectWhatsAppWeb());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível desconectar.');
+    } finally {
+      setDesconectando(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -140,9 +183,15 @@ export function WhatsAppPanel() {
     <section className="whatsapp-panel">
       <header className="whatsapp-header">
         <div>
-          <p className="eyebrow">WhatsApp oficial</p>
+          <p className="eyebrow">WhatsApp</p>
           <h1>Conversas do delivery</h1>
-          <span>Envie e receba mensagens pela Cloud API da Meta.</span>
+          <span>
+            {status?.provider === 'web'
+              ? 'Conectado como no WhatsApp Web: as mensagens da loja chegam e saem por aqui.'
+              : status?.provider === 'meta'
+                ? 'Conectado pela API oficial da Meta.'
+                : 'Conecte o WhatsApp da loja pelo QR Code, pelo número ou pela API oficial da Meta.'}
+          </span>
         </div>
         <a
           className="button secondary whatsapp-web-link"
@@ -156,6 +205,24 @@ export function WhatsAppPanel() {
 
       {loading && <div className="whatsapp-state">Carregando integração...</div>}
       {!loading && status && !status.configured && (
+        <div className="wa-abas" role="tablist" aria-label="Como conectar o WhatsApp">
+          {(
+            [
+              ['qr', 'QR Code'],
+              ['numero', 'Número de celular'],
+              ['meta', 'API oficial da Meta']
+            ] as [Aba, string][]
+          ).map(([id, rotulo]) => (
+            <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)}>
+              {rotulo}
+            </button>
+          ))}
+        </div>
+      )}
+      {!loading && status && !status.configured && aba !== 'meta' && (
+        <WhatsAppWebConnect metodo={aba} status={status} onStatus={setStatus} />
+      )}
+      {!loading && status && !status.configured && aba === 'meta' && (
         <div className="whatsapp-setup">
           <div className="whatsapp-mark" aria-hidden="true">
             WA
@@ -169,8 +236,8 @@ export function WhatsAppPanel() {
           </div>
           <div className="whatsapp-benefits">
             <span>✓ Conexão oficial</span>
-            <span>✓ Sem leitura de QR Code</span>
-            <span>✓ Tokens protegidos no servidor</span>
+            <span>✓ Sem risco de bloqueio por envio</span>
+            <span>✓ Campanhas e modelos aprovados</span>
           </div>
           {signup?.ready ? (
             <button type="button" className="button meta-connect" onClick={connectMeta} disabled={connecting}>
@@ -190,19 +257,34 @@ export function WhatsAppPanel() {
           <div className="whatsapp-inbox">
             <header>
               <div>
-                <i />
+                <i className={webStatus === 'reconectando' ? 'is-reconectando' : ''} />
                 <strong>{status.verifiedName || 'WhatsApp conectado'}</strong>
               </div>
-              <small>{status.displayPhoneNumber || `Phone ID ${status.phoneNumberId}`}</small>
+              <small>
+                {status.displayPhoneNumber
+                  ? `+${status.displayPhoneNumber.replace(/^\+/, '')}`
+                  : `Phone ID ${status.phoneNumberId}`}
+                {status.provider === 'web' && (webStatus === 'reconectando' ? ' · reconectando…' : ' · WhatsApp Web')}
+              </small>
+              {status.provider === 'web' && (
+                <button
+                  type="button"
+                  className="wa-desconectar"
+                  onClick={() => void desconectarWeb()}
+                  disabled={desconectando}
+                >
+                  {desconectando ? 'Desconectando…' : 'Desconectar'}
+                </button>
+              )}
             </header>
             <div className="whatsapp-messages" aria-live="polite">
-              {messages.length === 0 && (
+              {lista.length === 0 && (
                 <div className="whatsapp-empty">
                   <strong>Nenhuma conversa ainda</strong>
-                  <span>As mensagens recebidas pelo webhook aparecerão aqui.</span>
+                  <span>As mensagens recebidas pelo WhatsApp da loja aparecem aqui.</span>
                 </div>
               )}
-              {messages.map((message) => (
+              {lista.map((message) => (
                 <article key={message.id} className={message.direction}>
                   <div>
                     <strong>

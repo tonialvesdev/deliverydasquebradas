@@ -130,6 +130,13 @@ JavaScript autorizadas", e coloque o ID em `GOOGLE_CLIENT_ID` no `.env`. O botã
 do navegador (no app instalado o Google não permite) e só entra quem já tem conta com o mesmo e-mail e
 está com a assinatura em dia (plano ativo e dentro da validade).
 
+**WhatsApp pelo QR Code ou pelo número.** Na tela WhatsApp, a loja escolhe entre ler um QR Code, digitar
+um código no celular (como no WhatsApp Web) ou a API oficial da Meta. As duas primeiras não precisam de
+configuração no servidor. A sessão de cada loja fica no volume de dados (`/data/whatsapp-web/`) e volta
+sozinha quando o contêiner reinicia. Ela não entra na cópia de segurança diária: num servidor novo, cada
+loja conecta de novo pelo QR Code. É uma conexão não oficial: o WhatsApp pode bloquear números que enviam
+muitas mensagens, por isso os envios saem um de cada vez, com alguns segundos entre eles.
+
 As variáveis `VITE_*` entram na interface **na construção da imagem**. Mudou alguma? Rode de novo com `--build`.
 
 ## 4. Comandos do dia a dia

@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } from 'node:crypto';
 import type { WhatsAppStatus } from '../../src/types';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { baixarMidiaWeb, enviarBotoesWeb, enviarTextoWeb, estadoWeb, pararWebAoTrocarDeConexao } from './whatsappWeb';
 
 type MetaConfig = {
   appId: string;
@@ -14,6 +15,8 @@ type MetaConfig = {
 type WhatsAppConnection = {
   id: string;
   businessId: string;
+  /** 'web': QR Code ou número (WhatsApp Web, whatsappWeb.ts). Sem o campo: a conexão oficial da Meta. */
+  provider?: 'meta' | 'web';
   businessAccountId: string;
   phoneNumberId: string;
   displayPhoneNumber: string;
@@ -84,20 +87,42 @@ export async function getConnectionForBusiness(businessId: string) {
 }
 
 export async function findConnectionByPhoneNumberId(phoneNumberId: string) {
+  if (!phoneNumberId) return null;
   return (
     (await readCollection<WhatsAppConnection>('whatsapp-connections')).find(
-      (item) => item.phoneNumberId === phoneNumberId
+      (item) => item.provider !== 'web' && item.phoneNumberId === phoneNumberId
     ) || null
   );
+}
+
+/**
+ * Pelo WhatsApp Web não há a janela de 24 horas nem modelos aprovados: a loja pode escrever quando quiser
+ * (é ela quem responde pelo número). Os avisos e automações usam isto para não pular a mensagem.
+ */
+export async function semJanelaDe24Horas(businessId: string) {
+  return (await getConnectionForBusiness(businessId))?.provider === 'web';
 }
 
 export async function getWhatsAppStatus(businessId: string): Promise<WhatsAppStatus> {
   const missing = serverMissing();
   const connection = await getConnectionForBusiness(businessId);
+  const web = estadoWeb(businessId);
+  if (connection?.provider === 'web')
+    return {
+      configured: true,
+      provider: 'web',
+      signupReady: missing.length === 0,
+      missing,
+      displayPhoneNumber: connection.displayPhoneNumber,
+      verifiedName: connection.verifiedName,
+      web
+    };
   return {
     configured: missing.length === 0 && Boolean(connection),
+    provider: connection ? 'meta' : undefined,
     signupReady: missing.length === 0,
     missing,
+    web,
     ...(connection
       ? {
           phoneNumberId: connection.phoneNumberId,
@@ -178,9 +203,12 @@ export async function completeEmbeddedSignup(input: {
     }
   }
 
+  // A loja passa para a conexão oficial: a do WhatsApp Web (se houver) é encerrada.
+  await pararWebAoTrocarDeConexao(input.businessId);
   const now = new Date().toISOString();
   const connection: WhatsAppConnection = {
     id: input.businessId,
+    provider: 'meta',
     businessId: input.businessId,
     businessAccountId: input.businessAccountId,
     phoneNumberId: input.phoneNumberId,
@@ -200,7 +228,8 @@ export async function completeEmbeddedSignup(input: {
 
 export async function sendWhatsAppText(businessId: string, to: string, text: string) {
   const connection = await getConnectionForBusiness(businessId);
-  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
+  if (!connection) throw new Error('Conecte o WhatsApp da loja antes de enviar mensagens.');
+  if (connection.provider === 'web') return enviarTextoWeb(businessId, to, text);
   const body = await graph<{ messages?: { id: string }[] }>(
     `${connection.phoneNumberId}/messages`,
     decrypt(connection.encryptedAccessToken),
@@ -240,7 +269,8 @@ const metaMediaUrl = (value: unknown) => {
  */
 export async function downloadWhatsAppMedia(businessId: string, mediaId: string, maxBytes: number) {
   const connection = await getConnectionForBusiness(businessId);
-  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de baixar arquivos.');
+  if (!connection) throw new Error('Conecte o WhatsApp da loja antes de baixar arquivos.');
+  if (connection.provider === 'web') return baixarMidiaWeb(businessId, mediaId, maxBytes);
   const token = decrypt(connection.encryptedAccessToken);
   const info = await graph<{ url?: string; mime_type?: string; file_size?: number }>(
     encodeURIComponent(mediaId),
@@ -264,7 +294,8 @@ export type WhatsAppButton = { id: string; title: string };
 /** Mensagem com até 3 botões de resposta. O toque do cliente volta pelo webhook com o `id` do botão. */
 export async function sendWhatsAppButtons(businessId: string, to: string, text: string, buttons: WhatsAppButton[]) {
   const connection = await getConnectionForBusiness(businessId);
-  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
+  if (!connection) throw new Error('Conecte o WhatsApp da loja antes de enviar mensagens.');
+  if (connection.provider === 'web') return enviarBotoesWeb(businessId, to, text, buttons);
   const body = await graph<{ messages?: { id: string }[] }>(
     `${connection.phoneNumberId}/messages`,
     decrypt(connection.encryptedAccessToken),
@@ -306,7 +337,9 @@ export async function sendWhatsAppTemplate(
   template: { name: string; language: string; parameters: string[] }
 ) {
   const connection = await getConnectionForBusiness(businessId);
-  if (!connection) throw new Error('Conecte o WhatsApp com a Meta antes de enviar mensagens.');
+  if (!connection) throw new Error('Conecte o WhatsApp da loja antes de enviar mensagens.');
+  // Modelos aprovados existem só na conexão oficial. Pelo WhatsApp Web, quem chama manda o texto (semJanelaDe24Horas).
+  if (connection.provider === 'web') throw new Error('Modelos aprovados são só da conexão oficial da Meta.');
   const body = await graph<{ messages?: { id: string }[] }>(
     `${connection.phoneNumberId}/messages`,
     decrypt(connection.encryptedAccessToken),

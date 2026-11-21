@@ -35,6 +35,6 @@ await build({
   minify: false,
   // O app desktop é sempre SQLite local: a DATABASE_URL do computador (se houver) nem é lida,
   // e o driver do Postgres não entra no pacote (o código que o carrega nunca roda aqui).
-  external: ['pg', 'pg-native'],
+  external: ['pg', 'pg-native', 'baileys'],
   define: { 'process.env.NODE_ENV': '"production"', 'process.env.DATABASE_URL': 'undefined' }
 });
