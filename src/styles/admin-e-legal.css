@@ -434,3 +434,120 @@
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* Nova conta de cliente (NovaContaCliente.tsx). */
+.admin-nova-conta {
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.admin-nova-conta > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.admin-nova-conta h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.admin-nova-conta header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.admin-nova-conta form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.admin-nova-conta label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.admin-nova-conta input {
+  height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.admin-nova-conta form .admin-error,
+.admin-nova-conta-acoes {
+  grid-column: 1 / -1;
+}
+.admin-nova-conta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-nova-conta button,
+.admin-nova-conta-acoes a {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-nova-conta button.primary {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.admin-nova-conta button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.admin-nova-conta-pronta {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+}
+.admin-nova-conta-pronta p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.admin-nova-conta-pronta dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0 0 12px;
+}
+.admin-nova-conta-pronta dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-nova-conta-pronta dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  word-break: break-all;
+}
+.admin-nova-conta-pronta code {
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 760px) {
+  .admin-nova-conta form {
+    grid-template-columns: 1fr;
+  }
+}

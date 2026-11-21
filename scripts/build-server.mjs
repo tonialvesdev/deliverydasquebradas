@@ -18,6 +18,9 @@ const common = {
 
 await build({ ...common, entryPoints: ['server/index.ts'], outfile: 'dist-server/index.cjs' });
 
+/** Cria uma conta pelo terminal (a primeira, a do administrador, com o cadastro fechado). */
+await build({ ...common, entryPoints: ['server/criarConta.cli.ts'], outfile: 'dist-server/criar-conta.cjs' });
+
 /**
  * Migração do SQLite para o Postgres num arquivo só (dist-server/migrar-postgres.cjs), para
  * rodar onde não há os fontes: "node dist-server/migrar-postgres.cjs [--substituir] [--origem arquivo.db]".

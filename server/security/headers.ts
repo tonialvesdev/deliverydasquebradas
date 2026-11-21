@@ -16,17 +16,20 @@ export function inlineScriptHashes(html: string) {
 
 /**
  * Content-Security-Policy do sistema. O que importa é o script-src: só roda script
- * do próprio servidor, o do tema (por hash) e o SDK da Meta (conexão do WhatsApp).
+ * do próprio servidor, o do tema (por hash), o SDK da Meta (conexão do WhatsApp) e o
+ * botão "Entrar com o Google" (script e folha de estilo em accounts.google.com/gsi).
  * Imagens, mapas (OpenStreetMap), CEP (BrasilAPI) e os checkouts dos gateways
  * usam https de terceiros, por isso img/connect/frame aceitam qualquer https.
  */
 export function contentSecurityPolicy(scriptHashes: string[]) {
   return [
     "default-src 'self'",
-    `script-src 'self' ${scriptHashes.join(' ')} https://connect.facebook.net`.replace(/\s+/g, ' ').trim(),
+    `script-src 'self' ${scriptHashes.join(' ')} https://connect.facebook.net https://accounts.google.com/gsi/client`
+      .replace(/\s+/g, ' ')
+      .trim(),
     // React aplica estilos inline (style={...}) em vários componentes. As fontes são do próprio
     // servidor (src/styles/fontes.css): nenhum endereço de terceiros é liberado para estilo ou fonte.
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     "connect-src 'self' https:",

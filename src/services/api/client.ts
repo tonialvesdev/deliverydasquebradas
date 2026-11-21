@@ -460,6 +460,11 @@ export const api = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
+  /** Se a tela mostra "Criar conta" e o botão do Google (sem o ID do Google, o botão fica escondido). */
+  authOptions: () =>
+    request<{ cadastroAberto: boolean; googleClientId: string | null }>('/api/auth/options', {}, false),
+  loginGoogle: (credential: string) =>
+    request<AuthResponse>('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }, false),
   confirmEmail: (token: string) =>
     request<{ message: string }>('/api/auth/email/confirm', { method: 'POST', body: JSON.stringify({ token }) }),
   resendEmailConfirmation: () => request<{ message: string }>('/api/auth/email/resend', { method: 'POST' }),
@@ -481,6 +486,12 @@ export const api = {
       body: JSON.stringify({ currentPassword, newPassword })
     }),
   adminUsers: () => request<{ users: AdminUser[] }>('/api/access/admin/users'),
+  /** Consultor cria a conta do cliente; a senha provisória volta uma única vez. */
+  adminCreateUser: (payload: { name: string; email: string; businessName: string }) =>
+    request<{ user: User; password: string }>('/api/access/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
   adminSetSubscription: (
     userId: string,
     planId: SubscriptionPlanId,

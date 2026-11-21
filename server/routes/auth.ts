@@ -1,9 +1,11 @@
 import { Router } from 'express';
-import { randomUUID } from 'node:crypto';
-import type { Business, User } from '../../src/types';
+import type { User } from '../../src/types';
 import { mutateCollection, readCollection } from '../database/repository';
 import { createSession } from '../auth/session';
 import { hashPassword, passwordNeedsUpgrade, verifyPassword } from '../auth/password';
+import { googleClientId, verificarTokenGoogle } from '../auth/google';
+import { cadastroAberto, criarConta } from '../services/novaConta';
+import { getAccessSummary } from '../services/access';
 import { AttemptLimiter, minutesText } from '../auth/attempts';
 import {
   createPasswordReset,
@@ -30,7 +32,8 @@ const publicUser = (user: User) => ({
   businessId: user.businessId,
   createdAt: user.createdAt,
   role: user.role,
-  avatarUrl: user.avatarUrl
+  avatarUrl: user.avatarUrl,
+  senhaProvisoria: user.senhaProvisoria
 });
 
 /** Login: no máximo 8 senhas erradas por e-mail e 30 tentativas por IP a cada 15 minutos. */
@@ -45,10 +48,19 @@ const forgotByEmail = new AttemptLimiter(3, 60 * 60_000);
 const tooMany = (ms: number) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 /** Segunda etapa do login: além dos limites por desafio e por conta (server/auth/twoFactor.ts), um por IP. */
 const twoFactorByIp = new AttemptLimiter(30, 15 * 60_000);
+const googleByIp = new AttemptLimiter(30, 15 * 60_000);
+const CADASTRO_FECHADO =
+  'As contas são criadas pelo nosso consultor. Fale com ele pelo WhatsApp para receber seu acesso.';
+
+/** O que a tela de login precisa saber: se mostra "Criar conta" e se oferece o login com o Google. */
+router.get('/options', (_req, res) => {
+  res.json({ cadastroAberto: cadastroAberto(), googleClientId: googleClientId() || null });
+});
 
 router.post(
   '/register',
   wrap(async (req, res) => {
+    if (!cadastroAberto()) return res.status(403).json({ message: CADASTRO_FECHADO });
     const ipKey = req.ip ?? '';
     const blocked = registerByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
@@ -66,52 +78,16 @@ router.post(
       });
     }
 
-    const businessId = randomUUID();
-    const user: User = {
-      id: randomUUID(),
+    const criada = await criarConta({
       name: clean(name),
       email: normalizedEmail,
-      password: hashPassword(String(password)),
-      businessId,
-      createdAt: now(),
+      password: String(password),
+      businessName: clean(businessName),
       // Só com e-mail configurado: sem ele ninguém conseguiria confirmar, e a loja ficaria travada para sempre.
       ...(emailConfigured() ? { emailPendingSince: now() } : {})
-    };
-    const business: Business = {
-      id: businessId,
-      userId: user.id,
-      name: clean(businessName),
-      segment: '',
-      city: '',
-      state: '',
-      description: '',
-      averageTicket: 0,
-      monthlyRevenue: 0,
-      monthlyOrders: 0,
-      monthlyAdsInvestment: 0,
-      mainSalesChannel: '',
-      secondarySalesChannels: [],
-      instagram: '',
-      whatsapp: '',
-      website: '',
-      goal: '',
-      createdAt: now(),
-      updatedAt: now()
-    };
-
-    // A checagem de email duplicado faz parte da seção crítica: dois cadastros
-    // simultâneos com o mesmo email não podem passar os dois pela verificação.
-    const created = await mutateCollection<User, boolean>('users', (users) => {
-      if (users.some((item) => item.email === normalizedEmail)) return null;
-      return { items: [...users, user], result: true };
     });
-
-    if (!created) return res.status(409).json({ message: 'Este email já está em uso.' });
-
-    await mutateCollection<Business, true>('businesses', (businesses) => ({
-      items: [...businesses, business],
-      result: true
-    }));
+    if (!criada) return res.status(409).json({ message: 'Este email já está em uso.' });
+    const { user, business } = criada;
 
     // Sem esperar: e-mail lento ou fora do ar não atrasa nem impede o cadastro. O painel oferece o reenvio.
     if (user.emailPendingSince)
@@ -155,6 +131,53 @@ router.post(
     // Com a verificação em duas etapas, a senha certa só abre o desafio: a sessão sai depois do código.
     // A conta de demonstração (senha pública, compartilhada) nunca pede código.
     if (!isDemoEmail(user.email) && (await twoFactorEnabled(user.id))) {
+      const challenge = await createChallenge(user.id);
+      return res.json({ twoFactorRequired: true, challenge: challenge.token, expiresAt: challenge.expiresAt });
+    }
+    res.json({ user: publicUser(user), token: createSession(user.id) });
+  })
+);
+
+/** Plano do sistema ativo e dentro da validade (o funcionário usa o plano do dono; o administrador sempre está em dia). */
+async function assinaturaEmDia(user: User) {
+  return (await getAccessSummary(user)).planStatus === 'active';
+}
+
+/**
+ * Login com o Google. Só entra quem já tem conta com o mesmo e-mail (criada pelo consultor):
+ * o Google prova o e-mail, não cria conta. Com a verificação em duas etapas ligada, pede o código igual à senha.
+ */
+router.post(
+  '/google',
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? '';
+    const blocked = googleByIp.blockedFor(ipKey);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    const identidade = await verificarTokenGoogle(clean(req.body?.credential)).catch((error) => {
+      console.warn('[maispedido] login com o Google:', (error as Error).message);
+      return { erro: 'Não foi possível falar com o Google agora. Tente de novo ou entre com a senha.' };
+    });
+    if ('erro' in identidade) {
+      googleByIp.record(ipKey);
+      return res.status(401).json({ message: identidade.erro });
+    }
+    const user = (await readCollection<User>('users')).find((item) => item.email === identidade.email);
+    if (!user) {
+      googleByIp.record(ipKey);
+      return res.status(404).json({
+        message: `Não há conta com o e-mail ${identidade.email}. Use o e-mail que você passou ao consultor ou fale com ele.`
+      });
+    }
+    if (isDemoEmail(user.email)) return res.status(403).json({ message: 'Entre na demonstração com a senha.' });
+    // Só assinatura em dia (plano ativo e dentro da validade) entra pelo Google. Teste grátis, plano
+    // vencido, cancelado ou com pagamento pendente continuam entrando com e-mail e senha.
+    if (!(await assinaturaEmDia(user))) {
+      return res.status(403).json({
+        message:
+          'O login com o Google é liberado para assinaturas em dia. Entre com seu e-mail e senha ou fale com o consultor.'
+      });
+    }
+    if (await twoFactorEnabled(user.id)) {
       const challenge = await createChallenge(user.id);
       return res.json({ twoFactorRequired: true, challenge: challenge.token, expiresAt: challenge.expiresAt });
     }

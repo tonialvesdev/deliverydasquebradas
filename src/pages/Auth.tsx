@@ -14,6 +14,10 @@ import { Icon } from '../components/Icon';
 import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
 import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
 import { isTwoFactorChallenge } from '../services/api/security';
+import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
+import { linkConsultor } from '../config/empresa';
+
+type OpcoesLogin = { cadastroAberto: boolean; googleClientId: string | null };
 
 const REMEMBERED_LOGIN_KEY = 'maispedido.remembered-login';
 
@@ -394,6 +398,39 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [rememberLogin, setRememberLogin] = useState(() => Boolean(rememberedLogin));
   // Conta com verificação em duas etapas: a senha certa devolve um desafio e a tela pede o código.
   const [challenge, setChallenge] = useState('');
+  // Cadastro aberto e login com o Google vêm do servidor. Até chegarem, nenhum dos dois aparece.
+  const [opcoes, setOpcoes] = useState<OpcoesLogin | null>(null);
+  useEffect(() => {
+    let ativo = true;
+    api
+      .authOptions()
+      .then((resposta) => ativo && setOpcoes(resposta))
+      .catch(() => ativo && setOpcoes({ cadastroAberto: false, googleClientId: null }));
+    return () => {
+      ativo = false;
+    };
+  }, []);
+  const cadastroFechado = opcoes?.cadastroAberto === false;
+  // No app desktop o Google recusa o login dentro da janela do aplicativo: lá o botão não aparece.
+  const googleClientId = !register && !window.maispedidoDesktop ? opcoes?.googleClientId : null;
+
+  async function entrarComGoogle(credential: string) {
+    setLoading(true);
+    setError('');
+    try {
+      const result: unknown = await api.loginGoogle(credential);
+      if (isTwoFactorChallenge(result)) return setChallenge(result.challenge);
+      const session = result as Awaited<ReturnType<typeof api.login>>;
+      clearSessionExpired();
+      setAfterSignIn('/dashboard');
+      signIn({ ...session.user, token: session.token });
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ocorreu um erro.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   // "expired" cobre tanto o redirect do guard quanto o 401 que chega depois do
   // formulário já estar na tela — nos dois casos o usuário precisa entender o motivo.
@@ -459,6 +496,21 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
               setError(message);
             }}
           />
+        ) : register && cadastroFechado ? (
+          <div className="auth-box">
+            <p className="eyebrow">Acesso ao MaisPedidos</p>
+            <h1>Sua conta é criada pelo nosso consultor.</h1>
+            <p className="auth-closed-text">
+              Fale com ele pelo WhatsApp: ele cria seu acesso, te passa uma senha provisória e você troca pela sua
+              depois de entrar.
+            </p>
+            <a className="button" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
+              Falar com um consultor
+            </a>
+            <p className="auth-switch">
+              Já recebeu seu acesso? <Link to="/login">Entrar</Link>
+            </p>
+          </div>
         ) : (
           <form className="auth-box" onSubmit={submit}>
             <p className="eyebrow">{register ? 'Comece sem custo' : 'Bem-vindo de volta'}</p>
@@ -528,10 +580,26 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
             <Button type="submit" disabled={loading}>
               {loading ? 'Aguarde...' : register ? 'Continuar para diagnóstico' : 'Entrar'}
             </Button>
-            <p className="auth-switch">
-              {register ? 'Já possui conta?' : 'Ainda não tem uma conta?'}{' '}
-              <Link to={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar conta'}</Link>
-            </p>
+            {googleClientId && (
+              <GoogleLoginButton clientId={googleClientId} onCredential={entrarComGoogle} disabled={loading} />
+            )}
+            {opcoes &&
+              (register ? (
+                <p className="auth-switch">
+                  Já possui conta? <Link to="/login">Entrar</Link>
+                </p>
+              ) : cadastroFechado ? (
+                <p className="auth-switch">
+                  Ainda não é cliente?{' '}
+                  <a href={linkConsultor()} target="_blank" rel="noopener noreferrer">
+                    Fale com um consultor
+                  </a>
+                </p>
+              ) : (
+                <p className="auth-switch">
+                  Ainda não tem uma conta? <Link to="/cadastro">Criar conta</Link>
+                </p>
+              ))}
           </form>
         )}
         <p className="auth-legal">

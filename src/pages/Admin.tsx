@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
 import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
+import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
 import { localDay } from '../utils/coupons';
@@ -221,6 +222,7 @@ export function Admin() {
               contas: ative em <Link to="/dashboard">Conta → Segurança</Link>.
             </p>
           )}
+          <NovaContaCliente onCriada={() => void load()} />
           <p className="admin-hint">
             Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga. Cada
             conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte. Ao

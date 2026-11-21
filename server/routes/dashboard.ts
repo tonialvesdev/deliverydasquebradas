@@ -36,7 +36,8 @@ router.get(
         createdAt: user.createdAt,
         role: user.role,
         avatarUrl: user.avatarUrl,
-        emailPending: emailPending(user)
+        emailPending: emailPending(user),
+        senhaProvisoria: user.senhaProvisoria
       },
       business,
       diagnostic,

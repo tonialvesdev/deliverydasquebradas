@@ -18,6 +18,9 @@ services:
       TRUST_PROXY: '1'
       # A conta de demonstração tem senha pública: nunca em produção.
       HABILITAR_DEMO: ''
+      # Cadastro fechado: as contas são criadas pelo consultor, no painel do administrador (/admin).
+      # Para abrir a tela "Criar conta" ao público, coloque CADASTRO_ABERTO=1 no .env.
+      CADASTRO_ABERTO: ${CADASTRO_ABERTO:-0}
     # A porta 3001 não é publicada: só o proxy fala com o sistema, pela rede interna.
 
   proxy:

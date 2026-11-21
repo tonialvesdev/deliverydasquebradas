@@ -113,8 +113,22 @@ docker compose up -d --build
 ```
 
 O certificado HTTPS é emitido na primeira subida (leva alguns segundos). O sistema nasce sem nenhuma
-conta, nem a de demonstração: abra o endereço, crie a sua em **Criar conta** e depois siga o
-"Antes de abrir para clientes" de `docs/PUBLICAR-NO-SERVIDOR.md`.
+conta, nem a de demonstração, e com o cadastro fechado (`CADASTRO_ABERTO` vale `0` em produção): quem
+cria as contas dos clientes é o administrador, em `/admin`. A primeira conta, a sua, sai pelo terminal:
+
+```bash
+docker compose exec app node dist-server/criar-conta.cjs voce@email.com "Seu nome" "Sua empresa"
+```
+
+O comando mostra uma senha provisória uma única vez. Coloque o mesmo e-mail em `ADMIN_EMAILS` no `.env`,
+rode `docker compose up -d` e entre: a conta já é administradora. Troque a senha em Conta → Minha conta.
+Depois siga o "Antes de abrir para clientes" de `docs/PUBLICAR-NO-SERVIDOR.md`.
+
+**Login com o Google (opcional).** Crie um "ID do cliente OAuth" do tipo *Aplicativo da Web* no Google
+Cloud (APIs e serviços → Credenciais), com o endereço do sistema (`https://SEU_DOMINIO`) em "Origens
+JavaScript autorizadas", e coloque o ID em `GOOGLE_CLIENT_ID` no `.env`. O botão aparece na tela de login
+do navegador (no app instalado o Google não permite) e só entra quem já tem conta com o mesmo e-mail e
+está com a assinatura em dia (plano ativo e dentro da validade).
 
 As variáveis `VITE_*` entram na interface **na construção da imagem**. Mudou alguma? Rode de novo com `--build`.
 

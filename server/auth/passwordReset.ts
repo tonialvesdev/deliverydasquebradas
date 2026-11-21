@@ -67,6 +67,8 @@ export async function setPassword(userId: string, newPassword: string, now = new
     const index = users.findIndex((item) => item.id === userId);
     if (index < 0) return null;
     const user: User = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now.toISOString() };
+    // A senha escolhida pelo próprio cliente substitui a provisória que o consultor gerou.
+    delete user.senhaProvisoria;
     if (emailProven) user.emailPendingSince = undefined;
     const next = [...users];
     next[index] = user;

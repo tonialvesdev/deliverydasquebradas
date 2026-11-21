@@ -22,6 +22,7 @@ import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
+import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisoriaBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
@@ -59,6 +60,15 @@ export function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [data, setData] = useState<DashboardData | null>(null);
+  // Trocou a senha em Minha conta: tira o aviso de senha provisória sem recarregar o painel.
+  useEffect(() => {
+    const limpar = () =>
+      setData((atual) =>
+        atual?.user.senhaProvisoria ? { ...atual, user: { ...atual.user, senhaProvisoria: false } } : atual
+      );
+    window.addEventListener(SENHA_TROCADA, limpar);
+    return () => window.removeEventListener(SENHA_TROCADA, limpar);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -516,6 +526,7 @@ export function Dashboard() {
           )}
           <main ref={mainRef} className={`dashboard ${viewClass}`}>
             {data.user.emailPending && <EmailConfirmBanner email={data.user.email} />}
+            {data.user.senhaProvisoria && !accountView && <SenhaProvisoriaBanner onTrocar={editFromAccount} />}
             <PlanBanner access={access} />
             <Suspense fallback={<PanelFallback />}>
               {accountView ? (

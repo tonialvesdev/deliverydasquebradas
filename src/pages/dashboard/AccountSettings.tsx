@@ -12,6 +12,7 @@ import { useAppSession } from '../../context/session';
 import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
 import { describePlan } from '../../config/planos';
+import { SENHA_TROCADA } from './SenhaProvisoriaBanner';
 
 /** Troca de senha de quem está logado. Ao trocar, as outras sessões abertas deixam de valer. */
 function ChangePasswordRow() {
@@ -31,6 +32,8 @@ function ChangePasswordRow() {
     try {
       const result = await api.changePassword(String(data.get('currentPassword') ?? ''), next);
       if (user) signIn({ ...user, token: result.token });
+      // O aviso de senha provisória do painel some na hora.
+      window.dispatchEvent(new Event(SENHA_TROCADA));
       form.reset();
       setOpen(false);
       setFeedback(result.message);

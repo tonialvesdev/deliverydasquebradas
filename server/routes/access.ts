@@ -11,6 +11,7 @@ import { wrap } from '../utils/asyncHandler';
 import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
 import { requirePermission } from '../services/team';
 import { disableTwoFactor, usersWithTwoFactor } from '../auth/twoFactor';
+import { criarConta, gerarSenhaProvisoria } from '../services/novaConta';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -188,6 +189,34 @@ router.put(
       }));
     }
     res.json({ subscription });
+  })
+);
+
+/**
+ * Consultor cria a conta do cliente: e-mail, nome e estabelecimento. A senha é gerada aqui e
+ * mostrada uma única vez ao consultor, que a passa ao cliente; o cliente troca pela dele quando
+ * quiser (Minha conta) ou pelo link de redefinição.
+ */
+router.post(
+  '/admin/users',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = await currentUser(req.userId!);
+    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const texto = (valor: unknown) => (typeof valor === 'string' ? valor.trim() : '');
+    const name = texto(req.body?.name);
+    const email = texto(req.body?.email).toLowerCase();
+    const businessName = texto(req.body?.businessName);
+    if (!name || !businessName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return res
+        .status(400)
+        .json({ message: 'Preencha o nome do cliente, um e-mail válido e o nome do estabelecimento.' });
+    const password = gerarSenhaProvisoria();
+    const criada = await criarConta({ name, email, password, businessName, senhaProvisoria: true });
+    if (!criada) return res.status(409).json({ message: 'Já existe uma conta com este e-mail.' });
+    console.log(`[maispedido] conta de ${email} criada pelo administrador ${admin.email}.`);
+    const { password: _hash, ...user } = criada.user;
+    res.status(201).json({ user, password });
   })
 );
 

@@ -19,17 +19,19 @@ describe('cabeçalhos de segurança', () => {
   it('a CSP não aceita script inline sem hash nem eval', () => {
     const csp = contentSecurityPolicy(["'sha256-abc'"]);
     const scriptSrc = csp.split('; ').find((part) => part.startsWith('script-src'))!;
-    expect(scriptSrc).toBe("script-src 'self' 'sha256-abc' https://connect.facebook.net");
+    expect(scriptSrc).toBe(
+      "script-src 'self' 'sha256-abc' https://connect.facebook.net https://accounts.google.com/gsi/client"
+    );
     expect(csp).not.toMatch(/unsafe-eval/);
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'self'");
   });
 
-  it('fontes e estilos vêm só do próprio servidor, sem endereço de terceiros', () => {
+  it('fontes vêm só do próprio servidor; estilo de fora, só o do botão do Google', () => {
     const csp = contentSecurityPolicy([]);
     const parte = (nome: string) => csp.split('; ').find((item) => item.startsWith(nome));
     expect(parte('font-src')).toBe("font-src 'self' data:");
-    expect(parte('style-src')).toBe("style-src 'self' 'unsafe-inline'");
+    expect(parte('style-src')).toBe("style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style");
     expect(csp).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
   });
 

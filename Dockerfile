@@ -36,6 +36,7 @@ ARG VITE_EMPRESA_CNPJ=""
 ARG VITE_EMPRESA_CIDADE=""
 ARG VITE_SUPORTE_EMAIL=""
 ARG VITE_SUPORTE_WHATSAPP=""
+ARG VITE_VENDAS_WHATSAPP=""
 ARG VITE_DOCUMENTOS_VERSAO=""
 ENV VITE_PUBLIC_APP_URL=$VITE_PUBLIC_APP_URL \
     VITE_EMPRESA_MARCA=$VITE_EMPRESA_MARCA \
@@ -44,6 +45,7 @@ ENV VITE_PUBLIC_APP_URL=$VITE_PUBLIC_APP_URL \
     VITE_EMPRESA_CIDADE=$VITE_EMPRESA_CIDADE \
     VITE_SUPORTE_EMAIL=$VITE_SUPORTE_EMAIL \
     VITE_SUPORTE_WHATSAPP=$VITE_SUPORTE_WHATSAPP \
+    VITE_VENDAS_WHATSAPP=$VITE_VENDAS_WHATSAPP \
     VITE_DOCUMENTOS_VERSAO=$VITE_DOCUMENTOS_VERSAO
 
 RUN npm run build && npm run build:server
@@ -73,7 +75,7 @@ WORKDIR /app
 RUN mkdir -p /data /downloads/desktop && chown -R node:node /data /downloads
 
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/dist-server/index.cjs /app/dist-server/migrar-postgres.cjs ./dist-server/
+COPY --from=build --chown=node:node /app/dist-server/index.cjs /app/dist-server/migrar-postgres.cjs /app/dist-server/criar-conta.cjs ./dist-server/
 # Só o arquivo da conta de demonstração (sem dados de cliente). Ela só é criada com HABILITAR_DEMO=1.
 COPY --from=build --chown=node:node /app/data/demo-account.json ./data/demo-account.json
 

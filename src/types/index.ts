@@ -21,6 +21,8 @@ export interface User {
   emailPending?: boolean;
   /** Última troca de senha: sessões abertas antes dela deixam de valer. */ passwordChangedAt?: string;
   /** Funcionário do estabelecimento (o dono não tem este campo). */ teamRole?: 'manager' | 'attendant' | 'kitchen';
+  /** Conta criada pelo consultor com senha gerada: o painel sugere trocar até o cliente escolher a dele. */
+  senhaProvisoria?: boolean;
 }
 export interface SessionUser extends User {
   token: string;
