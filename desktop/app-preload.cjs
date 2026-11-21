@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
   avisarPedido: (titulo, texto) =>
     ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
   abrirConexao: () => ipcRenderer.send('sistema:abrir-conexao'),
+  abrirWhatsApp: () => ipcRenderer.send('sistema:abrir-whatsapp'),
   imprimir: (html, deviceName) =>
     ipcRenderer.invoke('impressao:imprimir', { html: String(html), deviceName: deviceName ? String(deviceName) : '' })
 });

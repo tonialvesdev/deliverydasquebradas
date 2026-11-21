@@ -8,6 +8,7 @@ const {
   WebContentsView,
   dialog,
   ipcMain,
+  session,
   shell
 } = require('electron');
 const fs = require('node:fs');
@@ -438,11 +439,17 @@ async function createWindow() {
   mainWindow.contentView.addChildView(titleView);
   mainWindow.contentView.addChildView(appView);
 
+  // Aba WhatsApp: o WhatsApp Web dentro do app, numa área do mesmo tamanho do sistema (criada na primeira vez).
+  let whatsappView = null;
+  let abaAtiva = 'sistema';
+  let naoLidas = 0;
   const layout = () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const { width, height } = mainWindow.getContentBounds();
+    const area = { x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) };
     titleView.setBounds({ x: 0, y: 0, width, height: TITLEBAR_HEIGHT });
-    appView.setBounds({ x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) });
+    appView.setBounds(area);
+    if (whatsappView) whatsappView.setBounds(area);
   };
   layout();
   mainWindow.on('resize', layout);
@@ -481,6 +488,108 @@ async function createWindow() {
     appView.setBackgroundColor(fundo);
   });
   const fromApp = (event) => Boolean(appView) && event.sender.id === appView.webContents.id;
+
+  /**
+   * WhatsApp Web dentro do app, como no navegador: sessão própria e guardada (não precisa ler o QR Code
+   * toda vez), avisos do Windows de mensagem nova e links abertos no navegador. O sistema continua
+   * rodando por trás (pedidos, sons e impressão não param quando a aba WhatsApp está à vista).
+   */
+  const WHATSAPP_URL = 'https://web.whatsapp.com/';
+  const marcaWhatsApp = path.join(app.getPath('userData'), 'whatsapp-aba.json');
+  const avisarAba = () => {
+    if (titleView && !titleView.webContents.isDestroyed())
+      titleView.webContents.send('janela:aba-estado', { aba: abaAtiva, naoLidas });
+  };
+  const criarWhatsApp = () => {
+    if (whatsappView || !mainWindow || mainWindow.isDestroyed()) return;
+    const sessao = session.fromPartition('persist:whatsapp');
+    // O WhatsApp Web só abre em navegadores que ele conhece: o app se apresenta como o Chrome do qual é feito.
+    sessao.setUserAgent(
+      `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`
+    );
+    // Avisos de mensagem, microfone (áudio) e copiar: o resto (câmera, localização…) fica negado.
+    const permitidas = new Set(['notifications', 'media', 'clipboard-sanitized-write', 'fullscreen']);
+    sessao.setPermissionRequestHandler((_conteudo, permissao, responder, detalhes) =>
+      responder(permitidas.has(permissao) && (permissao !== 'media' || !(detalhes?.mediaTypes || []).includes('video')))
+    );
+    sessao.setPermissionCheckHandler((_conteudo, permissao) => permitidas.has(permissao));
+    whatsappView = new WebContentsView({
+      webPreferences: {
+        session: sessao,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        spellcheck: true
+      }
+    });
+    whatsappView.setBackgroundColor('#111b21');
+    const conteudo = whatsappView.webContents;
+    const abrirFora = (url) => {
+      if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+    };
+    conteudo.setWindowOpenHandler(({ url }) => {
+      abrirFora(url);
+      return { action: 'deny' };
+    });
+    conteudo.on('will-navigate', (event, url) => {
+      if (url.startsWith(WHATSAPP_URL)) return;
+      event.preventDefault();
+      abrirFora(url);
+    });
+    // "(3) WhatsApp": o número de conversas não lidas aparece na aba.
+    conteudo.on('page-title-updated', (_event, titulo) => {
+      const contagem = Number(String(titulo).match(/^\((\d+)\)/)?.[1] || 0);
+      if (contagem === naoLidas) return;
+      naoLidas = contagem;
+      avisarAba();
+    });
+    conteudo.on('before-input-event', (event, input) => {
+      // F5 recarrega o WhatsApp; Ctrl+1 volta ao sistema.
+      if (input.type !== 'keyDown') return;
+      if (input.key === 'F5') {
+        event.preventDefault();
+        conteudo.reload();
+      } else if (input.control && input.key === '1') {
+        event.preventDefault();
+        mostrarAba('sistema');
+      }
+    });
+    whatsappView.setVisible(false);
+    mainWindow.contentView.addChildView(whatsappView);
+    layout();
+    void conteudo.loadURL(WHATSAPP_URL);
+    // Da próxima vez, o WhatsApp já carrega ao abrir o app: chegam os avisos e a contagem de não lidas.
+    try {
+      fs.writeFileSync(marcaWhatsApp, JSON.stringify({ usado: true }));
+    } catch {
+      // sem a marca, o WhatsApp só carrega quando a aba for aberta
+    }
+  };
+  const mostrarAba = (aba) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (aba === 'whatsapp') criarWhatsApp();
+    abaAtiva = aba === 'whatsapp' && whatsappView ? 'whatsapp' : 'sistema';
+    if (whatsappView) whatsappView.setVisible(abaAtiva === 'whatsapp');
+    appView.setVisible(abaAtiva === 'sistema');
+    (abaAtiva === 'whatsapp' ? whatsappView : appView).webContents.focus();
+    avisarAba();
+  };
+  ipcMain.on('janela:aba', (event, aba) => {
+    if (fromTitle(event)) mostrarAba(aba);
+  });
+  ipcMain.on('janela:recarregar-whatsapp', (event) => {
+    if (fromTitle(event) && whatsappView) whatsappView.webContents.reload();
+  });
+  ipcMain.on('sistema:abrir-whatsapp', (event) => {
+    if (fromApp(event)) mostrarAba('whatsapp');
+  });
+  titleView.webContents.on('did-finish-load', avisarAba);
+  appView.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.control && input.key === '2') {
+      event.preventDefault();
+      mostrarAba('whatsapp');
+    }
+  });
 
   // Impressoras instaladas no computador, para escolher onde sai a comanda.
   ipcMain.handle('impressao:listar', async (event) => {
@@ -597,7 +706,10 @@ async function createWindow() {
     mainWindow = null;
     titleView = null;
     appView = null;
+    whatsappView = null;
   });
+  // Quem já usou a aba WhatsApp: ela carrega por trás logo depois do sistema (avisos e não lidas).
+  if (fs.existsSync(marcaWhatsApp)) setTimeout(criarWhatsApp, 5_000).unref?.();
 
   await titleView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
   contents.once('did-finish-load', () => {
