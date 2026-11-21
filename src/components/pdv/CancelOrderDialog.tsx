@@ -20,8 +20,15 @@ type Props = {
  */
 export function CancelOrderDialog({ order, businessName, onClose, onCancelled }: Props) {
   const [reason, setReason] = useState<CancelReasonId>('customer_gave_up');
-  const template = (id: CancelReasonId) =>
-    cancelMessage(id, { customer: order.customer, orderNumber: order.id, store: businessName });
+  // Pix online já pago volta sozinho para o cliente ao cancelar: a mensagem já avisa isso.
+  const pixPaid = order.onlinePayment?.status === 'paid' && order.onlinePayment.kind === 'pix';
+  const template = (id: CancelReasonId) => {
+    const text = cancelMessage(id, { customer: order.customer, orderNumber: order.id, store: businessName });
+    if (!pixPaid) return text;
+    const note = 'O valor pago pelo Pix será devolvido automaticamente em até 24 horas.';
+    const signature = text.lastIndexOf(' — ');
+    return signature > 0 ? `${text.slice(0, signature)} ${note}${text.slice(signature)}` : `${text} ${note}`;
+  };
   const [message, setMessage] = useState(() => template('customer_gave_up'));
   const [edited, setEdited] = useState(false);
   // Pedido do iFood: o iFood avisa o cliente; o telefone é um 0800 do iFood, não o WhatsApp dele.
@@ -162,8 +169,17 @@ export function CancelOrderDialog({ order, businessName, onClose, onCancelled }:
               <p>O pedido sai da fila, não conta nas vendas e o cupom ou cashback usado volta para o cliente.</p>
               {order.onlinePayment?.status === 'paid' && (
                 <p className="pdv-cancel-refund-note">
-                  Pago online ({order.onlinePayment.kind === 'point' ? 'maquininha' : 'Pix automático'}): depois de
-                  cancelar, toque em <b>Estornar pagamento</b> no pedido para devolver o valor.
+                  {pixPaid ? (
+                    <>
+                      Pago pelo Pix online: ao cancelar, <b>o valor volta sozinho para o cliente</b>. Se o banco recusar
+                      na hora, o sistema tenta de novo por até 24 horas.
+                    </>
+                  ) : (
+                    <>
+                      Pago na maquininha: depois de cancelar, toque em <b>Estornar pagamento</b> no pedido para devolver
+                      o valor.
+                    </>
+                  )}
                 </p>
               )}
             </div>

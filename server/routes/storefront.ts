@@ -69,7 +69,7 @@ import {
   ensurePixCharge,
   pixChargeForOrder,
   publicPixCharge,
-  retireOpenPix,
+  settleCancelledOrderPayment,
   toCents
 } from '../services/payments/charges';
 import { activePixProvider, gatewaySettingsFor } from '../services/payments/settings';
@@ -1733,8 +1733,9 @@ export async function changeOrderStatus(
   }));
   // Cancelar (ou desfazer o cancelamento) muda os números do cliente.
   await refreshCustomer(updated);
-  // Pix automático ainda aberto: cancela no provedor para o cliente não pagar um pedido cancelado.
-  if (status === 'cancelled' && previousStatus !== 'cancelled') void retireOpenPix(business.id, updated.id);
+  // Pix automático: o aberto é cancelado no provedor e o já pago volta sozinho para o cliente.
+  if (status === 'cancelled' && previousStatus !== 'cancelled')
+    void settleCancelledOrderPayment(business.id, updated.id);
   publishLiveEvent(business.id, 'orders');
   // NFC-e automática ao finalizar (se ligada): em segundo plano, sem atrasar a resposta.
   if (status === 'finished') void autoIssueOnFinish(updated);
@@ -1802,8 +1803,8 @@ router.post(
       result: undefined
     }));
     await refreshCustomer(order);
-    // Pix automático ainda aberto: cancela no provedor para o cliente não pagar um pedido cancelado.
-    void retireOpenPix(business.id, order.id);
+    // Pix automático: o aberto é cancelado no provedor e o já pago volta sozinho para o cliente.
+    void settleCancelledOrderPayment(business.id, order.id);
 
     // O aviso ao cliente é o da própria tela de cancelamento (abaixo): aqui só o estoque volta e a atividade fica registrada.
     await applyOrderEffects(business, order, { notify: false });

@@ -638,7 +638,11 @@ export type ChargeOutcome = { charge: OnlineCharge } | { error: string; status: 
  * Estorna o pagamento online de um pedido cancelado. A cobrança passa a "estorno pedido"
  * dentro da transação antes de chamar o provedor: dois cliques não estornam duas vezes.
  */
-export async function refundOrderPayment(businessId: string, orderId: string): Promise<ChargeOutcome> {
+export async function refundOrderPayment(
+  businessId: string,
+  orderId: string,
+  kind?: OnlineCharge['kind']
+): Promise<ChargeOutcome> {
   const order = await findOne<StorefrontOrder>('storefront-orders', orderId);
   if (!order || order.businessId !== businessId) return { error: 'Pedido não encontrado.', status: 404 };
   if (order.status !== 'cancelled') return { error: 'Cancele o pedido antes de estornar o pagamento.', status: 409 };
@@ -647,6 +651,7 @@ export async function refundOrderPayment(businessId: string, orderId: string): P
       (item) =>
         item.orderId === orderId &&
         item.businessId === businessId &&
+        (!kind || item.kind === kind) &&
         (item.status === 'paid' || item.status === 'refund_pending')
     );
     const target = paid.find((item) => item.status === 'paid');
@@ -701,6 +706,57 @@ export async function refundOrderPayment(businessId: string, orderId: string): P
     if (reverted) await syncOrder(reverted);
     return { error: errorMessage(error), status: 502 };
   }
+}
+
+/* ---------- estorno automático do Pix ---------- */
+
+/** Prazo para o Pix de um pedido cancelado voltar ao cliente. */
+export const AUTO_REFUND_WINDOW_MS = 24 * 60 * 60_000;
+/** Intervalo entre tentativas quando o provedor recusa ou está fora do ar. */
+export const AUTO_REFUND_RETRY_MS = 10 * 60_000;
+
+/**
+ * Pedido cancelado: o Pix ainda aberto é cancelado no provedor e o Pix já pago volta sozinho para o cliente,
+ * sem a equipe precisar tocar em "Estornar". A maquininha continua com estorno pelo botão. Nunca lança.
+ */
+export async function settleCancelledOrderPayment(businessId: string, orderId: string) {
+  await retireOpenPix(businessId, orderId);
+  try {
+    const paid = (await chargesForOrder(businessId, orderId, 'pix')).some((charge) => charge.status === 'paid');
+    // Falha aqui já fica registrada na cobrança; a verificação de pagamentos tenta de novo.
+    if (paid) await refundOrderPayment(businessId, orderId, 'pix');
+  } catch (error) {
+    void reportError({
+      source: 'server',
+      message: `Estorno automático do Pix: ${errorMessage(error)}`,
+      url: 'pagamentos'
+    });
+  }
+}
+
+/**
+ * Reserva caso o estorno na hora falhe (provedor fora do ar, saldo insuficiente) ou o cliente pague o Pix depois
+ * do cancelamento: tenta de novo a cada 10 minutos, por até 24 horas depois do cancelamento. Passado o prazo,
+ * fica o aviso no pedido e o botão "Estornar" para a equipe.
+ */
+export async function retryCancelledPixRefunds(now = Date.now()) {
+  const recent = (await readCollection<OnlineCharge>(CHARGES)).filter(
+    (charge) =>
+      charge.kind === 'pix' &&
+      charge.status === 'paid' &&
+      now - Date.parse(charge.updatedAt) >= AUTO_REFUND_RETRY_MS &&
+      now - Date.parse(charge.paidAt ?? charge.updatedAt) <= 2 * AUTO_REFUND_WINDOW_MS
+  );
+  const refunded: OnlineCharge[] = [];
+  for (const charge of recent) {
+    const order = await findOne<StorefrontOrder>('storefront-orders', charge.orderId);
+    if (!order || order.status !== 'cancelled') continue;
+    const cancelledAt = Date.parse(order.cancelledAt ?? order.updatedAt);
+    if (now - cancelledAt > AUTO_REFUND_WINDOW_MS) continue;
+    const result = await refundOrderPayment(charge.businessId, charge.orderId, 'pix');
+    if ('charge' in result) refunded.push(result.charge);
+  }
+  return refunded;
 }
 
 /* ---------- maquininha (Mercado Pago Point) ---------- */

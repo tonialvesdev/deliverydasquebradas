@@ -5,7 +5,13 @@ import { changeOrderStatus, releasePaidOrder } from '../routes/storefront';
 import { sendBotText } from './atendenteEnvio';
 import { reportServerError } from './errorReports';
 import { noticeSettingsFor } from './orderNotices';
-import { chargesForOrder, effectiveStatus, expireOverduePix, PIX_TTL_MS } from './payments/charges';
+import {
+  chargesForOrder,
+  effectiveStatus,
+  expireOverduePix,
+  PIX_TTL_MS,
+  retryCancelledPixRefunds
+} from './payments/charges';
 import { offerNewPix, purgeOldDrafts } from './pedidoWhatsapp';
 
 /**
@@ -68,6 +74,8 @@ export async function runPaymentSweep(now = Date.now()) {
       await reportServerError(error, `pagamento do pedido ${order.orderNumber}`);
     }
   }
+  // Pix de pedido cancelado que não voltou na hora: nova tentativa de estorno (até 24 h depois do cancelamento).
+  await retryCancelledPixRefunds(now).catch((error) => reportServerError(error, 'estorno automático do Pix'));
   await purgeOldDrafts(now);
 }
 

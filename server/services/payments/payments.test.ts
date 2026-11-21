@@ -474,6 +474,69 @@ describe('estorno', () => {
   });
 });
 
+describe('estorno automático do Pix', () => {
+  async function pixPagoECancelado(cancelledAt = new Date().toISOString()) {
+    const modulo = await lojaComMercadoPago();
+    simularFetch(() => ({ status: 201, body: pixCriado() }));
+    const criado = await modulo.ensurePixCharge(pedido as never);
+    simularFetch(() => ({ body: { id: 9001, status: 'approved', transaction_amount: 42.5 } }));
+    await modulo.refreshCharge((criado as any).charge, { force: true });
+    await modulo.writeCollection(
+      'storefront-orders',
+      (await modulo.readCollection<any>('storefront-orders')).map((item) => ({
+        ...item,
+        status: 'cancelled',
+        cancelledAt
+      }))
+    );
+    return modulo;
+  }
+
+  it('cancelar um pedido pago pelo Pix devolve o valor na hora, sem clique', async () => {
+    const { settleCancelledOrderPayment, findOne } = await pixPagoECancelado();
+    const chamadas = simularFetch(() => ({ status: 201, body: { id: 77, status: 'approved', amount: 42.5 } }));
+    await settleCancelledOrderPayment('b1', 'pedido-1');
+    expect(chamadas.filter((c) => c.url.endsWith('/v1/payments/9001/refunds'))).toHaveLength(1);
+    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.onlinePayment).toMatchObject({ status: 'refunded' });
+  });
+
+  it('se o provedor recusar, tenta de novo depois de 10 minutos, até 24 horas do cancelamento', async () => {
+    const modulo = await pixPagoECancelado();
+    simularFetch(() => ({ status: 500, body: { message: 'fora do ar' } }));
+    await modulo.settleCancelledOrderPayment('b1', 'pedido-1');
+    expect((await modulo.findOne<any>('storefront-orders', 'pedido-1'))?.onlinePayment).toMatchObject({
+      status: 'paid'
+    });
+    const chamadas = simularFetch(() => ({ status: 201, body: { id: 78, status: 'approved', amount: 42.5 } }));
+    // Logo em seguida: ainda não tenta de novo.
+    expect(await modulo.retryCancelledPixRefunds(Date.now())).toHaveLength(0);
+    expect(chamadas).toHaveLength(0);
+    // 11 minutos depois: estorna.
+    const depois = await modulo.retryCancelledPixRefunds(Date.now() + 11 * 60_000);
+    expect(depois.map((c) => c.status)).toEqual(['refunded']);
+    expect(chamadas).toHaveLength(1);
+  });
+
+  it('passadas 24 horas do cancelamento, fica para a equipe estornar pelo botão', async () => {
+    const ontem = new Date(Date.now() - 25 * 60 * 60_000).toISOString();
+    const modulo = await pixPagoECancelado(ontem);
+    const chamadas = simularFetch(() => ({ status: 201, body: { id: 79, status: 'approved', amount: 42.5 } }));
+    expect(await modulo.retryCancelledPixRefunds(Date.now() + 11 * 60_000)).toHaveLength(0);
+    expect(chamadas).toHaveLength(0);
+  });
+
+  it('pedido pago e não cancelado nunca é estornado', async () => {
+    const modulo = await lojaComMercadoPago();
+    simularFetch(() => ({ status: 201, body: pixCriado() }));
+    const criado = await modulo.ensurePixCharge(pedido as never);
+    simularFetch(() => ({ body: { id: 9001, status: 'approved', transaction_amount: 42.5 } }));
+    await modulo.refreshCharge((criado as any).charge, { force: true });
+    const chamadas = simularFetch(() => ({ status: 201, body: {} }));
+    expect(await modulo.retryCancelledPixRefunds(Date.now() + 11 * 60_000)).toHaveLength(0);
+    expect(chamadas).toHaveLength(0);
+  });
+});
+
 describe('maquininha (Mercado Pago Point)', () => {
   const pedidoCartao = {
     ...pedido,
