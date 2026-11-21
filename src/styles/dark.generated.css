@@ -360,7 +360,7 @@
 :root[data-theme="dark"] .auth-two-factor-links button{border:0;background:none;color:#c5fc14}
 :root[data-theme="dark"] .auth-two-factor-links button:hover{color:#e5e5e5}
 :root[data-theme="dark"] .auth-two-factor-help{color:#999999}
-:root[data-theme="dark"] .demo-agent-soon{color:#999999}
+:root[data-theme="dark"] .demo-agent-soon{background:#171717;color:#999999}
 :root[data-theme="dark"] .google-login-divisor{color:#999999}
 :root[data-theme="dark"] .google-login-divisor::before,:root[data-theme="dark"] .google-login-divisor::after{background:#434343}
 :root[data-theme="dark"] .auth-closed-text{color:#aaaaaa}

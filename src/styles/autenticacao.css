@@ -1568,9 +1568,13 @@
   line-height: 1.5;
 }
 .demo-agent-soon {
-  flex: none;
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 9.5px;
   font-style: normal;
   font-weight: 700;
   white-space: nowrap;

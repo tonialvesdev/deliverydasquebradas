@@ -214,12 +214,10 @@ function AuthProductPreview() {
                     <div>
                       <strong>{agent.name}</strong>
                       <span>{agent.role}</span>
+                      {/* Abaixo do nome: ao lado, o selo tomava a largura e cortava o nome do agente. */}
+                      {!agent.live && <em className="demo-agent-soon">Em desenvolvimento</em>}
                     </div>
-                    {agent.live ? (
-                      <i aria-label="Disponível" />
-                    ) : (
-                      <em className="demo-agent-soon">Em desenvolvimento</em>
-                    )}
+                    {agent.live && <i aria-label="Disponível" />}
                   </article>
                 ))}
               </main>
