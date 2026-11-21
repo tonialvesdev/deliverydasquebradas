@@ -120,12 +120,19 @@ export function itemConsumption(
   recipes: Recipe[]
 ): { lines: RecipeLine[]; covered: boolean } {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  // Cada parte vem com quantas vezes entra no item: o produto uma vez, a opção quantas vezes foi escolhida (2x Bacon).
   const parts = [
-    byId.get(recipeId(item.productId)),
-    ...(item.options ?? []).map((option) => byId.get(recipeId(item.productId, option.optionId)))
-  ].filter((recipe): recipe is Recipe => Boolean(recipe && recipe.lines.length));
-  const lines = parts.flatMap((recipe) =>
-    recipe.lines.map((line) => ({ ingredientId: line.ingredientId, quantity: line.quantity * item.quantity }))
+    { recipe: byId.get(recipeId(item.productId)), times: 1 },
+    ...(item.options ?? []).map((option) => ({
+      recipe: byId.get(recipeId(item.productId, option.optionId)),
+      times: option.quantity ?? 1
+    }))
+  ].filter((part): part is { recipe: Recipe; times: number } => Boolean(part.recipe && part.recipe.lines.length));
+  const lines = parts.flatMap(({ recipe, times }) =>
+    recipe.lines.map((line) => ({
+      ingredientId: line.ingredientId,
+      quantity: line.quantity * times * item.quantity
+    }))
   );
   return { lines: mergeLines(lines), covered: Boolean(byId.get(recipeId(item.productId))?.lines.length) };
 }

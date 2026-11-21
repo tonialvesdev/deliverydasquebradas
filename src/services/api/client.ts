@@ -40,7 +40,7 @@ import type { Campaign, CampaignResults } from '../../utils/campanhas';
 import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { AutomationKind, AutomationSettings } from '../../utils/automacoes';
-import type { AgentId, OwnerAlerts, StoreContacts } from '../../types';
+import type { AgentId, OptionLibraryGroup, OwnerAlerts, StoreContacts } from '../../types';
 import type { LiveEstimate, RushSettings } from '../../utils/prazo';
 
 /** Um envio das automações, como o painel mostra. */
@@ -648,18 +648,21 @@ export const api = {
       products: MenuProduct[];
       delivery: StorefrontDelivery | null;
       categories: MenuCategory[];
+      optionLibrary?: OptionLibraryGroup[];
     }>('/api/storefront'),
   saveStorefrontCatalog: (products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>) =>
     request<MenuProduct[]>('/api/storefront/catalog', { method: 'PUT', body: JSON.stringify({ products }) }),
   /** Produtos e categorias juntos (gestor de cardápio). */
   saveMenu: (
     products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>,
-    categories: Array<Omit<MenuCategory, 'businessId'> | MenuCategory>
+    categories: Array<Omit<MenuCategory, 'businessId'> | MenuCategory>,
+    /** Biblioteca de complementos (só quando mudou; sem ela, a gravada continua valendo). */
+    optionLibrary?: OptionLibraryGroup[]
   ) =>
-    request<{ products: MenuProduct[]; categories: MenuCategory[] }>('/api/storefront/menu', {
-      method: 'PUT',
-      body: JSON.stringify({ products, categories })
-    }),
+    request<{ products: MenuProduct[]; categories: MenuCategory[]; optionLibrary?: OptionLibraryGroup[] }>(
+      '/api/storefront/menu',
+      { method: 'PUT', body: JSON.stringify({ products, categories, ...(optionLibrary ? { optionLibrary } : {}) }) }
+    ),
   saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) =>
     request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
   rushStatus: () =>

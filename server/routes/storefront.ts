@@ -13,6 +13,7 @@ import type {
   Customer,
   DeliveryZone,
   MenuProduct,
+  OptionLibraryGroup,
   Order,
   OrderSource,
   PublicStorefront,
@@ -27,6 +28,7 @@ import { saoPauloDay } from '../../src/utils/orderStatus';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
+import { applyOptionLibrary, sanitizeOptionLibrary } from '../../src/utils/optionLibrary';
 import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
@@ -1181,18 +1183,43 @@ router.get(
     const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
     const delivery =
       (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id))[0] ?? null;
-    res.json({ settings, products, delivery, categories: await menuCategories(business.id, products) });
+    res.json({
+      settings,
+      products,
+      delivery,
+      categories: await menuCategories(business.id, products),
+      optionLibrary: await optionLibraryFor(business.id)
+    });
   })
 );
+
+/** Biblioteca de complementos da loja (listas usadas em vários produtos). */
+async function optionLibraryFor(businessId: string) {
+  return (await readCollectionBy<OptionLibraryGroup>('option-library', 'businessId', businessId)).map(
+    ({ businessId: _businessId, ...group }) => group
+  );
+}
+
+async function saveOptionLibrary(businessId: string, library: OptionLibraryGroup[]) {
+  await mutateCollection<OptionLibraryGroup, undefined>('option-library', (items) => ({
+    items: [
+      ...items.filter((item) => item.businessId !== businessId),
+      ...library.map((group) => ({ ...group, businessId }))
+    ],
+    result: undefined
+  }));
+}
 
 /** Confere e grava os produtos do cardápio. Devolve os produtos gravados ou o erro para o painel. */
 async function saveCatalog(
   req: AuthenticatedRequest,
-  business: Business
+  business: Business,
+  /** Biblioteca nova (gestor de cardápio); sem ela, vale a já gravada. */
+  library?: OptionLibraryGroup[]
 ): Promise<{ products: MenuProduct[] } | { status: number; message: string }> {
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
     return { status: 400, message: 'Catálogo inválido.' };
-  const products: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => {
+  const parsed: MenuProduct[] = req.body.products.map((item: Record<string, unknown>) => {
     const schedule = sanitizeSchedule(item.schedule);
     return {
       id: text(item.id, 100) || randomUUID(),
@@ -1208,6 +1235,8 @@ async function saveCatalog(
       optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID)
     };
   });
+  // Grupos ligados à biblioteca recebem as opções dela (com o preço da coluna de tamanho).
+  const products = applyOptionLibrary(parsed, library ?? (await optionLibraryFor(business.id)));
   // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
   if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item))))
     return { status: 400, message: 'Preencha nome, categoria e preço de todos os produtos.' };
@@ -1255,11 +1284,20 @@ router.put(
       business.id,
       await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id)
     );
-    const saved = await saveCatalog(req, business);
+    // Biblioteca de complementos: vem junto quando o gestor mexeu nela.
+    const library = Array.isArray(req.body?.optionLibrary)
+      ? sanitizeOptionLibrary(req.body.optionLibrary, randomUUID)
+      : undefined;
+    const saved = await saveCatalog(req, business, library);
     if ('status' in saved) return res.status(saved.status).json({ message: saved.message });
+    if (library) await saveOptionLibrary(business.id, library);
     const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);
     await recordCategoryChange(req, previousCategories, categories);
-    res.json({ products: saved.products, categories });
+    res.json({
+      products: saved.products,
+      categories,
+      optionLibrary: library ?? (await optionLibraryFor(business.id))
+    });
   })
 );
 

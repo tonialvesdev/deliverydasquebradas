@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
-import type { Business, StorefrontSettings } from '../../types';
+import type { Business, OptionLibraryGroup, StorefrontSettings } from '../../types';
 import { api } from '../../services/api/client';
 import {
   loadMenuCatalog,
@@ -10,6 +10,10 @@ import {
 } from '../../services/menuCatalog';
 import { completeCategories, menuQuality, scheduleText, type MenuProblem } from '../../utils/cardapio';
 import { startingPrice } from '../../utils/productOptions';
+import { applyOptionLibrary } from '../../utils/optionLibrary';
+import { buildExamples, SEGMENTS, type Segment } from '../../utils/modelosCardapio';
+import { MenuExamplesDialog } from './MenuExamplesDialog';
+import { OptionLibraryDialog } from './OptionLibraryDialog';
 import { Icon } from '../Icon';
 import { ProductArt } from '../ProductArt';
 import { CategoryIcon } from '../pdv/CategoryIcon';
@@ -67,6 +71,10 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   const [editingCategory, setEditingCategory] = useState<{ category: EditableCategory; isNew: boolean } | null>(null);
   const [soldOutOpen, setSoldOutOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  /** Biblioteca de complementos (listas usadas em vários produtos). */
+  const [library, setLibrary] = useState<OptionLibraryGroup[]>([]);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
   const dragged = useRef<{ kind: 'category' | 'product'; id: string } | null>(null);
@@ -81,9 +89,10 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
     const localProducts = loadMenuCatalog(business.id);
     api
       .storefrontAdmin()
-      .then(async ({ products: remote, settings, categories: remoteCategories }) => {
+      .then(async ({ products: remote, settings, categories: remoteCategories, optionLibrary }) => {
         if (!active) return;
         setStorefront(settings);
+        setLibrary(optionLibrary ?? []);
         if (remote.length) {
           const loaded = {
             products: remote,
@@ -115,18 +124,27 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   };
 
   /** Grava produtos e categorias. Em fila: o servidor recebe na ordem certa e só a última resposta atualiza a tela. */
-  const persist = (next: MenuState, doneMessage = 'Cardápio publicado e atualizado.') => {
-    setMenu(next);
-    cache(next);
+  const persist = (
+    next: MenuState,
+    doneMessage = 'Cardápio publicado e atualizado.',
+    /** Biblioteca nova (quando mudou): vai junto e o servidor a aplica nos produtos ligados. */
+    nextLibrary?: OptionLibraryGroup[]
+  ) => {
+    // A tela já mostra as opções da biblioteca nos produtos ligados; o servidor confere de novo.
+    const shown = nextLibrary ? { ...next, products: applyOptionLibrary(next.products, nextLibrary) } : next;
+    setMenu(shown);
+    if (nextLibrary) setLibrary(nextLibrary);
+    cache(shown);
     setMessage('Salvando cardápio…');
     const request = ++saveRequest.current;
     saveQueue.current = saveQueue.current
       .catch(() => undefined)
-      .then(() => api.saveMenu(next.products, next.categories))
+      .then(() => api.saveMenu(shown.products, shown.categories, nextLibrary))
       .then(
         (saved) => {
           if (request !== saveRequest.current) return;
           setMenu({ products: saved.products, categories: saved.categories });
+          if (saved.optionLibrary) setLibrary(saved.optionLibrary);
           cache(saved);
           setMessage(doneMessage);
         },
@@ -338,6 +356,22 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
           <span>Categorias, itens, preços, esgotados e horários, tudo num lugar só.</span>
         </div>
         <div className="menu-header-actions">
+          <button
+            className="menu-import-button"
+            type="button"
+            title="Biblioteca de complementos: listas usadas em vários produtos (sabores, bordas, complementos)"
+            onClick={() => setLibraryOpen(true)}
+          >
+            Biblioteca
+          </button>
+          <button
+            className="menu-import-button"
+            type="button"
+            title="Exemplos de cardápio por tipo de loja: pizzaria, hamburgueria, açaí, japonês, marmitaria"
+            onClick={() => setExamplesOpen(true)}
+          >
+            Exemplos
+          </button>
           <button className="menu-import-button" type="button" onClick={() => setImportOpen(true)}>
             Importar com IA
           </button>
@@ -742,6 +776,46 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
           </div>
         )}
 
+        {libraryOpen && (
+          <OptionLibraryDialog
+            library={library}
+            products={products}
+            onClose={() => setLibraryOpen(false)}
+            onSave={(nextLibrary) => {
+              setLibraryOpen(false);
+              persist(
+                { products, categories },
+                'Biblioteca salva. Os produtos ligados a ela foram atualizados.',
+                nextLibrary
+              );
+            }}
+          />
+        )}
+        {examplesOpen && (
+          <MenuExamplesDialog
+            onClose={() => setExamplesOpen(false)}
+            onAdd={(segments: Segment[]) => {
+              setExamplesOpen(false);
+              const built = buildExamples(segments, library, newId);
+              const known = (name: string) =>
+                categories.some((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
+              const newCategories = built.categories
+                .filter((name) => !known(name))
+                .map((name) => ({ id: newId(), name }));
+              persist(
+                { categories: [...categories, ...newCategories], products: [...products, ...built.products] },
+                `Exemplos de ${segments
+                  .map((segment) => SEGMENTS.find((item) => item.id === segment)?.label)
+                  .join(', ')} adicionados: ${built.products.length} produtos.`,
+                built.library
+              );
+              const first =
+                newCategories[0] ?? categories.find((item) => known(item.name) && built.categories.includes(item.name));
+              if (first) setSelectedId(first.id);
+              setView('board');
+            }}
+          />
+        )}
         {form && (
           <MenuProductForm
             key={form.product?.id ?? `novo-${form.category}`}
@@ -749,8 +823,9 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
             defaultCategory={form.category || categoryNames[0] || ''}
             categories={categoryNames}
             products={products}
+            library={library}
             onClose={() => setForm(null)}
-            onSave={(product) => {
+            onSave={(product, nextLibrary) => {
               const exists = products.some((item) => item.id === product.id);
               // Excluído (pelo menu, pela categoria ou em massa) enquanto o formulário estava aberto:
               // salvar não pode trazer o item de volta.
@@ -759,9 +834,15 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                 setMessage(`${form.product.name} foi excluído enquanto você editava; nada foi salvo.`);
                 return;
               }
-              persistProducts(
-                exists ? products.map((item) => (item.id === product.id ? product : item)) : [...products, product],
-                exists ? 'Item salvo.' : `${product.name} adicionado ao cardápio.`
+              persist(
+                {
+                  categories,
+                  products: exists
+                    ? products.map((item) => (item.id === product.id ? product : item))
+                    : [...products, product]
+                },
+                exists ? 'Item salvo.' : `${product.name} adicionado ao cardápio.`,
+                nextLibrary
               );
               const category = categories.find((item) => item.name === product.category);
               if (category) setSelectedId(category.id);

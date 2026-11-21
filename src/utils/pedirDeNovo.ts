@@ -22,9 +22,16 @@ export type RepeatResult = {
 };
 
 /** As opções gravadas no pedido viram a escolha de complementos do carrinho (uma entrada por grupo). */
-export function selectionFromOptions(options: Pick<OrderItemOption, 'groupId' | 'optionId'>[] = []): OptionSelection[] {
+export function selectionFromOptions(
+  options: Pick<OrderItemOption, 'groupId' | 'optionId' | 'quantity'>[] = []
+): OptionSelection[] {
   const groups = new Map<string, string[]>();
-  for (const option of options) groups.set(option.groupId, [...(groups.get(option.groupId) ?? []), option.optionId]);
+  // "3x Bacon" volta como três escolhas de Bacon.
+  for (const option of options)
+    groups.set(option.groupId, [
+      ...(groups.get(option.groupId) ?? []),
+      ...Array.from({ length: Math.max(1, Math.min(option.quantity ?? 1, 200)) }, () => option.optionId)
+    ]);
   return [...groups].map(([groupId, optionIds]) => ({ groupId, optionIds }));
 }
 

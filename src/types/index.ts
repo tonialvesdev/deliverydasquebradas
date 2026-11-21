@@ -287,12 +287,50 @@ export interface ProductOption {
 export interface ProductOptionGroup {
   id: string;
   name: string;
-  /** Mínimo e máximo de escolhas (mínimo 0 = opcional). */
+  /** Mínimo e máximo de escolhas (mínimo 0 = opcional). Com `repeat`, conta as unidades (3x Bacon = 3). */
   min: number;
   max: number;
   /** Como as escolhas entram no preço: soma, a mais cara ou a média. */
   pricing: 'sum' | 'highest' | 'average';
   options: ProductOption[];
+  /** Etapa em que o grupo aparece para o cliente (ex.: "Pizza 1", "Pizza 2", "Bebida"). */
+  section?: string;
+  /** Opções com quantidade (− / +): a mesma opção pode ser escolhida mais de uma vez. */
+  repeat?: boolean;
+  /** Com `repeat`: no máximo quantas unidades de cada opção (sem isso, até o máximo do grupo). */
+  maxEach?: number;
+  /** Faixa grátis (só na soma): as N escolhas mais baratas não são cobradas. */
+  freeCount?: number;
+  /** Depois da faixa grátis, cada escolha custa pelo menos isto (opções de R$ 0 passam a ser cobradas). */
+  extraPrice?: number;
+  /** Só aparece se, no grupo indicado, o cliente escolheu uma destas opções (ex.: "Quero combo"). */
+  showIf?: { groupId: string; optionIds: string[] };
+  /** Opções vindas da biblioteca de complementos: o servidor as copia daqui ao salvar o cardápio. */
+  libraryId?: string;
+  /** Coluna de preço da biblioteca usada aqui (ex.: "Grande"); sem ela, o preço único da opção. */
+  librarySize?: string;
+}
+
+/**
+ * Biblioteca de complementos: uma lista cadastrada uma vez ("Sabores de pizza", "Bordas", "Complementos do açaí")
+ * e usada em vários produtos. Pausar ou mudar o preço de uma opção aqui muda em todos os produtos que a usam.
+ */
+export interface OptionLibraryGroup {
+  id: string;
+  businessId?: string;
+  name: string;
+  /** Colunas de preço por tamanho (ex.: ["Broto", "Média", "Grande"]); vazio = um preço só. */
+  sizes?: string[];
+  options: OptionLibraryItem[];
+}
+export interface OptionLibraryItem {
+  id: string;
+  name: string;
+  /** Preço único (ou de quem não escolheu coluna). */
+  price: number;
+  /** Preço por coluna de tamanho. */
+  prices?: Record<string, number>;
+  available?: boolean;
 }
 /** Complemento escolhido num item do pedido (com nome e preço da época do pedido). */
 export interface OrderItemOption {
@@ -301,6 +339,8 @@ export interface OrderItemOption {
   optionId: string;
   name: string;
   price: number;
+  /** Quantas vezes a opção foi escolhida (grupos com quantidade). Sem isso, 1. */
+  quantity?: number;
 }
 
 export interface StoreAddress {

@@ -1,5 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
+import type { OptionLibraryGroup } from '../../types';
+import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
 import { squareImage } from '../../utils/image';
 import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
@@ -14,12 +16,23 @@ type Props = {
   categories: string[];
   /** Os outros itens, para copiar os adicionais de um deles. */
   products: MenuCatalogProduct[];
-  onSave: (product: MenuCatalogProduct) => void;
+  /** Biblioteca de complementos (listas usadas em vários produtos). */
+  library?: OptionLibraryGroup[];
+  /** Salva o produto; `library` vem junto quando um modelo criou listas novas na biblioteca. */
+  onSave: (product: MenuCatalogProduct, library?: OptionLibraryGroup[]) => void;
   onClose: () => void;
 };
 
 /** Formulário de item do cardápio: foto, nome, descrição, categoria, preço, adicionais e disponibilidade. */
-export function MenuProductForm({ product, defaultCategory, categories, products, onSave, onClose }: Props) {
+export function MenuProductForm({
+  product,
+  defaultCategory,
+  categories,
+  products,
+  library: savedLibrary = [],
+  onSave,
+  onClose
+}: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(() => ({
     name: product?.name ?? '',
@@ -34,6 +47,23 @@ export function MenuProductForm({ product, defaultCategory, categories, products
   const [scheduled, setScheduled] = useState(Boolean(product?.schedule));
   const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
   const [message, setMessage] = useState('');
+  // Um modelo pode trazer listas novas para a biblioteca: ficam aqui até salvar o produto.
+  const [library, setLibrary] = useState(savedLibrary);
+  const libraryChanged = library !== savedLibrary;
+
+  const applyTemplate = (templateId: string) => {
+    const built = buildTemplate(templateId, library, newId);
+    if (!built) return;
+    setLibrary(built.library);
+    setDraft((current) => ({
+      ...current,
+      name: current.name.trim() ? current.name : built.product.name,
+      description: current.description.trim() ? current.description : built.product.description,
+      price: current.price.trim() ? current.price : built.product.price.toFixed(2).replace('.', ','),
+      optionGroups: toDraftGroups(built.product.optionGroups)
+    }));
+    setMessage(`Modelo "${built.product.name}" aplicado. Ajuste nomes e preços e salve.`);
+  };
   const withOptions = products.filter((item) => item.id !== product?.id && item.optionGroups?.length);
   const requiredChoice = draft.optionGroups.some((group) => group.min >= 1);
 
@@ -71,7 +101,7 @@ export function MenuProductForm({ product, defaultCategory, categories, products
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const price = Number(String(draft.price || '0').replace(',', '.'));
-    const parsedGroups = fromDraftGroups(draft.optionGroups);
+    const parsedGroups = fromDraftGroups(draft.optionGroups, library);
     if ('error' in parsedGroups) return setMessage(parsedGroups.error);
     // Preço base zero só com escolha obrigatória (o preço vem do tamanho, por exemplo).
     const zeroAllowed = hasRequiredChoice({ optionGroups: parsedGroups.groups });
@@ -95,18 +125,21 @@ export function MenuProductForm({ product, defaultCategory, categories, products
       );
     if (scheduled && !scheduleReady(schedule))
       return setMessage('Escolha os dias e um horário de início diferente do fim.');
-    onSave({
-      id: product?.id ?? newId(),
-      name: draft.name.trim(),
-      description: draft.description.trim(),
-      category: draft.category.trim(),
-      price,
-      available: draft.available,
-      ...(draft.soldOut ? { soldOut: true } : {}),
-      ...(scheduled ? { schedule } : {}),
-      image: draft.image || undefined,
-      optionGroups: parsedGroups.groups.length ? parsedGroups.groups : undefined
-    });
+    onSave(
+      {
+        id: product?.id ?? newId(),
+        name: draft.name.trim(),
+        description: draft.description.trim(),
+        category: draft.category.trim(),
+        price,
+        available: draft.available,
+        ...(draft.soldOut ? { soldOut: true } : {}),
+        ...(scheduled ? { schedule } : {}),
+        image: draft.image || undefined,
+        optionGroups: parsedGroups.groups.length ? parsedGroups.groups : undefined
+      },
+      libraryChanged ? library : undefined
+    );
   };
 
   return (
@@ -124,6 +157,23 @@ export function MenuProductForm({ product, defaultCategory, categories, products
         </button>
       </header>
       <form onSubmit={submit}>
+        {!product && (
+          <label className="menu-template-pick">
+            Começar de um modelo
+            <select value="" onChange={(event) => event.target.value && applyTemplate(event.target.value)}>
+              <option value="">Escolha um modelo pronto (opcional)…</option>
+              {SEGMENTS.map((segment) => (
+                <optgroup key={segment.id} label={segment.label}>
+                  {PRODUCT_TEMPLATES.filter((template) => template.segment === segment.id).map((template) => (
+                    <option key={template.id} value={template.id}>
+                      {template.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        )}
         <div
           className={`menu-photo-upload${draft.image ? ' has-image' : ''}`}
           onClick={() => fileInputRef.current?.click()}
@@ -200,6 +250,7 @@ export function MenuProductForm({ product, defaultCategory, categories, products
           </label>
         </div>
         <OptionGroupsEditor
+          library={library}
           groups={draft.optionGroups}
           onChange={(optionGroups) => setDraft((current) => ({ ...current, optionGroups }))}
         />

@@ -66,10 +66,12 @@ function parseAddress(value: unknown): StorefrontCustomerAddress | undefined {
 /** Complementos escolhidos no PDV: só o formato é conferido (o preço do item já vem da equipe). */
 function parseOptions(value: unknown): OrderItemOption[] {
   if (!Array.isArray(value)) return [];
-  return value.slice(0, 40).flatMap((raw) => {
+  return value.slice(0, 100).flatMap((raw) => {
     const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
     const name = text(input.name, 80);
     const price = finite(input.price);
+    // "2x Bacon": grupos com quantidade por opção.
+    const quantity = Math.floor(finite(input.quantity));
     return name
       ? [
           {
@@ -77,7 +79,8 @@ function parseOptions(value: unknown): OrderItemOption[] {
             group: text(input.group, 60),
             optionId: text(input.optionId, 100),
             name,
-            price: price >= 0 && price <= 100_000 ? money(price) : 0
+            price: price >= 0 && price <= 100_000 ? money(price) : 0,
+            ...(quantity > 1 && quantity <= 200 ? { quantity } : {})
           }
         ]
       : [];

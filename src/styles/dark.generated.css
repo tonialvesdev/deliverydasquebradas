@@ -1960,6 +1960,43 @@
 :root[data-theme="dark"] .menu-option-tip{color:#999999}
 :root[data-theme="dark"] .menu-product-options-tag{color:#c5fc14}
 :root[data-theme="dark"] .kitchen-item-details{color:#aaaaaa}
+:root[data-theme="dark"] .options-confirm[aria-disabled='true']{background:#3e3e3e;color:#a6a6a6}
+:root[data-theme="dark"] .options-progress{border-bottom:1px solid #3d3d3d;color:#aaaaaa}
+:root[data-theme="dark"] .options-progress i{background:#131313}
+:root[data-theme="dark"] .options-progress b{background:#c5fc14}
+:root[data-theme="dark"] .options-section{border-bottom:2px solid #c5fc14}
+:root[data-theme="dark"] .options-group-title small{color:#999999}
+:root[data-theme="dark"] .options-stepper button{border:1px solid #454545;background:#1b1b1b;color:#c6c6c6}
+:root[data-theme="dark"] .options-clear{border:0;background:none;color:#aaaaaa}
+:root[data-theme="dark"] .menu-template-pick{border:1px solid #8fb800;background:#161a0a}
+:root[data-theme="dark"] .menu-option-group-tools button:not(.menu-option-remove){border:1px solid #454545;background:#1b1b1b;color:#aaaaaa}
+:root[data-theme="dark"] .menu-option-extras label,:root[data-theme="dark"] .menu-option-library label,:root[data-theme="dark"] .menu-option-condition > label{color:#999999}
+:root[data-theme="dark"] .menu-option-check{color:#aaaaaa!important}
+:root[data-theme="dark"] .menu-option-check input{accent-color:#c5fc14}
+:root[data-theme="dark"] .menu-option-condition{background:#191919}
+:root[data-theme="dark"] .menu-option-warning{color:#f7af64}
+:root[data-theme="dark"] .menu-option-linked{border:1px solid #8fb800;background:#161a0a}
+:root[data-theme="dark"] .menu-option-linked small{color:#aaaaaa}
+:root[data-theme="dark"] .menu-option-linked li{background:#1b1b1b;color:#aaaaaa}
+:root[data-theme="dark"] .menu-library-intro{color:#999999}
+:root[data-theme="dark"] .menu-library-list{border:1px solid #404040}
+:root[data-theme="dark"] .menu-library-list.is-open{border-color:#8fb800}
+:root[data-theme="dark"] .menu-library-toggle{border:0;background:#191919;color:#c1c1c1}
+:root[data-theme="dark"] .menu-library-toggle:hover{background:#161a0a}
+:root[data-theme="dark"] .menu-library-toggle small{color:#999999}
+:root[data-theme="dark"] .menu-library-sizes{color:#999999}
+:root[data-theme="dark"] .menu-library-size{border:1px solid #454545}
+:root[data-theme="dark"] .menu-library-size input{border:0;background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .menu-library-size button{border:0;background:#171717;color:#999999}
+:root[data-theme="dark"] .menu-library-row.is-head span{color:#999999}
+:root[data-theme="dark"] .menu-library-row input:not([type='checkbox']){border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .menu-library-row input[type='checkbox']{accent-color:#c5fc14}
+:root[data-theme="dark"] .menu-library-row > button{border:0;background:#171717;color:#999999}
+:root[data-theme="dark"] .menu-library-new{border:1px dashed #8fb800;background:#1b1b1b;color:#c5fc14}
+:root[data-theme="dark"] .menu-examples label{border:1.5px solid #454545}
+:root[data-theme="dark"] .menu-examples label.active{border-color:var(--menu-brand, #c5fc14);background:#161a0a}
+:root[data-theme="dark"] .menu-examples input{accent-color:#c5fc14}
+:root[data-theme="dark"] .menu-examples small{color:#999999}
 :root[data-theme="dark"] .motion-fly-ghost{box-shadow:0 14px 34px rgba(38,38,38,0.476)}
 :root[data-theme="dark"] .success-check{fill:none;stroke:currentColor}
 :root[data-theme="dark"] .store-tool-message.is-success{color:#c5fc14}

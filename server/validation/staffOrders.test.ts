@@ -150,6 +150,7 @@ describe('pedido da equipe com complementos', () => {
             note: ' sem cebola ',
             options: [
               { groupId: 'tam', group: 'Tamanho', optionId: 'g', name: 'Grande', price: 10 },
+              { groupId: 'add', group: 'Adicionais', optionId: 'bc', name: 'Borda', price: 8, quantity: 2 },
               { name: '' },
               'lixo',
               { name: 'Bacon', price: -4 }
@@ -164,6 +165,7 @@ describe('pedido da equipe com complementos', () => {
       expect(parsed.value.items[0]).toMatchObject({ unitPrice: 59.9, total: 59.9, note: 'sem cebola' });
       expect(parsed.value.items[0].options).toEqual([
         { groupId: 'tam', group: 'Tamanho', optionId: 'g', name: 'Grande', price: 10 },
+        { groupId: 'add', group: 'Adicionais', optionId: 'bc', name: 'Borda', price: 8, quantity: 2 },
         { groupId: '', group: '', optionId: '', name: 'Bacon', price: 0 }
       ]);
     }

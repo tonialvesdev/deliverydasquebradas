@@ -1,6 +1,6 @@
 import type { MenuProduct, StorefrontSettings, WhatsAppMessage } from '../types';
 import { openingStatus, weekSummary } from './horario';
-import { groupRule, startingPrice } from './productOptions';
+import { groupHints, groupRule, startingPrice } from './productOptions';
 
 /**
  * Atendente de IA no WhatsApp: responde dúvidas com as informações da loja
@@ -85,11 +85,29 @@ export function storeContext(input: {
         const price = product.optionGroups?.length
           ? `a partir de ${money(startingPrice(product))}`
           : money(product.price);
-        const options = (product.optionGroups ?? [])
-          .map(
-            (group) =>
-              `${group.name}${input.withIds ? ` (id: ${group.id})` : ''} (${groupRule(group)}): ${group.options.map((option) => `${option.name}${input.withIds ? ` (id: ${option.id})` : ''}${option.price ? ` +${money(option.price)}` : ''}`).join(', ')}`
-          )
+        const groups = product.optionGroups ?? [];
+        const options = groups
+          .map((group) => {
+            // Etapa, regras extras (quantidade, faixa grátis) e condição, para a IA montar o pedido certo.
+            const rule = [groupRule(group), ...groupHints(group)].join(', ');
+            const target = group.showIf
+              ? groups.find((candidate) => candidate.id === group.showIf!.groupId)
+              : undefined;
+            const condition = target
+              ? `; só se em "${target.name}" escolher ${target.options
+                  .filter((option) => group.showIf!.optionIds.includes(option.id))
+                  .map((option) => option.name)
+                  .join(' ou ')}`
+              : '';
+            const repeat = group.repeat ? '; para quantidade, repita o id da opção' : '';
+            return `${group.section ? `${group.section} · ` : ''}${group.name}${input.withIds ? ` (id: ${group.id})` : ''} (${rule}${condition}${repeat}): ${group.options
+              .filter((option) => option.available !== false)
+              .map(
+                (option) =>
+                  `${option.name}${input.withIds ? ` (id: ${option.id})` : ''}${option.price ? ` +${money(option.price)}` : ''}`
+              )
+              .join(', ')}`;
+          })
           .join(' | ');
         lines.push(
           `- ${product.name}${input.withIds ? ` (id: ${product.id})` : ''}: ${price}${product.description ? ` — ${product.description}` : ''}${options ? ` [${options}]` : ''}`
