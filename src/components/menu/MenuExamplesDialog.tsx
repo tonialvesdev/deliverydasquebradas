@@ -3,11 +3,14 @@ import { SEGMENTS, type Segment } from '../../utils/modelosCardapio';
 
 type Props = {
   onAdd: (segments: Segment[]) => void | Promise<void>;
+  /** Produtos sem foto com o mesmo nome de um exemplo: quantos são e como preencher. */
+  photoCandidates?: number;
+  onFillPhotos?: () => void | Promise<void>;
   onClose: () => void;
 };
 
 /** Escolhe os tipos de loja cujos exemplos entram no cardápio (categorias, produtos e listas da biblioteca). */
-export function MenuExamplesDialog({ onAdd, onClose }: Props) {
+export function MenuExamplesDialog({ onAdd, photoCandidates = 0, onFillPhotos, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [chosen, setChosen] = useState<Segment[]>([]);
 
@@ -35,6 +38,18 @@ export function MenuExamplesDialog({ onAdd, onClose }: Props) {
             Escolha os tipos de loja. Entram categorias, produtos com complementos montados e as listas da biblioteca
             (sabores, bordas, complementos). Depois é só trocar nomes, preços e fotos, ou excluir o que não usar.
           </p>
+          {photoCandidates > 0 && onFillPhotos && (
+            <div className="menu-examples-photos">
+              <span>
+                {photoCandidates === 1
+                  ? '1 produto seu está sem foto e tem o mesmo nome de um exemplo.'
+                  : `${photoCandidates} produtos seus estão sem foto e têm o mesmo nome de um exemplo.`}
+              </span>
+              <button type="button" onClick={() => void onFillPhotos()}>
+                Colocar fotos de exemplo nos produtos sem foto
+              </button>
+            </div>
+          )}
           <fieldset className="menu-examples">
             <legend>Tipos de loja</legend>
             {SEGMENTS.map((segment) => (

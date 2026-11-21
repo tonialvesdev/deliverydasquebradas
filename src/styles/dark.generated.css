@@ -2008,6 +2008,8 @@
 :root[data-theme="dark"] .menu-examples label.active{border-color:var(--menu-brand, #c5fc14);background:#161a0a}
 :root[data-theme="dark"] .menu-examples input{accent-color:#c5fc14}
 :root[data-theme="dark"] .menu-examples small{color:#999999}
+:root[data-theme="dark"] .menu-examples-photos{border:1px solid #8fb800;background:#161a0a}
+:root[data-theme="dark"] .menu-examples-photos button{border:0;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .motion-fly-ghost{box-shadow:0 14px 34px rgba(38,38,38,0.476)}
 :root[data-theme="dark"] .success-check{fill:none;stroke:currentColor}
 :root[data-theme="dark"] .store-tool-message.is-success{color:#c5fc14}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuProduct, OptionLibraryGroup, ProductOptionGroup } from '../types';
 import { itemConsumption } from './estoque';
-import { buildExamples, buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from './modelosCardapio';
+import { buildExamples, buildTemplate, examplePhotoFor, PRODUCT_TEMPLATES, SEGMENTS } from './modelosCardapio';
 import { applyOptionLibrary, sanitizeOptionLibrary } from './optionLibrary';
 import { selectionFromOptions } from './pedirDeNovo';
 import {
@@ -361,5 +361,13 @@ describe('fotos dos exemplos', () => {
       const nome = foto.replace('/exemplos-cardapio/', '').replace('.webp', '');
       expect(fontes[nome]?.licenca.toLowerCase(), nome).toMatch(/^(cc0|public domain|pdm)/);
     }
+  });
+});
+
+describe('fotos de exemplo para produtos que já existem', () => {
+  it('acha pelo nome, sem ligar para acento, maiúscula ou espaço a mais', () => {
+    expect(examplePhotoFor('pizza grande (8 fatias)')).toBe('/exemplos-cardapio/pizza-grande.webp');
+    expect(examplePhotoFor('ACAI  500 ML')).toBe('/exemplos-cardapio/acai-500.webp');
+    expect(examplePhotoFor('Pizza do chef')).toBeUndefined();
   });
 });

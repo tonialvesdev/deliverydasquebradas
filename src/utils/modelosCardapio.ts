@@ -706,6 +706,16 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
   return { library: nextLibrary, categories, products: applyOptionLibrary(products, nextLibrary), photos };
 }
 
+/** Foto de exemplo para um produto com o mesmo nome de um exemplo (ignora maiúsculas e acentos), se houver. */
+export function examplePhotoFor(name: string) {
+  const key = (value: string) =>
+    value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  for (const segment of Object.values(SEEDS))
+    for (const product of segment.products)
+      if (product.photo && key(product.name) === key(name)) return photoUrl(product.photo);
+  return undefined;
+}
+
 /** Modelos para "Começar de um modelo" no cadastro de produto: um por exemplo. */
 export const PRODUCT_TEMPLATES = (Object.keys(SEEDS) as Segment[]).flatMap((segment) =>
   SEEDS[segment].products

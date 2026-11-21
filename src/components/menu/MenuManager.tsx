@@ -11,7 +11,7 @@ import {
 import { completeCategories, menuQuality, scheduleText, type MenuProblem } from '../../utils/cardapio';
 import { startingPrice } from '../../utils/productOptions';
 import { applyOptionLibrary } from '../../utils/optionLibrary';
-import { buildExamples, SEGMENTS, type Segment } from '../../utils/modelosCardapio';
+import { buildExamples, examplePhotoFor, SEGMENTS, type Segment } from '../../utils/modelosCardapio';
 import { MenuExamplesDialog } from './MenuExamplesDialog';
 import { urlToDataUrl } from '../../utils/image';
 import { OptionLibraryDialog } from './OptionLibraryDialog';
@@ -794,6 +794,23 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
         )}
         {examplesOpen && (
           <MenuExamplesDialog
+            photoCandidates={products.filter((product) => !product.image && examplePhotoFor(product.name)).length}
+            onFillPhotos={async () => {
+              setExamplesOpen(false);
+              setMessage('Colocando as fotos…');
+              const filled = await Promise.all(
+                products.map(async (product) => {
+                  const url = !product.image ? examplePhotoFor(product.name) : undefined;
+                  const image = url ? await urlToDataUrl(url).catch(() => undefined) : undefined;
+                  return image ? { ...product, image } : product;
+                })
+              );
+              const count = filled.filter((product, index) => product !== products[index]).length;
+              persistProducts(
+                filled,
+                `Fotos de exemplo colocadas em ${count} ${count === 1 ? 'produto' : 'produtos'}.`
+              );
+            }}
             onClose={() => setExamplesOpen(false)}
             onAdd={async (segments: Segment[]) => {
               setExamplesOpen(false);
