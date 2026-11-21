@@ -263,7 +263,8 @@ const PATHS = {
   ),
   // navegação
   close: <path d="M6 6l12 12M18 6 6 18" />,
-  arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />
+  arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
 };
 
 export type IconName = keyof typeof PATHS;

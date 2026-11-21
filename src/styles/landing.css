@@ -1533,3 +1533,96 @@
     bottom: 84px;
   }
 }
+
+/* Página de download (Download.tsx). */
+.landing-logo-link {
+  display: inline-flex;
+}
+.landing-header nav a[aria-current='page'] {
+  color: var(--brand-text);
+}
+.download-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: center;
+  padding-top: 96px;
+  padding-bottom: 72px;
+}
+.download-copy h1 {
+  font-size: clamp(36px, 4.4vw, 56px);
+}
+.download-copy > p:not(.eyebrow) {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text-soft);
+  max-width: 560px;
+}
+.download-card {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+.download-card h2 {
+  font-size: 24px;
+}
+.download-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.download-card-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+.download-requisitos,
+.download-status {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.download-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.download-botao .icon {
+  width: 18px;
+  height: 18px;
+}
+.download-passos {
+  padding-top: 24px;
+}
+.download-ajuda {
+  margin-top: 40px;
+  color: var(--text-soft);
+}
+.download-ajuda a,
+.final-cta-download a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.final-cta-download {
+  margin: 22px 0 0;
+  font-size: 15px;
+  opacity: 0.8;
+}
+@media (max-width: 860px) {
+  .download-hero {
+    grid-template-columns: 1fr;
+    padding-top: 56px;
+  }
+  .download-card {
+    padding: 24px;
+  }
+}

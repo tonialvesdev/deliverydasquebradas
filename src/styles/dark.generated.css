@@ -226,6 +226,12 @@
 :root[data-theme="dark"] .phone-dots button{border:1px solid #454545;background:#1b1b1b;color:#aaaaaa}
 :root[data-theme="dark"] .phone-dots button:hover{border-color:#8fb800;color:#c5fc14}
 :root[data-theme="dark"] .phone-dots button.is-on{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .landing-header nav a[aria-current='page']{color:#c5fc14}
+:root[data-theme="dark"] .download-copy > p:not(.eyebrow){color:#aaaaaa}
+:root[data-theme="dark"] .download-card{border:1px solid #454545;background:#1b1b1b;box-shadow:0 1px 2px rgba(35,35,35,0.102)}
+:root[data-theme="dark"] .download-card-icon{background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .download-requisitos,:root[data-theme="dark"] .download-status{color:#aaaaaa}
+:root[data-theme="dark"] .download-ajuda{color:#aaaaaa}
 :root[data-theme="dark"] .team p{color:#999999}
 :root[data-theme="dark"] .auth-switch{color:#999999}
 :root[data-theme="dark"] .team{border-top:1px solid #454545}

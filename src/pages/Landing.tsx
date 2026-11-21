@@ -1,12 +1,13 @@
-import type { CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
-import { IllustrativeTag, Logo } from '../components/ui';
+import { useEffect, type CSSProperties } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { linkConsultor } from '../config/empresa';
+import { IllustrativeTag } from '../components/ui';
 import { Icon } from '../components/Icon';
 import type { IconName } from '../components/Icon';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { TiltCard } from '../components/TiltCard';
 import { FloatingOrders } from '../components/landing/FloatingOrders';
 import { PanelMockup } from '../components/landing/PanelMockup';
+import { LandingHeader } from '../components/landing/LandingHeader';
 import { PhoneDemo } from '../components/landing/PhoneDemo';
 import { useReveal } from '../components/motion';
 import { smoothScrollTo } from '../utils/scroll';
@@ -50,6 +51,13 @@ const features: { icon: IconName; title: string; text: string }[] = [
 export function Landing() {
   // Cada seção direta de <main> entra com um fade leve quando aparece na tela.
   const mainRef = useReveal<HTMLElement>(':scope > section');
+  // Vindo da página de download por um link do menu (/#sistema): rola até a seção pedida.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const quadro = requestAnimationFrame(() => smoothScrollTo(hash.slice(1), 80, false));
+    return () => cancelAnimationFrame(quadro);
+  }, [hash]);
   const goto = (id: string) => (event: React.MouseEvent) => {
     event.preventDefault();
     smoothScrollTo(id, 80);
@@ -57,27 +65,7 @@ export function Landing() {
 
   return (
     <>
-      <header className="landing-header">
-        <div className="landing-header-inner">
-          <Logo />
-          <nav>
-            <a href="#sistema" onClick={goto('sistema')}>
-              O sistema
-            </a>
-            <a href="#como-funciona" onClick={goto('como-funciona')}>
-              Como funciona
-            </a>
-            <a href="#diagnostico" onClick={goto('diagnostico')}>
-              Diagnóstico
-            </a>
-            <Link to="/login">Entrar</Link>
-            <Link className="mini-cta" to="/cadastro">
-              Começar agora
-            </Link>
-            <ThemeToggle />
-          </nav>
-        </div>
-      </header>
+      <LandingHeader naInicial />
       <main ref={mainRef}>
         <section className="hero">
           <FloatingOrders />
@@ -89,9 +77,9 @@ export function Landing() {
               pedidos, ticket médio e recompra.
             </p>
             <div className="actions">
-              <Link className="button" to="/cadastro">
-                Fazer diagnóstico gratuito
-              </Link>
+              <a className="button" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
+                Falar com um consultor
+              </a>
               <a className="button secondary" href="#como-funciona" onClick={goto('como-funciona')}>
                 Conhecer o MaisPedidos
               </a>
@@ -166,9 +154,14 @@ export function Landing() {
               <li>Pix, cartão e dinheiro na entrega</li>
               <li>Acompanhamento do pedido pelo cliente</li>
             </ul>
-            <Link className="button" to="/cadastro">
-              Criar meu cardápio
-            </Link>
+            <a
+              className="button"
+              href={linkConsultor('Olá! Vim pelo site e quero o cardápio digital do MaisPedidos.')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Quero meu cardápio
+            </a>
           </div>
           <div className="phone-demo-with-tag">
             <IllustrativeTag />
@@ -235,9 +228,12 @@ export function Landing() {
           <h2>
             O próximo pedido melhor pode começar <em>agora.</em>
           </h2>
-          <Link className="button" to="/cadastro">
-            Fazer diagnóstico gratuito
-          </Link>
+          <a className="button" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
+            Falar com um consultor
+          </a>
+          <p className="final-cta-download">
+            Já é cliente? <Link to="/download">Baixe o sistema</Link>
+          </p>
         </section>
       </main>
     </>

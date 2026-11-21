@@ -9,6 +9,7 @@ import { RouteFallback } from './RouteFallback';
 // Cada tela vira um pedaço separado: quem só visita a landing não baixa o
 // dashboard, o onboarding nem a tela de planos.
 const Landing = lazyNamed(() => import('../pages/Landing'), 'Landing');
+const Download = lazyNamed(() => import('../pages/Download'), 'Download');
 const Auth = lazyNamed(() => import('../pages/Auth'), 'Auth');
 const Onboarding = lazyNamed(() => import('../pages/Onboarding'), 'Onboarding');
 const Processing = lazyNamed(() => import('../pages/Processing'), 'Processing');
@@ -24,8 +25,8 @@ const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy')
 const CourierPage = lazyNamed(() => import('../pages/CourierPage'), 'CourierPage');
 const Admin = lazyNamed(() => import('../pages/Admin'), 'Admin');
 
-// Landing e painel já têm o botão de tema no próprio cabeçalho.
-const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/dashboard']);
+// Landing, download e painel já têm o botão de tema no próprio cabeçalho.
+const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard']);
 
 export function AppRouter() {
   const { pathname } = useLocation();
@@ -35,6 +36,7 @@ export function AppRouter() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/download" element={<Download />} />
           <Route path="/pedido/status/:token" element={<StorefrontOrderTracking />} />
           <Route path="/pedido/:slug" element={<Storefront />} />
           <Route path="/entregador/:token" element={<CourierPage />} />

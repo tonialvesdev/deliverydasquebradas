@@ -13,6 +13,8 @@ export const EMPRESA = {
   cidade: value('VITE_EMPRESA_CIDADE'),
   emailSuporte: value('VITE_SUPORTE_EMAIL'),
   whatsappSuporte: value('VITE_SUPORTE_WHATSAPP'),
+  /** WhatsApp do consultor comercial: para onde vão os botões de compra da página inicial. */
+  whatsappVendas: value('VITE_VENDAS_WHATSAPP') || '5521970316482',
   /** Data da versão atual dos termos e da política (AAAA-MM-DD). */
   versaoDocumentos: value('VITE_DOCUMENTOS_VERSAO') || '2026-11-05'
 };
@@ -24,6 +26,12 @@ export function contatoSuporte() {
     EMPRESA.emailSuporte && `e-mail ${EMPRESA.emailSuporte}`
   ].filter(Boolean);
   return partes.length ? partes.join(' ou ') : 'o canal de suporte informado na contratação';
+}
+
+/** Link do WhatsApp do consultor, com a mensagem já escrita. Aceita o número com ou sem pontuação. */
+export function linkConsultor(mensagem = 'Olá! Vim pelo site e quero conhecer o MaisPedidos.') {
+  const numero = EMPRESA.whatsappVendas.replace(/\D/g, '');
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
 }
 
 /** Identificação legal da empresa, ou o nome da marca enquanto os dados não forem preenchidos. */
