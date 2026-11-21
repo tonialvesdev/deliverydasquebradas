@@ -601,6 +601,7 @@
 :root[data-theme="dark"] .command-palette-icon{background:color-mix(in srgb, var(--item-color, #c5fc14) 13%, transparent);color:#4d6300}
 :root[data-theme="dark"] .command-palette li.command-palette-empty{color:#999999}
 :root[data-theme="dark"] .milestone-card{border:1px solid #454545;background:var(--surface, #1b1b1b)}
+:root[data-theme="dark"] .operation-group-items .sidebar-ai-team.is-open .sidebar-ai-team-inner,:root[data-theme="dark"] .sidebar-operations > .sidebar-ai-group .sidebar-ai-team.is-open .sidebar-ai-team-inner{border-top:0;border-left:1px solid #404040}
 :root[data-theme="dark"] .account-settings-nav{border-right:1px solid #404040;background:#171717}
 :root[data-theme="dark"] .account-back{border:0;background:transparent;color:#999999}
 :root[data-theme="dark"] .account-back:hover{color:#c5fc14}

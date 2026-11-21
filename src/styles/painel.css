@@ -2164,3 +2164,22 @@
   width: 1px;
   height: 1px;
 }
+
+/* A lista dos agentes fica logo abaixo do botão "Equipe de IA", dentro do grupo do menu. */
+.sidebar-ai-group {
+  display: contents;
+}
+.operation-group-items .sidebar-ai-team,
+.sidebar-operations > .sidebar-ai-group .sidebar-ai-team {
+  margin: 0 0 0 10px;
+}
+.operation-group-items .sidebar-ai-team.is-open,
+.sidebar-operations > .sidebar-ai-group .sidebar-ai-team.is-open {
+  margin: 2px 0 8px 10px;
+}
+.operation-group-items .sidebar-ai-team.is-open .sidebar-ai-team-inner,
+.sidebar-operations > .sidebar-ai-group .sidebar-ai-team.is-open .sidebar-ai-team-inner {
+  padding: 6px 0 0 8px;
+  border-top: 0;
+  border-left: 1px solid var(--line-soft);
+}

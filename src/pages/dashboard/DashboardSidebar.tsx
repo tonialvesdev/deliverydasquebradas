@@ -118,6 +118,48 @@ export function DashboardSidebar(props: Props) {
     Boolean(entry) && !entry!.soon && allowed(entryArea(entry!));
   const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter(visibleEntry);
 
+  /** Os agentes aparecem logo abaixo do botão "Equipe de IA", que abre e fecha a lista. */
+  const agentsList = () =>
+    allowed('equipe') ? (
+      <section
+        id="sidebar-ai-agents"
+        className={`sidebar-ai-team ${aiTeamOpen ? 'is-open' : ''}`}
+        aria-label="Equipe de inteligência artificial"
+        aria-hidden={!aiTeamOpen}
+      >
+        <div className="sidebar-ai-team-inner">
+          <span className="sidebar-ai-title">Suas IAs</span>
+          <div>
+            {access.agents
+              .filter((agent) => agent.id !== 'delivery_diagnostic')
+              .map((agent) => {
+                const [name, role = 'Assistente'] = agent.name.split(/\s+—\s+/);
+                return (
+                  <button
+                    type="button"
+                    tabIndex={aiTeamOpen ? 0 : -1}
+                    className={`${agent.available ? '' : 'is-locked'}${selectedAgentId === agent.id ? ' is-selected' : ''}`}
+                    key={agent.id}
+                    onClick={() => openAgent(agent.id)}
+                    title={agent.description}
+                  >
+                    <AgentAvatar id={agent.id} />
+                    <span>
+                      <strong>{name}</strong>
+                      <small>{role}</small>
+                    </span>
+                    <i
+                      className={agent.available ? 'is-online' : ''}
+                      aria-label={agent.available ? 'Disponível' : 'Indisponível'}
+                    />
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      </section>
+    ) : null;
+
   const item = (entry: ModuleEntry, keyPrefix = '') => {
     const active = activeId === entry.id;
     const locked = entry.requires && !access.features.includes(entry.requires);
@@ -125,21 +167,24 @@ export function DashboardSidebar(props: Props) {
     // A equipe de IA abre a lista dos agentes no próprio menu, em vez de ir direto para um deles.
     if (entry.id === 'ai-team')
       return (
-        <button
-          type="button"
-          key={keyPrefix + entry.id}
-          className={`sidebar-operation-item ai-team-toggle${aiTeamOpen || active ? ' active' : ''}`}
-          aria-expanded={aiTeamOpen}
-          aria-controls="sidebar-ai-agents"
-          title={compact ? entry.label : undefined}
-          onClick={onToggleAiTeam}
-        >
-          <span className="operation-icon" aria-hidden="true">
-            <Icon name={entry.icon} />
-          </span>
-          <span className="operation-label">{entry.label}</span>
-          <i aria-hidden="true" />
-        </button>
+        <div key={keyPrefix + entry.id} className="sidebar-ai-group">
+          <button
+            type="button"
+            className={`sidebar-operation-item ai-team-toggle${aiTeamOpen || active ? ' active' : ''}`}
+            aria-expanded={aiTeamOpen}
+            aria-controls="sidebar-ai-agents"
+            title={compact ? entry.label : undefined}
+            onClick={onToggleAiTeam}
+          >
+            <span className="operation-icon" aria-hidden="true">
+              <Icon name={entry.icon} />
+            </span>
+            <span className="operation-label">{entry.label}</span>
+            <i aria-hidden="true" />
+          </button>
+          {/* Se a equipe estiver nos fixados, a lista abre ali, e não duas vezes. */}
+          {(keyPrefix ? true : !pinned.some((pin) => pin.id === 'ai-team')) && agentsList()}
+        </div>
       );
     return (
       <button
@@ -246,45 +291,6 @@ export function DashboardSidebar(props: Props) {
           })}
         </div>
       </nav>
-      {allowed('equipe') && (
-        <section
-          id="sidebar-ai-agents"
-          className={`sidebar-ai-team ${aiTeamOpen ? 'is-open' : ''}`}
-          aria-label="Equipe de inteligência artificial"
-          aria-hidden={!aiTeamOpen}
-        >
-          <div className="sidebar-ai-team-inner">
-            <span className="sidebar-ai-title">Suas IAs</span>
-            <div>
-              {access.agents
-                .filter((agent) => agent.id !== 'delivery_diagnostic')
-                .map((agent) => {
-                  const [name, role = 'Assistente'] = agent.name.split(/\s+—\s+/);
-                  return (
-                    <button
-                      type="button"
-                      tabIndex={aiTeamOpen ? 0 : -1}
-                      className={`${agent.available ? '' : 'is-locked'}${selectedAgentId === agent.id ? ' is-selected' : ''}`}
-                      key={agent.id}
-                      onClick={() => openAgent(agent.id)}
-                      title={agent.description}
-                    >
-                      <AgentAvatar id={agent.id} />
-                      <span>
-                        <strong>{name}</strong>
-                        <small>{role}</small>
-                      </span>
-                      <i
-                        className={agent.available ? 'is-online' : ''}
-                        aria-label={agent.available ? 'Disponível' : 'Indisponível'}
-                      />
-                    </button>
-                  );
-                })}
-            </div>
-          </div>
-        </section>
-      )}
       {allowed('plans') && (
         <button
           type="button"
