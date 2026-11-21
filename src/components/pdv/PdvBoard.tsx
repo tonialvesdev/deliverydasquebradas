@@ -21,8 +21,11 @@ function announceArrival(card: HTMLElement) {
   }, 2600);
 }
 import { OnlinePaymentBadge } from './OnlinePayment';
+import { StoreStatusBar } from './StoreStatusBar';
 
 type Props = {
+  /** Nome da loja, para o cartão do cardápio digital. */
+  businessName?: string;
   orders: PdvOrder[];
   /** A primeira lista do servidor já chegou. */
   feedLoaded: boolean;
@@ -45,6 +48,7 @@ type Props = {
 
 /** Quadro de pedidos: uma coluna por etapa, busca, prazos de preparo e aceite automático. */
 export function PdvBoard({
+  businessName,
   orders,
   feedLoaded,
   activeStage,
@@ -186,6 +190,7 @@ export function PdvBoard({
           </button>
         </div>
       </header>
+      <StoreStatusBar loja={businessName || 'Minha loja'} />
       {draftPrompt && (
         <div className="pdv-draft-backdrop">
           <section className="pdv-draft-dialog" role="dialog" aria-modal="true" aria-labelledby="pdv-draft-title">

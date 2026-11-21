@@ -187,6 +187,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
 
   return (
     <PdvBoard
+      businessName={businessName}
       orders={pdv.orders}
       feedLoaded={pdv.feedLoaded}
       activeStage={pdv.activeStage}
