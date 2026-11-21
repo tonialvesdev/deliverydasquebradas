@@ -8,9 +8,13 @@ Não é preciso conhecer Docker a fundo: cada comando abaixo diz o que faz.
 > responde em `/api/health`, cria conta, mantém os dados e a sessão depois de reiniciar e faz a cópia
 > diária). Em 12/11/2026, a imagem foi construída e o ambiente local (`compose.yaml` com
 > `compose.override.yaml`) subiu com Docker 29.9: contêiner saudável, `/api/health` e a página inicial
-> respondendo. **O ambiente de produção (`compose.prod.yaml`, com HTTPS) e o Postgres ainda não foram
-> executados.** Rode o roteiro da seção [Conferir depois de subir](#conferir-depois-de-subir) na
-> primeira vez no servidor e registre o resultado.
+> respondendo. Em 20/11/2026, a produção (`compose.prod.yaml`) subiu numa VPS com Ubuntu 26.04.1 LTS,
+> Docker 29.10 e Compose 5.8: certificado HTTPS emitido pelo Let's Encrypt em segundos, `app` saudável,
+> `/api/health` respondendo, http redirecionando para https, compressão `zstd` nos arquivos, contêiner
+> como `node` e com `/app` somente leitura, banco mantido depois de `restart` e de `down`/`up`, e sem
+> a conta de demonstração. Os passos 3 e 9 do roteiro (pedido de teste e Postgres) não foram feitos.
+> **O Postgres ainda não foi executado.** Repita a seção [Conferir depois de subir](#conferir-depois-de-subir)
+> num servidor novo.
 >
 > No computador de desenvolvimento, suba o teste com `PORTA_LOCAL=3002`: a porta 3001 é a mesma do
 > servidor aberto pelo launcher, e o contêiner tomaria o lugar dele com um banco vazio.
