@@ -8,14 +8,24 @@ import { getStoredToken } from '../session/store';
  */
 
 /** Resposta do login quando a conta tem 2FA: só o desafio, ainda sem sessão. */
-export type TwoFactorChallenge = { twoFactorRequired: true; challenge: string; expiresAt: string };
+export type TwoFactorMethods = { totp: boolean; whatsapp: boolean; whatsappPhone: string };
+export type TwoFactorChallenge = {
+  twoFactorRequired: true;
+  challenge: string;
+  expiresAt: string;
+  /** Formas que a conta tem. Servidor antigo não manda: vale só o aplicativo. */
+  methods?: TwoFactorMethods;
+  /** Código já mandado no WhatsApp (número mascarado), ou o motivo de não ter ido. */
+  whatsappSent?: string;
+  whatsappError?: string;
+};
 export type TwoFactorLoginResult = {
   user: User;
   token: string;
-  method: 'totp' | 'recovery';
+  method: 'totp' | 'whatsapp' | 'recovery';
   recoveryRemaining: number;
 };
-export type TwoFactorStatus = {
+export type TwoFactorStatus = TwoFactorMethods & {
   enabled: boolean;
   enabledAt?: string;
   recoveryRemaining: number;
@@ -100,6 +110,15 @@ export const securityApi = {
   /** Segunda etapa do login (sem sessão ainda). */
   loginTwoFactor: (challenge: string, code: string) =>
     postJson<TwoFactorLoginResult>('/api/auth/login/two-factor', { challenge, code }),
+  /** Manda (ou reenvia) o código do login no WhatsApp da conta. */
+  loginWhatsappCode: (challenge: string) =>
+    postJson<{ phone: string; expiresAt: string }>('/api/auth/login/two-factor/whatsapp', { challenge }),
+  startWhatsappTwoFactor: (password: string, phone: string) =>
+    request<{ phone: string; expiresAt: string }>('/api/security/two-factor/whatsapp/setup', json({ password, phone })),
+  confirmWhatsappTwoFactor: (code: string) =>
+    request<{ recoveryCodes: string[]; message: string }>('/api/security/two-factor/whatsapp/confirm', json({ code })),
+  sendWhatsappTwoFactorCode: () =>
+    request<{ phone: string; expiresAt: string }>('/api/security/two-factor/whatsapp/send-code', json({})),
   retentionSettings: () => request<{ conversationDays: number }>('/api/privacy/retention', { cache: 'no-store' }),
   saveRetentionSettings: (conversationDays: number) =>
     request<{ conversationDays: number }>('/api/privacy/retention', {
@@ -113,8 +132,8 @@ export const securityApi = {
     request<{ recoveryCodes: string[]; message: string }>('/api/security/two-factor/confirm', json({ code })),
   regenerateRecoveryCodes: (code: string) =>
     request<{ recoveryCodes: string[]; message: string }>('/api/security/two-factor/recovery-codes', json({ code })),
-  disableTwoFactor: (password: string, code: string) =>
-    request<{ message: string }>('/api/security/two-factor/disable', json({ password, code })),
+  disableTwoFactor: (password: string, code: string, method?: 'totp' | 'whatsapp') =>
+    request<{ message: string }>('/api/security/two-factor/disable', json({ password, code, method })),
   adminDisableTwoFactor: (userId: string) =>
     request<{ disabled: boolean }>(`/api/access/admin/users/${encodeURIComponent(userId)}/two-factor/disable`, {
       method: 'POST'

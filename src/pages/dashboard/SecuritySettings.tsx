@@ -13,7 +13,30 @@ type Step =
   | { kind: 'scan'; secret: string; uri: string; qr: string }
   | { kind: 'codes'; codes: string[]; title: string }
   | { kind: 'regenerate' }
-  | { kind: 'disable' };
+  | { kind: 'disable' }
+  | { kind: 'whatsapp-start' }
+  | { kind: 'whatsapp-code'; phone: string };
+
+/** Botão "Mandar código no WhatsApp" dos formulários que pedem um código (contas com o WhatsApp ligado). */
+function WhatsappCodeButton({ onSent }: { onSent: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    try {
+      const result = await securityApi.sendWhatsappTwoFactorCode();
+      onSent(`Código mandado para o WhatsApp ${result.phone}.`);
+    } catch (reason) {
+      onSent(errorText(reason, 'Não foi possível mandar o código.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" disabled={busy} onClick={() => void send()}>
+      {busy ? 'Mandando…' : 'Mandar código no WhatsApp'}
+    </button>
+  );
+}
 
 /** Códigos de recuperação: mostrados uma vez, com copiar e baixar. */
 function RecoveryCodes({ codes, title, onDone }: { codes: string[]; title: string; onDone: () => void }) {
@@ -109,7 +132,37 @@ export function TwoFactorRow() {
     const code = field(event, 'code');
     void run(async () => {
       const result = await securityApi.confirmTwoFactor(code);
-      setStep({ kind: 'codes', codes: result.recoveryCodes, title: 'Verificação em duas etapas ativada' });
+      if (result.recoveryCodes.length)
+        setStep({ kind: 'codes', codes: result.recoveryCodes, title: 'Verificação em duas etapas ativada' });
+      else {
+        setStep({ kind: 'idle' });
+        setFeedback('Aplicativo autenticador ativado.');
+      }
+      await load();
+    }, 'Não foi possível confirmar o código.');
+  };
+
+  const startWhatsapp = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const password = field(event, 'password');
+    const phone = field(event, 'phone');
+    void run(async () => {
+      const result = await securityApi.startWhatsappTwoFactor(password, phone);
+      setStep({ kind: 'whatsapp-code', phone: result.phone });
+    }, 'Não foi possível mandar o código.');
+  };
+
+  const confirmWhatsapp = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const code = field(event, 'code');
+    void run(async () => {
+      const result = await securityApi.confirmWhatsappTwoFactor(code);
+      if (result.recoveryCodes.length)
+        setStep({ kind: 'codes', codes: result.recoveryCodes, title: 'Verificação em duas etapas ativada' });
+      else {
+        setStep({ kind: 'idle' });
+        setFeedback(result.message);
+      }
       await load();
     }, 'Não foi possível confirmar o código.');
   };
@@ -128,8 +181,13 @@ export function TwoFactorRow() {
     event.preventDefault();
     const password = field(event, 'password');
     const code = field(event, 'code');
+    const method = field(event, 'method');
     void run(async () => {
-      const result = await securityApi.disableTwoFactor(password, code);
+      const result = await securityApi.disableTwoFactor(
+        password,
+        code,
+        method === 'totp' || method === 'whatsapp' ? method : undefined
+      );
       setStep({ kind: 'idle' });
       await load();
       setFeedback(result.message);
@@ -141,13 +199,28 @@ export function TwoFactorRow() {
     setFeedback('');
   };
   const enabled = Boolean(status?.enabled);
+  const both = Boolean(status?.totp && status?.whatsapp);
+  const methodsText = !enabled
+    ? 'Desativada'
+    : [status?.totp && 'Aplicativo autenticador', status?.whatsapp && `WhatsApp ${status.whatsappPhone}`]
+        .filter(Boolean)
+        .join(' e ');
   const description = !status
     ? 'Carregando…'
     : status.demo
       ? 'A conta de demonstração é compartilhada e não usa verificação em duas etapas.'
       : enabled
         ? `Ativa desde ${day(status.enabledAt)} · ${status.recoveryRemaining} ${status.recoveryRemaining === 1 ? 'código de recuperação restante' : 'códigos de recuperação restantes'}`
-        : 'Além da senha, o login pede um código do aplicativo autenticador do celular.';
+        : 'Além da senha, o login pede um código mandado no seu WhatsApp ou gerado no aplicativo autenticador (Google Authenticator).';
+  const codeLabel = status?.whatsapp
+    ? status.totp
+      ? 'Código do aplicativo ou do WhatsApp'
+      : 'Código do WhatsApp'
+    : 'Código do aplicativo';
+  const openStep = (next: Step) => {
+    setFeedback('');
+    setStep(next);
+  };
 
   return (
     <>
@@ -165,7 +238,7 @@ export function TwoFactorRow() {
         {step.kind === 'idle' && (
           <>
             <div className="settings-value">
-              <strong>{enabled ? 'Aplicativo autenticador' : 'Desativada'}</strong>
+              <strong>{methodsText}</strong>
               <small>{feedback || description}</small>
             </div>
             {status &&
@@ -173,35 +246,32 @@ export function TwoFactorRow() {
               (enabled ? (
                 <div className="two-factor-actions">
                   <span className="settings-badge verified">Ativa</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFeedback('');
-                      setStep({ kind: 'regenerate' });
-                    }}
-                  >
+                  {!status.whatsapp && (
+                    <button type="button" onClick={() => openStep({ kind: 'whatsapp-start' })}>
+                      Adicionar WhatsApp
+                    </button>
+                  )}
+                  {!status.totp && (
+                    <button type="button" onClick={() => openStep({ kind: 'password' })}>
+                      Adicionar aplicativo
+                    </button>
+                  )}
+                  <button type="button" onClick={() => openStep({ kind: 'regenerate' })}>
                     Novos códigos
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFeedback('');
-                      setStep({ kind: 'disable' });
-                    }}
-                  >
+                  <button type="button" onClick={() => openStep({ kind: 'disable' })}>
                     Desativar
                   </button>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFeedback('');
-                    setStep({ kind: 'password' });
-                  }}
-                >
-                  Ativar
-                </button>
+                <div className="two-factor-actions">
+                  <button type="button" onClick={() => openStep({ kind: 'whatsapp-start' })}>
+                    Ativar pelo WhatsApp
+                  </button>
+                  <button type="button" onClick={() => openStep({ kind: 'password' })}>
+                    Ativar pelo aplicativo
+                  </button>
+                </div>
               ))}
           </>
         )}
@@ -280,15 +350,79 @@ export function TwoFactorRow() {
           </form>
         )}
 
+        {step.kind === 'whatsapp-start' && (
+          <form className="location-editor two-factor-editor password-editor" onSubmit={startWhatsapp}>
+            <p className="two-factor-lead">
+              A cada login, depois da senha, chega um código de 6 dígitos no seu WhatsApp. Confirme sua senha e o
+              número: vamos mandar um código para ele agora.
+            </p>
+            <label>
+              <span>Senha atual</span>
+              <input name="password" type="password" autoComplete="current-password" required autoFocus />
+            </label>
+            <label>
+              <span>Seu WhatsApp com DDD</span>
+              <input name="phone" inputMode="tel" autoComplete="tel" required placeholder="(21) 99999-9999" />
+            </label>
+            <div className="location-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Mandando…' : 'Mandar código'}
+              </button>
+              <button type="button" disabled={busy} onClick={cancel}>
+                Cancelar
+              </button>
+            </div>
+            {feedback && (
+              <small className="location-feedback" role="alert">
+                {feedback}
+              </small>
+            )}
+          </form>
+        )}
+
+        {step.kind === 'whatsapp-code' && (
+          <form className="location-editor two-factor-editor" onSubmit={confirmWhatsapp}>
+            <p className="two-factor-lead">
+              Digite o código que chegou no WhatsApp {step.phone}. Ele vale por 5 minutos.
+            </p>
+            <label>
+              <span>Código de 6 dígitos</span>
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9 ]{6,7}"
+                maxLength={7}
+                required
+                autoFocus
+                placeholder="000000"
+              />
+            </label>
+            <div className="location-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Conferindo…' : 'Ativar'}
+              </button>
+              <button type="button" disabled={busy} onClick={cancel}>
+                Cancelar
+              </button>
+            </div>
+            {feedback && (
+              <small className="location-feedback" role="alert">
+                {feedback}
+              </small>
+            )}
+          </form>
+        )}
+
         {step.kind === 'codes' && <RecoveryCodes codes={step.codes} title={step.title} onDone={cancel} />}
 
         {step.kind === 'regenerate' && (
           <form className="location-editor two-factor-editor" onSubmit={regenerate}>
             <p className="two-factor-lead">
-              Os códigos de recuperação atuais deixam de valer. Para gerar novos, digite o código do aplicativo.
+              Os códigos de recuperação atuais deixam de valer. Para gerar novos, digite um código de verificação.
             </p>
             <label>
-              <span>Código do aplicativo</span>
+              <span>{codeLabel}</span>
               <input
                 name="code"
                 inputMode="numeric"
@@ -303,6 +437,7 @@ export function TwoFactorRow() {
               <button type="submit" disabled={busy}>
                 {busy ? 'Gerando…' : 'Gerar códigos'}
               </button>
+              {status?.whatsapp && <WhatsappCodeButton onSent={setFeedback} />}
               <button type="button" disabled={busy} onClick={cancel}>
                 Cancelar
               </button>
@@ -318,9 +453,19 @@ export function TwoFactorRow() {
         {step.kind === 'disable' && (
           <form className="location-editor two-factor-editor password-editor" onSubmit={disable}>
             <p className="two-factor-lead">
-              Sem a verificação, só a senha protege sua conta. Confirme com a senha e um código do aplicativo (ou de
-              recuperação).
+              Sem a verificação, só a senha protege sua conta. Confirme com a senha e um código (do aplicativo, do
+              WhatsApp ou de recuperação).
             </p>
+            {both && (
+              <label>
+                <span>O que desativar</span>
+                <select name="method" defaultValue="all">
+                  <option value="all">Tudo (aplicativo e WhatsApp)</option>
+                  <option value="totp">Só o aplicativo autenticador</option>
+                  <option value="whatsapp">Só o código pelo WhatsApp</option>
+                </select>
+              </label>
+            )}
             <label>
               <span>Senha atual</span>
               <input name="password" type="password" autoComplete="current-password" required autoFocus />
@@ -333,6 +478,7 @@ export function TwoFactorRow() {
               <button type="submit" disabled={busy}>
                 {busy ? 'Aguarde…' : 'Desativar'}
               </button>
+              {status?.whatsapp && <WhatsappCodeButton onSent={setFeedback} />}
               <button type="button" disabled={busy} onClick={cancel}>
                 Cancelar
               </button>

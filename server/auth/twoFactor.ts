@@ -5,7 +5,7 @@ import { hashPassword, verifyPassword } from './password';
 import { base32Encode, generateTotpSecret, matchTotp, otpauthUri } from './totp';
 
 /**
- * Verificação em duas etapas (2FA) por aplicativo autenticador.
+ * Verificação em duas etapas (2FA) por aplicativo autenticador e/ou código no WhatsApp.
  *
  * Fica numa coleção própria ("two-factor", um registro por usuário) e não no
  * cadastro do usuário: assim nenhuma rota que devolve dados do usuário vaza o
@@ -37,6 +37,17 @@ export interface TwoFactorRecord {
   lastUsedStep?: number;
   /** Momentos (ms) dos códigos errados recentes, para o limite por conta. */
   failures?: number[];
+  /** WhatsApp (só dígitos, com 55) que recebe o código. Com ele, a 2FA também está ligada. */
+  whatsappPhone?: string;
+  whatsappEnabledAt?: string;
+  /** Número à espera da confirmação (o código mandado para ele). */
+  pendingWhatsappPhone?: string;
+  /** Código do WhatsApp em aberto (só o hash), para que serve e até quando vale. */
+  whatsappCodeHash?: string;
+  whatsappCodePurpose?: 'setup' | 'login';
+  whatsappCodeExpiresAt?: string;
+  /** Envios recentes (ms), para o limite de códigos por hora. */
+  whatsappSends?: number[];
   updatedAt: string;
 }
 
@@ -124,9 +135,25 @@ export function codeKind(input: string): { kind: 'totp' | 'recovery'; code: stri
 
 export const twoFactorRecord = (userId: string) => findOne<TwoFactorRecord>(COLLECTION, userId);
 
-export const isTwoFactorActive = (
-  record: TwoFactorRecord | undefined
-): record is TwoFactorRecord & { secretEncrypted: string } => Boolean(record?.secretEncrypted);
+/** Ligada se houver o aplicativo ou o WhatsApp confirmado. */
+export const isTwoFactorActive = (record: TwoFactorRecord | undefined): record is TwoFactorRecord =>
+  Boolean(record?.secretEncrypted || record?.whatsappPhone);
+
+/** "5521970316482" → "(21) •••••-6482": o suficiente para a pessoa reconhecer o número. */
+export function maskPhone(digits?: string) {
+  if (!digits) return '';
+  const last = digits.slice(-4);
+  return digits.startsWith('55') && digits.length >= 12 ? `(${digits.slice(2, 4)}) •••••-${last}` : `•••• ${last}`;
+}
+
+/** Quais formas a conta tem para a segunda etapa. */
+export function twoFactorMethods(record: TwoFactorRecord | undefined) {
+  return {
+    totp: Boolean(record?.secretEncrypted),
+    whatsapp: Boolean(record?.whatsappPhone),
+    whatsappPhone: maskPhone(record?.whatsappPhone)
+  };
+}
 
 export async function twoFactorEnabled(userId: string) {
   return isTwoFactorActive(await twoFactorRecord(userId));
@@ -138,7 +165,8 @@ export async function twoFactorStatus(userId: string) {
   const enabled = isTwoFactorActive(record);
   return {
     enabled,
-    enabledAt: enabled ? record.enabledAt : undefined,
+    ...twoFactorMethods(record),
+    enabledAt: enabled ? (record.enabledAt ?? record.whatsappEnabledAt) : undefined,
     recoveryRemaining: enabled ? record.recoveryCodes.filter((item) => !item.usedAt).length : 0,
     /** O segredo não abre mais (chave do servidor trocada): só os códigos de recuperação funcionam. */
     secretUnreadable: enabled ? decryptSecret(record.secretEncrypted) === null : false
@@ -184,7 +212,7 @@ export async function startSetup(
 ): Promise<{ secret: string; uri: string } | { error: string }> {
   const secret = generateTotpSecret();
   const saved = await saveRecord(userId, (current) =>
-    isTwoFactorActive(current)
+    current.secretEncrypted
       ? null
       : {
           ...current,
@@ -193,7 +221,7 @@ export async function startSetup(
           updatedAt: now.toISOString()
         }
   );
-  if (!saved) return { error: 'A verificação em duas etapas já está ativa.' };
+  if (!saved) return { error: 'O aplicativo autenticador já está ativo.' };
   const text = base32Encode(secret);
   return { secret: text, uri: otpauthUri(text, email) };
 }
@@ -205,7 +233,7 @@ export async function confirmSetup(
   now = new Date()
 ): Promise<{ recoveryCodes: string[] } | { error: string }> {
   const record = await twoFactorRecord(userId);
-  if (isTwoFactorActive(record)) return { error: 'A verificação em duas etapas já está ativa.' };
+  if (record?.secretEncrypted) return { error: 'O aplicativo autenticador já está ativo.' };
   const pending = decryptSecret(record?.pendingSecretEncrypted);
   if (
     !record ||
@@ -220,23 +248,47 @@ export async function confirmSetup(
     return {
       error: 'Código incorreto. Confira o horário do celular e digite o código que aparece agora no aplicativo.'
     };
+  // Quem já tinha o WhatsApp ligado continua com os mesmos códigos de recuperação.
+  const keepCodes = isTwoFactorActive(record);
   const codes = generateRecoveryCodes();
   const saved = await saveRecord(userId, (current) =>
     current.pendingSecretEncrypted !== record.pendingSecretEncrypted
       ? null
       : {
-          id: userId,
-          userId,
+          ...current,
           secretEncrypted: current.pendingSecretEncrypted,
+          pendingSecretEncrypted: undefined,
+          pendingCreatedAt: undefined,
           enabledAt: now.toISOString(),
-          recoveryCodes: codes.stored,
+          recoveryCodes: keepCodes ? current.recoveryCodes : codes.stored,
           lastUsedStep: step,
           failures: [],
           updatedAt: now.toISOString()
         }
   );
   if (!saved) return { error: 'A ativação mudou enquanto você confirmava. Comece de novo.' };
-  return { recoveryCodes: codes.plain };
+  return { recoveryCodes: keepCodes ? [] : codes.plain };
+}
+
+/**
+ * Tira uma das formas (aplicativo ou WhatsApp). Se não sobrar nenhuma, a 2FA inteira é desligada.
+ * A rota confere senha e código antes.
+ */
+export async function removeTwoFactorMethod(userId: string, method: 'totp' | 'whatsapp') {
+  const saved = await saveRecord(userId, (current) =>
+    method === 'totp'
+      ? { ...current, secretEncrypted: undefined, enabledAt: undefined, lastUsedStep: undefined }
+      : {
+          ...current,
+          whatsappPhone: undefined,
+          whatsappEnabledAt: undefined,
+          whatsappCodeHash: undefined,
+          whatsappCodePurpose: undefined,
+          whatsappCodeExpiresAt: undefined
+        }
+  );
+  if (saved && !isTwoFactorActive(saved)) await disableTwoFactor(userId);
+  return Boolean(saved);
 }
 
 /** Desliga a 2FA (a rota confere senha e código antes). */
@@ -250,7 +302,7 @@ export async function disableTwoFactor(userId: string) {
 /* ---------- conferência do código ---------- */
 
 export type CodeCheck =
-  | { ok: true; method: 'totp' | 'recovery'; recoveryRemaining: number }
+  | { ok: true; method: 'totp' | 'whatsapp' | 'recovery'; recoveryRemaining: number }
   | { ok: false; reason: 'invalid' | 'not_enabled' }
   | { ok: false; reason: 'blocked'; retryAfterMs: number };
 
@@ -284,6 +336,13 @@ export async function verifySecondFactor(userId: string, input: string, now = ne
   if (blocked) return { ok: false, reason: 'blocked', retryAfterMs: blocked };
 
   const parsed = codeKind(input);
+  // 6 dígitos podem ser do aplicativo ou o código mandado no WhatsApp.
+  if (parsed?.kind === 'totp' && record.whatsappPhone && (await useWhatsappCode(userId, parsed.code, 'login', now)))
+    return {
+      ok: true,
+      method: 'whatsapp',
+      recoveryRemaining: record.recoveryCodes.filter((item) => !item.usedAt).length
+    };
   if (parsed?.kind === 'totp') {
     const secret = decryptSecret(record.secretEncrypted);
     const step = secret ? matchTotp(secret, parsed.code, nowMs, record.lastUsedStep ?? -1) : null;
@@ -357,7 +416,7 @@ export async function createChallenge(userId: string, now = new Date()) {
 }
 
 export type ChallengeResult =
-  | { ok: true; userId: string; method: 'totp' | 'recovery'; recoveryRemaining: number }
+  | { ok: true; userId: string; method: 'totp' | 'whatsapp' | 'recovery'; recoveryRemaining: number }
   | { ok: false; status: number; message: string; restart?: boolean };
 
 const expiredChallenge: ChallengeResult = {
@@ -417,4 +476,130 @@ export async function redeemChallenge(token: string, code: string, now = new Dat
 async function findChallenge(tokenHash: string, now: Date) {
   const found = await findOne<TwoFactorChallenge>(CHALLENGES, tokenHash);
   return found && new Date(found.expiresAt) > now && found.attempts < MAX_CHALLENGE_ATTEMPTS ? found : undefined;
+}
+
+/** Dono do desafio ainda válido (para mandar o código do WhatsApp na tela do login). */
+export async function challengeUser(token: string, now = new Date()) {
+  if (!token) return undefined;
+  return (await findChallenge(hashToken(token), now))?.userId;
+}
+
+/* ---------- código pelo WhatsApp ---------- */
+
+export const WHATSAPP_CODE_TTL_MS = 5 * 60_000;
+export const WHATSAPP_RESEND_MS = 60_000;
+const WHATSAPP_MAX_PER_HOUR = 6;
+
+const whatsappHash = (userId: string, code: string) =>
+  createHash('sha256').update(secretKey()).update(`:${userId}:${code}`).digest('hex');
+
+export type WhatsappSender = (phone: string, text: string) => Promise<unknown>;
+
+export type WhatsappCodeResult =
+  | { ok: true; phone: string; expiresAt: string }
+  | { ok: false; status: number; message: string };
+
+/**
+ * Gera um código de 6 dígitos e manda no WhatsApp. "setup" vai para o número que está sendo ligado;
+ * "login" para o número já confirmado. Um por minuto e 6 por hora por conta.
+ */
+export async function sendWhatsappCode(
+  userId: string,
+  purpose: 'setup' | 'login',
+  send: WhatsappSender,
+  phone?: string,
+  now = new Date()
+): Promise<WhatsappCodeResult> {
+  const nowMs = now.getTime();
+  const record = await twoFactorRecord(userId);
+  const target = purpose === 'setup' ? phone : record?.whatsappPhone;
+  if (!target) return { ok: false, status: 400, message: 'Esta conta não usa o código pelo WhatsApp.' };
+  if (purpose === 'setup' && record?.whatsappPhone)
+    return { ok: false, status: 409, message: 'O WhatsApp já está ativo. Remova antes para trocar o número.' };
+  const sends = (record?.whatsappSends ?? []).filter((time) => nowMs - time < 60 * 60_000);
+  const last = sends.at(-1);
+  if (last && nowMs - last < WHATSAPP_RESEND_MS) {
+    const wait = Math.ceil((WHATSAPP_RESEND_MS - (nowMs - last)) / 1000);
+    return { ok: false, status: 429, message: `Aguarde ${wait} segundos para pedir outro código.` };
+  }
+  if (sends.length >= WHATSAPP_MAX_PER_HOUR)
+    return { ok: false, status: 429, message: 'Muitos códigos pedidos. Tente de novo daqui a uma hora.' };
+
+  const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+  try {
+    await send(
+      target,
+      purpose === 'setup'
+        ? `*${code}* é o código para ligar a verificação em duas etapas do MaisPedidos neste WhatsApp. Vale por 5 minutos.`
+        : `*${code}* é o seu código para entrar no MaisPedidos. Vale por 5 minutos. Se não foi você, troque sua senha.`
+    );
+  } catch (error) {
+    return { ok: false, status: 502, message: `Não foi possível mandar o código: ${(error as Error).message}` };
+  }
+  const expiresAt = new Date(nowMs + WHATSAPP_CODE_TTL_MS).toISOString();
+  await saveRecord(userId, (current) => ({
+    ...current,
+    ...(purpose === 'setup' ? { pendingWhatsappPhone: target } : {}),
+    whatsappCodeHash: whatsappHash(userId, code),
+    whatsappCodePurpose: purpose,
+    whatsappCodeExpiresAt: expiresAt,
+    whatsappSends: [...sends, nowMs],
+    updatedAt: now.toISOString()
+  }));
+  return { ok: true, phone: maskPhone(target), expiresAt };
+}
+
+/** Confere e gasta o código do WhatsApp (uso único, dentro da transação). */
+async function useWhatsappCode(userId: string, code: string, purpose: 'setup' | 'login', now: Date) {
+  const hash = whatsappHash(userId, code);
+  const saved = await saveRecord(userId, (current) =>
+    current.whatsappCodeHash === hash &&
+    current.whatsappCodePurpose === purpose &&
+    Date.parse(current.whatsappCodeExpiresAt ?? '') > now.getTime()
+      ? {
+          ...current,
+          whatsappCodeHash: undefined,
+          whatsappCodePurpose: undefined,
+          whatsappCodeExpiresAt: undefined,
+          failures: [],
+          updatedAt: now.toISOString()
+        }
+      : null
+  );
+  return Boolean(saved);
+}
+
+/** Liga o WhatsApp com o código mandado ao número novo. Sem outra forma ligada antes, gera os códigos de recuperação. */
+export async function confirmWhatsappSetup(
+  userId: string,
+  code: string,
+  now = new Date()
+): Promise<{ recoveryCodes: string[] } | { error: string }> {
+  const record = await twoFactorRecord(userId);
+  if (!record?.pendingWhatsappPhone) return { error: 'Peça o código primeiro.' };
+  const blocked = accountBlockedFor(record, now.getTime());
+  if (blocked) return { error: `Muitos códigos errados. Aguarde ${Math.ceil(blocked / 60_000)} minutos.` };
+  if (!(await useWhatsappCode(userId, code.replace(/\D/g, ''), 'setup', now))) {
+    await saveRecord(userId, (current) => ({
+      ...current,
+      failures: [...recentFailures(current, now.getTime()), now.getTime()].slice(-MAX_ACCOUNT_FAILURES * 2)
+    }));
+    return { error: 'Código incorreto ou vencido. Confira a mensagem no WhatsApp ou peça outro.' };
+  }
+  const keepCodes = isTwoFactorActive(record);
+  const codes = generateRecoveryCodes();
+  const saved = await saveRecord(userId, (current) =>
+    current.pendingWhatsappPhone
+      ? {
+          ...current,
+          whatsappPhone: current.pendingWhatsappPhone,
+          pendingWhatsappPhone: undefined,
+          whatsappEnabledAt: now.toISOString(),
+          recoveryCodes: keepCodes ? current.recoveryCodes : codes.stored,
+          updatedAt: now.toISOString()
+        }
+      : null
+  );
+  if (!saved) return { error: 'A ativação mudou enquanto você confirmava. Comece de novo.' };
+  return { recoveryCodes: keepCodes ? [] : codes.plain };
 }

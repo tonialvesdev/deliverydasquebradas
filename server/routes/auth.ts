@@ -18,7 +18,17 @@ import { emailPending, redeemEmailConfirmation, sendConfirmationEmail } from '..
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
 import { demoLoginBlocked, isDemoEmail } from '../services/demoAccount';
-import { createChallenge, redeemChallenge, twoFactorEnabled } from '../auth/twoFactor';
+import {
+  challengeUser,
+  createChallenge,
+  redeemChallenge,
+  sendWhatsappCode,
+  twoFactorEnabled,
+  twoFactorMethods,
+  twoFactorRecord
+} from '../auth/twoFactor';
+import { currentBusiness } from '../services/currentBusiness';
+import { codeSender, NO_SENDER_MESSAGE } from '../services/numerosConfirmados';
 import { findOne } from '../database/repository';
 import { wrap } from '../utils/asyncHandler';
 
@@ -48,6 +58,37 @@ const forgotByEmail = new AttemptLimiter(3, 60 * 60_000);
 const tooMany = (ms: number) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 /** Segunda etapa do login: além dos limites por desafio e por conta (server/auth/twoFactor.ts), um por IP. */
 const twoFactorByIp = new AttemptLimiter(30, 15 * 60_000);
+
+/** Manda o código do login no WhatsApp confirmado da conta. */
+async function sendLoginCode(userId: string) {
+  const send = await codeSender((await currentBusiness(userId))?.id);
+  if (!send) return { ok: false as const, status: 409, message: NO_SENDER_MESSAGE };
+  return sendWhatsappCode(userId, 'login', send);
+}
+
+/**
+ * Senha (ou Google) certa com 2FA ligada: abre o desafio e diz quais formas a conta tem. Só com o WhatsApp
+ * (sem aplicativo), o código já sai na hora; com os dois, a pessoa escolhe na tela.
+ */
+async function twoFactorChallengeResponse(userId: string) {
+  const challenge = await createChallenge(userId);
+  const methods = twoFactorMethods(await twoFactorRecord(userId));
+  let whatsappSent: string | undefined;
+  let whatsappError: string | undefined;
+  if (methods.whatsapp && !methods.totp) {
+    const sent = await sendLoginCode(userId);
+    if (sent.ok) whatsappSent = sent.phone;
+    else whatsappError = sent.message;
+  }
+  return {
+    twoFactorRequired: true,
+    challenge: challenge.token,
+    expiresAt: challenge.expiresAt,
+    methods,
+    whatsappSent,
+    whatsappError
+  };
+}
 const googleByIp = new AttemptLimiter(30, 15 * 60_000);
 const CADASTRO_FECHADO =
   'As contas são criadas pelo nosso consultor. Fale com ele pelo WhatsApp para receber seu acesso.';
@@ -130,10 +171,8 @@ router.post(
     }
     // Com a verificação em duas etapas, a senha certa só abre o desafio: a sessão sai depois do código.
     // A conta de demonstração (senha pública, compartilhada) nunca pede código.
-    if (!isDemoEmail(user.email) && (await twoFactorEnabled(user.id))) {
-      const challenge = await createChallenge(user.id);
-      return res.json({ twoFactorRequired: true, challenge: challenge.token, expiresAt: challenge.expiresAt });
-    }
+    if (!isDemoEmail(user.email) && (await twoFactorEnabled(user.id)))
+      return res.json(await twoFactorChallengeResponse(user.id));
     res.json({ user: publicUser(user), token: createSession(user.id) });
   })
 );
@@ -177,11 +216,26 @@ router.post(
           'O login com o Google é liberado para assinaturas em dia. Entre com seu e-mail e senha ou fale com o consultor.'
       });
     }
-    if (await twoFactorEnabled(user.id)) {
-      const challenge = await createChallenge(user.id);
-      return res.json({ twoFactorRequired: true, challenge: challenge.token, expiresAt: challenge.expiresAt });
-    }
+    if (await twoFactorEnabled(user.id)) return res.json(await twoFactorChallengeResponse(user.id));
     res.json({ user: publicUser(user), token: createSession(user.id) });
+  })
+);
+
+/** Na tela da segunda etapa: manda (ou reenvia) o código no WhatsApp da conta. */
+router.post(
+  '/login/two-factor/whatsapp',
+  wrap(async (req, res) => {
+    const ipKey = req.ip ?? '';
+    const blocked = twoFactorByIp.blockedFor(ipKey);
+    if (blocked) return res.status(429).json(tooMany(blocked));
+    const userId = await challengeUser(clean(req.body?.challenge));
+    if (!userId) {
+      twoFactorByIp.record(ipKey);
+      return res.status(401).json({ message: 'A verificação expirou. Entre com a senha de novo.', restart: true });
+    }
+    const sent = await sendLoginCode(userId);
+    if (!sent.ok) return res.status(sent.status).json({ message: sent.message, restart: false });
+    res.json({ phone: sent.phone, expiresAt: sent.expiresAt });
   })
 );
 

@@ -13,7 +13,7 @@ import {
 import { Icon } from '../components/Icon';
 import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
 import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
-import { isTwoFactorChallenge } from '../services/api/security';
+import { isTwoFactorChallenge, type TwoFactorChallenge } from '../services/api/security';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { linkConsultor } from '../config/empresa';
 
@@ -396,6 +396,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [rememberLogin, setRememberLogin] = useState(() => Boolean(rememberedLogin));
   // Conta com verificação em duas etapas: a senha certa devolve um desafio e a tela pede o código.
   const [challenge, setChallenge] = useState('');
+  const [challengeInfo, setChallengeInfo] = useState<TwoFactorChallenge | null>(null);
   // Cadastro aberto e login com o Google vêm do servidor. Até chegarem, nenhum dos dois aparece.
   const [opcoes, setOpcoes] = useState<OpcoesLogin | null>(null);
   useEffect(() => {
@@ -417,7 +418,10 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
     setError('');
     try {
       const result: unknown = await api.loginGoogle(credential);
-      if (isTwoFactorChallenge(result)) return setChallenge(result.challenge);
+      if (isTwoFactorChallenge(result)) {
+        setChallengeInfo(result);
+        return setChallenge(result.challenge);
+      }
       const session = result as Awaited<ReturnType<typeof api.login>>;
       clearSessionExpired();
       setAfterSignIn('/dashboard');
@@ -453,7 +457,10 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
         if (rememberLogin) saveStoredValue(REMEMBERED_LOGIN_KEY, { email: String(data.email) });
         else removeStoredValue(REMEMBERED_LOGIN_KEY);
       }
-      if (isTwoFactorChallenge(result)) return setChallenge(result.challenge);
+      if (isTwoFactorChallenge(result)) {
+        setChallengeInfo(result);
+        return setChallenge(result.challenge);
+      }
       const session = result as Awaited<ReturnType<typeof api.login>>;
       clearSessionExpired();
       setAfterSignIn(register ? '/onboarding' : '/dashboard');
@@ -483,6 +490,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
         {challenge ? (
           <TwoFactorLoginStep
             challenge={challenge}
+            info={challengeInfo}
             onSuccess={(result) => {
               clearSessionExpired();
               setAfterSignIn('/dashboard');

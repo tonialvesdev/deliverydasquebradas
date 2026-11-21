@@ -6,13 +6,18 @@ import { verifyPassword } from '../auth/password';
 import { AttemptLimiter, minutesText } from '../auth/attempts';
 import {
   confirmSetup,
+  confirmWhatsappSetup,
   disableTwoFactor,
   regenerateRecoveryCodes,
+  removeTwoFactorMethod,
+  sendWhatsappCode,
   startSetup,
   twoFactorStatus,
   verifySecondFactor,
   type CodeCheck
 } from '../auth/twoFactor';
+import { currentBusiness } from '../services/currentBusiness';
+import { codeSender, NO_SENDER_MESSAGE, normalizePhone } from '../services/numerosConfirmados';
 import { isDemoEmail } from '../services/demoAccount';
 import { wrap } from '../utils/asyncHandler';
 import { recordActivity } from '../services/activity';
@@ -49,8 +54,15 @@ function codeError(check: Exclude<CodeCheck, { ok: true }>) {
     return { status: 400, body: { message: 'A verificação em duas etapas não está ativa.' } };
   return {
     status: 400,
-    body: { message: 'Código incorreto. Use o código que aparece agora no aplicativo ou um código de recuperação.' }
+    body: {
+      message: 'Código incorreto. Use o código do aplicativo, o que chegou no WhatsApp ou um código de recuperação.'
+    }
   };
+}
+
+/** Quem manda o código desta pessoa: o WhatsApp do MaisPedidos ou o da loja dela. */
+async function senderForUser(user: User) {
+  return codeSender((await currentBusiness(user.id))?.id);
 }
 
 router.get(
@@ -112,6 +124,52 @@ router.post(
   })
 );
 
+/** Ligar o WhatsApp: confere a senha e manda um código para o número informado. */
+router.post(
+  '/two-factor/whatsapp/setup',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const user = await me(req);
+    if (!user) return res.status(404).json({ message: 'Conta não encontrada.' });
+    if (isDemoEmail(user.email)) return res.status(400).json({ message: DEMO_MESSAGE });
+    const failed = checkPassword(user, req.body?.password);
+    if (failed) return res.status(failed.status).json(failed.body);
+    const phone = normalizePhone(req.body?.phone);
+    if (!phone) return res.status(400).json({ message: 'Informe um número de WhatsApp válido, com DDD.' });
+    const send = await senderForUser(user);
+    if (!send) return res.status(409).json({ message: NO_SENDER_MESSAGE });
+    const result = await sendWhatsappCode(user.id, 'setup', send, phone);
+    if (!result.ok) return res.status(result.status).json({ message: result.message });
+    res.json({ phone: result.phone, expiresAt: result.expiresAt });
+  })
+);
+
+/** Confirma o WhatsApp com o código recebido. Se for a primeira forma ligada, devolve os códigos de recuperação. */
+router.post(
+  '/two-factor/whatsapp/confirm',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const user = await me(req);
+    if (!user) return res.status(404).json({ message: 'Conta não encontrada.' });
+    const result = await confirmWhatsappSetup(user.id, String(req.body?.code ?? ''));
+    if ('error' in result) return res.status(400).json({ message: result.error });
+    await recordActivity(req, 'security.2fa.enable');
+    res.json({ recoveryCodes: result.recoveryCodes, message: 'Código pelo WhatsApp ativado.' });
+  })
+);
+
+/** Manda um código no WhatsApp já confirmado (para gerar códigos novos ou desativar). */
+router.post(
+  '/two-factor/whatsapp/send-code',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const user = await me(req);
+    if (!user) return res.status(404).json({ message: 'Conta não encontrada.' });
+    const send = await senderForUser(user);
+    if (!send) return res.status(409).json({ message: NO_SENDER_MESSAGE });
+    const result = await sendWhatsappCode(user.id, 'login', send);
+    if (!result.ok) return res.status(result.status).json({ message: result.message });
+    res.json({ phone: result.phone, expiresAt: result.expiresAt });
+  })
+);
+
 /** Desliga a 2FA: senha e código (do aplicativo ou de recuperação). */
 router.post(
   '/two-factor/disable',
@@ -124,6 +182,18 @@ router.post(
     if (!check.ok) {
       const error = codeError(check);
       return res.status(error.status).json(error.body);
+    }
+    // "totp" ou "whatsapp" tira só aquela forma; sem método, desliga tudo.
+    const method = req.body?.method;
+    if (method === 'totp' || method === 'whatsapp') {
+      await removeTwoFactorMethod(user.id, method);
+      await recordActivity(req, 'security.2fa.disable');
+      const status = await twoFactorStatus(user.id);
+      return res.json({
+        message: status.enabled
+          ? `${method === 'totp' ? 'Aplicativo autenticador' : 'Código pelo WhatsApp'} removido.`
+          : 'Verificação em duas etapas desativada.'
+      });
     }
     await disableTwoFactor(user.id);
     await recordActivity(req, 'security.2fa.disable');

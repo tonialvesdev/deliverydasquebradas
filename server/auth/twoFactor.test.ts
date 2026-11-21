@@ -114,7 +114,7 @@ describe('ativação da verificação em duas etapas', () => {
     });
     await ativar(modulo, agora);
     expect(await modulo.startSetup('u1', 'ana@loja.com', agora)).toEqual({
-      error: expect.stringMatching(/já está ativa/)
+      error: expect.stringMatching(/já está ativ/)
     });
   });
 });
@@ -370,5 +370,112 @@ describe('login em duas etapas (rotas)', () => {
     expect(await modulo.twoFactorEnabled('demo')).toBe(true);
     const outra = await post('/api/auth/login', { email: 'demo@maispedido.ai', password: 'maispedido2026' });
     expect(typeof outra.body.token).toBe('string');
+  });
+});
+
+describe('código pelo WhatsApp', () => {
+  /** WhatsApp de mentira: guarda as mensagens para o teste ler o código. */
+  function whatsapp() {
+    const mensagens: { para: string; texto: string }[] = [];
+    const enviar = async (para: string, texto: string) => {
+      mensagens.push({ para, texto });
+    };
+    const ultimoCodigo = () => mensagens.at(-1)!.texto.match(/\*(\d{6})\*/)![1];
+    return { mensagens, enviar, ultimoCodigo };
+  }
+
+  async function ligarWhatsapp(
+    modulo: Awaited<ReturnType<typeof carregar>>,
+    zap: ReturnType<typeof whatsapp>,
+    agora: Date
+  ) {
+    const enviado = await modulo.sendWhatsappCode('u1', 'setup', zap.enviar, '5521970316482', agora);
+    expect(enviado).toMatchObject({ ok: true, phone: '(21) •••••-6482' });
+    return modulo.confirmWhatsappSetup('u1', zap.ultimoCodigo(), agora);
+  }
+
+  it('liga com o código mandado ao número e devolve os códigos de recuperação', async () => {
+    const modulo = await carregar();
+    const zap = whatsapp();
+    const agora = new Date('2026-11-21T12:00:00Z');
+    const ligado = await ligarWhatsapp(modulo, zap, agora);
+    expect('recoveryCodes' in ligado && ligado.recoveryCodes).toHaveLength(10);
+    expect(zap.mensagens[0].para).toBe('5521970316482');
+    const situacao = await modulo.twoFactorStatus('u1');
+    expect(situacao).toMatchObject({ enabled: true, whatsapp: true, totp: false, whatsappPhone: '(21) •••••-6482' });
+    // Só o hash do código fica no banco.
+    const registro = await modulo.twoFactorRecord('u1');
+    expect(JSON.stringify(registro)).not.toContain(zap.ultimoCodigo());
+  });
+
+  it('no login, o código do WhatsApp vale uma vez e vence em 5 minutos', async () => {
+    const modulo = await carregar();
+    const zap = whatsapp();
+    const agora = new Date('2026-11-21T12:00:00Z');
+    await ligarWhatsapp(modulo, zap, agora);
+
+    const desafio = await modulo.createChallenge('u1', agora);
+    const depois = new Date(agora.getTime() + 2 * 60_000);
+    await modulo.sendWhatsappCode('u1', 'login', zap.enviar, undefined, depois);
+    const codigoLogin = zap.ultimoCodigo();
+    expect(zap.mensagens.at(-1)!.texto).toContain('entrar no MaisPedidos');
+    const entrou = await modulo.redeemChallenge(desafio.token, codigoLogin, depois);
+    expect(entrou).toMatchObject({ ok: true, userId: 'u1', method: 'whatsapp' });
+
+    // Reusar o mesmo código num desafio novo não passa.
+    const outro = await modulo.createChallenge('u1', depois);
+    expect(await modulo.redeemChallenge(outro.token, codigoLogin, depois)).toMatchObject({ ok: false });
+
+    // Código novo, mas usado depois de 5 minutos: vencido.
+    const maisTarde = new Date(depois.getTime() + 2 * 60_000);
+    await modulo.sendWhatsappCode('u1', 'login', zap.enviar, undefined, maisTarde);
+    const terceiro = await modulo.createChallenge('u1', new Date(maisTarde.getTime() + 5 * 60_000 + 1000));
+    expect(
+      await modulo.redeemChallenge(
+        terceiro.token,
+        zap.ultimoCodigo(),
+        new Date(maisTarde.getTime() + 5 * 60_000 + 2000)
+      )
+    ).toMatchObject({ ok: false });
+  });
+
+  it('um código por minuto, e o número já ligado não é trocado sem remover antes', async () => {
+    const modulo = await carregar();
+    const zap = whatsapp();
+    const agora = new Date('2026-11-21T12:00:00Z');
+    await ligarWhatsapp(modulo, zap, agora);
+    const logo = new Date(agora.getTime() + 61_000);
+    expect(await modulo.sendWhatsappCode('u1', 'login', zap.enviar, undefined, logo)).toMatchObject({ ok: true });
+    expect(
+      await modulo.sendWhatsappCode('u1', 'login', zap.enviar, undefined, new Date(logo.getTime() + 10_000))
+    ).toMatchObject({ ok: false, status: 429 });
+    expect(
+      await modulo.sendWhatsappCode('u1', 'setup', zap.enviar, '5521999990000', new Date(logo.getTime() + 120_000))
+    ).toMatchObject({ ok: false, status: 409 });
+  });
+
+  it('aplicativo e WhatsApp juntos: os dois entram, e tirar um mantém o outro', async () => {
+    const modulo = await carregar();
+    const zap = whatsapp();
+    const agora = new Date('2026-11-21T12:00:00Z');
+    const ligado = await ligarWhatsapp(modulo, zap, agora);
+    // O aplicativo entra depois e mantém os mesmos códigos de recuperação.
+    const inicio = await modulo.startSetup('u1', 'ana@loja.com', agora);
+    if ('error' in inicio) throw new Error(inicio.error);
+    const app = await modulo.confirmSetup('u1', codigo(inicio.secret, agora.getTime()), agora);
+    expect(app).toEqual({ recoveryCodes: [] });
+    expect(await modulo.twoFactorStatus('u1')).toMatchObject({ totp: true, whatsapp: true, recoveryRemaining: 10 });
+    expect('recoveryCodes' in ligado && ligado.recoveryCodes).toHaveLength(10);
+
+    const depois = new Date(agora.getTime() + 90_000);
+    expect(await modulo.verifySecondFactor('u1', codigo(inicio.secret, depois.getTime()), depois)).toMatchObject({
+      ok: true,
+      method: 'totp'
+    });
+
+    await modulo.removeTwoFactorMethod('u1', 'whatsapp');
+    expect(await modulo.twoFactorStatus('u1')).toMatchObject({ enabled: true, totp: true, whatsapp: false });
+    await modulo.removeTwoFactorMethod('u1', 'totp');
+    expect(await modulo.twoFactorEnabled('u1')).toBe(false);
   });
 });
