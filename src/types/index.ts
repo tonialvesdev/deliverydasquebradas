@@ -374,6 +374,11 @@ export interface StorefrontSettings {
   enabled: boolean;
   acceptingOrders: boolean;
   autoAcceptOrders?: boolean;
+  /**
+   * Número da comanda: "continuous" (padrão) usa o número do pedido; "daily" recomeça do 1 quando o caixa abre
+   * (ou à meia-noite, sem caixa aberto).
+   */
+  ticketNumbering?: 'continuous' | 'daily';
   deliveryEnabled: boolean;
   pickupEnabled: boolean;
   defaultDeliveryFee: number;
@@ -551,6 +556,8 @@ export interface StorefrontOrder {
   printedAt?: string;
   /** Saiu da coluna de finalizados pelo botão "Limpar" (continua no histórico, CRM e relatórios). */
   boardClearedAt?: string;
+  /** Número da comanda quando a loja recomeça a numeração todo dia (o orderNumber continua único). */
+  ticketNumber?: number;
   /** Momento em que o pedido foi aceito e entrou em preparo. */
   acceptedAt?: string;
   zoneId?: string;

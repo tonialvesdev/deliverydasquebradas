@@ -477,7 +477,10 @@ export function PdvBoard({
                         <p className="pdv-order-scheduled">Agendado · {scheduleLabel(order.scheduledFor)}</p>
                       )}
                       <header>
-                        <strong>Pedido #{order.id}</strong>
+                        <strong>
+                          Pedido #{order.ticketNumber ?? order.id}
+                          {order.ticketNumber ? <small className="pdv-order-system"> · nº {order.id}</small> : null}
+                        </strong>
                         {order.offline ? (
                           <em
                             className="pdv-order-offline"

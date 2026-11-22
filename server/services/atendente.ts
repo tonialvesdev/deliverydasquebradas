@@ -43,7 +43,13 @@ export type StoredAttendant = AttendantSettings & {
 };
 export type AttendantReply = { reply: string; handoff: boolean };
 
-const MODEL = process.env.ANTHROPIC_MODEL?.trim() || 'claude-opus-5-5';
+/**
+ * Modelo do atendente: Claude Haiku 5.5 (rápido e barato, dá conta da conversa e do pedido). ATTENDANT_MODEL troca
+ * só o atendente; ANTHROPIC_MODEL continua valendo para a importação de cardápio.
+ */
+const MODEL = process.env.ATTENDANT_MODEL?.trim() || 'claude-haiku-5-5';
+/** O Haiku não tem o "modelo reserva" do servidor (fallbacks): mandar o parâmetro para ele dá erro. */
+const SERVER_FALLBACK = !MODEL.startsWith('claude-haiku');
 const COLLECTION = 'ai-attendant';
 
 export const attendantConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
@@ -127,8 +133,7 @@ export async function generateReply(
     const response = await anthropic().beta.messages.create({
       model: MODEL,
       max_tokens: 4000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      ...(SERVER_FALLBACK ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
       output_config: { effort: 'low', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
       ...(ordering ? { tools: ordering.definitions } : {}),
       system: [

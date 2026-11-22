@@ -66,6 +66,7 @@ import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 import { notifyOrderChange, onOrderPaid } from '../services/orderHooks';
 import { hasPermission, requirePermission } from '../services/team';
+import { nextTicketNumber, ticketPeriodFor } from '../services/numeroComanda';
 import { AttemptLimiter } from '../auth/attempts';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
@@ -802,6 +803,8 @@ export async function createStorefrontOrder(
   if (input.couponCode && !coupon)
     return { status: 422, error: 'Cupom não encontrado. Remova o cupom para continuar.' };
   const now = new Date();
+  // Número da comanda (quando a loja recomeça a numeração todo dia): lido antes de gravar o pedido.
+  const ticketSince = await ticketPeriodFor(businessId);
   const outcome = await mutateCollection<
     StorefrontOrder,
     { order: StorefrontOrder; created: boolean } | { error: string }
@@ -840,6 +843,7 @@ export async function createStorefrontOrder(
         }
       };
     const orderNumber = nextOrderNumber(orders, businessId);
+    const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
     // Agendado espera em "Novos": vai para o preparo perto do horário.
     // Pix automático: não vai para a cozinha antes de pago (na mesa, o cliente já está sendo atendido).
     const awaitingPayment = Boolean(pixProvider && payment === 'pix' && fulfillment !== 'table' && total > 0);
@@ -849,6 +853,7 @@ export async function createStorefrontOrder(
       publicToken: randomUUID().replace(/-/g, ''),
       businessId,
       orderNumber,
+      ...(ticketNumber ? { ticketNumber } : {}),
       source,
       externalId,
       customerName,
@@ -1614,6 +1619,10 @@ router.put(
         typeof req.body?.autoAcceptOrders === 'boolean'
           ? req.body.autoAcceptOrders
           : (previous.autoAcceptOrders ?? false),
+      ticketNumbering:
+        req.body?.ticketNumbering === 'daily' || req.body?.ticketNumbering === 'continuous'
+          ? req.body.ticketNumbering
+          : previous.ticketNumbering,
       deliveryEnabled: flag(req.body?.deliveryEnabled, previous.deliveryEnabled),
       pickupEnabled: flag(req.body?.pickupEnabled, previous.pickupEnabled),
       defaultDeliveryFee: amount(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
@@ -1779,6 +1788,7 @@ router.post(
         ? new Date(offlineAt).toISOString()
         : now;
 
+    const ticketSince = await ticketPeriodFor(business.id);
     const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; created: boolean }>(
       'storefront-orders',
       (orders) => {
@@ -1793,6 +1803,10 @@ router.post(
           publicToken: randomUUID().replace(/-/g, ''),
           businessId: business.id,
           orderNumber: nextOrderNumber(orders, business.id),
+          ...(() => {
+            const ticketNumber = nextTicketNumber(orders, business.id, ticketSince);
+            return ticketNumber ? { ticketNumber } : {};
+          })(),
           source,
           externalId,
           status,

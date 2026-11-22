@@ -7,7 +7,8 @@ import { loadPrintSettings, printStationId } from '../../utils/thermalPrint';
 import { printOrderReceipt } from '../pdv/printReceipt';
 import { storefrontOrder } from '../pdv/orders';
 
-const CHECK_INTERVAL_MS = 15_000;
+/** Volta de segurança (o aviso ao vivo do servidor costuma chegar antes). */
+const CHECK_INTERVAL_MS = 5_000;
 const NO_PREP_TIMES = { counterMin: 0, counterMax: 0, deliveryMin: 0, deliveryMax: 0 };
 
 /**
@@ -19,13 +20,20 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
   const [jobs, setJobs] = useState<PrintJob[]>([]);
   const [retrying, setRetrying] = useState('');
   const running = useRef(false);
+  const again = useRef(false);
 
   const check = useCallback(async () => {
-    if (running.current) return;
+    // Pedido novo chegou durante uma volta: em vez de esperar a próxima, faz outra logo em seguida.
+    if (running.current) {
+      again.current = true;
+      return;
+    }
     running.current = true;
     try {
       const settings = loadPrintSettings(businessId);
-      if (settings.autoPrintStation && window.maispedidoDesktop?.imprimir) {
+      // Padrão: o computador com a impressora configurada imprime as automáticas (desmarcar vale).
+      const station = settings.autoPrintStation ?? Boolean(settings.connection === 'port' && settings.port);
+      if (station && window.maispedidoDesktop?.imprimir) {
         const stationId = printStationId(businessId);
         await runPrintRound({
           claim: () => api.claimPrintJob(stationId),
@@ -43,6 +51,10 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
       // Sem conexão ou sem permissão: a próxima volta tenta de novo.
     } finally {
       running.current = false;
+      if (again.current) {
+        again.current = false;
+        void check();
+      }
     }
   }, [businessId, businessName]);
 

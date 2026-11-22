@@ -12,6 +12,7 @@ import type { CancelReasonId } from '../../../src/utils/cancelamento';
 import { deriveSecretKey } from '../../auth/session';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../../database/repository';
 import { changeOrderStatus, nextOrderNumber, recordOrderEffects } from '../../routes/storefront';
+import { nextTicketNumber, ticketPeriodFor } from '../numeroComanda';
 import { reportServerError } from '../errorReports';
 import { publishLiveEvent } from '../liveEvents';
 import { onOrderChange } from '../orderHooks';
@@ -441,6 +442,7 @@ export async function importIfoodOrder(businessId: string, ifoodOrderId: string)
   const createdAt = placedAt(details.createdAt);
   const now = new Date().toISOString();
 
+  const ticketSince = await ticketPeriodFor(businessId);
   const outcome = await mutateCollection<StorefrontOrder, { order: StorefrontOrder; created: boolean }>(
     ORDERS,
     (orders) => {
@@ -452,6 +454,10 @@ export async function importIfoodOrder(businessId: string, ifoodOrderId: string)
         publicToken: randomUUID().replace(/-/g, ''),
         businessId,
         orderNumber: nextOrderNumber(orders, businessId),
+        ...(() => {
+          const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
+          return ticketNumber ? { ticketNumber } : {};
+        })(),
         status,
         acceptedAt: status === 'preparing' ? now : undefined,
         createdAt,

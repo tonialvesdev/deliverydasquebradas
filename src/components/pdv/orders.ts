@@ -151,6 +151,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     createdAt: order.createdAt,
     printedAt: order.printedAt,
     boardClearedAt: order.boardClearedAt,
+    ticketNumber: order.ticketNumber,
     subtotal: order.subtotal,
     deliveryFee: order.deliveryFee,
     fulfillment: order.fulfillment,

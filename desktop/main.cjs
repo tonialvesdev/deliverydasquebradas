@@ -763,7 +763,13 @@ async function createWindow() {
 
   // Comanda direto na porta: desenhada como imagem (acentos e letras grandes saem iguais em qualquer
   // térmica), com corte e gaveta. A página fica numa janela invisível, com scripts bloqueados pela CSP.
-  ipcMain.handle('impressao:imprimir-porta', async (event, pedido) => {
+  let filaDeImpressao = Promise.resolve();
+  ipcMain.handle('impressao:imprimir-porta', (event, pedido) => {
+    const vez = filaDeImpressao.then(() => imprimirNaPorta(event, pedido));
+    filaDeImpressao = vez.catch(() => undefined);
+    return vez;
+  });
+  const imprimirNaPorta = async (event, pedido) => {
     if (!fromApp(event) || !pedido || typeof pedido.html !== 'string' || pedido.html.length > 2_000_000)
       return { ok: false, message: 'Pedido de impressão inválido.' };
     const destino = String(pedido.port || '');
@@ -773,7 +779,9 @@ async function createWindow() {
       return { ok: false, message: 'Escolha a porta da impressora.' };
     const largura = pedido.widthDots === 384 ? 384 : 576;
     try {
+      const inicio = Date.now();
       const imagem = await desenharComanda(pedido.html, largura);
+      const desenhada = Date.now();
       // Diagnóstico: guarda a imagem exata da comanda (só com a variável ligada).
       if (process.env.MAISPEDIDO_SALVAR_COMANDA)
         fs.writeFileSync(process.env.MAISPEDIDO_SALVAR_COMANDA, imagem.toPNG());
@@ -784,11 +792,15 @@ async function createWindow() {
       });
       if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
       else await escreverNaPorta(porta, dados);
+      if (process.env.MAISPEDIDO_DEBUG_IMPRESSAO)
+        console.log(
+          `[impressao] desenho ${desenhada - inicio} ms, envio ${Date.now() - desenhada} ms, ${dados.length} bytes`
+        );
       return { ok: true };
     } catch (error) {
       return { ok: false, message: mensagemDaPorta(error, filaWindows || porta) };
     }
-  });
+  };
 
   // "Instalar impressora": cria a fila no Windows numa porta USB de impressora, com o driver genérico que já vem
   // no Windows (nada é baixado). O Windows pede a confirmação de administrador.
@@ -999,31 +1011,78 @@ function dispositivosDeImpressao() {
   });
 }
 
-/** Desenha a comanda (HTML) numa janela invisível com a largura exata em pontos e devolve a imagem. */
+/** Janela invisível de desenho das comandas: criada uma vez e reaproveitada (desenhar fica bem mais rápido). */
+let janelaComanda = null;
+function janelaDeDesenho(largura) {
+  if (!janelaComanda || janelaComanda.isDestroyed())
+    janelaComanda = new BrowserWindow({
+      show: false,
+      width: largura,
+      height: 1000,
+      useContentSize: true,
+      // Sem "adormecer" a janela parada: senão a próxima comanda espera para sempre.
+      webPreferences: { sandbox: true, contextIsolation: true, offscreen: true, backgroundThrottling: false }
+    });
+  return janelaComanda;
+}
+
+/**
+ * Desenha a comanda. Se a janela reaproveitada não responder em 8 s, descarta e tenta uma vez com uma nova.
+ */
 async function desenharComanda(html, largura) {
-  const janela = new BrowserWindow({
-    show: false,
-    width: largura,
-    height: 1000,
-    useContentSize: true,
-    webPreferences: { sandbox: true, contextIsolation: true, offscreen: true }
-  });
+  for (let tentativa = 0; ; tentativa++) {
+    let limite;
+    try {
+      return await Promise.race([
+        desenharNaJanela(html, largura),
+        new Promise((_, rejeitar) => {
+          limite = setTimeout(() => rejeitar(Object.assign(new Error('desenho travou'), { code: 'EDESENHO' })), 8_000);
+        })
+      ]);
+    } catch (error) {
+      if (janelaComanda && !janelaComanda.isDestroyed()) janelaComanda.destroy();
+      janelaComanda = null;
+      if (tentativa >= 1) throw error;
+    } finally {
+      clearTimeout(limite);
+    }
+  }
+}
+
+/** Desenha a comanda (HTML) na janela invisível com a largura exata em pontos e devolve a imagem. */
+async function desenharNaJanela(html, largura) {
+  const janela = janelaDeDesenho(largura);
   try {
+    // Começa baixa: a altura medida é a da comanda, não a da janela (comanda curta não ganha papel em branco).
+    janela.setContentSize(largura, 100);
     await janela.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
     janela.webContents.setZoomFactor(1);
     // Espera as imagens (logo) e mede a altura da comanda.
     const altura = await janela.webContents.executeJavaScript(
       `Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))
-        .then(() => Math.ceil(document.documentElement.scrollHeight))`
+        .then(() => Math.ceil(document.body.getBoundingClientRect().height))`
     );
     const alturaFinal = Math.max(50, Math.min(16000, Number(altura) || 1000));
+    // Novo tamanho: espera o próximo quadro desenhado (ou no máximo 150 ms).
+    const quadro = new Promise((resolve) => {
+      const pronto = () => resolve();
+      janela.webContents.once('paint', pronto);
+      setTimeout(() => {
+        if (!janela.isDestroyed()) janela.webContents.removeListener('paint', pronto);
+        resolve();
+      }, 150);
+    });
     janela.setContentSize(largura, alturaFinal);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    janela.webContents.invalidate();
+    await quadro;
     let imagem = await janela.webContents.capturePage({ x: 0, y: 0, width: largura, height: alturaFinal });
     if (imagem.getSize().width !== largura) imagem = imagem.resize({ width: largura, quality: 'best' });
     return imagem;
-  } finally {
+  } catch (error) {
+    // Janela com problema: a próxima comanda cria outra.
     if (!janela.isDestroyed()) janela.destroy();
+    if (janelaComanda === janela) janelaComanda = null;
+    throw error;
   }
 }
 
@@ -1078,41 +1137,97 @@ function comandoEscPos(imagem, { corte, gaveta, linhasExtras }) {
 }
 
 /**
- * Escreve na porta COM pelo SerialPort do Windows (PowerShell), com o sinal DTR ligado: sem ele, térmicas USB como a
- * Bematech ficam esperando e a escrita trava. Os dados vão por um arquivo temporário, apagado em seguida.
+ * Envio para a porta COM: um PowerShell fica aberto em segundo plano e recebe as comandas (porta e arquivo, uma
+ * por linha). Usa o SerialPort do Windows com o sinal DTR ligado: sem ele, térmicas USB como a Bematech ficam
+ * esperando. Abrir o PowerShell a cada comanda custava um tempo que a loja percebia.
  */
+const SCRIPT_PORTA = `$ErrorActionPreference = 'Stop'
+while ($true) {
+  $linha = [Console]::In.ReadLine()
+  if ($linha -eq $null) { break }
+  $partes = $linha.Split('|')
+  $resposta = 'OK'
+  try {
+    $dados = [IO.File]::ReadAllBytes($partes[1])
+    $p = New-Object IO.Ports.SerialPort $partes[0], 115200, 'None', 8, 'One'
+    $p.DtrEnable = $true; $p.RtsEnable = $true; $p.WriteTimeout = 60000
+    try { $p.Open() } catch { $resposta = 'ERR:ABRIR:' + $_.Exception.GetType().Name }
+    if ($resposta -eq 'OK') {
+      try {
+        for ($i = 0; $i -lt $dados.Length; $i += 4096) { $p.Write($dados, $i, [Math]::Min(4096, $dados.Length - $i)) }
+        $p.BaseStream.Flush()
+        Start-Sleep -Milliseconds 60
+      } catch { $resposta = 'ERR:ESCREVER:' + $_.Exception.GetType().Name } finally { $p.Close() }
+    }
+  } catch { $resposta = 'ERR:OUTRO:' + $_.Exception.GetType().Name }
+  [Console]::Out.WriteLine($resposta)
+  [Console]::Out.Flush()
+}
+`;
+let trabalhadorPorta = null;
+
+function iniciarTrabalhadorPorta() {
+  if (trabalhadorPorta && !trabalhadorPorta.processo.killed && trabalhadorPorta.processo.exitCode === null)
+    return trabalhadorPorta;
+  const os = require('node:os');
+  const arquivo = path.join(os.tmpdir(), `maispedidos-porta-${process.pid}.ps1`);
+  fs.writeFileSync(arquivo, `\ufeff${SCRIPT_PORTA}`, 'utf8');
+  const processo = require('node:child_process').spawn(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', arquivo],
+    { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }
+  );
+  const trabalhador = { processo, esperando: [], resto: '' };
+  processo.stdout.setEncoding('utf8');
+  processo.stdout.on('data', (pedaco) => {
+    trabalhador.resto += pedaco;
+    let fim;
+    while ((fim = trabalhador.resto.indexOf('\n')) >= 0) {
+      const linha = trabalhador.resto.slice(0, fim).trim();
+      trabalhador.resto = trabalhador.resto.slice(fim + 1);
+      if (linha) trabalhador.esperando.shift()?.(linha);
+    }
+  });
+  processo.on('exit', () => {
+    for (const responder of trabalhador.esperando.splice(0)) responder('ERR:OUTRO:encerrado');
+    if (trabalhadorPorta === trabalhador) trabalhadorPorta = null;
+  });
+  app.once('will-quit', () => processo.kill());
+  trabalhadorPorta = trabalhador;
+  return trabalhador;
+}
+
 async function escreverNaPorta(porta, dados) {
   const os = require('node:os');
   const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
   await fs.promises.writeFile(temporario, dados);
-  const script = [
-    "$ErrorActionPreference='Stop'",
-    `$dados=[IO.File]::ReadAllBytes('${temporario.replace(/'/g, "''")}')`,
-    `$p=New-Object IO.Ports.SerialPort '${porta}',115200,'None',8,'One'`,
-    '$p.DtrEnable=$true;$p.RtsEnable=$true;$p.WriteTimeout=60000',
-    'try{$p.Open()}catch{Write-Output ("ABRIR:"+$_.Exception.GetType().Name+":"+$_.Exception.Message);exit 2}',
-    'try{for($i=0;$i -lt $dados.Length;$i+=4096){$p.Write($dados,$i,[Math]::Min(4096,$dados.Length-$i))};$p.BaseStream.Flush();Start-Sleep -Milliseconds 300}catch{Write-Output ("ESCREVER:"+$_.Exception.GetType().Name);exit 3}finally{$p.Close()}'
-  ].join(';');
   try {
-    await new Promise((resolve, reject) => {
-      require('node:child_process').execFile(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
-        { windowsHide: true, timeout: 90_000 },
-        (erro, saida) => {
-          if (!erro) return resolve();
-          const texto = String(saida || '');
-          const codigo = /UnauthorizedAccess/i.test(texto)
-            ? 'EBUSY'
-            : /ABRIR:/i.test(texto)
-              ? 'ENOENT'
-              : /Timeout/i.test(texto) || erro.killed
-                ? 'ETIMEDOUT'
-                : '';
-          reject(Object.assign(new Error(texto.trim() || erro.message), { code: codigo }));
-        }
-      );
-    });
+    const trabalhador = iniciarTrabalhadorPorta();
+    let limite;
+    const resposta = await Promise.race([
+      new Promise((resolve) => {
+        trabalhador.esperando.push(resolve);
+        trabalhador.processo.stdin.write(`${porta}|${temporario}\n`);
+      }),
+      new Promise((resolve) => {
+        limite = setTimeout(() => resolve('ERR:TEMPO'), 90_000);
+      })
+    ]);
+    clearTimeout(limite);
+    if (resposta === 'OK') return;
+    if (resposta === 'ERR:TEMPO') {
+      // Travou (impressora desligada no meio): recomeça o PowerShell na próxima comanda.
+      trabalhador.processo.kill();
+      throw Object.assign(new Error('tempo'), { code: 'ETIMEDOUT' });
+    }
+    const codigo = /UnauthorizedAccess/i.test(resposta)
+      ? 'EBUSY'
+      : /ABRIR:/i.test(resposta)
+        ? 'ENOENT'
+        : /Timeout/i.test(resposta)
+          ? 'ETIMEDOUT'
+          : '';
+    throw Object.assign(new Error(resposta), { code: codigo });
   } finally {
     fs.promises.unlink(temporario).catch(() => undefined);
   }

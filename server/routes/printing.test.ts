@@ -63,7 +63,7 @@ async function iniciar({ impressao = true, ajustesDaLoja = {} as Partial<Storefr
   const rotas = await import('./storefront');
   const fila = await import('../services/printQueue');
   esperarEfeitos = (await import('../services/orderEffects')).settleOrderEffects;
-  if (impressao) await fila.savePrintSettings('b', { enabled: true, sources: ['whatsapp', 'site', 'ifood'] });
+  await fila.savePrintSettings('b', { enabled: impressao, sources: ['whatsapp', 'site', 'ifood'] });
   const criar = async (opcoes: Parameters<typeof rotas.createStorefrontOrder>[2] = {}) => {
     const criado = await rotas.createStorefrontOrder(
       (await rotas.resolvePublicStore('loja-b'))!,
@@ -103,7 +103,13 @@ describe('quando a comanda entra na fila', () => {
     expect(await c.trabalhos()).toMatchObject([{ orderId: pedido.id, status: 'pending', reprint: false }]);
   });
 
-  it('com a impressão automática desligada, nada entra na fila', async () => {
+  it('loja nova: a impressão automática já vem ligada, para o cardápio digital e o PDV', async () => {
+    const { DEFAULT_PRINT_SETTINGS } = await import('../services/printQueue');
+    expect(DEFAULT_PRINT_SETTINGS.enabled).toBe(true);
+    expect(DEFAULT_PRINT_SETTINGS.sources).toEqual(expect.arrayContaining(['site', 'pdv']));
+  });
+
+  it('com a impressão automática desligada pela loja, nada entra na fila', async () => {
     const c = await iniciar({ impressao: false });
     await c.criar();
     expect(await c.trabalhos()).toHaveLength(0);

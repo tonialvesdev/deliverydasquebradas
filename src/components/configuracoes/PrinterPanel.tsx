@@ -68,9 +68,11 @@ const JOB_STATUS: Record<PrintJob['status'], string> = {
 function loadSettings(businessId: string): PrinterSettings {
   try {
     const saved = window.localStorage.getItem(printerSettingsKey(businessId));
-    const merged = saved
-      ? { ...DEFAULT_SETTINGS, ...(JSON.parse(saved) as Partial<PrinterSettings>) }
-      : DEFAULT_SETTINGS;
+    const parsed = saved ? (JSON.parse(saved) as Partial<PrinterSettings>) : {};
+    const merged = { ...DEFAULT_SETTINGS, ...parsed };
+    // Sem escolha salva, o computador com a impressora configurada imprime as automáticas (como no AutoPrintStation).
+    if (parsed.autoPrintStation === undefined)
+      merged.autoPrintStation = Boolean(merged.connection === 'port' && merged.port);
     // Configuração antiga de 42 colunas: bobina de 80 mm.
     return { ...merged, characters: merged.characters === 32 ? 32 : 48 };
   } catch {
@@ -122,6 +124,8 @@ export function PrinterPanel({
   const [logo, setLogo] = useState('');
   const [logoFeedback, setLogoFeedback] = useState('');
   const [storeLogo, setStoreLogo] = useState('');
+  const [numbering, setNumbering] = useState<'continuous' | 'daily'>('continuous');
+  const [numberingFeedback, setNumberingFeedback] = useState('');
   const [printFeedback, setPrintFeedback] = useState('');
   const [check, setCheck] = useState<CheckState>({ step: 'idle' });
   const [found, setFound] = useState<Check | null>(null);
@@ -156,7 +160,10 @@ export function PrinterPanel({
       .catch(() => undefined);
     api
       .storefrontAdmin()
-      .then(({ settings: storefront }) => setStoreLogo(storefront.appearance?.logo ?? ''))
+      .then(({ settings: storefront }) => {
+        setStoreLogo(storefront.appearance?.logo ?? '');
+        setNumbering(storefront.ticketNumbering === 'daily' ? 'daily' : 'continuous');
+      })
       .catch(() => undefined);
     void loadJobs();
   }, []);
@@ -183,6 +190,19 @@ export function PrinterPanel({
   const reprint = async (id: string) => {
     await api.retryPrintJob(id).catch(() => undefined);
     await loadJobs();
+  };
+
+  const saveNumbering = async (next: 'continuous' | 'daily') => {
+    const before = numbering;
+    setNumbering(next);
+    setNumberingFeedback('');
+    try {
+      await api.saveStorefrontSettings({ ticketNumbering: next });
+      setNumberingFeedback('Numeração salva: vale a partir do próximo pedido.');
+    } catch (reason) {
+      setNumbering(before);
+      setNumberingFeedback(reason instanceof Error ? reason.message : 'Não foi possível salvar.');
+    }
   };
 
   const saveLogo = async (next: string) => {
@@ -525,6 +545,38 @@ export function PrinterPanel({
               {logoFeedback ||
                 'Sai em preto e branco no topo de todas as comandas, em todos os computadores. Logo com fundo branco e traço forte fica melhor.'}
             </small>
+          </fieldset>
+
+          <fieldset className="printer-connection printer-numbering">
+            <legend>Número da comanda</legend>
+            <label className={`printer-option ${numbering === 'continuous' ? 'active' : ''}`}>
+              <input
+                type="radio"
+                name="numeracao"
+                checked={numbering === 'continuous'}
+                onChange={() => void saveNumbering('continuous')}
+              />
+              <span>
+                <strong>Contínuo</strong>
+                <small>Cada pedido tem um número que nunca se repete (2001, 2002, 2003…).</small>
+              </span>
+            </label>
+            <label className={`printer-option ${numbering === 'daily' ? 'active' : ''}`}>
+              <input
+                type="radio"
+                name="numeracao"
+                checked={numbering === 'daily'}
+                onChange={() => void saveNumbering('daily')}
+              />
+              <span>
+                <strong>Recomeça todo dia</strong>
+                <small>
+                  Começa do 1 quando o caixa abre e vai até o caixa fechar. No dia seguinte, volta para o 1. Sem caixa
+                  aberto, recomeça à meia-noite. O número do sistema aparece pequeno na comanda.
+                </small>
+              </span>
+            </label>
+            {numberingFeedback && <small role="status">{numberingFeedback}</small>}
           </fieldset>
 
           <div className="printer-pair">

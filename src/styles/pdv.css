@@ -3389,3 +3389,10 @@
   font-size: 12.5px;
   line-height: 1.4;
 }
+
+/* Número do sistema ao lado do número da comanda (numeração do dia) */
+.pdv-order-system {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}

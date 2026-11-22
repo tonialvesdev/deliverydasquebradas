@@ -72,6 +72,14 @@ export function paymentBlock(order: PdvOrder, totalValue: number | null): Paymen
     };
   }
   const amount = totalValue === null ? order.total : brl(totalValue);
+  // Lançado no PDV sem a forma de pagamento: a equipe combina com o cliente (não é "Pix").
+  if (/a confirmar/i.test(label))
+    return {
+      kind: 'charge',
+      method: 'A CONFIRMAR',
+      rows: [['Valor a cobrar', amount]],
+      footer: 'COMBINAR A FORMA DE PAGAMENTO'
+    };
   if (method === 'card') {
     const delivery = orderFulfillment(order) === 'delivery';
     return {
@@ -211,7 +219,9 @@ export function receiptHtml(order: PdvOrder, businessName: string, options: Rece
     `<div class="c store">${printSafe(businessName)}</div>`,
     options.reprint ? '<div class="outline">REIMPRESSÃO</div>' : '',
     `<div class="band">${printSafe(service)}</div>`,
-    `<div class="c number">PEDIDO #${order.id}</div>`,
+    `<div class="c number">PEDIDO #${order.ticketNumber ?? order.id}</div>`,
+    // Numeração do dia: o número do sistema fica pequeno, para achar o pedido.
+    order.ticketNumber ? `<div class="c meta">Nº no sistema: ${order.id}</div>` : '',
     `<div class="c meta">${printSafe(when)}${order.source ? ` · ${printSafe(order.source === 'Site' ? 'Cardápio digital' : order.source)}` : ''}</div>`,
     order.ifood
       ? `<div class="c meta b">IFOOD ${printSafe(order.ifood.displayId)}${order.ifood.pickupCode ? ` · RETIRADA ${printSafe(order.ifood.pickupCode)}` : ''}</div>`

@@ -44,6 +44,8 @@ export type PdvOrder = {
   printedAt?: string;
   /** Limpo da coluna de finalizados (continua no histórico, CRM e relatórios). */
   boardClearedAt?: string;
+  /** Número da comanda quando a numeração recomeça todo dia (o id continua sendo o número do pedido). */
+  ticketNumber?: number;
   lineItems?: StorefrontOrderItem[];
   totalPending?: boolean;
   /** Desconto do cupom do cardápio digital, já abatido do total. */

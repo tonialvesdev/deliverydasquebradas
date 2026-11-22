@@ -109,6 +109,12 @@ describe('comanda', () => {
     expect(html).toContain('REIMPRESSÃO');
   });
 
+  it('pagamento a confirmar não vira Pix', () => {
+    const html = receiptHtml({ ...pedido, paymentMethod: 'pix', payment: 'Pagamento a confirmar' }, 'Pizzaria');
+    expect(html).toContain('Pagamento: A CONFIRMAR');
+    expect(html).not.toContain('CONFERIR O PIX');
+  });
+
   it('retirada não mostra endereço nem taxa', () => {
     const html = receiptHtml({ ...pedido, fulfillment: 'pickup', deliveryFee: 0 }, 'Pizzaria');
     expect(html).toContain('RETIRADA NO BALCÃO');

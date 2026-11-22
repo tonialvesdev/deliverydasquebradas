@@ -99,7 +99,7 @@ export function PdvOrderDetail({
           </button>
           <div>
             <span>Pedido</span>
-            <strong>#{selectedOrder.id}</strong>
+            <strong>#{selectedOrder.ticketNumber ?? selectedOrder.id}</strong>
           </div>
           <b className={cancelled ? 'stage-cancelled' : `stage-${selectedOrder.stage}`}>
             {cancelled ? 'Cancelado' : stage.shortLabel}
@@ -380,7 +380,10 @@ export function PdvOrderDetail({
             <div>
               <h2>Origem do pedido</h2>
               <strong>{selectedOrder.source || 'Site'}</strong>
-              <small>ID #{selectedOrder.id}</small>
+              <small>
+                {selectedOrder.ticketNumber ? `Comanda #${selectedOrder.ticketNumber} · ` : ''}Nº no sistema #
+                {selectedOrder.id}
+              </small>
             </div>
           </article>
           <details>
