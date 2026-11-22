@@ -58,6 +58,8 @@ export type PdvOrder = {
   pixStatus?: 'pending' | 'claimed' | 'paid';
   /** Forma de pagamento do pedido no servidor (o rótulo exibido fica em `payment`). */
   paymentMethod?: 'pix' | 'cash' | 'card';
+  /** Dinheiro: o cliente paga com esta nota (para calcular o troco na comanda). */
+  changeFor?: number;
   /** Quando o pagamento foi confirmado (pela loja, pelo gateway ou pela maquininha). */
   paidAt?: string;
   /** Pagamento pelo gateway da loja (Pix automático ou maquininha): aguardando, pago, expirado, estornado… */

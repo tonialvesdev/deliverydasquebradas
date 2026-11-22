@@ -12,6 +12,16 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
     ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
   abrirConexao: () => ipcRenderer.send('sistema:abrir-conexao'),
   abrirWhatsApp: () => ipcRenderer.send('sistema:abrir-whatsapp'),
+  verificarImpressora: () => ipcRenderer.invoke('impressao:verificar'),
+  imprimirNaPorta: (pedido) =>
+    ipcRenderer.invoke('impressao:imprimir-porta', {
+      html: String(pedido?.html ?? ''),
+      port: String(pedido?.port ?? ''),
+      widthDots: Number(pedido?.widthDots) || 576,
+      cut: String(pedido?.cut ?? ''),
+      drawer: String(pedido?.drawer ?? ''),
+      extraLines: Number(pedido?.extraLines) || 0
+    }),
   imprimir: (html, deviceName) =>
     ipcRenderer.invoke('impressao:imprimir', { html: String(html), deviceName: deviceName ? String(deviceName) : '' })
 });

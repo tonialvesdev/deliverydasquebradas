@@ -308,7 +308,12 @@ export type OnlineChargeView = {
 };
 
 /** O que o entregador vê pelo link pessoal. */
-export type PrintSettingsView = { enabled: boolean; sources: OrderSource[] };
+export type PrintSettingsView = {
+  enabled: boolean;
+  sources: OrderSource[];
+  /** Logo da loja na comanda (data URL); vazio = sem logo. */
+  logo?: string;
+};
 
 export type AttendantStatus = {
   enabled: boolean;

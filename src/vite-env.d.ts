@@ -13,6 +13,21 @@ interface Window {
     listarImpressoras?: () => Promise<{ name: string; displayName: string }[]>;
     /** Imprime o HTML direto na impressora, sem a janela de impressão. */
     imprimir?: (html: string, deviceName?: string) => Promise<{ ok: boolean; message?: string }>;
+    /** "Verificar impressora": impressoras do Windows, portas COM (com a marca) e térmicas USB sem driver. */
+    verificarImpressora?: () => Promise<{
+      printers: { name: string; displayName: string }[];
+      ports: { port: string; name: string; usb: boolean; brand: string }[];
+      usbWithoutPort: { name: string; brand: string; missingDriver: boolean }[];
+    }>;
+    /** Desenha a comanda como imagem e manda direto para a porta da impressora, com corte e gaveta. */
+    imprimirNaPorta?: (pedido: {
+      html: string;
+      port: string;
+      widthDots: number;
+      cut: 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'none';
+      drawer: 'disabled' | 'pin2' | 'pin5';
+      extraLines: number;
+    }) => Promise<{ ok: boolean; message?: string }>;
     /** Aviso do Windows de pedido novo; o app só mostra se a janela estiver escondida ou minimizada. */
     avisarPedido?: (titulo: string, texto: string) => void;
     /** Mostra a aba WhatsApp (WhatsApp Web dentro do app). */

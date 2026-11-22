@@ -175,6 +175,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     courierId: order.courierId,
     courierName: order.courierName,
     paymentMethod: order.payment,
+    changeFor: order.changeFor,
     paidAt: order.paidAt,
     onlinePayment: order.onlinePayment,
     ifood: order.ifood,

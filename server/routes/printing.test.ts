@@ -268,7 +268,19 @@ describe('rotas de impressão', () => {
     const salvo = await (
       await c.chamar('PUT', '/settings', { enabled: true, sources: ['whatsapp', 'inventada', 'pdv'] })
     ).json();
-    expect(salvo).toEqual({ enabled: true, sources: ['whatsapp', 'pdv'] });
+    expect(salvo).toEqual({ enabled: true, sources: ['whatsapp', 'pdv'], logo: '' });
+  });
+
+  it('a logo da comanda: só imagem embutida, e continua ao salvar o resto', async () => {
+    const c = await comServidor();
+    const logo = 'data:image/png;base64,iVBORw0KGgo=';
+    expect((await c.chamar('PUT', '/settings', { enabled: false, sources: [], logo })).status).toBe(200);
+    const semLogo = await (await c.chamar('PUT', '/settings', { enabled: true, sources: ['pdv'] })).json();
+    expect(semLogo.logo).toBe(logo);
+    expect(
+      (await c.chamar('PUT', '/settings', { enabled: true, sources: [], logo: 'https://x.com/a.png' })).status
+    ).toBe(400);
+    expect((await (await c.chamar('PUT', '/settings', { enabled: true, sources: [], logo: '' })).json()).logo).toBe('');
   });
 });
 

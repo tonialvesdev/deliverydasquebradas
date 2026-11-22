@@ -168,3 +168,39 @@ export function squareDataUrl(dataUrl: string, size = 640, quality = 0.84) {
     image.src = dataUrl;
   });
 }
+
+/**
+ * Logo para a comanda impressa: mantém a proporção, lado maior em até `maxSide` px, fundo branco (a térmica
+ * não imprime transparência) e PNG, que deixa as bordas do desenho nítidas. Aceita data URL ou arquivo.
+ */
+export async function receiptLogoImage(source: File | string, maxSide = 480) {
+  if (source instanceof File && !ACCEPTED_IMAGE_TYPES.includes(source.type))
+    throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
+  const url =
+    typeof source === 'string'
+      ? source
+      : await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Não foi possível abrir essa imagem.'));
+          reader.onload = () => resolve(String(reader.result));
+          reader.readAsDataURL(source);
+        });
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const element = new Image();
+    element.onerror = () => reject(new Error('Não foi possível abrir essa imagem.'));
+    element.onload = () => resolve(element);
+    element.src = url;
+  });
+  const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Não foi possível preparar essa imagem.');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const png = canvas.toDataURL('image/png');
+  // Logo cheia de detalhes (foto) fica menor em JPEG.
+  return png.length <= 380_000 ? png : canvas.toDataURL('image/jpeg', 0.88);
+}

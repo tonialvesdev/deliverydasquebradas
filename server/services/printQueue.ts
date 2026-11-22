@@ -31,17 +31,31 @@ export async function printSettingsFor(businessId: string): Promise<PrintSetting
   return saved ?? { ...DEFAULT_PRINT_SETTINGS, id: businessId, businessId, updatedAt: '' };
 }
 
-export async function savePrintSettings(businessId: string, value: unknown) {
+/** Logo da comanda: só imagem embutida (PNG, JPEG ou WebP), até 400 KB. */
+const MAX_LOGO_CHARS = 400_000;
+export function sanitizeReceiptLogo(value: unknown): string | null {
+  if (value === '' || value === null) return '';
+  if (typeof value !== 'string' || value.length > MAX_LOGO_CHARS) return null;
+  return /^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : null;
+}
+
+/** Grava a configuração. Devolve null se a logo enviada não for uma imagem aceita. */
+export async function savePrintSettings(businessId: string, value: unknown): Promise<PrintSettings | null> {
   const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const chosen = input.sources;
   const sources = Array.isArray(chosen)
     ? ALL_SOURCES.filter((source) => chosen.includes(source))
     : DEFAULT_PRINT_SETTINGS.sources;
+  // Sem "logo" no pedido, a logo atual continua; "" tira a logo.
+  const current = await printSettingsFor(businessId);
+  const logo = input.logo === undefined ? (current.logo ?? '') : sanitizeReceiptLogo(input.logo);
+  if (logo === null) return null;
   const saved: PrintSettings = {
     id: businessId,
     businessId,
     enabled: input.enabled === true,
     sources,
+    ...(logo ? { logo } : {}),
     updatedAt: new Date().toISOString()
   };
   await mutateCollection<PrintSettings, true>(SETTINGS, (items) => ({

@@ -1813,6 +1813,31 @@
 :root[data-theme="dark"] .printer-driver-note{background:#171717;color:#999999}
 :root[data-theme="dark"] .printer-auto{border:1px solid #3f3f3f}
 :root[data-theme="dark"] .print-alert{border:1px solid #64463d;background:#25120b;color:#d0a79c;box-shadow:0 8px 24px rgba(0,0,0,0.238)}
+:root[data-theme="dark"] .printer-verify{border:1px solid #8fb800;background:#161a0a}
+:root[data-theme="dark"] .printer-verify small{color:#999999}
+:root[data-theme="dark"] .printer-verify p{background:#1b1b1b;color:#b3b3b3}
+:root[data-theme="dark"] .printer-verify.is-ok p b{color:#9ac8a5}
+:root[data-theme="dark"] .printer-verify.is-warn p b{color:#f7c464}
+:root[data-theme="dark"] .printer-verify.is-error p b{color:#ec786f}
+:root[data-theme="dark"] .printer-verify > button{border:1px solid #8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .printer-verify > button:hover:not(:disabled){background:#a3d60b}
+:root[data-theme="dark"] .printer-connection,:root[data-theme="dark"] .printer-logo{border:1px solid #404040}
+:root[data-theme="dark"] .printer-connection legend,:root[data-theme="dark"] .printer-logo legend{color:#a8a8a8}
+:root[data-theme="dark"] .printer-connection > label:not(.printer-option){color:#a8a8a8}
+:root[data-theme="dark"] .printer-connection .printer-check{border:0}
+:root[data-theme="dark"] .printer-option{border:1px solid #454545}
+:root[data-theme="dark"] .printer-option.active{border-color:#8fb800;background:#161a0a}
+:root[data-theme="dark"] .printer-option input{accent-color:#c5fc14}
+:root[data-theme="dark"] .printer-option small,:root[data-theme="dark"] .printer-logo > small{color:#999999}
+:root[data-theme="dark"] .printer-logo-preview{border:1px dashed #454545;background:#1b1b1b;color:#999999}
+:root[data-theme="dark"] .printer-logo-preview img{filter:grayscale(1) contrast(1.25)}
+:root[data-theme="dark"] .printer-logo-actions button{border:1px solid #454545;background:#1b1b1b;color:#b0b0b0}
+:root[data-theme="dark"] .printer-logo-actions button:hover{border-color:#4c4c4c;color:#c5fc14}
+:root[data-theme="dark"] .printer-settings > .printer-pair{border:0}
+:root[data-theme="dark"] .receipt-examples button{border:1px solid #454545;background:#1b1b1b;color:#aaaaaa}
+:root[data-theme="dark"] .receipt-examples button.active{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .receipt-paper{background:#1b1b1b;box-shadow:0 14px 22px rgba(49,49,49,0.272)}
+:root[data-theme="dark"] .receipt-paper iframe{border:0;background:#1b1b1b}
 :root[data-theme="dark"] .operations-module{--module-accent:#c5fc14;color:#cfcfcf}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#999999}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:#c5fc14}

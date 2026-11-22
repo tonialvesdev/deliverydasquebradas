@@ -680,6 +680,45 @@ async function createWindow() {
     }
   });
 
+  // "Verificar impressora": impressoras do Windows, portas COM e térmicas USB sem driver, com a marca reconhecida.
+  ipcMain.handle('impressao:verificar', async (event) => {
+    if (!fromApp(event)) return { printers: [], ports: [], usbWithoutPort: [] };
+    const [printers, dispositivos] = await Promise.all([
+      appView.webContents.getPrintersAsync().catch(() => []),
+      dispositivosDeImpressao()
+    ]);
+    return {
+      printers: printers.map((printer) => ({ name: printer.name, displayName: printer.displayName || printer.name })),
+      ports: dispositivos.ports,
+      usbWithoutPort: dispositivos.usbWithoutPort
+    };
+  });
+
+  // Comanda direto na porta: desenhada como imagem (acentos e letras grandes saem iguais em qualquer
+  // térmica), com corte e gaveta. A página fica numa janela invisível, com scripts bloqueados pela CSP.
+  ipcMain.handle('impressao:imprimir-porta', async (event, pedido) => {
+    if (!fromApp(event) || !pedido || typeof pedido.html !== 'string' || pedido.html.length > 2_000_000)
+      return { ok: false, message: 'Pedido de impressão inválido.' };
+    const porta = String(pedido.port || '').toUpperCase();
+    if (!/^COM\d{1,3}$/.test(porta)) return { ok: false, message: 'Escolha a porta da impressora.' };
+    const largura = pedido.widthDots === 384 ? 384 : 576;
+    try {
+      const imagem = await desenharComanda(pedido.html, largura);
+      // Diagnóstico: guarda a imagem exata da comanda (só com a variável ligada).
+      if (process.env.MAISPEDIDO_SALVAR_COMANDA)
+        fs.writeFileSync(process.env.MAISPEDIDO_SALVAR_COMANDA, imagem.toPNG());
+      const dados = comandoEscPos(imagem, {
+        corte: ['esc-i', 'gs-v-0', 'gs-v-1', 'none'].includes(pedido.cut) ? pedido.cut : 'esc-i',
+        gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
+        linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0))
+      });
+      await escreverNaPorta(porta, dados);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: mensagemDaPorta(error, porta) };
+    }
+  });
+
   // Pasta extra das cópias de segurança: seletor nativo do Windows/Mac. Devolve '' se cancelar.
   ipcMain.handle('sistema:escolher-pasta', async (event) => {
     if (!fromApp(event)) return '';
@@ -799,3 +838,198 @@ app.on('before-quit', () => {
   quitting = true;
   if (localServer) localServer.close();
 });
+
+/* ---------- impressão direta na porta (térmica ESC/POS sem driver) ---------- */
+
+/** Fabricantes de térmicas pelo código USB (VID). */
+const MARCAS_USB = {
+  '0B1B': 'Bematech',
+  '04B8': 'Epson',
+  '20D1': 'Elgin',
+  '0519': 'Star',
+  1504: 'Bixolon',
+  '0DD4': 'Custom',
+  '154F': 'SNBC',
+  '0FE6': 'Térmica genérica',
+  '0416': 'Térmica genérica',
+  '0483': 'Térmica genérica',
+  '28E9': 'Térmica genérica',
+  '1FC9': 'Térmica genérica'
+};
+const marcaUsb = (id) => {
+  const vid = (String(id).match(/VID_([0-9A-F]{4})/i) || [])[1];
+  return vid ? MARCAS_USB[vid.toUpperCase()] || '' : '';
+};
+
+/**
+ * Portas COM (com a marca, quando é USB) e térmicas USB que o Windows viu mas não têm porta nem driver.
+ * Usa o PowerShell do Windows (leitura apenas).
+ */
+function dispositivosDeImpressao() {
+  if (process.platform !== 'win32') return Promise.resolve({ ports: [], usbWithoutPort: [] });
+  const script =
+    "$ErrorActionPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+    "Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' -or $_.PNPDeviceID -like 'USBPRINT*' -or ($_.PNPDeviceID -like 'USB\\VID_*' -and ($_.PNPClass -eq 'Printer' -or $_.ConfigManagerErrorCode -eq 28)) } | " +
+    'Select-Object Name,PNPDeviceID,PNPClass,ConfigManagerErrorCode | ConvertTo-Json -Compress';
+  return new Promise((resolve) => {
+    require('node:child_process').execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
+      { windowsHide: true, timeout: 20_000 },
+      (_erro, saida) => {
+        let lista = [];
+        try {
+          const lido = JSON.parse(String(saida || '').trim() || '[]');
+          lista = Array.isArray(lido) ? lido : [lido];
+        } catch {
+          lista = [];
+        }
+        const ports = [];
+        const usbWithoutPort = [];
+        for (const item of lista) {
+          const nome = String(item.Name || '');
+          const id = String(item.PNPDeviceID || '');
+          const com = (nome.match(/\((COM\d+)\)/i) || [])[1];
+          if (com) ports.push({ port: com.toUpperCase(), name: nome, usb: /^USB/i.test(id), brand: marcaUsb(id) });
+          else
+            usbWithoutPort.push({
+              name: nome || 'Aparelho USB',
+              brand: marcaUsb(id),
+              missingDriver: item.ConfigManagerErrorCode === 28
+            });
+        }
+        ports.sort((a, b) => Number(a.port.slice(3)) - Number(b.port.slice(3)));
+        resolve({ ports, usbWithoutPort });
+      }
+    );
+  });
+}
+
+/** Desenha a comanda (HTML) numa janela invisível com a largura exata em pontos e devolve a imagem. */
+async function desenharComanda(html, largura) {
+  const janela = new BrowserWindow({
+    show: false,
+    width: largura,
+    height: 1000,
+    useContentSize: true,
+    webPreferences: { sandbox: true, contextIsolation: true, offscreen: true }
+  });
+  try {
+    await janela.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    janela.webContents.setZoomFactor(1);
+    // Espera as imagens (logo) e mede a altura da comanda.
+    const altura = await janela.webContents.executeJavaScript(
+      `Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))
+        .then(() => Math.ceil(document.documentElement.scrollHeight))`
+    );
+    const alturaFinal = Math.max(50, Math.min(16000, Number(altura) || 1000));
+    janela.setContentSize(largura, alturaFinal);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    let imagem = await janela.webContents.capturePage({ x: 0, y: 0, width: largura, height: alturaFinal });
+    if (imagem.getSize().width !== largura) imagem = imagem.resize({ width: largura, quality: 'best' });
+    return imagem;
+  } finally {
+    if (!janela.isDestroyed()) janela.destroy();
+  }
+}
+
+/**
+ * Imagem -> comandos ESC/POS: preto e branco com pontilhado (a logo colorida vira tons de cinza),
+ * impressa em faixas de 128 linhas (GS v 0), depois avanço, corte e gaveta.
+ */
+function comandoEscPos(imagem, { corte, gaveta, linhasExtras }) {
+  const { width: w, height: h } = imagem.getSize();
+  const bgra = imagem.toBitmap();
+  const cinza = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const a = bgra[i * 4 + 3] / 255;
+    const lum = 0.114 * bgra[i * 4] + 0.587 * bgra[i * 4 + 1] + 0.299 * bgra[i * 4 + 2];
+    cinza[i] = lum * a + 255 * (1 - a);
+  }
+  // Floyd–Steinberg: texto (preto puro) não muda; logo e foto ganham meio-tom.
+  const preto = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const antigo = cinza[i];
+      const novo = antigo < 128 ? 0 : 255;
+      preto[i] = novo === 0 ? 1 : 0;
+      const erro = antigo - novo;
+      if (x + 1 < w) cinza[i + 1] += (erro * 7) / 16;
+      if (y + 1 < h) {
+        if (x > 0) cinza[i + w - 1] += (erro * 3) / 16;
+        cinza[i + w] += (erro * 5) / 16;
+        if (x + 1 < w) cinza[i + w + 1] += erro / 16;
+      }
+    }
+  }
+  const bytesPorLinha = Math.ceil(w / 8);
+  const partes = [Buffer.from([0x1b, 0x40, 0x1b, 0x61, 0x00])];
+  for (let topo = 0; topo < h; topo += 128) {
+    const alt = Math.min(128, h - topo);
+    const bloco = Buffer.alloc(8 + bytesPorLinha * alt);
+    bloco.set([0x1d, 0x76, 0x30, 0x00, bytesPorLinha & 0xff, bytesPorLinha >> 8, alt & 0xff, alt >> 8]);
+    for (let y = 0; y < alt; y++)
+      for (let x = 0; x < w; x++)
+        if (preto[(topo + y) * w + x]) bloco[8 + y * bytesPorLinha + (x >> 3)] |= 0x80 >> (x & 7);
+    partes.push(bloco);
+  }
+  // Avanço até a lâmina passar do fim da comanda, mais as linhas extras escolhidas.
+  partes.push(Buffer.alloc(5 + linhasExtras, 0x0a));
+  if (corte === 'esc-i') partes.push(Buffer.from([0x1b, 0x69]));
+  else if (corte === 'gs-v-0') partes.push(Buffer.from([0x1d, 0x56, 0x00]));
+  else if (corte === 'gs-v-1') partes.push(Buffer.from([0x1d, 0x56, 0x01]));
+  if (gaveta !== 'disabled') partes.push(Buffer.from([0x1b, 0x70, gaveta === 'pin5' ? 1 : 0, 0x19, 0xfa]));
+  return Buffer.concat(partes);
+}
+
+/**
+ * Escreve na porta COM pelo SerialPort do Windows (PowerShell), com o sinal DTR ligado: sem ele, térmicas USB como a
+ * Bematech ficam esperando e a escrita trava. Os dados vão por um arquivo temporário, apagado em seguida.
+ */
+async function escreverNaPorta(porta, dados) {
+  const os = require('node:os');
+  const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
+  await fs.promises.writeFile(temporario, dados);
+  const script = [
+    "$ErrorActionPreference='Stop'",
+    `$dados=[IO.File]::ReadAllBytes('${temporario.replace(/'/g, "''")}')`,
+    `$p=New-Object IO.Ports.SerialPort '${porta}',115200,'None',8,'One'`,
+    '$p.DtrEnable=$true;$p.RtsEnable=$true;$p.WriteTimeout=60000',
+    'try{$p.Open()}catch{Write-Output ("ABRIR:"+$_.Exception.GetType().Name+":"+$_.Exception.Message);exit 2}',
+    'try{for($i=0;$i -lt $dados.Length;$i+=4096){$p.Write($dados,$i,[Math]::Min(4096,$dados.Length-$i))};$p.BaseStream.Flush();Start-Sleep -Milliseconds 300}catch{Write-Output ("ESCREVER:"+$_.Exception.GetType().Name);exit 3}finally{$p.Close()}'
+  ].join(';');
+  try {
+    await new Promise((resolve, reject) => {
+      require('node:child_process').execFile(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
+        { windowsHide: true, timeout: 90_000 },
+        (erro, saida) => {
+          if (!erro) return resolve();
+          const texto = String(saida || '');
+          const codigo = /UnauthorizedAccess/i.test(texto)
+            ? 'EBUSY'
+            : /ABRIR:/i.test(texto)
+              ? 'ENOENT'
+              : /Timeout/i.test(texto) || erro.killed
+                ? 'ETIMEDOUT'
+                : '';
+          reject(Object.assign(new Error(texto.trim() || erro.message), { code: codigo }));
+        }
+      );
+    });
+  } finally {
+    fs.promises.unlink(temporario).catch(() => undefined);
+  }
+}
+
+function mensagemDaPorta(erro, porta) {
+  const codigo = erro && erro.code;
+  if (codigo === 'ENOENT')
+    return `A impressora não está na ${porta}. Confira se ela está ligada e com o cabo conectado.`;
+  if (codigo === 'EBUSY' || codigo === 'EPERM' || codigo === 'EACCES')
+    return `A ${porta} está sendo usada por outro programa. Feche-o e tente de novo.`;
+  if (codigo === 'ETIMEDOUT') return 'A impressora não respondeu. Confira o papel e se ela está ligada.';
+  return erro instanceof Error ? `Não foi possível imprimir (${erro.message}).` : 'Não foi possível imprimir.';
+}

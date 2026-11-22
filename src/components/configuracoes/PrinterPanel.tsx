@@ -1,49 +1,61 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import { api, type PrintSettingsView } from '../../services/api/client';
 import type { OrderSource, PrintJob } from '../../types';
-import { canPrintDirectly, printHtml, printerSettingsKey } from '../../utils/thermalPrint';
+import {
+  canPrintDirectly,
+  canPrintToPort,
+  printHtml,
+  printerSettingsKey,
+  rememberReceiptLogo,
+  type DirectPrintSettings
+} from '../../utils/thermalPrint';
+import { receiptLogoImage } from '../../utils/image';
+import { receiptFor, receiptHtml } from '../pdv/printReceipt';
 import { saveStoredValue } from '../pdv/storage';
+import { COMANDA_EXEMPLOS } from './comandaExemplos';
 
-type PrinterSettings = {
-  model: string;
-  characters: 32 | 42 | 48;
-  drawer: 'disabled' | 'pin2' | 'pin5';
-  accents: boolean;
-  cp860: boolean;
-  extraLines: number;
-  cut: 'partial' | 'full' | 'none';
-  advancedFormatting: boolean;
-  titleStyle: 'standard' | 'highlighted' | 'double';
-  fontHeight: 'standard' | 'double';
-  bold: boolean;
-  /** Impressora do Windows onde a comanda sai (app desktop). Vazio = impressora padrão. */
-  deviceName: string;
-  /** Imprimir direto, sem abrir a janela de impressão (app desktop). */
-  directPrint: boolean;
-  /** Este computador imprime as comandas automáticas (app desktop). */
-  autoPrintStation: boolean;
-};
+type PrinterSettings = Required<
+  Pick<
+    DirectPrintSettings,
+    | 'model'
+    | 'characters'
+    | 'deviceName'
+    | 'directPrint'
+    | 'autoPrintStation'
+    | 'connection'
+    | 'port'
+    | 'cut'
+    | 'drawer'
+    | 'extraLines'
+    | 'largeText'
+  >
+>;
 
 const DEFAULT_SETTINGS: PrinterSettings = {
   model: 'Bematech MP-4200 TH',
-  characters: 32,
-  drawer: 'disabled',
-  accents: true,
-  cp860: true,
-  extraLines: 0,
-  cut: 'partial',
-  advancedFormatting: true,
-  titleStyle: 'highlighted',
-  fontHeight: 'standard',
-  bold: true,
+  characters: 48,
   deviceName: '',
   directPrint: false,
-  autoPrintStation: false
+  autoPrintStation: false,
+  connection: 'windows',
+  port: '',
+  cut: 'full',
+  drawer: 'disabled',
+  extraLines: 0,
+  largeText: false
 };
 
 const PRINTERS = ['Bematech MP-4200 TH', 'Epson TM-T20X', 'Elgin i9', 'Daruma DR800', 'Outra térmica ESC/POS'];
-const storageKey = printerSettingsKey;
+/** Marca reconhecida pelo código USB -> modelo da lista (define o comando de corte). */
+const MODEL_BY_BRAND: Record<string, string> = {
+  Bematech: 'Bematech MP-4200 TH',
+  Epson: 'Epson TM-T20X',
+  Elgin: 'Elgin i9'
+};
+/** Impressoras do Windows que não são térmicas. */
+const NOT_THERMAL = /pdf|xps|onenote|fax|anydesk|send to|enviar para/i;
+
 const SOURCE_OPTIONS: [OrderSource, string][] = [
   ['whatsapp', 'WhatsApp'],
   ['site', 'Cardápio digital'],
@@ -60,45 +72,78 @@ const JOB_STATUS: Record<PrintJob['status'], string> = {
 
 function loadSettings(businessId: string): PrinterSettings {
   try {
-    const saved = window.localStorage.getItem(storageKey(businessId));
-    return saved ? { ...DEFAULT_SETTINGS, ...(JSON.parse(saved) as Partial<PrinterSettings>) } : DEFAULT_SETTINGS;
+    const saved = window.localStorage.getItem(printerSettingsKey(businessId));
+    const merged = saved
+      ? { ...DEFAULT_SETTINGS, ...(JSON.parse(saved) as Partial<PrinterSettings>) }
+      : DEFAULT_SETTINGS;
+    // Configuração antiga de 42 colunas: bobina de 80 mm.
+    return { ...merged, characters: merged.characters === 32 ? 32 : 48 };
   } catch {
     return DEFAULT_SETTINGS;
   }
 }
 
+type Check = NonNullable<
+  Awaited<ReturnType<NonNullable<NonNullable<Window['maispedidoDesktop']>['verificarImpressora']>>>
+>;
+type CheckState =
+  | { step: 'idle' }
+  | { step: 'checking' }
+  | { step: 'done'; tone: 'ok' | 'warn' | 'error'; title: string; text: string };
+
+/** Prévia: a comanda de verdade (o mesmo HTML que vai para a impressora), numa moldura sem scripts. */
+function ReceiptFrame({ html, widthDots }: { html: string; widthDots: number }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(900);
+  const scale = 300 / 576;
+  return (
+    <div className="receipt-paper" style={{ width: widthDots * scale, height: height * scale }}>
+      <iframe
+        ref={frame}
+        title="Prévia da comanda"
+        sandbox="allow-same-origin"
+        srcDoc={html}
+        style={{ width: widthDots, height, transform: `scale(${scale})` }}
+        onLoad={() => {
+          const document = frame.current?.contentDocument;
+          if (document) setHeight(Math.ceil(document.documentElement.scrollHeight));
+        }}
+      />
+    </div>
+  );
+}
+
 export function PrinterPanel({
   businessId,
-  businessName,
-  phone
+  businessName
 }: {
   businessId: string;
   businessName: string;
   phone?: string;
 }) {
   const [settings, setSettings] = useState<PrinterSettings>(() => loadSettings(businessId));
-  const [saved, setSaved] = useState(false);
-  const paperWidth = settings.characters === 32 ? '58 mm' : '80 mm';
-  const thermalText = (text: string) =>
-    settings.accents ? text : text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const rule = useMemo(() => '-'.repeat(settings.characters), [settings.characters]);
-
-  const update = <Key extends keyof PrinterSettings>(key: Key, value: PrinterSettings[Key]) => {
-    setSaved(false);
-    setSettings((current) => ({ ...current, [key]: value }));
-  };
-
-  const save = () => {
-    saveStoredValue(storageKey(businessId), settings);
-    setSaved(true);
-  };
-
-  const [printers, setPrinters] = useState<{ name: string; displayName: string }[] | null>(null);
+  const [example, setExample] = useState(COMANDA_EXEMPLOS[0].id);
+  const [logo, setLogo] = useState('');
+  const [logoFeedback, setLogoFeedback] = useState('');
+  const [storeLogo, setStoreLogo] = useState('');
   const [printFeedback, setPrintFeedback] = useState('');
+  const [check, setCheck] = useState<CheckState>({ step: 'idle' });
+  const [found, setFound] = useState<Check | null>(null);
   const desktop = canPrintDirectly();
+  const portPrinting = canPrintToPort();
   const [autoPrint, setAutoPrint] = useState<PrintSettingsView | null>(null);
   const [jobs, setJobs] = useState<PrintJob[]>([]);
   const [autoFeedback, setAutoFeedback] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+  const widthDots = settings.characters === 32 ? 384 : 576;
+
+  // Cada mudança vale na hora (sem botão de salvar para esquecer).
+  const apply = (next: PrinterSettings) => {
+    setSettings(next);
+    saveStoredValue(printerSettingsKey(businessId), next);
+  };
+  const update = <Key extends keyof PrinterSettings>(key: Key, value: PrinterSettings[Key]) =>
+    apply({ ...settings, [key]: value });
 
   const loadJobs = () =>
     api
@@ -108,16 +153,32 @@ export function PrinterPanel({
   useEffect(() => {
     api
       .printSettings()
-      .then(setAutoPrint)
+      .then((loaded) => {
+        setAutoPrint(loaded);
+        setLogo(loaded.logo ?? '');
+      })
+      .catch(() => undefined);
+    api
+      .storefrontAdmin()
+      .then(({ settings: storefront }) => setStoreLogo(storefront.appearance?.logo ?? ''))
       .catch(() => undefined);
     void loadJobs();
   }, []);
+
+  const scan = async () => {
+    const result = await window.maispedidoDesktop?.verificarImpressora?.().catch(() => null);
+    setFound(result ?? null);
+    return result ?? null;
+  };
+  useEffect(() => {
+    if (desktop) void scan();
+  }, [desktop]);
 
   const saveAutoPrint = async (next: PrintSettingsView) => {
     setAutoPrint(next);
     setAutoFeedback('');
     try {
-      setAutoPrint(await api.savePrintSettings(next));
+      setAutoPrint(await api.savePrintSettings({ enabled: next.enabled, sources: next.sources }));
       setAutoFeedback('Comanda automática salva.');
     } catch (reason) {
       setAutoFeedback(reason instanceof Error ? reason.message : 'Não foi possível salvar.');
@@ -128,26 +189,108 @@ export function PrinterPanel({
     await loadJobs();
   };
 
-  useEffect(() => {
-    if (!desktop) return;
-    window.maispedidoDesktop
-      ?.listarImpressoras?.()
-      .then(setPrinters)
-      .catch(() => setPrinters([]));
-  }, [desktop]);
-
-  const printTest = async () => {
-    const receipt = document.querySelector('.thermal-receipt')?.outerHTML;
-    if (!receipt) return;
-    const width = settings.characters === 32 ? '58mm' : '80mm';
-    setPrintFeedback('');
-    const problem = await printHtml(
-      `<!doctype html><html><head><meta charset="utf-8"><title>Teste térmico</title><style>@page{size:${width} auto;margin:3mm}*{box-sizing:border-box}body{margin:0;width:${width};background:#fff;color:#000;font:11px/1.18 "Courier New",monospace}.thermal-receipt{width:100%;padding:0}.receipt-center{text-align:center}.receipt-title{font-size:16px;font-weight:800}.receipt-rule{overflow:hidden;white-space:nowrap}.receipt-section{margin:8px 0}.receipt-section h3{margin:0 0 5px;font-size:13px}.receipt-row{display:flex;justify-content:space-between;gap:8px}.receipt-row span:last-child{text-align:right;white-space:nowrap}.receipt-total{font-weight:800}.receipt-note{text-align:center;font-weight:800}.thermal-receipt.is-double .receipt-title{font-size:20px}.thermal-receipt.is-tall{line-height:1.45}</style></head><body>${receipt}</body></html>`,
-      settings,
-      'maispedido-thermal-test'
-    );
-    setPrintFeedback(problem ?? (settings.directPrint && desktop ? 'Teste enviado direto para a impressora.' : ''));
+  const saveLogo = async (next: string) => {
+    setLogoFeedback('');
+    try {
+      const saved = await api.savePrintSettings({
+        enabled: autoPrint?.enabled ?? false,
+        sources: autoPrint?.sources ?? [],
+        logo: next
+      });
+      setAutoPrint(saved);
+      setLogo(saved.logo ?? '');
+      rememberReceiptLogo(businessId, saved.logo ?? '');
+      setLogoFeedback(next ? 'Logo salva: as próximas comandas já saem com ela.' : 'Logo retirada da comanda.');
+    } catch (reason) {
+      setLogoFeedback(reason instanceof Error ? reason.message : 'Não foi possível salvar a logo.');
+    }
   };
+  const pickLogo = async (source: File | string) => {
+    try {
+      await saveLogo(await receiptLogoImage(source));
+    } catch (reason) {
+      setLogoFeedback(reason instanceof Error ? reason.message : 'Não foi possível usar essa imagem.');
+    }
+  };
+
+  const sample = COMANDA_EXEMPLOS.find((item) => item.id === example) ?? COMANDA_EXEMPLOS[0];
+  const previewHtml = receiptHtml(sample.order, businessName, {
+    widthDots,
+    largeText: settings.largeText,
+    logo,
+    target: 'image'
+  });
+
+  const printSample = async (current: PrinterSettings = settings) => {
+    const html = receiptFor(sample.order, businessName, current, { logo });
+    // No navegador, o teste abre a janela de impressão; no app, sai direto.
+    return printHtml(html, { ...current, directPrint: current.directPrint || desktop }, 'maispedido-thermal-test');
+  };
+  const printTest = async () => {
+    setPrintFeedback('Imprimindo…');
+    const problem = await printSample();
+    setPrintFeedback(problem ?? (desktop ? 'Teste enviado para a impressora.' : ''));
+  };
+
+  /** Procura a impressora, configura sozinho e imprime um teste. */
+  const verify = async () => {
+    setCheck({ step: 'checking' });
+    const result = await scan();
+    if (!result) {
+      setCheck({
+        step: 'done',
+        tone: 'error',
+        title: 'Não foi possível procurar',
+        text: 'Abra o sistema pelo app MaisPedidos para Windows, no computador ligado à impressora.'
+      });
+      return;
+    }
+    const usbPort = result.ports.find((port) => port.usb && port.brand) ?? result.ports.find((port) => port.usb);
+    const windowsPrinter = result.printers.find((printer) => !NOT_THERMAL.test(printer.name));
+    let next: PrinterSettings | null = null;
+    let where = '';
+    if (usbPort && portPrinting) {
+      next = {
+        ...settings,
+        connection: 'port',
+        port: usbPort.port,
+        model: MODEL_BY_BRAND[usbPort.brand] ?? (usbPort.brand ? 'Outra térmica ESC/POS' : settings.model)
+      };
+      where = `${usbPort.brand || 'Impressora térmica'} na ${usbPort.port} (direto, sem driver)`;
+    } else if (windowsPrinter) {
+      next = { ...settings, connection: 'windows', deviceName: windowsPrinter.name, directPrint: true };
+      where = `${windowsPrinter.displayName} (impressora do Windows)`;
+    }
+    if (!next) {
+      const usbOnly = result.usbWithoutPort[0];
+      setCheck({
+        step: 'done',
+        tone: 'warn',
+        title: usbOnly
+          ? `Achamos ${usbOnly.brand || 'uma impressora USB'}, mas ela precisa de driver`
+          : 'Nenhuma impressora encontrada',
+        text: usbOnly
+          ? 'O Windows reconheceu a impressora, mas ela não tem driver nem porta para imprimir. Instale o driver do fabricante (no site dele ou no CD que veio com ela) e clique em Verificar de novo.'
+          : 'Confira se a impressora está na tomada, ligada no botão, com papel e com o cabo USB no computador. Depois clique em Verificar de novo.'
+      });
+      return;
+    }
+    apply(next);
+    const problem = await printSample(next);
+    setCheck(
+      problem
+        ? { step: 'done', tone: 'error', title: `Encontramos: ${where}`, text: `Mas o teste não saiu: ${problem}` }
+        : {
+            step: 'done',
+            tone: 'ok',
+            title: `Pronto! ${where}`,
+            text: 'Já configuramos e mandamos uma comanda de teste. Se saiu certinha e cortada, está tudo pronto.'
+          }
+    );
+  };
+
+  const thermalPrinters = (found?.printers ?? []).filter((printer) => !NOT_THERMAL.test(printer.name));
+  const ports = found?.ports ?? [];
 
   return (
     <section className="printer-panel">
@@ -155,7 +298,7 @@ export function PrinterPanel({
         <div>
           <p className="eyebrow">Operação</p>
           <h1>Impressora</h1>
-          <span>Configure a saída das comandas em impressoras térmicas.</span>
+          <span>Configure a impressora térmica das comandas.</span>
         </div>
         <div className="thermal-only-badge">
           <i /> Somente térmica
@@ -163,65 +306,170 @@ export function PrinterPanel({
       </header>
 
       <div className="printer-workspace">
-        <form
-          className="printer-settings"
-          onSubmit={(event) => {
-            event.preventDefault();
-            save();
-          }}
-        >
-          <div className="printer-intro">
+        <form className="printer-settings" onSubmit={(event) => event.preventDefault()}>
+          <div className={`printer-verify ${check.step === 'done' ? `is-${check.tone}` : ''}`}>
             <span className="printer-symbol" aria-hidden="true">
               <Icon name="printer" />
             </span>
             <div>
-              <strong>Impressora da operação</strong>
-              <small>O cupom será preparado no padrão ESC/POS para bobinas térmicas.</small>
+              <strong>Verificar impressora</strong>
+              <small>
+                Procura a impressora ligada neste computador, configura tudo sozinho e imprime uma comanda de teste.
+              </small>
+              {check.step === 'done' && (
+                <p role="status">
+                  <b>{check.title}</b>
+                  {check.text}
+                </p>
+              )}
             </div>
+            <button type="button" onClick={() => void verify()} disabled={check.step === 'checking' || !desktop}>
+              {check.step === 'checking' ? 'Procurando…' : check.step === 'done' ? 'Verificar de novo' : 'Verificar'}
+            </button>
+            {!desktop && (
+              <small className="printer-verify-hint">
+                Disponível no app MaisPedidos para Windows, instalado no computador da impressora.
+              </small>
+            )}
           </div>
 
-          <label>
-            <span>Impressora *</span>
-            <select value={settings.model} onChange={(event) => update('model', event.target.value)}>
-              {PRINTERS.map((printer) => (
-                <option key={printer}>{printer}</option>
-              ))}
-            </select>
-            <small>Selecione apenas um equipamento térmico conectado ao computador.</small>
-          </label>
           {desktop && (
-            <>
-              <label>
-                <span>Impressora do computador</span>
-                <select value={settings.deviceName} onChange={(event) => update('deviceName', event.target.value)}>
-                  <option value="">Impressora padrão do Windows</option>
-                  {(printers ?? []).map((printer) => (
-                    <option key={printer.name} value={printer.name}>
-                      {printer.displayName}
-                    </option>
-                  ))}
-                </select>
-                <small>
-                  {printers === null
-                    ? 'Procurando impressoras…'
-                    : printers.length
-                      ? 'Onde as comandas são impressas.'
-                      : 'Nenhuma impressora encontrada. Instale o driver da térmica no Windows.'}
-                </small>
-              </label>
-              <label className="printer-check">
+            <fieldset className="printer-connection">
+              <legend>Como a impressora está ligada</legend>
+              {portPrinting && (
+                <label className={`printer-option ${settings.connection === 'port' ? 'active' : ''}`}>
+                  <input
+                    type="radio"
+                    name="conexao"
+                    checked={settings.connection === 'port'}
+                    onChange={() => update('connection', 'port')}
+                  />
+                  <span>
+                    <strong>Direto no cabo USB, sem driver (recomendado)</strong>
+                    <small>A comanda sai como imagem: acentos, letras grandes e logo sempre certos, com corte.</small>
+                  </span>
+                </label>
+              )}
+              {settings.connection === 'port' && portPrinting && (
+                <label>
+                  <span>Porta da impressora</span>
+                  <select value={settings.port} onChange={(event) => update('port', event.target.value)}>
+                    <option value="">Escolha a porta</option>
+                    {ports.map((port) => (
+                      <option key={port.port} value={port.port}>
+                        {port.port}
+                        {port.brand ? ` · ${port.brand}` : port.usb ? ' · USB' : ''}
+                      </option>
+                    ))}
+                    {settings.port && !ports.some((port) => port.port === settings.port) && (
+                      <option value={settings.port}>{settings.port} (não encontrada agora)</option>
+                    )}
+                  </select>
+                </label>
+              )}
+              <label className={`printer-option ${settings.connection === 'windows' ? 'active' : ''}`}>
                 <input
-                  type="checkbox"
-                  checked={settings.directPrint}
-                  onChange={(event) => update('directPrint', event.target.checked)}
+                  type="radio"
+                  name="conexao"
+                  checked={settings.connection === 'windows'}
+                  onChange={() => update('connection', 'windows')}
                 />
                 <span>
-                  <strong>Imprimir direto, sem abrir a janela de impressão</strong>
-                  <small>A comanda sai na hora ao clicar em Imprimir no pedido.</small>
+                  <strong>Impressora instalada no Windows (com driver)</strong>
+                  <small>Para impressoras de rede ou que já têm o driver do fabricante instalado.</small>
                 </span>
               </label>
-            </>
+              {settings.connection === 'windows' && (
+                <>
+                  <label>
+                    <span>Impressora do Windows</span>
+                    <select value={settings.deviceName} onChange={(event) => update('deviceName', event.target.value)}>
+                      <option value="">Impressora padrão do Windows</option>
+                      {thermalPrinters.map((printer) => (
+                        <option key={printer.name} value={printer.name}>
+                          {printer.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="printer-check">
+                    <input
+                      type="checkbox"
+                      checked={settings.directPrint}
+                      onChange={(event) => update('directPrint', event.target.checked)}
+                    />
+                    <span>
+                      <strong>Imprimir direto, sem abrir a janela de impressão</strong>
+                      <small>A comanda sai na hora ao clicar em Imprimir no pedido.</small>
+                    </span>
+                  </label>
+                </>
+              )}
+            </fieldset>
           )}
+
+          <fieldset className="printer-logo">
+            <legend>Logo na comanda</legend>
+            <div>
+              <span className="printer-logo-preview">
+                {logo ? <img src={logo} alt="Logo da comanda" /> : 'Sem logo'}
+              </span>
+              <div className="printer-logo-actions">
+                <button type="button" onClick={() => fileInput.current?.click()}>
+                  {logo ? 'Trocar imagem' : 'Enviar imagem'}
+                </button>
+                {storeLogo && storeLogo !== logo && (
+                  <button type="button" onClick={() => void pickLogo(storeLogo)}>
+                    Usar a logo do cardápio digital
+                  </button>
+                )}
+                {logo && (
+                  <button type="button" onClick={() => void saveLogo('')}>
+                    Tirar a logo
+                  </button>
+                )}
+              </div>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void pickLogo(file);
+                }}
+              />
+            </div>
+            <small>
+              {logoFeedback ||
+                'Sai em preto e branco no topo de todas as comandas, em todos os computadores. Logo com fundo branco e traço forte fica melhor.'}
+            </small>
+          </fieldset>
+
+          <div className="printer-pair">
+            <label>
+              <span>Bobina</span>
+              <select
+                value={settings.characters}
+                onChange={(event) => update('characters', Number(event.target.value) as 32 | 48)}
+              >
+                <option value={48}>80 mm (a mais comum)</option>
+                <option value={32}>58 mm (estreita)</option>
+              </select>
+            </label>
+            <label>
+              <span>Tamanho da letra</span>
+              <select
+                value={settings.largeText ? 'large' : 'normal'}
+                onChange={(event) => update('largeText', event.target.value === 'large')}
+              >
+                <option value="normal">Normal</option>
+                <option value="large">Grande</option>
+              </select>
+            </label>
+          </div>
+
           {autoPrint && (
             <fieldset className="printer-auto">
               <legend>Comanda automática</legend>
@@ -267,8 +515,7 @@ export function PrinterPanel({
                   <span>
                     <strong>Este computador imprime as comandas</strong>
                     <small>
-                      O app precisa ficar aberto. Salve as configurações para valer. Se ele fechar, as comandas esperam
-                      na fila e o sistema avisa.
+                      O app precisa ficar aberto. Se ele fechar, as comandas esperam na fila e o sistema avisa.
                     </small>
                   </span>
                 </label>
@@ -298,35 +545,53 @@ export function PrinterPanel({
               )}
             </fieldset>
           )}
-          <label>
-            <span>Largura da impressão</span>
-            <select
-              value={settings.characters}
-              onChange={(event) => update('characters', Number(event.target.value) as PrinterSettings['characters'])}
-            >
-              <option value={32}>32 caracteres · bobina 58 mm</option>
-              <option value={42}>42 caracteres · bobina 80 mm</option>
-              <option value={48}>48 caracteres · bobina 80 mm ampla</option>
-            </select>
-            <small>A prévia respeita a largura útil escolhida.</small>
-          </label>
 
-          <details className="printer-advanced" open>
+          <details className="printer-advanced">
             <summary>
               Configurações avançadas <i aria-hidden="true" />
             </summary>
             <div className="printer-advanced-body">
-              <p className="printer-driver-note">
-                A comanda é impressa pelo driver da impressora no Windows. Gaveta, corte do papel e codificação são
-                aplicados pelo driver: confira essas opções também nas preferências da impressora no Windows.
-              </p>
+              <label>
+                <span>Modelo da impressora</span>
+                <select value={settings.model} onChange={(event) => update('model', event.target.value)}>
+                  {PRINTERS.map((printer) => (
+                    <option key={printer}>{printer}</option>
+                  ))}
+                </select>
+                <small>O "Verificar impressora" escolhe sozinho. Define o comando de corte do papel.</small>
+              </label>
+              <div className="printer-pair">
+                <label>
+                  <span>Corte do papel</span>
+                  <select
+                    value={settings.cut}
+                    onChange={(event) => update('cut', event.target.value as PrinterSettings['cut'])}
+                  >
+                    <option value="full">Cortar no fim do pedido</option>
+                    <option value="partial">Corte parcial (deixa presa)</option>
+                    <option value="none">Sem corte</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Espaço antes do corte</span>
+                  <div className="printer-stepper">
+                    <button type="button" onClick={() => update('extraLines', Math.max(0, settings.extraLines - 1))}>
+                      −
+                    </button>
+                    <output>{settings.extraLines}</output>
+                    <button type="button" onClick={() => update('extraLines', Math.min(10, settings.extraLines + 1))}>
+                      +
+                    </button>
+                  </div>
+                </label>
+              </div>
               <fieldset>
                 <legend>Gaveta de dinheiro</legend>
-                <p>Abra a gaveta automaticamente ao imprimir uma comanda.</p>
+                <p>Abre a gaveta ligada na impressora a cada comanda (só na impressão direta no cabo USB).</p>
                 <div className="printer-radios">
                   {(
                     [
-                      ['disabled', 'Desabilitada'],
+                      ['disabled', 'Desligada'],
                       ['pin2', 'Pino 2'],
                       ['pin5', 'Pino 5']
                     ] as const
@@ -343,197 +608,45 @@ export function PrinterPanel({
                   ))}
                 </div>
               </fieldset>
-              <label className="printer-check">
-                <input
-                  type="checkbox"
-                  checked={settings.accents}
-                  onChange={(event) => update('accents', event.target.checked)}
-                />
-                <span>
-                  <strong>Habilitar acentos</strong>
-                  <small>Desabilite caso o equipamento não reconheça caracteres acentuados.</small>
-                </span>
-              </label>
-              <label className="printer-check">
-                <input
-                  type="checkbox"
-                  checked={settings.cp860}
-                  onChange={(event) => update('cp860', event.target.checked)}
-                />
-                <span>
-                  <strong>Codificação CP860</strong>
-                  <small>Compatibilidade de caracteres em português no padrão ESC/POS.</small>
-                </span>
-              </label>
-              <div className="printer-pair">
-                <label>
-                  <span>Linhas extras</span>
-                  <div className="printer-stepper">
-                    <button type="button" onClick={() => update('extraLines', Math.max(0, settings.extraLines - 1))}>
-                      −
-                    </button>
-                    <output>{settings.extraLines}</output>
-                    <button type="button" onClick={() => update('extraLines', Math.min(10, settings.extraLines + 1))}>
-                      +
-                    </button>
-                  </div>
-                </label>
-                <label>
-                  <span>Comando de corte</span>
-                  <select
-                    value={settings.cut}
-                    onChange={(event) => update('cut', event.target.value as PrinterSettings['cut'])}
-                  >
-                    <option value="partial">Corte parcial</option>
-                    <option value="full">Corte total</option>
-                    <option value="none">Sem corte</option>
-                  </select>
-                </label>
-              </div>
-              <label className="printer-check">
-                <input
-                  type="checkbox"
-                  checked={settings.advancedFormatting}
-                  onChange={(event) => update('advancedFormatting', event.target.checked)}
-                />
-                <span>
-                  <strong>Habilitar formatação avançada</strong>
-                  <small>Use negrito e tamanhos ESC/POS compatíveis com a impressora.</small>
-                </span>
-              </label>
-              {settings.advancedFormatting && (
-                <div className="printer-formatting">
-                  <label>
-                    <span>Destaque dos títulos</span>
-                    <select
-                      value={settings.titleStyle}
-                      onChange={(event) => update('titleStyle', event.target.value as PrinterSettings['titleStyle'])}
-                    >
-                      <option value="standard">Padrão</option>
-                      <option value="highlighted">Destacado</option>
-                      <option value="double">Tamanho duplo</option>
-                    </select>
-                  </label>
-                  <label>
-                    <span>Altura da fonte</span>
-                    <select
-                      value={settings.fontHeight}
-                      onChange={(event) => update('fontHeight', event.target.value as PrinterSettings['fontHeight'])}
-                    >
-                      <option value="standard">Padrão</option>
-                      <option value="double">Expandida</option>
-                    </select>
-                  </label>
-                  <label className="printer-check">
-                    <input
-                      type="checkbox"
-                      checked={settings.bold}
-                      onChange={(event) => update('bold', event.target.checked)}
-                    />
-                    <span>
-                      <strong>Habilitar negrito</strong>
-                    </span>
-                  </label>
-                </div>
+              {settings.connection === 'windows' && (
+                <p className="printer-driver-note">
+                  Na impressora do Windows, o corte e a gaveta seguem as preferências do driver da impressora.
+                </p>
               )}
             </div>
           </details>
 
           <div className="printer-actions">
             <button type="button" className="printer-test" onClick={() => void printTest()}>
-              Imprimir teste térmico
-            </button>
-            <button type="submit" className="printer-save">
-              Salvar configurações
+              Imprimir teste
             </button>
           </div>
-          <p className={`printer-feedback ${saved ? 'is-saved' : ''}`} role="status">
-            {printFeedback ||
-              (saved ? 'Configurações da impressora salvas.' : `Saída configurada para bobina de ${paperWidth}.`)}
+          <p className="printer-feedback" role="status">
+            {printFeedback || 'As mudanças valem na hora para este computador.'}
           </p>
         </form>
 
         <aside className="receipt-preview">
           <header>
             <div>
-              <strong>Prévia da impressão</strong>
-              <span>
-                {paperWidth} · {settings.characters} caracteres
-              </span>
+              <strong>Prévia da comanda</strong>
+              <span>Bobina {settings.characters === 32 ? '58' : '80'} mm · exatamente como sai na impressora</span>
             </div>
-            <small>Visualização aproximada</small>
           </header>
+          <div className="receipt-examples" role="group" aria-label="Exemplo de pagamento">
+            {COMANDA_EXEMPLOS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={item.id === example ? 'active' : ''}
+                onClick={() => setExample(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <div className="receipt-stage">
-            <article
-              className={`thermal-receipt chars-${settings.characters} ${settings.titleStyle === 'double' ? 'is-double' : ''} ${settings.fontHeight === 'double' ? 'is-tall' : ''} ${settings.bold ? 'is-bold' : ''}`}
-            >
-              <div className="receipt-rule">{rule}</div>
-              <div className="receipt-center">CONSUMO NO LOCAL</div>
-              <div className="receipt-rule">{rule}</div>
-              <div className="receipt-center">
-                27/10/2026 11:48
-                <br />
-                {thermalText(businessName)}
-              </div>
-              <div className="receipt-rule">{rule}</div>
-              <div className="receipt-title receipt-center">Pedido 2193</div>
-              <div className="receipt-rule">{rule}</div>
-              <section className="receipt-section">
-                <h3>Itens</h3>
-                <div>(1) Água</div>
-                <div className="receipt-row">
-                  <span>- Água mineral 500ml</span>
-                  <span>R$ 7,90</span>
-                </div>
-                <br />
-                <div>(1) Smash Burger</div>
-                <div className="receipt-row">
-                  <span>- Molho mostarda e mel</span>
-                  <span>R$ 23,00</span>
-                </div>
-                <br />
-                <div className="receipt-row">
-                  <span>(1) Batata frita crocante</span>
-                  <span>R$ 9,90</span>
-                </div>
-              </section>
-              <div className="receipt-rule">{rule}</div>
-              <section className="receipt-section">
-                <h3>Observação do pedido</h3>
-                <div>Retirar cebola e enviar guardanapos.</div>
-              </section>
-              <div className="receipt-rule">{rule}</div>
-              <section className="receipt-section">
-                <h3>Cliente</h3>
-                <div>Nome: Cliente Teste</div>
-                <div>Telefone: {phone || '(00) 00000-0000'}</div>
-                <div>Quantidade de pedidos: 06</div>
-              </section>
-              <div className="receipt-rule">{rule}</div>
-              <section className="receipt-section">
-                <h3>Pagamento</h3>
-                <div>Forma de pagamento: Dinheiro</div>
-              </section>
-              <div className="receipt-rule">{rule}</div>
-              <p className="receipt-note">* Cobrar do cliente *</p>
-              <div className="receipt-rule">{rule}</div>
-              <div className="receipt-row">
-                <span>Subtotal:</span>
-                <span>R$ 40,80</span>
-              </div>
-              <div className="receipt-row receipt-total">
-                <span>Total:</span>
-                <span>R$ 40,80</span>
-              </div>
-              <br />
-              <div className="receipt-row">
-                <span>Troco para:</span>
-                <span>Não precisa</span>
-              </div>
-              {Array.from({ length: settings.extraLines }, (_, index) => (
-                <br key={index} />
-              ))}
-            </article>
+            <ReceiptFrame html={previewHtml} widthDots={widthDots} />
           </div>
         </aside>
       </div>

@@ -493,3 +493,227 @@
 .print-alert button {
   margin-left: 8px;
 }
+
+/* ---------- Verificar impressora ---------- */
+.printer-verify {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand-soft, #f8fee6);
+}
+.printer-verify > div {
+  display: grid;
+  gap: 4px;
+}
+.printer-verify strong {
+  font-size: 14px;
+}
+.printer-verify small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.printer-verify p {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #4b4b4b;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.printer-verify.is-ok p b {
+  color: #1f7a35;
+}
+.printer-verify.is-warn p b {
+  color: #9a6500;
+}
+.printer-verify.is-error p b {
+  color: #b42318;
+}
+.printer-verify > button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.printer-verify > button:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.printer-verify > button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.printer-verify-hint {
+  grid-column: 2 / -1;
+}
+
+/* ---------- Conexão e logo ---------- */
+.printer-connection,
+.printer-logo {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+.printer-connection legend,
+.printer-logo legend {
+  padding: 0 4px;
+  color: #575757;
+  font-size: 13px;
+  font-weight: 800;
+}
+.printer-connection > label:not(.printer-option) {
+  display: grid;
+  gap: 7px;
+  color: #575757;
+  font-size: 13px;
+  font-weight: 800;
+}
+.printer-connection .printer-check {
+  padding: 4px 0 0;
+  border: 0;
+}
+.printer-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.printer-option.active {
+  border-color: var(--brand-line);
+  background: var(--brand-soft, #f8fee6);
+}
+.printer-option input {
+  margin: 2px 0 0;
+  accent-color: var(--brand);
+}
+.printer-option > span {
+  display: grid;
+  gap: 3px;
+}
+.printer-option strong {
+  font-size: 13px;
+}
+.printer-option small,
+.printer-logo > small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.printer-logo > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.printer-logo-preview {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 72px;
+  padding: 6px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--subtle);
+  font-size: 12px;
+}
+.printer-logo-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.25);
+}
+.printer-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.printer-logo-actions button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: #4e4e4e;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.printer-logo-actions button:hover {
+  border-color: #cdcdcd;
+  color: var(--brand-text);
+}
+.printer-settings > .printer-pair {
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- Prévia real da comanda ---------- */
+.receipt-examples {
+  display: flex;
+  gap: 6px;
+  padding: 12px 18px 0;
+}
+.receipt-examples button {
+  flex: 1;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #555;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.receipt-examples button.active {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.receipt-paper {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 14px 22px rgba(49, 49, 49, 0.16);
+}
+.receipt-paper iframe {
+  display: block;
+  border: 0;
+  background: #fff;
+  transform-origin: 0 0;
+}
+@media (max-width: 680px) {
+  .printer-verify {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .printer-verify .printer-symbol {
+    display: none;
+  }
+  .printer-verify-hint {
+    grid-column: auto;
+  }
+  .printer-settings > .printer-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

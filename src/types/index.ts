@@ -519,6 +519,8 @@ export interface PrintSettings {
   enabled: boolean;
   /** De quais origens a comanda sai sozinha. */
   sources: OrderSource[];
+  /** Logo da loja na comanda (data URL PNG/JPEG/WebP, até ~300 KB). */
+  logo?: string;
   updatedAt: string;
 }
 
