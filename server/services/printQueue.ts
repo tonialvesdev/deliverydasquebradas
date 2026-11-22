@@ -22,7 +22,7 @@ const MAX_SKIPS = 20;
 /** PDV fica de fora por padrão: quem lança o pedido está no balcão e imprime se precisar. */
 export const DEFAULT_PRINT_SETTINGS: Pick<PrintSettings, 'enabled' | 'sources'> = {
   enabled: false,
-  sources: ['whatsapp', 'site', 'ifood']
+  sources: ['whatsapp', 'site', 'ifood', 'pdv']
 };
 const ALL_SOURCES: OrderSource[] = ['whatsapp', 'site', 'ifood', 'pdv'];
 

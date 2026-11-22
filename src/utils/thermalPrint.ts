@@ -30,6 +30,55 @@ export function loadPrintSettings(businessId: string): DirectPrintSettings {
   }
 }
 
+/** Marca reconhecida pelo código USB -> modelo da lista (define o comando de corte). */
+export const MODEL_BY_BRAND: Record<string, string> = {
+  Bematech: 'Bematech MP-4200 TH',
+  Epson: 'Epson TM-T20X',
+  Elgin: 'Elgin i9'
+};
+/** Impressoras do Windows que não são térmicas. */
+export const NOT_THERMAL = /pdf|xps|onenote|fax|anydesk|send to|enviar para/i;
+/** Filas do Windows que parecem térmicas ESC/POS: recebem a comanda direto (RAW), com acentos certos e corte. */
+export const LOOKS_THERMAL =
+  /bematech|epson tm|tm-t|elgin|\bi[789]\b|daruma|dr ?\d{3}|tanca|knup|sweda|bixolon|star|gertec|control ?id|jetway|\bpos\b|pos-?\d|t[ée]rmica|termica|thermal|80 ?mm|58 ?mm|generic|text only|maispedidos/i;
+export function modelFromName(name: string) {
+  const brand = Object.keys(MODEL_BY_BRAND).find((item) => name.toLowerCase().includes(item.toLowerCase()));
+  return brand ? MODEL_BY_BRAND[brand] : 'Outra térmica ESC/POS';
+}
+
+/**
+ * No app desktop, sem impressora escolhida: procura a térmica ligada (cabo USB/serial ou fila térmica do Windows),
+ * guarda a escolha e devolve a configuração. Assim o "Imprimir" funciona mesmo antes de alguém abrir a tela Impressora.
+ */
+export async function ensureDesktopPrinter(businessId: string): Promise<DirectPrintSettings> {
+  const settings = loadPrintSettings(businessId);
+  const desktop = typeof window !== 'undefined' ? window.maispedidoDesktop : undefined;
+  if (!desktop?.imprimirNaPorta || !desktop.verificarImpressora) return settings;
+  if (settings.connection === 'port' && settings.port) return settings;
+  if (settings.connection === 'windows' && settings.deviceName) return settings;
+  const found = await desktop.verificarImpressora().catch(() => null);
+  if (!found) return settings;
+  const usb = found.ports.find((port) => port.usb && port.brand) ?? found.ports.find((port) => port.usb);
+  const queue = found.printers.find((printer) => !NOT_THERMAL.test(printer.name) && LOOKS_THERMAL.test(printer.name));
+  const next: DirectPrintSettings | null = usb
+    ? {
+        ...settings,
+        connection: 'port',
+        port: usb.port,
+        model: MODEL_BY_BRAND[usb.brand] ?? (usb.brand ? 'Outra térmica ESC/POS' : settings.model)
+      }
+    : queue
+      ? { ...settings, connection: 'port', port: `printer:${queue.name}`, model: modelFromName(queue.name) }
+      : null;
+  if (!next) return settings;
+  try {
+    window.localStorage.setItem(printerSettingsKey(businessId), JSON.stringify(next));
+  } catch {
+    // Sem armazenamento: imprime agora e procura de novo na próxima.
+  }
+  return next;
+}
+
 /** Largura útil em pontos: bobina de 58 mm (32 colunas) tem 384; a de 80 mm, 576. */
 export const receiptWidthDots = (settings: Pick<DirectPrintSettings, 'characters'>) =>
   settings.characters === 32 ? 384 : 576;
@@ -124,7 +173,9 @@ export async function printHtml(
     });
     return result.ok ? null : result.message || 'A impressora não respondeu.';
   }
-  if (settings.directPrint && window.maispedidoDesktop?.imprimir) {
+  if (window.maispedidoDesktop?.imprimir) {
+    if (!settings.deviceName && !settings.directPrint)
+      return 'Nenhuma impressora encontrada. Confira se ela está ligada e com o cabo no computador, e use "Verificar impressora" em Configurações → Impressora.';
     const result = await window.maispedidoDesktop.imprimir(html, settings.deviceName);
     return result.ok ? null : result.message || 'A impressora não respondeu.';
   }

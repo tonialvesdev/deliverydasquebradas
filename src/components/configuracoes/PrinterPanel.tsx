@@ -6,6 +6,10 @@ import {
   canPrintDirectly,
   canPrintToPort,
   printHtml,
+  LOOKS_THERMAL,
+  MODEL_BY_BRAND,
+  modelFromName,
+  NOT_THERMAL,
   printerSettingsKey,
   rememberReceiptLogo,
   type DirectPrintSettings
@@ -47,18 +51,6 @@ const DEFAULT_SETTINGS: PrinterSettings = {
 };
 
 const PRINTERS = ['Bematech MP-4200 TH', 'Epson TM-T20X', 'Elgin i9', 'Daruma DR800', 'Outra térmica ESC/POS'];
-/** Marca reconhecida pelo código USB -> modelo da lista (define o comando de corte). */
-const MODEL_BY_BRAND: Record<string, string> = {
-  Bematech: 'Bematech MP-4200 TH',
-  Epson: 'Epson TM-T20X',
-  Elgin: 'Elgin i9'
-};
-/** Impressoras do Windows que não são térmicas. */
-const NOT_THERMAL = /pdf|xps|onenote|fax|anydesk|send to|enviar para/i;
-/** Filas do Windows que parecem térmicas ESC/POS: recebem a comanda direto (RAW), com acentos certos e corte. */
-const LOOKS_THERMAL =
-  /bematech|epson tm|tm-t|elgin|\bi[789]\b|daruma|dr ?\d{3}|tanca|knup|sweda|bixolon|star|gertec|control ?id|jetway|\bpos\b|pos-?\d|t[ée]rmica|termica|thermal|80 ?mm|58 ?mm|generic|text only|maispedidos/i;
-
 const SOURCE_OPTIONS: [OrderSource, string][] = [
   ['whatsapp', 'WhatsApp'],
   ['site', 'Cardápio digital'],
@@ -327,26 +319,29 @@ export function PrinterPanel({
   };
 
   const configureAndTest = async (next: PrinterSettings, where: string) => {
-    apply(next);
+    // A impressora está neste computador: ele passa a imprimir as comandas automáticas.
+    apply({ ...next, autoPrintStation: true });
     const problem = await printSample(next);
-    setCheck(
-      problem
-        ? { step: 'done', tone: 'error', title: `Encontramos: ${where}`, text: `Mas o teste não saiu: ${problem}` }
-        : {
-            step: 'done',
-            tone: 'ok',
-            title: `Pronto! ${where}`,
-            text: 'Já configuramos e mandamos uma comanda de teste. Se saiu certinha e cortada, está tudo pronto.'
-          }
-    );
+    if (problem) {
+      setCheck({
+        step: 'done',
+        tone: 'error',
+        title: `Encontramos: ${where}`,
+        text: `Mas o teste não saiu: ${problem}`
+      });
+      return;
+    }
+    await saveAutoPrint({ enabled: true, sources: SOURCE_OPTIONS.map(([source]) => source) });
+    setCheck({
+      step: 'done',
+      tone: 'ok',
+      title: `Pronto! ${where}`,
+      text: 'Mandamos uma comanda de teste e ligamos a comanda automática: os pedidos do PDV, do cardápio digital, do WhatsApp e do iFood saem sozinhos neste computador quando entram em preparo.'
+    });
   };
 
   const thermalPrinters = (found?.printers ?? []).filter((printer) => !NOT_THERMAL.test(printer.name));
 
-  function modelFromName(name: string) {
-    const brand = Object.keys(MODEL_BY_BRAND).find((item) => name.toLowerCase().includes(item.toLowerCase()));
-    return brand ? MODEL_BY_BRAND[brand] : 'Outra térmica ESC/POS';
-  }
   const ports = found?.ports ?? [];
 
   return (

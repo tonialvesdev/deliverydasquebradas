@@ -2,7 +2,7 @@ import type { PdvOrder } from './types';
 import { scheduleLabel } from '../../utils/agendamento';
 import { orderFulfillment } from './orders';
 import {
-  loadPrintSettings,
+  ensureDesktopPrinter,
   printHtml,
   receiptLogo,
   receiptWidthDots,
@@ -260,7 +260,8 @@ export async function printOrderReceipt(
   businessName: string,
   options: { direct?: boolean; reprint?: boolean } = {}
 ) {
-  const printerSettings = loadPrintSettings(businessId);
+  // No app: sem impressora escolhida, procura a térmica ligada antes de imprimir.
+  const printerSettings = await ensureDesktopPrinter(businessId);
   const html = receiptFor(order, businessName, printerSettings, {
     reprint: options.reprint ?? Boolean(order.printedAt),
     logo: await receiptLogo(businessId)
