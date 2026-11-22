@@ -150,6 +150,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     source: SOURCE_LABELS[order.source ?? 'site'],
     createdAt: order.createdAt,
     printedAt: order.printedAt,
+    boardClearedAt: order.boardClearedAt,
     subtotal: order.subtotal,
     deliveryFee: order.deliveryFee,
     fulfillment: order.fulfillment,

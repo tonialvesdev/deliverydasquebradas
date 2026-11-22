@@ -682,7 +682,7 @@ async function createWindow() {
 
   // "Verificar impressora": impressoras do Windows, portas COM e térmicas USB sem driver, com a marca reconhecida.
   ipcMain.handle('impressao:verificar', async (event) => {
-    if (!fromApp(event)) return { printers: [], ports: [], usbWithoutPort: [] };
+    if (!fromApp(event)) return { printers: [], ports: [], usbWithoutPort: [], usbPrinterPorts: [] };
     const [printers, dispositivos] = await Promise.all([
       appView.webContents.getPrintersAsync().catch(() => []),
       dispositivosDeImpressao()
@@ -690,7 +690,8 @@ async function createWindow() {
     return {
       printers: printers.map((printer) => ({ name: printer.name, displayName: printer.displayName || printer.name })),
       ports: dispositivos.ports,
-      usbWithoutPort: dispositivos.usbWithoutPort
+      usbWithoutPort: dispositivos.usbWithoutPort,
+      usbPrinterPorts: dispositivos.usbPrinterPorts
     };
   });
 
@@ -699,8 +700,11 @@ async function createWindow() {
   ipcMain.handle('impressao:imprimir-porta', async (event, pedido) => {
     if (!fromApp(event) || !pedido || typeof pedido.html !== 'string' || pedido.html.length > 2_000_000)
       return { ok: false, message: 'Pedido de impressão inválido.' };
-    const porta = String(pedido.port || '').toUpperCase();
-    if (!/^COM\d{1,3}$/.test(porta)) return { ok: false, message: 'Escolha a porta da impressora.' };
+    const destino = String(pedido.port || '');
+    const filaWindows = destino.startsWith('printer:') ? destino.slice(8).trim() : '';
+    const porta = filaWindows ? '' : destino.toUpperCase();
+    if (filaWindows ? filaWindows.length > 200 : !/^COM\d{1,3}$/.test(porta))
+      return { ok: false, message: 'Escolha a porta da impressora.' };
     const largura = pedido.widthDots === 384 ? 384 : 576;
     try {
       const imagem = await desenharComanda(pedido.html, largura);
@@ -712,11 +716,21 @@ async function createWindow() {
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
         linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0))
       });
-      await escreverNaPorta(porta, dados);
+      if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
+      else await escreverNaPorta(porta, dados);
       return { ok: true };
     } catch (error) {
-      return { ok: false, message: mensagemDaPorta(error, porta) };
+      return { ok: false, message: mensagemDaPorta(error, filaWindows || porta) };
     }
+  });
+
+  // "Instalar impressora": cria a fila no Windows numa porta USB de impressora, com o driver genérico que já vem
+  // no Windows (nada é baixado). O Windows pede a confirmação de administrador.
+  ipcMain.handle('impressao:instalar', async (event, porta) => {
+    if (!fromApp(event)) return { ok: false, message: 'Pedido inválido.' };
+    const nome = String(porta || '').toUpperCase();
+    if (!/^USB\d{3}$/.test(nome)) return { ok: false, message: 'Porta de impressora inválida.' };
+    return instalarImpressoraGenerica(nome);
   });
 
   // Pasta extra das cópias de segurança: seletor nativo do Windows/Mac. Devolve '' se cancelar.
@@ -866,11 +880,14 @@ const marcaUsb = (id) => {
  * Usa o PowerShell do Windows (leitura apenas).
  */
 function dispositivosDeImpressao() {
-  if (process.platform !== 'win32') return Promise.resolve({ ports: [], usbWithoutPort: [] });
+  if (process.platform !== 'win32') return Promise.resolve({ ports: [], usbWithoutPort: [], usbPrinterPorts: [] });
   const script =
     "$ErrorActionPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
-    "Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' -or $_.PNPDeviceID -like 'USBPRINT*' -or ($_.PNPDeviceID -like 'USB\\VID_*' -and ($_.PNPClass -eq 'Printer' -or $_.ConfigManagerErrorCode -eq 28)) } | " +
-    'Select-Object Name,PNPDeviceID,PNPClass,ConfigManagerErrorCode | ConvertTo-Json -Compress';
+    "$d=@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' -or $_.PNPDeviceID -like 'USBPRINT*' -or ($_.PNPDeviceID -like 'USB\\VID_*' -and ($_.PNPClass -eq 'Printer' -or $_.ConfigManagerErrorCode -eq 28)) } | " +
+    'Select-Object Name,PNPDeviceID,PNPClass,ConfigManagerErrorCode);' +
+    '$filas=@(Get-Printer | Select-Object -ExpandProperty PortName);' +
+    "$u=@(Get-PrinterPort | Where-Object { $_.Name -like 'USB*' } | ForEach-Object { [pscustomobject]@{Port=$_.Name;Description=$_.Description;Used=($filas -contains $_.Name)} });" +
+    '[pscustomobject]@{Devices=$d;UsbPorts=$u} | ConvertTo-Json -Compress -Depth 4';
   return new Promise((resolve) => {
     require('node:child_process').execFile(
       'powershell.exe',
@@ -878,9 +895,13 @@ function dispositivosDeImpressao() {
       { windowsHide: true, timeout: 20_000 },
       (_erro, saida) => {
         let lista = [];
+        let portasUsb = [];
         try {
-          const lido = JSON.parse(String(saida || '').trim() || '[]');
-          lista = Array.isArray(lido) ? lido : [lido];
+          const lido = JSON.parse(String(saida || '').trim() || '{}');
+          const lista1 = lido.Devices ?? [];
+          lista = Array.isArray(lista1) ? lista1 : [lista1];
+          const portas1 = lido.UsbPorts ?? [];
+          portasUsb = Array.isArray(portas1) ? portas1 : [portas1];
         } catch {
           lista = [];
         }
@@ -899,7 +920,14 @@ function dispositivosDeImpressao() {
             });
         }
         ports.sort((a, b) => Number(a.port.slice(3)) - Number(b.port.slice(3)));
-        resolve({ ports, usbWithoutPort });
+        const usbPrinterPorts = portasUsb
+          .filter((item) => /^USB\d{3}$/i.test(String(item.Port || '')))
+          .map((item) => ({
+            port: String(item.Port).toUpperCase(),
+            description: String(item.Description || ''),
+            used: Boolean(item.Used)
+          }));
+        resolve({ ports, usbWithoutPort, usbPrinterPorts });
       }
     );
   });
@@ -1032,4 +1060,128 @@ function mensagemDaPorta(erro, porta) {
     return `A ${porta} está sendo usada por outro programa. Feche-o e tente de novo.`;
   if (codigo === 'ETIMEDOUT') return 'A impressora não respondeu. Confira o papel e se ela está ligada.';
   return erro instanceof Error ? `Não foi possível imprimir (${erro.message}).` : 'Não foi possível imprimir.';
+}
+
+/** Roda um script PowerShell gravado num arquivo temporário (apagado depois), com parâmetros. */
+async function rodarPowerShell(conteudo, parametros, tempoLimite = 90_000) {
+  const os = require('node:os');
+  const arquivo = path.join(
+    os.tmpdir(),
+    `maispedidos-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.ps1`
+  );
+  // BOM: o PowerShell 5 lê o arquivo como UTF-8.
+  await fs.promises.writeFile(arquivo, `\ufeff${conteudo}`, 'utf8');
+  try {
+    return await new Promise((resolve) => {
+      require('node:child_process').execFile(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', arquivo, ...parametros],
+        { windowsHide: true, timeout: tempoLimite },
+        (erro, saida) =>
+          resolve({
+            codigo: erro ? (typeof erro.code === 'number' ? erro.code : -1) : 0,
+            saida: String(saida || '').trim(),
+            morto: Boolean(erro && erro.killed)
+          })
+      );
+    });
+  } finally {
+    fs.promises.unlink(arquivo).catch(() => undefined);
+  }
+}
+
+/** Envia os bytes (ESC/POS) para uma fila do Windows em modo RAW: o driver não mexe na comanda. */
+const SCRIPT_RAW = `param([string]$Fila, [string]$Arquivo)
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class MaisPedidosRaw {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public class DOCINFO { public string pDocName; public string pOutputFile; public string pDataType; }
+  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool OpenPrinter(string nome, out IntPtr h, IntPtr d);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool ClosePrinter(IntPtr h);
+  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] static extern int StartDocPrinter(IntPtr h, int nivel, DOCINFO di);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool EndDocPrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool StartPagePrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool EndPagePrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool WritePrinter(IntPtr h, byte[] b, int n, out int escritos);
+  public static string Enviar(string nome, byte[] dados) {
+    IntPtr h;
+    if (!OpenPrinter(nome, out h, IntPtr.Zero)) return "ABRIR";
+    try {
+      DOCINFO di = new DOCINFO(); di.pDocName = "Comanda MaisPedidos"; di.pDataType = "RAW";
+      if (StartDocPrinter(h, 1, di) == 0) return "DOC";
+      StartPagePrinter(h);
+      int escritos;
+      bool ok = WritePrinter(h, dados, dados.Length, out escritos);
+      EndPagePrinter(h);
+      EndDocPrinter(h);
+      return ok && escritos == dados.Length ? "OK" : "ESCREVER";
+    } finally { ClosePrinter(h); }
+  }
+}
+"@
+Write-Output ([MaisPedidosRaw]::Enviar($Fila, [IO.File]::ReadAllBytes($Arquivo)))
+`;
+
+async function escreverNaFilaDoWindows(fila, dados) {
+  const os = require('node:os');
+  const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
+  await fs.promises.writeFile(temporario, dados);
+  try {
+    const { saida, morto } = await rodarPowerShell(SCRIPT_RAW, ['-Fila', fila, '-Arquivo', temporario]);
+    if (/(^|\n)OK\s*$/.test(saida)) return;
+    if (morto) throw Object.assign(new Error('tempo'), { code: 'ETIMEDOUT' });
+    if (/ABRIR/.test(saida)) throw Object.assign(new Error('fila'), { code: 'ENOENT' });
+    throw new Error(saida.split('\n').pop() || 'a impressora recusou');
+  } finally {
+    fs.promises.unlink(temporario).catch(() => undefined);
+  }
+}
+
+/** Nome da fila criada pelo "Instalar impressora". */
+const FILA_MAISPEDIDOS = 'Termica MaisPedidos';
+
+/**
+ * Cria a fila "Termica MaisPedidos" na porta USB, com o driver "Generic / Text Only" que já vem no Windows.
+ * Roda com elevação (o Windows mostra a confirmação de administrador). A comanda vai em RAW, então o driver
+ * genérico basta para qualquer térmica ESC/POS.
+ */
+async function instalarImpressoraGenerica(porta) {
+  if (process.platform !== 'win32') return { ok: false, message: 'Disponível só no Windows.' };
+  const instalar = `param([string]$Porta, [string]$Nome)
+$ErrorActionPreference = 'Stop'
+try {
+  if (-not (Get-PrinterDriver -Name 'Generic / Text Only' -ErrorAction SilentlyContinue)) { Add-PrinterDriver -Name 'Generic / Text Only' }
+  $existente = Get-Printer -Name $Nome -ErrorAction SilentlyContinue
+  if ($existente) { Set-Printer -Name $Nome -PortName $Porta } else { Add-Printer -Name $Nome -DriverName 'Generic / Text Only' -PortName $Porta }
+  exit 0
+} catch { exit 3 }
+`;
+  const os = require('node:os');
+  const arquivo = path.join(os.tmpdir(), `maispedidos-instalar-${Date.now()}.ps1`);
+  await fs.promises.writeFile(arquivo, `\ufeff${instalar}`, 'utf8');
+  // Start-Process -Verb RunAs: a confirmação do Windows. Cancelada, o Start-Process falha (código 5).
+  const elevar = `param([string]$Arquivo, [string]$Porta, [string]$Nome)
+try {
+  $p = Start-Process powershell.exe -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $Arquivo + '"'),'-Porta',$Porta,'-Nome',('"' + $Nome + '"'))
+  exit $p.ExitCode
+} catch { exit 5 }
+`;
+  try {
+    const { codigo } = await rodarPowerShell(
+      elevar,
+      ['-Arquivo', arquivo, '-Porta', porta, '-Nome', FILA_MAISPEDIDOS],
+      180_000
+    );
+    if (codigo === 0) return { ok: true, printer: FILA_MAISPEDIDOS };
+    if (codigo === 5) return { ok: false, message: 'A instalação foi cancelada na confirmação do Windows.' };
+    return {
+      ok: false,
+      message: 'O Windows não conseguiu instalar a impressora. Tente de novo ou instale o driver do fabricante.'
+    };
+  } finally {
+    fs.promises.unlink(arquivo).catch(() => undefined);
+  }
 }

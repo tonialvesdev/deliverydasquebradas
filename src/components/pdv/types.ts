@@ -42,6 +42,8 @@ export type PdvOrder = {
   createdAt?: string;
   /** A comanda já saiu: a próxima impressão é reimpressão. */
   printedAt?: string;
+  /** Limpo da coluna de finalizados (continua no histórico, CRM e relatórios). */
+  boardClearedAt?: string;
   lineItems?: StorefrontOrderItem[];
   totalPending?: boolean;
   /** Desconto do cupom do cardápio digital, já abatido do total. */

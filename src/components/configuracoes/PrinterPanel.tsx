@@ -55,6 +55,9 @@ const MODEL_BY_BRAND: Record<string, string> = {
 };
 /** Impressoras do Windows que não são térmicas. */
 const NOT_THERMAL = /pdf|xps|onenote|fax|anydesk|send to|enviar para/i;
+/** Filas do Windows que parecem térmicas ESC/POS: recebem a comanda direto (RAW), com acentos certos e corte. */
+const LOOKS_THERMAL =
+  /bematech|epson tm|tm-t|elgin|\bi[789]\b|daruma|dr ?\d{3}|tanca|knup|sweda|bixolon|star|gertec|control ?id|jetway|\bpos\b|pos-?\d|t[ée]rmica|termica|thermal|80 ?mm|58 ?mm|generic|text only|maispedidos/i;
 
 const SOURCE_OPTIONS: [OrderSource, string][] = [
   ['whatsapp', 'WhatsApp'],
@@ -89,7 +92,8 @@ type Check = NonNullable<
 type CheckState =
   | { step: 'idle' }
   | { step: 'checking' }
-  | { step: 'done'; tone: 'ok' | 'warn' | 'error'; title: string; text: string };
+  | { step: 'done'; tone: 'ok' | 'warn' | 'error'; title: string; text: string; installPort?: string }
+  | { step: 'installing' };
 
 /** Prévia: a comanda de verdade (o mesmo HTML que vai para a impressora), numa moldura sem scripts. */
 function ReceiptFrame({ html, widthDots }: { html: string; widthDots: number }) {
@@ -246,7 +250,11 @@ export function PrinterPanel({
       return;
     }
     const usbPort = result.ports.find((port) => port.usb && port.brand) ?? result.ports.find((port) => port.usb);
-    const windowsPrinter = result.printers.find((printer) => !NOT_THERMAL.test(printer.name));
+    const thermalQueue = result.printers.find(
+      (printer) => !NOT_THERMAL.test(printer.name) && LOOKS_THERMAL.test(printer.name)
+    );
+    const otherQueue = result.printers.find((printer) => !NOT_THERMAL.test(printer.name));
+    const freeUsbPort = (result.usbPrinterPorts ?? []).find((port) => !port.used);
     let next: PrinterSettings | null = null;
     let where = '';
     if (usbPort && portPrinting) {
@@ -257,9 +265,26 @@ export function PrinterPanel({
         model: MODEL_BY_BRAND[usbPort.brand] ?? (usbPort.brand ? 'Outra térmica ESC/POS' : settings.model)
       };
       where = `${usbPort.brand || 'Impressora térmica'} na ${usbPort.port} (direto, sem driver)`;
-    } else if (windowsPrinter) {
-      next = { ...settings, connection: 'windows', deviceName: windowsPrinter.name, directPrint: true };
-      where = `${windowsPrinter.displayName} (impressora do Windows)`;
+    } else if (thermalQueue && portPrinting) {
+      next = {
+        ...settings,
+        connection: 'port',
+        port: `printer:${thermalQueue.name}`,
+        model: modelFromName(thermalQueue.name)
+      };
+      where = `${thermalQueue.displayName} (envio direto)`;
+    } else if (freeUsbPort && window.maispedidoDesktop?.instalarImpressora) {
+      setCheck({
+        step: 'done',
+        tone: 'warn',
+        title: 'Achamos uma impressora USB sem driver',
+        text: 'Podemos instalá-la agora com o driver que já vem no Windows (nada é baixado). O Windows vai pedir uma confirmação: clique em "Sim".',
+        installPort: freeUsbPort.port
+      });
+      return;
+    } else if (otherQueue) {
+      next = { ...settings, connection: 'windows', deviceName: otherQueue.name, directPrint: true };
+      where = `${otherQueue.displayName} (impressora do Windows)`;
     }
     if (!next) {
       const usbOnly = result.usbWithoutPort[0];
@@ -270,11 +295,38 @@ export function PrinterPanel({
           ? `Achamos ${usbOnly.brand || 'uma impressora USB'}, mas ela precisa de driver`
           : 'Nenhuma impressora encontrada',
         text: usbOnly
-          ? 'O Windows reconheceu a impressora, mas ela não tem driver nem porta para imprimir. Instale o driver do fabricante (no site dele ou no CD que veio com ela) e clique em Verificar de novo.'
+          ? 'O Windows reconheceu a impressora, mas não criou a porta de impressão. Instale o driver do fabricante (no site dele ou no CD que veio com ela) e clique em Verificar de novo.'
           : 'Confira se a impressora está na tomada, ligada no botão, com papel e com o cabo USB no computador. Depois clique em Verificar de novo.'
       });
       return;
     }
+    await configureAndTest(next, where);
+  };
+
+  /** Instala a impressora USB com o driver genérico do Windows e já faz o teste. */
+  const install = async (port: string) => {
+    setCheck({ step: 'installing' });
+    const result = await window.maispedidoDesktop
+      ?.instalarImpressora?.(port)
+      .catch(() => ({ ok: false, message: 'Não foi possível instalar.' }) as const);
+    if (!result?.ok || !result.printer) {
+      setCheck({
+        step: 'done',
+        tone: 'error',
+        title: 'A impressora não foi instalada',
+        text: result?.message || 'Não foi possível instalar.',
+        installPort: port
+      });
+      return;
+    }
+    await scan();
+    await configureAndTest(
+      { ...settings, connection: 'port', port: `printer:${result.printer}`, model: 'Outra térmica ESC/POS' },
+      `Impressora instalada na ${port}`
+    );
+  };
+
+  const configureAndTest = async (next: PrinterSettings, where: string) => {
     apply(next);
     const problem = await printSample(next);
     setCheck(
@@ -290,6 +342,11 @@ export function PrinterPanel({
   };
 
   const thermalPrinters = (found?.printers ?? []).filter((printer) => !NOT_THERMAL.test(printer.name));
+
+  function modelFromName(name: string) {
+    const brand = Object.keys(MODEL_BY_BRAND).find((item) => name.toLowerCase().includes(item.toLowerCase()));
+    return brand ? MODEL_BY_BRAND[brand] : 'Outra térmica ESC/POS';
+  }
   const ports = found?.ports ?? [];
 
   return (
@@ -323,9 +380,25 @@ export function PrinterPanel({
                 </p>
               )}
             </div>
-            <button type="button" onClick={() => void verify()} disabled={check.step === 'checking' || !desktop}>
-              {check.step === 'checking' ? 'Procurando…' : check.step === 'done' ? 'Verificar de novo' : 'Verificar'}
-            </button>
+            {check.step === 'done' && check.installPort ? (
+              <button type="button" onClick={() => void install(check.installPort!)}>
+                Instalar impressora
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void verify()}
+                disabled={check.step === 'checking' || check.step === 'installing' || !desktop}
+              >
+                {check.step === 'checking'
+                  ? 'Procurando…'
+                  : check.step === 'installing'
+                    ? 'Instalando…'
+                    : check.step === 'done'
+                      ? 'Verificar de novo'
+                      : 'Verificar'}
+              </button>
+            )}
             {!desktop && (
               <small className="printer-verify-hint">
                 Disponível no app MaisPedidos para Windows, instalado no computador da impressora.
@@ -345,8 +418,11 @@ export function PrinterPanel({
                     onChange={() => update('connection', 'port')}
                   />
                   <span>
-                    <strong>Direto no cabo USB, sem driver (recomendado)</strong>
-                    <small>A comanda sai como imagem: acentos, letras grandes e logo sempre certos, com corte.</small>
+                    <strong>Envio direto para a térmica (recomendado)</strong>
+                    <small>
+                      A comanda sai como imagem: acentos, letras grandes e logo sempre certos, com corte. Funciona pelo
+                      cabo USB sem driver ou por uma impressora já instalada no Windows.
+                    </small>
                   </span>
                 </label>
               )}
@@ -361,9 +437,18 @@ export function PrinterPanel({
                         {port.brand ? ` · ${port.brand}` : port.usb ? ' · USB' : ''}
                       </option>
                     ))}
-                    {settings.port && !ports.some((port) => port.port === settings.port) && (
-                      <option value={settings.port}>{settings.port} (não encontrada agora)</option>
-                    )}
+                    {thermalPrinters.map((printer) => (
+                      <option key={printer.name} value={`printer:${printer.name}`}>
+                        {printer.displayName} (Windows)
+                      </option>
+                    ))}
+                    {settings.port &&
+                      !ports.some((port) => port.port === settings.port) &&
+                      !thermalPrinters.some((printer) => `printer:${printer.name}` === settings.port) && (
+                        <option value={settings.port}>
+                          {settings.port.replace(/^printer:/, '')} (não encontrada agora)
+                        </option>
+                      )}
                   </select>
                 </label>
               )}

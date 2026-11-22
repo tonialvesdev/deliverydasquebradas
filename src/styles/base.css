@@ -95,7 +95,7 @@ h3 {
   place-items: center;
   padding: 32px;
   text-align: center;
-  color: #6f6f6f;
+  color: #555555;
 }
 .loader-box {
   max-width: 460px;
@@ -273,7 +273,7 @@ button:focus-visible,
   margin-top: 22px;
   text-align: left;
   font-size: 13px;
-  color: #6f6f6f;
+  color: #555555;
 }
 .error-details summary {
   cursor: pointer;
@@ -293,7 +293,7 @@ button:focus-visible,
   overflow-x: auto;
   font-size: 12px;
   line-height: 1.5;
-  color: #696969;
+  color: #555555;
 }
 .skeleton {
   display: block;
@@ -535,7 +535,7 @@ h3,
   text-align: left;
   padding: 10px 12px;
   cursor: pointer;
-  color: #a4a4a4;
+  color: #555555;
 }
 .logout:hover {
   background: #353535;
@@ -690,7 +690,7 @@ h3,
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.11em;
-  color: #767676;
+  color: #555555;
 }
 .auth.auth-split {
   min-height: 100vh;
@@ -967,11 +967,11 @@ button:focus-visible,
   --ink: #101010;
   --ink-soft: #2a2a2a;
   --text: #3a3a3a;
-  --text-soft: #555555;
-  /* Texto de apoio. Passa de 4,5:1 sobre o branco e sobre os fundos claros do sistema. */
-  --muted: #6b6b6b;
-  /* Antes #808080 (3,9:1 sobre branco): igualado ao --muted para o texto pequeno ser legível. */
-  --subtle: #6b6b6b;
+  --text-soft: #474747;
+  /* Texto de apoio: 7,4:1 sobre o branco, legível mesmo em letra pequena. */
+  --muted: #555555;
+  /* Igual ao --muted: texto pequeno também precisa ser legível. */
+  --subtle: #555555;
   --bone: #f6f6f2;
   --paper: #ffffff;
   --surface-muted: #f6f6f4;

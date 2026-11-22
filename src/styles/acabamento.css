@@ -1,7 +1,7 @@
 /* Ajustes que precisam vir depois das telas: regras compartilhadas que sobrepõem estilos de uma tela específica. Antes de mover algo daqui, confira se a outra regra não volta a ganhar. */
 .three p,
 .agents p {
-  color: #6f6f6f;
+  color: #555555;
   line-height: 1.5;
   margin: 0;
 }
@@ -31,7 +31,7 @@
 }
 .route-fallback p {
   margin: 0;
-  color: #6f6f6f;
+  color: #555555;
 }
 @media (prefers-reduced-motion: reduce) {
   .button:hover:not(:disabled),
@@ -41,7 +41,7 @@
   }
 }
 .processing p:not(.eyebrow) {
-  color: #6f6f6f;
+  color: #555555;
   line-height: 1.6;
 }
 .logo span {

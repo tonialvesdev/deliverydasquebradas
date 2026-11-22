@@ -83,7 +83,7 @@
 }
 .access-overview span {
   font-size: 13px;
-  color: #6f6f6f;
+  color: #555555;
 }
 .access-overview .button {
   margin: 0;
@@ -128,7 +128,7 @@
   border: 0;
   background: none;
   padding: 13px 6px;
-  color: #6f6f6f;
+  color: #555555;
   font-weight: 600;
   cursor: pointer;
   transition: color var(--t-fast) var(--ease);
@@ -214,7 +214,7 @@
 .warnings li small {
   display: block;
   margin-top: 5px;
-  color: #6f6f6f;
+  color: #555555;
   line-height: 1.5;
 }
 .orders-section {
@@ -223,7 +223,7 @@
 }
 .orders-period {
   margin: 10px 0 26px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 14px;
 }
 .orders-grid {
@@ -298,7 +298,7 @@
   font-weight: 700;
 }
 .orders-day {
-  color: #696969;
+  color: #555555;
 }
 .orders-bar {
   height: 8px;
@@ -330,7 +330,7 @@
   margin: 18px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--surface-soft);
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -351,7 +351,7 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 13px;
-  color: #696969;
+  color: #555555;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--surface-soft);
 }
@@ -811,10 +811,10 @@
   border-right: 1px solid #e4e4e4;
 }
 .system-window .app-shell > aside nav a {
-  color: #707070;
+  color: #555555;
 }
 .system-window .logout {
-  color: #777777;
+  color: #555555;
 }
 .system-window .logout:hover {
   background: var(--surface-soft);
@@ -951,13 +951,13 @@
   line-height: 1.45;
 }
 .orders-import-message.warning {
-  color: #676767;
+  color: #555555;
 }
 .orders-import-action ul {
   max-width: 360px;
   margin: 0;
   padding-left: 19px;
-  color: #676767;
+  color: #555555;
   font-size: 14px;
 }
 .overview {
@@ -1181,7 +1181,7 @@
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  color: #707070;
+  color: #555555;
   font: inherit;
   font-size: 14px;
   text-align: left;

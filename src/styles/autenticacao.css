@@ -1,6 +1,6 @@
 /* Login e cadastro, incluindo a demonstração animada ao lado do formulário (Auth.tsx). */
 .team p {
-  color: #6f6f6f;
+  color: #555555;
   line-height: 1.5;
   margin: 0;
 }
@@ -15,7 +15,7 @@
 .auth-switch {
   text-align: center;
   font-size: 13px;
-  color: #6f6f6f;
+  color: #555555;
 }
 .team {
   padding: 60px 0;
@@ -208,7 +208,7 @@
   margin: 6px 0 13px;
 }
 .demo-heading > span {
-  color: #6b6b6b;
+  color: #555555;
   font-size: 14px;
 }
 .demo-player {
@@ -472,7 +472,7 @@
   height: 32px;
   align-self: center;
   font-weight: 800;
-  color: #646464;
+  color: #555555;
 }
 .demo-progress {
   height: 3px;
@@ -692,7 +692,7 @@
   padding: 5px 8px;
   border-radius: 999px;
   background: var(--surface-soft);
-  color: #727272;
+  color: #555555;
   font-size: 12px;
   font-weight: 700;
 }
@@ -1170,7 +1170,7 @@
   color: #efefef;
 }
 .demo-chat-row.customer .message > b {
-  color: #676767;
+  color: #555555;
 }
 .demo-conversation > main {
   align-items: flex-start;

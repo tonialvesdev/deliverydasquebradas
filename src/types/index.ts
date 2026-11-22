@@ -549,6 +549,8 @@ export interface StorefrontOrder {
   awaitingPayment?: boolean;
   /** Primeira vez que a comanda saiu (automática ou pelo botão): as próximas são reimpressão. */
   printedAt?: string;
+  /** Saiu da coluna de finalizados pelo botão "Limpar" (continua no histórico, CRM e relatórios). */
+  boardClearedAt?: string;
   /** Momento em que o pedido foi aceito e entrou em preparo. */
   acceptedAt?: string;
   zoneId?: string;

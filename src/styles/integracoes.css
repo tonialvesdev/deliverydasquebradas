@@ -59,7 +59,7 @@
   grid-column: 2;
   margin: 5px 0;
   padding-left: 20px;
-  color: #5e5e5e;
+  color: #555555;
   font-size: 13px;
   line-height: 2;
 }
@@ -229,7 +229,7 @@
   display: grid;
   gap: 8px;
   margin-bottom: 16px;
-  color: #5e5e5e;
+  color: #555555;
   font-size: 14px;
   font-weight: 700;
 }
@@ -360,7 +360,7 @@
   border: 1px solid #dfdfdf;
   border-radius: 999px;
   background: #fafafa;
-  color: #727272;
+  color: #555555;
   font-size: 12px;
   font-weight: 800;
 }
@@ -478,7 +478,7 @@
   background: #fcfcfc;
 }
 .meta-server-notice strong {
-  color: #646464;
+  color: #555555;
   font-size: 13px;
 }
 .meta-server-notice span {
@@ -511,7 +511,7 @@
 .meta-connect-form label {
   display: grid;
   gap: 7px;
-  color: #5e5e5e;
+  color: #555555;
   font-size: 12px;
   font-weight: 800;
 }
@@ -559,14 +559,14 @@
 }
 .meta-form-actions button:disabled {
   background: var(--line-soft);
-  color: #a8a8a8;
+  color: #767676;
   cursor: not-allowed;
 }
 .meta-form-actions button.secondary,
 .meta-connection-actions button {
   border-color: var(--line);
   background: #fff;
-  color: #5e5e5e;
+  color: #555555;
 }
 .meta-security-note {
   grid-column: 1/-1;

@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
   abrirConexao: () => ipcRenderer.send('sistema:abrir-conexao'),
   abrirWhatsApp: () => ipcRenderer.send('sistema:abrir-whatsapp'),
   verificarImpressora: () => ipcRenderer.invoke('impressao:verificar'),
+  instalarImpressora: (porta) => ipcRenderer.invoke('impressao:instalar', String(porta ?? '')),
   imprimirNaPorta: (pedido) =>
     ipcRenderer.invoke('impressao:imprimir-porta', {
       html: String(pedido?.html ?? ''),

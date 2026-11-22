@@ -268,7 +268,7 @@
 .menu-status.is-paused,
 .menu-soldout-group .is-paused {
   background: var(--surface-soft);
-  color: #6a6a6a;
+  color: #555555;
 }
 .menu-badges .is-schedule {
   background: #f7f7f7;
@@ -276,7 +276,7 @@
 }
 .menu-badges .is-channel {
   background: #f3f3f3;
-  color: #707070;
+  color: #555555;
 }
 .menu-board-empty {
   margin: 4px;
@@ -406,7 +406,7 @@
   white-space: nowrap;
 }
 .menu-item-copy em {
-  color: #707070;
+  color: #555555;
 }
 .menu-item-from {
   color: var(--text-soft);
@@ -560,7 +560,7 @@
   outline: 0;
 }
 .menu-actions-list button:disabled {
-  color: #b5b5b5;
+  color: #767676;
   cursor: default;
 }
 .menu-actions-list button.is-danger {

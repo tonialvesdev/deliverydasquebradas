@@ -333,7 +333,7 @@
     box-shadow 0.18s ease;
 }
 .integration-channel-field input::placeholder {
-  color: #afafaf;
+  color: #767676;
 }
 .integration-channel-field input:focus {
   border-color: var(--brand-line);

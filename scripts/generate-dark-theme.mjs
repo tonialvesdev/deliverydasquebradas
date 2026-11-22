@@ -172,7 +172,8 @@ function remap(color, kind) {
     // texto, ícones e traços
     if (l >= 0.78 && !isAccent(hsl)) return color;
     if (isAccent(hsl)) next = { ...hslToRgb(h, Math.min(s, 0.9), Math.max(l, 0.68)), a: color.a };
-    else next = { ...hslToRgb(h, s * 0.5, clamp(0.95 - l * 0.85, 0.6, 0.93)), a: color.a };
+    // Piso de 0,7: o cinza de apoio fica em ~#b3b3b3 (8:1 sobre o fundo noturno), legível em letra pequena.
+    else next = { ...hslToRgb(h, s * 0.5, clamp(0.95 - l * 0.85, 0.7, 0.93)), a: color.a };
   }
   return next;
 }

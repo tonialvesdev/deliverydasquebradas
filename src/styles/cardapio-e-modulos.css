@@ -113,7 +113,7 @@
   height: 25px;
   border-radius: var(--radius-sm);
   background: #f4f4f4;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 12px;
   font-weight: 800;
 }
@@ -528,7 +528,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #6f6f6f;
+  color: #555555;
   font: inherit;
   font-size: 20px;
   cursor: pointer;
@@ -877,7 +877,7 @@
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   background: #fff;
-  color: #6f6f6f;
+  color: #555555;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -976,7 +976,7 @@
   border: 1px dashed #dbdbdb;
   border-radius: var(--radius);
   background: #ffffff;
-  color: #5e5e5e;
+  color: #555555;
   text-align: center;
 }
 .menu-category-empty strong {
@@ -1108,7 +1108,7 @@
   padding: 5px 10px;
   border-radius: 999px;
   background: var(--surface-soft);
-  color: #6f6f6f;
+  color: #555555;
   font-family: var(--body);
   font-size: 13px;
   font-style: normal;

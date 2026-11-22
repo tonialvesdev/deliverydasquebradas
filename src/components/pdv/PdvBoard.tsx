@@ -4,6 +4,7 @@ import { ifoodAttention, matchesOrderSearch, STAGES } from './orders';
 import { PreparationTimer } from './PreparationTimer';
 import type { OrderStage, PdvDraft, PdvOrder, PrepTimes } from './types';
 import { Icon } from '../Icon';
+import { api } from '../../services/api/client';
 import { SPRING, useFlip } from '../../utils/transicoes';
 
 /** Pedido que acabou de chegar: entra de cima com mola e fica destacado por alguns segundos. */
@@ -100,10 +101,37 @@ export function PdvBoard({
     return () => window.clearInterval(timer);
   }, []);
 
+  // "Limpar" finalizados: somem do quadro na hora; o servidor marca e os outros computadores acompanham.
+  const [clearedIds, setClearedIds] = useState<Set<number>>(() => new Set());
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const isCleared = (order: PdvOrder) =>
+    order.stage === 'finished' && (Boolean(order.boardClearedAt) || clearedIds.has(order.id));
   const boardOrders = useMemo(
-    () => orders.filter((order) => matchesOrderSearch(order, orderSearch) && (!onlyIfood || !hasIfood || order.ifood)),
-    [hasIfood, onlyIfood, orderSearch, orders]
+    () =>
+      orders.filter(
+        (order) =>
+          // A busca ainda acha os pedidos limpos.
+          (orderSearch.trim() || !isCleared(order)) &&
+          matchesOrderSearch(order, orderSearch) &&
+          (!onlyIfood || !hasIfood || order.ifood)
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hasIfood, onlyIfood, orderSearch, orders, clearedIds]
   );
+  const clearFinished = async () => {
+    const ids = orders.filter((order) => order.stage === 'finished' && order.storefrontOrderId && !order.offline);
+    setClearing(true);
+    try {
+      await api.clearFinishedOrders();
+      setClearedIds((current) => new Set([...current, ...ids.map((order) => order.id)]));
+    } catch {
+      window.alert('Não foi possível limpar agora. Confira a conexão e tente de novo.');
+    } finally {
+      setClearing(false);
+      setConfirmClear(false);
+    }
+  };
   const totals = useMemo(
     () =>
       Object.fromEntries(
@@ -254,6 +282,39 @@ export function PdvBoard({
                 </div>
                 <b>{stageOrders.length}</b>
               </header>
+              {stage.id === 'finished' && stageOrders.length > 0 && !orderSearch.trim() && (
+                <div className="pdv-clear">
+                  {confirmClear ? (
+                    <>
+                      <button
+                        type="button"
+                        className="is-confirm"
+                        disabled={clearing}
+                        onClick={() => void clearFinished()}
+                      >
+                        {clearing ? 'Limpando…' : 'Confirmar'}
+                      </button>
+                      <button type="button" disabled={clearing} onClick={() => setConfirmClear(false)}>
+                        Voltar
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      title="Tira os pedidos desta coluna. Eles continuam no histórico, no CRM e nos relatórios."
+                    >
+                      Limpar finalizados
+                    </button>
+                  )}
+                </div>
+              )}
+              {stage.id === 'finished' && confirmClear && (
+                <p className="pdv-clear-note">
+                  Os pedidos saem desta coluna em todos os computadores, mas continuam no histórico, no CRM, no caixa e
+                  nos relatórios.
+                </p>
+              )}
               {stage.id === 'waiting' && (
                 <section className="pdv-waiting-controls" aria-label="Configurações de aceite dos pedidos">
                   <div className="pdv-orders-updated" role="status" aria-live="polite">

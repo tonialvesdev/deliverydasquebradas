@@ -18,7 +18,11 @@ interface Window {
       printers: { name: string; displayName: string }[];
       ports: { port: string; name: string; usb: boolean; brand: string }[];
       usbWithoutPort: { name: string; brand: string; missingDriver: boolean }[];
+      /** Portas USB de impressora (USB001…) e se já têm fila no Windows. */
+      usbPrinterPorts?: { port: string; description: string; used: boolean }[];
     }>;
+    /** Instala a impressora USB com o driver genérico do Windows (pede confirmação de administrador). */
+    instalarImpressora?: (porta: string) => Promise<{ ok: boolean; printer?: string; message?: string }>;
     /** Desenha a comanda como imagem e manda direto para a porta da impressora, com corte e gaveta. */
     imprimirNaPorta?: (pedido: {
       html: string;

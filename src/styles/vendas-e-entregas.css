@@ -148,7 +148,7 @@
 .store-tool-grid label {
   display: grid;
   gap: 6px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -186,7 +186,7 @@
 .store-tool-segmented legend {
   width: 100%;
   margin-bottom: 6px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -332,7 +332,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
 }
 .store-tool-dates input {
@@ -455,7 +455,7 @@
 }
 .promotion-products legend {
   margin-bottom: 8px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -1173,7 +1173,7 @@
   font-size: 13px;
 }
 .payment-gateway-url span {
-  color: #6f6f6f;
+  color: #555555;
   font-weight: 700;
 }
 .payment-gateway-url code {
@@ -1650,7 +1650,7 @@
 .invoice-inline label {
   display: grid;
   gap: 6px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -2072,7 +2072,7 @@
 }
 .menu-report-tag.is-ninguem-abre {
   background: #f1f1f1;
-  color: #5c5c5c;
+  color: #555555;
 }
 @media (max-width: 760px) {
   .menu-report-cards {

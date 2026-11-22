@@ -414,7 +414,7 @@
 /* Etapas, quantidade e faixa grátis (combos de pizza, açaí, japonês, marmita). */
 .options-confirm[aria-disabled='true'] {
   background: #e4e4e4;
-  color: #5a5a5a;
+  color: #555555;
 }
 .options-progress {
   display: grid;

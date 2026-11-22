@@ -142,7 +142,7 @@
   border: 1px solid #e6e6e6;
   border-radius: 999px;
   background: #fff;
-  color: #6a6a6a;
+  color: #555555;
   font: inherit;
   font-size: 13px;
   font-weight: 750;
@@ -449,7 +449,7 @@
   gap: 6px;
 }
 .storefront-checkout label > span {
-  color: #6f6f6f;
+  color: #555555;
   font-size: 12px;
   font-weight: 750;
 }
@@ -703,7 +703,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #707070;
+  color: #555555;
   font-size: 13px;
 }
 /* A página centraliza o texto; o item (com a linha de adicionais embaixo) fica alinhado à esquerda. */
@@ -821,7 +821,7 @@
 }
 .storefront-cep-status {
   align-self: center;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-style: normal;
   font-weight: 700;
@@ -883,7 +883,7 @@
   min-height: 38px;
   border-color: var(--line);
   background: #fff;
-  color: #707070;
+  color: #555555;
 }
 .storefront-coupon-feedback {
   margin: 10px 0 0;

@@ -21,7 +21,7 @@
   letter-spacing: -0.03em;
 }
 .admin-back {
-  color: #6f6f6f;
+  color: #555555;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -136,14 +136,14 @@
   gap: 2px;
 }
 .admin-plan > div:first-child span {
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
 }
 .admin-plan label {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -281,7 +281,7 @@
 }
 .auth-help {
   margin: 0;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 14px;
   line-height: 1.5;
 }

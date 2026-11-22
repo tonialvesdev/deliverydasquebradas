@@ -254,7 +254,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #5e5e5e;
+  color: #555555;
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -431,7 +431,7 @@
   padding: 9px 11px;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
-  color: #6f6f6f;
+  color: #555555;
   font-size: 12px;
   line-height: 1.5;
 }

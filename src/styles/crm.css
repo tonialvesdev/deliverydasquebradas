@@ -37,7 +37,7 @@
 }
 .crm-stage.is-inactive {
   background: var(--surface-soft);
-  color: #6f6f6f;
+  color: #555555;
 }
 
 /* filtros e tabela de clientes */
@@ -104,7 +104,7 @@
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--surface-soft);
-  color: #5e5e5e;
+  color: #555555;
   font-size: 11px;
   font-style: normal;
   font-weight: 700;
@@ -185,7 +185,7 @@
   line-height: 1.4;
 }
 .crm-column > header em {
-  color: #5e5e5e;
+  color: #555555;
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
@@ -236,7 +236,7 @@
   overflow: hidden;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  color: #5e5e5e !important;
+  color: #555555 !important;
 }
 .crm-card-whatsapp,
 .crm-card-actions a {
@@ -279,7 +279,7 @@
   padding: 1px 6px;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-  color: #5e5e5e !important;
+  color: #555555 !important;
   font-weight: 800;
 }
 .crm-source.is-meta {
@@ -299,7 +299,7 @@
   border: 1px dashed #d5d5d5;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #5e5e5e;
+  color: #555555;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -399,7 +399,7 @@
 }
 .crm-drawer > header p {
   margin: 0;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 14px;
 }
 .crm-drawer-close {
@@ -409,7 +409,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #5e5e5e;
+  color: #555555;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -452,7 +452,7 @@
 }
 .crm-address {
   margin: 0;
-  color: #5e5e5e;
+  color: #555555;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -463,7 +463,7 @@
 .crm-notes label {
   display: grid;
   gap: 6px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -485,7 +485,7 @@
   gap: 10px;
 }
 .crm-notes-actions small {
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
 }
 .crm-tags {
@@ -586,7 +586,7 @@
 }
 .crm-history blockquote {
   margin: 0;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-style: italic;
 }
@@ -737,7 +737,7 @@
 .campaign-stages legend {
   width: 100%;
   margin-bottom: 8px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -763,7 +763,7 @@
 .campaign-message {
   display: grid;
   gap: 6px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -1098,7 +1098,7 @@
 .crm-privacy-confirm label {
   display: grid;
   gap: 5px;
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
   font-weight: 700;
 }
@@ -1115,7 +1115,7 @@
   font-size: 14px;
 }
 .crm-privacy-feedback {
-  color: #6f6f6f;
+  color: #555555;
   font-size: 13px;
 }
 .crm-privacy-done {

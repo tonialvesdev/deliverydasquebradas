@@ -864,6 +864,8 @@ export const api = {
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   printJobs: () => request<PrintJob[]>('/api/printing/jobs'),
+  /** Tira os pedidos encerrados da coluna de finalizados (sem apagar nada). */
+  clearFinishedOrders: () => request<{ cleared: number }>('/api/storefront/orders/clear-finished', { method: 'POST' }),
   claimPrintJob: (stationId: string) =>
     request<{ job: PrintJob; order: StorefrontOrder } | null>('/api/printing/jobs/claim', {
       method: 'POST',

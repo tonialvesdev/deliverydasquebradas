@@ -43,7 +43,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  color: #737373;
+  color: #555555;
   font: inherit;
   font-size: 14px;
   font-weight: 750;
@@ -78,7 +78,7 @@
   border: 1px solid #e6e6e6;
   border-radius: 999px;
   background: #fcfcfc;
-  color: #666666;
+  color: #555555;
   font-size: 13px;
   font-weight: 800;
 }
@@ -144,7 +144,7 @@
 }
 .agent-workspace-metrics strong {
   font-size: 22px;
-  color: #5e5e5e;
+  color: #555555;
 }
 .agent-workspace-chart > strong {
   font-size: 14px;
@@ -289,7 +289,7 @@
   color: var(--ink);
 }
 .agent-chat-composer textarea::placeholder {
-  color: #afafaf;
+  color: #767676;
 }
 .agent-chat-composer button {
   min-width: 86px;
@@ -306,7 +306,7 @@
 }
 .agent-chat-composer button:disabled {
   background: var(--surface-soft);
-  color: #afafaf;
+  color: #767676;
   box-shadow: none;
   cursor: not-allowed;
 }

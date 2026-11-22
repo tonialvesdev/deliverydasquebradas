@@ -361,7 +361,7 @@
 .delivery-zone-list article > .delivery-zone-remove {
   padding: 0;
   background: transparent;
-  color: #afafaf;
+  color: #555555;
   font-size: 15px;
 }
 .delivery-zone-list article > .delivery-zone-remove:hover {
@@ -446,7 +446,7 @@
 }
 .delivery-zone-form input:disabled {
   background: var(--surface-soft);
-  color: #7b7b7b;
+  color: #767676;
 }
 .delivery-drawing-tools {
   position: absolute;

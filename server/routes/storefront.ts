@@ -1724,6 +1724,36 @@ router.get(
   })
 );
 
+/**
+ * "Limpar" a coluna de finalizados do quadro: os pedidos encerrados saem da fila em todos os computadores,
+ * mas continuam gravados (histórico, CRM, relatórios, caixa e fiscal não mudam).
+ */
+router.post(
+  '/orders/clear-finished',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const now = new Date().toISOString();
+    const cleared = await mutateCollection<StorefrontOrder, number>('storefront-orders', (orders) => {
+      let count = 0;
+      const next = orders.map((order) => {
+        if (
+          order.businessId !== business.id ||
+          order.boardClearedAt ||
+          (order.status !== 'finished' && order.status !== 'cancelled')
+        )
+          return order;
+        count++;
+        return { ...order, boardClearedAt: now };
+      });
+      return count ? { items: next, result: count } : null;
+    });
+    if (cleared) publishLiveEvent(business.id, 'orders');
+    res.json({ cleared: cleared ?? 0 });
+  })
+);
+
 /** Pedido lançado no PDV ou importado do WhatsApp. */
 router.post(
   '/orders',
@@ -1900,6 +1930,8 @@ export async function changeOrderStatus(
     if (status !== 'waiting') order.awaitingPayment = undefined;
     // Cancelado por aqui (e não pela tela de cancelamento): a hora do cancelamento também fica registrada.
     if (status === 'cancelled') order.cancelledAt ??= now;
+    // Pedido reaberto volta para o quadro, mesmo que a coluna de finalizados tenha sido limpa.
+    if (status !== 'finished' && status !== 'cancelled') order.boardClearedAt = undefined;
     // Reabrir um pedido cancelado apaga o cancelamento.
     if (status !== 'cancelled')
       Object.assign(order, {
