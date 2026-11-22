@@ -28,7 +28,7 @@ interface Window {
       html: string;
       port: string;
       widthDots: number;
-      cut: 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'none';
+      cut: 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'gs-v-66' | 'esc-m' | 'none';
       drawer: 'disabled' | 'pin2' | 'pin5';
       extraLines: number;
     }) => Promise<{ ok: boolean; message?: string }>;

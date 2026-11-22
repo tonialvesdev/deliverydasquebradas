@@ -18,6 +18,7 @@ import { receiptLogoImage } from '../../utils/image';
 import { receiptFor, receiptHtml } from '../pdv/printReceipt';
 import { saveStoredValue } from '../pdv/storage';
 import { COMANDA_EXEMPLOS } from './comandaExemplos';
+import { PrinterCalibration } from './PrinterCalibration';
 
 type PrinterSettings = Required<
   Pick<
@@ -87,7 +88,8 @@ type CheckState =
   | { step: 'idle' }
   | { step: 'checking' }
   | { step: 'done'; tone: 'ok' | 'warn' | 'error'; title: string; text: string; installPort?: string }
-  | { step: 'installing' };
+  | { step: 'installing' }
+  | { step: 'calibrating'; where: string };
 
 /** Prévia: a comanda de verdade (o mesmo HTML que vai para a impressora), numa moldura sem scripts. */
 function ReceiptFrame({ html, widthDots }: { html: string; widthDots: number }) {
@@ -341,24 +343,17 @@ export function PrinterPanel({
   const configureAndTest = async (next: PrinterSettings, where: string) => {
     // A impressora está neste computador: ele passa a imprimir as comandas automáticas.
     apply({ ...next, autoPrintStation: true });
-    const problem = await printSample(next);
-    if (problem) {
-      setCheck({
-        step: 'done',
-        tone: 'error',
-        title: `Encontramos: ${where}`,
-        text: `Mas o teste não saiu: ${problem}`
-      });
-      return;
-    }
     await saveAutoPrint({ enabled: true, sources: SOURCE_OPTIONS.map(([source]) => source) });
+    // A folha de teste e as perguntas (texto, largura e corte) ficam com o assistente.
+    setCheck({ step: 'calibrating', where });
+  };
+  const finishCalibration = (where: string, summary: string) =>
     setCheck({
       step: 'done',
       tone: 'ok',
       title: `Pronto! ${where}`,
-      text: 'Mandamos uma comanda de teste e ligamos a comanda automática: os pedidos do PDV, do cardápio digital, do WhatsApp e do iFood saem sozinhos neste computador quando entram em preparo.'
+      text: `${summary} A comanda automática está ligada: os pedidos do PDV, do cardápio digital, do WhatsApp e do iFood saem sozinhos neste computador quando entram em preparo.`
     });
-  };
 
   const thermalPrinters = (found?.printers ?? []).filter((printer) => !NOT_THERMAL.test(printer.name));
 
@@ -394,6 +389,19 @@ export function PrinterPanel({
                   {check.text}
                 </p>
               )}
+              {check.step === 'calibrating' && (
+                <>
+                  <p role="status">
+                    <b>Encontramos: {check.where}</b>
+                    Mandamos uma folha de teste. Responda para ajustarmos tudo sozinhos:
+                  </p>
+                  <PrinterCalibration
+                    settings={settings}
+                    apply={apply}
+                    onFinish={(summary) => finishCalibration(check.where, summary)}
+                  />
+                </>
+              )}
             </div>
             {check.step === 'done' && check.installPort ? (
               <button type="button" onClick={() => void install(check.installPort!)}>
@@ -403,7 +411,9 @@ export function PrinterPanel({
               <button
                 type="button"
                 onClick={() => void verify()}
-                disabled={check.step === 'checking' || check.step === 'installing' || !desktop}
+                disabled={
+                  check.step === 'checking' || check.step === 'installing' || check.step === 'calibrating' || !desktop
+                }
               >
                 {check.step === 'checking'
                   ? 'Procurando…'

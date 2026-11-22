@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { money, orderFulfillment, STAGES } from './orders';
 import { printOrderReceipt } from './printReceipt';
+import { showPrintToast } from '../../utils/avisoImpressao';
+import { canPrintDirectly } from '../../utils/thermalPrint';
 import type { OrderStage, PdvOrder, PrepTimes } from './types';
 import { Icon } from '../Icon';
 import { CourierPicker } from './CourierPicker';
@@ -112,9 +114,18 @@ export function PdvOrderDetail({
             type="button"
             onClick={() =>
               void printOrderReceipt(selectedOrder, businessId, businessName).then((problem) => {
-                if (problem) window.alert(problem);
+                if (problem) {
+                  showPrintToast('A comanda não saiu', 'error');
+                  window.alert(problem);
+                  return;
+                }
+                // No app a comanda sai direto: confirma no canto da tela.
+                if (canPrintDirectly())
+                  showPrintToast(
+                    `Comanda #${selectedOrder.ticketNumber ?? selectedOrder.id} enviada para a impressora`
+                  );
                 // Marca no servidor: a próxima sai como reimpressão, e a automática não repete esta.
-                else if (selectedOrder.storefrontOrderId && !selectedOrder.offline)
+                if (selectedOrder.storefrontOrderId && !selectedOrder.offline)
                   void api.markOrderPrinted(selectedOrder.storefrontOrderId).catch(() => undefined);
               })
             }

@@ -786,7 +786,7 @@ async function createWindow() {
       if (process.env.MAISPEDIDO_SALVAR_COMANDA)
         fs.writeFileSync(process.env.MAISPEDIDO_SALVAR_COMANDA, imagem.toPNG());
       const dados = comandoEscPos(imagem, {
-        corte: ['esc-i', 'gs-v-0', 'gs-v-1', 'none'].includes(pedido.cut) ? pedido.cut : 'esc-i',
+        corte: ['esc-i', 'gs-v-0', 'gs-v-1', 'gs-v-66', 'esc-m', 'none'].includes(pedido.cut) ? pedido.cut : 'esc-i',
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
         linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0))
       });
@@ -822,10 +822,13 @@ async function createWindow() {
   });
 
   // Pedido novo com a janela escondida ou minimizada: aviso do Windows; clicar abre o sistema.
+  // "Chegou um pedido": aviso no canto do Windows, como o do WhatsApp, mesmo com o MaisPedidos aberto na tela.
   ipcMain.on('sistema:avisar-pedido', (event, aviso) => {
-    if (!fromApp(event) || !mainWindow || (mainWindow.isVisible() && !mainWindow.isMinimized())) return;
-    const title = typeof aviso?.titulo === 'string' ? aviso.titulo.slice(0, 120) : 'Novo pedido';
-    const body = typeof aviso?.texto === 'string' ? aviso.texto.slice(0, 200) : '';
+    if (!fromApp(event) || !mainWindow) return;
+    const detalhe = typeof aviso?.titulo === 'string' ? aviso.titulo.slice(0, 120) : '';
+    const resumo = typeof aviso?.texto === 'string' ? aviso.texto.slice(0, 200) : '';
+    const title = 'Chegou um pedido!';
+    const body = [detalhe, resumo].filter(Boolean).join(' · ');
     if (Notification.isSupported()) {
       const notification = new Notification({ title, body, icon: iconPath() });
       notification.on('click', showWindow);
@@ -1075,7 +1078,22 @@ async function desenharNaJanela(html, largura) {
     janela.setContentSize(largura, alturaFinal);
     janela.webContents.invalidate();
     await quadro;
-    let imagem = await janela.webContents.capturePage({ x: 0, y: 0, width: largura, height: alturaFinal });
+    // A primeira captura numa janela recém-criada pode falhar ("UnknownVizError") ou vir vazia antes do primeiro
+    // quadro: tenta de novo algumas vezes.
+    let imagem = null;
+    for (let tentativa = 0; tentativa < 6 && !imagem; tentativa++) {
+      try {
+        const capturada = await janela.webContents.capturePage({ x: 0, y: 0, width: largura, height: alturaFinal });
+        if (!capturada.isEmpty() && capturada.getSize().height > 0) imagem = capturada;
+      } catch (erro) {
+        if (tentativa === 5) throw erro;
+      }
+      if (!imagem) {
+        janela.webContents.invalidate();
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+    }
+    if (!imagem) throw new Error('a comanda não ficou pronta para imprimir');
     if (imagem.getSize().width !== largura) imagem = imagem.resize({ width: largura, quality: 'best' });
     return imagem;
   } catch (error) {
@@ -1132,6 +1150,9 @@ function comandoEscPos(imagem, { corte, gaveta, linhasExtras }) {
   if (corte === 'esc-i') partes.push(Buffer.from([0x1b, 0x69]));
   else if (corte === 'gs-v-0') partes.push(Buffer.from([0x1d, 0x56, 0x00]));
   else if (corte === 'gs-v-1') partes.push(Buffer.from([0x1d, 0x56, 0x01]));
+  // Corte com avanço próprio (GS V 66 n) e o corte parcial antigo da Epson (ESC m).
+  else if (corte === 'gs-v-66') partes.push(Buffer.from([0x1d, 0x56, 0x42, 0x00]));
+  else if (corte === 'esc-m') partes.push(Buffer.from([0x1b, 0x6d]));
   if (gaveta !== 'disabled') partes.push(Buffer.from([0x1b, 0x70, gaveta === 'pin5' ? 1 : 0, 0x19, 0xfa]));
   return Buffer.concat(partes);
 }

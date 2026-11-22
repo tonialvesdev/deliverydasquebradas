@@ -14,6 +14,8 @@ export type DirectPrintSettings = {
   /** Porta da impressora, por exemplo COM3 (só com `connection: 'port'`). */
   port?: string;
   cut?: 'partial' | 'full' | 'none';
+  /** Comando de corte que o teste da impressora confirmou (vale mais que o modelo escolhido). */
+  cutCommand?: CutCommand;
   drawer?: 'disabled' | 'pin2' | 'pin5';
   extraLines?: number;
   /** Letra maior na comanda. */
@@ -87,10 +89,13 @@ export const receiptWidthDots = (settings: Pick<DirectPrintSettings, 'characters
  * Comando de corte de cada modelo. A Bematech ignora o corte padrão (GS V) e corta com ESC i;
  * as outras térmicas ESC/POS usam GS V (total ou parcial).
  */
-export function cutCommand(
-  settings: Pick<DirectPrintSettings, 'model' | 'cut'>
-): 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'none' {
+export type CutCommand = 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'gs-v-66' | 'esc-m' | 'none';
+/** Ordem em que o teste da impressora tenta cortar o papel (o primeiro é o do modelo). */
+export const CUT_COMMANDS: Exclude<CutCommand, 'none'>[] = ['esc-i', 'gs-v-0', 'gs-v-66', 'gs-v-1', 'esc-m'];
+
+export function cutCommand(settings: Pick<DirectPrintSettings, 'model' | 'cut' | 'cutCommand'>): CutCommand {
   if (settings.cut === 'none') return 'none';
+  if (settings.cutCommand) return settings.cutCommand;
   if (/bematech/i.test(settings.model ?? 'Bematech')) return 'esc-i';
   return settings.cut === 'partial' ? 'gs-v-1' : 'gs-v-0';
 }

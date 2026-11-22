@@ -1844,6 +1844,14 @@
 :root[data-theme="dark"] .receipt-examples button.active{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .receipt-paper{background:#1b1b1b;box-shadow:0 14px 22px rgba(49,49,49,0.272)}
 :root[data-theme="dark"] .receipt-paper iframe{border:0;background:#1b1b1b}
+:root[data-theme="dark"] .printer-calibration{background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .printer-calibration button{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .printer-calibration button.is-primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .printer-calibration-busy,:root[data-theme="dark"] .printer-calibration-note{color:#b3b3b3}
+:root[data-theme="dark"] .print-toast{border:1px solid #8fb800;background:#1b1b1b;color:#d8d8d8;box-shadow:0 14px 34px rgba(0,0,0,0.306)}
+:root[data-theme="dark"] .print-toast::before{background:#c5fc14}
+:root[data-theme="dark"] .print-toast.is-error{border-color:#663d3f}
+:root[data-theme="dark"] .print-toast.is-error::before{background:#d9363e}
 :root[data-theme="dark"] .operations-module{--module-accent:#c5fc14;color:#cfcfcf}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:#c5fc14}
