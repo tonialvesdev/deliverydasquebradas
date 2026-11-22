@@ -1,8 +1,8 @@
 /* Janela do sistema, menu lateral, visão geral, diagnóstico e pedidos importados (Dashboard). */
 .score-card p {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 1px;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   color: var(--brand-text);
 }
 .app-shell {
@@ -39,7 +39,7 @@
   gap: 10px;
   align-items: center;
   margin: 16px 0;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .bar i {
   height: 7px;
@@ -79,10 +79,10 @@
   justify-content: space-between;
 }
 .access-overview h2 {
-  font-size: 25px;
+  font-size: var(--fs-section);
 }
 .access-overview span {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: #555555;
 }
 .access-overview .button {
@@ -109,8 +109,8 @@
   position: absolute;
   left: 12px;
   font-style: normal;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   color: var(--muted);
   pointer-events: none;
 }
@@ -129,7 +129,7 @@
   background: none;
   padding: 13px 6px;
   color: #555555;
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   cursor: pointer;
   transition: color var(--t-fast) var(--ease);
 }
@@ -144,7 +144,7 @@
   border: 1px dashed #d8b26a;
   background: #fdf8ec;
   color: #6b5116;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 .warnings {
@@ -166,7 +166,7 @@
   margin-bottom: 16px;
 }
 .warnings > header h2 {
-  font-size: 26px;
+  font-size: var(--fs-section);
 }
 .warnings.has-error .warnings-count {
   background: #f3ded9;
@@ -198,8 +198,8 @@
   border-radius: 4px;
   background: var(--line);
   color: var(--brand-text);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 0.6px;
   text-transform: uppercase;
 }
@@ -224,7 +224,7 @@
 .orders-period {
   margin: 10px 0 26px;
   color: #555555;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .orders-grid {
   display: grid;
@@ -249,14 +249,14 @@
 }
 .orders-card strong {
   display: block;
-  font-size: 22px;
+  font-size: var(--fs-xl);
   color: var(--ink);
 }
 .orders-card small {
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.45;
 }
 .orders-split {
@@ -285,17 +285,17 @@
   grid-template-columns: 96px 1fr 44px 52px;
   gap: 10px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .orders-chart li.is-best .orders-day,
 .orders-chart li.is-best .orders-value {
   color: var(--brand-text);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .orders-chart li.is-worst .orders-day,
 .orders-chart li.is-worst .orders-value {
   color: #a4551f;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .orders-day {
   color: #555555;
@@ -318,20 +318,20 @@
 }
 .orders-value {
   text-align: right;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   color: var(--ink);
 }
 .orders-abs {
   text-align: right;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .orders-hint {
   margin: 18px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--surface-soft);
   color: #555555;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 .orders-side {
@@ -350,7 +350,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: #555555;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--surface-soft);
@@ -365,7 +365,7 @@
   border: 1px dashed #d8b26a;
   background: #fdf8ec;
   color: #6b5116;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 .score-line i,
@@ -454,7 +454,7 @@
   background: #fff;
   border-radius: var(--radius-sm);
   padding: 11px 14px;
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   cursor: pointer;
   transition:
     background var(--t-base) var(--ease),
@@ -511,7 +511,7 @@
   }
   .orders-chart li {
     grid-template-columns: 78px 1fr 40px;
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .orders-abs {
     display: none;
@@ -546,13 +546,13 @@
   box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.25);
 }
 .app-shell > aside nav a {
-  font-size: 14px;
+  font-size: var(--fs-md);
   border-radius: var(--radius);
   color: #c2c2c2;
   padding: 12px 14px;
 }
 .app-shell > aside nav .active {
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   background: var(--lime);
   color: var(--ink);
 }
@@ -571,7 +571,7 @@
   white-space: nowrap;
 }
 .dashboard-storefront-button > span {
-  font-size: 17px;
+  font-size: var(--fs-lg);
   line-height: 1;
 }
 .dashboard-storefront-test {
@@ -583,7 +583,7 @@
   white-space: nowrap;
 }
 .dashboard-storefront-test > span {
-  font-size: 21px;
+  font-size: var(--fs-xl);
   line-height: 1;
   transform: rotate(180deg);
 }
@@ -620,7 +620,7 @@
 .score-card strong small {
   display: inline-block;
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-lg);
   font-variation-settings: normal;
   letter-spacing: 0;
   transform: translateY(-2px);
@@ -632,7 +632,7 @@
   border-radius: var(--radius-sm);
   background: var(--lime);
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .score-line i {
   display: block;
@@ -652,8 +652,8 @@
   border-radius: var(--radius);
   background: var(--lime);
   color: #3f5400;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
 }
 .sales-period-title > div {
   display: flex;
@@ -661,16 +661,16 @@
   gap: 3px;
 }
 .sales-period-title strong {
-  font-size: 15px;
+  font-size: var(--fs-lg);
 }
 .sales-period-title small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .sales-period-error {
   grid-column: 2/-1;
   color: #a33c7e;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .sales-metric {
   position: relative;
@@ -688,8 +688,8 @@
 .metric-comparison {
   display: block;
   margin-top: 9px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 .metric-comparison.positive {
   color: #438000;
@@ -708,12 +708,12 @@
   min-height: 115px;
 }
 .metric-grid p {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .metric-grid strong {
   font-family: var(--display);
-  font-size: 23px;
+  font-size: var(--fs-xl);
   letter-spacing: -0.04em;
 }
 .bar i,
@@ -737,14 +737,14 @@
   padding: 0 10px;
   background: #e6e6e6;
   color: var(--brand-text);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   border-radius: var(--radius);
 }
 .orders-label {
   display: block;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 1px;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   margin-bottom: 8px;
 }
 @media (max-width: 760px) {
@@ -790,7 +790,7 @@
     grid-template-columns: 1fr 1fr;
   }
   .metric-grid strong {
-    font-size: 18px;
+    font-size: var(--fs-section);
   }
 }
 .system-desktop {
@@ -865,13 +865,13 @@
   background: var(--brand);
 }
 .system-window .app-shell > aside nav .active {
-  background: var(--brand-soft);
-  color: var(--brand-text);
-  box-shadow: inset 3px 0 0 var(--brand);
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--brand-line);
 }
 .system-window .app-shell > aside nav a:hover {
-  background: var(--brand-soft);
-  color: var(--brand-text);
+  background: var(--surface-muted);
+  color: var(--ink);
 }
 .system-window .access-overview {
   background: linear-gradient(100deg, #fafafa, #fff 45%);
@@ -926,7 +926,7 @@
   z-index: 1;
 }
 .orders-import h2 {
-  font-size: 28px;
+  font-size: var(--fs-section);
 }
 .orders-import > div > p:not(.eyebrow) {
   margin: 9px 0 0;
@@ -947,7 +947,7 @@
   max-width: 320px;
   margin: 0;
   color: var(--brand-text);
-  font-size: 15px;
+  font-size: var(--fs-lg);
   line-height: 1.45;
 }
 .orders-import-message.warning {
@@ -958,7 +958,7 @@
   margin: 0;
   padding-left: 19px;
   color: #555555;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .overview {
   display: grid;
@@ -1031,14 +1031,14 @@
   height: 38px;
   border-radius: 50%;
   color: var(--on-brand);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   box-shadow: 0 0 0 3px var(--brand-soft);
 }
 .account-avatar.large {
   width: 45px;
   height: 45px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   box-shadow: 0 0 0 4px var(--brand-soft);
 }
 .account-avatar img {
@@ -1058,18 +1058,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .account-identity small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .account-chevron {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   transition: transform 0.18s ease;
 }
 .account-menu.is-open .account-chevron {
@@ -1110,11 +1110,11 @@
   white-space: nowrap;
 }
 .account-popover > header strong {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .account-popover > header small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .account-actions {
   display: grid;
@@ -1135,8 +1135,8 @@
   border-radius: var(--radius);
   background: #fff;
   color: #3c3c3c;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   cursor: pointer;
   transition:
     border-color 0.18s ease,
@@ -1170,7 +1170,7 @@
   border-radius: 50%;
   background: #f0f0f0;
   color: var(--brand-text);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .app-shell > aside nav .ai-team-toggle {
   display: flex;
@@ -1183,7 +1183,7 @@
   background: transparent;
   color: #555555;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-md);
   text-align: left;
   cursor: pointer;
 }
@@ -1238,8 +1238,8 @@
   display: block;
   margin: 0 4px 8px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 .sidebar-ai-team-inner > div {
   display: grid;
@@ -1279,11 +1279,11 @@
   white-space: nowrap;
 }
 .sidebar-ai-team button strong {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .sidebar-ai-team button small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .sidebar-ai-team button > i {
   width: 6px;
@@ -1318,10 +1318,10 @@
     border-radius: 0 0 16px 16px;
   }
   .account-identity strong {
-    font-size: 15px;
+    font-size: var(--fs-lg);
   }
   .account-identity small {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .sidebar-ai-team {
     width: calc(100% - 14px);
@@ -1427,16 +1427,16 @@
   }
   .metric-grid strong {
     overflow-wrap: anywhere;
-    font-size: 20px;
+    font-size: var(--fs-xl);
   }
   .sales-period-title {
     grid-column: 1/-1;
   }
   .sales-period-title strong {
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
   .sales-period-title small {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .sales-period-error {
     grid-column: 1/-1;
@@ -1483,8 +1483,8 @@
   display: block;
   padding: 7px 9px 5px;
   color: var(--subtle);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   line-height: 1.2;
 }
 .operation-group-divider {
@@ -1507,7 +1507,7 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-align: left;
   cursor: pointer;
   transition:
@@ -1528,9 +1528,9 @@
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-style: normal;
-  font-weight: 800;
+  font-weight: var(--fw-bold);
 }
 .sidebar-operation-item .operation-label {
   display: block !important;
@@ -1557,8 +1557,8 @@
   margin-top: 3px;
   padding: 3px 5px;
   border-radius: 999px !important;
-  font-size: 11px !important;
-  font-weight: 800;
+  font-size: var(--fs-xs) !important;
+  font-weight: var(--fw-bold);
   line-height: 1;
   text-transform: uppercase;
 }
@@ -1586,7 +1586,7 @@
   border-radius: 50%;
   background: #fff4cb;
   color: #a66700;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .operation-credit > span:last-child {
   display: grid !important;
@@ -1594,11 +1594,11 @@
   gap: 1px;
 }
 .operation-credit strong {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.12;
 }
 .operation-credit small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   opacity: 0.82;
 }
 .system-window > .app-shell {
@@ -1644,13 +1644,13 @@
 }
 .score-card strong {
   font-variation-settings: 'wdth' 100;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: -0.022em;
 }
 .edit h2,
 .score-card strong {
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .bar i b,
 .orders-bar i,
@@ -1754,11 +1754,11 @@
   gap: 2px;
 }
 .plan-banner strong {
-  font-size: 15px;
+  font-size: var(--fs-lg);
 }
 .plan-banner span {
   color: #5d5a4d;
-  font-size: 13.5px;
+  font-size: var(--fs-sm);
 }
 .plan-banner.is-danger {
   border-color: #f5c9cc;
@@ -1774,8 +1774,8 @@
   border-radius: var(--radius);
   background: var(--ink);
   color: #fff;
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   text-decoration: none;
 }
 
@@ -1797,7 +1797,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--fs-section);
   cursor: pointer;
 }
 .sidebar-compact-toggle:hover {
@@ -1816,7 +1816,7 @@
   background: #fff;
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-align: left;
   cursor: pointer;
   transition:
@@ -1830,7 +1830,7 @@
 .sidebar-search > span:first-child {
   display: grid;
   place-items: center;
-  font-size: 15px;
+  font-size: var(--fs-lg);
 }
 .sidebar-search-label {
   flex: 1;
@@ -1843,7 +1843,7 @@
   border-radius: 6px;
   background: var(--surface-soft);
   color: var(--muted);
-  font: 600 11px/1.3 var(--body);
+  font: var(--fw-medium) var(--fs-xs) / 1.3 var(--body);
   white-space: nowrap;
 }
 .app-shell > aside .sidebar-search + nav {
@@ -1859,7 +1859,7 @@
   display: grid;
   flex: 0 0 19px;
   place-items: center;
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .sidebar-link-label {
   flex: 1;
@@ -1891,7 +1891,7 @@
 }
 .operation-group-toggle .icon {
   flex: 0 0 auto;
-  font-size: 14px;
+  font-size: var(--fs-md);
   transition: transform 0.2s var(--ease);
 }
 .operation-group-toggle[aria-expanded='false'] .icon {
@@ -1907,8 +1907,8 @@
   border-radius: 999px;
   background: var(--danger);
   color: #fff;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   line-height: 20px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -1942,7 +1942,7 @@
   }
   .nav-compact > aside .logo span,
   .nav-compact > aside .logo b {
-    font-size: 21px;
+    font-size: var(--fs-xl);
   }
   .nav-compact > aside .logo b {
     display: none;
@@ -2047,7 +2047,7 @@
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--fs-section);
 }
 .command-palette-search input {
   flex: 1;
@@ -2058,7 +2058,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 .command-palette ul {
   margin: 0;
@@ -2080,19 +2080,19 @@
 }
 .command-palette li strong {
   display: block;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .command-palette li small {
   display: block;
   overflow: hidden;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .command-palette li em {
   color: var(--subtle);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-style: normal;
   white-space: nowrap;
 }
@@ -2104,7 +2104,7 @@
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--item-color, var(--brand)) 13%, transparent);
   color: var(--brand-text);
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .command-palette li.command-palette-empty {
   display: block;
@@ -2189,5 +2189,5 @@
   display: block;
   padding: 8px 14px 4px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
 }

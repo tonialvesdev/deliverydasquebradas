@@ -26,8 +26,8 @@
   border: 0;
   background: none;
   color: #6f6f6f;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .kitchen-back:hover {
@@ -35,13 +35,13 @@
 }
 .kitchen-header h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: var(--fs-title);
   letter-spacing: -0.03em;
 }
 .kitchen-header p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .kitchen-counters {
   display: flex;
@@ -57,13 +57,13 @@
 }
 .kitchen-counters dt {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 .kitchen-counters dd {
   margin: 2px 0 0;
-  font-size: 24px;
-  font-weight: 800;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
 }
 .kitchen-counters .is-late {
   border-color: #f3b4b7;
@@ -78,8 +78,8 @@
   border-radius: var(--radius);
   background: #fff;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .kitchen-fullscreen:hover {
@@ -92,8 +92,8 @@
   border-radius: var(--radius);
   background: var(--danger-soft);
   color: var(--danger);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
 }
 .kitchen-body {
   display: grid;
@@ -113,14 +113,14 @@
   border: 2px dashed #e5e5e5;
   border-radius: var(--radius-lg);
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--fs-lg);
   text-align: center;
 }
 .kitchen-empty strong {
   display: block;
   margin-bottom: 4px;
   color: var(--ink-soft);
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .kitchen-ticket {
   display: flex;
@@ -146,7 +146,7 @@
   gap: 8px;
 }
 .kitchen-ticket > header strong {
-  font-size: 24px;
+  font-size: var(--fs-xl);
   letter-spacing: -0.02em;
 }
 .kitchen-service {
@@ -154,8 +154,8 @@
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 .kitchen-service.is-table {
   background: #fff1e3;
@@ -167,8 +167,8 @@
 }
 .kitchen-timer {
   margin-left: auto;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
   color: var(--success-bright);
 }
@@ -180,7 +180,7 @@
 }
 .kitchen-meta {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .kitchen-ticket ul {
   display: flex;
@@ -197,7 +197,7 @@
   border-radius: var(--radius-sm);
   background: #ffffff;
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   text-align: left;
   cursor: pointer;
 }
@@ -218,7 +218,7 @@
   border-radius: var(--radius-sm);
   background: #fff6d9;
   color: #6b5000;
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.45;
 }
 .kitchen-ready {
@@ -228,8 +228,8 @@
   border-radius: var(--radius);
   background: var(--success-bright);
   color: #fff;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .kitchen-ready:hover {
@@ -245,12 +245,12 @@
 }
 .kitchen-ready-list h2 {
   margin: 0 0 10px;
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .kitchen-empty-small {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .kitchen-ready-item {
   display: flex;
@@ -266,11 +266,11 @@
   gap: 2px;
 }
 .kitchen-ready-item strong {
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .kitchen-ready-item small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .kitchen-ready-item button {
   padding: 7px 9px;
@@ -278,8 +278,8 @@
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   cursor: pointer;
   white-space: nowrap;
 }

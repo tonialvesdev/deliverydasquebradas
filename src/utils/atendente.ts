@@ -251,3 +251,34 @@ export function shouldReply(input: {
   if (own[own.length - 1]?.direction !== 'incoming') return { reply: false, reason: 'answered' };
   return { reply: true };
 }
+
+export type RobotState = 'on' | 'off' | 'paused' | 'human';
+export type ConversationRobotStatus = { state: RobotState; until?: string };
+
+/**
+ * Situação do robô numa conversa, para o painel ao lado do WhatsApp:
+ * - off: robô desligado (ou sem a chave da IA no servidor);
+ * - paused: pausado nesta conversa (pela equipe ou porque passou para alguém) até `until`;
+ * - human: alguém da equipe escreveu nas últimas horas, então o robô fica quieto até `until`;
+ * - on: o robô responde esta conversa.
+ */
+export function conversationRobotStatus(input: {
+  enabled: boolean;
+  configured: boolean;
+  pausedUntil?: string;
+  messages: WhatsAppMessage[];
+  contact: string;
+  now?: Date;
+}): ConversationRobotStatus {
+  const now = input.now ?? new Date();
+  if (!input.enabled || !input.configured) return { state: 'off' };
+  if (input.pausedUntil && Date.parse(input.pausedUntil) > now.getTime())
+    return { state: 'paused', until: input.pausedUntil };
+  const lastHuman = input.messages
+    .filter((message) => message.direction === 'outgoing' && !message.bot && message.to === input.contact)
+    .map((message) => Date.parse(message.createdAt))
+    .sort((a, b) => b - a)[0];
+  if (lastHuman && now.getTime() - lastHuman < HUMAN_PAUSE_HOURS * 3_600_000)
+    return { state: 'human', until: new Date(lastHuman + HUMAN_PAUSE_HOURS * 3_600_000).toISOString() };
+  return { state: 'on' };
+}

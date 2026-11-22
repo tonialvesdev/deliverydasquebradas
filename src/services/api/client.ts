@@ -864,6 +864,25 @@ export const api = {
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   printJobs: () => request<PrintJob[]>('/api/printing/jobs'),
+  /** Conversas recentes do WhatsApp com a situação do robô (painel ao lado do WhatsApp). */
+  robotConversations: () =>
+    request<{
+      enabled: boolean;
+      configured: boolean;
+      conversations: {
+        contact: string;
+        name: string;
+        lastAt: string;
+        lastText: string;
+        robot: { state: 'on' | 'off' | 'paused' | 'human'; until?: string };
+      }[];
+    }>('/api/ai-attendant/conversations'),
+  pauseRobot: (contact: string, hours = 12) =>
+    request<{ contact: string; until: string }>(`/api/ai-attendant/handoffs/${encodeURIComponent(contact)}`, {
+      method: 'POST',
+      body: JSON.stringify({ hours })
+    }),
+
   /** Tira os pedidos encerrados da coluna de finalizados (sem apagar nada). */
   clearFinishedOrders: () => request<{ cleared: number }>('/api/storefront/orders/clear-finished', { method: 'POST' }),
   claimPrintJob: (stationId: string) =>

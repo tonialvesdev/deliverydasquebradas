@@ -24,9 +24,10 @@ const TermsOfUse = lazyNamed(() => import('../pages/Legal'), 'TermsOfUse');
 const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy');
 const CourierPage = lazyNamed(() => import('../pages/CourierPage'), 'CourierPage');
 const Admin = lazyNamed(() => import('../pages/Admin'), 'Admin');
+const PainelWhatsApp = lazyNamed(() => import('../pages/PainelWhatsApp'), 'PainelWhatsApp');
 
 // Landing, download e painel já têm o botão de tema no próprio cabeçalho.
-const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard']);
+const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard', '/painel-whatsapp']);
 /** Cardápio digital: o botão de tema fica no rodapé (flutuando, ele cobria os botões "Escolher" no celular). */
 const isStorefrontMenu = (pathname: string) =>
   pathname.startsWith('/pedido/') && !pathname.startsWith('/pedido/status/');
@@ -55,6 +56,15 @@ export function AppRouter() {
           />
           <Route path="/redefinir-senha/:token" element={<ResetPassword />} />
           <Route path="/confirmar-email/:token" element={<ConfirmEmail />} />
+          {/* Painel ao lado do WhatsApp no app desktop (robô e PDV compacto). */}
+          <Route
+            path="/painel-whatsapp"
+            element={
+              <RequireAuth>
+                <PainelWhatsApp />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/admin"
             element={

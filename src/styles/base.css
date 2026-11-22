@@ -964,6 +964,23 @@ button:focus-visible,
   /* Título da tela e título de seção: um tamanho por nível, em todas as telas do painel. */
   --fs-title: 28px;
   --fs-section: 18px;
+  /*
+   * Manual de estilo (use estes valores, não px soltos):
+   * texto 12 (legendas e selos) · 13 (texto dos cartões) · 14 (texto e botões) · 16 (títulos de cartão)
+   * · 20 (valores em destaque) · 28 (título da tela); pesos 500 (normal), 600 (médio), 700 (negrito: títulos,
+   * valores e ações). O verde-limão (--brand) é só da ação principal de cada tela.
+   */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fw-regular: 500;
+  --fw-medium: 600;
+  --fw-bold: 700;
+  /* Alturas de controle: botões e campos. */
+  --control-sm: 34px;
+  --control: 40px;
   --ink: #101010;
   --ink-soft: #2a2a2a;
   --text: #3a3a3a;

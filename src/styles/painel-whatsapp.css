@@ -1,0 +1,191 @@
+/* Painel ao lado do WhatsApp (app desktop): robô e PDV compacto. */
+.painel-wa {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  border-left: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+.painel-wa-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.painel-wa-topo > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.painel-wa-topo strong {
+  color: var(--ink);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+.painel-wa-topo small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.painel-wa-topo button,
+.painel-wa.is-faixa button {
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  cursor: pointer;
+}
+.painel-wa-corpo {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.painel-wa-situacao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+}
+.painel-wa-situacao .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.painel-wa-situacao.tom-on {
+  border-left-color: #22c55e;
+}
+.painel-wa-situacao.tom-paused {
+  border-left-color: #e8a317;
+}
+.painel-wa-situacao.tom-off {
+  border-left-color: #9a9a9a;
+}
+.painel-wa-aviso {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.painel-wa-aviso button {
+  border: 0;
+  background: none;
+  color: var(--brand-text);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.painel-wa-acoes button,
+.painel-wa-geral button {
+  width: 100%;
+  min-height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.painel-wa-acoes button:hover:not(:disabled),
+.painel-wa-geral button:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+}
+.painel-wa-pedido {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.painel-wa-pedido .icon {
+  width: 18px;
+  height: 18px;
+}
+.painel-wa button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.painel-wa-escolha {
+  display: grid;
+  gap: 8px;
+}
+.painel-wa-escolha small,
+.painel-wa-dica {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+.painel-wa-escolha select {
+  height: var(--control);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+}
+.painel-wa-geral {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.painel-wa-pdv {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+/* Faixa recolhida: situação do robô e atalhos. */
+.painel-wa.is-faixa {
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.painel-wa.is-faixa > button:first-child .icon {
+  transform: rotate(90deg);
+}
+.painel-wa-bolinha {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #9a9a9a;
+  border-radius: 50%;
+}
+.painel-wa-bolinha .icon {
+  width: 18px;
+  height: 18px;
+}
+.painel-wa.is-faixa.tom-on .painel-wa-bolinha {
+  border-color: #22c55e;
+}
+.painel-wa.is-faixa.tom-paused .painel-wa-bolinha {
+  border-color: #e8a317;
+}

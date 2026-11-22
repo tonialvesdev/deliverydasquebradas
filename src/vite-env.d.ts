@@ -40,5 +40,14 @@ interface Window {
     verificarAtualizacoes?: () => Promise<{ status: string; version?: string; current?: string }>;
     /** Versão do app desktop instalado. */
     versao?: () => Promise<string>;
+    /** Painel ao lado do WhatsApp (só na página /painel-whatsapp dentro do app). */
+    painelWhatsApp?: {
+      conversaAtual: () => Promise<string>;
+      estado: () => Promise<{ aberto: boolean }>;
+      alternar: (aberto?: boolean) => Promise<{ aberto: boolean }>;
+      abrirNoSistema: (caminho: string) => void;
+      aoMudarConversa: (callback: (nome: string) => void) => () => void;
+      aoDigitar: (callback: (nome: string) => void) => () => void;
+    };
   };
 }

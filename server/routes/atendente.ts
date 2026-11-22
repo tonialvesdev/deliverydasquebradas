@@ -13,6 +13,7 @@ import {
   updateAttendantSettings
 } from '../services/atendente';
 import { currentBusiness } from '../services/currentBusiness';
+import { conversationRobotStatus } from '../../src/utils/atendente';
 import { requirePermission } from '../services/team';
 import { getConnectionForBusiness } from '../services/whatsapp';
 import { wrap } from '../utils/asyncHandler';
@@ -78,6 +79,65 @@ router.put(
       instructions: saved?.instructions ?? '',
       takeOrders: saved?.takeOrders === true
     });
+  })
+);
+
+/**
+ * Conversas recentes com a situação do robô em cada uma: o painel ao lado do WhatsApp (app desktop) acha a
+ * conversa aberta por aqui e mostra se o robô está respondendo ou pausado.
+ */
+router.get(
+  '/conversations',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const [settings, messages] = await Promise.all([
+      attendantFor(business.id),
+      readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id)
+    ]);
+    const latest = new Map<string, { name: string; lastAt: string; lastText: string }>();
+    for (const message of messages) {
+      const contact = message.direction === 'incoming' ? message.from : message.to;
+      if (!contact) continue;
+      const current = latest.get(contact);
+      const name = message.direction === 'incoming' && message.contactName ? message.contactName : current?.name || '';
+      if (!current || message.createdAt > current.lastAt)
+        latest.set(contact, { name, lastAt: message.createdAt, lastText: message.text ?? '' });
+      else if (!current.name && name) current.name = name;
+    }
+    const configured = attendantConfigured();
+    const conversations = [...latest.entries()]
+      .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt))
+      .slice(0, 60)
+      .map(([contact, info]) => ({
+        contact,
+        name: info.name,
+        lastAt: info.lastAt,
+        lastText: info.lastText.slice(0, 120),
+        robot: conversationRobotStatus({
+          enabled: settings.enabled,
+          configured,
+          pausedUntil: settings.paused[contact],
+          messages,
+          contact
+        })
+      }));
+    res.json({ enabled: settings.enabled, configured, conversations });
+  })
+);
+
+/** Pausa o robô numa conversa (padrão: 12 horas; no máximo 7 dias). A equipe assume. */
+router.post(
+  '/handoffs/:contact',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const contact = String(req.params.contact).replace(/\D/g, '').slice(0, 20);
+    if (!contact) return res.status(400).json({ message: 'Conversa inválida.' });
+    const hours = Math.min(168, Math.max(1, Number(req.body?.hours) || 12));
+    const until = new Date(Date.now() + hours * 3_600_000).toISOString();
+    await saveAttendant(business.id, (current) => ({ ...current, paused: { ...current.paused, [contact]: until } }));
+    res.json({ contact, until });
   })
 );
 

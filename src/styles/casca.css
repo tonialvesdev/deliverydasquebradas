@@ -70,13 +70,13 @@
   flex: 1 1 auto;
   gap: 8px;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
 }
 .window-chrome.is-app .window-title strong {
   overflow: hidden;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   text-overflow: ellipsis;
 }
 .window-chrome.is-app .window-title b {
@@ -92,8 +92,8 @@
   gap: 6px;
   margin-right: 4px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -125,7 +125,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
-  font-size: 20px;
+  font-size: var(--fs-xl);
   cursor: pointer;
   transition: background var(--t-fast) var(--ease);
 }
@@ -158,14 +158,14 @@
   color: var(--ink);
 }
 .app-shell > aside nav .sidebar-operation-item.active {
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 /* A equipe de IA é um item do grupo como os outros; a seta indica que ela abre a lista dos agentes. */
 .app-shell > aside nav .sidebar-operation-item.ai-team-toggle {
   display: grid;
   padding: 8px 9px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .sidebar-operation-item.ai-team-toggle > i {
   justify-self: end;
@@ -173,7 +173,7 @@
 }
 .operation-group-title {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 /* A lista de módulos deixa de ser um cartão dentro do menu: uma moldura a menos em toda tela. */
 .sidebar-operations {
@@ -187,10 +187,10 @@
   /* Dedo no lugar do mouse: alvos de toque com pelo menos 44 px de altura. */
   .app-shell > aside nav .sidebar-operation-item {
     min-height: 44px;
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
   .app-shell > aside nav .sidebar-operation-item.ai-team-toggle {
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
 }
 
@@ -212,7 +212,7 @@
 }
 .dashboard > header h1 + p {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 /* Um tamanho só para o título da tela, em todas as telas do painel. */
@@ -234,7 +234,7 @@
 .dashboard .eyebrow,
 .operations-module .eyebrow {
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -254,7 +254,7 @@
   margin: 0 0 12px -8px;
   padding: 4px 10px 4px 8px;
   border-radius: var(--radius-sm);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   transition:
     background var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease);
@@ -266,14 +266,14 @@
 .operations-module-header > p {
   margin: 0 0 4px;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
 }
 .operations-module-header > span {
   max-width: 76ch;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 
@@ -281,7 +281,7 @@
 
 /* O título do período herdava o tamanho dos números dos indicadores e quebrava em duas linhas. */
 .metric-grid .sales-period-title strong {
-  font: 700 15px/1.3 var(--body);
+  font: var(--fw-bold) var(--fs-md) / 1.3 var(--body);
   letter-spacing: 0;
 }
 .score-card {
@@ -289,7 +289,7 @@
   flex-direction: column;
 }
 .score-card > p {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   letter-spacing: 0;
 }
 .score-focus {
@@ -297,7 +297,7 @@
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   color: rgba(255, 255, 255, 0.72);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
 }
 .score-focus b {
@@ -311,7 +311,7 @@
 }
 .dashboard .diagnostic h2,
 .dashboard .recommendations h2 {
-  font-size: 24px;
+  font-size: var(--fs-section);
   line-height: 1.2;
 }
 .dashboard .recommendations {
@@ -359,7 +359,7 @@
 .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast small,
 .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast em {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast strong {
   flex: 0 1 auto;
@@ -368,7 +368,7 @@
 .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast > b {
   padding: 6px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 @media (max-width: 1100px) {
   /* Em telas estreitas o resumo do pedido (itens e valor) sai: ficam a origem e o nome. */
@@ -409,8 +409,8 @@
   background: rgba(37, 211, 102, 0.1);
   color: #128c4a;
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   cursor: pointer;
   transition:
     background var(--t-fast) var(--ease),
@@ -436,4 +436,54 @@
     padding: 0;
     justify-content: center;
   }
+}
+
+/* ---------- Manual de estilo: o verde-limão é só da ação principal ---------- */
+/* Item selecionado no menu lateral: fundo neutro e uma faixa fina de marca, sem fundo verde. */
+.app-shell > aside nav .active,
+.app-shell > aside nav .sidebar-operation-item.active,
+.app-shell > aside nav .ai-team-toggle.active,
+.sidebar-ai-team button.is-selected {
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--brand-line);
+}
+/* Botão "secundário" do painel: texto em tinta (não verde), mesma altura dos demais botões. */
+.dashboard .button.secondary {
+  color: var(--ink);
+}
+.dashboard .header-actions .button,
+.dashboard .orders-import-action .button,
+.dashboard .sales-period button {
+  min-height: var(--control);
+  height: auto;
+  padding: 0 16px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+/* "Abrir cardápio digital" é a ação principal da Visão geral; importar CSV e aplicar período são secundárias. */
+.dashboard .orders-import-action .button,
+.dashboard .sales-period button {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.dashboard .orders-import-action .button:hover:not(:disabled),
+.dashboard .sales-period button:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+.sales-period-title > span {
+  background: var(--surface-muted);
+  color: var(--brand-text);
+}
+/* Títulos de cartão do diagnóstico e textos pequenos sem tamanho próprio ficam nos tamanhos do manual. */
+.dashboard .problem h3 {
+  font-size: var(--fs-xl);
+}
+.dashboard .categories h3,
+.dashboard .recommendations .three h3 {
+  font-size: var(--fs-lg);
+}
+:where(.dashboard) small {
+  font-size: var(--fs-xs);
 }

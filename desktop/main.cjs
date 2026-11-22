@@ -535,13 +535,23 @@ async function createWindow() {
   let whatsappView = null;
   let abaAtiva = 'sistema';
   let naoLidas = 0;
+  // Painel ao lado do WhatsApp (robô e PDV compacto): aberto ou recolhido numa faixa estreita.
+  const PAINEL_ABERTO = 380;
+  const PAINEL_FECHADO = 56;
+  const preferenciaPainel = path.join(app.getPath('userData'), 'painel-whatsapp.json');
+  let painelView = null;
+  let painelAberto = readJson(preferenciaPainel, { aberto: true }).aberto !== false;
+  let conversaAberta = '';
   const layout = () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const { width, height } = mainWindow.getContentBounds();
     const area = { x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) };
     titleView.setBounds({ x: 0, y: 0, width, height: TITLEBAR_HEIGHT });
     appView.setBounds(area);
-    if (whatsappView) whatsappView.setBounds(area);
+    const painel = painelView && abaAtiva === 'whatsapp' ? (painelAberto ? PAINEL_ABERTO : PAINEL_FECHADO) : 0;
+    if (whatsappView) whatsappView.setBounds({ ...area, width: Math.max(0, width - painel) });
+    if (painelView)
+      painelView.setBounds({ x: Math.max(0, width - painel), y: area.y, width: painel, height: area.height });
   };
   layout();
   mainWindow.on('resize', layout);
@@ -611,7 +621,8 @@ async function createWindow() {
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
-        spellcheck: true
+        spellcheck: true,
+        preload: path.join(__dirname, 'whatsapp-preload.cjs')
       }
     });
     whatsappView.setBackgroundColor('#111b21');
@@ -657,11 +668,73 @@ async function createWindow() {
       // sem a marca, o WhatsApp só carrega quando a aba for aberta
     }
   };
+  /** Painel ao lado do WhatsApp: o próprio sistema, na rota compacta /painel-whatsapp (mesma sessão, já logado). */
+  const criarPainel = () => {
+    if (painelView || !mainWindow || mainWindow.isDestroyed()) return;
+    painelView = new WebContentsView({
+      webPreferences: {
+        ...secure,
+        backgroundThrottling: false,
+        preload: path.join(__dirname, 'app-preload.cjs'),
+        devTools: !app.isPackaged
+      }
+    });
+    const conteudoPainel = painelView.webContents;
+    conteudoPainel.setWindowOpenHandler(({ url }) => {
+      if (linkWhatsApp(url)) return { action: 'deny' };
+      if (/^https:\/\//i.test(url)) void shell.openExternal(url);
+      return { action: 'deny' };
+    });
+    conteudoPainel.on('will-navigate', (event, url) => {
+      if (!sameOrigin(url, appOrigin)) event.preventDefault();
+    });
+    painelView.setVisible(false);
+    mainWindow.contentView.addChildView(painelView);
+    void conteudoPainel.loadURL(new URL('/painel-whatsapp', appOrigin).toString());
+  };
+  const fromWhatsApp = (event) => Boolean(whatsappView) && event.sender.id === whatsappView.webContents.id;
+  const fromPainel = (event) => Boolean(painelView) && event.sender.id === painelView.webContents.id;
+  ipcMain.on('whatsapp:conversa', (event, dados) => {
+    if (!fromWhatsApp(event)) return;
+    conversaAberta = typeof dados?.nome === 'string' ? dados.nome.slice(0, 120) : '';
+    if (painelView && !painelView.webContents.isDestroyed())
+      painelView.webContents.send('painel:conversa', { nome: conversaAberta });
+  });
+  ipcMain.on('whatsapp:digitando', (event, dados) => {
+    if (!fromWhatsApp(event) || !painelView || painelView.webContents.isDestroyed()) return;
+    painelView.webContents.send('painel:digitando', {
+      nome: typeof dados?.nome === 'string' ? dados.nome.slice(0, 120) : conversaAberta
+    });
+  });
+  ipcMain.handle('painel:conversa-atual', (event) => (fromPainel(event) ? conversaAberta : ''));
+  ipcMain.handle('painel:estado', (event) => (fromPainel(event) ? { aberto: painelAberto } : { aberto: true }));
+  ipcMain.handle('painel:alternar', (event, aberto) => {
+    if (!fromPainel(event)) return { aberto: painelAberto };
+    painelAberto = typeof aberto === 'boolean' ? aberto : !painelAberto;
+    try {
+      fs.writeFileSync(preferenciaPainel, JSON.stringify({ aberto: painelAberto }));
+    } catch {
+      // a escolha vale só até fechar o app
+    }
+    layout();
+    return { aberto: painelAberto };
+  });
+  // O painel pede para ver o pedido no sistema (aba principal).
+  ipcMain.on('painel:abrir-sistema', (event, caminho) => {
+    if (!fromPainel(event)) return;
+    const destino = typeof caminho === 'string' && caminho.startsWith('/') ? caminho : '/dashboard';
+    void appView.webContents.loadURL(new URL(destino, appOrigin).toString());
+    mostrarAba('sistema');
+  });
+
   const mostrarAba = (aba) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (aba === 'whatsapp') criarWhatsApp();
     abaAtiva = aba === 'whatsapp' && whatsappView ? 'whatsapp' : 'sistema';
+    if (abaAtiva === 'whatsapp') criarPainel();
     if (whatsappView) whatsappView.setVisible(abaAtiva === 'whatsapp');
+    if (painelView) painelView.setVisible(abaAtiva === 'whatsapp');
+    layout();
     appView.setVisible(abaAtiva === 'sistema');
     (abaAtiva === 'whatsapp' ? whatsappView : appView).webContents.focus();
     avisarAba();
@@ -908,7 +981,9 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   // Abrir o app de novo (atalho, menu Iniciar) mostra a janela que estava na bandeja.
   app.on('second-instance', showWindow);
-  if (process.platform === 'win32') app.setAppUserModelId('ai.maispedido.desktop');
+  // Mesmo identificador do instalador (build.appId no package.json): é por ele que o Windows mostra o nome e o
+  // ícone do MaisPedidos nos avisos. Diferente, o aviso aparecia como "Electron".
+  if (process.platform === 'win32') app.setAppUserModelId('com.maispedido.desktop');
   process.on('uncaughtExceptionMonitor', reportMainError);
   app
     .whenReady()

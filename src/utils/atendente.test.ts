@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuProduct, StorefrontSettings, WhatsAppMessage } from '../types';
-import { conversationFor, MAX_REPLIES_PER_HOUR, sanitizeAttendant, shouldReply, storeContext } from './atendente';
+import {
+  conversationFor,
+  conversationRobotStatus,
+  MAX_REPLIES_PER_HOUR,
+  sanitizeAttendant,
+  shouldReply,
+  storeContext
+} from './atendente';
 
 const agora = new Date('2026-10-25T18:00:00.000Z'); // 15:00 em São Paulo, domingo
 const msg = (
@@ -157,5 +164,45 @@ describe('atendente de IA', () => {
       takeOrders: false
     });
     expect(sanitizeAttendant(null)).toEqual({ enabled: false, instructions: '', takeOrders: false });
+  });
+});
+
+describe('situação do robô na conversa (painel ao lado do WhatsApp)', () => {
+  const agora = new Date('2026-11-22T20:00:00.000Z');
+  const msg = (direction: 'incoming' | 'outgoing', createdAt: string, bot = false) =>
+    ({
+      id: createdAt,
+      businessId: 'b',
+      direction,
+      from: direction === 'incoming' ? '5521999990000' : 'loja',
+      to: direction === 'outgoing' ? '5521999990000' : 'loja',
+      text: 'oi',
+      createdAt,
+      bot
+    }) as unknown as WhatsAppMessage;
+  const base = { enabled: true, configured: true, contact: '5521999990000', now: agora };
+
+  it('desligado ou sem a chave da IA: off', () => {
+    expect(conversationRobotStatus({ ...base, enabled: false, messages: [] }).state).toBe('off');
+    expect(conversationRobotStatus({ ...base, configured: false, messages: [] }).state).toBe('off');
+  });
+
+  it('pausado pela equipe até um horário', () => {
+    const status = conversationRobotStatus({ ...base, pausedUntil: '2026-11-22T23:00:00.000Z', messages: [] });
+    expect(status).toEqual({ state: 'paused', until: '2026-11-22T23:00:00.000Z' });
+  });
+
+  it('a equipe escreveu há pouco: o robô fica quieto por 12 horas', () => {
+    const status = conversationRobotStatus({ ...base, messages: [msg('outgoing', '2026-11-22T19:00:00.000Z')] });
+    expect(status.state).toBe('human');
+    expect(status.until).toBe('2026-11-23T07:00:00.000Z');
+  });
+
+  it('mensagem do próprio robô não conta como a equipe: on', () => {
+    const status = conversationRobotStatus({
+      ...base,
+      messages: [msg('incoming', '2026-11-22T19:00:00.000Z'), msg('outgoing', '2026-11-22T19:01:00.000Z', true)]
+    });
+    expect(status.state).toBe('on');
   });
 });

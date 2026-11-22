@@ -46,7 +46,7 @@
   border-radius: 999px;
   background: #e83252;
   color: #fff;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1;
 }
 .order-notification-toast {
@@ -90,8 +90,8 @@
 }
 .order-notification-toast small {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 .order-notification-toast strong,
 .order-notification-toast em {
@@ -100,11 +100,11 @@
   white-space: nowrap;
 }
 .order-notification-toast strong {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .order-notification-toast em {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-style: normal;
 }
 .order-notification-toast > b {
@@ -112,7 +112,7 @@
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .order-notification-panel {
   position: absolute;
@@ -150,11 +150,11 @@
   gap: 2px;
 }
 .order-notification-panel > header strong {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .order-notification-panel > header small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .notification-live-dot {
   width: 9px;
@@ -197,11 +197,11 @@
   gap: 2px;
 }
 .order-notification-controls label strong {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .order-notification-controls label small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .order-notification-controls input[type='range'] {
   width: 100%;
@@ -306,19 +306,19 @@
 }
 .notification-order > div > span b {
   color: var(--text-soft);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .notification-order time {
   color: var(--subtle);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .notification-order strong {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .notification-order p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -339,16 +339,16 @@
   border-radius: var(--radius);
   background: var(--success-soft);
   color: #159361;
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .notification-empty strong {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .notification-empty p {
   max-width: 250px;
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
 }
 .order-notification-panel > footer {

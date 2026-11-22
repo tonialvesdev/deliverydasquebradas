@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { WhatsAppStatus } from '../../types';
 import { readSignupEvent, type SignupSession } from '../../utils/whatsappSignup';
+import { Icon } from '../Icon';
 import { abrirWhatsAppWeb } from '../ui';
 import { WhatsAppWebConnect, type MetodoWeb } from './WhatsAppWebConnect';
 
@@ -203,9 +204,15 @@ export function WhatsAppPanel() {
             </p>
           </div>
           <div className="whatsapp-benefits">
-            <span>✓ Conexão oficial</span>
-            <span>✓ Sem risco de bloqueio por envio</span>
-            <span>✓ Campanhas e modelos aprovados</span>
+            <span>
+              <Icon name="check" /> Conexão oficial
+            </span>
+            <span>
+              <Icon name="check" /> Sem risco de bloqueio por envio
+            </span>
+            <span>
+              <Icon name="check" /> Campanhas e modelos aprovados
+            </span>
           </div>
           {signup?.ready ? (
             <button type="button" className="button meta-connect" onClick={connectMeta} disabled={connecting}>
@@ -252,7 +259,10 @@ export function WhatsAppPanel() {
             <span>Esta conexão é usada para:</span>
             <ul>
               {USOS.map((uso) => (
-                <li key={uso}>{uso}</li>
+                <li key={uso}>
+                  <Icon name="check" />
+                  {uso}
+                </li>
               ))}
             </ul>
           </div>

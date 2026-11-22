@@ -45,8 +45,8 @@
   background: #fff;
   color: #555555;
   font: inherit;
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .agent-chat-back:hover {
@@ -68,7 +68,7 @@
 .agent-chat-identity p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--fs-lg);
 }
 .agent-api-status {
   display: flex;
@@ -79,8 +79,8 @@
   border-radius: 999px;
   background: #fcfcfc;
   color: #555555;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
 }
 .agent-api-status i {
   width: 7px;
@@ -109,14 +109,14 @@
 }
 .agent-workspace > header small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .agent-workspace > header > span {
   display: flex;
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .agent-workspace > header > span i {
   width: 7px;
@@ -140,14 +140,14 @@
 }
 .agent-workspace-metrics span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .agent-workspace-metrics strong {
-  font-size: 22px;
+  font-size: var(--fs-xl);
   color: #555555;
 }
 .agent-workspace-chart > strong {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .agent-workspace-chart i:nth-child(2n) {
   height: 46%;
@@ -199,15 +199,15 @@
   display: block;
   margin-bottom: 3px;
   color: var(--brand-text);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 .agent-chat-messages article.user span {
   color: rgba(255, 255, 255, 0.7);
 }
 .agent-chat-messages article p {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-lg);
   line-height: 1.45;
 }
 .agent-chat-context {
@@ -223,7 +223,7 @@
 }
 .agent-chat-context > strong {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -241,7 +241,7 @@
   background: rgba(255, 255, 255, 0.9);
   color: var(--text-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 .agent-chat-context button:hover {
@@ -252,7 +252,7 @@
 .agent-chat-context > p {
   margin: 0;
   color: var(--subtle);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 .agent-chat-composer {
@@ -273,7 +273,7 @@
   border-radius: 50%;
   background: #eff8cf;
   color: #526b00;
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 .agent-chat-composer textarea {
   width: 100%;
@@ -285,7 +285,7 @@
   outline: 0;
   resize: none;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--fs-lg);
   color: var(--ink);
 }
 .agent-chat-composer textarea::placeholder {
@@ -299,8 +299,8 @@
   background: linear-gradient(135deg, var(--brand), #c5fc14);
   color: var(--on-brand);
   font: inherit;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   cursor: pointer;
   box-shadow: 0 7px 17px rgba(197, 252, 20, 0.21);
 }
@@ -348,7 +348,7 @@
     text-align: left;
   }
   .agent-chat-identity h1 {
-    font-size: 21px;
+    font-size: var(--fs-xl);
   }
   .agent-api-status {
     margin-left: 64px;
@@ -445,11 +445,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #4a4a4a;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .agent-conversation > header small {
   color: var(--subtle);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .agent-conversation > header > i {
   flex: 0 0 auto;
@@ -483,7 +483,7 @@
   background: #fff;
 }
 .agent-conversation .agent-chat-context > strong {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .agent-conversation .agent-chat-context > div {
   display: flex;
@@ -497,7 +497,7 @@
   white-space: normal;
 }
 .agent-conversation .agent-chat-context > p {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   white-space: normal;
 }
@@ -606,7 +606,7 @@
   background: #fff;
 }
 .agent-image-studio > strong {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 .agent-image-studio textarea,
 .agent-image-studio select {
@@ -618,7 +618,7 @@
   background: #fdfdfd;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .agent-image-studio textarea {
   resize: vertical;
@@ -634,8 +634,8 @@
   padding: 8px 10px;
   border: 1.5px solid var(--line);
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .agent-image-options label.active {
@@ -644,7 +644,7 @@
 }
 .agent-image-options small {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
 }
 .agent-image-studio > button {
   min-height: 40px;
@@ -653,8 +653,8 @@
   background: #c5fc14;
   color: var(--on-brand);
   font: inherit;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .agent-image-studio > button:disabled {
@@ -664,8 +664,8 @@
 .agent-image-error {
   margin: 0;
   color: var(--danger);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
 }
 .agent-image-studio figure {
   display: grid;
@@ -679,8 +679,8 @@
 .agent-image-studio figure a {
   justify-self: start;
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
 }
 
 .lia-video-studio {
@@ -694,8 +694,8 @@
 .lia-video-fields label {
   display: grid;
   gap: 4px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
 }
 .lia-video-fields input,
 .lia-video-fields select {
