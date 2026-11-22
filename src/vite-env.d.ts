@@ -36,5 +36,9 @@ interface Window {
     avisarPedido?: (titulo: string, texto: string) => void;
     /** Mostra a aba WhatsApp (WhatsApp Web dentro do app). */
     abrirWhatsApp?: () => void;
+    /** "Verificar atualizações": o app mostra a resposta (versão nova, já atualizado ou erro). */
+    verificarAtualizacoes?: () => Promise<{ status: string; version?: string; current?: string }>;
+    /** Versão do app desktop instalado. */
+    versao?: () => Promise<string>;
   };
 }

@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
     ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
   abrirConexao: () => ipcRenderer.send('sistema:abrir-conexao'),
   abrirWhatsApp: () => ipcRenderer.send('sistema:abrir-whatsapp'),
+  verificarAtualizacoes: () => ipcRenderer.invoke('sistema:verificar-atualizacoes'),
+  versao: () => ipcRenderer.invoke('sistema:versao'),
   verificarImpressora: () => ipcRenderer.invoke('impressao:verificar'),
   instalarImpressora: (porta) => ipcRenderer.invoke('impressao:instalar', String(porta ?? '')),
   imprimirNaPorta: (pedido) =>

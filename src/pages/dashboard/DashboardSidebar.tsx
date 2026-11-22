@@ -111,6 +111,21 @@ export function DashboardSidebar(props: Props) {
   } = props;
   const { access } = data;
   const allowed = (area: string) => allowedArea(access.permissions, area);
+  // App desktop: versão instalada e "Verificar atualizações" (o próprio app mostra a resposta).
+  const desktopUpdates = typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.verificarAtualizacoes);
+  const [appVersion, setAppVersion] = useState('');
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  useEffect(() => {
+    void window.maispedidoDesktop
+      ?.versao?.()
+      .then(setAppVersion)
+      .catch(() => undefined);
+  }, []);
+  const checkUpdates = async () => {
+    setCheckingUpdates(true);
+    await window.maispedidoDesktop?.verificarAtualizacoes?.().catch(() => undefined);
+    setCheckingUpdates(false);
+  };
   const planChip = sidebarPlan(access);
   const { pins } = usePinnedModules(data.user.id);
   const { collapsed, toggle: toggleGroup } = useCollapsedGroups(data.user.id);
@@ -324,6 +339,14 @@ export function DashboardSidebar(props: Props) {
                 </span>{' '}
                 {access.permissions.includes('settings') ? 'Editar delivery' : 'Minha conta'}
               </button>
+              {desktopUpdates && (
+                <button type="button" onClick={() => void checkUpdates()} disabled={checkingUpdates}>
+                  <span aria-hidden="true">
+                    <Icon name="download" />
+                  </span>{' '}
+                  {checkingUpdates ? 'Verificando…' : 'Verificar atualizações'}
+                </button>
+              )}
               <button type="button" onClick={leaveAccount}>
                 <span aria-hidden="true">
                   <Icon name="logout" />
@@ -331,6 +354,7 @@ export function DashboardSidebar(props: Props) {
                 Sair
               </button>
             </div>
+            {appVersion && <small className="account-version">MaisPedidos para Windows · versão {appVersion}</small>}
             <button type="button" className="account-switch" onClick={leaveAccount}>
               <span aria-hidden="true">
                 <Icon name="plus" />

@@ -134,6 +134,8 @@ function buildTrayMenu() {
         : updateOffered && !updateDownloading
           ? [{ label: 'Atualizar para a versão ' + updateOffered + '…', click: () => void offerUpdate() }]
           : []),
+      { label: 'Verificar atualizações…', enabled: !updateDownloading, click: () => void checkUpdatesNow() },
+      { label: `Versão ${app.getVersion()}`, enabled: false },
       { type: 'separator' },
       {
         label: 'Sair',
@@ -217,6 +219,65 @@ function setupAutoUpdate() {
   // Logo depois de abrir (a janela já está na tela) e a cada 6 horas.
   setTimeout(check, 4_000).unref?.();
   setInterval(check, 6 * 60 * 60 * 1000).unref?.();
+}
+
+/**
+ * "Verificar atualizações" (bandeja e menu da conta no sistema). Diferente da verificação automática, sempre
+ * responde: oferece a versão nova, avisa que já está na mais nova ou que não foi possível verificar.
+ */
+let checkingNow = false;
+async function checkUpdatesNow() {
+  const aviso = (type, message, detail) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (!mainWindow.isVisible()) showWindow();
+      return dialog.showMessageBox(mainWindow, {
+        type,
+        title: 'Atualizações',
+        message,
+        detail,
+        buttons: ['OK'],
+        noLink: true
+      });
+    }
+  };
+  if (!autoUpdater) {
+    await aviso(
+      'info',
+      `Você está na versão ${app.getVersion()}.`,
+      'Esta cópia do MaisPedidos não se atualiza sozinha (versão portátil ou de teste). Baixe a versão nova em maispedidoai.tech/download.'
+    );
+    return { status: 'unavailable', current: app.getVersion() };
+  }
+  if (updateReady) {
+    installUpdate();
+    return { status: 'installing', version: updateReady, current: app.getVersion() };
+  }
+  if (updateDownloading) {
+    await aviso('info', 'A atualização já está sendo baixada.', 'O MaisPedidos reinicia sozinho quando terminar.');
+    return { status: 'downloading', version: updateOffered, current: app.getVersion() };
+  }
+  if (checkingNow) return { status: 'checking', current: app.getVersion() };
+  checkingNow = true;
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    const latest = result?.updateInfo?.version;
+    const available = result?.isUpdateAvailable ?? (latest ? latest !== app.getVersion() : false);
+    if (available) {
+      updateOffered = latest || updateOffered || 'nova';
+      buildTrayMenu();
+      // O evento "update-available" também pergunta; offerUpdate só mostra uma pergunta por vez.
+      void offerUpdate();
+      return { status: 'available', version: updateOffered, current: app.getVersion() };
+    }
+    await aviso('info', 'O MaisPedidos está atualizado.', `Você já está na versão mais nova (${app.getVersion()}).`);
+    return { status: 'latest', current: app.getVersion() };
+  } catch (error) {
+    console.warn('[maispedido] atualização:', error?.message || error);
+    await aviso('warning', 'Não foi possível verificar agora.', 'Confira a internet e tente de novo.');
+    return { status: 'error', current: app.getVersion() };
+  } finally {
+    checkingNow = false;
+  }
 }
 
 /** Barra de progresso no ícone da barra de tarefas (-1 tira a barra). */
@@ -627,6 +688,11 @@ async function createWindow() {
   ipcMain.on('janela:recarregar-whatsapp', (event) => {
     if (fromTitle(event) && whatsappView) whatsappView.webContents.reload();
   });
+  ipcMain.handle('sistema:verificar-atualizacoes', async (event) => {
+    if (!fromApp(event)) return { status: 'error' };
+    return checkUpdatesNow();
+  });
+  ipcMain.handle('sistema:versao', (event) => (fromApp(event) ? app.getVersion() : ''));
   ipcMain.on('sistema:abrir-whatsapp', (event) => {
     if (fromApp(event)) mostrarAba('whatsapp');
   });
