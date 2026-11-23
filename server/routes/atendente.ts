@@ -118,6 +118,7 @@ router.get(
           enabled: settings.enabled,
           configured,
           pausedUntil: settings.paused[contact],
+          resumedAt: settings.resumed?.[contact],
           messages,
           contact
         })
@@ -148,9 +149,10 @@ router.delete(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const contact = String(req.params.contact);
+    // Retomar: tira a pausa e faz o robô ignorar o que a equipe escreveu antes deste momento.
     await saveAttendant(business.id, (current) => {
       const { [contact]: _removed, ...paused } = current.paused;
-      return { ...current, paused };
+      return { ...current, paused, resumed: { ...current.resumed, [contact]: new Date().toISOString() } };
     });
     res.status(204).end();
   })

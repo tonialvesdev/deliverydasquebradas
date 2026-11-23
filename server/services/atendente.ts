@@ -39,6 +39,8 @@ export type StoredAttendant = AttendantSettings & {
   id: string;
   businessId: string;
   paused: Record<string, string>;
+  /** Quando a equipe clicou em "Retomar o robô" em cada conversa. */
+  resumed?: Record<string, string>;
   updatedAt: string;
 };
 export type AttendantReply = { reply: string; handoff: boolean };
@@ -181,7 +183,13 @@ export async function generateReply(
 export async function answerConversation(business: Business, contact: string, origin: string) {
   const settings = await attendantFor(business.id);
   let messages = await readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id);
-  const decision = shouldReply({ settings, messages, contact, pausedUntil: settings.paused[contact] });
+  const decision = shouldReply({
+    settings,
+    messages,
+    contact,
+    pausedUntil: settings.paused[contact],
+    resumedAt: settings.resumed?.[contact]
+  });
   if (!decision.reply) return;
   // "SAIR" é tratado pelo descadastro, que já confirma ao cliente: a IA não responde em cima.
   const lastIncoming = messages

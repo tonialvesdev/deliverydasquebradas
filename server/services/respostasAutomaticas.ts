@@ -151,11 +151,14 @@ export async function answerWithRules(business: Business, contact: string, origi
     settings: { ...attendant, enabled: true },
     messages,
     contact,
-    pausedUntil: attendant.paused[contact]
+    pausedUntil: attendant.paused[contact],
+    resumedAt: attendant.resumed?.[contact]
   });
-  if (!decision.reply) return;
   const unanswered = unansweredMessages(messages, contact).filter((message) => message.direction === 'incoming');
   const text = unanswered.map((message) => message.text ?? '').join('\n');
+  // "Quero acompanhar meu pedido" (botão do cardápio) é respondido mesmo em conversa que a equipe já atendeu.
+  const followRequest = /acompanhar\s+(o\s+|meu\s+)?pedido/i.test(text);
+  if (!decision.reply && !(followRequest && (decision.reason === 'human' || decision.reason === 'paused'))) return;
   const since = Date.now() - HUMAN_PAUSE_HOURS * 3_600_000;
   const botReplies = messages
     .filter((message) => message.bot && message.to === contact && Date.parse(message.createdAt) >= since)

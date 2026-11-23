@@ -206,3 +206,39 @@ describe('situação do robô na conversa (painel ao lado do WhatsApp)', () => {
     expect(status.state).toBe('on');
   });
 });
+
+describe('retomar o robô numa conversa que a equipe já atendeu', () => {
+  const agora = new Date('2026-11-23T20:00:00.000Z');
+  const msg = (direction: 'incoming' | 'outgoing', createdAt: string) =>
+    ({
+      id: createdAt,
+      businessId: 'b',
+      direction,
+      from: direction === 'incoming' ? '5521999990000' : 'loja',
+      to: direction === 'outgoing' ? '5521999990000' : 'loja',
+      text: 'oi',
+      createdAt
+    }) as unknown as WhatsAppMessage;
+  const mensagens = [
+    msg('incoming', '2026-11-23T18:00:00.000Z'),
+    msg('outgoing', '2026-11-23T18:05:00.000Z'),
+    msg('incoming', '2026-11-23T19:59:00.000Z')
+  ];
+  const base = {
+    settings: { enabled: true, instructions: '', takeOrders: false },
+    messages: mensagens,
+    contact: '5521999990000',
+    now: agora
+  };
+
+  it('sem retomar, a mensagem da equipe segura o robô por 12 horas', () => {
+    expect(shouldReply(base)).toEqual({ reply: false, reason: 'human' });
+    expect(conversationRobotStatus({ ...base, enabled: true, configured: true }).state).toBe('human');
+  });
+
+  it('depois de "Retomar", o que a equipe escreveu antes não conta mais', () => {
+    const resumedAt = '2026-11-23T19:00:00.000Z';
+    expect(shouldReply({ ...base, resumedAt })).toEqual({ reply: true });
+    expect(conversationRobotStatus({ ...base, enabled: true, configured: true, resumedAt }).state).toBe('on');
+  });
+});

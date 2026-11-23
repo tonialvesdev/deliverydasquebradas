@@ -230,6 +230,8 @@ export function shouldReply(input: {
   messages: WhatsAppMessage[];
   contact: string;
   pausedUntil?: string;
+  /** "Retomar o robô": o que a equipe escreveu antes disso não segura mais o robô. */
+  resumedAt?: string;
   now?: Date;
 }): ReplyDecision {
   const now = input.now ?? new Date();
@@ -238,7 +240,10 @@ export function shouldReply(input: {
   const own = input.messages
     .filter((message) => (message.direction === 'incoming' ? message.from : message.to) === input.contact)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const pauseSince = now.getTime() - HUMAN_PAUSE_HOURS * 3_600_000;
+  const pauseSince = Math.max(
+    now.getTime() - HUMAN_PAUSE_HOURS * 3_600_000,
+    input.resumedAt ? Date.parse(input.resumedAt) || 0 : 0
+  );
   if (
     own.some(
       (message) => message.direction === 'outgoing' && !message.bot && Date.parse(message.createdAt) >= pauseSince
@@ -266,6 +271,7 @@ export function conversationRobotStatus(input: {
   enabled: boolean;
   configured: boolean;
   pausedUntil?: string;
+  resumedAt?: string;
   messages: WhatsAppMessage[];
   contact: string;
   now?: Date;
@@ -274,8 +280,15 @@ export function conversationRobotStatus(input: {
   if (!input.enabled || !input.configured) return { state: 'off' };
   if (input.pausedUntil && Date.parse(input.pausedUntil) > now.getTime())
     return { state: 'paused', until: input.pausedUntil };
+  const resumed = input.resumedAt ? Date.parse(input.resumedAt) || 0 : 0;
   const lastHuman = input.messages
-    .filter((message) => message.direction === 'outgoing' && !message.bot && message.to === input.contact)
+    .filter(
+      (message) =>
+        message.direction === 'outgoing' &&
+        !message.bot &&
+        message.to === input.contact &&
+        Date.parse(message.createdAt) > resumed
+    )
     .map((message) => Date.parse(message.createdAt))
     .sort((a, b) => b - a)[0];
   if (lastHuman && now.getTime() - lastHuman < HUMAN_PAUSE_HOURS * 3_600_000)
