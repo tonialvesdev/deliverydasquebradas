@@ -449,7 +449,7 @@ export function OrderNotificationMonitor({
               </article>
             ))}
             {!alerts.length && (
-              <div className="notification-empty ui-empty">
+              <div className="notification-empty ui-empty is-compact">
                 <span aria-hidden="true">✓</span>
                 <strong>Tudo acompanhado</strong>
                 <p>Os novos pedidos do site, WhatsApp e PDV aparecerão aqui.</p>

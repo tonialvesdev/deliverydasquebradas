@@ -1605,7 +1605,7 @@
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #454545;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}
-:root[data-theme="dark"] .whatsapp-mark{background:#171717;color:#c5fc14}
+:root[data-theme="dark"] .whatsapp-mark{background:#25d366;color:#ffffff}
 :root[data-theme="dark"] .whatsapp-setup p{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup ol{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup code{background:#171717;color:#e5e5e5}
@@ -1629,7 +1629,7 @@
 :root[data-theme="dark"] .meta-integration-card{border:1px solid #454545;background:#1b1b1b;box-shadow:0 16px 38px rgba(73,73,73,0.119)}
 :root[data-theme="dark"] .meta-integration-card::before{background:linear-gradient(180deg, #c5fc14, #a3d60b)}
 :root[data-theme="dark"] .meta-integration-card.is-connected::before{background:linear-gradient(180deg, #c5fc14, #c5fc14)}
-:root[data-theme="dark"] .meta-brand-mark{border:1px solid #454545;background:#171717;color:#c5fc14}
+:root[data-theme="dark"] .meta-brand-mark{border:1px solid #0866ff;background:#0866ff;color:#ffffff}
 :root[data-theme="dark"] .meta-integration-title p{color:#b3b3b3}
 :root[data-theme="dark"] .meta-connection-badge{border:1px solid #454545;background:#171717;color:#b3b3b3}
 :root[data-theme="dark"] .meta-connection-badge.is-ready{border-color:#454545;background:#171717;color:#c5fc14}
@@ -2361,6 +2361,7 @@
 :root[data-theme="dark"] .ui-empty > .ui-empty-icon{background:#171717;color:#b3b3b3}
 :root[data-theme="dark"] .ui-empty strong,:root[data-theme="dark"] .ui-empty > .ui-empty-title{color:#e5e5e5}
 :root[data-theme="dark"] .ui-empty p,:root[data-theme="dark"] .ui-empty > span:not(.ui-empty-icon){color:#b3b3b3}
+:root[data-theme="dark"] .ui-empty.is-compact{border:0;background:transparent}
 :root[data-theme="dark"] .storefront-shell{background:#1a1a1a;color:#cfcfcf}
 :root[data-theme="dark"] .storefront-hero{background:#1b1b1b;border-bottom:1px solid #3f3f3f}
 :root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle, rgba(197,252,20,0.13), rgba(197,252,20,0.04) 55%, transparent 70%)}

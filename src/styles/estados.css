@@ -73,3 +73,10 @@
   color: var(--muted);
   font-size: var(--fs-sm);
 }
+
+/* Vazio em listas pequenas (cozinha "Prontos", sino, backup): sem borda e com menos espaço. */
+.ui-empty.is-compact {
+  padding: 12px;
+  border: 0;
+  background: transparent;
+}

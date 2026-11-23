@@ -190,7 +190,7 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
         <aside className="kitchen-ready-list" aria-label="Pedidos prontos">
           <h2>Prontos</h2>
           {ready.length === 0 && (
-            <p className="kitchen-empty-small ui-empty">Nenhum pedido pronto na última meia hora.</p>
+            <p className="kitchen-empty-small ui-empty is-compact">Nenhum pedido pronto na última meia hora.</p>
           )}
           {ready.map((ticket) => (
             <div key={ticket.id} className="kitchen-ready-item">

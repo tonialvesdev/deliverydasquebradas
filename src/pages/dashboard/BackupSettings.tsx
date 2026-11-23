@@ -271,7 +271,7 @@ export function BackupSettings() {
 
       <div className="backup-list">
         <h3>Cópias guardadas neste computador</h3>
-        {backups.length === 0 && <p className="backup-empty ui-empty">Nenhuma cópia ainda.</p>}
+        {backups.length === 0 && <p className="backup-empty ui-empty is-compact">Nenhuma cópia ainda.</p>}
         {backups.map((backup) => (
           <div className="backup-item" key={backup.name}>
             <div>

@@ -43,8 +43,9 @@
   width: 58px;
   height: 58px;
   border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  color: var(--brand-text);
+  /* Cor da marca do WhatsApp: ajuda a reconhecer a integração de relance. */
+  background: #25d366;
+  color: #ffffff;
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
 }
@@ -340,9 +341,10 @@
   width: var(--control);
   height: var(--control);
   border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-  color: var(--brand-text);
+  /* Cor da marca da Meta. */
+  border: 1px solid #0866ff;
+  background: #0866ff;
+  color: #ffffff;
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
 }
