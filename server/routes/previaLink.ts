@@ -1,10 +1,10 @@
 import { readFileSync, statSync } from 'node:fs';
 import type { Request, RequestHandler } from 'express';
-import { liveCatalog, resolvePublicStore } from './storefront';
+import { liveCatalog, ownerAvatar, resolvePublicStore } from './storefront';
 import {
   describeStore,
   DEFAULT_PREVIEW_IMAGE,
-  pickPreviewImage,
+  pickStoreImage,
   withPreview,
   type LinkPreview
 } from '../services/previaLink';
@@ -18,7 +18,7 @@ import { wrap } from '../utils/asyncHandler';
 
 type Entry = {
   at: number;
-  data: { title: string; description: string; photo: ReturnType<typeof pickPreviewImage> } | null;
+  data: { title: string; description: string; photo: ReturnType<typeof pickStoreImage> } | null;
 };
 const cache = new Map<string, Entry>();
 const CACHE_MS = 60_000;
@@ -34,7 +34,12 @@ async function previewData(slug: string) {
     const products = await liveCatalog(resolved.business.id);
     data = {
       ...describeStore(resolved.business),
-      photo: pickPreviewImage(products.filter((product) => product.available))
+      // A logo da loja (ou a foto de perfil) aparece na prévia do link no WhatsApp, ao lado do nome.
+      photo: pickStoreImage(
+        resolved.settings.appearance?.logo,
+        await ownerAvatar(resolved.business.id),
+        products.filter((product) => product.available)
+      )
     };
   }
   if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value!);
@@ -85,7 +90,7 @@ export function storefrontPage(webIndex: string): RequestHandler {
   });
 }
 
-/** GET /pedido/:slug/imagem: a miniatura (primeira foto de produto), ou a imagem padrão da marca. */
+/** GET /pedido/:slug/imagem: a miniatura (logo da loja, foto de perfil ou foto de produto), ou a imagem padrão. */
 export const storefrontPreviewImage: RequestHandler = wrap(async (req, res) => {
   const data = await previewData(String(req.params.slug));
   if (!data?.photo) return res.redirect(302, DEFAULT_PREVIEW_IMAGE.path);

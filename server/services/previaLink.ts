@@ -50,6 +50,31 @@ export function describeStore(store: { name: string; description?: string; city?
 
 type Photo = { mime: 'image/png' | 'image/jpeg'; bytes: Buffer; version: string };
 
+/** Imagem em data URL que serve de miniatura no WhatsApp: PNG ou JPEG de até 300 KB. */
+export function previewImageFrom(dataUrl: unknown): Photo | null {
+  const match = typeof dataUrl === 'string' ? /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+=*)$/.exec(dataUrl) : null;
+  if (!match) return null;
+  const bytes = Buffer.from(match[2], 'base64');
+  if (!bytes.length || bytes.length > MAX_PREVIEW_IMAGE_BYTES) return null;
+  return {
+    mime: `image/${match[1]}` as Photo['mime'],
+    bytes,
+    version: createHash('sha1').update(bytes).digest('hex').slice(0, 8)
+  };
+}
+
+/**
+ * Miniatura do link: a logo da loja (Seu cardápio digital), senão a foto de perfil do dono e, sem nenhuma das
+ * duas, a primeira foto de produto.
+ */
+export function pickStoreImage(
+  logo: unknown,
+  avatar: unknown,
+  products: Pick<MenuProduct, 'image' | 'available'>[]
+): Photo | null {
+  return previewImageFrom(logo) ?? previewImageFrom(avatar) ?? pickPreviewImage(products);
+}
+
 /** Primeira foto de produto que serve de miniatura: PNG ou JPEG pequeno (as fotos ficam no banco como data URL). */
 export function pickPreviewImage(products: Pick<MenuProduct, 'image' | 'available'>[]): Photo | null {
   for (const product of products) {

@@ -155,7 +155,7 @@ function sanitizeUpsell(value: unknown, previous?: StorefrontSettings['upsell'])
 }
 
 /** Foto de perfil do dono da loja (a conta sem cargo de equipe), usada como logo quando não há logo próprio. */
-async function ownerAvatar(businessId: string) {
+export async function ownerAvatar(businessId: string) {
   const users = await readCollectionBy<User>('users', 'businessId', businessId);
   return users.find((user) => !user.teamRole && user.avatarUrl)?.avatarUrl;
 }

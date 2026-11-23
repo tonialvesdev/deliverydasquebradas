@@ -9,6 +9,7 @@ import {
   escapeHtml,
   MAX_PREVIEW_IMAGE_BYTES,
   pickPreviewImage,
+  pickStoreImage,
   withPreview,
   type LinkPreview
 } from './previaLink';
@@ -261,5 +262,22 @@ describe('rota /pedido/:slug', () => {
     expect(html).toBe(INDEX);
     expect(await (await fetch(`${base}/pedido/status/abc`)).text()).toBe(INDEX);
     expect(await (await fetch(`${base}/`)).text()).toBe(INDEX);
+  });
+});
+
+describe('miniatura da loja no link', () => {
+  const png = (texto: string) => `data:image/png;base64,${Buffer.from(texto).toString('base64')}`;
+  const produtos = [{ image: png('foto-produto'), available: true }];
+
+  it('usa a logo da loja primeiro, depois a foto de perfil e por último a foto de produto', () => {
+    expect(pickStoreImage(png('logo'), png('perfil'), produtos)?.bytes.toString()).toBe('logo');
+    expect(pickStoreImage(undefined, png('perfil'), produtos)?.bytes.toString()).toBe('perfil');
+    expect(pickStoreImage('', 'https://site.com/foto.jpg', produtos)?.bytes.toString()).toBe('foto-produto');
+    expect(pickStoreImage(undefined, undefined, [])).toBeNull();
+  });
+
+  it('logo em formato que o WhatsApp não mostra (WebP) é ignorada', () => {
+    const webp = `data:image/webp;base64,${Buffer.from('x').toString('base64')}`;
+    expect(pickStoreImage(webp, undefined, produtos)?.bytes.toString()).toBe('foto-produto');
   });
 });
