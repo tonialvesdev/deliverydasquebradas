@@ -136,7 +136,15 @@ export const mercadoPagoConnected = (settings: GatewaySettings) => Boolean(setti
 export const asaasConnected = (settings: GatewaySettings) => Boolean(settings.asaas.apiKey);
 
 /** Provedor que gera o Pix automático agora, ou null (o cardápio continua com o Pix estático). */
+/**
+ * Pix online (QR Code com o valor e confirmação automática) ligado no sistema todo? Depende do gateway de
+ * pagamentos do MaisPedidos, que ainda está sendo preparado: até lá fica desligado (PIX_ONLINE_ATIVO=1 liga).
+ * Desligado, a loja só cadastra a chave e o cliente paga o Pix na entrega ou na retirada.
+ */
+export const pixOnlineAtivo = () => process.env.PIX_ONLINE_ATIVO?.trim() === '1';
+
 export function activePixProvider(settings: GatewaySettings): OnlinePaymentProvider | null {
+  if (!pixOnlineAtivo()) return null;
   if (settings.pixProvider === 'mercadopago' && mercadoPagoConnected(settings)) return 'mercadopago';
   if (settings.pixProvider === 'asaas' && asaasConnected(settings)) return 'asaas';
   return null;

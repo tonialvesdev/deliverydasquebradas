@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-23-5',
+    date: '2026-11-23',
+    title: 'Pix: cadastre só a sua chave',
+    items: [
+      {
+        title: 'Pix online em breve',
+        text: 'Em Pagamentos, a loja agora só cadastra a chave Pix. O Pix online, com QR Code e confirmação automática, chega com o gateway de pagamentos do MaisPedidos. Até lá, quem escolhe Pix no cardápio paga na entrega ou na retirada.'
+      }
+    ]
+  },
+  {
     id: '2026-11-23-4',
     date: '2026-11-23',
     title: 'Fila de impressão',

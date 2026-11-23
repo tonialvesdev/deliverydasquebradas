@@ -88,9 +88,9 @@ export const FIRST_STEPS: FirstStep[] = [
   },
   {
     id: 'payment',
-    title: 'Cadastre o Pix',
-    why: 'O cliente recebe o Pix copia e cola com o valor certo do pedido.',
-    how: ['Em Pagamentos, ligue o Pix e informe a chave, o nome de quem recebe e a cidade.'],
+    title: 'Cadastre a chave Pix',
+    why: 'Com a chave cadastrada, a loja fica pronta para o Pix online assim que ele for liberado no sistema.',
+    how: ['Em Pagamentos, informe a chave Pix, o nome de quem recebe e a cidade, e salve.'],
     slug: 'pagamentos',
     action: 'Abrir Pagamentos'
   },

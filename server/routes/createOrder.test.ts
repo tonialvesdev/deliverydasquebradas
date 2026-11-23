@@ -339,3 +339,26 @@ describe('marco de pedidos', () => {
     expect(await resposta.json()).toEqual({ orders: 100, milestone: 100 });
   });
 });
+
+describe('Pix online desligado no sistema (até o gateway ficar pronto)', () => {
+  it('com a chave cadastrada, o cardápio não oferece o QR Code e o pedido em Pix não sai como online', async () => {
+    process.env.PIX_ONLINE_ATIVO = '0';
+    const { repositorio, rotas, lojaResolvida } = await iniciar();
+    await repositorio.writeCollection<StorefrontSettings>('storefront-settings', [
+      ajustes('b', {
+        pix: { enabled: true, key: '21988887777', keyType: 'phone', receiverName: 'Pizzaria', city: 'Rio' }
+      })
+    ]);
+    const store = await lojaResolvida();
+    expect(store.settings.pix?.enabled).toBe(false);
+    // A chave continua guardada: quando o Pix online for ligado, vale sozinha.
+    expect(store.settings.pix?.key).toBe('21988887777');
+    const resultado = await rotas.createStorefrontOrder(store, pedidoBalcao({ payment: 'pix' }));
+    if ('error' in resultado) throw new Error(resultado.error);
+    expect(resultado.order.pixOnline).toBeUndefined();
+    expect(resultado.order.awaitingPayment).toBeUndefined();
+
+    process.env.PIX_ONLINE_ATIVO = '1';
+    expect((await lojaResolvida()).settings.pix?.enabled).toBe(true);
+  });
+});

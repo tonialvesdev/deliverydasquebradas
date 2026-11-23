@@ -62,12 +62,14 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
     setSaving(true);
     setError('');
     try {
-      const saved = await api.saveStorefrontSettings({ pix });
-      setPix(saved.pix ?? pix);
+      // A loja só cadastra a chave: com ela preenchida, o Pix online vale assim que for liberado no sistema.
+      const next = { ...pix, enabled: Boolean(normalizePixKey(pix.key)) };
+      const saved = await api.saveStorefrontSettings({ pix: next });
+      setPix(saved.pix ?? next);
       setMessage(
-        pix.enabled
-          ? 'Pix ativo. Quem escolher Pix no cardápio recebe o QR Code e o copia e cola com o valor do pedido.'
-          : 'Configuração salva. O Pix no cardápio está desligado.'
+        next.enabled
+          ? 'Chave Pix salva. Quando o Pix online for liberado, o cliente recebe o QR Code com o valor do pedido.'
+          : 'Configuração salva, sem chave Pix.'
       );
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível salvar.');
@@ -88,8 +90,8 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
         <p>Recebimentos</p>
         <h1>Pagamentos (Pix e maquininha)</h1>
         <span>
-          O cliente que escolhe Pix recebe, logo depois do pedido, o QR Code e o "copia e cola" com o valor exato e o
-          número do pedido. Você confere no app do banco e confirma no PDV.
+          Cadastre a chave Pix da loja. Com o Pix online, o cliente recebe o QR Code com o valor exato do pedido e o
+          pagamento é confirmado sozinho.
         </span>
       </header>
       {error && (
@@ -97,20 +99,18 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
           {error}
         </p>
       )}
+      <div className="stock-alert is-info">
+        <strong>Pix online em breve</strong>
+        <span>
+          O Pix online depende do gateway de pagamentos do MaisPedidos, que está sendo preparado. Cadastre sua chave
+          agora: quando ele for liberado, o Pix aparece no cardápio sozinho. Até lá, o cliente que escolhe Pix paga na
+          entrega ou na retirada.
+        </span>
+      </div>
       {!pix && !error && <LoadingRows />}
       {pix && (
         <div className="payment-layout">
           <div className="store-tool-form">
-            <div className="store-tool-checks">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={pix.enabled}
-                  onChange={(event) => change({ enabled: event.target.checked })}
-                />{' '}
-                Mostrar o Pix no cardápio digital
-              </label>
-            </div>
             <div className="store-tool-grid">
               <label>
                 <span>Chave Pix</span>
@@ -173,10 +173,6 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
           </aside>
         </div>
       )}
-      <p className="store-tool-hint">
-        Sem um banco ou gateway integrado, o banco não avisa o sistema quando o Pix cai: o cliente toca em "Já paguei" e
-        você confirma no PDV depois de conferir no extrato. Para a confirmação automática, conecte um gateway abaixo.
-      </p>
       <PaymentGatewayPanel />
     </section>
   );

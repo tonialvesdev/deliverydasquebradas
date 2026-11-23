@@ -1385,7 +1385,12 @@ export function Storefront() {
                       ? 'Pix (QR Code logo depois do pedido, confirmação na hora)'
                       : store.settings.pix?.enabled
                         ? 'Pix (QR Code logo depois do pedido)'
-                        : 'Pix'
+                        : // Sem Pix online: o cliente paga o Pix na hora de receber (entregador, balcão ou mesa).
+                          tableMode
+                          ? 'Pix na mesa'
+                          : fulfillment === 'pickup'
+                            ? 'Pix na retirada'
+                            : 'Pix na entrega'
                   ],
                   [
                     'card',

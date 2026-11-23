@@ -10,6 +10,8 @@ export default mergeConfig(
   defineConfig({
     test: {
       testTimeout: 20_000,
+      // O Pix online fica desligado em produção até o gateway ficar pronto; os testes cobrem ele ligado.
+      env: { PIX_ONLINE_ATIVO: '1' },
       exclude: ['**/node_modules/**', '**/dist/**', '**/dist-server/**', '**/.claude/**', 'release*/**', 'tests/e2e/**']
     }
   })

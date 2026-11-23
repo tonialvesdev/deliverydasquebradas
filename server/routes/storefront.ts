@@ -91,7 +91,7 @@ import {
   settleCancelledOrderPayment,
   toCents
 } from '../services/payments/charges';
-import { activePixProvider, gatewaySettingsFor } from '../services/payments/settings';
+import { activePixProvider, gatewaySettingsFor, pixOnlineAtivo } from '../services/payments/settings';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -246,7 +246,9 @@ export async function resolvePublicStore(slug: string) {
     ...(await withLiveEstimate(business.id, base)),
     enabled: base.enabled && published,
     acceptingOrders: base.acceptingOrders && !busy && features.includes('operations') && opening.open && published,
-    cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes('crm')
+    cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes('crm'),
+    // Pix online desligado no sistema: o cardápio não oferece o QR Code (só o Pix na entrega ou na retirada).
+    pix: base.pix && !pixOnlineAtivo() ? { ...base.pix, enabled: false } : base.pix
   };
   // Pode receber pedido agendado: loja não pausada e plano ativo (mesmo fora do horário).
   const orderable = base.acceptingOrders && !busy && features.includes('operations') && published;
@@ -1282,6 +1284,7 @@ router.post(
 function pixFor(order: StorefrontOrder, settings: StorefrontSettings | undefined) {
   const pix = settings?.pix;
   if (
+    !pixOnlineAtivo() ||
     !pix?.enabled ||
     !pix.key ||
     order.payment !== 'pix' ||

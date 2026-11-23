@@ -37,7 +37,7 @@ router.get(
       hours: Boolean(settings?.openingHours?.enabled),
       // Só retirada (entrega desligada) também conta como pronto.
       delivery: settings?.deliveryEnabled === false || Boolean(delivery?.address && delivery.zones.length),
-      payment: Boolean(settings?.pix?.enabled && settings.pix.key),
+      payment: Boolean(settings?.pix?.key),
       whatsapp: Boolean(connection),
       'auto-replies': autoReplies.enabled,
       notices: Object.values(notices.steps).some((step) => step.enabled),
