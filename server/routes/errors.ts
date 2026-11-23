@@ -5,6 +5,8 @@ import { AttemptLimiter } from '../auth/attempts';
 import { findOne } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { deleteErrorReports, listErrorReports, reportError, sanitizeErrorInput } from '../services/errorReports';
+import { errorSourcesFor } from '../../src/config/equipeInterna';
+import { staffOf } from '../services/equipeInterna';
 import { wrap } from '../utils/asyncHandler';
 
 /** Erros enviados pelo navegador e por outras instalações, e a lista para o administrador. */
@@ -54,9 +56,11 @@ router.post(
   })
 );
 
+/** Administrador vê todos os erros; dev frontend, os do navegador e do app; dev backend, os do servidor. */
 async function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-  const user = await findOne<User & { id: string }>('users', req.userId!);
-  if (user?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+  const sources = errorSourcesFor((await staffOf(req.userId!)).areas);
+  if (!sources.length) return res.status(403).json({ message: 'Sua função não tem acesso aos erros do sistema.' });
+  res.locals.sources = sources;
   next();
 }
 
@@ -65,7 +69,8 @@ router.get(
   requireAuth,
   wrap(requireAdmin),
   wrap(async (_req, res) => {
-    res.json(await listErrorReports());
+    const sources = res.locals.sources as string[];
+    res.json((await listErrorReports()).filter((report) => sources.includes(report.source)));
   })
 );
 
@@ -74,7 +79,7 @@ router.delete(
   requireAuth,
   wrap(requireAdmin),
   wrap(async (_req, res) => {
-    res.json({ removed: (await deleteErrorReports()) ?? 0 });
+    res.json({ removed: (await deleteErrorReports(undefined, res.locals.sources)) ?? 0 });
   })
 );
 
@@ -83,7 +88,7 @@ router.delete(
   requireAuth,
   wrap(requireAdmin),
   wrap(async (req, res) => {
-    const removed = await deleteErrorReports(String(req.params.id));
+    const removed = await deleteErrorReports(String(req.params.id), res.locals.sources);
     if (!removed) return res.status(404).json({ message: 'Registro não encontrado.' });
     res.json({ removed });
   })

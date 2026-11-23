@@ -43,7 +43,8 @@ const publicUser = (user: User) => ({
   createdAt: user.createdAt,
   role: user.role,
   avatarUrl: user.avatarUrl,
-  senhaProvisoria: user.senhaProvisoria
+  senhaProvisoria: user.senhaProvisoria,
+  staffRole: user.staffRole
 });
 
 /** Login: no máximo 8 senhas erradas por e-mail e 30 tentativas por IP a cada 15 minutos. */

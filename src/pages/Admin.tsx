@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { BancoDeDadosPanel } from '../components/admin/BancoDeDadosPanel';
+import { EquipeInternaPanel } from '../components/admin/EquipeInternaPanel';
+import { MIN_PASSWORD_LENGTH } from '../config/conta';
+import { staffRoleLabel, type StaffArea, type StaffRole } from '../config/equipeInterna';
+import { useAppSession } from '../context/session';
 import { Logo } from '../components/ui';
 import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
@@ -71,8 +76,89 @@ function in30Days() {
   return localDay(date);
 }
 
-/** Área do administrador: clientes, planos (cobrança manual) e suporte de senha. */
+type View = 'clients' | 'errors' | 'database' | 'staff';
+const VIEW_TITLE: Record<View, string> = {
+  clients: 'Clientes e planos',
+  errors: 'Erros do sistema',
+  database: 'Banco de dados',
+  staff: 'Equipe'
+};
+
+/** Abas que cada função vê (ver src/config/equipeInterna.ts). */
+function viewsFor(areas: StaffArea[]): View[] {
+  return [
+    ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
+    ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
+    ...(areas.includes('database') ? (['database'] as const) : []),
+    ...(areas.includes('staff') ? (['staff'] as const) : [])
+  ];
+}
+
+/** Troca de senha do funcionário (ele não tem o painel da loja, onde fica a troca de senha dos clientes). */
+function MinhaSenha({ onClose }: { onClose: () => void }) {
+  const { user, signIn } = useAppSession();
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const next = String(data.get('newPassword') ?? '');
+    if (next !== String(data.get('confirm') ?? '')) return setFeedback('As duas senhas novas não são iguais.');
+    setSaving(true);
+    setFeedback('');
+    try {
+      const result = await api.changePassword(String(data.get('currentPassword') ?? ''), next);
+      if (user) signIn({ ...user, token: result.token, senhaProvisoria: false });
+      setFeedback(result.message);
+      window.setTimeout(onClose, 1500);
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Não foi possível alterar a senha.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <form className="admin-nova-conta admin-minha-senha" onSubmit={submit}>
+      <label>
+        <span>Senha atual</span>
+        <input name="currentPassword" type="password" autoComplete="current-password" required autoFocus />
+      </label>
+      <label>
+        <span>Senha nova</span>
+        <input
+          name="newPassword"
+          type="password"
+          autoComplete="new-password"
+          minLength={MIN_PASSWORD_LENGTH}
+          required
+        />
+      </label>
+      <label>
+        <span>Repita a senha nova</span>
+        <input name="confirm" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+      </label>
+      <div className="admin-nova-conta-acoes">
+        <button type="submit" className="primary" disabled={saving}>
+          {saving ? 'Salvando…' : 'Salvar senha'}
+        </button>
+        <button type="button" onClick={onClose}>
+          Fechar
+        </button>
+      </div>
+      {feedback && <p role="status">{feedback}</p>}
+    </form>
+  );
+}
+
+/**
+ * Painel de administração. O administrador vê tudo; cada funcionário da equipe interna só a área da sua função:
+ * atendente cadastra lojas, dev frontend vê os erros do navegador e do app, dev backend os do servidor e o banco.
+ */
 export function Admin() {
+  const { user: sessionUser, signOut } = useAppSession();
+  const navigate = useNavigate();
+  const [me, setMe] = useState<{ name: string; role: 'admin' | StaffRole; areas: StaffArea[] } | null>(null);
+  const [senhaAberta, setSenhaAberta] = useState(false);
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [forbidden, setForbidden] = useState('');
   const [error, setError] = useState('');
@@ -81,7 +167,21 @@ export function Admin() {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [until, setUntil] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState<Record<string, SoftwarePlanId>>({});
-  const [view, setView] = useState<'clients' | 'errors'>('clients');
+  const [chosenView, setView] = useState<View | null>(null);
+  const views = me ? viewsFor(me.areas) : [];
+  const view: View | undefined = chosenView && views.includes(chosenView) ? chosenView : views[0];
+  const isAdmin = me?.role === 'admin';
+  const canPlans = Boolean(me?.areas.includes('plans'));
+  useEffect(() => {
+    api
+      .staffMe()
+      .then(setMe)
+      .catch((reason) => {
+        if (reason instanceof ApiError && reason.status === 403)
+          setForbidden('Esta área é só para a equipe MaisPedidos.');
+        else setError(reason instanceof Error ? reason.message : 'Não foi possível abrir a administração.');
+      });
+  }, []);
   // Verificação em duas etapas da conta do próprio administrador (recomendação forte).
   const [ownTwoFactor, setOwnTwoFactor] = useState<TwoFactorStatus | null>(null);
   useEffect(() => {
@@ -102,8 +202,8 @@ export function Admin() {
       });
 
   useEffect(() => {
-    void load();
-  }, []);
+    if (me && viewsFor(me.areas).includes('clients')) void load();
+  }, [me]);
 
   const visible = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
@@ -176,29 +276,71 @@ export function Admin() {
           <Logo />
         </Link>
         <div>
-          <p className="eyebrow">Administração</p>
-          <h1>{view === 'errors' ? 'Erros do sistema' : 'Clientes e planos'}</h1>
+          <p className="eyebrow">
+            Administração
+            {me && !isAdmin ? ` · ${me.name.split(' ')[0]} (${staffRoleLabel(me.role as StaffRole)})` : ''}
+          </p>
+          <h1>{view === 'clients' && !canPlans ? 'Lojas cadastradas' : view ? VIEW_TITLE[view] : 'Administração'}</h1>
         </div>
-        <Link to="/dashboard" className="admin-back">
-          ‹ Voltar ao painel
-        </Link>
+        {sessionUser?.staffRole ? (
+          <span className="admin-back admin-staff-actions">
+            <button type="button" onClick={() => setSenhaAberta((open) => !open)}>
+              Minha senha
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                signOut();
+                navigate('/login');
+              }}
+            >
+              Sair
+            </button>
+          </span>
+        ) : (
+          <Link to="/dashboard" className="admin-back">
+            ‹ Voltar ao painel
+          </Link>
+        )}
       </header>
 
-      {!forbidden && (
+      {sessionUser?.staffRole && (senhaAberta || sessionUser.senhaProvisoria) && (
+        <section className="admin-senha-provisoria">
+          {sessionUser.senhaProvisoria && (
+            <p className="admin-security-alert" role="alert">
+              <strong>Você está com a senha provisória.</strong> Troque pela sua agora.
+            </p>
+          )}
+          <MinhaSenha onClose={() => setSenhaAberta(false)} />
+        </section>
+      )}
+
+      {!forbidden && views.length > 1 && (
         <nav className="admin-tabs" aria-label="Seções da administração">
-          <button type="button" aria-pressed={view === 'clients'} onClick={() => setView('clients')}>
-            Clientes e planos
-          </button>
-          <button type="button" aria-pressed={view === 'errors'} onClick={() => setView('errors')}>
-            Erros do sistema
-          </button>
+          {views.map((item) => (
+            <button key={item} type="button" aria-pressed={view === item} onClick={() => setView(item)}>
+              {item === 'clients' && !canPlans ? 'Lojas cadastradas' : VIEW_TITLE[item]}
+            </button>
+          ))}
         </nav>
       )}
 
       {forbidden ? (
         <p className="admin-empty">{forbidden}</p>
+      ) : !me ? (
+        error ? (
+          <p className="admin-error" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="admin-empty ui-loading">Carregando…</p>
+        )
       ) : view === 'errors' ? (
         <ErrorReportsPanel />
+      ) : view === 'database' ? (
+        <BancoDeDadosPanel />
+      ) : view === 'staff' ? (
+        <EquipeInternaPanel />
       ) : (
         <>
           <div className="admin-toolbar">
@@ -210,24 +352,26 @@ export function Admin() {
             />
             {users && (
               <span>
-                {visible.length} de {users.length} contas ·{' '}
-                {(users as AdminUserWithSecurity[]).filter((user) => user.twoFactorEnabled).length} com verificação em
-                duas etapas
+                {visible.length} de {users.length} contas
+                {canPlans &&
+                  ` · ${(users as AdminUserWithSecurity[]).filter((user) => user.twoFactorEnabled).length} com verificação em duas etapas`}
               </span>
             )}
           </div>
-          {ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && (
+          {isAdmin && ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && (
             <p className="admin-security-alert" role="alert">
               <strong>Sua conta de administrador está sem verificação em duas etapas.</strong> Ela dá acesso a todas as
               contas: ative em <Link to="/dashboard">Conta → Segurança</Link>.
             </p>
           )}
           <NovaContaCliente onCriada={() => void load()} />
-          <p className="admin-hint">
-            Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga. Cada
-            conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte. Ao
-            vencer, o plano para sozinho e os pedidos novos da loja ficam pausados.
-          </p>
+          {canPlans && (
+            <p className="admin-hint">
+              Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga.
+              Cada conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte. Ao
+              vencer, o plano para sozinho e os pedidos novos da loja ficam pausados.
+            </p>
+          )}
           {error && (
             <p className="admin-error" role="alert">
               {error}
@@ -245,14 +389,20 @@ export function Admin() {
                       {user.email} · desde {formatDay(user.createdAt)}
                     </small>
                   </div>
-                  <span className="admin-badges">
-                    {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
-                    {(user as AdminUserWithSecurity).twoFactorEnabled ? (
-                      <em className="admin-badge is-2fa">2FA ativa</em>
-                    ) : (
-                      <em className="admin-badge is-no-2fa">Sem 2FA</em>
-                    )}
-                  </span>
+                  {canPlans ? (
+                    <span className="admin-badges">
+                      {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
+                      {(user as AdminUserWithSecurity).twoFactorEnabled ? (
+                        <em className="admin-badge is-2fa">2FA ativa</em>
+                      ) : (
+                        <em className="admin-badge is-no-2fa">Sem 2FA</em>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="admin-badges">
+                      <em className="admin-badge">{user.senhaProvisoria ? 'Ainda não trocou a senha' : 'Já entrou'}</em>
+                    </span>
+                  )}
                 </header>
                 {user.interests.length > 0 && (
                   <p className="admin-interest">
@@ -262,74 +412,129 @@ export function Admin() {
                       .join(', ')}
                   </p>
                 )}
-                <div className="admin-plans">
-                  {SLOTS.map((slot) => {
-                    const key = `${user.id}:${slot.id}`;
-                    if (slot.id === 'software') {
-                      const current = softwareStatus(user);
-                      const requested = user.interests.find((item) => item.planId !== 'traffic_management')?.planId as
-                        | SoftwarePlanId
-                        | undefined;
-                      const selected = chosen[user.id] ?? requested ?? current.planId ?? 'essential';
-                      const label =
-                        current.status === 'trial' && current.trialEnds
-                          ? `Teste grátis até ${formatDay(new Date(current.trialEnds).toISOString())}`
-                          : `${current.planId ? `${PLAN_NAMES[current.planId]} · ` : ''}${STATUS_LABEL[current.status]}${current.status === 'active' && current.latest?.currentPeriodEndsAt ? ` até ${formatDay(current.latest.currentPeriodEndsAt)}` : ''}`;
+                {canPlans && (
+                  <div className="admin-plans">
+                    {SLOTS.map((slot) => {
+                      const key = `${user.id}:${slot.id}`;
+                      if (slot.id === 'software') {
+                        const current = softwareStatus(user);
+                        const requested = user.interests.find((item) => item.planId !== 'traffic_management')
+                          ?.planId as SoftwarePlanId | undefined;
+                        const selected = chosen[user.id] ?? requested ?? current.planId ?? 'essential';
+                        const label =
+                          current.status === 'trial' && current.trialEnds
+                            ? `Teste grátis até ${formatDay(new Date(current.trialEnds).toISOString())}`
+                            : `${current.planId ? `${PLAN_NAMES[current.planId]} · ` : ''}${STATUS_LABEL[current.status]}${current.status === 'active' && current.latest?.currentPeriodEndsAt ? ` até ${formatDay(current.latest.currentPeriodEndsAt)}` : ''}`;
+                        return (
+                          <section key={slot.id} className={`admin-plan is-${current.status}`}>
+                            <div>
+                              <b>{slot.name}</b>
+                              <span>{label}</span>
+                            </div>
+                            <div className="admin-plan-fields">
+                              <label>
+                                <span>Plano</span>
+                                <select
+                                  value={selected}
+                                  onChange={(event) =>
+                                    setChosen((items) => ({
+                                      ...items,
+                                      [user.id]: event.target.value as SoftwarePlanId
+                                    }))
+                                  }
+                                >
+                                  {SOFTWARE_PLANS.map((id) => (
+                                    <option key={id} value={id}>
+                                      {PLAN_NAMES[id]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label>
+                                <span>Ativo até</span>
+                                <input
+                                  type="date"
+                                  value={until[key] ?? in30Days()}
+                                  min={localDay(new Date())}
+                                  onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
+                                />
+                              </label>
+                            </div>
+                            <div className="admin-actions">
+                              <button
+                                type="button"
+                                className="primary"
+                                disabled={busy === key}
+                                onClick={() => void setPlan(user, selected, 'active', key)}
+                              >
+                                {current.status === 'active' && current.planId === selected ? 'Renovar' : 'Ativar'}
+                              </button>
+                              {current.status === 'active' && current.planId && (
+                                <button
+                                  type="button"
+                                  disabled={busy === key}
+                                  onClick={() => void setPlan(user, current.planId!, 'past_due', key)}
+                                >
+                                  Em atraso
+                                </button>
+                              )}
+                              {current.status === 'active' && current.planId && (
+                                <button
+                                  type="button"
+                                  disabled={busy === key}
+                                  onClick={() => void setPlan(user, current.planId!, 'cancelled', key)}
+                                >
+                                  Cancelar
+                                </button>
+                              )}
+                            </div>
+                          </section>
+                        );
+                      }
+                      const { status, latest } = planStatus(user.subscriptions, slot.id);
                       return (
-                        <section key={slot.id} className={`admin-plan is-${current.status}`}>
+                        <section key={slot.id} className={`admin-plan is-${status}`}>
                           <div>
                             <b>{slot.name}</b>
-                            <span>{label}</span>
+                            <span>
+                              {STATUS_LABEL[status]}
+                              {status === 'active' && latest?.currentPeriodEndsAt
+                                ? ` até ${formatDay(latest.currentPeriodEndsAt)}`
+                                : ''}
+                            </span>
                           </div>
-                          <div className="admin-plan-fields">
-                            <label>
-                              <span>Plano</span>
-                              <select
-                                value={selected}
-                                onChange={(event) =>
-                                  setChosen((items) => ({ ...items, [user.id]: event.target.value as SoftwarePlanId }))
-                                }
-                              >
-                                {SOFTWARE_PLANS.map((id) => (
-                                  <option key={id} value={id}>
-                                    {PLAN_NAMES[id]}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <label>
-                              <span>Ativo até</span>
-                              <input
-                                type="date"
-                                value={until[key] ?? in30Days()}
-                                min={localDay(new Date())}
-                                onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
-                              />
-                            </label>
-                          </div>
+                          <label>
+                            <span>Ativo até</span>
+                            <input
+                              type="date"
+                              value={until[key] ?? in30Days()}
+                              min={localDay(new Date())}
+                              onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
+                            />
+                          </label>
                           <div className="admin-actions">
                             <button
                               type="button"
                               className="primary"
                               disabled={busy === key}
-                              onClick={() => void setPlan(user, selected, 'active', key)}
+                              onClick={() => void setPlan(user, 'traffic_management', 'active', key)}
                             >
-                              {current.status === 'active' && current.planId === selected ? 'Renovar' : 'Ativar'}
+                              {status === 'active' ? 'Renovar' : 'Ativar'}
                             </button>
-                            {current.status === 'active' && current.planId && (
+                            {status !== 'none' && status !== 'cancelled' && (
                               <button
                                 type="button"
                                 disabled={busy === key}
-                                onClick={() => void setPlan(user, current.planId!, 'past_due', key)}
+                                onClick={() => void setPlan(user, 'traffic_management', 'past_due', key)}
                               >
                                 Em atraso
                               </button>
                             )}
-                            {current.status === 'active' && current.planId && (
+                            {status !== 'none' && status !== 'cancelled' && (
                               <button
                                 type="button"
                                 disabled={busy === key}
-                                onClick={() => void setPlan(user, current.planId!, 'cancelled', key)}
+                                onClick={() => void setPlan(user, 'traffic_management', 'cancelled', key)}
                               >
                                 Cancelar
                               </button>
@@ -337,65 +542,14 @@ export function Admin() {
                           </div>
                         </section>
                       );
-                    }
-                    const { status, latest } = planStatus(user.subscriptions, slot.id);
-                    return (
-                      <section key={slot.id} className={`admin-plan is-${status}`}>
-                        <div>
-                          <b>{slot.name}</b>
-                          <span>
-                            {STATUS_LABEL[status]}
-                            {status === 'active' && latest?.currentPeriodEndsAt
-                              ? ` até ${formatDay(latest.currentPeriodEndsAt)}`
-                              : ''}
-                          </span>
-                        </div>
-                        <label>
-                          <span>Ativo até</span>
-                          <input
-                            type="date"
-                            value={until[key] ?? in30Days()}
-                            min={localDay(new Date())}
-                            onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
-                          />
-                        </label>
-                        <div className="admin-actions">
-                          <button
-                            type="button"
-                            className="primary"
-                            disabled={busy === key}
-                            onClick={() => void setPlan(user, 'traffic_management', 'active', key)}
-                          >
-                            {status === 'active' ? 'Renovar' : 'Ativar'}
-                          </button>
-                          {status !== 'none' && status !== 'cancelled' && (
-                            <button
-                              type="button"
-                              disabled={busy === key}
-                              onClick={() => void setPlan(user, 'traffic_management', 'past_due', key)}
-                            >
-                              Em atraso
-                            </button>
-                          )}
-                          {status !== 'none' && status !== 'cancelled' && (
-                            <button
-                              type="button"
-                              disabled={busy === key}
-                              onClick={() => void setPlan(user, 'traffic_management', 'cancelled', key)}
-                            >
-                              Cancelar
-                            </button>
-                          )}
-                        </div>
-                      </section>
-                    );
-                  })}
-                </div>
+                    })}
+                  </div>
+                )}
                 <footer>
                   <button type="button" disabled={busy === `senha:${user.id}`} onClick={() => void passwordLink(user)}>
                     Gerar link para redefinir a senha
                   </button>
-                  {(user as AdminUserWithSecurity).twoFactorEnabled && (
+                  {canPlans && (user as AdminUserWithSecurity).twoFactorEnabled && (
                     <button
                       type="button"
                       disabled={busy === `2fa:${user.id}`}

@@ -183,9 +183,11 @@ export async function listErrorReports() {
   return (await readCollection<ErrorReport>(COLLECTION)).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
 }
 
-export async function deleteErrorReports(id?: string) {
+/** Apaga um erro (ou todos), só entre os das origens permitidas a quem pediu. */
+export async function deleteErrorReports(id?: string, sources?: ErrorSource[]) {
   return mutateCollection<ErrorReport, number>(COLLECTION, (items) => {
-    const next = id ? items.filter((item) => item.id !== id) : [];
+    const allowed = (item: ErrorReport) => !sources || sources.includes(item.source);
+    const next = items.filter((item) => !allowed(item) || (id ? item.id !== id : false));
     return next.length === items.length ? null : { items: next, result: items.length - next.length };
   });
 }

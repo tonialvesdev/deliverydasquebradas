@@ -12,6 +12,7 @@ import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordRe
 import { requirePermission } from '../services/team';
 import { disableTwoFactor, usersWithTwoFactor } from '../auth/twoFactor';
 import { criarConta, gerarSenhaProvisoria } from '../services/novaConta';
+import { audit, staffOf } from '../services/equipeInterna';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -85,9 +86,25 @@ router.get(
   '/admin/users',
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
-    const admin = await currentUser(req.userId!);
-    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
-    const users = await readCollection<User>('users');
+    const { user: staff, areas } = await staffOf(req.userId!);
+    if (!areas.includes('plans')) {
+      // Atendente: só as lojas que ele cadastrou, sem planos nem dados de segurança.
+      if (!areas.includes('stores')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+      const own = (await readCollection<User>('users')).filter((item) => item.createdBy === staff!.id);
+      return res.json({
+        users: own.map((item) => ({
+          id: item.id,
+          name: item.name,
+          email: item.email,
+          createdAt: item.createdAt,
+          senhaProvisoria: item.senhaProvisoria,
+          subscriptions: [],
+          interests: []
+        }))
+      });
+    }
+    // Funcionários da equipe interna ficam na aba Equipe, não na lista de clientes.
+    const users = (await readCollection<User>('users')).filter((item) => !item.staffRole);
     const subscriptions = await readCollection<Subscription>('subscriptions');
     const interests = await readCollection<PlanInterest>('plan-interests');
     // Só o "sim/não" da verificação em duas etapas: o segredo fica em outra coleção e nunca sai daqui.
@@ -201,8 +218,9 @@ router.post(
   '/admin/users',
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
-    const admin = await currentUser(req.userId!);
-    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('stores'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
     const texto = (valor: unknown) => (typeof valor === 'string' ? valor.trim() : '');
     const name = texto(req.body?.name);
     const email = texto(req.body?.email).toLowerCase();
@@ -212,9 +230,17 @@ router.post(
         .status(400)
         .json({ message: 'Preencha o nome do cliente, um e-mail válido e o nome do estabelecimento.' });
     const password = gerarSenhaProvisoria();
-    const criada = await criarConta({ name, email, password, businessName, senhaProvisoria: true });
+    const criada = await criarConta({
+      name,
+      email,
+      password,
+      businessName,
+      senhaProvisoria: true,
+      createdBy: admin.id
+    });
     if (!criada) return res.status(409).json({ message: 'Já existe uma conta com este e-mail.' });
-    console.log(`[maispedido] conta de ${email} criada pelo administrador ${admin.email}.`);
+    console.log(`[maispedido] conta de ${email} criada por ${admin.email}.`);
+    await audit(admin, 'loja cadastrada', businessName);
     const { password: _hash, ...user } = criada.user;
     res.status(201).json({ user, password });
   })
@@ -225,11 +251,16 @@ router.post(
   '/admin/users/:userId/password-link',
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
-    const admin = await currentUser(req.userId!);
-    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('stores'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
     const user = await currentUser(String(req.params.userId));
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    // Atendente só gera link das lojas que ele cadastrou (nunca de administrador ou de outro funcionário).
+    if (!areas.includes('plans') && (user.createdBy !== admin.id || user.role === 'admin' || user.staffRole))
+      return res.status(403).json({ message: 'Você só pode reenviar o acesso das lojas que cadastrou.' });
     const token = await createPasswordReset(user.id);
+    await audit(admin, 'link de senha', user.email);
     res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 60_000 });
   })
 );

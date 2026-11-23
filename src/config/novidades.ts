@@ -1,0 +1,52 @@
+/**
+ * Novidades: o que mudou para a loja em cada atualização. Aparece uma vez para quem já usava o sistema antes da
+ * data da nota (conta nova não vê o histórico) e fica guardada em "Novidades", no Início.
+ *
+ * A cada atualização que muda algo para o cliente, acrescente uma nota NO TOPO, com id novo. Só o que o lojista
+ * percebe: nada de mudanças internas da empresa (painel de administração, equipe interna, banco).
+ */
+
+export type Novidade = {
+  /** Único e em ordem (data + sequência): é o que marca a nota como vista. */
+  id: string;
+  /** Dia da atualização (AAAA-MM-DD). */
+  date: string;
+  title: string;
+  items: { title: string; text: string }[];
+};
+
+export const NOVIDADES: Novidade[] = [
+  {
+    id: '2026-11-23-1',
+    date: '2026-11-23',
+    title: 'Primeiros passos, aviso de pedido entregue e impressora mais esperta',
+    items: [
+      {
+        title: 'Primeiros passos no Início',
+        text: 'Um guia com o passo a passo para deixar a loja pronta: dados, cardápio, horários, entrega, Pix, WhatsApp, impressora e mais. Cada passo abre a tela certa e fica marcado quando estiver feito.'
+      },
+      {
+        title: '"Pedido entregue" e "Retirada feita" no WhatsApp',
+        text: 'Quando o pedido vai para Entregues, o cliente recebe a mensagem certa: "Pedido entregue" na entrega e "Retirada feita" na retirada. Ligue em Avisos ao cliente.'
+      },
+      {
+        title: 'Pausar e retomar o robô pelo painel do WhatsApp',
+        text: 'No painel ao lado do WhatsApp (app do computador), pause o robô numa conversa ou em todas e retome quando quiser, também com as respostas automáticas grátis.'
+      },
+      {
+        title: 'Impressora volta sozinha',
+        text: 'Se a impressora desligar, faltar energia ou o cabo sair, as comandas saem sozinhas quando ela voltar. Se o Windows travar a impressora, o sistema avisa o que fazer.'
+      },
+      {
+        title: 'Respostas automáticas grátis e "Acompanhar pelo WhatsApp"',
+        text: 'O robô responde sem IA horário, entrega, pagamento, link do cardápio e "cadê meu pedido". Depois de pedir no cardápio, o cliente pode acompanhar o pedido pelo WhatsApp da loja.'
+      }
+    ]
+  }
+];
+
+/** Notas que a pessoa ainda não viu: mais novas que a última vista e de depois da criação da conta. */
+export function novidadesPendentes(lastSeenId: string | null, accountCreatedAt: string, all = NOVIDADES) {
+  const createdDay = accountCreatedAt.slice(0, 10);
+  return all.filter((note) => (!lastSeenId || note.id > lastSeenId) && note.date > createdDay);
+}

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAppSession } from '../context/session';
 import { getAfterSignIn, wasSessionExpired } from '../services/session/store';
 
@@ -10,6 +10,7 @@ import { getAfterSignIn, wasSessionExpired } from '../services/session/store';
  */
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user } = useAppSession();
+  const location = useLocation();
 
   useEffect(() => {
     if (!user) document.title = 'Entrar · MaisPedidos';
@@ -18,6 +19,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   if (!user) {
     return <Navigate to="/login" replace state={{ reason: wasSessionExpired() ? 'expired' : 'auth' }} />;
   }
+  // Funcionário da equipe MaisPedidos não tem loja: só usa o painel de administração.
+  if (user.staffRole && location.pathname !== '/admin') return <Navigate to="/admin" replace />;
 
   return <>{children}</>;
 }
@@ -28,6 +31,6 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
  */
 export function RedirectIfAuthenticated({ children }: { children: React.ReactNode }) {
   const { user } = useAppSession();
-  if (user) return <Navigate to={getAfterSignIn()} replace />;
+  if (user) return <Navigate to={user.staffRole ? '/admin' : getAfterSignIn()} replace />;
   return <>{children}</>;
 }

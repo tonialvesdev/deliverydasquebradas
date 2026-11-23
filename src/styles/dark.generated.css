@@ -1606,6 +1606,16 @@
 :root[data-theme="dark"] .admin-nova-conta button.primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .admin-nova-conta-pronta{border:1px solid #8fb800;background:#161a0a}
 :root[data-theme="dark"] .admin-nova-conta-pronta dt{color:#b3b3b3}
+:root[data-theme="dark"] .admin-staff-actions button,:root[data-theme="dark"] .admin-toolbar button,:root[data-theme="dark"] .admin-banco-paginas button{border:1px solid #454545;background:#1b1b1b;color:#cfcfcf}
+:root[data-theme="dark"] .admin-minha-senha input{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .admin-nova-conta select,:root[data-theme="dark"] .admin-staff-role select{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .admin-funcoes{color:#b3b3b3}
+:root[data-theme="dark"] .admin-auditoria time{color:#b3b3b3}
+:root[data-theme="dark"] .admin-banco-colecoes{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .admin-banco-colecoes button{border:0;background:transparent;color:#e5e5e5}
+:root[data-theme="dark"] .admin-banco-colecoes button[aria-pressed='true']{background:#161a0a}
+:root[data-theme="dark"] .admin-banco-colecoes small{color:#b3b3b3}
+:root[data-theme="dark"] .admin-banco-registro{border:1px solid #404040;background:#171717;color:#e5e5e5}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #454545;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}
@@ -2022,6 +2032,13 @@
 :root[data-theme="dark"] .first-step-title small{color:#b3b3b3}
 :root[data-theme="dark"] .first-step-state{color:#b3b3b3}
 :root[data-theme="dark"] .first-step-body ol{color:#b3b3b3}
+:root[data-theme="dark"] .home-news{border:0;background:transparent;color:#c5fc14}
+:root[data-theme="dark"] .novidades-backdrop{background:rgba(16,16,16,0.45)}
+:root[data-theme="dark"] .novidades-dialog{background:#1b1b1b;color:#e5e5e5;box-shadow:0 24px 60px rgba(0,0,0,0.374)}
+:root[data-theme="dark"] .novidades-dialog header small{color:#c5fc14}
+:root[data-theme="dark"] .novidades-lista time{color:#b3b3b3}
+:root[data-theme="dark"] .novidades-lista li{border-left:3px solid #c5fc14}
+:root[data-theme="dark"] .novidades-lista li span{color:#b3b3b3}
 :root[data-theme="dark"] .options-backdrop{background:rgba(35,35,35,0.55)}
 :root[data-theme="dark"] .options-dialog{background:#1b1b1b;color:#c1c1c1;box-shadow:0 30px 80px rgba(40,40,40,0.544);outline:0}
 :root[data-theme="dark"] .options-header{border-bottom:1px solid #3d3d3d}

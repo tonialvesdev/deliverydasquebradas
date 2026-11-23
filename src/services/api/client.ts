@@ -149,6 +149,16 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
 
 type AuthResponse = { user: User; business?: Business; token: string };
 
+/** Funcionário da equipe interna (ou administrador), como o painel de administração mostra. */
+export type StaffMember = {
+  id: string;
+  name: string;
+  email: string;
+  role?: 'admin' | import('../../config/equipeInterna').StaffRole;
+  createdAt: string;
+  senhaProvisoria: boolean;
+};
+
 export type AdminUser = Omit<User, 'password'> & {
   subscriptions: Subscription[];
   interests: { planId: SubscriptionPlanId; createdAt: string }[];
@@ -547,6 +557,37 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ justification })
     }),
+  /** Equipe interna: quem sou e o que posso abrir no painel de administração. */
+  staffMe: () =>
+    request<{
+      name: string;
+      email: string;
+      role: 'admin' | import('../../config/equipeInterna').StaffRole;
+      areas: import('../../config/equipeInterna').StaffArea[];
+    }>('/api/admin/me'),
+  staffList: () => request<{ staff: StaffMember[] }>('/api/admin/staff'),
+  staffCreate: (payload: { name: string; email: string; role: import('../../config/equipeInterna').StaffRole }) =>
+    request<{ staff: StaffMember; password: string }>('/api/admin/staff', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
+  staffChangeRole: (id: string, role: import('../../config/equipeInterna').StaffRole) =>
+    request<{ staff: StaffMember }>(`/api/admin/staff/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ role })
+    }),
+  staffRemove: (id: string) =>
+    request<{ removed: boolean }>(`/api/admin/staff/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  staffAudit: () =>
+    request<{ entries: { id: string; email: string; action: string; detail: string; at: string }[] }>(
+      '/api/admin/audit'
+    ),
+  databaseCollections: () =>
+    request<{ collections: { name: string; records: number; size: number; hidden: boolean }[] }>('/api/admin/database'),
+  databaseRecords: (collection: string, page: number, query: string) =>
+    request<{ collection: string; total: number; page: number; pages: number; records: unknown[] }>(
+      `/api/admin/database/${encodeURIComponent(collection)}?page=${page}&q=${encodeURIComponent(query)}`
+    ),
   adminErrors: () => request<AdminErrorReport[]>('/api/errors'),
   adminDeleteError: (id?: string) =>
     request<{ removed: number }>(id ? `/api/errors/${encodeURIComponent(id)}` : '/api/errors', { method: 'DELETE' }),

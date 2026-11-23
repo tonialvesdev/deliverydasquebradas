@@ -541,3 +541,84 @@
     width: 80px;
   }
 }
+
+/* Novidades: botão no Início e janela com o que mudou nas atualizações. */
+.home-news {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.novidades-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 16, 16, 0.45);
+}
+.novidades-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  width: min(100%, 560px);
+  max-height: min(88vh, 720px);
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+.novidades-dialog header small {
+  color: var(--brand-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.novidades-dialog h2 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+}
+.novidades-lista {
+  display: grid;
+  gap: 18px;
+  overflow-y: auto;
+}
+.novidades-lista h3 {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+  font-size: var(--fs-lg);
+}
+.novidades-lista time {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+.novidades-lista ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.novidades-lista li {
+  display: grid;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 3px solid var(--lime);
+  font-size: var(--fs-md);
+}
+.novidades-lista li span {
+  color: var(--muted);
+}
+.novidades-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+}

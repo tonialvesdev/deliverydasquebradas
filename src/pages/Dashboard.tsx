@@ -26,6 +26,7 @@ import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisori
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { FirstSteps } from './dashboard/FirstSteps';
+import { Novidades } from './dashboard/Novidades';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
 import {
   searchForEntry,
@@ -97,6 +98,7 @@ export function Dashboard() {
   const [barsReady, setBarsReady] = useState(false);
   const { counters: moduleCounters, lowStock } = useModuleCounters(data?.access);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
   // Menu recolhido (só ícones), lembrado neste navegador.
   const [navCompact, setNavCompact] = useState(() => {
     try {
@@ -582,6 +584,7 @@ export function Dashboard() {
                     counters={moduleCounters}
                     lowStock={lowStock}
                     onOpen={openModuleEntry}
+                    onNews={() => setNewsOpen(true)}
                   />
                 </>
               ) : (
@@ -790,6 +793,14 @@ export function Dashboard() {
         </div>
       </div>
       <StorefrontPreviewDialog preview={preview} />
+      {data && (
+        <Novidades
+          userId={data.user.id}
+          accountCreatedAt={data.user.createdAt}
+          open={newsOpen}
+          onClose={() => setNewsOpen(false)}
+        />
+      )}
       <CommandPalette open={searchOpen} access={access} onClose={() => setSearchOpen(false)} onOpen={openModuleEntry} />
     </div>
   );

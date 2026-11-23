@@ -428,6 +428,12 @@ export function* readSqliteRecords(file: string, pageSize = 500): Generator<Reco
   }
 }
 
+/** Documentos e caracteres por coleção do banco em uso (consulta do painel de administração). */
+export async function collectionCounts(): Promise<Record<string, { records: number; characters: number }>> {
+  if (usingPostgres()) return (await postgres()).collectionTotals();
+  return sqliteCollectionTotals(path.join(dataDirectory(), DATABASE_FILE));
+}
+
 /** Documentos e caracteres por coleção de um arquivo .db (para conferir a migração). */
 export function sqliteCollectionTotals(file: string): Record<string, { records: number; characters: number }> {
   const db = new DatabaseSync(file, { readOnly: true });

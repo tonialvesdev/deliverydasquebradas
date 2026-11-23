@@ -21,6 +21,8 @@ type Props = {
   counters: ModuleCounters;
   lowStock: StockAlerts | null;
   onOpen: (entry: ModuleEntry) => void;
+  /** Abre a janela de Novidades (o que mudou nas atualizações). */
+  onNews?: () => void;
 };
 
 function greeting(now = new Date()) {
@@ -50,7 +52,7 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
  * Tela Início: primeiro o que está acontecendo agora na loja (pedidos esperando, em preparo e o
  * que pede atenção), depois os módulos, nos mesmos grupos do menu lateral.
  */
-export function HomeLauncher({ userId, firstName, access, counters, lowStock, onOpen }: Props) {
+export function HomeLauncher({ userId, firstName, access, counters, lowStock, onOpen, onNews }: Props) {
   const [query, setQuery] = useState('');
   const { pins, toggle } = usePinnedModules(userId);
   const allowed = (entry: ModuleEntry | undefined): entry is ModuleEntry =>
@@ -176,7 +178,17 @@ export function HomeLauncher({ userId, firstName, access, counters, lowStock, on
           <h1>
             {greeting()}, {firstName}
           </h1>
-          <p>{today()}</p>
+          <p>
+            {today()}
+            {onNews && (
+              <>
+                {' · '}
+                <button type="button" className="home-news" onClick={onNews}>
+                  Novidades
+                </button>
+              </>
+            )}
+          </p>
         </div>
         <label className="home-search">
           <span aria-hidden="true">

@@ -26,6 +26,8 @@ export interface DadosNovaConta {
   businessName: string;
   emailPendingSince?: string;
   senhaProvisoria?: boolean;
+  /** Quem da equipe interna cadastrou. */
+  createdBy?: string;
 }
 
 /** Cria o dono e o estabelecimento. Devolve null se o e-mail já tem conta. */
@@ -40,7 +42,8 @@ export async function criarConta(dados: DadosNovaConta) {
     businessId,
     createdAt: agora,
     ...(dados.emailPendingSince ? { emailPendingSince: dados.emailPendingSince } : {}),
-    ...(dados.senhaProvisoria ? { senhaProvisoria: true } : {})
+    ...(dados.senhaProvisoria ? { senhaProvisoria: true } : {}),
+    ...(dados.createdBy ? { createdBy: dados.createdBy } : {})
   };
   const business: Business = {
     id: businessId,
