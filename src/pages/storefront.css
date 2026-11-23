@@ -1993,3 +1993,39 @@
   background: #222;
   color: #eee;
 }
+
+/* "Acompanhar pelo WhatsApp" na tela do pedido confirmado */
+.storefront-whatsapp-follow {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 22px;
+  text-align: center;
+}
+.storefront-whatsapp-follow a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #0b3d1e;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.storefront-whatsapp-follow a:hover {
+  background: #1fbe5b;
+}
+.storefront-whatsapp-follow svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.storefront-whatsapp-follow small {
+  color: var(--storefront-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}

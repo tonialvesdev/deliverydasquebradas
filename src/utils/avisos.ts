@@ -1,4 +1,4 @@
-import type { OrderFulfillment, StorefrontOrderStatus } from '../types';
+import type { OrderFulfillment, StorefrontOrder, StorefrontOrderStatus } from '../types';
 
 /**
  * Avisos de status no WhatsApp: a mensagem que o cliente recebe quando o pedido muda de etapa.
@@ -8,10 +8,19 @@ import type { OrderFulfillment, StorefrontOrderStatus } from '../types';
  * tem o texto livre e, opcionalmente, o nome do modelo, o idioma e quais dados do pedido entram em {{1}}, {{2}}…
  */
 
-export type NoticeStep = 'accepted' | 'out_for_delivery' | 'ready_for_pickup' | 'finished' | 'cancelled';
+export type NoticeStep = 'received' | 'accepted' | 'out_for_delivery' | 'ready_for_pickup' | 'finished' | 'cancelled';
 
 /** Dados do pedido que podem entrar na mensagem ({cliente}) ou nos parâmetros do modelo. */
-export type NoticeVariable = 'cliente' | 'pedido' | 'loja' | 'link' | 'total' | 'motivo' | 'entregador' | 'previsao';
+export type NoticeVariable =
+  | 'cliente'
+  | 'pedido'
+  | 'loja'
+  | 'link'
+  | 'total'
+  | 'motivo'
+  | 'entregador'
+  | 'previsao'
+  | 'resumo';
 
 export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: string }[] = [
   { id: 'cliente', label: 'Nome do cliente', example: 'Ana' },
@@ -29,16 +38,28 @@ export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: str
     id: 'previsao',
     label: 'Previsão de entrega ou retirada (pela fila da cozinha, se ligada)',
     example: 'Previsão: cerca de 45 min.'
+  },
+  {
+    id: 'resumo',
+    label: 'Resumo do pedido (itens, nome, endereço, pagamento, total e situação)',
+    example:
+      '1x Pizza Grande (Calabresa)\n2x Coca-Cola 2L\nNome: Ana\nEntrega: Rua das Flores, 120 – Centro\nPagamento: Dinheiro (troco para R$ 100,00)\nTotal: R$ 87,50\nStatus: em produção'
   }
 ];
 
 export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaultText: string }[] = [
   {
+    id: 'received',
+    label: 'Pedido recebido',
+    when: 'Quando o pedido chega e ainda espera o aceite da loja (com o aceite automático, vai o "Pedido aceito").',
+    defaultText: 'Olá, {cliente}! Recebemos seu pedido #{pedido} na {loja}. 🧾\n\n{resumo}\n\nAcompanhe: {link}'
+  },
+  {
     id: 'accepted',
     label: 'Pedido aceito',
-    when: 'Quando o pedido é aceito e entra em preparo.',
+    when: 'Quando o pedido é aceito e entra em preparo (com o aceite automático, logo que o pedido chega).',
     defaultText:
-      'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. {previsao} Acompanhe: {link}'
+      'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em produção. {previsao}\n\n{resumo}\n\nAcompanhe: {link}'
   },
   {
     id: 'out_for_delivery',
@@ -67,9 +88,12 @@ export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaul
 ];
 
 /** Textos padrão de versões anteriores: quem nunca mexeu neles recebe o padrão atual. */
-const LEGACY_DEFAULTS: Partial<Record<NoticeStep, string>> = {
-  accepted: 'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}',
-  out_for_delivery: 'Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'
+const LEGACY_DEFAULTS: Partial<Record<NoticeStep, string[]>> = {
+  accepted: [
+    'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}',
+    'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. {previsao} Acompanhe: {link}'
+  ],
+  out_for_delivery: ['Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}']
 };
 
 export interface NoticeStepConfig {
@@ -117,7 +141,7 @@ export function sanitizeNotices(value: unknown, previous: NoticeSettings = defau
     }
     const typed = clip(raw.text, 1000);
     // Texto padrão antigo, nunca editado: ganha o padrão novo (com o entregador e a previsão).
-    const text = LEGACY_DEFAULTS[step.id] === typed ? step.defaultText : typed;
+    const text = LEGACY_DEFAULTS[step.id]?.includes(typed) ? step.defaultText : typed;
     const name = clip(raw.templateName, 512).toLowerCase();
     const language = clip(raw.templateLanguage, 12);
     steps[step.id] = {
@@ -140,6 +164,7 @@ export function noticeStepFor(order: {
   fulfillment: OrderFulfillment;
 }): NoticeStep | null {
   if (order.fulfillment === 'table') return null;
+  if (order.status === 'waiting') return 'received';
   if (order.status === 'preparing') return 'accepted';
   if (order.status === 'delivery') return order.fulfillment === 'pickup' ? 'ready_for_pickup' : 'out_for_delivery';
   if (order.status === 'finished') return 'finished';
@@ -172,3 +197,70 @@ export function courierPhrase(courierName?: string) {
 
 export const forecastPhrase = (minutes?: number) =>
   minutes && minutes > 0 ? `Previsão: cerca de ${Math.round(minutes)} min.` : '';
+
+const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Situação do pedido no resumo, em palavras do cliente. */
+export function orderStatusLabel(
+  order: Pick<StorefrontOrder, 'status' | 'fulfillment' | 'awaitingPayment' | 'scheduledFor'>
+) {
+  if (order.status === 'waiting')
+    return order.awaitingPayment
+      ? 'aguardando o pagamento do Pix'
+      : order.scheduledFor
+        ? 'agendado'
+        : 'aguardando a confirmação da loja';
+  if (order.status === 'preparing') return 'em produção';
+  if (order.status === 'delivery')
+    return order.fulfillment === 'delivery' ? 'saiu para entrega' : 'pronto para retirada';
+  if (order.status === 'finished') return 'concluído';
+  return 'cancelado';
+}
+
+/**
+ * Resumo do pedido para o WhatsApp: itens (com as escolhas), nome, endereço (na entrega), pagamento, total e
+ * situação, uma informação por linha.
+ */
+export function orderSummary(
+  order: Pick<
+    StorefrontOrder,
+    | 'items'
+    | 'customerName'
+    | 'fulfillment'
+    | 'address'
+    | 'addressText'
+    | 'tableNumber'
+    | 'payment'
+    | 'paymentLabel'
+    | 'changeFor'
+    | 'paidAt'
+    | 'total'
+    | 'totalPending'
+    | 'status'
+    | 'awaitingPayment'
+    | 'scheduledFor'
+  >
+) {
+  const lines = order.items.map((item) => {
+    const options = (item.options ?? [])
+      .map((option) => (option.quantity && option.quantity > 1 ? `${option.quantity}x ${option.name}` : option.name))
+      .join(', ');
+    return `${item.quantity}x ${item.name}${options ? ` (${options})` : ''}${item.note ? ` – obs.: ${item.note}` : ''}`;
+  });
+  lines.push(`Nome: ${order.customerName}`);
+  if (order.fulfillment === 'delivery') {
+    const address = order.address;
+    const text = address?.street
+      ? `${address.street}, ${address.number} – ${address.neighborhood}${address.complement ? ` (${address.complement})` : ''}`
+      : order.addressText || '';
+    if (text) lines.push(`Entrega: ${text}`);
+  } else if (order.fulfillment === 'pickup') lines.push('Retirada no balcão');
+  else if (order.tableNumber) lines.push(`Mesa ${order.tableNumber}`);
+  const method =
+    order.paymentLabel ?? (order.payment === 'pix' ? 'Pix' : order.payment === 'card' ? 'Cartão' : 'Dinheiro');
+  const change = order.payment === 'cash' && order.changeFor ? ` (troco para ${brl(order.changeFor)})` : '';
+  lines.push(`Pagamento: ${method}${change}${order.paidAt ? ' – pago' : ''}`);
+  if (!order.totalPending) lines.push(`Total: ${brl(order.total)}`);
+  lines.push(`Status: ${orderStatusLabel(order)}`);
+  return lines.join('\n');
+}

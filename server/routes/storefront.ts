@@ -1111,11 +1111,13 @@ router.get(
       order.businessId
     );
     // O endereço do cardápio da loja: o "Pedir de novo" leva o cliente de volta para ele.
-    let storeSlug = settings?.slug;
-    if (!storeSlug) {
-      const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId);
-      if (business) storeSlug = publicSlug(business);
-    }
+    const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId);
+    const storeSlug = settings?.slug || (business ? publicSlug(business) : undefined);
+    // "Acompanhar pelo WhatsApp": o número conectado ao sistema (é ele que responde), senão o WhatsApp da loja.
+    const connection = await getConnectionForBusiness(order.businessId);
+    const digits = String(connection?.displayPhoneNumber || business?.whatsapp || '').replace(/\D/g, '');
+    const storeWhatsapp =
+      digits.length === 10 || digits.length === 11 ? `55${digits}` : digits.length >= 12 ? digits : '';
     // Pix automático: reconsulta o provedor (no máximo a cada 20 s) como reserva caso o webhook não chegue.
     const charge = order.payment === 'pix' ? await pixChargeForOrder(order).catch(() => undefined) : undefined;
     if (charge?.status === 'paid' && !order.paidAt) order = (await findByToken(String(req.params.token))) ?? order;
@@ -1134,6 +1136,7 @@ router.get(
       pix: staticPix,
       pixCharge,
       storeSlug,
+      storeWhatsapp: storeWhatsapp || undefined,
       // Entregador em rota com a página aberta: o cliente vê onde ele está.
       courierLocation: await courierLocationFor(order),
       pixAutomatic: pixAutomatic ? { provider: pixAutomatic, requiresDocument: pixAutomatic === 'asaas' } : undefined

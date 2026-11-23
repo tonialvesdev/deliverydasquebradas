@@ -1548,6 +1548,10 @@
 :root[data-theme="dark"] .automation-stat{color:#b3b3b3}
 :root[data-theme="dark"] .automation-tag{background:#1f1709;color:#dbc294}
 :root[data-theme="dark"] .automation-template > summary{color:#b6b6b6}
+:root[data-theme="dark"] .auto-replies-vars,:root[data-theme="dark"] .auto-replies-help{color:#b3b3b3}
+:root[data-theme="dark"] .auto-replies-vars code{background:#171717;color:#e5e5e5}
+:root[data-theme="dark"] .auto-replies-link{border:0;background:none;color:#c5fc14}
+:root[data-theme="dark"] .auto-replies-remove,:root[data-theme="dark"] .auto-replies-add{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
 :root[data-theme="dark"] .admin-page{color:#e5e5e5}
 :root[data-theme="dark"] .admin-back{color:#b3b3b3}
 :root[data-theme="dark"] .admin-back:hover{color:#c5fc14}
@@ -2534,6 +2538,10 @@
 :root[data-theme="dark"] .storefront-upsell button small{color:#b3b3b3}
 :root[data-theme="dark"] .storefront-upsell button > b{background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"][data-theme='dark'] .storefront-highlight,:root[data-theme="dark"][data-theme='dark'] .storefront-upsell button{border-color:#3a3a3a;background:#222222;color:#eeeeee}
+:root[data-theme="dark"] .storefront-whatsapp-follow a{background:#25d366;color:#0b3d1e}
+:root[data-theme="dark"] .storefront-whatsapp-follow a:hover{background:#1fbe5b}
+:root[data-theme="dark"] .storefront-whatsapp-follow svg{fill:currentColor}
+:root[data-theme="dark"] .storefront-whatsapp-follow small{color:#b3b3b3}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#e5e5e5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#b6b6b6}

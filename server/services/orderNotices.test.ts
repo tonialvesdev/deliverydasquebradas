@@ -128,9 +128,12 @@ describe('avisos de status no WhatsApp', () => {
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('sent');
     expect(envios()).toHaveLength(1);
     expect(envios()[0]).toMatchObject({ type: 'text', to: '5521988881111' });
-    expect(envios()[0].text.body).toBe(
-      'Olá, Ana! Seu pedido #2001 na Pizzaria Bella foi aceito e já está em preparo. Acompanhe: https://loja.exemplo.com/pedido/status/tok123'
-    );
+    // Texto padrão atual: aceito, em produção, com o resumo do pedido e o link de acompanhamento.
+    const corpo = envios()[0].text.body;
+    expect(corpo).toContain('Olá, Ana! Seu pedido #2001 na Pizzaria Bella foi aceito e já está em produção.');
+    expect(corpo).toContain('Nome: Ana');
+    expect(corpo).toContain('Status: em produção');
+    expect(corpo).toContain('Acompanhe: https://loja.exemplo.com/pedido/status/tok123');
     const enviadas = (await c.readCollection<WhatsAppMessage>('whatsapp-messages')).filter(
       (item) => item.direction === 'outgoing'
     );
@@ -145,7 +148,7 @@ describe('avisos de status no WhatsApp', () => {
       { id: 'b', businessId: 'b', estimatedDeliveryMinutes: 45, estimatedPickupMinutes: 20 }
     ]);
     await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting');
-    expect(envios()[0].text.body).toContain('em preparo. Previsão: cerca de 45 min. Acompanhe:');
+    expect(envios()[0].text.body).toContain('em produção. Previsão: cerca de 45 min.');
     await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', courierName: 'Leandro Silva' }), 'preparing');
     expect(envios()[1].text.body).toBe(
       'Boa notícia, Ana! Seu pedido #2001 saiu para entrega. Quem está levando: Leandro. Acompanhe: https://loja.exemplo.com/pedido/status/tok123'
@@ -262,7 +265,11 @@ describe('avisos de status no WhatsApp', () => {
     await ligar(c, { ready_for_pickup: {}, accepted: { enabled: false } });
     await clienteEscreveu(c, 1);
     expect(await c.avisos.notifyOrderStatus(loja, pedido(), 'waiting')).toBe('disabled');
-    expect(await c.avisos.notifyOrderStatus(loja, pedido({ status: 'waiting' }), undefined)).toBe('no-step');
+    // Pedido aguardando aceite agora tem a etapa "Pedido recebido" (desligada aqui); mesa continua sem aviso.
+    expect(await c.avisos.notifyOrderStatus(loja, pedido({ status: 'waiting' }), undefined)).toBe('disabled');
+    expect(
+      await c.avisos.notifyOrderStatus(loja, pedido({ status: 'preparing', fulfillment: 'table' }), undefined)
+    ).toBe('no-step');
     expect(
       await c.avisos.notifyOrderStatus(loja, pedido({ status: 'delivery', fulfillment: 'delivery' }), 'preparing')
     ).toBe('disabled');

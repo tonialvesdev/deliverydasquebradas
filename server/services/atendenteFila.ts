@@ -1,6 +1,7 @@
 import type { WhatsAppMessage } from '../../src/types';
 import { mutateCollection, readCollection } from '../database/repository';
 import { answerConversation, attendantConfigured, eligibleBusiness, handOffAfterFailure } from './atendente';
+import { answerWithRules, autoReplyBusiness } from './respostasAutomaticas';
 import { reportServerError } from './errorReports';
 
 /**
@@ -39,13 +40,23 @@ export type AttendantJob = {
  * já gravada é tratada como repetida quando a Meta reenvia; e chama de novo depois, para o caso de a fila ter
  * rodado antes de a mensagem estar gravada. Responder duas vezes não acontece: a conversa já respondida é ignorada.
  */
+/**
+ * Quem responde a conversa: a IA (atendente ligado, plano com IA e chave no servidor) ou, sem ela, as respostas
+ * automáticas por regras (grátis), se a loja as ligou.
+ */
+async function responder(businessId: string) {
+  const withAi = attendantConfigured() ? await eligibleBusiness(businessId) : null;
+  if (withAi) return { business: withAi, mode: 'ai' as const };
+  const withRules = await autoReplyBusiness(businessId);
+  return withRules ? { business: withRules, mode: 'rules' as const } : null;
+}
+
 export async function enqueueReplies(messages: WhatsAppMessage[], origin: string, now = Date.now()) {
-  if (!attendantConfigured()) return;
   const conversations = new Map<string, WhatsAppMessage>();
   for (const message of messages)
     if (message.direction === 'incoming') conversations.set(`${message.businessId}:${message.from}`, message);
   const wanted: WhatsAppMessage[] = [];
-  for (const message of conversations.values()) if (await eligibleBusiness(message.businessId)) wanted.push(message);
+  for (const message of conversations.values()) if (await responder(message.businessId)) wanted.push(message);
   if (!wanted.length) return;
   await mutateCollection<AttendantJob, true>(COLLECTION, (jobs) => {
     const next = [...jobs];
@@ -114,8 +125,9 @@ async function runJob(job: AttendantJob, now: number) {
   if (!claimed) return;
   try {
     // O plano ou a configuração podem ter mudado desde que a mensagem chegou.
-    const business = await eligibleBusiness(claimed.businessId);
-    if (business) await answerConversation(business, claimed.contact, claimed.origin);
+    const who = await responder(claimed.businessId);
+    if (who?.mode === 'ai') await answerConversation(who.business, claimed.contact, claimed.origin);
+    else if (who?.mode === 'rules') await answerWithRules(who.business, claimed.contact, claimed.origin);
     await finish(claimed, Date.now());
   } catch (error) {
     await reportServerError(error, 'atendente de IA');
@@ -146,9 +158,12 @@ export async function processAttendantQueue(now = Date.now()) {
 
 let timer: ReturnType<typeof setInterval> | undefined;
 
-/** Liga a fila no servidor que tem a chave da IA. Cada volta não espera a anterior: a IA pode levar minutos. */
+/**
+ * Liga a fila das respostas do WhatsApp (IA ou respostas automáticas sem IA, que não precisam de chave).
+ * Cada volta não espera a anterior: a IA pode levar minutos.
+ */
 export function startAttendantWorker() {
-  if (timer || !attendantConfigured()) return false;
+  if (timer) return false;
   timer = setInterval(() => {
     processAttendantQueue().catch((error) => void reportServerError(error, 'fila do atendente de IA'));
   }, WORKER_INTERVAL_MS);

@@ -432,6 +432,16 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'ifood' }
   },
   {
+    id: 'auto-replies',
+    slug: 'respostas-automaticas',
+    label: 'Respostas automáticas',
+    description: 'Responde o cliente no WhatsApp na hora, sem IA e sem custo: cardápio, horário, entrega e pedido.',
+    keywords: 'respostas automaticas whatsapp robo sem ia atendimento automatico boas vindas',
+    icon: 'chat',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'auto-replies' }
+  },
+  {
     id: 'status-notices',
     slug: 'avisos',
     label: 'Avisos ao cliente',
@@ -611,6 +621,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   benchmark: 'reports',
   'subscription-club': 'customers',
   'status-notices': 'settings',
+  'auto-replies': 'settings',
   activity: 'team',
   ifood: 'settings',
   'visao-geral': 'reports',

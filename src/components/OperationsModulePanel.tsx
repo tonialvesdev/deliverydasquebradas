@@ -37,6 +37,7 @@ const AutomationsPanel = lazyNamed(() => import('./crm/AutomationsPanel'), 'Auto
 const AttendantPanel = lazyNamed(() => import('./ia/AttendantPanel'), 'AttendantPanel');
 const StockPanel = lazyNamed(() => import('./gestao/StockPanel'), 'StockPanel');
 const StatusNoticesPanel = lazyNamed(() => import('./gestao/StatusNoticesPanel'), 'StatusNoticesPanel');
+const AutoRepliesPanel = lazyNamed(() => import('./gestao/AutoRepliesPanel'), 'AutoRepliesPanel');
 const ActivityPanel = lazyNamed(() => import('./gestao/ActivityPanel'), 'ActivityPanel');
 const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPanel');
 
@@ -72,6 +73,7 @@ export type OperationsModule =
   | 'crm-automations'
   | 'stock'
   | 'status-notices'
+  | 'auto-replies'
   | 'activity'
   | 'ifood';
 
@@ -106,6 +108,7 @@ type ComingSoonModule = Exclude<
   | 'robot'
   | 'stock'
   | 'status-notices'
+  | 'auto-replies'
   | 'activity'
   | 'ifood'
 >;
@@ -359,6 +362,7 @@ function OperationsModulePanelContent({
   if (module === 'crm-automations') return <AutomationsPanel onBack={onBack} />;
   if (module === 'stock') return <StockPanel onBack={onBack} />;
   if (module === 'status-notices') return <StatusNoticesPanel onBack={onBack} />;
+  if (module === 'auto-replies') return <AutoRepliesPanel onBack={onBack} />;
   if (module === 'activity') return <ActivityPanel onBack={onBack} />;
   if (module === 'ifood') return <IfoodPanel businessId={business.id} onBack={onBack} />;
 

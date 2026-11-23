@@ -1691,6 +1691,26 @@ export function StorefrontOrderTracking() {
           <span>Total</span>
           <strong>{money(order.total)}</strong>
         </div>
+        {/* O cliente manda a mensagem pronta para a loja: a partir dela, recebe cada etapa do pedido no WhatsApp. */}
+        {order.storeWhatsapp && order.status !== 'cancelled' && order.status !== 'finished' && (
+          <div className="storefront-whatsapp-follow">
+            <a
+              href={`https://wa.me/${order.storeWhatsapp}?text=${encodeURIComponent(
+                `Quero acompanhar meu pedido #${order.ticketNumber ?? order.orderNumber}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.6a7.4 7.4 0 1 1-3.8 13.8l-.3-.2-2.7.7.7-2.6-.2-.3A7.4 7.4 0 0 1 12 4.6Zm-3 3.6c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4H9Z" />
+              </svg>
+              Acompanhar pelo WhatsApp
+            </a>
+            <small>
+              Abre o WhatsApp da loja com a mensagem pronta: é só tocar em enviar para receber cada etapa do pedido.
+            </small>
+          </div>
+        )}
         <ol>
           {trackingSteps.map((step, index) => (
             <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}>

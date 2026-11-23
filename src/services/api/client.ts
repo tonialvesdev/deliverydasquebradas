@@ -1,3 +1,4 @@
+import type { AutoReplySettings } from '../../utils/respostasAutomaticas';
 import type {
   AccessSummary,
   Business,
@@ -252,6 +253,8 @@ export type PublicOrder = StorefrontOrder & {
   pixCharge?: PublicPixCharge;
   pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
   storeSlug?: string;
+  /** WhatsApp da loja (só dígitos, com 55) para o botão "Acompanhar pelo WhatsApp". */
+  storeWhatsapp?: string;
 };
 
 /** Pix automático (gateway da loja) como o cliente vê: QR dinâmico enquanto está pendente. */
@@ -1055,6 +1058,14 @@ export const api = {
       `/api/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1])))}`
     ),
   statusNotices: () => request<StatusNoticesView>('/api/status-notices'),
+  /** Respostas automáticas do WhatsApp sem IA (grátis). */
+  autoReplies: () =>
+    request<{ settings: AutoReplySettings; whatsappConnected: boolean; aiActive: boolean }>('/api/auto-replies'),
+  saveAutoReplies: (settings: AutoReplySettings) =>
+    request<{ settings: AutoReplySettings; whatsappConnected: boolean; aiActive: boolean }>('/api/auto-replies', {
+      method: 'PUT',
+      body: JSON.stringify(settings)
+    }),
   saveStatusNotices: (steps: NoticeSettings['steps']) =>
     request<StatusNoticesView>('/api/status-notices', { method: 'PUT', body: JSON.stringify({ steps }) })
 };

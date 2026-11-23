@@ -6,6 +6,7 @@ import {
   defaultNotices,
   forecastPhrase,
   noticeStepFor,
+  orderSummary,
   renderNotice,
   sanitizeNotices,
   templateValues,
@@ -262,13 +263,14 @@ export async function notifyOrderStatus(
     '';
   const values: Record<NoticeVariable, string> = {
     cliente: order.customerName.trim().split(/\s+/)[0] || order.customerName,
-    pedido: String(order.orderNumber),
+    pedido: String(order.ticketNumber ?? order.orderNumber),
     loja: business.name,
     link: origin ? `${origin}/pedido/status/${order.publicToken}` : '',
     total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
     motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : '',
     entregador: order.fulfillment === 'delivery' ? courierPhrase(order.courierName) : '',
-    previsao: step === 'accepted' ? forecastPhrase(await forecastFor(business.id, order)) : ''
+    previsao: step === 'accepted' ? forecastPhrase(await forecastFor(business.id, order)) : '',
+    resumo: orderSummary(order)
   };
   const text = renderNotice(config.text, values);
   const hasTemplate = Boolean(config.templateName);

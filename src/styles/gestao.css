@@ -552,3 +552,58 @@
     flex-direction: column;
   }
 }
+
+/* Respostas automáticas (WhatsApp sem IA) */
+.auto-replies-trial {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.auto-replies-trial .notice-preview {
+  white-space: pre-line;
+}
+.auto-replies-vars,
+.auto-replies-help {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.auto-replies-vars code {
+  margin: 0 3px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+}
+.auto-replies-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-text);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.auto-replies-custom {
+  display: grid;
+  gap: 8px;
+}
+.auto-replies-remove,
+.auto-replies-add {
+  justify-self: start;
+  min-height: var(--control-sm);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.auto-replies-add {
+  border-style: dashed;
+}
