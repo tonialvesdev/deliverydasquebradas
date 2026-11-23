@@ -13,6 +13,7 @@ import {
   updateAttendantSettings
 } from '../services/atendente';
 import { currentBusiness } from '../services/currentBusiness';
+import { autoRepliesFor } from '../services/respostasAutomaticas';
 import { conversationRobotStatus } from '../../src/utils/atendente';
 import { requirePermission } from '../services/team';
 import { getConnectionForBusiness } from '../services/whatsapp';
@@ -105,7 +106,10 @@ router.get(
         latest.set(contact, { name, lastAt: message.createdAt, lastText: message.text ?? '' });
       else if (!current.name && name) current.name = name;
     }
-    const configured = attendantConfigured();
+    // Sem chave de IA, quem responde são as respostas automáticas (grátis): o painel liga e pausa elas.
+    const mode = attendantConfigured() ? ('ai' as const) : ('rules' as const);
+    const enabled = mode === 'ai' ? settings.enabled : (await autoRepliesFor(business.id)).enabled;
+    const configured = true;
     const conversations = [...latest.entries()]
       .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt))
       .slice(0, 60)
@@ -115,7 +119,7 @@ router.get(
         lastAt: info.lastAt,
         lastText: info.lastText.slice(0, 120),
         robot: conversationRobotStatus({
-          enabled: settings.enabled,
+          enabled,
           configured,
           pausedUntil: settings.paused[contact],
           resumedAt: settings.resumed?.[contact],
@@ -123,7 +127,7 @@ router.get(
           contact
         })
       }));
-    res.json({ enabled: settings.enabled, configured, conversations });
+    res.json({ enabled, configured, mode, conversations });
   })
 );
 

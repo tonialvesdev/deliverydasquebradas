@@ -20,7 +20,8 @@ export type NoticeVariable =
   | 'motivo'
   | 'entregador'
   | 'previsao'
-  | 'resumo';
+  | 'resumo'
+  | 'conclusao';
 
 export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: string }[] = [
   { id: 'cliente', label: 'Nome do cliente', example: 'Ana' },
@@ -44,6 +45,11 @@ export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: str
     label: 'Resumo do pedido (itens, nome, endereço, pagamento, total e situação)',
     example:
       '1x Pizza Grande (Calabresa)\n2x Coca-Cola 2L\nNome: Ana\nEntrega: Rua das Flores, 120 – Centro\nPagamento: Dinheiro (troco para R$ 100,00)\nTotal: R$ 87,50\nStatus: em produção'
+  },
+  {
+    id: 'conclusao',
+    label: 'Como terminou: "Pedido entregue" (entrega) ou "Retirada feita" (retirada)',
+    example: 'Pedido entregue'
   }
 ];
 
@@ -75,9 +81,9 @@ export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaul
   },
   {
     id: 'finished',
-    label: 'Pedido concluído',
-    when: 'Quando o pedido é finalizado.',
-    defaultText: 'Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}'
+    label: 'Pedido entregue / retirada feita',
+    when: 'Quando o pedido vai para Entregues: na entrega sai "Pedido entregue"; na retirada, "Retirada feita".',
+    defaultText: '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}! Até a próxima. {loja}'
   },
   {
     id: 'cancelled',
@@ -93,7 +99,8 @@ const LEGACY_DEFAULTS: Partial<Record<NoticeStep, string[]>> = {
     'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. Acompanhe: {link}',
     'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. {previsao} Acompanhe: {link}'
   ],
-  out_for_delivery: ['Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}']
+  out_for_delivery: ['Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'],
+  finished: ['Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}']
 };
 
 export interface NoticeStepConfig {
@@ -187,6 +194,13 @@ export function renderNotice(text: string, values: Record<NoticeVariable, string
  */
 export function templateValues(params: NoticeVariable[], values: Record<NoticeVariable, string>) {
   return params.map((name) => values[name].replace(/\s+/g, ' ').trim().slice(0, 1024) || '-');
+}
+
+/** "Pedido entregue" na entrega, "Retirada feita" na retirada (e "Pedido concluído" no resto). */
+export function conclusionPhrase(fulfillment: OrderFulfillment) {
+  if (fulfillment === 'delivery') return 'Pedido entregue';
+  if (fulfillment === 'pickup') return 'Retirada feita';
+  return 'Pedido concluído';
 }
 
 /** Frase do entregador para o aviso: só o primeiro nome (o cliente não precisa do nome completo). */

@@ -120,3 +120,15 @@ describe('resumo do pedido no WhatsApp', () => {
     ]);
   });
 });
+
+describe('aviso de pedido entregue', () => {
+  it('"Pedido entregue" na entrega e "Retirada feita" na retirada', async () => {
+    const { conclusionPhrase, renderNotice, NOTICE_STEPS } = await import('./avisos');
+    const texto = NOTICE_STEPS.find((step) => step.id === 'finished')!.defaultText;
+    const valores = { cliente: 'Ana', pedido: '12', loja: 'Texas', conclusao: '' } as Record<string, string>;
+    const entrega = renderNotice(texto, { ...valores, conclusao: conclusionPhrase('delivery') } as never);
+    const retirada = renderNotice(texto, { ...valores, conclusao: conclusionPhrase('pickup') } as never);
+    expect(entrega.startsWith('Pedido entregue!')).toBe(true);
+    expect(retirada.startsWith('Retirada feita!')).toBe(true);
+  });
+});

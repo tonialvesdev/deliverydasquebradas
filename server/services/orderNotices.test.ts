@@ -326,7 +326,7 @@ describe('avisos de status no WhatsApp', () => {
     await c.pedidos.changeOrderStatus(loja, 'o1', 'finished');
     await c.efeitos.settleOrderEffects();
     expect(envios()).toHaveLength(2);
-    expect(envios()[1].text.body).toContain('concluído');
+    expect(envios()[1].text.body).toContain('Pedido entregue!');
   });
 });
 

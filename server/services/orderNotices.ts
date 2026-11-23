@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Business, StorefrontOrder, StorefrontOrderStatus, WhatsAppMessage } from '../../src/types';
 import { cancelReasonLabel } from '../../src/utils/cancelamento';
 import {
+  conclusionPhrase,
   courierPhrase,
   defaultNotices,
   forecastPhrase,
@@ -270,7 +271,8 @@ export async function notifyOrderStatus(
     motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : '',
     entregador: order.fulfillment === 'delivery' ? courierPhrase(order.courierName) : '',
     previsao: step === 'accepted' ? forecastPhrase(await forecastFor(business.id, order)) : '',
-    resumo: orderSummary(order)
+    resumo: orderSummary(order),
+    conclusao: conclusionPhrase(order.fulfillment)
   };
   const text = renderNotice(config.text, values);
   const hasTemplate = Boolean(config.templateName);

@@ -880,6 +880,8 @@ export const api = {
     request<{
       enabled: boolean;
       configured: boolean;
+      /** Quem responde: a IA ou as respostas automáticas (sem IA). */
+      mode?: 'ai' | 'rules';
       conversations: {
         contact: string;
         name: string;

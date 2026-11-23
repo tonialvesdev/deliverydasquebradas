@@ -51,9 +51,12 @@ export function PainelWhatsApp() {
   const [business, setBusiness] = useState<{ id: string; name: string } | null>(null);
   const [aberto, setAberto] = useState(true);
   const [nomeConversa, setNomeConversa] = useState('');
-  const [lista, setLista] = useState<{ enabled: boolean; configured: boolean; conversations: Conversation[] } | null>(
-    null
-  );
+  const [lista, setLista] = useState<{
+    enabled: boolean;
+    configured: boolean;
+    mode?: 'ai' | 'rules';
+    conversations: Conversation[];
+  } | null>(null);
   const [aviso, setAviso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [modo, setModo] = useState<'robo' | 'pedido'>('robo');
@@ -140,8 +143,14 @@ export function PainelWhatsApp() {
   const ligarRobo = async (ligar: boolean) => {
     setOcupado(true);
     try {
-      const atual = await api.attendant();
-      await api.saveAttendant({ enabled: ligar, instructions: atual.instructions, takeOrders: atual.takeOrders });
+      if (lista?.mode === 'rules') {
+        // Sem IA: o robô são as respostas automáticas.
+        const { settings } = await api.autoReplies();
+        await api.saveAutoReplies({ ...settings, enabled: ligar });
+      } else {
+        const atual = await api.attendant();
+        await api.saveAttendant({ enabled: ligar, instructions: atual.instructions, takeOrders: atual.takeOrders });
+      }
       setAviso(ligar ? 'Robô ligado em todas as conversas.' : 'Robô pausado em todas as conversas.');
       await carregar();
     } catch (erro) {
