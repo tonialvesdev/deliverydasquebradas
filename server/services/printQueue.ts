@@ -13,8 +13,13 @@ const SETTINGS = 'print-settings';
 
 /** Sem resposta do computador por este tempo (fechou ou travou), outro pode imprimir. Sai marcada como reimpressão. */
 export const CLAIM_MS = 2 * 60_000;
-export const MAX_ATTEMPTS = 3;
-const RETRY_BASE_MS = 30_000;
+/**
+ * Impressora desligada, sem papel ou sem energia: a comanda continua tentando por cerca de meia hora (a cada 15 s,
+ * subindo até 1 min) e sai sozinha quando a impressora volta. Depois disso fica "com erro" para imprimir à mão.
+ */
+export const MAX_ATTEMPTS = 30;
+const RETRY_BASE_MS = 15_000;
+const RETRY_MAX_MS = 60_000;
 const KEEP_DAYS = 7;
 /** Quantos trabalhos descartados uma busca atravessa antes de desistir até a próxima volta. */
 const MAX_SKIPS = 20;
@@ -185,7 +190,7 @@ export async function reportPrintResult(
       status: exhausted ? 'failed' : 'pending',
       error: problem.slice(0, 300),
       claimedUntil: undefined,
-      nextAttemptAt: exhausted ? undefined : now + RETRY_BASE_MS * job.attempts
+      nextAttemptAt: exhausted ? undefined : now + Math.min(RETRY_MAX_MS, RETRY_BASE_MS * job.attempts)
     };
   });
   if (!updated) return null;

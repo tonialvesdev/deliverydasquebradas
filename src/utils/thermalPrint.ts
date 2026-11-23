@@ -165,7 +165,9 @@ export const canPrintToPort = () => typeof window !== 'undefined' && Boolean(win
 export async function printHtml(
   html: string,
   settings: DirectPrintSettings,
-  windowName: string
+  windowName: string,
+  /** Para guardar a porta nova quando a impressora volta em outra porta. */
+  businessId?: string
 ): Promise<string | null> {
   if (settings.connection === 'port' && settings.port && window.maispedidoDesktop?.imprimirNaPorta) {
     const result = await window.maispedidoDesktop.imprimirNaPorta({
@@ -176,6 +178,16 @@ export async function printHtml(
       drawer: settings.drawer ?? 'disabled',
       extraLines: settings.extraLines ?? 0
     });
+    // A impressora voltou em outra porta (COM3 → COM4): guarda a nova para as próximas comandas.
+    if (result.ok && result.port && result.port !== settings.port && businessId) {
+      try {
+        const key = printerSettingsKey(businessId);
+        const saved = JSON.parse(window.localStorage.getItem(key) || '{}') as DirectPrintSettings;
+        window.localStorage.setItem(key, JSON.stringify({ ...saved, port: result.port }));
+      } catch {
+        // sem armazenamento: a próxima comanda procura de novo
+      }
+    }
     return result.ok ? null : result.message || 'A impressora não respondeu.';
   }
   if (window.maispedidoDesktop?.imprimir) {

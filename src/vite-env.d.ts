@@ -16,7 +16,7 @@ interface Window {
     /** "Verificar impressora": impressoras do Windows, portas COM (com a marca) e térmicas USB sem driver. */
     verificarImpressora?: () => Promise<{
       printers: { name: string; displayName: string }[];
-      ports: { port: string; name: string; usb: boolean; brand: string }[];
+      ports: { port: string; name: string; usb: boolean; brand: string; broken?: boolean }[];
       usbWithoutPort: { name: string; brand: string; missingDriver: boolean }[];
       /** Portas USB de impressora (USB001…) e se já têm fila no Windows. */
       usbPrinterPorts?: { port: string; description: string; used: boolean }[];
@@ -33,7 +33,7 @@ interface Window {
       cut: 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'gs-v-66' | 'esc-m' | 'none';
       drawer: 'disabled' | 'pin2' | 'pin5';
       extraLines: number;
-    }) => Promise<{ ok: boolean; message?: string }>;
+    }) => Promise<{ ok: boolean; message?: string; port?: string }>;
     /** Aviso do Windows de pedido novo; o app só mostra se a janela estiver escondida ou minimizada. */
     avisarPedido?: (titulo: string, texto: string) => void;
     /** Mostra a aba WhatsApp (WhatsApp Web dentro do app). */

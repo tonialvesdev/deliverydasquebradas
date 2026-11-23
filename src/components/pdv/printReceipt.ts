@@ -279,6 +279,7 @@ export async function printOrderReceipt(
   return printHtml(
     html,
     options.direct ? { ...printerSettings, directPrint: true } : printerSettings,
-    `maispedido-order-${order.id}`
+    `maispedido-order-${order.id}`,
+    businessId
   );
 }

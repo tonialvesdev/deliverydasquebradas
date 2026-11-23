@@ -873,14 +873,16 @@ async function createWindow() {
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
         linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0))
       });
+      let portaUsada = porta;
       if (rede) await escreverNaRede(rede, dados);
       else if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
-      else await escreverNaPorta(porta, dados);
+      else portaUsada = await escreverNaPortaComRecuperacao(porta, dados);
       if (process.env.MAISPEDIDO_DEBUG_IMPRESSAO)
         console.log(
           `[impressao] desenho ${desenhada - inicio} ms, envio ${Date.now() - desenhada} ms, ${dados.length} bytes`
         );
-      return { ok: true };
+      // A impressora voltou em outra porta (tirou e pôs o cabo em outra entrada): o sistema guarda a nova.
+      return portaUsada !== porta ? { ok: true, port: portaUsada } : { ok: true };
     } catch (error) {
       return { ok: false, message: mensagemDaPorta(error, rede ? `impressora ${rede.host}` : filaWindows || porta) };
     }
@@ -1078,7 +1080,15 @@ function dispositivosDeImpressao() {
           const nome = String(item.Name || '');
           const id = String(item.PNPDeviceID || '');
           const com = (nome.match(/\((COM\d+)\)/i) || [])[1];
-          if (com) ports.push({ port: com.toUpperCase(), name: nome, usb: /^USB/i.test(id), brand: marcaUsb(id) });
+          if (com)
+            ports.push({
+              port: com.toUpperCase(),
+              name: nome,
+              usb: /^USB/i.test(id),
+              brand: marcaUsb(id),
+              // Aparelho com erro no Windows (ex.: código 10 depois de tirar o cabo com a porta em uso).
+              broken: Boolean(item.ConfigManagerErrorCode)
+            });
           else
             usbWithoutPort.push({
               name: nome || 'Aparelho USB',
@@ -1322,11 +1332,10 @@ async function escreverNaPorta(porta, dados) {
     ]);
     clearTimeout(limite);
     if (resposta === 'OK') return;
-    if (resposta === 'ERR:TEMPO') {
-      // Travou (impressora desligada no meio): recomeça o PowerShell na próxima comanda.
-      trabalhador.processo.kill();
-      throw Object.assign(new Error('tempo'), { code: 'ETIMEDOUT' });
-    }
+    // Qualquer erro (impressora desligada, cabo tirado, travou no meio): o envio recomeça do zero na próxima
+    // comanda, sem nada preso na porta (porta presa faz o Windows travar a impressora quando o cabo volta).
+    trabalhador.processo.kill();
+    if (resposta === 'ERR:TEMPO') throw Object.assign(new Error('tempo'), { code: 'ETIMEDOUT' });
     const codigo = /UnauthorizedAccess/i.test(resposta)
       ? 'EBUSY'
       : /ABRIR:/i.test(resposta)
@@ -1340,8 +1349,36 @@ async function escreverNaPorta(porta, dados) {
   }
 }
 
+/**
+ * Envio pela porta COM que aguenta a impressora sendo desligada, ficando sem energia ou com o cabo tirado e posto
+ * de novo: se falhar, procura a impressora outra vez. Voltou na mesma porta ou em outra, tenta de novo; se o
+ * Windows travou o aparelho, avisa como resolver. Devolve a porta usada.
+ */
+async function escreverNaPortaComRecuperacao(porta, dados) {
+  try {
+    await escreverNaPorta(porta, dados);
+    return porta;
+  } catch (erro) {
+    if (!['ENOENT', 'EBUSY', 'ETIMEDOUT', ''].includes(erro?.code ?? '')) throw erro;
+    const { ports } = await dispositivosDeImpressao().catch(() => ({ ports: [] }));
+    const usb = ports.filter((item) => item.usb);
+    const mesma = usb.find((item) => item.port === porta);
+    if (mesma?.broken || (!mesma && usb.length && usb.every((item) => item.broken)))
+      throw Object.assign(new Error('aparelho com erro'), { code: 'EDEVERRO' });
+    // Mesma porta de volta (o envio foi recomeçado) ou a impressora em outra porta USB.
+    const destino = mesma
+      ? porta
+      : (usb.find((item) => !item.broken && item.brand) ?? usb.find((item) => !item.broken))?.port;
+    if (!destino) throw erro;
+    await escreverNaPorta(destino, dados);
+    return destino;
+  }
+}
+
 function mensagemDaPorta(erro, porta) {
   const codigo = erro && erro.code;
+  if (codigo === 'EDEVERRO')
+    return 'A impressora travou no Windows (isso acontece quando ela desliga ou o cabo sai). Tire o cabo USB e coloque de novo, ou desligue e ligue a impressora. As comandas saem sozinhas quando ela voltar.';
   if (String(porta).startsWith('impressora ') && (codigo === 'ENOENT' || codigo === 'ETIMEDOUT'))
     return `Não foi possível falar com a ${porta}. Confira se ela está ligada e na mesma rede (Wi-Fi ou cabo) deste computador.`;
   if (codigo === 'ENOENT')
