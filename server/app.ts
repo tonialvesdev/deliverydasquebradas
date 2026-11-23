@@ -40,6 +40,7 @@ import stockRoutes from './routes/stock';
 import activityRoutes from './routes/activity';
 import statusNoticeRoutes from './routes/statusNotices';
 import autoReplyRoutes from './routes/respostasAutomaticas';
+import firstStepsRoutes from './routes/primeirosPassos';
 import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
 import automationRoutes from './routes/automations';
@@ -168,6 +169,7 @@ export function createApp() {
   app.use('/api/activity', activityRoutes);
   app.use('/api/status-notices', statusNoticeRoutes);
   app.use('/api/auto-replies', autoReplyRoutes);
+  app.use('/api/first-steps', firstStepsRoutes);
   // Pagamentos online da loja (Pix automático, maquininha, webhooks dos gateways).
   app.use('/api/payments', paymentRoutes);
   app.use('/api/ifood', ifoodRoutes);

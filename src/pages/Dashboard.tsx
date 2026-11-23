@@ -25,6 +25,7 @@ import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisoriaBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
+import { FirstSteps } from './dashboard/FirstSteps';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
 import {
   searchForEntry,
@@ -566,6 +567,13 @@ export function Dashboard() {
                 <>
                   {access.permissions.includes('reports') && (
                     <MilestoneCard businessId={business.id} businessName={business.name} />
+                  )}
+                  {access.permissions.includes('settings') && (
+                    <FirstSteps
+                      businessId={business.id}
+                      storefrontUrl={storefrontUrl}
+                      onOpen={(slug) => navigate({ pathname: '/dashboard', search: `?tela=${slug}` })}
+                    />
                   )}
                   <HomeLauncher
                     userId={data.user.id}

@@ -2007,6 +2007,21 @@
 :root[data-theme="dark"] .home-card-pin.is-pinned{color:#c5fc14}
 :root[data-theme="dark"] .home-card-pin.is-pinned svg{fill:currentColor}
 :root[data-theme="dark"] .home-empty{border:1px dashed #454545;color:#b3b3b3}
+:root[data-theme="dark"] .first-steps{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .first-steps-head p{color:#b3b3b3}
+:root[data-theme="dark"] .first-steps-bar{background:#3d3d3d}
+:root[data-theme="dark"] .first-steps-bar i{background:#c5fc14}
+:root[data-theme="dark"] .first-steps-hide,:root[data-theme="dark"] .first-steps-reopen{border:0;background:transparent;color:#b3b3b3}
+:root[data-theme="dark"] .first-step{border:1px solid #404040}
+:root[data-theme="dark"] .first-step.is-open{border-color:#454545}
+:root[data-theme="dark"] .first-step-row{border:0;background:transparent;color:#e5e5e5}
+:root[data-theme="dark"] .first-step-row > svg{color:#b3b3b3}
+:root[data-theme="dark"] .first-step-mark{border:1px solid #454545}
+:root[data-theme="dark"] .first-step.is-done .first-step-mark{border-color:transparent;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .first-step.is-done .first-step-title{color:#b3b3b3}
+:root[data-theme="dark"] .first-step-title small{color:#b3b3b3}
+:root[data-theme="dark"] .first-step-state{color:#b3b3b3}
+:root[data-theme="dark"] .first-step-body ol{color:#b3b3b3}
 :root[data-theme="dark"] .options-backdrop{background:rgba(35,35,35,0.55)}
 :root[data-theme="dark"] .options-dialog{background:#1b1b1b;color:#c1c1c1;box-shadow:0 30px 80px rgba(40,40,40,0.544);outline:0}
 :root[data-theme="dark"] .options-header{border-bottom:1px solid #3d3d3d}

@@ -1060,6 +1060,9 @@ export const api = {
       `/api/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1])))}`
     ),
   statusNotices: () => request<StatusNoticesView>('/api/status-notices'),
+  /** Primeiros passos do Início: o que a loja já configurou. */
+  firstSteps: () =>
+    request<{ done: Partial<Record<import('../../utils/primeirosPassos').FirstStepId, boolean>> }>('/api/first-steps'),
   /** Respostas automáticas do WhatsApp sem IA (grátis). */
   autoReplies: () =>
     request<{ settings: AutoReplySettings; whatsappConnected: boolean; aiActive: boolean }>('/api/auto-replies'),
