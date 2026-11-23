@@ -199,12 +199,28 @@ export function ordersByPhone(orders: StorefrontOrder[]) {
 
 /* ---------- WhatsApp ---------- */
 
+/**
+ * Mensagem do WhatsApp que é um pedido novo (vira pedido no PDV). Acompanhar, cobrar ou reclamar de um pedido
+ * ("quero acompanhar meu pedido", "cadê meu pedido?") nunca vira pedido: a palavra "pedido" sozinha não basta.
+ */
 export function looksLikeWhatsAppOrder(text: string) {
-  const normalized = text.toLocaleLowerCase('pt-BR');
-  const directOrder = /\b(pedido|pedir|fechar o pedido)\b/.test(normalized);
-  const buyingIntent = /\b(quero|vou querer|gostaria de|manda|envia)\b/.test(normalized);
-  const menuItem = /\b(pizza|combo|calabresa|marguerita|portuguesa|frango|refrigerante|suco|bebida)\b/.test(normalized);
-  return directOrder || (buyingIntent && menuItem);
+  const normalized = text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+  const aboutExisting =
+    /\b(acompanhar|acompanhamento|cade|meu pedido|status|ja saiu|saiu|demora|demorando|previsao|cancelar|cancela|reclama|chegou|errado|faltou)\b/.test(
+      normalized
+    );
+  if (aboutExisting) return false;
+  // Pedido escrito no formato "Pedido: 2 pizzas…" ou "quero fazer um pedido".
+  const writtenOrder =
+    /(^|\n)\s*pedido\s*:/.test(normalized) || /\b(fazer um pedido|fechar o pedido|anota ai)\b/.test(normalized);
+  const buyingIntent = /\b(quero|vou querer|gostaria de|manda|me ve|pode mandar)\b/.test(normalized);
+  const menuItem =
+    /\b(pizzas?|combos?|calabresa|marguerita|portuguesa|frango|refrigerantes?|refri|sucos?|bebidas?|lanches?|hamburguer|x-?\w+|porcao|acai|esfihas?|pastel|coca)\b/.test(
+      normalized
+    );
+  const quantityItem =
+    /\b\d+\s*x?\s+(pizzas?|combos?|lanches?|refri|refrigerantes?|cocas?|sucos?|esfihas?|x-?\w+)\b/.test(normalized);
+  return writtenOrder || quantityItem || (buyingIntent && menuItem);
 }
 
 /**

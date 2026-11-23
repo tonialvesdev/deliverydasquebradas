@@ -188,6 +188,21 @@ describe('pedidos pelo WhatsApp', () => {
   it('reconhece mensagens que parecem pedido', () => {
     expect(looksLikeWhatsAppOrder('Quero uma pizza de calabresa')).toBe(true);
     expect(looksLikeWhatsAppOrder('Qual o horário de vocês?')).toBe(false);
+    expect(looksLikeWhatsAppOrder('Pedido: 2 pizzas\nTotal: R$ 100,00')).toBe(true);
+    expect(looksLikeWhatsAppOrder('2x X-Bacon e 1 coca')).toBe(true);
+  });
+
+  it('acompanhar, cobrar ou reclamar de um pedido não vira pedido novo', () => {
+    for (const texto of [
+      'Quero acompanhar meu pedido #1',
+      'Cadê meu pedido?',
+      'meu pedido já saiu?',
+      'o pedido está demorando',
+      'quero cancelar o pedido da pizza',
+      'veio errado o pedido',
+      'qual a previsão do pedido?'
+    ])
+      expect(looksLikeWhatsAppOrder(texto), texto).toBe(false);
   });
 
   it('lê o valor com milhar e a forma de pagamento da mensagem', () => {
