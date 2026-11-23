@@ -1695,6 +1695,44 @@ router.get(
   })
 );
 
+/**
+ * PDV: quem é este telefone? Devolve o nome do perfil do WhatsApp (mensagens recebidas) ou, sem ele, o do último
+ * pedido, e o último endereço de entrega. Compara os últimos 10 dígitos (com ou sem 55 e o 9 do celular).
+ */
+router.get(
+  '/customer-lookup',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const digits = String(req.query.phone ?? '').replace(/\D/g, '');
+    if (digits.length < 10) return res.json({});
+    const tail = digits.slice(-8);
+    const area = digits.replace(/^55/, '').slice(0, 2);
+    const same = (other?: string) => {
+      const value = String(other ?? '').replace(/\D/g, '');
+      return value.length >= 10 && value.slice(-8) === tail && value.replace(/^55/, '').slice(0, 2) === area;
+    };
+    const [messages, orders] = await Promise.all([
+      readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id),
+      readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)
+    ]);
+    const fromWhatsApp = messages
+      .filter((message) => message.direction === 'incoming' && message.contactName && same(message.from))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    const lastOrder = orders
+      .filter((order) => same(order.customerPhone))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const withAddress = lastOrder.find((order) => order.address?.street);
+    res.json({
+      name: fromWhatsApp?.contactName?.trim() || lastOrder[0]?.customerName || undefined,
+      source: fromWhatsApp?.contactName ? 'whatsapp' : lastOrder[0] ? 'order' : undefined,
+      orders: lastOrder.filter((order) => order.status !== 'cancelled').length,
+      address: withAddress?.address
+    });
+  })
+);
+
 router.get(
   '/orders',
   requirePermission('orders', 'kitchen'),

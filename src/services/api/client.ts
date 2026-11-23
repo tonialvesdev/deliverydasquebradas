@@ -864,6 +864,14 @@ export const api = {
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   printJobs: () => request<PrintJob[]>('/api/printing/jobs'),
+  /** PDV: nome do WhatsApp (ou do último pedido) e último endereço de um telefone. */
+  customerLookup: (phone: string) =>
+    request<{
+      name?: string;
+      source?: 'whatsapp' | 'order';
+      orders?: number;
+      address?: StorefrontCustomerAddress;
+    }>(`/api/storefront/customer-lookup?phone=${encodeURIComponent(phone)}`),
   /** Conversas recentes do WhatsApp com a situação do robô (painel ao lado do WhatsApp). */
   robotConversations: () =>
     request<{

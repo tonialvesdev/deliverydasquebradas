@@ -1144,6 +1144,7 @@
 :root[data-theme="dark"] .pdv-clear button.is-confirm{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pdv-clear-note{color:#c1c1c1}
 :root[data-theme="dark"] .pdv-order-system{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-lookup-hint{color:#c5fc14}
 :root[data-theme="dark"] .kitchen-display.is-fullscreen{background:#171717}
 :root[data-theme="dark"] .kitchen-back{border:0;background:none;color:#b3b3b3}
 :root[data-theme="dark"] .kitchen-back:hover{color:#c5fc14}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type StaffOrderPayload } from '../../services/api/client';
 import { isNetworkError, queueOfflineOrder } from '../../services/offlineOrders';
 import { assertOfflineAllowed } from '../../services/offlineLicense';
@@ -73,6 +73,54 @@ export function PdvOrderBuilder({
   const [city, setCity] = useState(initial.city);
   const [state, setState] = useState(initial.state);
   const [complement, setComplement] = useState(initial.complement);
+  // Nome e endereço achados pelo telefone (WhatsApp ou último pedido). Só preenche o que está vazio
+  // ou o que a própria busca preencheu antes; o que a equipe digitou nunca é trocado.
+  const [lookupHint, setLookupHint] = useState('');
+  const autoName = useRef('');
+  useEffect(() => {
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setLookupHint('');
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      api
+        .customerLookup(digits)
+        .then((found) => {
+          if (!active) return;
+          if (found.name && (!customer.trim() || customer === autoName.current)) {
+            autoName.current = found.name;
+            setCustomer(found.name);
+          }
+          const vezes = found.orders ? ` · já pediu ${found.orders} ${found.orders === 1 ? 'vez' : 'vezes'}` : '';
+          setLookupHint(
+            found.source === 'whatsapp'
+              ? `Nome do WhatsApp${vezes}`
+              : found.source === 'order'
+                ? `Nome do último pedido${vezes}`
+                : 'Cliente novo'
+          );
+          const saved = found.address;
+          if (saved?.street && !address.trim() && !cep.trim()) {
+            setCep(saved.cep ?? '');
+            setAddress(saved.street ?? '');
+            setAddressNumber(saved.number ?? '');
+            setNeighborhood(saved.neighborhood ?? '');
+            setCity(saved.city ?? '');
+            setState(saved.state ?? '');
+            setComplement(saved.complement ?? '');
+          }
+        })
+        .catch(() => undefined);
+    }, 450);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+    // Só quando o telefone muda: nome e endereço são lidos no momento da busca.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone]);
   const [fulfillment, setFulfillment] = useState<PdvFulfillment>(initial.fulfillment);
   const [selectedTable, setSelectedTable] = useState<number | null>(initial.selectedTable);
   const [payment, setPayment] = useState(initial.payment);
@@ -634,7 +682,13 @@ export function PdvOrderBuilder({
               </label>
               <label>
                 <span>Telefone</span>
-                <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" />
+                <input
+                  value={phone}
+                  inputMode="tel"
+                  onChange={(event) => setPhone(event.target.value)}
+                  placeholder="(11) 99999-9999"
+                />
+                {lookupHint && <small className="pdv-lookup-hint">{lookupHint}</small>}
               </label>
               {fulfillment === 'delivery' && (
                 <>

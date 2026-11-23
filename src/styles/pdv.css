@@ -3412,3 +3412,10 @@
 .pdv-column > header > b {
   font-variant-numeric: tabular-nums;
 }
+
+/* Nome achado pelo telefone (WhatsApp ou último pedido) */
+.pdv-lookup-hint {
+  color: var(--brand-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
