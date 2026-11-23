@@ -3,6 +3,7 @@ import type { Business, StorefrontOrder, StorefrontOrderStatus, WhatsAppMessage 
 import { cancelReasonLabel } from '../../src/utils/cancelamento';
 import {
   conclusionPhrase,
+  customerOrderNumber,
   courierPhrase,
   defaultNotices,
   forecastPhrase,
@@ -212,7 +213,7 @@ export async function notifyCourierAssigned(business: Business, order: Storefron
   };
   if (!(await claim(entry, now))) return 'duplicate';
   const first = order.courierName.trim().split(/\s+/)[0];
-  const text = `Quem está levando o seu pedido #${order.orderNumber} é ${first}.`;
+  const text = `Quem está levando o seu pedido #${customerOrderNumber(order)} é ${first}.`;
   try {
     await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text), text);
     await finish(entry, { status: 'sent' });
@@ -264,7 +265,7 @@ export async function notifyOrderStatus(
     '';
   const values: Record<NoticeVariable, string> = {
     cliente: order.customerName.trim().split(/\s+/)[0] || order.customerName,
-    pedido: String(order.ticketNumber ?? order.orderNumber),
+    pedido: String(customerOrderNumber(order)),
     loja: business.name,
     link: origin ? `${origin}/pedido/status/${order.publicToken}` : '',
     total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),

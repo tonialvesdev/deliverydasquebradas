@@ -1,3 +1,4 @@
+import { customerOrderNumber } from '../../src/utils/avisos';
 import type {
   Business,
   OpeningHours,
@@ -252,7 +253,7 @@ export function cancellationText(
       ? cancelReasonLabel(order.cancelReason)
       : 'Não informado';
   return [
-    `❌ *Pedido #${order.orderNumber} cancelado* · ${business.name}`,
+    `❌ *Pedido #${customerOrderNumber(order)} cancelado* · ${business.name}`,
     '',
     `Cliente: ${order.customerName || 'Não informado'}`,
     `Valor: *${brl(order.total)}* · ${paymentOf(order)}${refunded ? ' (devolvido automaticamente ao cliente)' : ''}`,

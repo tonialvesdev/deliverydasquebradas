@@ -14,6 +14,7 @@ import { cancelReasonLabel } from '../utils/cancelamento';
 import { itemDetails, lineKey, resolveSelection, startingPrice, type OptionSelection } from '../utils/productOptions';
 import { ProductOptionsDialog, type OptionsChoice } from '../components/ProductOptionsDialog';
 import { weekSummary } from '../utils/horario';
+import { customerOrderNumber } from '../utils/avisos';
 import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
 import { flyTo, withViewTransition } from '../utils/transicoes';
 import { SuccessCheck } from '../components/SuccessCheck';
@@ -1682,7 +1683,7 @@ export function StorefrontOrderTracking() {
           <SuccessCheck />
         </div>
         <small>Pedido confirmado</small>
-        <h1>Pedido #{order.orderNumber}</h1>
+        <h1>Pedido #{customerOrderNumber(order)}</h1>
         <p>Guarde este link para acompanhar o andamento.</p>
         {order.scheduledFor && (
           <p className="storefront-scheduled-for">Agendado para {scheduleLabel(order.scheduledFor)}</p>
@@ -1696,7 +1697,7 @@ export function StorefrontOrderTracking() {
           <div className="storefront-whatsapp-follow">
             <a
               href={`https://wa.me/${order.storeWhatsapp}?text=${encodeURIComponent(
-                `Quero acompanhar meu pedido #${order.ticketNumber ?? order.orderNumber}`
+                `Quero acompanhar meu pedido #${customerOrderNumber(order)}`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -1746,7 +1747,7 @@ export function StorefrontOrderTracking() {
         {order.pixCharge && order.pixCharge.status !== 'failed' && (
           <AutomaticPixCard
             charge={order.pixCharge}
-            orderNumber={order.orderNumber}
+            orderNumber={customerOrderNumber(order)}
             token={token}
             requiresDocument={Boolean(order.pixAutomatic?.requiresDocument)}
             onRenewed={(charge) => setOrder((current) => current && { ...current, pixCharge: charge })}
@@ -1763,7 +1764,7 @@ export function StorefrontOrderTracking() {
         {order.pix && (
           <PixPaymentCard
             pix={order.pix}
-            orderNumber={order.orderNumber}
+            orderNumber={customerOrderNumber(order)}
             claimed={Boolean(order.pixClaimedAt)}
             token={token}
             onClaimed={() => setOrder((current) => current && { ...current, pixClaimedAt: new Date().toISOString() })}

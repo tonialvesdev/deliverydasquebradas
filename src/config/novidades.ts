@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-23-2',
+    date: '2026-11-23',
+    title: 'Correções: número do pedido, alarme e privacidade',
+    items: [
+      {
+        title: 'Um número só para cada pedido',
+        text: 'Com a numeração da comanda recomeçando todo dia, a página de acompanhamento, a confirmação e o Pix no WhatsApp, a mensagem do entregador e o aviso "Chegou um pedido" agora mostram o mesmo número da comanda e do PDV.'
+      },
+      {
+        title: 'Alarme só para pedido novo',
+        text: 'Mensagens como "quero acompanhar meu pedido", "cadê meu pedido?" ou "quero cancelar o pedido" não tocam mais o alarme de pedido novo.'
+      },
+      {
+        title: 'Mais privacidade no robô',
+        text: 'Quem pergunta por um pedido que não foi feito pelo próprio número não recebe mais o link nem os dados desse pedido.'
+      }
+    ]
+  },
+  {
     id: '2026-11-23-1',
     date: '2026-11-23',
     title: 'Primeiros passos, aviso de pedido entregue e impressora mais esperta',

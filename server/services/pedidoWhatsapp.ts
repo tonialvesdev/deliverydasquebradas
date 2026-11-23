@@ -1,3 +1,4 @@
+import { customerOrderNumber } from '../../src/utils/avisos';
 import { randomUUID } from 'node:crypto';
 import type { Business, StorefrontOrder, StorefrontSettings, WhatsAppMessage } from '../../src/types';
 import { phoneKey } from '../../src/utils/crm';
@@ -372,7 +373,7 @@ async function sendPixCode(business: Business, contact: string, order: Storefron
   await sendBotText(
     business,
     contact,
-    `Pix de ${money(order.total)} para o pedido #${order.orderNumber}. Copie o código da próxima mensagem e cole no app do banco. Ele vale por ${minutes} minutos; o pedido vai para o preparo quando o pagamento for confirmado.`
+    `Pix de ${money(order.total)} para o pedido #${customerOrderNumber(order)}. Copie o código da próxima mensagem e cole no app do banco. Ele vale por ${minutes} minutos; o pedido vai para o preparo quando o pagamento for confirmado.`
   );
   await sendBotText(business, contact, outcome.charge.code);
 }
@@ -435,7 +436,7 @@ async function confirmOrder(business: Business, contact: string, draftId: string
   await sendBotText(
     business,
     contact,
-    `Pedido #${order.orderNumber} registrado! Total: ${money(order.total)}.\nAcompanhe aqui: ${trackingLink(origin, order)}`
+    `Pedido #${customerOrderNumber(order)} registrado! Total: ${money(order.total)}.\nAcompanhe aqui: ${trackingLink(origin, order)}`
   );
   if (order.payment === 'pix' && !order.paidAt) {
     if (order.awaitingPayment) await sendPixCode(business, contact, order, origin);
@@ -449,12 +450,12 @@ async function renewPix(business: Business, contact: string, orderId: string, or
     (item) => item.id === orderId && phoneKey(item.customerPhone) === phoneKey(contact)
   );
   if (!order) return sendBotText(business, contact, 'Não encontrei esse pedido.');
-  if (order.paidAt) return sendBotText(business, contact, `O pedido #${order.orderNumber} já está pago.`);
+  if (order.paidAt) return sendBotText(business, contact, `O pedido #${customerOrderNumber(order)} já está pago.`);
   if (order.status === 'cancelled')
     return sendBotText(
       business,
       contact,
-      `O pedido #${order.orderNumber} foi cancelado. Se quiser, é só pedir de novo.`
+      `O pedido #${customerOrderNumber(order)} foi cancelado. Se quiser, é só pedir de novo.`
     );
   return sendPixCode(business, contact, order, origin, true);
 }
@@ -486,7 +487,7 @@ export async function offerNewPix(business: Business, charge: OnlineCharge) {
   await sendBotButtons(
     business,
     order.customerPhone,
-    `O Pix do pedido #${order.orderNumber} expirou. Se ainda quiser o pedido, é só gerar um novo com o mesmo valor (${money(order.total)}).`,
+    `O Pix do pedido #${customerOrderNumber(order)} expirou. Se ainda quiser o pedido, é só gerar um novo com o mesmo valor (${money(order.total)}).`,
     [{ id: `novo-pix:${order.id}`, title: 'Gerar novo Pix' }],
     'Quer gerar um novo Pix?'
   );
@@ -508,6 +509,6 @@ onOrderPaid(async (order) => {
   await sendBotText(
     business,
     order.customerPhone,
-    `Pagamento confirmado! O pedido #${order.orderNumber} já está com a loja.`
+    `Pagamento confirmado! O pedido #${customerOrderNumber(order)} já está com a loja.`
   ).catch((error) => reportServerError(error, `aviso de pagamento do pedido ${order.orderNumber}`));
 });

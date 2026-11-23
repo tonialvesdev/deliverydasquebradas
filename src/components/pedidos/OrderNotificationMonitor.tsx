@@ -1,3 +1,4 @@
+import { looksLikeWhatsAppOrder } from '../pdv/orders';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveFeed } from '../../services/liveFeed';
 import { useDraggablePosition } from '../../hooks/useDraggablePosition';
@@ -47,16 +48,13 @@ function storedSeenOrders(businessId: string) {
   return new Set(storedValue<string[]>(seenStorageKey(businessId), []));
 }
 
+/**
+ * Mensagem do WhatsApp que parece um pedido novo: a mesma regra do PDV (src/components/pdv/orders.ts), que não
+ * conta "quero acompanhar meu pedido", "cadê meu pedido" ou "cancelar o pedido" como pedido.
+ */
 function looksLikeOrder(message: WhatsAppMessage) {
   if (message.direction !== 'incoming' || (message.kind && message.kind !== 'text')) return false;
-  const normalized = message.text.toLocaleLowerCase('pt-BR');
-  const directOrder = /\b(pedido|pedir|fechar o pedido)\b/.test(normalized);
-  const buyingIntent = /\b(quero|vou querer|gostaria de|manda|envia)\b/.test(normalized);
-  const menuItem =
-    /\b(pizza|combo|calabresa|marguerita|portuguesa|frango|hamburguer|lanche|refrigerante|suco|bebida)\b/.test(
-      normalized
-    );
-  return directOrder || (buyingIntent && menuItem);
+  return looksLikeWhatsAppOrder(message.text ?? '');
 }
 
 function storefrontAlert(order: StorefrontOrder): OrderAlert {
@@ -64,7 +62,7 @@ function storefrontAlert(order: StorefrontOrder): OrderAlert {
   return {
     id: `storefront:${order.id}`,
     origin: order.source === 'ifood' ? 'ifood' : order.source === 'whatsapp' ? 'whatsapp' : 'site',
-    title: `Pedido #${order.orderNumber}${order.ifood ? ` · iFood ${order.ifood.displayId}` : ''} · ${order.customerName}`,
+    title: `Pedido #${order.ticketNumber ?? order.orderNumber}${order.ifood ? ` · iFood ${order.ifood.displayId}` : ''} · ${order.customerName}`,
     summary: `${itemCount} ${itemCount === 1 ? 'item' : 'itens'} · ${order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
     createdAt: order.createdAt
   };

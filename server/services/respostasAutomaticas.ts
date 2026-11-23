@@ -14,7 +14,7 @@ import {
   sanitizeAutoReplies,
   type AutoReplySettings
 } from '../../src/utils/respostasAutomaticas';
-import { orderStatusLabel, orderSummary } from '../../src/utils/avisos';
+import { customerOrderNumber, orderSummary } from '../../src/utils/avisos';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { defaultSettings, publicSlug } from '../routes/storefront';
 import { attendantFor, saveAttendant } from './atendente';
@@ -81,12 +81,15 @@ export function orderSituation(orders: StorefrontOrder[], contact: string, origi
       : undefined) ?? recent.find(own);
   if (!order)
     return 'Não encontrei um pedido recente neste número. Se você pediu pelo cardápio, o link para acompanhar veio na confirmação do pedido.';
-  const number = order.ticketNumber ?? order.orderNumber;
+  const number = customerOrderNumber(order);
+  // Pedido de outro telefone: nada sai daqui. O link abre a página do pedido (nome, endereço, itens e onde o
+  // entregador está), e quem só sabe o número do pedido não pode ver isso.
+  if (!own(order))
+    return 'Esse pedido não foi feito por este número. Para acompanhar, escreva do WhatsApp usado no pedido ou abra o link que veio na confirmação.';
   const link = order.publicToken ? `\nAcompanhe: ${origin}/pedido/status/${order.publicToken}` : '';
   const follow = /acompanhar/i.test(text) && order.status !== 'finished' && order.status !== 'cancelled';
   const intro = follow ? 'Pronto! Você vai receber por aqui cada etapa do seu pedido. ✅\n\n' : '';
-  if (own(order)) return `${intro}Pedido #${number}\n${orderSummary(order)}${link}`;
-  return `${intro}Pedido #${number}: ${orderStatusLabel(order)}.${link}`;
+  return `${intro}Pedido #${number}\n${orderSummary(order)}${link}`;
 }
 
 /** Os dados que entram nos textos ({link}, {horario}, {entrega}…). */

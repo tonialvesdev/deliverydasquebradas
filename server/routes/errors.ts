@@ -1,8 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Router, type NextFunction, type Response } from 'express';
-import type { User } from '../../src/types';
 import { AttemptLimiter } from '../auth/attempts';
-import { findOne } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { deleteErrorReports, listErrorReports, reportError, sanitizeErrorInput } from '../services/errorReports';
 import { errorSourcesFor } from '../../src/config/equipeInterna';

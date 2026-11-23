@@ -1,3 +1,4 @@
+import { customerOrderNumber } from '../utils/avisos';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, type CourierView } from '../services/api/client';
@@ -125,7 +126,7 @@ export function CourierPage() {
         const chargeInfo = charge(order);
         const whatsapp = whatsappLink(
           order.customerPhone,
-          `Olá, ${order.customerName.split(' ')[0]}! Sou o entregador do ${view.business.name} com o seu pedido #${order.orderNumber}.`
+          `Olá, ${order.customerName.split(' ')[0]}! Sou o entregador do ${view.business.name} com o seu pedido #${customerOrderNumber(order)}.`
         );
         return (
           <article key={order.id} className={`courier-order is-${order.status}`}>

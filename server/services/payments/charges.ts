@@ -1,3 +1,4 @@
+import { customerOrderNumber } from '../../../src/utils/avisos';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type {
   OnlinePaymentProvider,
@@ -408,7 +409,7 @@ export async function ensurePixCharge(
   if (!reservation.create) return { charge: reservation.charge };
 
   const reserved = reservation.charge;
-  const description = `Pedido #${order.orderNumber}${options.storeName ? ` · ${options.storeName}` : ''}`;
+  const description = `Pedido #${customerOrderNumber(order)}${options.storeName ? ` · ${options.storeName}` : ''}`;
   const expiresAt = new Date(Date.now() + PIX_TTL_MS);
   try {
     if (provider === 'mercadopago') {
@@ -834,7 +835,7 @@ export async function startPointCharge(
       amountCents,
       method,
       externalReference: reservation.charge.externalReference,
-      description: `Pedido #${order.orderNumber}`,
+      description: `Pedido #${customerOrderNumber(order)}`,
       idempotencyKey: reservation.charge.idempotencyKey
     });
     const saved =

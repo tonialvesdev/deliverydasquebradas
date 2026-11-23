@@ -180,6 +180,8 @@ router.post(
 
 /** Plano do sistema ativo e dentro da validade (o funcionário usa o plano do dono; o administrador sempre está em dia). */
 async function assinaturaEmDia(user: User) {
+  // Funcionário da equipe MaisPedidos não tem loja nem plano: entra pelo Google como pela senha.
+  if (user.staffRole) return true;
   return (await getAccessSummary(user)).planStatus === 'active';
 }
 

@@ -212,6 +212,13 @@ export function courierPhrase(courierName?: string) {
 export const forecastPhrase = (minutes?: number) =>
   minutes && minutes > 0 ? `Previsão: cerca de ${Math.round(minutes)} min.` : '';
 
+/**
+ * Número do pedido para o cliente: o da comanda (que recomeça todo dia, se a loja escolheu assim) ou, sem ele,
+ * o número do pedido. É o mesmo da comanda impressa, do PDV e dos avisos no WhatsApp.
+ */
+export const customerOrderNumber = (order: { ticketNumber?: number; orderNumber: number }) =>
+  order.ticketNumber ?? order.orderNumber;
+
 const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /** Situação do pedido no resumo, em palavras do cliente. */
