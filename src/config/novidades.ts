@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-23-3',
+    date: '2026-11-23',
+    title: 'Suporte pelo sistema, aviso no celular do cliente e cashback mais seguro',
+    items: [
+      {
+        title: 'Suporte: abra um chamado',
+        text: 'Em Configurações → Suporte, conte o que aconteceu e a equipe MaisPedidos é avisada na hora. A resposta chega na mesma tela e no WhatsApp do responsável pela loja.'
+      },
+      {
+        title: 'Aviso no celular do cliente',
+        text: 'Na página de acompanhamento do pedido, o cliente toca em "Avisar no celular" e recebe uma notificação a cada etapa, mesmo com a página fechada e sem depender do WhatsApp.'
+      },
+      {
+        title: 'Cashback só para o dono do número',
+        text: 'No cardápio, o saldo de cashback aparece e pode ser usado depois que o cliente confirma o WhatsApp com um código. Ninguém mais vê ou gasta o saldo de outra pessoa só por saber o telefone dela.'
+      }
+    ]
+  },
+  {
     id: '2026-11-23-2',
     date: '2026-11-23',
     title: 'Correções: número do pedido, alarme e privacidade',

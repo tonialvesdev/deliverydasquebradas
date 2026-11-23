@@ -8,6 +8,8 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { databasePage, HIDDEN_COLLECTION } from '../services/bancoConsulta';
 import { audit, requireStaffArea, staffOf } from '../services/equipeInterna';
 import { gerarSenhaProvisoria } from '../services/novaConta';
+import { addTicketMessage, listTickets, setTicketStatus, TicketError } from '../services/chamados';
+import { ticketText } from '../../src/utils/chamados';
 import { wrap } from '../utils/asyncHandler';
 
 /**
@@ -20,13 +22,16 @@ router.use(requireAuth);
 router.get(
   '/me',
   wrap(async (req: AuthenticatedRequest, res) => {
-    const { user, areas } = await staffOf(req.userId!);
-    if (!user || !areas.length) return res.status(403).json({ message: 'Esta área é só para a equipe MaisPedidos.' });
+    const { user, areas, needsTwoFactor } = await staffOf(req.userId!);
+    if (!user || (!areas.length && !needsTwoFactor))
+      return res.status(403).json({ message: 'Esta área é só para a equipe MaisPedidos.' });
     res.json({
       name: user.name,
       email: user.email,
       role: user.role === 'admin' ? 'admin' : user.staffRole,
-      areas
+      areas,
+      // Administrador e dev backend: sem a verificação em duas etapas, o painel só mostra a ativação dela.
+      needsTwoFactor
     });
   })
 );
@@ -119,6 +124,50 @@ router.delete(
     if (!removed) return res.status(404).json({ message: 'Funcionário não encontrado.' });
     await audit(admin, 'funcionário removido', removed.email);
     res.json({ removed: true });
+  })
+);
+
+/* ---------- Chamados das lojas (administrador e atendente) ---------- */
+
+router.get(
+  '/support',
+  wrap(requireStaffArea('support')),
+  wrap(async (_req, res) => {
+    res.json({ tickets: await listTickets() });
+  })
+);
+
+router.post(
+  '/support/:id/messages',
+  wrap(requireStaffArea('support')),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const staff = res.locals.staff.user as User;
+    const text = ticketText(req.body?.text);
+    if (text.length < 2) return res.status(400).json({ message: 'Escreva a resposta.' });
+    try {
+      const ticket = await addTicketMessage(String(req.params.id), 'team', staff, text);
+      await audit(staff, 'chamado respondido', `#${ticket.number}`);
+      res.json({ ticket });
+    } catch (error) {
+      if (error instanceof TicketError) return res.status(error.status).json({ message: error.message });
+      throw error;
+    }
+  })
+);
+
+router.put(
+  '/support/:id',
+  wrap(requireStaffArea('support')),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const staff = res.locals.staff.user as User;
+    try {
+      const ticket = await setTicketStatus(String(req.params.id), req.body?.status);
+      await audit(staff, 'situação do chamado', `#${ticket.number} · ${ticket.status}`);
+      res.json({ ticket });
+    } catch (error) {
+      if (error instanceof TicketError) return res.status(error.status).json({ message: error.message });
+      throw error;
+    }
   })
 );
 

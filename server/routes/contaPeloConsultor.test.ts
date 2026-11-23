@@ -48,6 +48,16 @@ async function iniciar() {
       items: users.map((user) => (user.id === resposta.corpo.user.id ? { ...user, role: 'admin' as const } : user)),
       result: undefined
     }));
+    // O painel de administração exige a verificação em duas etapas do administrador.
+    await repositorio.writeCollection('two-factor', [
+      {
+        id: resposta.corpo.user.id,
+        userId: resposta.corpo.user.id,
+        whatsappPhone: '5521900000000',
+        recoveryCodes: [],
+        updatedAt: new Date().toISOString()
+      }
+    ]);
     return resposta.corpo.token as string;
   };
   return { chamar, criarAdmin, repositorio };

@@ -3,12 +3,22 @@ import type { NextFunction, Response } from 'express';
 import type { User } from '../../src/types';
 import { staffAreas, type StaffArea } from '../../src/config/equipeInterna';
 import { findOne, mutateCollection } from '../database/repository';
+import { twoFactorEnabled } from '../auth/twoFactor';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
+
+/**
+ * Verificação em duas etapas obrigatória para quem vê todas as lojas ou o banco: administrador e dev backend.
+ * Sem ela, a pessoa entra no painel de administração só para ativar a verificação.
+ */
+export const requiresTwoFactor = (user: Pick<User, 'role' | 'staffRole'>) =>
+  user.role === 'admin' || user.staffRole === 'backend';
 
 /** Quem está pedindo e o que pode abrir no painel de administração. */
 export async function staffOf(userId: string) {
   const user = await findOne<User>('users', userId);
-  return { user, areas: staffAreas(user) };
+  const areas = staffAreas(user);
+  const needsTwoFactor = Boolean(user && areas.length && requiresTwoFactor(user) && !(await twoFactorEnabled(user.id)));
+  return { user, areas: needsTwoFactor ? ([] as typeof areas) : areas, needsTwoFactor };
 }
 
 /** Só passa quem tem a área (o administrador tem todas). Guarda o usuário em res.locals.staff. */
@@ -16,6 +26,11 @@ export const requireStaffArea =
   (...areas: StaffArea[]) =>
   async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const staff = await staffOf(req.userId!);
+    if (staff.needsTwoFactor)
+      return res.status(403).json({
+        message: 'Ative a verificação em duas etapas para usar o painel de administração.',
+        code: 'two_factor_required'
+      });
     if (!areas.some((area) => staff.areas.includes(area)))
       return res.status(403).json({ message: 'Sua função não tem acesso a esta área.' });
     res.locals.staff = staff;

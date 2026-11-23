@@ -74,3 +74,40 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
+
+/*
+ * Aviso no celular do cliente (Web Push): a página de acompanhamento do pedido liga, o servidor manda uma
+ * mensagem a cada etapa e este código mostra a notificação, mesmo com a página fechada. Tocar abre o pedido.
+ */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: 'MaisPedidos', body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || 'Seu pedido';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      icon: '/icon-192.png',
+      badge: '/favicon-48.png',
+      tag: data.tag || 'pedido',
+      renotify: true,
+      data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows.find((client) => client.url === target);
+      if (open) return open.focus();
+      return self.clients.openWindow(target);
+    })()
+  );
+});

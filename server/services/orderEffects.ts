@@ -1,6 +1,7 @@
 import type { Business, StorefrontOrder, StorefrontOrderStatus } from '../../src/types';
 import { reportServerError } from './errorReports';
 import { notifyOrderStatus } from './orderNotices';
+import { sendOrderPush } from './pushPedido';
 import { enqueueOrderPrint } from './printQueue';
 import { syncOrderStock } from './stock';
 
@@ -33,6 +34,18 @@ export async function applyOrderEffects(business: Business, order: StorefrontOrd
     await enqueueOrderPrint(order).catch((error) => {
       void reportServerError(error, `comanda do pedido ${order.orderNumber}`);
     });
+  // Aviso no celular (página de acompanhamento): vai em toda mudança de etapa, inclusive no cancelamento.
+  if (options.previousStatus && options.previousStatus !== order.status) {
+    const push: Promise<void> = sendOrderPush(order, options.previousStatus, business.name)
+      .then(
+        () => undefined,
+        (error) => {
+          void reportServerError(error, `aviso no celular do pedido ${order.orderNumber}`);
+        }
+      )
+      .finally(() => pending.delete(push));
+    pending.add(push);
+  }
   if (options.notify === false) return;
   // Assíncrono e sem esperar: o WhatsApp pode demorar ou falhar sem atrasar o painel.
   const task: Promise<void> = notifyOrderStatus(business, order, options.previousStatus)

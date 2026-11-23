@@ -15,6 +15,7 @@ import { itemDetails, lineKey, resolveSelection, startingPrice, type OptionSelec
 import { ProductOptionsDialog, type OptionsChoice } from '../components/ProductOptionsDialog';
 import { weekSummary } from '../utils/horario';
 import { customerOrderNumber } from '../utils/avisos';
+import { AvisoNoCelular } from '../components/storefront/AvisoNoCelular';
 import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
 import { flyTo, withViewTransition } from '../utils/transicoes';
 import { SuccessCheck } from '../components/SuccessCheck';
@@ -433,17 +434,43 @@ export function Storefront() {
   const [cashback, setCashback] = useState<CashbackBalance | null>(null);
   const [useCashback, setUseCashback] = useState(true);
   const phoneLookup = checkout && cashbackOn && phoneReady ? phoneKey(customerPhone) : '';
+  // Confirmação do WhatsApp por código: só o dono do número vê e usa o saldo. O passe fica neste navegador por 2 h.
+  const passKey = `maispedido:cashback-passe:${slug}:${phoneLookup}`;
+  const [cashbackPass, setCashbackPass] = useState('');
+  const [cashbackVerify, setCashbackVerify] = useState<{
+    can: boolean;
+    sent: boolean;
+    code: string;
+    busy: boolean;
+    message: string;
+  } | null>(null);
   useEffect(() => {
     if (!phoneLookup) {
       setCashback(null);
+      setCashbackVerify(null);
+      setCashbackPass('');
       return;
     }
+    let saved = '';
+    try {
+      saved = window.sessionStorage.getItem(passKey) || '';
+    } catch {
+      // sem armazenamento: pede o código de novo
+    }
+    setCashbackPass(saved);
     let active = true;
     const timer = window.setTimeout(() => {
       api
-        .storefrontCashback(slug, phoneLookup)
+        .storefrontCashback(slug, phoneLookup, saved || undefined)
         .then((value) => {
-          if (active) setCashback(value.enabled ? value : null);
+          if (!active) return;
+          if (value.enabled && value.verified === false) {
+            setCashback(null);
+            setCashbackVerify({ can: Boolean(value.canVerify), sent: false, code: '', busy: false, message: '' });
+            return;
+          }
+          setCashbackVerify(null);
+          setCashback(value.enabled ? value : null);
         })
         .catch(() => {
           if (active) setCashback(null);
@@ -453,7 +480,36 @@ export function Storefront() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [phoneLookup, slug]);
+  }, [phoneLookup, slug, passKey]);
+
+  const sendCashbackCode = async () => {
+    setCashbackVerify((current) => current && { ...current, busy: true, message: '' });
+    try {
+      await api.storefrontCashbackCode(slug, phoneLookup);
+      setCashbackVerify((current) => current && { ...current, busy: false, sent: true, message: '' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Não foi possível mandar o código.';
+      setCashbackVerify((current) => current && { ...current, busy: false, message });
+    }
+  };
+  const confirmCashbackCode = async () => {
+    if (!cashbackVerify) return;
+    setCashbackVerify({ ...cashbackVerify, busy: true, message: '' });
+    try {
+      const result = await api.storefrontCashbackConfirm(slug, phoneLookup, cashbackVerify.code);
+      try {
+        window.sessionStorage.setItem(passKey, result.pass);
+      } catch {
+        // sem armazenamento: vale só nesta tela
+      }
+      setCashbackPass(result.pass);
+      setCashbackVerify(null);
+      setCashback(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Código errado.';
+      setCashbackVerify((current) => current && { ...current, busy: false, message });
+    }
+  };
   const cashbackUsable = cashback
     ? cashbackToUse(cashback.balance, { subtotal, discount, discountKind: coupon?.kind })
     : 0;
@@ -703,6 +759,7 @@ export function Storefront() {
         payerDocument: needsDocument ? payerDocument : undefined,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
         useCashback: cashbackApplied > 0,
+        cashbackPass: cashbackApplied > 0 ? cashbackPass : undefined,
         checkoutId,
         scheduledFor: selectedSlot || undefined,
         marketingOptIn: marketingOptIn || undefined,
@@ -1067,6 +1124,53 @@ export function Storefront() {
               </p>
             )}
           </section>
+          {cashbackVerify?.can && (
+            <section className="storefront-checkout-card storefront-cashback storefront-cashback-verify">
+              <strong>Tem cashback nesta loja?</strong>
+              <small>
+                {cashbackVerify.sent
+                  ? 'Digite o código de 6 números que chegou no seu WhatsApp.'
+                  : 'Para ver e usar o seu saldo, confirme o seu WhatsApp com um código.'}
+              </small>
+              {cashbackVerify.sent ? (
+                <div className="storefront-cashback-code">
+                  <input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={cashbackVerify.code}
+                    onChange={(event) =>
+                      setCashbackVerify({ ...cashbackVerify, code: event.target.value.replace(/\D/g, '') })
+                    }
+                    aria-label="Código do WhatsApp"
+                    placeholder="000000"
+                  />
+                  <button
+                    type="button"
+                    disabled={cashbackVerify.busy || cashbackVerify.code.length !== 6}
+                    onClick={() => void confirmCashbackCode()}
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    type="button"
+                    className="is-link"
+                    disabled={cashbackVerify.busy}
+                    onClick={() => void sendCashbackCode()}
+                  >
+                    Mandar de novo
+                  </button>
+                </div>
+              ) : (
+                <div className="storefront-cashback-code">
+                  <button type="button" disabled={cashbackVerify.busy} onClick={() => void sendCashbackCode()}>
+                    {cashbackVerify.busy ? 'Enviando…' : 'Receber código no WhatsApp'}
+                  </button>
+                </div>
+              )}
+              {cashbackVerify.message && <small role="alert">{cashbackVerify.message}</small>}
+            </section>
+          )}
           {cashback && cashback.balance > 0 && (
             <section className="storefront-checkout-card storefront-cashback">
               <label>
@@ -1712,6 +1816,7 @@ export function StorefrontOrderTracking() {
             </small>
           </div>
         )}
+        {order.status !== 'cancelled' && order.status !== 'finished' && <AvisoNoCelular token={token} />}
         <ol>
           {trackingSteps.map((step, index) => (
             <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}>

@@ -2029,3 +2029,101 @@
   font-size: 13px;
   line-height: 1.4;
 }
+
+/* Cashback: confirmar o WhatsApp com um código antes de ver e usar o saldo. */
+.storefront-cashback-verify {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px dashed #8fd3b6;
+  border-radius: var(--radius);
+  background: #effaf5;
+}
+.storefront-cashback-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.storefront-cashback .storefront-cashback-code input {
+  width: 120px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #b9d9cb;
+  border-radius: var(--radius);
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 4px;
+  text-align: center;
+}
+.storefront-cashback-code button {
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--lime, #c5fc14);
+  color: #111;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.storefront-cashback-code button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.storefront-cashback-code button.is-link {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--brand-text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Aviso no celular (Web Push) na página de acompanhamento do pedido. */
+.storefront-push {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: -8px 0 22px;
+  text-align: center;
+}
+.storefront-push button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--storefront-line, #dcdcd6);
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1c1c;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.storefront-push button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.storefront-push button.is-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--storefront-muted, #555);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.storefront-push strong {
+  font-size: 15px;
+}
+.storefront-push small {
+  max-width: 340px;
+  color: var(--storefront-muted, #555);
+  font-size: 13px;
+  line-height: 1.4;
+}

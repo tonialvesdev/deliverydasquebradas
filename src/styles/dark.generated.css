@@ -1552,6 +1552,23 @@
 :root[data-theme="dark"] .auto-replies-vars code{background:#171717;color:#e5e5e5}
 :root[data-theme="dark"] .auto-replies-link{border:0;background:none;color:#c5fc14}
 :root[data-theme="dark"] .auto-replies-remove,:root[data-theme="dark"] .auto-replies-add{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .support-created{background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .support-new{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .support-new input,:root[data-theme="dark"] .support-new select,:root[data-theme="dark"] .support-new textarea,:root[data-theme="dark"] .ticket-reply textarea{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .support-list > li{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .support-row{border:0;background:transparent;color:#e5e5e5}
+:root[data-theme="dark"] .support-row small{color:#b3b3b3}
+:root[data-theme="dark"] .support-new-reply{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .ticket-status{background:#131313;color:#cfcfcf}
+:root[data-theme="dark"] .ticket-status.is-open{background:#1d1708;color:#dfca9e}
+:root[data-theme="dark"] .ticket-status.is-in_progress{background:#0a1421;color:#77a6e4}
+:root[data-theme="dark"] .ticket-status.is-resolved{background:#0f1a14;color:#9cc9af}
+:root[data-theme="dark"] .ticket-messages li{background:#171717}
+:root[data-theme="dark"] .ticket-messages li.is-mine{background:#161a0a}
+:root[data-theme="dark"] .ticket-messages small{color:#b3b3b3}
+:root[data-theme="dark"] .admin-chamado-abrir{border:0;background:transparent;color:#e5e5e5}
+:root[data-theme="dark"] .admin-chamado-abrir small{color:#b3b3b3}
+:root[data-theme="dark"] .admin-chamados .admin-toolbar button[aria-pressed='true']{border-color:#8fb800;background:#161a0a}
 :root[data-theme="dark"] .admin-page{color:#e5e5e5}
 :root[data-theme="dark"] .admin-back{color:#b3b3b3}
 :root[data-theme="dark"] .admin-back:hover{color:#c5fc14}
@@ -2574,6 +2591,13 @@
 :root[data-theme="dark"] .storefront-whatsapp-follow a:hover{background:#1fbe5b}
 :root[data-theme="dark"] .storefront-whatsapp-follow svg{fill:currentColor}
 :root[data-theme="dark"] .storefront-whatsapp-follow small{color:#b3b3b3}
+:root[data-theme="dark"] .storefront-cashback-verify{border:1px dashed #8fd3b6;background:#101d17}
+:root[data-theme="dark"] .storefront-cashback .storefront-cashback-code input{border:1px solid #425a4f;background:#1b1b1b;color:#d5d5d5}
+:root[data-theme="dark"] .storefront-cashback-code button{border:0;background:#c5fc14;color:#111111}
+:root[data-theme="dark"] .storefront-cashback-code button.is-link{background:transparent;color:#c5fc14}
+:root[data-theme="dark"] .storefront-push button{border:1px solid #3f3f3f;background:#1b1b1b;color:#dadada}
+:root[data-theme="dark"] .storefront-push button.is-link{border:0;background:transparent;color:#b3b3b3}
+:root[data-theme="dark"] .storefront-push small{color:#b3b3b3}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#e5e5e5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#b6b6b6}

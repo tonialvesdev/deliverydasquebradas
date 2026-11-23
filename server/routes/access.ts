@@ -124,8 +124,10 @@ router.put(
   '/admin/users/:userId/subscriptions/:planId',
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
-    const admin = await currentUser(req.userId!);
-    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    // Só o administrador, e com a verificação em duas etapas ligada.
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário (com a verificação em duas etapas).' });
     const planId = req.params.planId as SubscriptionPlanId;
     const userId = String(req.params.userId);
     const status = req.body?.status as SubscriptionStatus;
@@ -273,8 +275,10 @@ router.post(
   '/admin/users/:userId/two-factor/disable',
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
-    const admin = await currentUser(req.userId!);
-    if (admin?.role !== 'admin') return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    // Só o administrador, e com a verificação em duas etapas ligada.
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário (com a verificação em duas etapas).' });
     const user = await currentUser(String(req.params.userId));
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
     const removed = await disableTwoFactor(user.id);

@@ -20,13 +20,15 @@ export type StaffArea =
   /** Consulta ao banco (só leitura, dados pessoais mascarados). */
   | 'database'
   /** Cadastrar e remover funcionários. */
-  | 'staff';
+  | 'staff'
+  /** Chamados de suporte abertos pelas lojas. */
+  | 'support';
 
 export const STAFF_ROLES: { id: StaffRole; label: string; description: string }[] = [
   {
     id: 'attendant',
     label: 'Atendente',
-    description: 'Cadastra lojas novas e reenvia o acesso das lojas que cadastrou.'
+    description: 'Cadastra lojas novas, reenvia o acesso das que cadastrou e responde os chamados das lojas.'
   },
   {
     id: 'frontend',
@@ -43,11 +45,11 @@ export const STAFF_ROLES: { id: StaffRole; label: string; description: string }[
 export const staffRoleLabel = (role?: StaffRole) => STAFF_ROLES.find((item) => item.id === role)?.label ?? '';
 
 const AREAS_BY_ROLE: Record<StaffRole, StaffArea[]> = {
-  attendant: ['stores'],
+  attendant: ['stores', 'support'],
   frontend: ['errors-front'],
   backend: ['errors-back', 'database']
 };
-const ALL_AREAS: StaffArea[] = ['plans', 'stores', 'errors-front', 'errors-back', 'database', 'staff'];
+const ALL_AREAS: StaffArea[] = ['plans', 'stores', 'support', 'errors-front', 'errors-back', 'database', 'staff'];
 
 export const isStaffRole = (value: unknown): value is StaffRole =>
   value === 'attendant' || value === 'frontend' || value === 'backend';

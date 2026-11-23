@@ -557,6 +557,32 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ justification })
     }),
+  /** Chamados de suporte da loja (Configurações → Suporte). */
+  supportTickets: () => request<{ tickets: import('../../utils/chamados').SupportTicket[] }>('/api/support'),
+  openSupportTicket: (payload: { category: string; subject: string; message: string; page?: string; app?: string }) =>
+    request<{ ticket: import('../../utils/chamados').SupportTicket }>('/api/support', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
+  replySupportTicket: (id: string, text: string) =>
+    request<{ ticket: import('../../utils/chamados').SupportTicket }>(
+      `/api/support/${encodeURIComponent(id)}/messages`,
+      { method: 'POST', body: JSON.stringify({ text }) }
+    ),
+  seenSupportTicket: (id: string) =>
+    request<{ ok: boolean }>(`/api/support/${encodeURIComponent(id)}/seen`, { method: 'POST' }),
+  /** Chamados de todas as lojas (painel de administração). */
+  adminTickets: () => request<{ tickets: import('../../utils/chamados').SupportTicket[] }>('/api/admin/support'),
+  adminReplyTicket: (id: string, text: string) =>
+    request<{ ticket: import('../../utils/chamados').SupportTicket }>(
+      `/api/admin/support/${encodeURIComponent(id)}/messages`,
+      { method: 'POST', body: JSON.stringify({ text }) }
+    ),
+  adminTicketStatus: (id: string, status: import('../../utils/chamados').TicketStatus) =>
+    request<{ ticket: import('../../utils/chamados').SupportTicket }>(`/api/admin/support/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status })
+    }),
   /** Equipe interna: quem sou e o que posso abrir no painel de administração. */
   staffMe: () =>
     request<{
@@ -564,6 +590,7 @@ export const api = {
       email: string;
       role: 'admin' | import('../../config/equipeInterna').StaffRole;
       areas: import('../../config/equipeInterna').StaffArea[];
+      needsTwoFactor?: boolean;
     }>('/api/admin/me'),
   staffList: () => request<{ staff: StaffMember[] }>('/api/admin/staff'),
   staffCreate: (payload: { name: string; email: string; role: import('../../config/equipeInterna').StaffRole }) =>
@@ -992,10 +1019,37 @@ export const api = {
   updateCrmLead: (id: string, changes: { status?: CrmLead['status']; notes?: string }) =>
     request<CrmLead>(`/api/crm/leads/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(changes) }),
   deleteCrmLead: (id: string) => requestNoContent(`/api/crm/leads/${encodeURIComponent(id)}`),
-  storefrontCashback: (slug: string, customerPhone: string) =>
-    request<CashbackBalance & { enabled: boolean }>(
+  /** Aviso no celular do cliente (Web Push) na página de acompanhamento. */
+  pushPublicKey: () => request<{ publicKey: string }>('/api/storefront/push/key', {}, false),
+  subscribeOrderPush: (token: string, subscription: unknown) =>
+    request<{ ok: boolean }>(
+      `/api/storefront/public/orders/${encodeURIComponent(token)}/push`,
+      { method: 'POST', body: JSON.stringify({ subscription }) },
+      false
+    ),
+  unsubscribeOrderPush: (token: string, endpoint: string) =>
+    request<{ ok: boolean }>(
+      `/api/storefront/public/orders/${encodeURIComponent(token)}/push`,
+      { method: 'DELETE', body: JSON.stringify({ endpoint }) },
+      false
+    ),
+  /** Saldo de cashback: só aparece com o passe (o cliente confirmou o WhatsApp com o código). */
+  storefrontCashback: (slug: string, customerPhone: string, pass?: string) =>
+    request<CashbackBalance & { enabled: boolean; verified?: boolean; canVerify?: boolean }>(
       `/api/storefront/public/${encodeURIComponent(slug)}/cashback`,
+      { method: 'POST', body: JSON.stringify({ customerPhone, pass }) },
+      false
+    ),
+  storefrontCashbackCode: (slug: string, customerPhone: string) =>
+    request<{ resendAfterMs: number }>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/cashback/code`,
       { method: 'POST', body: JSON.stringify({ customerPhone }) },
+      false
+    ),
+  storefrontCashbackConfirm: (slug: string, customerPhone: string, code: string) =>
+    request<CashbackBalance & { enabled: boolean; verified: boolean; pass: string; expiresAt: string }>(
+      `/api/storefront/public/${encodeURIComponent(slug)}/cashback/confirm`,
+      { method: 'POST', body: JSON.stringify({ customerPhone, code }) },
       false
     ),
   saveStorefrontCheckout: (slug: string, payload: Record<string, unknown>) =>

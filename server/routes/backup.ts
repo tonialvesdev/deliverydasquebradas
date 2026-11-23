@@ -1,9 +1,10 @@
+import { staffOf } from '../services/equipeInterna';
 import { createWriteStream, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { Router, type Response } from 'express';
-import type { Business, User } from '../../src/types';
-import { backupExtension, findOne, InvalidBackupError, readCollection } from '../database/repository';
+import type { Business } from '../../src/types';
+import { backupExtension, InvalidBackupError, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { isLocalMachineRequest } from '../middleware/requireLocalMachine';
 import {
@@ -40,8 +41,8 @@ const localMachineAllowed = () =>
 
 const requireBackupAccess = wrap(async (req: AuthenticatedRequest, res, next) => {
   if (localMachineAllowed() && isLocalMachineRequest(req) && (await hasPermission(req.userId!, 'team'))) return next();
-  const user = await findOne<User & { id: string }>('users', req.userId!);
-  if (user?.role === 'admin') return next();
+  // Administrador do sistema, com a verificação em duas etapas ligada (restaurar troca o banco de todas as lojas).
+  if ((await staffOf(req.userId!)).areas.includes('staff')) return next();
   res.status(403).json({
     message: 'Disponível só no computador onde o MaisPedidos está instalado ou para o administrador do sistema.'
   });

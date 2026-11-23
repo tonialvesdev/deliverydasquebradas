@@ -5,8 +5,10 @@ import { EquipeInternaPanel } from '../components/admin/EquipeInternaPanel';
 import { MIN_PASSWORD_LENGTH } from '../config/conta';
 import { staffRoleLabel, type StaffArea, type StaffRole } from '../config/equipeInterna';
 import { useAppSession } from '../context/session';
+import { TwoFactorRow } from './dashboard/SecuritySettings';
 import { Logo } from '../components/ui';
 import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
+import { ChamadosPanel } from '../components/admin/ChamadosPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -76,9 +78,10 @@ function in30Days() {
   return localDay(date);
 }
 
-type View = 'clients' | 'errors' | 'database' | 'staff';
+type View = 'clients' | 'support' | 'errors' | 'database' | 'staff';
 const VIEW_TITLE: Record<View, string> = {
   clients: 'Clientes e planos',
+  support: 'Chamados',
   errors: 'Erros do sistema',
   database: 'Banco de dados',
   staff: 'Equipe'
@@ -88,6 +91,7 @@ const VIEW_TITLE: Record<View, string> = {
 function viewsFor(areas: StaffArea[]): View[] {
   return [
     ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
+    ...(areas.includes('support') ? (['support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
     ...(areas.includes('staff') ? (['staff'] as const) : [])
@@ -157,7 +161,12 @@ function MinhaSenha({ onClose }: { onClose: () => void }) {
 export function Admin() {
   const { user: sessionUser, signOut } = useAppSession();
   const navigate = useNavigate();
-  const [me, setMe] = useState<{ name: string; role: 'admin' | StaffRole; areas: StaffArea[] } | null>(null);
+  const [me, setMe] = useState<{
+    name: string;
+    role: 'admin' | StaffRole;
+    areas: StaffArea[];
+    needsTwoFactor?: boolean;
+  } | null>(null);
   const [senhaAberta, setSenhaAberta] = useState(false);
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [forbidden, setForbidden] = useState('');
@@ -172,7 +181,7 @@ export function Admin() {
   const view: View | undefined = chosenView && views.includes(chosenView) ? chosenView : views[0];
   const isAdmin = me?.role === 'admin';
   const canPlans = Boolean(me?.areas.includes('plans'));
-  useEffect(() => {
+  const loadMe = () =>
     api
       .staffMe()
       .then(setMe)
@@ -181,6 +190,8 @@ export function Admin() {
           setForbidden('Esta área é só para a equipe MaisPedidos.');
         else setError(reason instanceof Error ? reason.message : 'Não foi possível abrir a administração.');
       });
+  useEffect(() => {
+    void loadMe();
   }, []);
   // Verificação em duas etapas da conta do próprio administrador (recomendação forte).
   const [ownTwoFactor, setOwnTwoFactor] = useState<TwoFactorStatus | null>(null);
@@ -327,6 +338,21 @@ export function Admin() {
 
       {forbidden ? (
         <p className="admin-empty">{forbidden}</p>
+      ) : me?.needsTwoFactor ? (
+        <section className="admin-nova-conta admin-duas-etapas">
+          <p className="admin-security-alert" role="alert">
+            <strong>Ative a verificação em duas etapas para usar o painel de administração.</strong> Quem vê todas as
+            lojas ou o banco precisa dela: mesmo com a senha, ninguém entra sem o código do seu celular.
+          </p>
+          <div className="settings-list">
+            <TwoFactorRow />
+          </div>
+          <div className="admin-nova-conta-acoes">
+            <button type="button" className="primary" onClick={() => void loadMe()}>
+              Já ativei, abrir o painel
+            </button>
+          </div>
+        </section>
       ) : !me ? (
         error ? (
           <p className="admin-error" role="alert">
@@ -337,6 +363,8 @@ export function Admin() {
         )
       ) : view === 'errors' ? (
         <ErrorReportsPanel />
+      ) : view === 'support' ? (
+        <ChamadosPanel />
       ) : view === 'database' ? (
         <BancoDeDadosPanel />
       ) : view === 'staff' ? (

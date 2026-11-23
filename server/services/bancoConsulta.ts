@@ -8,7 +8,8 @@
  */
 
 /** Coleções que guardam só segredos: nenhum registro é mostrado. */
-export const HIDDEN_COLLECTION = /session|password|reset|two-?factor|2fa|totp|token|secret|credential|license/i;
+export const HIDDEN_COLLECTION =
+  /session|password|reset|two-?factor|2fa|totp|token|secret|credential|license|codes$|verification|push/i;
 
 const SECRET_KEY = /pass(word)?|secret|token|api.?key|private|hash|salt|codes?$|otp|totp|signature|cert|authorization/i;
 const EMAIL_KEY = /e-?mail/i;

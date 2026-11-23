@@ -41,6 +41,21 @@ async function iniciar() {
     result: undefined
   }));
   const admin = cadastro.corpo.token as string;
+  /** Liga a verificação em duas etapas (pelo WhatsApp) da conta, como o painel exige do administrador e do backend. */
+  const ligarDuasEtapas = (userId: string) =>
+    repositorio.mutateCollection<{ id: string }, true>('two-factor', (items) => ({
+      items: [
+        ...items.filter((item) => item.id !== userId),
+        { id: userId, userId, whatsappPhone: '5521900000000', recoveryCodes: [], updatedAt: new Date().toISOString() }
+      ],
+      result: true
+    }));
+  // Sem a verificação, o administrador só vê o pedido para ativá-la.
+  const semDuasEtapas = await chamar('GET', '/api/admin/me', undefined, admin);
+  expect(semDuasEtapas.corpo.needsTwoFactor).toBe(true);
+  expect(semDuasEtapas.corpo.areas).toEqual([]);
+  expect((await chamar('GET', '/api/admin/staff', undefined, admin)).corpo.code).toBe('two_factor_required');
+  await ligarDuasEtapas(cadastro.corpo.user.id);
   /** Cadastra um funcionário e devolve a sessão dele (login com a senha provisória). */
   const funcionario = async (role: string, email: string) => {
     const criado = await chamar('POST', '/api/admin/staff', { name: 'Fulano Teste', email, role }, admin);
@@ -48,6 +63,11 @@ async function iniciar() {
     const login = await chamar('POST', '/api/auth/login', { email, password: criado.corpo.password });
     expect(login.status).toBe(200);
     expect(login.corpo.user.staffRole).toBe(role);
+    // Dev backend vê o banco: também precisa da verificação em duas etapas.
+    if (role === 'backend') {
+      expect((await chamar('GET', '/api/admin/database', undefined, login.corpo.token)).status).toBe(403);
+      await ligarDuasEtapas(criado.corpo.staff.id);
+    }
     return { token: login.corpo.token as string, id: criado.corpo.staff.id as string };
   };
   return { chamar, admin, funcionario, repositorio };
@@ -77,7 +97,10 @@ describe('equipe interna', () => {
     const front = await funcionario('frontend', 'front@maispedido.test');
     const back = await funcionario('backend', 'back@maispedido.test');
 
-    expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo.areas).toEqual(['stores']);
+    expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo.areas).toEqual([
+      'stores',
+      'support'
+    ]);
     expect((await chamar('GET', '/api/admin/me', undefined, front.token)).corpo.areas).toEqual(['errors-front']);
     expect((await chamar('GET', '/api/admin/me', undefined, back.token)).corpo.areas).toEqual([
       'errors-back',
@@ -161,6 +184,61 @@ describe('equipe interna', () => {
     expect((await chamar('GET', '/api/admin/database/password-resets', undefined, back.token)).status).toBe(403);
     const registro = await chamar('GET', '/api/admin/audit', undefined, admin);
     expect(registro.corpo.entries.some((item: { action: string }) => item.action === 'consulta ao banco')).toBe(true);
+  });
+
+  it('chamados: a loja abre, a equipe responde e outra loja não vê', async () => {
+    const { chamar, admin, funcionario } = await iniciar();
+    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    const front = await funcionario('frontend', 'front@maispedido.test');
+    const loja = await chamar('POST', '/api/auth/register', {
+      name: 'Ana',
+      email: 'ana@loja.com',
+      password: 'senha-da-ana-123',
+      businessName: 'Pizzaria Bella'
+    });
+    const outra = await chamar('POST', '/api/auth/register', {
+      name: 'Bia',
+      email: 'bia@loja.com',
+      password: 'senha-da-bia-123',
+      businessName: 'Burger'
+    });
+    const aberto = await chamar(
+      'POST',
+      '/api/support',
+      { category: 'problem', subject: 'Impressora parou', message: 'Não imprime desde ontem.' },
+      loja.corpo.token
+    );
+    expect(aberto.status).toBe(201);
+    expect(aberto.corpo.ticket.number).toBe(1);
+    expect((await chamar('POST', '/api/support', { subject: 'x', message: '' }, loja.corpo.token)).status).toBe(400);
+    // Outra loja não vê nem responde o chamado.
+    expect((await chamar('GET', '/api/support', undefined, outra.corpo.token)).corpo.tickets).toEqual([]);
+    expect(
+      (await chamar('POST', `/api/support/${aberto.corpo.ticket.id}/messages`, { text: 'oi' }, outra.corpo.token))
+        .status
+    ).toBe(404);
+    // Administrador e atendente veem; dev frontend não.
+    expect((await chamar('GET', '/api/admin/support', undefined, admin)).corpo.tickets).toHaveLength(1);
+    expect((await chamar('GET', '/api/admin/support', undefined, front.token)).status).toBe(403);
+    const resposta = await chamar(
+      'POST',
+      `/api/admin/support/${aberto.corpo.ticket.id}/messages`,
+      { text: 'Já estamos vendo, Ana.' },
+      atendente.token
+    );
+    expect(resposta.corpo.ticket.status).toBe('in_progress');
+    const daLoja = (await chamar('GET', '/api/support', undefined, loja.corpo.token)).corpo.tickets[0];
+    expect(daLoja.unreadByStore).toBe(true);
+    expect(daLoja.messages.at(-1).text).toBe('Já estamos vendo, Ana.');
+    await chamar('PUT', `/api/admin/support/${aberto.corpo.ticket.id}`, { status: 'resolved' }, admin);
+    // A loja responde depois de resolvido: o chamado reabre.
+    const reaberto = await chamar(
+      'POST',
+      `/api/support/${aberto.corpo.ticket.id}/messages`,
+      { text: 'Voltou a falhar.' },
+      loja.corpo.token
+    );
+    expect(reaberto.corpo.ticket.status).toBe('open');
   });
 
   it('funcionário removido perde o acesso na hora', async () => {

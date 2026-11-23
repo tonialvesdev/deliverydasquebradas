@@ -432,6 +432,16 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'ifood' }
   },
   {
+    id: 'support',
+    slug: 'suporte',
+    label: 'Suporte',
+    description: 'Abra um chamado para a equipe MaisPedidos e acompanhe a resposta.',
+    keywords: 'suporte ajuda chamado problema duvida erro atendimento maispedidos contato',
+    icon: 'chat',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'support' }
+  },
+  {
     id: 'auto-replies',
     slug: 'respostas-automaticas',
     label: 'Respostas automáticas',

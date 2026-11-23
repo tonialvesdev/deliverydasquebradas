@@ -40,6 +40,7 @@ const StatusNoticesPanel = lazyNamed(() => import('./gestao/StatusNoticesPanel')
 const AutoRepliesPanel = lazyNamed(() => import('./gestao/AutoRepliesPanel'), 'AutoRepliesPanel');
 const ActivityPanel = lazyNamed(() => import('./gestao/ActivityPanel'), 'ActivityPanel');
 const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPanel');
+const SupportPanel = lazyNamed(() => import('./suporte/SupportPanel'), 'SupportPanel');
 
 export type OperationsModule =
   | 'storefront-look'
@@ -75,7 +76,8 @@ export type OperationsModule =
   | 'status-notices'
   | 'auto-replies'
   | 'activity'
-  | 'ifood';
+  | 'ifood'
+  | 'support';
 
 type ComingSoonModule = Exclude<
   OperationsModule,
@@ -111,6 +113,7 @@ type ComingSoonModule = Exclude<
   | 'auto-replies'
   | 'activity'
   | 'ifood'
+  | 'support'
 >;
 
 /**
@@ -363,6 +366,7 @@ function OperationsModulePanelContent({
   if (module === 'stock') return <StockPanel onBack={onBack} />;
   if (module === 'status-notices') return <StatusNoticesPanel onBack={onBack} />;
   if (module === 'auto-replies') return <AutoRepliesPanel onBack={onBack} />;
+  if (module === 'support') return <SupportPanel onBack={onBack} />;
   if (module === 'activity') return <ActivityPanel onBack={onBack} />;
   if (module === 'ifood') return <IfoodPanel businessId={business.id} onBack={onBack} />;
 

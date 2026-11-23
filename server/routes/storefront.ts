@@ -1,3 +1,11 @@
+import { subscribeOrder, unsubscribeOrder, validSubscription, vapidKeys } from '../services/pushPedido';
+import {
+  cashbackCodeAvailable,
+  CashbackCodeError,
+  cashbackPassValid,
+  confirmCashbackCode,
+  requestCashbackCode
+} from '../services/cashbackCodigo';
 import { randomUUID } from 'node:crypto';
 import { emailPending } from '../auth/emailConfirmation';
 import { Router } from 'express';
@@ -588,6 +596,8 @@ export type NewOrderInput = {
   changeFor?: unknown;
   couponCode?: unknown;
   useCashback?: unknown;
+  /** Passe do cashback (o cliente confirmou o WhatsApp com o código): sem ele, o pedido do cardápio não usa saldo. */
+  cashbackPass?: unknown;
   checkoutId?: unknown;
   note?: unknown;
   marketingOptIn?: unknown;
@@ -824,8 +834,11 @@ export async function createStorefrontOrder(
     if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
     const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
     // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
+    // Pelo cardápio, só quem confirmou o número com o código usa o saldo dele. Pelo WhatsApp, o número é o da conversa.
+    const ownsPhone =
+      source !== 'site' || cashbackPassValid(businessId, customerPhone, input.cashbackPass, now.getTime());
     const cashbackUsed =
-      input.useCashback === true && cashbackConfig(resolved.settings).enabled
+      input.useCashback === true && cashbackConfig(resolved.settings).enabled && ownsPhone
         ? cashbackToUse(cashbackBalance(customerOrders(orders, businessId, customerPhone), now).balance, {
             subtotal,
             discount,
@@ -1023,11 +1036,67 @@ router.post(
     if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
     const config = cashbackConfig(resolved.settings);
     if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
+    const phone = text(req.body?.customerPhone, 24);
+    // Sem o passe (código confirmado), o saldo não aparece: ninguém descobre o saldo de outra pessoa pelo telefone.
+    if (!cashbackPassValid(resolved.business.id, phone, req.body?.pass))
+      return res.json({
+        enabled: true,
+        verified: false,
+        canVerify: await cashbackCodeAvailable(resolved.business.id),
+        balance: 0,
+        nextExpiry: null
+      });
     const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
     res.json({
       enabled: true,
-      ...cashbackBalance(customerOrders(orders, resolved.business.id, text(req.body?.customerPhone, 24)))
+      verified: true,
+      ...cashbackBalance(customerOrders(orders, resolved.business.id, phone))
     });
+  })
+);
+
+/** Manda o código do cashback para o WhatsApp do checkout. */
+router.post(
+  '/public/:slug/cashback/code',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`cashback-codigo:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    if (!cashbackConfig(resolved.settings).enabled)
+      return res.status(409).json({ message: 'Esta loja não usa cashback.' });
+    try {
+      res.json(await requestCashbackCode(resolved.business, text(req.body?.customerPhone, 24)));
+    } catch (error) {
+      if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
+      throw error;
+    }
+  })
+);
+
+/** Confere o código e devolve o passe e o saldo. */
+router.post(
+  '/public/:slug/cashback/confirm',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`cashback-confirma:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const phone = text(req.body?.customerPhone, 24);
+    try {
+      const { pass, expiresAt } = await confirmCashbackCode(resolved.business.id, phone, req.body?.code);
+      const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', resolved.business.id);
+      res.json({
+        pass,
+        expiresAt,
+        enabled: true,
+        verified: true,
+        ...cashbackBalance(customerOrders(orders, resolved.business.id, phone))
+      });
+    } catch (error) {
+      if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
+      throw error;
+    }
   })
 );
 
@@ -1099,6 +1168,43 @@ router.post(
 
 const findByToken = async (token: string) =>
   (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === token);
+
+/** Chave pública do Web Push (aviso no celular do cliente). Fora de /public/:slug para não confundir com uma loja. */
+router.get(
+  '/push/key',
+  wrap(async (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.json({ publicKey: (await vapidKeys()).publicKey });
+  })
+);
+
+/** Liga o aviso no celular para o pedido (quem tem o link de acompanhamento). */
+router.post(
+  '/public/orders/:token/push',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`push:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto e tente novamente.' });
+    const order = await findByToken(String(req.params.token));
+    if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    if (order.status === 'finished' || order.status === 'cancelled')
+      return res.status(409).json({ message: 'Este pedido já terminou.' });
+    const subscription = validSubscription(req.body?.subscription);
+    if (!subscription) return res.status(400).json({ message: 'Este navegador não aceitou o aviso.' });
+    if (!(await subscribeOrder(order, subscription)))
+      return res.status(429).json({ message: 'Aparelhos demais avisados neste pedido.' });
+    res.status(201).json({ ok: true });
+  })
+);
+
+router.delete(
+  '/public/orders/:token/push',
+  wrap(async (req, res) => {
+    const order = await findByToken(String(req.params.token));
+    if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    if (typeof req.body?.endpoint === 'string') await unsubscribeOrder(order, req.body.endpoint);
+    res.json({ ok: true });
+  })
+);
 
 router.get(
   '/public/orders/:token',
