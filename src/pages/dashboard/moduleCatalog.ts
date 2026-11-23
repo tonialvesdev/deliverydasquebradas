@@ -15,7 +15,7 @@ export type ModuleAction =
   | { kind: 'plans' };
 
 /** Números ao vivo mostrados no cartão. */
-export type ModuleCounter = 'waiting' | 'preparing' | 'recovery' | 'atRisk' | 'lowStock';
+export type ModuleCounter = 'waiting' | 'preparing' | 'recovery' | 'atRisk' | 'lowStock' | 'printProblems';
 
 export type ModuleGroupId = 'operacao' | 'vendas' | 'clientes' | 'analises' | 'configuracoes';
 
@@ -98,6 +98,17 @@ export const MODULES: ModuleEntry[] = [
     icon: 'chat',
     group: 'operacao',
     action: { kind: 'view', view: 'whatsapp' }
+  },
+  {
+    id: 'print-queue',
+    slug: 'fila-de-impressao',
+    label: 'Fila de impressão',
+    description: 'Comandas impressas, na fila e com erro, com o botão para imprimir de novo.',
+    keywords: 'fila impressao comanda reimprimir imprimir de novo impressora erro',
+    icon: 'printer',
+    group: 'operacao',
+    action: { kind: 'module', module: 'print-queue' },
+    counter: 'printProblems'
   },
   {
     id: 'scheduled',
@@ -632,6 +643,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   'subscription-club': 'customers',
   'status-notices': 'settings',
   'auto-replies': 'settings',
+  'print-queue': 'orders',
   activity: 'team',
   ifood: 'settings',
   'visao-geral': 'reports',

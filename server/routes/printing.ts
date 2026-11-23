@@ -50,7 +50,9 @@ router.get(
   wrap(async (req: AuthenticatedRequest, res) => {
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-    res.json(await recentPrintJobs(business.id));
+    // A tela Fila de impressão pede mais (até 100); o resto do sistema usa as 30 mais recentes.
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 30));
+    res.json(await recentPrintJobs(business.id, limit));
   })
 );
 

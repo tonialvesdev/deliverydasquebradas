@@ -782,3 +782,86 @@
   border-color: var(--brand-line);
   background: var(--brand-soft);
 }
+
+/* Fila de impressão: comandas automáticas, com as que deram erro no topo. */
+.stock-alert.is-danger {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.stock-alert .button {
+  justify-self: start;
+  margin-top: 6px;
+}
+.print-queue-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.print-queue-list li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.print-queue-list li.is-problem {
+  border-color: var(--danger);
+}
+.print-queue-number {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+.print-queue-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.print-queue-info small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.print-queue-info .print-queue-error {
+  color: var(--danger);
+}
+.print-queue-status {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.print-queue-status.is-sent {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.print-queue-status.is-failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.print-queue-status.is-pending,
+.print-queue-status.is-printing {
+  background: #fff4d6;
+  color: #7a5200;
+}
+.print-queue-list .button {
+  min-height: var(--control-sm, 34px);
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+}
+@media (max-width: 640px) {
+  .print-queue-list li {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .print-queue-status,
+  .print-queue-list .button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

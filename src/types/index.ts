@@ -509,6 +509,8 @@ export interface PrintJob {
   businessId: string;
   orderId: string;
   orderNumber: number;
+  /** Número da comanda (o que sai impresso e aparece no PDV), quando a loja numera por dia. */
+  ticketNumber?: number;
   /** "sent": o Windows aceitou o trabalho. "skipped": o pedido foi cancelado ou já impresso à mão. */
   status: 'pending' | 'printing' | 'sent' | 'failed' | 'skipped';
   attempts: number;

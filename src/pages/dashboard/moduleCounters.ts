@@ -10,7 +10,8 @@ export const COUNTER_TEXT: Record<ModuleCounter, (count: number) => string> = {
   preparing: (count) => (count === 1 ? '1 em preparo' : `${count} em preparo`),
   recovery: (count) => (count === 1 ? '1 pedido abandonado' : `${count} pedidos abandonados`),
   atRisk: (count) => (count === 1 ? '1 cliente em risco' : `${count} clientes em risco`),
-  lowStock: (count) => (count === 1 ? '1 insumo em falta' : `${count} insumos em falta`)
+  lowStock: (count) => (count === 1 ? '1 insumo em falta' : `${count} insumos em falta`),
+  printProblems: (count) => (count === 1 ? '1 comanda com erro' : `${count} comandas com erro`)
 };
 
 /** Insumos abaixo do estoque mínimo, para o aviso discreto do Início (só para quem vê o estoque). */
@@ -59,6 +60,18 @@ export function useModuleCounters(access: AccessSummary | undefined) {
                 ...current,
                 waiting: orders.filter((order) => order.status === 'waiting').length,
                 preparing: orders.filter((order) => order.status === 'preparing').length
+              }));
+          })
+          .catch(() => undefined);
+      // Comandas que não imprimiram: o número vermelho na Fila de impressão chama a atenção no menu.
+      if (orders)
+        api
+          .printJobs()
+          .then((jobs) => {
+            if (active)
+              setCounters((current) => ({
+                ...current,
+                printProblems: jobs.filter((job) => job.status === 'failed').length
               }));
           })
           .catch(() => undefined);

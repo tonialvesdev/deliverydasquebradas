@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-23-4',
+    date: '2026-11-23',
+    title: 'Fila de impressão',
+    items: [
+      {
+        title: 'Veja todas as comandas e imprima de novo',
+        text: 'Na nova tela Fila de impressão (menu Operação) aparecem as comandas automáticas: as que já saíram, as que estão na fila e as que deram erro, com o botão para imprimir de novo. Se alguma falhar, o menu mostra um número vermelho.'
+      }
+    ]
+  },
+  {
     id: '2026-11-23-3',
     date: '2026-11-23',
     title: 'Suporte pelo sistema, aviso no celular do cliente e cashback mais seguro',

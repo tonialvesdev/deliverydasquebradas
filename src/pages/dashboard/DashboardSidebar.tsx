@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import type { AgentId, DashboardData } from '../../types';
@@ -114,6 +115,7 @@ export function DashboardSidebar(props: Props) {
     onLeave: leaveAccount
   } = props;
   const { access } = data;
+  const navigate = useNavigate();
   const allowed = (area: string) => allowedArea(access.permissions, area);
   // App desktop: versão instalada e "Verificar atualizações" (o próprio app mostra a resposta).
   const desktopUpdates = typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.verificarAtualizacoes);
@@ -310,6 +312,23 @@ export function DashboardSidebar(props: Props) {
           })}
         </div>
       </nav>
+      {/* Só o administrador do sistema: atalho para a área de clientes, planos e equipe interna. */}
+      {access.isAdmin && (
+        <button
+          type="button"
+          className="operation-credit is-admin"
+          onClick={() => navigate('/admin')}
+          title={compact ? 'Clientes e planos' : undefined}
+        >
+          <span aria-hidden="true">
+            <Icon name="shield" />
+          </span>
+          <span>
+            <strong>Clientes e planos</strong>
+            <small>Administração</small>
+          </span>
+        </button>
+      )}
       {allowed('plans') && (
         <button
           type="button"

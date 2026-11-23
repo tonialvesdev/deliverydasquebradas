@@ -713,7 +713,7 @@ export function PrinterPanel({
                   {jobs.slice(0, 8).map((job) => (
                     <li key={job.id}>
                       <span>
-                        #{job.orderNumber} · {JOB_STATUS[job.status]}
+                        #{job.ticketNumber ?? job.orderNumber} · {JOB_STATUS[job.status]}
                         {job.error ? ` (${job.error})` : ''}
                       </span>
                       {(job.status === 'failed' || job.status === 'sent') && (

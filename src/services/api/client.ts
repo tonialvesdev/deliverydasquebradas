@@ -934,7 +934,7 @@ export const api = {
   printSettings: () => request<PrintSettingsView>('/api/printing/settings'),
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
-  printJobs: () => request<PrintJob[]>('/api/printing/jobs'),
+  printJobs: (limit?: number) => request<PrintJob[]>(`/api/printing/jobs${limit ? `?limit=${limit}` : ''}`),
   /** PDV: nome do WhatsApp (ou do último pedido) e último endereço de um telefone. */
   customerLookup: (phone: string) =>
     request<{

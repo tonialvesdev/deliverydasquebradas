@@ -1569,6 +1569,15 @@
 :root[data-theme="dark"] .admin-chamado-abrir{border:0;background:transparent;color:#e5e5e5}
 :root[data-theme="dark"] .admin-chamado-abrir small{color:#b3b3b3}
 :root[data-theme="dark"] .admin-chamados .admin-toolbar button[aria-pressed='true']{border-color:#8fb800;background:#161a0a}
+:root[data-theme="dark"] .stock-alert.is-danger{border-color:#b8252c;background:#250b0b}
+:root[data-theme="dark"] .print-queue-list li{border:1px solid #404040;background:#1b1b1b}
+:root[data-theme="dark"] .print-queue-list li.is-problem{border-color:#b8252c}
+:root[data-theme="dark"] .print-queue-info small{color:#b3b3b3}
+:root[data-theme="dark"] .print-queue-info .print-queue-error{color:#e4777c}
+:root[data-theme="dark"] .print-queue-status{background:#131313;color:#cfcfcf}
+:root[data-theme="dark"] .print-queue-status.is-sent{background:#0f1a14;color:#9cc9af}
+:root[data-theme="dark"] .print-queue-status.is-failed{background:#250b0b;color:#e4777c}
+:root[data-theme="dark"] .print-queue-status.is-pending,:root[data-theme="dark"] .print-queue-status.is-printing{background:#1d1708;color:#dfca9e}
 :root[data-theme="dark"] .admin-page{color:#e5e5e5}
 :root[data-theme="dark"] .admin-back{color:#b3b3b3}
 :root[data-theme="dark"] .admin-back:hover{color:#c5fc14}

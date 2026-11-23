@@ -82,6 +82,7 @@ export async function enqueueOrderPrint(order: StorefrontOrder, now = Date.now()
     businessId: order.businessId,
     orderId: order.id,
     orderNumber: order.orderNumber,
+    ...(order.ticketNumber ? { ticketNumber: order.ticketNumber } : {}),
     status: 'pending',
     attempts: 0,
     reprint: false,
