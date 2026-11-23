@@ -442,7 +442,7 @@ function IngredientsTab({
       )}
 
       {data.ingredients.length === 0 && !draft && (
-        <p className="store-tool-empty">
+        <p className="store-tool-empty ui-empty">
           <strong>Nenhum insumo ainda.</strong> Comece pelos ingredientes que mais pesam no custo: queijo, carne,
           farinha, embalagens.
         </p>
@@ -611,7 +611,7 @@ function RecipesTab({
 
   if (data.ingredients.length === 0)
     return (
-      <p className="store-tool-empty">
+      <p className="store-tool-empty ui-empty">
         <strong>Cadastre os insumos primeiro.</strong> Depois, aqui, você diz quanto de cada um vai em cada produto.
       </p>
     );
@@ -781,7 +781,7 @@ function CostsTab({ costs }: { costs: ReturnType<typeof productCosts> }) {
     : 0;
   if (!costs.length)
     return (
-      <p className="store-tool-empty">
+      <p className="store-tool-empty ui-empty">
         <strong>Nenhum produto no cardápio.</strong> Cadastre produtos no Gestor de cardápio para ver custo e margem.
       </p>
     );
@@ -961,7 +961,7 @@ function ReportTab() {
             </div>
           )}
           {report.products.length === 0 ? (
-            <p className="store-tool-empty">
+            <p className="store-tool-empty ui-empty">
               <strong>Nenhuma venda concluída neste período.</strong> Pedidos cancelados ou em andamento não entram.
             </p>
           ) : (
@@ -1060,7 +1060,7 @@ function MovementsTab({ ingredients }: { ingredients: Ingredient[] }) {
       )}
       {!items && <LoadingRows label="Carregando movimentações…" />}
       {items?.length === 0 && !error && (
-        <p className="store-tool-empty">
+        <p className="store-tool-empty ui-empty">
           <strong>Nenhuma movimentação ainda.</strong> Compras, ajustes, perdas e a baixa dos pedidos aparecem aqui.
         </p>
       )}

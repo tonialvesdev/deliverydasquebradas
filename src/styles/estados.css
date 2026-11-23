@@ -1,0 +1,75 @@
+/* Estados padrão do painel: carregando (.ui-loading) e vazio (.ui-empty). Use em qualquer tela no lugar de estilos próprios. */
+.ui-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 16px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  text-align: center;
+}
+.ui-loading::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--muted);
+  border-radius: 50%;
+  animation: ui-loading-spin 0.8s linear infinite;
+}
+@keyframes ui-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-loading::before {
+    animation: none;
+    border-top-color: var(--line);
+    background: radial-gradient(circle, var(--muted) 30%, transparent 32%);
+  }
+}
+
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: 1.5;
+  text-align: center;
+}
+.ui-empty > .ui-empty-icon {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: var(--fs-lg);
+}
+.ui-empty strong,
+.ui-empty > .ui-empty-title {
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+.ui-empty p,
+.ui-empty > span:not(.ui-empty-icon) {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}

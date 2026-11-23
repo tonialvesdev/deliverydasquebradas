@@ -375,7 +375,7 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
       {tab === 'orders' && (
         <>
           {settings && !settings.configured && (
-            <p className="store-tool-empty">
+            <p className="store-tool-empty ui-empty">
               <strong>Falta configurar.</strong>{' '}
               {canConfigure
                 ? 'Abra a aba Configuração e informe o CNPJ e o token da Focus NFe.'
@@ -384,7 +384,7 @@ export function InvoicesPanel({ onBack, canConfigure }: { onBack: () => void; ca
           )}
           {!data && <LoadingRows label="Carregando pedidos e notas…" />}
           {data?.orders.length === 0 && (
-            <p className="store-tool-empty">
+            <p className="store-tool-empty ui-empty">
               <strong>Nenhum pedido nos últimos 7 dias.</strong> Os pedidos aparecem aqui para emitir a nota.
             </p>
           )}

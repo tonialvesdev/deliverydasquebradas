@@ -226,7 +226,7 @@ export function HomeLauncher({ userId, firstName, access, counters, lowStock, on
         );
       })}
       {!visible.length && (
-        <p className="home-empty">
+        <p className="home-empty ui-empty">
           Nenhum módulo com “{query}”. Tente outro nome, como “caixa”, “cupons” ou “impressora”.
         </p>
       )}

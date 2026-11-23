@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { api } from '../../services/api/client';
 import type { MenuProduct, StorefrontAppearance, StorefrontSettings } from '../../types';
-import { coverImage, squareImage } from '../../utils/image';
+import { ACCEPTED_IMAGE_TYPES } from '../../utils/image';
+import { ImageCropDialog } from '../ImageCropDialog';
 import { CardapioDigitalDialog, enderecoPublico } from '../pdv/CardapioDigitalDialog';
 
 const DEFAULT_HEADLINE = 'Seu pedido, do seu jeito.';
@@ -109,6 +110,8 @@ export function StorefrontLookPanel({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  // Imagem escolhida esperando o recorte (logo quadrada ou capa larga).
+  const [crop, setCrop] = useState<{ kind: 'logo' | 'cover'; source: string } | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const [products, setProducts] = useState<MenuProduct[]>([]);
   const [highlightMode, setHighlightMode] = useState<HighlightMode>('off');
@@ -143,11 +146,13 @@ export function StorefrontLookPanel({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    try {
-      change({ [kind]: kind === 'logo' ? await squareImage(file, { size: 320 }) : await coverImage(file) });
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Não foi possível usar essa foto.');
-    }
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) return setError('Escolha uma imagem JPG, PNG ou WebP.');
+    if (file.size > 15 * 1024 * 1024) return setError('A foto deve ter no máximo 15 MB.');
+    // Antes de ir para a prévia, abre o recorte: a pessoa escolhe a parte da imagem e o zoom.
+    const reader = new FileReader();
+    reader.onerror = () => setError('Não foi possível abrir essa imagem.');
+    reader.onload = () => setCrop({ kind, source: String(reader.result) });
+    reader.readAsDataURL(file);
   };
 
   const save = async () => {
@@ -182,6 +187,20 @@ export function StorefrontLookPanel({
 
   return (
     <section className="operations-module store-tool storefront-look">
+      {crop && (
+        <ImageCropDialog
+          source={crop.source}
+          title={crop.kind === 'logo' ? 'Recortar a logo' : 'Recortar a capa'}
+          aspect={crop.kind === 'logo' ? 1 : 12 / 5}
+          outputWidth={crop.kind === 'logo' ? 320 : 1200}
+          round={crop.kind === 'logo'}
+          onCancel={() => setCrop(null)}
+          onConfirm={(dataUrl) => {
+            change({ [crop.kind]: dataUrl });
+            setCrop(null);
+          }}
+        />
+      )}
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
           ‹ Início

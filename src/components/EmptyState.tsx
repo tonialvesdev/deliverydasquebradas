@@ -21,7 +21,7 @@ export function EmptyState({
   compact?: boolean;
 }) {
   return (
-    <div className={`empty-state${compact ? ' is-compact' : ''}`}>
+    <div className={`ui-empty empty-state${compact ? ' is-compact' : ''}`}>
       <div className="empty-art" aria-hidden="true">
         <svg viewBox="0 0 132 100" focusable="false">
           <ellipse className="art-floor" cx="66" cy="91" rx="36" ry="5" />

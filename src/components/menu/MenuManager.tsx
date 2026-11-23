@@ -620,12 +620,12 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                 })}
               </ol>
               {!categories.length && (
-                <p className="menu-board-empty">
+                <p className="menu-board-empty ui-empty">
                   Crie a primeira categoria (ex.: Pizzas, Lanches, Bebidas) para cadastrar itens.
                 </p>
               )}
               {categories.length > 0 && !visibleCategories.length && (
-                <p className="menu-board-empty">Nenhuma categoria com “{categorySearch}”.</p>
+                <p className="menu-board-empty ui-empty">Nenhuma categoria com “{categorySearch}”.</p>
               )}
             </aside>
 
@@ -761,14 +761,14 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                     ))}
                   </ol>
                   {!items.length && (
-                    <div className="menu-category-empty">
+                    <div className="menu-category-empty ui-empty">
                       <strong>{itemSearch ? `Nenhum item com “${itemSearch}”` : 'Nenhum item nesta categoria'}</strong>
                       {!itemSearch && <span>Use “+ Item” para cadastrar o primeiro.</span>}
                     </div>
                   )}
                 </>
               ) : (
-                <div className="menu-category-empty">
+                <div className="menu-category-empty ui-empty">
                   <strong>Comece pelas categorias</strong>
                   <span>Crie “Pizzas”, “Bebidas”… e depois cadastre os itens de cada uma.</span>
                 </div>

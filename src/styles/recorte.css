@@ -1,0 +1,110 @@
+/* Tela de recorte de imagem (logo e capa do cardápio digital). */
+.crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 16, 16, 0.55);
+}
+.crop-dialog {
+  display: grid;
+  gap: 14px;
+  width: min(560px, 100%);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+.crop-dialog header {
+  display: grid;
+  gap: 3px;
+}
+.crop-dialog header strong {
+  color: var(--ink);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+.crop-dialog header small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.crop-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #222222;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.crop-frame:active {
+  cursor: grabbing;
+}
+.crop-frame:focus-visible {
+  outline: 3px solid var(--brand-line);
+  outline-offset: 2px;
+}
+.crop-frame img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* Logo: mostra o formato em que ela aparece no cardápio (quadrado de cantos arredondados). */
+.crop-frame.is-round::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 24%;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.45);
+  content: '';
+  pointer-events: none;
+}
+.crop-frame.is-round {
+  width: min(360px, 100%);
+  justify-self: center;
+}
+.crop-zoom {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.crop-zoom input {
+  accent-color: var(--brand-line);
+}
+.crop-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.crop-dialog footer button {
+  min-height: var(--control);
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.crop-dialog footer button.is-primary {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.crop-dialog footer button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

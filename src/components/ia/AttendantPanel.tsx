@@ -272,7 +272,7 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
 
           <h2 className="store-tool-subtitle">Conversas passadas para a equipe</h2>
           {status.handoffs.length === 0 ? (
-            <p className="store-tool-empty">Nenhuma conversa esperando a equipe.</p>
+            <p className="store-tool-empty ui-empty">Nenhuma conversa esperando a equipe.</p>
           ) : (
             <div className="campaign-recipients">
               {status.handoffs.map((item) => (

@@ -450,7 +450,9 @@ export function PdvBoard({
               >
                 {!stageOrders.length ? (
                   <div className="pdv-empty">
-                    <span>{orderSearch ? '⌕' : '✓'}</span>
+                    <span aria-hidden="true">
+                      <Icon name={orderSearch ? 'search' : 'check'} />
+                    </span>
                     <p>{orderSearch ? 'Nenhum pedido encontrado nesta etapa.' : 'Nenhum pedido nesta etapa.'}</p>
                   </div>
                 ) : (

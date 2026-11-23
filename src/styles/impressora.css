@@ -472,20 +472,24 @@
   justify-content: space-between;
   gap: 8px;
 }
+/* Aviso de comanda com erro ou parada: cartão neutro e compacto, com a faixa vermelha à esquerda. */
 .print-alert {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: 60;
   display: grid;
-  gap: 8px;
-  max-width: min(420px, calc(100vw - 32px));
-  padding: 12px 14px;
-  border: 1px solid #e0b4a8;
-  border-radius: 10px;
-  background: #fff4f0;
-  color: #7a2a14;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  gap: 6px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  box-shadow: var(--shadow);
 }
 .print-alert p {
   margin: 0;

@@ -244,7 +244,7 @@ export function StatusNoticesPanel({ onBack }: { onBack: () => void }) {
 
           <h2 className="store-tool-subtitle">Últimos envios</h2>
           {view.recent.length === 0 ? (
-            <p className="store-tool-empty">
+            <p className="store-tool-empty ui-empty">
               <strong>Nenhum aviso enviado ainda.</strong> Os envios e as falhas aparecem aqui assim que um pedido mudar
               de etapa.
             </p>

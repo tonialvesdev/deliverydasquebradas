@@ -141,7 +141,7 @@ export function CustomerDrawer({
             {error}
           </p>
         )}
-        {!profile && !error && <p className="crm-muted">Carregando a ficha…</p>}
+        {!profile && !error && <p className="crm-muted ui-loading">Carregando a ficha…</p>}
 
         {customer && profile && !removedMessage && (
           <>

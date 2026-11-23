@@ -10,7 +10,7 @@
   margin-bottom: 34px;
 }
 .whatsapp-header h1 {
-  font-size: 42px;
+  font-size: var(--fs-title);
 }
 .whatsapp-header > div > span {
   display: block;
@@ -32,9 +32,9 @@
   grid-template-columns: 62px minmax(0, 1fr);
   gap: 20px;
   padding: 30px;
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(120deg, #fafafa, #fff 55%, #fcfcfc);
+  background: var(--paper);
   box-shadow: 0 16px 38px rgba(76, 76, 76, 0.07);
 }
 .whatsapp-mark {
@@ -43,8 +43,8 @@
   width: 58px;
   height: 58px;
   border-radius: var(--radius-lg);
-  background: var(--lime);
-  color: #3f5400;
+  background: var(--surface-muted);
+  color: var(--brand-text);
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
 }
@@ -59,15 +59,15 @@
   grid-column: 2;
   margin: 5px 0;
   padding-left: 20px;
-  color: #555555;
+  color: var(--muted);
   font-size: var(--fs-sm);
   line-height: 2;
 }
 .whatsapp-setup code {
   padding: 2px 6px;
   border-radius: var(--radius-sm);
-  background: var(--brand-soft);
-  color: var(--brand-text);
+  background: var(--surface-muted);
+  color: var(--ink);
 }
 .whatsapp-benefits {
   grid-column: 2;
@@ -97,9 +97,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border: 1px solid #dfdfdf;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fcfcfc;
+  background: var(--surface-muted);
 }
 .whatsapp-admin-note strong {
   color: var(--brand-text);
@@ -117,9 +117,9 @@
 }
 .whatsapp-inbox,
 .whatsapp-composer {
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 14px 34px rgba(76, 76, 76, 0.06);
 }
 .whatsapp-inbox {
@@ -136,7 +136,7 @@
   align-items: center;
   padding: 16px 20px;
   border-bottom: 1px solid var(--line-soft);
-  background: #fdfdfd;
+  background: var(--surface-muted);
 }
 .whatsapp-inbox > header > div {
   display: flex;
@@ -148,7 +148,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.25);
+  box-shadow: 0 0 0 4px var(--surface-soft);
 }
 .whatsapp-inbox > header strong {
   font-size: var(--fs-lg);
@@ -164,7 +164,7 @@
   gap: 12px;
   padding: 22px;
   overflow-y: auto;
-  background: #fdfdfd;
+  background: var(--surface-muted);
 }
 .whatsapp-empty {
   margin: auto;
@@ -187,15 +187,15 @@
   padding: 12px 14px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 5px 14px rgba(76, 76, 76, 0.05);
 }
 .whatsapp-messages article.outgoing {
   align-self: flex-end;
   border: 0;
   border-radius: 16px 16px 4px 16px;
-  background: linear-gradient(135deg, var(--brand), #c5fc14);
-  color: var(--on-brand);
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 .whatsapp-messages article > div {
   display: flex;
@@ -232,7 +232,7 @@
   display: grid;
   gap: 8px;
   margin-bottom: 16px;
-  color: #555555;
+  color: var(--muted);
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
 }
@@ -242,7 +242,7 @@
   padding: 12px 13px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fdfdfd;
+  background: var(--surface-muted);
   resize: vertical;
   font: inherit;
   color: var(--ink);
@@ -251,8 +251,8 @@
 .whatsapp-composer textarea:focus {
   outline: 0;
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.13);
-  background: #fff;
+  box-shadow: 0 0 0 3px var(--surface-soft);
+  background: var(--paper);
 }
 .whatsapp-composer > small {
   display: block;
@@ -278,7 +278,7 @@
     flex-direction: column;
   }
   .whatsapp-header h1 {
-    font-size: 34px;
+    font-size: var(--fs-xl);
   }
   .whatsapp-setup {
     grid-template-columns: 1fr;
@@ -305,9 +305,9 @@
   position: relative;
   margin: 26px 0 8px;
   padding: 22px;
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(135deg, #fafafa 0%, #fff 52%, #fcfcfc 100%);
+  background: var(--paper);
   box-shadow: 0 16px 38px rgba(73, 73, 73, 0.07);
   overflow: hidden;
 }
@@ -337,14 +337,14 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+  width: var(--control);
+  height: var(--control);
   border-radius: var(--radius);
-  background: linear-gradient(145deg, var(--brand), #c5fc14 58%, var(--accent));
-  color: var(--on-brand);
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--brand-text);
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
-  box-shadow: 0 8px 18px rgba(197, 252, 20, 0.2);
 }
 .meta-integration-title h3 {
   margin: 0;
@@ -360,17 +360,17 @@
 .meta-connection-badge {
   flex: 0 0 auto;
   padding: 7px 10px;
-  border: 1px solid #dfdfdf;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fafafa;
-  color: #555555;
+  background: var(--surface-muted);
+  color: var(--muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
 }
 .meta-connection-badge.is-ready {
-  border-color: #dceaa0;
-  background: #eff8cf;
-  color: #526600;
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--brand-text);
 }
 .meta-data-flow {
   display: grid;
@@ -396,7 +396,7 @@
   width: 24px;
   height: 24px;
   border-radius: var(--radius-sm);
-  background: var(--brand-soft);
+  background: var(--surface-muted);
   color: var(--brand-text);
   font-size: var(--fs-xs);
   font-style: normal;
@@ -418,7 +418,7 @@
   white-space: nowrap;
 }
 .meta-data-flow > b {
-  color: #b8b8b8;
+  color: var(--muted);
   font-size: var(--fs-lg);
 }
 .meta-status-grid {
@@ -434,11 +434,11 @@
   padding: 14px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--paper);
 }
 .meta-status-grid article > strong {
   overflow: hidden;
-  color: #4a4a4a;
+  color: var(--text);
   font-size: var(--fs-md);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -461,27 +461,27 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #dedede;
+  background: var(--line);
   box-shadow: 0 0 0 3px var(--surface-soft);
 }
 .meta-state-mark.is-ready {
-  color: #627700;
+  color: var(--brand-text);
 }
 .meta-state-mark.is-ready i {
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.3);
+  box-shadow: 0 0 0 3px var(--surface-soft);
 }
 .meta-server-notice {
   display: grid;
   gap: 4px;
   margin-top: 13px;
   padding: 12px 14px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fcfcfc;
+  background: var(--surface-muted);
 }
 .meta-server-notice strong {
-  color: #555555;
+  color: var(--muted);
   font-size: var(--fs-sm);
 }
 .meta-server-notice span {
@@ -514,7 +514,7 @@
 .meta-connect-form label {
   display: grid;
   gap: 7px;
-  color: #555555;
+  color: var(--muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
 }
@@ -529,7 +529,7 @@
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fdfdfd;
+  background: var(--surface-muted);
   color: var(--ink);
   font: inherit;
   font-size: var(--fs-md);
@@ -537,8 +537,8 @@
 .meta-connect-form input:focus {
   outline: 0;
   border-color: var(--brand-line);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.11);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--surface-soft);
 }
 .meta-token-field {
   grid-column: 1/-1;
@@ -553,7 +553,7 @@
   padding: 10px 13px;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--brand), #c5fc14);
+  background: var(--brand);
   color: var(--on-brand);
   font: inherit;
   font-size: var(--fs-sm);
@@ -562,14 +562,14 @@
 }
 .meta-form-actions button:disabled {
   background: var(--line-soft);
-  color: #767676;
+  color: var(--muted);
   cursor: not-allowed;
 }
 .meta-form-actions button.secondary,
 .meta-connection-actions button {
   border-color: var(--line);
-  background: #fff;
-  color: #555555;
+  background: var(--paper);
+  color: var(--muted);
 }
 .meta-security-note {
   grid-column: 1/-1;
@@ -590,7 +590,7 @@
   padding: 15px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--paper);
 }
 .meta-connection-details > div:not(.meta-connection-actions) {
   display: grid;
@@ -603,7 +603,7 @@
 }
 .meta-connection-details strong {
   overflow: hidden;
-  color: #4a4a4a;
+  color: var(--text);
   font-size: var(--fs-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -690,10 +690,8 @@
     width: 100%;
   }
 }
-.whatsapp-messages article.outgoing,
 .meta-form-actions button,
-.meta-connection-actions button,
-.meta-brand-mark {
+.meta-connection-actions button {
   background: var(--brand);
 }
 .whatsapp-setup,
@@ -779,8 +777,8 @@
 .ifood-status.is-pending_code,
 .ifood-status.is-waiting_permission,
 .ifood-status.is-choose_merchant {
-  background: var(--brand-soft);
-  color: var(--brand-text);
+  background: var(--surface-soft);
+  color: var(--text);
 }
 .ifood-status.is-reauth {
   background: var(--danger-soft);
@@ -857,7 +855,7 @@
 .ifood-code strong {
   color: var(--ink);
   font-family: var(--display);
-  font-size: 34px;
+  font-size: var(--fs-title);
   letter-spacing: 0.08em;
 }
 .ifood-code span {
@@ -1146,7 +1144,7 @@
   height: auto;
   padding: 10px;
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--paper);
 }
 .wa-web-caixa small {
   color: var(--muted);
@@ -1167,7 +1165,7 @@
 }
 .wa-web-codigo {
   font-family: var(--display);
-  font-size: 40px;
+  font-size: var(--fs-title);
   letter-spacing: 0.12em;
 }
 .wa-web-numero {
@@ -1240,16 +1238,17 @@
     padding: 16px;
   }
   .wa-web-codigo {
-    font-size: 32px;
+    font-size: var(--fs-xl);
   }
 }
 /* A aba WhatsApp do app (só para conversar) não é a conexão do sistema: explica na hora de conectar. */
 .wa-web-diferenca {
   margin: 18px 0 0;
   padding: 12px 14px;
-  border: 1px solid var(--brand-line);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand-line);
   border-radius: var(--radius);
-  background: var(--brand-soft);
+  background: var(--surface-muted);
   color: var(--ink) !important;
   font-size: var(--fs-sm);
   line-height: 1.55 !important;

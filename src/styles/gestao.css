@@ -314,7 +314,9 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--radius);
-  background: var(--success-soft);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand-line);
   color: var(--ink-soft);
   font-size: var(--fs-sm);
   line-height: 1.5;

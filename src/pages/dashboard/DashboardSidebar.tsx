@@ -52,9 +52,13 @@ function sidebarPlan(access: DashboardData['access']) {
   return { label: 'Sem plano ativo', tone: 'danger' };
 }
 
-const collapsedKey = (userId: string) => `maispedido:menu-recolhido:${userId}`;
-/** Configurações se ajustam uma vez: quem ainda não mexeu nos grupos começa com esse fechado. */
-const COLLAPSED_BY_DEFAULT = ['configuracoes'];
+// v2: o padrão mudou (menu mais curto); todos recomeçam do novo padrão uma vez e a escolha volta a ser lembrada.
+const collapsedKey = (userId: string) => `maispedido:menu-recolhido-v2:${userId}`;
+/**
+ * Menu mais curto: abertas só as seções do dia a dia (Operação e Cardápio e vendas). A seção da tela aberta
+ * aparece sempre, e o que a pessoa abrir ou fechar fica lembrado.
+ */
+const COLLAPSED_BY_DEFAULT = ['clientes', 'analises', 'configuracoes'];
 
 /** Grupos do menu que a pessoa fechou (neste navegador). */
 function useCollapsedGroups(userId: string) {

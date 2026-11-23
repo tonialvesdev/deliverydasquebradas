@@ -252,6 +252,10 @@
   border-radius: 50%;
   font-size: var(--fs-lg);
 }
+.pdv-empty span .icon {
+  width: 16px;
+  height: 16px;
+}
 .pdv-empty p {
   margin: 9px 0 0;
   font-size: var(--fs-sm);
@@ -1959,9 +1963,11 @@
   gap: 7px;
   min-height: 38px;
   margin-bottom: 10px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--line);
   border-radius: var(--radius);
-  background: #f2f2f2;
-  color: #555555;
+  background: var(--surface-muted);
+  color: var(--text);
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
 }
@@ -1971,16 +1977,20 @@
   border: 2px solid currentColor;
   border-radius: 50%;
 }
+/* Etapa do pedido: fundo neutro, a cor da etapa só na faixa da esquerda e no texto. */
 .pdv-detail-deadline.stage-waiting {
-  background: var(--danger-soft);
+  border-left-color: var(--stage-waiting);
   color: var(--stage-waiting-text);
 }
+.pdv-detail-deadline.stage-preparing {
+  border-left-color: var(--stage-preparing);
+}
 .pdv-detail-deadline.stage-delivery {
-  background: #f3f3f3;
+  border-left-color: #8fb800;
   color: var(--brand-text);
 }
 .pdv-detail-deadline.stage-finished {
-  background: var(--success-soft);
+  border-left-color: var(--stage-done);
   color: var(--stage-done-text);
 }
 .pdv-detail-workspace {
@@ -2496,7 +2506,7 @@
   color: var(--danger);
 }
 .pdv-detail-deadline.stage-cancelled {
-  background: #fdeeee;
+  border-left-color: var(--danger);
   color: var(--danger);
 }
 .pdv-detail-cancel {

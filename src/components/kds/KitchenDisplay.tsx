@@ -133,9 +133,9 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
 
       <div className="kitchen-body">
         <div className="kitchen-queue" aria-label="Pedidos em preparo">
-          {feed.orders === null && <p className="kitchen-empty">Carregando pedidos…</p>}
+          {feed.orders === null && <p className="kitchen-empty ui-loading">Carregando pedidos…</p>}
           {feed.orders !== null && queue.length === 0 && (
-            <p className="kitchen-empty">
+            <p className="kitchen-empty ui-empty">
               <strong>Nenhum pedido em preparo.</strong> Assim que um pedido for aceito, ele aparece aqui.
             </p>
           )}
@@ -189,7 +189,9 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
 
         <aside className="kitchen-ready-list" aria-label="Pedidos prontos">
           <h2>Prontos</h2>
-          {ready.length === 0 && <p className="kitchen-empty-small">Nenhum pedido pronto na última meia hora.</p>}
+          {ready.length === 0 && (
+            <p className="kitchen-empty-small ui-empty">Nenhum pedido pronto na última meia hora.</p>
+          )}
           {ready.map((ticket) => (
             <div key={ticket.id} className="kitchen-ready-item">
               <div>

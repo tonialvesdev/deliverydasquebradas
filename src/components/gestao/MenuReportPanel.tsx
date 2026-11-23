@@ -77,7 +77,7 @@ export function MenuReportPanel({ onBack }: { onBack: () => void }) {
           {error}
         </p>
       )}
-      {!report && !error && <p className="menu-report-loading">Carregando…</p>}
+      {!report && !error && <p className="menu-report-loading ui-loading">Carregando…</p>}
       {report && (
         <>
           {!report.tracked && (

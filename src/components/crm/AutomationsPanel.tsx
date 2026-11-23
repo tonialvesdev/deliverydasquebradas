@@ -423,7 +423,7 @@ export function AutomationsPanel({ onBack }: { onBack: () => void }) {
 
           <h2 className="store-tool-subtitle">Últimos envios</h2>
           {view.recent.length === 0 ? (
-            <p className="store-tool-empty">
+            <p className="store-tool-empty ui-empty">
               <strong>Nenhuma mensagem automática ainda.</strong> Assim que uma automação ligada encontrar alguém na
               hora certa, o envio aparece aqui.
             </p>

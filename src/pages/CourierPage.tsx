@@ -93,7 +93,7 @@ export function CourierPage() {
             <p>{error}</p>
           </>
         ) : (
-          <strong>Carregando suas entregas…</strong>
+          <strong className="ui-loading">Carregando suas entregas…</strong>
         )}
       </main>
     );

@@ -305,7 +305,7 @@ export function MenuMassEdit({ products, categories, initialProblem = 'all', onC
             </div>
           );
         })}
-        {!visible.length && <p className="menu-mass-empty">Nenhum item com esses filtros.</p>}
+        {!visible.length && <p className="menu-mass-empty ui-empty">Nenhum item com esses filtros.</p>}
       </div>
       <p className="menu-mass-total">
         {plural(visible.length, 'item', 'itens')} {visible.length !== products.length ? `de ${products.length}` : ''}

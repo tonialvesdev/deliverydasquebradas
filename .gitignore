@@ -38,3 +38,4 @@ downloads/
 # Gerado pelo desktop:prepare (pode ter a chave de envio de erros)
 desktop/config.json
 .claude/worktrees/
+dist-opus/

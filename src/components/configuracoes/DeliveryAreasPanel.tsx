@@ -676,7 +676,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
               <span>{zones.length}</span>
             </header>
             {zones.length === 0 ? (
-              <p className="delivery-zone-empty">Nenhuma área cadastrada.</p>
+              <p className="delivery-zone-empty ui-empty">Nenhuma área cadastrada.</p>
             ) : (
               zones.map((zone) => (
                 <article

@@ -97,10 +97,10 @@
   position: relative;
   z-index: 1;
   max-width: 620px;
-  margin: 42px 0 8px;
-  font-size: clamp(34px, 7vw, 61px);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
+  margin: 30px 0 8px;
+  font-size: clamp(30px, 5.4vw, 52px);
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 .storefront-hero > p {
   position: relative;
@@ -171,7 +171,7 @@
   border: 1px solid var(--storefront-line);
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 8px 24px rgba(71, 71, 71, 0.055);
+  box-shadow: 0 2px 10px rgba(71, 71, 71, 0.05);
 }
 .storefront-product-visual {
   display: grid;
@@ -214,6 +214,7 @@
   letter-spacing: 0;
 }
 .storefront-add:disabled {
+  border-color: #e6e6e6;
   background: #f1f1f1;
   color: var(--storefront-muted);
   cursor: not-allowed;
@@ -242,22 +243,30 @@
   -webkit-line-clamp: 2;
 }
 .storefront-product-copy strong {
-  font-size: 15px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
 }
+/* "Adicionar" é a ação principal do cliente: verde-limão cheio (o resto do cardápio fica neutro). */
 .storefront-add,
 .storefront-stepper button {
-  border: 0;
-  background: var(--brand-soft);
-  color: var(--brand-text);
+  border: 1px solid var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .storefront-add {
   align-self: end;
-  padding: 9px 11px;
-  border-radius: var(--radius);
-  font-size: 12px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+.storefront-add:hover:not(:disabled),
+.storefront-stepper button:hover {
+  background: var(--brand-hover);
 }
 .storefront-stepper {
   display: flex;
@@ -749,8 +758,9 @@
     font-size: 11px;
   }
   .storefront-hero h1 {
-    max-width: 310px;
-    font-size: 38px;
+    max-width: 320px;
+    margin-top: 22px;
+    font-size: 30px;
   }
   .storefront-products {
     width: calc(100% - 24px);
@@ -758,17 +768,32 @@
     gap: 10px;
   }
   .storefront-products article {
-    grid-template-columns: 82px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    align-items: stretch;
     gap: 12px;
-    padding: 11px;
+    padding: 10px;
+  }
+  .storefront-product-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .storefront-product-copy p {
-    margin-bottom: 7px;
+    margin-bottom: 6px;
   }
+  /* Botão ao lado do preço, embaixo à direita: o cartão não ganha uma linha vazia. */
   .storefront-add,
   .storefront-stepper {
-    grid-column: 2;
+    grid-column: 3;
+    align-self: end;
     justify-self: end;
+  }
+  .storefront-add {
+    max-width: 104px;
+    min-height: 34px;
+    padding: 0 13px;
+    text-align: center;
+    white-space: normal;
   }
   .storefront-form-grid,
   .storefront-choice-grid,

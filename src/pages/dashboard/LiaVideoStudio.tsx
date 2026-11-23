@@ -122,7 +122,7 @@ export function LiaVideoStudio({ businessName }: { businessName: string }) {
   return (
     <section className="agent-image-studio lia-video-studio" aria-label="Criar vídeo">
       <strong>Criar vídeo do produto</strong>
-      {products === null && <small>Carregando o cardápio…</small>}
+      {products === null && <small className="ui-loading">Carregando o cardápio…</small>}
       {products?.length === 0 && <small>Cadastre um produto à venda no cardápio para criar o vídeo.</small>}
       {products && products.length > 0 && (
         <>

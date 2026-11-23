@@ -172,7 +172,7 @@ export function WhatsAppPanel() {
         </button>
       </header>
 
-      {loading && <div className="whatsapp-state">Carregando integração...</div>}
+      {loading && <div className="whatsapp-state ui-loading">Carregando integração...</div>}
       {!loading && status && !status.configured && (
         <div className="wa-abas" role="tablist" aria-label="Como conectar o WhatsApp">
           {(

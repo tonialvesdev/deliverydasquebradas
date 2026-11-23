@@ -361,7 +361,7 @@ export function CashPanel({ onBack, canSeeHistory }: { onBack: () => void; canSe
         <>
           <h2 className="store-tool-subtitle">Fechamentos anteriores</h2>
           {history.length === 0 ? (
-            <p className="store-tool-empty">Nenhum caixa fechado ainda.</p>
+            <p className="store-tool-empty ui-empty">Nenhum caixa fechado ainda.</p>
           ) : (
             <div className="store-tool-table-wrap">
               <table className="store-tool-table">

@@ -233,7 +233,7 @@ export function Admin() {
               {error}
             </p>
           )}
-          {!users && !error && <p className="admin-empty">Carregando…</p>}
+          {!users && !error && <p className="admin-empty ui-loading">Carregando…</p>}
 
           <div className="admin-list">
             {visible.map((user) => (
