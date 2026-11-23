@@ -130,6 +130,7 @@ export function PrinterPanel({
   const [numberingFeedback, setNumberingFeedback] = useState('');
   const [printFeedback, setPrintFeedback] = useState('');
   const [check, setCheck] = useState<CheckState>({ step: 'idle' });
+  const [networkAddress, setNetworkAddress] = useState('');
   const [found, setFound] = useState<Check | null>(null);
   const desktop = canPrintDirectly();
   const portPrinting = canPrintToPort();
@@ -287,6 +288,10 @@ export function PrinterPanel({
         model: modelFromName(thermalQueue.name)
       };
       where = `${thermalQueue.displayName} (envio direto)`;
+    } else if ((result.networkPrinters ?? []).length && portPrinting) {
+      const rede = result.networkPrinters![0];
+      next = { ...settings, connection: 'port', port: `tcp:${rede.host}:${rede.port}`, model: 'Outra térmica ESC/POS' };
+      where = `Impressora na rede, em ${rede.host}`;
     } else if (freeUsbPort && window.maispedidoDesktop?.instalarImpressora) {
       setCheck({
         step: 'done',
@@ -358,6 +363,7 @@ export function PrinterPanel({
   const thermalPrinters = (found?.printers ?? []).filter((printer) => !NOT_THERMAL.test(printer.name));
 
   const ports = found?.ports ?? [];
+  const networkPrinters = found?.networkPrinters ?? [];
 
   return (
     <section className="printer-panel">
@@ -446,7 +452,7 @@ export function PrinterPanel({
                     <strong>Envio direto para a térmica (recomendado)</strong>
                     <small>
                       A comanda sai como imagem: acentos, letras grandes e logo sempre certos, com corte. Funciona pelo
-                      cabo USB sem driver ou por uma impressora já instalada no Windows.
+                      cabo USB sem driver, pela rede (Wi-Fi ou cabo) ou por uma impressora já instalada no Windows.
                     </small>
                   </span>
                 </label>
@@ -467,15 +473,49 @@ export function PrinterPanel({
                         {printer.displayName} (Windows)
                       </option>
                     ))}
+                    {networkPrinters.map((rede) => (
+                      <option key={rede.host} value={`tcp:${rede.host}:${rede.port}`}>
+                        Rede · {rede.host}
+                      </option>
+                    ))}
                     {settings.port &&
                       !ports.some((port) => port.port === settings.port) &&
-                      !thermalPrinters.some((printer) => `printer:${printer.name}` === settings.port) && (
+                      !thermalPrinters.some((printer) => `printer:${printer.name}` === settings.port) &&
+                      !networkPrinters.some((rede) => `tcp:${rede.host}:${rede.port}` === settings.port) && (
                         <option value={settings.port}>
-                          {settings.port.replace(/^printer:/, '')} (não encontrada agora)
+                          {settings.port.replace(/^printer:/, '').replace(/^tcp:/, 'Rede · ')}
+                          {settings.port.startsWith('tcp:') ? '' : ' (não encontrada agora)'}
                         </option>
                       )}
                   </select>
                 </label>
+              )}
+              {settings.connection === 'port' && portPrinting && (
+                <div className="printer-network">
+                  <label>
+                    <span>Impressora na rede (Wi-Fi ou cabo)</span>
+                    <input
+                      value={networkAddress}
+                      onChange={(event) => setNetworkAddress(event.target.value)}
+                      placeholder="Endereço IP, ex.: 192.168.0.50"
+                      inputMode="decimal"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!/^\d{1,3}(\.\d{1,3}){3}(:\d{2,5})?$/.test(networkAddress.trim())}
+                    onClick={() => {
+                      const endereco = networkAddress.trim();
+                      update('port', `tcp:${endereco.includes(':') ? endereco : `${endereco}:9100`}`);
+                      setNetworkAddress('');
+                    }}
+                  >
+                    Usar esta
+                  </button>
+                  <small>
+                    O endereço sai na folha de autoteste da impressora (segure o botão de avançar papel ao ligar).
+                  </small>
+                </div>
               )}
               <label className={`printer-option ${settings.connection === 'windows' ? 'active' : ''}`}>
                 <input

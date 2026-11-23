@@ -821,16 +821,19 @@ async function createWindow() {
 
   // "Verificar impressora": impressoras do Windows, portas COM e térmicas USB sem driver, com a marca reconhecida.
   ipcMain.handle('impressao:verificar', async (event) => {
-    if (!fromApp(event)) return { printers: [], ports: [], usbWithoutPort: [], usbPrinterPorts: [] };
-    const [printers, dispositivos] = await Promise.all([
+    if (!fromApp(event))
+      return { printers: [], ports: [], usbWithoutPort: [], usbPrinterPorts: [], networkPrinters: [] };
+    const [printers, dispositivos, rede] = await Promise.all([
       appView.webContents.getPrintersAsync().catch(() => []),
-      dispositivosDeImpressao()
+      dispositivosDeImpressao(),
+      impressorasNaRede().catch(() => [])
     ]);
     return {
       printers: printers.map((printer) => ({ name: printer.name, displayName: printer.displayName || printer.name })),
       ports: dispositivos.ports,
       usbWithoutPort: dispositivos.usbWithoutPort,
-      usbPrinterPorts: dispositivos.usbPrinterPorts
+      usbPrinterPorts: dispositivos.usbPrinterPorts,
+      networkPrinters: rede
     };
   });
 
@@ -847,8 +850,15 @@ async function createWindow() {
       return { ok: false, message: 'Pedido de impressão inválido.' };
     const destino = String(pedido.port || '');
     const filaWindows = destino.startsWith('printer:') ? destino.slice(8).trim() : '';
-    const porta = filaWindows ? '' : destino.toUpperCase();
-    if (filaWindows ? filaWindows.length > 200 : !/^COM\d{1,3}$/.test(porta))
+    // Impressora de rede: "tcp:192.168.0.50:9100" (só endereços da rede local).
+    const rede = destino.startsWith('tcp:') ? enderecoDeRede(destino.slice(4)) : null;
+    const porta = filaWindows || rede ? '' : destino.toUpperCase();
+    if (destino.startsWith('tcp:') && !rede)
+      return {
+        ok: false,
+        message: 'Endereço da impressora de rede inválido (use o IP da rede local, ex.: 192.168.0.50).'
+      };
+    if (!rede && (filaWindows ? filaWindows.length > 200 : !/^COM\d{1,3}$/.test(porta)))
       return { ok: false, message: 'Escolha a porta da impressora.' };
     const largura = pedido.widthDots === 384 ? 384 : 576;
     try {
@@ -863,7 +873,8 @@ async function createWindow() {
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
         linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0))
       });
-      if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
+      if (rede) await escreverNaRede(rede, dados);
+      else if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
       else await escreverNaPorta(porta, dados);
       if (process.env.MAISPEDIDO_DEBUG_IMPRESSAO)
         console.log(
@@ -871,7 +882,7 @@ async function createWindow() {
         );
       return { ok: true };
     } catch (error) {
-      return { ok: false, message: mensagemDaPorta(error, filaWindows || porta) };
+      return { ok: false, message: mensagemDaPorta(error, rede ? `impressora ${rede.host}` : filaWindows || porta) };
     }
   };
 
@@ -1331,6 +1342,8 @@ async function escreverNaPorta(porta, dados) {
 
 function mensagemDaPorta(erro, porta) {
   const codigo = erro && erro.code;
+  if (String(porta).startsWith('impressora ') && (codigo === 'ENOENT' || codigo === 'ETIMEDOUT'))
+    return `Não foi possível falar com a ${porta}. Confira se ela está ligada e na mesma rede (Wi-Fi ou cabo) deste computador.`;
   if (codigo === 'ENOENT')
     return `A impressora não está na ${porta}. Confira se ela está ligada e com o cabo conectado.`;
   if (codigo === 'EBUSY' || codigo === 'EPERM' || codigo === 'EACCES')
@@ -1461,4 +1474,84 @@ try {
   } finally {
     fs.promises.unlink(arquivo).catch(() => undefined);
   }
+}
+
+/* ---------- impressora de rede (cabo ou Wi-Fi, porta 9100) ---------- */
+
+/** Só endereços da rede local (192.168.x.x, 10.x.x.x, 172.16-31.x.x); porta 9100 por padrão. */
+function enderecoDeRede(texto) {
+  const achado = String(texto || '')
+    .trim()
+    .match(/^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{2,5}))?$/);
+  if (!achado) return null;
+  const partes = achado[1].split('.').map(Number);
+  if (partes.some((parte) => parte > 255)) return null;
+  const local =
+    partes[0] === 10 ||
+    (partes[0] === 192 && partes[1] === 168) ||
+    (partes[0] === 172 && partes[1] >= 16 && partes[1] <= 31);
+  const port = achado[2] ? Number(achado[2]) : 9100;
+  if (!local || port < 1 || port > 65535) return null;
+  return { host: achado[1], port };
+}
+
+/**
+ * Procura impressoras na rede local: testa a porta 9100 (a das térmicas de rede) em todos os endereços da rede
+ * deste computador (/24), com pouco tempo de espera. Devolve os que responderam.
+ */
+async function impressorasNaRede() {
+  const net = require('node:net');
+  const os = require('node:os');
+  const redes = new Set();
+  for (const lista of Object.values(os.networkInterfaces()))
+    for (const item of lista || [])
+      if (item.family === 'IPv4' && !item.internal && enderecoDeRede(item.address))
+        redes.add(item.address.split('.').slice(0, 3).join('.'));
+  const testar = (host) =>
+    new Promise((resolve) => {
+      const socket = net.connect({ host, port: 9100 });
+      const fim = (ok) => {
+        socket.destroy();
+        resolve(ok ? { host, port: 9100 } : null);
+      };
+      socket.setTimeout(700, () => fim(false));
+      socket.once('connect', () => fim(true));
+      socket.once('error', () => fim(false));
+    });
+  const achados = [];
+  for (const rede of [...redes].slice(0, 3)) {
+    const resultados = await Promise.all(Array.from({ length: 254 }, (_, i) => testar(`${rede}.${i + 1}`)));
+    achados.push(...resultados.filter(Boolean));
+  }
+  return achados;
+}
+
+/** Envia a comanda para a impressora de rede (TCP, porta 9100), com tempo limite. */
+function escreverNaRede({ host, port }, dados) {
+  const net = require('node:net');
+  return new Promise((resolve, reject) => {
+    const socket = net.connect({ host, port });
+    let terminou = false;
+    const falhar = (erro) => {
+      if (terminou) return;
+      terminou = true;
+      socket.destroy();
+      reject(erro);
+    };
+    socket.setTimeout(15_000, () => falhar(Object.assign(new Error('tempo'), { code: 'ETIMEDOUT' })));
+    socket.once('error', (erro) =>
+      falhar(
+        Object.assign(erro, {
+          code: erro.code === 'ECONNREFUSED' || erro.code === 'EHOSTUNREACH' ? 'ENOENT' : erro.code
+        })
+      )
+    );
+    socket.once('connect', () => {
+      socket.end(dados, () => {
+        if (terminou) return;
+        terminou = true;
+        resolve();
+      });
+    });
+  });
 }

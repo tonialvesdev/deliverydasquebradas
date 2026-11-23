@@ -822,3 +822,49 @@
     transition: none;
   }
 }
+
+/* Impressora de rede: endereço IP digitado à mão */
+.printer-network {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.printer-network label {
+  display: grid;
+  gap: 7px;
+  color: #575757;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.printer-network input {
+  height: var(--control);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+}
+.printer-network button {
+  height: var(--control);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.printer-network button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.printer-network small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

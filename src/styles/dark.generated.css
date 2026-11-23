@@ -1856,6 +1856,10 @@
 :root[data-theme="dark"] .print-toast::before{background:#c5fc14}
 :root[data-theme="dark"] .print-toast.is-error{border-color:#663d3f}
 :root[data-theme="dark"] .print-toast.is-error::before{background:#d9363e}
+:root[data-theme="dark"] .printer-network label{color:#b3b3b3}
+:root[data-theme="dark"] .printer-network input{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
+:root[data-theme="dark"] .printer-network button{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
+:root[data-theme="dark"] .printer-network small{color:#b3b3b3}
 :root[data-theme="dark"] .operations-module{--module-accent:#c5fc14;color:#cfcfcf}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:#c5fc14}
