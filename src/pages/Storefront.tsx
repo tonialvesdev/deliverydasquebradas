@@ -290,7 +290,8 @@ export function Storefront() {
       if (document.visibilityState === 'visible') syncStorefront();
     };
     syncStorefront();
-    const timer = window.setInterval(syncStorefront, 10_000);
+    // Com a aba escondida não consulta; ao voltar (visibilitychange/focus), atualiza na hora.
+    const timer = window.setInterval(syncWhenVisible, 10_000);
     window.addEventListener('focus', syncStorefront);
     document.addEventListener('visibilitychange', syncWhenVisible);
     return () => {
@@ -1770,6 +1771,8 @@ export function StorefrontOrderTracking() {
   const { token = '' } = useParams();
   const [order, setOrder] = useState<PublicOrder | null>(null);
   const [error, setError] = useState('');
+  // Pedido concluído ou cancelado não muda mais: o acompanhamento para de consultar o servidor.
+  const settled = order?.status === 'finished' || order?.status === 'cancelled';
   useEffect(() => {
     let active = true;
     const load = () =>
@@ -1782,12 +1785,19 @@ export function StorefrontOrderTracking() {
           if (active) setError(reason instanceof Error ? reason.message : 'Pedido não encontrado.');
         });
     void load();
-    const timer = window.setInterval(load, 10_000);
+    if (settled) return () => void (active = false);
+    // Com a aba escondida não consulta; ao voltar para ela, atualiza na hora.
+    const loadWhenVisible = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+    const timer = window.setInterval(loadWhenVisible, 10_000);
+    document.addEventListener('visibilitychange', loadWhenVisible);
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', loadWhenVisible);
     };
-  }, [token]);
+  }, [token, settled]);
   // Guarda este pedido como o "último pedido" da loja neste navegador (cartão do cardápio e "Pedir de novo").
   useEffect(() => {
     if (order?.storeSlug && order.fulfillment !== 'table')
@@ -1846,7 +1856,7 @@ export function StorefrontOrderTracking() {
         <ol>
           {trackingSteps.map((step, index) => (
             <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}>
-              <i>{index < currentIndex ? '✓' : index + 1}</i>
+              <i>{index < currentIndex || order.status === 'finished' ? '✓' : index + 1}</i>
               <span>
                 {/* A terceira etapa depende de como o cliente recebe: retirada não "sai para entrega". */}
                 {step.status === 'delivery' && order.fulfillment === 'pickup'

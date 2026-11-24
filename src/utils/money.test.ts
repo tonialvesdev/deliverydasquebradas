@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findBrlAmount, parseBrl } from './money';
+import { findBrlAmount, parseBrl, parsePriceInput } from './money';
 
 describe('parseBrl', () => {
   it('entende milhar com ponto e decimal com vírgula', () => {
@@ -33,5 +33,15 @@ describe('findBrlAmount', () => {
 
   it('ignora números sem R$', () => {
     expect(findBrlAmount('Rua 12, número 400')).toBe(0);
+  });
+});
+
+describe('preço digitado no formulário', () => {
+  it('aceita R$, milhar com vírgula e ponto decimal; texto inválido vira NaN', () => {
+    expect(parsePriceInput('R$ 12,50')).toBe(12.5);
+    expect(parsePriceInput('1.234,50')).toBe(1234.5);
+    expect(parsePriceInput('44.90')).toBe(44.9);
+    expect(parsePriceInput('')).toBe(0);
+    expect(parsePriceInput('doze')).toBeNaN();
   });
 });

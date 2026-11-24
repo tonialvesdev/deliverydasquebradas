@@ -362,3 +362,24 @@ describe('Pix online desligado no sistema (até o gateway ficar pronto)', () => 
     expect((await lojaResolvida()).settings.pix?.enabled).toBe(true);
   });
 });
+
+describe('acompanhamento do pedido', () => {
+  it('acha o pedido pelo token nas consultas seguidas e não acha depois de apagado', async () => {
+    const { rotas, repositorio, lojaResolvida } = await iniciar();
+    const resultado = await rotas.createStorefrontOrder(await lojaResolvida(), pedidoBalcao());
+    const token = (resultado as { order: StorefrontOrder }).order.publicToken!;
+    const { createApp } = await import('../app');
+    servidor = createApp().listen(0);
+    await new Promise((resolve) => servidor!.once('listening', resolve));
+    const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/storefront/public/orders/`;
+    for (let vez = 0; vez < 2; vez++) {
+      const resposta = await fetch(base + token);
+      expect(resposta.status).toBe(200);
+      expect(await resposta.json()).toMatchObject({ customerName: 'Ana', storeSlug: 'loja-b' });
+    }
+    expect((await fetch(base + 'token-que-nao-existe')).status).toBe(404);
+    await esperarEfeitos?.();
+    await repositorio.writeCollection<StorefrontOrder>('storefront-orders', []);
+    expect((await fetch(base + token)).status).toBe(404);
+  });
+});

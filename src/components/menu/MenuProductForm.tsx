@@ -4,6 +4,7 @@ import type { OptionLibraryGroup } from '../../types';
 import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
 import { squareDataUrl, squareImage, urlToDataUrl } from '../../utils/image';
 import { api } from '../../services/api/client';
+import { parsePriceInput } from '../../utils/money';
 import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
 import { fromDraftGroups, OptionGroupsEditor, toDraftGroups } from './OptionGroupsEditor';
@@ -128,7 +129,7 @@ export function MenuProductForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const price = Number(String(draft.price || '0').replace(',', '.'));
+    const price = parsePriceInput(String(draft.price ?? ''));
     const parsedGroups = fromDraftGroups(draft.optionGroups, library);
     if ('error' in parsedGroups) return setMessage(parsedGroups.error);
     // Preço base zero só com escolha obrigatória (o preço vem do tamanho, por exemplo).

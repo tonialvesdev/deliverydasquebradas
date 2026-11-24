@@ -2252,3 +2252,18 @@
 .store-switcher-error {
   color: #b4233b;
 }
+
+/* Notebook pequeno e tablet deitado: o menu fica estreito e o botão de recolher saía para fora dele. */
+@media (min-width: 761px) and (max-width: 1140px) {
+  .app-shell:not(.nav-compact) .sidebar-top {
+    gap: 4px;
+  }
+  .app-shell:not(.nav-compact) > aside .sidebar-top .logo {
+    min-width: 0;
+    font-size: 17px;
+  }
+  .app-shell:not(.nav-compact) > aside .sidebar-top .logo span {
+    width: 26px;
+    height: 26px;
+  }
+}

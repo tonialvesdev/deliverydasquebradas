@@ -21,3 +21,14 @@ export function findBrlAmount(text: string): number {
   const match = text.match(/R\$\s*(\d[\d.]*(?:,\d{1,2})?)/i);
   return match ? parseBrl(match[1]) : 0;
 }
+
+/**
+ * Preço digitado num campo de formulário: aceita "R$ 12,50", "1.234,50", "44.90" e vazio (zero).
+ * Diferente de `parseBrl`, texto que não é número vira NaN, para o formulário avisar "preço inválido".
+ * Só com vírgula o ponto é milhar (a mesma regra da edição rápida de preço na lista).
+ */
+export function parsePriceInput(value: string): number {
+  const raw = value.trim().replace(/^R\$\s*/i, '');
+  if (!raw) return 0;
+  return Number(raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw);
+}

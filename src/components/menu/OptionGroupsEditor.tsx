@@ -1,4 +1,5 @@
 import type { OptionLibraryGroup, ProductOptionGroup } from '../../types';
+import { parsePriceInput } from '../../utils/money';
 import { libraryOptions } from '../../utils/optionLibrary';
 import { groupHints, groupRule } from '../../utils/productOptions';
 
@@ -24,7 +25,7 @@ const newId = () =>
   globalThis.crypto?.randomUUID?.() ?? `opcao-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const option = (name = '', price = '') => ({ id: newId(), name, price, available: true });
 const money = (value: number) => value.toFixed(2).replace('.', ',');
-const parseMoney = (value: string) => Number(value.replace(',', '.') || '0');
+const parseMoney = parsePriceInput;
 
 const blank = (changes: Partial<DraftOptionGroup>): DraftOptionGroup => ({
   id: newId(),

@@ -773,6 +773,11 @@
     gap: 12px;
     padding: 10px;
   }
+  /* A foto é quadrada: esticada na altura do cartão, ela ficava mais larga que a coluna e cobria o nome. */
+  .storefront-products article > .storefront-product-visual {
+    width: 100%;
+    align-self: center;
+  }
   .storefront-product-copy {
     display: flex;
     flex-direction: column;

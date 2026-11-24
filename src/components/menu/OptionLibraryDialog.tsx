@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { OptionLibraryGroup } from '../../types';
+import { parsePriceInput } from '../../utils/money';
 import { libraryUsage, MAX_LIBRARY_SIZES } from '../../utils/optionLibrary';
 import { newId } from './menuEditor';
 
@@ -9,7 +10,7 @@ type DraftItem = { id: string; name: string; price: string; prices: Record<strin
 type DraftList = { id: string; name: string; sizes: string[]; options: DraftItem[] };
 
 const money = (value: number) => value.toFixed(2).replace('.', ',');
-const parse = (value: string) => Number(value.replace(',', '.') || '0');
+const parse = parsePriceInput;
 const item = (name = ''): DraftItem => ({ id: newId(), name, price: '', prices: {}, available: true });
 
 const toDraft = (library: OptionLibraryGroup[]): DraftList[] =>

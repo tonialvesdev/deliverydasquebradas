@@ -67,7 +67,7 @@ import {
   cashbackEarning,
   cashbackToUse
 } from '../../src/utils/cashback';
-import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { wrap } from '../utils/asyncHandler';
 import { currentBusiness } from '../services/currentBusiness';
@@ -231,13 +231,38 @@ export async function liveCatalog(businessId: string) {
   return applyPromotions(products, promotions);
 }
 
-export async function resolvePublicStore(slug: string) {
+/**
+ * Endereço salvo → loja. O cardápio aberto consulta a cada 10 segundos: depois da primeira vez, lê só
+ * a loja e os ajustes dela, sem ler as de todo mundo. O endereço é sempre conferido nos ajustes lidos
+ * (a loja pode ter trocado de endereço). Só entra aqui quem tem endereço salvo nos ajustes.
+ */
+const businessIdBySlug = new Map<string, string>();
+
+async function findStoreBySlug(slug: string) {
+  const knownId = businessIdBySlug.get(slug);
+  if (knownId) {
+    const [[saved], business] = await Promise.all([
+      readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', knownId),
+      findOne<Business>('businesses', knownId)
+    ]);
+    if (saved?.slug === slug && business) return { business, saved };
+    businessIdBySlug.delete(slug);
+  }
   const businesses = await readCollection<Business>('businesses');
   const allSettings = await readCollection<StorefrontSettings>('storefront-settings');
   const saved = allSettings.find((item) => item.slug === slug);
   const business = saved
     ? businesses.find((item) => item.id === saved.businessId)
     : businesses.find((item) => publicSlug(item) === slug);
+  if (saved && business) {
+    if (businessIdBySlug.size >= 10_000) businessIdBySlug.clear();
+    businessIdBySlug.set(slug, business.id);
+  }
+  return { business, saved };
+}
+
+export async function resolvePublicStore(slug: string) {
+  const { business, saved } = await findStoreBySlug(slug);
   if (!business) return null;
   // O plano do dono decide: sem plano ativo a loja não recebe pedidos; sem CRM, não há cashback.
   const features = await businessFeatures(business.id);
@@ -920,6 +945,7 @@ export async function createStorefrontOrder(
   if ('error' in outcome) return { status: 422, error: outcome.error };
   if (!outcome.created) return outcome;
   const created = outcome.order;
+  rememberOrderToken(created);
   // O pedido já vale: uma falha daqui em diante não pode dizer ao cliente que deu errado (ele pediria de novo).
   try {
     await completeOrderEffects(resolved.business, created, payerDocument);
@@ -1181,8 +1207,31 @@ router.post(
   })
 );
 
-const findByToken = async (token: string) =>
-  (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === token);
+/**
+ * Token público → id do pedido. O acompanhamento consulta a cada 10 segundos: depois da primeira vez
+ * a busca vai direto pelo id, sem ler os pedidos de todas as lojas. O token nunca muda, mas é sempre
+ * conferido no pedido lido, então um registro velho no mapa nunca devolve o pedido errado.
+ */
+const orderIdByToken = new Map<string, string>();
+const ORDER_TOKENS_KEPT = 50_000;
+
+function rememberOrderToken(order: Pick<StorefrontOrder, 'id' | 'publicToken'>) {
+  if (!order.publicToken) return;
+  if (orderIdByToken.size >= ORDER_TOKENS_KEPT) orderIdByToken.clear();
+  orderIdByToken.set(order.publicToken, order.id);
+}
+
+const findByToken = async (token: string) => {
+  const knownId = orderIdByToken.get(token);
+  if (knownId) {
+    const order = await findOne<StorefrontOrder>('storefront-orders', knownId);
+    if (order?.publicToken === token) return order;
+    orderIdByToken.delete(token);
+  }
+  const order = (await readCollection<StorefrontOrder>('storefront-orders')).find((item) => item.publicToken === token);
+  if (order) rememberOrderToken(order);
+  return order;
+};
 
 /** Chave pública do Web Push (aviso no celular do cliente). Fora de /public/:slug para não confundir com uma loja. */
 router.get(

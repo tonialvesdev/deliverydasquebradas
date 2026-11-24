@@ -17,6 +17,29 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-24-3',
+    date: '2026-11-24',
+    title: 'Ajustes no cardápio e no painel',
+    items: [
+      {
+        title: 'Fotos do cardápio no celular',
+        text: 'Em alguns itens com descrição maior, a foto cobria o começo do nome do produto no celular do cliente. Agora a foto fica no tamanho certo.'
+      },
+      {
+        title: 'Preço com "R$" e milhar',
+        text: 'No cadastro do item e dos adicionais, o preço pode ser digitado como "R$ 12,50" ou "1.200,00" sem dar "preço inválido".'
+      },
+      {
+        title: 'Acompanhamento do pedido mais leve',
+        text: 'A página em que o cliente acompanha o pedido marca a última etapa como feita e para de atualizar quando o pedido é concluído ou cancelado, poupando a internet do cliente.'
+      },
+      {
+        title: 'Menu lateral em telas menores',
+        text: 'Em notebooks pequenos e tablets, o botão de recolher o menu ficava cortado. Agora cabe inteiro.'
+      }
+    ]
+  },
+  {
     id: '2026-11-24-2',
     date: '2026-11-24',
     title: 'Mais vendas e clientes voltando',
