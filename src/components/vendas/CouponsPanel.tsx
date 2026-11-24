@@ -14,6 +14,7 @@ type Draft = {
   maxUses: string;
   expiresOn: string;
   onePerCustomer: boolean;
+  firstOrderOnly: boolean;
   active: boolean;
 };
 
@@ -25,6 +26,7 @@ const EMPTY: Draft = {
   maxUses: '',
   expiresOn: '',
   onePerCustomer: false,
+  firstOrderOnly: false,
   active: true
 };
 const KIND_LABEL: Record<CouponKind, string> = {
@@ -42,6 +44,7 @@ const draftOf = (coupon: CouponWithUses): Draft => ({
   maxUses: coupon.maxUses ? String(coupon.maxUses) : '',
   expiresOn: coupon.expiresOn ?? '',
   onePerCustomer: coupon.onePerCustomer,
+  firstOrderOnly: Boolean(coupon.firstOrderOnly),
   active: coupon.active
 });
 
@@ -53,6 +56,7 @@ const payloadOf = (draft: Draft): CouponPayload => ({
   maxUses: draft.maxUses ? Number(draft.maxUses) : null,
   expiresOn: draft.expiresOn || undefined,
   onePerCustomer: draft.onePerCustomer,
+  firstOrderOnly: draft.firstOrderOnly,
   active: draft.active
 });
 
@@ -250,6 +254,14 @@ export function CouponsPanel({ onBack }: { onBack: () => void }) {
             <label>
               <input
                 type="checkbox"
+                checked={draft.firstOrderOnly}
+                onChange={(event) => update({ firstOrderOnly: event.target.checked })}
+              />{' '}
+              Só na primeira compra (o cardápio mostra o cupom para quem ainda não pediu)
+            </label>
+            <label>
+              <input
+                type="checkbox"
                 checked={draft.active}
                 onChange={(event) => update({ active: event.target.checked })}
               />{' '}
@@ -307,7 +319,7 @@ export function CouponsPanel({ onBack }: { onBack: () => void }) {
                 </div>
                 <div>
                   <dt>Por cliente</dt>
-                  <dd>{coupon.onePerCustomer ? '1 vez' : 'Livre'}</dd>
+                  <dd>{coupon.firstOrderOnly ? 'Primeira compra' : coupon.onePerCustomer ? '1 vez' : 'Livre'}</dd>
                 </div>
               </dl>
               {confirmDelete === coupon.id ? (

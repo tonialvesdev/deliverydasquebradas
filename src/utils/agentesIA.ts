@@ -38,7 +38,7 @@ export const DEFAULT_AGENT_AI: Record<Exclude<AgentId, 'delivery_diagnostic'>, A
 };
 
 /** Agentes que já respondem de verdade. Os outros mostram o aviso de "em desenvolvimento". */
-export const LIVE_AGENTS: AgentId[] = ['leo', 'lia', 'bruno'];
+export const LIVE_AGENTS: AgentId[] = ['leo', 'lia', 'bruno', 'nina'];
 
 /**
  * DeepSeek processa os dados fora do Brasil (China): só recebe números agregados, nunca nome ou telefone

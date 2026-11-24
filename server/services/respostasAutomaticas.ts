@@ -1,3 +1,5 @@
+import { paymentsSentence } from '../../src/utils/formasPagamento';
+import { pixOnlineAtivo } from './payments/settings';
 import type {
   Business,
   StorefrontDelivery,
@@ -132,7 +134,7 @@ async function replyData(
     horario: hours,
     situacao: open ? 'Agora estamos abertos!' : 'Agora estamos fechados.',
     entrega: modes.join('\n') || 'Consulte as opções de entrega no cardápio.',
-    pagamentos: [settings.pix?.enabled ? 'Pix' : '', 'cartão', 'dinheiro'].filter(Boolean).join(', '),
+    pagamentos: paymentsSentence(settings, Boolean(settings.pix?.enabled && pixOnlineAtivo())),
     endereco: address?.street
       ? `${address.street}, ${address.number} – ${address.neighborhood}, ${address.city}/${address.state}`
       : 'responda *atendente* que a equipe te passa o endereço',

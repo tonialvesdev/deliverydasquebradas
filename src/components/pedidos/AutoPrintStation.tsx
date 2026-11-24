@@ -41,7 +41,8 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
             printOrderReceipt(storefrontOrder(order, NO_PREP_TIMES), businessId, businessName, {
               // Sai direto, sem janela: ninguém está na frente do computador para confirmar.
               direct: true,
-              reprint: job.reprint
+              reprint: job.reprint,
+              sector: job.sectorName
             }),
           report: (jobId, problem) => api.reportPrintJob(jobId, stationId, problem).catch(() => undefined)
         });

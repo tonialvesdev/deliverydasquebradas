@@ -34,6 +34,8 @@ export type ReceiptOptions = {
    * "driver": a mesma página reduzida para caber na bobina pela impressora do Windows.
    */
   target?: 'image' | 'driver';
+  /** Via de setor (Cozinha, Bar…): só os itens, sem valores e sem cobrança. */
+  sector?: string;
 };
 
 type PaymentBlock =
@@ -214,6 +216,26 @@ export function receiptHtml(order: PdvOrder, businessName: string, options: Rece
       : `<div class="band">COBRAR DO CLIENTE</div><div class="box"><div class="method">Pagamento: ${printSafe(payment.method)}</div>${payment.rows.map(([left, right]) => row(left, right)).join('')}${payment.highlight ? row(payment.highlight[0], payment.highlight[1], 'hl') : ''}${payment.footer ? `<div class="foot">${printSafe(payment.footer)}</div>` : ''}</div>`;
 
   const logo = safeLogo(options.logo);
+  if (options.sector) {
+    const sectorBody = [
+      options.reprint ? '<div class="outline">REIMPRESSÃO</div>' : '',
+      `<div class="band">${printSafe(options.sector.toUpperCase())}</div>`,
+      `<div class="c number">PEDIDO #${order.ticketNumber ?? order.id}</div>`,
+      `<div class="c meta">${printSafe(service)} · ${printSafe(when)}</div>`,
+      order.scheduledFor
+        ? `<div class="outline">AGENDADO: ${printSafe(scheduleLabel(order.scheduledFor).toUpperCase())}</div>`
+        : '',
+      '<div class="rule"></div>',
+      items,
+      '<div class="rule"></div>',
+      `<div class="name">${printSafe(order.customer)}</div>`,
+      note
+        ? `<div class="label" style="margin-top:8px">OBSERVAÇÃO DO PEDIDO</div><div class="note">${printSafe(note)}</div>`
+        : ''
+    ].join('');
+    return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Pedido ${order.id}</title><style>${STYLE(widthDots, scale, options.target === 'driver')}</style></head><body>${sectorBody}</body></html>`;
+  }
+
   const body = [
     logo ? `<img class="logo" src="${logo}" alt="">` : '',
     `<div class="c store">${printSafe(businessName)}</div>`,
@@ -249,13 +271,14 @@ export function receiptFor(
   order: PdvOrder,
   businessName: string,
   settings: DirectPrintSettings,
-  extra: { reprint?: boolean; logo?: string }
+  extra: { reprint?: boolean; logo?: string; sector?: string }
 ) {
   return receiptHtml(order, businessName, {
     widthDots: receiptWidthDots(settings),
     largeText: settings.largeText,
     reprint: extra.reprint,
     logo: extra.logo,
+    sector: extra.sector,
     target: settings.connection === 'port' && settings.port ? 'image' : 'driver'
   });
 }
@@ -268,13 +291,14 @@ export async function printOrderReceipt(
   order: PdvOrder,
   businessId: string,
   businessName: string,
-  options: { direct?: boolean; reprint?: boolean } = {}
+  options: { direct?: boolean; reprint?: boolean; sector?: string } = {}
 ) {
   // No app: sem impressora escolhida, procura a térmica ligada antes de imprimir.
   const printerSettings = await ensureDesktopPrinter(businessId);
   const html = receiptFor(order, businessName, printerSettings, {
     reprint: options.reprint ?? Boolean(order.printedAt),
-    logo: await receiptLogo(businessId)
+    logo: await receiptLogo(businessId),
+    sector: options.sector
   });
   return printHtml(
     html,

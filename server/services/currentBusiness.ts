@@ -1,5 +1,6 @@
 import type { Business, User } from '../../src/types';
 import { findOne } from '../database/repository';
+import { activeBusinessId } from './lojaAtiva';
 
 /**
  * Estabelecimento do usuário logado, ou null se o cadastro estiver incompleto.
@@ -9,5 +10,6 @@ import { findOne } from '../database/repository';
 export async function currentBusiness(userId: string) {
   const user = await findOne<User>('users', userId);
   if (!user?.businessId) return null;
-  return (await findOne<Business>('businesses', user.businessId)) ?? null;
+  // A loja aberta neste aparelho (várias lojas na mesma conta) ou a principal.
+  return (await findOne<Business>('businesses', activeBusinessId(user))) ?? null;
 }

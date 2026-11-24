@@ -50,7 +50,7 @@ type DemoScene = (typeof demoScenes)[number]['id'];
 const previewAgents = [
   { id: 'bia', name: 'Bia', role: 'Marketing', live: false },
   { id: 'leo', name: 'Leo', role: 'Vendas', live: true },
-  { id: 'nina', name: 'Nina', role: 'Fidelização', live: false },
+  { id: 'nina', name: 'Nina', role: 'Fidelização', live: true },
   { id: 'max', name: 'Max', role: 'Tráfego', live: false },
   { id: 'lia', name: 'Lia', role: 'Criativos', live: true },
   { id: 'dante', name: 'Dante', role: 'Gestão', live: false },

@@ -17,6 +17,41 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-24-2',
+    date: '2026-11-24',
+    title: 'Mais vendas e clientes voltando',
+    items: [
+      {
+        title: 'Mensagem pronta no funil',
+        text: 'No Funil de vendas, cada contato tem o botão Mensagem: o texto já vem pronto pela etapa do contato e abre direto no WhatsApp. Com o Leo ligado, ele escreve a mensagem usando a sua anotação. Quem estava em Novo passa sozinho para Em contato.'
+      },
+      {
+        title: 'Avaliação junto com o "Pedido entregue"',
+        text: 'A mensagem de pedido entregue ou retirada feita agora traz o link para o cliente dar a nota. Quem já recebeu esse pedido não recebe de novo pela automação de avaliação.'
+      },
+      {
+        title: 'Formas de pagamento da loja',
+        text: 'Em Pagamentos, marque o que a loja aceita (Pix, cartão, dinheiro) e os detalhes, como bandeiras e vale-refeição. O cardápio mostra só o que você aceita e o robô do WhatsApp responde com essa lista.'
+      },
+      {
+        title: 'Cupom de primeira compra',
+        text: 'Em Cupons, marque "Só na primeira compra": o cardápio mostra o cupom para o cliente novo, e quem já pediu na loja não consegue usar.'
+      },
+      {
+        title: 'Comanda por setor (opcional)',
+        text: 'Na Impressora, além da comanda única de sempre, dá para separar por setor: a cozinha recebe só a comida, o bar só as bebidas, e, se quiser, sai também a comanda completa.'
+      },
+      {
+        title: 'Nina, de fidelização',
+        text: 'A Nina chegou na Equipe de IA: mostra quem sumiu, quem pediu só uma vez e sugere a ação e a mensagem para cada caso.'
+      },
+      {
+        title: 'Lista de ignorados no funil',
+        text: 'Ignorou alguém sem querer? Em "Ver os ignorados" dá para desfazer.'
+      }
+    ]
+  },
+  {
     id: '2026-11-24-1',
     date: '2026-11-24',
     title: 'Funil de vendas mais certeiro',

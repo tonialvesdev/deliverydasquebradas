@@ -918,6 +918,20 @@
 .storefront-coupon-feedback.is-error {
   color: #b4233b;
 }
+.storefront-welcome-coupon {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border: 1px dashed var(--brand-line, #c7d97a);
+  border-radius: 10px;
+  background: var(--brand-soft, #f6fbe4);
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
 .storefront-discount span,
 .storefront-discount b {
   color: var(--brand-text) !important;

@@ -21,11 +21,13 @@ import backupRoutes from './routes/backup';
 import couponRoutes from './routes/coupons';
 import courierRoutes from './routes/couriers';
 import crmRoutes from './routes/crm';
+import storeRoutes from './routes/lojas';
 import retentionRoutes from './routes/retention';
 import { runDailyBackup } from './services/backups';
 import { ensureDemoAccount } from './services/demoAccount';
 import { ensureAdmins } from './services/admins';
 import { retomarConexoesWeb } from './services/whatsappWeb';
+import { startSystemMonitor } from './services/monitorSistema';
 import teamRoutes from './routes/team';
 import billingRoutes from './routes/billing';
 import cashRoutes from './routes/cash';
@@ -96,6 +98,10 @@ export async function initializeApplication() {
   startOwnerReports();
   // LGPD: apaga o que passou do tempo de guarda (conversas, checkouts abandonados) e mascara CPF nas mensagens.
   startDataRetentionWorker();
+  // Monitor: anota a cada minuto que está no ar e, depois de uma queda, avisa os administradores (só na nuvem).
+  void startSystemMonitor().catch((error) =>
+    console.warn('[maispedido] não foi possível ligar o monitor do sistema:', (error as Error).message)
+  );
   // WhatsApp Web (QR Code ou número): as lojas conectadas voltam sozinhas, com a sessão salva (desliga com WHATSAPP_WEB=0).
   if (process.env.WHATSAPP_WEB?.trim() !== '0')
     void retomarConexoesWeb().catch((error) =>
@@ -159,6 +165,7 @@ export function createApp() {
   app.use('/api/coupons', couponRoutes);
   app.use('/api/couriers', courierRoutes);
   app.use('/api/crm', crmRoutes);
+  app.use('/api/stores', storeRoutes);
   app.use('/api/retention', retentionRoutes);
   app.use('/api/team', teamRoutes);
   app.use('/api/billing', billingRoutes);

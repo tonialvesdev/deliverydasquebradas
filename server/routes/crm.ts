@@ -27,6 +27,8 @@ interface IgnoredSuggestion {
   id: string;
   businessId: string;
   phone: string;
+  /** Nome do contato no WhatsApp, para a lista de ignorados. */
+  name?: string;
   createdAt: string;
 }
 
@@ -131,12 +133,53 @@ router.post(
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const phone = phoneKey(text(req.body?.phone, 24));
     if (phone.length < 10 || phone.length > 15) return res.status(400).json({ message: 'Número inválido.' });
+    const name = text(req.body?.name, 80);
     await mutateCollection<IgnoredSuggestion, undefined>('crm-ignored', (items) => ({
       items: items.some((item) => item.businessId === business.id && item.phone === phone)
         ? items
-        : [...items, { id: randomUUID(), businessId: business.id, phone, createdAt: new Date().toISOString() }],
+        : [
+            ...items,
+            {
+              id: randomUUID(),
+              businessId: business.id,
+              phone,
+              ...(name ? { name } : {}),
+              createdAt: new Date().toISOString()
+            }
+          ],
       result: undefined
     }));
+    res.status(204).end();
+  })
+);
+
+/** Lista de ignorados do funil (para desfazer um "Ignorar" feito sem querer). */
+router.get(
+  '/leads/ignored',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const items = await readCollectionBy<IgnoredSuggestion>('crm-ignored', 'businessId', business.id);
+    res.json(
+      items
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map(({ id, phone, name, createdAt }) => ({ id, phone, name: name ?? '', createdAt }))
+    );
+  })
+);
+
+/** Desfaz o "Ignorar": o número volta a aparecer nas sugestões quando mandar mensagem. */
+router.delete(
+  '/leads/ignored/:id',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const id = String(req.params.id);
+    const removed = await mutateCollection<IgnoredSuggestion, boolean>('crm-ignored', (items) => {
+      const next = items.filter((item) => !(item.id === id && item.businessId === business.id));
+      return next.length === items.length ? null : { items: next, result: true };
+    });
+    if (!removed) return res.status(404).json({ message: 'Não encontrado.' });
     res.status(204).end();
   })
 );

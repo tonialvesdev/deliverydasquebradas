@@ -267,6 +267,20 @@ export function Admin() {
     }
   };
 
+  /** Várias lojas na mesma conta: quantas lojas o cliente pode ter. */
+  const changeStoreLimit = async (user: AdminUser, limit: number) => {
+    setBusy(`lojas:${user.id}`);
+    setError('');
+    try {
+      await api.setStoreLimit(user.id, limit);
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível mudar as lojas.');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const passwordLink = async (user: AdminUser) => {
     setBusy(`senha:${user.id}`);
     setError('');
@@ -574,6 +588,22 @@ export function Admin() {
                   </div>
                 )}
                 <footer>
+                  {canPlans && !user.teamRole && (
+                    <label className="admin-store-limit">
+                      <span>Lojas na conta</span>
+                      <select
+                        value={user.storeLimit ?? 1}
+                        disabled={busy === `lojas:${user.id}`}
+                        onChange={(event) => void changeStoreLimit(user, Number(event.target.value))}
+                      >
+                        {[1, 2, 3, 4, 5, 6, 8, 10].map((count) => (
+                          <option key={count} value={count}>
+                            {count === 1 ? '1 loja' : `até ${count} lojas`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <button type="button" disabled={busy === `senha:${user.id}`} onClick={() => void passwordLink(user)}>
                     Gerar link para redefinir a senha
                   </button>

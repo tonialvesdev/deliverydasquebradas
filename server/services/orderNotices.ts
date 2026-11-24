@@ -7,9 +7,11 @@ import {
   courierPhrase,
   defaultNotices,
   forecastPhrase,
+  noticesOnByDefault,
   noticeStepFor,
   orderSummary,
   renderNotice,
+  reviewPhrase,
   sanitizeNotices,
   templateValues,
   type NoticeSettings,
@@ -17,7 +19,7 @@ import {
   type NoticeVariable
 } from '../../src/utils/avisos';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
-import { mutateCollection, readCollectionBy } from '../database/repository';
+import { findOne, mutateCollection, readCollectionBy } from '../database/repository';
 import { publishLiveEvent } from './liveEvents';
 import { estimateFor } from './prazo';
 import type { StorefrontSettings } from '../../src/types';
@@ -59,6 +61,8 @@ export type NoticeLog = {
   mode?: 'text' | 'template';
   status: 'sending' | 'sent' | 'failed' | 'skipped';
   error?: string;
+  /** A mensagem de conclusão já pediu a avaliação: a automação "Pedir avaliação" não pede de novo. */
+  reviewAsked?: boolean;
   at: string;
 };
 export type NoticeOutcome =
@@ -76,9 +80,10 @@ export type NoticeOutcome =
 export async function noticeSettingsFor(businessId: string): Promise<StoredNotices> {
   const [saved] = await readCollectionBy<StoredNotices>(SETTINGS, 'businessId', businessId);
   // O que foi salvo antes de existir uma etapa nova ganha o padrão dela.
-  return saved
-    ? { ...saved, ...sanitizeNotices(saved, defaultNotices()) }
-    : { ...defaultNotices(), id: businessId, businessId, updatedAt: '' };
+  if (saved) return { ...saved, ...sanitizeNotices(saved, defaultNotices()) };
+  // Loja nova começa com os avisos ligados; as antigas que nunca salvaram continuam desligadas.
+  const business = await findOne<Business>('businesses', businessId);
+  return { ...defaultNotices(noticesOnByDefault(business?.createdAt)), id: businessId, businessId, updatedAt: '' };
 }
 
 export async function saveNoticeSettings(businessId: string, value: unknown, origin?: string) {
@@ -94,6 +99,15 @@ export async function saveNoticeSettings(businessId: string, value: unknown, ori
     result: true
   }));
   return next;
+}
+
+/** Pedidos cuja mensagem de conclusão já levou o pedido de avaliação. */
+export async function ordersAskedForReview(businessId: string) {
+  return new Set(
+    (await readCollectionBy<NoticeLog>(LOG, 'businessId', businessId))
+      .filter((item) => item.status === 'sent' && item.reviewAsked)
+      .map((item) => item.orderId)
+  );
 }
 
 export async function recentNotices(businessId: string, limit = 20) {
@@ -263,18 +277,21 @@ export async function notifyOrderStatus(
     process.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/$/, '') ||
     settings.origin ||
     '';
+  const link = origin ? `${origin}/pedido/status/${order.publicToken}` : '';
   const values: Record<NoticeVariable, string> = {
     cliente: order.customerName.trim().split(/\s+/)[0] || order.customerName,
     pedido: String(customerOrderNumber(order)),
     loja: business.name,
-    link: origin ? `${origin}/pedido/status/${order.publicToken}` : '',
+    link,
     total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
     motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : '',
     entregador: order.fulfillment === 'delivery' ? courierPhrase(order.courierName) : '',
     previsao: step === 'accepted' ? forecastPhrase(await forecastFor(business.id, order)) : '',
     resumo: orderSummary(order),
-    conclusao: conclusionPhrase(order.fulfillment)
+    conclusao: conclusionPhrase(order.fulfillment),
+    avaliacao: step === 'finished' && !order.review && order.source !== 'ifood' ? reviewPhrase(link) : ''
   };
+  const reviewAsked = Boolean(values.avaliacao) && config.text.includes('{avaliacao}');
   const text = renderNotice(config.text, values);
   const hasTemplate = Boolean(config.templateName);
   const sendTemplate = () =>
@@ -322,7 +339,7 @@ export async function notifyOrderStatus(
       items: [...items, message],
       result: true
     }));
-    await finish(entry, { status: 'sent', mode, error: undefined });
+    await finish(entry, { status: 'sent', mode, error: undefined, reviewAsked: reviewAsked || undefined });
     publishLiveEvent(business.id, 'whatsapp');
     return 'sent';
   } catch (error) {

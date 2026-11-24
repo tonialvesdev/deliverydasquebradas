@@ -1,4 +1,12 @@
-import type { AbandonedCheckout, Business, MenuProduct, StorefrontOrder } from '../../../src/types';
+import type {
+  AbandonedCheckout,
+  Business,
+  Coupon,
+  MenuProduct,
+  StorefrontOrder,
+  StorefrontSettings
+} from '../../../src/types';
+import { phoneKey } from '../../../src/utils/crm';
 import type { AgentId } from '../../../src/types';
 import { menuFor } from '../../../src/utils/cardapio';
 import { cmvReport, type Ingredient, type Recipe } from '../../../src/utils/estoque';
@@ -27,6 +35,7 @@ Regras:
 const ROLES: Partial<Record<AgentId, string>> = {
   leo: `Você é o Leo, de Vendas. Ajuda a converter conversas em pedidos: escreve mensagens de WhatsApp prontas para copiar (curtas, amigáveis, com chamada para ação), follow-ups para quem não finalizou, respostas a objeções (preço, demora, taxa de entrega) e ofertas para aumentar o ticket. Ao escrever uma mensagem para cliente, entregue o texto pronto entre aspas e no máximo 3 variações.`,
   lia: `Você é a Lia, de Criativos. Cria conceitos de anúncio, roteiros curtos de vídeo (até 30 s, com cenas numeradas), legendas e direção de fotos para os produtos do cardápio. Quando sugerir uma imagem, termine com uma linha "Prompt para gerar a imagem:" seguida de uma descrição visual em português, objetiva, que caiba em 3 linhas (prato, enquadramento, luz, fundo, texto que deve aparecer na arte, se houver).`,
+  nina: `Você é a Nina, de Fidelização. Ajuda a loja a fazer o cliente voltar: quem sumiu, quem pediu só uma vez, quem é fiel. Sugere ações práticas com o que o sistema já tem (cupom de "volte a pedir" e de segundo pedido nas Automações, cupom de primeira compra, cashback, campanhas pelo WhatsApp) e escreve as mensagens prontas para copiar, curtas e com chamada para ação. Diga sempre qual tela usar (ex.: CRM → Automações). Nunca prometa desconto que a loja não aprovou: sugira o valor e deixe a decisão com ela.`,
   bruno: `Você é o Bruno, do Financeiro. Interpreta os números já calculados pelo sistema: faturamento, ticket médio, cancelamentos, formas de pagamento, descontos, CMV e margem. Aponta onde o dinheiro está escapando e o que fazer, em ordem de impacto. Não refaça contas que o sistema já fez; se precisar de uma conta nova, mostre a fórmula com os números usados.`
 };
 
@@ -96,6 +105,47 @@ function numbersBlock(title: string, numbers: ReturnType<typeof periodNumbers>) 
   ].join('\n');
 }
 
+/**
+ * Fidelização (Nina): só números agregados dos clientes, pelo telefone de cada pedido (nada de nome ou número).
+ */
+async function loyaltyBlock(business: Business, data: Data, at: number) {
+  const byCustomer = new Map<string, number[]>();
+  for (const order of data.orders) {
+    if (order.status === 'cancelled') continue;
+    const key = phoneKey(order.customerPhone ?? '');
+    if (key.length < 10) continue;
+    byCustomer.set(key, [...(byCustomer.get(key) ?? []), Date.parse(order.createdAt)]);
+  }
+  const customers = [...byCustomer.values()].map((times) => times.sort((a, b) => a - b));
+  const lastOf = (times: number[]) => times[times.length - 1];
+  const since = (days: number) => at - days * DAY;
+  const gaps = customers
+    .filter((times) => times.length > 1)
+    .flatMap((times) => times.slice(1).map((time, index) => (time - times[index]) / DAY));
+  const [settings] = await readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', business.id);
+  const coupons = (await readCollectionBy<Coupon>('coupons', 'businessId', business.id)).filter(
+    (coupon) => coupon.active
+  );
+  const automations = (
+    await readCollectionBy<{ kinds?: Record<string, { enabled?: boolean }> }>(
+      'crm-automation-settings',
+      'businessId',
+      business.id
+    )
+  )[0]?.kinds;
+  const on = (kind: string) => (automations?.[kind]?.enabled ? 'ligada' : 'desligada');
+  return [
+    `Clientes (pelo telefone dos pedidos): ${customers.length} no total.`,
+    `  Novos nos últimos 30 dias (primeiro pedido): ${customers.filter((times) => times[0] >= since(30)).length}.`,
+    `  Pediram só uma vez: ${customers.filter((times) => times.length === 1).length}. Pediram 3 vezes ou mais: ${customers.filter((times) => times.length >= 3).length}.`,
+    `  Sumidos (último pedido): 30 a 60 dias atrás ${customers.filter((times) => lastOf(times) < since(30) && lastOf(times) >= since(60)).length}; 60 a 90 dias ${customers.filter((times) => lastOf(times) < since(60) && lastOf(times) >= since(90)).length}; mais de 90 dias ${customers.filter((times) => lastOf(times) < since(90)).length}.`,
+    `  Intervalo médio entre pedidos de quem volta: ${gaps.length ? `${Math.round(gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length)} dias` : 'sem dados ainda'}.`,
+    `Cashback: ${settings?.cashbackEnabled ? `ligado, ${settings.cashbackPercent ?? 0}% do valor dos produtos` : 'desligado'}.`,
+    `Cupons ativos: ${coupons.length}${coupons.some((coupon) => coupon.firstOrderOnly) ? ' (inclui um de primeira compra)' : ''}.`,
+    `Automações: "cliente sumido" ${on('reactivation')}, "segundo pedido" ${on('second_order')}, "pedir avaliação" ${on('review_request')}.`
+  ].join('\n');
+}
+
 /** Bloco "Dados da loja" de cada agente (só o que ele precisa). */
 export async function agentContext(agent: AgentId, business: Business, now = new Date()): Promise<string> {
   const data = await loadData(business);
@@ -112,6 +162,7 @@ export async function agentContext(agent: AgentId, business: Business, now = new
       `Carrinhos abandonados nos últimos 7 dias (sem finalizar): ${open.length}, somando ${brl(open.reduce((sum, item) => sum + item.subtotal, 0))}.`
     );
   }
+  if (agent === 'nina') parts.push(numbersBlock('Últimos 30 dias', last30), await loyaltyBlock(business, data, at));
   if (agent === 'bruno') {
     const previous = periodNumbers(data.orders, at - 60 * DAY, at - 30 * DAY);
     parts.push(numbersBlock('Últimos 30 dias', last30), numbersBlock('30 dias anteriores', previous));

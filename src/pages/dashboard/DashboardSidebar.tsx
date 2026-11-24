@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { StoreSwitcher } from '../../components/lojas/StoreSwitcher';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/ui';
 import { Icon } from '../../components/Icon';
@@ -312,6 +313,8 @@ export function DashboardSidebar(props: Props) {
           })}
         </div>
       </nav>
+      {/* Várias lojas na mesma conta: só aparece quando o administrador liberou mais de uma. */}
+      {!compact && <StoreSwitcher />}
       {/* Só o administrador do sistema: atalho para a área de clientes, planos e equipe interna. */}
       {access.isAdmin && (
         <button

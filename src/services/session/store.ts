@@ -50,6 +50,37 @@ export function getStoredToken(): string {
   return getStoredSession()?.token ?? '';
 }
 
+/**
+ * Várias lojas na mesma conta: qual loja está aberta NESTE aparelho (vai em toda requisição no cabeçalho
+ * x-store-id). Vazio = a loja principal. O servidor só aceita loja do próprio dono.
+ */
+const storeKey = (userId: string) => `maispedido_store:${userId}`;
+export function getActiveStore(): string {
+  const userId = getStoredSession()?.id;
+  if (!userId || typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(storeKey(userId)) ?? '';
+  } catch {
+    return '';
+  }
+}
+export function setActiveStore(storeId: string) {
+  const userId = getStoredSession()?.id;
+  if (!userId || typeof window === 'undefined') return;
+  try {
+    if (storeId) window.localStorage.setItem(storeKey(userId), storeId);
+    else window.localStorage.removeItem(storeKey(userId));
+  } catch {
+    /* armazenamento indisponível: fica na loja principal */
+  }
+}
+
+/** Cabeçalhos de login (token e loja aberta) para as chamadas que não passam pelo cliente da API. */
+export function authHeaders(token = getStoredToken()): Record<string, string> {
+  const store = getActiveStore();
+  return { ...(token ? { 'x-session-token': token } : {}), ...(store ? { 'x-store-id': store } : {}) };
+}
+
 /** Grava a sessão. Retorna false quando o navegador bloqueia o armazenamento. */
 export function setStoredSession(session: SessionUser): boolean {
   if (typeof window === 'undefined') return false;

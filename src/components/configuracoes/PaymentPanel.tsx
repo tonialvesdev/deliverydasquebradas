@@ -4,6 +4,7 @@ import { api } from '../../services/api/client';
 import type { StorePix } from '../../types';
 import { normalizePixKey, pixPayload } from '../../utils/pix';
 import { LoadingRows } from '../ui';
+import { AcceptedPaymentsForm } from './AcceptedPaymentsForm';
 import { PaymentGatewayPanel } from './PaymentGatewayPanel';
 
 const EMPTY: StorePix = { enabled: false, key: '', keyType: 'random', receiverName: '', city: '' };
@@ -107,6 +108,7 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
           entrega ou na retirada.
         </span>
       </div>
+      <AcceptedPaymentsForm />
       {!pix && !error && <LoadingRows />}
       {pix && (
         <div className="payment-layout">

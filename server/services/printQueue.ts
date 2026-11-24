@@ -1,4 +1,5 @@
-import type { OrderSource, PrintJob, PrintSettings, StorefrontOrder } from '../../src/types';
+import type { MenuProduct, OrderSource, PrintJob, PrintSettings, StorefrontOrder } from '../../src/types';
+import { categoryMap, itemsOfSector, sanitizeSectors, sectorsInOrder } from '../../src/utils/setoresImpressao';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { publishLiveEvent } from './liveEvents';
 
@@ -56,12 +57,18 @@ export async function savePrintSettings(businessId: string, value: unknown): Pro
   const current = await printSettingsFor(businessId);
   const logo = input.logo === undefined ? (current.logo ?? '') : sanitizeReceiptLogo(input.logo);
   if (logo === null) return null;
+  // Sem "sectors"/"mode" no pedido, fica o que estava.
+  const sectors = input.sectors === undefined ? (current.sectors ?? []) : sanitizeSectors(input.sectors);
+  const mode = input.mode === undefined ? (current.mode ?? 'single') : input.mode === 'sectors' ? 'sectors' : 'single';
   const saved: PrintSettings = {
     id: businessId,
     businessId,
     enabled: input.enabled === true,
     sources,
     ...(logo ? { logo } : {}),
+    mode: mode === 'sectors' && sectors.length ? 'sectors' : 'single',
+    sectors,
+    fullCopy: input.fullCopy === undefined ? (current.fullCopy ?? true) : input.fullCopy === true,
     updatedAt: new Date().toISOString()
   };
   await mutateCollection<PrintSettings, true>(SETTINGS, (items) => ({
@@ -76,7 +83,7 @@ export async function enqueueOrderPrint(order: StorefrontOrder, now = Date.now()
   if (order.status !== 'preparing' || order.printedAt) return false;
   const settings = await printSettingsFor(order.businessId);
   if (!settings.enabled || !settings.sources.includes(order.source ?? 'site')) return false;
-  const job: PrintJob = {
+  const base: PrintJob = {
     // O id sai do pedido: reabrir, repetir o aviso ou voltar para o preparo nunca cria uma segunda comanda.
     id: `${order.id}:auto`,
     businessId: order.businessId,
@@ -88,10 +95,26 @@ export async function enqueueOrderPrint(order: StorefrontOrder, now = Date.now()
     reprint: false,
     createdAt: new Date(now).toISOString()
   };
+  // Comanda por setor: uma via para cada setor com itens neste pedido (e a completa, se a loja quiser).
+  let toAdd = [base];
+  if (settings.mode === 'sectors' && settings.sectors?.length) {
+    const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', order.businessId);
+    const sectors = sectorsInOrder(order.items, settings.sectors, categoryMap(products));
+    toAdd = [
+      ...sectors.map((sector) => ({
+        ...base,
+        id: `${order.id}:auto:${sector.id}`,
+        sectorId: sector.id,
+        sectorName: sector.name
+      })),
+      ...(settings.fullCopy !== false || !sectors.length ? [base] : [])
+    ];
+  }
   const added = await mutateCollection<PrintJob, true>(JOBS, (jobs) => {
-    if (jobs.some((item) => item.id === job.id)) return null;
+    // Já tem comanda deste pedido (qualquer via): não cria de novo.
+    if (jobs.some((item) => item.orderId === order.id && item.id.startsWith(`${order.id}:auto`))) return null;
     const limit = now - KEEP_DAYS * 86_400_000;
-    return { items: [...jobs.filter((item) => Date.parse(item.createdAt) >= limit), job], result: true };
+    return { items: [...jobs.filter((item) => Date.parse(item.createdAt) >= limit), ...toAdd], result: true };
   });
   if (added) publishLiveEvent(order.businessId, 'orders');
   return Boolean(added);
@@ -145,9 +168,17 @@ export async function claimNextPrint(businessId: string, stationId: string, now 
       (item) => item.id === job.orderId
     );
     // Cancelado antes de imprimir não vai para a cozinha; impresso à mão enquanto esperava não sai de novo.
-    if (!order || order.status === 'cancelled' || (order.printedAt && !job.reprint)) {
+    // A via de setor é da produção: sai mesmo que a comanda completa já tenha saído.
+    if (!order || order.status === 'cancelled' || (order.printedAt && !job.reprint && !job.sectorId)) {
       await changeJob(businessId, job.id, (current) => ({ ...current, status: 'skipped', claimedUntil: undefined }));
       continue;
+    }
+    if (job.sectorId) {
+      const settings = await printSettingsFor(businessId);
+      const products = await readCollectionBy<MenuProduct>('menu-products', 'businessId', businessId);
+      const items = itemsOfSector(order.items, job.sectorId, settings.sectors ?? [], categoryMap(products));
+      // Setor apagado ou sem itens depois de uma edição: sai a comanda completa, para nada ficar sem imprimir.
+      if (items.length) return { job, order: { ...order, items } };
     }
     return { job, order };
   }

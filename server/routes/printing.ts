@@ -26,8 +26,15 @@ router.get(
   wrap(async (req: AuthenticatedRequest, res) => {
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
-    const { enabled, sources, logo = '' } = await printSettingsFor(business.id);
-    res.json({ enabled, sources, logo });
+    const {
+      enabled,
+      sources,
+      logo = '',
+      mode = 'single',
+      sectors = [],
+      fullCopy = true
+    } = await printSettingsFor(business.id);
+    res.json({ enabled, sources, logo, mode, sectors, fullCopy });
   })
 );
 
@@ -39,8 +46,8 @@ router.put(
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const saved = await savePrintSettings(business.id, req.body);
     if (!saved) return res.status(400).json({ message: 'Use uma imagem PNG, JPG ou WebP de até 300 KB para a logo.' });
-    const { enabled, sources, logo = '' } = saved;
-    res.json({ enabled, sources, logo });
+    const { enabled, sources, logo = '', mode = 'single', sectors = [], fullCopy = true } = saved;
+    res.json({ enabled, sources, logo, mode, sectors, fullCopy });
   })
 );
 

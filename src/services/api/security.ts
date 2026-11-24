@@ -1,6 +1,6 @@
 import type { User } from '../../types';
 import { ApiError, apiRequest as request, type AdminUser } from './client';
-import { getStoredToken } from '../session/store';
+import { authHeaders, getStoredToken } from '../session/store';
 
 /**
  * API da verificação em duas etapas (server/routes/security.ts) e dos pedidos da
@@ -84,7 +84,7 @@ async function downloadJson(url: string, fallbackName: string) {
   const token = getStoredToken();
   let response: Response;
   try {
-    response = await fetch(url, { headers: token ? { 'x-session-token': token } : {} });
+    response = await fetch(url, { headers: authHeaders(token) });
   } catch {
     throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
   }

@@ -240,7 +240,8 @@
   color: #555555 !important;
 }
 .crm-card-whatsapp,
-.crm-card-actions a {
+.crm-card-actions a,
+.crm-card-actions .crm-card-message {
   flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
@@ -254,8 +255,28 @@
   text-decoration: none;
 }
 .crm-card-whatsapp:hover,
+.crm-card-actions .crm-card-message:hover,
 .crm-card-actions a:hover {
   background: #d4f0e1;
+}
+.crm-card-actions .crm-card-message {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.crm-message-dialog textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+}
+.crm-message-dialog a.store-tool-primary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.crm-message-dialog a.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }
 .crm-card-actions {
   display: flex;
@@ -1151,4 +1172,49 @@
   color: var(--text);
   font-size: var(--fs-md);
   line-height: 1.5;
+}
+
+/* ignorados do funil */
+.crm-ignored {
+  margin: -6px 0 16px;
+}
+.crm-ignored-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted, #6b6b6b);
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.crm-ignored-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.crm-ignored-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.crm-ignored-list article span {
+  display: grid;
+}
+.crm-ignored-list article small {
+  color: var(--muted, #6b6b6b);
+}
+.crm-ignored-list button {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
 }

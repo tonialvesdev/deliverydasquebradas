@@ -16,6 +16,7 @@ import {
 } from '../../utils/thermalPrint';
 import { receiptLogoImage } from '../../utils/image';
 import { receiptFor, receiptHtml } from '../pdv/printReceipt';
+import { SectorPrintForm } from './SectorPrintForm';
 import { saveStoredValue } from '../pdv/storage';
 import { COMANDA_EXEMPLOS } from './comandaExemplos';
 import { PrinterCalibration } from './PrinterCalibration';
@@ -687,6 +688,7 @@ export function PrinterPanel({
                   ))}
                 </div>
               )}
+              {autoPrint.enabled && <SectorPrintForm />}
               {desktop ? (
                 <label className="printer-check">
                   <input

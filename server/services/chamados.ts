@@ -42,9 +42,34 @@ export class TicketError extends Error {
 const categoryLabel = (id: TicketCategory) => TICKET_CATEGORIES.find((item) => item.id === id)?.label ?? id;
 const panelUrl = () => (process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, '') || '') + '/admin';
 
+/**
+ * Mensagem para os administradores do sistema: WhatsApp do responsável cadastrado na loja de cada um e, se o envio
+ * de e-mail estiver configurado, e-mail. Usado pelos chamados e pelo monitor do sistema.
+ */
+export async function notifyAdmins(text: string, subject: string) {
+  const admins = (await readCollection<User>('users')).filter((user) => user.role === 'admin');
+  for (const admin of admins) {
+    const business = admin.businessId ? await findOne<Business>('businesses', admin.businessId) : undefined;
+    const phone = whatsappNumber(business?.ownerWhatsapp ?? '');
+    if (phone) {
+      const send = await codeSender(business?.id);
+      if (send) await send(phone, text).catch((error) => reportServerError(error, `aviso à equipe: ${subject}`));
+    }
+    if (emailConfigured())
+      await sendEmail({
+        to: admin.email,
+        subject,
+        text,
+        html: `<pre style="font-family:inherit;white-space:pre-wrap">${text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')}</pre>`
+      }).catch((error) => reportServerError(error, `e-mail à equipe: ${subject}`));
+  }
+}
+
 /** Avisa a equipe (administradores) que uma loja abriu um chamado. Nunca derruba a abertura do chamado. */
 async function notifyTeam(ticket: SupportTicket) {
-  const admins = (await readCollection<User>('users')).filter((user) => user.role === 'admin');
   const text = [
     `🆘 *Chamado #${ticket.number}* · ${ticket.businessName}`,
     `${categoryLabel(ticket.category)}: ${ticket.subject}`,
@@ -53,24 +78,7 @@ async function notifyTeam(ticket: SupportTicket) {
     '',
     `Responder: ${panelUrl()}`
   ].join('\n');
-  for (const admin of admins) {
-    const business = admin.businessId ? await findOne<Business>('businesses', admin.businessId) : undefined;
-    const phone = whatsappNumber(business?.ownerWhatsapp ?? '');
-    if (phone) {
-      const send = await codeSender(business?.id);
-      if (send) await send(phone, text).catch((error) => reportServerError(error, `aviso do chamado ${ticket.number}`));
-    }
-    if (emailConfigured())
-      await sendEmail({
-        to: admin.email,
-        subject: `Chamado #${ticket.number} · ${ticket.businessName}: ${ticket.subject}`,
-        text,
-        html: `<pre style="font-family:inherit;white-space:pre-wrap">${text
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')}</pre>`
-      }).catch((error) => reportServerError(error, `e-mail do chamado ${ticket.number}`));
-  }
+  await notifyAdmins(text, `Chamado #${ticket.number} · ${ticket.businessName}: ${ticket.subject}`);
 }
 
 /** Avisa a loja que a equipe respondeu (WhatsApp do responsável, se confirmado). */

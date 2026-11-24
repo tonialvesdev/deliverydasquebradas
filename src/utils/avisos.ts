@@ -21,7 +21,8 @@ export type NoticeVariable =
   | 'entregador'
   | 'previsao'
   | 'resumo'
-  | 'conclusao';
+  | 'conclusao'
+  | 'avaliacao';
 
 export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: string }[] = [
   { id: 'cliente', label: 'Nome do cliente', example: 'Ana' },
@@ -50,6 +51,11 @@ export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: str
     id: 'conclusao',
     label: 'Como terminou: "Pedido entregue" (entrega) ou "Retirada feita" (retirada)',
     example: 'Pedido entregue'
+  },
+  {
+    id: 'avaliacao',
+    label: 'Pedido de avaliação com o link (só na conclusão; some se o pedido já foi avaliado)',
+    example: 'Conta pra gente como foi, leva 10 segundos: https://seusite.com/pedido/status/…'
   }
 ];
 
@@ -83,7 +89,8 @@ export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaul
     id: 'finished',
     label: 'Pedido entregue / retirada feita',
     when: 'Quando o pedido vai para Entregues: na entrega sai "Pedido entregue"; na retirada, "Retirada feita".',
-    defaultText: '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}! Até a próxima. {loja}'
+    defaultText:
+      '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}!\n\n{avaliacao}\n\nAté a próxima. {loja}'
   },
   {
     id: 'cancelled',
@@ -100,7 +107,10 @@ const LEGACY_DEFAULTS: Partial<Record<NoticeStep, string[]>> = {
     'Olá, {cliente}! Seu pedido #{pedido} na {loja} foi aceito e já está em preparo. {previsao} Acompanhe: {link}'
   ],
   out_for_delivery: ['Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'],
-  finished: ['Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}']
+  finished: [
+    'Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}',
+    '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}! Até a próxima. {loja}'
+  ]
 };
 
 export interface NoticeStepConfig {
@@ -119,14 +129,22 @@ export interface NoticeSettings {
   steps: Record<NoticeStep, NoticeStepConfig>;
 }
 
-export const defaultNotices = (): NoticeSettings => ({
+export const defaultNotices = (enabled = false): NoticeSettings => ({
   steps: Object.fromEntries(
     NOTICE_STEPS.map((step) => [
       step.id,
-      { enabled: false, text: step.defaultText, templateName: '', templateLanguage: 'pt_BR', templateParams: [] }
+      { enabled, text: step.defaultText, templateName: '', templateLanguage: 'pt_BR', templateParams: [] }
     ])
   ) as unknown as Record<NoticeStep, NoticeStepConfig>
 });
+
+/**
+ * Lojas criadas a partir deste dia começam com os avisos ao cliente ligados. As mais antigas, que nunca
+ * salvaram os avisos, continuam como estavam (desligados) para não começarem a mandar mensagens de surpresa.
+ */
+export const NOTICES_ON_BY_DEFAULT_SINCE = '2026-11-24';
+export const noticesOnByDefault = (businessCreatedAt?: string) =>
+  Boolean(businessCreatedAt && businessCreatedAt.slice(0, 10) >= NOTICES_ON_BY_DEFAULT_SINCE);
 
 const isVariable = (value: unknown): value is NoticeVariable =>
   NOTICE_VARIABLES.some((variable) => variable.id === value);
@@ -185,6 +203,7 @@ export function renderNotice(text: string, values: Record<NoticeVariable, string
     .replace(/\{(\w+)\}/g, (match, name: string) => (isVariable(name) ? values[name] : match))
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/ +([.,!?])/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
@@ -197,6 +216,9 @@ export function templateValues(params: NoticeVariable[], values: Record<NoticeVa
 }
 
 /** "Pedido entregue" na entrega, "Retirada feita" na retirada (e "Pedido concluído" no resto). */
+/** Pedido de avaliação no aviso de conclusão: o link abre a página do pedido, onde o cliente dá a nota. */
+export const reviewPhrase = (link: string) => (link ? `Conta pra gente como foi, leva 10 segundos: ${link}` : '');
+
 export function conclusionPhrase(fulfillment: OrderFulfillment) {
   if (fulfillment === 'delivery') return 'Pedido entregue';
   if (fulfillment === 'pickup') return 'Retirada feita';

@@ -21,7 +21,7 @@ const agents: { id: AgentId; name: string; area: string; ready: boolean }[] = [
   { id: 'lia', name: 'Lia', area: 'criativos', ready: true },
   { id: 'bruno', name: 'Bruno', area: 'financeiro', ready: true },
   { id: 'bia', name: 'Bia', area: 'marketing', ready: false },
-  { id: 'nina', name: 'Nina', area: 'fidelização', ready: false },
+  { id: 'nina', name: 'Nina', area: 'fidelização', ready: true },
   { id: 'max', name: 'Max', area: 'tráfego pago', ready: false },
   { id: 'dante', name: 'Dante', area: 'gestão', ready: false }
 ];

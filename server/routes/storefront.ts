@@ -32,7 +32,13 @@ import type {
   StorefrontAppearance,
   StorefrontSettings
 } from '../../src/types';
-import { couponDiscount, couponProblem, normalizeCouponCode, publicCoupon } from '../../src/utils/coupons';
+import {
+  couponDiscount,
+  couponProblem,
+  normalizeCouponCode,
+  publicCoupon,
+  describeCoupon
+} from '../../src/utils/coupons';
 import { saoPauloDay } from '../../src/utils/orderStatus';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
@@ -92,6 +98,7 @@ import {
   toCents
 } from '../services/payments/charges';
 import { activePixProvider, gatewaySettingsFor, pixOnlineAtivo } from '../services/payments/settings';
+import { accepts, sanitizePaymentMethods } from '../../src/utils/formasPagamento';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -456,6 +463,11 @@ router.get(
       await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id)
     )[0]?.zones;
     const deliveryEnabled = resolved.settings.deliveryEnabled && Boolean(zones?.some((zone) => zone.active));
+    const liveCoupons = (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).filter(
+      (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= saoPauloDay(new Date()))
+    );
+    // Cupom com limite de usos não é anunciado: pode acabar antes de o cliente pedir.
+    const welcome = liveCoupons.find((coupon) => coupon.firstOrderOnly && coupon.maxUses === undefined);
     const response: PublicStorefront = {
       business: {
         name: resolved.business.name,
@@ -477,9 +489,8 @@ router.get(
       busyUntil: resolved.busyUntil,
       // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
       products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), 'storefront'),
-      couponsAvailable: (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).some(
-        (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= saoPauloDay(new Date()))
-      ),
+      couponsAvailable: liveCoupons.length > 0,
+      welcomeCoupon: welcome ? { code: welcome.code, description: describeCoupon(welcome) } : undefined,
       // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
       pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
     };
@@ -741,6 +752,8 @@ async function prepareNewOrder(
       : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
   if ('error' in quote) return { status: 422, error: quote.error as string };
   const payment = input.payment === 'cash' || input.payment === 'card' ? input.payment : 'pix';
+  if (!accepts(resolved.settings, payment))
+    return { status: 400, error: 'Esta forma de pagamento não é aceita pela loja. Escolha outra.' };
   // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca de quem chamou.
   const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(businessId)) : null;
   const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(input.payerDocument) : '';
@@ -1748,6 +1761,10 @@ router.put(
       highlights: sanitizeHighlights(req.body?.highlights, previous.highlights),
       upsell: sanitizeUpsell(req.body?.upsell, previous.upsell),
       pix: pixSettings.value,
+      paymentMethods:
+        req.body?.paymentMethods === undefined
+          ? previous.paymentMethods
+          : sanitizePaymentMethods(req.body.paymentMethods, previous.paymentMethods),
       tableOrdering:
         req.body?.tableOrdering === undefined
           ? previous.tableOrdering

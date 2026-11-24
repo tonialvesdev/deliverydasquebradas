@@ -58,6 +58,8 @@ export function couponProblem(
     now: Date;
     uses: number;
     customerUses: number;
+    /** Pedidos (não cancelados) deste telefone na loja, com ou sem cupom. */
+    customerOrders?: number;
   }
 ) {
   if (!coupon.active) return 'Este cupom não está mais ativo.';
@@ -65,6 +67,8 @@ export function couponProblem(
   if (coupon.expiresOn && saoPauloDay(context.now) > coupon.expiresOn) return 'Este cupom expirou.';
   if (coupon.maxUses !== undefined && context.uses >= coupon.maxUses) return 'Este cupom já atingiu o limite de usos.';
   if (coupon.onePerCustomer && context.customerUses > 0) return 'Você já usou este cupom.';
+  if (coupon.firstOrderOnly && (context.customerOrders ?? 0) > 0)
+    return 'Este cupom vale só para a primeira compra na loja.';
   if (context.subtotal < coupon.minimumOrder)
     return `Este cupom vale para pedidos a partir de ${brl(coupon.minimumOrder)}.`;
   if (coupon.kind === 'free_delivery' && context.fulfillment !== 'delivery')

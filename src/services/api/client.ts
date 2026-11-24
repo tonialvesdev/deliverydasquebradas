@@ -31,7 +31,14 @@ import type {
   WhatsAppMessage,
   WhatsAppStatus
 } from '../../types';
-import { clearStoredSession, getStoredSession, getStoredToken, markSessionExpired } from '../session/store';
+import {
+  authHeaders,
+  clearStoredSession,
+  getActiveStore,
+  getStoredSession,
+  getStoredToken,
+  markSessionExpired
+} from '../session/store';
 import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
 import { offlineDenied, offlineVerdict } from '../offlineLicense';
 import type { AbandonedCheckout, OrderSource, PrintJob } from '../../types';
@@ -97,8 +104,11 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
     !url.includes('/offline-license')
       ? (getStoredSession()?.id ?? '')
       : '';
+  // Cada loja da conta tem a sua cópia guardada.
+  const activeStore = getActiveStore();
+  const cacheUrl = activeStore ? `${url}#loja=${activeStore}` : url;
   const offlineFallback = async () => {
-    const cached = offlineUser ? await readOfflineResponse<T>(offlineUser, url) : undefined;
+    const cached = offlineUser ? await readOfflineResponse<T>(offlineUser, cacheUrl) : undefined;
     if (cached !== undefined) {
       // Cópia guardada só vale com a licença em dia: sem ela (prazo sem internet passou, plano vencido, conta
       // bloqueada, relógio voltado), a tela pede conexão em vez de abrir dados antigos.
@@ -115,7 +125,7 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
       ...options,
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { 'x-session-token': token } : {}),
+        ...authHeaders(token),
         ...options?.headers
       }
     });
@@ -143,7 +153,7 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
     throw new ApiError(body?.message || 'Não foi possível concluir a solicitação.', response.status);
   }
 
-  if (offlineUser) void saveOfflineResponse(offlineUser, url, body);
+  if (offlineUser) void saveOfflineResponse(offlineUser, cacheUrl, body);
   return body as T;
 }
 
@@ -220,7 +230,10 @@ export type AdminErrorReport = {
 };
 
 export type CouponWithUses = Coupon & { uses: number };
-export type CouponPayload = Pick<Coupon, 'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'active'> & {
+export type CouponPayload = Pick<
+  Coupon,
+  'code' | 'kind' | 'value' | 'minimumOrder' | 'onePerCustomer' | 'firstOrderOnly' | 'active'
+> & {
   maxUses?: number | null;
   expiresOn?: string;
 };
@@ -326,6 +339,10 @@ export type PrintSettingsView = {
   sources: OrderSource[];
   /** Logo da loja na comanda (data URL); vazio = sem logo. */
   logo?: string;
+  /** Comanda por setor (opcional). */
+  mode?: 'single' | 'sectors';
+  sectors?: import('../../utils/setoresImpressao').PrintSector[];
+  fullCopy?: boolean;
 };
 
 export type AttendantStatus = {
@@ -414,7 +431,7 @@ async function requestNoContent(url: string): Promise<void> {
   const token = getStoredToken();
   let response: Response;
   try {
-    response = await fetch(url, { method: 'DELETE', headers: token ? { 'x-session-token': token } : {} });
+    response = await fetch(url, { method: 'DELETE', headers: authHeaders(token) });
   } catch {
     throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
   }
@@ -433,7 +450,7 @@ async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
   const token = getStoredToken();
   let response: Response;
   try {
-    response = await fetch('/api/backup/download', { headers: token ? { 'x-session-token': token } : {} });
+    response = await fetch('/api/backup/download', { headers: authHeaders(token) });
   } catch {
     throw new ApiError('Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.', 0);
   }
@@ -790,6 +807,8 @@ export const api = {
       }[];
       images: { gpt: boolean; flux: boolean };
     }>('/api/ai-agents'),
+  leoLeadMessage: (input: { name: string; status: string; notes: string; menuLink: string }) =>
+    request<{ text: string }>('/api/ai-agents/leo/lead-message', { method: 'POST', body: JSON.stringify(input) }),
   agentChat: (agent: AgentId, messages: { role: 'user' | 'agent'; text: string }[]) =>
     request<{ reply: string; provider: string; model: string }>(`/api/ai-agents/${agent}/chat`, {
       method: 'POST',
@@ -1009,8 +1028,29 @@ export const api = {
       body: JSON.stringify({ tags, notes })
     }),
   crmLeads: () => request<{ leads: CrmLead[]; whatsappSuggestions: WhatsappLeadSuggestion[] }>('/api/crm/leads'),
-  ignoreCrmSuggestion: (phone: string) =>
-    request<void>('/api/crm/leads/ignore', { method: 'POST', body: JSON.stringify({ phone }) }),
+  ignoreCrmSuggestion: (phone: string, name = '') =>
+    request<void>('/api/crm/leads/ignore', { method: 'POST', body: JSON.stringify({ phone, name }) }),
+  /** Várias lojas na mesma conta. */
+  stores: () =>
+    request<{
+      stores: { id: string; name: string; city: string; main: boolean }[];
+      activeId: string;
+      limit: number;
+      canSwitch: boolean;
+    }>('/api/stores'),
+  createStore: (input: { name: string; city: string }) =>
+    request<{ id: string; name: string; city: string; main: boolean }>('/api/stores', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
+  setStoreLimit: (userId: string, limit: number) =>
+    request<{ storeLimit: number }>(`/api/access/admin/users/${encodeURIComponent(userId)}/store-limit`, {
+      method: 'PUT',
+      body: JSON.stringify({ limit })
+    }),
+  crmIgnored: () => request<{ id: string; phone: string; name: string; createdAt: string }[]>('/api/crm/leads/ignored'),
+  restoreCrmIgnored: (id: string) =>
+    request<void>(`/api/crm/leads/ignored/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   createCrmLead: (payload: {
     name: string;
     phone: string;

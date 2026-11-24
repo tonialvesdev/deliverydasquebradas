@@ -34,8 +34,9 @@ describe('uso de cupom', () => {
       pedido({ couponCode: 'PROMO', businessId: 'outra' }),
       pedido({ couponCode: 'OUTRO' })
     ];
-    expect(couponUsage(pedidos, 'b', 'PROMO', '21988881111')).toEqual({ uses: 2, customerUses: 1 });
-    expect(couponUsage(pedidos, 'b', 'PROMO')).toEqual({ uses: 2, customerUses: 0 });
+    // customerOrders: todos os pedidos deste telefone na loja (para o cupom de primeira compra).
+    expect(couponUsage(pedidos, 'b', 'PROMO', '21988881111')).toEqual({ uses: 2, customerUses: 1, customerOrders: 2 });
+    expect(couponUsage(pedidos, 'b', 'PROMO')).toEqual({ uses: 2, customerUses: 0, customerOrders: 0 });
   });
 });
 

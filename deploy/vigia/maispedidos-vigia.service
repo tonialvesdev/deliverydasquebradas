@@ -1,0 +1,7 @@
+[Unit]
+Description=Vigia do MaisPedidos (confere se o site responde e reinicia se travar)
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/maispedidos/deploy/vigia/vigia.sh

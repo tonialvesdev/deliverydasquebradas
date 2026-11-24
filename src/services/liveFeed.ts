@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { StorefrontOrder, WhatsAppMessage } from '../types';
 import { api } from './api/client';
-import { getStoredToken } from './session/store';
+import { authHeaders, getStoredToken } from './session/store';
 import { createSseParser } from './sseParser';
 
 /**
@@ -116,7 +116,7 @@ async function openStream(signal: AbortSignal) {
 
 async function readStream(token: string, signal: AbortSignal) {
   const response = await fetch('/api/storefront/events', {
-    headers: { 'x-session-token': token, Accept: 'text/event-stream' },
+    headers: { ...authHeaders(token), Accept: 'text/event-stream' },
     signal
   });
   if (!response.ok || !response.body) throw new Error(`canal indisponível (${response.status})`);

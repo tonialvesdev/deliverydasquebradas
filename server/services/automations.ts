@@ -36,7 +36,7 @@ import { emailConfigured, sendEmail } from './email';
 import { reportServerError } from './errorReports';
 import { publishLiveEvent } from './liveEvents';
 import { INGREDIENTS } from './stock';
-import { contactKey, windowOpen } from './orderNotices';
+import { contactKey, ordersAskedForReview, windowOpen } from './orderNotices';
 import { getConnectionForBusiness, OUTSIDE_WINDOW_CODE, sendWhatsAppTemplate, sendWhatsAppText } from './whatsapp';
 
 /**
@@ -543,11 +543,17 @@ export async function runAutomationsFor(
     if (item.status === 'sent' && isMarketing(item.kind) && now.getTime() - Date.parse(item.at) < 7 * DAY)
       offers.set(item.phone, (offers.get(item.phone) ?? 0) + 1);
 
+  // Quem já recebeu o pedido de avaliação junto com o "Pedido entregue" não recebe de novo.
+  const askedForReview = customerKinds.includes('review_request') ? await ordersAskedForReview(businessId) : null;
   for (const kind of customerKinds) {
     const candidates = automationCandidates(
       kind,
       settings.kinds[kind],
-      { orders, checkouts, storeName: business.name },
+      {
+        orders: askedForReview && kind === 'review_request' ? orders.filter((o) => !askedForReview.has(o.id)) : orders,
+        checkouts,
+        storeName: business.name
+      },
       now
     );
     for (const candidate of candidates) {

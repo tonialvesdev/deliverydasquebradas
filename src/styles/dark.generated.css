@@ -604,6 +604,12 @@
 :root[data-theme="dark"] .milestone-card{border:1px solid #454545;background:var(--surface, #1b1b1b)}
 :root[data-theme="dark"] .operation-group-items .sidebar-ai-team.is-open .sidebar-ai-team-inner,:root[data-theme="dark"] .sidebar-operations > .sidebar-ai-group .sidebar-ai-team.is-open .sidebar-ai-team-inner{border-top:0;border-left:1px solid #404040}
 :root[data-theme="dark"] .account-version{color:#b3b3b3}
+:root[data-theme="dark"] .store-switcher{border:1px solid #454545}
+:root[data-theme="dark"] .store-switcher label span{color:#b3b3b3}
+:root[data-theme="dark"] .store-switcher select,:root[data-theme="dark"] .store-switcher input{border:1px solid #454545;background:transparent;color:inherit}
+:root[data-theme="dark"] .store-switcher button{border:1px solid #454545;background:transparent;color:inherit}
+:root[data-theme="dark"] .store-switcher button.is-primary{border-color:transparent;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .store-switcher-error{color:#e47689}
 :root[data-theme="dark"] .account-settings-nav{border-right:1px solid #404040;background:#171717}
 :root[data-theme="dark"] .account-back{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .account-back:hover{color:#c5fc14}
@@ -1401,8 +1407,9 @@
 :root[data-theme="dark"] .crm-card-open{border:0;background:none;color:inherit}
 :root[data-theme="dark"] .crm-card-open small,:root[data-theme="dark"] .crm-card-open span{color:#b3b3b3}
 :root[data-theme="dark"] .crm-card-note{color:#b3b3b3!important}
-:root[data-theme="dark"] .crm-card-whatsapp,:root[data-theme="dark"] .crm-card-actions a{background:#0f1a14;color:#9cc9af}
-:root[data-theme="dark"] .crm-card-whatsapp:hover,:root[data-theme="dark"] .crm-card-actions a:hover{background:#2e503e}
+:root[data-theme="dark"] .crm-card-whatsapp,:root[data-theme="dark"] .crm-card-actions a,:root[data-theme="dark"] .crm-card-actions .crm-card-message{background:#0f1a14;color:#9cc9af}
+:root[data-theme="dark"] .crm-card-whatsapp:hover,:root[data-theme="dark"] .crm-card-actions .crm-card-message:hover,:root[data-theme="dark"] .crm-card-actions a:hover{background:#2e503e}
+:root[data-theme="dark"] .crm-card-actions .crm-card-message{border:0}
 :root[data-theme="dark"] .crm-card-actions select{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
 :root[data-theme="dark"] .crm-source{background:#131313;color:#b3b3b3!important}
 :root[data-theme="dark"] .crm-source.is-meta{background:#161a0a;color:#c5fc14!important}
@@ -1500,6 +1507,10 @@
 :root[data-theme="dark"] .crm-privacy-done{border:1px solid #404040;background:#0f1a14}
 :root[data-theme="dark"] .crm-privacy-done strong{color:#9cc9af}
 :root[data-theme="dark"] .crm-privacy-done p{color:#c1c1c1}
+:root[data-theme="dark"] .crm-ignored-toggle{border:0;background:none;color:#b3b3b3}
+:root[data-theme="dark"] .crm-ignored-list{border:1px solid #454545}
+:root[data-theme="dark"] .crm-ignored-list article small{color:#b3b3b3}
+:root[data-theme="dark"] .crm-ignored-list button{border:1px solid #454545;background:transparent;color:inherit}
 :root[data-theme="dark"] .stock-alert{border:1px solid #f0c95a;background:#1a1607;color:#cfcfcf}
 :root[data-theme="dark"] .stock-alert strong{color:#e5e5e5}
 :root[data-theme="dark"] .stock-alert span{color:#b6b6b6}
@@ -1644,6 +1655,7 @@
 :root[data-theme="dark"] .admin-banco-colecoes button[aria-pressed='true']{background:#161a0a}
 :root[data-theme="dark"] .admin-banco-colecoes small{color:#b3b3b3}
 :root[data-theme="dark"] .admin-banco-registro{border:1px solid #404040;background:#171717;color:#e5e5e5}
+:root[data-theme="dark"] .admin-store-limit select{border:1px solid #454545;background:transparent;color:inherit}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #454545;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}
@@ -1903,6 +1915,9 @@
 :root[data-theme="dark"] .printer-network input{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
 :root[data-theme="dark"] .printer-network button{border:1px solid #454545;background:#1b1b1b;color:#e5e5e5}
 :root[data-theme="dark"] .printer-network small{color:#b3b3b3}
+:root[data-theme="dark"] .sector-print-item{border:1px solid #454545}
+:root[data-theme="dark"] .sector-print-head button,:root[data-theme="dark"] .sector-print > button{border:1px solid #454545;background:transparent;color:inherit}
+:root[data-theme="dark"] .sector-print-head input{border:1px solid #454545}
 :root[data-theme="dark"] .operations-module{--module-accent:#c5fc14;color:#cfcfcf}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:#c5fc14}
@@ -2504,6 +2519,7 @@
 :root[data-theme="dark"] .storefront-coupon-applied button{border-color:#454545;background:#1b1b1b;color:#b3b3b3}
 :root[data-theme="dark"] .storefront-coupon-feedback{color:#c5fc14}
 :root[data-theme="dark"] .storefront-coupon-feedback.is-error{color:#e47689}
+:root[data-theme="dark"] .storefront-welcome-coupon{border:1px dashed #8fb800;background:#161a0a;color:#c5fc14}
 :root[data-theme="dark"] .storefront-discount span,:root[data-theme="dark"] .storefront-discount b{color:#c5fc14!important}
 :root[data-theme="dark"] .storefront-review{border:1px solid #3f3f3f;background:#1a1a1a}
 :root[data-theme="dark"] .storefront-review small{color:#b3b3b3}

@@ -123,6 +123,40 @@ describe('quando a comanda entra na fila', () => {
     expect(await c.trabalhos()).toHaveLength(1);
   });
 
+  it('comanda por setor: uma via para cada setor com itens e a completa; o setor imprime só os itens dele', async () => {
+    const c = await iniciar();
+    await c.fila.savePrintSettings('b', {
+      enabled: true,
+      sources: ['whatsapp', 'site', 'ifood'],
+      mode: 'sectors',
+      sectors: [
+        { name: 'Cozinha', categories: ['Pizzas'] },
+        { name: 'Bar', categories: ['Bebidas'] }
+      ]
+    });
+    const pedido = await c.criar();
+    const vias = await c.trabalhos();
+    // Só pizza no pedido: a cozinha e a completa (o bar não recebe nada).
+    expect(vias.map((via) => via.sectorName ?? 'completa').sort()).toEqual(['Cozinha', 'completa']);
+    const primeira = await c.fila.claimNextPrint('b', 'pc-1');
+    expect(primeira?.order.id).toBe(pedido.id);
+    // Voltar para o preparo não cria outra leva de vias.
+    await c.fila.enqueueOrderPrint({ ...pedido, status: 'preparing' });
+    expect(await c.trabalhos()).toHaveLength(2);
+  });
+
+  it('modo normal continua com uma comanda só', async () => {
+    const c = await iniciar();
+    await c.fila.savePrintSettings('b', {
+      enabled: true,
+      sources: ['site'],
+      mode: 'single',
+      sectors: [{ name: 'Cozinha', categories: ['Pizzas'] }]
+    });
+    await c.criar();
+    expect((await c.trabalhos()).map((via) => via.sectorId)).toEqual([undefined]);
+  });
+
   it('origem desmarcada não imprime', async () => {
     const c = await iniciar();
     await c.fila.savePrintSettings('b', { enabled: true, sources: ['ifood'] });
@@ -274,7 +308,14 @@ describe('rotas de impressão', () => {
     const salvo = await (
       await c.chamar('PUT', '/settings', { enabled: true, sources: ['whatsapp', 'inventada', 'pdv'] })
     ).json();
-    expect(salvo).toEqual({ enabled: true, sources: ['whatsapp', 'pdv'], logo: '' });
+    expect(salvo).toEqual({
+      enabled: true,
+      sources: ['whatsapp', 'pdv'],
+      logo: '',
+      mode: 'single',
+      sectors: [],
+      fullCopy: true
+    });
   });
 
   it('a logo da comanda: só imagem embutida, e continua ao salvar o resto', async () => {

@@ -27,6 +27,8 @@ export interface User {
   staffRole?: import('../config/equipeInterna').StaffRole;
   /** Quem da equipe interna criou esta conta (loja cadastrada por um atendente, funcionário pelo administrador). */
   createdBy?: string;
+  /** Quantas lojas o dono pode ter nesta conta (liberado pelo administrador; sem isso, 1). */
+  storeLimit?: number;
 }
 export interface SessionUser extends User {
   token: string;
@@ -400,6 +402,8 @@ export interface StorefrontSettings {
   openingHours?: OpeningHours;
   /** Pix no cardápio: o cliente recebe o copia e cola com o valor do pedido. */
   pix?: StorePix;
+  /** Formas de pagamento aceitas (cardápio e robô). Sem nada salvo, aceita Pix, cartão e dinheiro. */
+  paymentMethods?: import('../utils/formasPagamento').StorePaymentMethods;
   /** Pedidos agendados no cardápio digital. */
   scheduling?: { enabled: boolean; minLeadMinutes: number; maxDays: number };
   /** Pedido na mesa pelo QR Code: o cardápio aberto com ?mesa=N pede só o nome. */
@@ -516,6 +520,9 @@ export interface PrintJob {
   attempts: number;
   /** Sai com a marca REIMPRESSÃO: já saiu antes, ou pode ter saído (o computador sumiu no meio). */
   reprint: boolean;
+  /** Comanda por setor: só os itens deste setor (Cozinha, Bar…). Sem isso, a comanda completa. */
+  sectorId?: string;
+  sectorName?: string;
   claimedBy?: string;
   claimedUntil?: number;
   nextAttemptAt?: number;
@@ -532,6 +539,11 @@ export interface PrintSettings {
   sources: OrderSource[];
   /** Logo da loja na comanda (data URL PNG/JPEG/WebP, até ~300 KB). */
   logo?: string;
+  /** "single" (padrão): uma comanda com tudo. "sectors": uma via por setor, com os itens dele. */
+  mode?: 'single' | 'sectors';
+  sectors?: import('../utils/setoresImpressao').PrintSector[];
+  /** No modo por setor, imprime também a comanda completa (para o caixa ou a entrega). */
+  fullCopy?: boolean;
   updatedAt: string;
 }
 
@@ -734,6 +746,8 @@ export interface Coupon {
   /** Limite de usos no total; sem limite quando ausente. */
   maxUses?: number;
   onePerCustomer: boolean;
+  /** Só vale na primeira compra do cliente na loja (pelo WhatsApp do pedido). */
+  firstOrderOnly?: boolean;
   active: boolean;
   /** Último dia válido (AAAA-MM-DD), inclusive. */
   expiresOn?: string;
@@ -767,6 +781,8 @@ export interface PublicStorefront {
   products: MenuProduct[];
   /** Há cupom ativo: o checkout mostra o campo de cupom. */
   couponsAvailable?: boolean;
+  /** Cupom de primeira compra ativo: o cardápio sugere ao cliente novo. */
+  welcomeCoupon?: { code: string; description: string };
   /** Situação pelo horário de funcionamento (só quando ele está ligado). */
   opening?: { open: boolean; text: string };
   /** A loja pode receber pedidos agendados agora (não está pausada), mesmo fora do horário. */

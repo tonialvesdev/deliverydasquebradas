@@ -2,6 +2,8 @@ import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import { api } from '../../services/api/client';
 import type { CrmLead, WhatsappLeadSuggestion } from '../../types';
 import { daysAgoText, daysSince, LEAD_STATUS_LABEL, whatsappLink, type LeadStatus } from '../../utils/crm';
+import { ApiError } from '../../services/api/client';
+import { leadMessage } from '../../utils/mensagemLead';
 import { LoadingRows } from '../ui';
 
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
@@ -25,7 +27,7 @@ const EMPTY: Draft = { name: '', phone: '', notes: '' };
  * CRM · Funil de vendas: leads dos anúncios da Meta, das conversas do WhatsApp e do
  * cadastro manual, arrastados entre as etapas. Quem faz pedido vira "Ganhou" sozinho.
  */
-export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
+export function SalesFunnelPanel({ onBack, businessName = '' }: { onBack: () => void; businessName?: string }) {
   const [leads, setLeads] = useState<CrmLead[] | null>(null);
   const [suggestions, setSuggestions] = useState<WhatsappLeadSuggestion[]>([]);
   const [error, setError] = useState('');
@@ -35,6 +37,16 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<LeadStatus | null>(null);
   const [open, setOpen] = useState<CrmLead | null>(null);
+  const [writing, setWriting] = useState<CrmLead | null>(null);
+  const [menuLink, setMenuLink] = useState('');
+  const store = { name: businessName, menuLink };
+
+  useEffect(() => {
+    api
+      .storefrontAdmin()
+      .then(({ settings }) => setMenuLink(settings.slug ? `${window.location.origin}/pedido/${settings.slug}` : ''))
+      .catch(() => undefined);
+  }, []);
 
   const load = () =>
     api
@@ -107,7 +119,7 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
     setMessage('');
     setSuggestions((current) => current.filter((item) => item.phone !== suggestion.phone));
     try {
-      await api.ignoreCrmSuggestion(suggestion.phone);
+      await api.ignoreCrmSuggestion(suggestion.phone, suggestion.name);
     } catch (reason) {
       setSuggestions((current) => [suggestion, ...current]);
       setMessage(reason instanceof Error ? reason.message : 'Não foi possível ignorar.');
@@ -230,6 +242,8 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
         </section>
       )}
 
+      <IgnoredList onRestored={() => void load()} />
+
       {leads === null && <LoadingRows label="Carregando o funil…" />}
       {leads && (
         <div className="crm-board" role="list" aria-label="Etapas do funil de vendas">
@@ -300,14 +314,14 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
                             ))}
                           </select>
                           {link && (
-                            <a
-                              href={link}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`Chamar ${lead.name} no WhatsApp`}
+                            <button
+                              type="button"
+                              className="crm-card-message"
+                              onClick={() => setWriting(lead)}
+                              aria-label={`Escrever mensagem para ${lead.name}`}
                             >
-                              WhatsApp
-                            </a>
+                              Mensagem
+                            </button>
                           )}
                         </div>
                       </article>
@@ -318,6 +332,19 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
             );
           })}
         </div>
+      )}
+
+      {writing && (
+        <LeadMessageDialog
+          lead={writing}
+          store={store}
+          onClose={() => setWriting(null)}
+          onSent={(lead) => {
+            setWriting(null);
+            // Chamou um lead novo: ele passa para "Contatado" sozinho.
+            if (lead.status === 'new') void move(lead, 'contacted');
+          }}
+        />
       )}
 
       {open && (
@@ -335,6 +362,167 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
         />
       )}
     </section>
+  );
+}
+
+/** Ignorados do funil: some por padrão; abre para desfazer um "Ignorar". */
+function IgnoredList({ onRestored }: { onRestored: () => void }) {
+  const [items, setItems] = useState<{ id: string; phone: string; name: string; createdAt: string }[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+
+  const toggle = async () => {
+    if (open) return setOpen(false);
+    setOpen(true);
+    setError('');
+    try {
+      setItems(await api.crmIgnored());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível carregar.');
+    }
+  };
+
+  const restore = async (id: string) => {
+    setError('');
+    try {
+      await api.restoreCrmIgnored(id);
+      setItems((current) => current?.filter((item) => item.id !== id) ?? current);
+      onRestored();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível desfazer.');
+    }
+  };
+
+  return (
+    <div className="crm-ignored">
+      <button type="button" className="crm-ignored-toggle" onClick={() => void toggle()} aria-expanded={open}>
+        {open ? 'Esconder os ignorados' : 'Ver os ignorados'}
+      </button>
+      {open && (
+        <div className="crm-ignored-list">
+          {error && (
+            <p className="store-tool-error" role="alert">
+              {error}
+            </p>
+          )}
+          {items === null && !error && <small>Carregando…</small>}
+          {items?.length === 0 && <small>Ninguém ignorado.</small>}
+          {items?.map((item) => (
+            <article key={item.id}>
+              <span>
+                <strong>{item.name || item.phone}</strong>
+                {item.name && <small>{item.phone}</small>}
+              </span>
+              <button type="button" onClick={() => void restore(item.id)}>
+                Desfazer
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Mensagem pronta para o lead: texto automático pela etapa, versão do Leo e o botão que abre o WhatsApp. */
+function LeadMessageDialog({
+  lead,
+  store,
+  onClose,
+  onSent
+}: {
+  lead: CrmLead;
+  store: { name: string; menuLink: string };
+  onClose: () => void;
+  onSent: (lead: CrmLead) => void;
+}) {
+  const [text, setText] = useState(() =>
+    leadMessage({ name: lead.name, status: lead.status, store: store.name, menuLink: store.menuLink })
+  );
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [onClose]);
+
+  const askLeo = async () => {
+    setBusy(true);
+    setNotice('');
+    try {
+      const result = await api.leoLeadMessage({
+        name: lead.name,
+        status: lead.status,
+        notes: lead.notes,
+        menuLink: store.menuLink
+      });
+      setText(result.text);
+    } catch (reason) {
+      const notConfigured = reason instanceof ApiError && reason.status === 503;
+      setNotice(
+        notConfigured
+          ? 'O Leo ainda não está ligado no sistema. Use a mensagem pronta abaixo: ela já funciona.'
+          : reason instanceof Error
+            ? reason.message
+            : 'O Leo não conseguiu escrever agora.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const link = whatsappLink(lead.phone, text.trim());
+
+  return (
+    <div className="crm-drawer-backdrop" role="presentation" onMouseDown={onClose}>
+      <aside
+        className="crm-drawer crm-lead-dialog crm-message-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Mensagem para ${lead.name}`}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header>
+          <div>
+            <small>
+              {LEAD_STATUS_LABEL[lead.status]} · {lead.phone}
+            </small>
+            <h2>Mensagem para {lead.name}</h2>
+            <p>Confira o texto, ajuste se quiser e abra o WhatsApp para enviar.</p>
+          </div>
+          <button type="button" className="crm-drawer-close" onClick={onClose} aria-label="Fechar">
+            ×
+          </button>
+        </header>
+        <label className="crm-notes">
+          <span>Mensagem</span>
+          <textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} maxLength={1000} />
+        </label>
+        {notice && (
+          <p className="store-tool-message" role="status">
+            {notice}
+          </p>
+        )}
+        <div className="store-tool-actions">
+          <button type="button" disabled={busy} onClick={() => void askLeo()}>
+            {busy ? 'O Leo está escrevendo…' : 'Escrever com o Leo'}
+          </button>
+          <a
+            className={`store-tool-primary${text.trim() ? '' : ' is-disabled'}`}
+            href={text.trim() ? link : undefined}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => text.trim() && onSent(lead)}
+          >
+            Abrir no WhatsApp
+          </a>
+        </div>
+      </aside>
+    </div>
   );
 }
 

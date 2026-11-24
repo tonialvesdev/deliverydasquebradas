@@ -34,6 +34,7 @@ import {
   type LastOrder,
   type RepeatItem
 } from '../utils/pedirDeNovo';
+import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
@@ -237,6 +238,11 @@ export function Storefront() {
   const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
   const [address, setAddress] = useState<AddressDraft>(emptyAddress);
   const [payment, setPayment] = useState<'pix' | 'cash' | 'card'>('pix');
+  // A loja pode não aceitar Pix (ou outra forma): começa pela primeira que ela aceita.
+  useEffect(() => {
+    if (store && !accepts(store.settings, payment))
+      setPayment(PAYMENT_ORDER.find((method) => accepts(store.settings, method)) ?? 'pix');
+  }, [store?.settings.paymentMethods]);
   const [changeFor, setChangeFor] = useState('');
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   /** CPF do pagador: só pedido quando o Pix automático da loja é pelo Asaas (exigência do Asaas). */
@@ -1398,18 +1404,20 @@ export function Storefront() {
                   ],
                   ['cash', 'Dinheiro']
                 ] as const
-              ).map(([value, label]) => (
-                <label key={value}>
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={value}
-                    checked={payment === value}
-                    onChange={() => setPayment(value)}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
+              )
+                .filter(([value]) => accepts(store.settings, value))
+                .map(([value, label]) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={value}
+                      checked={payment === value}
+                      onChange={() => setPayment(value)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
             </div>
             {payment === 'cash' && (
               <label className="storefront-change">
@@ -1482,6 +1490,19 @@ export function Storefront() {
                     {couponLoading ? 'Conferindo…' : 'Aplicar'}
                   </button>
                 </div>
+              )}
+              {!coupon && store.welcomeCoupon && (
+                <button
+                  type="button"
+                  className="storefront-welcome-coupon"
+                  onClick={() => {
+                    setCouponInput(store.welcomeCoupon!.code);
+                    setCouponFeedback('');
+                  }}
+                >
+                  Primeira compra aqui? Use o cupom <strong>{store.welcomeCoupon.code}</strong>:{' '}
+                  {store.welcomeCoupon.description.toLowerCase()}.
+                </button>
               )}
               {(couponIssue || (!coupon && couponFeedback)) && (
                 <p className="storefront-coupon-feedback is-error" role="status">

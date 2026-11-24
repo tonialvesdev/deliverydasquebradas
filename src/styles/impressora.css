@@ -872,3 +872,51 @@
   color: var(--muted);
   font-size: var(--fs-xs);
 }
+
+/* Comanda por setor (opcional). */
+.sector-print {
+  margin-top: 12px;
+}
+.sector-print-item {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sector-print-head {
+  display: flex;
+  gap: 8px;
+}
+.sector-print-head input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sector-print-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: var(--fs-sm);
+}
+.sector-print-head button,
+.sector-print > button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.sector-print > button {
+  justify-self: start;
+  margin-bottom: 10px;
+}
+.sector-print-head input {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}

@@ -13,8 +13,16 @@ export function couponUsage(orders: StorefrontOrder[], businessId: string, code:
   const used = orders.filter(
     (order) => order.businessId === businessId && order.couponCode === code && order.status !== 'cancelled'
   );
+  const known = phone.length >= 10;
   return {
     uses: used.length,
-    customerUses: phone.length >= 10 ? used.filter((order) => digits(order.customerPhone) === phone).length : 0
+    customerUses: known ? used.filter((order) => digits(order.customerPhone) === phone).length : 0,
+    // Cupom de primeira compra: conta qualquer pedido deste telefone (sem o telefone, fica para o fechamento).
+    customerOrders: known
+      ? orders.filter(
+          (order) =>
+            order.businessId === businessId && order.status !== 'cancelled' && digits(order.customerPhone) === phone
+        ).length
+      : 0
   };
 }

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { emailPending } from '../auth/emailConfirmation';
-import type { Business, Diagnostic, StorefrontOrder, User } from '../../src/types';
+import type { Diagnostic, StorefrontOrder, User } from '../../src/types';
 import { findOne, readCollectionBy } from '../database/repository';
 import { runDiagnostic } from '../services/diagnosticService';
 import { getAccessSummary } from '../services/access';
@@ -20,7 +20,7 @@ router.get(
     const user = await findOne<User>('users', req.userId!);
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
 
-    const business = user.businessId ? await findOne<Business>('businesses', user.businessId) : undefined;
+    const business = user.businessId ? ((await currentBusiness(user.id)) ?? undefined) : undefined;
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
 
     const diagnostic =
@@ -32,7 +32,7 @@ router.get(
         id: user.id,
         name: user.name,
         email: user.email,
-        businessId: user.businessId,
+        businessId: business.id,
         createdAt: user.createdAt,
         role: user.role,
         avatarUrl: user.avatarUrl,

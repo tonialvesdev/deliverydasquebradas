@@ -3,7 +3,7 @@ import { normalizeCouponCode } from '../../src/utils/coupons';
 
 export type CouponFields = Pick<
   Coupon,
-  'code' | 'kind' | 'value' | 'minimumOrder' | 'maxUses' | 'onePerCustomer' | 'active' | 'expiresOn'
+  'code' | 'kind' | 'value' | 'minimumOrder' | 'maxUses' | 'onePerCustomer' | 'firstOrderOnly' | 'active' | 'expiresOn'
 >;
 
 const KINDS: CouponKind[] = ['percent', 'fixed', 'free_delivery'];
@@ -43,6 +43,7 @@ export function parseCoupon(body: unknown): { value: CouponFields } | { error: s
       minimumOrder: cents(minimumOrder),
       maxUses,
       onePerCustomer: input.onePerCustomer === true,
+      firstOrderOnly: input.firstOrderOnly === true || undefined,
       active: input.active !== false,
       expiresOn
     }

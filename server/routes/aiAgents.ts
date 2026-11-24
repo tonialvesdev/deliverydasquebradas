@@ -155,6 +155,59 @@ router.post(
   })
 );
 
+/**
+ * Leo no funil de vendas: escreve a mensagem de WhatsApp para um lead, pela etapa e pela anotação dele.
+ * Só vai o primeiro nome do lead (nada de telefone). Conta no limite do Leo.
+ */
+const LEAD_STAGE: Record<string, string> = {
+  new: 'novo: chegou agora, ninguém falou com ele ainda',
+  contacted: 'já recebeu mensagem, mas não respondeu ou não pediu',
+  qualified: 'mostrou interesse de verdade, falta fechar o pedido',
+  won: 'já fez pedido',
+  lost: 'não comprou e esfriou'
+};
+router.post(
+  '/leo/lead-message',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+    const first = clip(req.body?.name, 80).split(/\s+/)[0] ?? '';
+    const stage = LEAD_STAGE[clip(req.body?.status, 20)] ?? LEAD_STAGE.new;
+    const notes = clip(req.body?.notes, 400);
+    const menuLink = clip(req.body?.menuLink, 200);
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const allowed = await allow(req, res, 'leo');
+    if (!allowed) return;
+    const choice = agentAi('leo', process.env);
+    try {
+      const result = await generateText(choice, {
+        system: agentSystem('leo'),
+        context: await agentContext('leo', business),
+        turns: [
+          {
+            role: 'user',
+            content: [
+              'Escreva UMA mensagem de WhatsApp para este lead do funil de vendas, pronta para enviar.',
+              `Primeiro nome: ${first || '(sem nome)'}`,
+              `Etapa: ${stage}`,
+              notes ? `Anotação da loja sobre ele: ${notes}` : '',
+              menuLink ? `Link do cardápio (coloque no fim): ${menuLink}` : '',
+              'Até 3 frases, tom amigável, sem inventar preço nem promoção que não esteja nos dados.',
+              'Responda só com o texto da mensagem, sem aspas e sem explicação.'
+            ]
+              .filter(Boolean)
+              .join('\n')
+          }
+        ]
+      });
+      await consumeAgentUsage(allowed.owner.id, 'leo');
+      res.json({ text: result.text.trim().replace(/^["“]|["”]$/g, '') });
+    } catch (error) {
+      aiError(res, error, 'mensagem do Leo para lead');
+    }
+  })
+);
+
 /** Lia: gera a imagem do anúncio. GPT Image para arte com texto; FLUX para foto realista do prato. */
 router.post(
   '/lia/image',

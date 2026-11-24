@@ -3,6 +3,7 @@ import type { Business, User } from '../../src/types';
 import { can, ROLE_PERMISSIONS, type Permission, type TeamRole } from '../../src/config/equipe';
 import { readCollectionBy } from '../database/repository';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
+import { activeBusinessId } from './lojaAtiva';
 
 /** Papel do usuário no estabelecimento: quem criou o estabelecimento é o dono. */
 export function teamRoleOf(
@@ -26,7 +27,7 @@ export type TeamContext = {
  * limites e cobrança são os do dono.
  */
 export async function teamContext(user: User): Promise<TeamContext> {
-  const [business] = await readCollectionBy<Business>('businesses', 'id', user.businessId);
+  const [business] = await readCollectionBy<Business>('businesses', 'id', activeBusinessId(user));
   const role = teamRoleOf(user, business);
   let owner = user;
   if (role !== 'owner' && business) {

@@ -362,7 +362,7 @@ function OperationsModulePanelContent({
   if (module === 'satisfaction') return <SatisfactionPanel onBack={onBack} />;
   if (module === 'crm-customers') return <CustomersPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-relationship') return <RelationshipPanel businessName={business.name} onBack={onBack} />;
-  if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} />;
+  if (module === 'crm-funnel') return <SalesFunnelPanel onBack={onBack} businessName={business.name} />;
   if (module === 'robot') return <AttendantPanel onBack={onBack} />;
   if (module === 'crm-campaigns') return <CampaignsPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-automations') return <AutomationsPanel onBack={onBack} />;

@@ -120,6 +120,31 @@ router.get(
   })
 );
 
+/** Quantas lojas a conta pode ter (várias lojas na mesma conta). Só o administrador. */
+router.put(
+  '/admin/users/:userId/store-limit',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário (com a verificação em duas etapas).' });
+    const limit = Number(req.body?.limit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20)
+      return res.status(400).json({ message: 'Informe de 1 a 20 lojas.' });
+    const userId = String(req.params.userId);
+    const updated = await mutateCollection<User, User>('users', (items) => {
+      const index = items.findIndex((item) => item.id === userId && !item.staffRole);
+      if (index < 0) return null;
+      const next = [...items];
+      next[index] = { ...items[index], storeLimit: limit };
+      return { items: next, result: next[index] };
+    });
+    if (!updated) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    await audit(admin, 'lojas liberadas', `${updated.email}: ${limit}`);
+    res.json({ storeLimit: limit });
+  })
+);
+
 router.put(
   '/admin/users/:userId/subscriptions/:planId',
   requireAuth,
