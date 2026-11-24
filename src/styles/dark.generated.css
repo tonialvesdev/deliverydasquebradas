@@ -2296,7 +2296,7 @@
 :root[data-theme="dark"] .message.ai small{color:#ebebeb}
 :root[data-theme="dark"] .button:hover:not(:disabled){background:#a3d60b;border-color:#8fb800}
 :root[data-theme="dark"] .logo b{color:#c5fc14}
-:root[data-theme="dark"] .agents span{border:0;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .agents span:not(.agent-face){border:0;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .problem span{color:#c5fc14}
 :root[data-theme="dark"] .auth-split .auth-box > .button{box-shadow:none;background:#c5fc14;border-color:#8fb800}
 :root[data-theme="dark"] .recommendations .three .card{border:1px solid #404040;background:#1b1b1b;box-shadow:0 12px 28px rgba(76,76,76,0.119)}

@@ -46,7 +46,7 @@ h3 {
 .three {
   grid-template-columns: repeat(3, 1fr);
 }
-.agents span {
+.agents span:not(.agent-face) {
   font-size: 11px;
   font-weight: 700;
 }
@@ -458,7 +458,7 @@ h3,
   transform: translateY(-5px) rotate(-1deg);
   border-color: var(--brand-line);
 }
-.agents span {
+.agents span:not(.agent-face) {
   display: grid;
 }
 .agents h3 {
