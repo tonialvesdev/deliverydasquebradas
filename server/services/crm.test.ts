@@ -166,5 +166,23 @@ describe('funil de vendas', () => {
     expect(sugestoes).toEqual([
       { phone: '5521911110000', name: '', lastMessageAt: diasAtras(1), preview: 'Qual o valor da pizza grande?' }
     ]);
+
+    // Conversa pessoal, áudio e link ficam de fora; números ignorados não voltam.
+    const filtradas = whatsappSuggestions(
+      [
+        mensagem('5521933330000', 1, 'Áudio enviado pelo cliente'),
+        mensagem('5521933330001', 1, 'https://youtube.com/shorts/abc'),
+        mensagem('5521933330002', 1, 'TmJ ate amanha'),
+        mensagem('5521933330003', 1, 'como ta seu sistema de entregador?'),
+        mensagem('5521933330004', 1, 'Boa noite, vocês estão abertos? Qual o cardápio?'),
+        mensagem('5521933330005', 1, 'Quanto custa a marmita?')
+      ],
+      [],
+      [],
+      hoje,
+      7,
+      ['(21) 93333-0005']
+    );
+    expect(filtradas.map((item) => item.phone)).toEqual(['5521933330004']);
   });
 });

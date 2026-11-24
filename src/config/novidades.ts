@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-24-1',
+    date: '2026-11-24',
+    title: 'Funil de vendas mais certeiro',
+    items: [
+      {
+        title: 'Só possíveis clientes',
+        text: 'No Funil de vendas, a lista de conversas do WhatsApp agora mostra só quem perguntou de cardápio, preço, entrega ou horário e ainda não pediu. Áudios, links e conversas pessoais ficam de fora.'
+      },
+      {
+        title: 'Botão Ignorar',
+        text: 'Quem não é cliente pode ser ignorado com um toque e não aparece mais na lista.'
+      }
+    ]
+  },
+  {
     id: '2026-11-23-5',
     date: '2026-11-23',
     title: 'Pix: cadastre só a sua chave',

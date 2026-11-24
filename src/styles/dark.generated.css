@@ -1414,6 +1414,8 @@
 :root[data-theme="dark"] .crm-suggestions article{border-top:1px solid #344c3e}
 :root[data-theme="dark"] .crm-suggestions article small{color:#b3b3b3}
 :root[data-theme="dark"] .crm-suggestions button{border:1px solid #456654;background:#1b1b1b;color:#9cc9af}
+:root[data-theme="dark"] .crm-suggestions-hint{color:#b3b3b3}
+:root[data-theme="dark"] .crm-suggestions button.is-quiet{border-color:#344c3e;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .crm-drawer-backdrop{background:rgba(25,25,25,0.35)}
 :root[data-theme="dark"] .crm-drawer{background:#1b1b1b;box-shadow:-12px 0 40px rgba(25,25,25,0.306)}
 :root[data-theme="dark"] .crm-drawer > header small{color:#b3b3b3}

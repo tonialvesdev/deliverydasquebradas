@@ -356,6 +356,21 @@
   font-weight: var(--fw-bold);
   cursor: pointer;
 }
+.crm-suggestions-hint {
+  margin: 0 0 8px;
+  color: #5d7a69;
+  font-size: var(--fs-xs);
+}
+.crm-suggestion-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.crm-suggestions button.is-quiet {
+  border-color: #dcefe4;
+  background: transparent;
+  color: #5d7a69;
+}
 .crm-wide {
   grid-column: 1/-1;
 }

@@ -103,6 +103,17 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const ignoreSuggestion = async (suggestion: WhatsappLeadSuggestion) => {
+    setMessage('');
+    setSuggestions((current) => current.filter((item) => item.phone !== suggestion.phone));
+    try {
+      await api.ignoreCrmSuggestion(suggestion.phone);
+    } catch (reason) {
+      setSuggestions((current) => [suggestion, ...current]);
+      setMessage(reason instanceof Error ? reason.message : 'Não foi possível ignorar.');
+    }
+  };
+
   const onDrop = (event: DragEvent, status: LeadStatus) => {
     event.preventDefault();
     const lead = leads?.find((item) => item.id === (dragging ?? event.dataTransfer.getData('text/plain')));
@@ -190,10 +201,14 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
       )}
 
       {suggestions.length > 0 && (
-        <section className="crm-suggestions" aria-label="Conversas do WhatsApp sem pedido">
+        <section className="crm-suggestions" aria-label="Possíveis clientes no WhatsApp">
           <h2>
-            Conversas do WhatsApp sem pedido <small>últimos 7 dias</small>
+            Possíveis clientes no WhatsApp <small>últimos 7 dias</small>
           </h2>
+          <p className="crm-suggestions-hint">
+            Quem perguntou de cardápio, preço, entrega ou horário e ainda não pediu. Ninguém entra no funil sozinho:
+            adicione quem vale acompanhar ou ignore quem não é cliente.
+          </p>
           {suggestions.map((suggestion) => (
             <article key={suggestion.phone}>
               <div>
@@ -202,9 +217,14 @@ export function SalesFunnelPanel({ onBack }: { onBack: () => void }) {
                   {daysAgoText(daysSince(suggestion.lastMessageAt))} · “{suggestion.preview}”
                 </small>
               </div>
-              <button type="button" onClick={() => void addSuggestion(suggestion)}>
-                Adicionar ao funil
-              </button>
+              <div className="crm-suggestion-actions">
+                <button type="button" className="is-quiet" onClick={() => void ignoreSuggestion(suggestion)}>
+                  Ignorar
+                </button>
+                <button type="button" onClick={() => void addSuggestion(suggestion)}>
+                  Adicionar ao funil
+                </button>
+              </div>
             </article>
           ))}
         </section>

@@ -71,6 +71,72 @@ export function daysAgoText(days: number | null) {
   return `há ${days} dias`;
 }
 
+const INTEREST_WORDS = [
+  'cardapio',
+  'menu',
+  'pedido',
+  'pedir',
+  'encomenda',
+  'encomendar',
+  'preco',
+  'precos',
+  'valor',
+  'valores',
+  'quanto custa',
+  'quanto fica',
+  'quanto e',
+  'quanto sai',
+  'quanto ta',
+  'quanto esta',
+  'entrega',
+  'entregam',
+  'entregar',
+  'delivery',
+  'frete',
+  'taxa de entrega',
+  'retirada',
+  'retirar',
+  'buscar ai',
+  'horario',
+  'aberto',
+  'aberta',
+  'abre',
+  'abrem',
+  'funcionando',
+  'pix',
+  'cartao',
+  'promocao',
+  'promo',
+  'combo',
+  'sabor',
+  'sabores',
+  'tamanho',
+  'disponivel',
+  'tem como',
+  'voces tem',
+  'vcs tem',
+  'vc tem',
+  'quero',
+  'gostaria',
+  'reserva',
+  'reservar',
+  'orcamento'
+];
+const INTEREST_PATTERN = new RegExp(`\\b(${INTEREST_WORDS.join('|')})\\b`);
+
+/**
+ * A mensagem parece de quem quer comprar (pergunta de cardápio, preço, entrega, horário...)?
+ * Áudios, imagens, figurinhas, links e conversa pessoal ficam de fora das sugestões do funil.
+ */
+export function looksLikePurchaseInterest(text: string) {
+  const normalized = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  if (/https?:\/\//.test(normalized)) return false;
+  return INTEREST_PATTERN.test(normalized);
+}
+
 export const daysSince = (iso: string, now = Date.now()) => Math.max(0, Math.floor((now - Date.parse(iso)) / DAY));
 
 /** Link que abre a conversa no WhatsApp (grátis, sem API). Números sem DDI recebem o 55 do Brasil. */

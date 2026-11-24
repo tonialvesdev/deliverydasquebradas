@@ -23,6 +23,13 @@ import { requirePermission } from '../services/team';
 const router = Router();
 router.use(requireAuth, requirePermission('customers'), requireFeature('crm'));
 
+interface IgnoredSuggestion {
+  id: string;
+  businessId: string;
+  phone: string;
+  createdAt: string;
+}
+
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
@@ -97,11 +104,40 @@ router.get(
     const business = await businessFor(req);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const leads = await leadsOf(business.id);
-    const [messages, customers] = await Promise.all([
+    const [messages, customers, ignored] = await Promise.all([
       readCollectionBy<WhatsAppMessage>('whatsapp-messages', 'businessId', business.id),
-      readCollectionBy<Customer>('customers', 'businessId', business.id)
+      readCollectionBy<Customer>('customers', 'businessId', business.id),
+      readCollectionBy<IgnoredSuggestion>('crm-ignored', 'businessId', business.id)
     ]);
-    res.json({ leads, whatsappSuggestions: whatsappSuggestions(messages, customers, leads) });
+    res.json({
+      leads,
+      whatsappSuggestions: whatsappSuggestions(
+        messages,
+        customers,
+        leads,
+        new Date(),
+        7,
+        ignored.map((item) => item.phone)
+      )
+    });
+  })
+);
+
+/** "Ignorar" uma conversa das sugestões: o número não aparece mais na lista do funil. */
+router.post(
+  '/leads/ignore',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const phone = phoneKey(text(req.body?.phone, 24));
+    if (phone.length < 10 || phone.length > 15) return res.status(400).json({ message: 'Número inválido.' });
+    await mutateCollection<IgnoredSuggestion, undefined>('crm-ignored', (items) => ({
+      items: items.some((item) => item.businessId === business.id && item.phone === phone)
+        ? items
+        : [...items, { id: randomUUID(), businessId: business.id, phone, createdAt: new Date().toISOString() }],
+      result: undefined
+    }));
+    res.status(204).end();
   })
 );
 

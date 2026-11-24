@@ -1009,6 +1009,8 @@ export const api = {
       body: JSON.stringify({ tags, notes })
     }),
   crmLeads: () => request<{ leads: CrmLead[]; whatsappSuggestions: WhatsappLeadSuggestion[] }>('/api/crm/leads'),
+  ignoreCrmSuggestion: (phone: string) =>
+    request<void>('/api/crm/leads/ignore', { method: 'POST', body: JSON.stringify({ phone }) }),
   createCrmLead: (payload: {
     name: string;
     phone: string;

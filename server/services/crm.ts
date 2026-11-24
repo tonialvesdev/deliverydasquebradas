@@ -10,7 +10,7 @@ import type {
   WhatsappLeadSuggestion
 } from '../../src/types';
 import { itemLabel } from '../../src/utils/productOptions';
-import { lifecycleStage, metaLeadContact, phoneKey } from '../../src/utils/crm';
+import { lifecycleStage, looksLikePurchaseInterest, metaLeadContact, phoneKey } from '../../src/utils/crm';
 
 /**
  * Montagem dos dados do CRM a partir do que o sistema já guarda: clientes,
@@ -134,27 +134,31 @@ export function crmLeads(stored: StoredLead[], metaLeads: MetaLead[], orders: St
 }
 
 /**
- * Conversas recentes do WhatsApp de quem ainda não é cliente nem lead: são
- * oportunidades para colocar no funil. Uma por número, a mais recente.
+ * Conversas recentes do WhatsApp de quem ainda não é cliente nem lead e parece querer comprar
+ * (cardápio, preço, entrega...): são oportunidades para colocar no funil. Uma por número, a mais
+ * recente com interesse. Números que a loja mandou ignorar não voltam.
  */
 export function whatsappSuggestions(
   messages: WhatsAppMessage[],
   customers: Customer[],
   leads: CrmLead[],
   now = new Date(),
-  days = 7
+  days = 7,
+  ignored: string[] = []
 ): WhatsappLeadSuggestion[] {
   const known = new Set(
-    [...customers.map((customer) => phoneKey(customer.phone)), ...leads.map((lead) => phoneKey(lead.phone))].filter(
-      (digits) => digits.length >= 10
-    )
+    [
+      ...customers.map((customer) => phoneKey(customer.phone)),
+      ...leads.map((lead) => phoneKey(lead.phone)),
+      ...ignored.map(phoneKey)
+    ].filter((digits) => digits.length >= 10)
   );
   const since = now.getTime() - days * 86_400_000;
   const latest = new Map<string, WhatsappLeadSuggestion>();
   for (const message of messages) {
     if (message.direction !== 'incoming' || Date.parse(message.createdAt) < since) continue;
     const digits = phoneKey(message.from);
-    if (digits.length < 10 || known.has(digits)) continue;
+    if (digits.length < 10 || known.has(digits) || !looksLikePurchaseInterest(message.text)) continue;
     const current = latest.get(digits);
     if (current && current.lastMessageAt >= message.createdAt) continue;
     latest.set(digits, {
