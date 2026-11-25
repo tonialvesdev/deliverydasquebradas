@@ -4,7 +4,19 @@
  * atendente". O pedido em si é feito pelo cardápio digital. Com a IA ligada (chave no servidor), ela assume.
  */
 
-export type AutoReplyIntent = 'handoff' | 'status' | 'hours' | 'delivery' | 'payment' | 'address' | 'menu' | 'greeting';
+export type AutoReplyIntent =
+  | 'handoff'
+  | 'status'
+  | 'hours'
+  | 'area'
+  | 'delivery'
+  | 'payment'
+  | 'address'
+  | 'menu'
+  | 'greeting';
+
+/** Resposta da localização enviada pelo cliente: dentro de uma área de entrega da loja ou fora. */
+export type DeliveryCheck = 'inside' | 'outside';
 
 export interface AutoReplySettings {
   enabled: boolean;
@@ -17,6 +29,12 @@ export interface AutoReplySettings {
   payment: string;
   address: string;
   status: string;
+  /** "Entrega em tal lugar?": pede a localização para conferir nas áreas de entrega. */
+  deliveryArea: string;
+  /** Localização dentro de uma área de entrega (com a taxa da área). */
+  deliveryYes: string;
+  /** Localização fora das áreas de entrega. */
+  deliveryNo: string;
   handoff: string;
   /** Quando não entendeu: vai uma vez, depois fica quieto até a equipe responder. */
   fallback: string;
@@ -33,7 +51,8 @@ export const AUTO_REPLY_VARIABLES = [
   ['entrega', 'Taxa e tempo de entrega/retirada'],
   ['pagamentos', 'Formas de pagamento'],
   ['endereco', 'Endereço da loja'],
-  ['pedido', 'Situação do último pedido do cliente']
+  ['pedido', 'Situação do último pedido do cliente'],
+  ['taxa', 'Taxa de entrega da área do cliente (resposta da localização)']
 ] as const;
 
 export const DEFAULT_AUTO_REPLIES: AutoReplySettings = {
@@ -45,6 +64,10 @@ export const DEFAULT_AUTO_REPLIES: AutoReplySettings = {
   payment: 'Aceitamos: {pagamentos}.',
   address: 'Estamos em: {endereco}',
   status: '{pedido}',
+  deliveryArea:
+    'Me manda a sua localização por aqui (no clipe 📎 → Localização) que eu confiro se entregamos no seu endereço. 📍',
+  deliveryYes: 'Entregamos sim no seu endereço! 🛵 Taxa de entrega: {taxa}.\nFaça seu pedido pelo cardápio: {link}',
+  deliveryNo: 'Sinto muito, não entregamos no seu endereço. 😕',
   handoff: 'Certo! Já chamei alguém da equipe para falar com você. É só aguardar um instante. 🙂',
   fallback: 'Para pedir, use o cardápio: {link}\nSe preferir falar com uma pessoa, responda *atendente*.',
   custom: []
@@ -80,6 +103,9 @@ export function sanitizeAutoReplies(
     payment: text('payment'),
     address: text('address'),
     status: text('status'),
+    deliveryArea: text('deliveryArea'),
+    deliveryYes: text('deliveryYes'),
+    deliveryNo: text('deliveryNo'),
     handoff: text('handoff'),
     fallback: text('fallback'),
     custom
@@ -128,6 +154,33 @@ const INTENT_WORDS: [AutoReplyIntent, string[]][] = [
       ' funciona '
     ]
   ],
+  [
+    'area',
+    [
+      ' entrega em ',
+      ' entregam em ',
+      ' entrega no ',
+      ' entregam no ',
+      ' entrega na ',
+      ' entregam na ',
+      ' entrega ai ',
+      ' entregam ai ',
+      ' entrega aqui ',
+      ' entregam aqui ',
+      ' entrega pra ',
+      ' entregam pra ',
+      ' entrega para ',
+      ' entregam para ',
+      ' faz entrega ',
+      ' fazem entrega ',
+      ' delivery em ',
+      ' delivery no ',
+      ' delivery na ',
+      ' meu bairro ',
+      ' minha regiao ',
+      ' meu endereco '
+    ]
+  ],
   ['delivery', [' entrega ', ' entregam ', ' taxa ', ' frete ', ' delivery ', ' retirada ', ' retirar ', ' buscar ']],
   [
     'payment',
@@ -166,10 +219,10 @@ const INTENT_WORDS: [AutoReplyIntent, string[]][] = [
 /** O que o cliente perguntou (pode ser mais de uma coisa). "Atendente" vale sozinho. */
 export function detectIntents(text: string): AutoReplyIntent[] {
   const value = normalize(text);
-  const found = INTENT_WORDS.filter(([, words]) => words.some((word) => value.includes(word))).map(
-    ([intent]) => intent
-  );
+  let found = INTENT_WORDS.filter(([, words]) => words.some((word) => value.includes(word))).map(([intent]) => intent);
   if (found.includes('handoff')) return ['handoff'];
+  // "Entrega no Tanque?": pede a localização em vez de mandar a taxa genérica.
+  if (found.includes('area')) found = found.filter((intent) => intent !== 'delivery');
   // "status" e "menu" compartilham "pedido": com pergunta de status, não manda o cardápio de novo.
   return found.includes('status') ? found.filter((intent) => intent !== 'menu') : found;
 }
@@ -206,6 +259,8 @@ export function composeAutoReply(input: {
   fallbackSent: boolean;
   open: boolean;
   data: Record<string, string>;
+  /** O cliente mandou a localização: ela cai numa área de entrega da loja ou não. */
+  deliveryCheck?: DeliveryCheck;
 }): AutoReplyDecision {
   const { settings, data } = input;
   const intents = detectIntents(input.text);
@@ -218,8 +273,11 @@ export function composeAutoReply(input: {
   }
   const own = customReply(input.text, settings.custom);
   if (own) parts.push(own);
+  if (input.deliveryCheck) parts.push(input.deliveryCheck === 'inside' ? settings.deliveryYes : settings.deliveryNo);
   const answers: Partial<Record<AutoReplyIntent, string>> = {
     status: settings.status,
+    // Já veio a localização: a resposta dela basta, sem pedir de novo.
+    area: input.deliveryCheck ? undefined : settings.deliveryArea,
     hours: input.firstContact && !input.open ? undefined : settings.hours,
     delivery: settings.delivery,
     payment: settings.payment,

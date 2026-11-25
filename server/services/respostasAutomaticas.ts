@@ -12,13 +12,14 @@ import { openingStatus, weekSummary } from '../../src/utils/horario';
 import {
   composeAutoReply,
   DEFAULT_AUTO_REPLIES,
+  type DeliveryCheck,
   fillTemplate,
   sanitizeAutoReplies,
   type AutoReplySettings
 } from '../../src/utils/respostasAutomaticas';
 import { customerOrderNumber, orderSummary } from '../../src/utils/avisos';
 import { mutateCollection, readCollectionBy } from '../database/repository';
-import { defaultSettings, publicSlug } from '../routes/storefront';
+import { defaultSettings, matchingZone, publicSlug } from '../routes/storefront';
 import { attendantFor, saveAttendant } from './atendente';
 import { sendBotText } from './atendenteEnvio';
 import { withLiveEstimate } from './prazo';
@@ -100,7 +101,9 @@ async function replyData(
   contact: string,
   messages: WhatsAppMessage[],
   origin: string,
-  text: string
+  text: string,
+  /** Localização que o cliente mandou: confere se cai numa área de entrega da loja. */
+  point?: [number, number]
 ) {
   const [[saved], [delivery], orders] = await Promise.all([
     readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', business.id),
@@ -138,9 +141,16 @@ async function replyData(
     endereco: address?.street
       ? `${address.street}, ${address.number} – ${address.neighborhood}, ${address.city}/${address.state}`
       : 'responda *atendente* que a equipe te passa o endereço',
-    pedido: orderSituation(orders, contact, origin, Date.now(), text)
+    pedido: orderSituation(orders, contact, origin, Date.now(), text),
+    taxa: ''
   };
-  return { data, open };
+  let deliveryCheck: DeliveryCheck | undefined;
+  if (point) {
+    const zone = settings.deliveryEnabled ? matchingZone(delivery?.zones ?? [], point) : undefined;
+    deliveryCheck = zone ? 'inside' : 'outside';
+    if (zone) data.taxa = zone.fee > 0 ? money(zone.fee) : 'grátis';
+  }
+  return { data, open, deliveryCheck };
 }
 
 /** Responde a conversa por regras (sem IA), se ela ainda pede resposta. Chamado pela fila do atendente. */
@@ -160,7 +170,12 @@ export async function answerWithRules(business: Business, contact: string, origi
     resumedAt: attendant.resumed?.[contact]
   });
   const unanswered = unansweredMessages(messages, contact).filter((message) => message.direction === 'incoming');
-  const text = unanswered.map((message) => message.text ?? '').join('\n');
+  // A localização chega com o texto "Localização enviada pelo cliente": fica de fora das palavras-chave
+  // (senão "localização" responderia o endereço da loja) e é respondida pela área de entrega.
+  const text = unanswered
+    .filter((message) => !message.location)
+    .map((message) => message.text ?? '')
+    .join('\n');
   // "Quero acompanhar meu pedido" (botão do cardápio) é respondido mesmo em conversa que a equipe já atendeu.
   const followRequest = /acompanhar\s+(o\s+|meu\s+)?pedido/i.test(text);
   if (!decision.reply && !(followRequest && (decision.reason === 'human' || decision.reason === 'paused'))) return;
@@ -168,14 +183,18 @@ export async function answerWithRules(business: Business, contact: string, origi
   const botReplies = messages
     .filter((message) => message.bot && message.to === contact && Date.parse(message.createdAt) >= since)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const { data, open } = await replyData(business, contact, messages, origin, text);
+  // A última localização que o cliente mandou (📎 → Localização): o robô responde se entrega lá e a taxa.
+  const location = [...unanswered].reverse().find((message) => message.location)?.location;
+  const point: [number, number] | undefined = location ? [location.latitude, location.longitude] : undefined;
+  const { data, open, deliveryCheck } = await replyData(business, contact, messages, origin, text, point);
   const reply = composeAutoReply({
     settings,
     text,
     firstContact: botReplies.length === 0,
     fallbackSent: botReplies.at(-1)?.text === fillTemplate(settings.fallback, data),
     open,
-    data
+    data,
+    deliveryCheck
   });
   if (!reply) return;
   await sendBotText(business, contact, reply.text, reply.handoff);

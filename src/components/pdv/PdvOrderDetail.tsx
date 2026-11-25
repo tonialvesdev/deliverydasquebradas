@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { money, orderFulfillment, STAGES } from './orders';
 import { printOrderReceipt } from './printReceipt';
 import { showPrintToast } from '../../utils/avisoImpressao';
@@ -53,6 +53,7 @@ export function PdvOrderDetail({
   orders = []
 }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
+  const cancelledNow = useRef(false);
   const gateway = usePaymentGatewayStatus();
   const online = selectedOrder.onlinePayment;
   const onlineText = online ? onlinePaymentText(online) : null;
@@ -481,8 +482,15 @@ export function PdvOrderDetail({
         <CancelOrderDialog
           order={selectedOrder}
           businessName={businessName}
-          onClose={() => setCancelOpen(false)}
-          onCancelled={onCancelled}
+          onClose={() => {
+            setCancelOpen(false);
+            // Pedido cancelado: volta para o quadro do PDV (o detalhe de um pedido cancelado não tem mais o que fazer).
+            if (cancelledNow.current) onBack();
+          }}
+          onCancelled={(order, notice) => {
+            cancelledNow.current = true;
+            onCancelled(order, notice);
+          }}
         />
       )}
     </section>

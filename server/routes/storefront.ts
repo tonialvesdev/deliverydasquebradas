@@ -338,7 +338,7 @@ function distanceKm(first: [number, number], second: [number, number]) {
   return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
 }
 
-function matchingZone(zones: DeliveryZone[], point?: [number, number]) {
+export function matchingZone(zones: DeliveryZone[], point?: [number, number]) {
   if (!point) return undefined;
   return zones
     .filter((zone) => zone.active)

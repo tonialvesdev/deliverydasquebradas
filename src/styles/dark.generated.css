@@ -1881,7 +1881,9 @@
 :root[data-theme="dark"] .printer-driver-note{background:#171717;color:#b3b3b3}
 :root[data-theme="dark"] .printer-auto{border:1px solid #3f3f3f}
 :root[data-theme="dark"] .print-alert{border:1px solid #454545;border-left:3px solid #b8252c;background:#1b1b1b;color:#c1c1c1;box-shadow:0 1px 2px rgba(35,35,35,0.085), 0 6px 20px rgba(35,35,35,0.102)}
+:root[data-theme="dark"] .print-alert p > button{border:1px solid #454545;background:#1b1b1b;color:#c1c1c1}
 :root[data-theme="dark"] .print-alert .print-alert-close{border:0;background:transparent;color:#b3b3b3}
+:root[data-theme="dark"] .print-alert.is-inline{box-shadow:none}
 :root[data-theme="dark"] .printer-verify{border:1px solid #454545;background:#171717;box-shadow:inset 4px 0 0 rgba(143,184,0,0.75)}
 :root[data-theme="dark"] .printer-verify small{color:#b3b3b3}
 :root[data-theme="dark"] .printer-verify p{background:#1b1b1b;color:#b3b3b3}

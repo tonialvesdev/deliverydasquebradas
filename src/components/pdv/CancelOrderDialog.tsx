@@ -96,8 +96,11 @@ export function CancelOrderDialog({ order, businessName, onClose, onCancelled }:
         return;
       }
       const link = whatsappLink(order.phone, result.order.cancelMessage ?? message);
-      if (result.notification === 'sent')
-        return onCancelled(result.order, `Pedido #${order.id} cancelado. O cliente recebeu a mensagem no WhatsApp.`);
+      if (result.notification === 'sent') {
+        onCancelled(result.order, `Pedido #${order.id} cancelado. O cliente recebeu a mensagem no WhatsApp.`);
+        onClose();
+        return;
+      }
       if (notify && link && (result.notification === 'whatsapp_off' || result.notification === 'failed')) {
         onCancelled(result.order, `Pedido #${order.id} cancelado.`);
         setManual({

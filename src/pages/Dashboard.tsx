@@ -530,6 +530,8 @@ export function Dashboard() {
             />
           )}
           <main ref={mainRef} className={`dashboard ${viewClass}`}>
+            {/* Avisos da fila de impressão (AutoPrintStation): no topo da tela, sem cobrir botões. */}
+            <div id="dashboard-alerts" />
             {data.user.emailPending && <EmailConfirmBanner email={data.user.email} />}
             {user?.support && <SuporteBanner storeName={business.name} expiresAt={user.support.expiresAt} />}
             {data.user.senhaProvisoria && !accountView && !user?.support && (

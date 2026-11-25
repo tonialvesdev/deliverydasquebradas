@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { api } from '../../services/api/client';
 import { useLiveFeed } from '../../services/liveFeed';
 import { printQueueAlerts, runPrintRound } from '../../services/printStation';
@@ -20,6 +21,10 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
   const [jobs, setJobs] = useState<PrintJob[]>([]);
   const [retrying, setRetrying] = useState('');
   const [dismissed, setDismissed] = useState('');
+  // Lugar do aviso no topo da tela do painel: aviso flutuante cobria botões (no celular, o de criar o pedido).
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  // Procura de novo a cada volta da fila: a tela do painel pode ter sido montada de novo.
+  useEffect(() => setSlot(document.getElementById('dashboard-alerts')), [jobs]);
   const running = useRef(false);
   const again = useRef(false);
 
@@ -81,8 +86,8 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
     void check();
   };
 
-  return (
-    <div className="print-alert" role="alert">
+  const alert = (
+    <div className={`print-alert${slot ? ' is-inline' : ''}`} role="alert">
       <button
         type="button"
         className="print-alert-close"
@@ -109,4 +114,5 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
       ))}
     </div>
   );
+  return slot ? createPortal(alert, slot) : alert;
 }

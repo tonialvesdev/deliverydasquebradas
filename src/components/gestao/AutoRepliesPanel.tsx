@@ -11,6 +11,21 @@ const FIELDS: { key: TextKey; label: string; when: string }[] = [
   { key: 'closed', label: 'Loja fechada', when: 'Vai junto das boas-vindas quando a loja está fechada.' },
   { key: 'hours', label: 'Horário', when: 'Quando perguntam que horas abre, fecha, se está aberto…' },
   { key: 'delivery', label: 'Entrega e retirada', when: 'Quando perguntam sobre entrega, taxa, frete ou retirada.' },
+  {
+    key: 'deliveryArea',
+    label: 'Entrega em tal lugar?',
+    when: 'Quando perguntam "entrega no Centro?", "vocês entregam no meu bairro?". O robô pede a localização.'
+  },
+  {
+    key: 'deliveryYes',
+    label: 'Localização dentro da área',
+    when: 'O cliente mandou a localização e ela está numa das suas áreas de entrega. {taxa} é a taxa da área.'
+  },
+  {
+    key: 'deliveryNo',
+    label: 'Localização fora da área',
+    when: 'O cliente mandou a localização e ela fica fora das suas áreas de entrega.'
+  },
   { key: 'payment', label: 'Pagamento', when: 'Quando perguntam se aceita Pix, cartão, dinheiro, troco…' },
   { key: 'address', label: 'Endereço', when: 'Quando perguntam onde fica a loja.' },
   {
@@ -40,7 +55,8 @@ const EXEMPLO: Record<string, string> = {
   entrega: 'Entregamos: taxa a partir de R$ 5,00, cerca de 40 min.\nRetirada no local: cerca de 20 min.',
   pagamentos: 'Pix, cartão, dinheiro',
   endereco: 'Rua das Flores, 120 – Centro, Rio de Janeiro/RJ',
-  pedido: 'Seu pedido #12 está em preparo. Acompanhe: https://maispedidoai.tech/pedido/status/…'
+  pedido: 'Seu pedido #12 está em preparo. Acompanhe: https://maispedidoai.tech/pedido/status/…',
+  taxa: 'R$ 6,00'
 };
 const STEPS_ON: (keyof NoticeSettings['steps'])[] = ['received', 'accepted', 'out_for_delivery', 'ready_for_pickup'];
 

@@ -498,6 +498,16 @@
 .print-alert button {
   margin-left: 8px;
 }
+.print-alert p > button {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
 .print-alert .print-alert-close {
   position: absolute;
   top: 4px;
@@ -511,12 +521,15 @@
   line-height: 1;
   cursor: pointer;
 }
-/* No celular o aviso fica no alto: embaixo ele cobria o botão de criar o pedido do PDV. */
-@media (max-width: 760px) {
-  .print-alert {
-    top: 70px;
-    bottom: auto;
-  }
+/* No topo da tela do painel, no fluxo da página: flutuando, ele cobria botões (no celular, o de criar o pedido). */
+.print-alert.is-inline {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  max-width: none;
+  margin-bottom: 18px;
+  box-shadow: none;
 }
 
 /* ---------- Verificar impressora ---------- */

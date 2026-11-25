@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-2',
+    date: '2026-11-25',
+    title: 'Robô confere se entrega no endereço',
+    items: [
+      {
+        title: '"Entrega no meu bairro?"',
+        text: 'Com as respostas automáticas ligadas, quando o cliente pergunta "entrega no Centro?" ou "vocês entregam no meu bairro?", o robô pede a localização. Se ela estiver numa das suas áreas de entrega, ele confirma e diz a taxa daquela área; se não estiver, avisa que não entrega no endereço. Os três textos dá para mudar em Respostas automáticas.'
+      },
+      {
+        title: 'Cancelar volta para o PDV',
+        text: 'Depois de cancelar um pedido, o sistema volta sozinho para o quadro do PDV.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-1',
     date: '2026-11-25',
     title: 'Ponto da loja pelo Google Maps',

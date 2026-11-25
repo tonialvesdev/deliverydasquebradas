@@ -50,4 +50,22 @@ test.describe('PDV', () => {
     await page.getByRole('button', { name: 'Voltar ao painel' }).dispatchEvent('click');
     await expect(page.getByRole('heading', { name: 'PDV', exact: true })).toBeVisible();
   });
+
+  test('cancelar o pedido volta para o quadro do PDV', async ({ page }) => {
+    const cliente = `Cancelar ${Date.now()}`;
+    await iniciarSessao(page, sessao);
+    await abrirPdv(page);
+    await criarPedidoNoBalcao(page, cliente);
+    await irParaEtapa(page, 'waiting');
+    await cartaoDoPedido(page, cliente).click();
+    await expect(page.getByRole('heading', { name: 'Itens do pedido' })).toBeVisible();
+    await page.locator('.pdv-order-detail button.danger', { hasText: 'Cancelar' }).click();
+    const dialogo = page.getByRole('dialog');
+    await dialogo.getByRole('button', { name: 'Cancelar pedido' }).click();
+    // Sem o WhatsApp automático, a janela oferece a mensagem pronta; fechar também volta para o quadro.
+    const fechar = dialogo.getByRole('button', { name: 'Fechar' });
+    if (await fechar.isVisible().catch(() => false)) await fechar.click();
+    await expect(page.getByRole('heading', { name: 'PDV', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Itens do pedido' })).toHaveCount(0);
+  });
 });
