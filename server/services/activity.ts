@@ -22,7 +22,11 @@ export const ACTIVITY_COLLECTION = 'activity-log';
  * `details` é um resumo curto — nunca coloque senha, token, chave Pix ou dados do cartão.
  * Os registros com mais de 180 dias e os que passam de 2.000 por loja saem a cada gravação.
  */
-export async function recordActivity(req: Pick<AuthenticatedRequest, 'userId'>, action: ActivityAction, details = '') {
+export async function recordActivity(
+  req: Pick<AuthenticatedRequest, 'userId' | 'supportBy'>,
+  action: ActivityAction,
+  details = ''
+) {
   try {
     const [user] = req.userId ? await readCollectionBy<User>('users', 'id', req.userId) : [];
     if (!user) return;
@@ -34,7 +38,8 @@ export async function recordActivity(req: Pick<AuthenticatedRequest, 'userId'>, 
       id: randomUUID(),
       businessId,
       userId: user.id,
-      userName: user.name?.trim() || 'Equipe',
+      // Feito pelo suporte (acesso do administrador): a loja vê quem foi, não o nome do dono.
+      userName: req.supportBy ? `Suporte MaisPedidos (${req.supportBy.name})` : user.name?.trim() || 'Equipe',
       userRole: context.role,
       action,
       category: ACTIVITY_ACTIONS[action].category,

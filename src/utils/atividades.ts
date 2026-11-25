@@ -70,7 +70,8 @@ export const ACTIVITY_ACTIONS = {
   'security.2fa.enable': { label: 'Ativou a verificação em duas etapas', category: 'seguranca' },
   'security.2fa.disable': { label: 'Desativou a verificação em duas etapas', category: 'seguranca' },
   'privacy.anonymize': { label: 'Excluiu os dados de um cliente (LGPD)', category: 'seguranca' },
-  'privacy.retention': { label: 'Mudou o tempo de guarda das conversas (LGPD)', category: 'seguranca' }
+  'privacy.retention': { label: 'Mudou o tempo de guarda das conversas (LGPD)', category: 'seguranca' },
+  'support.access': { label: 'Suporte MaisPedidos entrou na conta', category: 'seguranca' }
 } as const satisfies Record<string, { label: string; category: ActivityCategory }>;
 
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;

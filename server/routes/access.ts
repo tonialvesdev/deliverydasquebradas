@@ -13,6 +13,8 @@ import { requirePermission } from '../services/team';
 import { disableTwoFactor, usersWithTwoFactor } from '../auth/twoFactor';
 import { criarConta, gerarSenhaProvisoria } from '../services/novaConta';
 import { audit, staffOf } from '../services/equipeInterna';
+import { createSupportSession, SUPPORT_SESSION_MINUTES } from '../auth/session';
+import { recordActivity } from '../services/activity';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -270,6 +272,46 @@ router.post(
     await audit(admin, 'loja cadastrada', businessName);
     const { password: _hash, ...user } = criada.user;
     res.status(201).json({ user, password });
+  })
+);
+
+/**
+ * Acesso de suporte: o administrador entra na conta do cliente para configurar por ele (cardápio, áreas de
+ * entrega, impressora...). Vale 2 horas, fica no registro da equipe interna e nas Atividades da loja, e não
+ * mexe em senha, e-mail, verificação em duas etapas, privacidade, cópias de segurança nem cobrança.
+ */
+router.post(
+  '/admin/users/:userId/support-session',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || admin.role !== 'admin' || !areas.includes('plans'))
+      return res
+        .status(403)
+        .json({ message: 'Só o administrador (com a verificação em duas etapas) entra nas contas.' });
+    const user = await currentUser(String(req.params.userId));
+    if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    if (user.id === admin.id || user.role === 'admin' || user.staffRole || user.teamRole)
+      return res.status(400).json({ message: 'O acesso de suporte é só para a conta do dono de uma loja.' });
+    const token = createSupportSession(user.id, admin.id);
+    await audit(admin, 'acesso de suporte', user.email);
+    await recordActivity(
+      { userId: user.id, supportBy: { id: admin.id, name: admin.name?.trim() || 'Suporte' } },
+      'support.access',
+      `Acesso de até ${SUPPORT_SESSION_MINUTES / 60} horas para ajudar na configuração.`
+    );
+    res.json({
+      token,
+      expiresAt: new Date(Date.now() + SUPPORT_SESSION_MINUTES * 60_000).toISOString(),
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        businessId: user.businessId,
+        createdAt: user.createdAt,
+        avatarUrl: user.avatarUrl
+      }
+    });
   })
 );
 

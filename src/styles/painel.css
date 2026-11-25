@@ -1768,6 +1768,18 @@
 .plan-banner.is-danger span {
   color: #6b3a3d;
 }
+/* Modo suporte (administrador na conta do cliente): azul, para não confundir com os avisos da loja. */
+.plan-banner.is-support {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  border-color: #b9d3f5;
+  border-left-color: #2f6fd1;
+  background: #eef5ff;
+}
+.plan-banner.is-support span {
+  color: #34465f;
+}
 .plan-banner a {
   flex: none;
   padding: 9px 15px;

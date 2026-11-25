@@ -128,6 +128,42 @@ export function clearStoredSession() {
   emitSessionChange();
 }
 
+/**
+ * Acesso de suporte: a sessão do administrador fica guardada enquanto ele está na conta do cliente e volta ao
+ * sair (ou quando o acesso de 2 horas acaba). Os dados da loja do cliente guardados no computador saem junto.
+ */
+const SUPPORT_RETURN_KEY = 'maispedido_session_suporte_volta';
+
+export function enterSupportSession(client: Omit<SessionUser, 'token' | 'support'>, token: string, expiresAt: string) {
+  const admin = getStoredSession();
+  if (!admin || admin.support) return false;
+  try {
+    window.localStorage.setItem(SUPPORT_RETURN_KEY, JSON.stringify(admin));
+  } catch {
+    return false;
+  }
+  void clearOfflineResponses();
+  clearBusinessData();
+  return setStoredSession({ ...client, token, support: { expiresAt } });
+}
+
+/** Sai da conta do cliente e volta para a do administrador. Devolve false se não havia acesso de suporte. */
+export function leaveSupportSession(): boolean {
+  if (typeof window === 'undefined') return false;
+  let admin: unknown = null;
+  try {
+    admin = JSON.parse(window.localStorage.getItem(SUPPORT_RETURN_KEY) || 'null');
+    window.localStorage.removeItem(SUPPORT_RETURN_KEY);
+  } catch {
+    admin = null;
+  }
+  if (!isSessionUser(admin)) return false;
+  void clearOfflineResponses();
+  clearBusinessData();
+  setStoredSession(admin);
+  return true;
+}
+
 /** Marca a expiração para que a tela de login explique o motivo do redirect. */
 export function markSessionExpired() {
   if (typeof window === 'undefined') return;

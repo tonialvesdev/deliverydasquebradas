@@ -11,6 +11,7 @@ import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
 import { ChamadosPanel } from '../components/admin/ChamadosPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { api, ApiError, type AdminUser } from '../services/api/client';
+import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
 import { localDay } from '../utils/coupons';
 import { PLAN_NAMES, SOFTWARE_PLANS, TRIAL_DAYS, type SoftwarePlanId } from '../config/planos';
@@ -277,6 +278,27 @@ export function Admin() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível mudar as lojas.');
     } finally {
+      setBusy('');
+    }
+  };
+
+  /** Acesso de suporte: entra na conta do cliente (2 horas) para configurar por ele. */
+  const enterAccount = async (user: AdminUser) => {
+    const ok = window.confirm(
+      `Entrar na conta de ${user.name} (${user.email}) como suporte?
+
+O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado nas Atividades da loja.`
+    );
+    if (!ok) return;
+    setBusy(`suporte:${user.id}`);
+    setError('');
+    try {
+      const result = await api.startSupportSession(user.id);
+      if (!enterSupportSession(result.user, result.token, result.expiresAt))
+        throw new Error('Não foi possível abrir a conta neste navegador.');
+      window.location.assign('/dashboard');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível entrar na conta.');
       setBusy('');
     }
   };
@@ -603,6 +625,16 @@ export function Admin() {
                         ))}
                       </select>
                     </label>
+                  )}
+                  {canPlans && !user.teamRole && !user.staffRole && user.role !== 'admin' && (
+                    <button
+                      type="button"
+                      className="admin-support-enter"
+                      disabled={busy === `suporte:${user.id}`}
+                      onClick={() => void enterAccount(user)}
+                    >
+                      Entrar na conta (suporte)
+                    </button>
                   )}
                   <button type="button" disabled={busy === `senha:${user.id}`} onClick={() => void passwordLink(user)}>
                     Gerar link para redefinir a senha

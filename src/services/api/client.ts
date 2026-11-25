@@ -27,6 +27,7 @@ import type {
   Subscription,
   SubscriptionPlanId,
   SubscriptionStatus,
+  SessionUser,
   User,
   WhatsAppMessage,
   WhatsAppStatus
@@ -37,6 +38,7 @@ import {
   getActiveStore,
   getStoredSession,
   getStoredToken,
+  leaveSupportSession,
   markSessionExpired
 } from '../session/store';
 import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
@@ -144,6 +146,9 @@ async function request<T>(url: string, options?: RequestInit, handlesSessionExpi
   // Sessão inválida (servidor reiniciou, token expirado): limpa o estado local
   // uma única vez para que a aplicação redirecione em vez de travar numa tela sem saída.
   if (response.status === 401 && handlesSessionExpiration) {
+    // Acesso de suporte acabou (2 horas): volta para a conta do administrador em vez de sair.
+    if (getStoredSession()?.support && leaveSupportSession())
+      throw new ApiError('O acesso de suporte terminou. Você voltou para a sua conta.', 401);
     clearStoredSession();
     markSessionExpired();
     throw new ApiError('Sua sessão expirou. Entre novamente.', 401);
@@ -1044,6 +1049,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input)
     }),
+  /** Acesso de suporte: entra na conta do cliente por até 2 horas (só administrador). */
+  startSupportSession: (userId: string) =>
+    request<{ token: string; expiresAt: string; user: Omit<SessionUser, 'token' | 'support'> }>(
+      `/api/access/admin/users/${encodeURIComponent(userId)}/support-session`,
+      { method: 'POST' }
+    ),
   setStoreLimit: (userId: string, limit: number) =>
     request<{ storeLimit: number }>(`/api/access/admin/users/${encodeURIComponent(userId)}/store-limit`, {
       method: 'PUT',

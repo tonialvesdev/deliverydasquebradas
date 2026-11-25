@@ -32,6 +32,8 @@ export interface User {
 }
 export interface SessionUser extends User {
   token: string;
+  /** Acesso de suporte: o administrador está dentro desta conta até `expiresAt`. */
+  support?: { expiresAt: string };
 }
 export interface Subscription {
   id: string;

@@ -89,13 +89,30 @@ export function createSession(userId: string) {
   return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
 }
 
+/** Acesso de suporte: o administrador entra na conta do cliente por no máximo 2 horas. */
+export const SUPPORT_SESSION_MINUTES = 120;
+
+/** Sessão na conta `userId` aberta pelo administrador `supportBy` (fica marcada no token, assinada). */
+export function createSupportSession(userId: string, supportBy: string) {
+  const now = Date.now();
+  const payload = encode(
+    JSON.stringify({
+      sub: userId,
+      iat: now,
+      exp: Math.floor(now / 1000) + SUPPORT_SESSION_MINUTES * 60,
+      sup: supportBy
+    })
+  );
+  return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
+}
+
 /** Devolve o id do usuário, ou null se o token for inválido, adulterado ou expirado. */
 export function getSessionUserId(token: string | undefined): string | null {
   return getSession(token)?.userId ?? null;
 }
 
 /** Usuário e início da sessão em milissegundos. */
-export function getSession(token: string | undefined): { userId: string; issuedAt: number } | null {
+export function getSession(token: string | undefined): { userId: string; issuedAt: number; supportBy?: string } | null {
   if (!token) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -108,11 +125,15 @@ export function getSession(token: string | undefined): { userId: string; issuedA
   if (expected.length !== received.length || !timingSafeEqual(expected, received)) return null;
 
   try {
-    const data = JSON.parse(decode(payload)) as { sub?: unknown; exp?: unknown; iat?: unknown };
+    const data = JSON.parse(decode(payload)) as { sub?: unknown; exp?: unknown; iat?: unknown; sup?: unknown };
     if (typeof data.sub !== 'string' || !data.sub) return null;
     if (typeof data.exp !== 'number' || data.exp * 1000 < Date.now()) return null;
     // Sessões criadas antes do `iat` não têm o campo e contam como antigas (0).
-    return { userId: data.sub, issuedAt: typeof data.iat === 'number' ? data.iat : 0 };
+    return {
+      userId: data.sub,
+      issuedAt: typeof data.iat === 'number' ? data.iat : 0,
+      ...(typeof data.sup === 'string' && data.sup ? { supportBy: data.sup } : {})
+    };
   } catch {
     return null;
   }

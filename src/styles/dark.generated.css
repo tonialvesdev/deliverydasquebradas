@@ -582,6 +582,8 @@
 :root[data-theme="dark"] .plan-banner span{color:#b3b3b3}
 :root[data-theme="dark"] .plan-banner.is-danger{border-color:#5a2c2f;border-left-color:#d9363e;background:#250b0b}
 :root[data-theme="dark"] .plan-banner.is-danger span{color:#bea7a9}
+:root[data-theme="dark"] .plan-banner.is-support{border-color:#2c4362;border-left-color:#2f6fd1;background:#0b1524}
+:root[data-theme="dark"] .plan-banner.is-support span{color:#a9b2bf}
 :root[data-theme="dark"] .plan-banner a{background:#101010;color:#ffffff}
 :root[data-theme="dark"] .sidebar-compact-toggle{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .sidebar-compact-toggle:hover{background:#161a0a;color:#c5fc14}

@@ -23,6 +23,7 @@ import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisoriaBanner';
+import { SuporteBanner } from './dashboard/SuporteBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { FirstSteps } from './dashboard/FirstSteps';
@@ -475,7 +476,8 @@ export function Dashboard() {
             businessId={business.id}
             onOpenOrders={() => openSearch(searchForModuleId('pdv'))}
           />
-          <AutoPrintStation businessId={business.id} businessName={business.name} />
+          {/* No acesso de suporte, o computador do administrador não imprime as comandas da loja. */}
+          {!user?.support && <AutoPrintStation businessId={business.id} businessName={business.name} />}
         </AppBar>
         <OfflineGuard />
         <div
@@ -529,7 +531,10 @@ export function Dashboard() {
           )}
           <main ref={mainRef} className={`dashboard ${viewClass}`}>
             {data.user.emailPending && <EmailConfirmBanner email={data.user.email} />}
-            {data.user.senhaProvisoria && !accountView && <SenhaProvisoriaBanner onTrocar={editFromAccount} />}
+            {user?.support && <SuporteBanner storeName={business.name} expiresAt={user.support.expiresAt} />}
+            {data.user.senhaProvisoria && !accountView && !user?.support && (
+              <SenhaProvisoriaBanner onTrocar={editFromAccount} />
+            )}
             <PlanBanner access={access} />
             <Suspense fallback={<PanelFallback />}>
               {accountView ? (
