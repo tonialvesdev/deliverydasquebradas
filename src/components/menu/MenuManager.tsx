@@ -528,7 +528,7 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
         />
       )}
 
-      <div className={`menu-catalog-layout${form ? ' form-is-open' : ''}`}>
+      <div className="menu-catalog-layout">
         {view === 'mass' ? (
           <MenuMassEdit
             key={massProblem}

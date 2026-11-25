@@ -1,4 +1,5 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { OptionLibraryGroup } from '../../types';
 import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
@@ -25,6 +26,8 @@ type Props = {
   onClose: () => void;
 };
 
+type Tab = 'details' | 'options' | 'availability';
+
 /** Formulário de item do cardápio: foto, nome, descrição, categoria, preço, adicionais e disponibilidade. */
 export function MenuProductForm({
   product,
@@ -50,6 +53,29 @@ export function MenuProductForm({
   const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
   const [message, setMessage] = useState('');
   const [generating, setGenerating] = useState(false);
+  /** Abas da janela, como no portal do iFood: detalhes do item, complementos e quando ele aparece. */
+  const [tab, setTab] = useState<Tab>('details');
+  // Fechar com Esc, no × ou em Cancelar pergunta antes de jogar fora o que foi mudado.
+  const initial = useRef(JSON.stringify({ draft, scheduled, schedule }));
+  const close = () => {
+    const changed = JSON.stringify({ draft, scheduled, schedule }) !== initial.current;
+    if (!changed || window.confirm('Sair sem salvar as alterações deste item?')) onClose();
+  };
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    // A página atrás da janela não rola junto.
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, []);
 
   /** Lia cria a foto do prato pelo nome e pela descrição (leva alguns segundos). */
   const generatePhoto = async () => {
@@ -131,7 +157,10 @@ export function MenuProductForm({
     event.preventDefault();
     const price = parsePriceInput(String(draft.price ?? ''));
     const parsedGroups = fromDraftGroups(draft.optionGroups, library);
-    if ('error' in parsedGroups) return setMessage(parsedGroups.error);
+    if ('error' in parsedGroups) {
+      setTab('options');
+      return setMessage(parsedGroups.error);
+    }
     // Preço base zero só com escolha obrigatória (o preço vem do tamanho, por exemplo).
     const zeroAllowed = hasRequiredChoice({ optionGroups: parsedGroups.groups });
     if (
@@ -140,20 +169,26 @@ export function MenuProductForm({
       !Number.isFinite(price) ||
       price < 0 ||
       (price === 0 && !zeroAllowed)
-    )
+    ) {
+      setTab('details');
       return setMessage(
         zeroAllowed
           ? 'Preencha nome, categoria e um preço válido.'
           : 'Preencha nome, categoria e um preço válido. Para preço zero, crie uma escolha obrigatória (ex.: Tamanho).'
       );
-    if (!categories.includes(draft.category))
+    }
+    if (!categories.includes(draft.category)) {
+      setTab('details');
       return setMessage(
         draft.category
           ? `A categoria "${draft.category}" mudou de nome ou foi excluída. Escolha a categoria de novo.`
           : 'Escolha a categoria do item.'
       );
-    if (scheduled && !scheduleReady(schedule))
+    }
+    if (scheduled && !scheduleReady(schedule)) {
+      setTab('availability');
       return setMessage('Escolha os dias e um horário de início diferente do fim.');
+    }
     onSave(
       {
         id: product?.id ?? newId(),
@@ -171,178 +206,235 @@ export function MenuProductForm({
     );
   };
 
-  return (
-    <aside
-      className="menu-product-form-panel"
-      aria-label={product ? 'Editar produto do cardápio' : 'Adicionar item ao cardápio'}
-    >
-      <header>
-        <div>
-          <span>{product ? 'Produto existente' : 'Novo produto'}</span>
-          <h2>{product ? 'Editar produto' : 'Adicionar item'}</h2>
-        </div>
-        <button type="button" aria-label="Fechar formulário" onClick={onClose}>
-          ×
-        </button>
-      </header>
-      <form onSubmit={submit}>
-        {!product && (
-          <label className="menu-template-pick">
-            Começar de um modelo
-            <select value="" onChange={(event) => event.target.value && applyTemplate(event.target.value)}>
-              <option value="">Escolha um modelo pronto (opcional)…</option>
-              {SEGMENTS.map((segment) => (
-                <optgroup key={segment.id} label={segment.label}>
-                  {PRODUCT_TEMPLATES.filter((template) => template.segment === segment.id).map((template) => (
-                    <option key={template.id} value={template.id}>
-                      {template.label}
+  const optionCount = draft.optionGroups.length;
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'details', label: 'Detalhes do item' },
+    { id: 'options', label: optionCount ? `Complementos (${optionCount})` : 'Complementos' },
+    { id: 'availability', label: 'Disponibilidade' }
+  ];
+
+  // No corpo da página: dentro do painel, a transição de tela (transform) prendia a janela na área do conteúdo.
+  return createPortal(
+    <div className="menu-product-modal" role="presentation">
+      <section
+        className="menu-product-form-panel is-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="menu-product-title"
+      >
+        <header>
+          <div>
+            <span>{product ? 'Produto existente' : 'Novo produto'}</span>
+            <h2 id="menu-product-title">{product ? `Editar ${product.name}` : 'Adicionar item'}</h2>
+          </div>
+          <button type="button" aria-label="Fechar" onClick={close}>
+            ×
+          </button>
+        </header>
+        <nav className="menu-product-tabs" role="tablist" aria-label="Partes do item">
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              className={tab === item.id ? 'is-active' : ''}
+              onClick={() => setTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <form id="menu-product-form" onSubmit={submit} noValidate>
+          <div className="menu-product-tab menu-product-details" hidden={tab !== 'details'}>
+            <div className="menu-product-media">
+              <div
+                className={`menu-photo-upload${draft.image ? ' has-image' : ''}`}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {draft.image ? (
+                  <img src={draft.image} alt="Pré-visualização do produto" />
+                ) : (
+                  <div>
+                    <b aria-hidden="true">
+                      <Icon name="camera" />
+                    </b>
+                    <strong>Adicionar foto</strong>
+                    <span>JPG, PNG ou WebP · até 10 MB</span>
+                  </div>
+                )}
+                <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
+                {generating && <span className="menu-photo-generating">A Lia está criando a foto…</span>}
+                {draft.image && (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setDraft((current) => ({ ...current, image: '' }));
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                  >
+                    Trocar foto
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                className="menu-lia-photo"
+                disabled={generating}
+                onClick={() => void generatePhoto()}
+              >
+                <span className="agent-face agent-face-lia" aria-hidden="true" />
+                {generating ? 'Criando a foto…' : draft.image ? 'Pedir outra foto para a Lia' : 'Gerar foto com a Lia'}
+              </button>
+            </div>
+            <div className="menu-product-fields">
+              {!product && (
+                <label className="menu-template-pick">
+                  Começar de um modelo
+                  <select value="" onChange={(event) => event.target.value && applyTemplate(event.target.value)}>
+                    <option value="">Escolha um modelo pronto (opcional)…</option>
+                    {SEGMENTS.map((segment) => (
+                      <optgroup key={segment.id} label={segment.label}>
+                        {PRODUCT_TEMPLATES.filter((template) => template.segment === segment.id).map((template) => (
+                          <option key={template.id} value={template.id}>
+                            {template.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label>
+                Nome do produto
+                <input
+                  value={draft.name}
+                  maxLength={120}
+                  onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                  placeholder="Ex.: Pizza Portuguesa"
+                />
+              </label>
+              <label>
+                Descrição
+                <textarea
+                  value={draft.description}
+                  onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                  placeholder="Ingredientes ou detalhes do item"
+                  rows={4}
+                />
+              </label>
+              <div className="menu-form-row">
+                <label>
+                  Categoria
+                  <select
+                    value={draft.category}
+                    onChange={(event) => setDraft({ ...draft, category: event.target.value })}
+                  >
+                    {/* A categoria foi renomeada ou excluída com o formulário aberto: mostra o nome antigo para a pessoa trocar. */}
+                    {!categories.includes(draft.category) && (
+                      <option value={draft.category} disabled>
+                        {draft.category || 'Escolha a categoria'}
+                      </option>
+                    )}
+                    {categories.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {requiredChoice ? 'Preço base (R$)' : 'Preço (R$)'}
+                  <input
+                    inputMode="decimal"
+                    value={draft.price}
+                    onChange={(event) => setDraft({ ...draft, price: event.target.value })}
+                    placeholder="0,00"
+                  />
+                </label>
+              </div>
+              {requiredChoice && (
+                <small className="menu-product-hint">
+                  O preço final vem da escolha obrigatória (ex.: o tamanho), na aba Complementos.
+                </small>
+              )}
+            </div>
+          </div>
+
+          <div className="menu-product-tab" hidden={tab !== 'options'}>
+            <OptionGroupsEditor
+              library={library}
+              groups={draft.optionGroups}
+              onChange={(optionGroups) => setDraft((current) => ({ ...current, optionGroups }))}
+            />
+            {withOptions.length > 0 && (
+              <label className="menu-copy-options">
+                Copiar adicionais de outro item
+                <select value="" onChange={(event) => copyOptions(event.target.value)}>
+                  <option value="">Escolha o item…</option>
+                  {withOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} ({item.optionGroups!.map((group) => group.name).join(', ')})
                     </option>
                   ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-        )}
-        <div
-          className={`menu-photo-upload${draft.image ? ' has-image' : ''}`}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {draft.image ? (
-            <img src={draft.image} alt="Pré-visualização do produto" />
+                </select>
+              </label>
+            )}
+          </div>
+
+          <div className="menu-product-tab menu-product-availability" hidden={tab !== 'availability'}>
+            <label className="menu-availability">
+              <input
+                type="checkbox"
+                checked={draft.available}
+                onChange={(event) => setDraft({ ...draft, available: event.target.checked })}
+              />
+              <span>
+                <strong>Produto à venda</strong>
+                <small>Desmarcado, o item fica pausado: some do cardápio digital e do PDV.</small>
+              </span>
+            </label>
+            <label className="menu-availability">
+              <input
+                type="checkbox"
+                checked={draft.soldOut}
+                onChange={(event) => setDraft({ ...draft, soldOut: event.target.checked })}
+              />
+              <span>
+                <strong>Esgotado</strong>
+                <small>Continua no cardápio com o selo "Esgotado", mas ninguém consegue pedir.</small>
+              </span>
+            </label>
+            <label className="menu-availability">
+              <input type="checkbox" checked={scheduled} onChange={(event) => setScheduled(event.target.checked)} />
+              <span>
+                <strong>Só em alguns dias e horários</strong>
+                <small>Ex.: almoço executivo de segunda a sexta, das 11h às 15h.</small>
+              </span>
+            </label>
+            {scheduled && <ScheduleFields value={schedule} onChange={setSchedule} />}
+          </div>
+        </form>
+        <footer className="menu-product-footer">
+          {message ? (
+            <p className="menu-dialog-error" role="status">
+              {message}
+            </p>
           ) : (
-            <div>
-              <b aria-hidden="true">
-                <Icon name="camera" />
-              </b>
-              <strong>Adicionar foto</strong>
-              <span>JPG, PNG ou WebP · até 10 MB</span>
-            </div>
+            <span />
           )}
-          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
-          {generating && <span className="menu-photo-generating">A Lia está criando a foto…</span>}
-          {draft.image && (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                setDraft((current) => ({ ...current, image: '' }));
-                if (fileInputRef.current) fileInputRef.current.value = '';
-              }}
-            >
-              Trocar foto
+          <div className="menu-form-actions">
+            <button type="button" onClick={close}>
+              Cancelar
             </button>
-          )}
-        </div>
-        <button type="button" className="menu-lia-photo" disabled={generating} onClick={() => void generatePhoto()}>
-          <span className="agent-face agent-face-lia" aria-hidden="true" />
-          {generating ? 'Criando a foto…' : draft.image ? 'Pedir outra foto para a Lia' : 'Gerar foto com a Lia'}
-        </button>
-        <label>
-          Nome do produto
-          <input
-            required
-            value={draft.name}
-            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-            placeholder="Ex.: Pizza Portuguesa"
-          />
-        </label>
-        <label>
-          Descrição
-          <textarea
-            value={draft.description}
-            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-            placeholder="Ingredientes ou detalhes do item"
-            rows={3}
-          />
-        </label>
-        <div className="menu-form-row">
-          <label>
-            Categoria
-            <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
-              {/* A categoria foi renomeada ou excluída com o formulário aberto: mostra o nome antigo para a pessoa trocar. */}
-              {!categories.includes(draft.category) && (
-                <option value={draft.category} disabled>
-                  {draft.category || 'Escolha a categoria'}
-                </option>
-              )}
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {requiredChoice ? 'Preço base (R$)' : 'Preço (R$)'}
-            <input
-              required={!requiredChoice}
-              inputMode="decimal"
-              value={draft.price}
-              onChange={(event) => setDraft({ ...draft, price: event.target.value })}
-              placeholder="0,00"
-            />
-          </label>
-        </div>
-        <OptionGroupsEditor
-          library={library}
-          groups={draft.optionGroups}
-          onChange={(optionGroups) => setDraft((current) => ({ ...current, optionGroups }))}
-        />
-        {withOptions.length > 0 && (
-          <label className="menu-copy-options">
-            Copiar adicionais de outro item
-            <select value="" onChange={(event) => copyOptions(event.target.value)}>
-              <option value="">Escolha o item…</option>
-              {withOptions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} ({item.optionGroups!.map((group) => group.name).join(', ')})
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="menu-availability">
-          <input
-            type="checkbox"
-            checked={draft.available}
-            onChange={(event) => setDraft({ ...draft, available: event.target.checked })}
-          />
-          <span>
-            <strong>Produto à venda</strong>
-            <small>Desmarcado, o item fica pausado: some do cardápio digital e do PDV.</small>
-          </span>
-        </label>
-        <label className="menu-availability">
-          <input
-            type="checkbox"
-            checked={draft.soldOut}
-            onChange={(event) => setDraft({ ...draft, soldOut: event.target.checked })}
-          />
-          <span>
-            <strong>Esgotado</strong>
-            <small>Continua no cardápio com o selo "Esgotado", mas ninguém consegue pedir.</small>
-          </span>
-        </label>
-        <label className="menu-availability">
-          <input type="checkbox" checked={scheduled} onChange={(event) => setScheduled(event.target.checked)} />
-          <span>
-            <strong>Só em alguns dias e horários</strong>
-            <small>Ex.: almoço executivo de segunda a sexta, das 11h às 15h.</small>
-          </span>
-        </label>
-        {scheduled && <ScheduleFields value={schedule} onChange={setSchedule} />}
-        {message && (
-          <p className="menu-dialog-error" role="status">
-            {message}
-          </p>
-        )}
-        <div className="menu-form-actions">
-          <button type="button" onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit">{product ? 'Salvar alterações' : 'Salvar produto'}</button>
-        </div>
-      </form>
-    </aside>
+            <button type="submit" form="menu-product-form">
+              {product ? 'Salvar alterações' : 'Salvar produto'}
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>,
+    document.body
   );
 }

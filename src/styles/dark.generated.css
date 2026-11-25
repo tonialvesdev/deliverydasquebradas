@@ -1947,7 +1947,7 @@
 :root[data-theme="dark"] .operations-module-empty{background:#1b1b1b}
 :root[data-theme="dark"] .operations-module-empty > header p{color:#b3b3b3}
 :root[data-theme="dark"] .operations-module-empty > div{border:1px dashed #404040;background:#1b1b1b}
-:root[data-theme="dark"] .menu-catalog{--menu-brand:#c5fc14;--menu-line:#404040;--menu-muted:#6b6b6b}
+:root[data-theme="dark"] .menu-catalog,:root[data-theme="dark"] .menu-product-modal{--menu-brand:#c5fc14;--menu-line:#404040;--menu-muted:#6b6b6b}
 :root[data-theme="dark"] .menu-catalog-header > div:not(.menu-header-actions) > button{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .menu-catalog-header > div > p{color:#c5fc14}
 :root[data-theme="dark"] .menu-catalog-header > div > span{color:#b3b3b3}
@@ -2305,6 +2305,15 @@
 :root[data-theme="dark"] .menu-mass-empty,:root[data-theme="dark"] .menu-mass-total{color:var(--menu-muted)}
 :root[data-theme="dark"] .menu-product-form-panel select{border:1px solid #454545;background:#1a1a1a;color:#bcbcbc}
 :root[data-theme="dark"] .menu-copy-options{color:#b3b3b3}
+:root[data-theme="dark"] .menu-product-modal{background:rgba(20,20,20,0.55)}
+:root[data-theme="dark"] .menu-product-form-panel.is-modal{box-shadow:0 28px 80px rgba(0,0,0,0.476)}
+:root[data-theme="dark"] .menu-product-tabs{border-bottom:1px solid #404040}
+:root[data-theme="dark"] .menu-product-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;color:#b3b3b3}
+:root[data-theme="dark"] .menu-product-tabs button.is-active{border-bottom-color:var(--menu-brand, #c5fc14);color:#c1c1c1}
+:root[data-theme="dark"] .menu-product-fields > label{color:#b3b3b3}
+:root[data-theme="dark"] .menu-product-hint{color:#b3b3b3}
+:root[data-theme="dark"] .menu-product-footer{border-top:1px solid #404040;background:#1a1a1a}
+@media (max-width: 760px){:root[data-theme="dark"] .menu-product-form-panel.is-modal{border:0}}
 :root[data-theme="dark"] .three p,:root[data-theme="dark"] .agents p{color:#b3b3b3}
 :root[data-theme="dark"] .problem p{color:#b6b6b6}
 :root[data-theme="dark"] .agents .card:hover,:root[data-theme="dark"] .three .card:hover{box-shadow:0 10px 24px rgba(21,32,25,0.136);border-color:#494949}

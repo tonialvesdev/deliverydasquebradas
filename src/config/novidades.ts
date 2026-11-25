@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-3',
+    date: '2026-11-25',
+    title: 'Novo jeito de editar os produtos',
+    items: [
+      {
+        title: 'Janela no centro da tela',
+        text: 'Ao adicionar ou editar um item do cardápio, abre uma janela grande no meio da tela, com abas: Detalhes do item (foto, nome, descrição, categoria e preço), Complementos e Disponibilidade. Os botões Cancelar e Salvar ficam sempre à vista, e o sistema pergunta antes de fechar sem salvar.'
+      },
+      {
+        title: 'WhatsApp da loja confirmado sozinho',
+        text: 'Se o número cadastrado em Conta for o mesmo conectado na tela WhatsApp, ele aparece como confirmado sem precisar de código.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-2',
     date: '2026-11-25',
     title: 'Robô confere se entrega no endereço',
