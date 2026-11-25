@@ -12,7 +12,15 @@ export async function entrarPelaApi(request: APIRequestContext): Promise<Sessao>
   for (let tentativa = 0; tentativa < 20; tentativa++) {
     const resposta = await request.post('/api/auth/login', { data: DEMO });
     ultimo = resposta.status();
-    if (resposta.ok()) return (await resposta.json()) as Sessao;
+    if (resposta.ok()) {
+      const sessao = (await resposta.json()) as Sessao;
+      // Aceite automático desligado na loja (o servidor decide): o pedido novo espera na primeira etapa.
+      await request.put('/api/storefront/settings', {
+        headers: { 'x-session-token': sessao.token },
+        data: { autoAcceptOrders: false }
+      });
+      return sessao;
+    }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`Não foi possível entrar com a conta demo (HTTP ${ultimo}).`);

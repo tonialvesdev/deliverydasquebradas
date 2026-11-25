@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-6',
+    date: '2026-11-25',
+    title: 'Correções no PDV',
+    items: [
+      {
+        title: 'Aceite automático igual em todos os aparelhos',
+        text: 'Abrir o PDV num celular ou computador novo podia religar o "Aceitar pedidos automaticamente" da loja sem ninguém ver. Agora a escolha vale para a loja inteira e só muda quando alguém mexe no botão.'
+      },
+      {
+        title: 'Mesas do QR Code no PDV',
+        text: 'As mesas cadastradas em Configurações → Mesas passam a aparecer também na hora de lançar um pedido de mesa no PDV.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-5',
     date: '2026-11-25',
     title: 'Visual Comanda em todas as telas',

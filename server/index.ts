@@ -4,6 +4,10 @@ import { createApp, initializeApplication } from './app';
 import { getSessionConfigWarning } from './auth/session';
 import { closeDatabases, prepareDatabase } from './database/repository';
 import { demoCredentials } from './services/demoAccount';
+import { hideSignalSessionKeys } from './services/logSeguro';
+
+// Antes de tudo: a biblioteca do WhatsApp Web escreveria as chaves das sessões no registro do servidor.
+hideSignalSessionKeys();
 
 const app = createApp();
 

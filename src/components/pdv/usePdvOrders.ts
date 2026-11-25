@@ -34,7 +34,6 @@ type Options = {
   autoAccept: boolean;
   prepTimes: PrepTimes;
   /** Endereço público da loja; só depois dele o aceite automático é sincronizado com o cardápio digital. */
-  storefrontSlug: string;
 };
 
 const plural = (count: number, singular: string, pluralForm: string) => `${count} ${count > 1 ? pluralForm : singular}`;
@@ -45,7 +44,7 @@ const plural = (count: number, singular: string, pluralForm: string) => `${count
  * aceitar automaticamente, transformar mensagens de WhatsApp em pedido e enviar ao
  * servidor os pedidos que versões antigas guardavam só no navegador.
  */
-export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug }: Options) {
+export function usePdvOrders({ businessId, autoAccept, prepTimes }: Options) {
   const feed = useLiveFeed();
   // Cópia local só para o painel abrir já com algo na tela; o primeiro feed a substitui.
   const [orders, setOrders] = useState<PdvOrder[]>(() =>
@@ -102,14 +101,6 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes, storefrontSlug
     },
     [prepTimes]
   );
-
-  // O aceite automático também vale para os pedidos que chegam direto pelo cardápio digital.
-  useEffect(() => {
-    if (!storefrontSlug) return;
-    void api.saveStorefrontSettings({ autoAcceptOrders: autoAccept }).catch(() => {
-      setSyncNotice('Não foi possível sincronizar o aceite automático com o cardápio digital.');
-    });
-  }, [autoAccept, storefrontSlug]);
 
   // Pedidos que versões antigas guardavam só neste navegador sobem uma única vez para o servidor.
   useEffect(() => {

@@ -18,6 +18,11 @@ import {
 export function usePdvCatalog(businessId: string) {
   const [products, setProducts] = useState<MenuCatalogProduct[]>(() => loadMenuCatalog(businessId));
   const [storefrontSlug, setStorefrontSlug] = useState('');
+  /**
+   * O que vale para a loja inteira e fica no servidor: o aceite automático e as mesas com QR Code.
+   * Null até o servidor responder (sem internet, o PDV segue com o que guardou neste computador).
+   */
+  const [storeSettings, setStoreSettings] = useState<{ autoAccept: boolean; tables: number } | null>(null);
   // Ordem, pausa, horário e canal de cada categoria: a cópia local vale até o servidor responder
   // (e sem internet), para o PDV nunca mostrar categoria pausada.
   const [categories, setCategories] = useState<MenuCatalogCategory[]>(() => loadMenuCategories(businessId));
@@ -45,6 +50,10 @@ export function usePdvCatalog(businessId: string) {
       .then(async ({ products: remote, settings, categories: remoteCategories }) => {
         if (!active) return;
         setStorefrontSlug(settings.slug);
+        setStoreSettings({
+          autoAccept: Boolean(settings.autoAcceptOrders),
+          tables: settings.tableOrdering?.enabled ? (settings.tableOrdering.tables ?? 0) : 0
+        });
         setCategories(remoteCategories ?? []);
         saveMenuCategories(businessId, remoteCategories ?? []);
         if (remote.length) {
@@ -66,5 +75,5 @@ export function usePdvCatalog(businessId: string) {
     };
   }, [businessId]);
 
-  return { products, categories, storefrontSlug, refreshCatalog };
+  return { products, categories, storefrontSlug, storeSettings, refreshCatalog };
 }

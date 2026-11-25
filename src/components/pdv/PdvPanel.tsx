@@ -1,5 +1,5 @@
 import { ConfirmarBobina } from './ConfirmarBobina';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { StorefrontOrder } from '../../types';
 import { notifyOrderReceived } from '../pedidos/OrderNotificationMonitor';
 import { moveOrderCard } from './moveAnimation';
@@ -28,9 +28,24 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
   const pdv = usePdvOrders({
     businessId,
     autoAccept: settings.autoAccept,
-    prepTimes: settings.prepTimes,
-    storefrontSlug: catalog.storefrontSlug
+    prepTimes: settings.prepTimes
   });
+
+  // O aceite automático vale para a loja inteira: o servidor decide. Antes, cada computador mandava a própria
+  // escolha ao abrir o PDV, e um aparelho novo (que começava ligado) religava o aceite da loja sem ninguém ver.
+  const serverAutoAccept = catalog.storeSettings?.autoAccept;
+  const { setAutoAccept } = settings;
+  useEffect(() => {
+    if (serverAutoAccept !== undefined) setAutoAccept(serverAutoAccept);
+  }, [serverAutoAccept, setAutoAccept]);
+  const changeAutoAccept = (value: boolean) => {
+    settings.setAutoAccept(value);
+    void api.saveStorefrontSettings({ autoAcceptOrders: value }).catch(() => {
+      pdv.setSyncNotice('Não foi possível salvar o aceite automático. Confira a internet e tente de novo.');
+    });
+  };
+  // Mesas: as cadastradas em Configurações → Mesas (com QR Code) aparecem no PDV também.
+  const tableCount = Math.max(settings.tableCount, catalog.storeSettings?.tables ?? 0);
 
   const [view, setView] = useState<PdvView>('board');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
@@ -178,7 +193,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
         editingOrder={builderStart.editingOrder}
         initial={builderStart.initial}
         autoAccept={settings.autoAccept}
-        tableCount={settings.tableCount}
+        tableCount={tableCount}
         onTableCountChange={settings.setTableCount}
         onClose={closeBuilder}
         onSaved={handleSaved}
@@ -197,7 +212,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
         onActiveStageChange={pdv.setActiveStage}
         syncNotice={pdv.syncNotice}
         autoAccept={settings.autoAccept}
-        onAutoAcceptChange={settings.setAutoAccept}
+        onAutoAcceptChange={changeAutoAccept}
         prepTimes={settings.prepTimes}
         onPrepTimesChange={settings.setPrepTimes}
         isAnimating={isAnimating}
