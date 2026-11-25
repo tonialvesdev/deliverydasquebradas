@@ -348,3 +348,354 @@
   border-top: 1px dashed var(--dash);
   padding-top: 8px;
 }
+
+/* =====================================================================
+   Etapa 2: telas de gestão (kit store-tool), Funil, Conta e cupons
+   ===================================================================== */
+
+/* Faixas de aviso nas telas sem margem própria (módulos e Conta): alinhadas ao conteúdo, sem grudar no menu. */
+:root .dashboard.operations-module-dashboard > #dashboard-alerts,
+:root .dashboard.operations-module-dashboard > .plan-banner,
+:root .dashboard.account-dashboard > #dashboard-alerts,
+:root .dashboard.account-dashboard > .plan-banner {
+  margin-inline: clamp(16px, 4vw, 64px);
+}
+:root .dashboard.operations-module-dashboard > #dashboard-alerts > .print-alert,
+:root .dashboard.account-dashboard > #dashboard-alerts > .print-alert,
+:root .dashboard.operations-module-dashboard > .plan-banner,
+:root .dashboard.account-dashboard > .plan-banner {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+/* Rótulos em letra comum: caixa-alta cansa a leitura e não combina com a comanda. */
+:root .store-tool-table th,
+:root .coupon-card dt,
+:root .notice-preview small,
+:root .agent-chat-context > strong,
+:root .crm-drawer > header small,
+:root .campaign-next small,
+:root .menu-mass-row.is-head,
+:root .pricing-group th,
+:root .ifood-code small,
+:root .wa-web-rotulo,
+:root .pdv-cancel-message > span,
+:root .menu-import-dialog > header span,
+:root .storefront-look-preview > small {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Métricas: números grandes com régua em cima. */
+:root .store-tool-metrics article {
+  border: 1px solid var(--line-soft);
+  border-top: 2px solid var(--ink);
+  border-radius: 2px 2px var(--radius) var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+:root .store-tool-metrics strong {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 78;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+:root .store-tool-metrics strong small {
+  font-family: var(--body);
+  font-variation-settings: normal;
+}
+
+/* Tabelas como recibo: cabeçalho com régua, linhas tracejadas, números alinhados. */
+:root .store-tool-table-wrap {
+  border-color: var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+:root .store-tool-table th {
+  border-bottom: 2px solid var(--ink);
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+}
+:root .store-tool-table td {
+  border-bottom: 1px dashed var(--dash);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Abas, períodos e escolhas: a ativa vira marca-texto, como no menu lateral. */
+:root .store-tool-tabs button,
+:root .store-tool-periods button,
+:root .store-tool-segmented label {
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+:root .store-tool-tabs button.active,
+:root .store-tool-periods button.active,
+:root .store-tool-segmented label.active {
+  border-color: #c5fc14;
+  background: #c5fc14;
+  box-shadow: none;
+  color: #1f2418;
+}
+:root .store-tool-tabs button b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Formulários: ficha de papel com título forte. */
+:root .store-tool-form {
+  border-color: var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+:root .store-tool-form h2,
+:root .crm-column > header h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+  letter-spacing: -0.005em;
+}
+:root .store-tool-primary {
+  border-radius: var(--radius-sm);
+}
+
+/* Lista vazia: moldura tracejada e carimbo quadrado. */
+:root .store-tool-empty {
+  border: 2px dashed var(--dash);
+  border-radius: var(--radius);
+  background: transparent;
+}
+:root .store-tool-empty::before {
+  border-radius: 6px;
+}
+
+/* Selos de situação: carimbo de canto reto. */
+:root .store-tool-badge {
+  border-radius: 4px;
+}
+
+/* ---------- Funil de vendas: etapas como no PDV ---------- */
+:root .crm-column {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+}
+:root .crm-column > header {
+  border-bottom: 2px dashed var(--dash);
+}
+:root .crm-column > header h2 {
+  justify-self: start;
+  padding: 1px 6px;
+  background: #ecece3;
+}
+:root .crm-column.is-lead-new > header h2,
+:root .crm-column.is-first > header h2 {
+  background: #c5fc14;
+  color: #1f2418;
+}
+:root .crm-column.is-lead-contacted > header h2,
+:root .crm-column.is-at_risk > header h2 {
+  background: #ffe9a6;
+  color: #6b4b00;
+}
+:root .crm-column.is-lead-qualified > header h2,
+:root .crm-column.is-recovered > header h2 {
+  background: #e3f5b0;
+  color: #3f5200;
+}
+:root .crm-column.is-lead-won > header h2,
+:root .crm-column.is-recurring > header h2 {
+  background: #d3f2dc;
+  color: #1f6a39;
+}
+:root .crm-column.is-lead-lost > header h2,
+:root .crm-column.is-inactive > header h2 {
+  background: #e4e4dc;
+  color: #4a4f40;
+}
+:root .crm-column.is-over {
+  outline: 2px dashed var(--brand-line);
+  outline-offset: -2px;
+}
+:root .crm-column > header b {
+  font-family: var(--display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+:root .crm-card {
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- Conta: menu com marca-texto, linhas tracejadas ---------- */
+:root .dashboard.account-dashboard,
+:root .account-settings-nav {
+  background: var(--paper-tone);
+}
+:root .account-settings-nav {
+  border-right: 1px dashed var(--dash);
+}
+:root .account-settings-nav nav button.active {
+  background: #c5fc14;
+  box-shadow: none;
+  color: #1f2418;
+}
+:root .account-settings-nav nav button.active span {
+  color: #1f2418;
+}
+:root .settings-page > header {
+  border-bottom: 2px solid var(--ink);
+}
+:root .settings-page > header h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+  letter-spacing: -0.01em;
+}
+:root .settings-row {
+  border-bottom: 1px dashed var(--dash);
+}
+
+/* ---------- Cupons: cartão recortado, com os furos do picote nas laterais ---------- */
+:root .coupon-card {
+  border: 1.5px dashed var(--dash);
+  border-radius: var(--radius-sm);
+  -webkit-mask:
+    radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+:root .coupon-code strong {
+  border-radius: 4px;
+  font-family: var(--display);
+  font-size: calc(var(--fs-lg) + 2px);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+}
+
+/* =====================================================================
+   Etapa 3: cardápio do cliente (vitrine), com moderação
+   Fundo de papel, títulos e preços na letra estreita, resumo do pedido como recibo
+   e o acompanhamento do pedido como comanda. Fotos, botões e o caminho de compra não mudam.
+   ===================================================================== */
+:root .storefront-shell,
+:root .storefront-state,
+:root .storefront-tracking {
+  --storefront-paper: #f6f6f0;
+  --storefront-line: #e3e4d8;
+}
+:root .storefront-hero h1,
+:root .storefront-section-title,
+:root .storefront-checkout h2,
+:root .storefront-cart > header h2,
+:root .storefront-tracking h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+  letter-spacing: -0.015em;
+}
+:root .storefront-section-title {
+  font-size: 23px;
+}
+:root .storefront-product-copy strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 85;
+  font-variant-numeric: tabular-nums;
+}
+:root .storefront-upsell > small {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Resumo do pedido: recibo com linhas tracejadas, total em destaque e picote embaixo. */
+:root .storefront-order-summary {
+  position: relative;
+  margin-bottom: 8px;
+  padding-bottom: 28px;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow:
+    0 1px 0 rgba(36, 48, 26, 0.08),
+    0 6px 18px rgba(36, 48, 26, 0.06);
+}
+:root .storefront-order-summary::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 8px;
+  background:
+    linear-gradient(-45deg, var(--storefront-paper) 5px, transparent 0) 0 100% / 12px 8px repeat-x,
+    linear-gradient(45deg, var(--storefront-paper) 5px, transparent 0) 0 100% / 12px 8px repeat-x;
+  pointer-events: none;
+}
+:root .storefront-order-summary h3 {
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--dash);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+}
+:root .storefront-order-summary > div {
+  padding-bottom: 9px;
+  border-bottom: 1px dashed var(--dash);
+  font-variant-numeric: tabular-nums;
+}
+:root .storefront-order-summary > strong {
+  align-items: baseline;
+  border-top: 2px solid var(--storefront-ink);
+}
+:root .storefront-order-summary > strong b {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Acompanhamento: o pedido confirmado é uma comanda (número grande, linhas tracejadas, picote). */
+:root .storefront-tracking > section {
+  position: relative;
+  margin-bottom: 10px;
+  padding-bottom: 38px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  box-shadow:
+    0 1px 0 rgba(36, 48, 26, 0.08),
+    0 14px 40px rgba(36, 48, 26, 0.1);
+}
+:root .storefront-tracking > section::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 10px;
+  background:
+    linear-gradient(-45deg, var(--storefront-paper) 6px, transparent 0) 0 100% / 14px 10px repeat-x,
+    linear-gradient(45deg, var(--storefront-paper) 6px, transparent 0) 0 100% / 14px 10px repeat-x;
+  pointer-events: none;
+}
+:root .storefront-tracking h1 {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+}
+:root .storefront-tracking-total {
+  border-top: 2px dashed var(--dash);
+  border-bottom: 2px dashed var(--dash);
+  border-radius: 0;
+  background: transparent;
+}
+:root .storefront-tracking-total strong {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+  font-variant-numeric: tabular-nums;
+}

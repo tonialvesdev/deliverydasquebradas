@@ -53,3 +53,59 @@
 :root[data-theme='dark'] .kitchen-ticket.is-late {
   background: #2c1c16;
 }
+:root[data-theme='dark'] .crm-column {
+  background: var(--paper-deep);
+}
+:root[data-theme='dark'] .crm-column > header h2 {
+  background: #2a2e21;
+  color: #e3e8d4;
+}
+:root[data-theme='dark'] .crm-column.is-lead-new > header h2,
+:root[data-theme='dark'] .crm-column.is-first > header h2 {
+  background: #c5fc14;
+  color: #1f2418;
+}
+:root[data-theme='dark'] .crm-column.is-lead-contacted > header h2,
+:root[data-theme='dark'] .crm-column.is-at_risk > header h2 {
+  background: #4a3a0c;
+  color: #ffd97a;
+}
+:root[data-theme='dark'] .crm-column.is-lead-qualified > header h2,
+:root[data-theme='dark'] .crm-column.is-recovered > header h2 {
+  background: #33410f;
+  color: #d8f58a;
+}
+:root[data-theme='dark'] .crm-column.is-lead-won > header h2,
+:root[data-theme='dark'] .crm-column.is-recurring > header h2 {
+  background: #173a24;
+  color: #9fe3b4;
+}
+:root[data-theme='dark'] .dashboard.account-dashboard,
+:root[data-theme='dark'] .account-settings-nav {
+  background: var(--paper-tone);
+}
+:root[data-theme='dark'] .settings-page > header {
+  border-bottom-color: #c5fc14;
+}
+:root[data-theme='dark'] .store-tool-metrics article {
+  border-top-color: #c5fc14;
+}
+:root[data-theme='dark'] .store-tool-table th {
+  border-bottom-color: #c5fc14;
+}
+:root[data-theme='dark'] .storefront-shell,
+:root[data-theme='dark'] .storefront-state,
+:root[data-theme='dark'] .storefront-tracking {
+  --storefront-paper: #15170f;
+  background: var(--storefront-paper);
+}
+:root[data-theme='dark'] .storefront-order-summary,
+:root[data-theme='dark'] .storefront-tracking > section {
+  background: #22261a;
+}
+:root[data-theme='dark'] .storefront-order-summary > strong {
+  border-top-color: #c5fc14;
+}
+:root[data-theme='dark'] .storefront-tracking-total {
+  background: transparent;
+}

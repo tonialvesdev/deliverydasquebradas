@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-5',
+    date: '2026-11-25',
+    title: 'Visual Comanda em todas as telas',
+    items: [
+      {
+        title: 'Telas de gestão',
+        text: 'Caixa, Clientes, Funil, Cupons, Estoque, Conta e as demais telas ganharam o mesmo visual: números grandes, tabelas com linhas tracejadas, abas marcadas em verde e os cupons em forma de cupom recortado.'
+      },
+      {
+        title: 'Cardápio do cliente',
+        text: 'No cardápio digital, o resumo do pedido virou um recibo e a página de acompanhamento ficou com cara de comanda. O jeito de pedir continua o mesmo.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-4',
     date: '2026-11-25',
     title: 'Visual novo: Comanda',
