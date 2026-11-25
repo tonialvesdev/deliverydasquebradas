@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { defaultPizzaConfig } from '../../utils/pizza';
-import { newId, type EditableCategory } from './menuEditor';
+import type { EditableCategory } from './menuEditor';
 import { DEFAULT_SCHEDULE, ScheduleFields, scheduleReady } from './ScheduleFields';
 
 type Availability = 'available' | 'paused' | 'custom';
@@ -48,7 +47,7 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
       ...(availability === 'paused' ? { paused: true } : {}),
       ...(availability === 'custom' ? { schedule } : {}),
       ...(!storefront || !pdv ? { channels: { storefront, pdv } } : {}),
-      ...(kind === 'pizza' ? { pizza: category.pizza ?? defaultPizzaConfig(newId) } : {})
+      ...(kind === 'pizza' ? { pizza: true } : {})
     });
     if (problem) setError(problem);
   };
@@ -132,7 +131,7 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
             Cancelar
           </button>
           <button type="submit" className="is-primary">
-            {isNew ? (kind === 'pizza' ? 'Criar e montar a pizza' : 'Criar categoria') : 'Salvar categoria'}
+            {isNew ? 'Criar categoria' : 'Salvar categoria'}
           </button>
         </footer>
       </form>

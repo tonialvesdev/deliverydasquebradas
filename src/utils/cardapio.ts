@@ -1,6 +1,5 @@
 import type { MenuCategory, MenuProduct, MenuSchedule } from '../types';
 import { weekMinute } from './horario';
-import { sanitizePizzaConfig } from './pizza';
 
 /**
  * Regras do cardápio usadas pelo servidor e pelas telas: categorias (ordem, pausa,
@@ -95,7 +94,6 @@ export function sanitizeCategories(value: unknown, businessId: string, makeId: (
     const channels =
       input.channels && typeof input.channels === 'object' ? (input.channels as Record<string, unknown>) : null;
     const schedule = sanitizeSchedule(input.schedule);
-    const pizza = sanitizePizzaConfig(input.pizza, makeId);
     list.push({
       id: typeof input.id === 'string' && input.id.trim() ? input.id.trim().slice(0, 100) : makeId(),
       businessId,
@@ -106,7 +104,7 @@ export function sanitizeCategories(value: unknown, businessId: string, makeId: (
       ...(channels && (channels.storefront === false || channels.pdv === false)
         ? { channels: { storefront: channels.storefront !== false, pdv: channels.pdv !== false } }
         : {}),
-      ...(pizza ? { pizza } : {})
+      ...(input.pizza ? { pizza: true } : {})
     });
   }
   return list;

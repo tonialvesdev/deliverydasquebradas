@@ -23,19 +23,19 @@ export const NOVIDADES: Novidade[] = [
     items: [
       {
         title: 'Categoria de pizza',
-        text: 'Ao criar uma categoria, escolha "Pizza". Você monta uma vez os tamanhos (fatias e até quantos sabores), as bordas, as massas e os adicionais, com o preço de cada tamanho, e isso vale para todos os sabores.'
+        text: 'Ao criar uma categoria, escolha "Pizza". A primeira pizza já abre para você cadastrar.'
       },
       {
-        title: 'Sabores um atrás do outro',
-        text: 'Em "+ Adicionar sabor" você coloca o nome, os ingredientes e o preço de cada tamanho. "Salvar e adicionar outro" já abre o próximo, e "Duplicar sabor" copia um sabor para você só trocar o nome.'
+        title: 'Tudo numa janela só',
+        text: 'Em cada pizza você digita o nome, os tamanhos (ex.: 35 cm) com o preço, e depois as bordas, os complementos e os adicionais, um por um, com o mínimo e o máximo que o cliente pode escolher. Pelo menos um tamanho é obrigatório.'
       },
       {
-        title: 'Aproveita os sabores que você já tem',
-        text: 'Se a Biblioteca já tem a lista de sabores, a montagem da pizza oferece usar essa lista: os tamanhos e os preços vêm dela e as pizzas antigas podem ser pausadas para não aparecerem duas vezes.'
+        title: 'Pizzas uma atrás da outra',
+        text: '"Salvar e criar outra" abre a próxima já com os mesmos tamanhos, bordas e adicionais: é só trocar o nome e os preços. "Duplicar pizza" copia uma pizza inteira.'
       },
       {
         title: 'Meio a meio claro para o cliente',
-        text: 'O cliente escolhe o tamanho, o outro sabor (vendo quanto a mais custa), a borda e os adicionais. A pizza sai pelo sabor mais caro ou pela média, como você escolher em cada tamanho.'
+        text: 'O cliente escolhe o tamanho e, se o tamanho aceitar mais de um sabor, as outras pizzas da categoria com o mesmo tamanho, vendo quanto custa a mais. A pizza sai pelo sabor mais caro.'
       },
       {
         title: 'Complementos mais simples',

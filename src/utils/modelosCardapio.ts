@@ -1,6 +1,6 @@
-import type { MenuProduct, MenuSchedule, OptionLibraryGroup, PizzaConfig, ProductOptionGroup } from '../types';
+import type { MenuProduct, MenuSchedule, OptionLibraryGroup, ProductOptionGroup } from '../types';
 import { applyOptionLibrary } from './optionLibrary';
-import { compilePizzaMenu, pizzaFromLibrary } from './pizza';
+import { compilePizzaMenu } from './pizza';
 
 /**
  * Exemplos de cardápio por tipo de loja (pizzaria, hamburgueria, açaí, japonês, marmitaria), com a biblioteca
@@ -707,8 +707,8 @@ function buildGroups(seeds: GroupSeed[], libraryByKey: Map<string, OptionLibrary
 export function buildExamples(segments: Segment[], library: OptionLibraryGroup[], newId: NewId) {
   const nextLibrary = [...library];
   const categories: string[] = [];
-  /** Categorias de pizza criadas pelo exemplo (nome → tamanhos e bordas). */
-  const pizzaCategories: Record<string, PizzaConfig> = {};
+  /** Categorias do tipo Pizza criadas pelo exemplo. */
+  const pizzaCategories: string[] = [];
   const products: Omit<MenuProduct, 'businessId'>[] = [];
   /** Endereço da foto de cada produto novo (a tela converte e grava na foto do produto). */
   const photos: Record<string, string> = {};
@@ -723,26 +723,39 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
     for (const category of seed.categories)
       if (!categories.some((item) => same(item, category))) categories.push(category);
     if (seed.pizza) {
-      const flavorList = libraryByKey.get(seed.pizza.flavors)!;
-      const { config, flavors } = pizzaFromLibrary(
-        flavorList,
-        seed.pizza.sizes.filter((size) => flavorList.sizes?.includes(size)),
-        libraryByKey.get(seed.pizza.crusts),
-        newId
-      );
-      pizzaCategories[seed.pizza.category] = config;
-      for (const flavor of flavors) {
+      // Cada sabor vira uma pizza com Broto, Média e Grande (preços da lista de sabores) e as bordas digitadas.
+      const flavorSeed = LIBRARY[seed.pizza.flavors];
+      const crustSeed = LIBRARY[seed.pizza.crusts];
+      const column = (name: string) => flavorSeed.sizes!.indexOf(name);
+      if (!pizzaCategories.includes(seed.pizza.category)) pizzaCategories.push(seed.pizza.category);
+      for (const [name, prices] of flavorSeed.options) {
         const id = newId();
-        const [description, photo] = seed.pizza.details[flavor.name] ?? ['', 'pizza-grande'];
+        const [description, photo] = seed.pizza.details[name] ?? ['', 'pizza-grande'];
         photos[id] = photoUrl(photo);
         products.push({
           id,
-          name: flavor.name,
+          name,
           description,
           category: seed.pizza.category,
           price: 0,
           available: true,
-          sizePrices: flavor.sizePrices
+          pizza: {
+            sizes: seed.pizza.sizes.map((size) => ({
+              id: newId(),
+              name: size,
+              price: (prices as number[])[column(size)],
+              maxFlavors: size === 'Broto' ? 1 : 2
+            })),
+            crusts: {
+              min: 0,
+              max: 1,
+              items: crustSeed.options.map(([crust, crustPrices]) => ({
+                id: newId(),
+                name: crust,
+                price: (crustPrices as number[])[column('Grande')]
+              }))
+            }
+          }
         });
       }
     }
@@ -767,10 +780,7 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
     library: nextLibrary,
     categories,
     pizzaCategories,
-    products: compilePizzaMenu(
-      applyOptionLibrary(products, nextLibrary),
-      Object.entries(pizzaCategories).map(([name, pizza]) => ({ name, pizza }))
-    ),
+    products: compilePizzaMenu(applyOptionLibrary(products, nextLibrary)),
     photos
   };
 }

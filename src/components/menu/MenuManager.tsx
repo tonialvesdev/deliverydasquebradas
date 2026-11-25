@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
-import type { Business, OptionLibraryGroup, PizzaConfig, StorefrontSettings } from '../../types';
+import type { Business, ProductPizza, StorefrontSettings } from '../../types';
 import { api } from '../../services/api/client';
 import {
   loadMenuCatalog,
@@ -10,13 +10,10 @@ import {
 } from '../../services/menuCatalog';
 import { completeCategories, menuQuality, scheduleText, type MenuProblem } from '../../utils/cardapio';
 import { startingPrice } from '../../utils/productOptions';
-import { applyOptionLibrary } from '../../utils/optionLibrary';
-import { compilePizzaMenu, sizePriceLine } from '../../utils/pizza';
-import { PizzaSetupDialog, type ImportedFlavor } from './PizzaSetupDialog';
+import { compilePizzaMenu } from '../../utils/pizza';
 import { buildExamples, examplePhotoFor, SEGMENTS, type Segment } from '../../utils/modelosCardapio';
 import { MenuExamplesDialog } from './MenuExamplesDialog';
 import { urlToDataUrl } from '../../utils/image';
-import { OptionLibraryDialog } from './OptionLibraryDialog';
 import { Icon } from '../Icon';
 import { ProductArt } from '../ProductArt';
 import { CategoryIcon } from '../pdv/CategoryIcon';
@@ -73,13 +70,8 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   const [itemSearch, setItemSearch] = useState('');
   const [form, setForm] = useState<Form>(null);
   const [editingCategory, setEditingCategory] = useState<{ category: EditableCategory; isNew: boolean } | null>(null);
-  /** Categoria de pizza com a janela "Montar a pizza" aberta. */
-  const [pizzaSetupId, setPizzaSetupId] = useState<string | null>(null);
   const [soldOutOpen, setSoldOutOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  /** Biblioteca de complementos (listas usadas em vários produtos). */
-  const [library, setLibrary] = useState<OptionLibraryGroup[]>([]);
-  const [libraryOpen, setLibraryOpen] = useState(false);
   const [examplesOpen, setExamplesOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
@@ -95,10 +87,9 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
     const localProducts = loadMenuCatalog(business.id);
     api
       .storefrontAdmin()
-      .then(async ({ products: remote, settings, categories: remoteCategories, optionLibrary }) => {
+      .then(async ({ products: remote, settings, categories: remoteCategories }) => {
         if (!active) return;
         setStorefront(settings);
-        setLibrary(optionLibrary ?? []);
         if (remote.length) {
           const loaded = {
             products: remote,
@@ -130,29 +121,20 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   };
 
   /** Grava produtos e categorias. Em fila: o servidor recebe na ordem certa e só a última resposta atualiza a tela. */
-  const persist = (
-    next: MenuState,
-    doneMessage = 'Cardápio publicado e atualizado.',
-    /** Biblioteca nova (quando mudou): vai junto e o servidor a aplica nos produtos ligados. */
-    nextLibrary?: OptionLibraryGroup[]
-  ) => {
-    // A tela já mostra as opções da biblioteca nos produtos ligados e os complementos dos sabores de pizza;
-    // o servidor confere e monta de novo.
-    const linked = nextLibrary ? applyOptionLibrary(next.products, nextLibrary) : next.products;
-    const shown = { ...next, products: compilePizzaMenu(linked, next.categories) };
+  const persist = (next: MenuState, doneMessage = 'Cardápio publicado e atualizado.') => {
+    // A tela já mostra os complementos montados das pizzas; o servidor confere e monta de novo.
+    const shown = { ...next, products: compilePizzaMenu(next.products) };
     setMenu(shown);
-    if (nextLibrary) setLibrary(nextLibrary);
     cache(shown);
     setMessage('Salvando cardápio…');
     const request = ++saveRequest.current;
     saveQueue.current = saveQueue.current
       .catch(() => undefined)
-      .then(() => api.saveMenu(shown.products, shown.categories, nextLibrary))
+      .then(() => api.saveMenu(shown.products, shown.categories))
       .then(
         (saved) => {
           if (request !== saveRequest.current) return;
           setMenu({ products: saved.products, categories: saved.categories });
-          if (saved.optionLibrary) setLibrary(saved.optionLibrary);
           cache(saved);
           setMessage(doneMessage);
         },
@@ -172,71 +154,15 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   const quality = menuQuality(products);
   const offCount = products.filter(isOff).length + categories.filter((category) => category.paused).length;
   const categoryNames = categories.map((category) => category.name);
-  const pizzaConfigs = useMemo(
-    () =>
-      Object.fromEntries(
-        categories.flatMap((category) => (category.pizza ? [[category.name, category.pizza] as const] : []))
-      ) as Record<string, PizzaConfig>,
+  const pizzaCategories = useMemo(
+    () => categories.filter((category) => category.pizza).map((category) => category.name),
     [categories]
   );
-  const pizzaSetup = categories.find((category) => category.id === pizzaSetupId && category.pizza);
-
-  /** Salvou a montagem da pizza: grava a categoria e, se veio da biblioteca, cria os sabores. */
-  const savePizzaSetup = (
-    categoryId: string,
-    config: PizzaConfig,
-    imported?: { flavors: ImportedFlavor[]; pause: string[] }
-  ) => {
-    const category = categories.find((item) => item.id === categoryId);
-    if (!category) return setPizzaSetupId(null);
-    const nextCategories = categories.map((item) => (item.id === categoryId ? { ...item, pizza: config } : item));
-    let nextProducts = products;
-    let created = 0;
-    if (imported) {
-      const same = (a: string, b: string) =>
-        a.trim().toLocaleLowerCase('pt-BR') === b.trim().toLocaleLowerCase('pt-BR');
-      for (const flavor of imported.flavors) {
-        const existing = nextProducts.find(
-          (item) => same(item.category, category.name) && same(item.name, flavor.name)
-        );
-        if (existing) {
-          // Sabor que já existe na categoria: só recebe os preços por tamanho da lista.
-          nextProducts = nextProducts.map((item) =>
-            item.id === existing.id ? { ...item, sizePrices: { ...item.sizePrices, ...flavor.sizePrices } } : item
-          );
-          continue;
-        }
-        created += 1;
-        nextProducts = [
-          ...nextProducts,
-          {
-            id: newId(),
-            name: flavor.name,
-            description: '',
-            category: category.name,
-            price: 0,
-            available: true,
-            ...(flavor.soldOut ? { soldOut: true } : {}),
-            sizePrices: flavor.sizePrices
-          }
-        ];
-      }
-      const pause = new Set(imported.pause);
-      if (pause.size)
-        nextProducts = nextProducts.map((item) => (pause.has(item.id) ? { ...item, available: false } : item));
-    }
-    persist(
-      { categories: nextCategories, products: nextProducts },
-      imported
-        ? `Pizza de "${category.name}" montada com ${plural(created, 'sabor novo', 'sabores novos')}.${
-            imported.pause.length
-              ? ` ${plural(imported.pause.length, 'pizza antiga pausada', 'pizzas antigas pausadas')}.`
-              : ''
-          }`
-        : `Pizza de "${category.name}" salva. Os sabores já usam os tamanhos, bordas e massas novos.`
-    );
-    setPizzaSetupId(null);
-  };
+  /** Pizza nova: começa com os tamanhos (sem preço), bordas, complementos e adicionais da última da categoria. */
+  const lastPizza = (category: string): ProductPizza | undefined =>
+    productsOf(products, category)
+      .filter((item) => item.pizza)
+      .at(-1)?.pizza;
 
   const visibleCategories = useMemo(() => {
     const term = categorySearch.trim().toLocaleLowerCase('pt-BR');
@@ -303,8 +229,8 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
     persist(result, isNew ? `Categoria "${category.name.trim()}" criada.` : 'Categoria salva.');
     setSelectedId(category.id);
     setEditingCategory(null);
-    // Categoria de pizza nova: já abre a montagem (tamanhos, bordas, massas e adicionais).
-    if (isNew && category.pizza) setPizzaSetupId(category.id);
+    // Categoria de pizza nova: já abre a primeira pizza.
+    if (isNew && category.pizza) setForm({ category: category.name.trim() });
     return null;
   };
 
@@ -312,7 +238,6 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
     const inside = productsOf(products, category.name);
     return [
       { label: 'Editar categoria', onSelect: () => setEditingCategory({ category, isNew: false }) },
-      ...(category.pizza ? [{ label: 'Tamanhos, bordas e massas', onSelect: () => setPizzaSetupId(category.id) }] : []),
       {
         label: 'Duplicar com os itens',
         onSelect: () => persist(duplicateCategory(menu, category.id), `Categoria "${category.name}" duplicada.`)
@@ -380,18 +305,18 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   };
 
   const productActions = (product: MenuCatalogProduct, index: number, total: number) => {
-    const flavor = Boolean(product.sizePrices && pizzaConfigs[product.category]);
+    const flavor = Boolean(product.pizza);
     return [
       {
-        label: flavor ? 'Editar sabor' : 'Editar item',
+        label: flavor ? 'Editar pizza' : 'Editar item',
         onSelect: () => setForm({ product, category: product.category })
       },
       {
-        label: flavor ? 'Duplicar sabor' : 'Duplicar item',
+        label: flavor ? 'Duplicar pizza' : 'Duplicar item',
         onSelect: () => {
           const next = duplicateProduct(products, product.id);
-          persistProducts(next, flavor ? 'Sabor duplicado: troque o nome e os ingredientes.' : 'Item duplicado.');
-          // Sabor: a cópia já abre para trocar o nome (é o jeito rápido de cadastrar vários).
+          persistProducts(next, flavor ? 'Pizza duplicada: troque o nome e os preços.' : 'Item duplicado.');
+          // Pizza: a cópia já abre para trocar o nome (é o jeito rápido de cadastrar várias).
           const copy = flavor ? next[next.findIndex((item) => item.id === product.id) + 1] : undefined;
           if (copy) setForm({ product: copy, category: copy.category });
         }
@@ -444,14 +369,6 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
           <span>Categorias, itens, preços, esgotados e horários, tudo num lugar só.</span>
         </div>
         <div className="menu-header-actions">
-          <button
-            className="menu-import-button"
-            type="button"
-            title="Biblioteca de complementos: listas usadas em vários produtos (sabores, bordas, complementos)"
-            onClick={() => setLibraryOpen(true)}
-          >
-            Biblioteca
-          </button>
           <button
             className="menu-import-button"
             type="button"
@@ -730,11 +647,12 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                     <div>
                       <h2>{selected.name}</h2>
                       <span>
-                        {selected.pizza
-                          ? `${plural(productsOf(products, selected.name).length, 'sabor', 'sabores')} · ${selected.pizza.sizes
-                              .map((size) => size.name)
-                              .join(', ')}`
-                          : `${plural(productsOf(products, selected.name).length, 'item', 'itens')} · arraste para mudar a ordem`}
+                        {plural(
+                          productsOf(products, selected.name).length,
+                          selected.pizza ? 'pizza' : 'item',
+                          selected.pizza ? 'pizzas' : 'itens'
+                        )}{' '}
+                        · arraste para mudar a ordem
                       </span>
                     </div>
                     <div className="menu-board-items-tools">
@@ -742,24 +660,15 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                         type="search"
                         value={itemSearch}
                         onChange={(event) => setItemSearch(event.target.value)}
-                        placeholder={selected.pizza ? 'Buscar sabor' : 'Buscar item'}
-                        aria-label={`Buscar ${selected.pizza ? 'sabor' : 'item'} em ${selected.name}`}
+                        placeholder={selected.pizza ? 'Buscar pizza' : 'Buscar item'}
+                        aria-label={`Buscar ${selected.pizza ? 'pizza' : 'item'} em ${selected.name}`}
                       />
-                      {selected.pizza && (
-                        <button
-                          type="button"
-                          className="menu-pizza-setup-button"
-                          onClick={() => setPizzaSetupId(selected.id)}
-                        >
-                          Tamanhos, bordas e massas
-                        </button>
-                      )}
                       <button
                         type="button"
                         className="menu-add-inline"
                         onClick={() => setForm({ category: selected.name })}
                       >
-                        <Icon name="plus" /> {selected.pizza ? 'Adicionar sabor' : 'Item'}
+                        <Icon name="plus" /> {selected.pizza ? 'Adicionar pizza' : 'Item'}
                       </button>
                     </div>
                   </header>
@@ -820,13 +729,13 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                                 ? scheduleText(product.schedule)
                                 : product.description || 'Sem descrição'}
                           </small>
-                          {product.optionGroups?.length && !product.sizePrices ? (
+                          {product.optionGroups?.length && !product.pizza ? (
                             <em>{product.optionGroups.map((group) => group.name).join(' · ')}</em>
                           ) : null}
                         </button>
-                        {product.sizePrices && pizzaConfigs[product.category] ? (
+                        {product.pizza ? (
                           <span className="menu-item-sizes" aria-label="Preço por tamanho">
-                            {sizePriceLine(product.sizePrices, pizzaConfigs[product.category]).map((size) => (
+                            {product.pizza.sizes.map((size) => (
                               <span key={size.id}>
                                 <small>{size.name}</small>
                                 {money(size.price)}
@@ -877,7 +786,7 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                       {!itemSearch && (
                         <span>
                           {selected.pizza
-                            ? 'Use “+ Adicionar sabor” para cadastrar o primeiro, ou “Tamanhos, bordas e massas” para trazer os sabores da Biblioteca.'
+                            ? 'Use “+ Adicionar pizza” para cadastrar a primeira.'
                             : 'Use “+ Item” para cadastrar o primeiro.'}
                         </span>
                       )}
@@ -894,21 +803,6 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
           </div>
         )}
 
-        {libraryOpen && (
-          <OptionLibraryDialog
-            library={library}
-            products={products}
-            onClose={() => setLibraryOpen(false)}
-            onSave={(nextLibrary) => {
-              setLibraryOpen(false);
-              persist(
-                { products, categories },
-                'Biblioteca salva. Os produtos ligados a ela foram atualizados.',
-                nextLibrary
-              );
-            }}
-          />
-        )}
         {examplesOpen && (
           <MenuExamplesDialog
             photoCandidates={products.filter((product) => !product.image && examplePhotoFor(product.name)).length}
@@ -931,7 +825,13 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
             onClose={() => setExamplesOpen(false)}
             onAdd={async (segments: Segment[]) => {
               setExamplesOpen(false);
-              const built = buildExamples(segments, library, newId);
+              const built = buildExamples(segments, [], newId);
+              // Sem Biblioteca: os grupos dos exemplos ficam com as opções digitadas no próprio produto.
+              built.products.forEach((product) => {
+                product.optionGroups = product.optionGroups?.map(
+                  ({ libraryId: _libraryId, librarySize: _librarySize, ...group }) => group
+                );
+              });
               setMessage('Preparando os exemplos e as fotos…');
               // Foto que não carregar (sem internet, por exemplo) só deixa o produto sem foto.
               const images = await Promise.all(
@@ -949,15 +849,14 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                 .map((name) => ({
                   id: newId(),
                   name,
-                  ...(built.pizzaCategories[name] ? { pizza: built.pizzaCategories[name] } : {})
+                  ...(built.pizzaCategories.includes(name) ? { pizza: true } : {})
                 }));
-              // Categoria de mesmo nome que já existe: vira de pizza (se ainda não é) para os sabores novos.
-              const updatedCategories = categories.map((item) => {
-                const pizza = Object.entries(built.pizzaCategories).find(
-                  ([name]) => known(name) && name.trim().toLowerCase() === item.name.trim().toLowerCase()
-                )?.[1];
-                return pizza && !item.pizza ? { ...item, pizza } : item;
-              });
+              // Categoria de mesmo nome que já existe: vira do tipo Pizza para as pizzas novas.
+              const updatedCategories = categories.map((item) =>
+                built.pizzaCategories.some((name) => name.trim().toLowerCase() === item.name.trim().toLowerCase())
+                  ? { ...item, pizza: true }
+                  : item
+              );
               persist(
                 {
                   categories: [...updatedCategories, ...newCategories],
@@ -965,8 +864,7 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                 },
                 `Exemplos de ${segments
                   .map((segment) => SEGMENTS.find((item) => item.id === segment)?.label)
-                  .join(', ')} adicionados: ${built.products.length} produtos.`,
-                built.library
+                  .join(', ')} adicionados: ${built.products.length} produtos.`
               );
               const first =
                 newCategories[0] ?? categories.find((item) => known(item.name) && built.categories.includes(item.name));
@@ -982,10 +880,10 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
             defaultCategory={form.category || categoryNames[0] || ''}
             categories={categoryNames}
             products={products}
-            library={library}
-            pizzaConfigs={pizzaConfigs}
+            pizzaCategories={pizzaCategories}
+            pizzaTemplate={form.product ? undefined : lastPizza(form.category || categoryNames[0] || '')}
             onClose={() => setForm(null)}
-            onSave={(product, nextLibrary, addAnother) => {
+            onSave={(product, addAnother) => {
               const exists = products.some((item) => item.id === product.id);
               // Excluído (pelo menu, pela categoria ou em massa) enquanto o formulário estava aberto:
               // salvar não pode trazer o item de volta.
@@ -1001,24 +899,12 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
                     ? products.map((item) => (item.id === product.id ? product : item))
                     : [...products, product]
                 },
-                exists ? 'Item salvo.' : `${product.name} adicionado ao cardápio.`,
-                nextLibrary
+                exists ? 'Item salvo.' : `${product.name} adicionado ao cardápio.`
               );
               const category = categories.find((item) => item.name === product.category);
               if (category) setSelectedId(category.id);
               setForm(addAnother ? { category: product.category, nonce: Date.now() } : null);
             }}
-          />
-        )}
-        {pizzaSetup?.pizza && (
-          <PizzaSetupDialog
-            categoryName={pizzaSetup.name}
-            config={pizzaSetup.pizza}
-            library={library}
-            products={products}
-            flavorCount={productsOf(products, pizzaSetup.name).filter((item) => item.sizePrices).length}
-            onClose={() => setPizzaSetupId(null)}
-            onSave={(config, imported) => savePizzaSetup(pizzaSetup.id, config, imported)}
           />
         )}
       </div>

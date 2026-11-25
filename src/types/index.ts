@@ -262,8 +262,8 @@ export interface MenuProduct {
   image?: string;
   /** Complementos: tamanho, sabores, adicionais (ver src/utils/productOptions.ts). */
   optionGroups?: ProductOptionGroup[];
-  /** Sabor de pizza: preço em cada tamanho da categoria (id do tamanho → preço). Os complementos saem daqui. */
-  sizePrices?: Record<string, number>;
+  /** Pizza: tamanhos, bordas, complementos e adicionais (ver src/utils/pizza.ts). */
+  pizza?: ProductPizza;
   /** Promoção valendo agora (só no cardápio público, calculada pelo servidor). */
   discountPercent?: number;
   promotion?: { name: string; originalPrice: number; until: string };
@@ -286,39 +286,37 @@ export interface MenuCategory {
   schedule?: MenuSchedule;
   /** Onde a categoria aparece (sem isso, em todos). */
   channels?: { storefront: boolean; pdv: boolean };
-  /** Categoria de pizza: tamanhos, bordas, massas e adicionais valem para todos os sabores dela. */
-  pizza?: PizzaConfig;
+  /** Categoria de pizza: os itens dela são cadastrados como pizza (tamanhos, bordas, complementos e adicionais). */
+  pizza?: boolean;
 }
 
-/** Tamanho de pizza: quantos sabores cabem e como a pizza de vários sabores é cobrada. */
-export interface PizzaSize {
+/** Tamanho de uma pizza: nome (ex.: 35 cm), preço e quantos sabores cabem. */
+export interface PizzaSizeOption {
   id: string;
   name: string;
-  slices?: number;
-  /** Quantos sabores o cliente pode escolher (1 = só um sabor). */
+  price: number;
+  /** Quantos sabores o cliente pode escolher nesse tamanho (1 = só este sabor). */
   maxFlavors: number;
-  /** Pizza de vários sabores: pelo sabor mais caro ou pela média. */
-  pricing: 'highest' | 'average';
   soldOut?: boolean;
 }
-/** Borda, massa ou adicional da pizza: um preço para cada tamanho em que existe (sem preço = não existe nele). */
-export interface PizzaExtra {
+export interface PizzaChoice {
   id: string;
   name: string;
-  prices: Record<string, number>;
+  price: number;
   soldOut?: boolean;
 }
-export interface PizzaExtraList {
-  /** Mínimo de escolhas (0 = opcional) e máximo. Borda e massa: máximo 1. */
+/** Bordas, complementos ou adicionais da pizza: mínimo (0 = opcional) e máximo de escolhas. */
+export interface PizzaChoiceList {
   min: number;
   max: number;
-  items: PizzaExtra[];
+  items: PizzaChoice[];
 }
-export interface PizzaConfig {
-  sizes: PizzaSize[];
-  crusts?: PizzaExtraList;
-  doughs?: PizzaExtraList;
-  extras?: PizzaExtraList;
+/** Pizza: tamanhos com preço (pelo menos um) e as listas digitadas à mão. Os complementos saem daqui. */
+export interface ProductPizza {
+  sizes: PizzaSizeOption[];
+  crusts?: PizzaChoiceList;
+  complements?: PizzaChoiceList;
+  extras?: PizzaChoiceList;
 }
 
 export interface ProductOption {

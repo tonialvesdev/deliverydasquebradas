@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
-import type { OptionLibraryGroup, PizzaConfig } from '../../types';
+import type { ProductPizza } from '../../types';
 import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
 import { squareDataUrl, squareImage, urlToDataUrl } from '../../utils/image';
 import { api } from '../../services/api/client';
@@ -9,6 +9,7 @@ import { parsePriceInput } from '../../utils/money';
 import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
 import { fromDraftGroups, OptionGroupsEditor, toDraftGroups } from './OptionGroupsEditor';
+import { fromDraftPizza, PizzaEditor, toDraftPizza } from './PizzaEditor';
 import { newId } from './menuEditor';
 import { DEFAULT_SCHEDULE, ScheduleFields, scheduleReady } from './ScheduleFields';
 
@@ -19,15 +20,12 @@ type Props = {
   categories: string[];
   /** Os outros itens, para copiar os adicionais de um deles. */
   products: MenuCatalogProduct[];
-  /** Biblioteca de complementos (listas usadas em vários produtos). */
-  library?: OptionLibraryGroup[];
-  /** Categorias de pizza (nome → tamanhos): nelas o item é um sabor, com um preço por tamanho. */
-  pizzaConfigs?: Record<string, PizzaConfig>;
-  /**
-   * Salva o produto; `library` vem junto quando um modelo criou listas novas na biblioteca.
-   * `addAnother`: a pessoa quer cadastrar o próximo em seguida (a janela abre de novo, vazia).
-   */
-  onSave: (product: MenuCatalogProduct, library?: OptionLibraryGroup[], addAnother?: boolean) => void;
+  /** Categorias do tipo Pizza: nelas o item é uma pizza (tamanhos, bordas, complementos e adicionais). */
+  pizzaCategories?: string[];
+  /** Pizza nova: começa com os tamanhos (sem preço), bordas, complementos e adicionais desta. */
+  pizzaTemplate?: ProductPizza;
+  /** Salva o produto. `addAnother`: a pessoa quer cadastrar o próximo em seguida (a janela abre de novo). */
+  onSave: (product: MenuCatalogProduct, addAnother?: boolean) => void;
   onClose: () => void;
 };
 
@@ -39,8 +37,8 @@ export function MenuProductForm({
   defaultCategory,
   categories,
   products,
-  library: savedLibrary = [],
-  pizzaConfigs = {},
+  pizzaCategories = [],
+  pizzaTemplate,
   onSave,
   onClose
 }: Props) {
@@ -54,20 +52,10 @@ export function MenuProductForm({
     soldOut: Boolean(product?.soldOut),
     image: product?.image ?? '',
     optionGroups: toDraftGroups(product?.optionGroups),
-    /** Sabor de pizza: preço em cada tamanho (desmarcado = o sabor não existe nesse tamanho). */
-    sizePrices: Object.fromEntries(
-      (pizzaConfigs[product?.category ?? defaultCategory]?.sizes ?? []).map((size) => {
-        const price = product?.sizePrices?.[size.id];
-        return [
-          size.id,
-          price !== undefined
-            ? { on: true, value: price.toFixed(2).replace('.', ',') }
-            : { on: !product?.sizePrices, value: '' }
-        ];
-      })
-    ) as Record<string, { on: boolean; value: string }>
+    /** Pizza: tamanhos com preço, bordas, complementos e adicionais. */
+    pizza: product?.pizza ? toDraftPizza(product.pizza) : toDraftPizza(pizzaTemplate, true)
   }));
-  const pizza = pizzaConfigs[draft.category];
+  const isPizza = pizzaCategories.includes(draft.category);
   const addAnother = useRef(false);
   const [scheduled, setScheduled] = useState(Boolean(product?.schedule));
   const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
@@ -117,14 +105,9 @@ export function MenuProductForm({
       setGenerating(false);
     }
   };
-  // Um modelo pode trazer listas novas para a biblioteca: ficam aqui até salvar o produto.
-  const [library, setLibrary] = useState(savedLibrary);
-  const libraryChanged = library !== savedLibrary;
-
   const applyTemplate = (templateId: string) => {
-    const built = buildTemplate(templateId, library, newId);
+    const built = buildTemplate(templateId, [], newId);
     if (!built) return;
-    setLibrary(built.library);
     setDraft((current) => ({
       ...current,
       name: current.name.trim() ? current.name : built.product.name,
@@ -175,9 +158,9 @@ export function MenuProductForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pizza) return submitFlavor(pizza);
+    if (isPizza) return submitPizza();
     const price = parsePriceInput(String(draft.price ?? ''));
-    const parsedGroups = fromDraftGroups(draft.optionGroups, library);
+    const parsedGroups = fromDraftGroups(draft.optionGroups);
     if ('error' in parsedGroups) {
       setTab('options');
       return setMessage(parsedGroups.error);
@@ -223,31 +206,20 @@ export function MenuProductForm({
         image: draft.image || undefined,
         optionGroups: parsedGroups.groups.length ? parsedGroups.groups : undefined
       },
-      libraryChanged ? library : undefined,
       addAnother.current
     );
   };
 
-  /** Sabor de pizza: nome e um preço por tamanho; os complementos saem da categoria. */
-  const submitFlavor = (config: PizzaConfig) => {
+  /** Pizza: nome, tamanhos com preço (pelo menos um) e as listas; os complementos saem daqui ao salvar. */
+  const submitPizza = () => {
     if (!draft.name.trim()) {
       setTab('details');
-      return setMessage('Escreva o nome do sabor.');
+      return setMessage('Escreva o nome da pizza.');
     }
-    const sizePrices: Record<string, number> = {};
-    for (const size of config.sizes) {
-      const cell = draft.sizePrices[size.id];
-      if (!cell?.on) continue;
-      const price = parsePriceInput(cell.value);
-      if (!Number.isFinite(price) || price <= 0) {
-        setTab('details');
-        return setMessage(`Coloque o preço do sabor no tamanho ${size.name} (ou desmarque esse tamanho).`);
-      }
-      sizePrices[size.id] = price;
-    }
-    if (!Object.keys(sizePrices).length) {
+    const parsed = fromDraftPizza(draft.pizza);
+    if ('error' in parsed) {
       setTab('details');
-      return setMessage('Marque pelo menos um tamanho e coloque o preço.');
+      return setMessage(parsed.error);
     }
     if (scheduled && !scheduleReady(schedule)) {
       setTab('availability');
@@ -264,17 +236,16 @@ export function MenuProductForm({
         ...(draft.soldOut ? { soldOut: true } : {}),
         ...(scheduled ? { schedule } : {}),
         image: draft.image || undefined,
-        sizePrices
+        pizza: parsed.pizza
       },
-      undefined,
       addAnother.current
     );
   };
 
   const optionCount = draft.optionGroups.length;
-  const tabs: { id: Tab; label: string }[] = pizza
+  const tabs: { id: Tab; label: string }[] = isPizza
     ? [
-        { id: 'details', label: 'Sabor e preços' },
+        { id: 'details', label: 'Pizza' },
         { id: 'availability', label: 'Disponibilidade' }
       ]
     : [
@@ -294,9 +265,9 @@ export function MenuProductForm({
       >
         <header>
           <div>
-            <span>{pizza ? `Sabor de ${draft.category}` : product ? 'Produto existente' : 'Novo produto'}</span>
+            <span>{isPizza ? `Pizza de ${draft.category}` : product ? 'Produto existente' : 'Novo produto'}</span>
             <h2 id="menu-product-title">
-              {product ? `Editar ${product.name}` : pizza ? 'Adicionar sabor' : 'Adicionar item'}
+              {product ? `Editar ${product.name}` : isPizza ? 'Adicionar pizza' : 'Adicionar item'}
             </h2>
           </div>
           <button type="button" aria-label="Fechar" onClick={close}>
@@ -361,7 +332,7 @@ export function MenuProductForm({
               </button>
             </div>
             <div className="menu-product-fields">
-              {!product && !pizza && (
+              {!product && !isPizza && (
                 <label className="menu-template-pick">
                   Começar de um modelo
                   <select value="" onChange={(event) => event.target.value && applyTemplate(event.target.value)}>
@@ -379,12 +350,12 @@ export function MenuProductForm({
                 </label>
               )}
               <label>
-                {pizza ? 'Nome do sabor' : 'Nome do produto'}
+                {isPizza ? 'Nome da pizza' : 'Nome do produto'}
                 <input
                   value={draft.name}
                   maxLength={120}
                   onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                  placeholder={pizza ? 'Ex.: Frango com catupiry' : 'Ex.: X-Salada'}
+                  placeholder={isPizza ? 'Ex.: Calabresa' : 'Ex.: X-Salada'}
                 />
               </label>
               <label>
@@ -393,11 +364,9 @@ export function MenuProductForm({
                   value={draft.description}
                   onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                   placeholder={
-                    pizza
-                      ? 'Ingredientes: molho, mussarela, frango, catupiry, orégano'
-                      : 'Ingredientes ou detalhes do item'
+                    isPizza ? 'Ingredientes: molho, mussarela, calabresa, cebola' : 'Ingredientes ou detalhes do item'
                   }
-                  rows={pizza ? 3 : 4}
+                  rows={isPizza ? 2 : 4}
                 />
               </label>
               <div className="menu-form-row">
@@ -420,7 +389,7 @@ export function MenuProductForm({
                     ))}
                   </select>
                 </label>
-                {!pizza && (
+                {!isPizza && (
                   <label>
                     {requiredChoice ? 'Preço base (R$)' : 'Preço (R$)'}
                     <input
@@ -432,50 +401,16 @@ export function MenuProductForm({
                   </label>
                 )}
               </div>
-              {pizza && (
-                <fieldset className="pizza-flavor-prices">
-                  <legend>Preço por tamanho</legend>
-                  {pizza.sizes.map((size) => {
-                    const cell = draft.sizePrices[size.id] ?? { on: false, value: '' };
-                    const setCell = (change: Partial<typeof cell>) =>
-                      setDraft((current) => ({
-                        ...current,
-                        sizePrices: { ...current.sizePrices, [size.id]: { ...cell, ...change } }
-                      }));
-                    return (
-                      <div key={size.id} className={`pizza-flavor-price${cell.on ? ' is-on' : ''}`}>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={cell.on}
-                            onChange={(event) => setCell({ on: event.target.checked })}
-                          />
-                          <strong>{size.name}</strong>
-                          <small>
-                            {size.slices ? `${size.slices} fatias · ` : ''}
-                            {size.maxFlavors === 1 ? '1 sabor' : `até ${size.maxFlavors} sabores`}
-                          </small>
-                        </label>
-                        <span className="pizza-flavor-input">
-                          R$
-                          <input
-                            inputMode="decimal"
-                            placeholder="0,00"
-                            aria-label={`Preço no tamanho ${size.name}`}
-                            disabled={!cell.on}
-                            value={cell.value}
-                            onChange={(event) => setCell({ on: true, value: event.target.value })}
-                          />
-                        </span>
-                      </div>
-                    );
-                  })}
-                  <small className="menu-product-hint">
-                    Desmarque o tamanho em que este sabor não existe. Bordas, massas e adicionais vêm da categoria.
-                  </small>
-                </fieldset>
+              {isPizza && (
+                <PizzaEditor
+                  value={draft.pizza}
+                  onChange={(pizza) => {
+                    setDraft((current) => ({ ...current, pizza }));
+                    setMessage('');
+                  }}
+                />
               )}
-              {requiredChoice && !pizza && (
+              {requiredChoice && !isPizza && (
                 <small className="menu-product-hint">
                   O preço final vem da escolha obrigatória (ex.: o tamanho), na aba Complementos.
                 </small>
@@ -483,9 +418,8 @@ export function MenuProductForm({
             </div>
           </div>
 
-          <div className="menu-product-tab" hidden={tab !== 'options' || Boolean(pizza)}>
+          <div className="menu-product-tab" hidden={tab !== 'options' || isPizza}>
             <OptionGroupsEditor
-              library={library}
               groups={draft.optionGroups}
               onChange={(optionGroups) => setDraft((current) => ({ ...current, optionGroups }))}
             />
@@ -558,7 +492,7 @@ export function MenuProductForm({
                   addAnother.current = true;
                 }}
               >
-                Salvar e adicionar outro
+                {isPizza ? 'Salvar e criar outra' : 'Salvar e adicionar outro'}
               </button>
             )}
             <button
@@ -568,7 +502,7 @@ export function MenuProductForm({
                 addAnother.current = false;
               }}
             >
-              {product ? 'Salvar alterações' : pizza ? 'Salvar sabor' : 'Salvar produto'}
+              {product ? 'Salvar alterações' : isPizza ? 'Salvar pizza' : 'Salvar produto'}
             </button>
           </div>
         </footer>

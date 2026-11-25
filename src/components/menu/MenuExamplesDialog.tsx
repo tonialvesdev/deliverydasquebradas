@@ -9,7 +9,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** Escolhe os tipos de loja cujos exemplos entram no cardápio (categorias, produtos e listas da biblioteca). */
+/** Escolhe os tipos de loja cujos exemplos entram no cardápio (categorias e produtos). */
 export function MenuExamplesDialog({ onAdd, photoCandidates = 0, onFillPhotos, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [chosen, setChosen] = useState<Segment[]>([]);
@@ -35,8 +35,8 @@ export function MenuExamplesDialog({ onAdd, photoCandidates = 0, onFillPhotos, o
         </header>
         <div className="menu-dialog-body">
           <p className="menu-library-intro">
-            Escolha os tipos de loja. Entram categorias, produtos com complementos montados e as listas da biblioteca
-            (sabores, bordas, complementos). Depois é só trocar nomes, preços e fotos, ou excluir o que não usar.
+            Escolha os tipos de loja. Entram categorias e produtos com complementos montados. Depois é só trocar nomes,
+            preços e fotos, ou excluir o que não usar.
           </p>
           {photoCandidates > 0 && onFillPhotos && (
             <div className="menu-examples-photos">

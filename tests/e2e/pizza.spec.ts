@@ -8,14 +8,8 @@ const capturar = async (page: Page, nome: string) => {
   if (pasta) await page.screenshot({ path: `${pasta}/${nome}.png`, fullPage: false });
 };
 
-const precos = async (page: Page, valores: Record<string, string>) => {
-  const janela = page.getByRole('dialog', { name: /sabor|Editar/ });
-  for (const [tamanho, valor] of Object.entries(valores))
-    await janela.getByLabel(`Preço no tamanho ${tamanho}`).fill(valor);
-};
-
-test.describe('categoria de pizza', () => {
-  test('monta tamanhos e bordas, cadastra sabores em sequência e o cliente pede meio a meio', async ({
+test.describe('pizza', () => {
+  test('cria a categoria, cadastra pizzas com tamanhos, borda e adicional, e o cliente pede meio a meio', async ({
     page,
     request
   }, info) => {
@@ -27,39 +21,49 @@ test.describe('categoria de pizza', () => {
     const categoria = `Pizzas da casa ${sufixo}`;
     const calabresaNome = `Calabresa ${sufixo}`;
 
-    // Categoria do tipo Pizza: já abre a montagem com Broto, Média e Grande.
+    // Categoria do tipo Pizza: ao criar, já abre a primeira pizza.
     await page.getByRole('button', { name: 'Nova categoria' }).click();
     const nova = page.getByRole('dialog', { name: 'Nova categoria' });
     await nova.getByText('Pizza', { exact: true }).click();
     await nova.getByLabel('Nome da categoria').fill(categoria);
-    await nova.getByRole('button', { name: 'Criar e montar a pizza' }).click();
-    const montar = page.getByRole('dialog', { name: `Montar a pizza de ${categoria}` });
-    await expect(montar.getByLabel('Nome do tamanho')).toHaveCount(3);
-    await capturar(page, `${sufixo}-pizza-1-tamanhos`);
+    await nova.getByRole('button', { name: 'Criar categoria' }).click();
+    const janela = page.getByRole('dialog', { name: 'Adicionar pizza' });
+    await janela.getByLabel('Nome da pizza').fill(calabresaNome);
 
-    // Bordas: Catupiry, R$ 8 em todos os tamanhos.
-    await montar.getByRole('tab', { name: /Bordas/ }).click();
-    await montar.getByText('Sim', { exact: true }).click();
-    await montar.getByPlaceholder('Ex.: Catupiry').fill('Catupiry');
-    for (const tamanho of ['Broto', 'Média', 'Grande'])
-      await montar.getByLabel(`Preço de Catupiry no tamanho ${tamanho}`).fill('8,00');
-    await capturar(page, `${sufixo}-pizza-2-bordas`);
-    await montar.getByRole('button', { name: 'Salvar pizza' }).click();
-    await expect(montar).toBeHidden();
+    // Tamanho é obrigatório: sem preço, não salva.
+    await janela.getByRole('button', { name: 'Salvar pizza' }).click();
+    await expect(janela.getByRole('status')).toHaveText(/pelo menos um tamanho/);
 
-    // Sabores um atrás do outro: "Salvar e adicionar outro" abre a janela de novo, vazia.
+    // Tamanhos digitados (Enter cria o próximo), borda e adicional, um por um.
+    await janela.getByLabel('Tamanho', { exact: true }).fill('25 cm');
+    await janela.getByLabel('Preço no tamanho 25 cm').fill('30');
+    await janela.getByLabel('Sabores no tamanho 25 cm').selectOption('1');
+    await janela.getByLabel('Preço no tamanho 25 cm').press('Enter');
+    await expect(janela.getByLabel('Tamanho', { exact: true }).last()).toBeFocused();
+    await janela.getByLabel('Tamanho', { exact: true }).last().fill('35 cm');
+    await janela.getByLabel('Preço no tamanho 35 cm').fill('50');
+    await janela.getByRole('button', { name: '+ Borda' }).click();
+    await janela.getByLabel('Nome da borda').fill('Catupiry');
+    await janela.getByLabel('Preço de Catupiry').fill('8');
+    await janela.getByRole('button', { name: '+ Adicional' }).click();
+    await janela.getByLabel('Nome do adicional').fill('Bacon');
+    await janela.getByLabel('Preço de Bacon').fill('5');
+    await expect(janela.getByLabel('Máximo de adicionais')).toHaveValue('3');
+    await capturar(page, `${sufixo}-pizza-1-janela`);
+
+    // "Salvar e criar outra": a próxima já vem com os mesmos tamanhos (sem preço), borda e adicional.
+    await janela.getByRole('button', { name: 'Salvar e criar outra' }).click();
+    await expect(janela.getByLabel('Nome da pizza')).toHaveValue('');
+    await expect(janela.getByLabel('Tamanho', { exact: true })).toHaveCount(2);
+    await expect(janela.getByLabel('Preço no tamanho 35 cm')).toHaveValue('');
+    await expect(janela.getByLabel('Nome da borda')).toHaveValue('Catupiry');
+    await janela.getByLabel('Nome da pizza').fill('Camarão');
+    await janela.getByLabel('Preço no tamanho 25 cm').fill('45');
+    await janela.getByLabel('Preço no tamanho 35 cm').fill('74');
+    await janela.getByRole('button', { name: 'Salvar pizza' }).click();
+    await expect(janela).toBeHidden();
+
     const itens = page.getByRole('region', { name: `Itens de ${categoria}` });
-    await itens.getByRole('button', { name: 'Adicionar sabor' }).click();
-    const sabor = page.getByRole('dialog', { name: 'Adicionar sabor' });
-    await sabor.getByLabel('Nome do sabor').fill(calabresaNome);
-    await precos(page, { Broto: '30', Média: '40', Grande: '50' });
-    await capturar(page, `${sufixo}-pizza-3-sabor`);
-    await sabor.getByRole('button', { name: 'Salvar e adicionar outro' }).click();
-    await expect(sabor.getByLabel('Nome do sabor')).toHaveValue('');
-    await sabor.getByLabel('Nome do sabor').fill('Camarão');
-    await precos(page, { Broto: '45', Média: '60', Grande: '74' });
-    await sabor.getByRole('button', { name: 'Salvar sabor' }).click();
-    await expect(sabor).toBeHidden();
     const calabresa = itens.getByRole('listitem').filter({ hasText: calabresaNome });
     await expect(calabresa.getByLabel('Preço por tamanho')).toContainText('R$ 50,00');
     await expect(page.getByRole('status')).toHaveText(/adicionado ao cardápio/, { timeout: 15_000 });
@@ -70,15 +74,16 @@ test.describe('categoria de pizza', () => {
       .filter({ hasText: 'Camarão' })
       .getByRole('button', { name: 'Ações de Camarão' })
       .click();
-    await page.getByRole('menuitem', { name: 'Duplicar sabor' }).click();
+    await page.getByRole('menuitem', { name: 'Duplicar pizza' }).click();
     const copia = page.getByRole('dialog', { name: 'Editar Camarão (cópia)' });
-    await expect(copia.getByLabel('Preço no tamanho Grande')).toHaveValue('74,00');
-    await copia.getByLabel('Nome do sabor').fill('Atum');
+    await expect(copia.getByLabel('Preço no tamanho 35 cm')).toHaveValue('74,00');
+    await copia.getByLabel('Nome da pizza').fill('Atum');
+    await copia.getByLabel('Preço no tamanho 35 cm').fill('60');
     await copia.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(itens.getByText('Atum', { exact: true })).toBeVisible();
-    await capturar(page, `${sufixo}-pizza-4-lista`);
+    await capturar(page, `${sufixo}-pizza-2-lista`);
 
-    // No cardápio do cliente: Calabresa grande meio a meio com Camarão sai pelo Camarão, mais a borda.
+    // No cardápio do cliente: Calabresa 35 cm meio a meio com Camarão sai pelo Camarão, mais a borda.
     const slug = (
       await (await page.request.get('/api/storefront', { headers: { 'x-session-token': sessao.token } })).json()
     ).settings.slug;
@@ -87,8 +92,7 @@ test.describe('categoria de pizza', () => {
         const menu = (await (await page.request.get(`/api/storefront/public/${slug}`)).json()) as {
           products: { name: string; category: string; optionGroups?: { id: string }[] }[];
         };
-        return menu.products.find((item) => item.category === categoria && item.name === calabresaNome)
-          ?.optionGroups?.[0]?.id;
+        return menu.products.find((item) => item.category === categoria && item.name === 'Atum')?.optionGroups?.[0]?.id;
       })
       .toBe('pz-tamanho');
     const cliente = await page.context().newPage();
@@ -99,11 +103,12 @@ test.describe('categoria de pizza', () => {
       .getByRole('button', { name: 'Escolher' })
       .click();
     const escolha = cliente.getByRole('dialog', { name: calabresaNome });
-    await escolha.getByText('Grande (8 fatias)').click();
-    await escolha.getByText('Camarão', { exact: true }).click();
-    await expect(escolha.locator('label').filter({ hasText: 'Camarão' })).toContainText('+ R$ 24,00');
-    await escolha.getByText('Catupiry').last().click();
-    await capturar(cliente, `${sufixo}-pizza-5-cliente`);
+    await escolha.getByText('35 cm', { exact: true }).click();
+    const camarao = escolha.locator('label').filter({ hasText: 'Camarão' });
+    await expect(camarao).toContainText('+ R$ 24,00');
+    await camarao.click();
+    await escolha.getByText('Catupiry').click();
+    await capturar(cliente, `${sufixo}-pizza-3-cliente`);
     await expect(escolha.getByRole('button', { name: /Adicionar · R\$ 82,00/ })).toBeVisible();
   });
 });

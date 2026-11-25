@@ -1,246 +1,175 @@
 import { describe, expect, it } from 'vitest';
-import type { MenuProduct, OptionLibraryGroup, PizzaConfig } from '../types';
-import { sanitizeCategories } from './cardapio';
-import { compilePizzaMenu, pizzaFromLibrary, sanitizePizzaConfig } from './pizza';
-import { resolveSelection, sanitizeOptionGroups, startingPrice } from './productOptions';
+import type { MenuProduct, ProductPizza } from '../types';
 import { buildExamples } from './modelosCardapio';
+import { compilePizzaMenu, sanitizeProductPizza } from './pizza';
+import { resolveSelection, sanitizeOptionGroups, startingPrice } from './productOptions';
 
 let seq = 0;
 const newId = () => `id-${++seq}`;
 
-const config: PizzaConfig = {
-  sizes: [
-    { id: 'broto', name: 'Broto', slices: 4, maxFlavors: 1, pricing: 'highest' },
-    { id: 'grande', name: 'Grande', slices: 8, maxFlavors: 2, pricing: 'highest' },
-    { id: 'gigante', name: 'Gigante', slices: 12, maxFlavors: 3, pricing: 'average' }
-  ],
-  crusts: {
-    min: 0,
-    max: 1,
-    items: [
-      { id: 'catupiry', name: 'Catupiry', prices: { broto: 6, grande: 10, gigante: 12 } },
-      { id: 'cheddar', name: 'Cheddar', prices: { grande: 10, gigante: 12 } }
-    ]
-  },
-  doughs: {
-    min: 1,
-    max: 1,
-    items: [
-      { id: 'tradicional', name: 'Tradicional', prices: { broto: 0, grande: 0, gigante: 0 } },
-      { id: 'integral', name: 'Integral', prices: { broto: 3, grande: 3, gigante: 3 } }
-    ]
-  }
-};
-
-const flavor = (id: string, sizePrices: Record<string, number>, extra: Partial<MenuProduct> = {}) => ({
+type Item = Omit<MenuProduct, 'businessId'>;
+const pizza = (id: string, sizes: [string, number, number][], extra: Partial<Item> = {}, lists = {}): Item => ({
   id,
   name: id[0].toUpperCase() + id.slice(1),
   description: '',
   category: 'Pizzas',
   price: 0,
   available: true,
-  sizePrices,
+  pizza: {
+    sizes: sizes.map(([name, price, maxFlavors]) => ({ id: `${id}-${name}`, name, price, maxFlavors })),
+    ...lists
+  } as ProductPizza,
   ...extra
 });
 
-type Item = Omit<MenuProduct, 'businessId'>;
+const listas = {
+  crusts: { min: 0, max: 1, items: [{ id: 'catupiry', name: 'Catupiry', price: 10 }] },
+  complements: {
+    min: 1,
+    max: 1,
+    items: [
+      { id: 'tradicional', name: 'Massa tradicional', price: 0 },
+      { id: 'integral', name: 'Massa integral', price: 3 }
+    ]
+  },
+  extras: {
+    min: 0,
+    max: 2,
+    items: [
+      { id: 'bacon', name: 'Bacon', price: 5 },
+      { id: 'cheddar', name: 'Cheddar', price: 4, soldOut: true }
+    ]
+  }
+};
+
 const menu = () =>
-  compilePizzaMenu<Item>(
-    [
-      flavor('calabresa', { broto: 30, grande: 50, gigante: 70 }),
-      flavor('portuguesa', { broto: 34, grande: 56, gigante: 76 }),
-      flavor('camarao', { grande: 74, gigante: 90 }),
-      flavor('mussarela', { grande: 48, gigante: 68 }, { soldOut: true }),
-      { id: 'coca', name: 'Coca', description: '', category: 'Bebidas', price: 12, available: true }
-    ],
-    [{ name: 'Pizzas', pizza: config }]
-  );
+  compilePizzaMenu<Item>([
+    pizza(
+      'calabresa',
+      [
+        ['25 cm', 30, 1],
+        ['35 cm', 50, 2],
+        ['45 cm', 70, 3]
+      ],
+      {},
+      listas
+    ),
+    pizza('camarao', [
+      ['35 CM', 74, 2],
+      ['45 cm', 90, 3]
+    ]),
+    pizza('mussarela', [['35 cm', 48, 2]], { soldOut: true }),
+    pizza('doce', [['35 cm', 60, 2]], { category: 'Pizzas doces' }),
+    { id: 'coca', name: 'Coca', description: '', category: 'Pizzas', price: 12, available: true }
+  ]);
 const find = (id: string) => menu().find((item) => item.id === id)!;
 
-describe('categoria de pizza', () => {
-  it('monta tamanho, meio a meio por tamanho, borda e massa no sabor', () => {
+describe('pizza com tamanhos, bordas, complementos e adicionais digitados nela', () => {
+  it('monta o tamanho, o meio a meio pelos tamanhos de mesmo nome e as listas com mínimo e máximo', () => {
     const calabresa = find('calabresa');
     expect(calabresa.price).toBe(0);
-    expect(calabresa.optionGroups!.map((group) => group.id)).toEqual([
-      'pz-tamanho',
-      'pz-sabores-grande',
-      'pz-sabores-gigante',
-      'pz-borda-broto',
-      'pz-borda-grande',
-      'pz-borda-gigante',
-      'pz-massa'
+    expect(calabresa.optionGroups!.map((group) => `${group.id} ${group.min}-${group.max}`)).toEqual([
+      'pz-tamanho 1-1',
+      'pz-sabores-calabresa-35 cm 0-1',
+      'pz-sabores-calabresa-45 cm 0-1',
+      'pz-borda 0-1',
+      'pz-complementos 1-1',
+      'pz-adicionais 0-2'
     ]);
-    const tamanho = calabresa.optionGroups![0];
-    expect(tamanho.options.map((option) => `${option.name} ${option.price}`)).toEqual([
-      'Broto (4 fatias) 30',
-      'Grande (8 fatias) 50',
-      'Gigante (12 fatias) 70'
-    ]);
-    // Meio a meio só com os outros sabores que existem no tamanho; esgotado aparece apagado.
+    // Meio a meio só com pizzas da mesma categoria que têm o tamanho (sem diferença de maiúsculas).
     const meio = calabresa.optionGroups![1];
     expect(meio.name).toBe('Meio a meio com');
-    expect(meio.max).toBe(1);
-    expect(meio.options.map((option) => [option.id, option.available !== false])).toEqual([
-      ['portuguesa', true],
-      ['camarao', true],
-      ['mussarela', false]
+    expect(meio.options.map((option) => [option.id, option.price, option.available !== false])).toEqual([
+      ['camarao', 74, true],
+      ['mussarela', 48, false]
     ]);
-    expect(calabresa.optionGroups![2]).toMatchObject({ name: 'Outros sabores', max: 2, pricing: 'average' });
+    expect(calabresa.optionGroups![2].name).toBe('Outros sabores');
     expect(startingPrice(calabresa)).toBe(30);
   });
 
-  it('cobra pelo sabor mais caro: meio calabresa, meio camarão grande sai pelo camarão', () => {
-    const calabresa = find('calabresa');
-    const result = resolveSelection(calabresa, [
-      { groupId: 'pz-tamanho', optionIds: ['pz-grande'] },
-      { groupId: 'pz-sabores-grande', optionIds: ['camarao'] },
-      { groupId: 'pz-borda-grande', optionIds: ['cheddar'] },
-      { groupId: 'pz-massa', optionIds: ['integral'] }
+  it('cobra pelo sabor mais caro mais borda, complemento e adicionais', () => {
+    const result = resolveSelection(find('calabresa'), [
+      { groupId: 'pz-tamanho', optionIds: ['pz-calabresa-35 cm'] },
+      { groupId: 'pz-sabores-calabresa-35 cm', optionIds: ['camarao'] },
+      { groupId: 'pz-borda', optionIds: ['catupiry'] },
+      { groupId: 'pz-complementos', optionIds: ['integral'] },
+      { groupId: 'pz-adicionais', optionIds: ['bacon'] }
     ]);
-    expect(result).toMatchObject({ unitPrice: 74 + 10 + 3 });
-    // Sabor do item mais caro que o outro: não soma nada.
-    const camarao = find('camarao');
+    expect(result).toMatchObject({ unitPrice: 74 + 10 + 3 + 5 });
+    // A pizza do item mais cara que a outra: não soma nada.
     expect(
-      resolveSelection(camarao, [
-        { groupId: 'pz-tamanho', optionIds: ['pz-grande'] },
-        { groupId: 'pz-sabores-grande', optionIds: ['calabresa'] },
-        { groupId: 'pz-massa', optionIds: ['tradicional'] }
+      resolveSelection(find('camarao'), [
+        { groupId: 'pz-tamanho', optionIds: ['pz-camarao-35 CM'] },
+        { groupId: 'pz-sabores-camarao-35 CM', optionIds: ['calabresa'] }
       ])
     ).toMatchObject({ unitPrice: 74 });
   });
 
-  it('cobra pela média no tamanho com essa regra (pode baratear a pizza)', () => {
-    const portuguesa = find('portuguesa');
-    const result = resolveSelection(portuguesa, [
-      { groupId: 'pz-tamanho', optionIds: ['pz-gigante'] },
-      { groupId: 'pz-sabores-gigante', optionIds: ['calabresa'] },
-      { groupId: 'pz-massa', optionIds: ['tradicional'] }
-    ]);
-    expect(result).toMatchObject({ unitPrice: 73 });
-  });
-
-  it('confere o que o cliente manda: massa obrigatória, borda que não existe no tamanho, sabor esgotado', () => {
+  it('confere o que o cliente manda: complemento obrigatório, adicional esgotado, tamanho não escolhido', () => {
     const calabresa = find('calabresa');
-    expect(resolveSelection(calabresa, [{ groupId: 'pz-tamanho', optionIds: ['pz-grande'] }])).toHaveProperty('error');
-    // Cheddar não existe no broto: a borda do broto não tem essa opção.
+    expect(resolveSelection(calabresa, [{ groupId: 'pz-tamanho', optionIds: ['pz-calabresa-35 cm'] }])).toHaveProperty(
+      'error'
+    );
     expect(
       resolveSelection(calabresa, [
-        { groupId: 'pz-tamanho', optionIds: ['pz-broto'] },
-        { groupId: 'pz-borda-broto', optionIds: ['cheddar'] },
-        { groupId: 'pz-massa', optionIds: ['tradicional'] }
+        { groupId: 'pz-tamanho', optionIds: ['pz-calabresa-35 cm'] },
+        { groupId: 'pz-complementos', optionIds: ['tradicional'] },
+        { groupId: 'pz-adicionais', optionIds: ['cheddar'] }
       ])
     ).toHaveProperty('error');
+    // Meio a meio de outro tamanho não conta nem é cobrado.
     expect(
       resolveSelection(calabresa, [
-        { groupId: 'pz-tamanho', optionIds: ['pz-grande'] },
-        { groupId: 'pz-sabores-grande', optionIds: ['mussarela'] },
-        { groupId: 'pz-massa', optionIds: ['tradicional'] }
-      ])
-    ).toHaveProperty('error');
-    // A escolha num tamanho que não é o escolhido não conta nem é cobrada.
-    expect(
-      resolveSelection(calabresa, [
-        { groupId: 'pz-tamanho', optionIds: ['pz-broto'] },
-        { groupId: 'pz-sabores-grande', optionIds: ['camarao'] },
-        { groupId: 'pz-massa', optionIds: ['tradicional'] }
+        { groupId: 'pz-tamanho', optionIds: ['pz-calabresa-25 cm'] },
+        { groupId: 'pz-sabores-calabresa-35 cm', optionIds: ['camarao'] },
+        { groupId: 'pz-complementos', optionIds: ['tradicional'] }
       ])
     ).toMatchObject({ unitPrice: 30 });
   });
 
-  it('os grupos montados passam pela limpeza do servidor sem perder nada', () => {
-    for (const product of menu().filter((item) => item.sizePrices)) {
+  it('os grupos montados passam pela limpeza do servidor, e o que não é pizza fica como está', () => {
+    for (const product of menu().filter((item) => item.pizza))
       expect(sanitizeOptionGroups(product.optionGroups, newId)).toEqual(product.optionGroups);
-    }
+    expect(find('coca').price).toBe(12);
+    expect(find('coca').optionGroups).toBeUndefined();
+    // Pizza de outra categoria não entra no meio a meio.
+    expect(find('doce').optionGroups!.map((group) => group.id)).toEqual(['pz-tamanho']);
   });
 
-  it('item comum na categoria de pizza e itens de outras categorias ficam como estão', () => {
-    const coca = find('coca');
-    expect(coca.optionGroups).toBeUndefined();
-    expect(coca.price).toBe(12);
-    // Sabor que saiu da categoria de pizza perde os preços por tamanho e os grupos montados.
-    const [moved] = compilePizzaMenu(
-      [{ ...find('calabresa'), category: 'Bebidas' }],
-      [{ name: 'Pizzas', pizza: config }]
-    );
-    expect(moved.sizePrices).toBeUndefined();
-    expect(moved.optionGroups).toEqual([]);
-  });
-
-  it('a categoria guarda a pizza ao salvar e descarta o que não serve', () => {
-    const [category] = sanitizeCategories(
-      [
+  it('limpa a pizza vinda do painel: tamanho precisa de nome e preço, listas descartam linha vazia', () => {
+    expect(
+      sanitizeProductPizza(
         {
-          name: 'Pizzas',
-          pizza: {
-            sizes: [
-              { id: 'g', name: 'Grande', slices: '8', maxFlavors: 9, pricing: 'qualquer' },
-              { name: '' },
-              { id: 'g2', name: 'grande' }
-            ],
-            crusts: {
-              min: 1,
-              items: [{ id: 'c', name: 'Catupiry', prices: { g: '10,50', x: 3 } }, { name: 'Sem preço' }]
-            }
-          }
-        }
-      ],
-      'loja',
-      newId
-    );
-    expect(category.pizza).toEqual({
-      sizes: [{ id: 'g', name: 'Grande', slices: 8, maxFlavors: 4, pricing: 'highest' }],
-      crusts: { min: 1, max: 1, items: [{ id: 'c', name: 'Catupiry', prices: { g: 10.5 } }] }
+          sizes: [
+            { id: 'a', name: ' 35 cm ', price: '49.90', maxFlavors: 9 },
+            { name: '35 CM', price: 10 },
+            { name: '', price: 10 },
+            { name: '45 cm', price: 0 }
+          ],
+          crusts: { min: 3, max: 5, items: [{ id: 'c', name: 'Catupiry', price: '8' }, { name: '' }] }
+        },
+        newId
+      )
+    ).toEqual({
+      sizes: [{ id: 'a', name: '35 cm', price: 49.9, maxFlavors: 4 }],
+      crusts: { min: 1, max: 1, items: [{ id: 'c', name: 'Catupiry', price: 8 }] }
     });
-    expect(sanitizePizzaConfig({ sizes: [] }, newId)).toBeUndefined();
-  });
-});
-
-describe('sabores da biblioteca viram categoria de pizza', () => {
-  const library: OptionLibraryGroup = {
-    id: 'sabores',
-    name: 'Sabores de pizza',
-    sizes: ['Broto', 'Média', 'Grande', 'Combo'],
-    options: [
-      { id: 'a', name: 'Calabresa', price: 0, prices: { Broto: 25, Média: 39, Grande: 49, Combo: 0 } },
-      { id: 'b', name: 'Camarão', price: 0, prices: { Média: 58, Grande: 74, Combo: 15 }, available: false }
-    ]
-  };
-  const bordas: OptionLibraryGroup = {
-    id: 'bordas',
-    name: 'Bordas recheadas',
-    sizes: ['Broto', 'Média', 'Grande', 'Combo'],
-    options: [{ id: 'c', name: 'Catupiry', price: 0, prices: { Broto: 6, Média: 8, Grande: 10, Combo: 10 } }]
-  };
-
-  it('as colunas escolhidas viram tamanhos e cada opção vira um sabor com o preço da coluna', () => {
-    const current = { sizes: [{ id: 'ja-existe', name: 'Grande', maxFlavors: 3, pricing: 'average' as const }] };
-    const { config: result, flavors } = pizzaFromLibrary(library, ['Broto', 'Média', 'Grande'], bordas, newId, current);
-    expect(result.sizes.map((size) => [size.name, size.slices, size.maxFlavors])).toEqual([
-      ['Broto', 4, 1],
-      ['Média', 6, 2],
-      // Tamanho que a categoria já tinha continua igual (mesmo id: os sabores não perdem o preço).
-      ['Grande', undefined, 3]
-    ]);
-    const [broto, media] = result.sizes;
-    expect(flavors).toEqual([
-      { name: 'Calabresa', sizePrices: { [broto.id]: 25, [media.id]: 39, 'ja-existe': 49 }, soldOut: false },
-      { name: 'Camarão', sizePrices: { [media.id]: 58, 'ja-existe': 74 }, soldOut: true }
-    ]);
-    expect(result.crusts?.items[0]).toMatchObject({
-      name: 'Catupiry',
-      prices: { [broto.id]: 6, [media.id]: 8, 'ja-existe': 10 }
-    });
+    expect(sanitizeProductPizza({ sizes: [{ name: '35 cm' }] }, newId)).toBeUndefined();
   });
 
-  it('o exemplo de pizzaria cria a categoria de pizza com os 9 sabores e as bordas', () => {
+  it('o exemplo de pizzaria cria 9 pizzas com Broto, Média e Grande e as bordas', () => {
     const built = buildExamples(['pizzaria'], [], newId);
-    const pizza = built.pizzaCategories.Pizzas;
-    expect(pizza.sizes.map((size) => size.name)).toEqual(['Broto', 'Média', 'Grande']);
-    expect(pizza.crusts?.items.map((item) => item.name)).toEqual(['Catupiry', 'Cheddar', 'Chocolate']);
-    const flavors = built.products.filter((product) => product.category === 'Pizzas');
-    expect(flavors).toHaveLength(9);
-    expect(flavors.every((product) => product.optionGroups?.[0].id === 'pz-tamanho')).toBe(true);
-    // As pizzas antigas por tamanho não entram mais no exemplo (continuam como modelo de produto).
+    expect(built.pizzaCategories).toEqual(['Pizzas']);
+    const pizzas = built.products.filter((product) => product.category === 'Pizzas');
+    expect(pizzas).toHaveLength(9);
+    const calabresa = pizzas.find((product) => product.name === 'Calabresa')!;
+    expect(calabresa.pizza!.sizes.map((size) => `${size.name} ${size.price} ${size.maxFlavors}`)).toEqual([
+      'Broto 25 1',
+      'Média 39 2',
+      'Grande 49 2'
+    ]);
+    expect(calabresa.pizza!.crusts!.items.map((item) => item.name)).toEqual(['Catupiry', 'Cheddar', 'Chocolate']);
+    expect(calabresa.optionGroups![0].id).toBe('pz-tamanho');
     expect(built.products.some((product) => product.name.startsWith('Pizza Grande'))).toBe(false);
   });
 });
