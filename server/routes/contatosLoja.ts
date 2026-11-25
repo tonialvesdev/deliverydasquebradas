@@ -5,6 +5,8 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { recordActivity } from '../services/activity';
 import { currentBusiness } from '../services/currentBusiness';
 import { reportState, sendDailyReport } from '../services/gestorDante';
+import { getConnectionForBusiness } from '../services/whatsapp';
+import { phoneKey } from '../../src/utils/crm';
 import { confirmPhoneCode, PhoneError, requestPhoneCode, type PhoneKind } from '../services/numerosConfirmados';
 import { requirePermission } from '../services/team';
 import { wrap } from '../utils/asyncHandler';
@@ -30,14 +32,45 @@ function view(business: Business, state?: { lastSentAt?: string; lastError?: str
   };
 }
 
+/** Mesmo celular, com ou sem o 55 e com ou sem o 9 da frente (o WhatsApp às vezes guarda o número sem ele). */
+export function samePhone(first: string, second: string) {
+  const variants = (phone: string) => {
+    const key = phoneKey(phone);
+    return key.length === 11 && key[2] === '9' ? [key, key.slice(0, 2) + key.slice(3)] : [key];
+  };
+  const one = variants(first);
+  return Boolean(one[0]) && variants(second).some((item) => one.includes(item));
+}
+
+/**
+ * O WhatsApp da loja conectado na tela WhatsApp (QR Code ou número) é o mesmo cadastrado em Conta: a conexão já
+ * prova que o número é da loja, então ele fica confirmado sem pedir outro código.
+ */
+async function confirmByConnection(business: Business) {
+  if (business.whatsappVerifiedAt || !business.whatsapp) return business;
+  const connection = await getConnectionForBusiness(business.id);
+  if (!connection?.displayPhoneNumber || !samePhone(connection.displayPhoneNumber, business.whatsapp)) return business;
+  const at = new Date().toISOString();
+  return (
+    (await mutateCollection<Business, Business>('businesses', (items) => {
+      const index = items.findIndex((item) => item.id === business.id);
+      if (index < 0 || items[index].whatsappVerifiedAt) return null;
+      const next = [...items];
+      next[index] = { ...items[index], whatsappVerifiedAt: at };
+      return { items: next, result: next[index] };
+    })) ?? business
+  );
+}
+
 const failure = (error: unknown) =>
   error instanceof PhoneError ? { status: error.status, message: error.message } : null;
 
 router.get(
   '/',
   wrap(async (req: AuthenticatedRequest, res) => {
-    const business = await currentBusiness(req.userId!);
-    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const found = await currentBusiness(req.userId!);
+    if (!found) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const business = await confirmByConnection(found);
     res.json(view(business, await reportState(business.id)));
   })
 );

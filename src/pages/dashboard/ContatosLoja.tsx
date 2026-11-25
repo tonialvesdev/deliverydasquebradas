@@ -241,7 +241,11 @@ export function ContatosLoja({
       <PhoneRow
         kind="store"
         label="WhatsApp da loja"
-        hint="Número por onde o robô atende os clientes. Ele precisa estar conectado na tela WhatsApp."
+        hint={
+          contacts.whatsappVerifiedAt
+            ? 'Número por onde o robô atende os clientes. Ele precisa estar conectado na tela WhatsApp.'
+            : 'Número por onde o robô atende os clientes. Ao conectar este número na tela WhatsApp, ele fica confirmado sozinho (ou clique em Confirmar para receber um código).'
+        }
         value={contacts.whatsapp}
         verified={Boolean(contacts.whatsappVerifiedAt)}
         canManage={canManage}
