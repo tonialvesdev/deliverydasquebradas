@@ -10,6 +10,7 @@ import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
 import { fromDraftGroups, OptionGroupsEditor, toDraftGroups } from './OptionGroupsEditor';
 import { fromDraftPizza, PizzaEditor, toDraftPizza } from './PizzaEditor';
+import { pizzaFromGroups } from '../../utils/pizza';
 import { newId } from './menuEditor';
 import { DEFAULT_SCHEDULE, ScheduleFields, scheduleReady } from './ScheduleFields';
 
@@ -24,6 +25,8 @@ type Props = {
   pizzaCategories?: string[];
   /** Pizza nova: começa com os tamanhos (sem preço), bordas, complementos e adicionais desta. */
   pizzaTemplate?: ProductPizza;
+  /** Transforma a categoria (de itens comuns) em categoria de pizza. */
+  onMakePizzaCategory?: (category: string) => void;
   /** Salva o produto. `addAnother`: a pessoa quer cadastrar o próximo em seguida (a janela abre de novo). */
   onSave: (product: MenuCatalogProduct, addAnother?: boolean) => void;
   onClose: () => void;
@@ -39,6 +42,7 @@ export function MenuProductForm({
   products,
   pizzaCategories = [],
   pizzaTemplate,
+  onMakePizzaCategory,
   onSave,
   onClose
 }: Props) {
@@ -53,9 +57,17 @@ export function MenuProductForm({
     image: product?.image ?? '',
     optionGroups: toDraftGroups(product?.optionGroups),
     /** Pizza: tamanhos com preço, bordas, complementos e adicionais. */
-    pizza: product?.pizza ? toDraftPizza(product.pizza) : toDraftPizza(pizzaTemplate, true)
+    // Pizza antiga (item comum com "Tamanho") já abre com os tamanhos, bordas e adicionais que tinha.
+    pizza: product?.pizza
+      ? toDraftPizza(product.pizza)
+      : product
+        ? toDraftPizza(pizzaFromGroups(product, newId))
+        : toDraftPizza(pizzaTemplate, true)
   }));
   const isPizza = pizzaCategories.includes(draft.category);
+  // Categoria com "pizza" no nome que ainda é de itens comuns (criada antes do tipo Pizza). Combos ficam de fora.
+  const looksLikePizza =
+    !isPizza && /pizza/i.test(draft.category) && !/combo/i.test(draft.category) && Boolean(onMakePizzaCategory);
   const addAnother = useRef(false);
   const [scheduled, setScheduled] = useState(Boolean(product?.schedule));
   const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
@@ -332,6 +344,17 @@ export function MenuProductForm({
               </button>
             </div>
             <div className="menu-product-fields">
+              {looksLikePizza && (
+                <div className="menu-pizza-convert" role="note">
+                  <span>
+                    <strong>"{draft.category}" é uma categoria de itens comuns.</strong> Transforme em categoria de
+                    pizza para cadastrar os tamanhos com preço e as bordas aqui mesmo.
+                  </span>
+                  <button type="button" onClick={() => onMakePizzaCategory!(draft.category)}>
+                    Transformar em categoria de pizza
+                  </button>
+                </div>
+              )}
               {!product && !isPizza && (
                 <label className="menu-template-pick">
                   Começar de um modelo

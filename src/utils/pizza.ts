@@ -204,3 +204,46 @@ export function compilePizzaMenu<T extends PizzaProduct & Pick<MenuProduct, 'pri
     product.pizza?.sizes.length ? { ...product, price: 0, optionGroups: pizzaGroups(product, pizzas) } : product
   );
 }
+
+/**
+ * Pizza cadastrada do jeito antigo (item comum com o grupo "Tamanho"): monta a pizza nova com os mesmos
+ * tamanhos (preço base + preço do tamanho), as bordas e os adicionais que ela já tinha. Sem grupo de
+ * tamanho, devolve nada (a pessoa digita os tamanhos).
+ */
+export function pizzaFromGroups(
+  product: Pick<MenuProduct, 'price' | 'optionGroups'>,
+  newId: () => string
+): ProductPizza | undefined {
+  const groups = product.optionGroups ?? [];
+  const sizeGroup = groups.find((group) => /tamanho/i.test(group.name) && group.min >= 1 && group.max === 1);
+  if (!sizeGroup) return undefined;
+  const flavorGroup = groups.find((group) => /sabor/i.test(group.name) && group.max > 1);
+  const sizes = sizeGroup.options.slice(0, MAX_PIZZA_SIZES).map((option) => ({
+    id: newId(),
+    name: option.name,
+    price: cents(product.price + option.price),
+    maxFlavors: Math.min(4, flavorGroup?.max ?? 1),
+    ...(option.available === false ? { soldOut: true } : {})
+  }));
+  const listFrom = (pattern: RegExp, crust: boolean): PizzaChoiceList | undefined => {
+    const group = groups.find((item) => item !== sizeGroup && pattern.test(item.name));
+    const items = (group?.options ?? [])
+      .filter((option) => !(crust && /^sem\b/i.test(option.name.trim())))
+      .map((option) => ({
+        id: newId(),
+        name: option.name,
+        price: option.price,
+        ...(option.available === false ? { soldOut: true } : {})
+      }));
+    if (!group || !items.length) return undefined;
+    return crust
+      ? { min: 1, max: 1, items }
+      : { min: Math.min(group.min, items.length), max: Math.max(1, Math.min(group.max, items.length)), items };
+  };
+  const pizza: ProductPizza = { sizes };
+  const crusts = listFrom(/borda/i, true);
+  const extras = listFrom(/adiciona/i, false);
+  if (crusts) pizza.crusts = crusts;
+  if (extras) pizza.extras = extras;
+  return pizza;
+}

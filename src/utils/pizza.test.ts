@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuProduct, ProductPizza } from '../types';
 import { buildExamples } from './modelosCardapio';
-import { compilePizzaMenu, sanitizeProductPizza } from './pizza';
+import { compilePizzaMenu, pizzaFromGroups, sanitizeProductPizza } from './pizza';
 import { defaultSelection, resolveSelection, sanitizeOptionGroups, startingPrice } from './productOptions';
 
 let seq = 0;
@@ -179,5 +179,59 @@ describe('pizza com tamanhos, bordas, complementos e adicionais digitados nela',
     expect(calabresa.pizza!.crusts!.items.map((item) => item.name)).toEqual(['Catupiry', 'Cheddar', 'Chocolate']);
     expect(calabresa.optionGroups![0].id).toBe('pz-tamanho');
     expect(built.products.some((product) => product.name.startsWith('Pizza Grande'))).toBe(false);
+  });
+
+  it('pizza antiga (item comum com Tamanho, Sabores, Borda e Adicionais) vira pizza com os mesmos preços', () => {
+    const antiga = {
+      price: 30,
+      optionGroups: [
+        {
+          id: 't',
+          name: 'Tamanho',
+          min: 1,
+          max: 1,
+          pricing: 'sum' as const,
+          options: [
+            { id: 'p', name: 'Pequena', price: 0 },
+            { id: 'g', name: 'Grande', price: 20, available: false }
+          ]
+        },
+        {
+          id: 's',
+          name: 'Sabores',
+          min: 1,
+          max: 2,
+          pricing: 'highest' as const,
+          options: [{ id: 'x', name: 'X', price: 0 }]
+        },
+        {
+          id: 'b',
+          name: 'Borda',
+          min: 0,
+          max: 1,
+          pricing: 'sum' as const,
+          options: [
+            { id: 'sb', name: 'Sem borda', price: 0 },
+            { id: 'c', name: 'Catupiry', price: 8 }
+          ]
+        },
+        {
+          id: 'a',
+          name: 'Adicionais',
+          min: 0,
+          max: 5,
+          pricing: 'sum' as const,
+          options: [{ id: 'bc', name: 'Bacon', price: 5 }]
+        }
+      ]
+    };
+    const convertida = pizzaFromGroups(antiga, newId)!;
+    expect(convertida.sizes.map((size) => [size.name, size.price, size.maxFlavors, Boolean(size.soldOut)])).toEqual([
+      ['Pequena', 30, 2, false],
+      ['Grande', 50, 2, true]
+    ]);
+    expect(convertida.crusts).toMatchObject({ min: 1, max: 1, items: [{ name: 'Catupiry', price: 8 }] });
+    expect(convertida.extras).toMatchObject({ min: 0, max: 1, items: [{ name: 'Bacon', price: 5 }] });
+    expect(pizzaFromGroups({ price: 10, optionGroups: [] }, newId)).toBeUndefined();
   });
 });

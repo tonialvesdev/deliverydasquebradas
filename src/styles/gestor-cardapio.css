@@ -1511,3 +1511,27 @@
   color: var(--muted);
   font-size: var(--fs-xs);
 }
+/* Categoria com "pizza" no nome que ainda é de itens comuns: convite para transformar. */
+.menu-pizza-convert {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--dash, var(--line));
+  border-radius: var(--radius-lg);
+  background: var(--paper-deep, #f6f6f0);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+.menu-pizza-convert button {
+  justify-self: start;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--menu-brand);
+  border-radius: var(--radius);
+  background: var(--menu-brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}

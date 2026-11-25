@@ -881,6 +881,15 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
             categories={categoryNames}
             products={products}
             pizzaCategories={pizzaCategories}
+            onMakePizzaCategory={(name) =>
+              persist(
+                {
+                  products,
+                  categories: categories.map((item) => (item.name === name ? { ...item, pizza: true } : item))
+                },
+                `"${name}" agora é uma categoria de pizza.`
+              )
+            }
             pizzaTemplate={form.product ? undefined : lastPizza(form.category || categoryNames[0] || '')}
             onClose={() => setForm(null)}
             onSave={(product, addAnother) => {

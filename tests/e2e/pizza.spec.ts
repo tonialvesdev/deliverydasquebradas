@@ -125,4 +125,32 @@ test.describe('pizza', () => {
     await escolha.getByRole('button', { name: /Adicionar · R\$ 156,00/ }).click();
     await expect(escolha).toBeHidden();
   });
+
+  test('categoria de pizza antiga (itens comuns) vira categoria de pizza pela janela do item', async ({
+    page,
+    request
+  }, info) => {
+    const sessao = await entrarPelaApi(request);
+    await iniciarSessao(page, sessao);
+    await page.goto('/dashboard');
+    await abrirModulo(page, 'Cardápio');
+    const categoria = `Pizzas antigas ${info.project.name}`;
+    await page.getByRole('button', { name: 'Nova categoria' }).click();
+    const nova = page.getByRole('dialog', { name: 'Nova categoria' });
+    await nova.getByLabel('Nome da categoria').fill(categoria);
+    await nova.getByRole('button', { name: 'Criar categoria' }).click();
+    await expect(nova).toBeHidden();
+
+    await page.getByRole('button', { name: 'Item', exact: true }).click();
+    const item = page.getByRole('dialog', { name: 'Adicionar item' });
+    await expect(item.getByRole('note')).toContainText('é uma categoria de itens comuns');
+    await capturar(page, `${info.project.name}-pizza-5-transformar`);
+    await item.getByRole('button', { name: 'Transformar em categoria de pizza' }).click();
+    const pizza = page.getByRole('dialog', { name: 'Adicionar pizza' });
+    await expect(pizza.getByRole('region', { name: 'Tamanhos' })).toBeVisible();
+    await expect(pizza.getByRole('radiogroup', { name: 'Esta pizza tem borda?' })).toBeVisible();
+    await expect(page.getByRole('status').first()).toHaveText(`"${categoria}" agora é uma categoria de pizza.`, {
+      timeout: 15_000
+    });
+  });
 });

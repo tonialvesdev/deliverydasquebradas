@@ -30,6 +30,10 @@ export const NOVIDADES: Novidade[] = [
         text: 'Na pizza com borda, nada vem marcado: o cliente escolhe "Sem borda" ou uma das bordas. Pedindo 2 ou mais, aparece a pergunta para cada pizza ("Pizza 1 · Borda", "Pizza 2 · Borda"), e no pedido cada uma sai com a sua borda.'
       },
       {
+        title: 'Sua categoria de pizzas antiga vira de pizza',
+        text: 'Se a categoria de pizzas foi criada como itens comuns, a janela do item mostra o botão "Transformar em categoria de pizza" (ou mude o tipo em Editar categoria). As pizzas que já tinham o grupo Tamanho abrem com os tamanhos e preços preenchidos.'
+      },
+      {
         title: 'Borda e adicionais nos combos',
         text: 'Nos complementos de um combo, use o modelo "Borda" (já vem com "Sem borda" e sempre pergunta) e o modelo "Adicionais" em cada pizza do combo. O exemplo de combo de pizzas já vem assim.'
       }

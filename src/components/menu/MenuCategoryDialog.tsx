@@ -62,23 +62,19 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
           </button>
         </header>
         <div className="menu-dialog-body">
-          {isNew && (
-            <fieldset className="menu-choice-cards menu-category-kind">
-              <legend>Que tipo de categoria?</legend>
-              <label className={kind === 'items' ? 'active' : ''}>
-                <input type="radio" name="kind" checked={kind === 'items'} onChange={() => setKind('items')} />
-                <strong>Itens comuns</strong>
-                <small>Lanches, bebidas, porções, açaí: cada item com o seu preço e complementos</small>
-              </label>
-              <label className={kind === 'pizza' ? 'active' : ''}>
-                <input type="radio" name="kind" checked={kind === 'pizza'} onChange={() => setKind('pizza')} />
-                <strong>Pizza</strong>
-                <small>
-                  Tamanhos, bordas e massas valem para todos os sabores; cada sabor tem um preço por tamanho
-                </small>
-              </label>
-            </fieldset>
-          )}
+          <fieldset className="menu-choice-cards menu-category-kind">
+            <legend>{isNew ? 'Que tipo de categoria?' : 'Tipo da categoria'}</legend>
+            <label className={kind === 'items' ? 'active' : ''}>
+              <input type="radio" name="kind" checked={kind === 'items'} onChange={() => setKind('items')} />
+              <strong>Itens comuns</strong>
+              <small>Lanches, bebidas, porções, açaí: cada item com o seu preço e complementos</small>
+            </label>
+            <label className={kind === 'pizza' ? 'active' : ''}>
+              <input type="radio" name="kind" checked={kind === 'pizza'} onChange={() => setKind('pizza')} />
+              <strong>Pizza</strong>
+              <small>Tamanhos, bordas e massas valem para todos os sabores; cada sabor tem um preço por tamanho</small>
+            </label>
+          </fieldset>
           <label className="menu-dialog-field">
             <span>Nome da categoria</span>
             <input
