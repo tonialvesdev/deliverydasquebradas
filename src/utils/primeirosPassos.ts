@@ -37,7 +37,8 @@ export const FIRST_STEPS: FirstStep[] = [
     title: 'Confira os dados da loja',
     why: 'O nome, a cidade e o WhatsApp da loja aparecem no cardápio e nas mensagens para o cliente.',
     how: [
-      'Abra Conta e confira o nome da loja, a cidade e o estado.',
+      'Abra Conta e, em Dados da loja, clique em Atualizar para acertar o nome, a cidade e o estado.',
+      'Em Endereço da loja, cadastre ou troque o endereço (é dele que sai a taxa de entrega).',
       'Coloque o WhatsApp da loja e confirme com o código que chega nele.'
     ],
     slug: 'conta',

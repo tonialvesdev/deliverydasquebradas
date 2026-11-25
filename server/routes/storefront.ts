@@ -1638,6 +1638,18 @@ router.put(
   })
 );
 
+/** Só o endereço da loja (Conta → Perfil mostra e leva para Áreas de entrega para trocar). */
+router.get(
+  '/delivery',
+  requirePermission('settings'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const [delivery] = await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id);
+    res.json({ address: delivery?.address ?? null });
+  })
+);
+
 router.put(
   '/delivery',
   requirePermission('settings'),

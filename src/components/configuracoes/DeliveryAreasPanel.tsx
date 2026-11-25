@@ -135,7 +135,13 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const [city, setCity] = useState(storeAddress?.city ?? '');
   const [state, setState] = useState(storeAddress?.state ?? '');
   const [addressCenter, setAddressCenter] = useState<LatLngTuple | null>(() => storeAddress?.center ?? null);
-  const [addressOpen, setAddressOpen] = useState(() => !storeAddress || !storeAddress.geocodingPrecision);
+  // Vindo de Conta → "Alterar endereço" (?endereco=1), o cartão do endereço já abre.
+  const [addressOpen, setAddressOpen] = useState(
+    () =>
+      !storeAddress ||
+      !storeAddress.geocodingPrecision ||
+      new URLSearchParams(window.location.search).get('endereco') === '1'
+  );
   const [addressManuallyAdjusted, setAddressManuallyAdjusted] = useState(false);
   const [addressLoading, setAddressLoading] = useState(false);
   const [addressMessage, setAddressMessage] = useState(
@@ -201,6 +207,16 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       );
   };
 
+  // Vindo de Conta → "Alterar endereço": rola até o cartão do endereço.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('endereco') !== '1') return;
+    const timer = window.setTimeout(
+      () => document.getElementById('endereco-da-loja')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      400
+    );
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const searchCep = async () => {
     const normalizedCep = cep.replace(/\D/g, '');
     if (normalizedCep.length !== 8) return setAddressMessage('Informe um CEP com 8 números.');
@@ -213,17 +229,17 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       const result = (await response.json()) as CepResponse;
       const latitude = Number(result.location?.coordinates?.latitude);
       const longitude = Number(result.location?.coordinates?.longitude);
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude))
-        throw new Error('O CEP foi encontrado, mas não possui coordenadas disponíveis.');
-      const nextCenter: LatLngTuple = [latitude, longitude];
       setCep(result.cep);
-      setStreet(result.street || '');
-      setNeighborhood(result.neighborhood || '');
+      // CEP de cidade pequena pode vir sem rua: mantém o que a pessoa já digitou.
+      if (result.street) setStreet(result.street);
+      if (result.neighborhood) setNeighborhood(result.neighborhood);
       setCity(result.city || '');
       setState(result.state || '');
-      setAddressCenter(nextCenter);
       setAddressManuallyAdjusted(false);
-      setAddressMessage('Endereço localizado. Informe o número e confirme o cadastro.');
+      // Muitos CEPs vêm sem o ponto no mapa: o endereço é localizado pela rua e número ao salvar.
+      if (latitude && longitude && Number.isFinite(latitude) && Number.isFinite(longitude))
+        setAddressCenter([latitude, longitude]);
+      setAddressMessage('Endereço localizado. Confira a rua, informe o número e confirme o cadastro.');
     } catch (error) {
       setAddressMessage(error instanceof Error ? error.message : 'Não foi possível consultar o CEP.');
     } finally {
@@ -232,7 +248,6 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   };
 
   const saveStoreAddress = async () => {
-    if (!addressCenter) return setAddressMessage('Busque um CEP válido antes de cadastrar.');
     if (!street.trim() || !number.trim() || !city.trim() || !state.trim())
       return setAddressMessage('Preencha rua, número, cidade e estado.');
     setAddressLoading(true);
@@ -240,17 +255,23 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     try {
       let finalCenter = addressCenter;
       let precision: 'house' | 'street' | 'manual' = 'manual';
-      if (!addressManuallyAdjusted) {
-        const result = await api.geocodeAddress({
-          cep,
-          street: street.trim(),
-          number: number.trim(),
-          neighborhood: neighborhood.trim(),
-          city: city.trim(),
-          state: state.trim()
-        });
-        finalCenter = [result.latitude, result.longitude];
-        precision = result.precision;
+      if (!addressManuallyAdjusted || !finalCenter) {
+        try {
+          const result = await api.geocodeAddress({
+            cep,
+            street: street.trim(),
+            number: number.trim(),
+            neighborhood: neighborhood.trim(),
+            city: city.trim(),
+            state: state.trim()
+          });
+          finalCenter = [result.latitude, result.longitude];
+          precision = result.precision;
+        } catch (error) {
+          // O mapa não achou a rua: com o ponto do CEP, salva assim e pede para conferir no mapa.
+          if (!finalCenter) throw error;
+          precision = 'street';
+        }
       }
       const nextAddress: StoreAddress = {
         cep: cep.replace(/\D/g, ''),
@@ -526,6 +547,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
 
         <aside className="delivery-zones-card">
           <details
+            id="endereco-da-loja"
             className="store-address-card"
             open={addressOpen}
             onToggle={(event) => setAddressOpen(event.currentTarget.open)}

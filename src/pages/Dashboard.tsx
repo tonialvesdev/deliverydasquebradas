@@ -256,7 +256,7 @@ export function Dashboard() {
     setData((current) => (current ? { ...current, user: { ...current.user, ...profile.user } } : current));
   };
 
-  const updateLocation = async (location: Pick<Business, 'city' | 'state'>) => {
+  const updateLocation = async (location: Pick<Business, 'name' | 'city' | 'state'>) => {
     if (!data) return;
     const next = await api.updateBusiness(data.business.id, location);
     setData((current) => (current ? { ...current, business: next.business, diagnostic: next.diagnostic } : current));

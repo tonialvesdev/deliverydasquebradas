@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MIN_PASSWORD_LENGTH } from '../../config/conta';
 import { Link } from 'react-router-dom';
 import { MetaIntegrationPanel } from '../../components/integracoes/MetaIntegrationPanel';
@@ -139,7 +139,7 @@ export function AccountSettings({
   canSeePlan?: boolean;
   onBack: () => void;
   onAvatarChange: (avatarUrl: string) => Promise<void>;
-  onLocationChange: (location: Pick<Business, 'city' | 'state'>) => Promise<void>;
+  onLocationChange: (location: Pick<Business, 'name' | 'city' | 'state'>) => Promise<void>;
   onIntegrationsChange: (channels: Partial<Pick<Business, 'instagram' | 'whatsapp'>>) => Promise<void>;
   /** Loja atualizada por fora do formulário (ex.: número confirmado por código). */
   onBusinessChange?: (business: Business) => void;
@@ -150,6 +150,7 @@ export function AccountSettings({
   const [locationEditing, setLocationEditing] = useState(false);
   const [locationSaving, setLocationSaving] = useState(false);
   const [locationFeedback, setLocationFeedback] = useState('');
+  const [storeName, setStoreName] = useState(data.business.name || '');
   const [city, setCity] = useState(data.business.city || '');
   const [state, setState] = useState(data.business.state || '');
   const [instagram, setInstagram] = useState(data.business.instagram || '');
@@ -189,26 +190,30 @@ export function AccountSettings({
 
   const saveLocation = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const nextName = storeName.trim();
     const nextCity = city.trim();
     const nextState = state.trim().toUpperCase();
+    if (nextName.length < 2) return setLocationFeedback('Informe o nome da loja.');
     if (!nextCity) return setLocationFeedback('Informe a cidade.');
     if (!/^[A-Z]{2}$/.test(nextState)) return setLocationFeedback('Informe a UF com duas letras.');
     setLocationSaving(true);
     setLocationFeedback('');
     try {
-      await onLocationChange({ city: nextCity, state: nextState });
+      await onLocationChange({ name: nextName, city: nextCity, state: nextState });
+      setStoreName(nextName);
       setCity(nextCity);
       setState(nextState);
       setLocationEditing(false);
-      setLocationFeedback('Localização atualizada.');
+      setLocationFeedback('Dados da loja atualizados.');
     } catch (error) {
-      setLocationFeedback(error instanceof Error ? error.message : 'Não foi possível atualizar a localização.');
+      setLocationFeedback(error instanceof Error ? error.message : 'Não foi possível atualizar os dados da loja.');
     } finally {
       setLocationSaving(false);
     }
   };
 
   const cancelLocation = () => {
+    setStoreName(data.business.name || '');
     setCity(data.business.city || '');
     setState(data.business.state || '');
     setLocationFeedback('');
@@ -378,15 +383,26 @@ export function AccountSettings({
               <span className="settings-badge verified">Verificado</span>
             </div>
             <div className={`settings-row location-row${locationEditing ? ' is-editing' : ''}`}>
-              <span>Localização</span>
+              <span>Dados da loja</span>
               {locationEditing ? (
                 <form className="location-editor" onSubmit={saveLocation}>
+                  <label className="location-name">
+                    <span>Nome da loja</span>
+                    <input
+                      value={storeName}
+                      maxLength={120}
+                      autoFocus
+                      onChange={(event) => {
+                        setStoreName(event.target.value);
+                        setLocationFeedback('');
+                      }}
+                    />
+                  </label>
                   <label>
                     <span>Cidade</span>
                     <input
                       value={city}
                       maxLength={80}
-                      autoFocus
                       onChange={(event) => {
                         setCity(event.target.value);
                         setLocationFeedback('');
@@ -421,11 +437,11 @@ export function AccountSettings({
               ) : (
                 <>
                   <div className="settings-value">
-                    <strong>
-                      {data.business.city || 'Não informada'}
-                      {data.business.state ? `, ${data.business.state}` : ''}
-                    </strong>
-                    <small>{locationFeedback || data.business.segment || 'Segmento não informado'}</small>
+                    <strong>{data.business.name}</strong>
+                    <small>
+                      {locationFeedback ||
+                        `${data.business.city || 'Cidade não informada'}${data.business.state ? `, ${data.business.state}` : ''}`}
+                    </small>
                   </div>
                   {canManage && (
                     <button
@@ -441,6 +457,7 @@ export function AccountSettings({
                 </>
               )}
             </div>
+            {canManage && <StoreAddressRow />}
             <ContatosLoja
               canManage={canManage}
               onBusinessChange={(business) => {
@@ -611,5 +628,41 @@ export function AccountSettings({
         {section === 'backup' && canSeePlan && <BackupSettings />}
       </div>
     </section>
+  );
+}
+
+/** Endereço da loja (ponto de partida das entregas): mostra o atual e leva para Áreas de entrega, onde ele muda. */
+function StoreAddressRow() {
+  const [address, setAddress] = useState<Awaited<ReturnType<typeof api.storeAddress>>['address'] | undefined>();
+  useEffect(() => {
+    let active = true;
+    api
+      .storeAddress()
+      .then((result) => {
+        if (active) setAddress(result.address);
+      })
+      .catch(() => {
+        if (active) setAddress(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const line = address
+    ? [`${address.street}${address.number ? `, ${address.number}` : ''}`, address.neighborhood, address.city]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  return (
+    <div className="settings-row">
+      <span>Endereço da loja</span>
+      <div className="settings-value">
+        <strong>{address === undefined ? 'Carregando…' : line || 'Não cadastrado'}</strong>
+        <small>Ponto de partida das entregas: a taxa é calculada a partir dele.</small>
+      </div>
+      <Link className="settings-link" to="/dashboard?tela=areas-de-entrega&endereco=1">
+        {address ? 'Alterar' : 'Cadastrar'}
+      </Link>
+    </div>
   );
 }

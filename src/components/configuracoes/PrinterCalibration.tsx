@@ -26,7 +26,7 @@ export function calibrationHtml(widthDots: number, attempt: string) {
 </body></html>`;
 }
 
-type Step = 'legible' | 'mode-help' | 'nothing' | 'width' | 'cut' | 'done';
+type Step = 'legible' | 'mode-help' | 'nothing' | 'width' | 'wide' | 'cut' | 'done';
 
 /**
  * Assistente do "Verificar impressora": imprime a folha de teste e, pelas respostas, ajusta sozinho a largura da
@@ -45,6 +45,8 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
   const [step, setStep] = useState<Step>('legible');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  /** Já tentou a bobina de 80 mm e ela saiu cortada: não pergunta de novo se sobrou espaço. */
+  const [wideFailed, setWideFailed] = useState(false);
   const started = useRef(false);
   const direct = current.connection === 'port' && Boolean(current.port);
   const widthDots = current.characters === 32 ? 384 : 576;
@@ -96,6 +98,11 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
     await print(next, `Corte: tentativa ${index + 2} de ${CUT_COMMANDS.length}`);
   };
 
+  const afterWidth = () => {
+    if (direct) setStep('cut');
+    else finish('Impressora configurada. O corte do papel segue as preferências do driver no Windows.');
+  };
+
   const finish = (summary: string) => {
     setStep('done');
     onFinish(summary);
@@ -116,7 +123,19 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
           <strong>1. Saiu a folha "TESTE DA IMPRESSORA" com o texto legível?</strong>
           <div>
             {answer('Sim, saiu certa', () => setStep('width'), true)}
-            {answer('Saiu em branco ou com símbolos', () => setStep('mode-help'))}
+            {answer('Saiu em branco ou com símbolos', () => {
+              // Imagem mais larga que a bobina de 58 mm: muitas térmicas imprimem símbolos ("ÿÿÿ") em vez dela.
+              // Antes de falar em modo da marca, tenta a largura estreita, que sai em qualquer térmica.
+              if (widthDots === 576) {
+                const next = { ...current, characters: 32 };
+                save(next);
+                setWideFailed(true);
+                setNote('Isso costuma ser a bobina de 58 mm. Imprimimos de novo na largura estreita.');
+                void print(next, 'Bobina de 58 mm');
+                return;
+              }
+              setStep('mode-help');
+            })}
             {answer('Não saiu nada', () => setStep('nothing'))}
           </div>
         </>
@@ -170,12 +189,14 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
               'Sim, inteira',
               () => {
                 setNote('');
-                if (direct) setStep('cut');
-                else finish('Impressora configurada. O corte do papel segue as preferências do driver no Windows.');
+                // Na largura estreita, confere se a bobina não é a de 80 mm (sobraria uma faixa em branco).
+                if (widthDots === 384 && !wideFailed) return setStep('wide');
+                afterWidth();
               },
               true
             )}
             {answer('Não, ficou cortada', () => {
+              if (widthDots === 576) setWideFailed(true);
               if (widthDots === 384) {
                 setNote('Já está na bobina de 58 mm, a mais estreita. Seguimos assim.');
                 if (direct) setStep('cut');
@@ -186,6 +207,22 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
               save(next);
               setNote('Trocamos para a bobina de 58 mm e imprimimos de novo.');
               void print(next, 'Bobina de 58 mm');
+            })}
+          </div>
+        </>
+      )}
+      {step === 'wide' && (
+        <>
+          <strong>A régua ocupou a largura toda do papel?</strong>
+          <small>Se sobrou uma faixa em branco à direita, a sua bobina é a larga (80 mm).</small>
+          <div>
+            {answer('Sim, ocupou tudo', () => afterWidth(), true)}
+            {answer('Não, sobrou espaço à direita', () => {
+              const next = { ...current, characters: 48 };
+              save(next);
+              setStep('width');
+              setNote('Trocamos para a bobina de 80 mm e imprimimos de novo.');
+              void print(next, 'Bobina de 80 mm');
             })}
           </div>
         </>

@@ -756,6 +756,7 @@ export const api = {
       '/api/storefront/menu',
       { method: 'PUT', body: JSON.stringify({ products, categories, ...(optionLibrary ? { optionLibrary } : {}) }) }
     ),
+  storeAddress: () => request<{ address: StorefrontDelivery['address'] }>('/api/storefront/delivery'),
   saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) =>
     request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
   rushStatus: () =>

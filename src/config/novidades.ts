@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-24-4',
+    date: '2026-11-24',
+    title: 'Impressora de 58 mm e dados da loja',
+    items: [
+      {
+        title: 'Comanda certa na bobina de 58 mm',
+        text: 'A comanda saía cortada do lado direito (ou com símbolos estranhos) nas impressoras de bobina estreita. Agora o sistema reconhece a largura pelo nome da impressora e o "Verificar impressora" descobre sozinho se a bobina é de 58 ou de 80 mm. Se ainda sair cortada, em Impressora escolha a largura 58 mm.'
+      },
+      {
+        title: 'Nome e endereço da loja em Conta',
+        text: 'Em Conta → Dados da loja dá para trocar o nome, a cidade e o estado. O endereço da loja aparece logo abaixo, com o botão para alterar.'
+      },
+      {
+        title: 'Endereço salva mesmo sem o CEP no mapa',
+        text: 'Alguns CEPs não trazem a localização e o endereço não salvava. Agora o sistema localiza pela rua e pelo número; se não achar, é só clicar no ponto da loja no mapa.'
+      }
+    ]
+  },
+  {
     id: '2026-11-24-3',
     date: '2026-11-24',
     title: 'Ajustes no cardápio e no painel',

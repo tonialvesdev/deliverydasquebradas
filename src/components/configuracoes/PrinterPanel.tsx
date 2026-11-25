@@ -9,6 +9,8 @@ import {
   LOOKS_THERMAL,
   MODEL_BY_BRAND,
   modelFromName,
+  guessPaper,
+  receiptWidthDots,
   NOT_THERMAL,
   printerSettingsKey,
   rememberReceiptLogo,
@@ -75,6 +77,9 @@ function loadSettings(businessId: string): PrinterSettings {
     // Sem escolha salva, o computador com a impressora configurada imprime as automáticas (como no AutoPrintStation).
     if (parsed.autoPrintStation === undefined)
       merged.autoPrintStation = Boolean(merged.connection === 'port' && merged.port);
+    // Largura nunca escolhida: a mesma que a comanda usa (deduzida pelo nome da impressora).
+    if (parsed.characters === undefined)
+      return { ...merged, characters: receiptWidthDots({ ...parsed, characters: undefined }) === 384 ? 32 : 48 };
     // Configuração antiga de 42 colunas: bobina de 80 mm.
     return { ...merged, characters: merged.characters === 32 ? 32 : 48 };
   } catch {
@@ -278,7 +283,8 @@ export function PrinterPanel({
         ...settings,
         connection: 'port',
         port: usbPort.port,
-        model: MODEL_BY_BRAND[usbPort.brand] ?? (usbPort.brand ? 'Outra térmica ESC/POS' : settings.model)
+        model: MODEL_BY_BRAND[usbPort.brand] ?? (usbPort.brand ? 'Outra térmica ESC/POS' : settings.model),
+        characters: guessPaper(usbPort.name, usbPort.brand)
       };
       where = `${usbPort.brand || 'Impressora térmica'} na ${usbPort.port} (direto, sem driver)`;
     } else if (thermalQueue && portPrinting) {
@@ -286,7 +292,8 @@ export function PrinterPanel({
         ...settings,
         connection: 'port',
         port: `printer:${thermalQueue.name}`,
-        model: modelFromName(thermalQueue.name)
+        model: modelFromName(thermalQueue.name),
+        characters: guessPaper(thermalQueue.name, modelFromName(thermalQueue.name).split(' ')[0])
       };
       where = `${thermalQueue.displayName} (envio direto)`;
     } else if ((result.networkPrinters ?? []).length && portPrinting) {
@@ -303,7 +310,13 @@ export function PrinterPanel({
       });
       return;
     } else if (otherQueue) {
-      next = { ...settings, connection: 'windows', deviceName: otherQueue.name, directPrint: true };
+      next = {
+        ...settings,
+        connection: 'windows',
+        deviceName: otherQueue.name,
+        directPrint: true,
+        characters: guessPaper(otherQueue.name, modelFromName(otherQueue.name).split(' ')[0])
+      };
       where = `${otherQueue.displayName} (impressora do Windows)`;
     }
     if (!next) {

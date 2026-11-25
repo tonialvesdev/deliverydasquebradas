@@ -48,6 +48,22 @@ export function modelFromName(name: string) {
   return brand ? MODEL_BY_BRAND[brand] : 'Outra térmica ESC/POS';
 }
 
+/** Largura da bobina pelo nome da impressora ("POS-58", "POS58 Printer", "XP-80C"): 32 colunas (58 mm) ou 48 (80 mm). */
+export function paperFromName(name: string): 32 | 48 | undefined {
+  if (/(^|\D)58(\D|$)|5890|58 ?mm/i.test(name)) return 32;
+  if (/(^|\D)80(\D|$)|80 ?mm/i.test(name)) return 48;
+  return undefined;
+}
+
+/**
+ * Bobina de uma impressora achada sozinha: pelo nome; se não disser, as marcas conhecidas (Bematech, Epson,
+ * Elgin) são de 80 mm. Uma desconhecida começa na de 58 mm: a comanda estreita sai inteira em qualquer bobina,
+ * já a larga numa impressora de 58 mm sai cortada ou com símbolos. O teste da impressora confirma a largura.
+ */
+export function guessPaper(name: string, brand = ''): 32 | 48 {
+  return paperFromName(name) ?? (MODEL_BY_BRAND[brand] || paperFromName(brand) === 48 ? 48 : 32);
+}
+
 /**
  * No app desktop, sem impressora escolhida: procura a térmica ligada (cabo USB/serial ou fila térmica do Windows),
  * guarda a escolha e devolve a configuração. Assim o "Imprimir" funciona mesmo antes de alguém abrir a tela Impressora.
@@ -67,10 +83,17 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
         ...settings,
         connection: 'port',
         port: usb.port,
-        model: MODEL_BY_BRAND[usb.brand] ?? (usb.brand ? 'Outra térmica ESC/POS' : settings.model)
+        model: MODEL_BY_BRAND[usb.brand] ?? (usb.brand ? 'Outra térmica ESC/POS' : settings.model),
+        characters: settings.characters ?? guessPaper(usb.name, usb.brand)
       }
     : queue
-      ? { ...settings, connection: 'port', port: `printer:${queue.name}`, model: modelFromName(queue.name) }
+      ? {
+          ...settings,
+          connection: 'port',
+          port: `printer:${queue.name}`,
+          model: modelFromName(queue.name),
+          characters: settings.characters ?? guessPaper(queue.name, modelFromName(queue.name).split(' ')[0])
+        }
       : null;
   if (!next) return settings;
   try {
@@ -82,8 +105,14 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
 }
 
 /** Largura útil em pontos: bobina de 58 mm (32 colunas) tem 384; a de 80 mm, 576. */
-export const receiptWidthDots = (settings: Pick<DirectPrintSettings, 'characters'>) =>
-  settings.characters === 32 ? 384 : 576;
+export function receiptWidthDots(settings: Pick<DirectPrintSettings, 'characters' | 'port' | 'deviceName' | 'model'>) {
+  if (settings.characters === 32) return 384;
+  if (settings.characters === 48) return 576;
+  // Largura nunca escolhida (impressora achada sozinha): deduz pelo nome em vez de supor a de 80 mm.
+  const name = (settings.port ?? '').replace(/^printer:/, '') || settings.deviceName || '';
+  if (!name && !settings.model) return 576;
+  return guessPaper(name, (settings.model ?? '').split(' ')[0]) === 32 ? 384 : 576;
+}
 
 /**
  * Comando de corte de cada modelo. A Bematech ignora o corte padrão (GS V) e corta com ESC i;
