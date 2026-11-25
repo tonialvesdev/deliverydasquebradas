@@ -19,6 +19,7 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
   const feed = useLiveFeed();
   const [jobs, setJobs] = useState<PrintJob[]>([]);
   const [retrying, setRetrying] = useState('');
+  const [dismissed, setDismissed] = useState('');
   const running = useRef(false);
   const again = useRef(false);
 
@@ -69,7 +70,9 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
   }, [check]);
 
   const { failed, stuck } = printQueueAlerts(jobs);
-  if (!failed.length && !stuck.length) return null;
+  // Fechado pela pessoa: só volta quando aparece outra comanda parada ou com erro.
+  const alertKey = [...stuck, ...failed].map((job) => job.id).join(',');
+  if ((!failed.length && !stuck.length) || alertKey === dismissed) return null;
 
   const retry = async (id: string) => {
     setRetrying(id);
@@ -80,6 +83,14 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
 
   return (
     <div className="print-alert" role="alert">
+      <button
+        type="button"
+        className="print-alert-close"
+        aria-label="Fechar aviso"
+        onClick={() => setDismissed(alertKey)}
+      >
+        ×
+      </button>
       {stuck.length > 0 && (
         <p>
           {stuck.length === 1

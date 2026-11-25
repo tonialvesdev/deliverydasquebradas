@@ -493,9 +493,30 @@
 }
 .print-alert p {
   margin: 0;
+  padding-right: 22px;
 }
 .print-alert button {
   margin-left: 8px;
+}
+.print-alert .print-alert-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* No celular o aviso fica no alto: embaixo ele cobria o botão de criar o pedido do PDV. */
+@media (max-width: 760px) {
+  .print-alert {
+    top: 70px;
+    bottom: auto;
+  }
 }
 
 /* ---------- Verificar impressora ---------- */
