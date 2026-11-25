@@ -217,6 +217,24 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Ponto exato pelo Google Maps: o mapa gratuito às vezes acha a rua, mas não o lugar certo da loja.
+  const [mapLink, setMapLink] = useState('');
+  const applyMapLink = async () => {
+    if (!mapLink.trim()) return setAddressMessage('Cole o link do Google Maps ou as coordenadas da loja.');
+    setAddressLoading(true);
+    try {
+      const point = await api.pointFromMapLink(mapLink.trim());
+      setAddressCenter([point.latitude, point.longitude]);
+      setAddressManuallyAdjusted(true);
+      setMapLink('');
+      setAddressMessage('Ponto do Google Maps colocado no mapa. Confira o pino e clique em salvar o endereço.');
+    } catch (error) {
+      setAddressMessage(error instanceof Error ? error.message : 'Não foi possível ler esse link.');
+    } finally {
+      setAddressLoading(false);
+    }
+  };
+
   const searchCep = async () => {
     const normalizedCep = cep.replace(/\D/g, '');
     if (normalizedCep.length !== 8) return setAddressMessage('Informe um CEP com 8 números.');
@@ -619,6 +637,23 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
                   />
                 </label>
               </div>
+              <label className="store-map-link">
+                <span>Ponto exato pelo Google Maps (opcional)</span>
+                <span>
+                  <input
+                    value={mapLink}
+                    onChange={(event) => setMapLink(event.target.value)}
+                    placeholder="Cole o link ou as coordenadas"
+                  />
+                  <button type="button" onClick={() => void applyMapLink()} disabled={addressLoading}>
+                    Usar este ponto
+                  </button>
+                </span>
+                <small>
+                  O pino ficou no lugar errado? No Google Maps, abra a loja, toque em Compartilhar e cole o link aqui.
+                  Também dá para clicar no mapa, no ponto exato da loja.
+                </small>
+              </label>
               <p className="store-address-message" role="status">
                 {addressMessage}
               </p>

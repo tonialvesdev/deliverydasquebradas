@@ -158,12 +158,14 @@
   border-color: var(--brand-line);
   box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
 }
-.store-cep > span:last-child {
+.store-cep > span:last-child,
+.store-map-link > span:nth-of-type(2) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 7px;
 }
-.store-cep button {
+.store-cep button,
+.store-map-link button {
   min-width: 88px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -174,9 +176,16 @@
   font-weight: var(--fw-bold);
   cursor: pointer;
 }
-.store-cep button:disabled {
+.store-cep button:disabled,
+.store-map-link button:disabled {
   opacity: 0.55;
   cursor: wait;
+}
+.store-map-link small {
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
 }
 .store-address-row {
   display: grid;

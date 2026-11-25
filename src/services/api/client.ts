@@ -727,6 +727,12 @@ export const api = {
   metaLeads: () => request<MetaLead[]>('/api/meta/leads'),
   sendMetaEvent: (payload: { eventName: string; leadId: string; value?: number; currency?: string }) =>
     request<{ events_received?: number }>('/api/meta/events', { method: 'POST', body: JSON.stringify(payload) }),
+  /** Ponto da loja pelo link do Google Maps (ou coordenadas coladas). */
+  pointFromMapLink: (link: string) =>
+    request<{ latitude: number; longitude: number }>('/api/geocoding/map-link', {
+      method: 'POST',
+      body: JSON.stringify({ link })
+    }),
   geocodeAddress: (payload: {
     cep: string;
     street: string;

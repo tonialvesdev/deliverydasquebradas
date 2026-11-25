@@ -1802,7 +1802,8 @@
 :root[data-theme="dark"] .store-address-form label{color:#b3b3b3}
 :root[data-theme="dark"] .store-address-form input{border:1px solid #404040;background:#1b1b1b;color:#b5b5b5;outline:0}
 :root[data-theme="dark"] .store-address-form input:focus{border-color:#8fb800;box-shadow:0 0 0 3px rgba(255,255,255,0.01)}
-:root[data-theme="dark"] .store-cep button{border:0;background:#161616;color:#c5fc14}
+:root[data-theme="dark"] .store-cep button,:root[data-theme="dark"] .store-map-link button{border:0;background:#161616;color:#c5fc14}
+:root[data-theme="dark"] .store-map-link small{color:#b3b3b3}
 :root[data-theme="dark"] .store-address-message{color:#b3b3b3}
 :root[data-theme="dark"] .store-address-save{border:0;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .store-address-save:hover{background:#a3d60b}

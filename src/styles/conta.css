@@ -803,6 +803,11 @@
   align-items: center;
   gap: 10px !important;
 }
+/* Nome do agente em cima, explicação embaixo (sem isso os dois colavam na mesma linha). */
+.owner-alerts-agent > div {
+  display: grid;
+  gap: 2px;
+}
 .owner-alerts-agent .agent-face {
   width: 34px;
   height: 34px;

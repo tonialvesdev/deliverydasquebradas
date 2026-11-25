@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-1',
+    date: '2026-11-25',
+    title: 'Ponto da loja pelo Google Maps',
+    items: [
+      {
+        title: 'Loja no lugar certo do mapa',
+        text: 'Em Áreas de entrega → Endereço da loja, cole o link do Google Maps da loja (botão Compartilhar) ou as coordenadas. O pino vai para o ponto exato e as distâncias e taxas passam a sair dele.'
+      },
+      {
+        title: 'Avisos do Dante',
+        text: 'Em Conta, o nome do Dante e a explicação dos avisos não aparecem mais colados.'
+      }
+    ]
+  },
+  {
     id: '2026-11-24-5',
     date: '2026-11-24',
     title: 'Impressora: comanda certa em mais modelos',

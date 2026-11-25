@@ -140,3 +140,18 @@ describe('acesso de suporte', () => {
     expect((await chamar(token, 'GET', '/api/storefront')).status).toBe(401);
   });
 });
+
+describe('ponto da loja pelo link do Google Maps', () => {
+  it('lê o ponto do link completo e avisa quando o link não tem ponto', async () => {
+    const { chamar, sessao } = await iniciar();
+    const certo = await chamar(sessao('cliente'), 'POST', '/api/geocoding/map-link', {
+      link: 'https://www.google.com/maps/place/Loja/@-22.92,-43.33,17z/data=!3d-22.9137!4d-43.3473'
+    });
+    expect(certo.corpo).toEqual({ latitude: -22.9137, longitude: -43.3473 });
+    const errado = await chamar(sessao('cliente'), 'POST', '/api/geocoding/map-link', {
+      link: 'https://example.com/x'
+    });
+    expect(errado.status).toBe(404);
+    expect((await chamar('', 'POST', '/api/geocoding/map-link', { link: '-22.9, -43.3' })).status).toBe(401);
+  });
+});
