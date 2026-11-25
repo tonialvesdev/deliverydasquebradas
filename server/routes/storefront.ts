@@ -1769,6 +1769,23 @@ router.post(
   })
 );
 
+/** Tempo de preparo do PDV: minutos inteiros de 5 a 180, com o mínimo nunca acima do máximo. */
+export function sanitizePrepTimes(value: unknown): StorefrontSettings['prepTimes'] {
+  const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const minutes = (key: string, fallback: number) => {
+    const parsed = Math.round(Number(input[key]));
+    return Number.isFinite(parsed) ? Math.min(180, Math.max(5, parsed)) : fallback;
+  };
+  const counterMin = minutes('counterMin', 20);
+  const deliveryMin = minutes('deliveryMin', 30);
+  return {
+    counterMin,
+    counterMax: Math.max(counterMin, minutes('counterMax', 40)),
+    deliveryMin,
+    deliveryMax: Math.max(deliveryMin, minutes('deliveryMax', 90))
+  };
+}
+
 router.put(
   '/settings',
   wrap(async (req: AuthenticatedRequest, res) => {
@@ -1777,11 +1794,10 @@ router.put(
     // Pausar a loja e o aceite automático são da operação; o resto (inclusive as regras do cashback) é configuração.
     const keys = Object.keys(req.body ?? {});
     const groups: Permission[][] = [];
-    if (keys.some((key) => key === 'acceptingOrders' || key === 'autoAcceptOrders'))
-      groups.push(['orders', 'settings']);
+    const operation = ['acceptingOrders', 'autoAcceptOrders', 'prepTimes'];
+    if (keys.some((key) => operation.includes(key))) groups.push(['orders', 'settings']);
     if (keys.some((key) => key.startsWith('cashback'))) groups.push(['settings']);
-    if (keys.some((key) => !['acceptingOrders', 'autoAcceptOrders'].includes(key) && !key.startsWith('cashback')))
-      groups.push(['settings']);
+    if (keys.some((key) => !operation.includes(key) && !key.startsWith('cashback'))) groups.push(['settings']);
     for (const needed of groups)
       if (!(await hasPermission(req.userId!, ...needed)))
         return res.status(403).json({
@@ -1826,6 +1842,7 @@ router.put(
         req.body?.paymentMethods === undefined
           ? previous.paymentMethods
           : sanitizePaymentMethods(req.body.paymentMethods, previous.paymentMethods),
+      prepTimes: req.body?.prepTimes === undefined ? previous.prepTimes : sanitizePrepTimes(req.body.prepTimes),
       tableOrdering:
         req.body?.tableOrdering === undefined
           ? previous.tableOrdering

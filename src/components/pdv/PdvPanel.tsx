@@ -8,7 +8,7 @@ import { PdvBoard } from './PdvBoard';
 import { PdvOrderBuilder } from './PdvOrderBuilder';
 import { PdvOrderDetail } from './PdvOrderDetail';
 import { draftKey, removeStoredValue, storedValue } from './storage';
-import type { OrderStage, PdvDraft, PdvOrder, PdvView } from './types';
+import type { OrderStage, PdvDraft, PdvOrder, PdvView, PrepTimes } from './types';
 import { usePdvCatalog } from './usePdvCatalog';
 import { usePdvOrders } from './usePdvOrders';
 import { usePdvSettings } from './usePdvSettings';
@@ -42,6 +42,25 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
     settings.setAutoAccept(value);
     void api.saveStorefrontSettings({ autoAcceptOrders: value }).catch(() => {
       pdv.setSyncNotice('Não foi possível salvar o aceite automático. Confira a internet e tente de novo.');
+    });
+  };
+  // Tempo de preparo: o da loja (servidor), para o mesmo pedido ter o mesmo cronômetro em todos os aparelhos.
+  // Loja que ainda não salvou no servidor: o primeiro PDV que abrir sobe o tempo que já usava neste computador.
+  const serverPrepTimes = catalog.storeSettings?.prepTimes;
+  const storeSettingsLoaded = Boolean(catalog.storeSettings);
+  const { setPrepTimes, prepTimes: localPrepTimes } = settings;
+  const serverPrepKey = serverPrepTimes ? JSON.stringify(serverPrepTimes) : '';
+  useEffect(() => {
+    if (!storeSettingsLoaded) return;
+    if (serverPrepKey) setPrepTimes(JSON.parse(serverPrepKey) as PrepTimes);
+    else void api.saveStorefrontSettings({ prepTimes: localPrepTimes }).catch(() => undefined);
+    // Só quando o servidor responde: depois, a mudança feita aqui é salva por changePrepTimes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeSettingsLoaded, serverPrepKey, setPrepTimes]);
+  const changePrepTimes = (value: PrepTimes) => {
+    settings.setPrepTimes(value);
+    void api.saveStorefrontSettings({ prepTimes: value }).catch(() => {
+      pdv.setSyncNotice('Não foi possível salvar o tempo de preparo. Confira a internet e tente de novo.');
     });
   };
   // Mesas: as cadastradas em Configurações → Mesas (com QR Code) aparecem no PDV também.
@@ -214,7 +233,7 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
         autoAccept={settings.autoAccept}
         onAutoAcceptChange={changeAutoAccept}
         prepTimes={settings.prepTimes}
-        onPrepTimesChange={settings.setPrepTimes}
+        onPrepTimesChange={changePrepTimes}
         isAnimating={isAnimating}
         onAdvance={advanceOrder}
         onOpenOrder={(id) => {

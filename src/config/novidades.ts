@@ -26,6 +26,10 @@ export const NOVIDADES: Novidade[] = [
         text: 'Abrir o PDV num celular ou computador novo podia religar o "Aceitar pedidos automaticamente" da loja sem ninguém ver. Agora a escolha vale para a loja inteira e só muda quando alguém mexe no botão.'
       },
       {
+        title: 'Tempo de preparo igual em todos os aparelhos',
+        text: 'O tempo de preparo do PDV (balcão e delivery) agora é da loja: o mesmo pedido mostra o mesmo cronômetro no caixa, no celular e na cozinha.'
+      },
+      {
         title: 'Mesas do QR Code no PDV',
         text: 'As mesas cadastradas em Configurações → Mesas passam a aparecer também na hora de lançar um pedido de mesa no PDV.'
       }

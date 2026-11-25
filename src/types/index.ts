@@ -410,6 +410,8 @@ export interface StorefrontSettings {
   scheduling?: { enabled: boolean; minLeadMinutes: number; maxDays: number };
   /** Pedido na mesa pelo QR Code: o cardápio aberto com ?mesa=N pede só o nome. */
   tableOrdering?: { enabled: boolean; tables: number };
+  /** Tempo de preparo do PDV (minutos), igual em todos os aparelhos da loja: o cronômetro de cada pedido sai dele. */
+  prepTimes?: { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };
   /** Prazo calculado pela fila da cozinha e freio automático (src/utils/prazo.ts). */
   rush?: import('../utils/prazo').RushSettings;
   /** Pausa automática em andamento (cozinha cheia): a loja não aceita pedidos até `until`. */

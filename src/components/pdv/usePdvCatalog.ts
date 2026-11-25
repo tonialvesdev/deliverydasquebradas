@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
+import type { StorefrontSettings } from '../../types';
 import {
   loadMenuCatalog,
   loadMenuCategories,
@@ -22,7 +23,11 @@ export function usePdvCatalog(businessId: string) {
    * O que vale para a loja inteira e fica no servidor: o aceite automático e as mesas com QR Code.
    * Null até o servidor responder (sem internet, o PDV segue com o que guardou neste computador).
    */
-  const [storeSettings, setStoreSettings] = useState<{ autoAccept: boolean; tables: number } | null>(null);
+  const [storeSettings, setStoreSettings] = useState<{
+    autoAccept: boolean;
+    tables: number;
+    prepTimes?: StorefrontSettings['prepTimes'];
+  } | null>(null);
   // Ordem, pausa, horário e canal de cada categoria: a cópia local vale até o servidor responder
   // (e sem internet), para o PDV nunca mostrar categoria pausada.
   const [categories, setCategories] = useState<MenuCatalogCategory[]>(() => loadMenuCategories(businessId));
@@ -52,7 +57,8 @@ export function usePdvCatalog(businessId: string) {
         setStorefrontSlug(settings.slug);
         setStoreSettings({
           autoAccept: Boolean(settings.autoAcceptOrders),
-          tables: settings.tableOrdering?.enabled ? (settings.tableOrdering.tables ?? 0) : 0
+          tables: settings.tableOrdering?.enabled ? (settings.tableOrdering.tables ?? 0) : 0,
+          prepTimes: settings.prepTimes
         });
         setCategories(remoteCategories ?? []);
         saveMenuCategories(businessId, remoteCategories ?? []);

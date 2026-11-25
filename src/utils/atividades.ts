@@ -198,6 +198,7 @@ const SETTING_LABELS: Partial<Record<keyof StorefrontSettings, string>> = {
   enabled: 'cardápio publicado',
   acceptingOrders: 'receber pedidos',
   autoAcceptOrders: 'aceite automático',
+  prepTimes: 'tempo de preparo do PDV',
   deliveryEnabled: 'entrega',
   pickupEnabled: 'retirada',
   defaultDeliveryFee: 'taxa de entrega',
