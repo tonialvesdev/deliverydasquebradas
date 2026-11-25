@@ -2037,6 +2037,11 @@
 :root[data-theme="dark"] .coming-soon-tag.is-plan{background:#161a0a;color:#c5fc14}
 :root[data-theme="dark"] .plan-locked-cta{background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .plan-locked-cta:hover{filter:brightness(0.95)}
+:root[data-theme="dark"] .module-tab-back button{border:0;background:transparent;color:#b3b3b3}
+:root[data-theme="dark"] .module-tab-back button:hover{color:#c5fc14}
+:root[data-theme="dark"] .module-tab-back small{color:#b3b3b3}
+:root[data-theme="dark"] .printer-queue-link{color:#b3b3b3}
+:root[data-theme="dark"] .printer-queue-link a{color:#c5fc14}
 :root[data-theme="dark"] .home-header p{color:#b3b3b3}
 :root[data-theme="dark"] .home-search{border:1px solid #494949;background:#1b1b1b}
 :root[data-theme="dark"] .home-search:focus-within{border-color:#8fb800;box-shadow:0 0 0 3px rgba(143,184,0,0.374)}

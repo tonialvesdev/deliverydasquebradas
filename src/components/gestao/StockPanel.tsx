@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import { useModuleTab } from '../ModuleTabs';
+import { lazyNamed } from '../../utils/lazyNamed';
 import { api, type StockOverview } from '../../services/api/client';
 import type { MenuProduct } from '../../types';
 import {
@@ -39,14 +41,17 @@ const percent = (value: number) => `${value.toLocaleString('pt-BR', { maximumFra
 const dayOf = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date);
 const decimal = (value: number) => String(value).replace('.', ',');
 
-type Tab = 'ingredients' | 'recipes' | 'costs' | 'report' | 'movements';
+type Tab = 'ingredients' | 'recipes' | 'costs' | 'report' | 'movements' | 'compras';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'ingredients', label: 'Insumos' },
   { id: 'recipes', label: 'Fichas técnicas' },
   { id: 'costs', label: 'Custo e margem' },
   { id: 'report', label: 'CMV do período' },
-  { id: 'movements', label: 'Movimentações' }
+  { id: 'movements', label: 'Movimentações' },
+  { id: 'compras', label: 'Previsão e compras' }
 ];
+// A previsão de compras era uma tela à parte (agora aba): baixada só quando alguém a abre.
+const ForecastPanel = lazyNamed(() => import('../estoque/ForecastPanel'), 'ForecastPanel');
 
 type IngredientDraft = { id?: string; name: string; unit: StockUnit; cost: string; stock: string; minStock: string };
 type MovementDraft = {
@@ -59,9 +64,24 @@ type MovementDraft = {
 const EMPTY_INGREDIENT: IngredientDraft = { name: '', unit: 'kg', cost: '', stock: '', minStock: '' };
 
 /** Ficha técnica e estoque: insumos, receitas dos produtos, custo, margem e CMV. */
-export function StockPanel({ onBack }: { onBack: () => void }) {
+export function StockPanel({
+  onBack,
+  businessName,
+  canSeeForecast = true
+}: {
+  onBack: () => void;
+  businessName: string;
+  /** A previsão usa os relatórios de vendas: só para quem tem essa permissão. */
+  canSeeForecast?: boolean;
+}) {
   const [data, setData] = useState<StockOverview | null>(null);
-  const [tab, setTab] = useState<Tab>('ingredients');
+  const tabs = canSeeForecast ? TABS : TABS.filter((item) => item.id !== 'compras');
+  const [tab, changeTab] = useModuleTab<Tab>(
+    'estoque',
+    tabs.map((item) => item.id),
+    'ingredients'
+  );
+  const setTab = changeTab;
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -132,7 +152,7 @@ export function StockPanel({ onBack }: { onBack: () => void }) {
             </div>
           )}
           <div className="store-tool-tabs" role="tablist" aria-label="Áreas do estoque">
-            {TABS.map((item) => (
+            {tabs.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -154,6 +174,11 @@ export function StockPanel({ onBack }: { onBack: () => void }) {
           {tab === 'costs' && <CostsTab costs={costs} />}
           {tab === 'report' && <ReportTab />}
           {tab === 'movements' && <MovementsTab ingredients={data.ingredients} />}
+          {tab === 'compras' && (
+            <Suspense fallback={<LoadingRows label="Carregando a previsão…" />}>
+              <ForecastPanel onBack={onBack} businessName={businessName} embedded />
+            </Suspense>
+          )}
         </>
       )}
     </section>

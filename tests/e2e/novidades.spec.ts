@@ -49,15 +49,14 @@ async function esvaziarCozinha(request: APIRequestContext) {
 }
 
 test.describe('novidades', () => {
-  test('as telas novas abrem no painel e o clube aparece como "Em breve"', async ({ page }) => {
+  test('as telas novas abrem no painel e o que não está pronto fica fora do menu', async ({ page }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
 
     const telas: [string, string][] = [
       ['Prazo e cozinha cheia', 'Prazo e cozinha cheia'],
-      ['Engenharia de cardápio', 'Engenharia de cardápio'],
-      ['Previsão e compras', 'Previsão e compras'],
-      ['Comparar com o mercado', 'Comparar com o mercado'],
+      ['Desempenho do cardápio', 'Desempenho do cardápio'],
+      ['Estoque', 'Ficha técnica e estoque'],
       ['Satisfação', 'Satisfação dos clientes']
     ];
     for (const [cartao, titulo] of telas) {
@@ -74,10 +73,16 @@ test.describe('novidades', () => {
     await expect(page.getByRole('button', { name: 'Pedir análise ao Leo' })).toBeVisible();
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
 
-    // Clube: cartão marcado como "Em breve" e a tela explica o que vem.
-    const clube = page.locator('.home-card', { has: page.locator('strong', { hasText: /^Clube de assinatura$/ }) });
-    await expect(clube).toHaveClass(/is-soon/);
-    await expect(clube).toContainText('Em breve');
+    // Clube (ainda não pronto) e Comparar com o mercado (sem lojas suficientes) saíram do Início,
+    // mas o endereço continua abrindo a tela.
+    await expect(
+      page.locator('.home-card', { has: page.locator('strong', { hasText: /^Clube de assinatura$/ }) })
+    ).toHaveCount(0);
+    await page.goto('/dashboard?tela=clube-de-assinatura');
+    await expect(page.getByRole('heading', { level: 1, name: /Clube de assinatura/ })).toBeVisible();
+    await expect(page.getByText('Em breve')).toBeVisible();
+    await page.goto('/dashboard?tela=comparar-com-o-mercado');
+    await expect(page.getByRole('heading', { level: 1, name: 'Comparar com o mercado' })).toBeVisible();
   });
 
   test('cozinha cheia: o freio pausa o cardápio, o cliente vê quando volta e "Voltar a receber agora" reabre', async ({
@@ -387,7 +392,8 @@ test.describe('novidades', () => {
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
 
-    await abrirModulo(page, 'Engenharia de cardápio');
+    // Engenharia de cardápio é a primeira aba de "Desempenho do cardápio".
+    await abrirModulo(page, 'Desempenho do cardápio');
     for (const quadrante of ['Estrela', 'Burro de carga', 'Quebra-cabeça', 'Abacaxi'])
       await expect(page.locator('.menu-engineering-quadrant h2', { hasText: quadrante })).toBeVisible();
     await expect(page.getByText('Batata frita (30)')).toBeVisible();
@@ -395,7 +401,9 @@ test.describe('novidades', () => {
     await page.screenshot({ path: 'test-results/novidades/engenharia-com-dados.png', fullPage: true });
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
 
-    await abrirModulo(page, 'Previsão e compras');
+    // A previsão de compras virou aba do Estoque.
+    await abrirModulo(page, 'Estoque');
+    await page.getByRole('tab', { name: 'Previsão e compras' }).click();
     await expect(page.locator('.forecast-days article')).toHaveCount(7);
     await expect(page.locator('.forecast-table tbody tr.is-buy')).toHaveCount(2);
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -408,7 +416,8 @@ test.describe('novidades', () => {
     await page.screenshot({ path: 'test-results/novidades/previsao-com-dados.png', fullPage: true });
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
 
-    await abrirModulo(page, 'Comparar com o mercado');
+    // Fora do menu até haver lojas suficientes, mas o endereço continua abrindo.
+    await page.goto('/dashboard?tela=comparar-com-o-mercado');
     await expect(page.getByText('Comparando com 12 lojas: Hamburgueria em RJ.')).toBeVisible();
     await expect(page.locator('.benchmark-list article.is-worse')).toHaveCount(2);
     await expect(page.getByText('você está 11% abaixo')).toBeVisible();

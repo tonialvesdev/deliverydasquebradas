@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import { api, type PrintSettingsView } from '../../services/api/client';
@@ -62,13 +63,6 @@ const SOURCE_OPTIONS: [OrderSource, string][] = [
   ['ifood', 'iFood'],
   ['pdv', 'PDV']
 ];
-const JOB_STATUS: Record<PrintJob['status'], string> = {
-  pending: 'Na fila',
-  printing: 'Imprimindo',
-  sent: 'Enviada à impressora',
-  failed: 'Com erro',
-  skipped: 'Não impressa (pedido cancelado ou já impresso)'
-};
 
 function loadSettings(businessId: string): PrinterSettings {
   try {
@@ -211,11 +205,6 @@ export function PrinterPanel({
       setAutoFeedback(reason instanceof Error ? reason.message : 'Não foi possível salvar.');
     }
   };
-  const reprint = async (id: string) => {
-    await api.retryPrintJob(id).catch(() => undefined);
-    await loadJobs();
-  };
-
   const saveNumbering = async (next: 'continuous' | 'daily') => {
     const before = numbering;
     setNumbering(next);
@@ -741,22 +730,17 @@ export function PrinterPanel({
                 </small>
               )}
               {autoFeedback && <small role="status">{autoFeedback}</small>}
+              {/* A lista das comandas fica só na Fila de impressão (antes aparecia aqui e lá). */}
               {jobs.length > 0 && (
-                <ul className="printer-auto-jobs">
-                  {jobs.slice(0, 8).map((job) => (
-                    <li key={job.id}>
-                      <span>
-                        #{job.ticketNumber ?? job.orderNumber} · {JOB_STATUS[job.status]}
-                        {job.error ? ` (${job.error})` : ''}
-                      </span>
-                      {(job.status === 'failed' || job.status === 'sent') && (
-                        <button type="button" onClick={() => void reprint(job.id)}>
-                          {job.status === 'failed' ? 'Tentar de novo' : 'Reimprimir'}
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                <p className="printer-queue-link">
+                  {(() => {
+                    const failed = jobs.filter((job) => job.status === 'failed').length;
+                    return failed
+                      ? `${failed === 1 ? '1 comanda não imprimiu' : `${failed} comandas não imprimiram`}.`
+                      : 'As comandas impressas e as que estão na fila ficam na Fila de impressão.';
+                  })()}{' '}
+                  <Link to="/dashboard?tela=fila-de-impressao">Abrir a fila de impressão</Link>
+                </p>
               )}
             </fieldset>
           )}

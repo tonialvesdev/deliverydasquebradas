@@ -39,6 +39,11 @@ export type ModuleEntry = {
   counter?: ModuleCounter;
   /** false: não entra na lista do menu lateral (a conta e os planos já ficam no rodapé dele). */
   sidebar?: boolean;
+  /**
+   * true: fica fora do Início, do menu lateral e da busca (em pausa, ainda não pronto ou juntado a outra
+   * tela). O endereço continua abrindo a tela, para os links salvos não quebrarem.
+   */
+  hidden?: boolean;
 };
 
 /**
@@ -147,32 +152,11 @@ export const MODULES: ModuleEntry[] = [
     slug: 'estoque',
     label: 'Estoque',
     description: 'Insumos, ficha técnica dos produtos, baixa automática nos pedidos, custo (CMV) e margem.',
-    keywords: 'ficha técnica insumos cmv margem receita',
+    keywords: 'ficha técnica insumos cmv margem receita previsão e compras lista de compras fornecedor',
     icon: 'inbox',
     group: 'vendas',
     action: { kind: 'module', module: 'stock' },
     counter: 'lowStock'
-  },
-  {
-    id: 'menu-engineering',
-    slug: 'engenharia-de-cardapio',
-    label: 'Engenharia de cardápio',
-    description:
-      'Pratos estrela, burro de carga, quebra-cabeça e abacaxi pela venda e pela margem, com análise do Bruno.',
-    keywords: 'margem lucro preço prato matriz bruno cmv',
-    icon: 'trend',
-    group: 'vendas',
-    action: { kind: 'module', module: 'menu-engineering' }
-  },
-  {
-    id: 'forecast',
-    slug: 'previsao-e-compras',
-    label: 'Previsão e compras',
-    description: 'Pedidos previstos para os próximos 7 dias e a lista de compras de insumos pelas fichas técnicas.',
-    keywords: 'previsão demanda compras fornecedor insumos semana bruno',
-    icon: 'calendar',
-    group: 'vendas',
-    action: { kind: 'module', module: 'forecast' }
   },
   {
     id: 'benchmark',
@@ -182,7 +166,8 @@ export const MODULES: ModuleEntry[] = [
     keywords: 'benchmark mercado concorrência comparação média segmento',
     icon: 'gauge',
     group: 'vendas',
-    action: { kind: 'module', module: 'benchmark' }
+    action: { kind: 'module', module: 'benchmark' },
+    hidden: true
   },
   {
     id: 'subscription-club',
@@ -193,7 +178,8 @@ export const MODULES: ModuleEntry[] = [
     icon: 'repeat',
     group: 'vendas',
     soon: true,
-    action: { kind: 'module', module: 'subscription-club' }
+    action: { kind: 'module', module: 'subscription-club' },
+    hidden: true
   },
   {
     id: 'promotions',
@@ -216,18 +202,6 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'coupons' }
   },
   {
-    id: 'recovery',
-    slug: 'recuperador',
-    label: 'Recuperador de vendas',
-    description: 'Pedidos começados no cardápio e não finalizados.',
-    keywords: 'carrinho abandonado checkout',
-    icon: 'cart',
-    group: 'vendas',
-    action: { kind: 'module', module: 'recovery' },
-    requires: 'crm',
-    counter: 'recovery'
-  },
-  {
     id: 'cashback',
     slug: 'cashback',
     label: 'Cashback',
@@ -237,7 +211,8 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'cashback' },
     requires: 'crm',
     soon: CASHBACK_PAUSED,
-    soonLabel: 'Em pausa'
+    soonLabel: 'Em pausa',
+    hidden: CASHBACK_PAUSED
   },
 
   // Clientes
@@ -246,21 +221,10 @@ export const MODULES: ModuleEntry[] = [
     slug: 'clientes',
     label: 'Clientes',
     description: 'Ficha de cada cliente com histórico, etiquetas e anotações.',
-    keywords: 'crm base de clientes',
+    keywords: 'crm base de clientes relacionamento recorrente inativo em risco quadro etapas',
     icon: 'users',
     group: 'clientes',
     action: { kind: 'module', module: 'crm-customers' },
-    requires: 'crm'
-  },
-  {
-    id: 'crm-relationship',
-    slug: 'relacionamento',
-    label: 'Relacionamento',
-    description: 'Quem pede sempre, quem sumiu e quem está em risco.',
-    keywords: 'crm recorrente inativo em risco',
-    icon: 'repeat',
-    group: 'clientes',
-    action: { kind: 'module', module: 'crm-relationship' },
     requires: 'crm',
     counter: 'atRisk'
   },
@@ -276,26 +240,17 @@ export const MODULES: ModuleEntry[] = [
     requires: 'crm'
   },
   {
-    id: 'crm-campaigns',
-    slug: 'campanhas',
-    label: 'Campanhas',
-    description: 'Mensagem no WhatsApp com cupom para quem sumiu, para o segundo pedido ou para os fiéis.',
-    keywords: 'campanhas no whatsapp crm',
+    id: 'customer-messages',
+    slug: 'mensagens-para-clientes',
+    label: 'Mensagens para clientes',
+    description: 'Automações, campanhas e carrinhos abandonados no WhatsApp, num lugar só.',
+    keywords:
+      'automações automacoes campanhas recuperador de vendas carrinho abandonado checkout cliente sumido segundo pedido crm whatsapp',
     icon: 'megaphone',
     group: 'clientes',
-    action: { kind: 'module', module: 'crm-campaigns' },
-    requires: 'crm'
-  },
-  {
-    id: 'crm-automations',
-    slug: 'automacoes',
-    label: 'Automações',
-    description: 'Carrinho abandonado, cliente sumido, avaliação e resumo do dia, saindo sozinhos pelo WhatsApp.',
-    keywords: 'automações no whatsapp crm',
-    icon: 'repeat',
-    group: 'clientes',
-    action: { kind: 'module', module: 'crm-automations' },
-    requires: 'crm'
+    action: { kind: 'module', module: 'customer-messages' },
+    requires: 'crm',
+    counter: 'recovery'
   },
   {
     id: 'satisfaction',
@@ -327,17 +282,19 @@ export const MODULES: ModuleEntry[] = [
     keywords: 'gargalo recomendações',
     icon: 'trend',
     group: 'analises',
-    action: { kind: 'section', id: 'diagnostico' }
+    action: { kind: 'section', id: 'diagnostico' },
+    hidden: true
   },
   {
-    id: 'menu-report',
-    slug: 'relatorio-do-cardapio',
-    label: 'Relatório do cardápio',
-    description: 'Produtos que muita gente abre e pouca gente pede, campeões e os que ninguém vê.',
-    keywords: 'conversão visualizações aberturas produtos mais vendidos',
+    id: 'menu-performance',
+    slug: 'desempenho-do-cardapio',
+    label: 'Desempenho do cardápio',
+    description: 'Pratos que vendem e dão margem, e os que muita gente abre e pouca gente pede.',
+    keywords:
+      'engenharia de cardápio relatório do cardápio margem lucro estrela burro de carga visualizações conversão mais vendidos bruno',
     icon: 'trend',
     group: 'analises',
-    action: { kind: 'module', module: 'menu-report' }
+    action: { kind: 'module', module: 'menu-performance' }
   },
   {
     id: 'ai-team',
@@ -348,17 +305,6 @@ export const MODULES: ModuleEntry[] = [
     icon: 'sparkles',
     group: 'analises',
     action: { kind: 'agent', agent: 'bia' }
-  },
-  {
-    id: 'robot',
-    slug: 'atendente-ia',
-    label: 'Atendente de IA',
-    description: 'Responde as dúvidas no WhatsApp e manda o link do cardápio.',
-    keywords: 'robô whatsapp inteligência artificial',
-    icon: 'bot',
-    group: 'analises',
-    action: { kind: 'module', module: 'robot' },
-    requires: 'ai'
   },
 
   // Configurações: o que se ajusta uma vez e raramente muda.
@@ -453,25 +399,15 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'support' }
   },
   {
-    id: 'auto-replies',
-    slug: 'respostas-automaticas',
-    label: 'Respostas automáticas',
-    description: 'Responde o cliente no WhatsApp na hora, sem IA e sem custo: cardápio, horário, entrega e pedido.',
-    keywords: 'respostas automaticas whatsapp robo sem ia atendimento automatico boas vindas',
-    icon: 'chat',
+    id: 'whatsapp-robot',
+    slug: 'robo-do-whatsapp',
+    label: 'Robô do WhatsApp',
+    description: 'Respostas automáticas, avisos do pedido e o atendente de IA, num lugar só.',
+    keywords:
+      'respostas automaticas avisos ao cliente avisos de status atendente de ia robô robo whatsapp boas vindas notificação inteligência artificial',
+    icon: 'bot',
     group: 'configuracoes',
-    action: { kind: 'module', module: 'auto-replies' }
-  },
-  {
-    id: 'status-notices',
-    slug: 'avisos',
-    label: 'Avisos ao cliente',
-    description:
-      'Avisa o cliente pelo WhatsApp quando o pedido é aceito, sai para entrega, fica pronto ou é concluído.',
-    keywords: 'avisos de status no whatsapp avisos de pedido notificação',
-    icon: 'bell',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'status-notices' }
+    action: { kind: 'module', module: 'whatsapp-robot' }
   },
   {
     id: 'printer',
@@ -543,8 +479,32 @@ export const ORDERS_INSIGHTS_ENTRY: ModuleEntry = {
 
 const ENTRY_BY_SLUG = new Map([...MODULES, ORDERS_INSIGHTS_ENTRY].map((entry) => [entry.slug, entry]));
 
+/**
+ * Telas que viraram abas de outras (2026-11-25). O endereço antigo continua valendo: abre a tela nova
+ * já na aba certa (favoritos, Primeiros passos, mensagens antigas e o botão Voltar do navegador).
+ */
+const SLUG_ALIASES: Record<string, { slug: string; tab: string }> = {
+  relacionamento: { slug: 'clientes', tab: 'quadro' },
+  'respostas-automaticas': { slug: 'robo-do-whatsapp', tab: 'respostas' },
+  avisos: { slug: 'robo-do-whatsapp', tab: 'avisos' },
+  'atendente-ia': { slug: 'robo-do-whatsapp', tab: 'ia' },
+  automacoes: { slug: 'mensagens-para-clientes', tab: 'automaticas' },
+  campanhas: { slug: 'mensagens-para-clientes', tab: 'campanhas' },
+  recuperador: { slug: 'mensagens-para-clientes', tab: 'carrinhos' },
+  'engenharia-de-cardapio': { slug: 'desempenho-do-cardapio', tab: 'vendas' },
+  'relatorio-do-cardapio': { slug: 'desempenho-do-cardapio', tab: 'visualizacoes' },
+  'previsao-e-compras': { slug: 'estoque', tab: 'compras' }
+};
+
+/** Aba que um endereço antigo abre (ex.: "avisos" → aba "avisos" do Robô do WhatsApp). */
+export const aliasTab = (slug: string) => SLUG_ALIASES[slug]?.tab;
+
 /** Módulo de um endereço (/dashboard?tela=<slug>), ou undefined se o endereço não existir. */
-export const entryBySlug = (slug: string) => ENTRY_BY_SLUG.get(slug);
+export const entryBySlug = (slug: string) =>
+  ENTRY_BY_SLUG.get(slug) ?? ENTRY_BY_SLUG.get(SLUG_ALIASES[slug]?.slug ?? '');
+
+/** Os módulos que aparecem no Início, no menu lateral e na busca (sem os escondidos). */
+export const LISTED_MODULES = MODULES.filter((entry) => !entry.hidden);
 
 const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -644,6 +604,9 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   'status-notices': 'settings',
   'auto-replies': 'settings',
   'print-queue': 'orders',
+  'whatsapp-robot': 'settings',
+  'customer-messages': 'customers',
+  'menu-performance': 'reports',
   activity: 'team',
   ifood: 'settings',
   'visao-geral': 'reports',

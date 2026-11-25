@@ -41,7 +41,7 @@ export function recoveryMessage(
 }
 
 /** Recuperador de vendas: checkouts do cardápio digital que não viraram pedido. */
-export function RecoveryPanel({ onBack }: { onBack: () => void }) {
+export function RecoveryPanel({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const [summary, setSummary] = useState<RecoverySummary | null>(null);
   const [tab, setTab] = useState<Tab>('open');
   const [message, setMessage] = useState('');
@@ -137,20 +137,22 @@ export function RecoveryPanel({ onBack }: { onBack: () => void }) {
 
   return (
     <section
-      className="operations-module store-tool recovery-panel"
+      className={`operations-module store-tool recovery-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Venda mais</p>
-        <h1>Recuperador de vendas</h1>
-        <span>
-          Clientes que preencheram nome e WhatsApp no cardápio digital e não finalizaram o pedido em 20 minutos. Chame
-          no WhatsApp com o pedido já escrito e, se quiser, um cupom.
-        </span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Venda mais</p>
+          <h1>Recuperador de vendas</h1>
+          <span>
+            Clientes que preencheram nome e WhatsApp no cardápio digital e não finalizaram o pedido em 20 minutos. Chame
+            no WhatsApp com o pedido já escrito e, se quiser, um cupom.
+          </span>
+        </header>
+      )}
 
       <div className="store-tool-metrics">
         <article>

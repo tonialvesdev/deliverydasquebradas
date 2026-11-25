@@ -13,7 +13,15 @@ const shortDay = (day: string) => day.split('-').reverse().slice(0, 2).join('/')
  * Previsão dos próximos 7 dias (média do mesmo dia da semana nas últimas semanas) e a lista de compras pelas
  * fichas técnicas, pronta para mandar ao fornecedor.
  */
-export function ForecastPanel({ onBack, businessName }: { onBack: () => void; businessName: string }) {
+export function ForecastPanel({
+  onBack,
+  businessName,
+  embedded = false
+}: {
+  onBack: () => void;
+  businessName: string;
+  embedded?: boolean;
+}) {
   const [forecast, setForecast] = useState<DemandForecast | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
@@ -38,19 +46,24 @@ export function ForecastPanel({ onBack, businessName }: { onBack: () => void; bu
   };
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}>
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Análises</p>
-        <h1>Previsão e compras</h1>
-        <span>
-          Quantos pedidos os próximos dias devem ter (média do mesmo dia da semana nas últimas 4 semanas) e o que
-          comprar para dar conta, pelas fichas técnicas. Não considera feriado, jogo nem chuva: use como ponto de
-          partida.
-        </span>
-      </header>
+    <section
+      className={`operations-module store-tool${embedded ? ' is-embedded' : ''}`}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
+    >
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Análises</p>
+          <h1>Previsão e compras</h1>
+          <span>
+            Quantos pedidos os próximos dias devem ter (média do mesmo dia da semana nas últimas 4 semanas) e o que
+            comprar para dar conta, pelas fichas técnicas. Não considera feriado, jogo nem chuva: use como ponto de
+            partida.
+          </span>
+        </header>
+      )}
 
       {error && (
         <p className="store-tool-error" role="alert">

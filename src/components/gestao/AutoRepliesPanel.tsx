@@ -64,9 +64,20 @@ const STEPS_ON: (keyof NoticeSettings['steps'])[] = ['received', 'accepted', 'ou
  * Respostas automáticas do WhatsApp SEM IA (grátis): a loja liga, escreve os textos e testa no simulador.
  * Junto, os avisos de etapa do pedido (aceito, saiu para entrega, pronto para retirada).
  */
-export function AutoRepliesPanel({ onBack }: { onBack: () => void }) {
+export function AutoRepliesPanel({
+  onBack,
+  embedded = false,
+  onOpenNoticesTab
+}: {
+  onBack: () => void;
+  /** Dentro da tela Robô do WhatsApp (aba): sem o cabeçalho próprio. */
+  embedded?: boolean;
+  /** Na tela com abas, "Editar os textos dos avisos" troca de aba em vez de abrir outra tela. */
+  onOpenNoticesTab?: () => void;
+}) {
   const navigate = useNavigate();
-  const onOpenNotices = () => navigate({ pathname: '/dashboard', search: '?tela=avisos' });
+  const onOpenNotices = () =>
+    onOpenNoticesTab ? onOpenNoticesTab() : navigate({ pathname: '/dashboard', search: '?tela=avisos' });
   const [settings, setSettings] = useState<AutoReplySettings | null>(null);
   const [state, setState] = useState<{ whatsappConnected: boolean; aiActive: boolean } | null>(null);
   const [notices, setNotices] = useState<NoticeSettings['steps'] | null>(null);
@@ -140,18 +151,20 @@ export function AutoRepliesPanel({ onBack }: { onBack: () => void }) {
     });
 
   return (
-    <section className="operations-module store-tool notices-panel auto-replies">
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Relacionamento</p>
-        <h1>Respostas automáticas no WhatsApp</h1>
-        <span>
-          O cliente recebe resposta na hora, sem IA e sem custo: boas-vindas com o link do cardápio, horário, entrega,
-          pagamento, endereço e a situação do pedido. Quando alguém da equipe escreve na conversa, ele para sozinho.
-        </span>
-      </header>
+    <section className={`operations-module store-tool notices-panel auto-replies${embedded ? ' is-embedded' : ''}`}>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Relacionamento</p>
+          <h1>Respostas automáticas no WhatsApp</h1>
+          <span>
+            O cliente recebe resposta na hora, sem IA e sem custo: boas-vindas com o link do cardápio, horário, entrega,
+            pagamento, endereço e a situação do pedido. Quando alguém da equipe escreve na conversa, ele para sozinho.
+          </span>
+        </header>
+      )}
 
       {error && (
         <p className="store-tool-error" role="alert">

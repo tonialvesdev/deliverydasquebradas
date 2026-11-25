@@ -7,6 +7,7 @@ import {
   allowedArea,
   entryArea,
   MODULE_GROUPS,
+  LISTED_MODULES,
   MODULES,
   searchModules,
   usePinnedModules,
@@ -60,7 +61,7 @@ export function HomeLauncher({ userId, firstName, access, counters, lowStock, on
   const byId = (id: string) => MODULES.find((entry) => entry.id === id);
 
   const visible = useMemo(() => {
-    const mine = MODULES.filter((entry) => allowedArea(access.permissions, entryArea(entry)));
+    const mine = LISTED_MODULES.filter((entry) => allowedArea(access.permissions, entryArea(entry)));
     return searchModules(mine, query);
   }, [query, access.permissions]);
   const pinned = pins.map(byId).filter(allowed);
@@ -70,8 +71,11 @@ export function HomeLauncher({ userId, firstName, access, counters, lowStock, on
   const live: LiveTile[] = [];
   const pdv = byId('pdv');
   const kitchen = [byId('kds'), pdv].find(allowed);
-  const recovery = byId('recovery');
-  const relationship = byId('crm-relationship');
+  // Os avisos do dia abrem direto na aba certa (endereços antigos: recuperador e relacionamento).
+  const messages = byId('customer-messages');
+  const customers = byId('crm-customers');
+  const recovery = messages && { ...messages, slug: 'recuperador' };
+  const relationship = customers && { ...customers, slug: 'relacionamento' };
   const stock = byId('stock');
   if (counters.waiting !== undefined && allowed(pdv))
     live.push({

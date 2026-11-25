@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import type { AccessSummary } from '../../types';
-import { allowedArea, entryArea, groupTitle, MODULES, searchModules, type ModuleEntry } from './moduleCatalog';
+import { allowedArea, entryArea, groupTitle, LISTED_MODULES, searchModules, type ModuleEntry } from './moduleCatalog';
 
 type Props = {
   open: boolean;
@@ -19,7 +19,7 @@ export function CommandPalette({ open, access, onClose, onOpen }: Props) {
   const [selected, setSelected] = useState(0);
 
   const results = useMemo(() => {
-    const mine = MODULES.filter((entry) => !entry.soon && allowedArea(access.permissions, entryArea(entry)));
+    const mine = LISTED_MODULES.filter((entry) => !entry.soon && allowedArea(access.permissions, entryArea(entry)));
     return searchModules(mine, query);
   }, [access.permissions, query]);
 

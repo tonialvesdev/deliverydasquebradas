@@ -1179,3 +1179,58 @@
 .plan-locked-cta:hover {
   filter: brightness(0.95);
 }
+
+/* ---------- Telas com abas (Robô do WhatsApp, Mensagens para clientes, Desempenho do cardápio) ---------- */
+/* A tela antiga dentro de uma aba: sem a margem e a altura de tela inteira (quem dá isso é a tela de fora). */
+.operations-module.is-embedded {
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+}
+.module-tabs-nav {
+  margin-bottom: 22px;
+}
+.module-tabs-body {
+  min-width: 0;
+}
+/* Campanha aberta dentro da aba: a volta para a lista e o nome dela. */
+.module-tab-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-bottom: 18px;
+}
+.module-tab-back button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.module-tab-back button:hover {
+  color: var(--brand-text);
+}
+.module-tab-back strong {
+  font-size: var(--fs-xl);
+}
+.module-tab-back small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.customers-view {
+  margin-bottom: 18px;
+}
+.printer-queue-link {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.printer-queue-link a {
+  color: var(--brand-text);
+  font-weight: var(--fw-bold);
+}

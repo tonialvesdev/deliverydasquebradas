@@ -13,7 +13,7 @@ const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency'
  * Engenharia de cardápio: cada prato com ficha técnica num quadrante (vende muito ou pouco × margem alta ou baixa),
  * com o que fazer em cada um. O Bruno explica e prioriza as ações.
  */
-export function MenuEngineeringPanel({ onBack }: { onBack: () => void }) {
+export function MenuEngineeringPanel({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const [days, setDays] = useState<number>(30);
   const [report, setReport] = useState<MenuEngineering | null>(null);
   const [error, setError] = useState('');
@@ -32,18 +32,23 @@ export function MenuEngineeringPanel({ onBack }: { onBack: () => void }) {
   }, [days]);
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}>
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Análises</p>
-        <h1>Engenharia de cardápio</h1>
-        <span>
-          Cada prato com ficha técnica entra num quadrante pelo quanto vende e pelo quanto deixa de margem por unidade
-          (preço vendido menos o custo dos insumos). Só entram os pedidos concluídos.
-        </span>
-      </header>
+    <section
+      className={`operations-module store-tool${embedded ? ' is-embedded' : ''}`}
+      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
+    >
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Análises</p>
+          <h1>Engenharia de cardápio</h1>
+          <span>
+            Cada prato com ficha técnica entra num quadrante pelo quanto vende e pelo quanto deixa de margem por unidade
+            (preço vendido menos o custo dos insumos). Só entram os pedidos concluídos.
+          </span>
+        </header>
+      )}
 
       <div className="store-tool-periods">
         {PERIODS.map((value) => (

@@ -14,8 +14,10 @@ test.describe('automações no WhatsApp', () => {
     const loja = await lojaDemo(request, sessao);
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
-    await abrirModulo(page, 'Automações');
-    await expect(page.getByRole('heading', { level: 1, name: 'Automações no WhatsApp' })).toBeVisible();
+    // Automações, campanhas e carrinhos abandonados ficam juntos em "Mensagens para clientes".
+    await abrirModulo(page, 'Mensagens para clientes');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mensagens para clientes' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Automáticas' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('checkbox', { name: /Carrinho abandonado/ })).not.toBeChecked();
     await capturar(page, `${info.project.name}-automacoes`);
 
@@ -31,8 +33,8 @@ test.describe('automações no WhatsApp', () => {
     // Continua ligada depois de recarregar (veio do servidor, não só da tela). Recarregar mantém a
     // pessoa na mesma tela, que agora tem endereço próprio: não é preciso abrir o módulo de novo.
     await page.reload();
-    await expect(page).toHaveURL(/\/dashboard\?tela=automacoes$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Automações no WhatsApp' })).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard\?tela=mensagens-para-clientes$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Mensagens para clientes' })).toBeVisible();
     await expect(sumido).toBeChecked();
     // Desliga de novo para não afetar outros testes.
     await alternar();

@@ -9,6 +9,7 @@ import {
   allowedArea,
   entryArea,
   MODULE_GROUPS,
+  LISTED_MODULES,
   MODULES,
   ORDERS_INSIGHTS_ENTRY,
   usePinnedModules,
@@ -137,7 +138,7 @@ export function DashboardSidebar(props: Props) {
   const { pins } = usePinnedModules(data.user.id);
   const { collapsed, toggle: toggleGroup } = useCollapsedGroups(data.user.id);
   const visibleEntry = (entry: ModuleEntry | undefined): entry is ModuleEntry =>
-    Boolean(entry) && !entry!.soon && allowed(entryArea(entry!));
+    Boolean(entry) && !entry!.soon && !entry!.hidden && allowed(entryArea(entry!));
   const pinned = pins.map((id) => MODULES.find((entry) => entry.id === id)).filter(visibleEntry);
 
   /** Os agentes aparecem logo abaixo do botão "Equipe de IA", que abre e fecha a lista. */
@@ -227,11 +228,11 @@ export function DashboardSidebar(props: Props) {
     );
   };
 
-  /** Módulos do grupo que entram no menu, com o atalho "Seus pedidos" logo depois do Diagnóstico. */
+  /** Módulos do grupo que entram no menu, com o atalho "Seus pedidos" logo depois da Visão geral. */
   const groupEntries = (groupId: string) => {
-    const entries = MODULES.filter((entry) => entry.group === groupId && entry.sidebar !== false);
+    const entries = LISTED_MODULES.filter((entry) => entry.group === groupId && entry.sidebar !== false);
     if (groupId === ORDERS_INSIGHTS_ENTRY.group && hasOrders) {
-      const after = entries.findIndex((entry) => entry.id === 'diagnostic');
+      const after = entries.findIndex((entry) => entry.id === 'overview');
       entries.splice(after + 1, 0, ORDERS_INSIGHTS_ENTRY);
     }
     return entries.filter(visibleEntry);

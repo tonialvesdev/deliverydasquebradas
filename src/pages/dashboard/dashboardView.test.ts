@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { AccessSummary } from '../../types';
 import { searchForEntry, searchForModuleId, viewFromSearch, viewKey } from './dashboardView';
-import { entryBySlug, MODULE_GROUPS, MODULES, ORDERS_INSIGHTS_ENTRY, searchModules } from './moduleCatalog';
+import {
+  aliasTab,
+  entryBySlug,
+  LISTED_MODULES,
+  MODULE_GROUPS,
+  MODULES,
+  ORDERS_INSIGHTS_ENTRY,
+  searchModules
+} from './moduleCatalog';
 
 type Access = Pick<AccessSummary, 'permissions' | 'agents'>;
 const agente = (id: string, available: boolean) => ({ id, available }) as AccessSummary['agents'][number];
@@ -99,5 +107,38 @@ describe('tela do painel pelo endereço', () => {
       viewKey(viewFromSearch('?tela=cozinha', dono).view)
     );
     expect(viewKey({ kind: 'agent', agent: 'lia' })).toBe('agent:lia');
+  });
+});
+
+describe('telas juntadas e escondidas (2026-11-25)', () => {
+  it('os endereços antigos abrem a tela nova na aba certa', () => {
+    const casos: [string, string, string][] = [
+      ['relacionamento', 'crm-customers', 'quadro'],
+      ['respostas-automaticas', 'whatsapp-robot', 'respostas'],
+      ['avisos', 'whatsapp-robot', 'avisos'],
+      ['atendente-ia', 'whatsapp-robot', 'ia'],
+      ['automacoes', 'customer-messages', 'automaticas'],
+      ['campanhas', 'customer-messages', 'campanhas'],
+      ['recuperador', 'customer-messages', 'carrinhos'],
+      ['engenharia-de-cardapio', 'menu-performance', 'vendas'],
+      ['relatorio-do-cardapio', 'menu-performance', 'visualizacoes'],
+      ['previsao-e-compras', 'stock', 'compras']
+    ];
+    for (const [antigo, modulo, aba] of casos) {
+      expect(viewFromSearch(`?tela=${antigo}`, dono).view, antigo).toEqual({ kind: 'module', module: modulo });
+      expect(aliasTab(antigo), antigo).toBe(aba);
+    }
+  });
+
+  it('o que está em pausa, ainda não pronto ou repetido fica fora das listas, mas o endereço abre', () => {
+    const listados = LISTED_MODULES.map((entry) => entry.slug);
+    for (const slug of ['clube-de-assinatura', 'comparar-com-o-mercado', 'diagnostico']) {
+      expect(listados, slug).not.toContain(slug);
+      expect(entryBySlug(slug), slug).toBeDefined();
+    }
+    expect(viewFromSearch('?tela=diagnostico', dono).view).toEqual({ kind: 'overview', section: 'diagnostico' });
+    // As telas novas aparecem no menu.
+    for (const slug of ['robo-do-whatsapp', 'mensagens-para-clientes', 'desempenho-do-cardapio'])
+      expect(listados, slug).toContain(slug);
   });
 });

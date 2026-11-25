@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-7',
+    date: '2026-11-25',
+    title: 'Menu mais enxuto',
+    items: [
+      {
+        title: 'Telas que faziam a mesma coisa viraram abas',
+        text: 'Robô do WhatsApp junta as Respostas automáticas, os Avisos do pedido e o Atendente de IA. Mensagens para clientes junta as Automações, as Campanhas e os Carrinhos abandonados (o antigo Recuperador). Desempenho do cardápio junta a Engenharia e o Relatório do cardápio.'
+      },
+      {
+        title: 'Clientes em lista ou em quadro',
+        text: 'O antigo Relacionamento agora é o botão "Quadro por etapa" dentro de Clientes. A Previsão e compras virou uma aba do Estoque.'
+      },
+      {
+        title: 'O que ainda não está pronto saiu do menu',
+        text: 'Clube de assinatura, Cashback (em pausa) e Comparar com o mercado voltam ao menu quando estiverem prontos. Links e atalhos antigos continuam funcionando e abrem a tela certa.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-6',
     date: '2026-11-25',
     title: 'Correções no PDV',

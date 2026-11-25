@@ -111,19 +111,21 @@ export const FIRST_STEPS: FirstStep[] = [
     title: 'Ligue as respostas automáticas',
     why: 'O robô responde sozinho (e de graça) horário, entrega, pagamentos, link do cardápio e "cadê meu pedido".',
     how: [
-      'Em Respostas automáticas, ligue o robô e revise os textos de cada resposta.',
+      'Em Robô do WhatsApp, na aba Respostas automáticas, ligue o robô e revise os textos de cada resposta.',
       'Quando você digita numa conversa, o robô pausa nela; o painel ao lado do WhatsApp retoma.'
     ],
     slug: 'respostas-automaticas',
-    action: 'Abrir Respostas automáticas'
+    action: 'Abrir o Robô do WhatsApp'
   },
   {
     id: 'notices',
     title: 'Ligue os avisos de pedido',
     why: 'O cliente recebe no WhatsApp: pedido recebido, em produção, saiu para entrega, entregue ou retirada feita.',
-    how: ['Em Avisos ao cliente, ligue as etapas que quer avisar e ajuste os textos se quiser.'],
+    how: [
+      'Em Robô do WhatsApp, na aba Avisos do pedido, ligue as etapas que quer avisar e ajuste os textos se quiser.'
+    ],
     slug: 'avisos',
-    action: 'Abrir Avisos ao cliente'
+    action: 'Abrir os avisos do pedido'
   },
   {
     id: 'printer',

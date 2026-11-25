@@ -23,7 +23,7 @@ const TAG: Record<MenuReportTag, { label: string; tip: string }> = {
  * Relatório do cardápio: aberturas e adições no cardápio digital (contadas sem dado pessoal), pedidos e
  * faturamento de cada produto, com o que fazer em cada caso.
  */
-export function MenuReportPanel({ onBack }: { onBack: () => void }) {
+export function MenuReportPanel({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const [days, setDays] = useState(30);
   const [report, setReport] = useState<{ tracked: boolean; rows: MenuReportRow[] } | null>(null);
   const [error, setError] = useState('');
@@ -53,18 +53,20 @@ export function MenuReportPanel({ onBack }: { onBack: () => void }) {
   const attention = rows.filter((row) => row.tag === 'abre-e-nao-pede' || row.tag === 'ninguem-abre');
 
   return (
-    <section className="operations-module store-tool menu-report">
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Análises</p>
-        <h1>Relatório do cardápio</h1>
-        <span>
-          Quantas vezes cada produto foi aberto e adicionado no cardápio digital e quantas vezes saiu nos pedidos. Os
-          itens que muita gente abre e pouca gente pede aparecem em destaque.
-        </span>
-      </header>
+    <section className={`operations-module store-tool menu-report${embedded ? ' is-embedded' : ''}`}>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Análises</p>
+          <h1>Relatório do cardápio</h1>
+          <span>
+            Quantas vezes cada produto foi aberto e adicionado no cardápio digital e quantas vezes saiu nos pedidos. Os
+            itens que muita gente abre e pouca gente pede aparecem em destaque.
+          </span>
+        </header>
+      )}
       <div className="store-tool-periods" role="group" aria-label="Período">
         {[7, 30, 90].map((value) => (
           <button key={value} type="button" className={days === value ? 'active' : ''} onClick={() => setDays(value)}>

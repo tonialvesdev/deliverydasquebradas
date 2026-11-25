@@ -20,7 +20,7 @@ const INSTRUCTIONS_EXAMPLE =
 type ChatLine = { role: 'user' | 'assistant'; content: string; handoff?: boolean };
 
 /** Atendente de IA no WhatsApp: liga e desliga, informações da loja, conversas passadas para a equipe e teste. */
-export function AttendantPanel({ onBack }: { onBack: () => void }) {
+export function AttendantPanel({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const [status, setStatus] = useState<AttendantStatus | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [instructions, setInstructions] = useState('');
@@ -115,20 +115,22 @@ export function AttendantPanel({ onBack }: { onBack: () => void }) {
 
   return (
     <section
-      className="operations-module store-tool attendant-panel"
+      className={`operations-module store-tool attendant-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Inteligência artificial</p>
-        <h1>Atendente de IA no WhatsApp</h1>
-        <span>
-          Responde na hora as dúvidas dos clientes (cardápio, preços, horário, entrega) com as informações da sua loja e
-          manda o link do cardápio para o pedido. Reclamação ou pedido para falar com alguém vai para a sua equipe.
-        </span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Inteligência artificial</p>
+          <h1>Atendente de IA no WhatsApp</h1>
+          <span>
+            Responde na hora as dúvidas dos clientes (cardápio, preços, horário, entrega) com as informações da sua loja
+            e manda o link do cardápio para o pedido. Reclamação ou pedido para falar com alguém vai para a sua equipe.
+          </span>
+        </header>
+      )}
 
       {error && (
         <p className="store-tool-error" role="alert">

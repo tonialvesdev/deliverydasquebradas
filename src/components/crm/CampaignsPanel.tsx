@@ -40,7 +40,15 @@ const segmentText = (campaign: Pick<CampaignView, 'stages' | 'tag'>) =>
  * CRM · Campanhas: mensagem para um segmento de clientes, enviada uma a uma pelo
  * WhatsApp da loja (sem disparo em massa, que a Meta bloqueia), com o retorno em pedidos.
  */
-export function CampaignsPanel({ businessName, onBack }: { businessName: string; onBack: () => void }) {
+export function CampaignsPanel({
+  businessName,
+  onBack,
+  embedded = false
+}: {
+  businessName: string;
+  onBack: () => void;
+  embedded?: boolean;
+}) {
   const { customers, error: customersError } = useCrmCustomers();
   const [campaigns, setCampaigns] = useState<CampaignView[] | null>(null);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -142,21 +150,35 @@ export function CampaignsPanel({ businessName, onBack }: { businessName: string;
 
   return (
     <section
-      className="operations-module store-tool crm campaigns-panel"
+      className={`operations-module store-tool crm campaigns-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={open ? () => setOpenId(null) : onBack}>
-          ‹ {open ? 'Campanhas' : 'Início'}
-        </button>
-        <p>CRM</p>
-        <h1>{open ? open.name : 'Campanhas no WhatsApp'}</h1>
-        <span>
-          {open
-            ? `${segmentText(open)} · criada em ${dateOf(open.createdAt)}`
-            : 'Escolha um grupo de clientes, escreva a mensagem e envie pelo WhatsApp da loja, um por um. Depois veja quem voltou a pedir.'}
-        </span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={open ? () => setOpenId(null) : onBack}>
+            ‹ {open ? 'Campanhas' : 'Início'}
+          </button>
+          <p>CRM</p>
+          <h1>{open ? open.name : 'Campanhas no WhatsApp'}</h1>
+          <span>
+            {open
+              ? `${segmentText(open)} · criada em ${dateOf(open.createdAt)}`
+              : 'Escolha um grupo de clientes, escreva a mensagem e envie pelo WhatsApp da loja, um por um. Depois veja quem voltou a pedir.'}
+          </span>
+        </header>
+      )}
+      {/* Dentro da aba: a campanha aberta ganha a volta para a lista (o cabeçalho próprio não aparece). */}
+      {embedded && open && (
+        <div className="module-tab-back">
+          <button type="button" onClick={() => setOpenId(null)}>
+            ‹ Campanhas
+          </button>
+          <strong>{open.name}</strong>
+          <small>
+            {segmentText(open)} · criada em {dateOf(open.createdAt)}
+          </small>
+        </div>
+      )}
 
       {(error || customersError) && (
         <p className="store-tool-error" role="alert">

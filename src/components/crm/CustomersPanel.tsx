@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { CrmCustomer } from '../../types';
 import {
@@ -13,6 +13,8 @@ import { CustomerDrawer } from './CustomerDrawer';
 import { LoadingRows } from '../ui';
 import { EmptyState } from '../EmptyState';
 import { useFlip } from '../../utils/transicoes';
+import { lazyNamed } from '../../utils/lazyNamed';
+import { useModuleTab } from '../ModuleTabs';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const comparable = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
@@ -46,8 +48,13 @@ export function useCrmCustomers() {
 }
 
 /** CRM · Clientes: base de clientes com etapa, busca, filtros e ficha. */
+// O quadro por etapa (antiga tela Relacionamento), baixado só quando alguém o abre.
+const RelationshipPanel = lazyNamed(() => import('./RelationshipPanel'), 'RelationshipPanel');
+
 export function CustomersPanel({ businessName, onBack }: { businessName: string; onBack: () => void }) {
   const { customers, error, replace, remove } = useCrmCustomers();
+  // Lista (busca, filtros e ficha) ou quadro por etapa: os mesmos clientes, duas formas de ver.
+  const [view, setView] = useModuleTab('clientes', ['lista', 'quadro'] as const, 'lista');
   const [stage, setStage] = useState<LifecycleStage | 'all'>('all');
   const [tag, setTag] = useState('');
   const [search, setSearch] = useState('');
@@ -138,97 +145,131 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
         </article>
       </div>
 
-      <div className="crm-filters">
-        <div className="store-tool-periods" role="group" aria-label="Filtrar por etapa">
-          <button type="button" className={stage === 'all' ? 'active' : ''} onClick={() => setStage('all')}>
-            Todos <b>{total}</b>
-          </button>
-          {STAGES.map((item) => (
-            <button key={item} type="button" className={stage === item ? 'active' : ''} onClick={() => setStage(item)}>
-              {LIFECYCLE_LABEL[item]} <b>{counts[item] ?? 0}</b>
-            </button>
-          ))}
-        </div>
-        <div className="crm-search">
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar por nome, telefone ou etiqueta"
-            aria-label="Buscar cliente"
-          />
-          {allTags.length > 0 && (
-            <select value={tag} onChange={(event) => setTag(event.target.value)} aria-label="Filtrar por etiqueta">
-              <option value="">Todas as etiquetas</option>
-              {allTags.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          )}
-          <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label="Ordenar">
-            <option value="recent">Pedido mais recente</option>
-            <option value="spent">Quem mais gastou</option>
-            <option value="orders">Mais pedidos</option>
-          </select>
-        </div>
+      <div className="store-tool-tabs customers-view" role="tablist" aria-label="Ver os clientes em">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'lista'}
+          className={view === 'lista' ? 'active' : ''}
+          onClick={() => setView('lista')}
+        >
+          Lista
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'quadro'}
+          className={view === 'quadro' ? 'active' : ''}
+          onClick={() => setView('quadro')}
+        >
+          Quadro por etapa
+        </button>
       </div>
 
-      {customers === null && <LoadingRows label="Carregando clientes…" />}
-      {customers?.length === 0 && !error && (
-        <EmptyState icon="users" title="Nenhum cliente ainda.">
-          Cada pedido com telefone (cardápio digital, PDV ou WhatsApp) cria ou atualiza o cliente aqui.
-        </EmptyState>
-      )}
-      {customers && customers.length > 0 && visible.length === 0 && (
-        <EmptyState icon="search" title="Nenhum cliente com esses filtros." compact />
-      )}
-
-      {visible.length > 0 && (
-        <div className="store-tool-table-wrap">
-          <table className="store-tool-table crm-table">
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>Etapa</th>
-                <th>Pedidos</th>
-                <th>Total gasto</th>
-                <th>Último pedido</th>
-              </tr>
-            </thead>
-            <tbody ref={rowsRef}>
-              {visible.map((customer) => (
-                <tr
-                  key={customer.id}
-                  data-flip={customer.id}
-                  tabIndex={0}
-                  onClick={() => setOpenId(customer.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') setOpenId(customer.id);
-                  }}
+      {view === 'quadro' ? (
+        <Suspense fallback={<LoadingRows label="Carregando o quadro…" />}>
+          <RelationshipPanel businessName={businessName} onBack={onBack} embedded />
+        </Suspense>
+      ) : (
+        <>
+          <div className="crm-filters">
+            <div className="store-tool-periods" role="group" aria-label="Filtrar por etapa">
+              <button type="button" className={stage === 'all' ? 'active' : ''} onClick={() => setStage('all')}>
+                Todos <b>{total}</b>
+              </button>
+              {STAGES.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={stage === item ? 'active' : ''}
+                  onClick={() => setStage(item)}
                 >
-                  <td>
-                    <strong>{customer.name}</strong>
-                    <small>{customer.phone}</small>
-                    {customer.tags.length > 0 && (
-                      <span className="crm-row-tags">
-                        {customer.tags.slice(0, 3).map((item) => (
-                          <i key={item}>{item}</i>
-                        ))}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <span className={`crm-stage is-${customer.stage}`}>{LIFECYCLE_LABEL[customer.stage]}</span>
-                  </td>
-                  <td>{customer.totalOrders}</td>
-                  <td>{money(customer.totalSpent)}</td>
-                  <td>{daysAgoText(customer.daysSinceLast)}</td>
-                </tr>
+                  {LIFECYCLE_LABEL[item]} <b>{counts[item] ?? 0}</b>
+                </button>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+            <div className="crm-search">
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar por nome, telefone ou etiqueta"
+                aria-label="Buscar cliente"
+              />
+              {allTags.length > 0 && (
+                <select value={tag} onChange={(event) => setTag(event.target.value)} aria-label="Filtrar por etiqueta">
+                  <option value="">Todas as etiquetas</option>
+                  {allTags.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label="Ordenar">
+                <option value="recent">Pedido mais recente</option>
+                <option value="spent">Quem mais gastou</option>
+                <option value="orders">Mais pedidos</option>
+              </select>
+            </div>
+          </div>
+
+          {customers === null && <LoadingRows label="Carregando clientes…" />}
+          {customers?.length === 0 && !error && (
+            <EmptyState icon="users" title="Nenhum cliente ainda.">
+              Cada pedido com telefone (cardápio digital, PDV ou WhatsApp) cria ou atualiza o cliente aqui.
+            </EmptyState>
+          )}
+          {customers && customers.length > 0 && visible.length === 0 && (
+            <EmptyState icon="search" title="Nenhum cliente com esses filtros." compact />
+          )}
+
+          {visible.length > 0 && (
+            <div className="store-tool-table-wrap">
+              <table className="store-tool-table crm-table">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Etapa</th>
+                    <th>Pedidos</th>
+                    <th>Total gasto</th>
+                    <th>Último pedido</th>
+                  </tr>
+                </thead>
+                <tbody ref={rowsRef}>
+                  {visible.map((customer) => (
+                    <tr
+                      key={customer.id}
+                      data-flip={customer.id}
+                      tabIndex={0}
+                      onClick={() => setOpenId(customer.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') setOpenId(customer.id);
+                      }}
+                    >
+                      <td>
+                        <strong>{customer.name}</strong>
+                        <small>{customer.phone}</small>
+                        {customer.tags.length > 0 && (
+                          <span className="crm-row-tags">
+                            {customer.tags.slice(0, 3).map((item) => (
+                              <i key={item}>{item}</i>
+                            ))}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`crm-stage is-${customer.stage}`}>{LIFECYCLE_LABEL[customer.stage]}</span>
+                      </td>
+                      <td>{customer.totalOrders}</td>
+                      <td>{money(customer.totalSpent)}</td>
+                      <td>{daysAgoText(customer.daysSinceLast)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
       )}
 
       {openId && (

@@ -26,7 +26,7 @@ const EXAMPLE = Object.fromEntries(NOTICE_VARIABLES.map((variable) => [variable.
 const STATUS_LABEL = { sent: 'Enviado', failed: 'Falhou', skipped: 'Não enviado', sending: 'Enviando' } as const;
 
 /** Avisos de status do pedido no WhatsApp: liga cada etapa e define o texto e o modelo aprovado da Meta. */
-export function StatusNoticesPanel({ onBack }: { onBack: () => void }) {
+export function StatusNoticesPanel({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const [view, setView] = useState<StatusNoticesView | null>(null);
   const [steps, setSteps] = useState<NoticeSettings['steps'] | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -70,20 +70,22 @@ export function StatusNoticesPanel({ onBack }: { onBack: () => void }) {
 
   return (
     <section
-      className="operations-module store-tool notices-panel"
+      className={`operations-module store-tool notices-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Relacionamento</p>
-        <h1>Avisos de status no WhatsApp</h1>
-        <span>
-          O cliente recebe uma mensagem quando o pedido muda de etapa. Sai pelo WhatsApp oficial da loja, sem você
-          precisar escrever nada na hora.
-        </span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Relacionamento</p>
+          <h1>Avisos de status no WhatsApp</h1>
+          <span>
+            O cliente recebe uma mensagem quando o pedido muda de etapa. Sai pelo WhatsApp oficial da loja, sem você
+            precisar escrever nada na hora.
+          </span>
+        </header>
+      )}
 
       {error && (
         <p className="store-tool-error" role="alert">

@@ -40,7 +40,7 @@ const EXAMPLE: Record<AutomationVariable, string> = {
 const label = (kind: AutomationKind) => AUTOMATIONS.find((item) => item.id === kind)?.label ?? kind;
 
 /** Automações no WhatsApp: liga cada uma, ajusta texto e regras e vê quanto cada uma trouxe. */
-export function AutomationsPanel({ onBack }: { onBack: () => void }) {
+export function AutomationsPanel({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const [view, setView] = useState<AutomationsResponse | null>(null);
   const [settings, setSettings] = useState<AutomationSettings | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -105,20 +105,22 @@ export function AutomationsPanel({ onBack }: { onBack: () => void }) {
 
   return (
     <section
-      className="operations-module store-tool notices-panel automations-panel"
+      className={`operations-module store-tool notices-panel automations-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Clientes</p>
-        <h1>Automações no WhatsApp</h1>
-        <span>
-          Mensagens que saem sozinhas na hora certa: carrinho abandonado, cliente sumido, avaliação e mais. Cada uma
-          mostra quantos pedidos e quanto trouxe.
-        </span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Clientes</p>
+          <h1>Automações no WhatsApp</h1>
+          <span>
+            Mensagens que saem sozinhas na hora certa: carrinho abandonado, cliente sumido, avaliação e mais. Cada uma
+            mostra quantos pedidos e quanto trouxe.
+          </span>
+        </header>
+      )}
 
       {error && (
         <p className="store-tool-error" role="alert">

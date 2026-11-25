@@ -1,8 +1,9 @@
 import { Suspense, type ComponentProps, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { AccessSummary, Business } from '../types';
 import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
 import { PanelFallback } from './PanelFallback';
+import { ModuleTabs } from './ModuleTabs';
 import { allowedArea } from '../pages/dashboard/moduleCatalog';
 import { CASHBACK_PAUSED } from '../utils/cashback';
 import { lazyNamed } from '../utils/lazyNamed';
@@ -79,7 +80,10 @@ export type OperationsModule =
   | 'activity'
   | 'ifood'
   | 'support'
-  | 'print-queue';
+  | 'print-queue'
+  | 'whatsapp-robot'
+  | 'customer-messages'
+  | 'menu-performance';
 
 type ComingSoonModule = Exclude<
   OperationsModule,
@@ -117,6 +121,9 @@ type ComingSoonModule = Exclude<
   | 'ifood'
   | 'support'
   | 'print-queue'
+  | 'whatsapp-robot'
+  | 'customer-messages'
+  | 'menu-performance'
 >;
 
 /**
@@ -216,6 +223,15 @@ const CRM_MODULES: Partial<
     ],
     plan: 'crm_ai'
   },
+  'customer-messages': {
+    title: 'Mensagens para clientes',
+    description: 'Mensagens no WhatsApp que trazem o cliente de volta: automáticas, campanhas e carrinhos abandonados.',
+    benefits: [
+      'Carrinho abandonado, cliente sumido, segundo pedido e avaliação saindo sozinhos',
+      'Campanhas para quem sumiu, para o segundo pedido ou para os fiéis, com cupom',
+      'Lista de quem começou o pedido no cardápio e não terminou, com a mensagem pronta'
+    ]
+  },
   recovery: {
     title: 'Recuperador de vendas',
     description: 'Clientes que começaram o pedido no cardápio digital e não finalizaram.',
@@ -236,24 +252,34 @@ const CRM_MODULES: Partial<
   }
 };
 
-function PlanLockedPanel({ module, onBack }: { module: OperationsModule; onBack: () => void }) {
+function PlanLockedPanel({
+  module,
+  onBack,
+  embedded = false
+}: {
+  module: OperationsModule;
+  onBack: () => void;
+  embedded?: boolean;
+}) {
   const content = CRM_MODULES[module]!;
   const crm = PLAN_CATALOG.find((plan) => plan.id === (content.plan ?? 'crm'))!;
   return (
     <section
-      className="operations-module operations-coming-soon plan-locked"
+      className={`operations-module operations-coming-soon plan-locked${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Plano {crm.name}</p>
-        <h1>
-          {content.title} <em className="coming-soon-tag is-plan">Plano {crm.name}</em>
-        </h1>
-        <span>{content.description}</span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Plano {crm.name}</p>
+          <h1>
+            {content.title} <em className="coming-soon-tag is-plan">Plano {crm.name}</em>
+          </h1>
+          <span>{content.description}</span>
+        </header>
+      )}
       <div className="coming-soon-card">
         <h2>O que você ganha</h2>
         <ul>
@@ -366,7 +392,81 @@ function OperationsModulePanelContent({
   if (module === 'robot') return <AttendantPanel onBack={onBack} />;
   if (module === 'crm-campaigns') return <CampaignsPanel businessName={business.name} onBack={onBack} />;
   if (module === 'crm-automations') return <AutomationsPanel onBack={onBack} />;
-  if (module === 'stock') return <StockPanel onBack={onBack} />;
+  if (module === 'stock')
+    return (
+      <StockPanel
+        onBack={onBack}
+        businessName={business.name}
+        canSeeForecast={access.permissions.includes('reports')}
+      />
+    );
+  if (module === 'whatsapp-robot') {
+    // O atendente de IA depende do plano com IA e da permissão "agentes de IA".
+    const aiTab = !access.features.includes('ai') ? (
+      <PlanLockedPanel module="robot" onBack={onBack} embedded />
+    ) : !allowedArea(access.permissions, 'robot') ? (
+      <p className="store-tool-error">
+        Seu usuário não tem acesso ao atendente de IA. Peça ao dono do estabelecimento.
+      </p>
+    ) : (
+      <AttendantPanel onBack={onBack} embedded />
+    );
+    return (
+      <ModuleTabs
+        slug="robo-do-whatsapp"
+        eyebrow="Atendimento"
+        title="Robô do WhatsApp"
+        description="Tudo o que sai sozinho no WhatsApp da loja: as respostas às perguntas dos clientes, os avisos de cada etapa do pedido e o atendente de IA."
+        onBack={onBack}
+        tabs={[
+          {
+            id: 'respostas',
+            label: 'Respostas automáticas',
+            render: () => <AutoRepliesPanelTab onBack={onBack} />
+          },
+          { id: 'avisos', label: 'Avisos do pedido', render: () => <StatusNoticesPanel onBack={onBack} embedded /> },
+          { id: 'ia', label: 'Atendente de IA', render: () => aiTab }
+        ]}
+      />
+    );
+  }
+  if (module === 'customer-messages')
+    return (
+      <ModuleTabs
+        slug="mensagens-para-clientes"
+        eyebrow="Clientes"
+        title="Mensagens para clientes"
+        description="Mensagens no WhatsApp que trazem o cliente de volta: as que saem sozinhas, as campanhas que você dispara e os pedidos que ficaram no meio do caminho."
+        onBack={onBack}
+        tabs={[
+          { id: 'automaticas', label: 'Automáticas', render: () => <AutomationsPanel onBack={onBack} embedded /> },
+          {
+            id: 'campanhas',
+            label: 'Campanhas',
+            render: () => <CampaignsPanel businessName={business.name} onBack={onBack} embedded />
+          },
+          { id: 'carrinhos', label: 'Carrinhos abandonados', render: () => <RecoveryPanel onBack={onBack} embedded /> }
+        ]}
+      />
+    );
+  if (module === 'menu-performance')
+    return (
+      <ModuleTabs
+        slug="desempenho-do-cardapio"
+        eyebrow="Análises"
+        title="Desempenho do cardápio"
+        description="Quais pratos vendem e dão margem, e quais muita gente abre e pouca gente pede."
+        onBack={onBack}
+        tabs={[
+          { id: 'vendas', label: 'Vendas e margem', render: () => <MenuEngineeringPanel onBack={onBack} embedded /> },
+          {
+            id: 'visualizacoes',
+            label: 'Mais vistos e pouco pedidos',
+            render: () => <MenuReportPanel onBack={onBack} embedded />
+          }
+        ]}
+      />
+    );
   if (module === 'status-notices') return <StatusNoticesPanel onBack={onBack} />;
   if (module === 'auto-replies') return <AutoRepliesPanel onBack={onBack} />;
   if (module === 'support') return <SupportPanel onBack={onBack} />;
@@ -402,5 +502,19 @@ function OperationsModulePanelContent({
         </p>
       </div>
     </section>
+  );
+}
+
+/** Respostas automáticas dentro do Robô do WhatsApp: "Editar os textos dos avisos" abre a aba Avisos. */
+function AutoRepliesPanelTab({ onBack }: { onBack: () => void }) {
+  const navigate = useNavigate();
+  return (
+    <AutoRepliesPanel
+      onBack={onBack}
+      embedded
+      onOpenNoticesTab={() =>
+        navigate({ pathname: '/dashboard', search: '?tela=robo-do-whatsapp&aba=avisos' }, { replace: true })
+      }
+    />
   );
 }

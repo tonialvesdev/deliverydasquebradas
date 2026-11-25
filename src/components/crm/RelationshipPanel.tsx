@@ -32,27 +32,37 @@ const comebackMessage = (customer: CrmCustomer, businessName: string) =>
  * CRM · Relacionamento: funil automático do ciclo de vida. O cliente muda de coluna
  * sozinho conforme pede ou deixa de pedir; ninguém precisa arrastar nada.
  */
-export function RelationshipPanel({ businessName, onBack }: { businessName: string; onBack: () => void }) {
+export function RelationshipPanel({
+  businessName,
+  onBack,
+  embedded = false
+}: {
+  businessName: string;
+  onBack: () => void;
+  embedded?: boolean;
+}) {
   const { customers, error, replace, remove } = useCrmCustomers();
   const [openId, setOpenId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Partial<Record<LifecycleStage, boolean>>>({});
 
   return (
     <section
-      className="operations-module store-tool crm crm-board-page"
+      className={`operations-module store-tool crm crm-board-page${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>CRM</p>
-        <h1>Relacionamento</h1>
-        <span>
-          O funil do ciclo de vida dos seus clientes, montado sozinho a partir dos pedidos. Foque em quem está em risco:
-          trazer de volta custa menos que conquistar um cliente novo.
-        </span>
-      </header>
+      {!embedded && (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>CRM</p>
+          <h1>Relacionamento</h1>
+          <span>
+            O funil do ciclo de vida dos seus clientes, montado sozinho a partir dos pedidos. Foque em quem está em
+            risco: trazer de volta custa menos que conquistar um cliente novo.
+          </span>
+        </header>
+      )}
 
       {error && (
         <p className="store-tool-error" role="alert">
