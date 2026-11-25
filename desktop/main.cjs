@@ -871,7 +871,8 @@ async function createWindow() {
       const dados = comandoEscPos(imagem, {
         corte: ['esc-i', 'gs-v-0', 'gs-v-1', 'gs-v-66', 'esc-m', 'none'].includes(pedido.cut) ? pedido.cut : 'esc-i',
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
-        linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0))
+        linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0)),
+        modo: pedido.modo === 'esc-star' ? 'esc-star' : 'gs-v-0'
       });
       let portaUsada = porta;
       if (rede) await escreverNaRede(rede, dados);
@@ -1204,7 +1205,7 @@ async function desenharNaJanela(html, largura) {
  * Imagem -> comandos ESC/POS: preto e branco com pontilhado (a logo colorida vira tons de cinza),
  * impressa em faixas de 128 linhas (GS v 0), depois avanço, corte e gaveta.
  */
-function comandoEscPos(imagem, { corte, gaveta, linhasExtras }) {
+function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0' }) {
   const { width: w, height: h } = imagem.getSize();
   const bgra = imagem.toBitmap();
   const cinza = new Float32Array(w * h);
@@ -1232,14 +1233,32 @@ function comandoEscPos(imagem, { corte, gaveta, linhasExtras }) {
   }
   const bytesPorLinha = Math.ceil(w / 8);
   const partes = [Buffer.from([0x1b, 0x40, 0x1b, 0x61, 0x00])];
-  for (let topo = 0; topo < h; topo += 128) {
-    const alt = Math.min(128, h - topo);
-    const bloco = Buffer.alloc(8 + bytesPorLinha * alt);
-    bloco.set([0x1d, 0x76, 0x30, 0x00, bytesPorLinha & 0xff, bytesPorLinha >> 8, alt & 0xff, alt >> 8]);
-    for (let y = 0; y < alt; y++)
+  if (modo === 'esc-star') {
+    // Modo de compatibilidade (ESC * 33): faixas de 24 pontos, coluna por coluna. É o comando de imagem mais
+    // antigo do padrão: as térmicas simples que imprimem símbolos com o GS v 0 entendem este.
+    partes.push(Buffer.from([0x1b, 0x33, 24]));
+    for (let topo = 0; topo < h; topo += 24) {
+      const faixa = Buffer.alloc(5 + w * 3 + 1);
+      faixa.set([0x1b, 0x2a, 33, w & 0xff, w >> 8]);
       for (let x = 0; x < w; x++)
-        if (preto[(topo + y) * w + x]) bloco[8 + y * bytesPorLinha + (x >> 3)] |= 0x80 >> (x & 7);
-    partes.push(bloco);
+        for (let k = 0; k < 24; k++) {
+          const y = topo + k;
+          if (y < h && preto[y * w + x]) faixa[5 + x * 3 + (k >> 3)] |= 0x80 >> (k & 7);
+        }
+      faixa[5 + w * 3] = 0x0a;
+      partes.push(faixa);
+    }
+    partes.push(Buffer.from([0x1b, 0x32]));
+  } else {
+    for (let topo = 0; topo < h; topo += 128) {
+      const alt = Math.min(128, h - topo);
+      const bloco = Buffer.alloc(8 + bytesPorLinha * alt);
+      bloco.set([0x1d, 0x76, 0x30, 0x00, bytesPorLinha & 0xff, bytesPorLinha >> 8, alt & 0xff, alt >> 8]);
+      for (let y = 0; y < alt; y++)
+        for (let x = 0; x < w; x++)
+          if (preto[(topo + y) * w + x]) bloco[8 + y * bytesPorLinha + (x >> 3)] |= 0x80 >> (x & 7);
+      partes.push(bloco);
+    }
   }
   // Avanço até a lâmina passar do fim da comanda, mais as linhas extras escolhidas.
   partes.push(Buffer.alloc(5 + linhasExtras, 0x0a));

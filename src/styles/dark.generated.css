@@ -1921,6 +1921,8 @@
 :root[data-theme="dark"] .sector-print-item{border:1px solid #454545}
 :root[data-theme="dark"] .sector-print-head button,:root[data-theme="dark"] .sector-print > button{border:1px solid #454545;background:transparent;color:inherit}
 :root[data-theme="dark"] .sector-print-head input{border:1px solid #454545}
+:root[data-theme="dark"] .pdv-paper-actions button{border:0;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .pdv-paper-actions .is-quiet{border:1px solid #454545;background:transparent;color:#c1c1c1}
 :root[data-theme="dark"] .operations-module{--module-accent:#c5fc14;color:#cfcfcf}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:#c5fc14}

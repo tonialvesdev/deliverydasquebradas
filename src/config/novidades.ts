@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-24-5',
+    date: '2026-11-24',
+    title: 'Impressora: comanda certa em mais modelos',
+    items: [
+      {
+        title: 'Confirme a largura da bobina',
+        text: 'Quando a impressora foi achada sozinha, o PDV mostra um aviso para confirmar se a bobina é de 58 ou de 80 mm. Clique em "Imprimir o teste" e responda as perguntas: a comanda passa a sair inteira, sem cortar do lado direito.'
+      },
+      {
+        title: 'Modo de compatibilidade (app 0.4.15)',
+        text: 'Algumas térmicas mais simples imprimiam símbolos estranhos no lugar da comanda. Com o app atualizado, o teste da impressora tenta sozinho um segundo jeito de enviar a comanda, que essas impressoras entendem. Atualize pelo aviso "Atualização disponível" ao abrir o app.'
+      }
+    ]
+  },
+  {
     id: '2026-11-24-4',
     date: '2026-11-24',
     title: 'Impressora de 58 mm e dados da loja',

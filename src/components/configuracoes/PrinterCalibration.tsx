@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { CUT_COMMANDS, cutCommand, printHtml, type DirectPrintSettings } from '../../utils/thermalPrint';
+import {
+  CUT_COMMANDS,
+  cutCommand,
+  printHtml,
+  supportsCompatibilityMode,
+  type DirectPrintSettings
+} from '../../utils/thermalPrint';
 
 /**
  * Folha de teste da impressora: título, acentos, uma régua de ponta a ponta (com "FIM" na direita, para saber se
@@ -98,7 +104,9 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
     await print(next, `Corte: tentativa ${index + 2} de ${CUT_COMMANDS.length}`);
   };
 
+  /** Largura respondida: fica confirmada (o PDV para de pedir o teste). */
   const afterWidth = () => {
+    save({ ...current, paperConfirmed: true });
     if (direct) setStep('cut');
     else finish('Impressora configurada. O corte do papel segue as preferências do driver no Windows.');
   };
@@ -132,6 +140,14 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
                 setWideFailed(true);
                 setNote('Isso costuma ser a bobina de 58 mm. Imprimimos de novo na largura estreita.');
                 void print(next, 'Bobina de 58 mm');
+                return;
+              }
+              // Ainda com símbolos na estreita: algumas térmicas simples só entendem o modo de compatibilidade.
+              if (direct && current.rasterMode !== 'esc-star' && supportsCompatibilityMode()) {
+                const next = { ...current, rasterMode: 'esc-star' as const };
+                save(next);
+                setNote('Tentamos o modo de compatibilidade, que as térmicas mais simples entendem.');
+                void print(next, 'Modo de compatibilidade');
                 return;
               }
               setStep('mode-help');
@@ -199,8 +215,7 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
               if (widthDots === 576) setWideFailed(true);
               if (widthDots === 384) {
                 setNote('Já está na bobina de 58 mm, a mais estreita. Seguimos assim.');
-                if (direct) setStep('cut');
-                else finish('Impressora configurada para bobina de 58 mm.');
+                afterWidth();
                 return;
               }
               const next = { ...current, characters: 32 };

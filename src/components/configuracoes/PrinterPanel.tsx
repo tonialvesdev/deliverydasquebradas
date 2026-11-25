@@ -38,7 +38,8 @@ type PrinterSettings = Required<
     | 'extraLines'
     | 'largeText'
   >
->;
+> &
+  Pick<DirectPrintSettings, 'paperConfirmed' | 'rasterMode' | 'cutCommand'>;
 
 const DEFAULT_SETTINGS: PrinterSettings = {
   model: 'Bematech MP-4200 TH',
@@ -153,6 +154,20 @@ export function PrinterPanel({
   };
   const update = <Key extends keyof PrinterSettings>(key: Key, value: PrinterSettings[Key]) =>
     apply({ ...settings, [key]: value });
+
+  // Vindo do aviso do PDV ("Confirmar a bobina"): já imprime a folha de teste e faz as perguntas.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('testar') !== '1') return;
+    const where =
+      settings.connection === 'port' && settings.port
+        ? settings.port.replace(/^printer:/, '').replace(/^tcp:/, 'rede ')
+        : settings.connection === 'windows' && settings.deviceName
+          ? settings.deviceName
+          : '';
+    if (where) setCheck({ step: 'calibrating', where });
+    // Só na abertura da tela.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const loadJobs = () =>
     api
@@ -648,7 +663,10 @@ export function PrinterPanel({
               <span>Bobina</span>
               <select
                 value={settings.characters}
-                onChange={(event) => update('characters', Number(event.target.value) as 32 | 48)}
+                // Escolhida à mão: a largura fica confirmada (o PDV para de pedir o teste).
+                onChange={(event) =>
+                  apply({ ...settings, characters: Number(event.target.value) as 32 | 48, paperConfirmed: true })
+                }
               >
                 <option value={48}>80 mm (a mais comum)</option>
                 <option value={32}>58 mm (estreita)</option>

@@ -20,7 +20,25 @@ export type DirectPrintSettings = {
   extraLines?: number;
   /** Letra maior na comanda. */
   largeText?: boolean;
+  /** A largura da bobina foi confirmada (teste da impressora ou escolha na tela Impressora). */
+  paperConfirmed?: boolean;
+  /**
+   * Como a imagem da comanda vai para a impressora: o padrão (GS v 0) ou o modo de compatibilidade (ESC *),
+   * que as térmicas mais simples entendem quando o padrão sai com símbolos.
+   */
+  rasterMode?: 'gs-v-0' | 'esc-star';
 };
+
+/** O app desktop instalado sabe mandar a comanda no modo de compatibilidade (versão 0.4.15 em diante). */
+export const supportsCompatibilityMode = () =>
+  typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.recursosImpressao?.includes('compatibilidade'));
+
+/** Há uma impressora escolhida neste computador, mas a largura da bobina nunca foi confirmada. */
+export const paperNeedsConfirmation = (settings: DirectPrintSettings) =>
+  !settings.paperConfirmed &&
+  Boolean(
+    (settings.connection === 'port' && settings.port) || (settings.connection === 'windows' && settings.deviceName)
+  );
 
 export const printerSettingsKey = (businessId: string) => `maispedido_thermal_printer_${businessId}`;
 
@@ -205,7 +223,8 @@ export async function printHtml(
       widthDots: receiptWidthDots(settings),
       cut: cutCommand(settings),
       drawer: settings.drawer ?? 'disabled',
-      extraLines: settings.extraLines ?? 0
+      extraLines: settings.extraLines ?? 0,
+      modo: settings.rasterMode === 'esc-star' ? 'esc-star' : 'gs-v-0'
     });
     // A impressora voltou em outra porta (COM3 → COM4): guarda a nova para as próximas comandas.
     if (result.ok && result.port && result.port !== settings.port && businessId) {

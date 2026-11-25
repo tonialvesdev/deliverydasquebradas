@@ -1,3 +1,4 @@
+import { ConfirmarBobina } from './ConfirmarBobina';
 import { useState } from 'react';
 import type { StorefrontOrder } from '../../types';
 import { notifyOrderReceived } from '../pedidos/OrderNotificationMonitor';
@@ -186,27 +187,30 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
   }
 
   return (
-    <PdvBoard
-      businessName={businessName}
-      orders={pdv.orders}
-      feedLoaded={pdv.feedLoaded}
-      activeStage={pdv.activeStage}
-      onActiveStageChange={pdv.setActiveStage}
-      syncNotice={pdv.syncNotice}
-      autoAccept={settings.autoAccept}
-      onAutoAcceptChange={settings.setAutoAccept}
-      prepTimes={settings.prepTimes}
-      onPrepTimesChange={settings.setPrepTimes}
-      isAnimating={isAnimating}
-      onAdvance={advanceOrder}
-      onOpenOrder={(id) => {
-        setSelectedOrderId(id);
-        setView('order-detail');
-      }}
-      onNewOrder={openNewOrder}
-      draftPrompt={draftPrompt}
-      onContinueDraft={continueDraft}
-      onStartFresh={startFreshOrder}
-    />
+    <>
+      <ConfirmarBobina businessId={businessId} />
+      <PdvBoard
+        businessName={businessName}
+        orders={pdv.orders}
+        feedLoaded={pdv.feedLoaded}
+        activeStage={pdv.activeStage}
+        onActiveStageChange={pdv.setActiveStage}
+        syncNotice={pdv.syncNotice}
+        autoAccept={settings.autoAccept}
+        onAutoAcceptChange={settings.setAutoAccept}
+        prepTimes={settings.prepTimes}
+        onPrepTimesChange={settings.setPrepTimes}
+        isAnimating={isAnimating}
+        onAdvance={advanceOrder}
+        onOpenOrder={(id) => {
+          setSelectedOrderId(id);
+          setView('order-detail');
+        }}
+        onNewOrder={openNewOrder}
+        draftPrompt={draftPrompt}
+        onContinueDraft={continueDraft}
+        onStartFresh={startFreshOrder}
+      />
+    </>
   );
 }

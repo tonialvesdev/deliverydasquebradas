@@ -40,8 +40,11 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
       widthDots: Number(pedido?.widthDots) || 576,
       cut: String(pedido?.cut ?? ''),
       drawer: String(pedido?.drawer ?? ''),
-      extraLines: Number(pedido?.extraLines) || 0
+      extraLines: Number(pedido?.extraLines) || 0,
+      modo: pedido?.modo === 'esc-star' ? 'esc-star' : 'gs-v-0'
     }),
+  // O que a impressão deste app sabe fazer além do básico: o sistema só oferece o que o app instalado tem.
+  recursosImpressao: ['compatibilidade'],
   imprimir: (html, deviceName) =>
     ipcRenderer.invoke('impressao:imprimir', { html: String(html), deviceName: deviceName ? String(deviceName) : '' })
 });

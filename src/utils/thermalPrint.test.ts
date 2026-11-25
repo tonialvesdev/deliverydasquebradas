@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessPaper, paperFromName, receiptWidthDots } from './thermalPrint';
+import { guessPaper, paperFromName, paperNeedsConfirmation, receiptWidthDots } from './thermalPrint';
 
 describe('largura da bobina', () => {
   it('reconhece 58 mm e 80 mm pelo nome da impressora', () => {
@@ -25,5 +25,14 @@ describe('largura da bobina', () => {
     expect(receiptWidthDots({ port: 'COM4', model: 'Bematech MP-4200 TH' })).toBe(576);
     // Navegador, sem impressora nenhuma configurada: continua a de 80 mm.
     expect(receiptWidthDots({})).toBe(576);
+  });
+});
+
+describe('confirmar a bobina', () => {
+  it('pede a confirmação só com impressora escolhida e largura ainda não confirmada', () => {
+    expect(paperNeedsConfirmation({})).toBe(false);
+    expect(paperNeedsConfirmation({ connection: 'port', port: 'COM3' })).toBe(true);
+    expect(paperNeedsConfirmation({ connection: 'windows', deviceName: 'POS-58' })).toBe(true);
+    expect(paperNeedsConfirmation({ connection: 'port', port: 'COM3', paperConfirmed: true })).toBe(false);
   });
 });

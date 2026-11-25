@@ -941,3 +941,26 @@
   border-radius: var(--radius-sm);
   font: inherit;
 }
+
+/* Aviso do PDV para confirmar a largura da bobina (58 ou 80 mm). */
+.pdv-paper-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pdv-paper-actions button {
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pdv-paper-actions .is-quiet {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}

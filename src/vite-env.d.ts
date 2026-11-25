@@ -33,7 +33,11 @@ interface Window {
       cut: 'esc-i' | 'gs-v-0' | 'gs-v-1' | 'gs-v-66' | 'esc-m' | 'none';
       drawer: 'disabled' | 'pin2' | 'pin5';
       extraLines: number;
+      /** Modo de compatibilidade (ESC *): só o app 0.4.15 em diante; os anteriores ignoram e usam o padrão. */
+      modo?: 'gs-v-0' | 'esc-star';
     }) => Promise<{ ok: boolean; message?: string; port?: string }>;
+    /** O que a impressão do app instalado sabe fazer além do básico (ex.: 'compatibilidade'). */
+    recursosImpressao?: string[];
     /** Aviso do Windows de pedido novo; o app só mostra se a janela estiver escondida ou minimizada. */
     avisarPedido?: (titulo: string, texto: string) => void;
     /** Mostra a aba WhatsApp (WhatsApp Web dentro do app). */
