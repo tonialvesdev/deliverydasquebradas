@@ -366,11 +366,28 @@ const SEEDS: Record<Segment, SegmentSeed> = {
           {
             name: 'Borda',
             section: 'Pizza 1',
-            min: 0,
+            min: 1,
             max: 1,
             pricing: 'sum',
-            library: 'bordas',
-            librarySize: 'Combo'
+            ask: true,
+            options: [
+              ['Sem borda', 0],
+              ['Catupiry', 10],
+              ['Cheddar', 10],
+              ['Chocolate', 12]
+            ]
+          },
+          {
+            name: 'Adicionais',
+            section: 'Pizza 1',
+            min: 0,
+            max: 3,
+            pricing: 'sum',
+            options: [
+              ['Bacon', 5],
+              ['Catupiry extra', 4],
+              ['Cheddar extra', 4]
+            ]
           },
           {
             name: 'Sabores',
@@ -384,11 +401,28 @@ const SEEDS: Record<Segment, SegmentSeed> = {
           {
             name: 'Borda',
             section: 'Pizza 2',
-            min: 0,
+            min: 1,
             max: 1,
             pricing: 'sum',
-            library: 'bordas',
-            librarySize: 'Combo'
+            ask: true,
+            options: [
+              ['Sem borda', 0],
+              ['Catupiry', 10],
+              ['Cheddar', 10],
+              ['Chocolate', 12]
+            ]
+          },
+          {
+            name: 'Adicionais',
+            section: 'Pizza 2',
+            min: 0,
+            max: 3,
+            pricing: 'sum',
+            options: [
+              ['Bacon', 5],
+              ['Catupiry extra', 4],
+              ['Cheddar extra', 4]
+            ]
           },
           {
             name: 'Refrigerante 2L',

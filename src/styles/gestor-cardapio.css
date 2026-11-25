@@ -1475,3 +1475,39 @@
     grid-column: 1 / -1;
   }
 }
+/* "Esta pizza tem borda?": Sim / Não. */
+.pizza-yes-no {
+  display: inline-flex;
+  gap: 6px;
+}
+.pizza-yes-no label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pizza-yes-no label.is-on {
+  border-color: var(--menu-brand);
+  background: var(--brand-soft);
+}
+.pizza-yes-no input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.pizza-yes-no label:has(input:focus-visible) {
+  outline: 3px solid rgba(143, 184, 0, 0.3);
+}
+.pizza-note {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

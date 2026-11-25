@@ -305,26 +305,39 @@ describe('exemplos de cardápio', () => {
     }
   });
 
-  it('combo de pizza: sabores tradicionais no preço do combo, especiais com acréscimo, bordas e bebida', () => {
+  it('combo de pizza: sabores no preço do combo, especiais com acréscimo, borda e adicionais em cada pizza', () => {
     const built = buildExamples(['pizzaria'], [], newId);
     const combo = built.products.find((product) => product.name.startsWith('Combo 2 Pizzas'))!;
     const groups = combo.optionGroups!;
     expect(groups.map((group) => `${group.section} · ${group.name}`)).toEqual([
       'Pizza 1 · Sabores',
       'Pizza 1 · Borda',
+      'Pizza 1 · Adicionais',
       'Pizza 2 · Sabores',
       'Pizza 2 · Borda',
+      'Pizza 2 · Adicionais',
       'Bebida · Refrigerante 2L'
     ]);
+    // A borda é sempre perguntada em cada pizza: nada vem marcado e "Sem borda" é uma resposta.
+    expect(groups[1]).toMatchObject({ min: 1, max: 1, ask: true });
+    expect(groups[1].options[0].name).toBe('Sem borda');
     const id = (group: ProductOptionGroup, name: string) => group.options.find((option) => option.name === name)!.id;
-    const result = resolveSelection(combo, [
+    const semBorda2 = [
       { groupId: groups[0].id, optionIds: [id(groups[0], 'Calabresa'), id(groups[0], 'Pepperoni')] },
       { groupId: groups[1].id, optionIds: [id(groups[1], 'Catupiry')] },
-      { groupId: groups[2].id, optionIds: [id(groups[2], 'Mussarela')] },
-      { groupId: groups[4].id, optionIds: [id(groups[4], 'Coca-Cola Zero 2L')] }
+      { groupId: groups[2].id, optionIds: [id(groups[2], 'Bacon')] },
+      { groupId: groups[3].id, optionIds: [id(groups[3], 'Mussarela')] },
+      { groupId: groups[6].id, optionIds: [id(groups[6], 'Coca-Cola Zero 2L')] }
+    ];
+    // Sem responder a borda da pizza 2, não fecha.
+    expect(resolveSelection(combo, semBorda2)).toHaveProperty('error');
+    const result = resolveSelection(combo, [
+      ...semBorda2,
+      { groupId: groups[4].id, optionIds: [id(groups[4], 'Sem borda')] }
     ]);
-    // 89,90 + Pepperoni (+8) + borda Catupiry (+10) + Coca Zero (+2).
-    expect(result).toMatchObject({ unitPrice: 109.9 });
+    // 89,90 + Pepperoni (+8) + borda Catupiry (+10) + Bacon (+5) + Coca Zero (+2).
+    expect(result).toMatchObject({ unitPrice: 114.9 });
+    expect(defaultSelection(combo).find((item) => item.groupId === groups[1].id)?.optionIds).toEqual([]);
   });
 
   it('reaproveita listas e não duplica a biblioteca ao adicionar de novo', () => {

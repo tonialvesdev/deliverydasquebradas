@@ -2332,6 +2332,10 @@
 :root[data-theme="dark"] .pizza-row-remove{border:0;background:#151510;color:#bbbbbb}
 :root[data-theme="dark"] .pizza-row-add{border:0;background:transparent;color:#c5fc14}
 :root[data-theme="dark"] .pizza-limits{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-yes-no label{border:1.5px solid #494949}
+:root[data-theme="dark"] .pizza-yes-no label.is-on{border-color:var(--menu-brand);background:#161a0a}
+:root[data-theme="dark"] .pizza-yes-no label:has(input:focus-visible){outline:3px solid rgba(143,184,0,0.3)}
+:root[data-theme="dark"] .pizza-note{color:#b3b3b3}
 :root[data-theme="dark"] .three p,:root[data-theme="dark"] .agents p{color:#b3b3b3}
 :root[data-theme="dark"] .problem p{color:#bbbbbb}
 :root[data-theme="dark"] .agents .card:hover,:root[data-theme="dark"] .three .card:hover{box-shadow:0 10px 24px rgba(21,32,25,0.136);border-color:#494949}

@@ -632,21 +632,24 @@ export function Storefront() {
     );
   };
 
-  const confirmChoice = (product: MenuProduct, choice: OptionsChoice, editKey?: string) => {
+  /** Uma ou mais linhas (pizzas iguais com bordas diferentes viram linhas separadas). */
+  const confirmChoice = (product: MenuProduct, choices: OptionsChoice[], editKey?: string) => {
     if (!editKey && slug) trackMenu(slug, product.id, 'add');
     if (!editKey) flyTo(document.querySelector('.options-dialog .options-photo'), CART_TARGET);
-    const key = lineKey(product.id, choice.selection, choice.note);
     setCart((current) => {
-      const rest = editKey ? current.filter((line) => line.key !== editKey) : current;
-      const same = rest.find((line) => line.key === key);
-      return same
-        ? rest.map((line) =>
-            line.key === key ? { ...line, quantity: Math.min(50, line.quantity + choice.quantity) } : line
-          )
-        : [
-            ...rest,
-            { key, productId: product.id, quantity: choice.quantity, options: choice.selection, note: choice.note }
-          ];
+      let next = editKey ? current.filter((line) => line.key !== editKey) : current;
+      for (const choice of choices) {
+        const key = lineKey(product.id, choice.selection, choice.note);
+        next = next.some((line) => line.key === key)
+          ? next.map((line) =>
+              line.key === key ? { ...line, quantity: Math.min(50, line.quantity + choice.quantity) } : line
+            )
+          : [
+              ...next,
+              { key, productId: product.id, quantity: choice.quantity, options: choice.selection, note: choice.note }
+            ];
+      }
+      return next;
     });
     setChoosing(null);
   };
@@ -1620,7 +1623,7 @@ export function Storefront() {
               }
               confirmLabel={editing ? 'Salvar' : 'Adicionar'}
               onClose={() => setChoosing(null)}
-              onConfirm={(choice) => confirmChoice(choosing.product, choice, choosing.editKey)}
+              onConfirm={(choices) => confirmChoice(choosing.product, choices, choosing.editKey)}
             />
           );
         })()}

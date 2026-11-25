@@ -80,6 +80,8 @@ export function sanitizeOptionGroups(value: unknown, newId: () => string): Produ
       if (extraPrice > 0) group.extraPrice = extraPrice;
     }
     if (pricing !== 'sum' && input.anchor !== undefined && input.anchor !== null) group.anchor = amount(input.anchor);
+    if (input.ask === true) group.ask = true;
+    if (input.perUnit === true) group.perUnit = true;
     const libraryId = text(input.libraryId, 100);
     if (libraryId) {
       group.libraryId = libraryId;
@@ -239,7 +241,8 @@ export function resolveSelection(
 export function defaultSelection(product: Pick<MenuProduct, 'optionGroups'>): OptionSelection[] {
   return (product.optionGroups ?? []).map((group) => {
     const first = group.options.find((option) => option.available !== false);
-    const auto = group.min === 1 && group.max === 1 && !group.repeat && !group.showIf && first;
+    // "Perguntar sempre" (ex.: borda): nada vem marcado.
+    const auto = group.min === 1 && group.max === 1 && !group.repeat && !group.showIf && !group.ask && first;
     return { groupId: group.id, optionIds: auto ? [first.id] : [] };
   });
 }

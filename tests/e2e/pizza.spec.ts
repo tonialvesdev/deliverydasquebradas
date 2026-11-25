@@ -42,7 +42,9 @@ test.describe('pizza', () => {
     await expect(janela.getByLabel('Tamanho', { exact: true }).last()).toBeFocused();
     await janela.getByLabel('Tamanho', { exact: true }).last().fill('35 cm');
     await janela.getByLabel('Preço no tamanho 35 cm').fill('50');
-    await janela.getByRole('button', { name: '+ Borda' }).click();
+    // Esta pizza tem borda? Sim: abre a primeira borda para digitar.
+    await janela.getByRole('radiogroup', { name: 'Esta pizza tem borda?' }).getByText('Sim').click();
+    await expect(janela.getByLabel('Nome da borda')).toBeFocused();
     await janela.getByLabel('Nome da borda').fill('Catupiry');
     await janela.getByLabel('Preço de Catupiry').fill('8');
     await janela.getByRole('button', { name: '+ Adicional' }).click();
@@ -110,5 +112,17 @@ test.describe('pizza', () => {
     await escolha.getByText('Catupiry').click();
     await capturar(cliente, `${sufixo}-pizza-3-cliente`);
     await expect(escolha.getByRole('button', { name: /Adicionar · R\$ 82,00/ })).toBeVisible();
+
+    // Duas pizzas: a borda é perguntada para cada uma (a segunda sem borda).
+    await escolha.getByRole('button', { name: 'Aumentar' }).click();
+    await expect(escolha.getByRole('button', { name: 'Escolha: Pizza 2 · Borda' })).toBeVisible();
+    await escolha
+      .getByRole('group', { name: /Pizza 2 · Borda/ })
+      .getByText('Sem borda')
+      .click();
+    await expect(escolha.getByRole('button', { name: /Adicionar · R\$ 156,00/ })).toBeVisible();
+    await capturar(cliente, `${sufixo}-pizza-4-duas`);
+    await escolha.getByRole('button', { name: /Adicionar · R\$ 156,00/ }).click();
+    await expect(escolha).toBeHidden();
   });
 });

@@ -848,18 +848,18 @@ export function PdvOrderBuilder({
         <ProductOptionsDialog
           product={choosing as MenuProduct}
           onClose={() => setChoosing(null)}
-          onConfirm={(choice) => {
+          onConfirm={(choices) => {
             setExtraItems((current) => [
               ...current,
-              {
-                id: `opcoes-${Date.now()}-${current.length}`,
+              ...choices.map((choice, index) => ({
+                id: `opcoes-${Date.now()}-${current.length + index}`,
                 name: choosing.name,
                 price: choice.unitPrice,
                 productId: choosing.id,
                 quantity: choice.quantity,
                 options: choice.options,
                 note: choice.note || undefined
-              }
+              }))
             ]);
             setChoosing(null);
             invalidateDeliveryQuote();

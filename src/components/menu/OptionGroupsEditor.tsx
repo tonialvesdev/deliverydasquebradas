@@ -17,6 +17,10 @@ export type DraftOptionGroup = {
   freeCount: number;
   extraPrice: string;
   showIf?: { groupId: string; optionIds: string[] };
+  /** Perguntar sempre: nada vem marcado (ex.: "Sem borda" ou uma borda). */
+  ask?: boolean;
+  /** Com quantidade 2 ou mais, pergunta para cada unidade. */
+  perUnit?: boolean;
 };
 
 const newId = () =>
@@ -42,6 +46,18 @@ const blank = (changes: Partial<DraftOptionGroup>): DraftOptionGroup => ({
 
 /** Modelos de grupo para o lojista não começar do zero. */
 const TEMPLATES: { label: string; build: () => DraftOptionGroup }[] = [
+  {
+    // Pergunta sempre: o cliente responde "Sem borda" ou escolhe uma (num combo, um grupo por pizza).
+    label: 'Borda',
+    build: () =>
+      blank({
+        name: 'Borda',
+        min: 1,
+        max: 1,
+        ask: true,
+        options: [option('Sem borda', '0,00'), option('Catupiry', '8,00'), option('Cheddar', '8,00')]
+      })
+  },
   {
     label: 'Tamanhos',
     build: () =>
@@ -106,7 +122,9 @@ export const toDraftGroups = (groups: ProductOptionGroup[] | undefined): DraftOp
     freeCount: group.freeCount ?? 0,
     extraPrice: group.extraPrice ? money(group.extraPrice) : '',
     // Grupo que vinha da Biblioteca vira opções normais: edita aqui mesmo, só neste item.
-    ...(group.showIf ? { showIf: group.showIf } : {})
+    ...(group.showIf ? { showIf: group.showIf } : {}),
+    ...(group.ask ? { ask: true } : {}),
+    ...(group.perUnit ? { perUnit: true } : {})
   }));
 
 /** Converte o formulário em grupos válidos, ou devolve o problema para mostrar ao lojista. */
@@ -148,6 +166,8 @@ export function fromDraftGroups(groups: DraftOptionGroup[]): { groups: ProductOp
       if (extraPrice > 0) parsed.extraPrice = Math.round(extraPrice * 100) / 100;
     }
     if (group.showIf?.optionIds.length) parsed.showIf = group.showIf;
+    if (group.ask) parsed.ask = true;
+    if (group.perUnit) parsed.perUnit = true;
     result.push(parsed);
   }
   return { groups: result };
@@ -321,6 +341,8 @@ export function OptionGroupsEditor({ groups, onChange }: Props) {
                   group.freeCount ||
                   group.extraPrice ||
                   group.showIf ||
+                  group.ask ||
+                  group.perUnit ||
                   group.pricing !== 'sum'
               )}
             >
@@ -359,6 +381,22 @@ export function OptionGroupsEditor({ groups, onChange }: Props) {
                     onChange={(event) => update(group.id, { repeat: event.target.checked })}
                   />
                   <span>Quantidade por opção (− / +)</span>
+                </label>
+                <label className="menu-option-check">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(group.ask)}
+                    onChange={(event) => update(group.id, { ask: event.target.checked })}
+                  />
+                  <span>Perguntar sempre (nada vem marcado)</span>
+                </label>
+                <label className="menu-option-check">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(group.perUnit)}
+                    onChange={(event) => update(group.id, { perUnit: event.target.checked })}
+                  />
+                  <span>Pedindo 2 ou mais, perguntar para cada um</span>
                 </label>
                 {group.repeat && (
                   <label>

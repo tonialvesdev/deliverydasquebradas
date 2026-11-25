@@ -8,6 +8,8 @@ import { newId } from './menuEditor';
 export type DraftPizza = {
   sizes: { id: string; name: string; price: string; maxFlavors: number }[];
   lists: Record<PizzaListKey, { min: number; max: number; items: { id: string; name: string; price: string }[] }>;
+  /** "Esta pizza tem borda?": com Sim, o cliente sempre responde (sem borda ou uma delas). */
+  hasCrust: boolean;
 };
 
 const priceText = (value: number) => (value ? value.toFixed(2).replace('.', ',') : '');
@@ -42,7 +44,8 @@ export function toDraftPizza(pizza: ProductPizza | undefined, copy = false): Dra
           maxFlavors: size.maxFlavors
         }))
       : [blankSize()],
-    lists
+    lists,
+    hasCrust: Boolean(pizza?.crusts?.items.length)
   };
 }
 
@@ -62,6 +65,7 @@ export function fromDraftPizza(draft: DraftPizza): { pizza: ProductPizza } | { e
   if (!sizes.length) return { error: 'Cadastre pelo menos um tamanho com o preço (ex.: 35 cm, R$ 49,90).' };
   const pizza: ProductPizza = { sizes };
   for (const list of PIZZA_LISTS) {
+    if (list.key === 'crusts' && !draft.hasCrust) continue;
     const draftList = draft.lists[list.key];
     const items = [];
     for (const item of draftList.items) {
@@ -71,6 +75,12 @@ export function fromDraftPizza(draft: DraftPizza): { pizza: ProductPizza } | { e
       const price = item.price.trim() ? parsePriceInput(item.price) : 0;
       if (!Number.isFinite(price) || price < 0) return { error: `Confira o preço de "${name}".` };
       items.push({ id: item.id, name, price });
+    }
+    if (list.key === 'crusts') {
+      if (!items.length) return { error: 'Cadastre as bordas (ou marque que esta pizza não tem borda).' };
+      // Uma borda por pizza, sempre perguntada.
+      pizza.crusts = { min: 1, max: 1, items };
+      continue;
     }
     if (!items.length) continue;
     const max = Math.max(1, Math.min(draftList.max, items.length));
@@ -180,11 +190,41 @@ export function PizzaEditor({ value, onChange }: { value: DraftPizza; onChange: 
 
       {PIZZA_LISTS.map((list) => {
         const current = value.lists[list.key];
+        const isCrust = list.key === 'crusts';
         return (
           <section key={list.key} className="pizza-block" aria-label={list.plural}>
             <header>
-              <strong>{list.plural}</strong>
-              {current.items.length > 0 && (
+              <strong>{isCrust ? 'Esta pizza tem borda?' : list.plural}</strong>
+              {isCrust && (
+                <span className="pizza-yes-no" role="radiogroup" aria-label="Esta pizza tem borda?">
+                  <label className={value.hasCrust ? 'is-on' : ''}>
+                    <input
+                      type="radio"
+                      checked={value.hasCrust}
+                      onChange={() => {
+                        if (current.items.length) return onChange({ ...value, hasCrust: true });
+                        const created = blankItem();
+                        setFocusId(created.id);
+                        onChange({
+                          ...value,
+                          hasCrust: true,
+                          lists: { ...value.lists, crusts: { ...current, items: [created] } }
+                        });
+                      }}
+                    />
+                    Sim
+                  </label>
+                  <label className={!value.hasCrust ? 'is-on' : ''}>
+                    <input
+                      type="radio"
+                      checked={!value.hasCrust}
+                      onChange={() => onChange({ ...value, hasCrust: false })}
+                    />
+                    Não
+                  </label>
+                </span>
+              )}
+              {!isCrust && current.items.length > 0 && (
                 <span className="pizza-limits">
                   <label>
                     mín.
@@ -214,41 +254,49 @@ export function PizzaEditor({ value, onChange }: { value: DraftPizza; onChange: 
                 </span>
               )}
             </header>
-            {current.items.map((item) => (
-              <div key={item.id} className="pizza-row">
-                <input
-                  ref={focusRef(item.id)}
-                  value={item.name}
-                  maxLength={80}
-                  placeholder={list.example}
-                  aria-label={`Nome ${list.key === 'crusts' ? 'da borda' : `do ${list.item}`}`}
-                  onChange={(event) => setItem(list.key, item.id, { name: event.target.value })}
-                  onKeyDown={onEnter(() => addItem(list.key))}
-                />
-                <span className="pizza-money">
-                  R$
+            {isCrust && value.hasCrust && (
+              <small className="pizza-note">
+                O cliente sempre responde: "Sem borda" ou uma destas. Pedindo 2 ou mais, responde para cada pizza.
+              </small>
+            )}
+            {(!isCrust || value.hasCrust) &&
+              current.items.map((item) => (
+                <div key={item.id} className="pizza-row">
                   <input
-                    inputMode="decimal"
-                    value={item.price}
-                    placeholder="0,00"
-                    aria-label={`Preço de ${item.name || list.item}`}
-                    onChange={(event) => setItem(list.key, item.id, { price: event.target.value })}
+                    ref={focusRef(item.id)}
+                    value={item.name}
+                    maxLength={80}
+                    placeholder={list.example}
+                    aria-label={`Nome ${list.key === 'crusts' ? 'da borda' : `do ${list.item}`}`}
+                    onChange={(event) => setItem(list.key, item.id, { name: event.target.value })}
                     onKeyDown={onEnter(() => addItem(list.key))}
                   />
-                </span>
-                <button
-                  type="button"
-                  className="pizza-row-remove"
-                  aria-label={`Apagar ${item.name || list.item}`}
-                  onClick={() => setList(list.key, { items: current.items.filter((other) => other.id !== item.id) })}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            <button type="button" className="pizza-row-add" onClick={() => addItem(list.key)}>
-              + {list.item[0].toUpperCase() + list.item.slice(1)}
-            </button>
+                  <span className="pizza-money">
+                    R$
+                    <input
+                      inputMode="decimal"
+                      value={item.price}
+                      placeholder="0,00"
+                      aria-label={`Preço de ${item.name || list.item}`}
+                      onChange={(event) => setItem(list.key, item.id, { price: event.target.value })}
+                      onKeyDown={onEnter(() => addItem(list.key))}
+                    />
+                  </span>
+                  <button
+                    type="button"
+                    className="pizza-row-remove"
+                    aria-label={`Apagar ${item.name || list.item}`}
+                    onClick={() => setList(list.key, { items: current.items.filter((other) => other.id !== item.id) })}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            {(!isCrust || value.hasCrust) && (
+              <button type="button" className="pizza-row-add" onClick={() => addItem(list.key)}>
+                + {list.item[0].toUpperCase() + list.item.slice(1)}
+              </button>
+            )}
           </section>
         );
       })}

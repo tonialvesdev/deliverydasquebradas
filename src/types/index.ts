@@ -305,7 +305,7 @@ export interface PizzaChoice {
   price: number;
   soldOut?: boolean;
 }
-/** Bordas, complementos ou adicionais da pizza: mínimo (0 = opcional) e máximo de escolhas. */
+/** Bordas, complementos ou adicionais da pizza: mínimo (0 = opcional) e máximo de escolhas (borda: sempre 1). */
 export interface PizzaChoiceList {
   min: number;
   max: number;
@@ -355,6 +355,10 @@ export interface ProductOptionGroup {
    * ou "a média", a conta inclui ele e o grupo soma só a diferença (pode ser negativa na média).
    */
   anchor?: number;
+  /** Perguntar sempre: nada vem marcado, o cliente precisa responder (ex.: "Sem borda" ou uma borda). */
+  ask?: boolean;
+  /** Com quantidade 2 ou mais, a pergunta aparece para cada unidade (borda de cada pizza). */
+  perUnit?: boolean;
 }
 
 /**

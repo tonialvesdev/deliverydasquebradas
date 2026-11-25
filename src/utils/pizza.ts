@@ -9,7 +9,8 @@ import type { MenuProduct, PizzaChoiceList, ProductOptionGroup, ProductPizza } f
  * - "Meio a meio com" / "Outros sabores", um grupo por tamanho que aceita mais de um sabor, com as outras
  *   pizzas da categoria que têm um tamanho de mesmo nome. A pizza sai pelo sabor mais caro: o sabor do item
  *   já conta, então o grupo soma só a diferença;
- * - Borda, Complementos e Adicionais, com o mínimo e o máximo escolhidos.
+ * - Borda: se a pizza tem borda, o cliente sempre responde ("Sem borda" ou uma delas), uma vez por pizza;
+ * - Complementos e Adicionais, com o mínimo e o máximo escolhidos.
  * Assim o cardápio do cliente, o PDV, a conferência do pedido no servidor, a impressão e a cozinha continuam
  * lendo os complementos normais do produto, sem nenhum passo a mais.
  */
@@ -66,6 +67,12 @@ function sanitizeList(value: unknown, newId: () => string): PizzaChoiceList | un
   return { min: integer(input.min, 0, max, 0), max, items };
 }
 
+/** Borda: uma por pizza, sempre perguntada (mínimo e máximo não se aplicam). */
+function sanitizeCrusts(value: unknown, newId: () => string): PizzaChoiceList | undefined {
+  const list = sanitizeList(value, newId);
+  return list ? { min: 1, max: 1, items: list.items } : undefined;
+}
+
 /** Limpa a pizza vinda do painel. Sem nenhum tamanho com nome e preço, não é pizza. */
 export function sanitizeProductPizza(value: unknown, newId: () => string): ProductPizza | undefined {
   if (!value || typeof value !== 'object') return undefined;
@@ -90,7 +97,7 @@ export function sanitizeProductPizza(value: unknown, newId: () => string): Produ
   if (!sizes.length) return undefined;
   const pizza: ProductPizza = { sizes };
   for (const list of PIZZA_LISTS) {
-    const clean = sanitizeList(input[list.key], newId);
+    const clean = list.key === 'crusts' ? sanitizeCrusts(input[list.key], newId) : sanitizeList(input[list.key], newId);
     if (clean) pizza[list.key] = clean;
   }
   return pizza;
@@ -145,7 +152,28 @@ export function pizzaGroups(product: PizzaProduct, others: PizzaProduct[]): Prod
       showIf: { groupId: sizeGroupId, optionIds: [`pz-${size.id}`] }
     });
   }
+  // Borda: pergunta sempre, uma por pizza ("Sem borda" ou uma das bordas), e para cada pizza da quantidade.
+  if (pizza.crusts?.items.length)
+    groups.push({
+      id: 'pz-borda',
+      name: 'Borda',
+      min: 1,
+      max: 1,
+      pricing: 'sum',
+      ask: true,
+      perUnit: true,
+      options: [
+        { id: 'pz-sem-borda', name: 'Sem borda', price: 0 },
+        ...pizza.crusts.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          ...(item.soldOut ? { available: false } : {})
+        }))
+      ]
+    });
   for (const list of PIZZA_LISTS) {
+    if (list.key === 'crusts') continue;
     const choices = pizza[list.key];
     if (!choices?.items.length) continue;
     const max = Math.max(1, Math.min(choices.max, choices.items.length));

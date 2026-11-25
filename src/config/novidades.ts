@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-9',
+    date: '2026-11-25',
+    title: 'Borda perguntada em cada pizza',
+    items: [
+      {
+        title: 'Você decide se a pizza tem borda',
+        text: 'Na janela da pizza, "Esta pizza tem borda?": marque Sim e cadastre as bordas com o preço, ou Não para a pizza sem borda.'
+      },
+      {
+        title: 'O cliente sempre responde',
+        text: 'Na pizza com borda, nada vem marcado: o cliente escolhe "Sem borda" ou uma das bordas. Pedindo 2 ou mais, aparece a pergunta para cada pizza ("Pizza 1 · Borda", "Pizza 2 · Borda"), e no pedido cada uma sai com a sua borda.'
+      },
+      {
+        title: 'Borda e adicionais nos combos',
+        text: 'Nos complementos de um combo, use o modelo "Borda" (já vem com "Sem borda" e sempre pergunta) e o modelo "Adicionais" em cada pizza do combo. O exemplo de combo de pizzas já vem assim.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-8',
     date: '2026-11-25',
     title: 'Pizza do jeito fácil',

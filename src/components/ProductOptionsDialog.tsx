@@ -5,6 +5,7 @@ import {
   groupHints,
   groupRule,
   groupVisible,
+  lineKey,
   resolveSelection,
   startingPrice,
   type OptionSelection
@@ -29,7 +30,11 @@ type Props = {
   allowNote?: boolean;
   confirmLabel?: string;
   onClose: () => void;
-  onConfirm: (choice: OptionsChoice) => void;
+  /**
+   * Uma escolha por linha do carrinho. Com quantidade 2 ou mais e pergunta por unidade (borda de cada pizza),
+   * unidades com respostas diferentes viram linhas separadas; as iguais ficam juntas.
+   */
+  onConfirm: (choices: OptionsChoice[]) => void;
 };
 
 /** Tira as escolhas dos grupos que ficaram escondidos (ex.: desmarcou "Quero combo": some a bebida do combo). */
@@ -44,7 +49,8 @@ function prune(groups: ProductOptionGroup[], selection: OptionSelection[]) {
  * Janela de escolha dos complementos (tamanho, sabores, adicionais), com observação e quantidade.
  * Os grupos aparecem em etapas ("Pizza 1", "Pizza 2", "Bebida"), com a barra do que falta. Grupos com
  * quantidade têm − / + por opção; grupos condicionais só aparecem quando a opção que os libera é escolhida.
- * O botão só libera quando todas as escolhas obrigatórias foram feitas.
+ * O botão só libera quando todas as escolhas obrigatórias foram feitas. Grupos "por unidade" (borda da pizza)
+ * aparecem de novo para cada unidade a mais da quantidade: "Pizza 2 · Borda", "Pizza 3 · Borda"…
  */
 export function ProductOptionsDialog({
   product,
@@ -57,6 +63,8 @@ export function ProductOptionsDialog({
   const [selection, setSelection] = useState<OptionSelection[]>(() => initial?.selection ?? defaultSelection(product));
   const [quantity, setQuantity] = useState(initial?.quantity ?? 1);
   const [note, setNote] = useState(initial?.note ?? '');
+  /** Respostas das unidades 2, 3… nos grupos por unidade (índice 0 = unidade 2). */
+  const [unitPicks, setUnitPicks] = useState<Record<string, string[]>[]>([]);
   const dialogRef = useRef<HTMLDivElement>(null);
   const groupRefs = useRef(new Map<string, HTMLFieldSetElement>());
   const groups = product.optionGroups ?? [];
@@ -127,16 +135,214 @@ export function ProductOptionsDialog({
   const result = useMemo(() => resolveSelection(product, selection), [product, selection]);
   const missing = pending[0];
 
+  // Pergunta por unidade (borda de cada pizza): as outras unidades repetem o resto da escolha.
+  const unitGroups = visible.filter((group) => group.perUnit);
+  const extraUnits = unitGroups.length ? quantity - 1 : 0;
+  const unitIds = (index: number, groupId: string) => unitPicks[index]?.[groupId] ?? [];
+  const unitSelection = (index: number): OptionSelection[] => [
+    ...selection.filter((item) => !groups.some((group) => group.perUnit && group.id === item.groupId)),
+    ...groups
+      .filter((group) => group.perUnit)
+      .map((group) => ({ groupId: group.id, optionIds: unitIds(index, group.id) }))
+  ];
+  const unitResults = Array.from({ length: extraUnits }, (_, index) => resolveSelection(product, unitSelection(index)));
+  const unitMissing = (() => {
+    for (let index = 0; index < extraUnits; index += 1) {
+      const group = unitGroups.find((candidate) => unitIds(index, candidate.id).length < candidate.min);
+      if (group) return { index, group };
+    }
+    return null;
+  })();
+  const failed = 'error' in result || unitResults.some((item) => 'error' in item);
+  const total =
+    'error' in result
+      ? 0
+      : extraUnits
+        ? result.unitPrice + unitResults.reduce((sum, item) => sum + ('error' in item ? 0 : item.unitPrice), 0)
+        : result.unitPrice * quantity;
+  const toggleUnit = (index: number, group: ProductOptionGroup, optionId: string) =>
+    setUnitPicks((current) => {
+      const next = [...current];
+      const ids = next[index]?.[group.id] ?? [];
+      const chosen =
+        group.max === 1
+          ? [optionId]
+          : ids.includes(optionId)
+            ? ids.filter((id) => id !== optionId)
+            : ids.length < group.max
+              ? [...ids, optionId]
+              : ids;
+      next[index] = { ...next[index], [group.id]: chosen };
+      return next;
+    });
+
   const confirm = () => {
     if ('error' in result) return;
-    onConfirm({
-      selection: selection.filter((item) => item.optionIds.length),
-      options: result.options,
-      unitPrice: result.unitPrice,
-      quantity,
-      note: note.trim()
-    });
+    const units = [
+      { selection, result },
+      ...unitResults.map((item, index) => ({ selection: unitSelection(index), result: item }))
+    ];
+    const lines = new Map<string, OptionsChoice>();
+    for (const unit of units) {
+      if ('error' in unit.result) return;
+      const chosen = unit.selection.filter((item) => item.optionIds.length);
+      const key = lineKey(product.id, chosen, note);
+      const line = lines.get(key);
+      if (line) line.quantity += 1;
+      else
+        lines.set(key, {
+          selection: chosen,
+          options: unit.result.options,
+          unitPrice: unit.result.unitPrice,
+          quantity: 1,
+          note: note.trim()
+        });
+    }
+    // Sem pergunta por unidade, a quantidade inteira vai numa linha só.
+    if (!extraUnits) {
+      const [only] = lines.values();
+      return onConfirm([{ ...only, quantity }]);
+    }
+    onConfirm([...lines.values()]);
   };
+
+  /** Um grupo de escolhas (o mesmo desenho para a pizza 1 e para as outras unidades). */
+  function groupFieldset(
+    group: ProductOptionGroup,
+    ids: string[],
+    actions: {
+      refKey: string;
+      name: string;
+      label: string;
+      onToggle: (optionId: string) => void;
+      onStep: (optionId: string, delta: 1 | -1) => void;
+      onClear: () => void;
+    }
+  ) {
+    const full = ids.length >= group.max;
+    const hints = groupHints(group);
+    const freeLeft = group.freeCount ? Math.max(0, group.freeCount - ids.length) : 0;
+    return (
+      <fieldset
+        key={actions.refKey}
+        className={`options-group${ids.length < group.min ? ' is-pending' : ''}`}
+        ref={(element) => {
+          if (element) groupRefs.current.set(actions.refKey, element);
+          else groupRefs.current.delete(actions.refKey);
+        }}
+      >
+        <legend>
+          <span className="options-group-title">
+            <strong>{actions.label}</strong>
+            {hints.length > 0 && <small>{hints.join(' · ')}</small>}
+          </span>
+          <span className={`options-rule${ids.length < group.min ? ' is-pending' : ''}`}>
+            {ids.length < group.min ? 'Obrigatório · ' : ''}
+            {groupRule(group)}
+            {group.max > 1 ? ` · ${ids.length}/${group.max}` : ''}
+          </span>
+        </legend>
+        {group.freeCount ? (
+          <small className="options-hint">
+            {freeLeft > 0
+              ? `Ainda ${freeLeft === 1 ? 'falta 1 escolha grátis' : `faltam ${freeLeft} escolhas grátis`}.`
+              : 'Escolhas grátis usadas: as próximas são cobradas.'}
+          </small>
+        ) : null}
+        {group.options.map((option) => {
+          const count = ids.filter((id) => id === option.id).length;
+          const checked = count > 0;
+          const unavailable = option.available === false;
+          const priceText =
+            group.anchor !== undefined
+              ? // Meio a meio: só a diferença para o sabor do item (na média, o total já mostra).
+                group.pricing === 'highest' && option.price > group.anchor
+                ? `+ ${money(option.price - group.anchor)}`
+                : ''
+              : option.price > 0
+                ? // Com preço base (combo), "a mais cara" também é acréscimo: mostra o "+".
+                  // Escolha única obrigatória num item de preço zero (o tamanho da pizza) é o próprio preço.
+                  (group.pricing === 'sum' || product.price > 0) &&
+                  !(product.price === 0 && group.min === 1 && group.max === 1 && !group.showIf && !group.ask)
+                  ? `+ ${money(option.price)}`
+                  : money(option.price)
+                : group.extraPrice && !group.freeCount
+                  ? `+ ${money(group.extraPrice)}`
+                  : '';
+          if (group.repeat)
+            return (
+              <div
+                key={option.id}
+                className={`options-option is-stepper${checked ? ' is-checked' : ''}${unavailable ? ' is-unavailable' : ''}`}
+              >
+                <span>
+                  {option.name}
+                  {unavailable && <small>Esgotado</small>}
+                </span>
+                {priceText && <b>{priceText}</b>}
+                <span className="options-stepper">
+                  <button
+                    type="button"
+                    disabled={!checked}
+                    onClick={() => actions.onStep(option.id, -1)}
+                    aria-label={`Tirar um ${option.name}`}
+                  >
+                    −
+                  </button>
+                  <output aria-live="polite">{count}</output>
+                  <button
+                    type="button"
+                    disabled={unavailable || full || count >= (group.maxEach ?? group.max)}
+                    onClick={() => actions.onStep(option.id, 1)}
+                    aria-label={`Mais um ${option.name}`}
+                  >
+                    +
+                  </button>
+                </span>
+              </div>
+            );
+          return (
+            <label
+              key={option.id}
+              className={`options-option${checked ? ' is-checked' : ''}${unavailable ? ' is-unavailable' : ''}`}
+            >
+              <input
+                type={group.max === 1 ? 'radio' : 'checkbox'}
+                name={actions.name}
+                checked={checked}
+                disabled={unavailable || (!checked && full && group.max > 1)}
+                onChange={() => actions.onToggle(option.id)}
+              />
+              <span>
+                {option.name}
+                {unavailable && <small>Esgotado</small>}
+              </span>
+              {priceText && <b>{priceText}</b>}
+            </label>
+          );
+        })}
+        {group.anchor !== undefined ? (
+          <small className="options-hint">
+            {group.pricing === 'highest'
+              ? 'A pizza sai pelo preço do sabor mais caro.'
+              : 'A pizza sai pela média dos preços dos sabores.'}
+          </small>
+        ) : (
+          group.max > 1 &&
+          group.pricing !== 'sum' && (
+            <small className="options-hint">
+              {group.pricing === 'highest' ? 'Cobrado pelo de maior valor.' : 'Cobrado pela média dos escolhidos.'}
+            </small>
+          )
+        )}
+        {group.max === 1 && group.min === 0 && ids.length > 0 && (
+          <button type="button" className="options-clear" onClick={actions.onClear}>
+            Tirar a escolha
+          </button>
+        )}
+      </fieldset>
+    );
+  }
 
   return (
     <div className="options-backdrop" role="presentation" onMouseDown={onClose}>
@@ -179,133 +385,35 @@ export function ProductOptionsDialog({
         )}
         <div className="options-body">
           {visible.map((group, index) => {
-            const ids = picked(group.id);
-            const full = ids.length >= group.max;
-            const hints = groupHints(group);
             const newSection = group.section && group.section !== visible[index - 1]?.section;
-            const freeLeft = group.freeCount ? Math.max(0, group.freeCount - ids.length) : 0;
             return (
               <div key={group.id} className="options-step">
                 {newSection && <h3 className="options-section">{group.section}</h3>}
-                <fieldset
-                  className={`options-group${ids.length < group.min ? ' is-pending' : ''}`}
-                  ref={(element) => {
-                    if (element) groupRefs.current.set(group.id, element);
-                    else groupRefs.current.delete(group.id);
-                  }}
-                >
-                  <legend>
-                    <span className="options-group-title">
-                      <strong>{group.name}</strong>
-                      {hints.length > 0 && <small>{hints.join(' · ')}</small>}
-                    </span>
-                    <span className={`options-rule${ids.length < group.min ? ' is-pending' : ''}`}>
-                      {ids.length < group.min ? 'Obrigatório · ' : ''}
-                      {groupRule(group)}
-                      {group.max > 1 ? ` · ${ids.length}/${group.max}` : ''}
-                    </span>
-                  </legend>
-                  {group.freeCount ? (
-                    <small className="options-hint">
-                      {freeLeft > 0
-                        ? `Ainda ${freeLeft === 1 ? 'falta 1 escolha grátis' : `faltam ${freeLeft} escolhas grátis`}.`
-                        : 'Escolhas grátis usadas: as próximas são cobradas.'}
-                    </small>
-                  ) : null}
-                  {group.options.map((option) => {
-                    const count = ids.filter((id) => id === option.id).length;
-                    const checked = count > 0;
-                    const unavailable = option.available === false;
-                    const priceText =
-                      group.anchor !== undefined
-                        ? // Meio a meio: só a diferença para o sabor do item (na média, o total já mostra).
-                          group.pricing === 'highest' && option.price > group.anchor
-                          ? `+ ${money(option.price - group.anchor)}`
-                          : ''
-                        : option.price > 0
-                          ? // Com preço base (combo), "a mais cara" também é acréscimo: mostra o "+".
-                            // Escolha única obrigatória num item de preço zero (o tamanho da pizza) é o próprio preço.
-                            (group.pricing === 'sum' || product.price > 0) &&
-                            !(product.price === 0 && group.min === 1 && group.max === 1 && !group.showIf)
-                            ? `+ ${money(option.price)}`
-                            : money(option.price)
-                          : group.extraPrice && !group.freeCount
-                            ? `+ ${money(group.extraPrice)}`
-                            : '';
-                    if (group.repeat)
-                      return (
-                        <div
-                          key={option.id}
-                          className={`options-option is-stepper${checked ? ' is-checked' : ''}${unavailable ? ' is-unavailable' : ''}`}
-                        >
-                          <span>
-                            {option.name}
-                            {unavailable && <small>Esgotado</small>}
-                          </span>
-                          {priceText && <b>{priceText}</b>}
-                          <span className="options-stepper">
-                            <button
-                              type="button"
-                              disabled={!checked}
-                              onClick={() => step(group, option.id, -1)}
-                              aria-label={`Tirar um ${option.name}`}
-                            >
-                              −
-                            </button>
-                            <output aria-live="polite">{count}</output>
-                            <button
-                              type="button"
-                              disabled={unavailable || full || count >= (group.maxEach ?? group.max)}
-                              onClick={() => step(group, option.id, 1)}
-                              aria-label={`Mais um ${option.name}`}
-                            >
-                              +
-                            </button>
-                          </span>
-                        </div>
-                      );
-                    return (
-                      <label
-                        key={option.id}
-                        className={`options-option${checked ? ' is-checked' : ''}${unavailable ? ' is-unavailable' : ''}`}
-                      >
-                        <input
-                          type={group.max === 1 ? 'radio' : 'checkbox'}
-                          name={`grupo-${group.id}`}
-                          checked={checked}
-                          disabled={unavailable || (!checked && full && group.max > 1)}
-                          onChange={() => toggle(group, option.id)}
-                        />
-                        <span>
-                          {option.name}
-                          {unavailable && <small>Esgotado</small>}
-                        </span>
-                        {priceText && <b>{priceText}</b>}
-                      </label>
-                    );
-                  })}
-                  {group.anchor !== undefined ? (
-                    <small className="options-hint">
-                      {group.pricing === 'highest'
-                        ? 'A pizza sai pelo preço do sabor mais caro.'
-                        : 'A pizza sai pela média dos preços dos sabores.'}
-                    </small>
-                  ) : (
-                    group.max > 1 &&
-                    group.pricing !== 'sum' && (
-                      <small className="options-hint">
-                        {group.pricing === 'highest'
-                          ? 'Cobrado pelo de maior valor.'
-                          : 'Cobrado pela média dos escolhidos.'}
-                      </small>
-                    )
+                {groupFieldset(group, picked(group.id), {
+                  refKey: group.id,
+                  name: `grupo-${group.id}`,
+                  label: group.perUnit && extraUnits ? `Pizza 1 · ${group.name}` : group.name,
+                  onToggle: (optionId) => toggle(group, optionId),
+                  onStep: (optionId, delta) => step(group, optionId, delta),
+                  onClear: () => update(group, () => [])
+                })}
+                {/* As outras pizzas da quantidade logo abaixo: "Pizza 2 · Borda", "Pizza 3 · Borda"… */}
+                {group.perUnit &&
+                  Array.from({ length: extraUnits }, (_, unit) =>
+                    groupFieldset(group, unitIds(unit, group.id), {
+                      refKey: `${group.id}#${unit}`,
+                      name: `grupo-${group.id}-${unit + 2}`,
+                      label: `Pizza ${unit + 2} · ${group.name}`,
+                      onToggle: (optionId) => toggleUnit(unit, group, optionId),
+                      onStep: () => undefined,
+                      onClear: () =>
+                        setUnitPicks((current) => {
+                          const next = [...current];
+                          next[unit] = { ...next[unit], [group.id]: [] };
+                          return next;
+                        })
+                    })
                   )}
-                  {group.max === 1 && group.min === 0 && ids.length > 0 && (
-                    <button type="button" className="options-clear" onClick={() => update(group, () => [])}>
-                      Tirar a escolha
-                    </button>
-                  )}
-                </fieldset>
               </div>
             );
           })}
@@ -335,20 +443,22 @@ export function ProductOptionsDialog({
           <button
             type="button"
             className="options-confirm"
-            disabled={'error' in result && !missing}
-            aria-disabled={'error' in result}
+            disabled={failed && !missing && !unitMissing}
+            aria-disabled={failed}
             // Faltando escolha, o botão leva até ela em vez de ficar parado.
-            onClick={() =>
-              'error' in result
-                ? missing && groupRefs.current.get(missing.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                : confirm()
-            }
+            onClick={() => {
+              if (!failed) return confirm();
+              const key = missing ? missing.id : unitMissing ? `${unitMissing.group.id}#${unitMissing.index}` : '';
+              groupRefs.current.get(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
           >
-            {'error' in result
+            {failed
               ? missing
-                ? `Escolha: ${missing.section ? `${missing.section} · ` : ''}${missing.name}`
-                : 'Revise as opções'
-              : `${confirmLabel} · ${money(result.unitPrice * quantity)}`}
+                ? `Escolha: ${missing.section ? `${missing.section} · ` : ''}${missing.perUnit && extraUnits ? 'Pizza 1 · ' : ''}${missing.name}`
+                : unitMissing
+                  ? `Escolha: Pizza ${unitMissing.index + 2} · ${unitMissing.group.name}`
+                  : 'Revise as opções'
+              : `${confirmLabel} · ${money(total)}`}
           </button>
         </footer>
       </div>

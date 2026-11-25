@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MenuProduct, ProductPizza } from '../types';
 import { buildExamples } from './modelosCardapio';
 import { compilePizzaMenu, sanitizeProductPizza } from './pizza';
-import { resolveSelection, sanitizeOptionGroups, startingPrice } from './productOptions';
+import { defaultSelection, resolveSelection, sanitizeOptionGroups, startingPrice } from './productOptions';
 
 let seq = 0;
 const newId = () => `id-${++seq}`;
@@ -72,7 +72,7 @@ describe('pizza com tamanhos, bordas, complementos e adicionais digitados nela',
       'pz-tamanho 1-1',
       'pz-sabores-calabresa-35 cm 0-1',
       'pz-sabores-calabresa-45 cm 0-1',
-      'pz-borda 0-1',
+      'pz-borda 1-1',
       'pz-complementos 1-1',
       'pz-adicionais 0-2'
     ]);
@@ -84,6 +84,11 @@ describe('pizza com tamanhos, bordas, complementos e adicionais digitados nela',
       ['mussarela', 48, false]
     ]);
     expect(calabresa.optionGroups![2].name).toBe('Outros sabores');
+    // Borda: sempre perguntada, uma por pizza, com "Sem borda" como resposta.
+    const borda = calabresa.optionGroups![3];
+    expect(borda).toMatchObject({ name: 'Borda', ask: true, perUnit: true });
+    expect(borda.options.map((option) => option.name)).toEqual(['Sem borda', 'Catupiry']);
+    expect(defaultSelection(calabresa).find((item) => item.groupId === 'pz-borda')?.optionIds).toEqual([]);
     expect(startingPrice(calabresa)).toBe(30);
   });
 
@@ -117,13 +122,16 @@ describe('pizza com tamanhos, bordas, complementos e adicionais digitados nela',
         { groupId: 'pz-adicionais', optionIds: ['cheddar'] }
       ])
     ).toHaveProperty('error');
+    // Sem responder a borda, não fecha.
+    const semBorda = [
+      { groupId: 'pz-tamanho', optionIds: ['pz-calabresa-25 cm'] },
+      { groupId: 'pz-sabores-calabresa-35 cm', optionIds: ['camarao'] },
+      { groupId: 'pz-complementos', optionIds: ['tradicional'] }
+    ];
+    expect(resolveSelection(calabresa, semBorda)).toHaveProperty('error');
     // Meio a meio de outro tamanho não conta nem é cobrado.
     expect(
-      resolveSelection(calabresa, [
-        { groupId: 'pz-tamanho', optionIds: ['pz-calabresa-25 cm'] },
-        { groupId: 'pz-sabores-calabresa-35 cm', optionIds: ['camarao'] },
-        { groupId: 'pz-complementos', optionIds: ['tradicional'] }
-      ])
+      resolveSelection(calabresa, [...semBorda, { groupId: 'pz-borda', optionIds: ['pz-sem-borda'] }])
     ).toMatchObject({ unitPrice: 30 });
   });
 
