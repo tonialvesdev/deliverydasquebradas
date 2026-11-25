@@ -217,14 +217,21 @@ export function ProductOptionsDialog({
                     const checked = count > 0;
                     const unavailable = option.available === false;
                     const priceText =
-                      option.price > 0
-                        ? // Com preço base (combo), "a mais cara" também é acréscimo: mostra o "+".
-                          group.pricing === 'sum' || product.price > 0
-                          ? `+ ${money(option.price)}`
-                          : money(option.price)
-                        : group.extraPrice && !group.freeCount
-                          ? `+ ${money(group.extraPrice)}`
-                          : '';
+                      group.anchor !== undefined
+                        ? // Meio a meio: só a diferença para o sabor do item (na média, o total já mostra).
+                          group.pricing === 'highest' && option.price > group.anchor
+                          ? `+ ${money(option.price - group.anchor)}`
+                          : ''
+                        : option.price > 0
+                          ? // Com preço base (combo), "a mais cara" também é acréscimo: mostra o "+".
+                            // Escolha única obrigatória num item de preço zero (o tamanho da pizza) é o próprio preço.
+                            (group.pricing === 'sum' || product.price > 0) &&
+                            !(product.price === 0 && group.min === 1 && group.max === 1 && !group.showIf)
+                            ? `+ ${money(option.price)}`
+                            : money(option.price)
+                          : group.extraPrice && !group.freeCount
+                            ? `+ ${money(group.extraPrice)}`
+                            : '';
                     if (group.repeat)
                       return (
                         <div
@@ -277,12 +284,21 @@ export function ProductOptionsDialog({
                       </label>
                     );
                   })}
-                  {group.max > 1 && group.pricing !== 'sum' && (
+                  {group.anchor !== undefined ? (
                     <small className="options-hint">
                       {group.pricing === 'highest'
-                        ? 'Cobrado pelo de maior valor.'
-                        : 'Cobrado pela média dos escolhidos.'}
+                        ? 'A pizza sai pelo preço do sabor mais caro.'
+                        : 'A pizza sai pela média dos preços dos sabores.'}
                     </small>
+                  ) : (
+                    group.max > 1 &&
+                    group.pricing !== 'sum' && (
+                      <small className="options-hint">
+                        {group.pricing === 'highest'
+                          ? 'Cobrado pelo de maior valor.'
+                          : 'Cobrado pela média dos escolhidos.'}
+                      </small>
+                    )
                   )}
                   {group.max === 1 && group.min === 0 && ids.length > 0 && (
                     <button type="button" className="options-clear" onClick={() => update(group, () => [])}>

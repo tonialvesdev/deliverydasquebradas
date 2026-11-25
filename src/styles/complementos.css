@@ -305,7 +305,7 @@
 }
 .menu-option-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 22px 30px;
+  grid-template-columns: minmax(0, 1fr) 104px 22px 30px;
   align-items: center;
   gap: 6px;
 }
@@ -398,7 +398,7 @@
 }
 @media (max-width: 560px) {
   .menu-option-row {
-    grid-template-columns: minmax(0, 1fr) 70px 22px 30px;
+    grid-template-columns: minmax(0, 1fr) 96px 22px 30px;
   }
 }
 

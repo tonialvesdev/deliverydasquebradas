@@ -79,6 +79,7 @@ export function sanitizeOptionGroups(value: unknown, newId: () => string): Produ
       const extraPrice = amount(input.extraPrice);
       if (extraPrice > 0) group.extraPrice = extraPrice;
     }
+    if (pricing !== 'sum' && input.anchor !== undefined && input.anchor !== null) group.anchor = amount(input.anchor);
     const libraryId = text(input.libraryId, 100);
     if (libraryId) {
       group.libraryId = libraryId;
@@ -109,10 +110,17 @@ export function sanitizeOptionGroups(value: unknown, newId: () => string): Produ
 
 /** Valor que um grupo soma ao produto, pelas opções escolhidas (uma entrada por unidade). */
 export function groupPrice(
-  group: Pick<ProductOptionGroup, 'pricing'> & Partial<Pick<ProductOptionGroup, 'freeCount' | 'extraPrice'>>,
+  group: Pick<ProductOptionGroup, 'pricing'> & Partial<Pick<ProductOptionGroup, 'freeCount' | 'extraPrice' | 'anchor'>>,
   prices: number[]
 ) {
   if (!prices.length) return 0;
+  // Sabores a mais da pizza: o sabor do item entra na conta e o grupo soma só a diferença.
+  if (group.anchor !== undefined && group.pricing !== 'sum') {
+    const all = [group.anchor, ...prices];
+    const total =
+      group.pricing === 'highest' ? Math.max(...all) : all.reduce((sum, price) => sum + price, 0) / all.length;
+    return cents(total - group.anchor);
+  }
   if (group.pricing === 'highest') return Math.max(...prices);
   if (group.pricing === 'average') return cents(prices.reduce((sum, price) => sum + price, 0) / prices.length);
   if (group.freeCount || group.extraPrice) {
@@ -224,7 +232,7 @@ export function resolveSelection(
   ) {
     return { error: `As opções de ${product.name} mudaram. Escolha de novo.` };
   }
-  return { options, unitPrice: discounted(unitPrice, product.discountPercent) };
+  return { options, unitPrice: discounted(Math.max(0, unitPrice), product.discountPercent) };
 }
 
 /** Escolha inicial: em grupos obrigatórios de uma opção (e sem condição), já vem a primeira disponível. */

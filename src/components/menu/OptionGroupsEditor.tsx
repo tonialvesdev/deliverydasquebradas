@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { OptionLibraryGroup, ProductOptionGroup } from '../../types';
 import { parsePriceInput } from '../../utils/money';
 import { libraryOptions } from '../../utils/optionLibrary';
@@ -86,8 +87,7 @@ const TEMPLATES: { label: string; build: () => DraftOptionGroup }[] = [
     label: 'Retirar ingredientes',
     build: () =>
       blank({ name: 'Retirar', min: 0, max: 4, options: [option('Sem cebola', '0,00'), option('Sem tomate', '0,00')] })
-  },
-  { label: 'Grupo em branco', build: () => blank({}) }
+  }
 ];
 
 export const toDraftGroups = (groups: ProductOptionGroup[] | undefined): DraftOptionGroup[] =>
@@ -182,6 +182,13 @@ type Props = {
 
 /** Editor dos complementos do produto: grupos, regras de escolha e opções com preço. */
 export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
+  /** Opção recém-criada (Enter ou "+ Opção"): o cursor vai direto para o nome dela. */
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const addOption = (group: DraftOptionGroup) => {
+    const created = option();
+    setFocusId(created.id);
+    update(group.id, { options: [...group.options, created] });
+  };
   const update = (id: string, changes: Partial<DraftOptionGroup>) =>
     onChange(groups.map((group) => (group.id === id ? { ...group, ...changes } : group)));
   const updateOption = (groupId: string, optionId: string, changes: Partial<DraftOptionGroup['options'][number]>) =>
@@ -225,9 +232,20 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
       <header>
         <strong>Complementos</strong>
         <small>
-          Tamanhos, sabores (meio a meio), bordas, adicionais com quantidade, complementos grátis. O cliente escolhe ao
-          pedir, na ordem destes grupos.
+          Crie um grupo (ex.: Adicionais), digite o nome e o preço de cada opção e diga quantas o cliente pode escolher.
+          Enter cria a próxima opção.
         </small>
+        <button
+          type="button"
+          className="menu-option-new"
+          onClick={() => {
+            const created = blank({ options: [option()] });
+            setFocusId(created.id);
+            onChange([...groups, created]);
+          }}
+        >
+          + Novo grupo
+        </button>
       </header>
       {groups.map((group, index) => {
         const source = group.libraryId ? library.find((item) => item.id === group.libraryId) : undefined;
@@ -257,7 +275,19 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
               <input
                 value={group.name}
                 onChange={(event) => update(group.id, { name: event.target.value })}
-                placeholder="Nome do grupo (ex.: Sabor da pizza 1)"
+                onKeyDown={(event) => {
+                  // Enter no nome do grupo leva para a primeira opção.
+                  if (event.key !== 'Enter') return;
+                  event.preventDefault();
+                  if (group.options[0]) setFocusId(group.options[0].id);
+                }}
+                ref={(element) => {
+                  if (element && focusId === group.id) {
+                    element.focus();
+                    setFocusId(null);
+                  }
+                }}
+                placeholder="Nome do grupo (ex.: Adicionais, Molhos, Ponto da carne)"
                 aria-label="Nome do grupo"
                 maxLength={60}
               />
@@ -293,17 +323,8 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
               </div>
             </div>
             <div className="menu-option-rules">
-              <label className="menu-option-section">
-                <span>Etapa (opcional)</span>
-                <input
-                  value={group.section}
-                  maxLength={40}
-                  placeholder="Ex.: Pizza 1"
-                  onChange={(event) => update(group.id, { section: event.target.value })}
-                />
-              </label>
               <label>
-                <span>Mínimo</span>
+                <span>Escolher no mínimo</span>
                 <input
                   type="number"
                   min={0}
@@ -312,7 +333,7 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
                 />
               </label>
               <label>
-                <span>Máximo</span>
+                <span>No máximo</span>
                 <input
                   type="number"
                   min={1}
@@ -320,126 +341,177 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
                   onChange={(event) => update(group.id, { max: Math.max(1, Number(event.target.value) || 1) })}
                 />
               </label>
-              {group.max > 1 && (
-                <label>
-                  <span>Cobrança</span>
-                  <select
-                    value={group.pricing}
-                    onChange={(event) =>
-                      update(group.id, { pricing: event.target.value as DraftOptionGroup['pricing'] })
-                    }
-                  >
-                    <option value="sum">Somar as escolhidas</option>
-                    <option value="highest">Cobrar a mais cara</option>
-                    <option value="average">Cobrar a média</option>
-                  </select>
-                </label>
-              )}
               <em>{[groupRule(preview), ...groupHints(preview)].join(' · ')}</em>
             </div>
-            <div className="menu-option-extras">
-              <label className="menu-option-check">
-                <input
-                  type="checkbox"
-                  checked={group.repeat}
-                  onChange={(event) => update(group.id, { repeat: event.target.checked })}
-                />
-                <span>Quantidade por opção (− / +)</span>
-              </label>
-              {group.repeat && (
-                <label>
-                  <span>Máximo de cada</span>
+            {/* O que pouca loja usa fica guardado: etapa, cobrança, quantidade, grátis e condição. */}
+            <details
+              className="menu-option-more"
+              open={Boolean(
+                group.section ||
+                  group.repeat ||
+                  group.freeCount ||
+                  group.extraPrice ||
+                  group.showIf ||
+                  group.pricing !== 'sum'
+              )}
+            >
+              <summary>Mais opções</summary>
+              <div className="menu-option-rules">
+                <label className="menu-option-section">
+                  <span>Etapa (opcional)</span>
                   <input
-                    type="number"
-                    min={0}
-                    value={group.maxEach || ''}
-                    placeholder="sem limite"
-                    onChange={(event) => update(group.id, { maxEach: Math.max(0, Number(event.target.value) || 0) })}
+                    value={group.section}
+                    maxLength={40}
+                    placeholder="Ex.: Pizza 1"
+                    onChange={(event) => update(group.id, { section: event.target.value })}
                   />
                 </label>
-              )}
-              {group.pricing === 'sum' && group.max > 1 && (
-                <>
+                {group.max > 1 && (
                   <label>
-                    <span>Grátis</span>
+                    <span>Cobrança</span>
+                    <select
+                      value={group.pricing}
+                      onChange={(event) =>
+                        update(group.id, { pricing: event.target.value as DraftOptionGroup['pricing'] })
+                      }
+                    >
+                      <option value="sum">Somar as escolhidas</option>
+                      <option value="highest">Cobrar a mais cara</option>
+                      <option value="average">Cobrar a média</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+              <div className="menu-option-extras">
+                <label className="menu-option-check">
+                  <input
+                    type="checkbox"
+                    checked={group.repeat}
+                    onChange={(event) => update(group.id, { repeat: event.target.checked })}
+                  />
+                  <span>Quantidade por opção (− / +)</span>
+                </label>
+                {group.repeat && (
+                  <label>
+                    <span>Máximo de cada</span>
                     <input
                       type="number"
                       min={0}
-                      value={group.freeCount || ''}
-                      placeholder="0"
-                      onChange={(event) =>
-                        update(group.id, { freeCount: Math.max(0, Number(event.target.value) || 0) })
-                      }
+                      value={group.maxEach || ''}
+                      placeholder="sem limite"
+                      onChange={(event) => update(group.id, { maxEach: Math.max(0, Number(event.target.value) || 0) })}
                     />
                   </label>
-                  <label>
-                    <span>Depois, cada uma (R$)</span>
-                    <input
-                      inputMode="decimal"
-                      value={group.extraPrice}
-                      placeholder="0,00"
-                      onChange={(event) => update(group.id, { extraPrice: event.target.value })}
-                    />
-                  </label>
-                </>
-              )}
-            </div>
-            {earlier.length > 0 && (
-              <div className="menu-option-condition">
-                <label>
-                  <span>Mostrar este grupo</span>
-                  <select
-                    value={group.showIf?.groupId ?? ''}
-                    onChange={(event) =>
-                      update(group.id, {
-                        showIf: event.target.value ? { groupId: event.target.value, optionIds: [] } : undefined
-                      })
-                    }
-                  >
-                    <option value="">Sempre</option>
-                    {earlier.map((candidate) => (
-                      <option key={candidate.id} value={candidate.id}>
-                        Só se escolher em "{candidate.name}"…
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {condition && (
-                  <div className="menu-option-condition-options">
-                    {(condition.libraryId
-                      ? libraryOptions(
-                          library.find((item) => item.id === condition.libraryId) ?? { id: '', name: '', options: [] }
-                        )
-                      : condition.options
-                    )
-                      .filter((item) => item.name.trim())
-                      .map((item) => (
-                        <label key={item.id} className="menu-option-check">
-                          <input
-                            type="checkbox"
-                            checked={group.showIf!.optionIds.includes(item.id)}
-                            onChange={(event) =>
-                              update(group.id, {
-                                showIf: {
-                                  groupId: condition.id,
-                                  optionIds: event.target.checked
-                                    ? [...group.showIf!.optionIds, item.id]
-                                    : group.showIf!.optionIds.filter((id) => id !== item.id)
-                                }
-                              })
-                            }
-                          />
-                          <span>{item.name}</span>
-                        </label>
-                      ))}
-                    {!group.showIf!.optionIds.length && (
-                      <small className="menu-option-warning">Marque a opção que faz este grupo aparecer.</small>
-                    )}
-                  </div>
+                )}
+                {group.pricing === 'sum' && group.max > 1 && (
+                  <>
+                    <label>
+                      <span>Grátis</span>
+                      <input
+                        type="number"
+                        min={0}
+                        value={group.freeCount || ''}
+                        placeholder="0"
+                        onChange={(event) =>
+                          update(group.id, { freeCount: Math.max(0, Number(event.target.value) || 0) })
+                        }
+                      />
+                    </label>
+                    <label>
+                      <span>Depois, cada uma (R$)</span>
+                      <input
+                        inputMode="decimal"
+                        value={group.extraPrice}
+                        placeholder="0,00"
+                        onChange={(event) => update(group.id, { extraPrice: event.target.value })}
+                      />
+                    </label>
+                  </>
                 )}
               </div>
-            )}
-            {library.length > 0 && (
+              {earlier.length > 0 && (
+                <div className="menu-option-condition">
+                  <label>
+                    <span>Mostrar este grupo</span>
+                    <select
+                      value={group.showIf?.groupId ?? ''}
+                      onChange={(event) =>
+                        update(group.id, {
+                          showIf: event.target.value ? { groupId: event.target.value, optionIds: [] } : undefined
+                        })
+                      }
+                    >
+                      <option value="">Sempre</option>
+                      {earlier.map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>
+                          Só se escolher em "{candidate.name}"…
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {condition && (
+                    <div className="menu-option-condition-options">
+                      {(condition.libraryId
+                        ? libraryOptions(
+                            library.find((item) => item.id === condition.libraryId) ?? { id: '', name: '', options: [] }
+                          )
+                        : condition.options
+                      )
+                        .filter((item) => item.name.trim())
+                        .map((item) => (
+                          <label key={item.id} className="menu-option-check">
+                            <input
+                              type="checkbox"
+                              checked={group.showIf!.optionIds.includes(item.id)}
+                              onChange={(event) =>
+                                update(group.id, {
+                                  showIf: {
+                                    groupId: condition.id,
+                                    optionIds: event.target.checked
+                                      ? [...group.showIf!.optionIds, item.id]
+                                      : group.showIf!.optionIds.filter((id) => id !== item.id)
+                                  }
+                                })
+                              }
+                            />
+                            <span>{item.name}</span>
+                          </label>
+                        ))}
+                      {!group.showIf!.optionIds.length && (
+                        <small className="menu-option-warning">Marque a opção que faz este grupo aparecer.</small>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+              {!source && library.length > 0 && (
+                <div className="menu-option-library">
+                  <label>
+                    <span>Opções da biblioteca</span>
+                    <select
+                      value=""
+                      onChange={(event) => {
+                        const chosen = library.find((item) => item.id === event.target.value);
+                        if (chosen)
+                          update(group.id, {
+                            libraryId: chosen.id,
+                            librarySize: chosen.sizes?.[0],
+                            ...(!group.name.trim() ? { name: chosen.name } : {})
+                          });
+                      }}
+                    >
+                      <option value="">Digitar aqui (padrão)</option>
+                      {library.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          Usar a lista: {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
+            </details>
+            {source && (
               <div className="menu-option-library">
                 <label>
                   <span>Opções</span>
@@ -505,17 +577,36 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
                     <input
                       value={item.name}
                       onChange={(event) => updateOption(group.id, item.id, { name: event.target.value })}
-                      placeholder="Opção (ex.: Grande, Calabresa, Bacon)"
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Enter') return;
+                        event.preventDefault();
+                        addOption(group);
+                      }}
+                      ref={(element) => {
+                        if (element && focusId === item.id) {
+                          element.focus();
+                          setFocusId(null);
+                        }
+                      }}
+                      placeholder="Nome (ex.: Bacon, Catupiry)"
                       aria-label="Nome da opção"
                       maxLength={80}
                     />
-                    <input
-                      value={item.price}
-                      onChange={(event) => updateOption(group.id, item.id, { price: event.target.value })}
-                      inputMode="decimal"
-                      placeholder="0,00"
-                      aria-label="Preço da opção"
-                    />
+                    <span className="menu-option-price">
+                      R$
+                      <input
+                        value={item.price}
+                        onChange={(event) => updateOption(group.id, item.id, { price: event.target.value })}
+                        onKeyDown={(event) => {
+                          if (event.key !== 'Enter') return;
+                          event.preventDefault();
+                          addOption(group);
+                        }}
+                        inputMode="decimal"
+                        placeholder="0,00"
+                        aria-label="Preço da opção"
+                      />
+                    </span>
                     <label className="menu-option-available" title="Disponível (desmarque quando acabar)">
                       <input
                         type="checkbox"
@@ -535,11 +626,7 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
                     </button>
                   </div>
                 ))}
-                <button
-                  type="button"
-                  className="menu-option-add"
-                  onClick={() => update(group.id, { options: [...group.options, option()] })}
-                >
+                <button type="button" className="menu-option-add" onClick={() => addOption(group)}>
                   + Opção
                 </button>
               </>
@@ -548,7 +635,7 @@ export function OptionGroupsEditor({ groups, onChange, library = [] }: Props) {
         );
       })}
       <div className="menu-option-templates">
-        <span>Adicionar:</span>
+        <span>Ou comece de um modelo:</span>
         {TEMPLATES.map((template) => (
           <button type="button" key={template.label} onClick={() => onChange([...groups, template.build()])}>
             {template.label}

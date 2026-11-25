@@ -1,5 +1,6 @@
-import type { MenuProduct, MenuSchedule, OptionLibraryGroup, ProductOptionGroup } from '../types';
+import type { MenuProduct, MenuSchedule, OptionLibraryGroup, PizzaConfig, ProductOptionGroup } from '../types';
 import { applyOptionLibrary } from './optionLibrary';
+import { compilePizzaMenu, pizzaFromLibrary } from './pizza';
 
 /**
  * Exemplos de cardápio por tipo de loja (pizzaria, hamburgueria, açaí, japonês, marmitaria), com a biblioteca
@@ -56,8 +57,19 @@ type ProductSeed = {
   price: number;
   groups?: GroupSeed[];
   schedule?: MenuSchedule;
+  /** Só para "Começar de um modelo" (o exemplo da loja usa a categoria de pizza no lugar). */
+  templateOnly?: boolean;
 };
-type SegmentSeed = { categories: string[]; library: LibrarySeed[]; products: ProductSeed[] };
+/** Categoria de pizza do exemplo: sabores e bordas vêm das listas da biblioteca (pela chave). */
+type PizzaSeed = {
+  category: string;
+  flavors: string;
+  crusts: string;
+  sizes: string[];
+  /** Descrição e foto de cada sabor (pelo nome). */
+  details: Record<string, [string, string]>;
+};
+type SegmentSeed = { categories: string[]; library: LibrarySeed[]; products: ProductSeed[]; pizza?: PizzaSeed };
 
 const PIZZA_SIZES = ['Broto', 'Média', 'Grande', 'Combo'];
 
@@ -279,10 +291,29 @@ const SEEDS: Record<Segment, SegmentSeed> = {
   pizzaria: {
     categories: ['Pizzas', 'Combos de pizza', 'Bebidas'],
     library: [LIBRARY.sabores, LIBRARY.bordas],
+    // A categoria Pizzas é de pizza: cada sabor com o preço de Broto, Média e Grande, e as bordas recheadas.
+    pizza: {
+      category: 'Pizzas',
+      flavors: 'sabores',
+      crusts: 'bordas',
+      sizes: ['Broto', 'Média', 'Grande'],
+      details: {
+        Mussarela: ['Molho de tomate, mussarela e orégano.', 'pizza-grande'],
+        Calabresa: ['Molho de tomate, mussarela, calabresa fatiada e cebola.', 'pizza-calabresa'],
+        Margherita: ['Molho de tomate, mussarela, tomate e manjericão.', 'pizza-media'],
+        Portuguesa: ['Mussarela, presunto, ovo, cebola, ervilha e azeitona.', 'pizza-especial'],
+        'Frango com catupiry': ['Frango desfiado temperado e catupiry.', 'pizza-frango'],
+        'Quatro queijos': ['Mussarela, provolone, parmesão e catupiry.', 'pizza-broto'],
+        Pepperoni: ['Mussarela e pepperoni fatiado.', 'pizza-calabresa'],
+        Camarão: ['Camarão refogado, mussarela e catupiry.', 'pizza-especial'],
+        'Chocolate com morango': ['Chocolate ao leite e morangos frescos.', 'pizza-media']
+      }
+    },
     products: [
       {
         name: 'Pizza Grande (8 fatias)',
         photo: 'pizza-grande',
+        templateOnly: true,
         description: 'Até 2 sabores (meio a meio). Cobramos pelo sabor de maior valor.',
         category: 'Pizzas',
         price: 0,
@@ -294,6 +325,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       {
         name: 'Pizza Média (6 fatias)',
         photo: 'pizza-media',
+        templateOnly: true,
         description: 'Até 2 sabores (meio a meio). Cobramos pelo sabor de maior valor.',
         category: 'Pizzas',
         price: 0,
@@ -305,6 +337,7 @@ const SEEDS: Record<Segment, SegmentSeed> = {
       {
         name: 'Pizza Broto (4 fatias)',
         photo: 'pizza-broto',
+        templateOnly: true,
         description: 'Um sabor, ideal para uma pessoa.',
         category: 'Pizzas',
         price: 0,
@@ -674,6 +707,8 @@ function buildGroups(seeds: GroupSeed[], libraryByKey: Map<string, OptionLibrary
 export function buildExamples(segments: Segment[], library: OptionLibraryGroup[], newId: NewId) {
   const nextLibrary = [...library];
   const categories: string[] = [];
+  /** Categorias de pizza criadas pelo exemplo (nome → tamanhos e bordas). */
+  const pizzaCategories: Record<string, PizzaConfig> = {};
   const products: Omit<MenuProduct, 'businessId'>[] = [];
   /** Endereço da foto de cada produto novo (a tela converte e grava na foto do produto). */
   const photos: Record<string, string> = {};
@@ -687,7 +722,32 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
     }
     for (const category of seed.categories)
       if (!categories.some((item) => same(item, category))) categories.push(category);
+    if (seed.pizza) {
+      const flavorList = libraryByKey.get(seed.pizza.flavors)!;
+      const { config, flavors } = pizzaFromLibrary(
+        flavorList,
+        seed.pizza.sizes.filter((size) => flavorList.sizes?.includes(size)),
+        libraryByKey.get(seed.pizza.crusts),
+        newId
+      );
+      pizzaCategories[seed.pizza.category] = config;
+      for (const flavor of flavors) {
+        const id = newId();
+        const [description, photo] = seed.pizza.details[flavor.name] ?? ['', 'pizza-grande'];
+        photos[id] = photoUrl(photo);
+        products.push({
+          id,
+          name: flavor.name,
+          description,
+          category: seed.pizza.category,
+          price: 0,
+          available: true,
+          sizePrices: flavor.sizePrices
+        });
+      }
+    }
     for (const product of seed.products) {
+      if (product.templateOnly) continue;
       const id = newId();
       if (product.photo) photos[id] = photoUrl(product.photo);
       products.push({
@@ -703,7 +763,16 @@ export function buildExamples(segments: Segment[], library: OptionLibraryGroup[]
     }
   }
   // As opções dos grupos ligados vêm da biblioteca já na tela (o servidor faz de novo ao salvar).
-  return { library: nextLibrary, categories, products: applyOptionLibrary(products, nextLibrary), photos };
+  return {
+    library: nextLibrary,
+    categories,
+    pizzaCategories,
+    products: compilePizzaMenu(
+      applyOptionLibrary(products, nextLibrary),
+      Object.entries(pizzaCategories).map(([name, pizza]) => ({ name, pizza }))
+    ),
+    photos
+  };
 }
 
 /** Foto de exemplo para um produto com o mesmo nome de um exemplo (ignora maiúsculas e acentos), se houver. */

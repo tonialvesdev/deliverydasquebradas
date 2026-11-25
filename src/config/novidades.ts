@@ -17,6 +17,33 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-8',
+    date: '2026-11-25',
+    title: 'Pizza do jeito fácil',
+    items: [
+      {
+        title: 'Categoria de pizza',
+        text: 'Ao criar uma categoria, escolha "Pizza". Você monta uma vez os tamanhos (fatias e até quantos sabores), as bordas, as massas e os adicionais, com o preço de cada tamanho, e isso vale para todos os sabores.'
+      },
+      {
+        title: 'Sabores um atrás do outro',
+        text: 'Em "+ Adicionar sabor" você coloca o nome, os ingredientes e o preço de cada tamanho. "Salvar e adicionar outro" já abre o próximo, e "Duplicar sabor" copia um sabor para você só trocar o nome.'
+      },
+      {
+        title: 'Aproveita os sabores que você já tem',
+        text: 'Se a Biblioteca já tem a lista de sabores, a montagem da pizza oferece usar essa lista: os tamanhos e os preços vêm dela e as pizzas antigas podem ser pausadas para não aparecerem duas vezes.'
+      },
+      {
+        title: 'Meio a meio claro para o cliente',
+        text: 'O cliente escolhe o tamanho, o outro sabor (vendo quanto a mais custa), a borda e os adicionais. A pizza sai pelo sabor mais caro ou pela média, como você escolher em cada tamanho.'
+      },
+      {
+        title: 'Complementos mais simples',
+        text: 'Nos outros itens, crie o grupo, digite o nome e o preço de cada opção (Enter já abre a próxima) e diga o mínimo e o máximo de escolhas. O resto ficou em "Mais opções".'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-7',
     date: '2026-11-25',
     title: 'Menu mais enxuto',

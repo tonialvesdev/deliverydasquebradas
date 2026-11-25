@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { EditableCategory } from './menuEditor';
+import { defaultPizzaConfig } from '../../utils/pizza';
+import { newId, type EditableCategory } from './menuEditor';
 import { DEFAULT_SCHEDULE, ScheduleFields, scheduleReady } from './ScheduleFields';
 
 type Availability = 'available' | 'paused' | 'custom';
@@ -18,7 +19,7 @@ const OPTIONS: { value: Availability; title: string; text: string }[] = [
   { value: 'custom', title: 'Dias e horário', text: 'Aparece só nos dias e horários escolhidos' }
 ];
 
-/** Criar ou editar categoria: nome, quando aparece e em quais canais. */
+/** Criar ou editar categoria: tipo (itens comuns ou pizza), nome, quando aparece e em quais canais. */
 export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(category.name);
@@ -29,6 +30,7 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
   const [storefront, setStorefront] = useState(category.channels?.storefront !== false);
   const [pdv, setPdv] = useState(category.channels?.pdv !== false);
   const [error, setError] = useState('');
+  const [kind, setKind] = useState<'items' | 'pizza'>(category.pizza ? 'pizza' : 'items');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -45,7 +47,8 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
       name,
       ...(availability === 'paused' ? { paused: true } : {}),
       ...(availability === 'custom' ? { schedule } : {}),
-      ...(!storefront || !pdv ? { channels: { storefront, pdv } } : {})
+      ...(!storefront || !pdv ? { channels: { storefront, pdv } } : {}),
+      ...(kind === 'pizza' ? { pizza: category.pizza ?? defaultPizzaConfig(newId) } : {})
     });
     if (problem) setError(problem);
   };
@@ -60,12 +63,31 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
           </button>
         </header>
         <div className="menu-dialog-body">
+          {isNew && (
+            <fieldset className="menu-choice-cards menu-category-kind">
+              <legend>Que tipo de categoria?</legend>
+              <label className={kind === 'items' ? 'active' : ''}>
+                <input type="radio" name="kind" checked={kind === 'items'} onChange={() => setKind('items')} />
+                <strong>Itens comuns</strong>
+                <small>Lanches, bebidas, porções, açaí: cada item com o seu preço e complementos</small>
+              </label>
+              <label className={kind === 'pizza' ? 'active' : ''}>
+                <input type="radio" name="kind" checked={kind === 'pizza'} onChange={() => setKind('pizza')} />
+                <strong>Pizza</strong>
+                <small>
+                  Tamanhos, bordas e massas valem para todos os sabores; cada sabor tem um preço por tamanho
+                </small>
+              </label>
+            </fieldset>
+          )}
           <label className="menu-dialog-field">
             <span>Nome da categoria</span>
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Ex.: Pizzas, Bebidas, Almoço executivo"
+              placeholder={
+                kind === 'pizza' ? 'Ex.: Pizzas tradicionais, Pizzas doces' : 'Ex.: Lanches, Bebidas, Porções'
+              }
               maxLength={80}
               required
               autoFocus
@@ -110,7 +132,7 @@ export function MenuCategoryDialog({ category, isNew, onSave, onClose }: Props) 
             Cancelar
           </button>
           <button type="submit" className="is-primary">
-            {isNew ? 'Criar categoria' : 'Salvar categoria'}
+            {isNew ? (kind === 'pizza' ? 'Criar e montar a pizza' : 'Criar categoria') : 'Salvar categoria'}
           </button>
         </footer>
       </form>

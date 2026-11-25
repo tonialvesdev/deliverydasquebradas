@@ -262,6 +262,8 @@ export interface MenuProduct {
   image?: string;
   /** Complementos: tamanho, sabores, adicionais (ver src/utils/productOptions.ts). */
   optionGroups?: ProductOptionGroup[];
+  /** Sabor de pizza: preço em cada tamanho da categoria (id do tamanho → preço). Os complementos saem daqui. */
+  sizePrices?: Record<string, number>;
   /** Promoção valendo agora (só no cardápio público, calculada pelo servidor). */
   discountPercent?: number;
   promotion?: { name: string; originalPrice: number; until: string };
@@ -284,6 +286,39 @@ export interface MenuCategory {
   schedule?: MenuSchedule;
   /** Onde a categoria aparece (sem isso, em todos). */
   channels?: { storefront: boolean; pdv: boolean };
+  /** Categoria de pizza: tamanhos, bordas, massas e adicionais valem para todos os sabores dela. */
+  pizza?: PizzaConfig;
+}
+
+/** Tamanho de pizza: quantos sabores cabem e como a pizza de vários sabores é cobrada. */
+export interface PizzaSize {
+  id: string;
+  name: string;
+  slices?: number;
+  /** Quantos sabores o cliente pode escolher (1 = só um sabor). */
+  maxFlavors: number;
+  /** Pizza de vários sabores: pelo sabor mais caro ou pela média. */
+  pricing: 'highest' | 'average';
+  soldOut?: boolean;
+}
+/** Borda, massa ou adicional da pizza: um preço para cada tamanho em que existe (sem preço = não existe nele). */
+export interface PizzaExtra {
+  id: string;
+  name: string;
+  prices: Record<string, number>;
+  soldOut?: boolean;
+}
+export interface PizzaExtraList {
+  /** Mínimo de escolhas (0 = opcional) e máximo. Borda e massa: máximo 1. */
+  min: number;
+  max: number;
+  items: PizzaExtra[];
+}
+export interface PizzaConfig {
+  sizes: PizzaSize[];
+  crusts?: PizzaExtraList;
+  doughs?: PizzaExtraList;
+  extras?: PizzaExtraList;
 }
 
 export interface ProductOption {
@@ -317,6 +352,11 @@ export interface ProductOptionGroup {
   libraryId?: string;
   /** Coluna de preço da biblioteca usada aqui (ex.: "Grande"); sem ela, o preço único da opção. */
   librarySize?: string;
+  /**
+   * Sabores a mais de uma pizza: o sabor do próprio item já conta, com este preço. Na regra "a mais cara"
+   * ou "a média", a conta inclui ele e o grupo soma só a diferença (pode ser negativa na média).
+   */
+  anchor?: number;
 }
 
 /**

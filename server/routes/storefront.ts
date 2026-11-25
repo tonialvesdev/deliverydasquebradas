@@ -20,6 +20,7 @@ import type {
   Courier,
   Customer,
   DeliveryZone,
+  MenuCategory,
   MenuProduct,
   OptionLibraryGroup,
   Order,
@@ -44,6 +45,7 @@ import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { applyOptionLibrary, sanitizeOptionLibrary } from '../../src/utils/optionLibrary';
+import { compilePizzaMenu } from '../../src/utils/pizza';
 import {
   bestSellers,
   computeMenuReport,
@@ -52,7 +54,7 @@ import {
 } from '../../src/utils/relatorioCardapio';
 import { applyPromotions, type Promotion } from '../../src/utils/promocoes';
 import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
-import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
+import { menuFor, orderBlock, sanitizeCategories, sanitizeSchedule } from '../../src/utils/cardapio';
 import { reachedMilestone } from '../../src/utils/marcos';
 import { menuCategories, saveMenuCategories } from '../services/menuCategories';
 import { attributeOrder, notifyBadReview } from '../services/automations';
@@ -1552,7 +1554,9 @@ async function saveCatalog(
   req: AuthenticatedRequest,
   business: Business,
   /** Biblioteca nova (gestor de cardápio); sem ela, vale a já gravada. */
-  library?: OptionLibraryGroup[]
+  library?: OptionLibraryGroup[],
+  /** Categorias novas (gestor de cardápio); sem elas, valem as já gravadas (sabores de pizza). */
+  nextCategories?: MenuCategory[]
 ): Promise<{ products: MenuProduct[] } | { status: number; message: string }> {
   if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
     return { status: 400, message: 'Catálogo inválido.' };
@@ -1569,11 +1573,19 @@ async function saveCatalog(
       ...(item.soldOut === true ? { soldOut: true } : {}),
       ...(schedule ? { schedule } : {}),
       image: validImage(item.image),
-      optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID)
+      optionGroups: sanitizeOptionGroups(item.optionGroups, randomUUID),
+      // Limpo de verdade em compilePizzaMenu, que conhece os tamanhos da categoria.
+      ...(item.sizePrices && typeof item.sizePrices === 'object'
+        ? { sizePrices: item.sizePrices as Record<string, number> }
+        : {})
     };
   });
-  // Grupos ligados à biblioteca recebem as opções dela (com o preço da coluna de tamanho).
-  const products = applyOptionLibrary(parsed, library ?? (await optionLibraryFor(business.id)));
+  // Grupos ligados à biblioteca recebem as opções dela (com o preço da coluna de tamanho), e os sabores de
+  // pizza recebem tamanho, outros sabores, borda, massa e adicionais da categoria deles.
+  const products = compilePizzaMenu(
+    applyOptionLibrary(parsed, library ?? (await optionLibraryFor(business.id))),
+    nextCategories ?? (await menuCategories(business.id, parsed))
+  );
   // Preço base zero só com escolha obrigatória (ex.: o preço da pizza vem do tamanho).
   if (products.some((item) => !item.name || !item.category || (item.price <= 0 && !hasRequiredChoice(item))))
     return { status: 400, message: 'Preencha nome, categoria e preço de todos os produtos.' };
@@ -1625,7 +1637,12 @@ router.put(
     const library = Array.isArray(req.body?.optionLibrary)
       ? sanitizeOptionLibrary(req.body.optionLibrary, randomUUID)
       : undefined;
-    const saved = await saveCatalog(req, business, library);
+    const saved = await saveCatalog(
+      req,
+      business,
+      library,
+      sanitizeCategories(req.body.categories, business.id, randomUUID)
+    );
     if ('status' in saved) return res.status(saved.status).json({ message: saved.message });
     if (library) await saveOptionLibrary(business.id, library);
     const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);

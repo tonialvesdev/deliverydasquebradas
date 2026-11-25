@@ -2319,6 +2319,45 @@
 :root[data-theme="dark"] .menu-product-hint{color:#b3b3b3}
 :root[data-theme="dark"] .menu-product-footer{border-top:1px solid #48493d;background:#1a1a1a}
 @media (max-width: 760px){:root[data-theme="dark"] .menu-product-form-panel.is-modal{border:0}}
+:root[data-theme="dark"] .menu-form-actions button.is-secondary,:root[data-theme="dark"] .menu-form-actions button[type='submit'].is-secondary{border-color:#494949;background:#1b1b1b;color:#c6c6c6}
+:root[data-theme="dark"] .menu-form-actions button.is-primary{border-color:var(--menu-brand);background:var(--menu-brand);color:#0f0f0f}
+:root[data-theme="dark"] .menu-item-sizes small{color:var(--menu-muted)}
+:root[data-theme="dark"] .menu-pizza-setup-button{border:1px dashed #545454;background:transparent;color:#c6c6c6}
+:root[data-theme="dark"] .menu-pizza-setup-button:hover{border-color:var(--menu-brand)}
+:root[data-theme="dark"] .pizza-setup .pizza-steps b{background:#151510}
+:root[data-theme="dark"] .pizza-setup .pizza-steps button.is-active b{background:var(--menu-brand);color:#0f0f0f}
+:root[data-theme="dark"] .pizza-setup-intro{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-size-row{border:1px solid #494949;background:#1b1b1b}
+:root[data-theme="dark"] .pizza-field{color:#bbbbbb}
+:root[data-theme="dark"] .pizza-field input,:root[data-theme="dark"] .pizza-field select,:root[data-theme="dark"] .pizza-price-cell input:not([type='checkbox']),:root[data-theme="dark"] .pizza-flavor-input input{border:1px solid #494949;background:#1b1b1b;color:#c6c6c6}
+:root[data-theme="dark"] .pizza-one-flavor{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-counter{border:1px solid #494949}
+:root[data-theme="dark"] .pizza-counter button{border:0;background:transparent;color:#c6c6c6}
+:root[data-theme="dark"] .pizza-remove{border:0;background:transparent;color:#e4777c}
+:root[data-theme="dark"] .pizza-add{border:1px dashed #545454;background:transparent;color:#c6c6c6}
+:root[data-theme="dark"] .pizza-add:hover{border-color:var(--menu-brand)}
+:root[data-theme="dark"] .pizza-yes-no{border:0}
+:root[data-theme="dark"] .pizza-extra{border:1px solid #494949;background:#1b1b1b}
+:root[data-theme="dark"] .pizza-soldout{color:#bbbbbb}
+:root[data-theme="dark"] .pizza-price-cell{border:1.5px solid #494949}
+:root[data-theme="dark"] .pizza-price-cell.is-on{border-color:var(--menu-brand)}
+:root[data-theme="dark"] .pizza-price-cell input[type='checkbox'],:root[data-theme="dark"] .pizza-flavor-price input[type='checkbox'],:root[data-theme="dark"] .pizza-import input[type='checkbox'],:root[data-theme="dark"] .pizza-soldout input{accent-color:#d2d9cc}
+:root[data-theme="dark"] .pizza-import{border:1px dashed #545454;background:#151510}
+:root[data-theme="dark"] .pizza-import > div:first-child span{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-import-columns{border:0}
+:root[data-theme="dark"] .pizza-import-columns legend{color:#bbbbbb}
+:root[data-theme="dark"] .pizza-import-pause{color:#bbbbbb}
+:root[data-theme="dark"] .pizza-import-use{border:1px solid var(--menu-brand);background:var(--menu-brand);color:#0f0f0f}
+:root[data-theme="dark"] .pizza-flavor-prices{border:0}
+:root[data-theme="dark"] .pizza-flavor-prices legend{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-flavor-price{border:1.5px solid #494949}
+:root[data-theme="dark"] .pizza-flavor-price.is-on{border-color:var(--menu-brand)}
+:root[data-theme="dark"] .pizza-flavor-price label small{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-flavor-input{color:#b3b3b3}
+:root[data-theme="dark"] .menu-option-more > summary{color:#b3b3b3}
+:root[data-theme="dark"] .pizza-limits small{color:#b3b3b3}
+:root[data-theme="dark"] .menu-option-new{border:1px solid var(--menu-brand);background:var(--menu-brand);color:#0f0f0f}
+:root[data-theme="dark"] .menu-option-price{color:#b3b3b3}
 :root[data-theme="dark"] .three p,:root[data-theme="dark"] .agents p{color:#b3b3b3}
 :root[data-theme="dark"] .problem p{color:#bbbbbb}
 :root[data-theme="dark"] .agents .card:hover,:root[data-theme="dark"] .three .card:hover{box-shadow:0 10px 24px rgba(21,32,25,0.136);border-color:#494949}
