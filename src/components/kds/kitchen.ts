@@ -84,12 +84,24 @@ export function urgencyOf(ticket: Pick<KitchenTicket, 'deadline'>, now: number):
 /** "mm:ss" até o prazo; depois dele, o tempo de atraso. */
 export function timerText(deadline: number, now: number) {
   const seconds = Math.floor(Math.abs(deadline - now) / 1000);
-  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  const minutes = Math.floor(seconds / 60);
+  // Passou de uma hora: "2h 15min" ou "3 dias" (antes saía "3459:27").
+  if (minutes >= 60) return longText(minutes);
+  return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function longText(minutes: number) {
+  if (minutes >= 24 * 60) {
+    const days = Math.floor(minutes / (24 * 60));
+    return days === 1 ? '1 dia' : `${days} dias`;
+  }
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}min`;
 }
 
 export function elapsedText(since: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - since) / 60_000));
-  return minutes < 1 ? 'agora' : `há ${minutes} min`;
+  if (minutes < 1) return 'agora';
+  return minutes < 60 ? `há ${minutes} min` : `há ${longText(minutes)}`;
 }
 
 /** Itens riscados pela cozinha, só dos pedidos que continuam na fila (os outros são esquecidos). */

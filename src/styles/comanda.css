@@ -1,0 +1,350 @@
+/*
+ * Visual "Comanda" (escolhido em 2026-11-25): o painel lembra o balcão da loja.
+ * - Fundo de papel térmico (branco levemente esverdeado) e menu lateral verde-oliva escuro.
+ * - Títulos na Bricolage estreita e pesada; números grandes.
+ * - Pedidos do PDV como comandas: picote embaixo, linhas tracejadas, número grande.
+ * - O verde-limão vira marca-texto: item ativo do menu e títulos das etapas.
+ *
+ * Vem depois de todas as folhas das telas (e antes do tema noturno gerado, que lê este arquivo também).
+ */
+
+:root {
+  --olive: #24301a;
+  --olive-soft: #2f3d22;
+  --olive-text: #e9eedb;
+  --olive-muted: #a9b496;
+  --paper-tone: #f6f6f0;
+  --paper-deep: #efefe6;
+  --ink: #1f2418;
+  --ink-soft: #2c3223;
+  --text: #363b2d;
+  --text-soft: #43493a;
+  --muted: #525847;
+  --subtle: #525847;
+  --bone: #f6f6f0;
+  --surface-muted: #f6f6f0;
+  --surface-soft: #ecece3;
+  --line: #d8d9cc;
+  --line-soft: #e4e5da;
+  --dash: #c4c6b6;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  /* Papel sobre o balcão: uma linha de sombra curta, sem nuvem cinza em volta. */
+  --shadow: 0 1px 0 rgba(36, 48, 26, 0.07), 0 2px 8px rgba(36, 48, 26, 0.05);
+  --shadow-soft: 0 1px 0 rgba(36, 48, 26, 0.07);
+  --elev-1: 0 1px 0 rgba(36, 48, 26, 0.07);
+  --elev-2: 0 1px 0 rgba(36, 48, 26, 0.07), 0 2px 8px rgba(36, 48, 26, 0.05);
+  --elev-3: 0 1px 0 rgba(36, 48, 26, 0.08), 0 10px 26px rgba(36, 48, 26, 0.1);
+  --display-tight: 'wdth' 80;
+}
+
+/* ---------- Página ---------- */
+:root body,
+:root .app-shell,
+:root .system-window .app-shell,
+:root .dashboard {
+  background: var(--paper-tone);
+}
+
+/* ---------- Títulos: Bricolage estreita, pesada ---------- */
+:root .dashboard h1,
+:root .operations-module-header h1,
+:root .menu-catalog-header > div > h1,
+:root .account-settings h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+  letter-spacing: -0.01em;
+}
+:root .dashboard h1 {
+  font-size: calc(var(--fs-title) + 6px);
+  line-height: 1.02;
+}
+
+/* ---------- Barra superior: papel, com picote embaixo ---------- */
+:root .window-chrome.is-app {
+  background: var(--paper-tone);
+  border-bottom: 1px dashed var(--dash);
+}
+
+/* ---------- Menu lateral verde-oliva ---------- */
+:root .system-window .app-shell > aside,
+:root .app-shell > aside {
+  background: var(--olive);
+  color: var(--olive-text);
+  border-right: 0;
+}
+:root .app-shell > aside .logo-name,
+:root .app-shell > aside .logo {
+  color: var(--olive-text);
+}
+:root .app-shell > aside .logo b,
+:root .system-window .app-shell > aside .logo b {
+  color: #c5fc14;
+}
+:root .app-shell > aside .sidebar-compact-toggle {
+  color: var(--olive-muted);
+}
+:root .app-shell > aside .sidebar-compact-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #c5fc14;
+}
+:root .app-shell > aside .sidebar-search {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--olive-muted);
+}
+:root .app-shell > aside .sidebar-search kbd {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: var(--olive-muted);
+}
+:root .app-shell > aside nav a,
+:root .app-shell > aside nav .sidebar-operation-item,
+:root .app-shell > aside nav button {
+  color: var(--olive-text);
+}
+:root .app-shell > aside nav a:hover,
+:root .app-shell > aside nav .sidebar-operation-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+:root .app-shell > aside nav a.active,
+:root .app-shell > aside nav .sidebar-operation-item.active {
+  background: #c5fc14;
+  color: #1f2418;
+  box-shadow: none;
+}
+:root .app-shell > aside nav a.active .icon,
+:root .app-shell > aside nav .sidebar-operation-item.active .icon {
+  color: #1f2418;
+}
+:root .app-shell > aside .operation-group-title,
+:root .app-shell > aside .sidebar-ai-title {
+  color: var(--olive-muted);
+}
+:root .app-shell > aside .operation-group-title:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--olive-text);
+}
+:root .app-shell > aside .sidebar-operations,
+:root .app-shell > aside .sidebar-ai-group,
+:root .app-shell > aside .operation-group + .operation-group {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+:root .app-shell > aside .operation-icon,
+:root .app-shell > aside .sidebar-link-icon {
+  color: var(--olive-muted);
+}
+:root .app-shell > aside .account-menu,
+:root .app-shell > aside .store-switcher,
+:root .app-shell > aside .operation-credit {
+  color: var(--olive-text);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+:root .app-shell > aside .account-trigger {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--olive-text);
+}
+:root .app-shell > aside .account-identity small,
+:root .app-shell > aside .store-switcher small {
+  color: var(--olive-muted);
+}
+
+/* ---------- PDV: etapas como marca-texto, pedidos como comandas ---------- */
+:root .pdv-column {
+  --pdv-col-bg: var(--paper-deep);
+  background: var(--pdv-col-bg);
+  border-top-width: 0;
+}
+:root .pdv-column > header {
+  border-bottom: 2px dashed var(--dash);
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+}
+:root .pdv-column > header i {
+  display: none;
+}
+:root .pdv-column > header strong {
+  padding: 1px 6px;
+  font-family: var(--display);
+  font-size: calc(var(--fs-lg) + 1px);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+}
+:root .pdv-column.waiting > header strong {
+  background: #ffd9d2;
+  color: #8c1f17;
+}
+:root .pdv-column.preparing > header strong {
+  background: #ffe9a6;
+  color: #6b4b00;
+}
+:root .pdv-column.delivery > header strong,
+:root .pdv-column.finished > header strong {
+  background: #c5fc14;
+  color: #1f2418;
+}
+:root .pdv-column > header > b {
+  background: transparent;
+  font-family: var(--display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+:root .pdv-order {
+  position: relative;
+  margin-bottom: 6px;
+  padding-bottom: 20px;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+/* Picote da comanda: dentes da cor da coluna recortando a borda de baixo. */
+:root .pdv-order::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 7px;
+  background:
+    linear-gradient(-45deg, var(--pdv-col-bg) 4px, transparent 0) 0 100% / 10px 7px repeat-x,
+    linear-gradient(45deg, var(--pdv-col-bg) 4px, transparent 0) 0 100% / 10px 7px repeat-x;
+  pointer-events: none;
+}
+:root .pdv-order > header strong {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 76;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+:root .pdv-order .pdv-order-meta {
+  border-top: 1px dashed var(--dash);
+}
+:root .pdv-order .pdv-address {
+  border-style: dashed;
+}
+:root .pdv-order > button {
+  border-radius: 4px;
+}
+:root .pdv-preparation-timer {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Início: primeiros passos como lista de comanda ---------- */
+:root .first-steps-head h2,
+:root .store-tool-subtitle,
+:root .dashboard section > h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+  letter-spacing: -0.01em;
+}
+:root .first-steps-head h2 {
+  font-size: calc(var(--fs-xl) + 4px);
+}
+:root .first-steps-list {
+  gap: 0;
+  border-top: 2px dashed var(--dash);
+}
+:root .first-step {
+  border: 0;
+  border-bottom: 1px dashed var(--dash);
+  border-radius: 0;
+}
+:root .first-step.is-open {
+  background: var(--paper-tone);
+}
+:root .first-step-mark {
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+}
+:root .first-steps-bar {
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ---------- Números grandes (Visão geral, Cardápio) ---------- */
+:root .metric-grid > .card > strong,
+:root .menu-quality strong {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 78;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+:root .metric-grid > .card {
+  border-top: 2px solid var(--ink);
+  border-radius: 2px 2px var(--radius) var(--radius);
+}
+:root .score-card {
+  background: var(--olive);
+}
+:root .score-card > b,
+:root .score-card .score-number {
+  font-variation-settings: 'wdth' 78;
+}
+:root .dashboard .eyebrow + h2 {
+  font-family: var(--display);
+  font-size: calc(var(--fs-xl) + 2px);
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+}
+
+/* ---------- Cozinha: cada pedido é uma comanda presa no trilho ---------- */
+:root .kitchen-ticket {
+  --pdv-col-bg: var(--paper-tone);
+  position: relative;
+  padding-bottom: 22px;
+  border: 0;
+  border-top: 6px solid var(--success-bright);
+  border-radius: 2px 2px 0 0;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+:root .kitchen-ticket::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 7px;
+  background:
+    linear-gradient(-45deg, var(--pdv-col-bg) 4px, transparent 0) 0 100% / 10px 7px repeat-x,
+    linear-gradient(45deg, var(--pdv-col-bg) 4px, transparent 0) 0 100% / 10px 7px repeat-x;
+  pointer-events: none;
+}
+:root .kitchen-ticket.is-late {
+  border-top-color: var(--danger-bright);
+  background: #fff7f5;
+}
+:root .kitchen-ticket.is-soon {
+  border-top-color: var(--stage-preparing);
+}
+:root .kitchen-ticket > header strong,
+:root .kitchen-timer,
+:root .kitchen-counters dd {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 78;
+  font-variant-numeric: tabular-nums;
+}
+:root .kitchen-ticket > header strong {
+  font-size: 28px;
+}
+:root .kitchen-ticket ul {
+  border-top: 1px dashed var(--dash);
+  padding-top: 8px;
+}

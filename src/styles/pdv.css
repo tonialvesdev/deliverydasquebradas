@@ -120,6 +120,8 @@
 }
 .pdv-order-list {
   display: grid;
+  /* Coluna presa à largura da lista: texto longo no cartão quebra em vez de empurrar o cartão para fora. */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   flex: 1;
   align-content: start;

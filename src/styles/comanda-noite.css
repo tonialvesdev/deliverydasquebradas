@@ -1,0 +1,55 @@
+/*
+ * Modo noite do visual "Comanda": papel-carbono (verde-oliva bem escuro) em vez de preto puro.
+ * Vem depois do tema noturno gerado e não passa pelo gerador (scripts/generate-dark-theme.mjs ignora *-noite.css).
+ */
+:root[data-theme='dark'] {
+  --paper-tone: #15170f;
+  --paper-deep: #1b1e14;
+  --dash: #3d4232;
+  --olive: #0f1209;
+  --olive-text: #e3e8d4;
+  --olive-muted: #9aa486;
+}
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] .app-shell,
+:root[data-theme='dark'] .system-window .app-shell,
+:root[data-theme='dark'] .dashboard,
+:root[data-theme='dark'] .window-chrome.is-app {
+  background: var(--paper-tone);
+}
+:root[data-theme='dark'] .system-window .app-shell > aside,
+:root[data-theme='dark'] .app-shell > aside {
+  background: var(--olive);
+  border-right: 1px solid #23281a;
+}
+:root[data-theme='dark'] .pdv-column {
+  --pdv-col-bg: var(--paper-deep);
+  background: var(--pdv-col-bg);
+}
+:root[data-theme='dark'] .pdv-order {
+  background: #22261a;
+}
+:root[data-theme='dark'] .pdv-column.waiting > header strong {
+  background: #4a1a14;
+  color: #ffb4a8;
+}
+:root[data-theme='dark'] .pdv-column.preparing > header strong {
+  background: #4a3a0c;
+  color: #ffd97a;
+}
+:root[data-theme='dark'] .first-step.is-open {
+  background: #1b1e14;
+}
+:root[data-theme='dark'] .first-step-mark {
+  background: #2a2e21;
+}
+:root[data-theme='dark'] .metric-grid > .card {
+  border-top-color: #c5fc14;
+}
+:root[data-theme='dark'] .kitchen-ticket {
+  --pdv-col-bg: var(--paper-tone);
+  background: #22261a;
+}
+:root[data-theme='dark'] .kitchen-ticket.is-late {
+  background: #2c1c16;
+}

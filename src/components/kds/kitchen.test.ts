@@ -81,6 +81,9 @@ describe('fila da cozinha', () => {
     expect(timerText(base - 61_000, base)).toBe('01:01');
     expect(elapsedText(base, base + 30_000)).toBe('agora');
     expect(elapsedText(base, base + minutos(12))).toBe('há 12 min');
+    expect(elapsedText(base, base + minutos(135))).toBe('há 2h 15min');
+    expect(elapsedText(base, base + minutos(3499))).toBe('há 2 dias');
+    expect(timerText(base, base + minutos(3459))).toBe('2 dias');
   });
 });
 

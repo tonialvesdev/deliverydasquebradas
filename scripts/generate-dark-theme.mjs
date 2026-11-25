@@ -27,7 +27,8 @@ const OUTPUT = path.join(STYLES, OUTPUT_NAME);
 const SOURCES = [
   ...[...fs.readFileSync(path.join(STYLES, 'index.css'), 'utf8').matchAll(/@import '\.\/([^']+)';/g)]
     .map((match) => `styles/${match[1]}`)
-    .filter((file) => file !== `styles/${OUTPUT_NAME}`),
+    // *-noite.css já é o ajuste feito à mão do tema noturno: não passa pelo gerador.
+    .filter((file) => file !== `styles/${OUTPUT_NAME}` && !file.endsWith('-noite.css')),
   'pages/storefront.css',
   'pages/courier.css'
 ];

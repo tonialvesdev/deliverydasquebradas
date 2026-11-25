@@ -68,6 +68,8 @@ describe('etapas e prazos', () => {
   it('mostra o tempo que falta e, depois do prazo, o atraso', () => {
     expect(countdownText(90_000, 0)).toBe('01:30');
     expect(countdownText(0, 125_000)).toBe('02:05');
+    expect(countdownText(0, 135 * 60_000)).toBe('2h 15min');
+    expect(countdownText(0, 2069 * 60_000)).toBe('1 dia');
   });
 
   it('inicia o prazo de preparo ao mover para "em preparo" e põe o pedido no topo', () => {

@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-25-4',
+    date: '2026-11-25',
+    title: 'Visual novo: Comanda',
+    items: [
+      {
+        title: 'Cara de balcão',
+        text: 'O painel ganhou um visual novo, inspirado na comanda: fundo de papel, menu lateral verde-oliva, títulos mais fortes e números grandes para faturamento, pedidos e tempos.'
+      },
+      {
+        title: 'Pedidos como comandas',
+        text: 'No PDV e na Cozinha, cada pedido aparece como uma comanda com picote, número grande e as etapas destacadas com cor de marca-texto. O modo noite também foi refeito.'
+      },
+      {
+        title: 'Tempo de atraso legível',
+        text: 'Pedidos muito atrasados mostravam "2069:09". Agora aparece "2h 15min" ou "2 dias", e os cartões do PDV não saem mais cortados do lado direito.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-3',
     date: '2026-11-25',
     title: 'Novo jeito de editar os produtos',

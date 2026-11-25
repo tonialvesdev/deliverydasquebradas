@@ -37,6 +37,12 @@ export function countdownText(deadline: number, now: number) {
   const totalSeconds = Math.max(0, Math.ceil(Math.abs(deadline - now) / 1000));
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
+  // Passou de uma hora: "2h 15min" ou "1 dia" (antes saía "2069:09", que ninguém lê).
+  if (minutes >= 24 * 60) {
+    const days = Math.floor(minutes / (24 * 60));
+    return days === 1 ? '1 dia' : `${days} dias`;
+  }
+  if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}min`;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
