@@ -10,21 +10,30 @@ const FIELDS: { key: TextKey; label: string; when: string }[] = [
   { key: 'welcome', label: 'Boas-vindas', when: 'Primeira mensagem do cliente (ou depois de 12 horas sem conversa).' },
   { key: 'closed', label: 'Loja fechada', when: 'Vai junto das boas-vindas quando a loja está fechada.' },
   { key: 'hours', label: 'Horário', when: 'Quando perguntam que horas abre, fecha, se está aberto…' },
-  { key: 'delivery', label: 'Entrega e retirada', when: 'Quando perguntam sobre entrega, taxa, frete ou retirada.' },
+  {
+    key: 'delivery',
+    label: 'Entrega e retirada',
+    when: 'Quando perguntam só da retirada, ou sobre entrega se a loja ainda não tem áreas de entrega cadastradas.'
+  },
   {
     key: 'deliveryArea',
-    label: 'Entrega em tal lugar?',
-    when: 'Quando perguntam "entrega no Centro?", "vocês entregam no meu bairro?". O robô pede a localização.'
+    label: 'Pedir o CEP ou a localização',
+    when: 'Quando perguntam sobre entrega ("vocês entregam?", "qual a taxa?", "entrega no Centro?") e a loja tem áreas de entrega cadastradas.'
   },
   {
     key: 'deliveryYes',
-    label: 'Localização dentro da área',
-    when: 'O cliente mandou a localização e ela está numa das suas áreas de entrega. {taxa} é a taxa da área.'
+    label: 'Dentro da área',
+    when: 'O CEP ou a localização do cliente está numa das suas áreas de entrega. {taxa} é a taxa da área.'
   },
   {
     key: 'deliveryNo',
-    label: 'Localização fora da área',
-    when: 'O cliente mandou a localização e ela fica fora das suas áreas de entrega.'
+    label: 'Fora da área',
+    when: 'O CEP ou a localização do cliente fica fora das suas áreas de entrega.'
+  },
+  {
+    key: 'deliveryNotFound',
+    label: 'CEP não encontrado',
+    when: 'O cliente mandou um CEP que não existe ou não foi encontrado.'
   },
   { key: 'payment', label: 'Pagamento', when: 'Quando perguntam se aceita Pix, cartão, dinheiro, troco…' },
   { key: 'address', label: 'Endereço', when: 'Quando perguntam onde fica a loja.' },

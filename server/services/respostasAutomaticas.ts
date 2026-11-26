@@ -11,6 +11,7 @@ import { HUMAN_PAUSE_HOURS, shouldReply, unansweredMessages } from '../../src/ut
 import { openingStatus, weekSummary } from '../../src/utils/horario';
 import {
   composeAutoReply,
+  findCep,
   DEFAULT_AUTO_REPLIES,
   type DeliveryCheck,
   fillTemplate,
@@ -24,6 +25,7 @@ import { attendantFor, saveAttendant } from './atendente';
 import { sendBotText } from './atendenteEnvio';
 import { withLiveEstimate } from './prazo';
 import { getConnectionForBusiness } from './whatsapp';
+import { pointFromCep } from './geocoding';
 
 /**
  * Atendente automático SEM IA (grátis): responde no WhatsApp por palavras-chave, com os textos da loja e os dados
@@ -102,8 +104,8 @@ async function replyData(
   messages: WhatsAppMessage[],
   origin: string,
   text: string,
-  /** Localização que o cliente mandou: confere se cai numa área de entrega da loja. */
-  point?: [number, number]
+  /** Ponto do CEP ou da localização que o cliente mandou (null: CEP não encontrado). */
+  point?: [number, number] | null
 ) {
   const [[saved], [delivery], orders] = await Promise.all([
     readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', business.id),
@@ -145,12 +147,15 @@ async function replyData(
     taxa: ''
   };
   let deliveryCheck: DeliveryCheck | undefined;
-  if (point) {
+  if (point === null) deliveryCheck = 'unknown';
+  else if (point) {
     const zone = settings.deliveryEnabled ? matchingZone(delivery?.zones ?? [], point) : undefined;
     deliveryCheck = zone ? 'inside' : 'outside';
     if (zone) data.taxa = zone.fee > 0 ? money(zone.fee) : 'grátis';
   }
-  return { data, open, deliveryCheck };
+  // Com áreas cadastradas, qualquer pergunta de entrega pede o CEP ou a localização (a taxa certa é a da área).
+  const zonesReady = Boolean(settings.deliveryEnabled && delivery?.zones.some((zone) => zone.active));
+  return { data, open, deliveryCheck, zonesReady };
 }
 
 /** Responde a conversa por regras (sem IA), se ela ainda pede resposta. Chamado pela fila do atendente. */
@@ -185,8 +190,11 @@ export async function answerWithRules(business: Business, contact: string, origi
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   // A última localização que o cliente mandou (📎 → Localização): o robô responde se entrega lá e a taxa.
   const location = [...unanswered].reverse().find((message) => message.location)?.location;
-  const point: [number, number] | undefined = location ? [location.latitude, location.longitude] : undefined;
-  const { data, open, deliveryCheck } = await replyData(business, contact, messages, origin, text, point);
+  let point: [number, number] | null | undefined = location ? [location.latitude, location.longitude] : undefined;
+  // Ou o CEP escrito na mensagem ("meu CEP é 89010-000"): vira um ponto no mapa (null se não existir).
+  const cep = point ? undefined : findCep(text);
+  if (cep) point = await pointFromCep(cep).catch(() => null);
+  const { data, open, deliveryCheck, zonesReady } = await replyData(business, contact, messages, origin, text, point);
   const reply = composeAutoReply({
     settings,
     text,
@@ -194,7 +202,8 @@ export async function answerWithRules(business: Business, contact: string, origi
     fallbackSent: botReplies.at(-1)?.text === fillTemplate(settings.fallback, data),
     open,
     data,
-    deliveryCheck
+    deliveryCheck,
+    zonesReady
   });
   if (!reply) return;
   await sendBotText(business, contact, reply.text, reply.handoff);

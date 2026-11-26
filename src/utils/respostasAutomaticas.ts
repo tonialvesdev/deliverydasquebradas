@@ -15,8 +15,11 @@ export type AutoReplyIntent =
   | 'menu'
   | 'greeting';
 
-/** Resposta da localização enviada pelo cliente: dentro de uma área de entrega da loja ou fora. */
-export type DeliveryCheck = 'inside' | 'outside';
+/**
+ * Resposta do CEP ou da localização que o cliente mandou: dentro de uma área de entrega da loja, fora,
+ * ou CEP que não foi encontrado.
+ */
+export type DeliveryCheck = 'inside' | 'outside' | 'unknown';
 
 export interface AutoReplySettings {
   enabled: boolean;
@@ -29,12 +32,14 @@ export interface AutoReplySettings {
   payment: string;
   address: string;
   status: string;
-  /** "Entrega em tal lugar?": pede a localização para conferir nas áreas de entrega. */
+  /** Pergunta sobre entrega (com áreas cadastradas): pede o CEP ou a localização para conferir. */
   deliveryArea: string;
-  /** Localização dentro de uma área de entrega (com a taxa da área). */
+  /** CEP ou localização dentro de uma área de entrega (com a taxa da área). */
   deliveryYes: string;
-  /** Localização fora das áreas de entrega. */
+  /** CEP ou localização fora das áreas de entrega. */
   deliveryNo: string;
+  /** CEP que não foi encontrado. */
+  deliveryNotFound: string;
   handoff: string;
   /** Quando não entendeu: vai uma vez, depois fica quieto até a equipe responder. */
   fallback: string;
@@ -52,7 +57,7 @@ export const AUTO_REPLY_VARIABLES = [
   ['pagamentos', 'Formas de pagamento'],
   ['endereco', 'Endereço da loja'],
   ['pedido', 'Situação do último pedido do cliente'],
-  ['taxa', 'Taxa de entrega da área do cliente (resposta da localização)']
+  ['taxa', 'Taxa de entrega da área do cliente (resposta do CEP ou da localização)']
 ] as const;
 
 export const DEFAULT_AUTO_REPLIES: AutoReplySettings = {
@@ -65,15 +70,25 @@ export const DEFAULT_AUTO_REPLIES: AutoReplySettings = {
   address: 'Estamos em: {endereco}',
   status: '{pedido}',
   deliveryArea:
-    'Me manda a sua localização por aqui (no clipe 📎 → Localização) que eu confiro se entregamos no seu endereço. 📍',
+    'Me manda o seu CEP (só os números) ou a sua localização (no clipe 📎 → Localização) que eu confiro se entregamos e quanto fica a taxa. 📍',
   deliveryYes: 'Entregamos sim no seu endereço! 🛵 Taxa de entrega: {taxa}.\nFaça seu pedido pelo cardápio: {link}',
-  deliveryNo: 'Sinto muito, não entregamos no seu endereço. 😕',
+  deliveryNo: 'Sinto muito, não entregamos no seu endereço. 😢',
+  deliveryNotFound:
+    'Não encontrei esse CEP. 🤔 Confere os números ou me manda a sua localização (no clipe 📎 → Localização).',
   handoff: 'Certo! Já chamei alguém da equipe para falar com você. É só aguardar um instante. 🙂',
   fallback: 'Para pedir, use o cardápio: {link}\nSe preferir falar com uma pessoa, responda *atendente*.',
   custom: []
 };
 
 const MAX_TEXT = 600;
+
+/** Textos padrão de versões anteriores (a loja que não os mudou recebe o padrão atual). */
+const OLD_DEFAULTS: Partial<Record<keyof AutoReplySettings, string[]>> = {
+  deliveryArea: [
+    'Me manda a sua localização por aqui (no clipe 📎 → Localização) que eu confiro se entregamos no seu endereço. 📍'
+  ],
+  deliveryNo: ['Sinto muito, não entregamos no seu endereço. 😕']
+};
 const MAX_CUSTOM = 15;
 const clip = (value: unknown, max: number, fallback: string) =>
   typeof value === 'string' ? value.trim().slice(0, max) : fallback;
@@ -83,8 +98,11 @@ export function sanitizeAutoReplies(
   previous: AutoReplySettings = DEFAULT_AUTO_REPLIES
 ): AutoReplySettings {
   const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
-  const text = (key: keyof AutoReplySettings) =>
-    clip(input[key], MAX_TEXT, previous[key] as string) || (DEFAULT_AUTO_REPLIES[key] as string);
+  const text = (key: keyof AutoReplySettings) => {
+    const value = clip(input[key], MAX_TEXT, previous[key] as string) || (DEFAULT_AUTO_REPLIES[key] as string);
+    // Texto padrão antigo que a loja não mudou: passa para o padrão novo.
+    return OLD_DEFAULTS[key]?.includes(value) ? (DEFAULT_AUTO_REPLIES[key] as string) : value;
+  };
   const custom = Array.isArray(input.custom)
     ? input.custom
         .slice(0, MAX_CUSTOM)
@@ -106,6 +124,7 @@ export function sanitizeAutoReplies(
     deliveryArea: text('deliveryArea'),
     deliveryYes: text('deliveryYes'),
     deliveryNo: text('deliveryNo'),
+    deliveryNotFound: text('deliveryNotFound'),
     handoff: text('handoff'),
     fallback: text('fallback'),
     custom
@@ -246,6 +265,15 @@ export function fillTemplate(template: string, data: Record<string, string>) {
     .trim();
 }
 
+/** Texto sem acento e em minúsculas, para as regras de palavras. */
+const normalizeText = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+
+/** CEP escrito na mensagem ("89010-000", "89010000", "89.010-000"). */
+export function findCep(text: string) {
+  const match = text.match(/(?<!\d)(\d{2}\.?\d{3})-?(\d{3})(?!\d)/);
+  return match ? `${match[1].replace('.', '')}${match[2]}` : undefined;
+}
+
 export type AutoReplyDecision = { text: string; handoff: boolean } | null;
 
 /**
@@ -259,8 +287,10 @@ export function composeAutoReply(input: {
   fallbackSent: boolean;
   open: boolean;
   data: Record<string, string>;
-  /** O cliente mandou a localização: ela cai numa área de entrega da loja ou não. */
+  /** O cliente mandou o CEP ou a localização: cai numa área de entrega da loja, fora, ou CEP não encontrado. */
   deliveryCheck?: DeliveryCheck;
+  /** A loja entrega e tem áreas de entrega: pergunta de entrega pede o CEP ou a localização. */
+  zonesReady?: boolean;
 }): AutoReplyDecision {
   const { settings, data } = input;
   const intents = detectIntents(input.text);
@@ -273,13 +303,26 @@ export function composeAutoReply(input: {
   }
   const own = customReply(input.text, settings.custom);
   if (own) parts.push(own);
-  if (input.deliveryCheck) parts.push(input.deliveryCheck === 'inside' ? settings.deliveryYes : settings.deliveryNo);
+  if (input.deliveryCheck)
+    parts.push(
+      input.deliveryCheck === 'inside'
+        ? settings.deliveryYes
+        : input.deliveryCheck === 'outside'
+          ? settings.deliveryNo
+          : settings.deliveryNotFound
+    );
+  // "Vocês entregam?", "qual a taxa?": com áreas cadastradas, a taxa certa vem do CEP ou da localização.
+  // Quem só pergunta da retirada recebe o texto de entrega e retirada.
+  const onlyPickup =
+    /\b(retirada|retirar|buscar)\b/.test(normalizeText(input.text)) &&
+    !/\b(entrega|entregam|entregar|taxa|frete|delivery)\b/.test(normalizeText(input.text));
+  const askArea = input.deliveryCheck ? undefined : settings.deliveryArea;
   const answers: Partial<Record<AutoReplyIntent, string>> = {
     status: settings.status,
-    // Já veio a localização: a resposta dela basta, sem pedir de novo.
-    area: input.deliveryCheck ? undefined : settings.deliveryArea,
+    // Já veio o CEP ou a localização: a resposta deles basta, sem pedir de novo.
+    area: input.zonesReady === false ? settings.delivery : askArea,
     hours: input.firstContact && !input.open ? undefined : settings.hours,
-    delivery: settings.delivery,
+    delivery: input.zonesReady && !onlyPickup ? askArea : settings.delivery,
     payment: settings.payment,
     address: settings.address,
     // Boas-vindas já levam o link; depois, "cardápio"/"quero pedir" recebe o link de novo.

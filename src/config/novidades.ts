@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-3',
+    date: '2026-11-26',
+    title: 'Robô do WhatsApp responde a taxa pelo CEP',
+    items: [
+      {
+        title: 'Pergunta de entrega pede o CEP ou a localização',
+        text: 'Quando o cliente pergunta "vocês entregam?", "qual a taxa?" ou "entrega no Centro?", o robô pede o CEP (ou a localização pelo clipe 📎) e confere nas suas áreas de entrega.'
+      },
+      {
+        title: 'Taxa certa da área',
+        text: 'CEP dentro de uma área: o robô responde que entrega e a taxa daquela área. Fora: "Sinto muito, não entregamos no seu endereço. 😢". CEP que não existe: pede para conferir os números ou mandar a localização.'
+      },
+      {
+        title: 'Textos editáveis',
+        text: 'Em Robô do WhatsApp › Respostas automáticas você muda as frases, incluindo a nova "CEP não encontrado".'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-2',
     date: '2026-11-26',
     title: 'WhatsApp: pedido só com a sua confirmação',

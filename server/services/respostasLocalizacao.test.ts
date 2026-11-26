@@ -130,3 +130,80 @@ describe('robô: "entrega em tal lugar?"', () => {
     expect(resposta).not.toContain('Entregamos sim');
   });
 });
+
+describe('robô: entrega pelo CEP', () => {
+  // BrasilAPI simulada: um CEP dentro do Tanque, um fora e um que não existe.
+  const ceps: Record<string, unknown> = {
+    '22730000': {
+      city: 'Rio de Janeiro',
+      state: 'RJ',
+      location: { coordinates: { latitude: '-22.915', longitude: '-43.345' } }
+    },
+    '20040002': {
+      city: 'Rio de Janeiro',
+      state: 'RJ',
+      location: { coordinates: { latitude: '-22.9', longitude: '-43.17' } }
+    }
+  };
+  const consultados: string[] = [];
+  beforeEach(() => {
+    consultados.length = 0;
+    vi.stubGlobal('fetch', async (url: string) => {
+      const cep = String(url).split('/').pop()!;
+      consultados.push(String(url));
+      return ceps[cep] ? new Response(JSON.stringify(ceps[cep]), { status: 200 }) : new Response('{}', { status: 404 });
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('"vocês entregam?" com áreas cadastradas pede o CEP ou a localização (não a taxa genérica)', async () => {
+    const resposta = await conversar([mensagem({ text: 'Vocês entregam? qual a taxa?' })]);
+    expect(resposta).toContain('CEP');
+    expect(resposta).toContain('localização');
+    expect(resposta).not.toContain('taxa a partir de');
+  });
+
+  it('quem só pergunta da retirada recebe o texto de entrega e retirada', async () => {
+    const resposta = await conversar([mensagem({ text: 'posso retirar no local?' })]);
+    expect(resposta).toContain('Retirada no local');
+  });
+
+  it('CEP dentro da área: sim, com a taxa da área', async () => {
+    const resposta = await conversar([mensagem({ text: 'meu cep é 22730-000' })]);
+    expect(resposta).toContain('Entregamos sim');
+    expect(resposta).toMatch(/R\$\s7,00/);
+    // Só o CEP sai do servidor.
+    expect(consultados).toEqual(['https://brasilapi.com.br/api/cep/v2/22730000']);
+  });
+
+  it('CEP fora da área: sinto muito, com a carinha triste', async () => {
+    const resposta = await conversar([mensagem({ text: '20040002' })]);
+    expect(resposta).toContain('Sinto muito, não entregamos no seu endereço. 😢');
+  });
+
+  it('CEP que não existe: pede para conferir ou mandar a localização', async () => {
+    const resposta = await conversar([mensagem({ text: 'cep 99999-999' })]);
+    expect(resposta).toContain('Não encontrei esse CEP');
+    expect(resposta).not.toContain('Sinto muito');
+  });
+
+  it('telefone ou preço não são confundidos com CEP', async () => {
+    const { findCep } = await import('../../src/utils/respostasAutomaticas');
+    expect(findCep('meu cep é 22730-000')).toBe('22730000');
+    expect(findCep('22.730-000')).toBe('22730000');
+    expect(findCep('liga no 21999990000')).toBeUndefined();
+    expect(findCep('R$ 49,90')).toBeUndefined();
+  });
+
+  it('loja que nunca mudou os textos recebe os novos; texto da loja fica como está', async () => {
+    const { sanitizeAutoReplies } = await import('../../src/utils/respostasAutomaticas');
+    const antigos = sanitizeAutoReplies({
+      deliveryArea:
+        'Me manda a sua localização por aqui (no clipe 📎 → Localização) que eu confiro se entregamos no seu endereço. 📍',
+      deliveryNo: 'Sinto muito, não entregamos no seu endereço. 😕'
+    });
+    expect(antigos.deliveryArea).toContain('CEP');
+    expect(antigos.deliveryNo).toBe('Sinto muito, não entregamos no seu endereço. 😢');
+    expect(sanitizeAutoReplies({ deliveryNo: 'Ainda não chegamos aí!' }).deliveryNo).toBe('Ainda não chegamos aí!');
+  });
+});

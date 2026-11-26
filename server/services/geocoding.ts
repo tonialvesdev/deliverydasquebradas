@@ -130,3 +130,58 @@ async function lookupAddress(address: GeocodingAddress): Promise<GeocodingResult
     displayName: selected.display_name
   };
 }
+
+/**
+ * Ponto no mapa de um CEP (robô do WhatsApp: "meu CEP é 89010-000"). Vem da BrasilAPI, que já traz as
+ * coordenadas da maioria dos CEPs; sem elas, procura a rua do CEP no mapa. Devolve null quando o CEP não existe
+ * ou não foi achado. Só o CEP sai do servidor (nenhum dado do cliente). Guardado por um dia.
+ */
+const cepCache = new Map<string, { expiresAt: number; result: Promise<[number, number] | null> }>();
+
+export function pointFromCep(cep: string): Promise<[number, number] | null> {
+  const digits = cep.replace(/\D/g, '');
+  if (digits.length !== 8) return Promise.resolve(null);
+  const now = Date.now();
+  const saved = cepCache.get(digits);
+  if (saved && saved.expiresAt > now) return saved.result;
+  const result = lookupCep(digits);
+  cepCache.set(digits, { expiresAt: now + CACHE_TTL_MS, result });
+  result.catch(() => {
+    if (cepCache.get(digits)?.result === result) cepCache.delete(digits);
+  });
+  if (cepCache.size > CACHE_MAX_ENTRIES) cepCache.delete(cepCache.keys().next().value!);
+  return result;
+}
+
+/** Só para testes. */
+export const clearCepCache = () => cepCache.clear();
+
+type BrasilApiCep = {
+  street?: string;
+  neighborhood?: string;
+  city?: string;
+  state?: string;
+  location?: { coordinates?: { latitude?: string | number; longitude?: string | number } };
+};
+
+async function lookupCep(cep: string): Promise<[number, number] | null> {
+  const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, { signal: AbortSignal.timeout(8_000) });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!response.ok) throw new Error(`BrasilAPI respondeu ${response.status}`);
+  const data = (await response.json()) as BrasilApiCep;
+  const latitude = Number(data.location?.coordinates?.latitude);
+  const longitude = Number(data.location?.coordinates?.longitude);
+  if (Number.isFinite(latitude) && Number.isFinite(longitude) && (latitude !== 0 || longitude !== 0))
+    return [latitude, longitude];
+  if (!data.city || !data.state) return null;
+  // Sem coordenadas: a rua (ou o bairro) do CEP no mapa.
+  const found = await geocodeAddress({
+    cep,
+    street: data.street || data.neighborhood || '',
+    number: '',
+    neighborhood: data.neighborhood || '',
+    city: data.city,
+    state: data.state
+  });
+  return found ? [found.latitude, found.longitude] : null;
+}
