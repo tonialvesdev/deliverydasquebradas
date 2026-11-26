@@ -24,7 +24,8 @@ export function toDraftPizza(pizza: ProductPizza | undefined, copy = false): Dra
       return [
         list.key,
         {
-          min: saved?.min ?? 0,
+          // Borda vem obrigatória por padrão.
+          min: saved?.min ?? (list.key === 'crusts' ? 1 : 0),
           max: saved?.max ?? (list.key === 'extras' ? 3 : 1),
           items: (saved?.items ?? []).map((item) => ({
             id: copy ? newId() : item.id,
@@ -79,7 +80,7 @@ export function fromDraftPizza(draft: DraftPizza): { pizza: ProductPizza } | { e
     if (list.key === 'crusts') {
       if (!items.length) return { error: 'Cadastre as bordas (ou marque que esta pizza não tem borda).' };
       // Uma borda por pizza, sempre perguntada.
-      pizza.crusts = { min: 1, max: 1, items };
+      pizza.crusts = { min: draftList.min > 0 ? 1 : 0, max: 1, items };
       continue;
     }
     if (!items.length) continue;
@@ -255,9 +256,21 @@ export function PizzaEditor({ value, onChange }: { value: DraftPizza; onChange: 
               )}
             </header>
             {isCrust && value.hasCrust && (
-              <small className="pizza-note">
-                O cliente sempre responde: "Sem borda" ou uma destas. Pedindo 2 ou mais, responde para cada pizza.
-              </small>
+              <label className="pizza-required">
+                <input
+                  type="checkbox"
+                  checked={current.min > 0}
+                  onChange={(event) => setList('crusts', { min: event.target.checked ? 1 : 0 })}
+                />
+                <span>
+                  <strong>Cliente precisa escolher a borda</strong>
+                  <small>
+                    {current.min > 0
+                      ? 'Ele responde "Sem borda" ou uma destas. Pedindo 2 ou mais, responde para cada pizza.'
+                      : 'Desligado: a borda é opcional e o cliente pode pular a pergunta.'}
+                  </small>
+                </span>
+              </label>
             )}
             {(!isCrust || value.hasCrust) &&
               current.items.map((item) => (

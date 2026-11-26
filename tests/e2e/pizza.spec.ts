@@ -45,6 +45,8 @@ test.describe('pizza', () => {
     // Esta pizza tem borda? Sim: abre a primeira borda para digitar.
     await janela.getByRole('radiogroup', { name: 'Esta pizza tem borda?' }).getByText('Sim').click();
     await expect(janela.getByLabel('Nome da borda')).toBeFocused();
+    // Vem obrigatória: o cliente precisa escolher (a loja pode desligar).
+    await expect(janela.getByLabel('Cliente precisa escolher a borda')).toBeChecked();
     await janela.getByLabel('Nome da borda').fill('Catupiry');
     await janela.getByLabel('Preço de Catupiry').fill('8');
     await janela.getByRole('button', { name: '+ Adicional' }).click();

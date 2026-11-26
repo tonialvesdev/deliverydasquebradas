@@ -27,7 +27,7 @@ export const NOVIDADES: Novidade[] = [
       },
       {
         title: 'O cliente sempre responde',
-        text: 'Na pizza com borda, nada vem marcado: o cliente escolhe "Sem borda" ou uma das bordas. Pedindo 2 ou mais, aparece a pergunta para cada pizza ("Pizza 1 · Borda", "Pizza 2 · Borda"), e no pedido cada uma sai com a sua borda.'
+        text: 'Na pizza com borda, nada vem marcado: o cliente escolhe "Sem borda" ou uma das bordas. Pedindo 2 ou mais, aparece a pergunta para cada pizza ("Pizza 1 · Borda", "Pizza 2 · Borda"), e no pedido cada uma sai com a sua borda. A escolha vem obrigatória; se preferir, desmarque "Cliente precisa escolher a borda" na pizza e a borda fica opcional.'
       },
       {
         title: 'Sua categoria de pizzas antiga vira de pizza',

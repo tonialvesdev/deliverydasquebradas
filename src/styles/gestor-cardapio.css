@@ -1535,3 +1535,26 @@
   font-weight: var(--fw-bold);
   cursor: pointer;
 }
+/* Borda obrigatória (padrão) ou opcional. */
+.pizza-required {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  cursor: pointer;
+}
+.pizza-required input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--olive, #24301a);
+}
+.pizza-required span {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+.pizza-required small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

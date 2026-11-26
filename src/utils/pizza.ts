@@ -9,7 +9,8 @@ import type { MenuProduct, PizzaChoiceList, ProductOptionGroup, ProductPizza } f
  * - "Meio a meio com" / "Outros sabores", um grupo por tamanho que aceita mais de um sabor, com as outras
  *   pizzas da categoria que têm um tamanho de mesmo nome. A pizza sai pelo sabor mais caro: o sabor do item
  *   já conta, então o grupo soma só a diferença;
- * - Borda: se a pizza tem borda, o cliente sempre responde ("Sem borda" ou uma delas), uma vez por pizza;
+ * - Borda: se a pizza tem borda, o cliente responde ("Sem borda" ou uma delas), uma vez por pizza. Vem
+ *   obrigatória; se a loja desligar, fica opcional (sem a opção "Sem borda");
  * - Complementos e Adicionais, com o mínimo e o máximo escolhidos.
  * Assim o cardápio do cliente, o PDV, a conferência do pedido no servidor, a impressão e a cozinha continuam
  * lendo os complementos normais do produto, sem nenhum passo a mais.
@@ -70,7 +71,9 @@ function sanitizeList(value: unknown, newId: () => string): PizzaChoiceList | un
 /** Borda: uma por pizza, sempre perguntada (mínimo e máximo não se aplicam). */
 function sanitizeCrusts(value: unknown, newId: () => string): PizzaChoiceList | undefined {
   const list = sanitizeList(value, newId);
-  return list ? { min: 1, max: 1, items: list.items } : undefined;
+  // Obrigatória por padrão; só fica opcional quando a loja desliga (mínimo 0).
+  const optional = Boolean(value && typeof value === 'object' && (value as Record<string, unknown>).min === 0);
+  return list ? { min: optional ? 0 : 1, max: 1, items: list.items } : undefined;
 }
 
 /** Limpa a pizza vinda do painel. Sem nenhum tamanho com nome e preço, não é pizza. */
@@ -153,17 +156,19 @@ export function pizzaGroups(product: PizzaProduct, others: PizzaProduct[]): Prod
     });
   }
   // Borda: pergunta sempre, uma por pizza ("Sem borda" ou uma das bordas), e para cada pizza da quantidade.
+  // Opcional (a loja desligou o obrigatório): o cliente pode pular, e não escolher já é "sem borda".
+  const crustRequired = (pizza.crusts?.min ?? 1) > 0;
   if (pizza.crusts?.items.length)
     groups.push({
       id: 'pz-borda',
       name: 'Borda',
-      min: 1,
+      min: crustRequired ? 1 : 0,
       max: 1,
       pricing: 'sum',
-      ask: true,
+      ...(crustRequired ? { ask: true } : {}),
       perUnit: true,
       options: [
-        { id: 'pz-sem-borda', name: 'Sem borda', price: 0 },
+        ...(crustRequired ? [{ id: 'pz-sem-borda', name: 'Sem borda', price: 0 }] : []),
         ...pizza.crusts.items.map((item) => ({
           id: item.id,
           name: item.name,

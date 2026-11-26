@@ -23,7 +23,7 @@ const pizza = (id: string, sizes: [string, number, number][], extra: Partial<Ite
 });
 
 const listas = {
-  crusts: { min: 0, max: 1, items: [{ id: 'catupiry', name: 'Catupiry', price: 10 }] },
+  crusts: { min: 1, max: 1, items: [{ id: 'catupiry', name: 'Catupiry', price: 10 }] },
   complements: {
     min: 1,
     max: 1,
@@ -233,5 +233,24 @@ describe('pizza com tamanhos, bordas, complementos e adicionais digitados nela',
     expect(convertida.crusts).toMatchObject({ min: 1, max: 1, items: [{ name: 'Catupiry', price: 8 }] });
     expect(convertida.extras).toMatchObject({ min: 0, max: 1, items: [{ name: 'Bacon', price: 5 }] });
     expect(pizzaFromGroups({ price: 10, optionGroups: [] }, newId)).toBeUndefined();
+  });
+
+  it('borda vem obrigatória; desligada pela loja, fica opcional e sem a opção "Sem borda"', () => {
+    const base = {
+      sizes: [{ name: '35 cm', price: 50 }],
+      crusts: { items: [{ id: 'c', name: 'Catupiry', price: 8 }] }
+    };
+    expect(sanitizeProductPizza(base, newId)?.crusts?.min).toBe(1);
+    const opcional = sanitizeProductPizza({ ...base, crusts: { ...base.crusts, min: 0 } }, newId)!;
+    expect(opcional.crusts?.min).toBe(0);
+    const [produto] = compilePizzaMenu<Item>([pizza('simples', [['35 cm', 50, 1]], {}, { crusts: opcional.crusts })]);
+    const borda = produto.optionGroups!.find((group) => group.id === 'pz-borda')!;
+    expect(borda).toMatchObject({ min: 0, max: 1, perUnit: true });
+    expect(borda.ask).toBeUndefined();
+    expect(borda.options.map((option) => option.name)).toEqual(['Catupiry']);
+    // Sem responder a borda, fecha normalmente.
+    expect(
+      resolveSelection(produto, [{ groupId: 'pz-tamanho', optionIds: [produto.optionGroups![0].options[0].id] }])
+    ).toMatchObject({ unitPrice: 50 });
   });
 });

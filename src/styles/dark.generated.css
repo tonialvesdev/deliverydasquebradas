@@ -2338,6 +2338,8 @@
 :root[data-theme="dark"] .pizza-note{color:#b3b3b3}
 :root[data-theme="dark"] .menu-pizza-convert{border:1px dashed #545454;background:#151510}
 :root[data-theme="dark"] .menu-pizza-convert button{border:1px solid var(--menu-brand);background:var(--menu-brand);color:#0f0f0f}
+:root[data-theme="dark"] .pizza-required input{accent-color:#d2d9cc}
+:root[data-theme="dark"] .pizza-required small{color:#b3b3b3}
 :root[data-theme="dark"] .three p,:root[data-theme="dark"] .agents p{color:#b3b3b3}
 :root[data-theme="dark"] .problem p{color:#bbbbbb}
 :root[data-theme="dark"] .agents .card:hover,:root[data-theme="dark"] .three .card:hover{box-shadow:0 10px 24px rgba(21,32,25,0.136);border-color:#494949}
