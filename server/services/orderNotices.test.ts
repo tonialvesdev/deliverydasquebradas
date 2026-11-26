@@ -165,7 +165,7 @@ describe('avisos de status no WhatsApp', () => {
     );
   });
 
-  it('entregador escolhido depois da saída: manda uma vez quem está levando', async () => {
+  it('entregador escolhido depois da saída: manda quem fará a entrega, uma vez por entregador', async () => {
     const c = await carregar();
     await ligar(c, { out_for_delivery: {} });
     await clienteEscreveu(c, 2);
@@ -177,9 +177,27 @@ describe('avisos de status no WhatsApp', () => {
       courierAssignedAt: new Date(Date.now() + 1000).toISOString()
     };
     expect(await c.avisos.notifyCourierAssigned(loja, depois)).toBe('sent');
-    expect(envios()[1].text.body).toBe('Quem está levando o seu pedido #2001 é Leandro.');
-    expect(await c.avisos.notifyCourierAssigned(loja, { ...depois, courierName: 'Outro' })).toBe('duplicate');
-    expect(envios()).toHaveLength(2);
+    expect(envios()[1].text.body).toBe('Quem fará a entrega do seu pedido #2001 é o entregador Leandro. 🛵');
+    expect(await c.avisos.notifyCourierAssigned(loja, depois)).toBe('duplicate');
+    // Trocou o entregador: o cliente fica sabendo do novo.
+    expect(await c.avisos.notifyCourierAssigned(loja, { ...depois, courierName: 'Marcos Lima' })).toBe('sent');
+    expect(envios()[2].text.body).toBe('Quem fará a entrega do seu pedido #2001 é o entregador Marcos. 🛵');
+    expect(envios()).toHaveLength(3);
+  });
+
+  it('entregador escolhido ainda no preparo: o cliente já fica sabendo', async () => {
+    const c = await carregar();
+    await ligar(c, { out_for_delivery: {} });
+    await clienteEscreveu(c, 2);
+    const preparo = pedido({
+      status: 'preparing',
+      courierId: 'e1',
+      courierName: 'Leandro',
+      courierAssignedAt: new Date().toISOString()
+    });
+    expect(await c.avisos.notifyCourierAssigned(loja, preparo)).toBe('sent');
+    expect(envios()[0].text.body).toBe('Quem fará a entrega do seu pedido #2001 é o entregador Leandro. 🛵');
+    expect(await c.avisos.notifyCourierAssigned(loja, { ...preparo, status: 'finished' })).toBe('no-step');
   });
 
   it('entregador escolhido antes da saída não gera mensagem extra', async () => {

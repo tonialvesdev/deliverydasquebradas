@@ -3531,3 +3531,136 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Capacete na comanda de entrega: escolhe o entregador ---------- */
+.pdv-helmet {
+  margin: 8px 0 2px;
+}
+.pdv-helmet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px dashed var(--dash, var(--line));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pdv-helmet-button svg {
+  width: 17px;
+  height: 17px;
+}
+.pdv-helmet-button:hover,
+.pdv-helmet-button[aria-expanded='true'] {
+  border-style: solid;
+  border-color: var(--olive, #24301a);
+  color: var(--text);
+}
+.pdv-helmet-button.is-assigned {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--text);
+}
+.pdv-helmet-button span {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdv-helmet-menu {
+  position: fixed;
+  z-index: 90;
+  display: grid;
+  gap: 4px;
+  width: 248px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper, #fff);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+  cursor: default;
+}
+.pdv-helmet-menu > strong {
+  margin: 0 0 4px;
+  font-size: var(--fs-sm);
+}
+.pdv-helmet-menu > small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.pdv-helmet-menu > button,
+.pdv-helmet-extra button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-align: left;
+  cursor: pointer;
+}
+.pdv-helmet-menu > button:hover {
+  background: var(--paper-tone, #f6f6f0);
+}
+.pdv-helmet-menu > button.is-current {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.pdv-helmet-menu > button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.pdv-helmet-menu > button small {
+  margin-left: auto;
+  color: var(--danger, #b42318);
+  font-size: var(--fs-2xs, 11px);
+}
+.pdv-helmet-extra {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--dash, var(--line));
+}
+.pdv-helmet-extra button {
+  min-height: 32px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.pdv-helmet-extra button:hover {
+  color: var(--text);
+}
+.pdv-helmet-menu button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pdv-helmet-feedback {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.pdv-helmet-feedback.is-error {
+  background: var(--danger-soft, #fdecea);
+  color: var(--danger, #b42318);
+}

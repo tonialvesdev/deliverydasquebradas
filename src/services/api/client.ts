@@ -909,10 +909,15 @@ export const api = {
     request<Courier>(`/api/couriers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteCourier: (id: string) => requestNoContent(`/api/couriers/${id}`),
   courierReport: (from: string, to: string) => request<CourierReport>(`/api/couriers/report?from=${from}&to=${to}`),
-  assignCourier: (orderId: string, courierId: string) =>
-    request<StorefrontOrder>(`/api/storefront/orders/${orderId}/courier`, {
+  /** Escolhe o entregador; ele recebe os dados da entrega no WhatsApp (`resend`: manda de novo ao mesmo). */
+  assignCourier: (orderId: string, courierId: string, resend = false) =>
+    request<
+      StorefrontOrder & {
+        courierNotice?: { status: 'sent' } | { status: 'no-phone' | 'whatsapp-off' | 'failed'; message: string };
+      }
+    >(`/api/storefront/orders/${orderId}/courier`, {
       method: 'PATCH',
-      body: JSON.stringify({ courierId })
+      body: JSON.stringify({ courierId, ...(resend ? { resend: true } : {}) })
     }),
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) =>
     request<StorefrontOrder>(

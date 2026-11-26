@@ -45,6 +45,8 @@ import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/util
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { applyOptionLibrary, sanitizeOptionLibrary } from '../../src/utils/optionLibrary';
 import { compilePizzaMenu, sanitizeProductPizza } from '../../src/utils/pizza';
+import { sendOrderToCourier } from '../services/avisoEntregador';
+import { publicOrigin } from '../auth/passwordReset';
 import {
   bestSellers,
   computeMenuReport,
@@ -2454,6 +2456,9 @@ router.patch(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const courierId = text(req.body?.courierId, 100);
+    // "Mandar de novo" para o mesmo entregador (a primeira mensagem não chegou, ou ele pediu de novo).
+    const resend = req.body?.resend === true;
+    let previousCourierId: string | undefined;
     const courier = courierId
       ? (await readCollectionBy<Courier>('couriers', 'businessId', business.id)).find((item) => item.id === courierId)
       : undefined;
@@ -2465,6 +2470,7 @@ router.patch(
         if (index < 0) return null;
         if (orders[index].fulfillment !== 'delivery')
           return { items: orders, result: { message: 'Só pedidos de entrega têm entregador.' } };
+        previousCourierId = orders[index].courierId;
         const order: StorefrontOrder = {
           ...orders[index],
           courierId: courier?.id,
@@ -2483,7 +2489,12 @@ router.patch(
     // Pedido que já saiu sem entregador definido: o cliente fica sabendo quem leva.
     if (courier)
       void notifyCourierAssigned(business, outcome).catch((error) => reportServerError(error, 'aviso do entregador'));
-    res.json(outcome);
+    // O entregador recebe os dados da entrega no WhatsApp dele (ao ser escolhido, ou "mandar de novo").
+    const courierNotice =
+      courier && (resend || previousCourierId !== courier.id)
+        ? await sendOrderToCourier(business, outcome, courier, publicOrigin(req))
+        : undefined;
+    res.json({ ...outcome, courierNotice });
   })
 );
 

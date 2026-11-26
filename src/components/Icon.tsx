@@ -176,6 +176,14 @@ const PATHS = {
       <path d="M8.5 17h7M15 6h2.5l2 8.5M15 6l-3.5 7.5H8.5l-1-3H4" />
     </>
   ),
+  // Capacete do entregador: casco, viseira e a faixa de baixo.
+  helmet: (
+    <>
+      <path d="M4 15.5C4 10.25 7.6 6 12.5 6S21 9.6 21 14v1.5H4Z" />
+      <path d="M12.5 6v3.5c0 1.4 1.1 2.5 2.5 2.5h6" />
+      <path d="M3 18.5h18" />
+    </>
+  ),
   star: <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9Z" />,
   database: (
     <>

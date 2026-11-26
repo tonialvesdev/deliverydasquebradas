@@ -41,8 +41,19 @@ export function CourierPicker({ order, orders = [] }: { order: PdvOrder; orders?
     setSaving(true);
     setFeedback('');
     try {
-      await api.assignCourier(order.storefrontOrderId!, courierId);
-      setFeedback(courierId ? 'Entregador definido.' : 'Entregador removido.');
+      const saved = await api.assignCourier(order.storefrontOrderId!, courierId);
+      const notice = saved.courierNotice;
+      const name = couriers?.find((courier) => courier.id === courierId)?.name ?? '';
+      // O entregador recebe os dados da entrega no WhatsApp dele.
+      setFeedback(
+        !courierId
+          ? 'Entregador removido.'
+          : !notice
+            ? 'Entregador definido.'
+            : notice.status === 'sent'
+              ? `${name} recebeu a entrega no WhatsApp.`
+              : notice.message
+      );
     } catch (error) {
       setSelected(order.courierId ?? '');
       setFeedback(error instanceof Error ? error.message : 'Não foi possível salvar.');

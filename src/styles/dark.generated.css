@@ -1161,6 +1161,21 @@
 :root[data-theme="dark"] .pdv-whatsapp-suggestion-actions button,:root[data-theme="dark"] .pdv-whatsapp-suggestions-more{border:1px solid #494949;background:transparent;color:#c6c6c6}
 :root[data-theme="dark"] .pdv-whatsapp-suggestion-actions button.is-primary{border-color:#c5fc14;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pdv-whatsapp-suggestions-more{border:0;color:#b3b3b3}
+:root[data-theme="dark"] .pdv-helmet-button{border:1px dashed #545454;background:transparent;color:#b3b3b3}
+:root[data-theme="dark"] .pdv-helmet-button:hover,:root[data-theme="dark"] .pdv-helmet-button[aria-expanded='true']{border-color:#24301a;color:#c6c6c6}
+:root[data-theme="dark"] .pdv-helmet-button.is-assigned{border-color:#c5fc14;background:#161a0a;color:#c6c6c6}
+:root[data-theme="dark"] .pdv-helmet-menu{border:1px solid #494949;background:#1b1b1b;box-shadow:0 14px 34px rgba(0,0,0,0.272)}
+:root[data-theme="dark"] .pdv-helmet-menu > small{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-helmet-menu > button,:root[data-theme="dark"] .pdv-helmet-extra button{border:1px solid transparent;background:transparent;color:#c6c6c6}
+:root[data-theme="dark"] .pdv-helmet-menu > button:hover{background:#191913}
+:root[data-theme="dark"] .pdv-helmet-menu > button.is-current{border-color:#c5fc14;background:#161a0a}
+:root[data-theme="dark"] .pdv-helmet-menu > button svg{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-helmet-menu > button small{color:#e4777c}
+:root[data-theme="dark"] .pdv-helmet-extra{border-top:1px dashed #545454}
+:root[data-theme="dark"] .pdv-helmet-extra button{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-helmet-extra button:hover{color:#c6c6c6}
+:root[data-theme="dark"] .pdv-helmet-feedback{background:#161a0a}
+:root[data-theme="dark"] .pdv-helmet-feedback.is-error{background:#250b0b;color:#e4777c}
 :root[data-theme="dark"] .kitchen-display.is-fullscreen{background:#191913}
 :root[data-theme="dark"] .kitchen-back{border:0;background:none;color:#b3b3b3}
 :root[data-theme="dark"] .kitchen-back:hover{color:#c5fc14}

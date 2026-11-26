@@ -174,7 +174,7 @@ async function forecastFor(businessId: string, order: StorefrontOrder) {
   return order.fulfillment === 'pickup' ? estimate.pickup : estimate.delivery;
 }
 
-async function saveOutgoing(businessId: string, to: string, providerId: string, text: string) {
+export async function saveOutgoing(businessId: string, to: string, providerId: string, text: string) {
   const message: WhatsAppMessage = {
     id: randomUUID(),
     businessId,
@@ -194,29 +194,34 @@ async function saveOutgoing(businessId: string, to: string, providerId: string, 
 }
 
 /**
- * Entregador escolhido depois de o pedido já ter saído: o aviso de saída foi sem o nome, então vai uma mensagem
- * curta dizendo quem leva. Só uma vez por pedido, só com o aviso de saída ligado e só dentro da janela de 24 h
- * (fora dela a Meta exige modelo, e um modelo só para isso não compensa).
+ * Entregador escolhido (ou trocado): o cliente recebe "Quem fará a entrega do seu pedido é o entregador X". Vai em
+ * qualquer etapa antes de concluir, uma vez por entregador. Não repete quando o aviso de saída já levou o nome
+ * (entregador escolhido antes da saída). Precisa do aviso de saída ligado e, na conexão oficial, da janela de 24 h
+ * (fora dela a Meta exige modelo, e um modelo só para isso não compensa); pelo WhatsApp Web não há janela.
  */
 export async function notifyCourierAssigned(business: Business, order: StorefrontOrder, now = Date.now()) {
-  if (order.status !== 'delivery' || order.fulfillment !== 'delivery' || !order.courierName) return 'no-step';
+  if (
+    order.fulfillment !== 'delivery' ||
+    !order.courierName ||
+    order.status === 'finished' ||
+    order.status === 'cancelled'
+  )
+    return 'no-step';
   const settings = await noticeSettingsFor(business.id);
   if (!settings.steps.out_for_delivery.enabled) return 'disabled';
-  // O aviso de saída já levou o nome (o entregador foi escolhido antes): nada a acrescentar.
+  // O aviso de saída já levou o nome (o entregador foi escolhido antes da saída): nada a acrescentar.
   const [departure] = (await readCollectionBy<NoticeLog>(LOG, 'businessId', business.id)).filter(
     (item) => item.id === `${order.id}:out_for_delivery`
   );
-  if (
-    !departure ||
-    departure.status !== 'sent' ||
-    Date.parse(departure.at) >= Date.parse(order.courierAssignedAt ?? '')
-  )
+  if (departure?.status === 'sent' && Date.parse(departure.at) >= Date.parse(order.courierAssignedAt ?? ''))
     return 'unchanged';
   const to = whatsappNumber(order.customerPhone);
   if (!to || to.length < 12 || to.length > 15) return 'no-phone';
-  if (!(await windowOpen(business.id, to, now))) return 'skipped';
+  if (!(await getConnectionForBusiness(business.id))) return 'whatsapp-off';
+  if (!(await semJanelaDe24Horas(business.id)) && !(await windowOpen(business.id, to, now))) return 'skipped';
   const entry: NoticeLog = {
-    id: `${order.id}:courier`,
+    // Um aviso por entregador: trocar de entregador avisa de novo com o nome novo.
+    id: `${order.id}:courier:${order.courierId ?? order.courierName.trim().toLocaleLowerCase('pt-BR')}`,
     businessId: business.id,
     orderId: order.id,
     orderNumber: order.orderNumber,
@@ -227,7 +232,7 @@ export async function notifyCourierAssigned(business: Business, order: Storefron
   };
   if (!(await claim(entry, now))) return 'duplicate';
   const first = order.courierName.trim().split(/\s+/)[0];
-  const text = `Quem está levando o seu pedido #${customerOrderNumber(order)} é ${first}.`;
+  const text = `Quem fará a entrega do seu pedido #${customerOrderNumber(order)} é o entregador ${first}. 🛵`;
   try {
     await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text), text);
     await finish(entry, { status: 'sent' });

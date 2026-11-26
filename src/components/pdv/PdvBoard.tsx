@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleLabel } from '../../utils/agendamento';
-import { ifoodAttention, matchesOrderSearch, STAGES } from './orders';
+import { ifoodAttention, matchesOrderSearch, orderFulfillment, STAGES } from './orders';
+import { CapaceteEntregador } from './CapaceteEntregador';
+import { useCouriers } from './useCouriers';
 import { PreparationTimer } from './PreparationTimer';
 import type { OrderStage, PdvDraft, PdvOrder, PrepTimes } from './types';
 import { Icon } from '../Icon';
@@ -67,6 +69,7 @@ export function PdvBoard({
   onContinueDraft,
   onStartFresh
 }: Props) {
+  const { couriers, reload: reloadCouriers } = useCouriers();
   const [orderSearch, setOrderSearch] = useState('');
   const [isEditingPrepTime, setIsEditingPrepTime] = useState(false);
   const [prepTimeDraft, setPrepTimeDraft] = useState(prepTimes);
@@ -536,6 +539,13 @@ export function PdvBoard({
                           {order.complement && <small>Complemento: {order.complement}</small>}
                         </span>
                       </p>
+                      {/* Capacete: escolhe o entregador, que recebe a entrega no WhatsApp. */}
+                      {orderFulfillment(order) === 'delivery' &&
+                        !order.cancelled &&
+                        !order.offline &&
+                        order.storefrontOrderId && (
+                          <CapaceteEntregador order={order} couriers={couriers} onOpenList={reloadCouriers} />
+                        )}
                       <ul>
                         {order.items.map((item, index) => (
                           <li key={`${item}-${index}`}>{item}</li>

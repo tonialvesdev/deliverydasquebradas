@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-4',
+    date: '2026-11-26',
+    title: 'Entregador escolhido pela comanda',
+    items: [
+      {
+        title: 'Capacete em cada comanda de entrega',
+        text: 'No quadro do PDV, toque no capacete da comanda e escolha quem leva o pedido. O nome do entregador fica na comanda.'
+      },
+      {
+        title: 'O entregador recebe a entrega no WhatsApp',
+        text: 'Ao ser escolhido, ele recebe no WhatsApp: cliente, telefone, endereço com o link do mapa, itens, observação e o que cobrar (com o troco). Se precisar, "Mandar a entrega de novo" reenvia.'
+      },
+      {
+        title: 'O cliente sabe quem vai levar',
+        text: 'O cliente recebe "Quem fará a entrega do seu pedido é o entregador…". Trocou o entregador, ele fica sabendo do novo.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-3',
     date: '2026-11-26',
     title: 'Robô do WhatsApp responde a taxa pelo CEP',
