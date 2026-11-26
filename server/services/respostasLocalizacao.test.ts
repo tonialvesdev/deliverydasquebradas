@@ -132,25 +132,41 @@ describe('robô: "entrega em tal lugar?"', () => {
 });
 
 describe('robô: entrega pelo CEP', () => {
-  // BrasilAPI simulada: um CEP dentro do Tanque, um fora e um que não existe.
+  // BrasilAPI simulada como a de verdade: para muitos CEPs a coordenada é o Centro do Rio (lugar errado). O ponto
+  // certo vem da rua no mapa (Nominatim simulado): a Rua do Tanque fica dentro da área, a Rua do Centro fora.
+  const centroDoRio = { coordinates: { latitude: '-22.90642', longitude: '-43.18223' } };
   const ceps: Record<string, unknown> = {
     '22730000': {
+      street: 'Rua do Tanque',
+      neighborhood: 'Tanque',
       city: 'Rio de Janeiro',
       state: 'RJ',
-      location: { coordinates: { latitude: '-22.915', longitude: '-43.345' } }
+      location: centroDoRio
     },
     '20040002': {
+      street: 'Rua do Centro',
+      neighborhood: 'Centro',
       city: 'Rio de Janeiro',
       state: 'RJ',
-      location: { coordinates: { latitude: '-22.9', longitude: '-43.17' } }
+      location: centroDoRio
     }
+  };
+  const ruas: Record<string, { lat: string; lon: string }> = {
+    'Rua do Tanque': { lat: '-22.915', lon: '-43.345' },
+    'Rua do Centro': { lat: '-22.9', lon: '-43.17' }
   };
   const consultados: string[] = [];
   beforeEach(() => {
     consultados.length = 0;
     vi.stubGlobal('fetch', async (url: string) => {
-      const cep = String(url).split('/').pop()!;
-      consultados.push(String(url));
+      const endereco = String(url);
+      consultados.push(endereco);
+      if (endereco.includes('nominatim')) {
+        const busca = new URL(endereco).searchParams;
+        const rua = Object.keys(ruas).find((nome) => (busca.get('street') ?? busca.get('q') ?? '').includes(nome));
+        return new Response(JSON.stringify(rua ? [{ ...ruas[rua], display_name: rua }] : []), { status: 200 });
+      }
+      const cep = endereco.split('/').pop()!;
       return ceps[cep] ? new Response(JSON.stringify(ceps[cep]), { status: 200 }) : new Response('{}', { status: 404 });
     });
   });
@@ -172,8 +188,10 @@ describe('robô: entrega pelo CEP', () => {
     const resposta = await conversar([mensagem({ text: 'meu cep é 22730-000' })]);
     expect(resposta).toContain('Entregamos sim');
     expect(resposta).toMatch(/R\$\s7,00/);
-    // Só o CEP sai do servidor.
-    expect(consultados).toEqual(['https://brasilapi.com.br/api/cep/v2/22730000']);
+    // O ponto veio da rua do CEP no mapa, não da coordenada genérica da BrasilAPI (Centro do Rio).
+    expect(consultados[0]).toBe('https://brasilapi.com.br/api/cep/v2/22730000');
+    expect(consultados[1]).toContain('nominatim.openstreetmap.org');
+    expect(consultados.join(' ')).not.toContain('Ana');
   });
 
   it('CEP fora da área: sinto muito, com a carinha triste', async () => {

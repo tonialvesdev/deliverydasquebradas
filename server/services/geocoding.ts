@@ -132,9 +132,11 @@ async function lookupAddress(address: GeocodingAddress): Promise<GeocodingResult
 }
 
 /**
- * Ponto no mapa de um CEP (robô do WhatsApp: "meu CEP é 89010-000"). Vem da BrasilAPI, que já traz as
- * coordenadas da maioria dos CEPs; sem elas, procura a rua do CEP no mapa. Devolve null quando o CEP não existe
- * ou não foi achado. Só o CEP sai do servidor (nenhum dado do cliente). Guardado por um dia.
+ * Ponto no mapa de um CEP (robô do WhatsApp: "meu CEP é 22710-240"). A BrasilAPI dá a rua, o bairro e a cidade do
+ * CEP, e o ponto vem do mapa (OpenStreetMap), como no cardápio. A coordenada da BrasilAPI NÃO é usada: para muitos
+ * CEPs ela devolve o centro da cidade (no Rio, o Centro), e o robô diria "não entregamos" para quem está dentro da
+ * área. Devolve null quando o CEP não existe ou a rua não foi achada (o robô pede a localização).
+ * Só o CEP e a rua saem do servidor (nenhum dado do cliente). Guardado por um dia.
  */
 const cepCache = new Map<string, { expiresAt: number; result: Promise<[number, number] | null> }>();
 
@@ -156,32 +158,18 @@ export function pointFromCep(cep: string): Promise<[number, number] | null> {
 /** Só para testes. */
 export const clearCepCache = () => cepCache.clear();
 
-type BrasilApiCep = {
-  street?: string;
-  neighborhood?: string;
-  city?: string;
-  state?: string;
-  location?: { coordinates?: { latitude?: string | number; longitude?: string | number } };
-};
+type BrasilApiCep = { street?: string; neighborhood?: string; city?: string; state?: string };
 
 async function lookupCep(cep: string): Promise<[number, number] | null> {
   const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, { signal: AbortSignal.timeout(8_000) });
   if (response.status === 404 || response.status === 400) return null;
   if (!response.ok) throw new Error(`BrasilAPI respondeu ${response.status}`);
   const data = (await response.json()) as BrasilApiCep;
-  const latitude = Number(data.location?.coordinates?.latitude);
-  const longitude = Number(data.location?.coordinates?.longitude);
-  if (Number.isFinite(latitude) && Number.isFinite(longitude) && (latitude !== 0 || longitude !== 0))
-    return [latitude, longitude];
   if (!data.city || !data.state) return null;
-  // Sem coordenadas: a rua (ou o bairro) do CEP no mapa.
-  const found = await geocodeAddress({
-    cep,
-    street: data.street || data.neighborhood || '',
-    number: '',
-    neighborhood: data.neighborhood || '',
-    city: data.city,
-    state: data.state
-  });
+  const place = { cep, number: '', neighborhood: data.neighborhood || '', city: data.city, state: data.state };
+  // A rua do CEP; sem rua (CEP geral da cidade) ou sem achar a rua, o bairro.
+  const found =
+    (data.street ? await geocodeAddress({ ...place, street: data.street }) : null) ??
+    (data.neighborhood ? await geocodeAddress({ ...place, cep: '', street: data.neighborhood }) : null);
   return found ? [found.latitude, found.longitude] : null;
 }

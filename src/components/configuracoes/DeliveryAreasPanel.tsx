@@ -255,8 +255,6 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       if (!response.ok)
         throw new Error(response.status === 404 ? 'CEP não encontrado.' : 'Não foi possível consultar o CEP.');
       const result = (await response.json()) as CepResponse;
-      const latitude = Number(result.location?.coordinates?.latitude);
-      const longitude = Number(result.location?.coordinates?.longitude);
       setCep(result.cep);
       // CEP de cidade pequena pode vir sem rua: mantém o que a pessoa já digitou.
       if (result.street) setStreet(result.street);
@@ -264,9 +262,8 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       setCity(result.city || '');
       setState(result.state || '');
       setAddressManuallyAdjusted(false);
-      // Muitos CEPs vêm sem o ponto no mapa: o endereço é localizado pela rua e número ao salvar.
-      if (latitude && longitude && Number.isFinite(latitude) && Number.isFinite(longitude))
-        setAddressCenter([latitude, longitude]);
+      // O ponto vem da rua e do número ao salvar. A coordenada do CEP não é usada: para muitos CEPs ela é o
+      // centro da cidade (no Rio, o Centro), e o pino da loja iria para o lugar errado.
       setAddressMessage('Endereço localizado. Confira a rua, informe o número e confirme o cadastro.');
     } catch (error) {
       setAddressMessage(error instanceof Error ? error.message : 'Não foi possível consultar o CEP.');
