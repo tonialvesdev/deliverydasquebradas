@@ -43700,6 +43700,7 @@ __export(storefront_exports, {
   CLOSED_ORDERS_ON_BOARD: () => CLOSED_ORDERS_ON_BOARD,
   EFFECTS_GIVE_UP_AFTER_MS: () => EFFECTS_GIVE_UP_AFTER_MS,
   EFFECTS_RETRY_AFTER_MS: () => EFFECTS_RETRY_AFTER_MS,
+  alignStoreSlugs: () => alignStoreSlugs,
   changeOrderStatus: () => changeOrderStatus,
   createStorefrontOrder: () => createStorefrontOrder,
   default: () => storefront_default,
@@ -43720,6 +43721,7 @@ __export(storefront_exports, {
   retryPendingOrderEffects: () => retryPendingOrderEffects,
   sanitizePrepTimes: () => sanitizePrepTimes,
   startOrderEffectsWorker: () => startOrderEffectsWorker,
+  syncStoreSlug: () => syncStoreSlug,
   validImage: () => validImage
 });
 function sanitizeAppearance(value, previous) {
@@ -43778,6 +43780,48 @@ function defaultSettings(business) {
     updatedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
 }
+function withPreviousSlug(settings, nextSlug) {
+  const list = [settings.slug, ...settings.previousSlugs ?? []].filter((item) => item && item !== nextSlug);
+  const unique = Array.from(new Set(list)).slice(0, 10);
+  return unique.length ? unique : void 0;
+}
+async function syncStoreSlug(before, after) {
+  const slug = publicSlug(after);
+  if (slug === publicSlug(before)) return;
+  await mutateCollection2("storefront-settings", (items) => {
+    const index = items.findIndex((item) => item.businessId === after.id);
+    const current = index >= 0 ? items[index] : defaultSettings(before);
+    if (current.slug === slug) return null;
+    const updated = {
+      ...current,
+      slug,
+      previousSlugs: withPreviousSlug(current, slug),
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return {
+      items: index >= 0 ? items.map((item, i) => i === index ? updated : item) : [...items, updated],
+      result: true
+    };
+  });
+  businessIdBySlug.clear();
+}
+async function alignStoreSlugs() {
+  const businesses = new Map((await readCollection2("businesses")).map((item) => [item.id, item]));
+  const changed = await mutateCollection2("storefront-settings", (items) => {
+    let count = 0;
+    const next = items.map((item) => {
+      const business = businesses.get(item.businessId);
+      if (!business) return item;
+      const slug = publicSlug(business);
+      if (item.slug === slug || !item.slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`)) return item;
+      count++;
+      return { ...item, slug, previousSlugs: withPreviousSlug(item, slug), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    });
+    return count ? { items: next, result: count } : null;
+  });
+  if (changed) businessIdBySlug.clear();
+  return changed ?? 0;
+}
 async function settingsFor(business, persist2 = false) {
   const existing = (await readCollection2("storefront-settings")).find(
     (item) => item.businessId === business.id
@@ -43805,12 +43849,12 @@ async function findStoreBySlug(slug) {
       readCollectionBy2("storefront-settings", "businessId", knownId),
       findOne2("businesses", knownId)
     ]);
-    if (saved2?.slug === slug && business2) return { business: business2, saved: saved2 };
+    if ((saved2?.slug === slug || saved2?.previousSlugs?.includes(slug)) && business2) return { business: business2, saved: saved2 };
     businessIdBySlug.delete(slug);
   }
   const businesses = await readCollection2("businesses");
   const allSettings = await readCollection2("storefront-settings");
-  const saved = allSettings.find((item) => item.slug === slug);
+  const saved = allSettings.find((item) => item.slug === slug) ?? allSettings.find((item) => item.previousSlugs?.includes(slug));
   const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
   if (saved && business) {
     if (businessIdBySlug.size >= 1e4) businessIdBySlug.clear();
@@ -44526,7 +44570,7 @@ var init_storefront = __esm({
     busyTime = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
     text6 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
     amount4 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
-    slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
+    slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
     publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
     businessIdBySlug = /* @__PURE__ */ new Map();
     ORDER_CHANNELS = {
@@ -44589,7 +44633,7 @@ var init_storefront = __esm({
         }
         const upsellIds = resolved.settings.upsell?.productIds.filter((id) => orderable.includes(id)) ?? [];
         if (upsellIds.length) response.upsellIds = upsellIds;
-        response.settings = { ...response.settings, highlights: void 0, upsell: void 0 };
+        response.settings = { ...response.settings, highlights: void 0, upsell: void 0, previousSlugs: void 0 };
         const slug = String(req.params.slug);
         response.products = response.products.map(
           (product) => product.image ? { ...product, image: publicImageUrl(slug, "produto", product.id, product.image) } : product
@@ -45219,16 +45263,18 @@ var init_storefront = __esm({
               code: "permission_required"
             });
         const previous = await settingsFor(business);
-        const slug = text6(req.body?.slug, 80) ? slugify(text6(req.body.slug, 80)) : previous.slug;
+        const requested = text6(req.body?.slug, 80) ? slugify(text6(req.body.slug, 80)) : previous.slug;
+        const slug = previous.previousSlugs?.includes(requested) ? previous.slug : requested;
         const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
         if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
         const duplicate = (await readCollection2("storefront-settings")).some(
-          (item) => item.slug === slug && item.businessId !== business.id
+          (item) => (item.slug === slug || item.previousSlugs?.includes(slug)) && item.businessId !== business.id
         );
         if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
         const settings = {
           ...previous,
           slug,
+          previousSlugs: slug === previous.slug ? previous.previousSlugs : withPreviousSlug(previous, slug),
           enabled: flag(req.body?.enabled, previous.enabled),
           acceptingOrders: flag(req.body?.acceptingOrders, previous.acceptingOrders),
           autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false,
@@ -72778,6 +72824,7 @@ init_team();
 init_activity();
 init_atividades();
 init_numerosConfirmados();
+init_storefront();
 var router4 = (0, import_express4.Router)();
 async function businessFor(req) {
   const business = await currentBusiness(req.userId);
@@ -72826,6 +72873,7 @@ router4.put(
       return { items: next, result: updated };
     });
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    await syncStoreSlug(allowed2, business);
     const changes = businessChangeSummary(allowed2, business);
     if (changes) await recordActivity(req, "settings.business", changes);
     res.json({ business, diagnostic: await runDiagnostic(business) });
