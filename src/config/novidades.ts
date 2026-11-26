@@ -26,8 +26,8 @@ export const NOVIDADES: Novidade[] = [
         text: 'O logo ganhou um degradê do limão ao verde, com o hambúrguer em destaque. Ele já aparece no sistema, no cardápio digital, na aba do navegador, no ícone do celular e na imagem do link compartilhado.'
       },
       {
-        title: 'App do computador: versão 0.4.17',
-        text: 'O ícone do app, da bandeja (perto do relógio) e do instalador também mudou. Atualize o app quando ele perguntar.'
+        title: 'App do computador: versão 0.4.18',
+        text: 'O ícone do app, da bandeja (perto do relógio) e do instalador também mudou, agora sem fundo. Atualize o app quando ele perguntar.'
       }
     ]
   },

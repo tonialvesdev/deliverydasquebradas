@@ -2,11 +2,13 @@ import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { ThemeToggle } from './ThemeToggle';
+import { LogoSimbolo } from './LogoSimbolo';
 
+/** Logo do sistema: o símbolo vai desenhado dentro da tela (não como arquivo), então nunca fica um antigo guardado. */
 export const Logo = () => (
   <div className="logo">
     <span aria-hidden="true">
-      <img src="/favicon.svg" alt="" />
+      <LogoSimbolo />
     </span>
     <strong className="logo-name">
       Mais<b>Pedidos</b>
