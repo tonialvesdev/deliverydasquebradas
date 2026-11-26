@@ -1702,3 +1702,117 @@
     padding: 10px 14px;
   }
 }
+
+/* ==========================================================================
+ * Landing com a letra e as cores do sistema (visual "Comanda", 2026-11-26).
+ * O desenho e as animações continuam os mesmos; só a tipografia e as cores mudam:
+ * títulos na Bricolage estreita e pesada, faixas escuras no verde-oliva do menu
+ * e textos claros com os tons do menu. Prefixo :root para vencer as regras acima.
+ * ========================================================================== */
+
+/* ---------- Tipografia ---------- */
+:root .hero h1,
+:root .section h2,
+:root .band h2,
+:root .final-cta h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 76;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+:root .hero h1 {
+  /* No tamanho grande, um pouco mais larga e sem aperto entre as letras. */
+  font-size: clamp(50px, 6vw, 86px);
+  font-variation-settings: 'wdth' 84;
+  letter-spacing: 0;
+  line-height: 1;
+}
+:root .feature h3,
+:root .three h3,
+:root .agents h3,
+:root .landing-plans h3,
+:root .phone-copy h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 82;
+  letter-spacing: -0.005em;
+}
+/* Números grandes como na comanda: estreitos, pesados e alinhados. */
+:root .hero-score strong,
+:root .analysis-list b,
+:root .pricing-price,
+:root .three i {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 78;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+:root .hero-copy > p:not(.eyebrow),
+:root .section > p,
+:root .feature p,
+:root .three p {
+  color: var(--muted);
+}
+
+/* ---------- Cores: o escuro vira o verde-oliva do menu ---------- */
+:root .landing-header::before {
+  background: var(--paper-tone);
+  border-bottom: 1px dashed var(--dash);
+}
+:root .hero-station {
+  background: var(--olive);
+  color: var(--olive-text);
+}
+:root .order-ticket,
+:root .station-insight {
+  background: var(--olive-soft);
+}
+:root .order-ticket > div,
+:root .order-ticket small,
+:root .station-topline {
+  color: var(--olive-muted);
+}
+:root .order-ticket small {
+  border-top-color: rgba(233, 238, 219, 0.22);
+}
+:root .order-ticket small strong,
+:root .order-ticket p {
+  color: var(--olive-text);
+}
+:root .band {
+  /* Faixa grande: o canto um pouco mais aberto que o dos cartões, para aparecer. */
+  border-radius: 18px;
+  background: var(--olive);
+  color: var(--olive-text);
+}
+:root .band h2 {
+  color: var(--olive-text);
+}
+:root .band p:not(.eyebrow) {
+  color: var(--olive-muted);
+}
+:root .analysis-list div {
+  border-bottom-color: rgba(233, 238, 219, 0.14);
+}
+:root .final-cta {
+  color: var(--olive-text);
+  background: radial-gradient(60% 80% at 12% 8%, rgba(197, 252, 20, 0.14), transparent 62%),
+    radial-gradient(55% 75% at 92% 96%, rgba(197, 252, 20, 0.1), transparent 62%), var(--olive);
+}
+:root .final-cta h2 {
+  color: var(--olive-text);
+}
+:root .final-cta-download {
+  max-width: none;
+  margin: 22px auto 0;
+  color: var(--olive-muted);
+  text-align: center;
+}
+/* Cartões no papel: borda da mesma linha do sistema. */
+:root .feature,
+:root .three article,
+:root .agents article {
+  border-color: var(--line);
+}

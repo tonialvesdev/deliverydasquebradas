@@ -239,6 +239,22 @@
 :root[data-theme="dark"] .pricing-cta{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
 :root[data-theme="dark"] .pricing-cta.is-primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pricing-cta:hover{filter:brightness(0.96)}
+:root[data-theme="dark"] .hero-copy > p:not(.eyebrow),:root[data-theme="dark"] .section > p,:root[data-theme="dark"] .feature p,:root[data-theme="dark"] .three p{color:#b3b3b3}
+:root[data-theme="dark"] .landing-header::before{background:#191913;border-bottom:1px dashed #545454}
+:root[data-theme="dark"] .hero-station{background:#24301a;color:#e9eedb}
+:root[data-theme="dark"] .order-ticket,:root[data-theme="dark"] .station-insight{background:#2f3d22}
+:root[data-theme="dark"] .order-ticket > div,:root[data-theme="dark"] .order-ticket small,:root[data-theme="dark"] .station-topline{color:#b4b9ac}
+:root[data-theme="dark"] .order-ticket small{border-top-color:rgba(70,76,53,0.22)}
+:root[data-theme="dark"] .order-ticket small strong,:root[data-theme="dark"] .order-ticket p{color:#e9eedb}
+:root[data-theme="dark"] .band{background:#24301a;color:#e9eedb}
+:root[data-theme="dark"] .band h2{color:#e9eedb}
+:root[data-theme="dark"] .band p:not(.eyebrow){color:#b4b9ac}
+:root[data-theme="dark"] .analysis-list div{border-bottom-color:rgba(70,76,53,0.14)}
+:root[data-theme="dark"] .final-cta{color:#e9eedb;background:radial-gradient(60% 80% at 12% 8%, rgba(197,252,20,0.14), transparent 62%),
+    radial-gradient(55% 75% at 92% 96%, rgba(197,252,20,0.1), transparent 62%), #24301a}
+:root[data-theme="dark"] .final-cta h2{color:#e9eedb}
+:root[data-theme="dark"] .final-cta-download{color:#b4b9ac}
+:root[data-theme="dark"] .feature,:root[data-theme="dark"] .three article,:root[data-theme="dark"] .agents article{border-color:#494949}
 :root[data-theme="dark"] .team p{color:#b3b3b3}
 :root[data-theme="dark"] .auth-switch{color:#b3b3b3}
 :root[data-theme="dark"] .team{border-top:1px solid #494949}

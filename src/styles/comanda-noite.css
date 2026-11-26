@@ -154,3 +154,15 @@
 :root[data-theme='dark'] .update-comanda-close:hover {
   background: #d4ff4a;
 }
+
+/* Landing no modo noite: o quadro do início no mesmo papel-carbono oliva das comandas. */
+:root[data-theme='dark'] .hero-station {
+  background: #22261a;
+}
+:root[data-theme='dark'] .order-ticket,
+:root[data-theme='dark'] .station-insight {
+  background: #2a2e21;
+}
+:root[data-theme='dark'] .hero-score {
+  background: #1b1e14;
+}
