@@ -31,7 +31,7 @@ export const NOVIDADES: Novidade[] = [
       },
       {
         title: 'O cliente sabe quem vai levar',
-        text: 'O cliente recebe "Quem fará a entrega do seu pedido é o entregador…". Trocou o entregador, ele fica sabendo do novo.'
+        text: 'O cliente recebe "Quem fará a entrega do seu pedido é o entregador…" com o contato do entregador, e o aviso de "saiu para entrega" também leva o nome e o contato. Trocou o entregador, ele fica sabendo do novo.'
       }
     ]
   },

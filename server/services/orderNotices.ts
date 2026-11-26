@@ -4,6 +4,7 @@ import { cancelReasonLabel } from '../../src/utils/cancelamento';
 import {
   conclusionPhrase,
   customerOrderNumber,
+  courierContact,
   courierPhrase,
   defaultNotices,
   forecastPhrase,
@@ -232,7 +233,10 @@ export async function notifyCourierAssigned(business: Business, order: Storefron
   };
   if (!(await claim(entry, now))) return 'duplicate';
   const first = order.courierName.trim().split(/\s+/)[0];
-  const text = `Quem fará a entrega do seu pedido #${customerOrderNumber(order)} é o entregador ${first}. 🛵`;
+  const contact = courierContact(order.courierPhone);
+  const text = `Quem fará a entrega do seu pedido #${customerOrderNumber(order)} é o entregador ${first}. 🛵${
+    contact ? `\nContato do entregador: ${contact}` : ''
+  }`;
   try {
     await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text), text);
     await finish(entry, { status: 'sent' });
@@ -290,7 +294,7 @@ export async function notifyOrderStatus(
     link,
     total: order.totalPending ? '' : order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
     motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : '',
-    entregador: order.fulfillment === 'delivery' ? courierPhrase(order.courierName) : '',
+    entregador: order.fulfillment === 'delivery' ? courierPhrase(order.courierName, order.courierPhone) : '',
     previsao: step === 'accepted' ? forecastPhrase(await forecastFor(business.id, order)) : '',
     resumo: orderSummary(order),
     conclusao: conclusionPhrase(order.fulfillment),

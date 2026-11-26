@@ -34,7 +34,7 @@ export const NOTICE_VARIABLES: { id: NoticeVariable; label: string; example: str
   {
     id: 'entregador',
     label: 'Quem leva o pedido (some se nenhum entregador foi escolhido)',
-    example: 'Quem está levando: Leandro.'
+    example: 'Quem está levando: Leandro, contato (21) 98888-7777.'
   },
   {
     id: 'previsao',
@@ -225,10 +225,23 @@ export function conclusionPhrase(fulfillment: OrderFulfillment) {
   return 'Pedido concluído';
 }
 
-/** Frase do entregador para o aviso: só o primeiro nome (o cliente não precisa do nome completo). */
-export function courierPhrase(courierName?: string) {
+/** Telefone do entregador para o cliente: (21) 98888-7777. */
+export function courierContact(phone?: string) {
+  const digits = (phone ?? '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  if (digits.length === 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return '';
+}
+
+/**
+ * Frase do entregador para o aviso: o primeiro nome (o cliente não precisa do nome completo) e o contato dele,
+ * para o cliente combinar a entrega direto ("estou no portão", "o interfone não funciona").
+ */
+export function courierPhrase(courierName?: string, courierPhone?: string) {
   const first = courierName?.trim().split(/\s+/)[0];
-  return first ? `Quem está levando: ${first}.` : '';
+  if (!first) return '';
+  const contact = courierContact(courierPhone);
+  return contact ? `Quem está levando: ${first}, contato ${contact}.` : `Quem está levando: ${first}.`;
 }
 
 export const forecastPhrase = (minutes?: number) =>

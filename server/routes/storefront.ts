@@ -2475,6 +2475,7 @@ router.patch(
           ...orders[index],
           courierId: courier?.id,
           courierName: courier?.name,
+          courierPhone: courier?.phone || undefined,
           courierAssignedAt: courier ? new Date().toISOString() : undefined,
           updatedAt: orders[index].updatedAt
         };

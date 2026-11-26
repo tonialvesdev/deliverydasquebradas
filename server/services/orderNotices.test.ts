@@ -193,11 +193,24 @@ describe('avisos de status no WhatsApp', () => {
       status: 'preparing',
       courierId: 'e1',
       courierName: 'Leandro',
+      courierPhone: '21988887777',
       courierAssignedAt: new Date().toISOString()
     });
     expect(await c.avisos.notifyCourierAssigned(loja, preparo)).toBe('sent');
-    expect(envios()[0].text.body).toBe('Quem fará a entrega do seu pedido #2001 é o entregador Leandro. 🛵');
+    // Com o contato do entregador, para o cliente combinar a entrega direto com ele.
+    expect(envios()[0].text.body).toBe(
+      'Quem fará a entrega do seu pedido #2001 é o entregador Leandro. 🛵\nContato do entregador: (21) 98888-7777'
+    );
     expect(await c.avisos.notifyCourierAssigned(loja, { ...preparo, status: 'finished' })).toBe('no-step');
+  });
+
+  it('aviso de saída leva o nome e o contato do entregador', async () => {
+    const { courierPhrase } = await import('../../src/utils/avisos');
+    expect(courierPhrase('Vitória Souza', '5521988887777')).toBe(
+      'Quem está levando: Vitória, contato (21) 98888-7777.'
+    );
+    expect(courierPhrase('Vitória', '')).toBe('Quem está levando: Vitória.');
+    expect(courierPhrase(undefined, '21988887777')).toBe('');
   });
 
   it('entregador escolhido antes da saída não gera mensagem extra', async () => {

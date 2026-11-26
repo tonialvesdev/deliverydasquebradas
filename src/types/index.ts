@@ -641,6 +641,8 @@ export interface StorefrontOrder {
   /** Entregador escolhido no PDV; o nome fica gravado para o histórico mesmo se o cadastro mudar. */
   courierId?: string;
   courierName?: string;
+  /** WhatsApp do entregador na hora da escolha: vai nos avisos para o cliente falar com ele. */
+  courierPhone?: string;
   courierAssignedAt?: string;
   /** Avaliação deixada pelo cliente na página de acompanhamento. */
   review?: OrderReview;
