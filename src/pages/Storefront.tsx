@@ -291,6 +291,11 @@ export function Storefront() {
         .publicStorefront(slug)
         .then((value) => {
           if (!active) return;
+          // Link antigo (a loja mudou de nome): passa para o endereço atual, mantendo a mesa e o resto do link.
+          if (value.settings.slug && value.settings.slug !== slug) {
+            navigate(`/pedido/${value.settings.slug}${window.location.search}`, { replace: true });
+            return;
+          }
           setStore(value);
           setLoadError('');
           // Pixel da Meta da loja (só liga uma vez por página, mesmo com as atualizações do cardápio).

@@ -5,6 +5,7 @@ import { getSessionConfigWarning } from './auth/session';
 import { closeDatabases, prepareDatabase } from './database/repository';
 import { demoCredentials } from './services/demoAccount';
 import { hideSignalSessionKeys } from './services/logSeguro';
+import { alignStoreSlugs } from './routes/storefront';
 
 // Antes de tudo: a biblioteca do WhatsApp Web escreveria as chaves das sessões no registro do servidor.
 hideSignalSessionKeys();
@@ -37,6 +38,11 @@ async function start() {
     console.error(`[maispedido] ${(error as Error).message}`);
     process.exit(1);
   }
+
+  // Lojas que mudaram de nome antes de o endereço do cardápio acompanhar o nome.
+  void alignStoreSlugs()
+    .then((count) => count && console.log(`[maispedido] endereço do cardápio atualizado em ${count} loja(s)`))
+    .catch((error) => console.warn('[maispedido] endereços do cardápio:', (error as Error).message));
 
   const server = app.listen(port, () => {
     console.log(`MaisPedidos API on port ${port}`);

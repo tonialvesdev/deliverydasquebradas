@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-10',
+    date: '2026-11-26',
+    title: 'Link do cardápio acompanha o nome da loja',
+    items: [
+      {
+        title: 'Trocou o nome, o link muda junto',
+        text: 'Ao mudar o nome da loja, o endereço do cardápio digital passa a usar o nome novo, e as mensagens do robô já mandam o link novo.'
+      },
+      {
+        title: 'Os links antigos continuam funcionando',
+        text: 'QR Codes impressos e mensagens já enviadas com o endereço antigo abrem o cardápio normalmente, já no endereço novo.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-9',
     date: '2026-11-26',
     title: 'Logo novo do MaisPedidos',

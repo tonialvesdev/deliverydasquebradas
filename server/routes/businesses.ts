@@ -14,6 +14,7 @@ import { requirePermission } from '../services/team';
 import { recordActivity } from '../services/activity';
 import { businessChangeSummary } from '../../src/utils/atividades';
 import { storePhoneLocked } from '../services/numerosConfirmados';
+import { syncStoreSlug } from './storefront';
 
 const router = Router();
 
@@ -82,6 +83,8 @@ router.put(
 
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
 
+    // Nome novo, endereço do cardápio novo (o antigo continua abrindo o cardápio).
+    await syncStoreSlug(allowed, business);
     const changes = businessChangeSummary(allowed, business);
     if (changes) await recordActivity(req, 'settings.business', changes);
     res.json({ business, diagnostic: await runDiagnostic(business) });

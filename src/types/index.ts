@@ -421,6 +421,8 @@ export interface StorefrontSettings {
   id: string;
   businessId: string;
   slug: string;
+  /** Endereços que a loja já teve (o nome mudou): continuam abrindo o cardápio, que passa para o endereço atual. */
+  previousSlugs?: string[];
   enabled: boolean;
   acceptingOrders: boolean;
   autoAcceptOrders?: boolean;

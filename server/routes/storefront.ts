@@ -222,6 +222,60 @@ export function defaultSettings(business: Business): StorefrontSettings {
   };
 }
 
+/** Junta o endereço que sai à lista dos anteriores (sem repetir o atual), guardando os 10 mais recentes. */
+function withPreviousSlug(settings: StorefrontSettings, nextSlug: string): string[] | undefined {
+  const list = [settings.slug, ...(settings.previousSlugs ?? [])].filter((item) => item && item !== nextSlug);
+  const unique = Array.from(new Set(list)).slice(0, 10);
+  return unique.length ? unique : undefined;
+}
+
+/**
+ * O nome da loja mudou: o endereço do cardápio acompanha o nome novo. O endereço antigo fica guardado e continua
+ * abrindo o cardápio (QR Codes impressos, links já enviados), que então mostra o endereço novo.
+ */
+export async function syncStoreSlug(before: Business, after: Business) {
+  const slug = publicSlug(after);
+  if (slug === publicSlug(before)) return;
+  await mutateCollection<StorefrontSettings, true>('storefront-settings', (items) => {
+    const index = items.findIndex((item) => item.businessId === after.id);
+    const current = index >= 0 ? items[index] : defaultSettings(before);
+    if (current.slug === slug) return null;
+    const updated: StorefrontSettings = {
+      ...current,
+      slug,
+      previousSlugs: withPreviousSlug(current, slug),
+      updatedAt: new Date().toISOString()
+    };
+    return {
+      items: index >= 0 ? items.map((item, i) => (i === index ? updated : item)) : [...items, updated],
+      result: true
+    };
+  });
+  businessIdBySlug.clear();
+}
+
+/**
+ * Lojas que mudaram de nome antes de o endereço acompanhar o nome: alinha uma vez, quando o servidor sobe.
+ * Só mexe em endereços automáticos (nome + começo do código da loja); o antigo continua abrindo o cardápio.
+ */
+export async function alignStoreSlugs() {
+  const businesses = new Map((await readCollection<Business>('businesses')).map((item) => [item.id, item]));
+  const changed = await mutateCollection<StorefrontSettings, number>('storefront-settings', (items) => {
+    let count = 0;
+    const next = items.map((item) => {
+      const business = businesses.get(item.businessId);
+      if (!business) return item;
+      const slug = publicSlug(business);
+      if (item.slug === slug || !item.slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`)) return item;
+      count++;
+      return { ...item, slug, previousSlugs: withPreviousSlug(item, slug), updatedAt: new Date().toISOString() };
+    });
+    return count ? { items: next, result: count } : null;
+  });
+  if (changed) businessIdBySlug.clear();
+  return changed ?? 0;
+}
+
 async function settingsFor(business: Business, persist = false) {
   const existing = (await readCollection<StorefrontSettings>('storefront-settings')).find(
     (item) => item.businessId === business.id
@@ -259,12 +313,14 @@ async function findStoreBySlug(slug: string) {
       readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', knownId),
       findOne<Business>('businesses', knownId)
     ]);
-    if (saved?.slug === slug && business) return { business, saved };
+    if ((saved?.slug === slug || saved?.previousSlugs?.includes(slug)) && business) return { business, saved };
     businessIdBySlug.delete(slug);
   }
   const businesses = await readCollection<Business>('businesses');
   const allSettings = await readCollection<StorefrontSettings>('storefront-settings');
-  const saved = allSettings.find((item) => item.slug === slug);
+  // Endereço atual primeiro; depois, um endereço antigo (a loja mudou de nome).
+  const saved =
+    allSettings.find((item) => item.slug === slug) ?? allSettings.find((item) => item.previousSlugs?.includes(slug));
   const business = saved
     ? businesses.find((item) => item.id === saved.businessId)
     : businesses.find((item) => publicSlug(item) === slug);
@@ -551,7 +607,7 @@ router.get(
     const upsellIds = resolved.settings.upsell?.productIds.filter((id) => orderable.includes(id)) ?? [];
     if (upsellIds.length) response.upsellIds = upsellIds;
     // O painel guarda as listas; o cliente recebe só o resultado acima.
-    response.settings = { ...response.settings, highlights: undefined, upsell: undefined };
+    response.settings = { ...response.settings, highlights: undefined, upsell: undefined, previousSlugs: undefined };
     // Fotos vão como endereço (baixadas quando aparecem e guardadas pelo navegador), não dentro dos dados.
     const slug = String(req.params.slug);
     response.products = response.products.map((product) =>
@@ -1918,16 +1974,19 @@ router.put(
           code: 'permission_required'
         });
     const previous = await settingsFor(business);
-    const slug = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
+    const requested = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
+    // Uma tela aberta antes da troca de nome manda o endereço antigo de volta: fica o atual.
+    const slug = previous.previousSlugs?.includes(requested) ? previous.slug : requested;
     const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
     if ('error' in pixSettings) return res.status(400).json({ message: pixSettings.error });
     const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some(
-      (item) => item.slug === slug && item.businessId !== business.id
+      (item) => (item.slug === slug || item.previousSlugs?.includes(slug)) && item.businessId !== business.id
     );
     if (duplicate) return res.status(409).json({ message: 'Este endereço público já está em uso.' });
     const settings: StorefrontSettings = {
       ...previous,
       slug,
+      previousSlugs: slug === previous.slug ? previous.previousSlugs : withPreviousSlug(previous, slug),
       enabled: flag(req.body?.enabled, previous.enabled),
       acceptingOrders: flag(req.body?.acceptingOrders, previous.acceptingOrders),
       autoAcceptOrders:
