@@ -523,6 +523,12 @@
   align-items: center;
   gap: 8px;
 }
+/* O campo do CEP fica dentro do rótulo: sem isto herdaria a letra pequena e grossa do rótulo. */
+.storefront-checkout .storefront-cep > span:last-child {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
 .storefront-cep > span:last-child input {
   flex: 1;
   min-width: 0;

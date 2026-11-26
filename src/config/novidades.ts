@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-6',
+    date: '2026-11-26',
+    title: 'Cardápio digital mais rápido',
+    items: [
+      {
+        title: 'Abre mais rápido no celular',
+        text: 'As fotos dos produtos agora carregam à parte, conforme o cliente rola o cardápio, e ficam guardadas no celular dele. O cardápio aparece antes, e o cliente gasta menos internet enquanto ele fica aberto.'
+      },
+      {
+        title: 'Telefone fácil de ler na comanda',
+        text: 'No PDV, o telefone do cliente aparece como (21) 98765-4321 na comanda e no detalhe do pedido.'
+      },
+      {
+        title: 'Campo do CEP igual aos outros',
+        text: 'Na finalização do pedido, o CEP digitado pelo cliente aparece no mesmo tamanho dos outros campos.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-5',
     date: '2026-11-26',
     title: 'Cliente que já comprou aparece no PDV',

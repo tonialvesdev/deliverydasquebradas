@@ -25,6 +25,7 @@ function announceArrival(card: HTMLElement) {
 }
 import { OnlinePaymentBadge } from './OnlinePayment';
 import { StoreStatusBar } from './StoreStatusBar';
+import { phoneDisplay } from '../../utils/avisos';
 
 type Props = {
   /** Nome da loja, para o cartão do cardápio digital. */
@@ -528,7 +529,7 @@ export function PdvBoard({
                             href={`tel:${order.phone.replace(/\D/g, '')}`}
                             onClick={(event) => event.stopPropagation()}
                           >
-                            {order.phone}
+                            {phoneDisplay(order.phone)}
                           </a>
                         ) : (
                           <span className="pdv-customer-no-phone">Sem telefone</span>

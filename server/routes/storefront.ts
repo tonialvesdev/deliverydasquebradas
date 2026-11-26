@@ -7,6 +7,7 @@ import {
   requestCashbackCode
 } from '../services/cashbackCodigo';
 import { randomUUID } from 'node:crypto';
+import { decodeDataImage, imageVersion, publicImageUrl, type PublicImageKind } from '../services/imagensPublicas';
 import { emailPending } from '../auth/emailConfirmation';
 import { Router, type Request } from 'express';
 import type {
@@ -551,7 +552,45 @@ router.get(
     if (upsellIds.length) response.upsellIds = upsellIds;
     // O painel guarda as listas; o cliente recebe só o resultado acima.
     response.settings = { ...response.settings, highlights: undefined, upsell: undefined };
+    // Fotos vão como endereço (baixadas quando aparecem e guardadas pelo navegador), não dentro dos dados.
+    const slug = String(req.params.slug);
+    response.products = response.products.map((product) =>
+      product.image ? { ...product, image: publicImageUrl(slug, 'produto', product.id, product.image) } : product
+    );
+    response.business.logo = publicImageUrl(slug, 'logo', 'loja', response.business.logo);
+    if (response.settings.appearance?.cover)
+      response.settings.appearance = {
+        ...response.settings.appearance,
+        cover: publicImageUrl(slug, 'capa', 'loja', response.settings.appearance.cover)
+      };
     res.json(response);
+  })
+);
+
+/** Uma foto do cardápio digital (produto, logo ou capa), pelo endereço que o cardápio recebeu. */
+router.get(
+  '/public/:slug/imagem/:kind/:id',
+  wrap(async (req, res) => {
+    const kind = String(req.params.kind) as PublicImageKind;
+    if (!['produto', 'logo', 'capa'].includes(kind)) return res.status(404).end();
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).end();
+    const data =
+      kind === 'produto'
+        ? (await liveCatalog(resolved.business.id)).find((product) => product.id === String(req.params.id))?.image
+        : kind === 'logo'
+          ? resolved.settings.appearance?.logo || (await ownerAvatar(resolved.business.id))
+          : resolved.settings.appearance?.cover;
+    const image = decodeDataImage(data);
+    if (!image || !data) return res.status(404).end();
+    res.setHeader('Content-Type', image.type);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    // Com a versão certa no endereço, a foto não muda nunca (foto nova = endereço novo).
+    res.setHeader(
+      'Cache-Control',
+      req.query.v === imageVersion(data) ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
+    );
+    res.send(image.body);
   })
 );
 

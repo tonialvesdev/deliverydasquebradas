@@ -19,6 +19,7 @@ import {
   usePaymentGatewayStatus
 } from './OnlinePayment';
 import { api } from '../../services/api/client';
+import { phoneDisplay } from '../../utils/avisos';
 
 type Props = {
   order: PdvOrder;
@@ -318,7 +319,7 @@ export function PdvOrderDetail({
             <div>
               <h2>Cliente</h2>
               <strong>{selectedOrder.customer}</strong>
-              <a href={`tel:${selectedOrder.phone.replace(/\D/g, '')}`}>{selectedOrder.phone}</a>
+              <a href={`tel:${selectedOrder.phone.replace(/\D/g, '')}`}>{phoneDisplay(selectedOrder.phone)}</a>
               <small>
                 Já pediu {selectedOrder.customerOrders} {selectedOrder.customerOrders === 1 ? 'vez' : 'vezes'} neste
                 estabelecimento

@@ -234,6 +234,9 @@ export function courierContact(phone?: string) {
   return '';
 }
 
+/** Telefone para mostrar na tela: (21) 98888-7777; o que não for telefone brasileiro fica como veio. */
+export const phoneDisplay = (phone: string) => courierContact(phone) || phone;
+
 /**
  * Frase do entregador para o aviso: o primeiro nome (o cliente não precisa do nome completo) e o contato dele,
  * para o cliente combinar a entrega direto ("estou no portão", "o interfone não funciona").
