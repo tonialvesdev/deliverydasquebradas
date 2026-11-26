@@ -1720,6 +1720,12 @@
 :root[data-theme="dark"] .meta-connection-actions button.is-danger{border-color:#4c333c;color:#d08aa1}
 :root[data-theme="dark"] .meta-feedback{color:#bbbbbb}
 :root[data-theme="dark"] .meta-integration-card.is-loading span{color:#b3b3b3}
+:root[data-theme="dark"] .meta-server-notice.is-error{border-color:#b8252c;background:#250b0b}
+:root[data-theme="dark"] .meta-server-notice.is-error strong,:root[data-theme="dark"] .meta-server-notice.is-error span{color:#e4777c}
+:root[data-theme="dark"] .meta-events{border:1px dashed #494949}
+:root[data-theme="dark"] .meta-events code{color:#c5fc14}
+:root[data-theme="dark"] .meta-events li span,:root[data-theme="dark"] .meta-events > small{color:#b3b3b3}
+:root[data-theme="dark"] .ifood-embedded-intro{color:#b3b3b3}
 :root[data-theme="dark"] .meta-form-actions button,:root[data-theme="dark"] .meta-connection-actions button{background:#c5fc14}
 :root[data-theme="dark"] .whatsapp-setup,:root[data-theme="dark"] .meta-integration-card{background:#1b1b1b}
 :root[data-theme="dark"] .ifood-side .store-tool-form > strong{color:#d9ddd5}

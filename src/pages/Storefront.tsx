@@ -19,6 +19,13 @@ import { AvisoNoCelular } from '../components/storefront/AvisoNoCelular';
 import { scheduleLabel, scheduleSlots } from '../utils/agendamento';
 import { flyTo, withViewTransition } from '../utils/transicoes';
 import { SuccessCheck } from '../components/SuccessCheck';
+import {
+  initMetaPixel,
+  metaContext,
+  trackMetaEvent,
+  trackMetaPaymentInfo,
+  trackMetaPurchase
+} from '../utils/metaPixel';
 
 // O mapa (Leaflet) só baixa quando há entregador em rota com a posição ligada.
 const CourierMap = lazy(() =>
@@ -123,6 +130,16 @@ function trackMenu(slug: string, productId: string, type: 'view' | 'add') {
   menuEventsTimer ??= window.setTimeout(flushMenuEvents, 4000);
 }
 if (typeof window !== 'undefined') window.addEventListener('pagehide', flushMenuEvents);
+
+/** Dados de um produto nos eventos do Pixel. */
+const metaProductData = (product: MenuProduct, value: number, quantity = 1) => ({
+  value: Math.round(value * 100) / 100,
+  currency: 'BRL' as const,
+  content_type: 'product' as const,
+  content_ids: [product.id],
+  content_name: product.name,
+  num_items: quantity
+});
 
 /** Texto para comparar na busca: sem acento, sem maiúscula. */
 const normalizeSearch = (value: string) =>
@@ -276,6 +293,8 @@ export function Storefront() {
           if (!active) return;
           setStore(value);
           setLoadError('');
+          // Pixel da Meta da loja (só liga uma vez por página, mesmo com as atualizações do cardápio).
+          initMetaPixel(slug, value.metaPixelId);
         })
         .catch((reason) => {
           if (active && firstLoad) setLoadError(reason instanceof Error ? reason.message : 'Cardápio indisponível.');
@@ -600,6 +619,7 @@ export function Storefront() {
   const addProduct = (product: MenuProduct, from?: Element | null) => {
     if (slug) trackMenu(slug, product.id, 'view');
     const photo = visualOf(from ?? null);
+    if (product.optionGroups?.length) trackMetaEvent('ViewContent', metaProductData(product, product.price));
     if (product.optionGroups?.length) {
       if (!photo) return setChoosing({ product });
       photo.style.viewTransitionName = 'product-photo';
@@ -624,6 +644,7 @@ export function Storefront() {
     }
     const key = lineKey(product.id);
     if (slug) trackMenu(slug, product.id, 'add');
+    trackMetaEvent('AddToCart', metaProductData(product, product.price));
     flyTo(photo, CART_TARGET);
     setCart((current) =>
       current.some((line) => line.key === key)
@@ -635,6 +656,8 @@ export function Storefront() {
   /** Uma ou mais linhas (pizzas iguais com bordas diferentes viram linhas separadas). */
   const confirmChoice = (product: MenuProduct, choices: OptionsChoice[], editKey?: string) => {
     if (!editKey && slug) trackMenu(slug, product.id, 'add');
+    if (!editKey)
+      trackMetaEvent('AddToCart', metaProductData(product, choice.unitPrice * choice.quantity, choice.quantity));
     if (!editKey) flyTo(document.querySelector('.options-dialog .options-photo'), CART_TARGET);
     setCart((current) => {
       let next = editKey ? current.filter((line) => line.key !== editKey) : current;
@@ -773,6 +796,8 @@ export function Storefront() {
         checkoutId,
         scheduledFor: selectedSlot || undefined,
         marketingOptIn: marketingOptIn || undefined,
+        // Cookies do Pixel: o servidor manda a compra à Meta junto com eles (Conversions API).
+        meta: metaContext(),
         items: cartItems.map((item) => ({
           productId: item.id,
           quantity: item.quantity,
@@ -780,6 +805,7 @@ export function Storefront() {
           note: item.note || undefined
         }))
       });
+      trackMetaPaymentInfo(order);
       if (!tableMode) {
         saveStoredValue(lastOrderKey(slug), lastOrderOf(order));
         setLastOrder(lastOrderOf(order));
@@ -1716,6 +1742,13 @@ export function Storefront() {
                 onClick={() => {
                   setCartOpen(false);
                   setCheckout(true);
+                  trackMetaEvent('InitiateCheckout', {
+                    value: Math.round(subtotal * 100) / 100,
+                    currency: 'BRL',
+                    content_type: 'product',
+                    content_ids: [...new Set(cartItems.map((item) => item.id))],
+                    num_items: itemCount
+                  });
                   window.scrollTo({ top: 0 });
                 }}
               >
@@ -1801,6 +1834,12 @@ export function StorefrontOrderTracking() {
       document.removeEventListener('visibilitychange', loadWhenVisible);
     };
   }, [token, settled]);
+  // Pixel da Meta: a compra conta quando o pedido é pago ou concluído (o servidor também a envia).
+  useEffect(() => {
+    if (!order?.metaPixelId || !order.storeSlug) return;
+    initMetaPixel(order.storeSlug, order.metaPixelId);
+    trackMetaPurchase(order);
+  }, [order]);
   // Guarda este pedido como o "último pedido" da loja neste navegador (cartão do cardápio e "Pedir de novo").
   useEffect(() => {
     if (order?.storeSlug && order.fulfillment !== 'table')

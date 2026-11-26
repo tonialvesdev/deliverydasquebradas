@@ -41,6 +41,7 @@ const StatusNoticesPanel = lazyNamed(() => import('./gestao/StatusNoticesPanel')
 const AutoRepliesPanel = lazyNamed(() => import('./gestao/AutoRepliesPanel'), 'AutoRepliesPanel');
 const ActivityPanel = lazyNamed(() => import('./gestao/ActivityPanel'), 'ActivityPanel');
 const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPanel');
+const MetaIntegrationPanel = lazyNamed(() => import('./integracoes/MetaIntegrationPanel'), 'MetaIntegrationPanel');
 const SupportPanel = lazyNamed(() => import('./suporte/SupportPanel'), 'SupportPanel');
 const PrintQueuePanel = lazyNamed(() => import('./pedidos/PrintQueuePanel'), 'PrintQueuePanel');
 
@@ -79,6 +80,7 @@ export type OperationsModule =
   | 'auto-replies'
   | 'activity'
   | 'ifood'
+  | 'integrations'
   | 'support'
   | 'print-queue'
   | 'whatsapp-robot'
@@ -119,6 +121,7 @@ type ComingSoonModule = Exclude<
   | 'auto-replies'
   | 'activity'
   | 'ifood'
+  | 'integrations'
   | 'support'
   | 'print-queue'
   | 'whatsapp-robot'
@@ -473,6 +476,40 @@ function OperationsModulePanelContent({
   if (module === 'print-queue') return <PrintQueuePanel onBack={onBack} />;
   if (module === 'activity') return <ActivityPanel onBack={onBack} />;
   if (module === 'ifood') return <IfoodPanel businessId={business.id} onBack={onBack} />;
+  if (module === 'integrations') {
+    // Os dados da Meta (eventos e leads) são de marketing/clientes; o resto da tela é configuração.
+    const canSeeMeta = access.permissions.includes('marketing') || access.permissions.includes('customers');
+    return (
+      <ModuleTabs
+        slug="integracoes"
+        eyebrow="Configurações"
+        title="Integrações"
+        description="Serviços de fora ligados à loja: o Pixel da Meta para medir e melhorar os anúncios, e o iFood com os pedidos no mesmo quadro do PDV."
+        onBack={onBack}
+        tabs={[
+          {
+            id: 'meta',
+            label: 'Meta (Pixel e Conversions API)',
+            render: () =>
+              canSeeMeta ? (
+                <div className="integrations-tab">
+                  <MetaIntegrationPanel />
+                </div>
+              ) : (
+                <p className="store-tool-error">
+                  Seu usuário não tem acesso a marketing. Peça ao dono do estabelecimento.
+                </p>
+              )
+          },
+          {
+            id: 'ifood',
+            label: 'iFood',
+            render: () => <IfoodPanel businessId={business.id} onBack={onBack} embedded />
+          }
+        ]}
+      />
+    );
+  }
 
   const content = COMING_SOON[module];
   return (

@@ -31,7 +31,16 @@ function since(iso: string | undefined, now: number) {
  * Integração com o iFood: a loja vincula o aplicativo do MaisPedidos no Portal do Parceiro
  * (código de vínculo + código de autorização) e os pedidos do iFood passam a entrar no PDV.
  */
-export function IfoodPanel({ businessId, onBack }: { businessId: string; onBack: () => void }) {
+export function IfoodPanel({
+  businessId,
+  onBack,
+  embedded = false
+}: {
+  businessId: string;
+  onBack: () => void;
+  /** Dentro da tela Integrações: o cabeçalho é o da tela. */
+  embedded?: boolean;
+}) {
   const [status, setStatus] = useState<IfoodIntegrationStatus | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -129,20 +138,27 @@ export function IfoodPanel({ businessId, onBack }: { businessId: string; onBack:
 
   return (
     <section
-      className="operations-module store-tool ifood-panel"
+      className={`operations-module store-tool ifood-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Integrações</p>
-        <h1>iFood</h1>
-        <span>
+      {embedded ? (
+        <p className="ifood-embedded-intro">
           Os pedidos do iFood entram no mesmo quadro do PDV, vão para a cozinha e para a impressora. Aceitar, iniciar o
           preparo, despachar e cancelar no PDV também atualiza o iFood.
-        </span>
-      </header>
+        </p>
+      ) : (
+        <header className="operations-module-header">
+          <button type="button" onClick={onBack}>
+            ‹ Início
+          </button>
+          <p>Integrações</p>
+          <h1>iFood</h1>
+          <span>
+            Os pedidos do iFood entram no mesmo quadro do PDV, vão para a cozinha e para a impressora. Aceitar, iniciar
+            o preparo, despachar e cancelar no PDV também atualiza o iFood.
+          </span>
+        </header>
+      )}
       {error && (
         <p className="store-tool-error" role="alert">
           {error}

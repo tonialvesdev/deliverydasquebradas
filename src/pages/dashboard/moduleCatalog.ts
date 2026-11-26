@@ -379,14 +379,15 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'invoices' }
   },
   {
-    id: 'ifood',
-    slug: 'ifood',
-    label: 'iFood',
-    description: 'Pedidos do iFood no mesmo quadro do PDV, com as etapas atualizadas no iFood.',
-    keywords: 'integração marketplace',
+    id: 'integrations',
+    slug: 'integracoes',
+    label: 'Integrações',
+    description: 'Pixel da Meta e Conversions API para os anúncios, e os pedidos do iFood no PDV.',
+    keywords:
+      'integração ifood marketplace meta pixel facebook instagram anúncios anuncios conversions api capi rastreamento tráfego trafego leads',
     icon: 'plug',
     group: 'configuracoes',
-    action: { kind: 'module', module: 'ifood' }
+    action: { kind: 'module', module: 'integrations' }
   },
   {
     id: 'support',
@@ -493,7 +494,8 @@ const SLUG_ALIASES: Record<string, { slug: string; tab: string }> = {
   recuperador: { slug: 'mensagens-para-clientes', tab: 'carrinhos' },
   'engenharia-de-cardapio': { slug: 'desempenho-do-cardapio', tab: 'vendas' },
   'relatorio-do-cardapio': { slug: 'desempenho-do-cardapio', tab: 'visualizacoes' },
-  'previsao-e-compras': { slug: 'estoque', tab: 'compras' }
+  'previsao-e-compras': { slug: 'estoque', tab: 'compras' },
+  ifood: { slug: 'integracoes', tab: 'ifood' }
 };
 
 /** Aba que um endereço antigo abre (ex.: "avisos" → aba "avisos" do Robô do WhatsApp). */
@@ -609,6 +611,7 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   'menu-performance': 'reports',
   activity: 'team',
   ifood: 'settings',
+  integrations: 'settings',
   'visao-geral': 'reports',
   diagnostico: 'reports',
   pedidos: 'reports',

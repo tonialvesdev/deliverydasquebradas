@@ -283,6 +283,8 @@ export type PublicOrder = StorefrontOrder & {
   storeSlug?: string;
   /** WhatsApp da loja (só dígitos, com 55) para o botão "Acompanhar pelo WhatsApp". */
   storeWhatsapp?: string;
+  /** Pixel da Meta da loja: a compra é marcada aqui, quando o pedido é pago ou concluído. */
+  metaPixelId?: string;
 };
 
 /** Pix automático (gateway da loja) como o cliente vê: QR dinâmico enquanto está pendente. */
@@ -721,8 +723,14 @@ export const api = {
   sendWhatsAppMessage: (to: string, text: string) =>
     request<WhatsAppMessage>('/api/whatsapp/messages', { method: 'POST', body: JSON.stringify({ to, text }) }),
   metaStatus: () => request<MetaIntegrationStatus>('/api/meta/status'),
-  connectMeta: (payload: { pixelId: string; pageId: string; accessToken: string }) =>
+  connectMeta: (payload: { pixelId: string; pageId: string; accessToken: string; testEventCode: string }) =>
     request<MetaIntegrationStatus>('/api/meta/connect', { method: 'POST', body: JSON.stringify(payload) }),
+  removeMetaConversionsToken: () => request<MetaIntegrationStatus>('/api/meta/conversions-token', { method: 'DELETE' }),
+  sendMetaTestEvent: () =>
+    request<{ eventsReceived: number; testEventCode?: string; status: MetaIntegrationStatus }>('/api/meta/test-event', {
+      method: 'POST',
+      body: JSON.stringify({ eventSourceUrl: window.location.origin })
+    }),
   disconnectMeta: () => request<MetaIntegrationStatus>('/api/meta/connection', { method: 'DELETE' }),
   metaLeads: () => request<MetaLead[]>('/api/meta/leads'),
   sendMetaEvent: (payload: { eventName: string; leadId: string; value?: number; currency?: string }) =>
