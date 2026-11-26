@@ -824,6 +824,8 @@ export interface PublicStorefront {
     logo?: string;
   };
   settings: StorefrontSettings;
+  /** Pixel da Meta da loja: o cardápio carrega o Pixel e marca as visitas, os itens e as compras. */
+  metaPixelId?: string;
   products: MenuProduct[];
   /** Há cupom ativo: o checkout mostra o campo de cupom. */
   couponsAvailable?: boolean;
@@ -1005,7 +1007,18 @@ export interface MetaIntegrationStatus {
   pageId?: string;
   pageName?: string;
   leadWebhookActive: boolean;
+  /** Há token da Conversions API: os eventos também saem pelo servidor. */
   capiReady: boolean;
+  /** Final do token salvo (••••abcd), para a loja saber qual está valendo. */
+  capiTokenHint?: string;
+  /** Código de teste do Gerenciador de Eventos em uso. */
+  testEventCode?: string;
+  eventsSent: number;
+  lastEventAt?: string;
+  lastEventName?: string;
+  /** Último erro da Meta, quando é mais novo que o último envio aceito. */
+  lastEventError?: string;
+  lastEventErrorAt?: string;
   leadsReceived: number;
   lastLeadAt?: string;
   webhookPath: string;

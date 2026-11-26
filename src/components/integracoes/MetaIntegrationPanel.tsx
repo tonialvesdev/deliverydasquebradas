@@ -9,9 +9,22 @@ const emptyStatus: MetaIntegrationStatus = {
   missing: [],
   leadWebhookActive: false,
   capiReady: false,
+  eventsSent: 0,
   leadsReceived: 0,
   webhookPath: '/api/meta/webhook'
 };
+
+/** Eventos que o cardápio digital marca (Pixel e, com token, também pelo servidor). */
+const TRACKED_EVENTS: { name: string; when: string }[] = [
+  { name: 'PageView', when: 'Cliente abriu o cardápio' },
+  { name: 'ViewContent', when: 'Abriu um produto com opções' },
+  { name: 'AddToCart', when: 'Colocou um item no carrinho' },
+  { name: 'InitiateCheckout', when: 'Foi para o fechamento do pedido' },
+  { name: 'AddPaymentInfo', when: 'Fez o pedido e escolheu como pagar' },
+  { name: 'Purchase', when: 'Pagamento online confirmado ou, se não pagou antes, pedido entregue/retirado' }
+];
+
+const formatDate = (value?: string) => (value ? new Date(value).toLocaleString('pt-BR') : '');
 
 function StateMark({ ready, label }: { ready: boolean; label: string }) {
   return (
@@ -22,6 +35,10 @@ function StateMark({ ready, label }: { ready: boolean; label: string }) {
   );
 }
 
+/**
+ * Pixel da Meta e Conversions API da loja. O ID do Pixel já liga o rastreamento no cardápio
+ * digital; o token (opcional) faz o servidor mandar os mesmos eventos de volta à Meta.
+ */
 export function MetaIntegrationPanel() {
   const [status, setStatus] = useState<MetaIntegrationStatus>(emptyStatus);
   const [loading, setLoading] = useState(true);
@@ -30,18 +47,21 @@ export function MetaIntegrationPanel() {
   const [pixelId, setPixelId] = useState('');
   const [pageId, setPageId] = useState('');
   const [accessToken, setAccessToken] = useState('');
+  const [testEventCode, setTestEventCode] = useState('');
   const [feedback, setFeedback] = useState('');
+
+  const apply = (next: MetaIntegrationStatus) => {
+    setStatus(next);
+    setPixelId(next.pixelId || '');
+    setPageId(next.pageId || '');
+    setTestEventCode(next.testEventCode || '');
+  };
 
   useEffect(() => {
     let active = true;
     api
       .metaStatus()
-      .then((next) => {
-        if (!active) return;
-        setStatus(next);
-        setPixelId(next.pixelId || '');
-        setPageId(next.pageId || '');
-      })
+      .then((next) => active && apply(next))
       .catch(
         (error) =>
           active && setFeedback(error instanceof Error ? error.message : 'Não foi possível consultar a integração.')
@@ -52,40 +72,57 @@ export function MetaIntegrationPanel() {
     };
   }, []);
 
-  const connect = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const run = async (action: () => Promise<string | void>) => {
     setSaving(true);
     setFeedback('');
     try {
-      const next = await api.connectMeta({ pixelId, pageId, accessToken });
-      setStatus(next);
-      setAccessToken('');
-      setEditing(false);
-      setFeedback('Conta Meta verificada e conectada com segurança.');
+      const message = await action();
+      if (message) setFeedback(message);
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : 'Não foi possível conectar a Meta.');
+      setFeedback(error instanceof Error ? error.message : 'Não foi possível concluir. Tente de novo.');
     } finally {
       setSaving(false);
     }
   };
 
-  const disconnect = async () => {
-    if (!window.confirm('Desconectar o Pixel e interromper a entrada de novos leads da Meta?')) return;
-    setSaving(true);
-    setFeedback('');
-    try {
-      const next = await api.disconnectMeta();
-      setStatus(next);
-      setPixelId('');
-      setPageId('');
+  const save = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void run(async () => {
+      const next = await api.connectMeta({ pixelId, pageId, accessToken, testEventCode });
+      apply(next);
       setAccessToken('');
       setEditing(false);
-      setFeedback('Integração desconectada. Os leads já importados foram preservados.');
-    } catch (error) {
-      setFeedback(error instanceof Error ? error.message : 'Não foi possível desconectar a Meta.');
-    } finally {
-      setSaving(false);
-    }
+      return next.capiReady
+        ? 'Pixel salvo. Os eventos saem pelo cardápio e pelo servidor (Conversions API).'
+        : 'Pixel salvo. Os eventos já saem pelo cardápio; informe o token para enviar também pelo servidor.';
+    });
+  };
+
+  const sendTest = () =>
+    run(async () => {
+      const result = await api.sendMetaTestEvent();
+      setStatus(result.status);
+      return result.testEventCode
+        ? `Evento de teste aceito pela Meta. Confira em Gerenciador de Eventos › Testar eventos (código ${result.testEventCode}).`
+        : 'Evento aceito pela Meta. Para vê-lo na hora em "Testar eventos", informe o código de teste.';
+    });
+
+  const removeToken = () => {
+    if (!window.confirm('Parar de enviar os eventos pelo servidor? O Pixel continua no cardápio.')) return;
+    void run(async () => {
+      apply(await api.removeMetaConversionsToken());
+      return 'Token removido. Os eventos agora saem só pelo Pixel do navegador.';
+    });
+  };
+
+  const disconnect = () => {
+    if (!window.confirm('Tirar o Pixel do cardápio e parar de enviar eventos e receber leads da Meta?')) return;
+    void run(async () => {
+      apply(await api.disconnectMeta());
+      setAccessToken('');
+      setEditing(false);
+      return 'Integração desconectada. Os leads já importados foram preservados.';
+    });
   };
 
   const copyWebhook = async () => {
@@ -109,6 +146,8 @@ export function MetaIntegrationPanel() {
       </section>
     );
 
+  const showForm = !status.configured || editing;
+
   return (
     <section className={`meta-integration-card ${status.configured ? 'is-connected' : ''}`}>
       <header>
@@ -118,45 +157,37 @@ export function MetaIntegrationPanel() {
           </span>
           <div>
             <h3>Meta Pixel e Conversions API</h3>
-            <p>Receba leads no CRM e devolva à Meta as conversões que realmente aconteceram.</p>
+            <p>
+              Mede quem veio dos seus anúncios do Facebook e Instagram e devolve à Meta cada pedido feito, para ela
+              mostrar o anúncio a quem tem mais chance de pedir.
+            </p>
           </div>
         </div>
         <span className={`meta-connection-badge ${status.configured ? 'is-ready' : ''}`}>
-          {status.configured ? 'Conectado' : 'Não conectado'}
+          {status.configured ? (status.capiReady ? 'Pixel + servidor' : 'Só Pixel') : 'Não conectado'}
         </span>
       </header>
 
-      <div className="meta-data-flow" aria-label="Fluxo dos dados">
-        <div>
-          <i>1</i>
-          <span>
-            <strong>Site e anúncios</strong>
-            <small>capturam o interesse</small>
-          </span>
-        </div>
-        <b aria-hidden="true">→</b>
-        <div>
-          <i>2</i>
-          <span>
-            <strong>MaisPedidos CRM</strong>
-            <small>recebe e qualifica</small>
-          </span>
-        </div>
-        <b aria-hidden="true">→</b>
-        <div>
-          <i>3</i>
-          <span>
-            <strong>Conversions API</strong>
-            <small>informa o resultado</small>
-          </span>
-        </div>
-      </div>
-
       <div className="meta-status-grid">
         <article>
-          <StateMark ready={status.configured} label="Pixel do site" />
-          <strong>{status.pixelName || 'Aguardando Pixel'}</strong>
-          <small>{status.pixelId ? `Dataset ${status.pixelId}` : 'Rastreamento do navegador'}</small>
+          <StateMark ready={status.configured} label="Pixel no cardápio" />
+          <strong>{status.pixelName || 'Aguardando o ID'}</strong>
+          <small>{status.pixelId ? `Dataset ${status.pixelId}` : 'Rastreamento no navegador do cliente'}</small>
+        </article>
+        <article>
+          <StateMark ready={status.capiReady} label="Envio pelo servidor" />
+          <strong>
+            {status.capiReady
+              ? status.eventsSent
+                ? `${status.eventsSent.toLocaleString('pt-BR')} evento${status.eventsSent === 1 ? '' : 's'} enviado${status.eventsSent === 1 ? '' : 's'}`
+                : 'Pronto, aguardando eventos'
+              : 'Sem token'}
+          </strong>
+          <small>
+            {status.lastEventAt
+              ? `Último: ${status.lastEventName} em ${formatDate(status.lastEventAt)}`
+              : 'Conversions API, mesmo com bloqueador'}
+          </small>
         </article>
         <article>
           <StateMark ready={status.leadWebhookActive} label="Leads da Meta" />
@@ -164,23 +195,15 @@ export function MetaIntegrationPanel() {
           <small>
             {status.leadsReceived
               ? `${status.leadsReceived} lead${status.leadsReceived === 1 ? '' : 's'} recebido${status.leadsReceived === 1 ? '' : 's'}`
-              : 'Formulários instantâneos'}
+              : 'Formulários instantâneos (opcional)'}
           </small>
-        </article>
-        <article>
-          <StateMark ready={status.capiReady} label="Retorno de conversões" />
-          <strong>{status.capiReady ? 'Servidor preparado' : 'Aguardando conexão'}</strong>
-          <small>CRM → Meta, sem token no navegador</small>
         </article>
       </div>
 
-      {!status.serverReady && (
-        <div className="meta-server-notice">
-          <strong>Configuração do servidor pendente</strong>
-          <span>
-            O administrador precisa cadastrar o aplicativo Meta, o domínio HTTPS, a chave de criptografia e o token de
-            verificação do webhook.
-          </span>
+      {status.lastEventError && (
+        <div className="meta-server-notice is-error" role="alert">
+          <strong>A Meta recusou o último envio ({formatDate(status.lastEventErrorAt)})</strong>
+          <span>{status.lastEventError}</span>
         </div>
       )}
 
@@ -191,22 +214,44 @@ export function MetaIntegrationPanel() {
             <strong>{status.pixelId}</strong>
           </div>
           <div>
-            <span>Página</span>
-            <strong>{status.pageName || status.pageId || 'Não conectada'}</strong>
+            <span>Token da Conversions API</span>
+            <strong>{status.capiTokenHint || 'Não informado'}</strong>
           </div>
           <div>
-            <span>Último lead</span>
-            <strong>
-              {status.lastLeadAt ? new Date(status.lastLeadAt).toLocaleString('pt-BR') : 'Nenhum recebido'}
-            </strong>
+            <span>Código de teste</span>
+            <strong>{status.testEventCode || 'Desligado'}</strong>
           </div>
+          {status.pageId && (
+            <div>
+              <span>Página (Lead Ads)</span>
+              <strong>{status.pageName || status.pageId}</strong>
+            </div>
+          )}
+          {status.pageId && (
+            <div>
+              <span>Último lead</span>
+              <strong>{formatDate(status.lastLeadAt) || 'Nenhum recebido'}</strong>
+            </div>
+          )}
           <div className="meta-connection-actions">
-            <button type="button" onClick={copyWebhook}>
-              Copiar webhook
+            {status.capiReady && (
+              <button type="button" disabled={saving} onClick={sendTest}>
+                Enviar evento de teste
+              </button>
+            )}
+            <button type="button" disabled={saving} onClick={() => setEditing(true)}>
+              {status.capiReady ? 'Editar' : 'Adicionar token'}
             </button>
-            <button type="button" onClick={() => setEditing(true)}>
-              Atualizar conexão
-            </button>
+            {status.leadWebhookActive && (
+              <button type="button" onClick={copyWebhook}>
+                Copiar webhook
+              </button>
+            )}
+            {status.capiReady && (
+              <button type="button" disabled={saving} onClick={removeToken}>
+                Remover token
+              </button>
+            )}
             <button type="button" className="is-danger" disabled={saving} onClick={disconnect}>
               Desconectar
             </button>
@@ -214,11 +259,11 @@ export function MetaIntegrationPanel() {
         </div>
       )}
 
-      {(!status.configured || editing) && (
-        <form className="meta-connect-form" onSubmit={connect}>
+      {showForm && (
+        <form className="meta-connect-form" onSubmit={save}>
           <div className="meta-form-heading">
-            <strong>{status.configured ? 'Atualizar credenciais' : 'Conectar sua conta Meta'}</strong>
-            <span>Use um token oficial com acesso ao Dataset e, se usar Lead Ads, à Página.</span>
+            <strong>{status.configured ? 'Editar a integração' : 'Conectar o Pixel da loja'}</strong>
+            <span>Os dados ficam no Gerenciador de Eventos da Meta: Fontes de dados › seu Pixel › Configurações.</span>
           </div>
           <label>
             <span>ID do Pixel ou Dataset</span>
@@ -233,30 +278,48 @@ export function MetaIntegrationPanel() {
           </label>
           <label>
             <span>
-              ID da Página <small>opcional</small>
+              Código de teste <small>opcional</small>
             </span>
             <input
-              inputMode="numeric"
               autoComplete="off"
-              placeholder="Para receber Lead Ads"
-              value={pageId}
-              onChange={(event) => setPageId(event.target.value.replace(/\D/g, ''))}
+              placeholder="Ex.: TEST12345"
+              value={testEventCode}
+              onChange={(event) => setTestEventCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
             />
           </label>
           <label className="meta-token-field">
-            <span>Token de acesso da Meta</span>
+            <span>
+              Token da Conversions API <small>opcional, liga o envio pelo servidor</small>
+            </span>
             <input
               type="password"
               autoComplete="new-password"
-              placeholder={status.configured ? 'Informe um novo token para atualizar' : 'Nunca será exibido novamente'}
+              placeholder={
+                status.capiReady
+                  ? `Deixe em branco para manter o atual (${status.capiTokenHint})`
+                  : 'Configurações do Pixel › Conversions API › Gerar token de acesso'
+              }
               value={accessToken}
               onChange={(event) => setAccessToken(event.target.value)}
-              required
             />
           </label>
+          {(status.serverReady || status.pageId) && (
+            <label className="meta-token-field">
+              <span>
+                ID da Página <small>opcional, para receber os Lead Ads no CRM</small>
+              </span>
+              <input
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="Só se usar formulários instantâneos"
+                value={pageId}
+                onChange={(event) => setPageId(event.target.value.replace(/\D/g, ''))}
+              />
+            </label>
+          )}
           <div className="meta-form-actions">
-            <button type="submit" disabled={saving || !status.serverReady}>
-              {saving ? 'Verificando…' : 'Verificar e conectar'}
+            <button type="submit" disabled={saving || pixelId.length < 8}>
+              {saving ? 'Verificando…' : accessToken ? 'Verificar e salvar' : 'Salvar'}
             </button>
             {editing && (
               <button
@@ -264,6 +327,7 @@ export function MetaIntegrationPanel() {
                 className="secondary"
                 disabled={saving}
                 onClick={() => {
+                  apply(status);
                   setEditing(false);
                   setAccessToken('');
                   setFeedback('');
@@ -277,10 +341,29 @@ export function MetaIntegrationPanel() {
             <span aria-hidden="true">
               <Icon name="shield" />
             </span>{' '}
-            O token é enviado diretamente ao servidor, criptografado e nunca retorna ao navegador.
+            O token vai direto para o servidor, fica criptografado e nunca volta ao navegador. Com o token, a Meta
+            confere se ele tem acesso ao Pixel antes de salvar.
           </p>
         </form>
       )}
+
+      <div className="meta-events">
+        <strong>O que o cardápio digital envia</strong>
+        <ul>
+          {TRACKED_EVENTS.map((item) => (
+            <li key={item.name}>
+              <code>{item.name}</code>
+              <span>{item.when}</span>
+            </li>
+          ))}
+        </ul>
+        <small>
+          Cada evento sai pelo Pixel e, com o token, também pelo servidor com o mesmo identificador: a Meta junta os
+          dois e conta uma vez só. Pedido cancelado não vira compra. Telefone, nome e cidade do cliente vão só no pedido
+          e na compra, sempre embaralhados (hash SHA-256). Avise na política de privacidade do seu cardápio que você usa
+          o Pixel da Meta.
+        </small>
+      </div>
 
       {feedback && (
         <p className="meta-feedback" role="status">

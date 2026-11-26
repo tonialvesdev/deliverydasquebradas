@@ -8,7 +8,7 @@ import {
 } from '../services/cashbackCodigo';
 import { randomUUID } from 'node:crypto';
 import { emailPending } from '../auth/emailConfirmation';
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import type {
   AbandonedCheckout,
   OrderFulfillment,
@@ -100,6 +100,15 @@ import {
 } from '../services/payments/charges';
 import { activePixProvider, gatewaySettingsFor, pixOnlineAtivo } from '../services/payments/settings';
 import { accepts, sanitizePaymentMethods } from '../../src/utils/formasPagamento';
+import { dispatchMetaEvents, publicPixelId, sendMetaPurchaseOnce, startMetaOrderTracking } from '../services/meta';
+import {
+  buildUserData,
+  isRelayedEvent,
+  safeEventId,
+  safeSourceUrl,
+  sanitizeCustomData,
+  type BrowserContext
+} from '../services/metaConversions';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -510,6 +519,7 @@ router.get(
         deliveryEnabled,
         appearance: resolved.settings.appearance ? { ...resolved.settings.appearance, logo: undefined } : undefined
       },
+      metaPixelId: await publicPixelId(resolved.business.id),
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
       busyUntil: resolved.busyUntil,
@@ -1039,7 +1049,62 @@ router.post(
     if (!resolved) return res.status(404).json({ message: 'Cardápio não encontrado.' });
     const result = await createStorefrontOrder(resolved, req.body ?? {});
     if ('error' in result) return res.status(result.status).json({ message: result.error });
+    // Conversions API: AddPaymentInfo agora; a compra (Purchase) só quando o pedido for pago ou concluído.
+    if (result.created) void startMetaOrderTracking(result.order, browserContext(req, req.body?.meta));
     res.status(201).json(result.order);
+  })
+);
+
+/** IP, navegador e cookies do Pixel de quem fez a ação (ajudam a Meta a reconhecer a pessoa). */
+function browserContext(req: Request, raw: unknown): BrowserContext {
+  const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return {
+    ip: req.ip,
+    userAgent: req.get('user-agent') || undefined,
+    fbp: typeof input.fbp === 'string' ? input.fbp : undefined,
+    fbc: typeof input.fbc === 'string' ? input.fbc : undefined,
+    eventSourceUrl: safeSourceUrl(input.eventSourceUrl)
+  };
+}
+
+/** Limite próprio dos eventos do Pixel: um cliente navegando gera vários por minuto. */
+const metaEventWindows = new Map<string, number[]>();
+function limitMetaEvent(key: string) {
+  const now = Date.now();
+  const recent = (metaEventWindows.get(key) ?? []).filter((time) => now - time < 60_000);
+  if (recent.length >= 60) return false;
+  recent.push(now);
+  metaEventWindows.set(key, recent);
+  if (metaEventWindows.size > 10_000) metaEventWindows.delete(metaEventWindows.keys().next().value!);
+  return true;
+}
+
+/**
+ * Eventos do Pixel repassados pelo servidor (Conversions API): visita, item visto, item no carrinho
+ * e início do checkout. O cardápio manda o mesmo event_id que usou no Pixel. Sem token, nada sai.
+ */
+router.post(
+  '/public/:slug/meta-event',
+  wrap(async (req, res) => {
+    const eventName = req.body?.eventName;
+    const eventId = safeEventId(req.body?.eventId);
+    if (!isRelayedEvent(eventName) || !eventId) return res.status(400).json({ message: 'Evento inválido.' });
+    if (!limitMetaEvent(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitos eventos.' });
+    const resolved = await resolvePublicStore(String(req.params.slug));
+    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
+    const browser = browserContext(req, req.body);
+    void dispatchMetaEvents(resolved.business.id, [
+      {
+        event_name: eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: eventId,
+        action_source: 'website',
+        event_source_url: browser.eventSourceUrl,
+        user_data: buildUserData(undefined, browser),
+        custom_data: sanitizeCustomData(req.body?.customData)
+      }
+    ]).catch(() => undefined);
+    res.status(202).json({ ok: true });
   })
 );
 
@@ -1304,6 +1369,8 @@ router.get(
     const staticPix = !pixCharge || pixCharge.status === 'failed' ? pixFor(order, settings) : undefined;
     res.json({
       ...order,
+      // Pixel da loja: o acompanhamento marca a compra quando o pedido é pago ou concluído.
+      metaPixelId: await publicPixelId(order.businessId),
       pix: staticPix,
       pixCharge,
       storeSlug,
@@ -2372,6 +2439,8 @@ router.patch(
     });
     if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
     publishLiveEvent(business.id, 'orders');
+    // Pago: a compra vai para a Meta agora (sem esperar a entrega).
+    if (paid) void sendMetaPurchaseOnce(updated);
     // A equipe confirmou o pagamento à mão: vale como se o provedor tivesse avisado.
     res.json((paid && (await releasePaidOrder(updated.id))) || updated);
   })

@@ -1,6 +1,16 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { MetaIntegrationStatus, MetaLead } from '../../src/types';
+import type { MetaIntegrationStatus, MetaLead, StorefrontOrder } from '../../src/types';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { decryptSecret as decryptStoreSecret, encryptSecret as encryptStoreSecret } from './payments/secrets';
+import { onOrderChange, onOrderPaid } from './orderHooks';
+import {
+  DEFAULT_GRAPH_VERSION,
+  paymentInfoEvent,
+  purchaseEvent,
+  sendMetaEvents,
+  type BrowserContext,
+  type MetaServerEvent
+} from './metaConversions';
 
 type MetaServerConfig = {
   appSecret: string;
@@ -17,9 +27,19 @@ type MetaConnection = {
   pixelName: string;
   pageId: string;
   pageName: string;
-  encryptedAccessToken: string;
-  encryptedPageAccessToken: string;
+  /** Token da Conversions API (criptografado com a chave do servidor; não depende do .env). */
+  capiToken?: string;
+  /** Código de teste do Gerenciador de Eventos: com ele, os eventos aparecem em "Testar eventos". */
+  testEventCode?: string;
+  /** Token usado nos Lead Ads (conexões antigas também enviavam as conversões com ele). */
+  encryptedAccessToken?: string;
+  encryptedPageAccessToken?: string;
   leadWebhookActive: boolean;
+  eventsSent?: number;
+  lastEventAt?: string;
+  lastEventName?: string;
+  lastEventError?: string;
+  lastEventErrorAt?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -46,6 +66,7 @@ export function getMetaServerConfig(): MetaServerConfig {
   };
 }
 
+/** O que falta no servidor para os Lead Ads (o Pixel e a Conversions API funcionam sem nada disso). */
 export function getMetaServerMissing() {
   const config = getMetaServerConfig();
   const required: [keyof MetaServerConfig, string][] = [
@@ -59,6 +80,16 @@ export function getMetaServerMissing() {
 }
 
 export const normalizeMetaId = (value: unknown) => (typeof value === 'string' ? value.replace(/\D/g, '') : '');
+
+/** Código de teste do Gerenciador de Eventos (ex.: TEST12345). Vazio apaga. */
+export const normalizeTestEventCode = (value: unknown) =>
+  typeof value === 'string'
+    ? value
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+        .slice(0, 40)
+    : '';
 
 const encryptionKey = () => createHash('sha256').update(getMetaServerConfig().encryptionKey).digest();
 
@@ -79,9 +110,10 @@ function decryptSecret(value: string) {
   return Buffer.concat([decipher.update(Buffer.from(encrypted, 'base64url')), decipher.final()]).toString('utf8');
 }
 
+const graphVersion = () => getMetaServerConfig().graphVersion || DEFAULT_GRAPH_VERSION;
+
 async function graph<T>(path: string, accessToken: string, options?: RequestInit): Promise<T> {
-  const { graphVersion } = getMetaServerConfig();
-  const response = await fetch(`https://graph.facebook.com/${graphVersion}/${path}`, {
+  const response = await fetch(`https://graph.facebook.com/${graphVersion()}/${path}`, {
     ...options,
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json', ...options?.headers }
   });
@@ -98,17 +130,42 @@ export async function findMetaConnectionByPageId(pageId: string) {
   return (await readCollection<MetaConnection>('meta-connections')).find((item) => item.pageId === pageId) || null;
 }
 
+/** Token que envia as conversões: o da Conversions API ou, em conexões antigas, o dos Lead Ads. */
+function conversionsToken(connection: MetaConnection) {
+  const token = decryptStoreSecret(connection.capiToken);
+  if (token) return token;
+  if (!connection.encryptedAccessToken || !getMetaServerConfig().encryptionKey) return '';
+  try {
+    return decryptSecret(connection.encryptedAccessToken);
+  } catch {
+    return '';
+  }
+}
+
 export async function getMetaIntegrationStatus(businessId: string): Promise<MetaIntegrationStatus> {
   const missing = getMetaServerMissing();
   const connection = await connectionForBusiness(businessId);
   const leads = await readCollectionBy<MetaLead>('meta-leads', 'businessId', businessId);
   const lastLeadAt = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.receivedAt;
+  const token = connection ? conversionsToken(connection) : '';
+  // O erro só aparece se for mais novo que o último envio que deu certo.
+  const lastEventError =
+    connection?.lastEventError && (connection.lastEventErrorAt ?? '') > (connection.lastEventAt ?? '')
+      ? connection.lastEventError
+      : undefined;
   return {
-    configured: Boolean(connection),
+    configured: Boolean(connection?.pixelId),
     serverReady: missing.length === 0,
     missing,
     leadWebhookActive: Boolean(connection?.leadWebhookActive),
-    capiReady: Boolean(connection),
+    capiReady: Boolean(token),
+    capiTokenHint: token ? `••••${token.slice(-4)}` : undefined,
+    testEventCode: connection?.testEventCode || undefined,
+    eventsSent: connection?.eventsSent ?? 0,
+    lastEventAt: connection?.lastEventAt,
+    lastEventName: connection?.lastEventName,
+    lastEventError,
+    lastEventErrorAt: lastEventError ? connection?.lastEventErrorAt : undefined,
     leadsReceived: leads.length,
     lastLeadAt,
     webhookPath: '/api/meta/webhook',
@@ -126,47 +183,70 @@ export async function getMetaIntegrationStatus(businessId: string): Promise<Meta
   };
 }
 
+/** Pixel da loja para o cardápio digital (só o ID, que já é público por natureza). */
+export async function publicPixelId(businessId: string) {
+  return (await connectionForBusiness(businessId))?.pixelId || undefined;
+}
+
+/**
+ * Salva o Pixel da loja. Só o ID já liga o Pixel no cardápio digital; o token liga o envio
+ * pelo servidor (Conversions API); a Página liga os Lead Ads (exige o app Meta no servidor).
+ * Sem token novo, o que já estava salvo continua valendo: o token nunca volta ao navegador.
+ */
 export async function connectMetaIntegration(input: {
   businessId: string;
   pixelId: string;
   pageId?: string;
-  accessToken: string;
+  accessToken?: string;
+  testEventCode?: string;
 }) {
-  const missing = getMetaServerMissing();
-  if (missing.length) throw new Error('A integração Meta ainda não foi habilitada no servidor.');
-
   const pixelId = normalizeMetaId(input.pixelId);
   const pageId = normalizeMetaId(input.pageId || '');
-  const accessToken = input.accessToken.trim();
-  if (!pixelId) throw new Error('Informe um ID de Pixel ou Dataset válido.');
-  if (accessToken.length < 20) throw new Error('Informe um token de acesso válido da Meta.');
+  const accessToken = (input.accessToken || '').trim();
+  if (pixelId.length < 8) throw new Error('Informe um ID de Pixel ou Dataset válido (só números).');
+  if (accessToken && accessToken.length < 20) throw new Error('O token de acesso da Meta parece incompleto.');
 
-  const pixel = await graph<GraphAsset>(`${pixelId}?fields=id,name`, accessToken);
-  if (normalizeMetaId(pixel.id) !== pixelId) throw new Error('O Pixel autorizado não corresponde ao ID informado.');
+  const previous = await connectionForBusiness(input.businessId);
+  const samePixel = previous?.pixelId === pixelId;
+  let pixelName = samePixel ? previous?.pixelName || '' : '';
+  if (accessToken) {
+    const pixel = await graph<GraphAsset>(`${pixelId}?fields=id,name`, accessToken);
+    if (normalizeMetaId(pixel.id) !== pixelId) throw new Error('O token não tem acesso a este Pixel/Dataset.');
+    pixelName = pixel.name || pixelName;
+  }
 
-  let pageName = '';
-  let pageAccessToken = accessToken;
-  let leadWebhookActive = false;
-  if (pageId) {
+  const samePage = Boolean(pageId) && previous?.pageId === pageId;
+  let pageName = samePage ? previous?.pageName || '' : '';
+  let encryptedAccessToken = previous?.encryptedAccessToken;
+  let encryptedPageAccessToken = samePage ? previous?.encryptedPageAccessToken : undefined;
+  let leadWebhookActive = Boolean(samePage && previous?.leadWebhookActive);
+  // Página nova (ou token novo): assina o webhook dos Lead Ads de novo.
+  if (pageId && (!leadWebhookActive || accessToken)) {
+    if (getMetaServerMissing().length) throw new Error('Os Lead Ads ainda não foram habilitados no servidor.');
+    if (!accessToken) throw new Error('Informe o token de acesso para conectar a Página dos Lead Ads.');
     const page = await graph<GraphAsset>(`${pageId}?fields=id,name,access_token`, accessToken);
     if (normalizeMetaId(page.id) !== pageId) throw new Error('A Página autorizada não corresponde ao ID informado.');
     pageName = page.name || '';
-    pageAccessToken = page.access_token || accessToken;
+    const pageAccessToken = page.access_token || accessToken;
     await graph(`${pageId}/subscribed_apps?subscribed_fields=leadgen`, pageAccessToken, { method: 'POST', body: '{}' });
+    encryptedAccessToken = encryptSecret(accessToken);
+    encryptedPageAccessToken = encryptSecret(pageAccessToken);
     leadWebhookActive = true;
   }
 
-  const previous = await connectionForBusiness(input.businessId);
   const now = new Date().toISOString();
   const connection: MetaConnection = {
+    ...(samePixel && previous ? previous : {}),
     id: input.businessId,
     businessId: input.businessId,
     pixelId,
-    pixelName: pixel.name || `Pixel ${pixelId}`,
+    pixelName: pixelName || `Pixel ${pixelId}`,
     pageId,
     pageName,
-    encryptedAccessToken: encryptSecret(accessToken),
-    encryptedPageAccessToken: encryptSecret(pageAccessToken),
+    capiToken: accessToken ? encryptStoreSecret(accessToken) : samePixel ? previous?.capiToken : undefined,
+    testEventCode: normalizeTestEventCode(input.testEventCode) || undefined,
+    encryptedAccessToken: samePixel || accessToken ? encryptedAccessToken : undefined,
+    encryptedPageAccessToken,
     leadWebhookActive,
     createdAt: previous?.createdAt || now,
     updatedAt: now
@@ -178,9 +258,27 @@ export async function connectMetaIntegration(input: {
   return getMetaIntegrationStatus(input.businessId);
 }
 
+/** Tira só o token da Conversions API: o Pixel continua no cardápio. */
+export async function removeMetaConversionsToken(businessId: string) {
+  await mutateCollection<MetaConnection, true>('meta-connections', (items) => {
+    const index = items.findIndex((item) => item.businessId === businessId);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = {
+      ...items[index],
+      capiToken: undefined,
+      // Conexões antigas enviavam com o token dos Lead Ads: sem ele também, nada sai pelo servidor.
+      encryptedAccessToken: items[index].leadWebhookActive ? items[index].encryptedAccessToken : undefined,
+      updatedAt: new Date().toISOString()
+    };
+    return { items: next, result: true };
+  });
+  return getMetaIntegrationStatus(businessId);
+}
+
 export async function disconnectMetaIntegration(businessId: string) {
   const connection = await connectionForBusiness(businessId);
-  if (connection?.pageId) {
+  if (connection?.pageId && connection.encryptedPageAccessToken) {
     try {
       await graph(`${connection.pageId}/subscribed_apps`, decryptSecret(connection.encryptedPageAccessToken), {
         method: 'DELETE'
@@ -215,7 +313,7 @@ export function mapMetaLeadFields(fieldData: GraphLead['field_data']) {
 
 export async function importMetaLead(pageId: string, providerId: string) {
   const connection = await findMetaConnectionByPageId(pageId);
-  if (!connection) return null;
+  if (!connection?.encryptedPageAccessToken) return null;
   const pageToken = decryptSecret(connection.encryptedPageAccessToken);
   const lead = await graph<GraphLead>(`${providerId}?fields=id,created_time,ad_id,form_id,field_data`, pageToken);
   if (!lead.id) throw new Error('A Meta não devolveu o identificador do lead.');
@@ -240,12 +338,152 @@ export async function importMetaLead(pageId: string, providerId: string) {
   return item;
 }
 
+/** Guarda o resultado do último envio para o painel mostrar. */
+async function recordSend(
+  businessId: string,
+  eventName: string,
+  result: { ok: boolean; error?: string; count: number }
+) {
+  const now = new Date().toISOString();
+  await mutateCollection<MetaConnection, true>('meta-connections', (items) => {
+    const index = items.findIndex((item) => item.businessId === businessId);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = result.ok
+      ? {
+          ...items[index],
+          eventsSent: (items[index].eventsSent ?? 0) + result.count,
+          lastEventAt: now,
+          lastEventName: eventName
+        }
+      : { ...items[index], lastEventError: result.error?.slice(0, 300), lastEventErrorAt: now };
+    return { items: next, result: true };
+  });
+}
+
+export type DispatchResult = { sent: true; eventsReceived: number } | { sent: false; reason: string };
+
+/**
+ * Envia eventos da loja pela Conversions API. Sem Pixel ou sem token, não faz nada.
+ * Nunca lança: uma falha da Meta não pode atrapalhar um pedido.
+ */
+export async function dispatchMetaEvents(businessId: string, events: MetaServerEvent[]): Promise<DispatchResult> {
+  const connection = await connectionForBusiness(businessId).catch(() => null);
+  if (!connection?.pixelId || !events.length) return { sent: false, reason: 'Pixel não configurado.' };
+  const accessToken = conversionsToken(connection);
+  if (!accessToken) return { sent: false, reason: 'Sem token da Conversions API.' };
+  const result = await sendMetaEvents({
+    pixelId: connection.pixelId,
+    accessToken,
+    graphVersion: graphVersion(),
+    testEventCode: connection.testEventCode,
+    events
+  });
+  await recordSend(businessId, events[events.length - 1].event_name, {
+    ok: result.ok,
+    error: result.ok ? undefined : result.error,
+    count: result.ok ? result.eventsReceived || events.length : 0
+  }).catch(() => undefined);
+  if (!result.ok) {
+    console.warn('[maispedido] Conversions API:', result.error);
+    return { sent: false, reason: result.error };
+  }
+  return { sent: true, eventsReceived: result.eventsReceived };
+}
+
+/**
+ * Pedido do cardápio esperando virar compra para a Meta. Guarda os dados do navegador de quem
+ * pediu (IP, cookies do Pixel) até o pagamento confirmar ou o pedido ser concluído; sai daqui ao
+ * enviar a compra ou ao cancelar, e some sozinho depois de 30 dias.
+ */
+type PendingPurchase = { id: string; businessId: string; browser: BrowserContext; createdAt: string };
+const PENDING_COLLECTION = 'meta-pending-purchases';
+const PENDING_MAX_AGE_MS = 30 * 86_400_000;
+
+/**
+ * Pedido feito no cardápio digital: envia o AddPaymentInfo agora e deixa a compra (Purchase)
+ * guardada para quando o pedido valer (ver `sendMetaPurchaseOnce`).
+ */
+export async function startMetaOrderTracking(order: StorefrontOrder, browser: BrowserContext) {
+  try {
+    const connection = await connectionForBusiness(order.businessId);
+    if (!connection?.pixelId) return;
+    const now = Date.now();
+    await mutateCollection<PendingPurchase, true>(PENDING_COLLECTION, (items) => ({
+      items: [
+        ...items.filter((item) => item.id !== order.id && now - Date.parse(item.createdAt) < PENDING_MAX_AGE_MS),
+        { id: order.id, businessId: order.businessId, browser, createdAt: new Date(now).toISOString() }
+      ],
+      result: true
+    }));
+    await dispatchMetaEvents(order.businessId, [paymentInfoEvent(order, browser)]);
+  } catch (error) {
+    console.warn('[maispedido] Conversions API (pedido novo):', (error as Error)?.message);
+  }
+}
+
+/**
+ * Compra para a Meta, uma vez só por pedido: no pagamento online confirmado ou, se não foi pago
+ * antes, quando o pedido é concluído (entregue ou retirado). Mesmo event_id do Pixel no acompanhamento.
+ */
+export async function sendMetaPurchaseOnce(order: StorefrontOrder) {
+  try {
+    const pending = await mutateCollection<PendingPurchase, PendingPurchase>(PENDING_COLLECTION, (items) => {
+      const found = items.find((item) => item.id === order.id);
+      return found ? { items: items.filter((item) => item.id !== order.id), result: found } : null;
+    });
+    if (!pending || order.status === 'cancelled') return;
+    await dispatchMetaEvents(order.businessId, [purchaseEvent(order, pending.browser)]);
+  } catch (error) {
+    console.warn('[maispedido] Conversions API (compra):', (error as Error)?.message);
+  }
+}
+
+/** Pedido cancelado: a compra não vai mais acontecer, e os dados do navegador saem. */
+async function dropMetaPendingPurchase(orderId: string) {
+  await mutateCollection<PendingPurchase, true>(PENDING_COLLECTION, (items) =>
+    items.some((item) => item.id === orderId)
+      ? { items: items.filter((item) => item.id !== orderId), result: true }
+      : null
+  ).catch(() => undefined);
+}
+
+onOrderPaid((order) => sendMetaPurchaseOnce(order));
+onOrderChange(({ order, previousStatus }) => {
+  if (order.status === 'finished' && previousStatus !== 'finished') return sendMetaPurchaseOnce(order);
+  if (order.status === 'cancelled') return dropMetaPendingPurchase(order.id);
+});
+
+/** Evento de teste do painel: aparece em "Testar eventos" da Meta quando há código de teste. */
+export async function sendMetaTestEvent(businessId: string, browser: BrowserContext) {
+  const connection = await connectionForBusiness(businessId);
+  if (!connection?.pixelId) throw new Error('Salve o ID do Pixel primeiro.');
+  if (!conversionsToken(connection)) throw new Error('Informe o token da Conversions API para enviar pelo servidor.');
+  const result = await dispatchMetaEvents(businessId, [
+    {
+      event_name: 'PageView',
+      event_time: Math.floor(Date.now() / 1000),
+      event_id: `teste-${Date.now()}`,
+      action_source: 'website',
+      event_source_url: browser.eventSourceUrl,
+      user_data: {
+        ...(browser.ip ? { client_ip_address: browser.ip } : {}),
+        ...(browser.userAgent ? { client_user_agent: browser.userAgent.slice(0, 500) } : {})
+      }
+    }
+  ]);
+  if (!result.sent) throw new Error(result.reason);
+  return { eventsReceived: result.eventsReceived, testEventCode: connection.testEventCode };
+}
+
 export async function sendMetaCrmEvent(
   businessId: string,
   input: { eventName: string; leadId: string; value?: number; currency?: string }
 ) {
   const connection = await connectionForBusiness(businessId);
   if (!connection) throw new Error('Conecte a integração Meta antes de enviar conversões.');
+  const accessToken = conversionsToken(connection);
+  if (!accessToken) throw new Error('Informe o token da Conversions API antes de enviar conversões.');
   const event = {
     event_name: input.eventName,
     event_time: Math.floor(Date.now() / 1000),
@@ -254,12 +492,11 @@ export async function sendMetaCrmEvent(
     user_data: { lead_id: input.leadId },
     ...(input.value === undefined ? {} : { custom_data: { value: input.value, currency: input.currency || 'BRL' } })
   };
-  return graph<{ events_received?: number }>(
-    `${connection.pixelId}/events`,
-    decryptSecret(connection.encryptedAccessToken),
-    {
-      method: 'POST',
-      body: JSON.stringify({ data: [event] })
-    }
-  );
+  return graph<{ events_received?: number }>(`${connection.pixelId}/events`, accessToken, {
+    method: 'POST',
+    body: JSON.stringify({
+      data: [event],
+      ...(connection.testEventCode ? { test_event_code: connection.testEventCode } : {})
+    })
+  });
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MIN_PASSWORD_LENGTH } from '../../config/conta';
 import { Link } from 'react-router-dom';
-import { MetaIntegrationPanel } from '../../components/integracoes/MetaIntegrationPanel';
 import { squareImage } from '../../utils/image';
 import { ProfileAvatar } from './Avatars';
 import { BackupSettings } from './BackupSettings';
@@ -545,7 +544,16 @@ export function AccountSettings({
               <h2>Integrações</h2>
               <p>Canais e fontes de dados ligados ao diagnóstico.</p>
             </header>
-            <MetaIntegrationPanel />
+            <div className="settings-row">
+              <span>Meta e iFood</span>
+              <div className="settings-value">
+                <strong>Pixel, Conversions API e iFood</strong>
+                <small>Ficam na tela Integrações, em Configurações.</small>
+              </div>
+              <Link className="settings-link" to="/dashboard?tela=integracoes">
+                Abrir
+              </Link>
+            </div>
             <div className="settings-row">
               <span>Canal principal</span>
               <div className="settings-value">
