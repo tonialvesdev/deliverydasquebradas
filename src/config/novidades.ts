@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-1',
+    date: '2026-11-26',
+    title: 'Integrações: Pixel da Meta no seu cardápio',
+    items: [
+      {
+        title: 'Nova tela Integrações',
+        text: 'Em Configurações › Integrações ficam a Meta (Facebook e Instagram) e o iFood, cada um na sua aba. O atalho antigo do iFood continua abrindo a aba certa.'
+      },
+      {
+        title: 'Pixel da Meta com só o número',
+        text: 'Cole o ID do seu Pixel e o cardápio digital passa a avisar a Meta das visitas, dos itens vistos, do carrinho e dos pedidos. A compra só conta quando o pedido é pago ou concluído, nunca quando é cancelado.'
+      },
+      {
+        title: 'Envio pelo servidor (opcional)',
+        text: 'Com o token da Conversions API, os mesmos eventos também saem pelo servidor, alcançando quem bloqueia o Pixel, sem contar em dobro. O token fica guardado criptografado. Telefone, nome e cidade do cliente vão sempre embaralhados; avise na política de privacidade do seu cardápio que você usa o Pixel da Meta.'
+      }
+    ]
+  },
+  {
     id: '2026-11-25-9',
     date: '2026-11-25',
     title: 'Borda perguntada em cada pizza',
