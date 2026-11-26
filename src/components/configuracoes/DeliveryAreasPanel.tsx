@@ -136,11 +136,9 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const [state, setState] = useState(storeAddress?.state ?? '');
   const [addressCenter, setAddressCenter] = useState<LatLngTuple | null>(() => storeAddress?.center ?? null);
   // Vindo de Conta → "Alterar endereço" (?endereco=1), o cartão do endereço já abre.
+  // Até o servidor responder, só abre com o "Alterar endereço" da Conta; depois, abre se a loja não tem endereço.
   const [addressOpen, setAddressOpen] = useState(
-    () =>
-      !storeAddress ||
-      !storeAddress.geocodingPrecision ||
-      new URLSearchParams(window.location.search).get('endereco') === '1'
+    () => new URLSearchParams(window.location.search).get('endereco') === '1'
   );
   const [addressManuallyAdjusted, setAddressManuallyAdjusted] = useState(false);
   const [addressLoading, setAddressLoading] = useState(false);
@@ -167,6 +165,18 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
         if (delivery) {
           setZones(delivery.zones);
           setStoreAddress(delivery.address);
+          // O cartão e a mensagem seguem o endereço salvo no servidor (não a cópia deste aparelho, que pode
+          // estar vazia): com endereço cadastrado, o cartão fica fechado e o mapa já mostra a loja e as áreas.
+          const fromAccount = new URLSearchParams(window.location.search).get('endereco') === '1';
+          setAddressOpen(fromAccount || !delivery.address);
+          setAddressMessage(
+            !delivery.address
+              ? 'Informe o CEP para localizar a loja.'
+              : delivery.address.geocodingPrecision === 'street'
+                ? 'O ponto da loja foi achado pela rua (o número não consta no mapa). Se o pino estiver fora do lugar, clique no ponto exato e salve.'
+                : 'Endereço cadastrado e definido como origem do mapa.'
+          );
+          if (delivery.address) saveStoredValue(addressStorageKey(businessId), delivery.address);
           if (delivery.address) {
             setCep(delivery.address.cep);
             setStreet(delivery.address.street);
