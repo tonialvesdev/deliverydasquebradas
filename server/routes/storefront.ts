@@ -200,6 +200,8 @@ const slugify = (value: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    // Apóstrofo some em vez de virar hífen: "Toni Burguer's" vira "toni-burguers".
+    .replace(/['’`´]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'delivery';
 export const publicSlug = (business: Business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
