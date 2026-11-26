@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type StockAlerts } from '../../services/api/client';
+import { useLiveFeed } from '../../services/liveFeed';
 import type { AccessSummary } from '../../types';
 import type { ModuleCounter } from './moduleCatalog';
 
@@ -107,5 +108,16 @@ export function useModuleCounters(access: AccessSummary | undefined) {
     };
   }, [crm, orders]);
   const lowStock = useLowStock(access);
-  return { counters: lowStock?.count ? { ...counters, lowStock: lowStock.count } : counters, lowStock };
+  // Aguardando e em preparo pelos pedidos ao vivo (a mesma conexão do PDV e da Cozinha): cancelar ou mudar de
+  // etapa muda o número na hora, sem esperar a leitura de 60 segundos.
+  const feed = useLiveFeed();
+  const live =
+    orders && feed.orders
+      ? {
+          waiting: feed.orders.filter((order) => order.status === 'waiting').length,
+          preparing: feed.orders.filter((order) => order.status === 'preparing').length
+        }
+      : {};
+  const merged = { ...counters, ...live };
+  return { counters: lowStock?.count ? { ...merged, lowStock: lowStock.count } : merged, lowStock };
 }
