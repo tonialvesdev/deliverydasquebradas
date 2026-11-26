@@ -41655,11 +41655,27 @@ async function retryPrint(businessId, id) {
     return {
       ...job,
       status: "pending",
+      cancelledAt: void 0,
       attempts: 0,
       error: void 0,
       nextAttemptAt: void 0,
       claimedUntil: void 0,
       reprint: job.reprint || job.status === "sent" || Boolean(target?.printedAt)
+    };
+  });
+  if (updated) publishLiveEvent(businessId, "orders");
+  return updated;
+}
+async function cancelPrint(businessId, id, now2 = Date.now()) {
+  const updated = await changeJob(businessId, id, (job) => {
+    if (job.status !== "pending") return null;
+    return {
+      ...job,
+      status: job.sentAt ? "sent" : "skipped",
+      error: void 0,
+      nextAttemptAt: void 0,
+      claimedUntil: void 0,
+      cancelledAt: new Date(now2).toISOString()
     };
   });
   if (updated) publishLiveEvent(businessId, "orders");
@@ -73380,6 +73396,18 @@ router7.post(
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const updated = await retryPrint(business.id, String(req.params.id));
     if (!updated) return res.status(409).json({ message: "Esta comanda j\xE1 est\xE1 na fila." });
+    res.json(updated);
+  })
+);
+router7.post(
+  "/jobs/:id/cancel",
+  requirePermission("orders", "kitchen"),
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const updated = await cancelPrint(business.id, String(req.params.id));
+    if (!updated)
+      return res.status(409).json({ message: "Esta comanda j\xE1 est\xE1 saindo na impressora e n\xE3o d\xE1 mais para cancelar." });
     res.json(updated);
   })
 );
