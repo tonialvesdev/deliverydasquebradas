@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-12',
+    date: '2026-11-26',
+    title: 'Cardápio digital de visual novo',
+    items: [
+      {
+        title: 'O cardápio com a cara do MaisPedidos',
+        text: 'O cardápio que seus clientes abrem ganhou o visual da nossa página: papel com pontinhos, botões e cartões novos e o modo noite em verde-oliva escuro. Nada muda no jeito de pedir.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-11',
     date: '2026-11-26',
     title: 'Abertura do sistema',

@@ -5,6 +5,7 @@ import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } fro
 import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
+import './cardapio-landing.css';
 import { ProductArt } from '../components/ProductArt';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { removeStoredValue, saveStoredValue, storedValue } from '../components/pdv/storage';

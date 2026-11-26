@@ -1,0 +1,240 @@
+/*
+ * Cardápio digital com o visual da página inicial (2026-11-26): papel com pontinhos, cores do sistema (oliva no
+ * modo noite), letra do texto Manrope, títulos na Bricolage estreita, cartões com borda fina e o limão como
+ * marca-texto. Só cores, letras e bordas: o desenho e o funcionamento do cardápio continuam os mesmos.
+ * Vem depois de storefront.css. Fica fora do gerador do modo noite: o noite é feito aqui, pelos tokens.
+ * O prefixo :root:root vence as regras do storefront.css e do tema noturno gerado.
+ */
+:root:root :is(.storefront-shell, .storefront-tracking) {
+  --cl-paper: #f6f6f0;
+  --cl-card: #ffffff;
+  --cl-ink: #1f2418;
+  --cl-muted: #5d6450;
+  --cl-line: #d8d9cc;
+  --cl-dash: #c4c6b6;
+  --cl-dot: rgba(36, 48, 26, 0.13);
+  --cl-lime: #c5fc14;
+  --cl-lime-line: #8fb800;
+  --cl-on-lime: #1f2418;
+  --cl-shadow: 0 1px 0 rgba(36, 48, 26, 0.07), 0 10px 26px rgba(36, 48, 26, 0.1);
+  --storefront-ink: var(--cl-ink);
+  --storefront-muted: var(--cl-muted);
+  --storefront-line: var(--cl-line);
+  --storefront-paper: var(--cl-paper);
+  background-color: var(--cl-paper);
+  background-image: radial-gradient(var(--cl-dot) 1.1px, transparent 1.2px);
+  background-size: 22px 22px;
+  color: var(--cl-ink);
+  font-family: var(--body), system-ui, sans-serif;
+}
+:root:root[data-theme='dark'] :is(.storefront-shell, .storefront-tracking) {
+  --cl-paper: #171a12;
+  --cl-card: #1f231a;
+  --cl-ink: #e9eedb;
+  --cl-muted: #a9b496;
+  --cl-line: #3a4130;
+  --cl-dash: #48503b;
+  --cl-dot: rgba(233, 238, 219, 0.1);
+  --cl-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- topo da loja ---------- */
+:root:root .storefront-shell .storefront-hero {
+  border-bottom: 1px dashed var(--cl-dash);
+  background: transparent;
+}
+:root:root .storefront-shell .storefront-hero:not(.has-cover)::after {
+  display: none;
+}
+:root:root .storefront-shell .storefront-hero h1 {
+  color: var(--cl-ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+  letter-spacing: -0.01em;
+}
+/* O traço limão da página inicial embaixo do título. */
+:root:root .storefront-shell .storefront-hero h1::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 6px;
+  background: var(--cl-lime);
+}
+:root:root .storefront-shell .storefront-hero.has-cover h1::after {
+  display: none;
+}
+:root:root .storefront-shell .storefront-hero p,
+:root:root .storefront-shell .storefront-brand small {
+  color: var(--cl-muted);
+}
+:root:root .storefront-shell .storefront-brand strong {
+  color: var(--cl-ink);
+  font-family: var(--display);
+  font-variation-settings: 'wdth' 85;
+}
+:root:root .storefront-shell .storefront-estimates span {
+  border: 1px dashed var(--cl-dash);
+  border-radius: 999px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+}
+:root:root .storefront-shell .storefront-status {
+  border: 1px solid var(--cl-line);
+  background: var(--cl-card);
+}
+
+/* ---------- categorias e busca ---------- */
+:root:root .storefront-shell .storefront-categories {
+  border-bottom: 1px dashed var(--cl-dash);
+  background: color-mix(in srgb, var(--cl-paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+:root:root .storefront-shell .storefront-categories button {
+  border: 1px solid var(--cl-line);
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  font-weight: 700;
+}
+:root:root .storefront-shell .storefront-categories button.active {
+  border-color: var(--cl-lime-line);
+  background: transparent;
+  color: var(--cl-on-lime);
+}
+:root:root .storefront-shell .storefront-category-indicator {
+  background: var(--cl-lime);
+  box-shadow: none;
+}
+:root:root .storefront-shell .storefront-search input {
+  border: 1px solid var(--cl-line);
+  border-radius: 10px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+}
+
+/* ---------- produtos ---------- */
+:root:root .storefront-shell .storefront-section-title,
+:root:root .storefront-shell .storefront-sections h2 {
+  color: var(--cl-ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+}
+:root:root .storefront-shell .storefront-products article {
+  border: 1px solid var(--cl-line);
+  border-radius: 14px;
+  background: var(--cl-card);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :root:root .storefront-shell .storefront-products article:hover {
+    box-shadow: var(--cl-shadow);
+  }
+}
+/* Nome do produto na letra do texto, em negrito (a estreita fica apertada em tamanho pequeno). */
+:root:root .storefront-shell .storefront-products article h2,
+:root:root .storefront-shell .storefront-products article h3 {
+  color: var(--cl-ink);
+  font-family: var(--body), system-ui, sans-serif;
+  font-weight: 800;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+}
+:root:root .storefront-shell .storefront-product-copy p {
+  color: var(--cl-muted);
+}
+:root:root .storefront-shell .storefront-product-copy strong,
+:root:root .storefront-shell .storefront-cart-bar > strong,
+:root:root .storefront-shell .storefront-cart > footer strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 78;
+  font-variant-numeric: tabular-nums;
+}
+/* Botões como os da página inicial: limão com borda verde e canto de 8 px. */
+:root:root .storefront-shell .storefront-add,
+:root:root .storefront-shell .storefront-cart > footer button,
+:root:root .storefront-shell .storefront-finish button,
+:root:root .storefront-shell button.storefront-finish {
+  border: 1px solid var(--cl-lime-line);
+  border-radius: 8px;
+  background: var(--cl-lime);
+  color: var(--cl-on-lime);
+  box-shadow: none;
+}
+:root:root .storefront-shell .storefront-add:disabled {
+  border-color: var(--cl-line);
+  background: var(--cl-paper);
+  color: var(--cl-muted);
+}
+
+/* ---------- carrinho e finalização ---------- */
+:root:root .storefront-shell .storefront-cart-bar {
+  border-radius: 12px;
+  background: #24301a;
+  color: #e9eedb;
+}
+:root:root[data-theme='dark'] .storefront-shell .storefront-cart-bar {
+  border: 1px solid var(--cl-lime-line);
+  background: #0f130b;
+}
+:root:root .storefront-shell .storefront-cart {
+  background: var(--cl-paper);
+  color: var(--cl-ink);
+}
+:root:root .storefront-shell .storefront-cart > header {
+  border-bottom: 1px dashed var(--cl-dash);
+}
+:root:root .storefront-shell .storefront-cart > footer {
+  border-top: 2px dashed var(--cl-dash);
+}
+:root:root .storefront-shell .storefront-cart h2,
+:root:root .storefront-shell .storefront-checkout h2,
+:root:root .storefront-shell .storefront-checkout-card h3 {
+  color: var(--cl-ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+}
+:root:root .storefront-shell .storefront-checkout-card {
+  border: 1px solid var(--cl-line);
+  border-radius: 14px;
+  background: var(--cl-card);
+}
+:root:root .storefront-shell .storefront-checkout input,
+:root:root .storefront-shell .storefront-checkout textarea,
+:root:root .storefront-shell .storefront-checkout select {
+  border: 1px solid var(--cl-line);
+  background: var(--cl-paper);
+  color: var(--cl-ink);
+}
+:root:root .storefront-shell .storefront-checkout input:focus,
+:root:root .storefront-shell .storefront-checkout textarea:focus {
+  border-color: var(--cl-lime-line);
+  background: var(--cl-card);
+}
+:root:root .storefront-shell .storefront-choice-grid button {
+  border: 1px solid var(--cl-line);
+  border-radius: 10px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+}
+:root:root .storefront-shell .storefront-choice-grid button.active {
+  border-color: var(--cl-lime-line);
+  box-shadow: inset 0 0 0 1px var(--cl-lime-line);
+  background: color-mix(in srgb, var(--cl-lime) 14%, var(--cl-card));
+}
+
+/* ---------- acompanhamento do pedido ---------- */
+:root:root .storefront-tracking h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 78;
+}
+:root:root .storefront-tracking > section {
+  border: 1px solid var(--cl-line);
+  border-radius: 14px;
+  background: var(--cl-card);
+}
