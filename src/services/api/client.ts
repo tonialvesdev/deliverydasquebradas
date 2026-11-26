@@ -45,6 +45,7 @@ import { readOfflineResponse, saveOfflineResponse } from './offlineCache';
 import { offlineDenied, offlineVerdict } from '../offlineLicense';
 import type { AbandonedCheckout, OrderSource, PrintJob } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
+import type { CustomerHistory } from '../../utils/clienteFrequente';
 import type { CashSession, CashSummary } from '../../utils/caixa';
 import type { Campaign, CampaignResults } from '../../utils/campanhas';
 import type { Promotion, PromotionInput } from '../../utils/promocoes';
@@ -979,13 +980,14 @@ export const api = {
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   printJobs: (limit?: number) => request<PrintJob[]>(`/api/printing/jobs${limit ? `?limit=${limit}` : ''}`),
-  /** PDV: nome do WhatsApp (ou do último pedido) e último endereço de um telefone. */
+  /** PDV: nome do WhatsApp (ou do último pedido), último endereço e histórico de um telefone. */
   customerLookup: (phone: string) =>
     request<{
       name?: string;
       source?: 'whatsapp' | 'order';
       orders?: number;
       address?: StorefrontCustomerAddress;
+      history?: CustomerHistory;
     }>(`/api/storefront/customer-lookup?phone=${encodeURIComponent(phone)}`),
   /** Conversas recentes do WhatsApp com a situação do robô (painel ao lado do WhatsApp). */
   robotConversations: () =>

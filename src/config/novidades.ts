@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-5',
+    date: '2026-11-26',
+    title: 'Cliente que já comprou aparece no PDV',
+    items: [
+      {
+        title: 'Histórico pelo telefone',
+        text: 'No novo pedido do PDV, digite o celular do cliente: aparece quantos pedidos ele já fez, quanto gastou na loja, a média por pedido e quando foi o último.'
+      },
+      {
+        title: 'Endereços salvos para escolher',
+        text: 'Os endereços que o cliente já usou aparecem como botões. Um toque preenche tudo e calcula a taxa; "Outro endereço" limpa para digitar um novo.'
+      },
+      {
+        title: 'Repetir último pedido',
+        text: 'Um botão coloca no carrinho os mesmos itens da última compra, com as mesmas escolhas (tamanho, sabores, borda). O que saiu do cardápio ou está esgotado fica de fora e o PDV avisa.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-4',
     date: '2026-11-26',
     title: 'Entregador escolhido pela comanda',

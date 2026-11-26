@@ -117,3 +117,16 @@
 :root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected small {
   color: #3d4a26;
 }
+
+/* Cartão do cliente no PDV: no modo noite o botão escuro sumiria no fundo. */
+:root[data-theme='dark'] .pdv-saved-addresses button:hover {
+  border-color: #e9eedb;
+}
+:root[data-theme='dark'] .pdv-repeat-order button {
+  border-color: #c5fc14;
+  background: #c5fc14;
+  color: #1f2418;
+}
+:root[data-theme='dark'] .pdv-repeat-order button:hover {
+  background: #d4ff4a;
+}

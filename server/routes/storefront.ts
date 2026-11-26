@@ -40,6 +40,7 @@ import {
   describeCoupon
 } from '../../src/utils/coupons';
 import { saoPauloDay } from '../../src/utils/orderStatus';
+import { customerHistory } from '../../src/utils/clienteFrequente';
 import { phoneKey, whatsappNumber } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
@@ -1977,7 +1978,7 @@ router.get(
 
 /**
  * PDV: quem é este telefone? Devolve o nome do perfil do WhatsApp (mensagens recebidas) ou, sem ele, o do último
- * pedido, e o último endereço de entrega. Compara os últimos 10 dígitos (com ou sem 55 e o 9 do celular).
+ * pedido, o último endereço de entrega e o histórico do cliente (total gasto, endereços usados, último pedido). Compara os últimos 10 dígitos (com ou sem 55 e o 9 do celular).
  */
 router.get(
   '/customer-lookup',
@@ -2003,12 +2004,13 @@ router.get(
     const lastOrder = orders
       .filter((order) => same(order.customerPhone))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const withAddress = lastOrder.find((order) => order.address?.street);
+    const history = customerHistory(lastOrder);
     res.json({
       name: fromWhatsApp?.contactName?.trim() || lastOrder[0]?.customerName || undefined,
       source: fromWhatsApp?.contactName ? 'whatsapp' : lastOrder[0] ? 'order' : undefined,
-      orders: lastOrder.filter((order) => order.status !== 'cancelled').length,
-      address: withAddress?.address
+      orders: history.orders,
+      address: history.addresses[0],
+      history: history.orders ? history : undefined
     });
   })
 );

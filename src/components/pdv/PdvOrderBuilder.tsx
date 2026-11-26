@@ -14,7 +14,14 @@ import type { DraftExtraItem, PdvDraft, PdvFulfillment, PdvOrder } from './types
 import { Icon } from '../Icon';
 import { ProductOptionsDialog } from '../ProductOptionsDialog';
 import { itemDetails, startingPrice } from '../../utils/productOptions';
-import type { MenuProduct } from '../../types';
+import type { MenuProduct, StorefrontCustomerAddress } from '../../types';
+import {
+  addressIdentity,
+  repeatOrder,
+  shortAddress,
+  sinceLabel,
+  type CustomerHistory
+} from '../../utils/clienteFrequente';
 
 /** Partes do endereço que mudam a taxa de entrega. */
 const addressKey = (cep: string, street: string, number: string, city: string, state: string) =>
@@ -76,11 +83,17 @@ export function PdvOrderBuilder({
   // Nome e endereço achados pelo telefone (WhatsApp ou último pedido). Só preenche o que está vazio
   // ou o que a própria busca preencheu antes; o que a equipe digitou nunca é trocado.
   const [lookupHint, setLookupHint] = useState('');
+  const [history, setHistory] = useState<CustomerHistory | null>(null);
+  const [repeatNotice, setRepeatNotice] = useState('');
   const autoName = useRef('');
+  // CEP posto pelo próprio sistema (endereço salvo do cliente): a busca do CEP não troca a rua que o cliente já usou.
+  const savedCep = useRef('');
   useEffect(() => {
     const digits = phone.replace(/\D/g, '');
+    setRepeatNotice('');
     if (digits.length < 10) {
       setLookupHint('');
+      setHistory(null);
       return;
     }
     let active = true;
@@ -89,20 +102,22 @@ export function PdvOrderBuilder({
         .customerLookup(digits)
         .then((found) => {
           if (!active) return;
+          setHistory(found.history?.orders ? found.history : null);
           if (found.name && (!customer.trim() || customer === autoName.current)) {
             autoName.current = found.name;
             setCustomer(found.name);
           }
-          const vezes = found.orders ? ` · já pediu ${found.orders} ${found.orders === 1 ? 'vez' : 'vezes'}` : '';
+          // Quantas vezes pediu, quanto gastou e onde mora ficam no cartão do cliente logo abaixo.
           setLookupHint(
             found.source === 'whatsapp'
-              ? `Nome do WhatsApp${vezes}`
+              ? 'Nome do WhatsApp'
               : found.source === 'order'
-                ? `Nome do último pedido${vezes}`
+                ? 'Nome do último pedido'
                 : 'Cliente novo'
           );
           const saved = found.address;
           if (saved?.street && !address.trim() && !cep.trim()) {
+            savedCep.current = (saved.cep ?? '').replace(/\D/g, '');
             setCep(saved.cep ?? '');
             setAddress(saved.street ?? '');
             setAddressNumber(saved.number ?? '');
@@ -241,6 +256,7 @@ export function PdvOrderBuilder({
   const cepLoading = useAutoCep(
     cep,
     (found) => {
+      if (savedCep.current && found.cep.replace(/\D/g, '') === savedCep.current) return;
       setCep(found.cep);
       setAddress(found.street);
       setNeighborhood(found.neighborhood);
@@ -282,6 +298,58 @@ export function PdvOrderBuilder({
 
   /** Mudou o endereço: a taxa é recalculada sozinha; só limpa o aviso de erro. */
   const invalidateDeliveryQuote = () => setFormError('');
+
+  /** Endereço já usado pelo cliente: um clique preenche tudo e a taxa é recalculada. */
+  const applySavedAddress = (saved: StorefrontCustomerAddress | null) => {
+    savedCep.current = (saved?.cep ?? '').replace(/\D/g, '');
+    setCep(saved?.cep ?? '');
+    setAddress(saved?.street ?? '');
+    setAddressNumber(saved?.number ?? '');
+    setNeighborhood(saved?.neighborhood ?? '');
+    setCity(saved?.city ?? '');
+    setState(saved?.state ?? '');
+    setComplement(saved?.complement ?? '');
+    setCepFeedback('');
+    invalidateDeliveryQuote();
+  };
+  const currentAddressKey = addressIdentity({ cep, street: address, number: addressNumber, complement });
+
+  /** Coloca no carrinho os itens do último pedido que ainda estão à venda. */
+  const repeatLastOrder = () => {
+    if (!history) return;
+    const { simple, withChoices, missing } = repeatOrder(
+      history.lastItems,
+      availableProducts.filter((product) => !product.soldOut)
+    );
+    if (simple.length)
+      setCart((current) => {
+        const next = { ...current };
+        simple.forEach((item) => (next[item.productId] = (next[item.productId] ?? 0) + item.quantity));
+        return next;
+      });
+    if (withChoices.length)
+      setExtraItems((current) => [
+        ...current,
+        ...withChoices.map((item, index) => ({
+          id: `repetir-${Date.now()}-${current.length + index}`,
+          name: item.name,
+          price: item.price,
+          productId: item.productId,
+          quantity: item.quantity,
+          options: item.options,
+          note: item.note
+        }))
+      ]);
+    const added = simple.length + withChoices.length;
+    setRepeatNotice(
+      !added
+        ? 'Nenhum item do último pedido está à venda agora.'
+        : missing.length
+          ? `Itens adicionados. Fora do cardápio agora: ${missing.join(', ')}.`
+          : 'Itens do último pedido adicionados ao carrinho.'
+    );
+    invalidateDeliveryQuote();
+  };
 
   const handleClose = () => onClose();
 
@@ -690,6 +758,74 @@ export function PdvOrderBuilder({
                 />
                 {lookupHint && <small className="pdv-lookup-hint">{lookupHint}</small>}
               </label>
+              {history && (
+                <section className="pdv-customer-history wide" aria-label="Histórico do cliente na loja">
+                  <dl>
+                    <div>
+                      <dt>Pedidos</dt>
+                      <dd>{history.orders}</dd>
+                    </div>
+                    <div>
+                      <dt>Total gasto</dt>
+                      <dd>{money(history.spent)}</dd>
+                    </div>
+                    <div>
+                      <dt>Média por pedido</dt>
+                      <dd>{money(history.average)}</dd>
+                    </div>
+                    <div>
+                      <dt>Último pedido</dt>
+                      <dd>{sinceLabel(history.lastOrderAt)}</dd>
+                    </div>
+                  </dl>
+                  {fulfillment === 'delivery' && history.addresses.length > 0 && (
+                    <div className="pdv-saved-addresses" role="group" aria-label="Endereços que o cliente já usou">
+                      {history.addresses.map((saved) => {
+                        const key = addressIdentity(saved);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            aria-pressed={key === currentAddressKey}
+                            onClick={() => applySavedAddress(saved)}
+                          >
+                            <Icon name="pin" />
+                            <span>{shortAddress(saved)}</span>
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className="is-other"
+                        aria-pressed={
+                          !!address.trim() &&
+                          !history.addresses.some((saved) => addressIdentity(saved) === currentAddressKey)
+                        }
+                        onClick={() => applySavedAddress(null)}
+                      >
+                        Outro endereço
+                      </button>
+                    </div>
+                  )}
+                  {history.lastItems.length > 0 && !editingOrder && (
+                    <div className="pdv-repeat-order">
+                      <button type="button" onClick={repeatLastOrder}>
+                        Repetir último pedido
+                      </button>
+                      <small>
+                        {history.lastItems
+                          .map((item) => (item.quantity > 1 ? `${item.quantity}x ${item.name}` : item.name))
+                          .join(', ')}
+                      </small>
+                    </div>
+                  )}
+                  {repeatNotice && (
+                    <p className="pdv-repeat-notice" role="status">
+                      {repeatNotice}
+                    </p>
+                  )}
+                </section>
+              )}
               {fulfillment === 'delivery' && (
                 <>
                   <label className="wide pdv-cep">
@@ -701,6 +837,7 @@ export function PdvOrderBuilder({
                         inputMode="numeric"
                         autoComplete="postal-code"
                         onChange={(event) => {
+                          savedCep.current = '';
                           setCep(event.target.value);
                           setCepFeedback('');
                           invalidateDeliveryQuote();

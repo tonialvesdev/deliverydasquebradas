@@ -1151,6 +1151,19 @@
 :root[data-theme="dark"] .pdv-clear-note{color:#c6c6c6}
 :root[data-theme="dark"] .pdv-order-system{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-lookup-hint{color:#c5fc14}
+:root[data-theme="dark"] .pdv-customer-history{border:1px dashed #545454;background:#191913}
+:root[data-theme="dark"] .pdv-customer-history dl > div:nth-child(even){border-left:1px dashed #545454}
+:root[data-theme="dark"] .pdv-customer-history dt{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-customer-history dd{color:#d9ddd5}
+:root[data-theme="dark"] .pdv-saved-addresses button{border:1px solid #494949;background:var(--surface, #1b1b1b);color:#c6c6c6}
+:root[data-theme="dark"] .pdv-saved-addresses button:hover{border-color:#1f2418}
+:root[data-theme="dark"] .pdv-saved-addresses button[aria-pressed='true']{border-color:#8fb800;background:#c5fc14;color:#1f2418}
+:root[data-theme="dark"] .pdv-saved-addresses button.is-other{background:transparent}
+:root[data-theme="dark"] .pdv-repeat-order{border-top:1px dashed #545454}
+:root[data-theme="dark"] .pdv-repeat-order button{border:1px solid #1f2418;background:#1f2418;color:#f6f6f0}
+:root[data-theme="dark"] .pdv-repeat-order button:hover{background:#2c3223}
+:root[data-theme="dark"] .pdv-repeat-order small{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-repeat-notice{color:#c6c6c6}
 :root[data-theme="dark"] .pdv-whatsapp-suggestions{border:1px dashed #545454;background:#1b1b1b}
 :root[data-theme="dark"] .pdv-whatsapp-suggestions > header span{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-whatsapp-suggestions li{border:1px solid #48493d;background:#191913}

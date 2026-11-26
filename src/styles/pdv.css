@@ -3413,6 +3413,151 @@
   font-weight: var(--fw-medium);
 }
 
+/* ---------- Cliente que já comprou: histórico, endereços usados e "Repetir último pedido" ---------- */
+.pdv-customer-history {
+  display: grid;
+  grid-column: 1/-1;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border: 1px dashed var(--dash);
+  border-radius: var(--radius);
+  background: var(--paper-tone);
+  animation: pdv-history-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes pdv-history-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.pdv-customer-history dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.pdv-customer-history dl > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pdv-customer-history dl > div:nth-child(even) {
+  padding-left: 8px;
+  border-left: 1px dashed var(--dash);
+}
+.pdv-customer-history dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+.pdv-customer-history dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  font-variation-settings: var(--display-tight);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdv-saved-addresses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pdv-saved-addresses button {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 34px;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface, #fff);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.pdv-saved-addresses button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdv-saved-addresses button svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.pdv-saved-addresses button:hover {
+  border-color: var(--ink);
+}
+.pdv-saved-addresses button[aria-pressed='true'] {
+  border-color: #8fb800;
+  background: #c5fc14;
+  color: #1f2418;
+  font-weight: var(--fw-bold);
+}
+.pdv-saved-addresses button.is-other {
+  border-style: dashed;
+  background: transparent;
+}
+.pdv-repeat-order {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--dash);
+}
+.pdv-repeat-order button {
+  flex: none;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #f6f6f0;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pdv-repeat-order button:hover {
+  background: var(--ink-soft);
+}
+.pdv-repeat-order small {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdv-repeat-notice {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+@media (max-width: 560px) {
+  .pdv-repeat-order {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdv-customer-history {
+    animation: none;
+  }
+}
+
 /* ---------- Possíveis pedidos no WhatsApp: só viram pedido com o clique do atendente ---------- */
 .pdv-whatsapp-suggestions {
   display: grid;
