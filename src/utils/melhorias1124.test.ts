@@ -49,6 +49,28 @@ describe('avisos ao cliente', () => {
     const antigo = '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}! Até a próxima. {loja}';
     const salvo = sanitizeNotices({ steps: { finished: { enabled: true, text: antigo } } });
     expect(salvo.steps.finished.text).toContain('{avaliacao}');
+    expect(salvo.steps.finished.text).toContain('bom apetite! 😋');
+  });
+
+  it('pedido entregue: "Pedido entregue! … bom apetite" com emojis; texto da loja fica como está', () => {
+    const anterior =
+      '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}!\n\n{avaliacao}\n\nAté a próxima. {loja}';
+    const novo = sanitizeNotices({ steps: { finished: { enabled: true, text: anterior } } }).steps.finished.text;
+    expect(
+      renderNotice(novo, {
+        conclusao: 'Pedido entregue',
+        pedido: '12',
+        cliente: 'Ana',
+        avaliacao: '',
+        loja: 'Bella'
+      } as Parameters<typeof renderNotice>[1])
+    ).toBe(
+      'Pedido entregue! ✅ Pedido #12. Agradecemos a preferência, Ana, e bom apetite! 😋🍽️\n\nAté a próxima! 💚 Bella'
+    );
+    const proprio = 'Chegou! Valeu, {cliente}!';
+    expect(sanitizeNotices({ steps: { finished: { enabled: true, text: proprio } } }).steps.finished.text).toBe(
+      proprio
+    );
   });
 
   it('só lojas novas começam com os avisos ligados', () => {

@@ -32,6 +32,10 @@ export const NOVIDADES: Novidade[] = [
       {
         title: 'O cliente sabe quem vai levar',
         text: 'O cliente recebe "Quem fará a entrega do seu pedido é o entregador…" com o contato do entregador, e o aviso de "saiu para entrega" também leva o nome e o contato. Trocou o entregador, ele fica sabendo do novo.'
+      },
+      {
+        title: 'Pedido entregue com agradecimento',
+        text: 'Quando o pedido vai para Entregues, o cliente recebe "Pedido entregue! ✅ … Agradecemos a preferência e bom apetite! 😋". O texto pode ser mudado em Robô do WhatsApp › Avisos do pedido › Pedido entregue.'
       }
     ]
   },

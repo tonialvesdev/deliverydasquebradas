@@ -90,7 +90,7 @@ export const NOTICE_STEPS: { id: NoticeStep; label: string; when: string; defaul
     label: 'Pedido entregue / retirada feita',
     when: 'Quando o pedido vai para Entregues: na entrega sai "Pedido entregue"; na retirada, "Retirada feita".',
     defaultText:
-      '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}!\n\n{avaliacao}\n\nAté a próxima. {loja}'
+      '{conclusao}! ✅ Pedido #{pedido}. Agradecemos a preferência, {cliente}, e bom apetite! 😋🍽️\n\n{avaliacao}\n\nAté a próxima! 💚 {loja}'
   },
   {
     id: 'cancelled',
@@ -109,7 +109,8 @@ const LEGACY_DEFAULTS: Partial<Record<NoticeStep, string[]>> = {
   out_for_delivery: ['Boa notícia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}'],
   finished: [
     'Pedido #{pedido} concluído. Obrigado pela preferência, {cliente}! Até a próxima. {loja}',
-    '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}! Até a próxima. {loja}'
+    '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}! Até a próxima. {loja}',
+    '{conclusao}! ✅ Pedido #{pedido}. Obrigado pela preferência, {cliente}!\n\n{avaliacao}\n\nAté a próxima. {loja}'
   ]
 };
 
