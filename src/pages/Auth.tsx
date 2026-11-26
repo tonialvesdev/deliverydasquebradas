@@ -392,6 +392,10 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const register = mode === 'register';
+  // Abertura (index.html): a tela de entrar já está montada, a comanda é destacada.
+  useEffect(() => {
+    if (!register) window.maispedidoAbertura?.pronto('login');
+  }, [register]);
   const [rememberedLogin] = useState<RememberedLogin | null>(() => (register ? null : readRememberedLogin()));
   const [rememberLogin, setRememberLogin] = useState(() => Boolean(rememberedLogin));
   // Conta com verificação em duas etapas: a senha certa devolve um desafio e a tela pede o código.

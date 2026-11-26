@@ -28,12 +28,310 @@
     </script>
     <!-- A fonte do texto começa a baixar junto com o CSS, e não só depois de ele ser lido. -->
     <link rel="preload" href="/src/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/src/assets/fonts/bricolage-grotesque-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <style>
+      /* Abertura do sistema (painel e login): a comanda cobre a tela enquanto carrega e é destacada quando fica pronto.
+         Fica aqui para aparecer no primeiro instante, antes do resto. Aprovada em 2026-11-26. */
+      .ab {
+        --ab-paper: #f6f6f0;
+        --ab-ink: #1f2418;
+        --ab-muted: #5d6450;
+        --ab-dash: #c4c6b6;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: grid;
+        place-items: center;
+        background: var(--ab-paper);
+      }
+      :root[data-theme='dark'] .ab {
+        --ab-paper: #171a12;
+        --ab-ink: #e9eedb;
+        --ab-muted: #a9b496;
+        --ab-dash: #48503b;
+      }
+      .ab[hidden] {
+        display: none;
+      }
+      .ab::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: 14px;
+        background:
+          linear-gradient(135deg, var(--ab-paper) 50%, transparent 50%) 0 0 / 18px 14px repeat-x,
+          linear-gradient(225deg, var(--ab-paper) 50%, transparent 50%) 9px 0 / 18px 14px repeat-x;
+        filter: drop-shadow(0 6px 6px rgba(15, 19, 11, 0.18));
+      }
+      .ab-in {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .ab-logo {
+        width: 104px;
+        height: 104px;
+        overflow: visible;
+      }
+      .ab-line {
+        fill: none;
+        stroke: #8fb800;
+        stroke-width: 3.5;
+        stroke-linejoin: round;
+        stroke-dasharray: 1400;
+        stroke-dashoffset: 1400;
+        animation: ab-desenha 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
+      }
+      .ab-fill {
+        opacity: 0;
+        animation: ab-aparece 0.45s ease 0.85s forwards;
+      }
+      .ab-fill rect {
+        transform: translateX(-34px);
+        opacity: 0;
+        animation: ab-risco 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+      .ab-fill rect:nth-of-type(1) {
+        animation-delay: 0.95s;
+      }
+      .ab-fill rect:nth-of-type(2) {
+        animation-delay: 1.03s;
+      }
+      .ab-fill rect:nth-of-type(3) {
+        animation-delay: 1.11s;
+      }
+      .ab-name {
+        margin: 0;
+        color: var(--ab-ink);
+        font-family: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+        font-weight: 800;
+        font-variation-settings: 'wdth' 82;
+        font-size: 30px;
+        letter-spacing: -0.01em;
+        opacity: 0;
+        transform: translateY(6px);
+        animation: ab-sobe 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s forwards;
+      }
+      .ab-name b {
+        color: #8fb800;
+      }
+      .ab-bar {
+        position: relative;
+        width: 168px;
+        height: 8px;
+        opacity: 0;
+        animation: ab-aparece 0.4s ease 0.9s forwards;
+      }
+      .ab-bar::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 3px;
+        border-top: 2px dashed var(--ab-dash);
+      }
+      .ab-bar i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: calc(var(--p, 0) * 100%);
+        border-radius: 3px;
+        background: #c5fc14;
+        transform: skewX(-8deg);
+        transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .ab-status {
+        margin: 0;
+        min-height: 1.4em;
+        color: var(--ab-muted);
+        font-family: 'Manrope', system-ui, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0;
+        animation: ab-aparece 0.4s ease 1.05s forwards;
+      }
+      .ab.sai {
+        pointer-events: none;
+        animation: ab-destaca 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+      }
+      @keyframes ab-desenha {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes ab-aparece {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes ab-risco {
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @keyframes ab-sobe {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes ab-destaca {
+        0% {
+          transform: none;
+        }
+        18% {
+          transform: translateY(8px) rotate(0.4deg);
+        }
+        100% {
+          transform: translateY(-112%) rotate(-1.5deg);
+        }
+      }
+      @keyframes ab-some {
+        to {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ab-line {
+          animation: none;
+          opacity: 0;
+        }
+        .ab-fill,
+        .ab-fill rect,
+        .ab-name,
+        .ab-bar,
+        .ab-status {
+          animation: none;
+          opacity: 1;
+          transform: none;
+        }
+        .ab.sai {
+          animation: ab-some 0.25s ease forwards;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="abertura" class="ab" role="status" aria-live="polite" hidden>
+      <div class="ab-in">
+        <svg class="ab-logo" viewBox="10 10 236 236" aria-hidden="true">
+          <g class="ab-fill">
+            <defs>
+              <linearGradient id="ab-p" gradientUnits="userSpaceOnUse" x1="96" y1="44" x2="226" y2="200">
+                <stop offset="0" stop-color="#eaff2c" />
+                <stop offset=".45" stop-color="#a6f514" />
+                <stop offset="1" stop-color="#3ccc0c" />
+              </linearGradient>
+              <linearGradient id="ab-r" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="98" y2="0">
+                <stop offset="0" stop-color="#e2ff2a" />
+                <stop offset="1" stop-color="#7ced12" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#ab-r)">
+              <rect x="38.5" y="82.0" width="58.9" height="15.8" rx="7.8" />
+              <rect x="16.9" y="115.1" width="74.7" height="16.5" rx="8.3" />
+              <rect x="48.4" y="148.3" width="37.3" height="16.5" rx="8.3" />
+            </g>
+            <path
+              fill="url(#ab-p)"
+              fill-rule="evenodd"
+              d="M 91.1 47.6 193.1 47.6 202.3 49.3 212.2 53.3 219.7 58.3 228.0 66.7 233.8 75.7 237.9 86.5 239.6 97.3 238.8 113.1 234.6 128.0 230.5 136.3 217.2 152.0 211.4 156.2 195.7 162.8 184.0 164.5 137.6 164.5 135.1 166.9 134.2 170.2 128.5 206.7 126.8 208.4 96.1 208.4 119.3 74.1 115.2 70.0 90.3 70.0 87.0 65.8 87.0 60.0 88.7 51.7 Z M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
+            />
+            <path
+              fill="none"
+              stroke="#2aa60c"
+              stroke-width="7"
+              stroke-linejoin="round"
+              d="M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
+            />
+            <path
+              fill="#ffffff"
+              d="M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
+            />
+            <path
+              fill="#3fc90d"
+              d="M 140.9 102.3 202.3 102.3 203.1 109.8 181.5 110.6 174.1 114.8 169.1 114.8 162.5 110.6 140.1 110.6 138.4 105.6 Z"
+            />
+            <path fill="#3fc90d" d="M 138.4 123.0 203.1 123.0 203.1 127.1 199.0 131.3 142.6 131.3 140.1 129.7 Z" />
+          </g>
+          <path
+            class="ab-line"
+            d="M 91.1 47.6 193.1 47.6 202.3 49.3 212.2 53.3 219.7 58.3 228.0 66.7 233.8 75.7 237.9 86.5 239.6 97.3 238.8 113.1 234.6 128.0 230.5 136.3 217.2 152.0 211.4 156.2 195.7 162.8 184.0 164.5 137.6 164.5 135.1 166.9 134.2 170.2 128.5 206.7 126.8 208.4 96.1 208.4 119.3 74.1 115.2 70.0 90.3 70.0 87.0 65.8 87.0 60.0 88.7 51.7 Z M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
+          />
+        </svg>
+        <p class="ab-name">Mais<b>Pedidos</b></p>
+        <div class="ab-bar" aria-hidden="true"><i></i></div>
+        <p class="ab-status">Abrindo o sistema…</p>
+      </div>
+    </div>
+    <script>
+      // Abertura: só no painel e no login (a página inicial, o cardápio e o link do entregador abrem direto).
+      // O sistema chama maispedidoAbertura.pronto('painel' | 'login') quando a tela está montada; sem isso, sai em 10 s.
+      (function () {
+        var el = document.getElementById('abertura');
+        var naRota = /^\/(dashboard|login)(\/|$)/.test(location.pathname);
+        var teste = navigator.webdriver && location.search.indexOf('abertura=1') < 0;
+        if (!naRota || teste) {
+          el.parentNode.removeChild(el);
+          return;
+        }
+        el.hidden = false;
+        var inicio = Date.now();
+        var barra = el.querySelector('.ab-bar i');
+        var p = 0;
+        var fechada = false;
+        // Enquanto carrega, o picote avança devagar e para perto do fim: só completa quando está pronto de verdade.
+        var passo = setInterval(function () {
+          p = Math.min(0.86, p + (0.9 - p) * 0.12);
+          barra.style.setProperty('--p', p);
+        }, 180);
+        function pronto(destino) {
+          if (fechada) return;
+          fechada = true;
+          clearInterval(passo);
+          var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          // Fica pelo menos o tempo da animação do logo, para não piscar.
+          setTimeout(
+            function () {
+              barra.style.setProperty('--p', 1);
+              if (destino)
+                el.querySelector('.ab-status').textContent =
+                  destino === 'login' ? 'Abrindo o login' : 'Abrindo o painel';
+              setTimeout(
+                function () {
+                  el.classList.add('sai');
+                  setTimeout(
+                    function () {
+                      if (el.parentNode) el.parentNode.removeChild(el);
+                    },
+                    reduzir ? 260 : 760
+                  );
+                },
+                reduzir ? 0 : 360
+              );
+            },
+            Math.max(0, 1300 - (Date.now() - inicio))
+          );
+        }
+        window.maispedidoAbertura = { pronto: pronto };
+        setTimeout(pronto, 10000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -76,6 +76,11 @@ export function Dashboard() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // Abertura (index.html): com o painel carregado (ou com o aviso de erro na tela), a comanda é destacada.
+  const painelPronto = Boolean(data) || Boolean(error);
+  useEffect(() => {
+    if (painelPronto) window.maispedidoAbertura?.pronto('painel');
+  }, [painelPronto]);
   const [notice, setNotice] = useState('');
   const [navOpen, setNavOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);

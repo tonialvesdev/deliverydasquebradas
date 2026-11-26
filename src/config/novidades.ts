@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-11',
+    date: '2026-11-26',
+    title: 'Abertura do sistema',
+    items: [
+      {
+        title: 'O sistema abre com uma comanda',
+        text: 'Ao abrir o MaisPedidos, o logo aparece no meio da tela enquanto o sistema carrega. Quando fica pronto, a comanda é destacada e mostra o painel, ou a tela de entrar se você não estiver logado.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-10',
     date: '2026-11-26',
     title: 'Link do cardápio acompanha o nome da loja',
