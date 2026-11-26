@@ -251,6 +251,7 @@ export function AttendantPanel({ onBack, embedded = false }: { onBack: () => voi
               <input
                 value={draft}
                 maxLength={1000}
+                aria-label="Mensagem do cliente para testar o atendente"
                 placeholder={
                   status.configured ? 'Mensagem do cliente' : 'Disponível depois de ativar a chave no servidor'
                 }

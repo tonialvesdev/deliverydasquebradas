@@ -224,7 +224,6 @@
 .delivery-areas-header h1,
 .printer-header h1,
 .operations-module-header h1,
-.operations-module-empty > header h1,
 .menu-catalog-header > div > h1 {
   font-size: var(--fs-title);
   line-height: 1.15;

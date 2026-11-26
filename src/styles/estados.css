@@ -49,25 +49,13 @@
   line-height: 1.5;
   text-align: center;
 }
-.ui-empty > .ui-empty-icon {
-  display: grid;
-  place-items: center;
-  width: var(--control);
-  height: var(--control);
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: var(--surface-muted);
-  color: var(--muted);
-  font-size: var(--fs-lg);
-}
-.ui-empty strong,
-.ui-empty > .ui-empty-title {
+.ui-empty strong {
   color: var(--ink);
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
 }
 .ui-empty p,
-.ui-empty > span:not(.ui-empty-icon) {
+.ui-empty > span {
   max-width: 420px;
   margin: 0;
   color: var(--muted);

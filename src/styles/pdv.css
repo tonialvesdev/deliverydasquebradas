@@ -18,25 +18,6 @@
   color: var(--muted);
   font-size: var(--fs-sm);
 }
-.pdv-live {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 13px;
-  border: 1px solid #dceaa0;
-  border-radius: 999px;
-  background: #f8fbe9;
-  color: #536a0c;
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
-}
-.pdv-live i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #55bf64;
-  box-shadow: 0 0 0 4px rgba(85, 191, 100, 0.14);
-}
 .pdv-tabs {
   display: none;
 }

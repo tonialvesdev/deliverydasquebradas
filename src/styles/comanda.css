@@ -151,6 +151,22 @@
 :root .app-shell > aside .store-switcher small {
   color: var(--olive-muted);
 }
+/* "Suas IAs" no menu verde-oliva: cargo legível, passar o mouse e selecionado iguais aos outros itens do menu. */
+:root .app-shell > aside .sidebar-ai-team button small {
+  color: var(--olive-muted);
+}
+:root .app-shell > aside .sidebar-ai-team button:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+:root .app-shell > aside .sidebar-ai-team button.is-selected {
+  background: #c5fc14;
+  color: #1f2418;
+  box-shadow: none;
+}
+:root .app-shell > aside .sidebar-ai-team button.is-selected small {
+  color: #3d4a26;
+}
 
 /* ---------- PDV: etapas como marca-texto, pedidos como comandas ---------- */
 :root .pdv-column {
@@ -292,8 +308,7 @@
 :root .score-card {
   background: var(--olive);
 }
-:root .score-card > b,
-:root .score-card .score-number {
+:root .score-card > b {
   font-variation-settings: 'wdth' 78;
 }
 :root .dashboard .eyebrow + h2 {

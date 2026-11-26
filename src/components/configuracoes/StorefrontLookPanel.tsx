@@ -67,7 +67,11 @@ function ProductPicker({
         <small>{emptyText}</small>
       )}
       {chosen.length < max && (
-        <select value="" onChange={(event) => event.target.value && onChange([...value, event.target.value])}>
+        <select
+          value=""
+          aria-label="Acrescentar produto"
+          onChange={(event) => event.target.value && onChange([...value, event.target.value])}
+        >
           <option value="">+ Acrescentar produto…</option>
           {products
             .filter((product) => !value.includes(product.id) && product.available)

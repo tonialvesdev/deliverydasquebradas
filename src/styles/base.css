@@ -212,11 +212,7 @@ h3 {
     box-shadow var(--t-base) var(--ease),
     border-color var(--t-base) var(--ease);
 }
-a:focus-visible,
-button:focus-visible,
-[tabindex]:focus-visible {
-  border-radius: 4px;
-}
+/* O contorno do foco acompanha o arredondamento de cada botão: nada de mudar a forma ao focar com o teclado. */
 .field-control {
   position: relative;
   display: flex;
@@ -426,7 +422,7 @@ h3,
   font-style: normal;
   font-size: 13px;
   color: var(--brand-text);
-  background: rgba(242, 92, 61, 0.1);
+  background: rgba(197, 252, 20, 0.22);
   display: inline-grid;
   place-items: center;
   min-width: 30px;
@@ -491,8 +487,8 @@ h3,
   right: -340px;
   top: -280px;
   box-shadow:
-    0 0 0 55px rgba(242, 92, 61, 0.08),
-    0 0 0 110px rgba(242, 92, 61, 0.04);
+    0 0 0 55px rgba(143, 184, 0, 0.09),
+    0 0 0 110px rgba(143, 184, 0, 0.045);
 }
 .loader-box {
   border: 1px solid var(--line);
@@ -513,7 +509,7 @@ h3,
 .field select:focus-visible {
   outline: none;
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(242, 92, 61, 0.14);
+  box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.2);
 }
 .progress {
   margin: 10px 0 38px;
@@ -1059,10 +1055,9 @@ p {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  /* Rótulo em letra comum: caixa-alta espaçada é o rótulo de "site genérico" e cansa a leitura. */
+  font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--brand-text);
 }
 .eyebrow::before {

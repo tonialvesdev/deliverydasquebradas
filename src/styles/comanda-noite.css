@@ -109,3 +109,11 @@
 :root[data-theme='dark'] .storefront-tracking-total {
   background: transparent;
 }
+/* "Suas IAs" selecionada: verde-limão com texto escuro também no modo noite (o gerador clareava o texto). */
+:root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected,
+:root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected strong {
+  color: #1f2418;
+}
+:root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected small {
+  color: #3d4a26;
+}

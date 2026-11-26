@@ -17,10 +17,8 @@
 }
 .courier-header small {
   color: var(--brand-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .courier-header h1 {
   margin: 4px 0;

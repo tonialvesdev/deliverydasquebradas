@@ -53,13 +53,6 @@
   gap: 18px;
   padding: 22px;
 }
-.printer-intro {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 17px;
-  border-bottom: 1px solid var(--line-soft);
-}
 .printer-symbol {
   display: grid;
   place-items: center;
@@ -70,21 +63,9 @@
   color: var(--muted);
   font-size: var(--fs-lg);
 }
-.printer-intro > div {
-  display: grid;
-  gap: 3px;
-}
-.printer-intro strong {
-  font-size: var(--fs-sm);
-}
-.printer-intro small {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-}
 .printer-settings > label,
 .printer-advanced-body > label,
-.printer-pair > label,
-.printer-formatting > label {
+.printer-pair > label {
   display: grid;
   gap: 7px;
   color: #575757;
@@ -202,8 +183,7 @@
 .printer-check strong {
   font-size: var(--fs-sm);
 }
-.printer-pair,
-.printer-formatting {
+.printer-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -232,17 +212,6 @@
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
 }
-.printer-formatting {
-  padding: 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background: #ffffff;
-}
-.printer-formatting > .printer-check {
-  grid-column: 1/-1;
-  padding: 2px 0 0;
-  border: 0;
-}
 .printer-actions {
   display: flex;
   justify-content: flex-end;
@@ -259,14 +228,6 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   cursor: pointer;
-}
-.printer-actions .printer-save {
-  border-color: var(--brand-line);
-  background: var(--brand);
-  color: var(--on-brand);
-}
-.printer-actions .printer-save:hover {
-  background: var(--brand-hover);
 }
 .printer-test:hover {
   border-color: #cdcdcd;
@@ -313,64 +274,6 @@
   min-height: 680px;
   padding: 28px 20px 48px;
 }
-.thermal-receipt::after {
-  position: absolute;
-  right: 0;
-  bottom: -7px;
-  left: 0;
-  height: 8px;
-  background: linear-gradient(135deg, transparent 5px, #fff9df 0) 0 0/10px 10px repeat-x;
-  content: '';
-}
-.thermal-receipt.chars-42,
-.thermal-receipt.chars-48 {
-  width: 300px;
-}
-.thermal-receipt.is-bold {
-  font-weight: var(--fw-medium);
-}
-.receipt-center {
-  text-align: center;
-}
-.receipt-rule {
-  overflow: hidden;
-  white-space: nowrap;
-  letter-spacing: -0.04em;
-}
-.receipt-title {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
-}
-.thermal-receipt.is-double .receipt-title {
-  font-size: 19px;
-}
-.thermal-receipt.is-tall {
-  line-height: 1.45;
-}
-.receipt-section {
-  margin: 8px 0;
-}
-.receipt-section h3 {
-  margin: 0 0 5px;
-  font-size: var(--fs-md);
-}
-.receipt-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 7px;
-}
-.receipt-row span:last-child {
-  text-align: right;
-  white-space: nowrap;
-}
-.receipt-note {
-  margin: 8px 0;
-  text-align: center;
-  font-weight: var(--fw-bold);
-}
-.receipt-total {
-  font-weight: var(--fw-bold);
-}
 @media (max-width: 1040px) {
   .printer-workspace {
     grid-template-columns: 1fr;
@@ -390,8 +293,7 @@
   .printer-settings {
     padding: 15px;
   }
-  .printer-pair,
-  .printer-formatting {
+  .printer-pair {
     grid-template-columns: 1fr;
   }
   .printer-radios {
@@ -403,25 +305,6 @@
   .printer-actions button {
     width: 100%;
   }
-  .thermal-receipt.chars-42,
-  .thermal-receipt.chars-48 {
-    width: min(300px, 100%);
-  }
-}
-.thermal-receipt {
-  position: relative;
-  width: 236px;
-  min-height: 520px;
-  padding: 18px 13px 30px;
-  background: #fff9df;
-  color: #161616;
-  font:
-    9px/1.16 'Courier New',
-    Courier,
-    monospace;
-  filter: drop-shadow(0 14px 16px rgba(49, 49, 49, 0.16));
-  font-size: var(--fs-xs);
-  line-height: 1.2;
 }
 .receipt-stage {
   background: var(--surface-muted);
@@ -457,20 +340,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.printer-auto-jobs {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-sm);
-}
-.printer-auto-jobs li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 /* Aviso de comanda com erro ou parada: cartão neutro e compacto, com a faixa vermelha à esquerda. */
 .print-alert {

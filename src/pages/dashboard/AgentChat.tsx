@@ -276,6 +276,7 @@ export function AgentChat({
           value={draft}
           maxLength={1200}
           placeholder={`Converse com ${firstName}…`}
+          aria-label={`Mensagem para ${firstName}`}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) {

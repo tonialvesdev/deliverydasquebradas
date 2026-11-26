@@ -1042,16 +1042,6 @@
   font-weight: var(--fw-bold);
   cursor: pointer;
 }
-.whatsapp-bot-tag {
-  margin-left: 6px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand-text);
-  font-size: var(--fs-xs);
-  font-style: normal;
-  font-weight: var(--fw-bold);
-}
 /* LGPD na ficha do cliente */
 .crm-privacy {
   display: grid;
@@ -1217,4 +1207,9 @@
   font: inherit;
   font-size: var(--fs-xs);
   cursor: pointer;
+}
+/* Campo de etiquetas sem borda própria: a moldura mostra o foco, como os outros campos. */
+.crm-tags:focus-within {
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.2);
 }

@@ -343,12 +343,16 @@ export function PdvBoard({
                             type="button"
                             role="switch"
                             aria-checked={autoAccept}
+                            aria-labelledby="pdv-auto-accept-label"
                             className={autoAccept ? 'is-on' : ''}
                             onClick={() => onAutoAcceptChange(!autoAccept)}
                           >
                             <i />
                           </button>
-                          <span>Aceitar pedidos automaticamente</span>
+                          {/* O texto ao lado dá o nome do botão (leitor de tela) e também liga e desliga. */}
+                          <span id="pdv-auto-accept-label" onClick={() => onAutoAcceptChange(!autoAccept)}>
+                            Aceitar pedidos automaticamente
+                          </span>
                         </div>
                       </>
                     ) : (
