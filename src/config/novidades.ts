@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-2',
+    date: '2026-11-26',
+    title: 'WhatsApp: pedido só com a sua confirmação',
+    items: [
+      {
+        title: 'Mensagens não viram pedido sozinhas',
+        text: 'Antes, uma conversa com "anota aí" ou "quero uma pizza" podia cair sozinha no quadro do PDV. Agora ela aparece em cima do quadro como "Possível pedido no WhatsApp", com o nome e a mensagem.'
+      },
+      {
+        title: 'Você decide',
+        text: '"Registrar como pedido" coloca no quadro (confira os itens e o valor); "Não é pedido" tira da lista. Pedidos do cardápio digital e do robô continuam entrando normalmente.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-1',
     date: '2026-11-26',
     title: 'Integrações: Pixel da Meta no seu cardápio',

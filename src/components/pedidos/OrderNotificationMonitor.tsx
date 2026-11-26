@@ -72,7 +72,8 @@ function whatsappAlert(message: WhatsAppMessage): OrderAlert {
   return {
     id: `whatsapp:${message.id}`,
     origin: 'whatsapp',
-    title: message.contactName ? `Pedido de ${message.contactName}` : 'Novo pedido pelo WhatsApp',
+    // Só sugestão: vira pedido quando o atendente registra no PDV.
+    title: message.contactName ? `Possível pedido de ${message.contactName}` : 'Possível pedido pelo WhatsApp',
     summary: message.text.length > 92 ? `${message.text.slice(0, 89)}…` : message.text,
     createdAt: message.createdAt
   };

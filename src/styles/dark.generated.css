@@ -1154,6 +1154,13 @@
 :root[data-theme="dark"] .pdv-clear-note{color:#c6c6c6}
 :root[data-theme="dark"] .pdv-order-system{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-lookup-hint{color:#c5fc14}
+:root[data-theme="dark"] .pdv-whatsapp-suggestions{border:1px dashed #545454;background:#1b1b1b}
+:root[data-theme="dark"] .pdv-whatsapp-suggestions > header span{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-whatsapp-suggestions li{border:1px solid #48493d;background:#191913}
+:root[data-theme="dark"] .pdv-whatsapp-suggestion-text small{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-whatsapp-suggestion-actions button,:root[data-theme="dark"] .pdv-whatsapp-suggestions-more{border:1px solid #494949;background:transparent;color:#c6c6c6}
+:root[data-theme="dark"] .pdv-whatsapp-suggestion-actions button.is-primary{border-color:#c5fc14;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .pdv-whatsapp-suggestions-more{border:0;color:#b3b3b3}
 :root[data-theme="dark"] .kitchen-display.is-fullscreen{background:#191913}
 :root[data-theme="dark"] .kitchen-back{border:0;background:none;color:#b3b3b3}
 :root[data-theme="dark"] .kitchen-back:hover{color:#c5fc14}

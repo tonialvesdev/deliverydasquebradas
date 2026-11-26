@@ -70,15 +70,18 @@ export function AcceptedPaymentsForm() {
           </label>
         ))}
       </div>
-      <label>
-        <span>Detalhes (opcional)</span>
-        <input
-          value={methods.note}
-          onChange={(event) => change({ note: event.target.value })}
-          maxLength={160}
-          placeholder="Ex.: Visa, Master e Elo; aceitamos vale-refeição"
-        />
-      </label>
+      {/* Dentro da grade de campos: mesmo visual dos outros campos do sistema. */}
+      <div className="store-tool-grid">
+        <label className="is-wide">
+          <span>Detalhes (opcional)</span>
+          <input
+            value={methods.note}
+            onChange={(event) => change({ note: event.target.value })}
+            maxLength={160}
+            placeholder="Ex.: Visa, Master e Elo; aceitamos vale-refeição"
+          />
+        </label>
+      </div>
       {checked.length > 0 && (
         <p className="store-tool-hint">
           O robô vai responder: “Aceitamos: {paymentsSentence({ paymentMethods: methods })}.”

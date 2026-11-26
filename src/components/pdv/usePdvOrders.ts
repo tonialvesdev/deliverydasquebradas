@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../../services/api/client';
 import { useLiveFeed } from '../../services/liveFeed';
-import type { StorefrontOrder } from '../../types';
+import type { StorefrontOrder, WhatsAppMessage } from '../../types';
 import {
   legacyOrderPayload,
   looksLikeWhatsAppOrder,
@@ -23,6 +23,9 @@ import type { OrderStage, PdvOrder, PrepTimes } from './types';
 import { scheduleDue } from '../../utils/agendamento';
 import { flushOfflineOrders, OFFLINE_ORDERS_EVENT, pendingOfflineOrders } from '../../services/offlineOrders';
 
+/** Mensagem de WhatsApp com cara de pedido fica sugerida no PDV por até 6 horas. */
+const SUGGESTION_MAX_AGE_MS = 6 * 3_600_000;
+
 /** Intervalo entre tentativas de enviar os pedidos feitos sem conexão. */
 const OFFLINE_RETRY_MS = 15_000;
 
@@ -41,8 +44,9 @@ const plural = (count: number, singular: string, pluralForm: string) => `${count
 /**
  * Pedidos do PDV. A fonte é o servidor: pedidos do cardápio digital, do WhatsApp e
  * lançados no balcão chegam todos pelo mesmo feed em tempo real. Este hook cuida de
- * aceitar automaticamente, transformar mensagens de WhatsApp em pedido e enviar ao
- * servidor os pedidos que versões antigas guardavam só no navegador.
+ * aceitar automaticamente, sugerir as mensagens de WhatsApp que parecem pedido (só viram
+ * pedido com o clique do atendente) e enviar ao servidor os pedidos que versões antigas
+ * guardavam só no navegador.
  */
 export function usePdvOrders({ businessId, autoAccept, prepTimes }: Options) {
   const feed = useLiveFeed();
@@ -67,7 +71,6 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes }: Options) {
   /** Pedidos do servidor que o painel já conhece; só o que não está aqui conta como "novo pedido". */
   const knownOrderIds = useRef(new Set(orders.map((order) => order.storefrontOrderId).filter(Boolean) as string[]));
   const feedHasOrders = useRef(false);
-  const whatsappFirstSync = useRef(true);
 
   useEffect(() => {
     ordersRef.current = orders;
@@ -242,64 +245,62 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes }: Options) {
     };
   }, [businessId, feed.orders, upsertRemoteOrders]);
 
-  // Mensagens de WhatsApp que parecem pedido viram pedidos no servidor.
-  useEffect(() => {
-    const messages = feed.messages;
-    if (!messages) return;
-    let active = true;
-    const seenKey = storageKey(businessId, 'whatsapp_seen');
+  // Mensagens de WhatsApp que parecem pedido ficam como sugestão: só viram pedido com o clique do atendente
+  // (uma conversa com "anota aí" ou "quero uma pizza dessa kkk" não pode cair sozinha no quadro e na cozinha).
+  const seenKey = storageKey(businessId, 'whatsapp_seen');
+  const [dismissed, setDismissed] = useState(() => new Set(storedValue<string[]>(seenKey, [])));
+  const [registeringIds, setRegisteringIds] = useState<string[]>([]);
+  const registeredIds = new Set(
+    (feed.orders ?? []).map((order) => (order as StorefrontOrder & { externalId?: string }).externalId).filter(Boolean)
+  );
+  const whatsappSuggestions = (feed.messages ?? [])
+    .filter(
+      (message) =>
+        message.direction === 'incoming' &&
+        (!message.kind || message.kind === 'text') &&
+        !dismissed.has(message.id) &&
+        !registeredIds.has(message.id) &&
+        Date.now() - new Date(message.createdAt).getTime() <= SUGGESTION_MAX_AGE_MS &&
+        looksLikeWhatsAppOrder(message.text ?? '')
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-    void (async () => {
-      const seen = new Set(storedValue<string[]>(seenKey, []));
-      const now = Date.now();
-      const candidates = messages.filter(
-        (message) =>
-          message.direction === 'incoming' &&
-          !seen.has(message.id) &&
-          looksLikeWhatsAppOrder(message.text) &&
-          !registering.current.has(message.id)
-      );
-      // Na primeira leitura de um aparelho novo, só os pedidos dos últimos 15 minutos: não despeja o histórico no quadro.
-      const recent =
-        whatsappFirstSync.current && seen.size === 0
-          ? candidates.filter((message) => now - new Date(message.createdAt).getTime() <= 15 * 60_000)
-          : candidates;
-      const toRegister = new Set(recent.map((message) => message.id));
-      whatsappFirstSync.current = false;
+  /** Some da lista neste aparelho (registrada ou "não é pedido"). */
+  const dismissSuggestion = useCallback(
+    (id: string) =>
+      setDismissed((current) => {
+        const next = new Set(current).add(id);
+        saveStoredValue(seenKey, [...next].slice(-500));
+        return next;
+      }),
+    [seenKey]
+  );
 
-      // O que não é pedido (ou é antigo demais) fica marcado como visto; os pedidos só depois de registrados,
-      // para que uma falha de rede seja tentada de novo na próxima leitura.
-      messages
-        .filter((message) => !toRegister.has(message.id) && !registering.current.has(message.id))
-        .forEach((message) => seen.add(message.id));
-
+  /** O atendente confirmou: a mensagem vira pedido (o servidor não duplica a mesma mensagem). */
+  const registerSuggestion = useCallback(
+    async (message: WhatsAppMessage) => {
+      if (registering.current.has(message.id)) return;
+      registering.current.add(message.id);
+      setRegisteringIds((current) => [...current, message.id]);
       const stage: 'waiting' | 'preparing' = autoAccept ? 'preparing' : 'waiting';
-      const registered: StorefrontOrder[] = [];
-      for (const message of recent) {
-        registering.current.add(message.id);
-        try {
-          registered.push(await api.createStaffOrder(whatsappOrderPayload(message, stage)));
-          seen.add(message.id);
-        } catch {
-          // Tenta de novo na próxima atualização do feed.
-        } finally {
-          registering.current.delete(message.id);
-        }
+      try {
+        const saved = await api.createStaffOrder(whatsappOrderPayload(message, stage));
+        upsertRemoteOrders([saved]);
+        dismissSuggestion(message.id);
+        setSyncNotice(
+          `Pedido #${saved.orderNumber} do WhatsApp registrado${stage === 'preparing' ? ' e aceito' : ''}. Confira os itens e o valor.`
+        );
+        setActiveStage(stage);
+        return saved;
+      } catch (error) {
+        setSyncNotice(error instanceof Error ? error.message : 'Não foi possível registrar o pedido do WhatsApp.');
+      } finally {
+        registering.current.delete(message.id);
+        setRegisteringIds((current) => current.filter((id) => id !== message.id));
       }
-      saveStoredValue(seenKey, [...seen].slice(-500));
-      if (!active || !registered.length) return;
-      upsertRemoteOrders(registered);
-      setSyncNotice(
-        autoAccept
-          ? `${plural(registered.length, 'pedido', 'pedidos')} do WhatsApp aceito${registered.length > 1 ? 's' : ''} automaticamente`
-          : `${plural(registered.length, 'pedido', 'pedidos')} do WhatsApp aguardando aceite`
-      );
-      setActiveStage(stage);
-    })();
-    return () => {
-      active = false;
-    };
-  }, [autoAccept, businessId, feed.messages, upsertRemoteOrders]);
+    },
+    [autoAccept, dismissSuggestion, upsertRemoteOrders]
+  );
 
   /** Avisa o servidor da nova etapa. A tela muda na hora; se o servidor recusar, o próximo feed devolve a etapa correta. */
   const requestStage = useCallback((id: number, nextStage: OrderStage) => {
@@ -326,6 +327,10 @@ export function usePdvOrders({ businessId, autoAccept, prepTimes }: Options) {
     feedLoaded: Boolean(feed.orders),
     syncNotice,
     setSyncNotice,
+    whatsappSuggestions,
+    registeringSuggestions: registeringIds,
+    registerSuggestion,
+    dismissSuggestion,
     activeStage,
     setActiveStage,
     upsertRemoteOrders,

@@ -2095,3 +2095,7 @@
     font-size: var(--fs-xs);
   }
 }
+/* Campo que ocupa a linha inteira da grade (ex.: detalhes das formas de pagamento). */
+.store-tool-grid label.is-wide {
+  grid-column: 1 / -1;
+}

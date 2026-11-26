@@ -1,4 +1,5 @@
 import { ConfirmarBobina } from './ConfirmarBobina';
+import { SugestoesWhatsApp } from './SugestoesWhatsApp';
 import { useEffect, useState } from 'react';
 import type { StorefrontOrder } from '../../types';
 import { notifyOrderReceived } from '../pedidos/OrderNotificationMonitor';
@@ -223,6 +224,12 @@ export function PdvPanel({ businessId, businessName }: { businessId: string; bus
   return (
     <>
       <ConfirmarBobina businessId={businessId} />
+      <SugestoesWhatsApp
+        messages={pdv.whatsappSuggestions}
+        registering={pdv.registeringSuggestions}
+        onRegister={(message) => void pdv.registerSuggestion(message)}
+        onDismiss={pdv.dismissSuggestion}
+      />
       <PdvBoard
         businessName={businessName}
         orders={pdv.orders}
