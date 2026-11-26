@@ -2413,6 +2413,34 @@
 :root[data-theme="dark"] .ui-empty strong{color:#d9ddd5}
 :root[data-theme="dark"] .ui-empty p,:root[data-theme="dark"] .ui-empty > span{color:#b3b3b3}
 :root[data-theme="dark"] .ui-empty.is-compact{border:0;background:transparent}
+:root[data-theme="dark"] .update-comanda{background:rgba(31,36,24,0.55)}
+:root[data-theme="dark"] .update-comanda-slot{background:#24301a;box-shadow:inset 0 -5px 0 rgba(0,0,0,0.595),
+    0 1px 0 rgba(255,255,255,0.008)}
+:root[data-theme="dark"] .update-comanda-slot::after{background:#c5fc14;box-shadow:0 0 8px rgba(255,255,255,0.1)}
+:root[data-theme="dark"] .update-comanda-ticket{background:#29290c;box-shadow:0 10px 24px rgba(15,19,11,0.476);color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-ticket::after{background:linear-gradient(135deg, #29290c 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, #29290c 50%, transparent 50%) 7px 0 / 14px 10px repeat-x}
+:root[data-theme="dark"] .update-comanda-head{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-head strong{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-version{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-sub{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-ticket hr{border:0;border-top:2px dashed #545454}
+:root[data-theme="dark"] .update-comanda-qty{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-name{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-name::before{background:#c5fc14}
+:root[data-theme="dark"] .update-comanda-ink{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-steps li.is-aguardando .update-comanda-name{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-value{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-steps li.is-aguardando .update-comanda-value{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-steps li.is-parou .update-comanda-value{color:#ec786f}
+:root[data-theme="dark"] .update-comanda-total{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-total b{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-status{color:#d9ddd5}
+:root[data-theme="dark"] .update-comanda-status.is-error{color:#ec786f}
+:root[data-theme="dark"] .update-comanda-foot{color:#b3b3b3}
+:root[data-theme="dark"] .update-comanda-close{border:1px solid #1f2418;background:#1f2418;color:#f6f6f0}
+:root[data-theme="dark"] .update-comanda-close:hover{background:#2c3223}
+@media (prefers-reduced-motion: reduce){:root[data-theme="dark"] .update-comanda-steps li.is-running.is-ativa{--update-p:0.92!important}}
 :root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell,:root[data-theme="dark"] .system-window .app-shell,:root[data-theme="dark"] .dashboard{background:#191913}
 :root[data-theme="dark"] .window-chrome.is-app{background:#191913;border-bottom:1px dashed #545454}
 :root[data-theme="dark"] .system-window .app-shell > aside,:root[data-theme="dark"] .app-shell > aside{background:#24301a;color:#e9eedb;border-right:0}

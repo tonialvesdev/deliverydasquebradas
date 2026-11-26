@@ -1,7 +1,7 @@
 // Ponte mínima entre o sistema (React) e o app desktop: o tema claro/noite para a barra de título,
 // o seletor de pasta das cópias de segurança, a impressão direta das comandas e o aviso de
 // pedido novo quando a janela está escondida na bandeja. Também abre a janela de conexão
-// (nuvem ou só este computador), usada pela tela de sem conexão.
+// (nuvem ou só este computador), usada pela tela de sem conexão, e mostra a comanda da atualização.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('maispedidoDesktop', {
@@ -31,6 +31,15 @@ contextBridge.exposeInMainWorld('maispedidoDesktop', {
     }
   },
   versao: () => ipcRenderer.invoke('sistema:versao'),
+  // Comanda da atualização: o estado atual (ao abrir a tela) e cada mudança do download e da instalação.
+  atualizacao: {
+    estado: () => ipcRenderer.invoke('atualizacao:estado'),
+    aoMudar: (callback) => {
+      const ouvir = (_event, estado) => callback(estado);
+      ipcRenderer.on('atualizacao:estado', ouvir);
+      return () => ipcRenderer.removeListener('atualizacao:estado', ouvir);
+    }
+  },
   verificarImpressora: () => ipcRenderer.invoke('impressao:verificar'),
   instalarImpressora: (porta) => ipcRenderer.invoke('impressao:instalar', String(porta ?? '')),
   imprimirNaPorta: (pedido) =>

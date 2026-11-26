@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-7',
+    date: '2026-11-26',
+    title: 'App do computador: versão 0.4.16',
+    items: [
+      {
+        title: 'Atualização em forma de comanda',
+        text: 'Ao clicar em "Atualizar agora", aparece uma comanda saindo da impressora com a versão nova e cada etapa marcada: baixar (com a porcentagem e os MB), instalar e abrir de novo. Se a internet cair, a comanda avisa e o sistema continua funcionando. Vale a partir da próxima atualização depois desta.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-6',
     date: '2026-11-26',
     title: 'Cardápio digital mais rápido',

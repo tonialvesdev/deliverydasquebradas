@@ -46,6 +46,11 @@ interface Window {
     verificarAtualizacoes?: () => Promise<{ status: string; version?: string; current?: string }>;
     /** Versão do app desktop instalado. */
     versao?: () => Promise<string>;
+    /** Andamento da atualização do app (comanda da atualização). Só no app 0.4.16 em diante. */
+    atualizacao?: {
+      estado: () => Promise<import('./components/AtualizacaoDesktop').EstadoAtualizacao | null>;
+      aoMudar: (callback: (estado: import('./components/AtualizacaoDesktop').EstadoAtualizacao) => void) => () => void;
+    };
     /** Painel ao lado do WhatsApp (só na página /painel-whatsapp dentro do app). */
     painelWhatsApp?: {
       conversaAtual: () => Promise<string>;

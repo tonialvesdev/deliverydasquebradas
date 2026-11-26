@@ -148,8 +148,40 @@ function buildTrayMenu() {
   );
 }
 
+/**
+ * Comanda da atualização (src/components/AtualizacaoDesktop.tsx): o app manda o andamento para a tela do
+ * sistema, que desenha a comanda com o tema da loja. O último estado fica guardado para quem recarregar a tela.
+ */
+let updateState = null;
+let showSystemTab = null;
+const pendingUpdateFile = () => path.join(app.getPath('userData'), 'atualizacao-pendente.json');
+
+function sendUpdateState(state) {
+  updateState = state;
+  if (state && showSystemTab) showSystemTab();
+  if (appView && !appView.webContents.isDestroyed()) appView.webContents.send('atualizacao:estado', state);
+}
+
+/** Ao abrir: se a atualização pedida terminou (já é a versão nova), a comanda mostra tudo marcado. */
+function checkFinishedUpdate() {
+  const pending = readJson(pendingUpdateFile(), null);
+  if (!pending) return;
+  try {
+    fs.rmSync(pendingUpdateFile(), { force: true });
+  } catch {
+    /* sem problema: o aviso só aparece uma vez por versão */
+  }
+  if (pending.version && pending.version === app.getVersion())
+    updateState = { phase: 'done', version: app.getVersion(), current: pending.current };
+}
+
 function installUpdate() {
   if (!autoUpdater || !updateReady) return;
+  try {
+    fs.writeFileSync(pendingUpdateFile(), JSON.stringify({ version: updateReady, current: app.getVersion() }));
+  } catch {
+    /* sem o arquivo, a comanda só não aparece marcada depois de abrir */
+  }
   quitting = true;
   // Instala sem as telas do instalador e abre o MaisPedidos de novo, já na versão nova.
   autoUpdater.quitAndInstall(true, true);
@@ -190,6 +222,16 @@ function setupAutoUpdate() {
     if (!updateDownloading) return;
     updateDownloading = false;
     setUpdateProgress(-1);
+    if (appView && !appView.webContents.isDestroyed()) {
+      sendUpdateState({
+        phase: 'error',
+        version: updateOffered || '',
+        current: app.getVersion(),
+        message:
+          'Não foi possível baixar a atualização. Confira a internet. O MaisPedidos pergunta de novo na próxima vez que abrir.'
+      });
+      return;
+    }
     if (mainWindow && !mainWindow.isDestroyed())
       void dialog.showMessageBox(mainWindow, {
         type: 'warning',
@@ -205,13 +247,32 @@ function setupAutoUpdate() {
     buildTrayMenu();
     void offerUpdate();
   });
-  autoUpdater.on('download-progress', (progress) => setUpdateProgress((progress?.percent || 0) / 100));
+  autoUpdater.on('download-progress', (progress) => {
+    setUpdateProgress((progress?.percent || 0) / 100);
+    sendUpdateState({
+      phase: 'downloading',
+      version: updateOffered || '',
+      current: app.getVersion(),
+      percent: progress?.percent || 0,
+      transferred: progress?.transferred || 0,
+      total: progress?.total || 0
+    });
+  });
   autoUpdater.on('update-downloaded', (info) => {
     updateReady = info?.version || updateOffered || 'nova';
     updateDownloading = false;
     setUpdateProgress(-1);
     buildTrayMenu();
-    installUpdate();
+    // A comanda mostra "Instalar" correndo um instante antes de o app fechar para instalar.
+    sendUpdateState({
+      phase: 'installing',
+      version: updateReady,
+      current: app.getVersion(),
+      percent: 100,
+      transferred: updateState?.total || 0,
+      total: updateState?.total || 0
+    });
+    setTimeout(installUpdate, 1800);
   });
   const check = () => {
     if (!updateDownloading && !updateReady) autoUpdater.checkForUpdates().catch(() => undefined);
@@ -309,7 +370,8 @@ async function offerUpdate() {
     if (response !== 0) return;
     updateDownloading = true;
     setUpdateProgress(2);
-    if (Notification.isSupported())
+    sendUpdateState({ phase: 'downloading', version: updateOffered, current: app.getVersion(), percent: 0 });
+    if (Notification.isSupported() && !mainWindow.isVisible())
       new Notification({
         title: 'Baixando a atualização',
         body: `A versão ${updateOffered} está sendo baixada. O MaisPedidos reinicia sozinho quando terminar.`
@@ -766,6 +828,8 @@ async function createWindow() {
     return checkUpdatesNow();
   });
   ipcMain.handle('sistema:versao', (event) => (fromApp(event) ? app.getVersion() : ''));
+  ipcMain.handle('atualizacao:estado', (event) => (fromApp(event) ? updateState : null));
+  showSystemTab = () => mostrarAba('sistema');
   ipcMain.on('sistema:abrir-whatsapp', (event) => {
     if (fromApp(event)) mostrarAba('whatsapp');
   });
@@ -982,6 +1046,7 @@ async function createWindow() {
   // Quem já usou a aba WhatsApp: ela carrega por trás logo depois do sistema (avisos e não lidas).
   if (fs.existsSync(marcaWhatsApp)) setTimeout(criarWhatsApp, 5_000).unref?.();
 
+  checkFinishedUpdate();
   await titleView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
   contents.once('did-finish-load', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();

@@ -130,3 +130,27 @@
 :root[data-theme='dark'] .pdv-repeat-order button:hover {
   background: #d4ff4a;
 }
+
+/* Comanda da atualização: papel-carbono como as comandas do PDV; texto marcado escuro sobre o marca-texto. */
+:root[data-theme='dark'] .update-comanda-ticket {
+  background: #22261a;
+}
+:root[data-theme='dark'] .update-comanda-ticket::after {
+  background:
+    linear-gradient(135deg, #22261a 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, #22261a 50%, transparent 50%) 7px 0 / 14px 10px repeat-x;
+}
+:root[data-theme='dark'] .update-comanda-ink {
+  color: #1f2418;
+}
+:root[data-theme='dark'] .update-comanda-name::before {
+  background: #c5fc14;
+}
+:root[data-theme='dark'] .update-comanda-close {
+  border-color: #c5fc14;
+  background: #c5fc14;
+  color: #1f2418;
+}
+:root[data-theme='dark'] .update-comanda-close:hover {
+  background: #d4ff4a;
+}

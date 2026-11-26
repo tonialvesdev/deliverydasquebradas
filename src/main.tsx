@@ -7,6 +7,7 @@ import { AppRouter } from './router';
 // Todo o CSS global, na ordem da cascata: ver src/styles/index.css.
 import './styles/index.css';
 import { installDialogMotion } from './utils/transicoes';
+import { AtualizacaoDesktop } from './components/AtualizacaoDesktop';
 
 // Mantém a interface em 100% quando Ctrl/Cmd é pressionado durante a rolagem.
 // A roda do mouse sem modificadores continua rolando a página normalmente.
@@ -42,6 +43,8 @@ function App() {
   return (
     <ErrorBoundary>
       <AppContent />
+      {/* App do computador: a comanda da atualização aparece por cima de qualquer tela. */}
+      <AtualizacaoDesktop />
     </ErrorBoundary>
   );
 }

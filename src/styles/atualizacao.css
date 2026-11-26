@@ -1,0 +1,299 @@
+/*
+ * Atualização do app desktop em forma de comanda (src/components/AtualizacaoDesktop.tsx).
+ * A comanda desce da fenda da "impressora" e cada etapa é marcada com o marca-texto.
+ * Modo noite: o gerador cuida do básico; o texto sobre o marca-texto fica escuro em comanda-noite.css.
+ */
+/* Quanto da etapa já foi marcado (0 a 1): registrado para poder animar e correr suave. */
+@property --update-p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.update-comanda {
+  position: fixed;
+  z-index: 5000;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  overflow-y: auto;
+  padding: clamp(28px, 9vh, 90px) 16px 24px;
+  background: rgba(31, 36, 24, 0.55);
+  backdrop-filter: blur(2px);
+  animation: update-comanda-fade 0.3s ease both;
+}
+.update-comanda.is-leaving {
+  animation: update-comanda-out 0.4s ease forwards;
+}
+.update-comanda-printer {
+  display: grid;
+  justify-items: center;
+  width: min(360px, 100%);
+}
+.update-comanda-slot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 18px;
+  border-radius: 10px;
+  background: #24301a;
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* Luz da impressora. */
+.update-comanda-slot::after {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c5fc14;
+  box-shadow: 0 0 8px #c5fc14;
+  content: '';
+  animation: update-comanda-blink 1.1s steps(2, start) infinite;
+}
+.update-comanda-feed {
+  width: calc(100% - 28px);
+  margin-top: -9px;
+  padding-bottom: 14px;
+  overflow: hidden;
+}
+.update-comanda-ticket {
+  position: relative;
+  padding: 26px 20px 22px;
+  background: #fffffb;
+  box-shadow: 0 10px 24px rgba(15, 19, 11, 0.28);
+  color: var(--ink);
+  font-family: var(--body);
+  transform: translateY(-102%);
+  animation: update-comanda-print 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s forwards;
+}
+/* Picote em zigue-zague embaixo da comanda. */
+.update-comanda-ticket::after {
+  position: absolute;
+  right: 0;
+  bottom: -10px;
+  left: 0;
+  height: 10px;
+  background:
+    linear-gradient(135deg, #fffffb 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, #fffffb 50%, transparent 50%) 7px 0 / 14px 10px repeat-x;
+  content: '';
+}
+.update-comanda-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.update-comanda-head strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+.update-comanda-version {
+  margin: 10px 0 4px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' 76;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.update-comanda-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.update-comanda-ticket hr {
+  margin: 16px 0 12px;
+  border: 0;
+  border-top: 2px dashed var(--dash);
+}
+.update-comanda-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 10px;
+}
+.update-comanda-steps li {
+  transition: --update-p 0.25s linear;
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.update-comanda-qty {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.update-comanda-name {
+  position: relative;
+  isolation: isolate;
+  margin-left: -4px;
+  padding: 2px 4px;
+  color: #1f2418;
+}
+/* Marca-texto: cresce com o progresso da etapa. */
+.update-comanda-name::before {
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: calc(var(--update-p) * 100%);
+  border-radius: 3px;
+  background: #c5fc14;
+  content: '';
+  transform: skewX(-6deg);
+}
+.update-comanda-ink {
+  position: absolute;
+  inset: 0;
+  padding: 2px 4px;
+  color: #1f2418;
+  clip-path: inset(0 calc((1 - var(--update-p)) * 100%) 0 0);
+  pointer-events: none;
+}
+/* Instalar não tem porcentagem: o marca-texto corre sozinho até quase o fim. */
+.update-comanda-steps li.is-running.is-ativa {
+  animation: update-comanda-run 1.6s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+.update-comanda-steps li.is-aguardando .update-comanda-name {
+  color: var(--muted);
+  font-weight: 600;
+}
+.update-comanda-value {
+  min-width: 4.5ch;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' 80;
+  font-weight: 800;
+  text-align: right;
+}
+.update-comanda-steps li.is-aguardando .update-comanda-value {
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+}
+.update-comanda-steps li.is-parou .update-comanda-value {
+  color: #b42318;
+  font-family: var(--body);
+  font-size: 13px;
+}
+.update-comanda-tick {
+  display: inline-block;
+  animation: update-comanda-stamp 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.update-comanda-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 13px;
+}
+.update-comanda-total b {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' 80;
+  font-weight: 800;
+}
+.update-comanda-status {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.update-comanda-status.is-error {
+  color: #b42318;
+}
+.update-comanda-foot {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.update-comanda-close {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 14px;
+  border: 1px solid #1f2418;
+  border-radius: var(--radius-sm);
+  background: #1f2418;
+  color: #f6f6f0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.update-comanda-close:hover {
+  background: #2c3223;
+}
+@keyframes update-comanda-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes update-comanda-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes update-comanda-print {
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes update-comanda-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+@keyframes update-comanda-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-12deg);
+  }
+}
+@keyframes update-comanda-run {
+  from {
+    --update-p: 0;
+  }
+  to {
+    --update-p: 0.92;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-comanda,
+  .update-comanda.is-leaving,
+  .update-comanda-slot::after,
+  .update-comanda-tick,
+  .update-comanda-steps li.is-running.is-ativa {
+    animation: none;
+  }
+  .update-comanda-ticket {
+    animation: none;
+    transform: none;
+  }
+  .update-comanda-steps li.is-running.is-ativa {
+    --update-p: 0.92 !important;
+  }
+  .update-comanda-steps li {
+    transition: none;
+  }
+}
