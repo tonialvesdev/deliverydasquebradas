@@ -656,8 +656,16 @@ export function Storefront() {
   /** Uma ou mais linhas (pizzas iguais com bordas diferentes viram linhas separadas). */
   const confirmChoice = (product: MenuProduct, choices: OptionsChoice[], editKey?: string) => {
     if (!editKey && slug) trackMenu(slug, product.id, 'add');
+    // Pizzas pedidas uma a uma viram várias escolhas: o AddToCart leva o total delas.
     if (!editKey)
-      trackMetaEvent('AddToCart', metaProductData(product, choice.unitPrice * choice.quantity, choice.quantity));
+      trackMetaEvent(
+        'AddToCart',
+        metaProductData(
+          product,
+          choices.reduce((sum, choice) => sum + choice.unitPrice * choice.quantity, 0),
+          choices.reduce((sum, choice) => sum + choice.quantity, 0)
+        )
+      );
     if (!editKey) flyTo(document.querySelector('.options-dialog .options-photo'), CART_TARGET);
     setCart((current) => {
       let next = editKey ? current.filter((line) => line.key !== editKey) : current;
