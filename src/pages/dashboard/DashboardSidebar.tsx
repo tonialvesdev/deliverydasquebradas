@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { StoreSwitcher } from '../../components/lojas/StoreSwitcher';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/ui';
@@ -306,8 +306,24 @@ export function DashboardSidebar(props: Props) {
                   <span>{group.title}</span>
                   <Icon name="chevronDown" />
                 </button>
-                <div id={`menu-grupo-${group.id}`} className="operation-group-items" hidden={!open}>
-                  {entries.map((entry) => item(entry))}
+                {/* Sanfona animada: a altura e os itens entram suaves; fechada, nada nela recebe o foco (inert). */}
+                <div
+                  id={`menu-grupo-${group.id}`}
+                  className={`operation-group-items${open ? ' is-open' : ''}`}
+                  aria-hidden={!open}
+                  {...(open ? {} : { inert: '' })}
+                >
+                  <div className="operation-group-inner">
+                    {entries.map((entry, position) => (
+                      <div
+                        key={entry.id}
+                        className="operation-group-entry"
+                        style={{ '--i': position } as CSSProperties}
+                      >
+                        {item(entry)}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             );

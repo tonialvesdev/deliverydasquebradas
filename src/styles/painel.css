@@ -1856,12 +1856,42 @@
   min-width: 0;
 }
 .operation-group,
-.operation-group-items {
+.operation-group-inner {
   display: grid;
   gap: 3px;
 }
-.operation-group-items[hidden] {
-  display: none;
+/* Sanfona do menu: a altura abre de 0 até o conteúdo (grid 0fr → 1fr), sem medir nada no código. */
+.operation-group-items {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.32s var(--ease-spring, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity 0.2s ease;
+}
+.operation-group-items.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.operation-group-inner {
+  min-height: 0;
+  overflow: hidden;
+  /* Folga para o contorno do foco (teclado) não ser cortado pelo recorte da sanfona. */
+  margin: -4px;
+  padding: 4px;
+}
+/* Os itens entram de cima para baixo, um depois do outro: dá para ver o que apareceu. */
+.operation-group-entry {
+  transform: translateY(-6px);
+  opacity: 0;
+  transition:
+    transform 0.26s var(--ease-out, ease-out),
+    opacity 0.2s ease;
+}
+.operation-group-items.is-open .operation-group-entry {
+  transform: none;
+  opacity: 1;
+  transition-delay: calc(var(--i, 0) * 35ms + 60ms);
 }
 .operation-group-toggle {
   display: flex;
@@ -1882,7 +1912,7 @@
 .operation-group-toggle .icon {
   flex: 0 0 auto;
   font-size: var(--fs-md);
-  transition: transform 0.2s var(--ease);
+  transition: transform 0.32s var(--ease-spring, var(--ease));
 }
 .operation-group-toggle[aria-expanded='false'] .icon {
   transform: rotate(-90deg);
@@ -1907,7 +1937,9 @@
   margin: 20px 0 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .operation-group-toggle .icon {
+  .operation-group-toggle .icon,
+  .operation-group-items,
+  .operation-group-entry {
     transition: none;
   }
 }
