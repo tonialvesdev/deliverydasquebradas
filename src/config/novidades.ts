@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-8',
+    date: '2026-11-26',
+    title: 'Cancelar reimpressão',
+    items: [
+      {
+        title: 'Desistiu de reimprimir? Cancele na fila',
+        text: 'Em Fila de impressão, a comanda que está esperando para sair tem o botão "Cancelar reimpressão". Ela não sai e volta a constar como impressa, com o horário do cancelamento. Se já estiver saindo na impressora, o sistema avisa que não dá mais para cancelar.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-7',
     date: '2026-11-26',
     title: 'App do computador: versão 0.4.16',

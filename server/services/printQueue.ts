@@ -240,11 +240,32 @@ export async function retryPrint(businessId: string, id: string) {
     return {
       ...job,
       status: 'pending',
+      cancelledAt: undefined,
       attempts: 0,
       error: undefined,
       nextAttemptAt: undefined,
       claimedUntil: undefined,
       reprint: job.reprint || job.status === 'sent' || Boolean(target?.printedAt)
+    };
+  });
+  if (updated) publishLiveEvent(businessId, 'orders');
+  return updated;
+}
+
+/**
+ * "Cancelar reimpressão" no painel: só enquanto a comanda espera na fila. A que já tinha saído volta a "Impressa";
+ * a que nunca saiu fica "Não impressa". Já com o computador imprimindo, não dá mais para segurar.
+ */
+export async function cancelPrint(businessId: string, id: string, now = Date.now()) {
+  const updated = await changeJob(businessId, id, (job) => {
+    if (job.status !== 'pending') return null;
+    return {
+      ...job,
+      status: job.sentAt ? 'sent' : 'skipped',
+      error: undefined,
+      nextAttemptAt: undefined,
+      claimedUntil: undefined,
+      cancelledAt: new Date(now).toISOString()
     };
   });
   if (updated) publishLiveEvent(businessId, 'orders');

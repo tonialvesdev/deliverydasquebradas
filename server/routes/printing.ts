@@ -9,6 +9,7 @@ import {
   recentPrintJobs,
   reportPrintResult,
   retryPrint,
+  cancelPrint,
   savePrintSettings
 } from '../services/printQueue';
 import { requirePermission } from '../services/team';
@@ -102,6 +103,22 @@ router.post(
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const updated = await retryPrint(business.id, String(req.params.id));
     if (!updated) return res.status(409).json({ message: 'Esta comanda já está na fila.' });
+    res.json(updated);
+  })
+);
+
+router.post(
+  '/jobs/:id/cancel',
+  requirePermission('orders', 'kitchen'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const updated = await cancelPrint(business.id, String(req.params.id));
+    // Já saiu da fila: o computador pegou e está imprimindo (ou acabou de imprimir).
+    if (!updated)
+      return res
+        .status(409)
+        .json({ message: 'Esta comanda já está saindo na impressora e não dá mais para cancelar.' });
     res.json(updated);
   })
 );

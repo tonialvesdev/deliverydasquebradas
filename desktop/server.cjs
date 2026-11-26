@@ -26,9 +26,9 @@ var __export = (target, all) => {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key6 of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key6) && key6 !== except)
-        __defProp(to, key6, { get: () => from[key6], enumerable: !(desc = __getOwnPropDesc(from, key6)) || desc.enumerable });
+    for (let key7 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key7) && key7 !== except)
+        __defProp(to, key7, { get: () => from[key7], enumerable: !(desc = __getOwnPropDesc(from, key7)) || desc.enumerable });
   }
   return to;
 };
@@ -163,11 +163,11 @@ var require_depd = __commonJS({
           break;
         }
       }
-      var key6 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
-      if (key6 !== void 0 && key6 in this._warned) {
+      var key7 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
+      if (key7 !== void 0 && key7 in this._warned) {
         return;
       }
-      this._warned[key6] = true;
+      this._warned[key7] = true;
       var msg = message;
       if (!msg) {
         msg = callSite === depSite || !callSite.name ? defaultMessage(depSite) : defaultMessage(callSite);
@@ -487,7 +487,7 @@ var require_content_type = __commonJS({
       }
       var obj = new ContentType(type.toLowerCase());
       if (index !== -1) {
-        var key6;
+        var key7;
         var match;
         var value;
         PARAM_REGEXP.lastIndex = index;
@@ -496,7 +496,7 @@ var require_content_type = __commonJS({
             throw new TypeError("invalid parameter format");
           }
           index += match[0].length;
-          key6 = match[1].toLowerCase();
+          key7 = match[1].toLowerCase();
           value = match[2];
           if (value.charCodeAt(0) === 34) {
             value = value.slice(1, -1);
@@ -504,7 +504,7 @@ var require_content_type = __commonJS({
               value = value.replace(QESC_REGEXP, "$1");
             }
           }
-          obj.parameters[key6] = value;
+          obj.parameters[key7] = value;
         }
         if (index !== header2.length) {
           throw new TypeError("invalid parameter format");
@@ -814,9 +814,9 @@ var require_http_errors = __commonJS({
         err.expose = status < 500;
         err.status = err.statusCode = status;
       }
-      for (var key6 in props) {
-        if (key6 !== "status" && key6 !== "statusCode") {
-          err[key6] = props[key6];
+      for (var key7 in props) {
+        if (key7 !== "status" && key7 !== "statusCode") {
+          err[key7] = props[key7];
         }
       }
       return err;
@@ -1232,13 +1232,13 @@ var require_node = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key6) {
-      return /^debug_/i.test(key6);
-    }).reduce(function(obj, key6) {
-      var prop = key6.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key7) {
+      return /^debug_/i.test(key7);
+    }).reduce(function(obj, key7) {
+      var prop = key7.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key6];
+      var val = process.env[key7];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -1444,17 +1444,17 @@ var require_safer = __commonJS({
     var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     var safer = {};
-    var key6;
-    for (key6 in buffer) {
-      if (!buffer.hasOwnProperty(key6)) continue;
-      if (key6 === "SlowBuffer" || key6 === "Buffer") continue;
-      safer[key6] = buffer[key6];
+    var key7;
+    for (key7 in buffer) {
+      if (!buffer.hasOwnProperty(key7)) continue;
+      if (key7 === "SlowBuffer" || key7 === "Buffer") continue;
+      safer[key7] = buffer[key7];
     }
     var Safer = safer.Buffer = {};
-    for (key6 in Buffer2) {
-      if (!Buffer2.hasOwnProperty(key6)) continue;
-      if (key6 === "allocUnsafe" || key6 === "allocUnsafeSlow") continue;
-      Safer[key6] = Buffer2[key6];
+    for (key7 in Buffer2) {
+      if (!Buffer2.hasOwnProperty(key7)) continue;
+      if (key7 === "allocUnsafe" || key7 === "allocUnsafeSlow") continue;
+      Safer[key7] = Buffer2[key7];
     }
     safer.Buffer.prototype = Buffer2.prototype;
     if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -4818,8 +4818,8 @@ var require_lib = __commonJS({
             enc = codecDef;
             break;
           case "object":
-            for (var key6 in codecDef)
-              codecOptions[key6] = codecDef[key6];
+            for (var key7 in codecDef)
+              codecOptions[key7] = codecDef[key7];
             if (!codecOptions.encodingName)
               codecOptions.encodingName = enc;
             enc = codecDef.type;
@@ -5449,7 +5449,7 @@ var require_media_typer = __commonJS({
       }
       var index = string.indexOf(";");
       var type = index !== -1 ? string.substr(0, index) : string;
-      var key6;
+      var key7;
       var match;
       var obj = splitType(type);
       var params = {};
@@ -5460,12 +5460,12 @@ var require_media_typer = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key6 = match[1].toLowerCase();
+        key7 = match[1].toLowerCase();
         value = match[2];
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(qescRegExp, "$1");
         }
-        params[key6] = value;
+        params[key7] = value;
       }
       if (index !== -1 && index !== string.length) {
         throw new TypeError("invalid parameter format");
@@ -14358,9 +14358,9 @@ var require_json = __commonJS({
     function normalizeJsonSyntaxError(error, obj) {
       var keys2 = Object.getOwnPropertyNames(error);
       for (var i = 0; i < keys2.length; i++) {
-        var key6 = keys2[i];
-        if (key6 !== "stack" && key6 !== "message") {
-          delete error[key6];
+        var key7 = keys2[i];
+        if (key7 !== "stack" && key7 !== "message") {
+          delete error[key7];
         }
       }
       error.stack = obj.stack.replace(error.message, obj.message);
@@ -14443,8 +14443,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module2.exports = text13;
-    function text13(options) {
+    module2.exports = text14;
+    function text14(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -14708,8 +14708,8 @@ var require_object_inspect = __commonJS({
       if (isMap(obj)) {
         var mapParts = [];
         if (mapForEach) {
-          mapForEach.call(obj, function(value, key6) {
-            mapParts.push(inspect(key6, obj, true) + " => " + inspect(value, obj));
+          mapForEach.call(obj, function(value, key7) {
+            mapParts.push(inspect(key7, obj, true) + " => " + inspect(value, obj));
           });
         }
         return collectionOf("Map", mapSize.call(obj), mapParts, indent);
@@ -14827,11 +14827,11 @@ var require_object_inspect = __commonJS({
       }
       return false;
     }
-    var hasOwn2 = Object.prototype.hasOwnProperty || function(key6) {
-      return key6 in this;
+    var hasOwn2 = Object.prototype.hasOwnProperty || function(key7) {
+      return key7 in this;
     };
-    function has2(obj, key6) {
-      return hasOwn2.call(obj, key6);
+    function has2(obj, key7) {
+      return hasOwn2.call(obj, key7);
     }
     function toStr(obj) {
       return objectToString.call(obj);
@@ -15022,19 +15022,19 @@ var require_object_inspect = __commonJS({
           symMap["$" + syms[k]] = syms[k];
         }
       }
-      for (var key6 in obj) {
-        if (!has2(obj, key6)) {
+      for (var key7 in obj) {
+        if (!has2(obj, key7)) {
           continue;
         }
-        if (isArr && String(Number(key6)) === key6 && key6 < obj.length) {
+        if (isArr && String(Number(key7)) === key7 && key7 < obj.length) {
           continue;
         }
-        if (hasShammedSymbols && symMap["$" + key6] instanceof Symbol) {
+        if (hasShammedSymbols && symMap["$" + key7] instanceof Symbol) {
           continue;
-        } else if ($test.call(/[^\w$]/, key6)) {
-          xs.push(inspect(key6, obj) + ": " + inspect(obj[key6], obj));
+        } else if ($test.call(/[^\w$]/, key7)) {
+          xs.push(inspect(key7, obj) + ": " + inspect(obj[key7], obj));
         } else {
-          xs.push(key6 + ": " + inspect(obj[key6], obj));
+          xs.push(key7 + ": " + inspect(obj[key7], obj));
         }
       }
       if (typeof gOPS === "function") {
@@ -15055,11 +15055,11 @@ var require_side_channel_list = __commonJS({
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
-    var listGetNode = function(list, key6, isDelete) {
+    var listGetNode = function(list, key7, isDelete) {
       var prev = list;
       var curr;
       for (; (curr = prev.next) != null; prev = curr) {
-        if (curr.key === key6) {
+        if (curr.key === key7) {
           prev.next = curr.next;
           if (!isDelete) {
             curr.next = /** @type {NonNullable<typeof list.next>} */
@@ -15070,60 +15070,60 @@ var require_side_channel_list = __commonJS({
         }
       }
     };
-    var listGet = function(objects, key6) {
+    var listGet = function(objects, key7) {
       if (!objects) {
         return void 0;
       }
-      var node = listGetNode(objects, key6);
+      var node = listGetNode(objects, key7);
       return node && node.value;
     };
-    var listSet = function(objects, key6, value) {
-      var node = listGetNode(objects, key6);
+    var listSet = function(objects, key7, value) {
+      var node = listGetNode(objects, key7);
       if (node) {
         node.value = value;
       } else {
         objects.next = /** @type {import('./list.d.ts').ListNode<typeof value, typeof key>} */
         {
           // eslint-disable-line no-param-reassign, no-extra-parens
-          key: key6,
+          key: key7,
           next: objects.next,
           value
         };
       }
     };
-    var listHas = function(objects, key6) {
+    var listHas = function(objects, key7) {
       if (!objects) {
         return false;
       }
-      return !!listGetNode(objects, key6);
+      return !!listGetNode(objects, key7);
     };
-    var listDelete = function(objects, key6) {
+    var listDelete = function(objects, key7) {
       if (objects) {
-        return listGetNode(objects, key6, true);
+        return listGetNode(objects, key7, true);
       }
     };
     module2.exports = function getSideChannelList() {
       var $o;
       var channel = {
-        assert: function(key6) {
-          if (!channel.has(key6)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key6));
+        assert: function(key7) {
+          if (!channel.has(key7)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key7));
           }
         },
-        "delete": function(key6) {
-          var deletedNode = listDelete($o, key6);
+        "delete": function(key7) {
+          var deletedNode = listDelete($o, key7);
           if (deletedNode && $o && !$o.next) {
             $o = void 0;
           }
           return !!deletedNode;
         },
-        get: function(key6) {
-          return listGet($o, key6);
+        get: function(key7) {
+          return listGet($o, key7);
         },
-        has: function(key6) {
-          return listHas($o, key6);
+        has: function(key7) {
+          return listHas($o, key7);
         },
-        set: function(key6, value) {
+        set: function(key7, value) {
           if (!$o) {
             $o = {
               next: void 0
@@ -15132,7 +15132,7 @@ var require_side_channel_list = __commonJS({
           listSet(
             /** @type {NonNullable<typeof $o>} */
             $o,
-            key6,
+            key7,
             value
           );
         }
@@ -15978,14 +15978,14 @@ var require_side_channel_map = __commonJS({
     function getSideChannelMap() {
       var $m;
       var channel = {
-        assert: function(key6) {
-          if (!channel.has(key6)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key6));
+        assert: function(key7) {
+          if (!channel.has(key7)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key7));
           }
         },
-        "delete": function(key6) {
+        "delete": function(key7) {
           if ($m) {
-            var result = $mapDelete($m, key6);
+            var result = $mapDelete($m, key7);
             if ($mapSize($m) === 0) {
               $m = void 0;
             }
@@ -15993,22 +15993,22 @@ var require_side_channel_map = __commonJS({
           }
           return false;
         },
-        get: function(key6) {
+        get: function(key7) {
           if ($m) {
-            return $mapGet($m, key6);
+            return $mapGet($m, key7);
           }
         },
-        has: function(key6) {
+        has: function(key7) {
           if ($m) {
-            return $mapHas($m, key6);
+            return $mapHas($m, key7);
           }
           return false;
         },
-        set: function(key6, value) {
+        set: function(key7, value) {
           if (!$m) {
             $m = new $Map();
           }
-          $mapSet($m, key6, value);
+          $mapSet($m, key7, value);
         }
       };
       return channel;
@@ -16036,50 +16036,50 @@ var require_side_channel_weakmap = __commonJS({
         var $wm;
         var $m;
         var channel = {
-          assert: function(key6) {
-            if (!channel.has(key6)) {
-              throw new $TypeError("Side channel does not contain " + inspect(key6));
+          assert: function(key7) {
+            if (!channel.has(key7)) {
+              throw new $TypeError("Side channel does not contain " + inspect(key7));
             }
           },
-          "delete": function(key6) {
-            if ($WeakMap && key6 && (typeof key6 === "object" || typeof key6 === "function")) {
+          "delete": function(key7) {
+            if ($WeakMap && key7 && (typeof key7 === "object" || typeof key7 === "function")) {
               if ($wm) {
-                return $weakMapDelete($wm, key6);
+                return $weakMapDelete($wm, key7);
               }
             } else if (getSideChannelMap) {
               if ($m) {
-                return $m["delete"](key6);
+                return $m["delete"](key7);
               }
             }
             return false;
           },
-          get: function(key6) {
-            if ($WeakMap && key6 && (typeof key6 === "object" || typeof key6 === "function")) {
+          get: function(key7) {
+            if ($WeakMap && key7 && (typeof key7 === "object" || typeof key7 === "function")) {
               if ($wm) {
-                return $weakMapGet($wm, key6);
+                return $weakMapGet($wm, key7);
               }
             }
-            return $m && $m.get(key6);
+            return $m && $m.get(key7);
           },
-          has: function(key6) {
-            if ($WeakMap && key6 && (typeof key6 === "object" || typeof key6 === "function")) {
+          has: function(key7) {
+            if ($WeakMap && key7 && (typeof key7 === "object" || typeof key7 === "function")) {
               if ($wm) {
-                return $weakMapHas($wm, key6);
+                return $weakMapHas($wm, key7);
               }
             }
-            return !!$m && $m.has(key6);
+            return !!$m && $m.has(key7);
           },
-          set: function(key6, value) {
-            if ($WeakMap && key6 && (typeof key6 === "object" || typeof key6 === "function")) {
+          set: function(key7, value) {
+            if ($WeakMap && key7 && (typeof key7 === "object" || typeof key7 === "function")) {
               if (!$wm) {
                 $wm = new $WeakMap();
               }
-              $weakMapSet($wm, key6, value);
+              $weakMapSet($wm, key7, value);
             } else if (getSideChannelMap) {
               if (!$m) {
                 $m = getSideChannelMap();
               }
-              $m.set(key6, value);
+              $m.set(key7, value);
             }
           }
         };
@@ -16102,26 +16102,26 @@ var require_side_channel = __commonJS({
     module2.exports = function getSideChannel() {
       var $channelData;
       var channel = {
-        assert: function(key6) {
-          if (!channel.has(key6)) {
-            var keyDesc = key6 && Object(key6) === key6 ? "the given object key" : inspect(key6);
+        assert: function(key7) {
+          if (!channel.has(key7)) {
+            var keyDesc = key7 && Object(key7) === key7 ? "the given object key" : inspect(key7);
             throw new $TypeError("Side channel does not contain " + keyDesc);
           }
         },
-        "delete": function(key6) {
-          return !!$channelData && $channelData["delete"](key6);
+        "delete": function(key7) {
+          return !!$channelData && $channelData["delete"](key7);
         },
-        get: function(key6) {
-          return $channelData && $channelData.get(key6);
+        get: function(key7) {
+          return $channelData && $channelData.get(key7);
         },
-        has: function(key6) {
-          return !!$channelData && $channelData.has(key6);
+        has: function(key7) {
+          return !!$channelData && $channelData.has(key7);
         },
-        set: function(key6, value) {
+        set: function(key7, value) {
           if (!$channelData) {
             $channelData = makeChannel();
           }
-          $channelData.set(key6, value);
+          $channelData.set(key7, value);
         }
       };
       return channel;
@@ -16220,16 +16220,16 @@ var require_utils = __commonJS({
       }
       return obj;
     };
-    var setProperty = function setProperty2(obj, key6, value) {
-      if (key6 === "__proto__" && defineProperty) {
-        defineProperty(obj, key6, {
+    var setProperty = function setProperty2(obj, key7, value) {
+      if (key7 === "__proto__" && defineProperty) {
+        defineProperty(obj, key7, {
           configurable: true,
           enumerable: true,
           value,
           writable: true
         });
       } else {
-        obj[key6] = value;
+        obj[key7] = value;
       }
     };
     var maxNumericIndex = function maxNumericIndex2(obj, min) {
@@ -16337,25 +16337,25 @@ var require_utils = __commonJS({
         }
         return target;
       }
-      return Object.keys(source).reduce(function(acc, key6) {
-        var value = source[key6];
-        if (has2.call(acc, key6)) {
-          setProperty(acc, key6, merge2(acc[key6], value, options));
+      return Object.keys(source).reduce(function(acc, key7) {
+        var value = source[key7];
+        if (has2.call(acc, key7)) {
+          setProperty(acc, key7, merge2(acc[key7], value, options));
         } else {
-          setProperty(acc, key6, value);
+          setProperty(acc, key7, value);
         }
         if (isOverflow(source) && !isOverflow(acc)) {
           markOverflow(acc, maxNumericIndex(acc, getMaxIndex(source)));
         }
         if (isOverflow(acc)) {
-          var keyNum = parseInt(key6, 10);
-          if (String(keyNum) === key6 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
+          var keyNum = parseInt(key7, 10);
+          if (String(keyNum) === key7 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
             setMaxIndex(acc, keyNum);
           }
         }
         if (isConflict(acc)) {
-          var conflictKey = parseInt(key6, 10);
-          if (String(conflictKey) === key6 && conflictKey > getConflictIndex(acc)) {
+          var conflictKey = parseInt(key7, 10);
+          if (String(conflictKey) === key7 && conflictKey > getConflictIndex(acc)) {
             markConflict(acc, conflictKey);
           }
         }
@@ -16363,8 +16363,8 @@ var require_utils = __commonJS({
       }, mergeTarget);
     };
     var assign = function assignSingleSource(target, source) {
-      return Object.keys(source).reduce(function(acc, key6) {
-        setProperty(acc, key6, source[key6]);
+      return Object.keys(source).reduce(function(acc, key7) {
+        setProperty(acc, key7, source[key7]);
         return acc;
       }, target);
     };
@@ -16489,10 +16489,10 @@ var require_utils = __commonJS({
         var obj = item.obj[item.prop];
         var keys2 = Object.keys(obj);
         for (var j = 0; j < keys2.length; ++j) {
-          var key6 = keys2[j];
-          var val = obj[key6];
+          var key7 = keys2[j];
+          var val = obj[key7];
           if (typeof val === "object" && val !== null && !refs.has(val)) {
-            queue[queue.length] = { obj, prop: key6 };
+            queue[queue.length] = { obj, prop: key7 };
             refs.set(val, true);
           }
         }
@@ -16573,8 +16573,8 @@ var require_stringify = __commonJS({
         return prefix + "[]";
       },
       comma: "comma",
-      indices: function indices(prefix, key6) {
-        return prefix + "[" + key6 + "]";
+      indices: function indices(prefix, key7) {
+        return prefix + "[" + key7 + "]";
       },
       repeat: function repeat(prefix) {
         return prefix;
@@ -16686,12 +16686,12 @@ var require_stringify = __commonJS({
         return formatter(encoder && !encodeValuesOnly ? encoder(adjustedPrefix, defaults2.encoder, charset, "key", format) : adjustedPrefix) + "[]";
       }
       for (var j = 0; j < objKeys.length; ++j) {
-        var key6 = objKeys[j];
-        var value = typeof key6 === "object" && key6 && typeof key6.value !== "undefined" ? key6.value : obj[key6];
+        var key7 = objKeys[j];
+        var value = typeof key7 === "object" && key7 && typeof key7.value !== "undefined" ? key7.value : obj[key7];
         if (skipNulls && value === null) {
           continue;
         }
-        var encodedKey = allowDots && encodeDotInKeys ? String(key6).replace(/\./g, "%2E") : String(key6);
+        var encodedKey = allowDots && encodeDotInKeys ? String(key7).replace(/\./g, "%2E") : String(key7);
         var keyPrefix = isArray2(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjustedPrefix, encodedKey) : adjustedPrefix : adjustedPrefix + (allowDots ? "." + encodedKey : "[" + encodedKey + "]");
         sideChannel.set(object, step);
         var valueSideChannel = getSideChannel();
@@ -16811,15 +16811,15 @@ var require_stringify = __commonJS({
       }
       var sideChannel = getSideChannel();
       for (var i = 0; i < objKeys.length; ++i) {
-        var key6 = objKeys[i];
-        if (typeof key6 === "undefined" || key6 === null) {
+        var key7 = objKeys[i];
+        if (typeof key7 === "undefined" || key7 === null) {
           continue;
         }
-        var value = obj[key6];
+        var value = obj[key7];
         if (options.skipNulls && value === null) {
           continue;
         }
-        var encodedKey = options.encodeDotInKeys ? String(key6).replace(/\./g, "%2E") : String(key6);
+        var encodedKey = options.encodeDotInKeys ? String(key7).replace(/\./g, "%2E") : String(key7);
         pushToArray(keys2, stringify2(
           value,
           encodedKey,
@@ -16995,19 +16995,19 @@ var require_parse = __commonJS({
         var bracketEqualsPos = part.indexOf("]=");
         var pos = bracketEqualsPos === -1 ? part.indexOf("=") : bracketEqualsPos + 1;
         var isEmptyBracketKey = pos > 1 && part.slice(pos - 2, pos) === "[]";
-        var key6;
+        var key7;
         var val;
         if (pos === -1) {
-          key6 = options.decoder(part, defaults2.decoder, charset, "key");
+          key7 = options.decoder(part, defaults2.decoder, charset, "key");
           val = options.strictNullHandling ? null : "";
         } else {
-          key6 = options.decoder(part.slice(0, pos), defaults2.decoder, charset, "key");
-          if (key6 !== null) {
+          key7 = options.decoder(part.slice(0, pos), defaults2.decoder, charset, "key");
+          if (key7 !== null) {
             val = utils.maybeMap(
               parseArrayValue(
                 part.slice(pos + 1),
                 options,
-                isArray2(obj[key6]) ? obj[key6].length : 0
+                isArray2(obj[key7]) ? obj[key7].length : 0
               ),
               function(encodedVal) {
                 return options.decoder(encodedVal, defaults2.decoder, charset, "value");
@@ -17024,18 +17024,18 @@ var require_parse = __commonJS({
         if (options.comma && isArray2(val) && val.length > options.arrayLimit) {
           val = utils.combine([], val, options.arrayLimit, options.plainObjects, options.throwOnLimitExceeded);
         }
-        if (key6 !== null) {
-          var existing = has2.call(obj, key6);
+        if (key7 !== null) {
+          var existing = has2.call(obj, key7);
           if (existing && (options.duplicates === "combine" || isEmptyBracketKey)) {
-            obj[key6] = utils.combine(
-              obj[key6],
+            obj[key7] = utils.combine(
+              obj[key7],
               val,
               options.arrayLimit,
               options.plainObjects,
               options.throwOnLimitExceeded
             );
           } else if (!existing || options.duplicates === "last") {
-            obj[key6] = val;
+            obj[key7] = val;
           }
         }
       }
@@ -17087,11 +17087,11 @@ var require_parse = __commonJS({
       }
       return leaf;
     };
-    var topLevelDotsToBrackets = function topLevelDotsToBrackets2(key6) {
+    var topLevelDotsToBrackets = function topLevelDotsToBrackets2(key7) {
       var result = "";
       var depth = 0;
-      for (var i = 0; i < key6.length; i += 1) {
-        var cu = key6.charCodeAt(i);
+      for (var i = 0; i < key7.length; i += 1) {
+        var cu = key7.charCodeAt(i);
         if (cu === 91) {
           depth += 1;
           result += "[";
@@ -17100,33 +17100,33 @@ var require_parse = __commonJS({
             depth -= 1;
           }
           result += "]";
-        } else if (cu === 46 && depth === 0 && i + 1 < key6.length && key6.charCodeAt(i + 1) !== 46 && key6.charCodeAt(i + 1) !== 91) {
+        } else if (cu === 46 && depth === 0 && i + 1 < key7.length && key7.charCodeAt(i + 1) !== 46 && key7.charCodeAt(i + 1) !== 91) {
           var start = i + 1;
           var j = start;
-          while (j < key6.length && key6.charCodeAt(j) !== 46 && key6.charCodeAt(j) !== 91) {
+          while (j < key7.length && key7.charCodeAt(j) !== 46 && key7.charCodeAt(j) !== 91) {
             j += 1;
           }
-          result += "[" + key6.slice(start, j) + "]";
+          result += "[" + key7.slice(start, j) + "]";
           i = j - 1;
         } else {
-          result += key6.charAt(i);
+          result += key7.charAt(i);
         }
       }
       return result;
     };
     var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
-      var key6 = options.allowDots ? topLevelDotsToBrackets(originalKey) : originalKey;
+      var key7 = options.allowDots ? topLevelDotsToBrackets(originalKey) : originalKey;
       if (options.depth <= 0) {
-        if (!options.plainObjects && has2.call(Object.prototype, key6)) {
+        if (!options.plainObjects && has2.call(Object.prototype, key7)) {
           if (!options.allowPrototypes) {
             return;
           }
         }
-        return [key6];
+        return [key7];
       }
       var segments = [];
-      var first = key6.indexOf("[");
-      var parent = first >= 0 ? key6.slice(0, first) : key6;
+      var first = key7.indexOf("[");
+      var parent = first >= 0 ? key7.slice(0, first) : key7;
       if (parent) {
         if (!options.plainObjects && has2.call(Object.prototype, parent)) {
           if (!options.allowPrototypes) {
@@ -17135,7 +17135,7 @@ var require_parse = __commonJS({
         }
         segments[segments.length] = parent;
       }
-      var n = key6.length;
+      var n = key7.length;
       var open = first;
       var collected = 0;
       while (open >= 0 && collected < options.depth) {
@@ -17143,7 +17143,7 @@ var require_parse = __commonJS({
         var i = open + 1;
         var close = -1;
         while (i < n && close < 0) {
-          var cu = key6.charCodeAt(i);
+          var cu = key7.charCodeAt(i);
           if (cu === 91) {
             level += 1;
           } else if (cu === 93) {
@@ -17155,23 +17155,23 @@ var require_parse = __commonJS({
           i += 1;
         }
         if (close < 0) {
-          segments[segments.length] = "[" + key6.slice(open) + "]";
+          segments[segments.length] = "[" + key7.slice(open) + "]";
           return segments;
         }
-        var seg = key6.slice(open, close + 1);
+        var seg = key7.slice(open, close + 1);
         var content = seg.slice(1, -1);
         if (!options.plainObjects && has2.call(Object.prototype, content) && !options.allowPrototypes) {
           return;
         }
         segments[segments.length] = seg;
         collected += 1;
-        open = key6.indexOf("[", close + 1);
+        open = key7.indexOf("[", close + 1);
       }
       if (open >= 0) {
         if (options.strictDepth === true) {
           throw new RangeError("Input depth exceeded depth option of " + options.depth + " and strictDepth is true");
         }
-        segments[segments.length] = "[" + key6.slice(open) + "]";
+        segments[segments.length] = "[" + key7.slice(open) + "]";
       }
       return segments;
     };
@@ -17245,8 +17245,8 @@ var require_parse = __commonJS({
       var obj = options.plainObjects ? { __proto__: null } : {};
       var keys2 = Object.keys(tempObj);
       for (var i = 0; i < keys2.length; ++i) {
-        var key6 = keys2[i];
-        var newObj = parseKeys(key6, tempObj[key6], options, typeof str === "string");
+        var key7 = keys2[i];
+        var newObj = parseKeys(key7, tempObj[key7], options, typeof str === "string");
         obj = utils.merge(obj, newObj, options);
       }
       if (options.allowSparse === true) {
@@ -17859,13 +17859,13 @@ var require_node2 = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key6) {
-      return /^debug_/i.test(key6);
-    }).reduce(function(obj, key6) {
-      var prop = key6.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key7) {
+      return /^debug_/i.test(key7);
+    }).reduce(function(obj, key7) {
+      var prop = key7.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key6];
+      var val = process.env[key7];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -18189,8 +18189,8 @@ var require_finalhandler = __commonJS({
       var headers = /* @__PURE__ */ Object.create(null);
       var keys2 = Object.keys(err.headers);
       for (var i = 0; i < keys2.length; i++) {
-        var key6 = keys2[i];
-        headers[key6] = err.headers[key6];
+        var key7 = keys2[i];
+        headers[key7] = err.headers[key7];
       }
       return headers;
     }
@@ -18265,8 +18265,8 @@ var require_finalhandler = __commonJS({
       }
       var keys2 = Object.keys(headers);
       for (var i = 0; i < keys2.length; i++) {
-        var key6 = keys2[i];
-        res.setHeader(key6, headers[key6]);
+        var key7 = keys2[i];
+        res.setHeader(key7, headers[key7]);
       }
     }
   }
@@ -18578,13 +18578,13 @@ var require_node3 = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key6) {
-      return /^debug_/i.test(key6);
-    }).reduce(function(obj, key6) {
-      var prop = key6.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key7) {
+      return /^debug_/i.test(key7);
+    }).reduce(function(obj, key7) {
+      var prop = key7.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key6];
+      var val = process.env[key7];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -18773,7 +18773,7 @@ var require_path_to_regexp = __commonJS({
       }
       path10 = path10.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
-        function(match, slash, format, key6, capture, star, optional, offset) {
+        function(match, slash, format, key7, capture, star, optional, offset) {
           if (match[0] === "\\") {
             backtrack += match;
             pos += 2;
@@ -18808,7 +18808,7 @@ var require_path_to_regexp = __commonJS({
             return m2 === "*" ? "(.*)" : m2;
           }) : backtrack ? "((?:(?!/|" + backtrack + ").)+?)" : "([^/" + format + "]+?)";
           keys2.push({
-            name: key6,
+            name: key7,
             optional: !!optional,
             offset: offset + extraOffset
           });
@@ -18910,8 +18910,8 @@ var require_layer = __commonJS({
       var keys2 = this.keys;
       var params = this.params;
       for (var i = 1; i < match2.length; i++) {
-        var key6 = keys2[i - 1];
-        var prop = key6.name;
+        var key7 = keys2[i - 1];
+        var prop = key7.name;
         var val = decode_param(match2[i]);
         if (val !== void 0 || !hasOwnProperty.call(params, prop)) {
           params[prop] = val;
@@ -19097,8 +19097,8 @@ var require_utils_merge = __commonJS({
   "node_modules/utils-merge/index.js"(exports2, module2) {
     exports2 = module2.exports = function(a, b) {
       if (a && b) {
-        for (var key6 in b) {
-          a[key6] = b[key6];
+        for (var key7 in b) {
+          a[key7] = b[key7];
         }
       }
       return a;
@@ -19292,7 +19292,7 @@ var require_router = __commonJS({
       var i = 0;
       var name;
       var paramIndex = 0;
-      var key6;
+      var key7;
       var paramVal;
       var paramCallbacks;
       var paramCalled;
@@ -19304,8 +19304,8 @@ var require_router = __commonJS({
           return done();
         }
         paramIndex = 0;
-        key6 = keys2[i++];
-        name = key6.name;
+        key7 = keys2[i++];
+        name = key7.name;
         paramVal = req.params[name];
         paramCallbacks = params[name];
         paramCalled = called[name];
@@ -19325,7 +19325,7 @@ var require_router = __commonJS({
       }
       function paramCallback(err) {
         var fn = paramCallbacks[paramIndex++];
-        paramCalled.value = req.params[key6.name];
+        paramCalled.value = req.params[key7.name];
         if (err) {
           paramCalled.error = err;
           param(err);
@@ -19333,7 +19333,7 @@ var require_router = __commonJS({
         }
         if (!fn) return param();
         try {
-          fn(req, res, paramCallback, paramVal, key6.name);
+          fn(req, res, paramCallback, paramVal, key7.name);
         } catch (e) {
           paramCallback(e);
         }
@@ -19623,8 +19623,8 @@ var require_safe_buffer = __commonJS({
     var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
-      for (var key6 in src) {
-        dst[key6] = src[key6];
+      for (var key7 in src) {
+        dst[key7] = src[key7];
       }
     }
     if (Buffer2.from && Buffer2.alloc && Buffer2.allocUnsafe && Buffer2.allocUnsafeSlow) {
@@ -19781,7 +19781,7 @@ var require_content_disposition = __commonJS({
       }
       var index = match[0].length;
       var type = match[1].toLowerCase();
-      var key6;
+      var key7;
       var names = [];
       var params = {};
       var value;
@@ -19791,25 +19791,25 @@ var require_content_disposition = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key6 = match[1].toLowerCase();
+        key7 = match[1].toLowerCase();
         value = match[2];
-        if (names.indexOf(key6) !== -1) {
+        if (names.indexOf(key7) !== -1) {
           throw new TypeError("invalid duplicate parameter");
         }
-        names.push(key6);
-        if (key6.indexOf("*") + 1 === key6.length) {
-          key6 = key6.slice(0, -1);
+        names.push(key7);
+        if (key7.indexOf("*") + 1 === key7.length) {
+          key7 = key7.slice(0, -1);
           value = decodefield(value);
-          params[key6] = value;
+          params[key7] = value;
           continue;
         }
-        if (typeof params[key6] === "string") {
+        if (typeof params[key7] === "string") {
           continue;
         }
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(QESC_REGEXP, "$1");
         }
-        params[key6] = value;
+        params[key7] = value;
       }
       if (index !== -1 && index !== string.length) {
         throw new TypeError("invalid parameter format");
@@ -20144,13 +20144,13 @@ var require_node4 = __commonJS({
     exports2.load = load;
     exports2.useColors = useColors;
     exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key6) {
-      return /^debug_/i.test(key6);
-    }).reduce(function(obj, key6) {
-      var prop = key6.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports2.inspectOpts = Object.keys(process.env).filter(function(key7) {
+      return /^debug_/i.test(key7);
+    }).reduce(function(obj, key7) {
+      var prop = key7.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key6];
+      var val = process.env[key7];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -21173,8 +21173,8 @@ var require_send = __commonJS({
     function setHeaders(res, headers) {
       var keys2 = Object.keys(headers);
       for (var i = 0; i < keys2.length; i++) {
-        var key6 = keys2[i];
-        res.setHeader(key6, headers[key6]);
+        var key7 = keys2[i];
+        res.setHeader(key7, headers[key7]);
       }
     }
   }
@@ -22747,14 +22747,14 @@ var require_mediaType = __commonJS({
         var kvps = splitParameters(match[3]).map(splitKeyValuePair);
         for (var j = 0; j < kvps.length; j++) {
           var pair = kvps[j];
-          var key6 = pair[0].toLowerCase();
+          var key7 = pair[0].toLowerCase();
           var val = pair[1];
           var value = val && val[0] === '"' && val[val.length - 1] === '"' ? val.substr(1, val.length - 2) : val;
-          if (key6 === "q") {
+          if (key7 === "q") {
             q = parseFloat(value);
             break;
           }
-          params[key6] = value;
+          params[key7] = value;
         }
       }
       return {
@@ -22840,15 +22840,15 @@ var require_mediaType = __commonJS({
     }
     function splitKeyValuePair(str) {
       var index = str.indexOf("=");
-      var key6;
+      var key7;
       var val;
       if (index === -1) {
-        key6 = str;
+        key7 = str;
       } else {
-        key6 = str.substr(0, index);
+        key7 = str.substr(0, index);
         val = str.substr(index + 1);
       }
-      return [key6, val];
+      return [key7, val];
     }
     function splitMediaTypes(accept) {
       var accepts2 = accept.split(",");
@@ -23236,8 +23236,8 @@ var require_cookie = __commonJS({
         }
         var keyStartIdx = startIndex(str, index, eqIdx);
         var keyEndIdx = endIndex(str, eqIdx, keyStartIdx);
-        var key6 = str.slice(keyStartIdx, keyEndIdx);
-        if (!__hasOwnProperty.call(obj, key6)) {
+        var key7 = str.slice(keyStartIdx, keyEndIdx);
+        if (!__hasOwnProperty.call(obj, key7)) {
           var valStartIdx = startIndex(str, eqIdx + 1, endIdx);
           var valEndIdx = endIndex(str, endIdx, valStartIdx);
           if (str.charCodeAt(valStartIdx) === 34 && str.charCodeAt(valEndIdx - 1) === 34) {
@@ -23245,7 +23245,7 @@ var require_cookie = __commonJS({
             valEndIdx--;
           }
           var val = str.slice(valStartIdx, valEndIdx);
-          obj[key6] = tryDecode(val, dec);
+          obj[key7] = tryDecode(val, dec);
         }
         index = endIdx + 1;
       } while (index < len);
@@ -23715,9 +23715,9 @@ var require_response = __commonJS({
       if (opts && opts.headers) {
         var keys2 = Object.keys(opts.headers);
         for (var i = 0; i < keys2.length; i++) {
-          var key6 = keys2[i];
-          if (key6.toLowerCase() !== "content-disposition") {
-            headers[key6] = opts.headers[key6];
+          var key7 = keys2[i];
+          if (key7.toLowerCase() !== "content-disposition") {
+            headers[key7] = opts.headers[key7];
           }
         }
       }
@@ -23736,11 +23736,11 @@ var require_response = __commonJS({
       var keys2 = Object.keys(obj).filter(function(v) {
         return v !== "default";
       });
-      var key6 = keys2.length > 0 ? req.accepts(keys2) : false;
+      var key7 = keys2.length > 0 ? req.accepts(keys2) : false;
       this.vary("Accept");
-      if (key6) {
-        this.set("Content-Type", normalizeType(key6).value);
-        obj[key6](req, this, next);
+      if (key7) {
+        this.set("Content-Type", normalizeType(key7).value);
+        obj[key7](req, this, next);
       } else if (obj.default) {
         obj.default(req, this, next);
       } else {
@@ -23781,8 +23781,8 @@ var require_response = __commonJS({
         }
         this.setHeader(field2, value);
       } else {
-        for (var key6 in field2) {
-          this.set(key6, field2[key6]);
+        for (var key7 in field2) {
+          this.set(key7, field2[key7]);
         }
       }
       return this;
@@ -24215,9 +24215,9 @@ var require_object_assign = __commonJS({
       var symbols;
       for (var s = 1; s < arguments.length; s++) {
         from = Object(arguments[s]);
-        for (var key6 in from) {
-          if (hasOwnProperty.call(from, key6)) {
-            to[key6] = from[key6];
+        for (var key7 in from) {
+          if (hasOwnProperty.call(from, key7)) {
+            to[key7] = from[key7];
           }
         }
         if (getOwnPropertySymbols) {
@@ -24494,18 +24494,18 @@ async function* readLines(file) {
   let pendingLength = 0;
   try {
     for await (const chunk of gunzip) {
-      const text13 = decoder.write(chunk);
+      const text14 = decoder.write(chunk);
       let start = 0;
       let end;
-      while ((end = text13.indexOf("\n", start)) >= 0) {
-        pending2.push(text13.slice(start, end));
+      while ((end = text14.indexOf("\n", start)) >= 0) {
+        pending2.push(text14.slice(start, end));
         yield pending2.join("");
         pending2 = [];
         pendingLength = 0;
         start = end + 1;
       }
-      pending2.push(text13.slice(start));
-      pendingLength += text13.length - start;
+      pending2.push(text14.slice(start));
+      pendingLength += text14.length - start;
       if (pendingLength > MAX_LINE_LENGTH) throw damagedBackup();
     }
   } finally {
@@ -24613,9 +24613,9 @@ var init_logicalBackup = __esm({
 function serialize(name, items) {
   try {
     return items.map((item) => {
-      const text13 = JSON.stringify(item);
-      if (text13 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
-      return text13;
+      const text14 = JSON.stringify(item);
+      if (text14 === void 0) throw new Error("valor n\xE3o serializ\xE1vel");
+      return text14;
     });
   } catch (error) {
     throw new Error(`Falha ao gravar ${name}: ${error.message}`);
@@ -25847,25 +25847,25 @@ var init_attempts = __esm({
       max;
       windowMs;
       attempts = /* @__PURE__ */ new Map();
-      recent(key6, now2) {
-        const list = (this.attempts.get(key6) ?? []).filter((time2) => now2 - time2 < this.windowMs);
-        if (list.length) this.attempts.set(key6, list);
-        else this.attempts.delete(key6);
+      recent(key7, now2) {
+        const list = (this.attempts.get(key7) ?? []).filter((time2) => now2 - time2 < this.windowMs);
+        if (list.length) this.attempts.set(key7, list);
+        else this.attempts.delete(key7);
         return list;
       }
       /** Milissegundos até poder tentar de novo, ou 0 se está liberado. */
-      blockedFor(key6, now2 = Date.now()) {
-        const list = this.recent(key6, now2);
+      blockedFor(key7, now2 = Date.now()) {
+        const list = this.recent(key7, now2);
         return list.length >= this.max ? this.windowMs - (now2 - list[0]) : 0;
       }
-      record(key6, now2 = Date.now()) {
-        const list = this.recent(key6, now2);
+      record(key7, now2 = Date.now()) {
+        const list = this.recent(key7, now2);
         list.push(now2);
-        this.attempts.set(key6, list);
+        this.attempts.set(key7, list);
         if (this.attempts.size > 1e4) this.attempts.delete(this.attempts.keys().next().value);
       }
-      reset(key6) {
-        this.attempts.delete(key6);
+      reset(key7) {
+        this.attempts.delete(key7);
       }
     };
     minutesText = (ms) => {
@@ -26136,8 +26136,8 @@ function phoneKey(phone) {
   const digits5 = phoneDigits(phone);
   return digits5.length >= 12 && digits5.startsWith("55") ? digits5.slice(2) : digits5;
 }
-function looksLikePurchaseInterest(text13) {
-  const normalized = text13.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function looksLikePurchaseInterest(text14) {
+  const normalized = text14.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   if (/https?:\/\//.test(normalized)) return false;
   return INTEREST_PATTERN.test(normalized);
 }
@@ -26161,9 +26161,9 @@ function cleanTags(value) {
   for (const raw3 of value) {
     if (typeof raw3 !== "string") continue;
     const tag = raw3.trim().replace(/\s+/g, " ").slice(0, 24);
-    const key6 = tag.toLocaleLowerCase("pt-BR");
-    if (!tag || seen.has(key6)) continue;
-    seen.add(key6);
+    const key7 = tag.toLocaleLowerCase("pt-BR");
+    if (!tag || seen.has(key7)) continue;
+    seen.add(key7);
     tags.push(tag);
     if (tags.length === 10) break;
   }
@@ -26238,10 +26238,10 @@ var init_crm = __esm({
     INTEREST_PATTERN = new RegExp(`\\b(${INTEREST_WORDS.join("|")})\\b`);
     pick = (fields, names) => {
       const entries = Object.entries(fields).map(
-        ([key6, value]) => [key6.toLowerCase().replace(/[\s-]+/g, "_"), value]
+        ([key7, value]) => [key7.toLowerCase().replace(/[\s-]+/g, "_"), value]
       );
       for (const name of names) {
-        const found = entries.find(([key6]) => key6 === name);
+        const found = entries.find(([key7]) => key7 === name);
         if (found && found[1].trim()) return found[1].trim();
       }
       return "";
@@ -27579,11 +27579,11 @@ var require_dijkstra = __commonJS({
        */
       PriorityQueue: {
         make: function(opts) {
-          var T = dijkstra.PriorityQueue, t = {}, key6;
+          var T = dijkstra.PriorityQueue, t = {}, key7;
           opts = opts || {};
-          for (key6 in T) {
-            if (T.hasOwnProperty(key6)) {
-              t[key6] = T[key6];
+          for (key7 in T) {
+            if (T.hasOwnProperty(key7)) {
+              t[key7] = T[key7];
             }
           }
           t.queue = [];
@@ -27733,18 +27733,18 @@ var require_segments = __commonJS({
         const currentNodeIds = [];
         for (let j = 0; j < nodeGroup.length; j++) {
           const node = nodeGroup[j];
-          const key6 = "" + i + j;
-          currentNodeIds.push(key6);
-          table[key6] = { node, lastCount: 0 };
-          graph3[key6] = {};
+          const key7 = "" + i + j;
+          currentNodeIds.push(key7);
+          table[key7] = { node, lastCount: 0 };
+          graph3[key7] = {};
           for (let n = 0; n < prevNodeIds.length; n++) {
             const prevNodeId = prevNodeIds[n];
             if (table[prevNodeId] && table[prevNodeId].node.mode === node.mode) {
-              graph3[prevNodeId][key6] = getSegmentBitsLength(table[prevNodeId].lastCount + node.length, node.mode) - getSegmentBitsLength(table[prevNodeId].lastCount, node.mode);
+              graph3[prevNodeId][key7] = getSegmentBitsLength(table[prevNodeId].lastCount + node.length, node.mode) - getSegmentBitsLength(table[prevNodeId].lastCount, node.mode);
               table[prevNodeId].lastCount += node.length;
             } else {
               if (table[prevNodeId]) table[prevNodeId].lastCount = node.length;
-              graph3[prevNodeId][key6] = getSegmentBitsLength(node.length, node.mode) + 4 + Mode.getCharCountIndicator(node.mode, version);
+              graph3[prevNodeId][key7] = getSegmentBitsLength(node.length, node.mode) + 4 + Mode.getCharCountIndicator(node.mode, version);
             }
           }
         }
@@ -30592,7 +30592,7 @@ var require_browser5 = __commonJS({
     var QRCode2 = require_qrcode();
     var CanvasRenderer = require_canvas();
     var SvgRenderer = require_svg_tag();
-    function renderCanvas(renderFunc, canvas, text13, opts, cb) {
+    function renderCanvas(renderFunc, canvas, text14, opts, cb) {
       const args = [].slice.call(arguments, 1);
       const argsNum = args.length;
       const isLastArgCb = typeof args[argsNum - 1] === "function";
@@ -30604,8 +30604,8 @@ var require_browser5 = __commonJS({
           throw new Error("Too few arguments provided");
         }
         if (argsNum === 2) {
-          cb = text13;
-          text13 = canvas;
+          cb = text14;
+          text14 = canvas;
           canvas = opts = void 0;
         } else if (argsNum === 3) {
           if (canvas.getContext && typeof cb === "undefined") {
@@ -30613,8 +30613,8 @@ var require_browser5 = __commonJS({
             opts = void 0;
           } else {
             cb = opts;
-            opts = text13;
-            text13 = canvas;
+            opts = text14;
+            text14 = canvas;
             canvas = void 0;
           }
         }
@@ -30623,16 +30623,16 @@ var require_browser5 = __commonJS({
           throw new Error("Too few arguments provided");
         }
         if (argsNum === 1) {
-          text13 = canvas;
+          text14 = canvas;
           canvas = opts = void 0;
         } else if (argsNum === 2 && !canvas.getContext) {
-          opts = text13;
-          text13 = canvas;
+          opts = text14;
+          text14 = canvas;
           canvas = void 0;
         }
         return new Promise(function(resolve2, reject) {
           try {
-            const data = QRCode2.create(text13, opts);
+            const data = QRCode2.create(text14, opts);
             resolve2(renderFunc(data, canvas, opts));
           } catch (e) {
             reject(e);
@@ -30640,7 +30640,7 @@ var require_browser5 = __commonJS({
         });
       }
       try {
-        const data = QRCode2.create(text13, opts);
+        const data = QRCode2.create(text14, opts);
         cb(null, renderFunc(data, canvas, opts));
       } catch (e) {
         cb(e);
@@ -30664,8 +30664,8 @@ var require_server = __commonJS({
     var Utf8Renderer = require_utf8();
     var TerminalRenderer = require_terminal2();
     var SvgRenderer = require_svg();
-    function checkParams(text13, opts, cb) {
-      if (typeof text13 === "undefined") {
+    function checkParams(text14, opts, cb) {
+      if (typeof text14 === "undefined") {
         throw new Error("String required as first argument");
       }
       if (typeof cb === "undefined") {
@@ -30712,11 +30712,11 @@ var require_server = __commonJS({
           return Utf8Renderer;
       }
     }
-    function render(renderFunc, text13, params) {
+    function render(renderFunc, text14, params) {
       if (!params.cb) {
         return new Promise(function(resolve2, reject) {
           try {
-            const data = QRCode2.create(text13, params.opts);
+            const data = QRCode2.create(text14, params.opts);
             return renderFunc(data, params.opts, function(err, data2) {
               return err ? reject(err) : resolve2(data2);
             });
@@ -30726,7 +30726,7 @@ var require_server = __commonJS({
         });
       }
       try {
-        const data = QRCode2.create(text13, params.opts);
+        const data = QRCode2.create(text14, params.opts);
         return renderFunc(data, params.opts, params.cb);
       } catch (e) {
         params.cb(e);
@@ -30734,43 +30734,43 @@ var require_server = __commonJS({
     }
     exports2.create = QRCode2.create;
     exports2.toCanvas = require_browser5().toCanvas;
-    exports2.toString = function toString(text13, opts, cb) {
-      const params = checkParams(text13, opts, cb);
+    exports2.toString = function toString(text14, opts, cb) {
+      const params = checkParams(text14, opts, cb);
       const type = params.opts ? params.opts.type : void 0;
       const renderer = getStringRendererFromType(type);
-      return render(renderer.render, text13, params);
+      return render(renderer.render, text14, params);
     };
-    exports2.toDataURL = function toDataURL(text13, opts, cb) {
-      const params = checkParams(text13, opts, cb);
+    exports2.toDataURL = function toDataURL(text14, opts, cb) {
+      const params = checkParams(text14, opts, cb);
       const renderer = getRendererFromType(params.opts.type);
-      return render(renderer.renderToDataURL, text13, params);
+      return render(renderer.renderToDataURL, text14, params);
     };
-    exports2.toBuffer = function toBuffer(text13, opts, cb) {
-      const params = checkParams(text13, opts, cb);
+    exports2.toBuffer = function toBuffer(text14, opts, cb) {
+      const params = checkParams(text14, opts, cb);
       const renderer = getRendererFromType(params.opts.type);
-      return render(renderer.renderToBuffer, text13, params);
+      return render(renderer.renderToBuffer, text14, params);
     };
-    exports2.toFile = function toFile2(path10, text13, opts, cb) {
-      if (typeof path10 !== "string" || !(typeof text13 === "string" || typeof text13 === "object")) {
+    exports2.toFile = function toFile2(path10, text14, opts, cb) {
+      if (typeof path10 !== "string" || !(typeof text14 === "string" || typeof text14 === "object")) {
         throw new Error("Invalid argument");
       }
       if (arguments.length < 3 && !canPromise()) {
         throw new Error("Too few arguments provided");
       }
-      const params = checkParams(text13, opts, cb);
+      const params = checkParams(text14, opts, cb);
       const type = params.opts.type || getTypeFromFilename(path10);
       const renderer = getRendererFromType(type);
       const renderToFile = renderer.renderToFile.bind(null, path10);
-      return render(renderToFile, text13, params);
+      return render(renderToFile, text14, params);
     };
-    exports2.toFileStream = function toFileStream(stream2, text13, opts) {
+    exports2.toFileStream = function toFileStream(stream2, text14, opts) {
       if (arguments.length < 2) {
         throw new Error("Too few arguments provided");
       }
-      const params = checkParams(text13, opts, stream2.emit.bind(stream2, "error"));
+      const params = checkParams(text14, opts, stream2.emit.bind(stream2, "error"));
       const renderer = getRendererFromType("png");
       const renderToFileStream = renderer.renderToFileStream.bind(null, stream2);
-      render(renderToFileStream, text13, params);
+      render(renderToFileStream, text14, params);
     };
   }
 });
@@ -30925,7 +30925,7 @@ function alertAdmins(report2) {
   if (alertTimes.length >= ALERTS_PER_HOUR) return;
   alertTimes.push(now2);
   const where = { server: "no servidor", client: "no navegador", desktop: "no app desktop" }[report2.source];
-  const text13 = `Erro novo ${where}${report2.origin ? ` (${report2.origin})` : ""}:
+  const text14 = `Erro novo ${where}${report2.origin ? ` (${report2.origin})` : ""}:
 
 ${report2.message}
 
@@ -30938,8 +30938,8 @@ ${report2.stack ?? ""}`;
     void sendEmail({
       to,
       subject: `[MaisPedidos] Erro novo: ${report2.message.slice(0, 80)}`,
-      text: text13,
-      html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape2(text13)}</pre>`
+      text: text14,
+      html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape2(text14)}</pre>`
     }).catch(() => void 0);
   }
 }
@@ -31074,10 +31074,10 @@ function cashbackEarning(order, config, now2 = /* @__PURE__ */ new Date()) {
   if (!config.enabled || order.totalPending || config.percent <= 0) return null;
   const base2 = cashbackBase(order);
   if (base2 <= 0 || base2 < config.minimumOrder) return null;
-  const amount4 = cents(base2 * config.percent / 100);
-  if (amount4 < 0.01) return null;
+  const amount5 = cents(base2 * config.percent / 100);
+  if (amount5 < 0.01) return null;
   return {
-    amount: amount4,
+    amount: amount5,
     earnedAt: now2.toISOString(),
     expiresAt: new Date(now2.getTime() + config.validityDays * DAY3).toISOString()
   };
@@ -31209,9 +31209,9 @@ function weekSummary(hours) {
   let group = [];
   const flush = () => {
     if (!group.length) return;
-    const text13 = dayText(hours.week[group[0]]);
+    const text14 = dayText(hours.week[group[0]]);
     const first = DAY_SHORT[group[0]].charAt(0).toUpperCase() + DAY_SHORT[group[0]].slice(1);
-    lines.push({ days: group.length === 1 ? first : `${first} a ${DAY_SHORT[group[group.length - 1]]}`, hours: text13 });
+    lines.push({ days: group.length === 1 ? first : `${first} a ${DAY_SHORT[group[group.length - 1]]}`, hours: text14 });
     group = [];
   };
   for (const day2 of order) {
@@ -31285,8 +31285,8 @@ function sanitizeAutomations(value, previous = defaultAutomations()) {
     kinds
   };
 }
-function renderAutomation(text13, values) {
-  return text13.replace(/\{(\w+)\}/g, (match, name) => isVariable(name) ? values[name] ?? "" : match).replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?:])/g, "$1").trim();
+function renderAutomation(text14, values) {
+  return text14.replace(/\{(\w+)\}/g, (match, name) => isVariable(name) ? values[name] ?? "" : match).replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?:])/g, "$1").trim();
 }
 function insideSendingHours(settings, now2 = /* @__PURE__ */ new Date()) {
   const minute = weekMinute(now2) % 1440;
@@ -31298,8 +31298,8 @@ function ordersByCustomer(orders) {
   const map = /* @__PURE__ */ new Map();
   for (const order of orders) {
     if (order.status === "cancelled" || order.source === "ifood" || !validPhone(order.customerPhone)) continue;
-    const key6 = phoneKey(order.customerPhone);
-    map.set(key6, [...map.get(key6) ?? [], order]);
+    const key7 = phoneKey(order.customerPhone);
+    map.set(key7, [...map.get(key7) ?? [], order]);
   }
   for (const list of map.values()) list.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   return map;
@@ -31347,16 +31347,16 @@ function automationCandidates(kind, config, data, now2 = /* @__PURE__ */ new Dat
     }
     return list;
   }
-  for (const [key6, orders] of customers) {
+  for (const [key7, orders] of customers) {
     const last = orders[orders.length - 1];
     const sinceLast = at - Date.parse(last.createdAt);
     const { phone, name, ...values } = base2(last.customerPhone, last.customerName);
     if (kind === "reactivation") {
       if (orders.length < 1 || sinceLast < config.days * DAY4 || sinceLast > (config.days + 30) * DAY4) continue;
-      list.push({ kind, key: `${kind}:${key6}:${last.id}`, phone, name, values });
+      list.push({ kind, key: `${kind}:${key7}:${last.id}`, phone, name, values });
     } else if (kind === "second_order") {
       if (orders.length !== 1 || sinceLast < config.days * DAY4 || sinceLast > (config.days + 7) * DAY4) continue;
-      list.push({ kind, key: `${kind}:${key6}`, phone, name, values });
+      list.push({ kind, key: `${kind}:${key7}`, phone, name, values });
     } else if (kind === "cashback_expiring") {
       const { balance, nextExpiry } = cashbackBalance(orders, now2);
       if (!nextExpiry || balance <= 0) continue;
@@ -31364,7 +31364,7 @@ function automationCandidates(kind, config, data, now2 = /* @__PURE__ */ new Dat
       if (left <= 0 || left > config.days * DAY4) continue;
       list.push({
         kind,
-        key: `${kind}:${key6}:${nextExpiry.expiresAt}`,
+        key: `${kind}:${key7}:${nextExpiry.expiresAt}`,
         phone,
         name,
         values: { ...values, saldo: brl(balance), vencimento: dayLabel(nextExpiry.expiresAt) }
@@ -31564,8 +31564,8 @@ var init_automacoes = __esm({
     shiftDay = (day2, days) => new Date(Date.parse(`${day2}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
     WEEKDAYS2 = ["domingo", "segunda", "ter\xE7a", "quarta", "quinta", "sexta", "s\xE1bado"];
     weekdayOf = (day2) => WEEKDAYS2[(/* @__PURE__ */ new Date(`${day2}T12:00:00Z`)).getUTCDay()];
-    isOptOutMessage = (text13) => /^(sair|parar|pare|stop|descadastrar|cancelar ofertas|nao quero mais|não quero mais)[.!]*$/i.test(
-      text13.trim().normalize("NFC")
+    isOptOutMessage = (text14) => /^(sair|parar|pare|stop|descadastrar|cancelar ofertas|nao quero mais|não quero mais)[.!]*$/i.test(
+      text14.trim().normalize("NFC")
     );
   }
 });
@@ -31607,6 +31607,9 @@ function sanitizeOptionGroups(value, newId) {
       const extraPrice = amount(input.extraPrice);
       if (extraPrice > 0) group.extraPrice = extraPrice;
     }
+    if (pricing !== "sum" && input.anchor !== void 0 && input.anchor !== null) group.anchor = amount(input.anchor);
+    if (input.ask === true) group.ask = true;
+    if (input.perUnit === true) group.perUnit = true;
     const libraryId = text(input.libraryId, 100);
     if (libraryId) {
       group.libraryId = libraryId;
@@ -31632,6 +31635,11 @@ function sanitizeOptionGroups(value, newId) {
 }
 function groupPrice(group, prices) {
   if (!prices.length) return 0;
+  if (group.anchor !== void 0 && group.pricing !== "sum") {
+    const all = [group.anchor, ...prices];
+    const total = group.pricing === "highest" ? Math.max(...all) : all.reduce((sum, price) => sum + price, 0) / all.length;
+    return cents2(total - group.anchor);
+  }
   if (group.pricing === "highest") return Math.max(...prices);
   if (group.pricing === "average") return cents2(prices.reduce((sum, price) => sum + price, 0) / prices.length);
   if (group.freeCount || group.extraPrice) {
@@ -31708,7 +31716,7 @@ function resolveSelection(product, selection) {
   )) {
     return { error: `As op\xE7\xF5es de ${product.name} mudaram. Escolha de novo.` };
   }
-  return { options, unitPrice: discounted(unitPrice, product.discountPercent) };
+  return { options, unitPrice: discounted(Math.max(0, unitPrice), product.discountPercent) };
 }
 function itemDetails(item) {
   const groups = /* @__PURE__ */ new Map();
@@ -31833,8 +31841,8 @@ function cmvReport(orders, recipes, ingredients, from, to) {
       cmv += itemCost;
       itemRevenue += item.total;
       if (covered) coveredRevenue += item.total;
-      const key6 = item.productId || `avulso:${item.name.trim().toLocaleLowerCase("pt-BR")}`;
-      const row = rows.get(key6) ?? {
+      const key7 = item.productId || `avulso:${item.name.trim().toLocaleLowerCase("pt-BR")}`;
+      const row = rows.get(key7) ?? {
         productId: item.productId,
         name: item.name,
         quantity: 0,
@@ -31846,7 +31854,7 @@ function cmvReport(orders, recipes, ingredients, from, to) {
       row.revenue += item.total;
       row.cmv += itemCost;
       row.hasRecipe = row.hasRecipe || covered;
-      rows.set(key6, row);
+      rows.set(key7, row);
     }
   }
   const products = [...rows.values()].map((row) => ({ ...row, revenue: round2(row.revenue), cmv: round2(row.cmv) })).sort((a, b) => b.revenue - a.revenue);
@@ -32094,12 +32102,12 @@ function sanitizeNotices(value, previous = defaultNotices()) {
       continue;
     }
     const typed = clip3(raw3.text, 1e3);
-    const text13 = LEGACY_DEFAULTS[step.id]?.includes(typed) ? step.defaultText : typed;
+    const text14 = LEGACY_DEFAULTS[step.id]?.includes(typed) ? step.defaultText : typed;
     const name = clip3(raw3.templateName, 512).toLowerCase();
     const language = clip3(raw3.templateLanguage, 12);
     steps[step.id] = {
       enabled: typeof raw3.enabled === "boolean" ? raw3.enabled : before.enabled,
-      text: text13 || before.text,
+      text: text14 || before.text,
       // Nome de modelo da Meta: minúsculas, números e sublinhado.
       templateName: /^[a-z0-9_]*$/.test(name) ? name : before.templateName,
       templateLanguage: /^[a-z]{2}(_[A-Z]{2})?$/.test(language) ? language : before.templateLanguage,
@@ -32117,8 +32125,8 @@ function noticeStepFor(order) {
   if (order.status === "cancelled") return "cancelled";
   return null;
 }
-function renderNotice(text13, values) {
-  return text13.replace(/\{(\w+)\}/g, (match, name) => isVariable2(name) ? values[name] : match).replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?])/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
+function renderNotice(text14, values) {
+  return text14.replace(/\{(\w+)\}/g, (match, name) => isVariable2(name) ? values[name] : match).replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?])/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
 }
 function templateValues(params, values) {
   return params.map((name) => values[name].replace(/\s+/g, " ").trim().slice(0, 1024) || "-");
@@ -32128,9 +32136,17 @@ function conclusionPhrase(fulfillment) {
   if (fulfillment === "pickup") return "Retirada feita";
   return "Pedido conclu\xEDdo";
 }
-function courierPhrase(courierName) {
+function courierContact(phone) {
+  const digits5 = (phone ?? "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  if (digits5.length === 11) return `(${digits5.slice(0, 2)}) ${digits5.slice(2, 7)}-${digits5.slice(7)}`;
+  if (digits5.length === 10) return `(${digits5.slice(0, 2)}) ${digits5.slice(2, 6)}-${digits5.slice(6)}`;
+  return "";
+}
+function courierPhrase(courierName, courierPhone) {
   const first = courierName?.trim().split(/\s+/)[0];
-  return first ? `Quem est\xE1 levando: ${first}.` : "";
+  if (!first) return "";
+  const contact = courierContact(courierPhone);
+  return contact ? `Quem est\xE1 levando: ${first}, contato ${contact}.` : `Quem est\xE1 levando: ${first}.`;
 }
 function orderStatusLabel(order) {
   if (order.status === "waiting")
@@ -32149,8 +32165,8 @@ function orderSummary(order) {
   lines.push(`Nome: ${order.customerName}`);
   if (order.fulfillment === "delivery") {
     const address = order.address;
-    const text13 = address?.street ? `${address.street}, ${address.number} \u2013 ${address.neighborhood}${address.complement ? ` (${address.complement})` : ""}` : order.addressText || "";
-    if (text13) lines.push(`Entrega: ${text13}`);
+    const text14 = address?.street ? `${address.street}, ${address.number} \u2013 ${address.neighborhood}${address.complement ? ` (${address.complement})` : ""}` : order.addressText || "";
+    if (text14) lines.push(`Entrega: ${text14}`);
   } else if (order.fulfillment === "pickup") lines.push("Retirada no balc\xE3o");
   else if (order.tableNumber) lines.push(`Mesa ${order.tableNumber}`);
   const method = order.paymentLabel ?? (order.payment === "pix" ? "Pix" : order.payment === "card" ? "Cart\xE3o" : "Dinheiro");
@@ -32174,7 +32190,7 @@ var init_avisos = __esm({
       {
         id: "entregador",
         label: "Quem leva o pedido (some se nenhum entregador foi escolhido)",
-        example: "Quem est\xE1 levando: Leandro."
+        example: "Quem est\xE1 levando: Leandro, contato (21) 98888-7777."
       },
       {
         id: "previsao",
@@ -32226,7 +32242,7 @@ var init_avisos = __esm({
         id: "finished",
         label: "Pedido entregue / retirada feita",
         when: 'Quando o pedido vai para Entregues: na entrega sai "Pedido entregue"; na retirada, "Retirada feita".',
-        defaultText: "{conclusao}! \u2705 Pedido #{pedido}. Obrigado pela prefer\xEAncia, {cliente}!\n\n{avaliacao}\n\nAt\xE9 a pr\xF3xima. {loja}"
+        defaultText: "{conclusao}! \u2705 Pedido #{pedido}. Agradecemos a prefer\xEAncia, {cliente}, e bom apetite! \u{1F60B}\u{1F37D}\uFE0F\n\n{avaliacao}\n\nAt\xE9 a pr\xF3xima! \u{1F49A} {loja}"
       },
       {
         id: "cancelled",
@@ -32243,7 +32259,8 @@ var init_avisos = __esm({
       out_for_delivery: ["Boa not\xEDcia, {cliente}! Seu pedido #{pedido} saiu para entrega. Acompanhe: {link}"],
       finished: [
         "Pedido #{pedido} conclu\xEDdo. Obrigado pela prefer\xEAncia, {cliente}! At\xE9 a pr\xF3xima. {loja}",
-        "{conclusao}! \u2705 Pedido #{pedido}. Obrigado pela prefer\xEAncia, {cliente}! At\xE9 a pr\xF3xima. {loja}"
+        "{conclusao}! \u2705 Pedido #{pedido}. Obrigado pela prefer\xEAncia, {cliente}! At\xE9 a pr\xF3xima. {loja}",
+        "{conclusao}! \u2705 Pedido #{pedido}. Obrigado pela prefer\xEAncia, {cliente}!\n\n{avaliacao}\n\nAt\xE9 a pr\xF3xima. {loja}"
       ]
     };
     defaultNotices = (enabled = false) => ({
@@ -35165,18 +35182,18 @@ var require_reporter = __commonJS({
       state.obj = data.obj;
       state.path = state.path.slice(0, data.pathLen);
     };
-    Reporter.prototype.enterKey = function enterKey(key6) {
-      return this._reporterState.path.push(key6);
+    Reporter.prototype.enterKey = function enterKey(key7) {
+      return this._reporterState.path.push(key7);
     };
     Reporter.prototype.exitKey = function exitKey(index) {
       const state = this._reporterState;
       state.path = state.path.slice(0, index - 1);
     };
-    Reporter.prototype.leaveKey = function leaveKey(index, key6, value) {
+    Reporter.prototype.leaveKey = function leaveKey(index, key7, value) {
       const state = this._reporterState;
       this.exitKey(index);
       if (state.obj !== null)
-        state.obj[key6] = value;
+        state.obj[key7] = value;
     };
     Reporter.prototype.path = function path10() {
       return this._reporterState.path.join("/");
@@ -35536,11 +35553,11 @@ var require_node5 = __commonJS({
           if (typeof arg !== "object" || arg.constructor !== Object)
             return arg;
           const res = {};
-          Object.keys(arg).forEach(function(key6) {
-            if (key6 == (key6 | 0))
-              key6 |= 0;
-            const value = arg[key6];
-            res[value] = key6;
+          Object.keys(arg).forEach(function(key7) {
+            if (key7 == (key7 | 0))
+              key7 |= 0;
+            const value = arg[key7];
+            res[value] = key7;
           });
           return res;
         });
@@ -35601,7 +35618,7 @@ var require_node5 = __commonJS({
         this._useArgs(args);
       return this;
     };
-    Node.prototype.key = function key6(newKey) {
+    Node.prototype.key = function key7(newKey) {
       const state = this._baseState;
       assert(state.key === null);
       state.key = newKey;
@@ -35616,8 +35633,8 @@ var require_node5 = __commonJS({
       const state = this._baseState;
       assert(state.choice === null);
       state.choice = obj;
-      this._useArgs(Object.keys(obj).map(function(key6) {
-        return obj[key6];
+      this._useArgs(Object.keys(obj).map(function(key7) {
+        return obj[key7];
       }));
       return this;
     };
@@ -35762,14 +35779,14 @@ var require_node5 = __commonJS({
       const state = this._baseState;
       let result = null;
       let match = false;
-      Object.keys(state.choice).some(function(key6) {
+      Object.keys(state.choice).some(function(key7) {
         const save = input.save();
-        const node = state.choice[key6];
+        const node = state.choice[key7];
         try {
           const value = node._decode(input, options);
           if (input.isError(value))
             return false;
-          result = { type: key6, value };
+          result = { type: key7, value };
           match = true;
         } catch (e) {
           input.restore(save);
@@ -35913,11 +35930,11 @@ var require_der = __commonJS({
     "use strict";
     function reverse(map) {
       const res = {};
-      Object.keys(map).forEach(function(key6) {
-        if ((key6 | 0) == key6)
-          key6 = key6 | 0;
-        const value = map[key6];
-        res[value] = key6;
+      Object.keys(map).forEach(function(key7) {
+        if ((key7 | 0) == key7)
+          key7 = key7 | 0;
+        const value = map[key7];
+        res[value] = key7;
       });
       return res;
     }
@@ -36624,11 +36641,11 @@ var require_constants2 = __commonJS({
     var constants2 = exports2;
     constants2._reverse = function reverse(map) {
       const res = {};
-      Object.keys(map).forEach(function(key6) {
-        if ((key6 | 0) == key6)
-          key6 = key6 | 0;
-        const value = map[key6];
-        res[value] = key6;
+      Object.keys(map).forEach(function(key7) {
+        if ((key7 | 0) == key7)
+          key7 = key7 | 0;
+        const value = map[key7];
+        res[value] = key7;
       });
       return res;
     };
@@ -36912,58 +36929,58 @@ var require_jwa = __commonJS({
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
     }
-    function checkIsPublicKey(key6) {
-      if (Buffer2.isBuffer(key6)) {
+    function checkIsPublicKey(key7) {
+      if (Buffer2.isBuffer(key7)) {
         return;
       }
-      if (typeof key6 === "string") {
+      if (typeof key7 === "string") {
         return;
       }
       if (!supportsKeyObjects) {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key6 !== "object") {
+      if (typeof key7 !== "object") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key6.type !== "string") {
+      if (typeof key7.type !== "string") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key6.asymmetricKeyType !== "string") {
+      if (typeof key7.asymmetricKeyType !== "string") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key6.export !== "function") {
+      if (typeof key7.export !== "function") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
     }
-    function checkIsPrivateKey(key6) {
-      if (Buffer2.isBuffer(key6)) {
+    function checkIsPrivateKey(key7) {
+      if (Buffer2.isBuffer(key7)) {
         return;
       }
-      if (typeof key6 === "string") {
+      if (typeof key7 === "string") {
         return;
       }
-      if (typeof key6 === "object") {
+      if (typeof key7 === "object") {
         return;
       }
       throw typeError(MSG_INVALID_SIGNER_KEY);
     }
-    function checkIsSecretKey(key6) {
-      if (Buffer2.isBuffer(key6)) {
+    function checkIsSecretKey(key7) {
+      if (Buffer2.isBuffer(key7)) {
         return;
       }
-      if (typeof key6 === "string") {
-        return key6;
+      if (typeof key7 === "string") {
+        return key7;
       }
       if (!supportsKeyObjects) {
         throw typeError(MSG_INVALID_SECRET);
       }
-      if (typeof key6 !== "object") {
+      if (typeof key7 !== "object") {
         throw typeError(MSG_INVALID_SECRET);
       }
-      if (key6.type !== "secret") {
+      if (key7.type !== "secret") {
         throw typeError(MSG_INVALID_SECRET);
       }
-      if (typeof key6.export !== "function") {
+      if (typeof key7.export !== "function") {
         throw typeError(MSG_INVALID_SECRET);
       }
     }
@@ -37409,10 +37426,10 @@ var require_vapid_helper = __commonJS({
         this.key("publicKey").explicit(1).bitstr().optional()
       );
     });
-    function toPEM(key6) {
+    function toPEM(key7) {
       return ECPrivateKeyASN.encode({
         version: 1,
-        privateKey: key6,
+        privateKey: key7,
         parameters: [1, 2, 840, 10045, 3, 1, 7]
         // prime256v1
       }, "pem", {
@@ -37596,8 +37613,8 @@ var require_ece = __commonJS({
       }
       return b;
     }
-    function HMAC_hash(key6, input) {
-      var hmac = crypto3.createHmac("sha256", key6);
+    function HMAC_hash(key7, input) {
+      var hmac = crypto3.createHmac("sha256", key7);
       hmac.update(input);
       return hmac.digest();
     }
@@ -37638,19 +37655,19 @@ var require_ece = __commonJS({
       return b;
     }
     function extractDH(header2, mode) {
-      var key6 = header2.privateKey;
+      var key7 = header2.privateKey;
       var senderPubKey, receiverPubKey;
       if (mode === MODE_ENCRYPT) {
-        senderPubKey = key6.getPublicKey();
+        senderPubKey = key7.getPublicKey();
         receiverPubKey = header2.dh;
       } else if (mode === MODE_DECRYPT) {
         senderPubKey = header2.dh;
-        receiverPubKey = key6.getPublicKey();
+        receiverPubKey = key7.getPublicKey();
       } else {
         throw new Error("Unknown mode only " + MODE_ENCRYPT + " and " + MODE_DECRYPT + " supported");
       }
       return {
-        secret: key6.computeSecret(header2.dh),
+        secret: key7.computeSecret(header2.dh),
         context: Buffer.concat([
           Buffer.from(header2.keylabel, "ascii"),
           Buffer.from([0]),
@@ -37735,14 +37752,14 @@ var require_ece = __commonJS({
       }
       if (!header2.privateKey) {
         if (!keyLookupCallback) {
-          var key6 = header2.keymap && header2.keymap[header2.keyid];
+          var key7 = header2.keymap && header2.keymap[header2.keyid];
         } else {
-          var key6 = keyLookupCallback(header2.keyid);
+          var key7 = keyLookupCallback(header2.keyid);
         }
-        if (!key6) {
+        if (!key7) {
           throw new Error('No saved key (keyid: "' + header2.keyid + '")');
         }
-        return key6;
+        return key7;
       }
       return webpushSecret(header2, mode);
     }
@@ -37862,10 +37879,10 @@ var require_ece = __commonJS({
       }
       throw new Error("all zero plaintext");
     }
-    function decryptRecord(key6, counter, buffer, header2, last) {
+    function decryptRecord(key7, counter, buffer, header2, last) {
       keylog("decrypt", buffer);
-      var nonce = generateNonce(key6.nonce, counter);
-      var gcm = crypto3.createDecipheriv(AES_GCM, key6.key, nonce);
+      var nonce = generateNonce(key7.nonce, counter);
+      var gcm = crypto3.createDecipheriv(AES_GCM, key7.key, nonce);
       gcm.setAuthTag(buffer.slice(buffer.length - TAG_LENGTH));
       var data = gcm.update(buffer.slice(0, buffer.length - TAG_LENGTH));
       data = Buffer.concat([data, gcm.final()]);
@@ -37881,7 +37898,7 @@ var require_ece = __commonJS({
         var headerLength = readHeader2(buffer, header2);
         buffer = buffer.slice(headerLength);
       }
-      var key6 = deriveKeyAndNonce(header2, MODE_DECRYPT, keyLookupCallback);
+      var key7 = deriveKeyAndNonce(header2, MODE_DECRYPT, keyLookupCallback);
       var start = 0;
       var result = Buffer.alloc(0);
       var chunkSize = header2.rs;
@@ -37898,7 +37915,7 @@ var require_ece = __commonJS({
           throw new Error("Invalid block: too small at " + i);
         }
         var block = decryptRecord(
-          key6,
+          key7,
           i,
           buffer.slice(start, end),
           header2,
@@ -37909,11 +37926,11 @@ var require_ece = __commonJS({
       }
       return result;
     }
-    function encryptRecord(key6, counter, buffer, pad, header2, last) {
+    function encryptRecord(key7, counter, buffer, pad, header2, last) {
       keylog("encrypt", buffer);
       pad = pad || 0;
-      var nonce = generateNonce(key6.nonce, counter);
-      var gcm = crypto3.createCipheriv(AES_GCM, key6.key, nonce);
+      var nonce = generateNonce(key7.nonce, counter);
+      var gcm = crypto3.createCipheriv(AES_GCM, key7.key, nonce);
       var ciphertext = [];
       var padSize = PAD_SIZE[header2.version];
       var padding = Buffer.alloc(pad + padSize);
@@ -37967,7 +37984,7 @@ var require_ece = __commonJS({
       } else {
         result = Buffer.alloc(0);
       }
-      var key6 = deriveKeyAndNonce(header2, MODE_ENCRYPT, keyLookupCallback);
+      var key7 = deriveKeyAndNonce(header2, MODE_ENCRYPT, keyLookupCallback);
       var start = 0;
       var padSize = PAD_SIZE[header2.version];
       var overhead = padSize;
@@ -37994,7 +38011,7 @@ var require_ece = __commonJS({
         }
         last = last && pad <= 0;
         var block = encryptRecord(
-          key6,
+          key7,
           counter,
           buffer.slice(start, end),
           recordPad,
@@ -38100,8 +38117,8 @@ var require_common = __commonJS({
       createDebug.enabled = enabled;
       createDebug.humanize = require_ms5();
       createDebug.destroy = destroy;
-      Object.keys(env4).forEach((key6) => {
-        createDebug[key6] = env4[key6];
+      Object.keys(env4).forEach((key7) => {
+        createDebug[key7] = env4[key7];
       });
       createDebug.names = [];
       createDebug.skips = [];
@@ -38512,7 +38529,7 @@ function _supportsColor(haveStream, { streamIsTTY, sniffFlags = true } = {}) {
     return 1;
   }
   if ("CI" in env) {
-    if (["GITHUB_ACTIONS", "GITEA_ACTIONS", "CIRCLECI"].some((key6) => key6 in env)) {
+    if (["GITHUB_ACTIONS", "GITEA_ACTIONS", "CIRCLECI"].some((key7) => key7 in env)) {
       return 3;
     }
     if (["TRAVIS", "APPVEYOR", "GITLAB_CI", "BUILDKITE", "DRONE"].some((sign3) => sign3 in env) || env.CI_NAME === "codeship") {
@@ -38685,13 +38702,13 @@ var require_node6 = __commonJS({
       }
     } catch (error) {
     }
-    exports2.inspectOpts = Object.keys(process.env).filter((key6) => {
-      return /^debug_/i.test(key6);
-    }).reduce((obj, key6) => {
-      const prop = key6.substring(6).toLowerCase().replace(/_([a-z])/g, (_, k) => {
+    exports2.inspectOpts = Object.keys(process.env).filter((key7) => {
+      return /^debug_/i.test(key7);
+    }).reduce((obj, key7) => {
+      const prop = key7.substring(6).toLowerCase().replace(/_([a-z])/g, (_, k) => {
         return k.toUpperCase();
       });
-      let val = process.env[key6];
+      let val = process.env[key7];
       if (/^(yes|on|true|enabled)$/i.test(val)) {
         val = true;
       } else if (/^(no|off|false|disabled)$/i.test(val)) {
@@ -39060,15 +39077,15 @@ var require_parse_proxy_response = __commonJS({
               socket.destroy();
               return reject(new Error(`Invalid header from proxy CONNECT response: "${header2}"`));
             }
-            const key6 = header2.slice(0, firstColon).toLowerCase();
+            const key7 = header2.slice(0, firstColon).toLowerCase();
             const value = header2.slice(firstColon + 1).trimStart();
-            const current = headers[key6];
+            const current = headers[key7];
             if (typeof current === "string") {
-              headers[key6] = [current, value];
+              headers[key7] = [current, value];
             } else if (Array.isArray(current)) {
               current.push(value);
             } else {
-              headers[key6] = value;
+              headers[key7] = value;
             }
           }
           debug("got proxy server response: %o %o", firstLine, headers);
@@ -39230,10 +39247,10 @@ var require_dist2 = __commonJS({
     }
     function omit(obj, ...keys2) {
       const ret = {};
-      let key6;
-      for (key6 in obj) {
-        if (!keys2.includes(key6)) {
-          ret[key6] = obj[key6];
+      let key7;
+      for (key7 in obj) {
+        if (!keys2.includes(key7)) {
+          ret[key7] = obj[key7];
         }
       }
       return ret;
@@ -39838,6 +39855,36 @@ var init_cashbackCodigo = __esm({
   }
 });
 
+// server/services/imagensPublicas.ts
+function imageVersion(data) {
+  const key7 = `${data.length}:${data.slice(-96)}`;
+  const cached3 = versions.get(key7);
+  if (cached3) return cached3;
+  const version = (0, import_node_crypto15.createHash)("sha1").update(data).digest("hex").slice(0, 12);
+  if (versions.size >= MAX_VERSIONS) versions.clear();
+  versions.set(key7, version);
+  return version;
+}
+function publicImageUrl(slug, kind, id, data) {
+  if (!data || !DATA_IMAGE.test(data)) return data;
+  return `/api/storefront/public/${encodeURIComponent(slug)}/imagem/${kind}/${encodeURIComponent(id)}?v=${imageVersion(data)}`;
+}
+function decodeDataImage(data) {
+  const match = data ? DATA_IMAGE.exec(data) : null;
+  if (!match) return null;
+  return { type: match[1].toLowerCase(), body: Buffer.from(match[2], "base64") };
+}
+var import_node_crypto15, DATA_IMAGE, versions, MAX_VERSIONS;
+var init_imagensPublicas = __esm({
+  "server/services/imagensPublicas.ts"() {
+    "use strict";
+    import_node_crypto15 = require("node:crypto");
+    DATA_IMAGE = /^data:(image\/(?:png|jpe?g|webp|gif|avif));base64,([a-z0-9+/=\s]+)$/i;
+    versions = /* @__PURE__ */ new Map();
+    MAX_VERSIONS = 5e3;
+  }
+});
+
 // src/utils/coupons.ts
 function describeCoupon(coupon) {
   const benefit = coupon.kind === "free_delivery" ? "Entrega gr\xE1tis" : coupon.kind === "percent" ? `${coupon.value}% de desconto` : `${brl3(coupon.value)} de desconto`;
@@ -39877,6 +39924,53 @@ var init_coupons = __esm({
       description: describeCoupon(coupon)
     });
     localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+});
+
+// src/utils/clienteFrequente.ts
+function customerHistory(orders) {
+  const valid2 = orders.filter((order) => order.status !== "cancelled").sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const counted2 = valid2.filter((order) => !order.totalPending);
+  const spent = Math.round(counted2.reduce((sum, order) => sum + (Number(order.total) || 0), 0) * 100) / 100;
+  const seen = /* @__PURE__ */ new Set();
+  const addresses = [];
+  for (const order of valid2) {
+    if (!order.address?.street?.trim()) continue;
+    const key7 = addressIdentity(order.address);
+    if (seen.has(key7)) continue;
+    seen.add(key7);
+    addresses.push(order.address);
+    if (addresses.length >= MAX_SAVED_ADDRESSES) break;
+  }
+  return {
+    orders: valid2.length,
+    spent,
+    average: counted2.length ? Math.round(spent / counted2.length * 100) / 100 : 0,
+    lastOrderAt: valid2[0]?.createdAt,
+    addresses,
+    lastItems: (valid2[0]?.items ?? []).map((item) => ({
+      productId: item.productId,
+      name: item.name,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      total: item.total,
+      options: item.options,
+      note: item.note
+    }))
+  };
+}
+var MAX_SAVED_ADDRESSES, clean, addressIdentity;
+var init_clienteFrequente = __esm({
+  "src/utils/clienteFrequente.ts"() {
+    "use strict";
+    MAX_SAVED_ADDRESSES = 4;
+    clean = (value) => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    addressIdentity = (address) => [
+      String(address.cep ?? "").replace(/\D/g, ""),
+      clean(address.street),
+      clean(address.number),
+      clean(address.complement)
+    ].join("|");
   }
 });
 
@@ -39967,6 +40061,276 @@ var init_optionLibrary = __esm({
   }
 });
 
+// src/utils/pizza.ts
+function sanitizeList(value, newId) {
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const items = (Array.isArray(input.items) ? input.items : []).slice(0, MAX_ITEMS).flatMap((raw3) => {
+    const item = raw3 && typeof raw3 === "object" ? raw3 : {};
+    const name = text3(item.name, 80);
+    const price = amount3(item.price);
+    if (!name || price === null) return [];
+    return [{ id: text3(item.id, 100) || newId(), name, price, ...item.soldOut === true ? { soldOut: true } : {} }];
+  });
+  if (!items.length) return void 0;
+  const max = integer2(input.max, 1, items.length, 1);
+  return { min: integer2(input.min, 0, max, 0), max, items };
+}
+function sanitizeCrusts(value, newId) {
+  const list = sanitizeList(value, newId);
+  const optional = Boolean(value && typeof value === "object" && value.min === 0);
+  return list ? { min: optional ? 0 : 1, max: 1, items: list.items } : void 0;
+}
+function sanitizeProductPizza(value, newId) {
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const seen = /* @__PURE__ */ new Set();
+  const sizes = (Array.isArray(input.sizes) ? input.sizes : []).flatMap((raw3) => {
+    const size = raw3 && typeof raw3 === "object" ? raw3 : {};
+    const name = text3(size.name, 40);
+    const price = amount3(size.price);
+    if (!name || !price || seen.has(key3(name)) || seen.size >= MAX_PIZZA_SIZES) return [];
+    seen.add(key3(name));
+    return [
+      {
+        id: text3(size.id, 100) || newId(),
+        name,
+        price,
+        maxFlavors: integer2(size.maxFlavors, 1, 4, 1),
+        ...size.soldOut === true ? { soldOut: true } : {}
+      }
+    ];
+  });
+  if (!sizes.length) return void 0;
+  const pizza = { sizes };
+  for (const list of PIZZA_LISTS) {
+    const clean5 = list.key === "crusts" ? sanitizeCrusts(input[list.key], newId) : sanitizeList(input[list.key], newId);
+    if (clean5) pizza[list.key] = clean5;
+  }
+  return pizza;
+}
+function pizzaGroups(product, others) {
+  const pizza = product.pizza;
+  if (!pizza?.sizes.length) return [];
+  const sizeGroupId = "pz-tamanho";
+  const groups = [
+    {
+      id: sizeGroupId,
+      name: "Tamanho",
+      min: 1,
+      max: 1,
+      pricing: "sum",
+      options: pizza.sizes.map((size) => ({
+        id: `pz-${size.id}`,
+        name: size.name,
+        price: size.price,
+        ...size.soldOut ? { available: false } : {}
+      }))
+    }
+  ];
+  for (const size of pizza.sizes) {
+    if (size.maxFlavors < 2) continue;
+    const options = others.flatMap((other) => {
+      if (other.id === product.id || other.available === false || !same(other.category, product.category)) return [];
+      const match = other.pizza?.sizes.find((item) => same(item.name, size.name));
+      if (!match) return [];
+      return [
+        {
+          id: other.id,
+          name: other.name,
+          price: match.price,
+          ...other.soldOut || match.soldOut ? { available: false } : {}
+        }
+      ];
+    });
+    if (!options.length) continue;
+    groups.push({
+      id: `pz-sabores-${size.id}`,
+      name: size.maxFlavors === 2 ? "Meio a meio com" : "Outros sabores",
+      min: 0,
+      max: Math.min(size.maxFlavors - 1, options.length),
+      pricing: "highest",
+      anchor: size.price,
+      options,
+      showIf: { groupId: sizeGroupId, optionIds: [`pz-${size.id}`] }
+    });
+  }
+  const crustRequired = (pizza.crusts?.min ?? 1) > 0;
+  if (pizza.crusts?.items.length)
+    groups.push({
+      id: "pz-borda",
+      name: "Borda",
+      min: crustRequired ? 1 : 0,
+      max: 1,
+      pricing: "sum",
+      ...crustRequired ? { ask: true } : {},
+      perUnit: true,
+      options: [
+        ...crustRequired ? [{ id: "pz-sem-borda", name: "Sem borda", price: 0 }] : [],
+        ...pizza.crusts.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          ...item.soldOut ? { available: false } : {}
+        }))
+      ]
+    });
+  for (const list of PIZZA_LISTS) {
+    if (list.key === "crusts") continue;
+    const choices = pizza[list.key];
+    if (!choices?.items.length) continue;
+    const max = Math.max(1, Math.min(choices.max, choices.items.length));
+    groups.push({
+      id: list.id,
+      name: list.name,
+      min: Math.min(choices.min, max),
+      max,
+      pricing: "sum",
+      options: choices.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        ...item.soldOut ? { available: false } : {}
+      }))
+    });
+  }
+  return groups;
+}
+function compilePizzaMenu(products) {
+  const pizzas = products.filter((product) => product.pizza?.sizes.length);
+  if (!pizzas.length) return products;
+  return products.map(
+    (product) => product.pizza?.sizes.length ? { ...product, price: 0, optionGroups: pizzaGroups(product, pizzas) } : product
+  );
+}
+var MAX_PIZZA_SIZES, MAX_ITEMS, cents5, text3, amount3, integer2, key3, same, PIZZA_LISTS;
+var init_pizza = __esm({
+  "src/utils/pizza.ts"() {
+    "use strict";
+    MAX_PIZZA_SIZES = 6;
+    MAX_ITEMS = 40;
+    cents5 = (value) => Math.round(value * 100) / 100;
+    text3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    amount3 = (value) => {
+      const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
+      return Number.isFinite(parsed) && parsed >= 0 ? cents5(Math.min(parsed, 1e5)) : null;
+    };
+    integer2 = (value, min, max, fallback) => {
+      const parsed = Math.floor(Number(value));
+      return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
+    };
+    key3 = (value) => value.trim().toLocaleLowerCase("pt-BR");
+    same = (a, b) => key3(a) === key3(b);
+    PIZZA_LISTS = [
+      { key: "crusts", id: "pz-borda", name: "Borda", item: "borda", plural: "Bordas", example: "Ex.: Catupiry" },
+      {
+        key: "complements",
+        id: "pz-complementos",
+        name: "Complementos",
+        item: "complemento",
+        plural: "Complementos",
+        example: "Ex.: Massa integral"
+      },
+      {
+        key: "extras",
+        id: "pz-adicionais",
+        name: "Adicionais",
+        item: "adicional",
+        plural: "Adicionais",
+        example: "Ex.: Bacon"
+      }
+    ];
+  }
+});
+
+// server/services/avisoEntregador.ts
+function phoneText(phone) {
+  const digits5 = phone.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  if (digits5.length === 11) return `(${digits5.slice(0, 2)}) ${digits5.slice(2, 7)}-${digits5.slice(7)}`;
+  if (digits5.length === 10) return `(${digits5.slice(0, 2)}) ${digits5.slice(2, 6)}-${digits5.slice(6)}`;
+  return phone;
+}
+function addressLines(order) {
+  const address = order.address;
+  const line = address ? `${address.street}, ${address.number} \u2013 ${address.neighborhood}, ${address.city}/${address.state}` : order.addressText || "Endere\xE7o a confirmar com o cliente";
+  const lines = [`\u{1F4CD} ${line}`];
+  if (address?.complement) lines.push(`Complemento: ${address.complement}`);
+  const map = address?.latitude !== void 0 && address?.longitude !== void 0 ? `https://www.google.com/maps/search/?api=1&query=${address.latitude},${address.longitude}` : address || order.addressText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    address ? `${line}${address.cep ? `, ${address.cep}` : ""}` : order.addressText
+  )}` : "";
+  if (map) lines.push(`\u{1F5FA}\uFE0F ${map}`);
+  return lines;
+}
+function paymentLines(order) {
+  if (order.paidAt) return [`\u2705 J\xE1 pago (${order.paymentLabel || PAYMENT[order.payment]}): n\xE3o cobrar.`];
+  if (order.totalPending) return ["\u{1F4B0} Valor a confirmar com a loja antes de sair."];
+  const lines = [`\u{1F4B0} Cobrar ${money(order.total)} \u2013 ${order.paymentLabel || PAYMENT[order.payment]}`];
+  if (order.payment === "cash" && order.changeFor && order.changeFor > order.total)
+    lines.push(`Troco para ${money(order.changeFor)}: levar ${money(order.changeFor - order.total)}.`);
+  if (order.payment === "card") lines.push("Levar a maquininha.");
+  return lines;
+}
+function courierDeliveryMessage(order, storeName, courierLink) {
+  const items = order.items.map((item) => {
+    const details = itemDetails(item);
+    return `\u2022 ${item.quantity}x ${item.name}${details ? ` (${details})` : ""}`;
+  });
+  return [
+    `\u{1F6F5} Entrega do pedido #${customerOrderNumber(order)} \u2013 ${storeName}`,
+    "",
+    `\u{1F464} ${order.customerName}`,
+    ...order.customerPhone.replace(/\D/g, "") ? [`\u{1F4DE} ${phoneText(order.customerPhone)}`] : [],
+    ...addressLines(order),
+    "",
+    "\u{1F9FE} Itens:",
+    ...items,
+    ...order.note ? [`Obs.: ${order.note}`] : [],
+    "",
+    ...paymentLines(order),
+    ...courierLink ? ["", `Marque a entrega como feita por aqui: ${courierLink}`] : []
+  ].join("\n");
+}
+async function sendOrderToCourier(business, order, courier, origin) {
+  const to = whatsappNumber(courier.phone);
+  if (!to || to.length < 12 || to.length > 15)
+    return {
+      status: "no-phone",
+      message: `Cadastre o WhatsApp de ${courier.name} em Entregadores para ele receber a entrega.`
+    };
+  const connection2 = await getConnectionForBusiness(business.id).catch(() => null);
+  if (!connection2)
+    return {
+      status: "whatsapp-off",
+      message: "Conecte o WhatsApp da loja (em WhatsApp, no menu) para mandar a entrega ao entregador."
+    };
+  const link = courier.accessToken ? `${origin}/entregador/${courier.accessToken}` : void 0;
+  const text14 = courierDeliveryMessage(order, business.name, link);
+  try {
+    await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text14), text14);
+    return { status: "sent" };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "";
+    const outsideWindow = connection2.provider !== "web" && /131047|24|re-?engagement/i.test(reason);
+    return {
+      status: "failed",
+      message: outsideWindow ? `N\xE3o deu para mandar a entrega para ${courier.name}: pela conex\xE3o oficial do WhatsApp, ele precisa ter mandado uma mensagem para o n\xFAmero da loja nas \xFAltimas 24 horas. Pe\xE7a um "oi" e escolha de novo.` : `N\xE3o deu para mandar a entrega para ${courier.name} pelo WhatsApp${reason ? ` (${reason.slice(0, 120)})` : ""}.`
+    };
+  }
+}
+var money, PAYMENT;
+var init_avisoEntregador = __esm({
+  "server/services/avisoEntregador.ts"() {
+    "use strict";
+    init_avisos();
+    init_crm();
+    init_productOptions();
+    init_orderNotices();
+    init_whatsapp();
+    money = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    PAYMENT = { pix: "Pix", card: "Cart\xE3o", cash: "Dinheiro" };
+  }
+});
+
 // src/utils/relatorioCardapio.ts
 function computeMenuReport(products, stats, orders) {
   const rows = new Map(
@@ -40045,21 +40409,21 @@ function sanitizePromotion(value, products) {
   const input = value && typeof value === "object" ? value : {};
   const name = typeof input.name === "string" ? input.name.trim().slice(0, 50) : "";
   const kind = input.kind === "price" ? "price" : input.kind === "percent" ? "percent" : null;
-  const amount4 = typeof input.value === "number" ? input.value : Number(String(input.value ?? "").replace(",", "."));
+  const amount5 = typeof input.value === "number" ? input.value : Number(String(input.value ?? "").replace(",", "."));
   const known = new Set(products.map((product) => product.id));
   const productIds = Array.isArray(input.productIds) ? [...new Set(input.productIds.filter((id) => typeof id === "string" && known.has(id)))] : [];
   const days = Array.isArray(input.days) ? [...new Set(input.days.filter((day2) => Number.isInteger(day2) && day2 >= 0 && day2 <= 6))].sort() : [];
   if (!name) return { error: "D\xEA um nome para a promo\xE7\xE3o (ex.: Ter\xE7a da pizza)." };
   if (!kind) return { error: "Escolha o tipo de desconto." };
-  if (!Number.isFinite(amount4) || amount4 <= 0) return { error: "Informe o valor do desconto." };
-  if (kind === "percent" && amount4 > 90) return { error: "O desconto vai at\xE9 90%." };
+  if (!Number.isFinite(amount5) || amount5 <= 0) return { error: "Informe o valor do desconto." };
+  if (kind === "percent" && amount5 > 90) return { error: "O desconto vai at\xE9 90%." };
   if (!productIds.length) return { error: "Escolha pelo menos um produto." };
   if (!days.length) return { error: "Escolha pelo menos um dia da semana." };
   if (!validTime(input.start) || !validTime(input.end) || input.start === input.end)
     return { error: "Informe o hor\xE1rio de in\xEDcio e de fim (ex.: 18:00 \xE0s 23:00)." };
   if (kind === "price") {
     const higher = products.filter(
-      (product) => productIds.includes(product.id) && amount4 >= product.price && product.price > 0
+      (product) => productIds.includes(product.id) && amount5 >= product.price && product.price > 0
     );
     if (higher.length)
       return { error: "O pre\xE7o promocional precisa ser menor que o pre\xE7o atual dos produtos escolhidos." };
@@ -40068,7 +40432,7 @@ function sanitizePromotion(value, products) {
     value: {
       name,
       kind,
-      value: cents5(amount4),
+      value: cents6(amount5),
       productIds,
       days,
       start: input.start,
@@ -40103,7 +40467,7 @@ function applyPromotions(products, promotions, now2 = /* @__PURE__ */ new Date()
     return best ?? product;
   });
 }
-var MAX_PROMOTIONS, validTime, minutes2, cents5;
+var MAX_PROMOTIONS, validTime, minutes2, cents6;
 var init_promocoes = __esm({
   "src/utils/promocoes.ts"() {
     "use strict";
@@ -40112,7 +40476,7 @@ var init_promocoes = __esm({
     MAX_PROMOTIONS = 50;
     validTime = (time2) => typeof time2 === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time2);
     minutes2 = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
-    cents5 = (value) => Math.round(value * 100) / 100;
+    cents6 = (value) => Math.round(value * 100) / 100;
   }
 });
 
@@ -40138,11 +40502,11 @@ function scheduleOpen(schedule, now2 = /* @__PURE__ */ new Date()) {
 }
 function completeCategories(saved, products, businessId, makeId) {
   const list = [...saved];
-  const known = new Set(list.map((category) => key3(category.name)));
+  const known = new Set(list.map((category) => key4(category.name)));
   for (const product of products) {
     const name = product.category.trim();
-    if (!name || known.has(key3(name))) continue;
-    known.add(key3(name));
+    if (!name || known.has(key4(name))) continue;
+    known.add(key4(name));
     list.push({ id: makeId(name), businessId, name });
   }
   return list;
@@ -40154,8 +40518,8 @@ function sanitizeCategories(value, businessId, makeId) {
   for (const raw3 of value.slice(0, MAX_CATEGORIES)) {
     const input = raw3 && typeof raw3 === "object" ? raw3 : {};
     const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
-    if (!name || seen.has(key3(name))) continue;
-    seen.add(key3(name));
+    if (!name || seen.has(key4(name))) continue;
+    seen.add(key4(name));
     const channels = input.channels && typeof input.channels === "object" ? input.channels : null;
     const schedule = sanitizeSchedule(input.schedule);
     list.push({
@@ -40165,7 +40529,8 @@ function sanitizeCategories(value, businessId, makeId) {
       ...input.paused === true ? { paused: true } : {},
       ...schedule ? { schedule } : {},
       // Só guarda os canais quando algum está desligado (o normal é aparecer em todos).
-      ...channels && (channels.storefront === false || channels.pdv === false) ? { channels: { storefront: channels.storefront !== false, pdv: channels.pdv !== false } } : {}
+      ...channels && (channels.storefront === false || channels.pdv === false) ? { channels: { storefront: channels.storefront !== false, pdv: channels.pdv !== false } } : {},
+      ...input.pizza ? { pizza: true } : {}
     });
   }
   return list;
@@ -40179,8 +40544,8 @@ function productVisible(product, categories, channel, now2 = /* @__PURE__ */ new
   return product.available !== false && scheduleOpen(product.schedule, now2) && categoryVisible(findCategory(categories, product.category), channel, now2);
 }
 function sortByCategory(products, categories) {
-  const position = new Map(categories.map((category, index) => [key3(category.name), index]));
-  return products.map((product, index) => ({ product, index, at: position.get(key3(product.category)) ?? categories.length })).sort((a, b) => a.at - b.at || a.index - b.index).map(({ product }) => product);
+  const position = new Map(categories.map((category, index) => [key4(category.name), index]));
+  return products.map((product, index) => ({ product, index, at: position.get(key4(product.category)) ?? categories.length })).sort((a, b) => a.at - b.at || a.index - b.index).map(({ product }) => product);
 }
 function menuFor(products, categories, channel, now2 = /* @__PURE__ */ new Date()) {
   return sortByCategory(
@@ -40193,7 +40558,7 @@ function orderBlock(product, categories, channel, now2 = /* @__PURE__ */ new Dat
   if (product.soldOut) return "esgotou";
   return null;
 }
-var MAX_CATEGORIES, TIME2, minutes3, key3, findCategory;
+var MAX_CATEGORIES, TIME2, minutes3, key4, findCategory;
 var init_cardapio = __esm({
   "src/utils/cardapio.ts"() {
     "use strict";
@@ -40201,8 +40566,8 @@ var init_cardapio = __esm({
     MAX_CATEGORIES = 80;
     TIME2 = /^([01]\d|2[0-3]):[0-5]\d$/;
     minutes3 = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
-    key3 = (name) => name.trim().toLocaleLowerCase("pt-BR");
-    findCategory = (categories, name) => categories.find((category) => key3(category.name) === key3(name));
+    key4 = (name) => name.trim().toLocaleLowerCase("pt-BR");
+    findCategory = (categories, name) => categories.find((category) => key4(category.name) === key4(name));
   }
 });
 
@@ -40225,7 +40590,7 @@ async function menuCategories(businessId, products) {
 }
 async function saveMenuCategories(businessId, raw3, products) {
   const categories = completeCategories(
-    sanitizeCategories(raw3, businessId, import_node_crypto15.randomUUID),
+    sanitizeCategories(raw3, businessId, import_node_crypto16.randomUUID),
     products,
     businessId,
     derivedId
@@ -40237,11 +40602,11 @@ async function saveMenuCategories(businessId, raw3, products) {
   }));
   return categories;
 }
-var import_node_crypto15, MENU_CATEGORIES, derivedId;
+var import_node_crypto16, MENU_CATEGORIES, derivedId;
 var init_menuCategories = __esm({
   "server/services/menuCategories.ts"() {
     "use strict";
-    import_node_crypto15 = require("node:crypto");
+    import_node_crypto16 = require("node:crypto");
     init_cardapio();
     init_repository();
     MENU_CATEGORIES = "menu-categories";
@@ -40394,14 +40759,14 @@ function isGeocodeCached(address) {
   return Boolean(saved && saved.expiresAt > Date.now());
 }
 function geocodeAddress(address) {
-  const key6 = cacheKey(address);
+  const key7 = cacheKey(address);
   const now2 = Date.now();
-  const saved = cache2.get(key6);
+  const saved = cache2.get(key7);
   if (saved && saved.expiresAt > now2) return saved.result;
   const result = lookupAddress(address);
-  cache2.set(key6, { expiresAt: now2 + CACHE_TTL_MS, result });
+  cache2.set(key7, { expiresAt: now2 + CACHE_TTL_MS, result });
   result.catch(() => {
-    if (cache2.get(key6)?.result === result) cache2.delete(key6);
+    if (cache2.get(key7)?.result === result) cache2.delete(key7);
   });
   if (cache2.size > CACHE_MAX_ENTRIES) cache2.delete(cache2.keys().next().value);
   return result;
@@ -40441,7 +40806,31 @@ async function lookupAddress(address) {
     displayName: selected.display_name
   };
 }
-var normalizeNumber, NOMINATIM_INTERVAL_MS, nominatimQueue, CACHE_TTL_MS, CACHE_MAX_ENTRIES, cache2, cacheKey;
+function pointFromCep(cep) {
+  const digits5 = cep.replace(/\D/g, "");
+  if (digits5.length !== 8) return Promise.resolve(null);
+  const now2 = Date.now();
+  const saved = cepCache.get(digits5);
+  if (saved && saved.expiresAt > now2) return saved.result;
+  const result = lookupCep(digits5);
+  cepCache.set(digits5, { expiresAt: now2 + CACHE_TTL_MS, result });
+  result.catch(() => {
+    if (cepCache.get(digits5)?.result === result) cepCache.delete(digits5);
+  });
+  if (cepCache.size > CACHE_MAX_ENTRIES) cepCache.delete(cepCache.keys().next().value);
+  return result;
+}
+async function lookupCep(cep) {
+  const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, { signal: AbortSignal.timeout(8e3) });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!response.ok) throw new Error(`BrasilAPI respondeu ${response.status}`);
+  const data = await response.json();
+  if (!data.city || !data.state) return null;
+  const place = { cep, number: "", neighborhood: data.neighborhood || "", city: data.city, state: data.state };
+  const found = (data.street ? await geocodeAddress({ ...place, street: data.street }) : null) ?? (data.neighborhood ? await geocodeAddress({ ...place, cep: "", street: data.neighborhood }) : null);
+  return found ? [found.latitude, found.longitude] : null;
+}
+var normalizeNumber, NOMINATIM_INTERVAL_MS, nominatimQueue, CACHE_TTL_MS, CACHE_MAX_ENTRIES, cache2, cacheKey, cepCache;
 var init_geocoding = __esm({
   "server/services/geocoding.ts"() {
     "use strict";
@@ -40452,6 +40841,7 @@ var init_geocoding = __esm({
     CACHE_MAX_ENTRIES = 1e3;
     cache2 = /* @__PURE__ */ new Map();
     cacheKey = (address) => [address.cep.replace(/\D/g, ""), address.street, address.number, address.city, address.state].map((part) => part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim()).join("|");
+    cepCache = /* @__PURE__ */ new Map();
   }
 });
 
@@ -40524,13 +40914,13 @@ function paymentKind(label) {
 function parseAddress(value) {
   const input = value && typeof value === "object" ? value : {};
   const address = {
-    cep: text3(input.cep, 9).replace(/\D/g, ""),
-    street: text3(input.street, 160),
-    number: text3(input.number, 20),
-    complement: text3(input.complement, 80),
-    neighborhood: text3(input.neighborhood, 80),
-    city: text3(input.city, 80),
-    state: text3(input.state, 2).toUpperCase()
+    cep: text4(input.cep, 9).replace(/\D/g, ""),
+    street: text4(input.street, 160),
+    number: text4(input.number, 20),
+    complement: text4(input.complement, 80),
+    neighborhood: text4(input.neighborhood, 80),
+    city: text4(input.city, 80),
+    state: text4(input.state, 2).toUpperCase()
   };
   return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
 }
@@ -40538,16 +40928,16 @@ function parseOptions(value) {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 100).flatMap((raw3) => {
     const input = raw3 && typeof raw3 === "object" ? raw3 : {};
-    const name = text3(input.name, 80);
+    const name = text4(input.name, 80);
     const price = finite(input.price);
     const quantity = Math.floor(finite(input.quantity));
     return name ? [
       {
-        groupId: text3(input.groupId, 100),
-        group: text3(input.group, 60),
-        optionId: text3(input.optionId, 100),
+        groupId: text4(input.groupId, 100),
+        group: text4(input.group, 60),
+        optionId: text4(input.optionId, 100),
         name,
-        price: price >= 0 && price <= 1e5 ? money(price) : 0,
+        price: price >= 0 && price <= 1e5 ? money2(price) : 0,
         ...quantity > 1 && quantity <= 200 ? { quantity } : {}
       }
     ] : [];
@@ -40559,23 +40949,23 @@ function parseItems(value, catalog) {
   const items = [];
   for (const raw3 of value) {
     const input = raw3 && typeof raw3 === "object" ? raw3 : {};
-    const name = text3(input.name, 120);
+    const name = text4(input.name, 120);
     const quantity = finite(input.quantity);
     const unitPrice = finite(input.unitPrice);
     if (!name) return { error: "Todos os itens precisam de nome." };
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)
       return { error: `Quantidade inv\xE1lida em "${name}".` };
     if (!(unitPrice >= 0) || unitPrice > 1e5) return { error: `Pre\xE7o inv\xE1lido em "${name}".` };
-    const productId = text3(input.productId, 100);
+    const productId = text4(input.productId, 100);
     const known = productId && catalog.some((product) => product.id === productId) ? productId : "";
     const options = parseOptions(input.options);
-    const note = text3(input.note, 140);
+    const note = text4(input.note, 140);
     items.push({
       productId: known,
       name,
       quantity,
-      unitPrice: money(unitPrice),
-      total: money(unitPrice * quantity),
+      unitPrice: money2(unitPrice),
+      total: money2(unitPrice * quantity),
       ...options.length ? { options } : {},
       ...note ? { note } : {}
     });
@@ -40584,25 +40974,25 @@ function parseItems(value, catalog) {
 }
 function parseStaffOrder(body, catalog, options = {}) {
   const input = body && typeof body === "object" ? body : {};
-  const customerName = text3(input.customerName, 80);
+  const customerName = text4(input.customerName, 80);
   if (!customerName) return { error: "Informe o nome do cliente." };
-  const customerPhone = text3(input.customerPhone, 24);
+  const customerPhone = text4(input.customerPhone, 24);
   const fulfillment = input.fulfillment === "pickup" || input.fulfillment === "table" ? input.fulfillment : "delivery";
   const tableNumber = fulfillment === "table" ? finite(input.tableNumber) : void 0;
   if (fulfillment === "table" && (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 200))
     return { error: "Escolha uma mesa v\xE1lida." };
   const address = fulfillment === "delivery" ? parseAddress(input.address) : void 0;
-  const addressText = fulfillment === "delivery" && !address ? text3(input.addressText, 240) : void 0;
+  const addressText = fulfillment === "delivery" && !address ? text4(input.addressText, 240) : void 0;
   if (fulfillment === "delivery" && !address && !addressText)
     return { error: "Informe CEP, rua, n\xFAmero, cidade e UF." };
   const items = parseItems(input.items, catalog);
   if ("error" in items) return items;
   const fee = fulfillment === "delivery" ? finite(input.deliveryFee ?? 0) : 0;
   if (!(fee >= 0) || fee > 1e3) return { error: "Taxa de entrega inv\xE1lida." };
-  const subtotal = money(items.value.reduce((sum, item) => sum + item.total, 0));
+  const subtotal = money2(items.value.reduce((sum, item) => sum + item.total, 0));
   const totalPending = Boolean(options.allowPendingTotal && input.totalPending === true && subtotal === 0);
   if (subtotal <= 0 && !totalPending) return { error: "O pedido precisa ter valor maior que zero." };
-  const requestedLabel = text3(input.paymentLabel, 60);
+  const requestedLabel = text4(input.paymentLabel, 60);
   const paymentLabel = PAYMENT_LABELS.includes(requestedLabel) ? requestedLabel : "Pagamento a confirmar";
   return {
     value: {
@@ -40614,22 +41004,22 @@ function parseStaffOrder(body, catalog, options = {}) {
       addressText: addressText || void 0,
       items: items.value,
       subtotal,
-      deliveryFee: money(fee),
-      total: money(subtotal + fee),
+      deliveryFee: money2(fee),
+      total: money2(subtotal + fee),
       payment: paymentKind(paymentLabel),
       paymentLabel,
-      note: text3(input.note, 500) || void 0,
+      note: text4(input.note, 500) || void 0,
       totalPending: totalPending || void 0
     }
   };
 }
-var text3, finite, money, PAYMENT_LABELS;
+var text4, finite, money2, PAYMENT_LABELS;
 var init_staffOrders = __esm({
   "server/validation/staffOrders.ts"() {
     "use strict";
-    text3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
     finite = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
-    money = (value) => Math.round(value * 100) / 100;
+    money2 = (value) => Math.round(value * 100) / 100;
     PAYMENT_LABELS = ["Pix", "Dinheiro", "Cart\xE3o", "Cart\xE3o na entrega", "Cart\xE3o online", "Pagamento a confirmar"];
   }
 });
@@ -40674,9 +41064,9 @@ function spread(total, weights) {
 function buildNfcePayload(order, settings, options = {}) {
   const items = order.items.filter((item) => item.quantity > 0 && item.total > 0);
   if (!items.length) throw new Error("O pedido n\xE3o tem itens com valor para a nota.");
-  const gross = items.map((item) => cents6(item.total));
-  const discounts = spread(cents6((order.discount ?? 0) + (order.cashbackUsed ?? 0)), gross);
-  const extras = spread(order.fulfillment === "delivery" ? cents6(order.deliveryFee) : 0, gross);
+  const gross = items.map((item) => cents7(item.total));
+  const discounts = spread(cents7((order.discount ?? 0) + (order.cashbackUsed ?? 0)), gross);
+  const extras = spread(order.fulfillment === "delivery" ? cents7(order.deliveryFee) : 0, gross);
   const total = gross.reduce((a, b) => a + b, 0) - discounts.reduce((a, b) => a + b, 0) + extras.reduce((a, b) => a + b, 0);
   if (total <= 0) throw new Error("O total da nota precisa ser maior que zero.");
   const cpf = digits3(options.cpf);
@@ -40727,14 +41117,14 @@ function buildNfcePayload(order, settings, options = {}) {
       {
         forma_pagamento: paymentCode,
         valor_pagamento: reais(
-          total + (paymentCode === "01" && order.changeFor && cents6(order.changeFor) > total ? cents6(order.changeFor) - total : 0)
+          total + (paymentCode === "01" && order.changeFor && cents7(order.changeFor) > total ? cents7(order.changeFor) - total : 0)
         ),
         // Cartão sem maquininha integrada ao PDV: "não integrado" (2).
         ...paymentCode === "03" || paymentCode === "04" ? { tipo_integracao: 2 } : {},
         ...paymentCode === "99" ? { descricao_pagamento: "A combinar" } : {}
       }
     ],
-    ...paymentCode === "01" && order.changeFor && cents6(order.changeFor) > total ? { valor_troco: reais(cents6(order.changeFor) - total) } : {}
+    ...paymentCode === "01" && order.changeFor && cents7(order.changeFor) > total ? { valor_troco: reais(cents7(order.changeFor) - total) } : {}
   };
   return { payload, total: reais(total) };
 }
@@ -40782,7 +41172,7 @@ async function focus(settings, method, path10, body) {
     };
   }
 }
-var FOCUS_BASE, DEFAULT_FISCAL, digits3, cents6, reais, absolute, authHeader, issueNfce, consultNfce, cancelNfce;
+var FOCUS_BASE, DEFAULT_FISCAL, digits3, cents7, reais, absolute, authHeader, issueNfce, consultNfce, cancelNfce;
 var init_nfce = __esm({
   "server/services/fiscal/nfce.ts"() {
     "use strict";
@@ -40802,7 +41192,7 @@ var init_nfce = __esm({
       autoIssue: false
     };
     digits3 = (value) => String(value ?? "").replace(/\D/g, "");
-    cents6 = (value) => Math.round(value * 100);
+    cents7 = (value) => Math.round(value * 100);
     reais = (value) => Number((value / 100).toFixed(2));
     absolute = (base2, value) => !value ? void 0 : /^https?:\/\//.test(value) ? value : `${base2}${value.startsWith("/") ? "" : "/"}${value}`;
     authHeader = (token) => `Basic ${Buffer.from(`${token}:`).toString("base64")}`;
@@ -40815,8 +41205,8 @@ var init_nfce = __esm({
 // server/services/fiscal/invoices.ts
 function encryptToken(plain2) {
   if (!plain2) return void 0;
-  const iv = (0, import_node_crypto16.randomBytes)(12);
-  const cipher = (0, import_node_crypto16.createCipheriv)("aes-256-gcm", tokenKey(), iv);
+  const iv = (0, import_node_crypto17.randomBytes)(12);
+  const cipher = (0, import_node_crypto17.createCipheriv)("aes-256-gcm", tokenKey(), iv);
   const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -40826,7 +41216,7 @@ function decryptToken(value) {
   if (!value) return "";
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto16.createDecipheriv)("aes-256-gcm", tokenKey(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto17.createDecipheriv)("aes-256-gcm", tokenKey(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
   } catch {
@@ -40930,11 +41320,11 @@ async function issueInvoiceForOrder(businessId, orderId, options = {}) {
     if (items.some((item) => item.orderId === orderId && (item.status === "authorized" || item.status === "processing")))
       return { items, result: "exists" };
     const invoice2 = {
-      id: (0, import_node_crypto16.randomUUID)(),
+      id: (0, import_node_crypto17.randomUUID)(),
       businessId,
       orderId,
       orderNumber: order.orderNumber,
-      ref: `mp${order.orderNumber}-${(0, import_node_crypto16.randomUUID)().slice(0, 8)}`,
+      ref: `mp${order.orderNumber}-${(0, import_node_crypto17.randomUUID)().slice(0, 8)}`,
       environment: settings.environment,
       status: "processing",
       total: built.total,
@@ -40963,8 +41353,8 @@ async function refreshInvoice(businessId, id) {
   return updateInvoice(id, outcome);
 }
 async function cancelInvoice(businessId, id, justification) {
-  const text13 = justification.trim();
-  if (text13.length < 15 || text13.length > 255)
+  const text14 = justification.trim();
+  if (text14.length < 15 || text14.length > 255)
     return { error: "A justificativa precisa ter de 15 a 255 caracteres.", status: 400 };
   const [invoice] = (await readCollectionBy2(INVOICES, "id", id)).filter(
     (item) => item.businessId === businessId
@@ -40974,7 +41364,7 @@ async function cancelInvoice(businessId, id, justification) {
   const { unreachable: _unreachable, ...outcome } = await cancelNfce(
     await fiscalSettingsFor(businessId),
     invoice.ref,
-    text13
+    text14
   );
   if (outcome.status !== "cancelled")
     return { error: outcome.message || "A SEFAZ n\xE3o aceitou o cancelamento.", status: 400 };
@@ -40990,18 +41380,18 @@ async function autoIssueOnFinish(order) {
     console.warn("[maispedido] emiss\xE3o autom\xE1tica da NFC-e:", error.message);
   }
 }
-var import_node_crypto16, SETTINGS, tokenKey, INVOICES, fiscalConfigured, onlyDigits;
+var import_node_crypto17, SETTINGS, tokenKey, INVOICES, fiscalConfigured, onlyDigits;
 var init_invoices = __esm({
   "server/services/fiscal/invoices.ts"() {
     "use strict";
-    import_node_crypto16 = require("node:crypto");
+    import_node_crypto17 = require("node:crypto");
     init_session();
     init_repository();
     init_nfce();
     SETTINGS = "fiscal-settings";
     tokenKey = () => {
       const fromEnv = process.env.FISCAL_TOKEN_ENCRYPTION_KEY?.trim();
-      return fromEnv ? (0, import_node_crypto16.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("fiscal-token");
+      return fromEnv ? (0, import_node_crypto17.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("fiscal-token");
     };
     INVOICES = "fiscal-invoices";
     fiscalConfigured = (settings) => Boolean(settings.token && validCnpj(settings.cnpj));
@@ -41379,16 +41769,16 @@ var init_rastreamento = __esm({
 // server/services/couriers.ts
 function parseCourier(body) {
   const input = body && typeof body === "object" ? body : {};
-  const name = text4(input.name, 80);
+  const name = text5(input.name, 80);
   if (name.length < 2) return { error: "Informe o nome do entregador." };
-  const phone = text4(input.phone, 24);
+  const phone = text5(input.phone, 24);
   const phoneDigits2 = phone.replace(/\D/g, "");
   if (phone && (phoneDigits2.length < 10 || phoneDigits2.length > 15))
     return { error: "Informe um telefone v\xE1lido com DDD." };
   const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
   const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
   if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
-  return { value: { name, phone, vehicle, paymentPerDelivery: cents7(payment), active: input.active !== false } };
+  return { value: { name, phone, vehicle, paymentPerDelivery: cents8(payment), active: input.active !== false } };
 }
 function courierReport(orders, couriers, from, to) {
   const inPeriod = orders.filter((order) => {
@@ -41408,9 +41798,9 @@ function courierReport(orders, couriers, from, to) {
       payout: 0
     };
     row.deliveries += 1;
-    row.deliveryFees = cents7(row.deliveryFees + order.deliveryFee);
-    row.ordersTotal = cents7(row.ordersTotal + order.total);
-    row.payout = cents7(row.deliveries * (courier?.paymentPerDelivery ?? 0));
+    row.deliveryFees = cents8(row.deliveryFees + order.deliveryFee);
+    row.ordersTotal = cents8(row.ordersTotal + order.total);
+    row.payout = cents8(row.deliveries * (courier?.paymentPerDelivery ?? 0));
     rows.set(order.courierId, row);
   }
   return {
@@ -41425,15 +41815,15 @@ async function courierLocationFor(order, now2 = Date.now()) {
     return void 0;
   return { latitude: location.latitude, longitude: location.longitude, at: location.at };
 }
-var VEHICLES, text4, cents7, LOCATIONS, forgetLocation;
+var VEHICLES, text5, cents8, LOCATIONS, forgetLocation;
 var init_couriers = __esm({
   "server/services/couriers.ts"() {
     "use strict";
     init_rastreamento();
     init_repository();
     VEHICLES = ["moto", "bike", "carro", "outro"];
-    text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-    cents7 = (value) => Math.round(value * 100) / 100;
+    text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    cents8 = (value) => Math.round(value * 100) / 100;
     LOCATIONS = "courier-locations";
     forgetLocation = (courierId) => mutateCollection2(
       LOCATIONS,
@@ -41444,7 +41834,7 @@ var init_couriers = __esm({
 
 // src/utils/atividades.ts
 function businessChangeSummary(before, after) {
-  const changed = Object.keys(BUSINESS_LABELS).filter((key6) => JSON.stringify(before[key6]) !== JSON.stringify(after[key6])).map((key6) => BUSINESS_LABELS[key6]);
+  const changed = Object.keys(BUSINESS_LABELS).filter((key7) => JSON.stringify(before[key7]) !== JSON.stringify(after[key7])).map((key7) => BUSINESS_LABELS[key7]);
   return changed.length ? `Alterou: ${changed.join(", ")}` : "";
 }
 function menuChangeSummary(before, after) {
@@ -41498,12 +41888,12 @@ function categoryChangeSummary(before, after) {
 }
 function settingsChangeSummary(before, after) {
   const changes = [];
-  for (const key6 of Object.keys(SETTING_LABELS)) {
-    const old = before[key6] ?? (typeof after[key6] === "boolean" ? false : void 0);
-    if (JSON.stringify(old) === JSON.stringify(after[key6] ?? (typeof old === "boolean" ? false : void 0))) continue;
-    const to = shown(after[key6]);
+  for (const key7 of Object.keys(SETTING_LABELS)) {
+    const old = before[key7] ?? (typeof after[key7] === "boolean" ? false : void 0);
+    if (JSON.stringify(old) === JSON.stringify(after[key7] ?? (typeof old === "boolean" ? false : void 0))) continue;
+    const to = shown(after[key7]);
     changes.push(
-      typeof after[key6] === "object" ? SETTING_LABELS[key6] : `${SETTING_LABELS[key6]}: ${shown(old) ? `${shown(old)} \u2192 ` : ""}${to}`
+      typeof after[key7] === "object" ? SETTING_LABELS[key7] : `${SETTING_LABELS[key7]}: ${shown(old) ? `${shown(old)} \u2192 ` : ""}${to}`
     );
   }
   const pixChanged = JSON.stringify(before.pix ?? null) !== JSON.stringify(after.pix ?? null);
@@ -41585,6 +41975,7 @@ var init_atividades = __esm({
       enabled: "card\xE1pio publicado",
       acceptingOrders: "receber pedidos",
       autoAcceptOrders: "aceite autom\xE1tico",
+      prepTimes: "tempo de preparo do PDV",
       deliveryEnabled: "entrega",
       pickupEnabled: "retirada",
       defaultDeliveryFee: "taxa de entrega",
@@ -41614,7 +42005,7 @@ async function recordActivity(req, action, details = "") {
     const businessId = context4.business.id;
     const now2 = /* @__PURE__ */ new Date();
     const record2 = {
-      id: (0, import_node_crypto17.randomUUID)(),
+      id: (0, import_node_crypto18.randomUUID)(),
       businessId,
       userId: user.id,
       // Feito pelo suporte (acesso do administrador): a loja vê quem foi, não o nome do dono.
@@ -41673,11 +42064,11 @@ async function listActivity(businessId, filter) {
     people: [...people.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
   };
 }
-var import_node_crypto17, ACTIVITY_COLLECTION, DAY5, dayStart;
+var import_node_crypto18, ACTIVITY_COLLECTION, DAY5, dayStart;
 var init_activity = __esm({
   "server/services/activity.ts"() {
     "use strict";
-    import_node_crypto17 = require("node:crypto");
+    import_node_crypto18 = require("node:crypto");
     init_atividades();
     init_repository();
     init_team();
@@ -41773,9 +42164,9 @@ function mpValidSignature(secret, signatureHeader, requestId, dataId) {
   const ids = dataId ? [.../* @__PURE__ */ new Set([dataId, dataId.toLowerCase()])] : [""];
   return ids.some((id) => {
     const manifest = `${id ? `id:${id};` : ""}${requestId ? `request-id:${requestId};` : ""}ts:${ts};`;
-    const expected = Buffer.from((0, import_node_crypto18.createHmac)("sha256", secret).update(manifest).digest("hex"));
+    const expected = Buffer.from((0, import_node_crypto19.createHmac)("sha256", secret).update(manifest).digest("hex"));
     const actual = Buffer.from(received.toLowerCase());
-    return expected.length === actual.length && (0, import_node_crypto18.timingSafeEqual)(expected, actual);
+    return expected.length === actual.length && (0, import_node_crypto19.timingSafeEqual)(expected, actual);
   });
 }
 async function mpListTerminals(token) {
@@ -41833,11 +42224,11 @@ function mpOrderStatus(status) {
       return "pending";
   }
 }
-var import_node_crypto18, API, TIMEOUT_MS, GatewayError, reais2, mpGetPayment, mpCancelPayment, mpRefundPayment, mpGetOrder, mpRefundOrder;
+var import_node_crypto19, API, TIMEOUT_MS, GatewayError, reais2, mpGetPayment, mpCancelPayment, mpRefundPayment, mpGetOrder, mpRefundOrder;
 var init_mercadoPago = __esm({
   "server/services/payments/mercadoPago.ts"() {
     "use strict";
-    import_node_crypto18 = require("node:crypto");
+    import_node_crypto19 = require("node:crypto");
     API = "https://api.mercadopago.com";
     TIMEOUT_MS = 2e4;
     GatewayError = class extends Error {
@@ -41850,7 +42241,7 @@ var init_mercadoPago = __esm({
       status;
       unreachable;
     };
-    reais2 = (cents12) => Math.round(cents12) / 100;
+    reais2 = (cents13) => Math.round(cents13) / 100;
     mpGetPayment = async (token, id) => (await call(token, "GET", `/v1/payments/${encodeURIComponent(id)}`)).data;
     mpCancelPayment = async (token, id) => (await call(token, "PUT", `/v1/payments/${encodeURIComponent(id)}`, { body: { status: "cancelled" } })).data;
     mpRefundPayment = async (token, id, idempotencyKey) => (await call(
@@ -42010,9 +42401,9 @@ async function gatewaySettingsFor(businessId) {
   const [saved] = await readCollectionBy2(SETTINGS3, "businessId", businessId);
   return fromStored(saved, businessId);
 }
-async function gatewaySettingsByWebhookKey(key6) {
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(key6)) return null;
-  const saved = (await readCollection2(SETTINGS3)).find((item) => item.webhookKey === key6);
+async function gatewaySettingsByWebhookKey(key7) {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(key7)) return null;
+  const saved = (await readCollection2(SETTINGS3)).find((item) => item.webhookKey === key7);
   return saved ? fromStored(saved, saved.businessId) : null;
 }
 async function persist(value) {
@@ -42107,15 +42498,15 @@ async function saveGatewaySettings(businessId, body) {
   await persist(value);
   return { value };
 }
-var import_node_crypto19, SETTINGS3, newWebhookKey, mercadoPagoConnected, asaasConnected, pixOnlineAtivo, pointReady, secretInput, objectInput;
+var import_node_crypto20, SETTINGS3, newWebhookKey, mercadoPagoConnected, asaasConnected, pixOnlineAtivo, pointReady, secretInput, objectInput;
 var init_settings = __esm({
   "server/services/payments/settings.ts"() {
     "use strict";
-    import_node_crypto19 = require("node:crypto");
+    import_node_crypto20 = require("node:crypto");
     init_repository();
     init_secrets();
     SETTINGS3 = "payment-gateway-settings";
-    newWebhookKey = () => (0, import_node_crypto19.randomBytes)(18).toString("base64url");
+    newWebhookKey = () => (0, import_node_crypto20.randomBytes)(18).toString("base64url");
     mercadoPagoConnected = (settings) => Boolean(settings.mercadoPago.accessToken);
     asaasConnected = (settings) => Boolean(settings.asaas.apiKey);
     pixOnlineAtivo = () => process.env.PIX_ONLINE_ATIVO?.trim() === "1";
@@ -42321,7 +42712,7 @@ async function ensurePixCharge(given, options = {}) {
         return { items, result: { charge: latest, create: false } };
       const attempt = (latest?.attempt ?? 0) + 1;
       const charge = {
-        id: (0, import_node_crypto20.randomUUID)(),
+        id: (0, import_node_crypto21.randomUUID)(),
         businessId: order.businessId,
         orderId: order.id,
         orderNumber: order.orderNumber,
@@ -42458,8 +42849,8 @@ async function chargeByProviderId(businessId, provider, providerId, kind) {
     (item) => item.provider === provider && item.providerId === providerId && (!kind || item.kind === kind)
   );
 }
-async function handleMercadoPagoWebhook(key6, request) {
-  const settings = await gatewaySettingsByWebhookKey(key6);
+async function handleMercadoPagoWebhook(key7, request) {
+  const settings = await gatewaySettingsByWebhookKey(key7);
   if (!settings) return 404;
   const body = request.body && typeof request.body === "object" ? request.body : {};
   const dataId = asText(request.query["data.id"]) ?? asText(body.data?.id);
@@ -42482,13 +42873,13 @@ async function handleMercadoPagoWebhook(key6, request) {
     return error instanceof GatewayError && (error.unreachable || error.status >= 500) ? 500 : 200;
   }
 }
-async function handleAsaasWebhook(key6, request) {
-  const settings = await gatewaySettingsByWebhookKey(key6);
+async function handleAsaasWebhook(key7, request) {
+  const settings = await gatewaySettingsByWebhookKey(key7);
   if (!settings) return 404;
   const expected = settings.asaas.webhookToken;
   const received = header(request, "asaas-access-token") ?? "";
   const a = Buffer.from(received), b = Buffer.from(expected);
-  if (!expected || a.length !== b.length || !(0, import_node_crypto20.timingSafeEqual)(a, b)) return 401;
+  if (!expected || a.length !== b.length || !(0, import_node_crypto21.timingSafeEqual)(a, b)) return 401;
   const body = request.body && typeof request.body === "object" ? request.body : {};
   const paymentId = asText(body.payment?.id);
   if (!paymentId) return 200;
@@ -42520,16 +42911,16 @@ async function refundOrderPayment(businessId, orderId, kind) {
   if (reserved === "busy")
     return { error: "O estorno deste pedido j\xE1 foi pedido. Aguarde a confirma\xE7\xE3o do provedor.", status: 409 };
   const settings = await gatewaySettingsFor(businessId);
-  const key6 = `${reserved.id}-refund`;
+  const key7 = `${reserved.id}-refund`;
   try {
     let status = "refund_pending";
     let providerStatus;
     if (reserved.provider === "mercadopago" && reserved.kind === "pix") {
-      const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId, key6);
+      const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId, key7);
       providerStatus = `refund/${refund.status}`;
       if (refund.status === "approved") status = "refunded";
     } else if (reserved.provider === "mercadopago") {
-      const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId, key6);
+      const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId, key7);
       providerStatus = refunded.status;
       if (refunded.status === "refunded") status = "refunded";
     } else {
@@ -42619,7 +43010,7 @@ async function startPointCharge(businessId, orderId, method) {
       }
       const attempt = (latest?.attempt ?? 0) + 1;
       const charge = {
-        id: (0, import_node_crypto20.randomUUID)(),
+        id: (0, import_node_crypto21.randomUUID)(),
         businessId,
         orderId,
         orderNumber: order.orderNumber,
@@ -42699,12 +43090,12 @@ async function cancelPointCharge(businessId, orderId) {
     return { error: errorMessage(error), status: 502 };
   }
 }
-var import_node_crypto20, CHARGES, PIX_TTL_MS, POINT_TTL_MS, CREATING_STALE_MS, PIX_CHECK_INTERVAL_MS, POINT_CHECK_INTERVAL_MS, toCents, nowIso, errorMessage, latestOf, summaryOf, chargeable, header, asText, AUTO_REFUND_WINDOW_MS, AUTO_REFUND_RETRY_MS;
+var import_node_crypto21, CHARGES, PIX_TTL_MS, POINT_TTL_MS, CREATING_STALE_MS, PIX_CHECK_INTERVAL_MS, POINT_CHECK_INTERVAL_MS, toCents, nowIso, errorMessage, latestOf, summaryOf, chargeable, header, asText, AUTO_REFUND_WINDOW_MS, AUTO_REFUND_RETRY_MS;
 var init_charges = __esm({
   "server/services/payments/charges.ts"() {
     "use strict";
     init_avisos();
-    import_node_crypto20 = require("node:crypto");
+    import_node_crypto21 = require("node:crypto");
     init_repository();
     init_orderHooks();
     init_liveEvents();
@@ -42754,7 +43145,7 @@ function sanitizePaymentMethods(value, previous) {
   const before = previous ?? DEFAULT_PAYMENT_METHODS;
   if (!value || typeof value !== "object") return before;
   const input = value;
-  const flag2 = (key6) => typeof input[key6] === "boolean" ? input[key6] : before[key6];
+  const flag2 = (key7) => typeof input[key7] === "boolean" ? input[key7] : before[key7];
   const next = {
     pix: flag2("pix"),
     card: flag2("card"),
@@ -42783,6 +43174,510 @@ var init_formasPagamento = __esm({
   }
 });
 
+// server/services/metaConversions.ts
+function normalizePhoneForMeta(phone) {
+  const digits5 = phone.replace(/\D/g, "");
+  if (digits5.length < 10) return "";
+  return digits5.startsWith("55") && digits5.length >= 12 ? digits5 : `55${digits5}`;
+}
+function splitName(fullName) {
+  const parts = normalizeText(fullName).split(" ").filter(Boolean);
+  return { first: parts[0] ?? "", last: parts.length > 1 ? parts[parts.length - 1] : "" };
+}
+function buildUserData(customer, browser) {
+  const data = {};
+  const phone = normalizePhoneForMeta(customer?.phone ?? "");
+  if (phone) {
+    data.ph = [sha256(phone)];
+    data.external_id = [sha256(phone)];
+  }
+  if (customer?.name) {
+    const { first, last } = splitName(customer.name);
+    if (first) data.fn = [sha256(first)];
+    if (last) data.ln = [sha256(last)];
+  }
+  const city = normalizeText(customer?.city ?? "").replace(/ /g, "");
+  if (city) data.ct = [sha256(city)];
+  const state = normalizeText(customer?.state ?? "").replace(/ /g, "");
+  if (state.length === 2) data.st = [sha256(state)];
+  const cep = (customer?.cep ?? "").replace(/\D/g, "");
+  if (cep.length === 8) data.zp = [sha256(cep)];
+  if (phone || customer?.name || city) data.country = [sha256("br")];
+  if (browser.ip) data.client_ip_address = browser.ip;
+  if (browser.userAgent) data.client_user_agent = browser.userAgent.slice(0, 500);
+  const fbp = cookieValue(browser.fbp);
+  const fbc = cookieValue(browser.fbc);
+  if (fbp) data.fbp = fbp;
+  if (fbc) data.fbc = fbc;
+  return data;
+}
+function safeSourceUrl(value) {
+  if (typeof value !== "string") return void 0;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return void 0;
+    url.hash = "";
+    return url.toString().slice(0, 1e3);
+  } catch {
+    return void 0;
+  }
+}
+function purchaseEvent(order, browser, now2 = Date.now()) {
+  return orderEvent("Purchase", purchaseEventId(order.id), order, browser, now2);
+}
+function paymentInfoEvent(order, browser, now2 = Date.now()) {
+  return orderEvent("AddPaymentInfo", paymentInfoEventId(order.id), order, browser, now2);
+}
+function orderEvent(eventName, eventId, order, browser, now2) {
+  const contents = order.items.map((item) => ({
+    id: item.productId,
+    quantity: item.quantity,
+    item_price: Math.round((item.unitPrice ?? 0) * 100) / 100
+  }));
+  return {
+    event_name: eventName,
+    event_time: Math.floor(now2 / 1e3),
+    event_id: eventId,
+    action_source: "website",
+    event_source_url: safeSourceUrl(browser.eventSourceUrl),
+    user_data: buildUserData(
+      {
+        name: order.customerName,
+        phone: order.customerPhone,
+        city: order.address?.city,
+        state: order.address?.state,
+        cep: order.address?.cep
+      },
+      browser
+    ),
+    custom_data: {
+      value: Math.round(order.total * 100) / 100,
+      currency: "BRL",
+      content_type: "product",
+      content_ids: [...new Set(order.items.map((item) => item.productId))],
+      contents,
+      num_items: order.items.reduce((sum, item) => sum + item.quantity, 0),
+      order_id: String(order.orderNumber)
+    }
+  };
+}
+function sanitizeCustomData(raw3) {
+  if (!raw3 || typeof raw3 !== "object") return void 0;
+  const input = raw3;
+  const data = {};
+  const value = Number(input.value);
+  if (input.value !== void 0 && Number.isFinite(value) && value >= 0 && value < 1e6) {
+    data.value = Math.round(value * 100) / 100;
+    data.currency = "BRL";
+  }
+  if (Array.isArray(input.content_ids)) {
+    const ids = input.content_ids.filter((id) => typeof id === "string" && id.length > 0 && id.length <= 100).slice(0, 50);
+    if (ids.length) {
+      data.content_ids = ids;
+      data.content_type = "product";
+    }
+  }
+  const items = Number(input.num_items);
+  if (Number.isInteger(items) && items > 0 && items <= 1e3) data.num_items = items;
+  return Object.keys(data).length ? data : void 0;
+}
+async function sendMetaEvents(input) {
+  const version = input.graphVersion || DEFAULT_GRAPH_VERSION;
+  const body = { data: input.events };
+  if (input.testEventCode) body.test_event_code = input.testEventCode;
+  try {
+    const response = await (input.fetcher ?? fetch)(`https://graph.facebook.com/${version}/${input.pixelId}/events`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${input.accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(1e4)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok)
+      return { ok: false, error: result.error?.message || `A Meta respondeu com status ${response.status}.` };
+    return { ok: true, eventsReceived: result.events_received ?? 0, traceId: result.fbtrace_id };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Falha de conex\xE3o com a Meta." };
+  }
+}
+var import_node_crypto22, RELAYED_EVENTS, isRelayedEvent, DEFAULT_GRAPH_VERSION, sha256, stripAccents, normalizeText, cookieValue, purchaseEventId, paymentInfoEventId, safeEventId;
+var init_metaConversions = __esm({
+  "server/services/metaConversions.ts"() {
+    "use strict";
+    import_node_crypto22 = require("node:crypto");
+    RELAYED_EVENTS = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout"];
+    isRelayedEvent = (value) => typeof value === "string" && RELAYED_EVENTS.includes(value);
+    DEFAULT_GRAPH_VERSION = "v23.0";
+    sha256 = (value) => (0, import_node_crypto22.createHash)("sha256").update(value, "utf8").digest("hex");
+    stripAccents = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    normalizeText = (value) => stripAccents(value.trim().toLowerCase()).replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+    cookieValue = (value) => value && /^fb\.\d\.\d{10,}\.[\w.-]{1,500}$/.test(value.trim()) ? value.trim() : void 0;
+    purchaseEventId = (orderId) => `pedido-${orderId}`;
+    paymentInfoEventId = (orderId) => `pagamento-${orderId}`;
+    safeEventId = (value) => typeof value === "string" && /^[\w:.-]{8,100}$/.test(value) ? value : void 0;
+  }
+});
+
+// server/services/meta.ts
+function getMetaServerConfig() {
+  return {
+    appSecret: env2("META_APP_SECRET"),
+    graphVersion: env2("META_GRAPH_VERSION") || env2("WHATSAPP_GRAPH_VERSION"),
+    verifyToken: env2("META_LEADS_VERIFY_TOKEN"),
+    encryptionKey: env2("META_TOKEN_ENCRYPTION_KEY") || env2("WHATSAPP_TOKEN_ENCRYPTION_KEY"),
+    publicBaseUrl: env2("META_PUBLIC_BASE_URL").replace(/\/$/, "")
+  };
+}
+function getMetaServerMissing() {
+  const config = getMetaServerConfig();
+  const required = [
+    ["appSecret", "META_APP_SECRET"],
+    ["graphVersion", "META_GRAPH_VERSION"],
+    ["verifyToken", "META_LEADS_VERIFY_TOKEN"],
+    ["encryptionKey", "META_TOKEN_ENCRYPTION_KEY"],
+    ["publicBaseUrl", "META_PUBLIC_BASE_URL"]
+  ];
+  return required.filter(([key7]) => !config[key7]).map(([, name]) => name);
+}
+function encryptSecret3(value) {
+  const iv = (0, import_node_crypto23.randomBytes)(12);
+  const cipher = (0, import_node_crypto23.createCipheriv)("aes-256-gcm", encryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
+    "."
+  );
+}
+function decryptSecret3(value) {
+  const [iv, tag, encrypted] = value.split(".");
+  if (!iv || !tag || !encrypted) throw new Error("A credencial Meta armazenada est\xE1 inv\xE1lida. Reconecte a integra\xE7\xE3o.");
+  const decipher = (0, import_node_crypto23.createDecipheriv)("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
+  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+  return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
+}
+async function graph(path10, accessToken2, options) {
+  const response = await fetch(`https://graph.facebook.com/${graphVersion()}/${path10}`, {
+    ...options,
+    headers: { Authorization: `Bearer ${accessToken2}`, "Content-Type": "application/json", ...options?.headers }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`);
+  return body;
+}
+async function connectionForBusiness(businessId) {
+  return (await readCollectionBy2("meta-connections", "businessId", businessId))[0] || null;
+}
+async function findMetaConnectionByPageId(pageId) {
+  return (await readCollection2("meta-connections")).find((item) => item.pageId === pageId) || null;
+}
+function conversionsToken(connection2) {
+  const token = decryptSecret2(connection2.capiToken);
+  if (token) return token;
+  if (!connection2.encryptedAccessToken || !getMetaServerConfig().encryptionKey) return "";
+  try {
+    return decryptSecret3(connection2.encryptedAccessToken);
+  } catch {
+    return "";
+  }
+}
+async function getMetaIntegrationStatus(businessId) {
+  const missing = getMetaServerMissing();
+  const connection2 = await connectionForBusiness(businessId);
+  const leads = await readCollectionBy2("meta-leads", "businessId", businessId);
+  const lastLeadAt = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.receivedAt;
+  const token = connection2 ? conversionsToken(connection2) : "";
+  const lastEventError = connection2?.lastEventError && (connection2.lastEventErrorAt ?? "") > (connection2.lastEventAt ?? "") ? connection2.lastEventError : void 0;
+  return {
+    configured: Boolean(connection2?.pixelId),
+    serverReady: missing.length === 0,
+    missing,
+    leadWebhookActive: Boolean(connection2?.leadWebhookActive),
+    capiReady: Boolean(token),
+    capiTokenHint: token ? `\u2022\u2022\u2022\u2022${token.slice(-4)}` : void 0,
+    testEventCode: connection2?.testEventCode || void 0,
+    eventsSent: connection2?.eventsSent ?? 0,
+    lastEventAt: connection2?.lastEventAt,
+    lastEventName: connection2?.lastEventName,
+    lastEventError,
+    lastEventErrorAt: lastEventError ? connection2?.lastEventErrorAt : void 0,
+    leadsReceived: leads.length,
+    lastLeadAt,
+    webhookPath: "/api/meta/webhook",
+    webhookUrl: getMetaServerConfig().publicBaseUrl ? `${getMetaServerConfig().publicBaseUrl}/api/meta/webhook` : void 0,
+    ...connection2 ? {
+      pixelId: connection2.pixelId,
+      pixelName: connection2.pixelName,
+      pageId: connection2.pageId || void 0,
+      pageName: connection2.pageName || void 0
+    } : {}
+  };
+}
+async function publicPixelId(businessId) {
+  return (await connectionForBusiness(businessId))?.pixelId || void 0;
+}
+async function connectMetaIntegration(input) {
+  const pixelId = normalizeMetaId(input.pixelId);
+  const pageId = normalizeMetaId(input.pageId || "");
+  const accessToken2 = (input.accessToken || "").trim();
+  if (pixelId.length < 8) throw new Error("Informe um ID de Pixel ou Dataset v\xE1lido (s\xF3 n\xFAmeros).");
+  if (accessToken2 && accessToken2.length < 20) throw new Error("O token de acesso da Meta parece incompleto.");
+  const previous = await connectionForBusiness(input.businessId);
+  const samePixel = previous?.pixelId === pixelId;
+  let pixelName = samePixel ? previous?.pixelName || "" : "";
+  if (accessToken2) {
+    const pixel = await graph(`${pixelId}?fields=id,name`, accessToken2);
+    if (normalizeMetaId(pixel.id) !== pixelId) throw new Error("O token n\xE3o tem acesso a este Pixel/Dataset.");
+    pixelName = pixel.name || pixelName;
+  }
+  const samePage = Boolean(pageId) && previous?.pageId === pageId;
+  let pageName = samePage ? previous?.pageName || "" : "";
+  let encryptedAccessToken = previous?.encryptedAccessToken;
+  let encryptedPageAccessToken = samePage ? previous?.encryptedPageAccessToken : void 0;
+  let leadWebhookActive = Boolean(samePage && previous?.leadWebhookActive);
+  if (pageId && (!leadWebhookActive || accessToken2)) {
+    if (getMetaServerMissing().length) throw new Error("Os Lead Ads ainda n\xE3o foram habilitados no servidor.");
+    if (!accessToken2) throw new Error("Informe o token de acesso para conectar a P\xE1gina dos Lead Ads.");
+    const page = await graph(`${pageId}?fields=id,name,access_token`, accessToken2);
+    if (normalizeMetaId(page.id) !== pageId) throw new Error("A P\xE1gina autorizada n\xE3o corresponde ao ID informado.");
+    pageName = page.name || "";
+    const pageAccessToken = page.access_token || accessToken2;
+    await graph(`${pageId}/subscribed_apps?subscribed_fields=leadgen`, pageAccessToken, { method: "POST", body: "{}" });
+    encryptedAccessToken = encryptSecret3(accessToken2);
+    encryptedPageAccessToken = encryptSecret3(pageAccessToken);
+    leadWebhookActive = true;
+  }
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const connection2 = {
+    ...samePixel && previous ? previous : {},
+    id: input.businessId,
+    businessId: input.businessId,
+    pixelId,
+    pixelName: pixelName || `Pixel ${pixelId}`,
+    pageId,
+    pageName,
+    capiToken: accessToken2 ? encryptSecret2(accessToken2) : samePixel ? previous?.capiToken : void 0,
+    testEventCode: normalizeTestEventCode(input.testEventCode) || void 0,
+    encryptedAccessToken: samePixel || accessToken2 ? encryptedAccessToken : void 0,
+    encryptedPageAccessToken,
+    leadWebhookActive,
+    createdAt: previous?.createdAt || now2,
+    updatedAt: now2
+  };
+  await mutateCollection2("meta-connections", (items) => ({
+    items: [...items.filter((item) => item.businessId !== input.businessId), connection2],
+    result: true
+  }));
+  return getMetaIntegrationStatus(input.businessId);
+}
+async function removeMetaConversionsToken(businessId) {
+  await mutateCollection2("meta-connections", (items) => {
+    const index = items.findIndex((item) => item.businessId === businessId);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = {
+      ...items[index],
+      capiToken: void 0,
+      // Conexões antigas enviavam com o token dos Lead Ads: sem ele também, nada sai pelo servidor.
+      encryptedAccessToken: items[index].leadWebhookActive ? items[index].encryptedAccessToken : void 0,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return { items: next, result: true };
+  });
+  return getMetaIntegrationStatus(businessId);
+}
+async function disconnectMetaIntegration(businessId) {
+  const connection2 = await connectionForBusiness(businessId);
+  if (connection2?.pageId && connection2.encryptedPageAccessToken) {
+    try {
+      await graph(`${connection2.pageId}/subscribed_apps`, decryptSecret3(connection2.encryptedPageAccessToken), {
+        method: "DELETE"
+      });
+    } catch {
+    }
+  }
+  await mutateCollection2("meta-connections", (items) => ({
+    items: items.filter((item) => item.businessId !== businessId),
+    result: true
+  }));
+  return getMetaIntegrationStatus(businessId);
+}
+function verifyMetaSignature(body, signature) {
+  const secret = getMetaServerConfig().appSecret;
+  if (!secret || !signature) return false;
+  const expected = `sha256=${(0, import_node_crypto23.createHmac)("sha256", secret).update(body).digest("hex")}`;
+  return signature.length === expected.length && (0, import_node_crypto23.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
+}
+function mapMetaLeadFields(fieldData) {
+  return Object.fromEntries(
+    (fieldData || []).flatMap((field2) => {
+      const name = String(field2.name || "").trim();
+      if (!name) return [];
+      return [[name, (field2.values || []).map((value) => String(value)).join(", ")]];
+    })
+  );
+}
+async function importMetaLead(pageId, providerId) {
+  const connection2 = await findMetaConnectionByPageId(pageId);
+  if (!connection2?.encryptedPageAccessToken) return null;
+  const pageToken = decryptSecret3(connection2.encryptedPageAccessToken);
+  const lead = await graph(`${providerId}?fields=id,created_time,ad_id,form_id,field_data`, pageToken);
+  if (!lead.id) throw new Error("A Meta n\xE3o devolveu o identificador do lead.");
+  const receivedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const item = {
+    id: `${connection2.businessId}:${lead.id}`,
+    businessId: connection2.businessId,
+    providerId: lead.id,
+    pageId,
+    formId: lead.form_id,
+    adId: lead.ad_id,
+    fields: mapMetaLeadFields(lead.field_data),
+    status: "new",
+    createdAt: lead.created_time || receivedAt,
+    receivedAt
+  };
+  await mutateCollection2("meta-leads", (items) => ({
+    items: [...items.filter((existing) => existing.id !== item.id), item],
+    result: true
+  }));
+  return item;
+}
+async function recordSend(businessId, eventName, result) {
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  await mutateCollection2("meta-connections", (items) => {
+    const index = items.findIndex((item) => item.businessId === businessId);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = result.ok ? {
+      ...items[index],
+      eventsSent: (items[index].eventsSent ?? 0) + result.count,
+      lastEventAt: now2,
+      lastEventName: eventName
+    } : { ...items[index], lastEventError: result.error?.slice(0, 300), lastEventErrorAt: now2 };
+    return { items: next, result: true };
+  });
+}
+async function dispatchMetaEvents(businessId, events) {
+  const connection2 = await connectionForBusiness(businessId).catch(() => null);
+  if (!connection2?.pixelId || !events.length) return { sent: false, reason: "Pixel n\xE3o configurado." };
+  const accessToken2 = conversionsToken(connection2);
+  if (!accessToken2) return { sent: false, reason: "Sem token da Conversions API." };
+  const result = await sendMetaEvents({
+    pixelId: connection2.pixelId,
+    accessToken: accessToken2,
+    graphVersion: graphVersion(),
+    testEventCode: connection2.testEventCode,
+    events
+  });
+  await recordSend(businessId, events[events.length - 1].event_name, {
+    ok: result.ok,
+    error: result.ok ? void 0 : result.error,
+    count: result.ok ? result.eventsReceived || events.length : 0
+  }).catch(() => void 0);
+  if (!result.ok) {
+    console.warn("[maispedido] Conversions API:", result.error);
+    return { sent: false, reason: result.error };
+  }
+  return { sent: true, eventsReceived: result.eventsReceived };
+}
+async function startMetaOrderTracking(order, browser) {
+  try {
+    const connection2 = await connectionForBusiness(order.businessId);
+    if (!connection2?.pixelId) return;
+    const now2 = Date.now();
+    await mutateCollection2(PENDING_COLLECTION, (items) => ({
+      items: [
+        ...items.filter((item) => item.id !== order.id && now2 - Date.parse(item.createdAt) < PENDING_MAX_AGE_MS),
+        { id: order.id, businessId: order.businessId, browser, createdAt: new Date(now2).toISOString() }
+      ],
+      result: true
+    }));
+    await dispatchMetaEvents(order.businessId, [paymentInfoEvent(order, browser)]);
+  } catch (error) {
+    console.warn("[maispedido] Conversions API (pedido novo):", error?.message);
+  }
+}
+async function sendMetaPurchaseOnce(order) {
+  try {
+    const pending2 = await mutateCollection2(PENDING_COLLECTION, (items) => {
+      const found = items.find((item) => item.id === order.id);
+      return found ? { items: items.filter((item) => item.id !== order.id), result: found } : null;
+    });
+    if (!pending2 || order.status === "cancelled") return;
+    await dispatchMetaEvents(order.businessId, [purchaseEvent(order, pending2.browser)]);
+  } catch (error) {
+    console.warn("[maispedido] Conversions API (compra):", error?.message);
+  }
+}
+async function dropMetaPendingPurchase(orderId) {
+  await mutateCollection2(
+    PENDING_COLLECTION,
+    (items) => items.some((item) => item.id === orderId) ? { items: items.filter((item) => item.id !== orderId), result: true } : null
+  ).catch(() => void 0);
+}
+async function sendMetaTestEvent(businessId, browser) {
+  const connection2 = await connectionForBusiness(businessId);
+  if (!connection2?.pixelId) throw new Error("Salve o ID do Pixel primeiro.");
+  if (!conversionsToken(connection2)) throw new Error("Informe o token da Conversions API para enviar pelo servidor.");
+  const result = await dispatchMetaEvents(businessId, [
+    {
+      event_name: "PageView",
+      event_time: Math.floor(Date.now() / 1e3),
+      event_id: `teste-${Date.now()}`,
+      action_source: "website",
+      event_source_url: browser.eventSourceUrl,
+      user_data: {
+        ...browser.ip ? { client_ip_address: browser.ip } : {},
+        ...browser.userAgent ? { client_user_agent: browser.userAgent.slice(0, 500) } : {}
+      }
+    }
+  ]);
+  if (!result.sent) throw new Error(result.reason);
+  return { eventsReceived: result.eventsReceived, testEventCode: connection2.testEventCode };
+}
+async function sendMetaCrmEvent(businessId, input) {
+  const connection2 = await connectionForBusiness(businessId);
+  if (!connection2) throw new Error("Conecte a integra\xE7\xE3o Meta antes de enviar convers\xF5es.");
+  const accessToken2 = conversionsToken(connection2);
+  if (!accessToken2) throw new Error("Informe o token da Conversions API antes de enviar convers\xF5es.");
+  const event = {
+    event_name: input.eventName,
+    event_time: Math.floor(Date.now() / 1e3),
+    action_source: "system_generated",
+    event_source: "crm",
+    user_data: { lead_id: input.leadId },
+    ...input.value === void 0 ? {} : { custom_data: { value: input.value, currency: input.currency || "BRL" } }
+  };
+  return graph(`${connection2.pixelId}/events`, accessToken2, {
+    method: "POST",
+    body: JSON.stringify({
+      data: [event],
+      ...connection2.testEventCode ? { test_event_code: connection2.testEventCode } : {}
+    })
+  });
+}
+var import_node_crypto23, env2, normalizeMetaId, normalizeTestEventCode, encryptionKey, graphVersion, PENDING_COLLECTION, PENDING_MAX_AGE_MS;
+var init_meta = __esm({
+  "server/services/meta.ts"() {
+    "use strict";
+    import_node_crypto23 = require("node:crypto");
+    init_repository();
+    init_secrets();
+    init_orderHooks();
+    init_metaConversions();
+    env2 = (name) => process.env[name]?.trim() || "";
+    normalizeMetaId = (value) => typeof value === "string" ? value.replace(/\D/g, "") : "";
+    normalizeTestEventCode = (value) => typeof value === "string" ? value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 40) : "";
+    encryptionKey = () => (0, import_node_crypto23.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
+    graphVersion = () => getMetaServerConfig().graphVersion || DEFAULT_GRAPH_VERSION;
+    PENDING_COLLECTION = "meta-pending-purchases";
+    PENDING_MAX_AGE_MS = 30 * 864e5;
+    onOrderPaid((order) => sendMetaPurchaseOnce(order));
+    onOrderChange(({ order, previousStatus }) => {
+      if (order.status === "finished" && previousStatus !== "finished") return sendMetaPurchaseOnce(order);
+      if (order.status === "cancelled") return dropMetaPendingPurchase(order.id);
+    });
+  }
+});
+
 // server/routes/storefront.ts
 var storefront_exports = {};
 __export(storefront_exports, {
@@ -42796,6 +43691,7 @@ __export(storefront_exports, {
   deliveryQuote: () => deliveryQuote,
   initialStorefrontOrderStatus: () => initialStorefrontOrderStatus,
   liveCatalog: () => liveCatalog,
+  matchingZone: () => matchingZone,
   nextOrderNumber: () => nextOrderNumber,
   ownerAvatar: () => ownerAvatar,
   pointInsidePolygon: () => pointInsidePolygon,
@@ -42806,6 +43702,7 @@ __export(storefront_exports, {
   releasePaidOrder: () => releasePaidOrder,
   resolvePublicStore: () => resolvePublicStore,
   retryPendingOrderEffects: () => retryPendingOrderEffects,
+  sanitizePrepTimes: () => sanitizePrepTimes,
   startOrderEffectsWorker: () => startOrderEffectsWorker,
   validImage: () => validImage
 });
@@ -42817,8 +43714,8 @@ function sanitizeAppearance(value, previous) {
   const appearance = {};
   const logo = image(input.logo, MAX_PRODUCT_IMAGE_LENGTH);
   const cover = image(input.cover, MAX_COVER_LENGTH);
-  const headline = text5(input.headline, 60);
-  const tagline = text5(input.tagline, 160);
+  const headline = text6(input.headline, 60);
+  const tagline = text6(input.tagline, 160);
   if (logo) appearance.logo = logo;
   if (cover) appearance.cover = cover;
   if (headline) appearance.headline = headline;
@@ -42836,7 +43733,7 @@ function sanitizeHighlights(value, previous) {
   if (!value || typeof value !== "object") return void 0;
   const input = value;
   if (input.mode !== "auto" && input.mode !== "manual") return void 0;
-  const title = text5(input.title, 40);
+  const title = text6(input.title, 40);
   return { mode: input.mode, productIds: productIdList(input.productIds, 12), ...title ? { title } : {} };
 }
 function sanitizeUpsell(value, previous) {
@@ -42931,13 +43828,13 @@ function validPoint2(value) {
 function publicDeliveryAddress(value) {
   const input = value && typeof value === "object" ? value : {};
   const address = {
-    cep: text5(input.cep, 9).replace(/\D/g, ""),
-    street: text5(input.street),
-    number: text5(input.number, 20),
-    complement: text5(input.complement, 80),
-    neighborhood: text5(input.neighborhood, 80),
-    city: text5(input.city, 80),
-    state: text5(input.state, 2).toUpperCase()
+    cep: text6(input.cep, 9).replace(/\D/g, ""),
+    street: text6(input.street),
+    number: text6(input.number, 20),
+    complement: text6(input.complement, 80),
+    neighborhood: text6(input.neighborhood, 80),
+    city: text6(input.city, 80),
+    state: text6(input.state, 2).toUpperCase()
   };
   return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
 }
@@ -43044,17 +43941,17 @@ async function recordOrderEffects(order, previous) {
     return { items: order.totalPending ? rest : [...rest, analytics], result: void 0 };
   });
 }
-function limitPublicRequest(key6) {
+function limitPublicRequest(key7) {
   const now2 = Date.now();
-  const recent = (requestWindows.get(key6) ?? []).filter((time2) => now2 - time2 < 6e4);
+  const recent = (requestWindows.get(key7) ?? []).filter((time2) => now2 - time2 < 6e4);
   if (recent.length >= 12) return false;
   recent.push(now2);
-  requestWindows.set(key6, recent);
+  requestWindows.set(key7, recent);
   if (requestWindows.size > 1e4) requestWindows.delete(requestWindows.keys().next().value);
   return true;
 }
 async function findCoupon(businessId, rawCode) {
-  const code = normalizeCouponCode(text5(rawCode, 40));
+  const code = normalizeCouponCode(text6(rawCode, 40));
   if (!code) return null;
   return (await readCollectionBy2("coupons", "businessId", businessId)).find((coupon) => coupon.code === code) ?? null;
 }
@@ -43074,8 +43971,8 @@ async function prepareNewOrder(resolved, input, knownPoint) {
   if (tableNumber !== void 0 && (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables)))
     return { status: 400, error: "Esta mesa n\xE3o est\xE1 dispon\xEDvel para pedidos pelo QR Code. Chame o atendente." };
   if (tableNumber !== void 0 && scheduledFor) return { status: 400, error: "Pedido na mesa n\xE3o pode ser agendado." };
-  const customerName = text5(input.customerName, 80);
-  const customerPhone = text5(input.customerPhone, 24);
+  const customerName = text6(input.customerName, 80);
+  const customerPhone = text6(input.customerPhone, 24);
   const phoneDigits2 = customerPhone.replace(/\D/g, "");
   const phoneOk = phoneDigits2.length >= 10 && phoneDigits2.length <= 15;
   if (customerName.length < 2 || (tableNumber === void 0 ? !phoneOk : phoneDigits2.length > 0 && !phoneOk))
@@ -43092,11 +43989,11 @@ async function prepareNewOrder(resolved, input, knownPoint) {
     const blocked = orderBlock(product, categories, "storefront") ?? (scheduledFor && orderBlock(product, categories, "storefront", new Date(scheduledFor)) ? "n\xE3o est\xE1 dispon\xEDvel no hor\xE1rio agendado" : null);
     if (product && blocked)
       return { status: 400, error: `${product.name} ${blocked}. Tire do carrinho para continuar.` };
-    const quantity = Math.floor(amount3(requestedItem.quantity));
+    const quantity = Math.floor(amount4(requestedItem.quantity));
     if (!product || quantity < 1 || quantity > 50) return { status: 400, error: "Revise os itens do carrinho." };
     const chosen = resolveSelection(product, requestedItem.options);
     if ("error" in chosen) return { status: 400, error: chosen.error };
-    const note = text5(requestedItem.note, 140);
+    const note = text6(requestedItem.note, 140);
     items.push({
       productId: product.id,
       name: product.name,
@@ -43207,7 +44104,7 @@ async function createStorefrontOrder(resolved, input, { source = "site", externa
       discountKind: coupon?.kind
     }) : 0;
     const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
-    const changeFor = payment === "cash" ? amount3(input.changeFor) || void 0 : void 0;
+    const changeFor = payment === "cash" ? amount4(input.changeFor) || void 0 : void 0;
     if (changeFor !== void 0 && changeFor < total)
       return {
         items: orders,
@@ -43220,8 +44117,8 @@ async function createStorefrontOrder(resolved, input, { source = "site", externa
     const awaitingPayment = Boolean(pixProvider && payment === "pix" && fulfillment !== "table" && total > 0);
     const status = scheduledFor || awaitingPayment ? "waiting" : initialStorefrontOrderStatus(resolved.settings);
     const order = {
-      id: (0, import_node_crypto21.randomUUID)(),
-      publicToken: (0, import_node_crypto21.randomUUID)().replace(/-/g, ""),
+      id: (0, import_node_crypto24.randomUUID)(),
+      publicToken: (0, import_node_crypto24.randomUUID)().replace(/-/g, ""),
       businessId,
       orderNumber,
       ...ticketNumber ? { ticketNumber } : {},
@@ -43241,13 +44138,13 @@ async function createStorefrontOrder(resolved, input, { source = "site", externa
       discount: discount || void 0,
       discountKind: coupon?.kind,
       cashbackUsed: cashbackUsed || void 0,
-      checkoutId: text5(input.checkoutId, 64) || void 0,
+      checkoutId: text6(input.checkoutId, 64) || void 0,
       scheduledFor,
       payment,
       pixOnline: payment === "pix" && (resolved.settings.pix?.enabled || pixProvider) ? true : void 0,
       awaitingPayment: awaitingPayment || void 0,
       changeFor,
-      note: text5(input.note, 500) || void 0,
+      note: text6(input.note, 500) || void 0,
       // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
       marketingOptIn: input.marketingOptIn === true ? true : void 0,
       status,
@@ -43317,10 +44214,29 @@ function startOrderEffectsWorker() {
   }, 6e4);
   orderEffectsTimer.unref();
 }
+function browserContext(req, raw3) {
+  const input = raw3 && typeof raw3 === "object" ? raw3 : {};
+  return {
+    ip: req.ip,
+    userAgent: req.get("user-agent") || void 0,
+    fbp: typeof input.fbp === "string" ? input.fbp : void 0,
+    fbc: typeof input.fbc === "string" ? input.fbc : void 0,
+    eventSourceUrl: safeSourceUrl(input.eventSourceUrl)
+  };
+}
+function limitMetaEvent(key7) {
+  const now2 = Date.now();
+  const recent = (metaEventWindows.get(key7) ?? []).filter((time2) => now2 - time2 < 6e4);
+  if (recent.length >= 60) return false;
+  recent.push(now2);
+  metaEventWindows.set(key7, recent);
+  if (metaEventWindows.size > 1e4) metaEventWindows.delete(metaEventWindows.keys().next().value);
+  return true;
+}
 function customerOrders(orders, businessId, phone) {
-  const key6 = phoneKey(phone);
-  if (key6.length < 10) return [];
-  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key6);
+  const key7 = phoneKey(phone);
+  if (key7.length < 10) return [];
+  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key7);
 }
 async function markCheckoutConverted(order) {
   await mutateCollection2("abandoned-checkouts", (items) => {
@@ -43379,21 +44295,23 @@ async function saveCatalog(req, business, library2) {
     return { status: 400, message: "Cat\xE1logo inv\xE1lido." };
   const parsed = req.body.products.map((item) => {
     const schedule = sanitizeSchedule(item.schedule);
+    const pizza = sanitizeProductPizza(item.pizza, import_node_crypto24.randomUUID);
     return {
-      id: text5(item.id, 100) || (0, import_node_crypto21.randomUUID)(),
+      id: text6(item.id, 100) || (0, import_node_crypto24.randomUUID)(),
       businessId: business.id,
-      name: text5(item.name, 100),
-      description: text5(item.description, 500),
-      category: text5(item.category, 80),
-      price: amount3(item.price),
+      name: text6(item.name, 100),
+      description: text6(item.description, 500),
+      category: text6(item.category, 80),
+      price: amount4(item.price),
       available: item.available !== false,
       ...item.soldOut === true ? { soldOut: true } : {},
       ...schedule ? { schedule } : {},
       image: validImage(item.image),
-      optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto21.randomUUID)
+      optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto24.randomUUID),
+      ...pizza ? { pizza } : {}
     };
   });
-  const products = applyOptionLibrary(parsed, library2 ?? await optionLibraryFor(business.id));
+  const products = compilePizzaMenu(applyOptionLibrary(parsed, library2 ?? await optionLibraryFor(business.id)));
   if (products.some((item) => !item.name || !item.category || item.price <= 0 && !hasRequiredChoice(item)))
     return { status: 400, message: "Preencha nome, categoria e pre\xE7o de todos os produtos." };
   if (req.body.products.some(
@@ -43418,7 +44336,7 @@ function cashbackSettings(body, previous) {
   return {
     cashbackEnabled: typeof input.cashbackEnabled === "boolean" ? input.cashbackEnabled : previous.cashbackEnabled,
     cashbackPercent: percent,
-    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount3(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
+    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount4(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
     cashbackValidityDays: days
   };
 }
@@ -43426,13 +44344,28 @@ function parsePixSettings(value, previous) {
   if (value === void 0) return { value: previous };
   const input = value && typeof value === "object" ? value : {};
   const enabled = input.enabled === true;
-  const key6 = normalizePixKey(text5(input.key, 120));
-  const receiverName = text5(input.receiverName, 25);
-  const city = text5(input.city, 15);
-  if (enabled && !key6) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
+  const key7 = normalizePixKey(text6(input.key, 120));
+  const receiverName = text6(input.receiverName, 25);
+  const city = text6(input.city, 15);
+  if (enabled && !key7) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
   if (enabled && (receiverName.length < 2 || city.length < 2))
     return { error: "Informe o nome de quem recebe e a cidade, como aparecem no app do banco." };
-  return { value: { enabled, key: key6?.key ?? "", keyType: key6?.type ?? "random", receiverName, city } };
+  return { value: { enabled, key: key7?.key ?? "", keyType: key7?.type ?? "random", receiverName, city } };
+}
+function sanitizePrepTimes(value) {
+  const input = value && typeof value === "object" ? value : {};
+  const minutes4 = (key7, fallback) => {
+    const parsed = Math.round(Number(input[key7]));
+    return Number.isFinite(parsed) ? Math.min(180, Math.max(5, parsed)) : fallback;
+  };
+  const counterMin = minutes4("counterMin", 20);
+  const deliveryMin = minutes4("deliveryMin", 30);
+  return {
+    counterMin,
+    counterMax: Math.max(counterMin, minutes4("counterMax", 40)),
+    deliveryMin,
+    deliveryMax: Math.max(deliveryMin, minutes4("deliveryMax", 90))
+  };
 }
 async function businessCatalog(businessId) {
   const products = await readCollectionBy2("menu-products", "businessId", businessId);
@@ -43507,21 +44440,26 @@ async function changeOrderStatus(business, orderId, status, extra = () => ({})) 
   if (previousStatus && previousStatus !== status) notifyOrderChange({ order: updated, previousStatus });
   return updated;
 }
-var import_node_crypto21, import_express, router, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, MAX_COVER_LENGTH, productIdList, busyTime, text5, amount3, slugify, publicSlug, businessIdBySlug, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, orderIdByToken, ORDER_TOKENS_KEPT, findByToken, menuEventsByIp, MENU_STATS_DAYS, flag, storefront_default;
+var import_node_crypto24, import_express, router, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, MAX_COVER_LENGTH, productIdList, busyTime, text6, amount4, slugify, publicSlug, businessIdBySlug, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, metaEventWindows, orderIdByToken, ORDER_TOKENS_KEPT, findByToken, menuEventsByIp, MENU_STATS_DAYS, flag, storefront_default;
 var init_storefront = __esm({
   "server/routes/storefront.ts"() {
     "use strict";
     init_pushPedido();
     init_cashbackCodigo();
-    import_node_crypto21 = require("node:crypto");
+    import_node_crypto24 = require("node:crypto");
+    init_imagensPublicas();
     init_emailConfirmation();
     import_express = __toESM(require_express2(), 1);
     init_coupons();
     init_orderStatus();
+    init_clienteFrequente();
     init_crm();
     init_cancelamento();
     init_productOptions();
     init_optionLibrary();
+    init_pizza();
+    init_avisoEntregador();
+    init_passwordReset();
     init_relatorioCardapio();
     init_promocoes();
     init_horario();
@@ -43558,6 +44496,8 @@ var init_storefront = __esm({
     init_charges();
     init_settings();
     init_formasPagamento();
+    init_meta();
+    init_metaConversions();
     router = (0, import_express.Router)();
     CLOSED_ORDERS_ON_BOARD = 100;
     LIVE_HEARTBEAT_MS = 15e3;
@@ -43566,10 +44506,10 @@ var init_storefront = __esm({
     MAX_PRODUCT_IMAGE_LENGTH = 7e5;
     validImage = (value) => typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_PRODUCT_IMAGE_LENGTH ? value : void 0;
     MAX_COVER_LENGTH = 9e5;
-    productIdList = (value, max) => Array.isArray(value) ? [...new Set(value.map((id) => text5(id, 100)).filter(Boolean))].slice(0, max) : [];
+    productIdList = (value, max) => Array.isArray(value) ? [...new Set(value.map((id) => text6(id, 100)).filter(Boolean))].slice(0, max) : [];
     busyTime = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-    text5 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
-    amount3 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
+    text6 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    amount4 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
     slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
     publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
     businessIdBySlug = /* @__PURE__ */ new Map();
@@ -43610,6 +44550,7 @@ var init_storefront = __esm({
             deliveryEnabled,
             appearance: resolved.settings.appearance ? { ...resolved.settings.appearance, logo: void 0 } : void 0
           },
+          metaPixelId: await publicPixelId(resolved.business.id),
           opening: resolved.opening.text ? resolved.opening : void 0,
           orderable: resolved.orderable,
           busyUntil: resolved.busyUntil,
@@ -43633,7 +44574,36 @@ var init_storefront = __esm({
         const upsellIds = resolved.settings.upsell?.productIds.filter((id) => orderable.includes(id)) ?? [];
         if (upsellIds.length) response.upsellIds = upsellIds;
         response.settings = { ...response.settings, highlights: void 0, upsell: void 0 };
+        const slug = String(req.params.slug);
+        response.products = response.products.map(
+          (product) => product.image ? { ...product, image: publicImageUrl(slug, "produto", product.id, product.image) } : product
+        );
+        response.business.logo = publicImageUrl(slug, "logo", "loja", response.business.logo);
+        if (response.settings.appearance?.cover)
+          response.settings.appearance = {
+            ...response.settings.appearance,
+            cover: publicImageUrl(slug, "capa", "loja", response.settings.appearance.cover)
+          };
         res.json(response);
+      })
+    );
+    router.get(
+      "/public/:slug/imagem/:kind/:id",
+      wrap(async (req, res) => {
+        const kind = String(req.params.kind);
+        if (!["produto", "logo", "capa"].includes(kind)) return res.status(404).end();
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).end();
+        const data = kind === "produto" ? (await liveCatalog(resolved.business.id)).find((product) => product.id === String(req.params.id))?.image : kind === "logo" ? resolved.settings.appearance?.logo || await ownerAvatar(resolved.business.id) : resolved.settings.appearance?.cover;
+        const image = decodeDataImage(data);
+        if (!image || !data) return res.status(404).end();
+        res.setHeader("Content-Type", image.type);
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader(
+          "Cache-Control",
+          req.query.v === imageVersion(data) ? "public, max-age=31536000, immutable" : "public, max-age=300"
+        );
+        res.send(image.body);
       })
     );
     router.post(
@@ -43647,10 +44617,10 @@ var init_storefront = __esm({
         if (!coupon) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
         const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
         const problem = couponProblem(coupon, {
-          subtotal: amount3(req.body?.subtotal),
+          subtotal: amount4(req.body?.subtotal),
           fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
           now: /* @__PURE__ */ new Date(),
-          ...couponUsage(orders, resolved.business.id, coupon.code, text5(req.body?.customerPhone, 24))
+          ...couponUsage(orders, resolved.business.id, coupon.code, text6(req.body?.customerPhone, 24))
         });
         if (problem) return res.status(422).json({ message: problem });
         res.json(publicCoupon(coupon));
@@ -43662,7 +44632,7 @@ var init_storefront = __esm({
         const resolved = await resolvePublicStore(String(req.params.slug));
         if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
         const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
-        const subtotal = amount3(req.body?.subtotal);
+        const subtotal = amount4(req.body?.subtotal);
         const delivery = (await readCollectionBy2("storefront-delivery", "businessId", resolved.business.id))[0];
         const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
         if (fulfillment === "delivery" && !address)
@@ -43688,7 +44658,7 @@ var init_storefront = __esm({
             subtotal,
             fulfillment,
             now: /* @__PURE__ */ new Date(),
-            ...couponUsage(orders, resolved.business.id, coupon.code, text5(req.body?.customerPhone, 24))
+            ...couponUsage(orders, resolved.business.id, coupon.code, text6(req.body?.customerPhone, 24))
           }) ?? void 0;
           if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
         }
@@ -43714,7 +44684,33 @@ var init_storefront = __esm({
         if (!resolved) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
         const result = await createStorefrontOrder(resolved, req.body ?? {});
         if ("error" in result) return res.status(result.status).json({ message: result.error });
+        if (result.created) void startMetaOrderTracking(result.order, browserContext(req, req.body?.meta));
         res.status(201).json(result.order);
+      })
+    );
+    metaEventWindows = /* @__PURE__ */ new Map();
+    router.post(
+      "/public/:slug/meta-event",
+      wrap(async (req, res) => {
+        const eventName = req.body?.eventName;
+        const eventId = safeEventId(req.body?.eventId);
+        if (!isRelayedEvent(eventName) || !eventId) return res.status(400).json({ message: "Evento inv\xE1lido." });
+        if (!limitMetaEvent(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: "Muitos eventos." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const browser = browserContext(req, req.body);
+        void dispatchMetaEvents(resolved.business.id, [
+          {
+            event_name: eventName,
+            event_time: Math.floor(Date.now() / 1e3),
+            event_id: eventId,
+            action_source: "website",
+            event_source_url: browser.eventSourceUrl,
+            user_data: buildUserData(void 0, browser),
+            custom_data: sanitizeCustomData(req.body?.customData)
+          }
+        ]).catch(() => void 0);
+        res.status(202).json({ ok: true });
       })
     );
     router.post(
@@ -43726,7 +44722,7 @@ var init_storefront = __esm({
         if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
         const config = cashbackConfig(resolved.settings);
         if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
-        const phone = text5(req.body?.customerPhone, 24);
+        const phone = text6(req.body?.customerPhone, 24);
         if (!cashbackPassValid(resolved.business.id, phone, req.body?.pass))
           return res.json({
             enabled: true,
@@ -43753,7 +44749,7 @@ var init_storefront = __esm({
         if (!cashbackConfig(resolved.settings).enabled)
           return res.status(409).json({ message: "Esta loja n\xE3o usa cashback." });
         try {
-          res.json(await requestCashbackCode(resolved.business, text5(req.body?.customerPhone, 24)));
+          res.json(await requestCashbackCode(resolved.business, text6(req.body?.customerPhone, 24)));
         } catch (error) {
           if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
           throw error;
@@ -43767,7 +44763,7 @@ var init_storefront = __esm({
           return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
         const resolved = await resolvePublicStore(String(req.params.slug));
         if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-        const phone = text5(req.body?.customerPhone, 24);
+        const phone = text6(req.body?.customerPhone, 24);
         try {
           const { pass, expiresAt } = await confirmCashbackCode(resolved.business.id, phone, req.body?.code);
           const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
@@ -43791,9 +44787,9 @@ var init_storefront = __esm({
           return res.status(429).json({ message: "Muitas tentativas." });
         const resolved = await resolvePublicStore(String(req.params.slug));
         if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-        const checkoutId = text5(req.body?.checkoutId, 64);
-        const customerName = text5(req.body?.customerName, 80);
-        const customerPhone = text5(req.body?.customerPhone, 24);
+        const checkoutId = text6(req.body?.checkoutId, 64);
+        const customerName = text6(req.body?.customerName, 80);
+        const customerPhone = text6(req.body?.customerPhone, 24);
         if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10)
           return res.status(400).json({ message: "Checkout incompleto." });
         if (!resolved.features.includes("crm")) return res.status(204).end();
@@ -43801,7 +44797,7 @@ var init_storefront = __esm({
         const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
         const items = requested.flatMap((requestedItem) => {
           const product = catalog.find((item) => item.id === requestedItem.productId);
-          const quantity = Math.floor(amount3(requestedItem.quantity));
+          const quantity = Math.floor(amount4(requestedItem.quantity));
           if (!product || quantity < 1 || quantity > 50) return [];
           const chosen = resolveSelection(product, requestedItem.options);
           return [
@@ -43822,7 +44818,7 @@ var init_storefront = __esm({
           const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 864e5);
           const before = index >= 0 ? all[index] : void 0;
           const checkout = {
-            id: before?.id ?? (0, import_node_crypto21.randomUUID)(),
+            id: before?.id ?? (0, import_node_crypto24.randomUUID)(),
             businessId: resolved.business.id,
             checkoutId,
             customerName,
@@ -43909,6 +44905,8 @@ var init_storefront = __esm({
         const staticPix = !pixCharge || pixCharge.status === "failed" ? pixFor(order, settings) : void 0;
         res.json({
           ...order,
+          // Pixel da loja: o acompanhamento marca a compra quando o pedido é pago ou concluído.
+          metaPixelId: await publicPixelId(order.businessId),
           pix: staticPix,
           pixCharge,
           storeSlug: storeSlug2,
@@ -44013,7 +45011,7 @@ var init_storefront = __esm({
         const rawEvents = Array.isArray(req.body?.events) ? req.body.events.slice(0, 50) : [];
         const events = rawEvents.flatMap(
           (raw3) => {
-            const productId = text5(raw3?.productId, 100);
+            const productId = text6(raw3?.productId, 100);
             const type = raw3?.type === "add" ? "adds" : raw3?.type === "view" ? "views" : null;
             return type && catalog.has(productId) ? [{ productId, type }] : [];
           }
@@ -44097,7 +45095,7 @@ var init_storefront = __esm({
           business.id,
           await readCollectionBy2("menu-products", "businessId", business.id)
         );
-        const library2 = Array.isArray(req.body?.optionLibrary) ? sanitizeOptionLibrary(req.body.optionLibrary, import_node_crypto21.randomUUID) : void 0;
+        const library2 = Array.isArray(req.body?.optionLibrary) ? sanitizeOptionLibrary(req.body.optionLibrary, import_node_crypto24.randomUUID) : void 0;
         const saved = await saveCatalog(req, business, library2);
         if ("status" in saved) return res.status(saved.status).json({ message: saved.message });
         if (library2) await saveOptionLibrary(business.id, library2);
@@ -44128,14 +45126,14 @@ var init_storefront = __esm({
         if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
         const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
         const zones = rawZones.map((zone2, index) => ({
-          id: text5(zone2.id, 100) || (0, import_node_crypto21.randomUUID)(),
-          name: text5(zone2.name, 80) || `\xC1rea ${index + 1}`,
+          id: text6(zone2.id, 100) || (0, import_node_crypto24.randomUUID)(),
+          name: text6(zone2.name, 80) || `\xC1rea ${index + 1}`,
           center: validPoint2(zone2.center) ? zone2.center : [0, 0],
-          radiusKm: amount3(zone2.radiusKm),
-          fee: amount3(zone2.fee),
-          minimumOrder: amount3(zone2.minimumOrder),
+          radiusKm: amount4(zone2.radiusKm),
+          fee: amount4(zone2.fee),
+          minimumOrder: amount4(zone2.minimumOrder),
           active: zone2.active !== false,
-          color: text5(zone2.color, 20) || "#8fb800",
+          color: text6(zone2.color, 20) || "#8fb800",
           points: Array.isArray(zone2.points) ? zone2.points.filter(validPoint2).slice(0, 200) : void 0
         }));
         const address = req.body?.address && validPoint2(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
@@ -44194,11 +45192,10 @@ var init_storefront = __esm({
         if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
         const keys2 = Object.keys(req.body ?? {});
         const groups = [];
-        if (keys2.some((key6) => key6 === "acceptingOrders" || key6 === "autoAcceptOrders"))
-          groups.push(["orders", "settings"]);
-        if (keys2.some((key6) => key6.startsWith("cashback"))) groups.push(["settings"]);
-        if (keys2.some((key6) => !["acceptingOrders", "autoAcceptOrders"].includes(key6) && !key6.startsWith("cashback")))
-          groups.push(["settings"]);
+        const operation = ["acceptingOrders", "autoAcceptOrders", "prepTimes"];
+        if (keys2.some((key7) => operation.includes(key7))) groups.push(["orders", "settings"]);
+        if (keys2.some((key7) => key7.startsWith("cashback"))) groups.push(["settings"]);
+        if (keys2.some((key7) => !operation.includes(key7) && !key7.startsWith("cashback"))) groups.push(["settings"]);
         for (const needed of groups)
           if (!await hasPermission(req.userId, ...needed))
             return res.status(403).json({
@@ -44206,7 +45203,7 @@ var init_storefront = __esm({
               code: "permission_required"
             });
         const previous = await settingsFor(business);
-        const slug = text5(req.body?.slug, 80) ? slugify(text5(req.body.slug, 80)) : previous.slug;
+        const slug = text6(req.body?.slug, 80) ? slugify(text6(req.body.slug, 80)) : previous.slug;
         const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
         if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
         const duplicate = (await readCollection2("storefront-settings")).some(
@@ -44222,10 +45219,10 @@ var init_storefront = __esm({
           ticketNumbering: req.body?.ticketNumbering === "daily" || req.body?.ticketNumbering === "continuous" ? req.body.ticketNumbering : previous.ticketNumbering,
           deliveryEnabled: flag(req.body?.deliveryEnabled, previous.deliveryEnabled),
           pickupEnabled: flag(req.body?.pickupEnabled, previous.pickupEnabled),
-          defaultDeliveryFee: amount3(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
-          minimumOrder: amount3(req.body?.minimumOrder, previous.minimumOrder),
-          estimatedDeliveryMinutes: amount3(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
-          estimatedPickupMinutes: amount3(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes),
+          defaultDeliveryFee: amount4(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
+          minimumOrder: amount4(req.body?.minimumOrder, previous.minimumOrder),
+          estimatedDeliveryMinutes: amount4(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
+          estimatedPickupMinutes: amount4(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes),
           rush: req.body?.rush === void 0 ? previous.rush : sanitizeRush(req.body.rush, previous.rush ?? DEFAULT_RUSH),
           ...cashbackSettings(req.body, previous),
           openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
@@ -44234,6 +45231,7 @@ var init_storefront = __esm({
           upsell: sanitizeUpsell(req.body?.upsell, previous.upsell),
           pix: pixSettings.value,
           paymentMethods: req.body?.paymentMethods === void 0 ? previous.paymentMethods : sanitizePaymentMethods(req.body.paymentMethods, previous.paymentMethods),
+          prepTimes: req.body?.prepTimes === void 0 ? previous.prepTimes : sanitizePrepTimes(req.body.prepTimes),
           tableOrdering: req.body?.tableOrdering === void 0 ? previous.tableOrdering : {
             enabled: req.body.tableOrdering?.enabled === true,
             tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10)))
@@ -44290,7 +45288,7 @@ data: {}
         if (digits5.length < 10) return res.json({});
         const tail = digits5.slice(-8);
         const area = digits5.replace(/^55/, "").slice(0, 2);
-        const same = (other) => {
+        const same2 = (other) => {
           const value = String(other ?? "").replace(/\D/g, "");
           return value.length >= 10 && value.slice(-8) === tail && value.replace(/^55/, "").slice(0, 2) === area;
         };
@@ -44298,14 +45296,15 @@ data: {}
           readCollectionBy2("whatsapp-messages", "businessId", business.id),
           readCollectionBy2("storefront-orders", "businessId", business.id)
         ]);
-        const fromWhatsApp = messages.filter((message) => message.direction === "incoming" && message.contactName && same(message.from)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-        const lastOrder = orders.filter((order) => same(order.customerPhone)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        const withAddress = lastOrder.find((order) => order.address?.street);
+        const fromWhatsApp = messages.filter((message) => message.direction === "incoming" && message.contactName && same2(message.from)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        const lastOrder = orders.filter((order) => same2(order.customerPhone)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        const history = customerHistory(lastOrder);
         res.json({
           name: fromWhatsApp?.contactName?.trim() || lastOrder[0]?.customerName || void 0,
           source: fromWhatsApp?.contactName ? "whatsapp" : lastOrder[0] ? "order" : void 0,
-          orders: lastOrder.filter((order) => order.status !== "cancelled").length,
-          address: withAddress?.address
+          orders: history.orders,
+          address: history.addresses[0],
+          history: history.orders ? history : void 0
         });
       })
     );
@@ -44371,7 +45370,7 @@ data: {}
           allowPendingTotal: source === "whatsapp"
         });
         if ("error" in parsed) return res.status(400).json({ message: parsed.error });
-        const externalId = text5(req.body?.externalId, 120) || void 0;
+        const externalId = text6(req.body?.externalId, 120) || void 0;
         const status = req.body?.status === "preparing" ? "preparing" : "waiting";
         const now2 = (/* @__PURE__ */ new Date()).toISOString();
         const offlineAt = source === "pdv" && externalId?.startsWith("offline:") ? Date.parse(String(req.body?.createdAt ?? "")) : NaN;
@@ -44384,8 +45383,8 @@ data: {}
             if (existing) return { items: orders, result: { order: existing, created: false } };
             const order = {
               ...parsed.value,
-              id: (0, import_node_crypto21.randomUUID)(),
-              publicToken: (0, import_node_crypto21.randomUUID)().replace(/-/g, ""),
+              id: (0, import_node_crypto24.randomUUID)(),
+              publicToken: (0, import_node_crypto24.randomUUID)().replace(/-/g, ""),
               businessId: business.id,
               orderNumber: nextOrderNumber(orders, business.id),
               ...(() => {
@@ -44489,7 +45488,7 @@ data: {}
               return { items: orders, result: { message: "Este pedido j\xE1 est\xE1 cancelado." } };
             previousStatus = orders[index].status;
             const now2 = (/* @__PURE__ */ new Date()).toISOString();
-            const message = text5(req.body?.message, 1e3) || cancelMessage(reason, {
+            const message = text6(req.body?.message, 1e3) || cancelMessage(reason, {
               customer: orders[index].customerName,
               orderNumber: orders[index].orderNumber,
               store: business.name
@@ -44526,7 +45525,7 @@ data: {}
         notifyOrderChange({
           order,
           previousStatus,
-          cancellationCode: text5(req.body?.ifoodCancellationCode, 10) || void 0
+          cancellationCode: text6(req.body?.ifoodCancellationCode, 10) || void 0
         });
         let notification = "skipped";
         let notificationError;
@@ -44538,7 +45537,7 @@ data: {}
             const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage);
             const sentAt = (/* @__PURE__ */ new Date()).toISOString();
             const message = {
-              id: (0, import_node_crypto21.randomUUID)(),
+              id: (0, import_node_crypto24.randomUUID)(),
               businessId: business.id,
               providerId,
               direction: "outgoing",
@@ -44586,6 +45585,7 @@ data: {}
         });
         if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
         publishLiveEvent(business.id, "orders");
+        if (paid) void sendMetaPurchaseOnce(updated);
         res.json(paid && await releasePaidOrder(updated.id) || updated);
       })
     );
@@ -44595,7 +45595,9 @@ data: {}
       wrap(async (req, res) => {
         const business = await currentBusiness(req.userId);
         if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-        const courierId = text5(req.body?.courierId, 100);
+        const courierId = text6(req.body?.courierId, 100);
+        const resend = req.body?.resend === true;
+        let previousCourierId;
         const courier = courierId ? (await readCollectionBy2("couriers", "businessId", business.id)).find((item) => item.id === courierId) : void 0;
         if (courierId && !courier) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
         const outcome = await mutateCollection2(
@@ -44605,10 +45607,12 @@ data: {}
             if (index < 0) return null;
             if (orders[index].fulfillment !== "delivery")
               return { items: orders, result: { message: "S\xF3 pedidos de entrega t\xEAm entregador." } };
+            previousCourierId = orders[index].courierId;
             const order = {
               ...orders[index],
               courierId: courier?.id,
               courierName: courier?.name,
+              courierPhone: courier?.phone || void 0,
               courierAssignedAt: courier ? (/* @__PURE__ */ new Date()).toISOString() : void 0,
               updatedAt: orders[index].updatedAt
             };
@@ -44622,7 +45626,8 @@ data: {}
         publishLiveEvent(business.id, "orders");
         if (courier)
           void notifyCourierAssigned(business, outcome).catch((error) => reportServerError(error, "aviso do entregador"));
-        res.json(outcome);
+        const courierNotice = courier && (resend || previousCourierId !== courier.id) ? await sendOrderToCourier(business, outcome, courier, publicOrigin(req)) : void 0;
+        res.json({ ...outcome, courierNotice });
       })
     );
     router.get(
@@ -44663,12 +45668,12 @@ async function call3(path10, init = {}) {
   }
 }
 async function readBody(response) {
-  const text13 = await response.text().catch(() => "");
-  if (!text13) return void 0;
+  const text14 = await response.text().catch(() => "");
+  if (!text14) return void 0;
   try {
-    return JSON.parse(text13);
+    return JSON.parse(text14);
   } catch {
-    return text13;
+    return text14;
   }
 }
 function errorMessage2(status, body) {
@@ -44833,7 +45838,7 @@ function methodLabel(method) {
 }
 function ifoodPayment(details) {
   const methods = details.payments?.methods ?? [];
-  const pending2 = cents8(
+  const pending2 = cents9(
     details.payments?.pending ?? methods.filter((method) => !isOnline(method)).reduce((sum, method) => sum + method.value, 0)
   );
   const offline = methods.filter((method) => !isOnline(method));
@@ -44851,14 +45856,14 @@ function ifoodPayment(details) {
     };
   }
   const due = offline.map(
-    (method) => method.method === "CASH" && method.cash?.changeFor && method.cash.changeFor > method.value ? `Dinheiro \xB7 troco para ${money2(cents8(method.cash.changeFor))}` : methodLabel(method)
+    (method) => method.method === "CASH" && method.cash?.changeFor && method.cash.changeFor > method.value ? `Dinheiro \xB7 troco para ${money3(cents9(method.cash.changeFor))}` : methodLabel(method)
   );
-  const partial = online.length ? ` (parte paga online: ${money2(cents8(details.payments?.prepaid ?? 0))})` : "";
+  const partial = online.length ? ` (parte paga online: ${money3(cents9(details.payments?.prepaid ?? 0))})` : "";
   return {
     payment,
     prepaid: false,
     paymentLabel: `A receber na entrega: ${[...new Set(due)].join(" + ") || "confirmar com o cliente"}${partial}`,
-    ...changeFor && changeFor > 0 ? { changeFor: cents8(changeFor) } : {}
+    ...changeFor && changeFor > 0 ? { changeFor: cents9(changeFor) } : {}
   };
 }
 function ifoodAddress(address) {
@@ -44884,7 +45889,7 @@ function ifoodItems(items, catalog) {
   const byName = new Map(catalog.map((product) => [comparable(product.name), product]));
   return items.slice(0, 60).map((item) => {
     const quantity = Math.max(1, Math.round(Number(item.quantity) || 1));
-    const total = cents8(item.totalPrice ?? (item.unitPrice || 0) * quantity + (item.optionsPrice || 0));
+    const total = cents9(item.totalPrice ?? (item.unitPrice || 0) * quantity + (item.optionsPrice || 0));
     const product = item.externalCode && byId.get(item.externalCode) || byName.get(comparable(item.name || ""));
     const options = (item.options ?? []).slice(0, 40).map((option, index) => {
       const perUnit = Math.max(1, Math.round((Number(option.quantity) || 1) / quantity));
@@ -44894,7 +45899,7 @@ function ifoodItems(items, catalog) {
         group: "Complementos",
         optionId: clip5(option.id, 100) || `ifood-${index}`,
         name: perUnit > 1 ? `${perUnit}x ${name}` : name,
-        price: cents8((option.price ?? option.unitPrice * option.quantity) / quantity)
+        price: cents9((option.price ?? option.unitPrice * option.quantity) / quantity)
       };
     });
     const note = clip5(item.observations, 140);
@@ -44902,7 +45907,7 @@ function ifoodItems(items, catalog) {
       productId: product?.id ?? "",
       name: clip5(item.name, 120) || "Item do iFood",
       quantity,
-      unitPrice: cents8(total / quantity),
+      unitPrice: cents9(total / quantity),
       total,
       ...options.length ? { options } : {},
       ...note ? { note } : {}
@@ -44915,10 +45920,10 @@ function mapIfoodOrder(details, catalog) {
   if (fulfillment === "table" && !(tableNumber > 0)) fulfillment = "pickup";
   const { prepaid, ...payment } = ifoodPayment(details);
   const delivery = fulfillment === "delivery" ? ifoodAddress(details.delivery?.deliveryAddress) : {};
-  const additionalFees = cents8(
+  const additionalFees = cents9(
     details.total.additionalFees ?? (details.additionalFees ?? []).reduce((sum, fee) => sum + (fee.value ?? 0), 0)
   );
-  const discount = cents8(details.total.benefits ?? 0);
+  const discount = cents9(details.total.benefits ?? 0);
   const scheduled = details.orderTiming === "SCHEDULED" ? details.schedule?.deliveryDateTimeStart || details.takeout?.takeoutDateTime || details.delivery?.deliveryDateTime : void 0;
   const phone = clip5(details.customer?.phone?.number, 30);
   const localizer = clip5(details.customer?.phone?.localizer, 20);
@@ -44933,9 +45938,9 @@ function mapIfoodOrder(details, catalog) {
     ...fulfillment === "table" ? { tableNumber } : {},
     ...delivery,
     items: ifoodItems(details.items ?? [], catalog),
-    subtotal: cents8(details.total.subTotal),
-    deliveryFee: cents8(details.total.deliveryFee ?? 0),
-    total: cents8(details.total.orderAmount),
+    subtotal: cents9(details.total.subTotal),
+    deliveryFee: cents9(details.total.deliveryFee ?? 0),
+    total: cents9(details.total.orderAmount),
     ...payment,
     ...discount > 0 ? { discount } : {},
     ...notes ? { note: notes.slice(0, 500) } : {},
@@ -44955,14 +45960,14 @@ function mapIfoodOrder(details, catalog) {
     }
   };
 }
-var cents8, clip5, comparable, money2, METHOD_LABELS, isOnline, FULFILLMENT;
+var cents9, clip5, comparable, money3, METHOD_LABELS, isOnline, FULFILLMENT;
 var init_mapping = __esm({
   "server/services/ifood/mapping.ts"() {
     "use strict";
-    cents8 = (value) => Math.round((Number(value) || 0) * 100) / 100;
+    cents9 = (value) => Math.round((Number(value) || 0) * 100) / 100;
     clip5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
     comparable = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim();
-    money2 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    money3 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     METHOD_LABELS = {
       CREDIT: "Cart\xE3o de cr\xE9dito",
       DEBIT: "Cart\xE3o de d\xE9bito",
@@ -44989,8 +45994,8 @@ var init_mapping = __esm({
 // server/services/ifood/service.ts
 function encrypt(plain2) {
   if (!plain2) return void 0;
-  const iv = (0, import_node_crypto22.randomBytes)(12);
-  const cipher = (0, import_node_crypto22.createCipheriv)("aes-256-gcm", secretKey2(), iv);
+  const iv = (0, import_node_crypto25.randomBytes)(12);
+  const cipher = (0, import_node_crypto25.createCipheriv)("aes-256-gcm", secretKey2(), iv);
   const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
   return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
     "."
@@ -45000,7 +46005,7 @@ function decrypt(value) {
   if (!value) return "";
   try {
     const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto22.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
+    const decipher = (0, import_node_crypto25.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
   } catch {
@@ -45015,7 +46020,7 @@ async function saveConnection(businessId, changes, replace = false) {
     const current = items.find((item) => item.businessId === businessId);
     const next = {
       ...replace ? {} : current,
-      id: current?.id ?? (0, import_node_crypto22.randomUUID)(),
+      id: current?.id ?? (0, import_node_crypto25.randomUUID)(),
       businessId,
       status: current?.status ?? "disconnected",
       ...changes,
@@ -45263,8 +46268,8 @@ async function importIfoodOrder(businessId, ifoodOrderId) {
       if (already) return { items: orders, result: { order: already, created: false } };
       const order = {
         ...mapped,
-        id: (0, import_node_crypto22.randomUUID)(),
-        publicToken: (0, import_node_crypto22.randomUUID)().replace(/-/g, ""),
+        id: (0, import_node_crypto25.randomUUID)(),
+        publicToken: (0, import_node_crypto25.randomUUID)().replace(/-/g, ""),
         businessId,
         orderNumber: nextOrderNumber(orders, businessId),
         ...(() => {
@@ -45558,7 +46563,7 @@ function startIfoodWorker(intervalMs = POLL_INTERVAL_MS) {
 async function pauseIfoodUntil(businessId, until, description) {
   const connection2 = await connectionFor(businessId);
   if (!ifoodConfigured() || !connection2?.merchantId) return null;
-  const id = (0, import_node_crypto22.randomUUID)();
+  const id = (0, import_node_crypto25.randomUUID)();
   const merchantId = connection2.merchantId;
   await withToken(
     businessId,
@@ -45577,11 +46582,11 @@ async function resumeIfood(businessId, interruptionId) {
   const merchantId = connection2.merchantId;
   await withToken(businessId, (token) => deleteInterruption(token, merchantId, interruptionId));
 }
-var import_node_crypto22, CONNECTIONS, ORDERS, POLL_INTERVAL_MS, POLL_CONCURRENCY, TOKEN_MARGIN_MS, PERMISSION_RETRY_MS, MAX_BACKOFF_MS, secretKey2, ifoodPollingEnabled, refreshing, externalIdOf, changingFromIfood, CANCEL_CODE_FOR, FALLBACK_CANCELLATION_REASONS, failureText, FULL_CODES, fullCode, meta, ordered, pollTimer;
+var import_node_crypto25, CONNECTIONS, ORDERS, POLL_INTERVAL_MS, POLL_CONCURRENCY, TOKEN_MARGIN_MS, PERMISSION_RETRY_MS, MAX_BACKOFF_MS, secretKey2, ifoodPollingEnabled, refreshing, externalIdOf, changingFromIfood, CANCEL_CODE_FOR, FALLBACK_CANCELLATION_REASONS, failureText, FULL_CODES, fullCode, meta, ordered, pollTimer;
 var init_service = __esm({
   "server/services/ifood/service.ts"() {
     "use strict";
-    import_node_crypto22 = require("node:crypto");
+    import_node_crypto25 = require("node:crypto");
     init_session();
     init_repository();
     init_storefront();
@@ -45601,7 +46606,7 @@ var init_service = __esm({
     MAX_BACKOFF_MS = 5 * 6e4;
     secretKey2 = () => {
       const fromEnv = process.env.IFOOD_TOKEN_ENCRYPTION_KEY?.trim();
-      return fromEnv ? (0, import_node_crypto22.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
+      return fromEnv ? (0, import_node_crypto25.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
     };
     ifoodPollingEnabled = () => ifoodConfigured() && process.env.IFOOD_POLLING?.trim() !== "0";
     refreshing = /* @__PURE__ */ new Map();
@@ -45643,8 +46648,8 @@ var init_service = __esm({
     };
     fullCode = (event) => event.fullCode?.toUpperCase() || FULL_CODES[event.code?.toUpperCase()] || event.code?.toUpperCase() || "";
     meta = (event, ...keys2) => {
-      for (const key6 of keys2) {
-        const value = event.metadata?.[key6];
+      for (const key7 of keys2) {
+        const value = event.metadata?.[key7];
         if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
       }
       return void 0;
@@ -45773,15 +46778,15 @@ async function recentNotices(businessId, limit2 = 20) {
   return (await readCollectionBy2(LOG, "businessId", businessId)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit2);
 }
 function contactKey(phone) {
-  const key6 = phoneKey(phone);
-  return key6.length === 11 && key6[2] === "9" ? key6.slice(0, 2) + key6.slice(3) : key6;
+  const key7 = phoneKey(phone);
+  return key7.length === 11 && key7[2] === "9" ? key7.slice(0, 2) + key7.slice(3) : key7;
 }
 async function windowOpen(businessId, to, now2) {
   if (await semJanelaDe24Horas(businessId)) return true;
-  const key6 = contactKey(to);
+  const key7 = contactKey(to);
   const messages = await readCollectionBy2("whatsapp-messages", "businessId", businessId);
   return messages.some(
-    (message) => message.direction === "incoming" && contactKey(message.from) === key6 && now2 - Date.parse(message.createdAt) < WINDOW_MS && now2 >= Date.parse(message.createdAt) - 6e4
+    (message) => message.direction === "incoming" && contactKey(message.from) === key7 && now2 - Date.parse(message.createdAt) < WINDOW_MS && now2 >= Date.parse(message.createdAt) - 6e4
   );
 }
 async function claim(entry, now2) {
@@ -45807,15 +46812,15 @@ async function forecastFor(businessId, order) {
   const estimate = await estimateFor(businessId, settings);
   return order.fulfillment === "pickup" ? estimate.pickup : estimate.delivery;
 }
-async function saveOutgoing(businessId, to, providerId, text13) {
+async function saveOutgoing(businessId, to, providerId, text14) {
   const message = {
-    id: (0, import_node_crypto23.randomUUID)(),
+    id: (0, import_node_crypto26.randomUUID)(),
     businessId,
     providerId,
     direction: "outgoing",
     from: "business",
     to,
-    text: text13,
+    text: text14,
     status: "sent",
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
@@ -45826,19 +46831,22 @@ async function saveOutgoing(businessId, to, providerId, text13) {
   publishLiveEvent(businessId, "whatsapp");
 }
 async function notifyCourierAssigned(business, order, now2 = Date.now()) {
-  if (order.status !== "delivery" || order.fulfillment !== "delivery" || !order.courierName) return "no-step";
+  if (order.fulfillment !== "delivery" || !order.courierName || order.status === "finished" || order.status === "cancelled")
+    return "no-step";
   const settings = await noticeSettingsFor(business.id);
   if (!settings.steps.out_for_delivery.enabled) return "disabled";
   const [departure] = (await readCollectionBy2(LOG, "businessId", business.id)).filter(
     (item) => item.id === `${order.id}:out_for_delivery`
   );
-  if (!departure || departure.status !== "sent" || Date.parse(departure.at) >= Date.parse(order.courierAssignedAt ?? ""))
+  if (departure?.status === "sent" && Date.parse(departure.at) >= Date.parse(order.courierAssignedAt ?? ""))
     return "unchanged";
   const to = whatsappNumber(order.customerPhone);
   if (!to || to.length < 12 || to.length > 15) return "no-phone";
-  if (!await windowOpen(business.id, to, now2)) return "skipped";
+  if (!await getConnectionForBusiness(business.id)) return "whatsapp-off";
+  if (!await semJanelaDe24Horas(business.id) && !await windowOpen(business.id, to, now2)) return "skipped";
   const entry = {
-    id: `${order.id}:courier`,
+    // Um aviso por entregador: trocar de entregador avisa de novo com o nome novo.
+    id: `${order.id}:courier:${order.courierId ?? order.courierName.trim().toLocaleLowerCase("pt-BR")}`,
     businessId: business.id,
     orderId: order.id,
     orderNumber: order.orderNumber,
@@ -45849,9 +46857,11 @@ async function notifyCourierAssigned(business, order, now2 = Date.now()) {
   };
   if (!await claim(entry, now2)) return "duplicate";
   const first = order.courierName.trim().split(/\s+/)[0];
-  const text13 = `Quem est\xE1 levando o seu pedido #${customerOrderNumber(order)} \xE9 ${first}.`;
+  const contact = courierContact(order.courierPhone);
+  const text14 = `Quem far\xE1 a entrega do seu pedido #${customerOrderNumber(order)} \xE9 o entregador ${first}. \u{1F6F5}${contact ? `
+Contato do entregador: ${contact}` : ""}`;
   try {
-    await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text13), text13);
+    await saveOutgoing(business.id, to, await sendWhatsAppText(business.id, to, text14), text14);
     await finish(entry, { status: "sent" });
     return "sent";
   } catch (error) {
@@ -45890,14 +46900,14 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     link,
     total: order.totalPending ? "" : order.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
     motivo: order.cancelReason ? cancelReasonLabel(order.cancelReason) : "",
-    entregador: order.fulfillment === "delivery" ? courierPhrase(order.courierName) : "",
+    entregador: order.fulfillment === "delivery" ? courierPhrase(order.courierName, order.courierPhone) : "",
     previsao: step === "accepted" ? forecastPhrase(await forecastFor(business.id, order)) : "",
     resumo: orderSummary(order),
     conclusao: conclusionPhrase(order.fulfillment),
     avaliacao: step === "finished" && !order.review && order.source !== "ifood" ? reviewPhrase(link) : ""
   };
   const reviewAsked = Boolean(values.avaliacao) && config.text.includes("{avaliacao}");
-  const text13 = renderNotice(config.text, values);
+  const text14 = renderNotice(config.text, values);
   const hasTemplate = Boolean(config.templateName);
   const sendTemplate = () => sendWhatsAppTemplate(business.id, to, {
     name: config.templateName,
@@ -45909,7 +46919,7 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     let providerId;
     if (await windowOpen(business.id, to, now2)) {
       try {
-        providerId = await sendWhatsAppText(business.id, to, text13);
+        providerId = await sendWhatsAppText(business.id, to, text14);
       } catch (error) {
         if (error.code !== OUTSIDE_WINDOW_CODE || !hasTemplate) throw error;
         mode = "template";
@@ -45927,13 +46937,13 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     }
     const sentAt = (/* @__PURE__ */ new Date()).toISOString();
     const message = {
-      id: (0, import_node_crypto23.randomUUID)(),
+      id: (0, import_node_crypto26.randomUUID)(),
       businessId: business.id,
       providerId,
       direction: "outgoing",
       from: "business",
       to,
-      text: mode === "text" ? text13 : `[Modelo ${config.templateName}] ${text13}`,
+      text: mode === "text" ? text14 : `[Modelo ${config.templateName}] ${text14}`,
       status: "sent",
       createdAt: sentAt
     };
@@ -45951,11 +46961,11 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     return "failed";
   }
 }
-var import_node_crypto23, SETTINGS5, LOG, WINDOW_MS, SENDING_TIMEOUT_MS, LOG_MAX_PER_BUSINESS, LOG_DAYS, finish;
+var import_node_crypto26, SETTINGS5, LOG, WINDOW_MS, SENDING_TIMEOUT_MS, LOG_MAX_PER_BUSINESS, LOG_DAYS, finish;
 var init_orderNotices = __esm({
   "server/services/orderNotices.ts"() {
     "use strict";
-    import_node_crypto23 = require("node:crypto");
+    import_node_crypto26 = require("node:crypto");
     init_cancelamento();
     init_avisos();
     init_crm();
@@ -46066,11 +47076,11 @@ async function attributeOrder(order) {
   });
 }
 async function recordOptOut(businessId, phone, now2 = /* @__PURE__ */ new Date()) {
-  const key6 = phoneKey(phone);
+  const key7 = phoneKey(phone);
   await mutateCollection2(OPT_OUTS, (items) => ({
     items: [
-      ...items.filter((item) => item.id !== `${businessId}:${key6}`),
-      { id: `${businessId}:${key6}`, businessId, phone: key6, at: now2.toISOString() }
+      ...items.filter((item) => item.id !== `${businessId}:${key7}`),
+      { id: `${businessId}:${key7}`, businessId, phone: key7, at: now2.toISOString() }
     ],
     result: true
   }));
@@ -46096,10 +47106,10 @@ async function createCoupon(businessId, kind, config, now2) {
   return mutateCollection2("coupons", (items) => {
     let code = "";
     do
-      code = prefix + (0, import_node_crypto24.randomBytes)(4).toString("hex").slice(0, 5).toUpperCase();
+      code = prefix + (0, import_node_crypto27.randomBytes)(4).toString("hex").slice(0, 5).toUpperCase();
     while (items.some((item) => item.businessId === businessId && item.code === code));
     const coupon = {
-      id: (0, import_node_crypto24.randomUUID)(),
+      id: (0, import_node_crypto27.randomUUID)(),
       businessId,
       code,
       kind: "percent",
@@ -46116,7 +47126,7 @@ async function createCoupon(businessId, kind, config, now2) {
   });
 }
 async function deliverWhatsApp(businessId, to, config, values, senders, now2) {
-  const text13 = renderAutomation(config.text, values);
+  const text14 = renderAutomation(config.text, values);
   const sendTemplate = () => senders.template(businessId, to, {
     name: config.templateName,
     language: config.templateLanguage,
@@ -46126,7 +47136,7 @@ async function deliverWhatsApp(businessId, to, config, values, senders, now2) {
   let providerId;
   if (await windowOpen(businessId, to, now2)) {
     try {
-      providerId = await senders.text(businessId, to, text13);
+      providerId = await senders.text(businessId, to, text14);
     } catch (error) {
       if (error.code !== OUTSIDE_WINDOW_CODE || !config.templateName) throw error;
       mode = "template";
@@ -46137,13 +47147,13 @@ async function deliverWhatsApp(businessId, to, config, values, senders, now2) {
     providerId = await sendTemplate();
   } else return { skipped: "Fora da janela de 24 horas e sem modelo aprovado configurado." };
   const message = {
-    id: (0, import_node_crypto24.randomUUID)(),
+    id: (0, import_node_crypto27.randomUUID)(),
     businessId,
     providerId,
     direction: "outgoing",
     from: "business",
     to,
-    text: mode === "text" ? text13 : `[Modelo ${config.templateName}] ${text13}`,
+    text: mode === "text" ? text14 : `[Modelo ${config.templateName}] ${text14}`,
     status: "sent",
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
@@ -46151,7 +47161,7 @@ async function deliverWhatsApp(businessId, to, config, values, senders, now2) {
     items: [...items, message],
     result: true
   }));
-  return { mode, text: text13 };
+  return { mode, text: text14 };
 }
 async function sendToCustomer(business, settings, candidate, senders, now2) {
   const config = settings.kinds[candidate.kind];
@@ -46204,10 +47214,10 @@ async function sendToCustomer(business, settings, candidate, senders, now2) {
     return false;
   }
 }
-async function sendToOwner(business, settings, kind, key6, values, senders, now2) {
+async function sendToOwner(business, settings, kind, key7, values, senders, now2) {
   const reserved = await claim2(
     {
-      id: key6,
+      id: key7,
       businessId: business.id,
       kind,
       phone: "",
@@ -46220,7 +47230,7 @@ async function sendToOwner(business, settings, kind, key6, values, senders, now2
   );
   if (!reserved) return false;
   const config = settings.kinds[kind];
-  const text13 = renderAutomation(config.text, values);
+  const text14 = renderAutomation(config.text, values);
   const errors = [];
   let mode;
   try {
@@ -46232,8 +47242,8 @@ async function sendToOwner(business, settings, kind, key6, values, senders, now2
         await senders.email({
           to: email,
           subject,
-          text: text13,
-          html: `<p>${text13.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`
+          text: text14,
+          html: `<p>${text14.replace(/[<>&]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`
         });
         mode = "email";
       } catch (error) {
@@ -46381,11 +47391,11 @@ async function handleOptOut(businessId, from, storeName) {
     `Pronto! Voc\xEA n\xE3o vai mais receber ofertas da ${storeName} por aqui. Os avisos dos seus pedidos continuam.`
   ).catch(() => void 0);
 }
-var import_node_crypto24, SETTINGS6, LOG2, OPT_OUTS, DAY6, SENDING_TIMEOUT_MS2, LOG_DAYS2, LOG_MAX_PER_BUSINESS2, MAX_SENDS_PER_RUN, ATTRIBUTION_DAYS, MAX_ATTEMPTS3, realSenders, finish2, CUSTOMER_KINDS, timer, running;
+var import_node_crypto27, SETTINGS6, LOG2, OPT_OUTS, DAY6, SENDING_TIMEOUT_MS2, LOG_DAYS2, LOG_MAX_PER_BUSINESS2, MAX_SENDS_PER_RUN, ATTRIBUTION_DAYS, MAX_ATTEMPTS3, realSenders, finish2, CUSTOMER_KINDS, timer, running;
 var init_automations = __esm({
   "server/services/automations.ts"() {
     "use strict";
-    import_node_crypto24 = require("node:crypto");
+    import_node_crypto27 = require("node:crypto");
     init_automacoes();
     init_crm();
     init_orderStatus();
@@ -46611,8 +47621,8 @@ function isEmptyObj(obj) {
     return false;
   return true;
 }
-function hasOwn(obj, key6) {
-  return Object.prototype.hasOwnProperty.call(obj, key6);
+function hasOwn(obj, key7) {
+  return Object.prototype.hasOwnProperty.call(obj, key7);
 }
 function isObj(obj) {
   return obj != null && typeof obj === "object" && !Array.isArray(obj);
@@ -46638,9 +47648,9 @@ var init_values = __esm({
       }
       return n;
     };
-    safeJSON = (text13) => {
+    safeJSON = (text14) => {
       try {
-        return JSON.parse(text13);
+        return JSON.parse(text14);
       } catch (err) {
         return void 0;
       }
@@ -46701,13 +47711,13 @@ function getBrowserInfo() {
     { key: "firefox", pattern: /Firefox(?:\W+(\d+)\.(\d+)(?:\.(\d+))?)?/ },
     { key: "safari", pattern: /(?:Version\W+(\d+)\.(\d+)(?:\.(\d+))?)?(?:\W+Mobile\S*)?\W+Safari/ }
   ];
-  for (const { key: key6, pattern } of browserPatterns) {
+  for (const { key: key7, pattern } of browserPatterns) {
     const match = pattern.exec(navigator.userAgent);
     if (match) {
       const major = match[1] || 0;
       const minor = match[2] || 0;
       const patch = match[3] || 0;
-      return { browser: key6, version: `${major}.${minor}.${patch}` };
+      return { browser: key7, version: `${major}.${minor}.${patch}` };
     }
   }
   return null;
@@ -46969,7 +47979,7 @@ var init_utils = __esm({
   "node_modules/@anthropic-ai/sdk/internal/qs/utils.mjs"() {
     init_formats();
     init_values();
-    has = (obj, key6) => (has = Object.hasOwn ?? Function.prototype.call.bind(Object.prototype.hasOwnProperty), has(obj, key6));
+    has = (obj, key7) => (has = Object.hasOwn ?? Function.prototype.call.bind(Object.prototype.hasOwnProperty), has(obj, key7));
     hex_table = /* @__PURE__ */ (() => {
       const array = [];
       for (let i = 0; i < 256; ++i) {
@@ -47109,15 +48119,15 @@ function inner_stringify(object, prefix, generateArrayPrefix, commaRoundTrip, al
     return adjusted_prefix + "[]";
   }
   for (let j = 0; j < obj_keys.length; ++j) {
-    const key6 = obj_keys[j];
+    const key7 = obj_keys[j];
     const value = (
       // @ts-ignore
-      typeof key6 === "object" && typeof key6.value !== "undefined" ? key6.value : obj[key6]
+      typeof key7 === "object" && typeof key7.value !== "undefined" ? key7.value : obj[key7]
     );
     if (skipNulls && value === null) {
       continue;
     }
-    const encoded_key = allowDots && encodeDotInKeys ? key6.replace(/\./g, "%2E") : key6;
+    const encoded_key = allowDots && encodeDotInKeys ? key7.replace(/\./g, "%2E") : key7;
     const key_prefix = isArray(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjusted_prefix, encoded_key) : adjusted_prefix : adjusted_prefix + (allowDots ? "." + encoded_key : "[" + encoded_key + "]");
     sideChannel.set(object, step);
     const valueSideChannel = /* @__PURE__ */ new WeakMap();
@@ -47234,13 +48244,13 @@ function stringify(object, opts = {}) {
   }
   const sideChannel = /* @__PURE__ */ new WeakMap();
   for (let i = 0; i < obj_keys.length; ++i) {
-    const key6 = obj_keys[i];
-    if (options.skipNulls && obj[key6] === null) {
+    const key7 = obj_keys[i];
+    if (options.skipNulls && obj[key7] === null) {
       continue;
     }
     push_to_array(keys2, inner_stringify(
-      obj[key6],
-      key6,
+      obj[key7],
+      key7,
       // @ts-expect-error
       generateArrayPrefix,
       commaRoundTrip,
@@ -47282,8 +48292,8 @@ var init_stringify = __esm({
         return String(prefix) + "[]";
       },
       comma: "comma",
-      indices(prefix, key6) {
-        return String(prefix) + "[" + key6 + "]";
+      indices(prefix, key7) {
+        return String(prefix) + "[" + key7 + "]";
       },
       repeat(prefix) {
         return String(prefix);
@@ -47371,12 +48381,12 @@ function requireSecureTokenEndpoint(baseURL) {
   throw new WorkloadIdentityError(`Refusing to send credential over non-https token endpoint "${baseURL}"`);
 }
 async function parseTokenResponse(resp, requestId) {
-  const text13 = await readLimitedText(resp);
+  const text14 = await readLimitedText(resp);
   let data;
   try {
-    data = JSON.parse(text13);
+    data = JSON.parse(text14);
   } catch {
-    throw new WorkloadIdentityError(`Token endpoint returned non-JSON response (status ${resp.status})`, resp.status, redactSensitive(text13), requestId);
+    throw new WorkloadIdentityError(`Token endpoint returned non-JSON response (status ${resp.status})`, resp.status, redactSensitive(text14), requestId);
   }
   if (!data.access_token) {
     throw new WorkloadIdentityError(`Token endpoint response missing access_token: ${JSON.stringify(redactSensitive(data))}`, resp.status, redactSensitive(data), requestId);
@@ -48070,8 +49080,8 @@ function oidcFederationProvider(config) {
     }
     const requestId = resp.headers.get("Request-Id");
     if (!resp.ok) {
-      const text13 = await resp.text().catch(() => "");
-      const redacted = redactSensitive(text13);
+      const text14 = await resp.text().catch(() => "");
+      const redacted = redactSensitive(text14);
       let hint = "";
       if (resp.status === 401) {
         const hintMiddle = config.workspaceId ? "" : "If your federation rule is scoped to multiple workspaces, set the ANTHROPIC_WORKSPACE_ID environment variable, the 'workspace_id' config key, or the `workspaceId` option. ";
@@ -48150,8 +49160,8 @@ function userOAuthProvider(config) {
     }
     const requestId = resp.headers.get("Request-Id");
     if (!resp.ok) {
-      const text13 = await resp.text().catch(() => "");
-      throw new WorkloadIdentityError(`User OAuth refresh failed (HTTP ${resp.status}): ${redactSensitive(text13)}`, resp.status, redactSensitive(text13), requestId);
+      const text14 = await resp.text().catch(() => "");
+      throw new WorkloadIdentityError(`User OAuth refresh failed (HTTP ${resp.status}): ${redactSensitive(text14)}`, resp.status, redactSensitive(text14), requestId);
     }
     const data = await parseTokenResponse(resp, requestId);
     const expiresIn = Number(data.expires_in);
@@ -48678,8 +49688,8 @@ async function defaultParseResponse(client3, props) {
       const json2 = await response.json();
       return addResponseIDs(json2, response);
     }
-    const text13 = await response.text();
-    return text13;
+    const text14 = await response.text();
+    return text14;
   })().finally(() => {
     if (!props.options.stream && !props.options.__binaryResponse) {
       releaseRequestSignal(props.controller);
@@ -49114,38 +50124,38 @@ var init_uploads = __esm({
         throw new TypeError("The provided fetch function does not support file uploads with the current global FormData class.");
       }
       const form2 = new FormData();
-      await Promise.all(Object.entries(body || {}).map(([key6, value]) => addFormValue(form2, key6, value, stripFilenames)));
+      await Promise.all(Object.entries(body || {}).map(([key7, value]) => addFormValue(form2, key7, value, stripFilenames)));
       return form2;
     };
-    addFormValue = async (form2, key6, value, stripFilenames) => {
+    addFormValue = async (form2, key7, value, stripFilenames) => {
       if (value === void 0)
         return;
       if (value == null) {
-        throw new TypeError(`Received null for "${key6}"; to pass null in FormData, you must use the string 'null'`);
+        throw new TypeError(`Received null for "${key7}"; to pass null in FormData, you must use the string 'null'`);
       }
       if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-        form2.append(key6, String(value));
+        form2.append(key7, String(value));
       } else if (value instanceof Response) {
         let options = {};
         const contentType = value.headers.get("Content-Type");
         if (contentType) {
           options = { type: contentType };
         }
-        form2.append(key6, makeFile([await value.blob()], getName(value, stripFilenames), options));
+        form2.append(key7, makeFile([await value.blob()], getName(value, stripFilenames), options));
       } else if (isAsyncIterable(value)) {
-        form2.append(key6, makeFile([await new Response(ReadableStreamFrom(value)).blob()], getName(value, stripFilenames)));
+        form2.append(key7, makeFile([await new Response(ReadableStreamFrom(value)).blob()], getName(value, stripFilenames)));
       } else if (value instanceof Blob) {
         const isFile = typeof File !== "undefined" && value instanceof File;
         const name = isFile ? value.name : getName(value, stripFilenames);
-        form2.append(key6, makeFile([value], name, { type: value.type }));
+        form2.append(key7, makeFile([value], name, { type: value.type }));
       } else if (Array.isArray(value)) {
-        await Promise.all(value.map((entry) => addFormValue(form2, key6 + "[]", entry, stripFilenames)));
+        await Promise.all(value.map((entry) => addFormValue(form2, key7 + "[]", entry, stripFilenames)));
       } else if (typeof value.then === "function") {
-        throw new TypeError(`Received a Promise for "${key6}"; await it first, e.g. \`await toFile(...)\``);
+        throw new TypeError(`Received a Promise for "${key7}"; await it first, e.g. \`await toFile(...)\``);
       } else if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
-        throw new TypeError(`Received ${value.constructor.name} for "${key6}"; to upload raw bytes, wrap them with \`await toFile(bytes, 'filename')\``);
+        throw new TypeError(`Received ${value.constructor.name} for "${key7}"; to upload raw bytes, wrap them with \`await toFile(bytes, 'filename')\``);
       } else if (typeof value === "object") {
-        await Promise.all(Object.entries(value).map(([name, prop]) => addFormValue(form2, `${key6}[${name}]`, prop, stripFilenames)));
+        await Promise.all(Object.entries(value).map(([name, prop]) => addFormValue(form2, `${key7}[${name}]`, prop, stripFilenames)));
       } else {
         throw new TypeError(`Invalid value given to form, expected a string, number, boolean, object, Array, File or Blob but got ${value} instead`);
       }
@@ -49711,9 +50721,9 @@ var init_parser2 = __esm({
 // node_modules/@anthropic-ai/sdk/internal/message-stream-utils.mjs
 function withLazyInput(prev, jsonBuf) {
   const next = {};
-  for (const key6 of Object.keys(prev)) {
-    if (key6 !== "input")
-      next[key6] = prev[key6];
+  for (const key7 of Object.keys(prev)) {
+    if (key7 !== "input")
+      next[key7] = prev[key7];
   }
   Object.defineProperty(next, JSON_BUF_PROPERTY, { value: jsonBuf, enumerable: false, writable: true });
   let input;
@@ -51809,18 +52819,18 @@ var require_sha256 = __commonJS({
     (function(root, factory) {
       var exports3 = {};
       factory(exports3);
-      var sha256 = exports3["default"];
+      var sha2562 = exports3["default"];
       for (var k in exports3) {
-        sha256[k] = exports3[k];
+        sha2562[k] = exports3[k];
       }
       if (typeof module2 === "object" && typeof module2.exports === "object") {
-        module2.exports = sha256;
+        module2.exports = sha2562;
       } else if (typeof define === "function" && define.amd) {
         define(function() {
-          return sha256;
+          return sha2562;
         });
       } else {
-        root.sha256 = sha256;
+        root.sha256 = sha2562;
       }
     })(exports2, function(exports3) {
       "use strict";
@@ -52061,17 +53071,17 @@ var require_sha256 = __commonJS({
       var HMAC = (
         /** @class */
         (function() {
-          function HMAC2(key6) {
+          function HMAC2(key7) {
             this.inner = new Hash();
             this.outer = new Hash();
             this.blockSize = this.inner.blockSize;
             this.digestLength = this.inner.digestLength;
             var pad = new Uint8Array(this.blockSize);
-            if (key6.length > this.blockSize) {
-              new Hash().update(key6).finish(pad).clean();
+            if (key7.length > this.blockSize) {
+              new Hash().update(key7).finish(pad).clean();
             } else {
-              for (var i = 0; i < key6.length; i++) {
-                pad[i] = key6[i];
+              for (var i = 0; i < key7.length; i++) {
+                pad[i] = key7[i];
               }
             }
             for (var i = 0; i < pad.length; i++) {
@@ -52132,8 +53142,8 @@ var require_sha256 = __commonJS({
       }
       exports3.hash = hash2;
       exports3["default"] = hash2;
-      function hmac(key6, data) {
-        var h = new HMAC(key6).update(data);
+      function hmac(key7, data) {
+        var h = new HMAC(key7).update(data);
         var digest = h.digest();
         h.clean();
         return digest;
@@ -52156,7 +53166,7 @@ var require_sha256 = __commonJS({
         counter[0]++;
       }
       var hkdfSalt = new Uint8Array(exports3.digestLength);
-      function hkdf(key6, salt, info, length) {
+      function hkdf(key7, salt, info, length) {
         if (salt === void 0) {
           salt = hkdfSalt;
         }
@@ -52164,7 +53174,7 @@ var require_sha256 = __commonJS({
           length = 32;
         }
         var counter = new Uint8Array([1]);
-        var okm = hmac(salt, key6);
+        var okm = hmac(salt, key7);
         var hmac_ = new HMAC(okm);
         var buffer = new Uint8Array(hmac_.digestLength);
         var bufpos = buffer.length;
@@ -52268,7 +53278,7 @@ var require_dist3 = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.Webhook = exports2.WebhookVerificationError = void 0;
     var base64 = require_base64();
-    var sha256 = require_sha256();
+    var sha2562 = require_sha256();
     var timing_safe_equal_1 = require_timing_safe_equal();
     var WEBHOOK_TOLERANCE_IN_SECONDS = 5 * 60;
     var ExtendableError = class _ExtendableError extends Error {
@@ -52312,8 +53322,8 @@ var require_dist3 = __commonJS({
         var _a2;
         const jsonParse = (_a2 = options === null || options === void 0 ? void 0 : options.jsonParse) !== null && _a2 !== void 0 ? _a2 : true;
         const normalizedHeaders = {};
-        for (const key6 of Object.keys(headers)) {
-          normalizedHeaders[key6.toLowerCase()] = headers[key6];
+        for (const key7 of Object.keys(headers)) {
+          normalizedHeaders[key7.toLowerCase()] = headers[key7];
         }
         const msgId = normalizedHeaders["webhook-id"];
         const msgSignature = normalizedHeaders["webhook-signature"];
@@ -52355,7 +53365,7 @@ var require_dist3 = __commonJS({
         const encoder = new TextEncoder();
         const timestampNumber = Math.floor(timestamp.getTime() / 1e3);
         const toSign = encoder.encode(`${msgId}.${timestampNumber}.${payload}`);
-        const expectedSignature = base64.encode(sha256.hmac(this.key, toSign));
+        const expectedSignature = base64.encode(sha2562.hmac(this.key, toSign));
         return `v1,${expectedSignature}`;
       }
       verifyTimestamp(timestampHeader) {
@@ -52942,11 +53952,11 @@ var init_ToolError = __esm({
 });
 
 // node_modules/@anthropic-ai/sdk/lib/internal/toolsets/sanitize.mjs
-function wellFormed(text13) {
-  return text13.replace(LONE_SURROGATE_RE, "\uFFFD");
+function wellFormed(text14) {
+  return text14.replace(LONE_SURROGATE_RE, "\uFFFD");
 }
-function oneLine(text13, limit2 = FIELD_MAX) {
-  return cutPoints(wellFormed(text13).replace(CONTROL_RE, " ").trim(), limit2);
+function oneLine(text14, limit2 = FIELD_MAX) {
+  return cutPoints(wellFormed(text14).replace(CONTROL_RE, " ").trim(), limit2);
 }
 function logSafe(name) {
   return oneLine(name, LOG_MAX);
@@ -52960,18 +53970,18 @@ function thrownErrorText(e) {
 function errorText(error) {
   return cutPoints(wellFormed(thrownErrorText(error)), FIELD_MAX);
 }
-function cutPoints(text13, limit2) {
-  if (text13.length <= limit2)
-    return text13;
+function cutPoints(text14, limit2) {
+  if (text14.length <= limit2)
+    return text14;
   let end = 0;
   let points = 0;
-  for (const ch of text13) {
+  for (const ch of text14) {
     if (points === limit2)
       break;
     points += 1;
     end += ch.length;
   }
-  return text13.slice(0, end);
+  return text14.slice(0, end);
 }
 function errorTextContent(content) {
   if (typeof content === "string")
@@ -55162,10 +56172,10 @@ function readOnlyRootFor(ctx, target) {
 }
 function scrubbedShellEnv() {
   const env4 = {};
-  for (const [key6, value] of Object.entries(process.env)) {
-    if (key6.startsWith("ANTHROPIC_"))
+  for (const [key7, value] of Object.entries(process.env)) {
+    if (key7.startsWith("ANTHROPIC_"))
       continue;
-    env4[key6] = value;
+    env4[key7] = value;
   }
   return env4;
 }
@@ -55879,10 +56889,10 @@ async function forceStop(client3, work, log, requestOptions) {
 }
 function serverLeaseState(e) {
   let node = e instanceof APIError ? e.error : void 0;
-  for (const key6 of ["error", "details", "current_state"]) {
+  for (const key7 of ["error", "details", "current_state"]) {
     if (!isObj(node))
       return {};
-    node = node[key6];
+    node = node[key7];
   }
   return isObj(node) ? node : {};
 }
@@ -63532,7 +64542,7 @@ function toolDefinition(tool) {
   const apiKeys = BETA_CLIENT_TOOL_UNION_KEYS;
   const fields = "toJSON" in tool && typeof tool.toJSON === "function" ? tool.toJSON() : tool;
   return {
-    ...Object.fromEntries(Object.entries(fields).filter(([key6]) => apiKeys.includes(key6))),
+    ...Object.fromEntries(Object.entries(fields).filter(([key7]) => apiKeys.includes(key7))),
     ...wasCreatedByStainlessHelper(tool) && { [SDK_HELPER_SYMBOL]: tool[SDK_HELPER_SYMBOL] }
   };
 }
@@ -67349,11 +68359,11 @@ function storeContext(input) {
       `Hor\xE1rio de funcionamento: ${weekSummary(settings.openingHours).map((line) => `${line.days}: ${line.hours}`).join("; ")}.`
     );
   const modes = [
-    settings.deliveryEnabled ? `entrega (taxa a partir de ${money3(settings.defaultDeliveryFee)}, calculada pelo endere\xE7o no card\xE1pio; cerca de ${settings.estimatedDeliveryMinutes} min)` : "",
+    settings.deliveryEnabled ? `entrega (taxa a partir de ${money4(settings.defaultDeliveryFee)}, calculada pelo endere\xE7o no card\xE1pio; cerca de ${settings.estimatedDeliveryMinutes} min)` : "",
     settings.pickupEnabled ? `retirada no local (cerca de ${settings.estimatedPickupMinutes} min)` : ""
   ].filter(Boolean);
   if (modes.length) lines.push(`Como receber: ${modes.join("; ")}.`);
-  if (settings.minimumOrder > 0) lines.push(`Pedido m\xEDnimo: ${money3(settings.minimumOrder)}.`);
+  if (settings.minimumOrder > 0) lines.push(`Pedido m\xEDnimo: ${money4(settings.minimumOrder)}.`);
   if (settings.pix?.enabled) lines.push("Aceita Pix pelo card\xE1pio (o QR Code aparece ao finalizar o pedido).");
   if (settings.scheduling?.enabled) lines.push("Aceita pedidos agendados pelo card\xE1pio.");
   const available = input.products.filter((product) => product.available && !product.soldOut);
@@ -67365,7 +68375,7 @@ function storeContext(input) {
     for (const [category, products] of byCategory) {
       lines.push(`# ${category}`);
       for (const product of products) {
-        const price = product.optionGroups?.length ? `a partir de ${money3(startingPrice(product))}` : money3(product.price);
+        const price = product.optionGroups?.length ? `a partir de ${money4(startingPrice(product))}` : money4(product.price);
         const groups = product.optionGroups ?? [];
         const options = groups.map((group) => {
           const rule = [groupRule(group), ...groupHints(group)].join(", ");
@@ -67373,7 +68383,7 @@ function storeContext(input) {
           const condition = target ? `; s\xF3 se em "${target.name}" escolher ${target.options.filter((option) => group.showIf.optionIds.includes(option.id)).map((option) => option.name).join(" ou ")}` : "";
           const repeat = group.repeat ? "; para quantidade, repita o id da op\xE7\xE3o" : "";
           return `${group.section ? `${group.section} \xB7 ` : ""}${group.name}${input.withIds ? ` (id: ${group.id})` : ""} (${rule}${condition}${repeat}): ${group.options.filter((option) => option.available !== false).map(
-            (option) => `${option.name}${input.withIds ? ` (id: ${option.id})` : ""}${option.price ? ` +${money3(option.price)}` : ""}`
+            (option) => `${option.name}${input.withIds ? ` (id: ${option.id})` : ""}${option.price ? ` +${money4(option.price)}` : ""}`
           ).join(", ")}`;
         }).join(" | ");
         lines.push(
@@ -67447,7 +68457,7 @@ function conversationRobotStatus(input) {
     return { state: "human", until: new Date(lastHuman + HUMAN_PAUSE_HOURS * 36e5).toISOString() };
   return { state: "on" };
 }
-var DEFAULT_ATTENDANT, MAX_INSTRUCTIONS, HUMAN_PAUSE_HOURS, MAX_REPLIES_PER_HOUR, HISTORY_LIMIT, HISTORY_WINDOW_MS, money3, ATTENDANT_RULES, ORDERING_RULES, UNREADABLE_REPLY, AUDIO_UNCLEAR_REPLY, TRANSCRIPT_MARK, transcribedText, unreadable, audiosToTranscribe;
+var DEFAULT_ATTENDANT, MAX_INSTRUCTIONS, HUMAN_PAUSE_HOURS, MAX_REPLIES_PER_HOUR, HISTORY_LIMIT, HISTORY_WINDOW_MS, money4, ATTENDANT_RULES, ORDERING_RULES, UNREADABLE_REPLY, AUDIO_UNCLEAR_REPLY, TRANSCRIPT_MARK, transcribedText, unreadable, audiosToTranscribe;
 var init_atendente = __esm({
   "src/utils/atendente.ts"() {
     "use strict";
@@ -67459,7 +68469,7 @@ var init_atendente = __esm({
     MAX_REPLIES_PER_HOUR = 30;
     HISTORY_LIMIT = 30;
     HISTORY_WINDOW_MS = 24 * 36e5;
-    money3 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    money4 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     ATTENDANT_RULES = `Voc\xEA \xE9 o atendente virtual de um delivery no WhatsApp. Responda em portugu\xEAs do Brasil, com mensagens curtas, simp\xE1ticas e diretas, como um bom atendente de loja (sem markdown, no m\xE1ximo um emoji).
 
 Regras:
@@ -67499,15 +68509,15 @@ Regras:
 });
 
 // server/services/atendenteEnvio.ts
-async function record(business, contact, text13, providerId, handoff) {
+async function record(business, contact, text14, providerId, handoff) {
   const sent = {
-    id: (0, import_node_crypto25.randomUUID)(),
+    id: (0, import_node_crypto28.randomUUID)(),
     businessId: business.id,
     providerId,
     direction: "outgoing",
     from: "business",
     to: contact,
-    text: text13,
+    text: text14,
     status: "sent",
     createdAt: (/* @__PURE__ */ new Date()).toISOString(),
     bot: true,
@@ -67519,19 +68529,19 @@ async function record(business, contact, text13, providerId, handoff) {
   }));
   publishLiveEvent(business.id, "whatsapp");
 }
-async function sendBotText(business, contact, text13, handoff) {
-  await record(business, contact, text13, await sendWhatsAppText(business.id, contact, text13), handoff);
+async function sendBotText(business, contact, text14, handoff) {
+  await record(business, contact, text14, await sendWhatsAppText(business.id, contact, text14), handoff);
 }
-async function sendBotButtons(business, contact, text13, buttons, shortText) {
-  if (text13.length > MAX_BUTTON_BODY) await sendBotText(business, contact, text13);
-  const body = text13.length > MAX_BUTTON_BODY ? shortText : text13;
+async function sendBotButtons(business, contact, text14, buttons, shortText) {
+  if (text14.length > MAX_BUTTON_BODY) await sendBotText(business, contact, text14);
+  const body = text14.length > MAX_BUTTON_BODY ? shortText : text14;
   await record(business, contact, body, await sendWhatsAppButtons(business.id, contact, body, buttons));
 }
-var import_node_crypto25, MAX_BUTTON_BODY;
+var import_node_crypto28, MAX_BUTTON_BODY;
 var init_atendenteEnvio = __esm({
   "server/services/atendenteEnvio.ts"() {
     "use strict";
-    import_node_crypto25 = require("node:crypto");
+    import_node_crypto28 = require("node:crypto");
     init_repository();
     init_liveEvents();
     init_whatsapp();
@@ -67577,16 +68587,16 @@ async function rememberLocation(businessId, contact, messages) {
 }
 function draftChanges(input) {
   const changes = {};
-  if (input.customerName !== void 0) changes.customerName = text6(input.customerName, 80) || void 0;
+  if (input.customerName !== void 0) changes.customerName = text7(input.customerName, 80) || void 0;
   if (input.items !== void 0) {
     if (!Array.isArray(input.items)) return { error: "items precisa ser uma lista." };
     changes.items = input.items.slice(0, 60).map((raw3) => {
       const item = raw3 ?? {};
       return {
-        productId: text6(item.productId, 100),
+        productId: text7(item.productId, 100),
         quantity: Math.floor(Number(item.quantity)),
         options: item.options,
-        note: text6(item.note, 140) || void 0
+        note: text7(item.note, 140) || void 0
       };
     });
   }
@@ -67594,9 +68604,9 @@ function draftChanges(input) {
   if (input.address && typeof input.address === "object") {
     const raw3 = input.address;
     changes.address = Object.fromEntries(
-      ["cep", "street", "number", "complement", "neighborhood", "city", "state"].map((key6) => [
-        key6,
-        text6(raw3[key6], 160)
+      ["cep", "street", "number", "complement", "neighborhood", "city", "state"].map((key7) => [
+        key7,
+        text7(raw3[key7], 160)
       ])
     );
   }
@@ -67607,7 +68617,7 @@ function draftChanges(input) {
     if (!document2) return { error: "CPF ou CNPJ inv\xE1lido. Pe\xE7a para o cliente conferir." };
     changes.payerDocument = document2;
   }
-  if (input.note !== void 0) changes.note = text6(input.note, 500) || void 0;
+  if (input.note !== void 0) changes.note = text7(input.note, 500) || void 0;
   return changes;
 }
 async function itemPrices(draft) {
@@ -67627,16 +68637,16 @@ function summaryText(draft, quote) {
     const note = draft.items?.[index]?.note;
     lines.push(`${quantity}x ${itemLabel(item)}${note ? ` (${note})` : ""}`);
   });
-  lines.push("", `Subtotal: ${money4(quote.subtotal)}`);
+  lines.push("", `Subtotal: ${money5(quote.subtotal)}`);
   if (draft.fulfillment === "delivery") {
     const address = draft.address ?? {};
-    lines.push(`Entrega: ${money4(quote.deliveryFee)}`);
-    lines.push(`Total: ${money4(quote.total)}`, "");
+    lines.push(`Entrega: ${money5(quote.deliveryFee)}`);
+    lines.push(`Total: ${money5(quote.total)}`, "");
     lines.push(
       `Entregar em: ${address.street}, ${address.number}${address.complement ? ` (${address.complement})` : ""} - ${address.neighborhood}, ${address.city}/${address.state}`
     );
-  } else lines.push(`Total: ${money4(quote.total)}`, "", "Retirada no local");
-  const payment = draft.payment === "cash" ? `Dinheiro${draft.changeFor ? ` (troco para ${money4(draft.changeFor)})` : ""}` : draft.payment === "card" ? "Cart\xE3o na entrega ou retirada" : "Pix";
+  } else lines.push(`Total: ${money5(quote.total)}`, "", "Retirada no local");
+  const payment = draft.payment === "cash" ? `Dinheiro${draft.changeFor ? ` (troco para ${money5(draft.changeFor)})` : ""}` : draft.payment === "card" ? "Cart\xE3o na entrega ou retirada" : "Pix";
   lines.push(`Pagamento: ${payment}`, `Nome: ${draft.customerName}`);
   if (draft.note) lines.push(`Observa\xE7\xE3o: ${draft.note}`);
   lines.push("", "Est\xE1 tudo certo?");
@@ -67644,8 +68654,8 @@ function summaryText(draft, quote) {
 }
 async function runOrderTool(business, contact, name, input, onSummarySent) {
   if (name === "consultar_pedidos") {
-    const key6 = phoneKey(contact);
-    const orders = (await readCollectionBy2("storefront-orders", "businessId", business.id)).filter((order) => phoneKey(order.customerPhone) === key6).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+    const key7 = phoneKey(contact);
+    const orders = (await readCollectionBy2("storefront-orders", "businessId", business.id)).filter((order) => phoneKey(order.customerPhone) === key7).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
     return {
       content: orders.length ? JSON.stringify(
         orders.map((order) => ({
@@ -67703,7 +68713,7 @@ async function sendPixCode(business, contact, order, origin, renew = false) {
   await sendBotText(
     business,
     contact,
-    `Pix de ${money4(order.total)} para o pedido #${customerOrderNumber(order)}. Copie o c\xF3digo da pr\xF3xima mensagem e cole no app do banco. Ele vale por ${minutes4} minutos; o pedido vai para o preparo quando o pagamento for confirmado.`
+    `Pix de ${money5(order.total)} para o pedido #${customerOrderNumber(order)}. Copie o c\xF3digo da pr\xF3xima mensagem e cole no app do banco. Ele vale por ${minutes4} minutos; o pedido vai para o preparo quando o pagamento for confirmado.`
   );
   await sendBotText(business, contact, outcome.charge.code);
 }
@@ -67737,7 +68747,7 @@ async function confirmOrder(business, contact, draftId, revision, origin) {
       await sendBotButtons(
         business,
         contact,
-        `O valor do pedido mudou desde o resumo: o total agora \xE9 ${money4(quote.total)}. Quer confirmar com o novo valor?`,
+        `O valor do pedido mudou desde o resumo: o total agora \xE9 ${money5(quote.total)}. Quer confirmar com o novo valor?`,
         [
           { id: `confirmar:${draft.id}:${revision}`, title: "Confirmar pedido" },
           { id: `alterar:${draft.id}`, title: "Alterar" }
@@ -67762,7 +68772,7 @@ async function confirmOrder(business, contact, draftId, revision, origin) {
   await sendBotText(
     business,
     contact,
-    `Pedido #${customerOrderNumber(order)} registrado! Total: ${money4(order.total)}.
+    `Pedido #${customerOrderNumber(order)} registrado! Total: ${money5(order.total)}.
 Acompanhe aqui: ${trackingLink(origin, order)}`
   );
   if (order.payment === "pix" && !order.paidAt) {
@@ -67805,7 +68815,7 @@ async function offerNewPix(business, charge) {
   await sendBotButtons(
     business,
     order.customerPhone,
-    `O Pix do pedido #${customerOrderNumber(order)} expirou. Se ainda quiser o pedido, \xE9 s\xF3 gerar um novo com o mesmo valor (${money4(order.total)}).`,
+    `O Pix do pedido #${customerOrderNumber(order)} expirou. Se ainda quiser o pedido, \xE9 s\xF3 gerar um novo com o mesmo valor (${money5(order.total)}).`,
     [{ id: `novo-pix:${order.id}`, title: "Gerar novo Pix" }],
     "Quer gerar um novo Pix?"
   );
@@ -67816,12 +68826,12 @@ async function purgeOldDrafts(now2 = Date.now()) {
     return kept.length === drafts.length ? null : { items: kept, result: true };
   });
 }
-var import_node_crypto26, COLLECTION5, DRAFT_DAYS, money4, text6, openDraft, saveDraft, newDraft, orderInput, pointOf, ORDER_TOOLS, STATUS_LABELS, toolError, trackingLink;
+var import_node_crypto29, COLLECTION5, DRAFT_DAYS, money5, text7, openDraft, saveDraft, newDraft, orderInput, pointOf, ORDER_TOOLS, STATUS_LABELS, toolError, trackingLink;
 var init_pedidoWhatsapp = __esm({
   "server/services/pedidoWhatsapp.ts"() {
     "use strict";
     init_avisos();
-    import_node_crypto26 = require("node:crypto");
+    import_node_crypto29 = require("node:crypto");
     init_crm();
     init_productOptions();
     init_repository();
@@ -67832,8 +68842,8 @@ var init_pedidoWhatsapp = __esm({
     init_charges();
     COLLECTION5 = "order-drafts";
     DRAFT_DAYS = 1;
-    money4 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    text6 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    money5 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    text7 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
     openDraft = async (businessId, contact) => (await readCollectionBy2(COLLECTION5, "businessId", businessId)).find(
       (draft) => draft.contact === contact && draft.status === "open"
     );
@@ -67842,7 +68852,7 @@ var init_pedidoWhatsapp = __esm({
       return { items: [...drafts.filter((item) => item.id !== draft.id), saved], result: saved };
     });
     newDraft = (businessId, contact) => ({
-      id: (0, import_node_crypto26.randomUUID)(),
+      id: (0, import_node_crypto29.randomUUID)(),
       businessId,
       contact,
       revision: 0,
@@ -68013,10 +69023,10 @@ async function postJson(provider, url, headers, body) {
       `sem resposta (${error.name === "TimeoutError" ? "tempo esgotado" : "falha de rede"}).`
     );
   }
-  const text13 = await response.text();
+  const text14 = await response.text();
   let json2 = null;
   try {
-    json2 = text13 ? JSON.parse(text13) : null;
+    json2 = text14 ? JSON.parse(text14) : null;
   } catch {
   }
   if (!response.ok) {
@@ -68030,7 +69040,7 @@ async function postJson(provider, url, headers, body) {
   return json2;
 }
 async function claude(model2, system, context4, turns, maxTokens) {
-  key4("anthropic");
+  key5("anthropic");
   const systemBlocks = [
     { type: "text", text: system },
     // Contexto da loja em cache: a próxima pergunta da mesma conversa paga ~10% por ele.
@@ -68052,15 +69062,15 @@ async function claude(model2, system, context4, turns, maxTokens) {
     messages: turns
   });
   if (response.stop_reason === "refusal") throw new AiProviderError("anthropic", "a IA recusou este pedido.");
-  const text13 = response.content.map((block) => block.type === "text" ? block.text : "").join("").trim();
-  if (!text13) throw new AiProviderError("anthropic", "resposta sem texto.");
-  return { text: text13, inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
+  const text14 = response.content.map((block) => block.type === "text" ? block.text : "").join("").trim();
+  if (!text14) throw new AiProviderError("anthropic", "resposta sem texto.");
+  return { text: text14, inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
 }
 async function gpt(model2, system, context4, turns, maxTokens) {
   const json2 = await postJson(
     "openai",
     "https://api.openai.com/v1/responses",
-    { Authorization: `Bearer ${key4("openai")}` },
+    { Authorization: `Bearer ${key5("openai")}` },
     {
       model: model2,
       instructions: `${system}
@@ -68073,16 +69083,16 @@ ${context4}`,
   if (json2.status && json2.status !== "completed")
     throw new AiProviderError("openai", `resposta n\xE3o conclu\xEDda (${String(json2.status)}).`);
   const output = Array.isArray(json2.output) ? json2.output : [];
-  const text13 = output.filter((item) => item.type === "message").flatMap((item) => Array.isArray(item.content) ? item.content : []).filter((part) => part.type === "output_text").map((part) => part.text ?? "").join("").trim();
-  if (!text13) throw new AiProviderError("openai", "resposta sem texto.");
+  const text14 = output.filter((item) => item.type === "message").flatMap((item) => Array.isArray(item.content) ? item.content : []).filter((part) => part.type === "output_text").map((part) => part.text ?? "").join("").trim();
+  if (!text14) throw new AiProviderError("openai", "resposta sem texto.");
   const usage = json2.usage ?? {};
-  return { text: text13, inputTokens: usage.input_tokens ?? 0, outputTokens: usage.output_tokens ?? 0 };
+  return { text: text14, inputTokens: usage.input_tokens ?? 0, outputTokens: usage.output_tokens ?? 0 };
 }
 async function gemini(model2, system, context4, turns, maxTokens) {
   const json2 = await postJson(
     "google",
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model2)}:generateContent`,
-    { "x-goog-api-key": key4("google") },
+    { "x-goog-api-key": key5("google") },
     {
       systemInstruction: { parts: [{ text: `${system}
 
@@ -68095,20 +69105,20 @@ ${context4}` }] },
     }
   );
   const candidate = json2.candidates?.[0];
-  const text13 = (candidate?.content?.parts ?? []).map((part) => part.text ?? "").join("").trim();
-  if (!text13)
+  const text14 = (candidate?.content?.parts ?? []).map((part) => part.text ?? "").join("").trim();
+  if (!text14)
     throw new AiProviderError(
       "google",
       candidate?.finishReason ? `sem texto (${candidate.finishReason}).` : "resposta sem texto."
     );
   const usage = json2.usageMetadata ?? {};
-  return { text: text13, inputTokens: usage.promptTokenCount ?? 0, outputTokens: usage.candidatesTokenCount ?? 0 };
+  return { text: text14, inputTokens: usage.promptTokenCount ?? 0, outputTokens: usage.candidatesTokenCount ?? 0 };
 }
 async function deepseek(model2, system, context4, turns, maxTokens) {
   const json2 = await postJson(
     "deepseek",
     "https://api.deepseek.com/chat/completions",
-    { Authorization: `Bearer ${key4("deepseek")}` },
+    { Authorization: `Bearer ${key5("deepseek")}` },
     {
       model: model2,
       messages: [{ role: "system", content: `${system}
@@ -68118,12 +69128,12 @@ ${context4}` }, ...turns],
       stream: false
     }
   );
-  const text13 = String(
+  const text14 = String(
     json2.choices?.[0]?.message?.content ?? ""
   ).trim();
-  if (!text13) throw new AiProviderError("deepseek", "resposta sem texto.");
+  if (!text14) throw new AiProviderError("deepseek", "resposta sem texto.");
   const usage = json2.usage ?? {};
-  return { text: text13, inputTokens: usage.prompt_tokens ?? 0, outputTokens: usage.completion_tokens ?? 0 };
+  return { text: text14, inputTokens: usage.prompt_tokens ?? 0, outputTokens: usage.completion_tokens ?? 0 };
 }
 function generateText(choice, input) {
   return TEXT[choice.provider](choice.model, input.system, input.context, input.turns, input.maxTokens ?? 2e3);
@@ -68133,7 +69143,7 @@ async function gptImage(prompt, format) {
   const json2 = await postJson(
     "openai",
     "https://api.openai.com/v1/images/generations",
-    { Authorization: `Bearer ${key4("openai")}` },
+    { Authorization: `Bearer ${key5("openai")}` },
     {
       model: model2,
       prompt,
@@ -68183,7 +69193,7 @@ async function fluxImage(prompt, format, pollEveryMs = 800) {
 function generateImage(input, pollEveryMs) {
   return input.engine === "gpt" ? gptImage(input.prompt, input.format) : fluxImage(input.prompt, input.format, pollEveryMs);
 }
-var AiNotConfiguredError, AiProviderError, TIMEOUT_MS3, key4, providerReady, imageReady, anthropicClient, anthropic, TEXT, bflUrl, wait;
+var AiNotConfiguredError, AiProviderError, TIMEOUT_MS3, key5, providerReady, imageReady, anthropicClient, anthropic, TEXT, bflUrl, wait;
 var init_providers = __esm({
   "server/services/ai/providers.ts"() {
     "use strict";
@@ -68202,7 +69212,7 @@ var init_providers = __esm({
       }
     };
     TIMEOUT_MS3 = 9e4;
-    key4 = (provider) => {
+    key5 = (provider) => {
       const value = process.env[PROVIDER_KEY[provider]]?.trim();
       if (!value) throw new AiNotConfiguredError(provider);
       return value;
@@ -68229,9 +69239,9 @@ function transcriptionKeywords(names) {
   const keywords = [];
   for (const raw3 of names) {
     const word = raw3.replace(/[<>\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
-    const key6 = word.toLocaleLowerCase("pt-BR");
-    if (!word || seen.has(key6)) continue;
-    seen.add(key6);
+    const key7 = word.toLocaleLowerCase("pt-BR");
+    if (!word || seen.has(key7)) continue;
+    seen.add(key7);
     keywords.push(word);
     if (keywords.length >= MAX_KEYWORDS) break;
   }
@@ -68358,11 +69368,11 @@ async function generateReply(context4, turns, ordering) {
       continue;
     }
     if (response.stop_reason !== "end_turn") return HANDOFF_FALLBACK;
-    const text13 = response.content.find((block) => block.type === "text");
-    if (!text13 || text13.type !== "text")
+    const text14 = response.content.find((block) => block.type === "text");
+    if (!text14 || text14.type !== "text")
       return ordering?.summarySent() ? { reply: "", handoff: false } : HANDOFF_FALLBACK;
     try {
-      const parsed = JSON.parse(text13.text);
+      const parsed = JSON.parse(text14.text);
       const reply = typeof parsed.reply === "string" ? parsed.reply.trim().slice(0, 1500) : "";
       if (reply) return { reply, handoff: parsed.handoff === true };
       return ordering?.summarySent() ? { reply: "", handoff: false } : HANDOFF_FALLBACK;
@@ -68510,41 +69520,51 @@ var init_atendente2 = __esm({
 // src/utils/respostasAutomaticas.ts
 function sanitizeAutoReplies(value, previous = DEFAULT_AUTO_REPLIES) {
   const input = value && typeof value === "object" ? value : {};
-  const text13 = (key6) => clip6(input[key6], MAX_TEXT2, previous[key6]) || DEFAULT_AUTO_REPLIES[key6];
+  const text14 = (key7) => {
+    const value2 = clip6(input[key7], MAX_TEXT2, previous[key7]) || DEFAULT_AUTO_REPLIES[key7];
+    return OLD_DEFAULTS[key7]?.includes(value2) ? DEFAULT_AUTO_REPLIES[key7] : value2;
+  };
   const custom = Array.isArray(input.custom) ? input.custom.slice(0, MAX_CUSTOM).map((item) => {
     const entry = item && typeof item === "object" ? item : {};
     return { keywords: clip6(entry.keywords, 200, ""), reply: clip6(entry.reply, MAX_TEXT2, "") };
   }).filter((item) => item.keywords && item.reply) : previous.custom;
   return {
     enabled: typeof input.enabled === "boolean" ? input.enabled : previous.enabled,
-    welcome: text13("welcome"),
-    closed: text13("closed"),
-    hours: text13("hours"),
-    delivery: text13("delivery"),
-    payment: text13("payment"),
-    address: text13("address"),
-    status: text13("status"),
-    handoff: text13("handoff"),
-    fallback: text13("fallback"),
+    welcome: text14("welcome"),
+    closed: text14("closed"),
+    hours: text14("hours"),
+    delivery: text14("delivery"),
+    payment: text14("payment"),
+    address: text14("address"),
+    status: text14("status"),
+    deliveryArea: text14("deliveryArea"),
+    deliveryYes: text14("deliveryYes"),
+    deliveryNo: text14("deliveryNo"),
+    deliveryNotFound: text14("deliveryNotFound"),
+    handoff: text14("handoff"),
+    fallback: text14("fallback"),
     custom
   };
 }
-function detectIntents(text13) {
-  const value = normalize2(text13);
-  const found = INTENT_WORDS.filter(([, words]) => words.some((word) => value.includes(word))).map(
-    ([intent]) => intent
-  );
+function detectIntents(text14) {
+  const value = normalize2(text14);
+  let found = INTENT_WORDS.filter(([, words]) => words.some((word) => value.includes(word))).map(([intent]) => intent);
   if (found.includes("handoff")) return ["handoff"];
+  if (found.includes("area")) found = found.filter((intent) => intent !== "delivery");
   return found.includes("status") ? found.filter((intent) => intent !== "menu") : found;
 }
-function customReply(text13, custom) {
-  const value = normalize2(text13);
+function customReply(text14, custom) {
+  const value = normalize2(text14);
   return custom.find(
     (item) => item.keywords.split(",").map((word) => normalize2(word)).some((word) => word.trim() && value.includes(word))
   )?.reply;
 }
 function fillTemplate(template, data) {
-  return template.replace(/\{(\w+)\}/g, (whole2, key6) => key6 in data ? data[key6] : whole2).replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+  return template.replace(/\{(\w+)\}/g, (whole2, key7) => key7 in data ? data[key7] : whole2).replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+}
+function findCep(text14) {
+  const match = text14.match(/(?<!\d)(\d{2}\.?\d{3})-?(\d{3})(?!\d)/);
+  return match ? `${match[1].replace(".", "")}${match[2]}` : void 0;
 }
 function composeAutoReply(input) {
   const { settings, data } = input;
@@ -68557,10 +69577,18 @@ function composeAutoReply(input) {
   }
   const own = customReply(input.text, settings.custom);
   if (own) parts.push(own);
+  if (input.deliveryCheck)
+    parts.push(
+      input.deliveryCheck === "inside" ? settings.deliveryYes : input.deliveryCheck === "outside" ? settings.deliveryNo : settings.deliveryNotFound
+    );
+  const onlyPickup = /\b(retirada|retirar|buscar)\b/.test(normalizeText2(input.text)) && !/\b(entrega|entregam|entregar|taxa|frete|delivery)\b/.test(normalizeText2(input.text));
+  const askArea = input.deliveryCheck ? void 0 : settings.deliveryArea;
   const answers = {
     status: settings.status,
+    // Já veio o CEP ou a localização: a resposta deles basta, sem pedir de novo.
+    area: input.zonesReady === false ? settings.delivery : askArea,
     hours: input.firstContact && !input.open ? void 0 : settings.hours,
-    delivery: settings.delivery,
+    delivery: input.zonesReady && !onlyPickup ? askArea : settings.delivery,
     payment: settings.payment,
     address: settings.address,
     // Boas-vindas já levam o link; depois, "cardápio"/"quero pedir" recebe o link de novo.
@@ -68576,7 +69604,7 @@ function composeAutoReply(input) {
   }
   return { text: fillTemplate(parts.join("\n\n"), data), handoff: false };
 }
-var DEFAULT_AUTO_REPLIES, MAX_TEXT2, MAX_CUSTOM, clip6, normalize2, INTENT_WORDS;
+var DEFAULT_AUTO_REPLIES, MAX_TEXT2, OLD_DEFAULTS, MAX_CUSTOM, clip6, normalize2, INTENT_WORDS, normalizeText2;
 var init_respostasAutomaticas = __esm({
   "src/utils/respostasAutomaticas.ts"() {
     "use strict";
@@ -68589,11 +69617,21 @@ var init_respostasAutomaticas = __esm({
       payment: "Aceitamos: {pagamentos}.",
       address: "Estamos em: {endereco}",
       status: "{pedido}",
+      deliveryArea: "Me manda o seu CEP (s\xF3 os n\xFAmeros) ou a sua localiza\xE7\xE3o (no clipe \u{1F4CE} \u2192 Localiza\xE7\xE3o) que eu confiro se entregamos e quanto fica a taxa. \u{1F4CD}",
+      deliveryYes: "Entregamos sim no seu endere\xE7o! \u{1F6F5} Taxa de entrega: {taxa}.\nFa\xE7a seu pedido pelo card\xE1pio: {link}",
+      deliveryNo: "Sinto muito, n\xE3o entregamos no seu endere\xE7o. \u{1F622}",
+      deliveryNotFound: "N\xE3o encontrei esse CEP. \u{1F914} Confere os n\xFAmeros ou me manda a sua localiza\xE7\xE3o (no clipe \u{1F4CE} \u2192 Localiza\xE7\xE3o).",
       handoff: "Certo! J\xE1 chamei algu\xE9m da equipe para falar com voc\xEA. \xC9 s\xF3 aguardar um instante. \u{1F642}",
       fallback: "Para pedir, use o card\xE1pio: {link}\nSe preferir falar com uma pessoa, responda *atendente*.",
       custom: []
     };
     MAX_TEXT2 = 600;
+    OLD_DEFAULTS = {
+      deliveryArea: [
+        "Me manda a sua localiza\xE7\xE3o por aqui (no clipe \u{1F4CE} \u2192 Localiza\xE7\xE3o) que eu confiro se entregamos no seu endere\xE7o. \u{1F4CD}"
+      ],
+      deliveryNo: ["Sinto muito, n\xE3o entregamos no seu endere\xE7o. \u{1F615}"]
+    };
     MAX_CUSTOM = 15;
     clip6 = (value, max, fallback) => typeof value === "string" ? value.trim().slice(0, max) : fallback;
     normalize2 = (value) => ` ${value.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim()} `;
@@ -68630,6 +69668,33 @@ var init_respostasAutomaticas = __esm({
           " funciona "
         ]
       ],
+      [
+        "area",
+        [
+          " entrega em ",
+          " entregam em ",
+          " entrega no ",
+          " entregam no ",
+          " entrega na ",
+          " entregam na ",
+          " entrega ai ",
+          " entregam ai ",
+          " entrega aqui ",
+          " entregam aqui ",
+          " entrega pra ",
+          " entregam pra ",
+          " entrega para ",
+          " entregam para ",
+          " faz entrega ",
+          " fazem entrega ",
+          " delivery em ",
+          " delivery no ",
+          " delivery na ",
+          " meu bairro ",
+          " minha regiao ",
+          " meu endereco "
+        ]
+      ],
       ["delivery", [" entrega ", " entregam ", " taxa ", " frete ", " delivery ", " retirada ", " retirar ", " buscar "]],
       [
         "payment",
@@ -68664,6 +69729,7 @@ var init_respostasAutomaticas = __esm({
       ],
       ["greeting", [" oi ", " ola ", " bom dia ", " boa tarde ", " boa noite ", " eai ", " opa ", " hello "]]
     ];
+    normalizeText2 = (value) => value.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLocaleLowerCase("pt-BR");
   }
 });
 
@@ -68692,11 +69758,11 @@ async function autoReplyBusiness(businessId) {
   const [settings, connection2] = await Promise.all([autoRepliesFor(businessId), getConnectionForBusiness(businessId)]);
   return settings.enabled && connection2 ? business : null;
 }
-function orderSituation(orders, contact, origin, now2, text13 = "") {
+function orderSituation(orders, contact, origin, now2, text14 = "") {
   const since = now2 - 2 * 864e5;
   const recent = orders.filter((item) => Date.parse(item.createdAt) >= since).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const own = (item) => lastDigits(item.customerPhone ?? "") === lastDigits(contact);
-  const cited = Number(/#\s*(\d{1,6})\b/.exec(text13)?.[1] ?? /pedido\D{0,12}(\d{1,6})\b/i.exec(text13)?.[1] ?? 0);
+  const cited = Number(/#\s*(\d{1,6})\b/.exec(text14)?.[1] ?? /pedido\D{0,12}(\d{1,6})\b/i.exec(text14)?.[1] ?? 0);
   const order = (cited ? recent.find((item) => own(item) && (item.ticketNumber === cited || item.orderNumber === cited)) ?? recent.find((item) => item.ticketNumber === cited || item.orderNumber === cited) : void 0) ?? recent.find(own);
   if (!order)
     return "N\xE3o encontrei um pedido recente neste n\xFAmero. Se voc\xEA pediu pelo card\xE1pio, o link para acompanhar veio na confirma\xE7\xE3o do pedido.";
@@ -68705,12 +69771,12 @@ function orderSituation(orders, contact, origin, now2, text13 = "") {
     return "Esse pedido n\xE3o foi feito por este n\xFAmero. Para acompanhar, escreva do WhatsApp usado no pedido ou abra o link que veio na confirma\xE7\xE3o.";
   const link = order.publicToken ? `
 Acompanhe: ${origin}/pedido/status/${order.publicToken}` : "";
-  const follow = /acompanhar/i.test(text13) && order.status !== "finished" && order.status !== "cancelled";
+  const follow = /acompanhar/i.test(text14) && order.status !== "finished" && order.status !== "cancelled";
   const intro = follow ? "Pronto! Voc\xEA vai receber por aqui cada etapa do seu pedido. \u2705\n\n" : "";
   return `${intro}Pedido #${number3}
 ${orderSummary(order)}${link}`;
 }
-async function replyData(business, contact, messages, origin, text13) {
+async function replyData(business, contact, messages, origin, text14, point) {
   const [[saved], [delivery], orders] = await Promise.all([
     readCollectionBy2("storefront-settings", "businessId", business.id),
     readCollectionBy2("storefront-delivery", "businessId", business.id),
@@ -68722,7 +69788,7 @@ async function replyData(business, contact, messages, origin, text13) {
   const name = [...messages].reverse().find((message) => message.direction === "incoming" && message.from === contact && message.contactName)?.contactName?.split(/\s+/)[0] ?? "";
   const hours = settings.openingHours?.enabled ? weekSummary(settings.openingHours).map((line) => `${line.days}: ${line.hours}`).join("; ") : "veja no card\xE1pio quando estamos abertos";
   const modes = [
-    settings.deliveryEnabled ? `Entregamos: taxa a partir de ${money5(settings.defaultDeliveryFee)}, cerca de ${settings.estimatedDeliveryMinutes} min.` : "",
+    settings.deliveryEnabled ? `Entregamos: taxa a partir de ${money6(settings.defaultDeliveryFee)}, cerca de ${settings.estimatedDeliveryMinutes} min.` : "",
     settings.pickupEnabled ? `Retirada no local: cerca de ${settings.estimatedPickupMinutes} min.` : ""
   ].filter(Boolean);
   const address = delivery?.address;
@@ -68735,9 +69801,18 @@ async function replyData(business, contact, messages, origin, text13) {
     entrega: modes.join("\n") || "Consulte as op\xE7\xF5es de entrega no card\xE1pio.",
     pagamentos: paymentsSentence(settings, Boolean(settings.pix?.enabled && pixOnlineAtivo())),
     endereco: address?.street ? `${address.street}, ${address.number} \u2013 ${address.neighborhood}, ${address.city}/${address.state}` : "responda *atendente* que a equipe te passa o endere\xE7o",
-    pedido: orderSituation(orders, contact, origin, Date.now(), text13)
+    pedido: orderSituation(orders, contact, origin, Date.now(), text14),
+    taxa: ""
   };
-  return { data, open };
+  let deliveryCheck;
+  if (point === null) deliveryCheck = "unknown";
+  else if (point) {
+    const zone2 = settings.deliveryEnabled ? matchingZone(delivery?.zones ?? [], point) : void 0;
+    deliveryCheck = zone2 ? "inside" : "outside";
+    if (zone2) data.taxa = zone2.fee > 0 ? money6(zone2.fee) : "gr\xE1tis";
+  }
+  const zonesReady = Boolean(settings.deliveryEnabled && delivery?.zones.some((zone2) => zone2.active));
+  return { data, open, deliveryCheck, zonesReady };
 }
 async function answerWithRules(business, contact, origin) {
   const [settings, attendant, messages] = await Promise.all([
@@ -68754,19 +69829,25 @@ async function answerWithRules(business, contact, origin) {
     resumedAt: attendant.resumed?.[contact]
   });
   const unanswered = unansweredMessages(messages, contact).filter((message) => message.direction === "incoming");
-  const text13 = unanswered.map((message) => message.text ?? "").join("\n");
-  const followRequest = /acompanhar\s+(o\s+|meu\s+)?pedido/i.test(text13);
+  const text14 = unanswered.filter((message) => !message.location).map((message) => message.text ?? "").join("\n");
+  const followRequest = /acompanhar\s+(o\s+|meu\s+)?pedido/i.test(text14);
   if (!decision.reply && !(followRequest && (decision.reason === "human" || decision.reason === "paused"))) return;
   const since = Date.now() - HUMAN_PAUSE_HOURS * 36e5;
   const botReplies = messages.filter((message) => message.bot && message.to === contact && Date.parse(message.createdAt) >= since).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const { data, open } = await replyData(business, contact, messages, origin, text13);
+  const location = [...unanswered].reverse().find((message) => message.location)?.location;
+  let point = location ? [location.latitude, location.longitude] : void 0;
+  const cep = point ? void 0 : findCep(text14);
+  if (cep) point = await pointFromCep(cep).catch(() => null);
+  const { data, open, deliveryCheck, zonesReady } = await replyData(business, contact, messages, origin, text14, point);
   const reply = composeAutoReply({
     settings,
-    text: text13,
+    text: text14,
     firstContact: botReplies.length === 0,
     fallbackSent: botReplies.at(-1)?.text === fillTemplate(settings.fallback, data),
     open,
-    data
+    data,
+    deliveryCheck,
+    zonesReady
   });
   if (!reply) return;
   await sendBotText(business, contact, reply.text, reply.handoff);
@@ -68776,7 +69857,7 @@ async function answerWithRules(business, contact, origin) {
       paused: { ...current.paused, [contact]: new Date(Date.now() + HUMAN_PAUSE_HOURS * 36e5).toISOString() }
     }));
 }
-var COLLECTION7, money5, lastDigits;
+var COLLECTION7, money6, lastDigits;
 var init_respostasAutomaticas2 = __esm({
   "server/services/respostasAutomaticas.ts"() {
     "use strict";
@@ -68792,8 +69873,9 @@ var init_respostasAutomaticas2 = __esm({
     init_atendenteEnvio();
     init_prazo2();
     init_whatsapp();
+    init_geocoding();
     COLLECTION7 = "auto-replies";
-    money5 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    money6 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     lastDigits = (value) => value.replace(/\D/g, "").slice(-10);
   }
 });
@@ -69283,7 +70365,7 @@ function naFila(businessId, tarefa) {
   const anterior = filas.get(businessId) ?? Promise.resolve();
   const proxima = anterior.catch(() => void 0).then(async () => {
     const desde = Date.now() - (ultimoEnvio.get(businessId) ?? 0);
-    const intervalo = intervaloMaximoMs > 0 ? (0, import_node_crypto27.randomInt)(intervaloMinimoMs, Math.max(intervaloMinimoMs + 1, intervaloMaximoMs)) : 0;
+    const intervalo = intervaloMaximoMs > 0 ? (0, import_node_crypto30.randomInt)(intervaloMinimoMs, Math.max(intervaloMinimoMs + 1, intervaloMaximoMs)) : 0;
     if (desde < intervalo) await new Promise((resolve2) => setTimeout(resolve2, intervalo - desde));
     try {
       return await tarefa();
@@ -69337,11 +70419,11 @@ function respostaDeBotao(businessId, contato, texto) {
   botoesPendentes.delete(chave);
   return escolhido.id;
 }
-var import_node_crypto27, import_node_fs6, import_node_path4, import_qrcode, sessoes, estadosSemSessao, DESCONECTADO_NO_CELULAR, REINICIAR, SUBSTITUIDA, QR_EXPIROU, agora, somenteDigitos, pastaDaSessao, loggerMudo, fabricaBaileys, fabrica, recebidasGuardadas, GUARDA_MS, filas, ultimoEnvio, intervaloMinimoMs, intervaloMaximoMs, botoesPendentes, BOTOES_MS, normalizar;
+var import_node_crypto30, import_node_fs6, import_node_path4, import_qrcode, sessoes, estadosSemSessao, DESCONECTADO_NO_CELULAR, REINICIAR, SUBSTITUIDA, QR_EXPIROU, agora, somenteDigitos, pastaDaSessao, loggerMudo, fabricaBaileys, fabrica, recebidasGuardadas, GUARDA_MS, filas, ultimoEnvio, intervaloMinimoMs, intervaloMaximoMs, botoesPendentes, BOTOES_MS, normalizar;
 var init_whatsappWeb = __esm({
   "server/services/whatsappWeb.ts"() {
     "use strict";
-    import_node_crypto27 = require("node:crypto");
+    import_node_crypto30 = require("node:crypto");
     import_node_fs6 = require("node:fs");
     import_node_path4 = __toESM(require("node:path"), 1);
     import_qrcode = __toESM(require_lib4(), 1);
@@ -69420,12 +70502,12 @@ var init_whatsappWeb = __esm({
 // server/services/whatsapp.ts
 function getMetaConfig() {
   return {
-    appId: env2("META_APP_ID"),
-    appSecret: env2("META_APP_SECRET"),
-    configId: env2("WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID"),
-    verifyToken: env2("WHATSAPP_VERIFY_TOKEN"),
-    graphVersion: env2("WHATSAPP_GRAPH_VERSION"),
-    encryptionKey: env2("WHATSAPP_TOKEN_ENCRYPTION_KEY")
+    appId: env3("META_APP_ID"),
+    appSecret: env3("META_APP_SECRET"),
+    configId: env3("WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID"),
+    verifyToken: env3("WHATSAPP_VERIFY_TOKEN"),
+    graphVersion: env3("WHATSAPP_GRAPH_VERSION"),
+    encryptionKey: env3("WHATSAPP_TOKEN_ENCRYPTION_KEY")
   };
 }
 function getEmbeddedSignupConfig() {
@@ -69479,7 +70561,7 @@ async function getWhatsAppStatus(businessId) {
     } : {}
   };
 }
-async function graph(path10, accessToken2, options) {
+async function graph2(path10, accessToken2, options) {
   const config = getMetaConfig();
   const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${path10}`, {
     ...options,
@@ -69501,17 +70583,17 @@ async function completeEmbeddedSignup(input) {
   const tokenBody = await tokenResponse.json().catch(() => ({}));
   if (!tokenResponse.ok || !tokenBody.access_token)
     throw new Error(tokenBody.error?.message || "A Meta n\xE3o devolveu um token v\xE1lido.");
-  const phone = await graph(
+  const phone = await graph2(
     `${input.phoneNumberId}?fields=id,display_phone_number,verified_name,is_on_biz_app,platform_type`,
     tokenBody.access_token
   );
   if (phone.id !== input.phoneNumberId) throw new Error("O n\xFAmero autorizado n\xE3o corresponde ao n\xFAmero selecionado.");
-  await graph(`${input.businessAccountId}/subscribed_apps`, tokenBody.access_token, { method: "POST", body: "{}" });
+  await graph2(`${input.businessAccountId}/subscribed_apps`, tokenBody.access_token, { method: "POST", body: "{}" });
   let pin;
   if (!phone.is_on_biz_app && phone.platform_type !== "CLOUD_API") {
-    pin = String((0, import_node_crypto28.randomInt)(0, 1e6)).padStart(6, "0");
+    pin = String((0, import_node_crypto31.randomInt)(0, 1e6)).padStart(6, "0");
     try {
-      await graph(`${input.phoneNumberId}/register`, tokenBody.access_token, {
+      await graph2(`${input.phoneNumberId}/register`, tokenBody.access_token, {
         method: "POST",
         body: JSON.stringify({ messaging_product: "whatsapp", pin })
       });
@@ -69544,11 +70626,11 @@ async function completeEmbeddedSignup(input) {
   }));
   return connection2;
 }
-async function sendWhatsAppText(businessId, to, text13) {
+async function sendWhatsAppText(businessId, to, text14) {
   const connection2 = await getConnectionForBusiness(businessId);
   if (!connection2) throw new Error("Conecte o WhatsApp da loja antes de enviar mensagens.");
-  if (connection2.provider === "web") return enviarTextoWeb(businessId, to, text13);
-  const body = await graph(
+  if (connection2.provider === "web") return enviarTextoWeb(businessId, to, text14);
+  const body = await graph2(
     `${connection2.phoneNumberId}/messages`,
     decrypt2(connection2.encryptedAccessToken),
     {
@@ -69558,7 +70640,7 @@ async function sendWhatsAppText(businessId, to, text13) {
         recipient_type: "individual",
         to,
         type: "text",
-        text: { preview_url: false, body: text13 }
+        text: { preview_url: false, body: text14 }
       })
     }
   );
@@ -69571,7 +70653,7 @@ async function downloadWhatsAppMedia(businessId, mediaId, maxBytes) {
   if (!connection2) throw new Error("Conecte o WhatsApp da loja antes de baixar arquivos.");
   if (connection2.provider === "web") return baixarMidiaWeb(businessId, mediaId, maxBytes);
   const token = decrypt2(connection2.encryptedAccessToken);
-  const info = await graph(
+  const info = await graph2(
     encodeURIComponent(mediaId),
     token
   );
@@ -69587,11 +70669,11 @@ async function downloadWhatsAppMedia(businessId, mediaId, maxBytes) {
   if (bytes.byteLength > maxBytes) throw new Error("Arquivo grande demais.");
   return { bytes, mimeType: info.mime_type || response.headers.get("content-type") || "application/octet-stream" };
 }
-async function sendWhatsAppButtons(businessId, to, text13, buttons) {
+async function sendWhatsAppButtons(businessId, to, text14, buttons) {
   const connection2 = await getConnectionForBusiness(businessId);
   if (!connection2) throw new Error("Conecte o WhatsApp da loja antes de enviar mensagens.");
-  if (connection2.provider === "web") return enviarBotoesWeb(businessId, to, text13, buttons);
-  const body = await graph(
+  if (connection2.provider === "web") return enviarBotoesWeb(businessId, to, text14, buttons);
+  const body = await graph2(
     `${connection2.phoneNumberId}/messages`,
     decrypt2(connection2.encryptedAccessToken),
     {
@@ -69603,7 +70685,7 @@ async function sendWhatsAppButtons(businessId, to, text13, buttons) {
         type: "interactive",
         interactive: {
           type: "button",
-          body: { text: text13 },
+          body: { text: text14 },
           action: {
             buttons: buttons.map((button) => ({
               type: "reply",
@@ -69622,7 +70704,7 @@ async function sendWhatsAppTemplate(businessId, to, template) {
   const connection2 = await getConnectionForBusiness(businessId);
   if (!connection2) throw new Error("Conecte o WhatsApp da loja antes de enviar mensagens.");
   if (connection2.provider === "web") throw new Error("Modelos aprovados s\xE3o s\xF3 da conex\xE3o oficial da Meta.");
-  const body = await graph(
+  const body = await graph2(
     `${connection2.phoneNumberId}/messages`,
     decrypt2(connection2.encryptedAccessToken),
     {
@@ -69636,7 +70718,7 @@ async function sendWhatsAppTemplate(businessId, to, template) {
           name: template.name,
           language: { code: template.language },
           ...template.parameters.length ? {
-            components: [{ type: "body", parameters: template.parameters.map((text13) => ({ type: "text", text: text13 })) }]
+            components: [{ type: "body", parameters: template.parameters.map((text14) => ({ type: "text", text: text14 })) }]
           } : {}
         }
       })
@@ -69646,18 +70728,18 @@ async function sendWhatsAppTemplate(businessId, to, template) {
   if (!providerId) throw new Error("A Meta n\xE3o devolveu o identificador da mensagem.");
   return providerId;
 }
-var import_node_crypto28, env2, key5, encrypt2, decrypt2, serverMissing, PIN_MISMATCH_CODE, metaMediaUrl, OUTSIDE_WINDOW_CODE;
+var import_node_crypto31, env3, key6, encrypt2, decrypt2, serverMissing, PIN_MISMATCH_CODE, metaMediaUrl, OUTSIDE_WINDOW_CODE;
 var init_whatsapp = __esm({
   "server/services/whatsapp.ts"() {
     "use strict";
-    import_node_crypto28 = require("node:crypto");
+    import_node_crypto31 = require("node:crypto");
     init_repository();
     init_whatsappWeb();
-    env2 = (name) => process.env[name]?.trim() || "";
-    key5 = () => (0, import_node_crypto28.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
+    env3 = (name) => process.env[name]?.trim() || "";
+    key6 = () => (0, import_node_crypto31.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
     encrypt2 = (plain2) => {
-      const iv = (0, import_node_crypto28.randomBytes)(12);
-      const cipher = (0, import_node_crypto28.createCipheriv)("aes-256-gcm", key5(), iv);
+      const iv = (0, import_node_crypto31.randomBytes)(12);
+      const cipher = (0, import_node_crypto31.createCipheriv)("aes-256-gcm", key6(), iv);
       const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
       return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
         "."
@@ -69665,7 +70747,7 @@ var init_whatsapp = __esm({
     };
     decrypt2 = (value) => {
       const [iv, tag, encrypted] = value.split(".");
-      const decipher = (0, import_node_crypto28.createDecipheriv)("aes-256-gcm", key5(), Buffer.from(iv, "base64url"));
+      const decipher = (0, import_node_crypto31.createDecipheriv)("aes-256-gcm", key6(), Buffer.from(iv, "base64url"));
       decipher.setAuthTag(Buffer.from(tag, "base64url"));
       return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
     };
@@ -69679,7 +70761,7 @@ var init_whatsapp = __esm({
         ["graphVersion", "WHATSAPP_GRAPH_VERSION"],
         ["encryptionKey", "WHATSAPP_TOKEN_ENCRYPTION_KEY"]
       ];
-      return values.filter(([key6]) => !config[key6]).map(([, name]) => name);
+      return values.filter(([key7]) => !config[key7]).map(([, name]) => name);
     };
     PIN_MISMATCH_CODE = 133005;
     metaMediaUrl = (value) => {
@@ -69720,7 +70802,7 @@ async function senderFor(businessId) {
 }
 async function codeSender(businessId) {
   const sender = await senderFor(businessId);
-  return sender ? (phone, text13) => sendWhatsAppText(sender, phone, text13) : null;
+  return sender ? (phone, text14) => sendWhatsAppText(sender, phone, text14) : null;
 }
 async function requestPhoneCode(business, kind, rawPhone, now2 = Date.now()) {
   const phone = normalizePhone(rawPhone);
@@ -69738,7 +70820,7 @@ async function requestPhoneCode(business, kind, rawPhone, now2 = Date.now()) {
     throw new PhoneError("Muitos c\xF3digos pedidos. Tente de novo daqui a uma hora.", 429);
   const sender = await senderFor(business.id);
   if (!sender) throw new PhoneError(NO_SENDER_MESSAGE, 409);
-  const code = String((0, import_node_crypto29.randomInt)(0, 1e6)).padStart(6, "0");
+  const code = String((0, import_node_crypto32.randomInt)(0, 1e6)).padStart(6, "0");
   const sentAt = new Date(now2).toISOString();
   await sendWhatsAppText(
     sender,
@@ -69783,7 +70865,7 @@ async function confirmPhoneCode(business, kind, rawCode, now2 = Date.now()) {
   if (checked === "blocked") throw new PhoneError("Tentativas demais. Pe\xE7a outro c\xF3digo.", 429);
   const expected = Buffer.from(checked.codeHash, "hex");
   const received = Buffer.from(hash(id, code), "hex");
-  if (code.length !== 6 || !(0, import_node_crypto29.timingSafeEqual)(expected, received)) {
+  if (code.length !== 6 || !(0, import_node_crypto32.timingSafeEqual)(expected, received)) {
     const left = MAX_ATTEMPTS5 - checked.attempts;
     throw new PhoneError(
       left > 0 ? `C\xF3digo errado. ${left === 1 ? "Resta 1 tentativa" : `Restam ${left} tentativas`}.` : "C\xF3digo errado. Pe\xE7a outro c\xF3digo."
@@ -69813,11 +70895,11 @@ function storePhoneLocked(business, nextWhatsapp) {
   if (!business.whatsappVerifiedAt || typeof nextWhatsapp !== "string") return false;
   return whatsappNumber(nextWhatsapp) !== whatsappNumber(business.whatsapp);
 }
-var import_node_crypto29, COLLECTION9, CODE_TTL_MS, RESEND_AFTER_MS, MAX_SENDS_PER_HOUR2, MAX_ATTEMPTS5, PhoneError, LABEL, hash, currentDigits, NO_SENDER_MESSAGE;
+var import_node_crypto32, COLLECTION9, CODE_TTL_MS, RESEND_AFTER_MS, MAX_SENDS_PER_HOUR2, MAX_ATTEMPTS5, PhoneError, LABEL, hash, currentDigits, NO_SENDER_MESSAGE;
 var init_numerosConfirmados = __esm({
   "server/services/numerosConfirmados.ts"() {
     "use strict";
-    import_node_crypto29 = require("node:crypto");
+    import_node_crypto32 = require("node:crypto");
     init_crm();
     init_repository();
     init_whatsapp();
@@ -69834,7 +70916,7 @@ var init_numerosConfirmados = __esm({
       status;
     };
     LABEL = { store: "WhatsApp da loja", owner: "WhatsApp do respons\xE1vel" };
-    hash = (id, code) => (0, import_node_crypto29.createHash)("sha256").update(`${process.env.SESSION_SECRET ?? ""}:${id}:${code}`).digest("hex");
+    hash = (id, code) => (0, import_node_crypto32.createHash)("sha256").update(`${process.env.SESSION_SECRET ?? ""}:${id}:${code}`).digest("hex");
     currentDigits = (business, kind) => whatsappNumber((kind === "store" ? business.whatsapp : business.ownerWhatsapp) ?? "");
     NO_SENDER_MESSAGE = 'O WhatsApp da loja n\xE3o est\xE1 conectado ao sistema. Na tela WhatsApp do menu, toque em "Gerar QR Code" e leia com o celular (a aba WhatsApp de cima do app n\xE3o conta: ela \xE9 s\xF3 para conversar).';
   }
@@ -70329,8 +71411,8 @@ async function startSetup(userId, email, now2 = /* @__PURE__ */ new Date()) {
     }
   );
   if (!saved) return { error: "O aplicativo autenticador j\xE1 est\xE1 ativo." };
-  const text13 = base32Encode(secret);
-  return { secret: text13, uri: otpauthUri(text13, email) };
+  const text14 = base32Encode(secret);
+  return { secret: text14, uri: otpauthUri(text14, email) };
 }
 async function confirmSetup(userId, code, now2 = /* @__PURE__ */ new Date()) {
   const record2 = await twoFactorRecord(userId);
@@ -70617,7 +71699,7 @@ init_repository();
 init_asyncHandler();
 var router2 = (0, import_express2.Router)();
 var now = () => (/* @__PURE__ */ new Date()).toISOString();
-var clean = (value) => typeof value === "string" ? value.trim() : "";
+var clean2 = (value) => typeof value === "string" ? value.trim() : "";
 var publicUser = (user) => ({
   id: user.id,
   name: user.name,
@@ -70676,17 +71758,17 @@ router2.post(
     if (blocked) return res.status(429).json(tooMany(blocked));
     registerByIp.record(ipKey);
     const { name, email, password, businessName } = req.body ?? {};
-    const normalizedEmail = clean(email).toLowerCase();
-    if (![name, normalizedEmail, password, businessName].every(clean) || !normalizedEmail.includes("@") || String(password).length < MIN_PASSWORD_LENGTH) {
+    const normalizedEmail = clean2(email).toLowerCase();
+    if (![name, normalizedEmail, password, businessName].every(clean2) || !normalizedEmail.includes("@") || String(password).length < MIN_PASSWORD_LENGTH) {
       return res.status(400).json({
         message: `Preencha nome, email v\xE1lido, senha de ${MIN_PASSWORD_LENGTH} caracteres e estabelecimento.`
       });
     }
     const criada = await criarConta({
-      name: clean(name),
+      name: clean2(name),
       email: normalizedEmail,
       password: String(password),
-      businessName: clean(businessName),
+      businessName: clean2(businessName),
       // Só com e-mail configurado: sem ele ninguém conseguiria confirmar, e a loja ficaria travada para sempre.
       ...emailConfigured() ? { emailPendingSince: now() } : {}
     });
@@ -70702,7 +71784,7 @@ router2.post(
 router2.post(
   "/login",
   wrap(async (req, res) => {
-    const email = clean(req.body?.email).toLowerCase();
+    const email = clean2(req.body?.email).toLowerCase();
     const password = req.body?.password;
     const emailKey = email;
     const ipKey = req.ip ?? "";
@@ -70743,7 +71825,7 @@ router2.post(
     const ipKey = req.ip ?? "";
     const blocked = googleByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
-    const identidade = await verificarTokenGoogle(clean(req.body?.credential)).catch((error) => {
+    const identidade = await verificarTokenGoogle(clean2(req.body?.credential)).catch((error) => {
       console.warn("[maispedido] login com o Google:", error.message);
       return { erro: "N\xE3o foi poss\xEDvel falar com o Google agora. Tente de novo ou entre com a senha." };
     });
@@ -70774,7 +71856,7 @@ router2.post(
     const ipKey = req.ip ?? "";
     const blocked = twoFactorByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
-    const userId = await challengeUser(clean(req.body?.challenge));
+    const userId = await challengeUser(clean2(req.body?.challenge));
     if (!userId) {
       twoFactorByIp.record(ipKey);
       return res.status(401).json({ message: "A verifica\xE7\xE3o expirou. Entre com a senha de novo.", restart: true });
@@ -70790,7 +71872,7 @@ router2.post(
     const ipKey = req.ip ?? "";
     const blocked = twoFactorByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
-    const result = await redeemChallenge(clean(req.body?.challenge), String(req.body?.code ?? ""));
+    const result = await redeemChallenge(clean2(req.body?.challenge), String(req.body?.code ?? ""));
     if (!result.ok) {
       twoFactorByIp.record(ipKey);
       return res.status(result.status).json({ message: result.message, restart: result.restart ?? false });
@@ -70808,7 +71890,7 @@ router2.post(
 router2.post(
   "/password/forgot",
   wrap(async (req, res) => {
-    const email = clean(req.body?.email).toLowerCase();
+    const email = clean2(req.body?.email).toLowerCase();
     const ipKey = req.ip ?? "";
     const blocked = Math.max(forgotByIp.blockedFor(ipKey), forgotByEmail.blockedFor(email));
     if (blocked) return res.status(429).json(tooMany(blocked));
@@ -70842,7 +71924,7 @@ router2.post(
     const ipKey = req.ip ?? "";
     const blocked = forgotByIp.blockedFor(`reset:${ipKey}`);
     if (blocked) return res.status(429).json(tooMany(blocked));
-    const result = await redeemPasswordReset(clean(req.body?.token), String(req.body?.password ?? ""));
+    const result = await redeemPasswordReset(clean2(req.body?.token), String(req.body?.password ?? ""));
     if ("error" in result) {
       forgotByIp.record(`reset:${ipKey}`);
       return res.status(400).json({ message: result.error });
@@ -70857,7 +71939,7 @@ router2.post(
     const ipKey = req.ip ?? "";
     const blocked = confirmByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
-    const user = await redeemEmailConfirmation(clean(req.body?.token));
+    const user = await redeemEmailConfirmation(clean2(req.body?.token));
     if (!user) {
       confirmByIp.record(ipKey);
       return res.status(400).json({ message: "Este link \xE9 inv\xE1lido, j\xE1 foi usado ou venceu. Pe\xE7a outro no painel." });
@@ -70911,7 +71993,7 @@ init_emailConfirmation();
 init_repository();
 
 // server/services/diagnosticService.ts
-var import_node_crypto30 = require("node:crypto");
+var import_node_crypto33 = require("node:crypto");
 
 // src/agents/diagnostic/config.ts
 var SCORING = {
@@ -70954,7 +72036,7 @@ function calculateCategories(business, products = [], customers = []) {
 function calculateDeliveryScore(categories) {
   return clamp(
     Object.keys(SCORING.weights).reduce(
-      (total, key6) => total + categories[key6] * SCORING.weights[key6],
+      (total, key7) => total + categories[key7] * SCORING.weights[key7],
       0
     )
   );
@@ -71315,12 +72397,12 @@ async function runDiagnostic(business) {
   const ordersInsights = analyzeOrders(orders, customers);
   const issues = checkBusinessCoherence(business, products, customers, orders);
   const diagnostic = {
-    id: (0, import_node_crypto30.randomUUID)(),
+    id: (0, import_node_crypto33.randomUUID)(),
     businessId: business.id,
     score: calculateDeliveryScore(categories),
     categories,
     mainProblem: findMainProblem(categories),
-    secondaryProblems: Object.entries(categories).sort((a, b) => a[1] - b[1]).slice(1, 3).map(([key6]) => key6),
+    secondaryProblems: Object.entries(categories).sort((a, b) => a[1] - b[1]).slice(1, 3).map(([key7]) => key7),
     recommendations: getRecommendations(business, categories, { orders: ordersInsights, issues }),
     issues,
     orders: ordersInsights,
@@ -71359,8 +72441,8 @@ function storeMetrics(store, orders, now2, days = BENCHMARK_DAYS) {
   const reviews = valid2.filter((order) => order.review);
   const perCustomer = /* @__PURE__ */ new Map();
   for (const order of valid2) {
-    const key6 = phoneKey(order.customerPhone ?? "");
-    if (key6.length >= 10) perCustomer.set(key6, (perCustomer.get(key6) ?? 0) + 1);
+    const key7 = phoneKey(order.customerPhone ?? "");
+    if (key7.length >= 10) perCustomer.set(key7, (perCustomer.get(key7) ?? 0) + 1);
   }
   const values = {
     ticket: valid2.length ? round(revenue / valid2.length) : void 0,
@@ -71508,17 +72590,17 @@ function validateBusinessUpdate(input) {
     return { message: "Dados do estabelecimento inv\xE1lidos." };
   const body = input;
   const result = {};
-  for (const key6 of textFields)
-    if (key6 in body) {
-      if (typeof body[key6] !== "string" || body[key6].trim().length > 160) return { message: `Campo ${key6} inv\xE1lido.` };
-      result[key6] = body[key6].trim();
+  for (const key7 of textFields)
+    if (key7 in body) {
+      if (typeof body[key7] !== "string" || body[key7].trim().length > 160) return { message: `Campo ${key7} inv\xE1lido.` };
+      result[key7] = body[key7].trim();
     }
-  for (const key6 of numberFields)
-    if (key6 in body) {
-      const value = body[key6];
+  for (const key7 of numberFields)
+    if (key7 in body) {
+      const value = body[key7];
       if (typeof value !== "number" || !Number.isFinite(value) || value < 0)
-        return { message: `Campo ${key6} deve ser um n\xFAmero positivo.` };
-      result[key6] = value;
+        return { message: `Campo ${key7} deve ser um n\xFAmero positivo.` };
+      result[key7] = value;
     }
   if ("secondarySalesChannels" in body) {
     if (!Array.isArray(body.secondarySalesChannels) || body.secondarySalesChannels.some((item) => typeof item !== "string"))
@@ -71529,7 +72611,7 @@ function validateBusinessUpdate(input) {
 }
 
 // server/validation/orders.ts
-var import_node_crypto31 = require("node:crypto");
+var import_node_crypto34 = require("node:crypto");
 var MAX_ROWS = 5e3;
 var normalizeHeader = (value) => value.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 var HEADER_ALIASES = {
@@ -71568,14 +72650,14 @@ function parseCsv(csv) {
   if (row.some(Boolean)) rows.push(row);
   return rows;
 }
-function findColumn(headers, key6) {
-  return headers.findIndex((header2) => HEADER_ALIASES[key6].includes(normalizeHeader(header2)));
+function findColumn(headers, key7) {
+  return headers.findIndex((header2) => HEADER_ALIASES[key7].includes(normalizeHeader(header2)));
 }
 function parseAmount(value) {
   const raw3 = value.trim().replace(/R\$\s?/gi, "");
   const normalized = raw3.includes(",") ? raw3.replace(/\./g, "").replace(",", ".") : /^-?\d{1,3}(\.\d{3})+$/.test(raw3) ? raw3.replace(/\./g, "") : raw3;
-  const amount4 = normalized ? Number(normalized) : Number.NaN;
-  return Number.isFinite(amount4) ? amount4 : Number.NaN;
+  const amount5 = normalized ? Number(normalized) : Number.NaN;
+  return Number.isFinite(amount5) ? amount5 : Number.NaN;
 }
 function parseDate(value) {
   const normalized = value.trim();
@@ -71626,7 +72708,7 @@ function validateOrdersCsv(csv, businessId) {
       return;
     }
     orders.push({
-      id: (0, import_node_crypto31.randomUUID)(),
+      id: (0, import_node_crypto34.randomUUID)(),
       businessId,
       customerId: (customerIdIndex >= 0 ? row[customerIdIndex] : "")?.trim() || "",
       total: Number(total.toFixed(2)),
@@ -71647,9 +72729,9 @@ init_team();
 // server/services/salesPeriod.ts
 init_orderStatus();
 var dayKey = saoPauloDay;
-var shiftDay2 = (day2, amount4) => {
+var shiftDay2 = (day2, amount5) => {
   const date = /* @__PURE__ */ new Date(`${day2}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + amount4);
+  date.setUTCDate(date.getUTCDate() + amount5);
   return date.toISOString().slice(0, 10);
 };
 var daysBetween = (from, to) => Math.floor((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 864e5) + 1;
@@ -71788,20 +72870,20 @@ var demo_default = router5;
 
 // server/routes/access.ts
 var import_express6 = __toESM(require_express2(), 1);
-var import_node_crypto34 = require("node:crypto");
+var import_node_crypto37 = require("node:crypto");
 init_repository();
 init_requireAuth();
 init_access();
 init_currentBusiness();
 
 // server/services/offlineLicense.ts
-var import_node_crypto32 = require("node:crypto");
+var import_node_crypto35 = require("node:crypto");
 
 // src/utils/licencaOffline.ts
 var OFFLINE_LICENSE_HOURS = 72;
 var CLOCK_TOLERANCE_MS = 10 * 6e4;
-var toBase64Url = (text13) => {
-  const bytes = new TextEncoder().encode(text13);
+var toBase64Url = (text14) => {
+  const bytes = new TextEncoder().encode(text14);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -71823,12 +72905,12 @@ var ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex"
 function keys() {
   if (cached2) return cached2;
   const seed = deriveSecretKey("offline-license").subarray(0, 32);
-  const privateKey = (0, import_node_crypto32.createPrivateKey)({
+  const privateKey = (0, import_node_crypto35.createPrivateKey)({
     key: Buffer.concat([ED25519_PKCS8_PREFIX, seed]),
     format: "der",
     type: "pkcs8"
   });
-  const spki = (0, import_node_crypto32.createPublicKey)(privateKey).export({ format: "der", type: "spki" });
+  const spki = (0, import_node_crypto35.createPublicKey)(privateKey).export({ format: "der", type: "spki" });
   cached2 = { privateKey, publicKey: Buffer.from(spki.subarray(spki.length - 32)).toString("base64url") };
   return cached2;
 }
@@ -71849,7 +72931,7 @@ function issueOfflineLicense(input, now2 = Date.now()) {
     validUntil: blocked ? now2 : Math.min(now2 + OFFLINE_LICENSE_HOURS * 36e5, paidUntil(input.access))
   };
   const data = encodeLicensePayload(payload);
-  const signature = (0, import_node_crypto32.sign)(null, Buffer.from(data, "utf8"), keys().privateKey).toString("base64url");
+  const signature = (0, import_node_crypto35.sign)(null, Buffer.from(data, "utf8"), keys().privateKey).toString("base64url");
   return { license: `${data}.${signature}`, publicKey: keys().publicKey, payload };
 }
 
@@ -71860,7 +72942,7 @@ init_passwordReset();
 init_team();
 
 // server/services/equipeInterna.ts
-var import_node_crypto33 = require("node:crypto");
+var import_node_crypto36 = require("node:crypto");
 
 // src/config/equipeInterna.ts
 var STAFF_ROLES = [
@@ -71925,7 +73007,7 @@ var AUDIT = "admin-audit";
 var AUDIT_MAX = 2e3;
 async function audit(user, action, detail = "") {
   const entry = {
-    id: (0, import_node_crypto33.randomUUID)(),
+    id: (0, import_node_crypto36.randomUUID)(),
     userId: user?.id ?? "",
     email: user?.email ?? "",
     action,
@@ -71982,7 +73064,7 @@ router6.post(
     await mutateCollection2("plan-interests", (items) => ({
       items: [
         ...items.filter((item) => item.userId !== req.userId || item.planId !== planId),
-        { id: (0, import_node_crypto34.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }
+        { id: (0, import_node_crypto37.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }
       ],
       result: void 0
     }));
@@ -72075,7 +73157,7 @@ router6.put(
       };
       if (index < 0) {
         const created = {
-          id: (0, import_node_crypto34.randomUUID)(),
+          id: (0, import_node_crypto37.randomUUID)(),
           ...base2,
           createdAt: now2,
           startedAt: status === "active" ? now2 : void 0
@@ -72315,7 +73397,7 @@ router7.post(
 var printing_default = router7;
 
 // server/routes/whatsapp.ts
-var import_node_crypto35 = require("node:crypto");
+var import_node_crypto38 = require("node:crypto");
 var import_express8 = __toESM(require_express2(), 1);
 init_repository();
 init_liveEvents();
@@ -72417,23 +73499,23 @@ router8.post(
   requirePermission("orders"),
   wrap(async (req, res) => {
     const to = digits4(req.body?.to);
-    const text13 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+    const text14 = typeof req.body?.text === "string" ? req.body.text.trim() : "";
     const businessId = await businessIdFor(req);
     if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
     if (to.length < 8 || to.length > 15)
       return res.status(400).json({ message: "Informe o n\xFAmero com DDI e DDD, apenas com d\xEDgitos." });
-    if (!text13 || text13.length > 4096)
+    if (!text14 || text14.length > 4096)
       return res.status(400).json({ message: "A mensagem deve ter entre 1 e 4096 caracteres." });
     try {
-      const providerId = await sendWhatsAppText(businessId, to, text13);
+      const providerId = await sendWhatsAppText(businessId, to, text14);
       const message = {
-        id: (0, import_node_crypto35.randomUUID)(),
+        id: (0, import_node_crypto38.randomUUID)(),
         businessId,
         providerId,
         direction: "outgoing",
         from: "business",
         to,
-        text: text13,
+        text: text14,
         status: "sent",
         createdAt: (/* @__PURE__ */ new Date()).toISOString()
       };
@@ -72451,7 +73533,7 @@ router8.post(
 var whatsapp_default = router8;
 
 // server/routes/whatsappWebhook.ts
-var import_node_crypto36 = require("node:crypto");
+var import_node_crypto39 = require("node:crypto");
 var import_express9 = __toESM(require_express2(), 1);
 init_passwordReset();
 init_whatsappRecebidas();
@@ -72459,7 +73541,7 @@ init_whatsapp();
 
 // server/services/whatsappInbound.ts
 var MAX_TEXT3 = 4096;
-var clean2 = (value) => typeof value === "string" ? value.trim().slice(0, MAX_TEXT3) : "";
+var clean3 = (value) => typeof value === "string" ? value.trim().slice(0, MAX_TEXT3) : "";
 var MEDIA_LABELS = {
   image: "Imagem enviada pelo cliente",
   video: "V\xEDdeo enviado pelo cliente",
@@ -72475,31 +73557,31 @@ function coordinates(value) {
 function parseInboundMessage(item) {
   switch (item?.type) {
     case "text": {
-      const text13 = clean2(item.text?.body);
-      return text13 ? { text: text13, kind: "text" } : null;
+      const text14 = clean3(item.text?.body);
+      return text14 ? { text: text14, kind: "text" } : null;
     }
     case "interactive": {
       const reply = item.interactive?.button_reply ?? item.interactive?.list_reply;
-      const replyId = clean2(reply?.id);
-      const text13 = clean2(reply?.title);
-      return replyId && text13 ? { text: text13, kind: "button", replyId } : null;
+      const replyId = clean3(reply?.id);
+      const text14 = clean3(reply?.title);
+      return replyId && text14 ? { text: text14, kind: "button", replyId } : null;
     }
     case "button": {
-      const text13 = clean2(item.button?.text);
-      return text13 ? { text: text13, kind: "button", replyId: clean2(item.button?.payload) || text13 } : null;
+      const text14 = clean3(item.button?.text);
+      return text14 ? { text: text14, kind: "button", replyId: clean3(item.button?.payload) || text14 } : null;
     }
     case "location": {
       const location = coordinates(item.location);
       return location ? { text: "Localiza\xE7\xE3o enviada pelo cliente", kind: "location", location } : null;
     }
     case "audio":
-      return { text: "\xC1udio enviado pelo cliente", kind: "audio", mediaId: clean2(item.audio?.id) || void 0 };
+      return { text: "\xC1udio enviado pelo cliente", kind: "audio", mediaId: clean3(item.audio?.id) || void 0 };
     case "image":
     case "video":
     case "document":
     case "sticker": {
-      const mediaId = clean2(item[item.type]?.id) || void 0;
-      const caption = clean2(item[item.type]?.caption);
+      const mediaId = clean3(item[item.type]?.id) || void 0;
+      const caption = clean3(item[item.type]?.caption);
       return caption ? { text: caption, kind: "text", mediaId } : { text: MEDIA_LABELS[item.type], kind: "media", mediaId };
     }
     case "reaction":
@@ -72529,9 +73611,9 @@ router9.post(
     const config = getMetaConfig();
     const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
     const signature = req.header("x-hub-signature-256") || "";
-    const expected = `sha256=${(0, import_node_crypto36.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
+    const expected = `sha256=${(0, import_node_crypto39.createHmac)("sha256", config.appSecret).update(body).digest("hex")}`;
     const valid2 = Boolean(
-      config.appSecret && signature.length === expected.length && (0, import_node_crypto36.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected))
+      config.appSecret && signature.length === expected.length && (0, import_node_crypto39.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected))
     );
     if (!valid2) return res.sendStatus(401);
     const payload = JSON.parse(body.toString("utf8"));
@@ -72552,7 +73634,7 @@ router9.post(
           if (!content || !item.id || !item.from) continue;
           received.push({
             ...content,
-            id: (0, import_node_crypto36.randomUUID)(),
+            id: (0, import_node_crypto39.randomUUID)(),
             businessId: connection2.businessId,
             providerId: item.id,
             direction: "incoming",
@@ -72614,207 +73696,8 @@ var profile_default = router10;
 var import_express11 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
-
-// server/services/meta.ts
-var import_node_crypto37 = require("node:crypto");
-init_repository();
-var env3 = (name) => process.env[name]?.trim() || "";
-function getMetaServerConfig() {
-  return {
-    appSecret: env3("META_APP_SECRET"),
-    graphVersion: env3("META_GRAPH_VERSION") || env3("WHATSAPP_GRAPH_VERSION"),
-    verifyToken: env3("META_LEADS_VERIFY_TOKEN"),
-    encryptionKey: env3("META_TOKEN_ENCRYPTION_KEY") || env3("WHATSAPP_TOKEN_ENCRYPTION_KEY"),
-    publicBaseUrl: env3("META_PUBLIC_BASE_URL").replace(/\/$/, "")
-  };
-}
-function getMetaServerMissing() {
-  const config = getMetaServerConfig();
-  const required = [
-    ["appSecret", "META_APP_SECRET"],
-    ["graphVersion", "META_GRAPH_VERSION"],
-    ["verifyToken", "META_LEADS_VERIFY_TOKEN"],
-    ["encryptionKey", "META_TOKEN_ENCRYPTION_KEY"],
-    ["publicBaseUrl", "META_PUBLIC_BASE_URL"]
-  ];
-  return required.filter(([key6]) => !config[key6]).map(([, name]) => name);
-}
-var normalizeMetaId = (value) => typeof value === "string" ? value.replace(/\D/g, "") : "";
-var encryptionKey = () => (0, import_node_crypto37.createHash)("sha256").update(getMetaServerConfig().encryptionKey).digest();
-function encryptSecret3(value) {
-  const iv = (0, import_node_crypto37.randomBytes)(12);
-  const cipher = (0, import_node_crypto37.createCipheriv)("aes-256-gcm", encryptionKey(), iv);
-  const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
-    "."
-  );
-}
-function decryptSecret3(value) {
-  const [iv, tag, encrypted] = value.split(".");
-  if (!iv || !tag || !encrypted) throw new Error("A credencial Meta armazenada est\xE1 inv\xE1lida. Reconecte a integra\xE7\xE3o.");
-  const decipher = (0, import_node_crypto37.createDecipheriv)("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
-  decipher.setAuthTag(Buffer.from(tag, "base64url"));
-  return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
-}
-async function graph2(path10, accessToken2, options) {
-  const { graphVersion } = getMetaServerConfig();
-  const response = await fetch(`https://graph.facebook.com/${graphVersion}/${path10}`, {
-    ...options,
-    headers: { Authorization: `Bearer ${accessToken2}`, "Content-Type": "application/json", ...options?.headers }
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error?.message || `A Meta respondeu com status ${response.status}.`);
-  return body;
-}
-async function connectionForBusiness(businessId) {
-  return (await readCollectionBy2("meta-connections", "businessId", businessId))[0] || null;
-}
-async function findMetaConnectionByPageId(pageId) {
-  return (await readCollection2("meta-connections")).find((item) => item.pageId === pageId) || null;
-}
-async function getMetaIntegrationStatus(businessId) {
-  const missing = getMetaServerMissing();
-  const connection2 = await connectionForBusiness(businessId);
-  const leads = await readCollectionBy2("meta-leads", "businessId", businessId);
-  const lastLeadAt = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.receivedAt;
-  return {
-    configured: Boolean(connection2),
-    serverReady: missing.length === 0,
-    missing,
-    leadWebhookActive: Boolean(connection2?.leadWebhookActive),
-    capiReady: Boolean(connection2),
-    leadsReceived: leads.length,
-    lastLeadAt,
-    webhookPath: "/api/meta/webhook",
-    webhookUrl: getMetaServerConfig().publicBaseUrl ? `${getMetaServerConfig().publicBaseUrl}/api/meta/webhook` : void 0,
-    ...connection2 ? {
-      pixelId: connection2.pixelId,
-      pixelName: connection2.pixelName,
-      pageId: connection2.pageId || void 0,
-      pageName: connection2.pageName || void 0
-    } : {}
-  };
-}
-async function connectMetaIntegration(input) {
-  const missing = getMetaServerMissing();
-  if (missing.length) throw new Error("A integra\xE7\xE3o Meta ainda n\xE3o foi habilitada no servidor.");
-  const pixelId = normalizeMetaId(input.pixelId);
-  const pageId = normalizeMetaId(input.pageId || "");
-  const accessToken2 = input.accessToken.trim();
-  if (!pixelId) throw new Error("Informe um ID de Pixel ou Dataset v\xE1lido.");
-  if (accessToken2.length < 20) throw new Error("Informe um token de acesso v\xE1lido da Meta.");
-  const pixel = await graph2(`${pixelId}?fields=id,name`, accessToken2);
-  if (normalizeMetaId(pixel.id) !== pixelId) throw new Error("O Pixel autorizado n\xE3o corresponde ao ID informado.");
-  let pageName = "";
-  let pageAccessToken = accessToken2;
-  let leadWebhookActive = false;
-  if (pageId) {
-    const page = await graph2(`${pageId}?fields=id,name,access_token`, accessToken2);
-    if (normalizeMetaId(page.id) !== pageId) throw new Error("A P\xE1gina autorizada n\xE3o corresponde ao ID informado.");
-    pageName = page.name || "";
-    pageAccessToken = page.access_token || accessToken2;
-    await graph2(`${pageId}/subscribed_apps?subscribed_fields=leadgen`, pageAccessToken, { method: "POST", body: "{}" });
-    leadWebhookActive = true;
-  }
-  const previous = await connectionForBusiness(input.businessId);
-  const now2 = (/* @__PURE__ */ new Date()).toISOString();
-  const connection2 = {
-    id: input.businessId,
-    businessId: input.businessId,
-    pixelId,
-    pixelName: pixel.name || `Pixel ${pixelId}`,
-    pageId,
-    pageName,
-    encryptedAccessToken: encryptSecret3(accessToken2),
-    encryptedPageAccessToken: encryptSecret3(pageAccessToken),
-    leadWebhookActive,
-    createdAt: previous?.createdAt || now2,
-    updatedAt: now2
-  };
-  await mutateCollection2("meta-connections", (items) => ({
-    items: [...items.filter((item) => item.businessId !== input.businessId), connection2],
-    result: true
-  }));
-  return getMetaIntegrationStatus(input.businessId);
-}
-async function disconnectMetaIntegration(businessId) {
-  const connection2 = await connectionForBusiness(businessId);
-  if (connection2?.pageId) {
-    try {
-      await graph2(`${connection2.pageId}/subscribed_apps`, decryptSecret3(connection2.encryptedPageAccessToken), {
-        method: "DELETE"
-      });
-    } catch {
-    }
-  }
-  await mutateCollection2("meta-connections", (items) => ({
-    items: items.filter((item) => item.businessId !== businessId),
-    result: true
-  }));
-  return getMetaIntegrationStatus(businessId);
-}
-function verifyMetaSignature(body, signature) {
-  const secret = getMetaServerConfig().appSecret;
-  if (!secret || !signature) return false;
-  const expected = `sha256=${(0, import_node_crypto37.createHmac)("sha256", secret).update(body).digest("hex")}`;
-  return signature.length === expected.length && (0, import_node_crypto37.timingSafeEqual)(Buffer.from(signature), Buffer.from(expected));
-}
-function mapMetaLeadFields(fieldData) {
-  return Object.fromEntries(
-    (fieldData || []).flatMap((field2) => {
-      const name = String(field2.name || "").trim();
-      if (!name) return [];
-      return [[name, (field2.values || []).map((value) => String(value)).join(", ")]];
-    })
-  );
-}
-async function importMetaLead(pageId, providerId) {
-  const connection2 = await findMetaConnectionByPageId(pageId);
-  if (!connection2) return null;
-  const pageToken = decryptSecret3(connection2.encryptedPageAccessToken);
-  const lead = await graph2(`${providerId}?fields=id,created_time,ad_id,form_id,field_data`, pageToken);
-  if (!lead.id) throw new Error("A Meta n\xE3o devolveu o identificador do lead.");
-  const receivedAt = (/* @__PURE__ */ new Date()).toISOString();
-  const item = {
-    id: `${connection2.businessId}:${lead.id}`,
-    businessId: connection2.businessId,
-    providerId: lead.id,
-    pageId,
-    formId: lead.form_id,
-    adId: lead.ad_id,
-    fields: mapMetaLeadFields(lead.field_data),
-    status: "new",
-    createdAt: lead.created_time || receivedAt,
-    receivedAt
-  };
-  await mutateCollection2("meta-leads", (items) => ({
-    items: [...items.filter((existing) => existing.id !== item.id), item],
-    result: true
-  }));
-  return item;
-}
-async function sendMetaCrmEvent(businessId, input) {
-  const connection2 = await connectionForBusiness(businessId);
-  if (!connection2) throw new Error("Conecte a integra\xE7\xE3o Meta antes de enviar convers\xF5es.");
-  const event = {
-    event_name: input.eventName,
-    event_time: Math.floor(Date.now() / 1e3),
-    action_source: "system_generated",
-    event_source: "crm",
-    user_data: { lead_id: input.leadId },
-    ...input.value === void 0 ? {} : { custom_data: { value: input.value, currency: input.currency || "BRL" } }
-  };
-  return graph2(
-    `${connection2.pixelId}/events`,
-    decryptSecret3(connection2.encryptedAccessToken),
-    {
-      method: "POST",
-      body: JSON.stringify({ data: [event] })
-    }
-  );
-}
-
-// server/routes/meta.ts
+init_meta();
+init_metaConversions();
 init_asyncHandler();
 init_team();
 var router11 = (0, import_express11.Router)();
@@ -72839,11 +73722,11 @@ router11.post(
     const pixelId = normalizeMetaId(req.body?.pixelId);
     const pageId = normalizeMetaId(req.body?.pageId || "");
     const accessToken2 = typeof req.body?.accessToken === "string" ? req.body.accessToken.trim() : "";
+    const testEventCode = typeof req.body?.testEventCode === "string" ? req.body.testEventCode : "";
     if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
-    if (!pixelId || !accessToken2)
-      return res.status(400).json({ message: "Informe o Pixel/Dataset e o token da Meta." });
+    if (!pixelId) return res.status(400).json({ message: "Informe o ID do Pixel/Dataset." });
     try {
-      res.json(await connectMetaIntegration({ businessId, pixelId, pageId, accessToken: accessToken2 }));
+      res.json(await connectMetaIntegration({ businessId, pixelId, pageId, accessToken: accessToken2, testEventCode }));
     } catch (error) {
       res.status(502).json({ message: error instanceof Error ? error.message : "N\xE3o foi poss\xEDvel conectar a conta Meta." });
     }
@@ -72857,6 +73740,35 @@ router11.delete(
     const businessId = await businessIdFor2(req);
     if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
     res.json(await disconnectMetaIntegration(businessId));
+  })
+);
+router11.delete(
+  "/conversions-token",
+  requireAuth,
+  requirePermission("marketing", "customers"),
+  wrap(async (req, res) => {
+    const businessId = await businessIdFor2(req);
+    if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
+    res.json(await removeMetaConversionsToken(businessId));
+  })
+);
+router11.post(
+  "/test-event",
+  requireAuth,
+  requirePermission("marketing", "customers"),
+  wrap(async (req, res) => {
+    const businessId = await businessIdFor2(req);
+    if (!businessId) return res.status(404).json({ message: "Conta n\xE3o encontrada." });
+    try {
+      const result = await sendMetaTestEvent(businessId, {
+        ip: req.ip,
+        userAgent: req.get("user-agent") || void 0,
+        eventSourceUrl: safeSourceUrl(req.body?.eventSourceUrl)
+      });
+      res.json({ ...result, status: await getMetaIntegrationStatus(businessId) });
+    } catch (error) {
+      res.status(502).json({ message: error instanceof Error ? error.message : "A Meta n\xE3o aceitou o evento de teste." });
+    }
   })
 );
 router11.get(
@@ -72895,6 +73807,7 @@ var meta_default = router11;
 
 // server/routes/metaWebhook.ts
 var import_express12 = __toESM(require_express2(), 1);
+init_meta();
 init_asyncHandler();
 var router12 = (0, import_express12.Router)();
 router12.get("/", (req, res) => {
@@ -72941,24 +73854,75 @@ var import_express13 = __toESM(require_express2(), 1);
 init_requireAuth();
 init_asyncHandler();
 init_geocoding();
+
+// src/utils/linkDoMapa.ts
+function pointFromMapLink(text14) {
+  const value = decodeURIComponent(String(text14 ?? "").trim()).replace(/\+/g, " ");
+  const number3 = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
+  const patterns = [
+    // O ponto marcado (!3d lat !4d lng) vale mais que o centro da tela (@lat,lng).
+    new RegExp(String.raw`!3d${number3}!4d${number3}`),
+    new RegExp(String.raw`[?&](?:q|query|ll|destination|center)=${number3}\s*,\s*${number3}`),
+    new RegExp(String.raw`@${number3},${number3}`),
+    new RegExp(String.raw`^${number3}\s*[,;\s]\s*${number3}$`)
+  ];
+  for (const pattern of patterns) {
+    const match = value.match(pattern);
+    if (!match) continue;
+    const latitude = Number(match[1]);
+    const longitude = Number(match[2]);
+    if (Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 && (latitude !== 0 || longitude !== 0))
+      return [latitude, longitude];
+  }
+  return null;
+}
+var isShortMapLink = (text14) => /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/i.test(String(text14 ?? "").trim());
+
+// server/routes/geocoding.ts
 var router13 = (0, import_express13.Router)();
-var text7 = (value, max = 140) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text8 = (value, max = 140) => typeof value === "string" ? value.trim().slice(0, max) : "";
 router13.post(
   "/address",
   requireAuth,
   wrap(async (req, res) => {
-    const street = text7(req.body?.street);
-    const number3 = text7(req.body?.number, 20);
-    const neighborhood = text7(req.body?.neighborhood);
-    const city = text7(req.body?.city);
-    const state = text7(req.body?.state, 2).toUpperCase();
-    const postalcode = text7(req.body?.cep, 9).replace(/\D/g, "");
+    const street = text8(req.body?.street);
+    const number3 = text8(req.body?.number, 20);
+    const neighborhood = text8(req.body?.neighborhood);
+    const city = text8(req.body?.city);
+    const state = text8(req.body?.state, 2).toUpperCase();
+    const postalcode = text8(req.body?.cep, 9).replace(/\D/g, "");
     if (!street || !number3 || !city || !state)
       return res.status(400).json({ message: "Informe rua, n\xFAmero, cidade e estado." });
     const result = await geocodeAddress({ cep: postalcode, street, number: number3, neighborhood, city, state });
     if (!result)
       return res.status(404).json({ message: "Endere\xE7o n\xE3o localizado. Ajuste o ponto manualmente no mapa." });
     res.json(result);
+  })
+);
+var GOOGLE_HOST = /^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.com(\.br)?)$/i;
+router13.post(
+  "/map-link",
+  requireAuth,
+  wrap(async (req, res) => {
+    const link = text8(req.body?.link, 2e3);
+    let point = pointFromMapLink(link);
+    if (!point && isShortMapLink(link)) {
+      let next = link;
+      for (let hop = 0; hop < 4 && !point; hop++) {
+        const url = new URL(next);
+        if (url.protocol !== "https:" || !GOOGLE_HOST.test(url.hostname)) break;
+        const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(8e3) }).catch(() => null);
+        const location = response?.headers.get("location");
+        if (!location) break;
+        next = new URL(location, url).toString();
+        point = pointFromMapLink(next);
+      }
+    }
+    if (!point)
+      return res.status(404).json({
+        message: "N\xE3o achamos o ponto nesse link. No Google Maps, toque e segure no local da loja e copie as coordenadas (ex.: -22.9137, -43.3473)."
+      });
+    res.json({ latitude: point[0], longitude: point[1] });
   })
 );
 var geocoding_default = router13;
@@ -73012,7 +73976,7 @@ function isLocalMachineRequest(req) {
 
 // server/services/backups.ts
 var import_node_fs7 = require("node:fs");
-var import_node_crypto38 = require("node:crypto");
+var import_node_crypto40 = require("node:crypto");
 var import_node_path5 = __toESM(require("node:path"), 1);
 init_repository();
 var KINDS = [
@@ -73059,7 +74023,7 @@ function setExtraDirectory(value) {
     );
   if (!(0, import_node_fs7.existsSync)(directory) || !(0, import_node_fs7.statSync)(directory).isDirectory())
     throw new InvalidBackupError("Pasta n\xE3o encontrada. Crie a pasta antes e confira o caminho.");
-  const probe = import_node_path5.default.join(directory, `.maispedido-teste-${(0, import_node_crypto38.randomUUID)()}`);
+  const probe = import_node_path5.default.join(directory, `.maispedido-teste-${(0, import_node_crypto40.randomUUID)()}`);
   try {
     (0, import_node_fs7.writeFileSync)(probe, "ok");
     (0, import_node_fs7.rmSync)(probe, { force: true });
@@ -73119,14 +74083,14 @@ async function createManualBackup(now2 = /* @__PURE__ */ new Date()) {
 async function exportBackup() {
   const directory = backupDirectoryPath();
   (0, import_node_fs7.mkdirSync)(directory, { recursive: true });
-  const file = import_node_path5.default.join(directory, `exportacao-${(0, import_node_crypto38.randomUUID)()}.tmp`);
+  const file = import_node_path5.default.join(directory, `exportacao-${(0, import_node_crypto40.randomUUID)()}.tmp`);
   await snapshotDatabase(file);
   return file;
 }
 function uploadPath() {
   const directory = backupDirectoryPath();
   (0, import_node_fs7.mkdirSync)(directory, { recursive: true });
-  return import_node_path5.default.join(directory, `envio-${(0, import_node_crypto38.randomUUID)()}.tmp`);
+  return import_node_path5.default.join(directory, `envio-${(0, import_node_crypto40.randomUUID)()}.tmp`);
 }
 async function restoreFromFile2(file, now2 = /* @__PURE__ */ new Date()) {
   const summary = await inspectBackup(file);
@@ -73244,7 +74208,7 @@ router15.put("/settings", (req, res) => {
 var backup_default = router15;
 
 // server/routes/coupons.ts
-var import_node_crypto39 = require("node:crypto");
+var import_node_crypto41 = require("node:crypto");
 var import_express16 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
@@ -73256,7 +74220,7 @@ init_asyncHandler();
 init_coupons();
 var KINDS2 = ["percent", "fixed", "free_delivery"];
 var number = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
-var cents9 = (value) => Math.round(value * 100) / 100;
+var cents10 = (value) => Math.round(value * 100) / 100;
 function parseCoupon(body) {
   const input = body && typeof body === "object" ? body : {};
   const code = normalizeCouponCode(typeof input.code === "string" ? input.code : "");
@@ -73279,8 +74243,8 @@ function parseCoupon(body) {
     value: {
       code,
       kind,
-      value: cents9(value),
-      minimumOrder: cents9(minimumOrder),
+      value: cents10(value),
+      minimumOrder: cents10(minimumOrder),
       maxUses,
       onePerCustomer: input.onePerCustomer === true,
       firstOrderOnly: input.firstOrderOnly === true || void 0,
@@ -73324,7 +74288,7 @@ router16.post(
       if (coupons.some((item) => item.businessId === business.id && item.code === parsed.value.code))
         return { items: coupons, result: null };
       const coupon = {
-        id: (0, import_node_crypto39.randomUUID)(),
+        id: (0, import_node_crypto41.randomUUID)(),
         businessId: business.id,
         ...parsed.value,
         createdAt: now2,
@@ -73395,7 +74359,7 @@ router16.delete(
 var coupons_default = router16;
 
 // server/routes/couriers.ts
-var import_node_crypto40 = require("node:crypto");
+var import_node_crypto42 = require("node:crypto");
 var import_express17 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
@@ -73407,11 +74371,11 @@ init_storefront();
 init_rastreamento();
 var router17 = (0, import_express17.Router)();
 var hits = /* @__PURE__ */ new Map();
-function limited(key6) {
+function limited(key7) {
   const now2 = Date.now();
-  const recent = (hits.get(key6) ?? []).filter((time2) => now2 - time2 < 6e4);
+  const recent = (hits.get(key7) ?? []).filter((time2) => now2 - time2 < 6e4);
   recent.push(now2);
-  hits.set(key6, recent);
+  hits.set(key7, recent);
   return recent.length > 30;
 }
 async function courierByToken(token) {
@@ -73533,7 +74497,7 @@ router17.post(
       const next = [...couriers];
       next[index] = {
         ...couriers[index],
-        accessToken: (0, import_node_crypto40.randomBytes)(24).toString("base64url"),
+        accessToken: (0, import_node_crypto42.randomBytes)(24).toString("base64url"),
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
       };
       return { items: next, result: next[index] };
@@ -73581,7 +74545,7 @@ router17.post(
     if ("error" in parsed) return res.status(400).json({ message: parsed.error });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const courier = {
-      id: (0, import_node_crypto40.randomUUID)(),
+      id: (0, import_node_crypto42.randomUUID)(),
       businessId: business.id,
       ...parsed.value,
       createdAt: now2,
@@ -73631,7 +74595,7 @@ router17.delete(
 var couriers_default = router17;
 
 // server/routes/crm.ts
-var import_node_crypto41 = require("node:crypto");
+var import_node_crypto43 = require("node:crypto");
 var import_express18 = __toESM(require_express2(), 1);
 
 // src/utils/campanhas.ts
@@ -73643,13 +74607,13 @@ function selectRecipients(customers, filter) {
   const tag = filter.tag?.trim().toLowerCase();
   const seen = /* @__PURE__ */ new Set();
   return customers.filter((customer) => {
-    const key6 = phoneKey(customer.phone);
-    if (key6.length < 10 || seen.has(key6)) return false;
+    const key7 = phoneKey(customer.phone);
+    if (key7.length < 10 || seen.has(key7)) return false;
     const tags = customer.tags.map((item) => item.toLowerCase());
     if (tags.includes(NO_CAMPAIGN_TAG)) return false;
     if (filter.stages.length && !filter.stages.includes(customer.stage)) return false;
     if (tag && !tags.includes(tag)) return false;
-    seen.add(key6);
+    seen.add(key7);
     return true;
   });
 }
@@ -73660,11 +74624,11 @@ function campaignResults(campaign, orders) {
   let revenue = 0;
   for (const order of orders) {
     if (order.status === "cancelled" || order.totalPending) continue;
-    const key6 = phoneKey(order.customerPhone ?? "");
-    const sentAt = byPhone.get(key6);
+    const key7 = phoneKey(order.customerPhone ?? "");
+    const sentAt = byPhone.get(key7);
     if (!sentAt || order.createdAt < sentAt || Date.parse(order.createdAt) - Date.parse(sentAt) > RESULT_WINDOW_DAYS * 864e5)
       continue;
-    buyers.add(key6);
+    buyers.add(key7);
     revenue += order.total;
   }
   return { sent: sent.length, ordered: buyers.size, revenue: Math.round(revenue * 100) / 100 };
@@ -73713,7 +74677,7 @@ function crmCustomers(customers, orders, now2 = /* @__PURE__ */ new Date()) {
     };
   }).sort((a, b) => b.lastOrderAt.localeCompare(a.lastOrderAt));
 }
-function customerHistory(customer, orders) {
+function customerHistory2(customer, orders) {
   const digits5 = phoneKey(customer.phone);
   const own = orders.filter((order) => phoneKey(order.customerPhone) === digits5).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const history = own.map((order) => ({
@@ -73806,7 +74770,7 @@ init_team();
 var router18 = (0, import_express18.Router)();
 router18.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
 var STATUSES = ["new", "contacted", "qualified", "won", "lost"];
-var text8 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text9 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 async function businessFor2(req) {
   return currentBusiness(req.userId);
 }
@@ -73842,9 +74806,9 @@ router18.get(
     const customer = customers.find((item) => item.id === req.params.id);
     if (!customer) return res.status(404).json({ message: "Cliente n\xE3o encontrado." });
     const [summary] = crmCustomers([customer], orders);
-    const key6 = phoneKey(customer.phone);
-    const cashback = cashbackBalance(orders.filter((order) => phoneKey(order.customerPhone) === key6));
-    res.json({ customer: summary, ...customerHistory(customer, orders), cashback });
+    const key7 = phoneKey(customer.phone);
+    const cashback = cashbackBalance(orders.filter((order) => phoneKey(order.customerPhone) === key7));
+    res.json({ customer: summary, ...customerHistory2(customer, orders), cashback });
   })
 );
 router18.put(
@@ -73853,7 +74817,7 @@ router18.put(
     const business = await businessFor2(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const tags = cleanTags(req.body?.tags);
-    const notes = text8(req.body?.notes, 1e3);
+    const notes = text9(req.body?.notes, 1e3);
     const updated = await mutateCollection2("customers", (customers) => {
       const index = customers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
       if (index < 0) return null;
@@ -73895,14 +74859,14 @@ router18.post(
   wrap(async (req, res) => {
     const business = await businessFor2(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const phone = phoneKey(text8(req.body?.phone, 24));
+    const phone = phoneKey(text9(req.body?.phone, 24));
     if (phone.length < 10 || phone.length > 15) return res.status(400).json({ message: "N\xFAmero inv\xE1lido." });
-    const name = text8(req.body?.name, 80);
+    const name = text9(req.body?.name, 80);
     await mutateCollection2("crm-ignored", (items) => ({
       items: items.some((item) => item.businessId === business.id && item.phone === phone) ? items : [
         ...items,
         {
-          id: (0, import_node_crypto41.randomUUID)(),
+          id: (0, import_node_crypto43.randomUUID)(),
           businessId: business.id,
           phone,
           ...name ? { name } : {},
@@ -73944,21 +74908,21 @@ router18.post(
   wrap(async (req, res) => {
     const business = await businessFor2(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const name = text8(req.body?.name, 80);
-    const phone = text8(req.body?.phone, 24);
+    const name = text9(req.body?.name, 80);
+    const phone = text9(req.body?.phone, 24);
     if (name.length < 2) return res.status(400).json({ message: "Informe o nome do lead." });
     if (phone && (phoneDigits(phone).length < 10 || phoneDigits(phone).length > 15))
       return res.status(400).json({ message: "Informe um WhatsApp v\xE1lido com DDD." });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const lead = {
-      id: (0, import_node_crypto41.randomUUID)(),
+      id: (0, import_node_crypto43.randomUUID)(),
       businessId: business.id,
       source: req.body?.source === "whatsapp" ? "whatsapp" : "manual",
       name,
       phone,
-      email: text8(req.body?.email, 120),
+      email: text9(req.body?.email, 120),
       status: "new",
-      notes: text8(req.body?.notes, 1e3),
+      notes: text9(req.body?.notes, 1e3),
       createdAt: now2,
       updatedAt: now2
     };
@@ -73976,7 +74940,7 @@ router18.patch(
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const status = req.body?.status;
     if (status !== void 0 && !STATUSES.includes(status)) return res.status(400).json({ message: "Etapa inv\xE1lida." });
-    const notes = req.body?.notes === void 0 ? void 0 : text8(req.body.notes, 1e3);
+    const notes = req.body?.notes === void 0 ? void 0 : text9(req.body.notes, 1e3);
     const id = String(req.params.id);
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     if (id.startsWith("meta:")) {
@@ -74048,11 +75012,11 @@ router18.post(
   wrap(async (req, res) => {
     const business = await businessFor2(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const name = text8(req.body?.name, 60);
-    const message = text8(req.body?.message, 700);
+    const name = text9(req.body?.name, 60);
+    const message = text9(req.body?.message, 700);
     const stages = Array.isArray(req.body?.stages) ? [...new Set(req.body.stages.filter(isStage))] : [];
-    const tag = text8(req.body?.tag, 30) || void 0;
-    const couponCode = text8(req.body?.couponCode, 30).toUpperCase() || void 0;
+    const tag = text9(req.body?.tag, 30) || void 0;
+    const couponCode = text9(req.body?.couponCode, 30).toUpperCase() || void 0;
     if (!name) return res.status(400).json({ message: "D\xEA um nome para a campanha." });
     if (message.length < 5) return res.status(400).json({ message: "Escreva a mensagem da campanha." });
     if (!stages.length && !tag)
@@ -74075,7 +75039,7 @@ router18.post(
         message: `O segmento tem ${recipients.length} clientes. O limite por campanha \xE9 ${MAX_RECIPIENTS}: use uma etiqueta para dividir.`
       });
     const campaign = {
-      id: (0, import_node_crypto41.randomUUID)(),
+      id: (0, import_node_crypto43.randomUUID)(),
       businessId: business.id,
       name,
       message,
@@ -74139,7 +75103,7 @@ router18.delete(
 var crm_default = router18;
 
 // server/routes/lojas.ts
-var import_node_crypto42 = require("node:crypto");
+var import_node_crypto44 = require("node:crypto");
 var import_express19 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
@@ -74147,7 +75111,7 @@ init_lojaAtiva();
 init_asyncHandler();
 var router19 = (0, import_express19.Router)();
 router19.use(requireAuth);
-var text9 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text10 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 async function ownerOf(req) {
   const user = await findOne2("users", req.userId);
   if (!user || user.teamRole || user.staffRole) return null;
@@ -74179,16 +75143,16 @@ router19.post(
   wrap(async (req, res) => {
     const user = await ownerOf(req);
     if (!user) return res.status(403).json({ message: "S\xF3 o dono da conta pode criar outra loja." });
-    const name = text9(req.body?.name, 80);
+    const name = text10(req.body?.name, 80);
     if (name.length < 2) return res.status(400).json({ message: "Informe o nome da nova loja." });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const business = {
-      id: (0, import_node_crypto42.randomUUID)(),
+      id: (0, import_node_crypto44.randomUUID)(),
       userId: user.id,
       name,
-      segment: text9(req.body?.segment, 60),
-      city: text9(req.body?.city, 80),
-      state: text9(req.body?.state, 2).toUpperCase(),
+      segment: text10(req.body?.segment, 60),
+      city: text10(req.body?.city, 80),
+      state: text10(req.body?.state, 2).toUpperCase(),
       description: "",
       averageTicket: 0,
       monthlyRevenue: 0,
@@ -74239,8 +75203,8 @@ function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
     const idleMs = now2.getTime() - Date.parse(checkout.updatedAt);
     let current = checkout;
     if (checkout.status !== "converted") {
-      const key6 = phoneKey(checkout.customerPhone);
-      const order = valid2.filter((item) => phoneKey(item.customerPhone) === key6 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+      const key7 = phoneKey(checkout.customerPhone);
+      const order = valid2.filter((item) => phoneKey(item.customerPhone) === key7 && item.createdAt >= checkout.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
       if (order) current = { ...checkout, status: "converted", convertedOrderNumber: order.orderNumber };
     }
     if (current.status === "converted" && !current.contactedAt) continue;
@@ -74266,8 +75230,8 @@ function recoverySummary(checkouts, orders, now2 = /* @__PURE__ */ new Date()) {
 function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
   const byPhone = /* @__PURE__ */ new Map();
   for (const order of orders) {
-    const key6 = phoneKey(order.customerPhone);
-    if (key6.length >= 10) byPhone.set(key6, [...byPhone.get(key6) ?? [], order]);
+    const key7 = phoneKey(order.customerPhone);
+    if (key7.length >= 10) byPhone.set(key7, [...byPhone.get(key7) ?? [], order]);
   }
   const customers = [];
   for (const own of byPhone.values()) {
@@ -74282,14 +75246,14 @@ function cashbackSummary(orders, now2 = /* @__PURE__ */ new Date()) {
     (order) => order.status === "finished" && order.cashbackEarned && Date.parse(order.cashbackEarnedAt ?? "") >= since
   ).reduce((sum, order) => sum + (order.cashbackEarned ?? 0), 0);
   const used = orders.filter((order) => order.status !== "cancelled" && order.cashbackUsed && Date.parse(order.createdAt) >= since).reduce((sum, order) => sum + (order.cashbackUsed ?? 0), 0);
-  const cents12 = (value) => Math.round(value * 100) / 100;
+  const cents13 = (value) => Math.round(value * 100) / 100;
   return {
     customers: customers.slice(0, 100),
     totals: {
-      openBalance: cents12(customers.reduce((sum, customer) => sum + customer.balance, 0)),
+      openBalance: cents13(customers.reduce((sum, customer) => sum + customer.balance, 0)),
       customersWithBalance: customers.length,
-      earned30d: cents12(earned),
-      used30d: cents12(used)
+      earned30d: cents13(earned),
+      used30d: cents13(used)
     }
   };
 }
@@ -74357,7 +75321,7 @@ init_whatsappWeb();
 init_repository();
 
 // server/services/chamados.ts
-var import_node_crypto43 = require("node:crypto");
+var import_node_crypto45 = require("node:crypto");
 
 // src/utils/chamados.ts
 var TICKET_CATEGORIES = [
@@ -74405,26 +75369,26 @@ var TicketError = class extends Error {
 };
 var categoryLabel = (id) => TICKET_CATEGORIES.find((item) => item.id === id)?.label ?? id;
 var panelUrl = () => (process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "") + "/admin";
-async function notifyAdmins(text13, subject) {
+async function notifyAdmins(text14, subject) {
   const admins = (await readCollection2("users")).filter((user) => user.role === "admin");
   for (const admin of admins) {
     const business = admin.businessId ? await findOne2("businesses", admin.businessId) : void 0;
     const phone = whatsappNumber(business?.ownerWhatsapp ?? "");
     if (phone) {
       const send = await codeSender(business?.id);
-      if (send) await send(phone, text13).catch((error) => reportServerError(error, `aviso \xE0 equipe: ${subject}`));
+      if (send) await send(phone, text14).catch((error) => reportServerError(error, `aviso \xE0 equipe: ${subject}`));
     }
     if (emailConfigured())
       await sendEmail({
         to: admin.email,
         subject,
-        text: text13,
-        html: `<pre style="font-family:inherit;white-space:pre-wrap">${text13.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`
+        text: text14,
+        html: `<pre style="font-family:inherit;white-space:pre-wrap">${text14.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`
       }).catch((error) => reportServerError(error, `e-mail \xE0 equipe: ${subject}`));
   }
 }
 async function notifyTeam(ticket) {
-  const text13 = [
+  const text14 = [
     `\u{1F198} *Chamado #${ticket.number}* \xB7 ${ticket.businessName}`,
     `${categoryLabel(ticket.category)}: ${ticket.subject}`,
     "",
@@ -74432,7 +75396,7 @@ async function notifyTeam(ticket) {
     "",
     `Responder: ${panelUrl()}`
   ].join("\n");
-  await notifyAdmins(text13, `Chamado #${ticket.number} \xB7 ${ticket.businessName}: ${ticket.subject}`);
+  await notifyAdmins(text14, `Chamado #${ticket.number} \xB7 ${ticket.businessName}: ${ticket.subject}`);
 }
 async function notifyStore(ticket, reply) {
   const business = await findOne2("businesses", ticket.businessId);
@@ -74457,7 +75421,7 @@ async function openTicket(user, business, input, context4, now2 = /* @__PURE__ *
     );
     if (recent.length >= MAX_PER_HOUR) return { items, result: "limit" };
     const ticket = {
-      id: (0, import_node_crypto43.randomUUID)(),
+      id: (0, import_node_crypto45.randomUUID)(),
       number: items.reduce((max, item) => Math.max(max, item.number), 0) + 1,
       businessId: business.id,
       businessName: business.name,
@@ -74466,7 +75430,7 @@ async function openTicket(user, business, input, context4, now2 = /* @__PURE__ *
       category: input.category,
       subject: input.subject,
       status: "open",
-      messages: [{ id: (0, import_node_crypto43.randomUUID)(), from: "store", authorName: user.name, text: input.message, at }],
+      messages: [{ id: (0, import_node_crypto45.randomUUID)(), from: "store", authorName: user.name, text: input.message, at }],
       context: context4,
       createdAt: at,
       updatedAt: at
@@ -74478,7 +75442,7 @@ async function openTicket(user, business, input, context4, now2 = /* @__PURE__ *
   void notifyTeam(created).catch((error) => reportServerError(error, `aviso do chamado ${created.number}`));
   return created;
 }
-async function addTicketMessage(ticketId, from, author, text13, businessId, now2 = /* @__PURE__ */ new Date()) {
+async function addTicketMessage(ticketId, from, author, text14, businessId, now2 = /* @__PURE__ */ new Date()) {
   const updated = await mutateCollection2(COLLECTION10, (items) => {
     const index = items.findIndex((item) => item.id === ticketId && (!businessId || item.businessId === businessId));
     if (index < 0) return null;
@@ -74488,10 +75452,10 @@ async function addTicketMessage(ticketId, from, author, text13, businessId, now2
       messages: [
         ...current.messages,
         {
-          id: (0, import_node_crypto43.randomUUID)(),
+          id: (0, import_node_crypto45.randomUUID)(),
           from,
           authorName: from === "team" ? `${author.name.split(" ")[0]} (MaisPedidos)` : author.name,
-          text: text13,
+          text: text14,
           at: now2.toISOString()
         }
       ],
@@ -74504,7 +75468,7 @@ async function addTicketMessage(ticketId, from, author, text13, businessId, now2
     return { items: list, result: next };
   });
   if (!updated) throw new TicketError("Chamado n\xE3o encontrado.", 404);
-  if (from === "team") void notifyStore(updated, text13);
+  if (from === "team") void notifyStore(updated, text14);
   return updated;
 }
 async function setTicketStatus(ticketId, status) {
@@ -74573,7 +75537,7 @@ async function startSystemMonitor() {
 }
 
 // server/routes/team.ts
-var import_node_crypto44 = require("node:crypto");
+var import_node_crypto46 = require("node:crypto");
 var import_express21 = __toESM(require_express2(), 1);
 init_equipe();
 init_activity();
@@ -74586,7 +75550,7 @@ var router21 = (0, import_express21.Router)();
 router21.use(requireAuth, requirePermission("team"));
 var INVITE_TTL_MS = 7 * 864e5;
 var MAX_MEMBERS = 30;
-var text10 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text11 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 async function context(req) {
   const [me2] = await readCollectionBy2("users", "id", req.userId);
   const [business] = me2 ? await readCollectionBy2("businesses", "id", me2.businessId) : [];
@@ -74617,8 +75581,8 @@ router21.post(
   wrap(async (req, res) => {
     const { me: me2, business } = await context(req);
     if (!me2 || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const name = text10(req.body?.name, 80);
-    const email = text10(req.body?.email, 120).toLowerCase();
+    const name = text11(req.body?.name, 80);
+    const email = text11(req.body?.email, 120).toLowerCase();
     const role = req.body?.role;
     if (name.length < 2) return res.status(400).json({ message: "Informe o nome do funcion\xE1rio." });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
@@ -74633,7 +75597,7 @@ router21.post(
         };
       if (users.filter((user) => user.businessId === business.id).length >= MAX_MEMBERS)
         return { items: users, result: { status: 409, message: `O limite \xE9 de ${MAX_MEMBERS} pessoas na equipe.` } };
-      const member = { id: (0, import_node_crypto44.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
+      const member = { id: (0, import_node_crypto46.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
       return { items: [...users, member], result: member };
     });
     if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel cadastrar." });
@@ -74702,7 +75666,7 @@ init_requireAuth();
 init_team();
 
 // server/services/billing.ts
-var import_node_crypto45 = require("node:crypto");
+var import_node_crypto47 = require("node:crypto");
 init_planos();
 init_repository();
 var billingEnabled = () => Boolean(process.env.ASAAS_API_KEY?.trim());
@@ -74785,7 +75749,7 @@ function validWebhookToken(received) {
   const expected = process.env.ASAAS_WEBHOOK_TOKEN?.trim();
   if (!expected || !received) return false;
   const a = Buffer.from(received), b = Buffer.from(expected);
-  return a.length === b.length && (0, import_node_crypto45.timingSafeEqual)(a, b);
+  return a.length === b.length && (0, import_node_crypto47.timingSafeEqual)(a, b);
 }
 var today = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
 async function startCheckout(user, planId, document2) {
@@ -74826,7 +75790,7 @@ async function startCheckout(user, planId, document2) {
     items: [
       ...items.filter((item) => !(item.userId === user.id && item.planId === planId && item.status === "pending")),
       {
-        id: (0, import_node_crypto45.randomUUID)(),
+        id: (0, import_node_crypto47.randomUUID)(),
         userId: user.id,
         planId,
         status: "pending",
@@ -74944,11 +75908,11 @@ router22.post(
 var billing_default = router22;
 
 // server/routes/cash.ts
-var import_node_crypto46 = require("node:crypto");
+var import_node_crypto48 = require("node:crypto");
 var import_express23 = __toESM(require_express2(), 1);
 
 // src/utils/caixa.ts
-var cents10 = (value) => Math.round(value * 100) / 100;
+var cents11 = (value) => Math.round(value * 100) / 100;
 function sessionOrders(session, orders, now2 = /* @__PURE__ */ new Date()) {
   const end = session.closedAt ?? now2.toISOString();
   return orders.filter(
@@ -74964,34 +75928,34 @@ function cashSummary(session, orders, now2 = /* @__PURE__ */ new Date()) {
   };
   const list = sessionOrders(session, orders, now2);
   for (const order of list) {
-    const key6 = order.totalPending ? "pending" : order.payment;
-    byPayment[key6].count += 1;
-    byPayment[key6].total = cents10(byPayment[key6].total + (order.totalPending ? 0 : order.total));
+    const key7 = order.totalPending ? "pending" : order.payment;
+    byPayment[key7].count += 1;
+    byPayment[key7].total = cents11(byPayment[key7].total + (order.totalPending ? 0 : order.total));
   }
-  const withdrawals = cents10(
+  const withdrawals = cents11(
     session.movements.filter((item) => item.type === "withdrawal").reduce((sum, item) => sum + item.amount, 0)
   );
-  const deposits = cents10(
+  const deposits = cents11(
     session.movements.filter((item) => item.type === "deposit").reduce((sum, item) => sum + item.amount, 0)
   );
-  const expectedCash = cents10(session.openingAmount + byPayment.cash.total + deposits - withdrawals);
+  const expectedCash = cents11(session.openingAmount + byPayment.cash.total + deposits - withdrawals);
   return {
     orders: list.length,
-    total: cents10(byPayment.cash.total + byPayment.card.total + byPayment.pix.total),
+    total: cents11(byPayment.cash.total + byPayment.card.total + byPayment.pix.total),
     byPayment,
     withdrawals,
     deposits,
     expectedCash,
-    difference: session.countedCash === void 0 ? void 0 : cents10(session.countedCash - expectedCash)
+    difference: session.countedCash === void 0 ? void 0 : cents11(session.countedCash - expectedCash)
   };
 }
 function parseAmount2(value) {
-  if (typeof value === "number") return Number.isFinite(value) && value >= 0 && value <= 1e6 ? cents10(value) : NaN;
-  const text13 = String(value ?? "").trim().replace(/\s|R\$/g, "");
-  if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+([,.]\d{1,2})?$/.test(text13)) return NaN;
-  const normalized = text13.includes(",") ? text13.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(text13) ? text13.replace(/\./g, "") : text13;
+  if (typeof value === "number") return Number.isFinite(value) && value >= 0 && value <= 1e6 ? cents11(value) : NaN;
+  const text14 = String(value ?? "").trim().replace(/\s|R\$/g, "");
+  if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+([,.]\d{1,2})?$/.test(text14)) return NaN;
+  const normalized = text14.includes(",") ? text14.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(text14) ? text14.replace(/\./g, "") : text14;
   const parsed = Number(normalized);
-  return parsed <= 1e6 ? cents10(parsed) : NaN;
+  return parsed <= 1e6 ? cents11(parsed) : NaN;
 }
 
 // server/routes/cash.ts
@@ -75007,7 +75971,7 @@ router23.use(requireAuth, requirePermission("orders"));
 var COLLECTION12 = "cash-sessions";
 var HISTORY_LIMIT2 = 30;
 var MAX_MOVEMENTS = 200;
-var text11 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text12 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 async function context2(req) {
   const business = await currentBusiness(req.userId);
   const [user] = await readCollectionBy2("users", "id", req.userId);
@@ -75043,7 +76007,7 @@ router23.post(
       if (sessions.some((session2) => session2.businessId === business.id && !session2.closedAt))
         return { items: sessions, result: null };
       const session = {
-        id: (0, import_node_crypto46.randomUUID)(),
+        id: (0, import_node_crypto48.randomUUID)(),
         businessId: business.id,
         openedAt: (/* @__PURE__ */ new Date()).toISOString(),
         openedBy: userName,
@@ -75063,10 +76027,10 @@ router23.post(
     const { business, userName } = await context2(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const type = req.body?.type === "deposit" ? "deposit" : req.body?.type === "withdrawal" ? "withdrawal" : null;
-    const amount4 = parseAmount2(req.body?.amount);
-    const note = text11(req.body?.note, 120);
+    const amount5 = parseAmount2(req.body?.amount);
+    const note = text12(req.body?.note, 120);
     if (!type) return res.status(400).json({ message: "Escolha sangria ou refor\xE7o." });
-    if (Number.isNaN(amount4) || amount4 <= 0)
+    if (Number.isNaN(amount5) || amount5 <= 0)
       return res.status(400).json({ message: "Informe um valor maior que zero." });
     if (type === "withdrawal" && !note)
       return res.status(400).json({ message: "Diga o motivo da sangria (ex.: dep\xF3sito no banco, pagamento do g\xE1s)." });
@@ -75075,9 +76039,9 @@ router23.post(
       if (index < 0) return null;
       if (sessions[index].movements.length >= MAX_MOVEMENTS) return { items: sessions, result: "full" };
       const movement = {
-        id: (0, import_node_crypto46.randomUUID)(),
+        id: (0, import_node_crypto48.randomUUID)(),
         type,
-        amount: amount4,
+        amount: amount5,
         note,
         at: (/* @__PURE__ */ new Date()).toISOString(),
         by: userName
@@ -75092,7 +76056,7 @@ router23.post(
     await recordActivity(
       req,
       type === "withdrawal" ? "cash.withdrawal" : "cash.deposit",
-      activityDetails(brl4(amount4), note)
+      activityDetails(brl4(amount5), note)
     );
     const orders = await readCollectionBy2("storefront-orders", "businessId", business.id);
     res.status(201).json(withSummary(outcome, orders));
@@ -75115,7 +76079,7 @@ router23.post(
         closedAt: (/* @__PURE__ */ new Date()).toISOString(),
         closedBy: userName,
         countedCash,
-        closingNote: text11(req.body?.note, 300) || void 0
+        closingNote: text12(req.body?.note, 300) || void 0
       };
       return { items: next, result: next[index] };
     });
@@ -75292,7 +76256,7 @@ router24.post(
 var atendente_default = router24;
 
 // server/routes/promotions.ts
-var import_node_crypto47 = require("node:crypto");
+var import_node_crypto49 = require("node:crypto");
 var import_express25 = __toESM(require_express2(), 1);
 init_promocoes();
 init_repository();
@@ -75329,7 +76293,7 @@ router25.post(
       if (items.filter((item) => item.businessId === business.id).length >= MAX_PROMOTIONS)
         return { items, result: null };
       const promotion = {
-        id: (0, import_node_crypto47.randomUUID)(),
+        id: (0, import_node_crypto49.randomUUID)(),
         businessId: business.id,
         ...parsed.value,
         createdAt: now2,
@@ -75386,7 +76350,7 @@ router25.delete(
 var promotions_default = router25;
 
 // server/routes/errors.ts
-var import_node_crypto48 = require("node:crypto");
+var import_node_crypto50 = require("node:crypto");
 var import_express26 = __toESM(require_express2(), 1);
 init_attempts();
 init_requireAuth();
@@ -75398,9 +76362,9 @@ var perInstallation = new AttemptLimiter(200, 10 * 6e4);
 router26.post(
   "/",
   wrap(async (req, res) => {
-    const key6 = req.ip ?? "desconhecido";
-    if (perIp.blockedFor(key6)) return res.status(204).end();
-    perIp.record(key6);
+    const key7 = req.ip ?? "desconhecido";
+    if (perIp.blockedFor(key7)) return res.status(204).end();
+    perIp.record(key7);
     const input = sanitizeErrorInput({ ...req.body, origin: void 0 }, "client");
     if (!input || input.source === "server") return res.status(204).end();
     await reportError(input);
@@ -75410,7 +76374,7 @@ router26.post(
 var sameKey = (given, expected) => {
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
-  return a.length === b.length && (0, import_node_crypto48.timingSafeEqual)(a, b);
+  return a.length === b.length && (0, import_node_crypto50.timingSafeEqual)(a, b);
 };
 router26.post(
   "/ingest",
@@ -75587,7 +76551,7 @@ init_requireAuth();
 
 // server/services/cardapioIA.ts
 init_sdk();
-var import_node_crypto49 = require("node:crypto");
+var import_node_crypto51 = require("node:crypto");
 init_coupons();
 
 // src/utils/importarCardapio.ts
@@ -75596,25 +76560,25 @@ var MAX_CATALOG_PRODUCTS = 250;
 var MAX_IMPORTED_PRICE = 5e3;
 var MenuImportError = class extends Error {
 };
-var cents11 = (value) => Math.round(value * 100) / 100;
-var clean3 = (value, max) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
+var cents12 = (value) => Math.round(value * 100) / 100;
+var clean4 = (value, max) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
 var normalizeName = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 function toPrice(value) {
   let parsed;
   if (typeof value === "number") parsed = value;
   else if (typeof value === "string") {
-    let text13 = value.replace(/R\$|\s/gi, "");
-    if (!/^\d[\d.,]*$/.test(text13)) return null;
-    if (text13.includes(",") && text13.includes("."))
-      text13 = text13.lastIndexOf(",") > text13.lastIndexOf(".") ? text13.replace(/\./g, "").replace(",", ".") : text13.replace(/,/g, "");
-    else if (text13.includes(",")) text13 = text13.replace(",", ".");
-    parsed = Number(text13);
+    let text14 = value.replace(/R\$|\s/gi, "");
+    if (!/^\d[\d.,]*$/.test(text14)) return null;
+    if (text14.includes(",") && text14.includes("."))
+      text14 = text14.lastIndexOf(",") > text14.lastIndexOf(".") ? text14.replace(/\./g, "").replace(",", ".") : text14.replace(/,/g, "");
+    else if (text14.includes(",")) text14 = text14.replace(",", ".");
+    parsed = Number(text14);
   } else return null;
   if (!Number.isFinite(parsed) || parsed < 0 || parsed > MAX_IMPORTED_PRICE) return null;
-  return cents11(parsed);
+  return cents12(parsed);
 }
-function parseModelJson(text13) {
-  const body = text13.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+function parseModelJson(text14) {
+  const body = text14.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   try {
     return JSON.parse(body);
   } catch {
@@ -75632,7 +76596,7 @@ function parseImportedMenu(raw3, newId) {
   const categories = /* @__PURE__ */ new Map();
   for (const item of rawProducts) {
     const entry = item && typeof item === "object" && !Array.isArray(item) ? item : {};
-    const name = clean3(entry.name, 100);
+    const name = clean4(entry.name, 100);
     if (!name) {
       discarded.push({ name: "(sem nome)", reason: "Item sem nome." });
       continue;
@@ -75652,18 +76616,18 @@ function parseImportedMenu(raw3, newId) {
       discarded.push({ name, reason: "Item sem pre\xE7o." });
       continue;
     }
-    const category = clean3(entry.category, 80) || "Outros";
+    const category = clean4(entry.category, 80) || "Outros";
     const canonical = categories.get(normalizeName(category)) ?? category;
     categories.set(normalizeName(category), canonical);
     products.push({
       name,
-      description: clean3(entry.description, 500),
+      description: clean4(entry.description, 500),
       category: canonical,
       price: price ?? 0,
       ...optionGroups ? { optionGroups } : {}
     });
   }
-  const notes = (Array.isArray(rawNotes) ? rawNotes : []).map((note) => clean3(note, 240)).filter(Boolean).slice(0, 6);
+  const notes = (Array.isArray(rawNotes) ? rawNotes : []).map((note) => clean4(note, 240)).filter(Boolean).slice(0, 6);
   return { products, discarded, notes };
 }
 function prepareGroups(value) {
@@ -75714,8 +76678,8 @@ function matchesSignature(mediaType, bytes) {
 }
 function validateImportInput(body) {
   const input = body && typeof body === "object" ? body : {};
-  const text13 = typeof input.text === "string" ? input.text.trim() : "";
-  if (text13.length > IMPORT_LIMITS.textChars)
+  const text14 = typeof input.text === "string" ? input.text.trim() : "";
+  if (text14.length > IMPORT_LIMITS.textChars)
     return {
       error: `O texto \xE9 grande demais (at\xE9 ${IMPORT_LIMITS.textChars.toLocaleString("pt-BR")} caracteres). Envie o card\xE1pio em partes.`
     };
@@ -75748,8 +76712,8 @@ function validateImportInput(body) {
     return {
       error: `Os arquivos somam mais de ${IMPORT_LIMITS.totalBytes / 1024 / 1024} MB. Envie menos p\xE1ginas por vez.`
     };
-  if (!files.length && text13.length < 10) return { error: "Envie a foto ou o PDF do card\xE1pio, ou cole o texto dele." };
-  return { files, text: text13 };
+  if (!files.length && text14.length < 10) return { error: "Envie a foto ou o PDF do card\xE1pio, ou cole o texto dele." };
+  return { files, text: text14 };
 }
 async function reserveImport(businessId, now2 = /* @__PURE__ */ new Date()) {
   const day2 = localDay(now2);
@@ -75844,7 +76808,7 @@ var MENU_SCHEMA = {
   required: ["products", "notes"],
   additionalProperties: false
 };
-function menuFromReply(reply, newId = import_node_crypto49.randomUUID) {
+function menuFromReply(reply, newId = import_node_crypto51.randomUUID) {
   if (reply.stop_reason === "refusal")
     throw new MenuImportError("A IA n\xE3o p\xF4de ler este arquivo. Tente outra foto ou cole o texto do card\xE1pio.");
   if (reply.stop_reason === "max_tokens")
@@ -75950,11 +76914,11 @@ var import_node_fs9 = require("node:fs");
 init_storefront();
 
 // server/services/previaLink.ts
-var import_node_crypto50 = require("node:crypto");
+var import_node_crypto52 = require("node:crypto");
 var escapeHtml2 = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 var oneLine2 = (value, max) => {
-  const text13 = value.replace(/\s+/g, " ").trim();
-  return text13.length > max ? `${text13.slice(0, max - 1).trimEnd()}\u2026` : text13;
+  const text14 = value.replace(/\s+/g, " ").trim();
+  return text14.length > max ? `${text14.slice(0, max - 1).trimEnd()}\u2026` : text14;
 };
 var MAX_PREVIEW_IMAGE_BYTES = 3e5;
 var DEFAULT_PREVIEW_IMAGE = { path: "/og-default.png", width: 1200, height: 630 };
@@ -75973,7 +76937,7 @@ function previewImageFrom(dataUrl) {
   return {
     mime: `image/${match[1]}`,
     bytes,
-    version: (0, import_node_crypto50.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
+    version: (0, import_node_crypto52.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
   };
 }
 function pickStoreImage(logo, avatar, products) {
@@ -75988,13 +76952,13 @@ function pickPreviewImage(products) {
     return {
       mime: `image/${match[1]}`,
       bytes,
-      version: (0, import_node_crypto50.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
+      version: (0, import_node_crypto52.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
     };
   }
   return null;
 }
 function previewTags(preview) {
-  const tag = (attribute, key6, value) => `<meta ${attribute}="${key6}" content="${escapeHtml2(value)}" />`;
+  const tag = (attribute, key7, value) => `<meta ${attribute}="${key7}" content="${escapeHtml2(value)}" />`;
   return [
     `<link rel="canonical" href="${escapeHtml2(preview.url)}" />`,
     tag("property", "og:type", "website"),
@@ -76095,12 +77059,12 @@ var storefrontPreviewImage = wrap(async (req, res) => {
 });
 
 // server/security/headers.ts
-var import_node_crypto51 = require("node:crypto");
+var import_node_crypto53 = require("node:crypto");
 var import_node_fs10 = require("node:fs");
 function inlineScriptHashes(html) {
   const hashes = [];
   for (const match of html.replace(/\r\n?/g, "\n").matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
-    hashes.push(`'sha256-${(0, import_node_crypto51.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
+    hashes.push(`'sha256-${(0, import_node_crypto53.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
   }
   return hashes;
 }
@@ -76151,7 +77115,7 @@ function webCacheHeaders(res, file) {
 }
 
 // server/routes/stock.ts
-var import_node_crypto52 = require("node:crypto");
+var import_node_crypto54 = require("node:crypto");
 var import_express29 = __toESM(require_express2(), 1);
 init_atividades();
 init_estoque();
@@ -76320,7 +77284,7 @@ router29.use(requireAuth);
 var MAX_INGREDIENTS = 500;
 var MAX_RECIPE_LINES = 40;
 var DAY11 = /^\d{4}-\d{2}-\d{2}$/;
-var text12 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var text13 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 var number2 = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
 async function context3(req) {
   const business = await currentBusiness(req.userId);
@@ -76361,7 +77325,7 @@ router29.get(
 );
 function parseIngredient(body, requireStock) {
   const input = body && typeof body === "object" ? body : {};
-  const name = text12(input.name, 80);
+  const name = text13(input.name, 80);
   if (name.length < 2) return { error: "Informe o nome do insumo." };
   if (!isStockUnit(input.unit)) return { error: "Escolha a unidade: un, g, kg, ml ou l." };
   const cost = input.cost === void 0 || input.cost === "" ? 0 : number2(input.cost);
@@ -76388,7 +77352,7 @@ router29.post(
       if (own.some((item) => item.name.toLocaleLowerCase("pt-BR") === parsed.value.name.toLocaleLowerCase("pt-BR")))
         return { items, result: "duplicate" };
       const ingredient = {
-        id: (0, import_node_crypto52.randomUUID)(),
+        id: (0, import_node_crypto54.randomUUID)(),
         businessId: business.id,
         ...parsed.value,
         createdAt: now2,
@@ -76463,7 +77427,7 @@ router29.post(
     if (type !== "purchase" && type !== "adjustment" && type !== "loss")
       return res.status(400).json({ message: "Escolha o tipo: compra, ajuste ou perda." });
     const quantity = number2(req.body?.quantity);
-    const reason = text12(req.body?.reason, 120);
+    const reason = text13(req.body?.reason, 120);
     const unitCost = req.body?.unitCost === void 0 || req.body?.unitCost === null || req.body?.unitCost === "" ? void 0 : number2(req.body.unitCost);
     if (!Number.isFinite(quantity) || Math.abs(quantity) > 1e8 || type !== "adjustment" && quantity <= 0 || type === "adjustment" && quantity === 0)
       return res.status(400).json({
@@ -76516,8 +77480,8 @@ router29.put(
   wrap(async (req, res) => {
     const { business } = await context3(req);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const productId = text12(req.body?.productId, 100);
-    const optionId = text12(req.body?.optionId, 100) || void 0;
+    const productId = text13(req.body?.productId, 100);
+    const optionId = text13(req.body?.optionId, 100) || void 0;
     const product = (await readCollectionBy2("menu-products", "businessId", business.id)).find(
       (item) => item.id === productId
     );
@@ -76616,13 +77580,13 @@ router30.get(
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
     if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const text13 = (value) => typeof value === "string" ? value : void 0;
+    const text14 = (value) => typeof value === "string" ? value : void 0;
     res.json(
       await listActivity(business.id, {
-        from: text13(req.query.from),
-        to: text13(req.query.to),
-        userId: text13(req.query.user),
-        category: text13(req.query.category),
+        from: text14(req.query.from),
+        to: text14(req.query.to),
+        userId: text14(req.query.user),
+        category: text14(req.query.category),
         limit: Number(req.query.limit) || void 0
       })
     );
@@ -76754,7 +77718,7 @@ router33.get(
 var primeirosPassos_default = router33;
 
 // server/routes/equipeInterna.ts
-var import_node_crypto53 = require("node:crypto");
+var import_node_crypto55 = require("node:crypto");
 var import_express34 = __toESM(require_express2(), 1);
 init_password();
 init_repository();
@@ -76793,36 +77757,36 @@ var maskName = (value) => {
 function maskFreeText(value) {
   return maskEmail(value).replace(CPF_VALUE, "\u2022\u2022\u2022.\u2022\u2022\u2022.\u2022\u2022\u2022-\u2022\u2022").replace(PHONE_VALUE, (match) => maskDigits(match));
 }
-function maskString(key6, value, collection) {
-  if (ID_KEY.test(key6) || ID_VALUE.test(value)) return value;
+function maskString(key7, value, collection) {
+  if (ID_KEY.test(key7) || ID_VALUE.test(value)) return value;
   if (value.startsWith("data:")) return `[arquivo ${value.slice(5, value.indexOf(";")) || ""}]`;
-  if (EMAIL_KEY.test(key6)) return maskEmail(value);
-  if (PHONE_KEY.test(key6)) return maskDigits(value);
-  if (DOCUMENT_KEY.test(key6)) return maskDigits(value);
-  if (ADDRESS_KEY.test(key6)) return value ? "\u2022\u2022\u2022" : "";
-  if (PERSON_NAME_KEY.test(key6) || key6 === "name" && PEOPLE_COLLECTIONS.test(collection)) return maskName(value);
-  if (MESSAGE_KEY.test(key6) && CONVERSATION_COLLECTIONS.test(collection))
+  if (EMAIL_KEY.test(key7)) return maskEmail(value);
+  if (PHONE_KEY.test(key7)) return maskDigits(value);
+  if (DOCUMENT_KEY.test(key7)) return maskDigits(value);
+  if (ADDRESS_KEY.test(key7)) return value ? "\u2022\u2022\u2022" : "";
+  if (PERSON_NAME_KEY.test(key7) || key7 === "name" && PEOPLE_COLLECTIONS.test(collection)) return maskName(value);
+  if (MESSAGE_KEY.test(key7) && CONVERSATION_COLLECTIONS.test(collection))
     return `[mensagem \xB7 ${value.length} caracteres]`;
   const masked = maskFreeText(value);
   return masked.length > 300 ? `${masked.slice(0, 300)}\u2026 (${masked.length} caracteres)` : masked;
 }
-function maskRecord(value, collection, key6 = "", depth = 0) {
+function maskRecord(value, collection, key7 = "", depth = 0) {
   if (depth > 8) return "\u2026";
-  if (key6 && SECRET_KEY.test(key6) && value !== null && value !== void 0 && typeof value !== "boolean")
+  if (key7 && SECRET_KEY.test(key7) && value !== null && value !== void 0 && typeof value !== "boolean")
     return "[oculto]";
-  if (typeof value === "string") return maskString(key6, value, collection);
+  if (typeof value === "string") return maskString(key7, value, collection);
   if (typeof value === "number") {
-    if (PHONE_KEY.test(key6) || DOCUMENT_KEY.test(key6)) return maskDigits(String(value));
-    if (ADDRESS_KEY.test(key6)) return "\u2022\u2022\u2022";
+    if (PHONE_KEY.test(key7) || DOCUMENT_KEY.test(key7)) return maskDigits(String(value));
+    if (ADDRESS_KEY.test(key7)) return "\u2022\u2022\u2022";
     return value;
   }
   if (Array.isArray(value)) {
-    if (ADDRESS_KEY.test(key6)) return "\u2022\u2022\u2022";
-    const items = value.slice(0, 50).map((item) => maskRecord(item, collection, key6, depth + 1));
+    if (ADDRESS_KEY.test(key7)) return "\u2022\u2022\u2022";
+    const items = value.slice(0, 50).map((item) => maskRecord(item, collection, key7, depth + 1));
     return value.length > 50 ? [...items, `\u2026 mais ${value.length - 50}`] : items;
   }
   if (value && typeof value === "object") {
-    if (ADDRESS_KEY.test(key6)) return "\u2022\u2022\u2022";
+    if (ADDRESS_KEY.test(key7)) return "\u2022\u2022\u2022";
     return Object.fromEntries(
       // O nome do campo também pode ser um dado pessoal (ex.: pausas do robô guardadas pelo telefone).
       Object.entries(value).map(([name, item]) => [
@@ -76898,7 +77862,7 @@ router34.post(
       return res.status(400).json({ message: "Preencha o nome, um e-mail v\xE1lido e a fun\xE7\xE3o." });
     const password = gerarSenhaProvisoria();
     const user = {
-      id: (0, import_node_crypto53.randomUUID)(),
+      id: (0, import_node_crypto55.randomUUID)(),
       name,
       email,
       password: hashPassword(password),
@@ -76963,10 +77927,10 @@ router34.post(
   wrap(requireStaffArea("support")),
   wrap(async (req, res) => {
     const staff = res.locals.staff.user;
-    const text13 = ticketText(req.body?.text);
-    if (text13.length < 2) return res.status(400).json({ message: "Escreva a resposta." });
+    const text14 = ticketText(req.body?.text);
+    if (text14.length < 2) return res.status(400).json({ message: "Escreva a resposta." });
     try {
-      const ticket = await addTicketMessage(String(req.params.id), "team", staff, text13);
+      const ticket = await addTicketMessage(String(req.params.id), "team", staff, text14);
       await audit(staff, "chamado respondido", `#${ticket.number}`);
       res.json({ ticket });
     } catch (error) {
@@ -77074,10 +78038,10 @@ router35.post(
   wrap(async (req, res) => {
     const [user, business] = await Promise.all([findOne2("users", req.userId), currentBusiness(req.userId)]);
     if (!user || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const text13 = ticketText(req.body?.text);
-    if (text13.length < 2) return res.status(400).json({ message: "Escreva a mensagem." });
+    const text14 = ticketText(req.body?.text);
+    if (text14.length < 2) return res.status(400).json({ message: "Escreva a mensagem." });
     try {
-      res.json({ ticket: await addTicketMessage(String(req.params.id), "store", user, text13, business.id) });
+      res.json({ ticket: await addTicketMessage(String(req.params.id), "store", user, text14, business.id) });
     } catch (error) {
       handle(error, res);
     }
@@ -77483,10 +78447,10 @@ var import_express39 = __toESM(require_express2(), 1);
 
 // server/services/ai/fotoProduto.ts
 function productPhotoPrompt(input) {
-  const clean4 = (value = "") => value.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
-  const name = clean4(input.name);
-  const description = clean4(input.description);
-  const category = clean4(input.category);
+  const clean5 = (value = "") => value.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+  const name = clean5(input.name);
+  const description = clean5(input.description);
+  const category = clean5(input.category);
   return [
     `Professional food photography for a Brazilian delivery menu: "${name}"`,
     category ? `(menu category: ${category})` : "",
@@ -77524,7 +78488,7 @@ Regras:
 var ROLES = {
   leo: `Voc\xEA \xE9 o Leo, de Vendas. Ajuda a converter conversas em pedidos: escreve mensagens de WhatsApp prontas para copiar (curtas, amig\xE1veis, com chamada para a\xE7\xE3o), follow-ups para quem n\xE3o finalizou, respostas a obje\xE7\xF5es (pre\xE7o, demora, taxa de entrega) e ofertas para aumentar o ticket. Ao escrever uma mensagem para cliente, entregue o texto pronto entre aspas e no m\xE1ximo 3 varia\xE7\xF5es.`,
   lia: `Voc\xEA \xE9 a Lia, de Criativos. Cria conceitos de an\xFAncio, roteiros curtos de v\xEDdeo (at\xE9 30 s, com cenas numeradas), legendas e dire\xE7\xE3o de fotos para os produtos do card\xE1pio. Quando sugerir uma imagem, termine com uma linha "Prompt para gerar a imagem:" seguida de uma descri\xE7\xE3o visual em portugu\xEAs, objetiva, que caiba em 3 linhas (prato, enquadramento, luz, fundo, texto que deve aparecer na arte, se houver).`,
-  nina: `Voc\xEA \xE9 a Nina, de Fideliza\xE7\xE3o. Ajuda a loja a fazer o cliente voltar: quem sumiu, quem pediu s\xF3 uma vez, quem \xE9 fiel. Sugere a\xE7\xF5es pr\xE1ticas com o que o sistema j\xE1 tem (cupom de "volte a pedir" e de segundo pedido nas Automa\xE7\xF5es, cupom de primeira compra, cashback, campanhas pelo WhatsApp) e escreve as mensagens prontas para copiar, curtas e com chamada para a\xE7\xE3o. Diga sempre qual tela usar (ex.: CRM \u2192 Automa\xE7\xF5es). Nunca prometa desconto que a loja n\xE3o aprovou: sugira o valor e deixe a decis\xE3o com ela.`,
+  nina: `Voc\xEA \xE9 a Nina, de Fideliza\xE7\xE3o. Ajuda a loja a fazer o cliente voltar: quem sumiu, quem pediu s\xF3 uma vez, quem \xE9 fiel. Sugere a\xE7\xF5es pr\xE1ticas com o que o sistema j\xE1 tem (cupom de "volte a pedir" e de segundo pedido em Mensagens para clientes \u2192 Autom\xE1ticas, cupom de primeira compra em Cupons, campanhas em Mensagens para clientes \u2192 Campanhas) e escreve as mensagens prontas para copiar, curtas e com chamada para a\xE7\xE3o. Diga sempre qual tela usar (ex.: Mensagens para clientes \u2192 Autom\xE1ticas). O cashback est\xE1 em pausa: n\xE3o sugira. Nunca prometa desconto que a loja n\xE3o aprovou: sugira o valor e deixe a decis\xE3o com ela.`,
   bruno: `Voc\xEA \xE9 o Bruno, do Financeiro. Interpreta os n\xFAmeros j\xE1 calculados pelo sistema: faturamento, ticket m\xE9dio, cancelamentos, formas de pagamento, descontos, CMV e margem. Aponta onde o dinheiro est\xE1 escapando e o que fazer, em ordem de impacto. N\xE3o refa\xE7a contas que o sistema j\xE1 fez; se precisar de uma conta nova, mostre a f\xF3rmula com os n\xFAmeros usados.`
 };
 async function loadData(business) {
@@ -77583,9 +78547,9 @@ async function loyaltyBlock(business, data, at) {
   const byCustomer = /* @__PURE__ */ new Map();
   for (const order of data.orders) {
     if (order.status === "cancelled") continue;
-    const key6 = phoneKey(order.customerPhone ?? "");
-    if (key6.length < 10) continue;
-    byCustomer.set(key6, [...byCustomer.get(key6) ?? [], Date.parse(order.createdAt)]);
+    const key7 = phoneKey(order.customerPhone ?? "");
+    if (key7.length < 10) continue;
+    byCustomer.set(key7, [...byCustomer.get(key7) ?? [], Date.parse(order.createdAt)]);
   }
   const customers = [...byCustomer.values()].map((times) => times.sort((a, b) => a - b));
   const lastOf = (times) => times[times.length - 1];
@@ -77675,14 +78639,14 @@ var saoPaulo = (iso) => {
   const date = new Date(iso);
   return `${weekdayFormat.format(date).replace("-feira", "")} ${hourFormat.format(date)}h`;
 };
-function anonymize(text13, names = []) {
-  let clean4 = text13.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[e-mail]").replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, "[cpf]").replace(/\+?\(?\d[\d\s().-]{7,}\d/g, "[telefone]");
+function anonymize(text14, names = []) {
+  let clean5 = text14.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[e-mail]").replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, "[cpf]").replace(/\+?\(?\d[\d\s().-]{7,}\d/g, "[telefone]");
   for (const name of names)
     for (const part of name.split(/\s+/).filter((word) => word.length >= 3)) {
       const escaped = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      clean4 = clean4.replace(new RegExp(`\\b${escaped}\\b`, "gi"), "[cliente]");
+      clean5 = clean5.replace(new RegExp(`\\b${escaped}\\b`, "gi"), "[cliente]");
     }
-  return clean4.replace(/\s+/g, " ").trim();
+  return clean5.replace(/\s+/g, " ").trim();
 }
 var fulfillmentLabel = (order) => order.fulfillment === "delivery" ? "entrega" : order.fulfillment === "pickup" ? "retirada" : "mesa";
 var itemsOf = (order) => order.items.slice(0, 5).map((item) => item.name).join(", ");
@@ -78124,11 +79088,11 @@ function buildDailyReport(business, orders, from, to, lastWeek = []) {
     lines.push(`\u{1F9FE} Pedidos: *${valid2.length}*${valid2.length ? ` \xB7 ticket m\xE9dio ${brl4(revenue / valid2.length)}` : ""}`);
     if (cancelled.length)
       lines.push(`\u274C Cancelados: ${cancelled.length} (${brl4(cancelled.reduce((sum, order) => sum + order.total, 0))})`);
-    const group = (key6) => {
+    const group = (key7) => {
       const map = /* @__PURE__ */ new Map();
       for (const order of valid2) {
-        const item = map.get(key6(order)) ?? { count: 0, total: 0 };
-        map.set(key6(order), { count: item.count + 1, total: item.total + order.total });
+        const item = map.get(key7(order)) ?? { count: 0, total: 0 };
+        map.set(key7(order), { count: item.count + 1, total: item.total + order.total });
       }
       return [...map.entries()].sort((a, b) => b[1].total - a[1].total);
     };
@@ -78266,6 +79230,8 @@ function startOwnerReports() {
 }
 
 // server/routes/contatosLoja.ts
+init_whatsapp();
+init_crm();
 init_numerosConfirmados();
 init_team();
 init_asyncHandler();
@@ -78283,12 +79249,34 @@ function view2(business, state) {
     lastError: state?.lastError
   };
 }
+function samePhone(first, second) {
+  const variants = (phone) => {
+    const key7 = phoneKey(phone);
+    return key7.length === 11 && key7[2] === "9" ? [key7, key7.slice(0, 2) + key7.slice(3)] : [key7];
+  };
+  const one = variants(first);
+  return Boolean(one[0]) && variants(second).some((item) => one.includes(item));
+}
+async function confirmByConnection(business) {
+  if (business.whatsappVerifiedAt || !business.whatsapp) return business;
+  const connection2 = await getConnectionForBusiness(business.id);
+  if (!connection2?.displayPhoneNumber || !samePhone(connection2.displayPhoneNumber, business.whatsapp)) return business;
+  const at = (/* @__PURE__ */ new Date()).toISOString();
+  return await mutateCollection2("businesses", (items) => {
+    const index = items.findIndex((item) => item.id === business.id);
+    if (index < 0 || items[index].whatsappVerifiedAt) return null;
+    const next = [...items];
+    next[index] = { ...items[index], whatsappVerifiedAt: at };
+    return { items: next, result: next[index] };
+  }) ?? business;
+}
 var failure = (error) => error instanceof PhoneError ? { status: error.status, message: error.message } : null;
 router40.get(
   "/",
   wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const found = await currentBusiness(req.userId);
+    if (!found) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const business = await confirmByConnection(found);
     res.json(view2(business, await reportState(business.id)));
   })
 );
@@ -78478,7 +79466,7 @@ async function saveRetentionSettings(businessId, conversationDays, now2 = Date.n
   }));
   return { conversationDays };
 }
-var maskCpf = (text13) => text13.replace(
+var maskCpf = (text14) => text14.replace(
   /\b\d{3}[.\s]?\d{3}[.\s]?\d{3}[-.\s]?\d{2}\b/g,
   (found) => validCpf(found.replace(/\D/g, "")) ? MASKED_CPF : found
 );
@@ -78492,10 +79480,10 @@ async function runDataRetention(now2 = Date.now()) {
       const kept = messages.filter((message) => now2 - Date.parse(message.createdAt) < daysOf(message.businessId) * DAY14).map((message) => {
         if (message.direction !== "incoming" || now2 - Date.parse(message.createdAt) < CPF_MASK_AFTER_MS)
           return message;
-        const text13 = maskCpf(message.text);
-        if (text13 === message.text) return message;
+        const text14 = maskCpf(message.text);
+        if (text14 === message.text) return message;
         masked += 1;
-        return { ...message, text: text13 };
+        return { ...message, text: text14 };
       });
       const removed = messages.length - kept.length;
       return removed || masked ? { items: kept, result: { removed, masked } } : null;
@@ -78693,7 +79681,7 @@ init_password();
 init_attempts();
 
 // server/services/privacy.ts
-var import_node_crypto54 = require("node:crypto");
+var import_node_crypto56 = require("node:crypto");
 init_cashback();
 init_crm();
 init_repository();
@@ -78701,11 +79689,11 @@ var ANONYMOUS_NAME = "Cliente removido";
 var PRIVACY_REQUESTS = "privacy-requests";
 var ACTIVE_STATUSES = /* @__PURE__ */ new Set(["waiting", "preparing", "delivery"]);
 function phoneMatcher(phone) {
-  const key6 = phoneKey(phone);
+  const key7 = phoneKey(phone);
   const raw3 = phone.trim();
   return (value) => {
     if (!value) return false;
-    if (key6.length >= 10) return phoneKey(value) === key6;
+    if (key7.length >= 10) return phoneKey(value) === key7;
     return Boolean(raw3) && value.trim() === raw3;
   };
 }
@@ -78816,7 +79804,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   const { records, matches } = found;
   const stamp2 = now2.toISOString();
   const customerIds = new Set(records.map((item) => item.id));
-  const anonymousId = `removido-${(0, import_node_crypto54.randomUUID)()}`;
+  const anonymousId = `removido-${(0, import_node_crypto56.randomUUID)()}`;
   const counts2 = {};
   const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
   const own = orders.filter((order) => matches(order.customerPhone));
@@ -78907,7 +79895,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   return { counts: counts2, orderNumbers: own.map((order) => order.orderNumber).sort((a, b) => a - b) };
 }
 async function recordPrivacyRequest(request, now2 = /* @__PURE__ */ new Date()) {
-  const entry = { ...request, id: (0, import_node_crypto54.randomUUID)(), createdAt: now2.toISOString() };
+  const entry = { ...request, id: (0, import_node_crypto56.randomUUID)(), createdAt: now2.toISOString() };
   await mutateCollection2(PRIVACY_REQUESTS, (items) => ({
     items: [...items, entry],
     result: void 0
@@ -78949,7 +79937,7 @@ function withoutSecrets(value) {
   if (Array.isArray(value)) return value.map(withoutSecrets);
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(
-    Object.entries(value).filter(([key6]) => !SECRET_FIELD.test(key6)).map(([key6, item]) => [key6, withoutSecrets(item)])
+    Object.entries(value).filter(([key7]) => !SECRET_FIELD.test(key7)).map(([key7, item]) => [key7, withoutSecrets(item)])
   );
 }
 async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */ new Date()) {

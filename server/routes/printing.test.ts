@@ -259,6 +259,38 @@ describe('o computador de impressão', () => {
     expect((await c.fila.claimNextPrint('b', 'computador-1'))?.job).toMatchObject({ reprint: true });
   });
 
+  it('"Cancelar reimpressão" na fila: não sai, e a comanda volta a constar como impressa', async () => {
+    const c = await iniciar();
+    await c.criar();
+    const pego = await c.fila.claimNextPrint('b', 'computador-1');
+    await c.fila.reportPrintResult('b', pego!.job.id, 'computador-1', null);
+    await c.fila.retryPrint('b', pego!.job.id);
+    const cancelada = await c.fila.cancelPrint('b', pego!.job.id);
+    expect(cancelada).toMatchObject({ status: 'sent', cancelledAt: expect.any(String) });
+    expect(await c.fila.claimNextPrint('b', 'computador-1')).toBeNull();
+    // Reimprimir de novo depois de cancelar continua possível.
+    await c.fila.retryPrint('b', pego!.job.id);
+    const denovo = (await c.trabalhos())[0];
+    expect(denovo.status).toBe('pending');
+    expect(denovo.cancelledAt).toBeUndefined();
+  });
+
+  it('cancelar uma comanda que nunca saiu: fica como não impressa', async () => {
+    const c = await iniciar();
+    await c.criar();
+    expect(await c.fila.cancelPrint('b', (await c.trabalhos())[0].id)).toMatchObject({ status: 'skipped' });
+    expect(await c.fila.claimNextPrint('b', 'computador-1')).toBeNull();
+  });
+
+  it('já saindo na impressora (ou de outra loja), não dá para cancelar', async () => {
+    const c = await iniciar();
+    const pedido = await c.criar();
+    expect(await c.fila.cancelPrint('outra-loja', `${pedido.id}:auto`)).toBeNull();
+    await c.fila.claimNextPrint('b', 'computador-1');
+    expect(await c.fila.cancelPrint('b', `${pedido.id}:auto`)).toBeNull();
+    expect((await c.trabalhos())[0].status).toBe('printing');
+  });
+
   it('a fila de uma loja não aparece para outra', async () => {
     const c = await iniciar();
     const pedido = await c.criar();

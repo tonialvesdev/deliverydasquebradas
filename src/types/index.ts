@@ -574,6 +574,8 @@ export interface PrintJob {
   nextAttemptAt?: number;
   error?: string;
   sentAt?: string;
+  /** Impressão cancelada no painel enquanto esperava na fila (a reimpressão não sai). */
+  cancelledAt?: string;
   createdAt: string;
 }
 

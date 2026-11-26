@@ -17,7 +17,8 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2
 
 /**
  * Fila de impressão: todas as comandas automáticas recentes, com a situação de cada uma (na fila, impressa, com
- * erro) e o botão para imprimir de novo. As com problema ficam no topo, com "Tentar de novo todas".
+ * erro), o botão para imprimir de novo e o de cancelar a que ainda espera na fila. As com problema ficam no topo,
+ * com "Tentar de novo todas".
  */
 export function PrintQueuePanel({ onBack }: { onBack: () => void }) {
   const feed = useLiveFeed();
@@ -55,6 +56,17 @@ export function PrintQueuePanel({ onBack }: { onBack: () => void }) {
   const retry = async (id: string) => {
     setBusy(id);
     await api.retryPrintJob(id).catch(() => undefined);
+    setBusy('');
+    await load();
+  };
+  const cancel = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.cancelPrintJob(id);
+      setError('');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível cancelar.');
+    }
     setBusy('');
     await load();
   };
@@ -129,12 +141,31 @@ export function PrintQueuePanel({ onBack }: { onBack: () => void }) {
                 <small>
                   Criada {day(job.createdAt)} às {time(job.createdAt)}
                   {job.sentAt ? ` · saiu às ${time(job.sentAt)}` : ''}
-                  {job.reprint ? ' · reimpressão' : ''}
+                  {job.cancelledAt
+                    ? ` · ${job.sentAt ? 'reimpressão cancelada' : 'impressão cancelada'} às ${time(job.cancelledAt)}`
+                    : job.reprint
+                      ? ' · reimpressão'
+                      : ''}
                   {job.attempts > 1 && job.status !== 'sent' ? ` · ${job.attempts} tentativas` : ''}
                 </small>
                 {job.error && <small className="print-queue-error">{job.error}</small>}
               </span>
               <span className={`print-queue-status is-${job.status}`}>{STATUS[job.status]}</span>
+              {/* Na fila (impressora desligada, sem papel ou o app fechado): dá para desistir antes de sair. */}
+              {job.status === 'pending' && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={busy === job.id}
+                  onClick={() => void cancel(job.id)}
+                >
+                  {busy === job.id
+                    ? 'Cancelando…'
+                    : job.reprint || job.sentAt
+                      ? 'Cancelar reimpressão'
+                      : 'Cancelar impressão'}
+                </button>
+              )}
               {/* Pedido cancelado não volta para a cozinha: a comanda dele não tem "Reimprimir". */}
               {(job.status === 'failed' ||
                 job.status === 'sent' ||

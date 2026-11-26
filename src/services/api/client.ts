@@ -1024,6 +1024,8 @@ export const api = {
     }),
   retryPrintJob: (id: string) =>
     request<PrintJob>(`/api/printing/jobs/${encodeURIComponent(id)}/retry`, { method: 'POST' }),
+  cancelPrintJob: (id: string) =>
+    request<PrintJob>(`/api/printing/jobs/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
   markOrderPrinted: (id: string) =>
     request<{ printedAt: string }>(`/api/printing/orders/${encodeURIComponent(id)}/printed`, { method: 'POST' }),
   attendant: () => request<AttendantStatus>('/api/ai-attendant'),
