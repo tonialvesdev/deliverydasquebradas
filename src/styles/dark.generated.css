@@ -438,6 +438,11 @@
 :root[data-theme="dark"] .pricing-checkout button{border:1px solid #444444;background:#1b1b1b;color:inherit}
 :root[data-theme="dark"] .pricing-checkout button.is-primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pricing-checkout-link{color:#c5fc14}
+:root[data-theme="dark"] .pricing-pix-qr{border:1px solid #494949;background:#1b1b1b}
+:root[data-theme="dark"] .pricing-checkout textarea{border:1px solid #494949;background:#131310;color:inherit}
+:root[data-theme="dark"] .pricing-pix-dot{background:#c5fc14;box-shadow:0 0 0 0 rgba(255,255,255,0.1)}
+:root[data-theme="dark"] .pricing-checkout .pricing-pix-ok{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .pricing-pay-now{border:1px solid #8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pricing-off{color:#b3b3b3}
 :root[data-theme="dark"] .pricing-off em{background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .score-card p{color:#c5fc14}

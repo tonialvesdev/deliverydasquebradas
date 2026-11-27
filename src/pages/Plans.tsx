@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { PagarPlanoPix } from '../components/PagarPlanoPix';
 import { Logo } from '../components/ui';
 import { TiltCard } from '../components/TiltCard';
 import { api } from '../services/api/client';
@@ -20,7 +21,7 @@ import {
 const FAQ: [string, string][] = [
   [
     'Como funciona o pagamento?',
-    'Escolha o plano e toque em "Quero este plano". Nossa equipe fala com você para combinar o pagamento (Pix ou boleto) e ativa o plano assim que o pagamento for confirmado.'
+    'Escolha o plano e toque em "Pagar agora": aparece um Pix (QR Code e copia e cola) e o plano é liberado sozinho assim que o pagamento cai. Cada pagamento vale 1 mês; perto do vencimento o painel avisa para pagar de novo.'
   ],
   [
     'Posso trocar de plano depois?',
@@ -47,6 +48,10 @@ export function Plans() {
   const [checkoutError, setCheckoutError] = useState('');
   const [paymentUrl, setPaymentUrl] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
+  /** Pix dos planos (Mercado Pago do MaisPedidos) ligado no servidor. */
+  const [pixOn, setPixOn] = useState(false);
+  const [pixPlan, setPixPlan] = useState<SoftwarePlanId | null>(null);
+  const [params, setParams] = useSearchParams();
 
   const loadAccess = () =>
     api
@@ -57,7 +62,10 @@ export function Plans() {
     void loadAccess();
     api
       .billingStatus()
-      .then(({ automatic: on }) => setAutomatic(on))
+      .then(({ automatic: on, pix }) => {
+        setAutomatic(on);
+        setPixOn(Boolean(pix));
+      })
       .catch(() => undefined);
   }, []);
 
@@ -107,7 +115,8 @@ export function Plans() {
 
   const canBuy = access ? access.permissions.includes('team') : false;
   const choose = (planId: SoftwarePlanId) => {
-    if (automatic) {
+    if (pixOn) setPixPlan(planId);
+    else if (automatic) {
       setCheckoutPlan(planId);
       setPaymentUrl('');
       setCheckoutError('');
@@ -116,6 +125,14 @@ export function Plans() {
   const situation = access ? describePlan(access) : null;
   const paidPlan = access?.planStatus === 'active' ? access.plan : null;
   const trafficActive = access?.trafficStatus === 'active';
+  // O aviso do painel ("Pagar agora") abre direto o Pix do plano.
+  const askedToPay = params.get('pagar');
+  useEffect(() => {
+    if (!askedToPay || !pixOn || !access || !canBuy) return;
+    const target = SOFTWARE_PLANS.find((id) => id === askedToPay) ?? paidPlan;
+    if (target) setPixPlan(target);
+    setParams({}, { replace: true });
+  }, [askedToPay, pixOn, access, canBuy, paidPlan, setParams]);
 
   return (
     <main className="pricing">
@@ -140,6 +157,11 @@ export function Plans() {
             <strong>{situation.title}</strong>
             <span>{situation.detail}</span>
           </div>
+          {pixOn && paidPlan && !access?.planAutomatic && canBuy && (
+            <button type="button" className="pricing-pay-now" onClick={() => setPixPlan(paidPlan)}>
+              Pagar agora
+            </button>
+          )}
           {access?.planAutomatic &&
             !access.renewalCancelled &&
             canBuy &&
@@ -197,10 +219,18 @@ export function Plans() {
               <button
                 type="button"
                 className={plan.recommended ? 'is-primary' : ''}
-                disabled={current || sending === plan.id || !canBuy}
+                disabled={(current && !pixOn) || sending === plan.id || !canBuy}
                 onClick={() => choose(plan.id)}
               >
-                {current ? 'Seu plano atual' : sending === plan.id ? 'Enviando…' : 'Quero este plano'}
+                {current
+                  ? pixOn
+                    ? 'Pagar mais 1 mês'
+                    : 'Seu plano atual'
+                  : sending === plan.id
+                    ? 'Enviando…'
+                    : pixOn
+                      ? 'Pagar agora'
+                      : 'Quero este plano'}
               </button>
             </TiltCard>
           );
@@ -323,6 +353,14 @@ export function Plans() {
           </details>
         ))}
       </section>
+      {pixPlan && (
+        <PagarPlanoPix
+          planId={pixPlan}
+          renewing={pixPlan === paidPlan}
+          onClose={() => setPixPlan(null)}
+          onPaid={() => void loadAccess()}
+        />
+      )}
       {checkoutPlan && (
         <div className="pricing-checkout-backdrop" role="presentation" onMouseDown={() => setCheckoutPlan(null)}>
           <form

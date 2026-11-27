@@ -2,7 +2,17 @@ import { Router } from 'express';
 import type { User } from '../../src/types';
 import { readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
-import { requirePermission } from '../services/team';
+import { requirePermission, teamContext } from '../services/team';
+import {
+  createPlanPix,
+  handlePlanWebhook,
+  planChargeOf,
+  planPixEnabled,
+  PlanPixError,
+  publicPlanCharge,
+  refreshPlanPix
+} from '../services/planosPix';
+import { GatewayError } from '../services/payments/mercadoPago';
 import {
   BillingError,
   billingEnabled,
@@ -30,7 +40,73 @@ router.post(
   })
 );
 
-router.get('/status', requireAuth, (_req, res) => res.json({ automatic: billingEnabled() }));
+/** Aviso de pagamento do Mercado Pago na conta do MaisPedidos (Pix dos planos). */
+router.post(
+  '/mercadopago/webhook',
+  wrap(async (req, res) => {
+    res.sendStatus(
+      await handlePlanWebhook({
+        query: req.query as Record<string, unknown>,
+        body: req.body,
+        signature: req.header('x-signature') ?? undefined,
+        requestId: req.header('x-request-id') ?? undefined
+      })
+    );
+  })
+);
+
+router.get('/status', requireAuth, (_req, res) => res.json({ automatic: billingEnabled(), pix: planPixEnabled() }));
+
+/** Dono do estabelecimento (o plano é dele, mesmo quando um gerente paga). */
+async function ownerOf(req: AuthenticatedRequest) {
+  const [user] = await readCollectionBy<User>('users', 'id', req.userId!);
+  return user ? (await teamContext(user)).owner : undefined;
+}
+
+const pixFailure = (error: unknown) =>
+  error instanceof PlanPixError || error instanceof GatewayError ? error.message : null;
+
+/** "Pagar agora": gera o Pix do plano (QR Code e copia e cola). */
+router.post(
+  '/pix',
+  requireAuth,
+  requirePermission('team'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    if (!planPixEnabled())
+      return res.status(409).json({ message: 'O pagamento por Pix ainda não está ligado. Fale com a nossa equipe.' });
+    const planId = req.body?.planId;
+    if (!isSoftwarePlan(planId)) return res.status(400).json({ message: 'Escolha um dos planos do sistema.' });
+    const owner = await ownerOf(req);
+    if (!owner) return res.status(401).json({ message: 'Sessão inválida.' });
+    try {
+      res.status(201).json(publicPlanCharge(await createPlanPix(owner, planId)));
+    } catch (error) {
+      const message = pixFailure(error);
+      if (message) return res.status(502).json({ message });
+      throw error;
+    }
+  })
+);
+
+/** A tela pergunta de tempos em tempos se o Pix já foi pago. */
+router.get(
+  '/pix/:id',
+  requireAuth,
+  requirePermission('team'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    if (!planPixEnabled()) return res.status(404).json({ message: 'Pix não encontrado.' });
+    const owner = await ownerOf(req);
+    const charge = owner ? await planChargeOf(owner.id, String(req.params.id)) : undefined;
+    if (!charge) return res.status(404).json({ message: 'Pix não encontrado.' });
+    try {
+      res.json(publicPlanCharge(await refreshPlanPix(charge)));
+    } catch (error) {
+      // Mercado Pago sem responder agora: a tela continua esperando com a situação que já tem.
+      if (pixFailure(error)) return res.json(publicPlanCharge(charge));
+      throw error;
+    }
+  })
+);
 
 router.post(
   '/checkout',

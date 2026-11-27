@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-27-2',
+    date: '2026-11-27',
+    title: 'Pague o plano por Pix',
+    items: [
+      {
+        title: 'Botão "Pagar agora" na tela de planos',
+        text: 'Escolha o plano e toque em "Pagar agora": aparece o QR Code e o Pix copia e cola. Assim que o pagamento cai, o plano é liberado sozinho, sem precisar falar com a gente. Cada pagamento vale 1 mês e, se você pagar antes de vencer, os dias que faltavam não se perdem.'
+      },
+      {
+        title: 'Aviso antes de vencer',
+        text: 'Nos últimos 5 dias do plano, o painel mostra um aviso com o botão "Pagar agora", para os pedidos não pararem.'
+      }
+    ]
+  },
+  {
     id: '2026-11-27-1',
     date: '2026-11-27',
     title: 'App do computador: versão 0.4.20',

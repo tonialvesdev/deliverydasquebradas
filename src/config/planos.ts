@@ -171,6 +171,9 @@ type PlanSituation = Pick<
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 export const daysLeft = (iso: string, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(iso) - now) / 86_400_000));
 
+/** Plano pago mês a mês: o painel avisa para pagar quando faltam estes dias. */
+export const PAY_REMINDER_DAYS = 5;
+
 /** Plano da conta em palavras, para o painel, a conta e a tela de planos. */
 export function describePlan(access: PlanSituation, now = Date.now()) {
   const traffic = access.currentPlans.includes('traffic_management') ? ' + Tráfego pago' : '';
@@ -189,6 +192,16 @@ export function describePlan(access: PlanSituation, now = Date.now()) {
     };
   }
   if (access.plan) {
+    // Pago mês a mês (Pix): avisa nos últimos dias para pagar de novo.
+    if (!access.planAutomatic && access.planEndsAt && daysLeft(access.planEndsAt, now) <= PAY_REMINDER_DAYS) {
+      const left = daysLeft(access.planEndsAt, now);
+      return {
+        title: `Plano ${PLAN_NAMES[access.plan]}${traffic}`,
+        detail: `${left === 0 ? 'Vence hoje' : left === 1 ? 'Vence amanhã' : `Vence em ${left} dias`} (${shortDay(access.planEndsAt)}). Pague para continuar sem interrupção.`,
+        tone: 'warn' as const,
+        dueSoon: true
+      };
+    }
     const detail =
       access.renewalCancelled && access.planEndsAt
         ? `Renovação cancelada: vale até ${shortDay(access.planEndsAt)}.`

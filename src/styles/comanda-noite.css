@@ -166,3 +166,8 @@
 :root[data-theme='dark'] .hero-score {
   background: #1b1e14;
 }
+/* QR Code do Pix do plano: fundo branco também à noite, senão o app do banco não lê. */
+:root[data-theme='dark'] .pricing-pix-qr {
+  border-color: #3a3f30;
+  background: #fff;
+}

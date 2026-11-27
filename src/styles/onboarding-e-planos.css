@@ -611,6 +611,81 @@
   width: auto;
   margin: 0;
 }
+/* Pix do plano ("Pagar agora"): QR Code, copia e cola e a espera pela confirmação. */
+.pricing-pix {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.pricing-pix-qr {
+  justify-self: center;
+  width: 220px;
+  height: 220px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+.pricing-checkout textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft, #f6f6f0);
+  color: inherit;
+  font:
+    12px/1.45 ui-monospace,
+    Consolas,
+    monospace;
+  word-break: break-all;
+  resize: none;
+}
+.pricing-pix-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pricing-pix-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 0 var(--brand);
+  animation: pricing-pix-pulse 1.6s ease-out infinite;
+}
+@keyframes pricing-pix-pulse {
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pricing-pix-dot {
+    animation: none;
+  }
+}
+.pricing-checkout .pricing-pix-ok {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 800;
+}
+.pricing-pay-now {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
 /* Preço cheio riscado ao lado do preço com desconto (tráfego pago). */
 .pricing-off {
   display: inline-flex;

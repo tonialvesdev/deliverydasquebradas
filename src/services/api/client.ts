@@ -82,6 +82,18 @@ import type { NoticeSettings, NoticeStep } from '../../utils/avisos';
 import type { OnlinePaymentProvider, OnlinePaymentStatus } from '../../types';
 import type { IfoodIntegrationStatus } from '../../types';
 
+/** Pix de um plano do sistema ("Pagar agora"). */
+export type PlanPixCharge = {
+  id: string;
+  planId: 'essential' | 'crm' | 'crm_ai';
+  amountCents: number;
+  qrCode: string;
+  qrCodeBase64: string;
+  expiresAt: string;
+  status: 'pending' | 'paid' | 'expired' | 'failed';
+  periodEndsAt?: string;
+};
+
 /** Motivo de cancelamento aceito pelo iFood para um pedido (fallback: lista comum, sem consultar o iFood). */
 export type IfoodCancellationReasonView = { cancelCodeId: string; description: string };
 
@@ -1142,7 +1154,10 @@ export const api = {
       body: JSON.stringify({ status })
     }),
   cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
-  billingStatus: () => request<{ automatic: boolean }>('/api/billing/status'),
+  billingStatus: () => request<{ automatic: boolean; pix?: boolean }>('/api/billing/status'),
+  createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai') =>
+    request<PlanPixCharge>('/api/billing/pix', { method: 'POST', body: JSON.stringify({ planId }) }),
+  planPix: (id: string) => request<PlanPixCharge>(`/api/billing/pix/${encodeURIComponent(id)}`),
   startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) =>
     request<{ invoiceUrl: string }>('/api/billing/checkout', {
       method: 'POST',
