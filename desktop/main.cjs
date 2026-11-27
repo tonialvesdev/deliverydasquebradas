@@ -949,7 +949,8 @@ async function createWindow() {
         corte: ['esc-i', 'gs-v-0', 'gs-v-1', 'gs-v-66', 'esc-m', 'none'].includes(pedido.cut) ? pedido.cut : 'esc-i',
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
         linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0)),
-        modo: pedido.modo === 'esc-star' ? 'esc-star' : 'gs-v-0'
+        modo: pedido.modo === 'esc-star' ? 'esc-star' : 'gs-v-0',
+        limpeza: !rede && !filaWindows
       });
       let portaUsada = porta;
       if (rede) await escreverNaRede(rede, dados);
@@ -1283,7 +1284,7 @@ async function desenharNaJanela(html, largura) {
  * Imagem -> comandos ESC/POS: preto e branco com pontilhado (a logo colorida vira tons de cinza),
  * impressa em faixas de 128 linhas (GS v 0), depois avanço, corte e gaveta.
  */
-function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0' }) {
+function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0', limpeza = false }) {
   const { width: w, height: h } = imagem.getSize();
   const bgra = imagem.toBitmap();
   const cinza = new Float32Array(w * h);
@@ -1310,7 +1311,13 @@ function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0' })
     }
   }
   const bytesPorLinha = Math.ceil(w / 8);
-  const partes = [Buffer.from([0x1b, 0x40, 0x1b, 0x61, 0x00])];
+  const partes = [];
+  // Limpeza (porta COM): se a comanda anterior foi cortada no meio da imagem (cabo mexido, porta fechada cedo), a
+  // impressora ainda espera o resto dela e engoliria o começo desta, inclusive o ESC @. Bytes nulos completam a
+  // imagem pendente com branco (no máximo um bloco de 128 linhas) e a impressora volta ao normal sozinha; sem nada
+  // pendente, ela ignora os bytes nulos.
+  if (limpeza) partes.push(Buffer.alloc(Math.max(bytesPorLinha, 72) * 128, 0));
+  partes.push(Buffer.from([0x1b, 0x40, 0x1b, 0x61, 0x00]));
   if (modo === 'esc-star') {
     // Modo de compatibilidade (ESC * 33): faixas de 24 pontos, coluna por coluna. É o comando de imagem mais
     // antigo do padrão: as térmicas simples que imprimem símbolos com o GS v 0 entendem este.
@@ -1370,7 +1377,12 @@ while ($true) {
       try {
         for ($i = 0; $i -lt $dados.Length; $i += 4096) { $p.Write($dados, $i, [Math]::Min(4096, $dados.Length - $i)) }
         $p.BaseStream.Flush()
-        Start-Sleep -Milliseconds 60
+        # Fechar a porta descarta o que ainda não saiu: espera a fila de envio esvaziar (a impressora recebe mais
+        # devagar do que o sistema manda). Antes fechava em 60 ms e o fim da comanda se perdia: a impressora ficava
+        # esperando o resto da imagem e a comanda seguinte saía com letras estranhas até desligar a impressora.
+        $limite = [DateTime]::Now.AddSeconds(60)
+        while ($p.BytesToWrite -gt 0 -and [DateTime]::Now -lt $limite) { Start-Sleep -Milliseconds 25 }
+        Start-Sleep -Milliseconds 300
       } catch { $resposta = 'ERR:ESCREVER:' + $_.Exception.GetType().Name } finally { $p.Close() }
     }
   } catch { $resposta = 'ERR:OUTRO:' + $_.Exception.GetType().Name }

@@ -17,6 +17,17 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-27-1',
+    date: '2026-11-27',
+    title: 'App do computador: versão 0.4.20',
+    items: [
+      {
+        title: 'Comanda com letras estranhas na impressora USB',
+        text: 'Na impressora ligada por cabo USB, o fim de uma comanda grande podia se perder: a seguinte saía com letras estranhas até desligar a impressora. Agora o app espera a comanda terminar de sair antes de soltar a impressora, e se acontecer de novo a próxima comanda já arruma a impressora sozinha. Atualize o app quando ele perguntar.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-13',
     date: '2026-11-26',
     title: 'Correções',
