@@ -39869,12 +39869,35 @@ function publicImageUrl(slug, kind, id, data) {
   if (!data || !DATA_IMAGE.test(data)) return data;
   return `/api/storefront/public/${encodeURIComponent(slug)}/imagem/${kind}/${encodeURIComponent(id)}?v=${imageVersion(data)}`;
 }
+function guardarFotosDaLoja(businessId, produtos, agora2 = Date.now()) {
+  const fotos = /* @__PURE__ */ new Map();
+  let bytes = 0;
+  for (const produto of produtos) {
+    const image = decodeDataImage(produto.image);
+    if (!image || !produto.image) continue;
+    fotos.set(produto.id, { ...image, version: imageVersion(produto.image) });
+    bytes += image.body.length;
+  }
+  const anterior = fotosPorLoja.get(businessId);
+  if (anterior) bytesGuardados -= anterior.bytes;
+  if (bytesGuardados + bytes > LIMITE_BYTES) {
+    fotosPorLoja.clear();
+    bytesGuardados = 0;
+  }
+  fotosPorLoja.set(businessId, { ate: agora2 + VALIDADE_MS, bytes, fotos });
+  bytesGuardados += bytes;
+  return fotos;
+}
+function fotosGuardadas(businessId, agora2 = Date.now()) {
+  const guardadas = fotosPorLoja.get(businessId);
+  return guardadas && guardadas.ate > agora2 ? guardadas.fotos : null;
+}
 function decodeDataImage(data) {
   const match = data ? DATA_IMAGE.exec(data) : null;
   if (!match) return null;
   return { type: match[1].toLowerCase(), body: Buffer.from(match[2], "base64") };
 }
-var import_node_crypto15, DATA_IMAGE, versions, MAX_VERSIONS;
+var import_node_crypto15, DATA_IMAGE, versions, MAX_VERSIONS, VALIDADE_MS, LIMITE_BYTES, fotosPorLoja, bytesGuardados;
 var init_imagensPublicas = __esm({
   "server/services/imagensPublicas.ts"() {
     "use strict";
@@ -39882,6 +39905,10 @@ var init_imagensPublicas = __esm({
     DATA_IMAGE = /^data:(image\/(?:png|jpe?g|webp|gif|avif));base64,([a-z0-9+/=\s]+)$/i;
     versions = /* @__PURE__ */ new Map();
     MAX_VERSIONS = 5e3;
+    VALIDADE_MS = 5 * 6e4;
+    LIMITE_BYTES = 96 * 1024 * 1024;
+    fotosPorLoja = /* @__PURE__ */ new Map();
+    bytesGuardados = 0;
   }
 });
 
@@ -41668,7 +41695,8 @@ async function retryPrint(businessId, id) {
 }
 async function cancelPrint(businessId, id, now2 = Date.now()) {
   const updated = await changeJob(businessId, id, (job) => {
-    if (job.status !== "pending") return null;
+    const parada = job.status === "printing" && (job.claimedUntil ?? 0) <= now2;
+    if (job.status !== "pending" && !parada) return null;
     return {
       ...job,
       status: job.sentAt ? "sent" : "skipped",
@@ -43791,7 +43819,7 @@ async function syncStoreSlug(before, after) {
   await mutateCollection2("storefront-settings", (items) => {
     const index = items.findIndex((item) => item.businessId === after.id);
     const current = index >= 0 ? items[index] : defaultSettings(before);
-    if (current.slug === slug) return null;
+    if (current.slug === slug || !isAutomaticSlug(current.slug, after)) return null;
     const updated = {
       ...current,
       slug,
@@ -43813,7 +43841,7 @@ async function alignStoreSlugs() {
       const business = businesses.get(item.businessId);
       if (!business) return item;
       const slug = publicSlug(business);
-      if (item.slug === slug || !item.slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`)) return item;
+      if (item.slug === slug || !isAutomaticSlug(item.slug, business)) return item;
       count++;
       return { ...item, slug, previousSlugs: withPreviousSlug(item, slug), updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
     });
@@ -44500,7 +44528,7 @@ async function changeOrderStatus(business, orderId, status, extra = () => ({})) 
   if (previousStatus && previousStatus !== status) notifyOrderChange({ order: updated, previousStatus });
   return updated;
 }
-var import_node_crypto24, import_express, router, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, MAX_COVER_LENGTH, productIdList, busyTime, text6, amount4, slugify, publicSlug, businessIdBySlug, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, metaEventWindows, orderIdByToken, ORDER_TOKENS_KEPT, findByToken, menuEventsByIp, MENU_STATS_DAYS, flag, storefront_default;
+var import_node_crypto24, import_express, router, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, MAX_COVER_LENGTH, productIdList, busyTime, text6, amount4, slugify, isAutomaticSlug, publicSlug, businessIdBySlug, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, metaEventWindows, orderIdByToken, ORDER_TOKENS_KEPT, findByToken, menuEventsByIp, MENU_STATS_DAYS, flag, storefront_default;
 var init_storefront = __esm({
   "server/routes/storefront.ts"() {
     "use strict";
@@ -44571,6 +44599,7 @@ var init_storefront = __esm({
     text6 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
     amount4 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
     slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
+    isAutomaticSlug = (slug, business) => slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`);
     publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
     businessIdBySlug = /* @__PURE__ */ new Map();
     ORDER_CHANNELS = {
@@ -44652,18 +44681,30 @@ var init_storefront = __esm({
       wrap(async (req, res) => {
         const kind = String(req.params.kind);
         if (!["produto", "logo", "capa"].includes(kind)) return res.status(404).end();
-        const resolved = await resolvePublicStore(String(req.params.slug));
-        if (!resolved || !resolved.settings.enabled) return res.status(404).end();
-        const data = kind === "produto" ? (await liveCatalog(resolved.business.id)).find((product) => product.id === String(req.params.id))?.image : kind === "logo" ? resolved.settings.appearance?.logo || await ownerAvatar(resolved.business.id) : resolved.settings.appearance?.cover;
-        const image = decodeDataImage(data);
-        if (!image || !data) return res.status(404).end();
-        res.setHeader("Content-Type", image.type);
+        const { business, saved } = await findStoreBySlug(String(req.params.slug));
+        const settings = business ? saved ?? defaultSettings(business) : null;
+        if (!business || !settings?.enabled) return res.status(404).end();
+        const pedida = typeof req.query.v === "string" ? req.query.v : "";
+        let foto = null;
+        if (kind === "produto") {
+          const id = String(req.params.id);
+          let fotos = fotosGuardadas(business.id);
+          if (!fotos || pedida && fotos.get(id)?.version !== pedida)
+            fotos = guardarFotosDaLoja(business.id, await liveCatalog(business.id));
+          foto = fotos.get(id) ?? null;
+        } else {
+          const data = kind === "logo" ? settings.appearance?.logo || await ownerAvatar(business.id) : settings.appearance?.cover;
+          const image = decodeDataImage(data);
+          if (image && data) foto = { ...image, version: imageVersion(data) };
+        }
+        if (!foto) return res.status(404).end();
+        res.setHeader("Content-Type", foto.type);
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader(
           "Cache-Control",
-          req.query.v === imageVersion(data) ? "public, max-age=31536000, immutable" : "public, max-age=300"
+          pedida === foto.version ? "public, max-age=31536000, immutable" : "public, max-age=300"
         );
-        res.send(image.body);
+        res.send(foto.body);
       })
     );
     router.post(
@@ -45264,7 +45305,7 @@ var init_storefront = __esm({
             });
         const previous = await settingsFor(business);
         const requested = text6(req.body?.slug, 80) ? slugify(text6(req.body.slug, 80)) : previous.slug;
-        const slug = previous.previousSlugs?.includes(requested) ? previous.slug : requested;
+        const slug = previous.previousSlugs?.includes(requested) && isAutomaticSlug(previous.slug, business) ? previous.slug : requested;
         const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
         if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
         const duplicate = (await readCollection2("storefront-settings")).some(
@@ -45675,7 +45716,8 @@ data: {}
               courierId: courier?.id,
               courierName: courier?.name,
               courierPhone: courier?.phone || void 0,
-              courierAssignedAt: courier ? (/* @__PURE__ */ new Date()).toISOString() : void 0,
+              // Mesmo entregador ("mandar de novo"): a escolha continua a mesma, com o mesmo horário.
+              courierAssignedAt: courier ? orders[index].courierId === courier.id ? orders[index].courierAssignedAt ?? (/* @__PURE__ */ new Date()).toISOString() : (/* @__PURE__ */ new Date()).toISOString() : void 0,
               updatedAt: orders[index].updatedAt
             };
             const next = [...orders];
@@ -46907,8 +46949,9 @@ async function notifyCourierAssigned(business, order, now2 = Date.now()) {
   if (!await getConnectionForBusiness(business.id)) return "whatsapp-off";
   if (!await semJanelaDe24Horas(business.id) && !await windowOpen(business.id, to, now2)) return "skipped";
   const entry = {
-    // Um aviso por entregador: trocar de entregador avisa de novo com o nome novo.
-    id: `${order.id}:courier:${order.courierId ?? order.courierName.trim().toLocaleLowerCase("pt-BR")}`,
+    // Um aviso por escolha de entregador: trocar avisa de novo com o nome novo, e voltar ao anterior (A → B → A)
+    // também avisa, porque é outra escolha (outro horário). "Mandar de novo" mantém a escolha e não repete.
+    id: `${order.id}:courier:${order.courierId ?? order.courierName.trim().toLocaleLowerCase("pt-BR")}:${order.courierAssignedAt ?? ""}`,
     businessId: business.id,
     orderId: order.id,
     orderNumber: order.orderNumber,
@@ -74191,6 +74234,7 @@ async function restoreFromBackup(name, now2 = /* @__PURE__ */ new Date()) {
 init_liveEvents();
 init_asyncHandler();
 init_team();
+init_orderStatus();
 var router15 = (0, import_express15.Router)();
 var MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
 var localMachineAllowed = () => process.env.MAISPEDIDO_COMPUTADOR_LOCAL === "1" || false;
@@ -74227,7 +74271,7 @@ router15.get(
   "/download",
   wrap(async (_req, res, next) => {
     const file = await exportBackup();
-    const name = `maispedido-backup-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}${backupExtension()}`;
+    const name = `maispedido-backup-${saoPauloDay(/* @__PURE__ */ new Date())}${backupExtension()}`;
     res.download(file, name, (error) => {
       (0, import_node_fs8.rmSync)(file, { force: true });
       if (error && !res.headersSent) next(error);
@@ -80044,11 +80088,12 @@ async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */
 // server/routes/privacy.ts
 init_asyncHandler();
 init_activity();
+init_orderStatus();
 var router42 = (0, import_express42.Router)();
 router42.use(requireAuth);
 var passwordByUser2 = new AttemptLimiter(8, 15 * 6e4);
 var ANONYMIZE_CONFIRMATION = "EXCLUIR";
-var day = (date = /* @__PURE__ */ new Date()) => date.toISOString().slice(0, 10);
+var day = (date = /* @__PURE__ */ new Date()) => saoPauloDay(date);
 function sendJsonFile(res, fileName, data) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
