@@ -21,6 +21,7 @@ import {
 import { publishLiveEvent } from '../services/liveEvents';
 import { wrap } from '../utils/asyncHandler';
 import { hasPermission } from '../services/team';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 
 const router = Router();
 
@@ -81,7 +82,7 @@ router.get(
   wrap(async (_req, res, next) => {
     const file = await exportBackup();
     // .db no SQLite; .json.gz (exportação lógica) no Postgres.
-    const name = `maispedido-backup-${new Date().toISOString().slice(0, 10)}${backupExtension()}`;
+    const name = `maispedido-backup-${saoPauloDay(new Date())}${backupExtension()}`;
     res.download(file, name, (error) => {
       rmSync(file, { force: true });
       if (error && !res.headersSent) next(error);

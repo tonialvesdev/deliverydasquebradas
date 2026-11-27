@@ -253,12 +253,15 @@ export async function retryPrint(businessId: string, id: string) {
 }
 
 /**
- * "Cancelar reimpressão" no painel: só enquanto a comanda espera na fila. A que já tinha saído volta a "Impressa";
- * a que nunca saiu fica "Não impressa". Já com o computador imprimindo, não dá mais para segurar.
+ * "Cancelar reimpressão" no painel: enquanto a comanda espera na fila (ou ficou parada em "Imprimindo" porque o
+ * computador fechou no meio). A que já tinha saído volta a "Impressa"; a que nunca saiu fica "Não impressa".
+ * Com o computador imprimindo de verdade, não dá mais para segurar.
  */
 export async function cancelPrint(businessId: string, id: string, now = Date.now()) {
   const updated = await changeJob(businessId, id, (job) => {
-    if (job.status !== 'pending') return null;
+    // "Imprimindo" com a reserva vencida: o computador fechou no meio e ninguém está imprimindo agora.
+    const parada = job.status === 'printing' && (job.claimedUntil ?? 0) <= now;
+    if (job.status !== 'pending' && !parada) return null;
     return {
       ...job,
       status: job.sentAt ? 'sent' : 'skipped',

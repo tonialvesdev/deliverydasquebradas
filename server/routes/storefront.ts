@@ -7,7 +7,15 @@ import {
   requestCashbackCode
 } from '../services/cashbackCodigo';
 import { randomUUID } from 'node:crypto';
-import { decodeDataImage, imageVersion, publicImageUrl, type PublicImageKind } from '../services/imagensPublicas';
+import {
+  decodeDataImage,
+  fotosGuardadas,
+  guardarFotosDaLoja,
+  imageVersion,
+  publicImageUrl,
+  type FotoPronta,
+  type PublicImageKind
+} from '../services/imagensPublicas';
 import { emailPending } from '../auth/emailConfirmation';
 import { Router, type Request } from 'express';
 import type {
@@ -204,6 +212,9 @@ const slugify = (value: string) =>
     .replace(/['’`´]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'delivery';
+/** Endereço automático (nome da loja + começo do código), e não um escolhido à mão. */
+const isAutomaticSlug = (slug: string, business: Business) =>
+  slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`);
 export const publicSlug = (business: Business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
 
 export function defaultSettings(business: Business): StorefrontSettings {
@@ -241,7 +252,8 @@ export async function syncStoreSlug(before: Business, after: Business) {
   await mutateCollection<StorefrontSettings, true>('storefront-settings', (items) => {
     const index = items.findIndex((item) => item.businessId === after.id);
     const current = index >= 0 ? items[index] : defaultSettings(before);
-    if (current.slug === slug) return null;
+    // Endereço escolhido à mão (sem o "-código" da loja no fim) não muda com o nome.
+    if (current.slug === slug || !isAutomaticSlug(current.slug, after)) return null;
     const updated: StorefrontSettings = {
       ...current,
       slug,
@@ -268,7 +280,7 @@ export async function alignStoreSlugs() {
       const business = businesses.get(item.businessId);
       if (!business) return item;
       const slug = publicSlug(business);
-      if (item.slug === slug || !item.slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`)) return item;
+      if (item.slug === slug || !isAutomaticSlug(item.slug, business)) return item;
       count++;
       return { ...item, slug, previousSlugs: withPreviousSlug(item, slug), updatedAt: new Date().toISOString() };
     });
@@ -631,24 +643,34 @@ router.get(
   wrap(async (req, res) => {
     const kind = String(req.params.kind) as PublicImageKind;
     if (!['produto', 'logo', 'capa'].includes(kind)) return res.status(404).end();
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).end();
-    const data =
-      kind === 'produto'
-        ? (await liveCatalog(resolved.business.id)).find((product) => product.id === String(req.params.id))?.image
-        : kind === 'logo'
-          ? resolved.settings.appearance?.logo || (await ownerAvatar(resolved.business.id))
-          : resolved.settings.appearance?.cover;
-    const image = decodeDataImage(data);
-    if (!image || !data) return res.status(404).end();
-    res.setHeader('Content-Type', image.type);
+    // Só o endereço da loja e os ajustes dela: cada foto não precisa do plano, do horário nem do dono.
+    const { business, saved } = await findStoreBySlug(String(req.params.slug));
+    const settings = business ? (saved ?? defaultSettings(business)) : null;
+    if (!business || !settings?.enabled) return res.status(404).end();
+    const pedida = typeof req.query.v === 'string' ? req.query.v : '';
+    let foto: FotoPronta | null = null;
+    if (kind === 'produto') {
+      const id = String(req.params.id);
+      // Fotos da loja guardadas na memória; versão desconhecida (foto trocada agora) lê o cardápio de novo.
+      let fotos = fotosGuardadas(business.id);
+      if (!fotos || (pedida && fotos.get(id)?.version !== pedida))
+        fotos = guardarFotosDaLoja(business.id, await liveCatalog(business.id));
+      foto = fotos.get(id) ?? null;
+    } else {
+      const data =
+        kind === 'logo' ? settings.appearance?.logo || (await ownerAvatar(business.id)) : settings.appearance?.cover;
+      const image = decodeDataImage(data);
+      if (image && data) foto = { ...image, version: imageVersion(data) };
+    }
+    if (!foto) return res.status(404).end();
+    res.setHeader('Content-Type', foto.type);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     // Com a versão certa no endereço, a foto não muda nunca (foto nova = endereço novo).
     res.setHeader(
       'Cache-Control',
-      req.query.v === imageVersion(data) ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
+      pedida === foto.version ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
     );
-    res.send(image.body);
+    res.send(foto.body);
   })
 );
 
@@ -1977,8 +1999,12 @@ router.put(
         });
     const previous = await settingsFor(business);
     const requested = text(req.body?.slug, 80) ? slugify(text(req.body.slug, 80)) : previous.slug;
-    // Uma tela aberta antes da troca de nome manda o endereço antigo de volta: fica o atual.
-    const slug = previous.previousSlugs?.includes(requested) ? previous.slug : requested;
+    // Uma tela aberta antes da troca de nome manda o endereço antigo de volta: fica o atual (o automático do nome
+    // novo). Com um endereço escolhido à mão, voltar a um anterior é uma escolha de verdade e vale.
+    const slug =
+      previous.previousSlugs?.includes(requested) && isAutomaticSlug(previous.slug, business)
+        ? previous.slug
+        : requested;
     const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
     if ('error' in pixSettings) return res.status(400).json({ message: pixSettings.error });
     const duplicate = (await readCollection<StorefrontSettings>('storefront-settings')).some(
@@ -2578,7 +2604,12 @@ router.patch(
           courierId: courier?.id,
           courierName: courier?.name,
           courierPhone: courier?.phone || undefined,
-          courierAssignedAt: courier ? new Date().toISOString() : undefined,
+          // Mesmo entregador ("mandar de novo"): a escolha continua a mesma, com o mesmo horário.
+          courierAssignedAt: courier
+            ? orders[index].courierId === courier.id
+              ? (orders[index].courierAssignedAt ?? new Date().toISOString())
+              : new Date().toISOString()
+            : undefined,
           updatedAt: orders[index].updatedAt
         };
         const next = [...orders];

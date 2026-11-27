@@ -387,6 +387,10 @@
   .window-chrome.is-app .order-notification-center:not(.is-moved) .order-notification-toast small {
     display: none;
   }
+  /* Com o aviso na barra, o nome da tela sai: na Conta (sem o botão do menu) ele aparecia cortado atrás do aviso. */
+  .window-chrome.is-app:has(.order-notification-center:not(.is-moved) .order-notification-toast) .window-title {
+    visibility: hidden;
+  }
 }
 
 /* Botão do WhatsApp Web ao lado de "Loja / Tela" (ui.tsx, AppBar). */

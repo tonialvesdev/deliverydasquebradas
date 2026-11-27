@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { lazyNamed } from '../utils/lazyNamed';
@@ -32,8 +32,15 @@ const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard', '/
 const isStorefrontMenu = (pathname: string) =>
   pathname.startsWith('/pedido/') && !pathname.startsWith('/pedido/status/');
 
+/** Telas que esperam a abertura (index.html) até ficarem prontas: o painel e o login avisam sozinhos. */
+const TELAS_COM_ABERTURA = /^\/(dashboard|login)(\/|$)/;
+
 export function AppRouter() {
   const { pathname } = useLocation();
+  // Foi para outra página (equipe MaisPedidos no /admin, cadastro, planos): a abertura sai na hora, sem esperar.
+  useEffect(() => {
+    if (!TELAS_COM_ABERTURA.test(pathname)) window.maispedidoAbertura?.pronto();
+  }, [pathname]);
   return (
     <PageTransition>
       {!ROUTES_WITH_OWN_THEME_TOGGLE.has(pathname) && !isStorefrontMenu(pathname) && <ThemeToggle floating />}

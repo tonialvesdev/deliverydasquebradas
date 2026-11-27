@@ -150,16 +150,29 @@ function buildTrayMenu() {
 
 /**
  * Comanda da atualização (src/components/AtualizacaoDesktop.tsx): o app manda o andamento para a tela do
- * sistema, que desenha a comanda com o tema da loja. O último estado fica guardado para quem recarregar a tela.
+ * sistema, que desenha a comanda com o tema da loja. Baixando e instalando ficam guardados para quem recarregar a
+ * tela; "pronto" e "erro" são avisos de uma vez só (recarregar a página depois não mostra de novo).
  */
 let updateState = null;
 let showSystemTab = null;
 const pendingUpdateFile = () => path.join(app.getPath('userData'), 'atualizacao-pendente.json');
+const avisoDeUmaVez = (state) => state?.phase === 'done' || state?.phase === 'error';
 
 function sendUpdateState(state) {
-  updateState = state;
-  if (state && showSystemTab) showSystemTab();
-  if (appView && !appView.webContents.isDestroyed()) appView.webContents.send('atualizacao:estado', state);
+  // Só traz a tela do sistema para a frente quando a etapa muda: o progresso do download chega várias vezes por
+  // segundo e não pode tirar a pessoa da aba do WhatsApp a cada vez.
+  const novaEtapa = state && state.phase !== updateState?.phase;
+  const entregue = Boolean(appView && !appView.webContents.isDestroyed());
+  if (novaEtapa && showSystemTab) showSystemTab();
+  if (entregue) appView.webContents.send('atualizacao:estado', state);
+  updateState = avisoDeUmaVez(state) && entregue ? null : state;
+}
+
+/** O estado para a tela que acabou de abrir; "pronto" e "erro" saem daqui uma vez só. */
+function takeUpdateState() {
+  const state = updateState;
+  if (avisoDeUmaVez(state)) updateState = null;
+  return state;
 }
 
 /** Ao abrir: se a atualização pedida terminou (já é a versão nova), a comanda mostra tudo marcado. */
@@ -828,7 +841,7 @@ async function createWindow() {
     return checkUpdatesNow();
   });
   ipcMain.handle('sistema:versao', (event) => (fromApp(event) ? app.getVersion() : ''));
-  ipcMain.handle('atualizacao:estado', (event) => (fromApp(event) ? updateState : null));
+  ipcMain.handle('atualizacao:estado', (event) => (fromApp(event) ? takeUpdateState() : null));
   showSystemTab = () => mostrarAba('sistema');
   ipcMain.on('sistema:abrir-whatsapp', (event) => {
     if (fromApp(event)) mostrarAba('whatsapp');

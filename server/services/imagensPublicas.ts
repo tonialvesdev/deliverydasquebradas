@@ -33,6 +33,50 @@ export function publicImageUrl(slug: string, kind: PublicImageKind, id: string, 
   return `/api/storefront/public/${encodeURIComponent(slug)}/imagem/${kind}/${encodeURIComponent(id)}?v=${imageVersion(data)}`;
 }
 
+export type FotoPronta = { type: string; body: Buffer; version: string };
+
+/**
+ * Fotos dos produtos já decodificadas, por loja, por alguns minutos. Sem isto, cada foto do cardápio lia o cardápio
+ * inteiro da loja (com todas as fotos dentro): 50 fotos na tela eram 50 leituras completas. Agora a primeira foto lê
+ * uma vez e as outras (e os próximos clientes) saem da memória. Foto trocada tem versão nova no endereço, e uma
+ * versão desconhecida faz ler de novo na hora.
+ */
+const VALIDADE_MS = 5 * 60_000;
+const LIMITE_BYTES = 96 * 1024 * 1024;
+const fotosPorLoja = new Map<string, { ate: number; bytes: number; fotos: Map<string, FotoPronta> }>();
+let bytesGuardados = 0;
+
+export function guardarFotosDaLoja(
+  businessId: string,
+  produtos: { id: string; image?: string }[],
+  agora = Date.now()
+): Map<string, FotoPronta> {
+  const fotos = new Map<string, FotoPronta>();
+  let bytes = 0;
+  for (const produto of produtos) {
+    const image = decodeDataImage(produto.image);
+    if (!image || !produto.image) continue;
+    fotos.set(produto.id, { ...image, version: imageVersion(produto.image) });
+    bytes += image.body.length;
+  }
+  const anterior = fotosPorLoja.get(businessId);
+  if (anterior) bytesGuardados -= anterior.bytes;
+  // Memória cheia: começa de novo (as lojas abertas agora voltam a ser guardadas no próximo pedido de foto).
+  if (bytesGuardados + bytes > LIMITE_BYTES) {
+    fotosPorLoja.clear();
+    bytesGuardados = 0;
+  }
+  fotosPorLoja.set(businessId, { ate: agora + VALIDADE_MS, bytes, fotos });
+  bytesGuardados += bytes;
+  return fotos;
+}
+
+/** Fotos guardadas da loja, se ainda valem. */
+export function fotosGuardadas(businessId: string, agora = Date.now()) {
+  const guardadas = fotosPorLoja.get(businessId);
+  return guardadas && guardadas.ate > agora ? guardadas.fotos : null;
+}
+
 /** Os bytes da foto guardada como texto, com o tipo dela. */
 export function decodeDataImage(data: string | undefined) {
   const match = data ? DATA_IMAGE.exec(data) : null;

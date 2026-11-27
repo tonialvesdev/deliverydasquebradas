@@ -89,11 +89,22 @@ export function AtualizacaoDesktop() {
   }, []);
 
   // Depois de abrir já na versão nova, a comanda fica um instante na tela com tudo marcado e sai sozinha.
+  // O tempo só começa a contar depois que a abertura do sistema (index.html) sai da frente.
   useEffect(() => {
     if (estado?.phase !== 'done') return;
-    const sair = window.setTimeout(() => setSaindo(true), 2600);
-    const fechar = window.setTimeout(() => setEstado(null), 3000);
+    let sair = 0;
+    let fechar = 0;
+    const iniciar = () => {
+      sair = window.setTimeout(() => setSaindo(true), 2600);
+      fechar = window.setTimeout(() => setEstado(null), 3000);
+    };
+    const espera = window.setInterval(() => {
+      if (document.getElementById('abertura')) return;
+      window.clearInterval(espera);
+      iniciar();
+    }, 200);
     return () => {
+      window.clearInterval(espera);
       window.clearTimeout(sair);
       window.clearTimeout(fechar);
     };

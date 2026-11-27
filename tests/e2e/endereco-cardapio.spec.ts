@@ -41,4 +41,36 @@ test.describe('endereço do cardápio', () => {
         await request.put(`/api/businesses/${negocio}`, { headers: cabecalho, data: { name: nomeOriginal } });
     }
   });
+
+  test('endereço escolhido à mão não muda com o nome da loja', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'mesma regra no celular');
+    const sessao = await entrarPelaApi(request);
+    const cabecalho = { 'x-session-token': sessao.token };
+    const negocio = String(sessao.user.businessId);
+    const ajustes = async () => (await (await request.get('/api/storefront', { headers: cabecalho })).json()).settings;
+    const antes = await ajustes();
+    const nomeOriginal = (await (await request.get(`/api/storefront/public/${antes.slug}`)).json()).business
+      ?.name as string;
+    try {
+      expect(
+        (
+          await request.put('/api/storefront/settings', {
+            headers: cabecalho,
+            data: { ...antes, slug: 'minha-loja-e2e' }
+          })
+        ).ok()
+      ).toBeTruthy();
+      await request.put(`/api/businesses/${negocio}`, { headers: cabecalho, data: { name: 'Outro Nome Qualquer' } });
+      expect((await ajustes()).slug).toBe('minha-loja-e2e');
+    } finally {
+      await request.put('/api/storefront/settings', {
+        headers: cabecalho,
+        data: { ...(await ajustes()), slug: antes.slug }
+      });
+      if (nomeOriginal)
+        await request.put(`/api/businesses/${negocio}`, { headers: cabecalho, data: { name: nomeOriginal } });
+    }
+    // Voltar ao endereço anterior (escolha à mão) funciona.
+    expect((await ajustes()).slug).toBe(antes.slug);
+  });
 });

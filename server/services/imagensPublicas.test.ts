@@ -28,3 +28,20 @@ describe('fotos do cardápio digital por endereço', () => {
     expect(image?.body.subarray(1, 4).toString()).toBe('PNG');
   });
 });
+
+describe('fotos da loja guardadas na memória', () => {
+  it('lê o cardápio uma vez e serve todas as fotos da loja, até vencer', async () => {
+    const { guardarFotosDaLoja, fotosGuardadas } = await import('./imagensPublicas');
+    const agora = 1_000_000;
+    const fotos = guardarFotosDaLoja(
+      'loja-x',
+      [{ id: 'p1', image: png }, { id: 'p2' }, { id: 'p3', image: 'https://x/y.png' }],
+      agora
+    );
+    expect([...fotos.keys()]).toEqual(['p1']);
+    expect(fotos.get('p1')?.version).toBe(imageVersion(png));
+    expect(fotosGuardadas('loja-x', agora + 60_000)?.get('p1')?.type).toBe('image/png');
+    expect(fotosGuardadas('loja-x', agora + 6 * 60_000)).toBeNull();
+    expect(fotosGuardadas('outra-loja', agora)).toBeNull();
+  });
+});

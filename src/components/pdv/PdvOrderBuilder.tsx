@@ -91,9 +91,10 @@ export function PdvOrderBuilder({
   useEffect(() => {
     const digits = phone.replace(/\D/g, '');
     setRepeatNotice('');
+    // Telefone mudou: o cartão do cliente anterior sai já (se a busca falhar, não fica o de outra pessoa).
+    setHistory(null);
     if (digits.length < 10) {
       setLookupHint('');
-      setHistory(null);
       return;
     }
     let active = true;

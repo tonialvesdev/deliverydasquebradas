@@ -16,6 +16,7 @@ import {
 import { retentionSettingsFor, saveRetentionSettings } from '../services/retencaoDados';
 import { wrap } from '../utils/asyncHandler';
 import { recordActivity } from '../services/activity';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 
 /**
  * LGPD: direitos do titular. Exportar e excluir/anonimizar os dados de um cliente da
@@ -29,7 +30,8 @@ router.use(requireAuth);
 const passwordByUser = new AttemptLimiter(8, 15 * 60_000);
 export const ANONYMIZE_CONFIRMATION = 'EXCLUIR';
 
-const day = (date = new Date()) => date.toISOString().slice(0, 10);
+// Dia de Brasília no nome do arquivo (o servidor roda no horário de Londres: depois das 21h já seria amanhã).
+const day = (date = new Date()) => saoPauloDay(date);
 
 function sendJsonFile(res: Response, fileName: string, data: unknown) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');

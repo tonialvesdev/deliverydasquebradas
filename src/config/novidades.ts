@@ -17,6 +17,29 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-26-13',
+    date: '2026-11-26',
+    title: 'Correções',
+    items: [
+      {
+        title: 'Entregador: troca e volta avisam o cliente',
+        text: 'Se você trocar o entregador e depois voltar para o primeiro, o cliente fica sabendo de novo de quem vai levar. "Mandar a entrega de novo" para o mesmo entregador não repete o aviso para o cliente.'
+      },
+      {
+        title: 'Fila de impressão: comanda parada pode ser cancelada',
+        text: 'Se o computador da impressora fechar no meio da impressão, a comanda que ficou em "Imprimindo" agora tem "Cancelar impressão".'
+      },
+      {
+        title: 'Fotos do cardápio digital mais rápidas',
+        text: 'As fotos dos produtos chegam mais rápido para os seus clientes, principalmente em cardápios com muitas fotos.'
+      },
+      {
+        title: 'App do computador: versão 0.4.19',
+        text: 'Durante o download de uma atualização, a aba do WhatsApp continua livre para usar, e o aviso "Pronto!" aparece uma vez só, depois da abertura.'
+      }
+    ]
+  },
+  {
     id: '2026-11-26-12',
     date: '2026-11-26',
     title: 'Cardápio digital de visual novo',

@@ -183,6 +183,12 @@ describe('avisos de status no WhatsApp', () => {
     expect(await c.avisos.notifyCourierAssigned(loja, { ...depois, courierName: 'Marcos Lima' })).toBe('sent');
     expect(envios()[2].text.body).toBe('Quem fará a entrega do seu pedido #2001 é o entregador Marcos. 🛵');
     expect(envios()).toHaveLength(3);
+    // Voltou para o primeiro (outra escolha, outro horário): o cliente fica sabendo de novo.
+    const deVolta = { ...depois, courierAssignedAt: new Date(Date.now() + 5000).toISOString() };
+    expect(await c.avisos.notifyCourierAssigned(loja, deVolta)).toBe('sent');
+    expect(envios()[3].text.body).toBe('Quem fará a entrega do seu pedido #2001 é o entregador Leandro. 🛵');
+    // "Mandar de novo" para o mesmo entregador mantém a escolha: não repete para o cliente.
+    expect(await c.avisos.notifyCourierAssigned(loja, deVolta)).toBe('duplicate');
   });
 
   it('entregador escolhido ainda no preparo: o cliente já fica sabendo', async () => {

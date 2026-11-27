@@ -1539,3 +1539,21 @@ a:focus-visible {
     filter: none;
   }
 }
+
+/*
+ * Links com cor própria: no modo noite, a regra geral ":root[data-theme='dark'] a { color: inherit }" vencia a cor
+ * dos botões (texto claro sobre o limão, ilegível). Aqui a cor de cada link volta a valer nos dois temas.
+ */
+:root .lp a.lp-btn,
+:root .lp-top a.lp-btn,
+:root .lp a.lp-plan-cta.is-primary {
+  color: var(--on-lime);
+}
+:root .lp a.lp-btn.ghost,
+:root .lp a.lp-plan-cta:not(.is-primary),
+:root .lp-top a.lp-logo {
+  color: var(--ink);
+}
+:root .lp a.lp-dl {
+  color: var(--lime-line);
+}

@@ -33,6 +33,25 @@ test.describe('abertura do sistema', () => {
     await expect(abertura).toHaveCount(0, { timeout: 6000 });
   });
 
+  test('se o sistema leva para outra página antes do painel ficar pronto, a abertura sai na hora', async ({
+    page,
+    request
+  }) => {
+    const sessao = await entrarPelaApi(request);
+    await iniciarSessao(page, sessao);
+    // O painel não termina de carregar (o servidor não responde) e o sistema leva a pessoa para os planos.
+    await page.route('**/api/dashboard', () => undefined);
+    await page.goto('/dashboard?abertura=1');
+    const abertura = page.locator('#abertura');
+    await expect(abertura).toBeVisible();
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/planos');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    // Bem antes dos 10 s de segurança.
+    await expect(abertura).toHaveCount(0, { timeout: 4000 });
+  });
+
   test('página inicial e cardápio abrem direto, sem a abertura', async ({ page }) => {
     await page.goto('/?abertura=1');
     await expect(page.locator('#abertura')).toHaveCount(0);

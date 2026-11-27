@@ -152,7 +152,7 @@ export function PrintQueuePanel({ onBack }: { onBack: () => void }) {
               </span>
               <span className={`print-queue-status is-${job.status}`}>{STATUS[job.status]}</span>
               {/* Na fila (impressora desligada, sem papel ou o app fechado): dá para desistir antes de sair. */}
-              {job.status === 'pending' && (
+              {(job.status === 'pending' || (job.status === 'printing' && (job.claimedUntil ?? 0) <= Date.now())) && (
                 <button
                   type="button"
                   className="button secondary"

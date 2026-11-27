@@ -280,7 +280,8 @@
   text-decoration: underline;
 }
 .auth-help {
-  margin: 0;
+  /* Espaço até o campo de baixo (no "Esqueceu a senha?" o texto encostava no "Email"). */
+  margin: 0 0 18px;
   color: #555555;
   font-size: var(--fs-md);
   line-height: 1.5;

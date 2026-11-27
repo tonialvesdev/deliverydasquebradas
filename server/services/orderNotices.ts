@@ -221,8 +221,9 @@ export async function notifyCourierAssigned(business: Business, order: Storefron
   if (!(await getConnectionForBusiness(business.id))) return 'whatsapp-off';
   if (!(await semJanelaDe24Horas(business.id)) && !(await windowOpen(business.id, to, now))) return 'skipped';
   const entry: NoticeLog = {
-    // Um aviso por entregador: trocar de entregador avisa de novo com o nome novo.
-    id: `${order.id}:courier:${order.courierId ?? order.courierName.trim().toLocaleLowerCase('pt-BR')}`,
+    // Um aviso por escolha de entregador: trocar avisa de novo com o nome novo, e voltar ao anterior (A → B → A)
+    // também avisa, porque é outra escolha (outro horário). "Mandar de novo" mantém a escolha e não repete.
+    id: `${order.id}:courier:${order.courierId ?? order.courierName.trim().toLocaleLowerCase('pt-BR')}:${order.courierAssignedAt ?? ''}`,
     businessId: business.id,
     orderId: order.id,
     orderNumber: order.orderNumber,

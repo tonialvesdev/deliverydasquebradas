@@ -291,6 +291,17 @@ describe('o computador de impressão', () => {
     expect((await c.trabalhos())[0].status).toBe('printing');
   });
 
+  it('parada em "Imprimindo" porque o computador fechou no meio: dá para cancelar', async () => {
+    const c = await iniciar();
+    const pedido = await c.criar();
+    const agora = Date.now();
+    await c.fila.claimNextPrint('b', 'computador-1', agora);
+    expect(await c.fila.cancelPrint('b', `${pedido.id}:auto`, agora + 1_000)).toBeNull();
+    const cancelada = await c.fila.cancelPrint('b', `${pedido.id}:auto`, agora + c.fila.CLAIM_MS + 1);
+    expect(cancelada).toMatchObject({ status: 'skipped' });
+    expect(await c.fila.claimNextPrint('b', 'computador-2', agora + c.fila.CLAIM_MS + 2)).toBeNull();
+  });
+
   it('a fila de uma loja não aparece para outra', async () => {
     const c = await iniciar();
     const pedido = await c.criar();
