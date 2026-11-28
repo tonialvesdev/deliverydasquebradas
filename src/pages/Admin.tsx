@@ -10,6 +10,7 @@ import { Logo } from '../components/ui';
 import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
 import { ChamadosPanel } from '../components/admin/ChamadosPanel';
 import { CustoIAPanel } from '../components/admin/CustoIAPanel';
+import { AssinaturasPanel } from '../components/admin/AssinaturasPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
@@ -80,9 +81,10 @@ function in30Days() {
   return localDay(date);
 }
 
-type View = 'clients' | 'ai-costs' | 'support' | 'errors' | 'database' | 'staff';
+type View = 'clients' | 'subscriptions' | 'ai-costs' | 'support' | 'errors' | 'database' | 'staff';
 const VIEW_TITLE: Record<View, string> = {
   clients: 'Clientes e planos',
+  subscriptions: 'Assinaturas',
   'ai-costs': 'Custo de IA',
   support: 'Chamados',
   errors: 'Erros do sistema',
@@ -94,7 +96,7 @@ const VIEW_TITLE: Record<View, string> = {
 function viewsFor(areas: StaffArea[]): View[] {
   return [
     ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
-    ...(areas.includes('plans') ? (['ai-costs'] as const) : []),
+    ...(areas.includes('plans') ? (['subscriptions', 'ai-costs'] as const) : []),
     ...(areas.includes('support') ? (['support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
@@ -400,6 +402,8 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
         ) : (
           <p className="admin-empty ui-loading">Carregando…</p>
         )
+      ) : view === 'subscriptions' ? (
+        <AssinaturasPanel />
       ) : view === 'ai-costs' ? (
         <CustoIAPanel />
       ) : view === 'errors' ? (

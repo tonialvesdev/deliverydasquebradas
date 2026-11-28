@@ -16,6 +16,15 @@ import { criarConta, gerarSenhaProvisoria } from '../services/novaConta';
 import { audit, staffOf } from '../services/equipeInterna';
 import { createSupportSession, SUPPORT_SESSION_MINUTES } from '../auth/session';
 import { recordActivity } from '../services/activity';
+import { canTouchAccount } from '../services/admins';
+import {
+  aiCostOfMonth,
+  monthElapsed,
+  parseFixedCosts,
+  subscriptionsOverview,
+  type FixedCost
+} from '../services/assinaturasAdmin';
+import { demoCredentials } from '../services/demoAccount';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -173,6 +182,70 @@ router.get(
       totalCostBrl: Math.round(stores.reduce((sum, item) => sum + item.costBrl, 0) * 100) / 100,
       stores
     });
+  })
+);
+
+const FIXED_COSTS = 'admin-fixed-costs';
+
+/**
+ * Painel "Assinaturas": contas ativas, em teste e inativas, assinaturas por plano, receita mensal e o resultado do
+ * mês (receita menos IA e custos fixos). Só o administrador.
+ */
+router.get(
+  '/admin/subscriptions',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { areas } = await staffOf(req.userId!);
+    if (!areas.includes('plans')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const now = new Date();
+    const [users, subscriptions, businesses, usage, fixedCosts] = await Promise.all([
+      readCollection<User>('users'),
+      readCollection<Subscription>('subscriptions'),
+      readCollection<Business>('businesses'),
+      readCollection<AgentUsage>('agent-usage'),
+      readCollection<FixedCost>(FIXED_COSTS)
+    ]);
+    const demo = demoCredentials()?.email;
+    const overview = subscriptionsOverview(users, subscriptions, businesses, {
+      now,
+      ignoreEmails: demo ? [demo] : []
+    });
+    const usdBrl = usdToBrl();
+    const period = currentPeriod(now);
+    const ai = aiCostOfMonth(usage, period.start, usdBrl, now);
+    const fixedCostsBrl = Math.round(fixedCosts.reduce((sum, item) => sum + item.monthlyBrl, 0) * 100) / 100;
+    res.json({
+      ...overview,
+      month: period.start.slice(0, 7),
+      monthElapsed: monthElapsed(now),
+      usdBrl,
+      aiCostBrl: ai.soFarBrl,
+      aiCostProjectedBrl: ai.projectedBrl,
+      fixedCosts,
+      fixedCostsBrl,
+      profitBrl: Math.round((overview.revenueBrl - ai.projectedBrl - fixedCostsBrl) * 100) / 100
+    });
+  })
+);
+
+/** Custos fixos do mês (servidor, domínio...): o painel desconta da receita para mostrar o lucro real. */
+router.put(
+  '/admin/fixed-costs',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const items = parseFixedCosts(req.body?.items, randomUUID);
+    if (!items)
+      return res.status(400).json({ message: 'Confira os custos: cada um precisa de um nome e de um valor em reais.' });
+    await mutateCollection<FixedCost, true>(FIXED_COSTS, () => ({ items, result: true }));
+    await audit(
+      admin,
+      'custos fixos',
+      items.map((item) => `${item.name}: R$ ${item.monthlyBrl.toFixed(2).replace('.', ',')}`).join(' · ')
+    );
+    res.json({ fixedCosts: items });
   })
 );
 
@@ -382,6 +455,8 @@ router.post(
     // Atendente só gera link das lojas que ele cadastrou (nunca de administrador ou de outro funcionário).
     if (!areas.includes('plans') && (user.createdBy !== admin.id || user.role === 'admin' || user.staffRole))
       return res.status(403).json({ message: 'Você só pode reenviar o acesso das lojas que cadastrou.' });
+    if (!canTouchAccount(admin, user))
+      return res.status(403).json({ message: 'Só o administrador principal mexe no acesso de outro administrador.' });
     const token = await createPasswordReset(user.id);
     await audit(admin, 'link de senha', user.email);
     res.json({ link: resetLink(req, token), expiresInMinutes: RESET_TTL_MS / 60_000 });
@@ -402,7 +477,10 @@ router.post(
       return res.status(403).json({ message: 'Acesso administrativo necessário (com a verificação em duas etapas).' });
     const user = await currentUser(String(req.params.userId));
     if (!user) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    if (!canTouchAccount(admin, user))
+      return res.status(403).json({ message: 'Só o administrador principal mexe no acesso de outro administrador.' });
     const removed = await disableTwoFactor(user.id);
+    await audit(admin, 'verificação em duas etapas desativada', user.email);
     console.warn(`[maispedido] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
     res.json({ disabled: Boolean(removed) });
   })

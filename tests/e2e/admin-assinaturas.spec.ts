@@ -1,0 +1,222 @@
+import type { Page } from '@playwright/test';
+import { entrarPelaApi, iniciarSessao } from './ajudas';
+import { expect, test } from './fixtures';
+
+/**
+ * Administração → Assinaturas (filtros, pizza, LEDs e resultado do mês) e Equipe (tornar administrador com um
+ * clique). A conta de demonstração não ativa a verificação em duas etapas, então o painel recebe respostas
+ * prontas do servidor (as regras de acesso estão nos testes de server/routes/equipeInterna.test.ts).
+ */
+const conta = (id: string, situation: 'active' | 'trial' | 'inactive', extra: Record<string, unknown> = {}) => ({
+  id,
+  name: `Dono ${id}`,
+  email: `${id}@exemplo.com`,
+  businessName: `Loja ${id}`,
+  createdAt: '2026-09-01T00:00:00.000Z',
+  situation,
+  planId: null,
+  pixel: false,
+  traffic: false,
+  monthlyBrl: 0,
+  ...extra
+});
+const assinaturas = {
+  month: '2026-11',
+  monthElapsed: 0.9,
+  usdBrl: 5.5,
+  counts: { active: 4, trial: 2, inactive: 2 },
+  accounts: [
+    conta('ana', 'active', {
+      planId: 'essential',
+      pixel: true,
+      monthlyBrl: 129.9,
+      billing: 'card',
+      endsAt: '2026-12-20T00:00:00.000Z'
+    }),
+    conta('bia', 'active', { planId: 'crm', monthlyBrl: 169.9, billing: 'manual', endsAt: '2026-12-10T00:00:00.000Z' }),
+    conta('caio', 'active', {
+      planId: 'crm',
+      traffic: true,
+      monthlyBrl: 919.9,
+      billing: 'card',
+      endsAt: '2026-12-02T00:00:00.000Z'
+    }),
+    conta('dani', 'active', {
+      planId: 'crm_ai',
+      monthlyBrl: 299.9,
+      billing: 'card_cancelled',
+      endsAt: '2026-12-15T00:00:00.000Z'
+    }),
+    conta('edu', 'trial', { trialEndsAt: '2026-12-05T00:00:00.000Z' }),
+    conta('fabi', 'trial', { trialEndsAt: '2026-12-08T00:00:00.000Z' }),
+    conta('gil', 'inactive', { reason: 'trial_ended', trialEndsAt: '2026-10-01T15:00:00.000Z' }),
+    conta('hel', 'inactive', { reason: 'expired', planId: 'essential', endsAt: '2026-11-10T00:00:00.000Z' })
+  ],
+  categories: [
+    { id: 'essential', name: 'Essencial', price: 99.9, active: 1, ever: 3, revenueBrl: 99.9 },
+    { id: 'crm', name: 'CRM', price: 169.9, active: 2, ever: 2, revenueBrl: 339.8 },
+    { id: 'crm_ai', name: 'CRM AI', price: 299.9, active: 1, ever: 1, revenueBrl: 299.9 },
+    { id: 'meta_pixel', name: 'Pixel da Meta', price: 30, active: 1, ever: 2, revenueBrl: 30 },
+    { id: 'traffic_management', name: 'Gestão de tráfego pago', price: 750, active: 1, ever: 1, revenueBrl: 750 }
+  ],
+  revenueBrl: 1519.6,
+  aiCostBrl: 41.4,
+  aiCostProjectedBrl: 46,
+  fixedCosts: [{ id: 'servidor', name: 'Servidor (Hostinger)', monthlyBrl: 89.9 }],
+  fixedCostsBrl: 89.9,
+  profitBrl: 1383.7
+};
+
+async function abrirAdministracao(page: Page) {
+  await page.route('**/api/admin/me', (route) =>
+    route.fulfill({
+      json: {
+        name: 'Administrador',
+        email: 'adm@exemplo.com',
+        role: 'admin',
+        areas: ['plans', 'stores', 'support', 'errors-front', 'errors-back', 'database', 'staff']
+      }
+    })
+  );
+  await page.route('**/api/access/admin/users', (route) => route.fulfill({ json: { users: [] } }));
+  await page.route('**/api/access/admin/subscriptions', (route) => route.fulfill({ json: assinaturas }));
+  await page.route('**/api/admin/audit', (route) => route.fulfill({ json: { entries: [] } }));
+  await page.goto('/admin');
+}
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`administração: assinaturas com filtros, pizza, LEDs e lucro real (${tema})`, async ({
+    page,
+    request
+  }, info) => {
+    const sessao = await entrarPelaApi(request);
+    await iniciarSessao(page, sessao, tema);
+    let custosSalvos: unknown = null;
+    await page.route('**/api/access/admin/fixed-costs', async (route) => {
+      custosSalvos = route.request().postDataJSON();
+      const { items } = custosSalvos as { items: { id?: string; name: string; monthlyBrl: number }[] };
+      await route.fulfill({
+        json: { fixedCosts: items.map((item, indice) => ({ ...item, id: item.id ?? `novo-${indice}` })) }
+      });
+    });
+    await abrirAdministracao(page);
+    await page
+      .getByRole('navigation', { name: 'Seções da administração' })
+      .getByRole('button', { name: 'Assinaturas' })
+      .click();
+
+    const painel = page.getByRole('region', { name: 'Assinaturas' });
+    await expect(painel.locator('.adm-numeros').getByText('R$ 1.519,60')).toBeVisible();
+    await expect(painel.getByText('Lucro real do mês')).toBeVisible();
+    await expect(painel.locator('.adm-numeros').getByText('R$ 1.383,70')).toBeVisible();
+
+    // Filtros com a contagem: inativas mostra só as duas.
+    const filtros = painel.getByRole('group', { name: 'Filtrar contas pela situação da assinatura' });
+    await expect(filtros.getByRole('button', { name: /Todas 8/ })).toHaveAttribute('aria-pressed', 'true');
+    await filtros.getByRole('button', { name: /Inativas 2/ }).click();
+    await expect(painel.locator('tbody tr')).toHaveCount(2);
+    await expect(painel.getByText('Teste acabou em 01/10/2026 sem assinar')).toBeVisible();
+    await filtros.getByRole('button', { name: /Ativas 4/ }).click();
+    await expect(painel.locator('tbody tr')).toHaveCount(4);
+    await expect(painel.locator('tbody tr').first()).toContainText('R$ 919,90');
+
+    // Pizza dos planos ativos e LEDs por categoria.
+    const pizza = painel.locator('figure.crm-pizza');
+    await expect(pizza.locator('.crm-pizza-number')).toHaveText('4');
+    await expect(pizza.locator('li', { hasText: 'CRM' }).first()).toContainText('50%');
+    await expect(painel.locator('.adm-leds .crm-som-col').first()).toHaveAttribute(
+      'title',
+      'Essencial: 1 ativa de 3 que já assinaram'
+    );
+
+    // Resultado em cascata: receita, IA, servidor e o lucro.
+    const cascata = painel.locator('.adm-cascata');
+    await expect(cascata.locator('li.is-lucro')).toContainText('R$ 1.383,70');
+    await expect(cascata.locator('li.is-custo').first()).toContainText('−R$ 46,00');
+
+    // Custos fixos: acrescenta o domínio e salva.
+    const custos = painel.getByRole('form', { name: 'Custos fixos do mês' });
+    await custos.getByRole('button', { name: 'Adicionar custo' }).click();
+    await custos.getByPlaceholder('Ex.: Servidor (Hostinger)').last().fill('Domínio');
+    await custos.getByPlaceholder('R$ 0,00').last().fill('5,90');
+    await custos.getByRole('button', { name: 'Salvar custos' }).click();
+    await expect(custos.getByRole('status')).toHaveText('Custos salvos.');
+    expect(custosSalvos).toEqual({
+      items: [
+        { id: 'servidor', name: 'Servidor (Hostinger)', monthlyBrl: 89.9 },
+        { name: 'Domínio', monthlyBrl: 5.9 }
+      ]
+    });
+
+    await page.waitForTimeout(900);
+    if (process.env.E2E_CAPTURAS)
+      await painel.screenshot({
+        path: `${process.env.E2E_CAPTURAS}/${info.project.name}-${tema}-admin-assinaturas.png`
+      });
+  });
+}
+
+test('equipe: o administrador torna outra pessoa administradora com um clique (e desfaz)', async ({
+  page,
+  request
+}, info) => {
+  const sessao = await entrarPelaApi(request);
+  await iniciarSessao(page, sessao);
+  const principal = {
+    id: 'eu',
+    name: 'Dono do sistema',
+    email: 'dono@exemplo.com',
+    role: 'admin',
+    adminSource: 'server',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    senhaProvisoria: false
+  };
+  let carla: Record<string, unknown> = {
+    id: 'carla',
+    name: 'Carla Exemplo',
+    email: 'carla@exemplo.com',
+    role: 'attendant',
+    staffRole: 'attendant',
+    createdAt: '2026-11-01T00:00:00.000Z',
+    senhaProvisoria: false
+  };
+  await page.route('**/api/admin/staff', (route) => route.fulfill({ json: { staff: [principal, carla] } }));
+  await page.route('**/api/admin/staff/carla/admin', async (route) => {
+    carla =
+      route.request().method() === 'POST'
+        ? {
+            ...carla,
+            role: 'admin',
+            adminSource: 'panel',
+            adminGrantedAt: '2026-11-28T12:00:00.000Z',
+            adminGrantedBy: 'dono@exemplo.com'
+          }
+        : { ...carla, role: 'attendant', adminSource: undefined };
+    await route.fulfill({ json: { staff: carla } });
+  });
+  await abrirAdministracao(page);
+  await page
+    .getByRole('navigation', { name: 'Seções da administração' })
+    .getByRole('button', { name: 'Equipe' })
+    .click();
+
+  const cartaoCarla = page.locator('.admin-user', { hasText: 'carla@exemplo.com' });
+  await cartaoCarla.getByRole('button', { name: 'Tornar administrador' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Carla Exemplo agora é administrador' })).toBeVisible();
+  await expect(cartaoCarla.getByText('Administrador', { exact: true })).toBeVisible();
+  await expect(cartaoCarla.getByRole('button', { name: 'Tirar de administrador' })).toBeVisible();
+  // O principal não tem botão para tirar: ninguém tira o acesso dele pelo painel.
+  const cartaoPrincipal = page.locator('.admin-user', { has: page.getByText('Dono do sistema', { exact: true }) });
+  await expect(
+    cartaoPrincipal.getByText('Administrador principal: ninguém tira este acesso pelo painel.')
+  ).toBeVisible();
+  await expect(cartaoPrincipal.getByRole('button')).toHaveCount(0);
+  if (process.env.E2E_CAPTURAS)
+    await page.screenshot({
+      path: `${process.env.E2E_CAPTURAS}/${info.project.name}-admin-equipe.png`,
+      fullPage: true
+    });
+
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(cartaoCarla.getByRole('button', { name: 'Tornar administrador' })).toBeVisible();
+});

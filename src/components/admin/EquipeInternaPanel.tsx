@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type StaffMember } from '../../services/api/client';
 import { STAFF_ROLES, staffRoleLabel, type StaffRole } from '../../config/equipeInterna';
+import { useAppSession } from '../../context/session';
 
 const enderecoSistema = () =>
   (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.replace(/\/$/, '') || window.location.origin;
@@ -23,9 +24,12 @@ function mensagemFuncionario(nome: string, email: string, senha: string, funcao:
 
 /**
  * Equipe interna (só o administrador): cadastra funcionários com a função (atendente, dev frontend, dev backend),
- * troca a função, remove o acesso e mostra o registro do que a equipe fez.
+ * troca a função, torna administrador com um clique (e tira), remove o acesso e mostra o registro do que a equipe fez.
  */
 export function EquipeInternaPanel() {
+  const { user: eu } = useAppSession();
+  /** Resultado da última promoção (com o "Desfazer") ou de quem deixou de ser administrador. */
+  const [aviso, setAviso] = useState<{ texto: string; desfazer?: StaffMember } | null>(null);
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
   const [entries, setEntries] = useState<{ id: string; email: string; action: string; detail: string; at: string }[]>(
     []
@@ -78,6 +82,41 @@ export function EquipeInternaPanel() {
       load();
     } catch (reason) {
       setErro(reason instanceof Error ? reason.message : 'Não foi possível trocar a função.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const tornarAdmin = async (member: StaffMember) => {
+    setBusy(member.id);
+    setErro('');
+    try {
+      await api.staffMakeAdmin(member.id);
+      setAviso({
+        texto: `${member.name} agora é administrador e vê todo o painel. No primeiro acesso, ativa a verificação em duas etapas.`,
+        desfazer: member
+      });
+      load();
+    } catch (reason) {
+      setErro(reason instanceof Error ? reason.message : 'Não foi possível tornar administrador.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const tirarAdmin = async (member: StaffMember) => {
+    setBusy(member.id);
+    setErro('');
+    try {
+      await api.staffRemoveAdmin(member.id);
+      setAviso({
+        texto: member.staffRole
+          ? `${member.name} deixou de ser administrador e volta a ver só a área de ${staffRoleLabel(member.staffRole)}.`
+          : `${member.name} deixou de ser administrador.`
+      });
+      load();
+    } catch (reason) {
+      setErro(reason instanceof Error ? reason.message : 'Não foi possível tirar o acesso de administrador.');
     } finally {
       setBusy('');
     }
@@ -188,6 +227,26 @@ export function EquipeInternaPanel() {
           {erro}
         </p>
       )}
+      {aviso && (
+        <p className="admin-aviso" role="status">
+          <span>{aviso.texto}</span>
+          {aviso.desfazer && (
+            <button
+              type="button"
+              disabled={busy === aviso.desfazer.id}
+              onClick={() => {
+                const pessoa = aviso.desfazer!;
+                void tirarAdmin(pessoa);
+              }}
+            >
+              Desfazer
+            </button>
+          )}
+          <button type="button" aria-label="Fechar aviso" onClick={() => setAviso(null)}>
+            ×
+          </button>
+        </p>
+      )}
       {!staff && !erro && <p className="admin-empty ui-loading">Carregando…</p>}
 
       <div className="admin-list">
@@ -202,13 +261,35 @@ export function EquipeInternaPanel() {
                 </small>
               </div>
               <span className="admin-badges">
-                <em className="admin-badge">
+                <em className={`admin-badge${member.role === 'admin' ? ' is-admin' : ''}`}>
                   {member.role === 'admin' ? 'Administrador' : staffRoleLabel(member.role)}
                 </em>
               </span>
             </header>
+            {member.role === 'admin' && (
+              <footer>
+                <small className="admin-origem">
+                  {member.adminSource === 'server'
+                    ? 'Administrador principal: ninguém tira este acesso pelo painel.'
+                    : `Promovido${member.adminGrantedAt ? ` em ${formatDay(member.adminGrantedAt)}` : ''}${member.adminGrantedBy ? ` por ${member.adminGrantedBy}` : ''}${member.staffRole ? `. Antes: ${staffRoleLabel(member.staffRole)}` : ''}.`}
+                </small>
+                {member.adminSource === 'panel' && member.id !== eu?.id && (
+                  <button type="button" disabled={busy === member.id} onClick={() => void tirarAdmin(member)}>
+                    Tirar de administrador
+                  </button>
+                )}
+              </footer>
+            )}
             {member.role !== 'admin' && (
               <footer>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy === member.id}
+                  onClick={() => void tornarAdmin(member)}
+                >
+                  Tornar administrador
+                </button>
                 <label className="admin-staff-role">
                   <span>Função</span>
                   <select

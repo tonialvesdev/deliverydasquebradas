@@ -792,3 +792,400 @@
 .admin-ai-costs-note {
   margin: 10px 0 0;
 }
+
+/* Administradores: um clique para promover (e o aviso com "Desfazer") */
+.admin-user footer button.primary {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.admin-badge.is-admin {
+  background: var(--ink);
+  color: var(--paper);
+}
+.admin-origem {
+  flex: 1 1 260px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.admin-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+.admin-aviso span {
+  flex: 1 1 280px;
+}
+.admin-aviso button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+/* Assinaturas (administrador): números do mês, filtros, pizza e LEDs dos planos e o resultado em cascata.
+   Cores categóricas validadas (daltonismo e contraste) no claro e no escuro; a cor segue o plano. */
+.adm-assinaturas {
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-5: #e87ba4;
+  --crm-led-on: #4d6300;
+  --crm-led-off: #e6ebd6;
+  --crm-chart-surface: #fff;
+  --adm-custo: #85857e;
+  display: grid;
+  gap: 16px;
+}
+.adm-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.adm-numeros > div {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.adm-numeros span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.adm-numeros strong {
+  font-family: var(--display);
+  font-size: 34px;
+  font-variation-settings: 'wdth' 78;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.adm-numeros small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-numeros .is-lucro {
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+.adm-numeros .is-negativo {
+  border-color: #f0c2c4;
+  background: var(--danger-soft);
+}
+.adm-numeros .is-negativo strong {
+  color: var(--danger);
+}
+.adm-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-filtros button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.adm-filtros button b {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  text-align: center;
+}
+.adm-filtros button.is-active {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.adm-filtros button.is-active b {
+  background: rgba(16, 16, 16, 0.12);
+}
+.adm-filtros button:focus-visible,
+.adm-custos button:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+.adm-graficos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 14px;
+}
+.adm-graficos.adm-resultado {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.adm-leds {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.adm-leds .crm-som-value small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+}
+.crm-som-leds i.is-past {
+  background: color-mix(in srgb, var(--crm-led-on) 38%, var(--crm-led-off));
+}
+.adm-legenda {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.adm-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-legenda i {
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+}
+.adm-legenda i.is-on {
+  background: var(--crm-led-on);
+}
+.adm-legenda i.is-past {
+  background: color-mix(in srgb, var(--crm-led-on) 38%, var(--crm-led-off));
+}
+.adm-cascata ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-cascata li {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.9fr) minmax(0, 2fr) minmax(96px, auto);
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.adm-cascata-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-cascata-trilho {
+  position: relative;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--crm-led-off);
+}
+.adm-cascata-trilho i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--adm-custo);
+}
+.adm-cascata-zero {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink);
+}
+.adm-cascata .is-total .adm-cascata-trilho i,
+.adm-cascata .is-lucro .adm-cascata-trilho i {
+  background: var(--crm-led-on);
+}
+.adm-cascata .is-lucro.is-negativo .adm-cascata-trilho i {
+  background: var(--danger-bright);
+}
+.adm-cascata .is-total,
+.adm-cascata .is-lucro {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-weight: var(--fw-bold);
+}
+.adm-cascata-valor {
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.adm-cascata .is-custo .adm-cascata-valor {
+  color: var(--muted);
+}
+.adm-cascata .is-lucro .adm-cascata-valor {
+  font-size: 17px;
+}
+.adm-cascata .is-lucro.is-negativo .adm-cascata-valor {
+  color: var(--danger);
+}
+.adm-nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-custos {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.adm-custos h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.adm-custos > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-custo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.adm-custo-linha label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+}
+.adm-custo-linha input {
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+.adm-custos button {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.adm-custos button.primary {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.adm-custos-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.adm-custos-acoes span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-lista-filtros label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.adm-tabela td small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.adm-situacao {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.adm-situacao.is-active {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.adm-situacao.is-trial {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+@media (max-width: 860px) {
+  .adm-graficos,
+  .adm-graficos.adm-resultado {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .adm-cascata li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .adm-cascata-trilho {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .adm-custo-linha {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+  .adm-custo-linha button {
+    grid-column: 1 / -1;
+  }
+}
+.adm-tabela table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+.adm-tabela th,
+.adm-tabela td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.adm-tabela th {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.adm-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}

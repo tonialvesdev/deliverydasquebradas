@@ -1767,6 +1767,51 @@
 :root[data-theme="dark"] .admin-ai-costs tbody tr:last-child td{border-bottom:0}
 :root[data-theme="dark"] .admin-ai-costs td small{color:#b3b3b3}
 :root[data-theme="dark"] .admin-ai-costs td.is-alert{color:#e4777c}
+:root[data-theme="dark"] .admin-user footer button.primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .admin-badge.is-admin{background:#1f2418;color:#ffffff}
+:root[data-theme="dark"] .admin-origem{color:#b3b3b3}
+:root[data-theme="dark"] .admin-aviso{border:1px solid #8fb800;background:#161a0a;color:#d9ddd5}
+:root[data-theme="dark"] .admin-aviso button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .adm-assinaturas{--viz-1:#2a78d6;--viz-2:#eb6834;--viz-3:#1baf7a;--viz-4:#eda100;--viz-5:#e87ba4;--crm-led-on:#4d6300;--crm-led-off:#464c34;--crm-chart-surface:#1b1b1b;--adm-custo:#747474}
+:root[data-theme="dark"] .adm-numeros > div{border:1px solid #48493d;background:#1b1b1b}
+:root[data-theme="dark"] .adm-numeros span{color:#b3b3b3}
+:root[data-theme="dark"] .adm-numeros small{color:#b3b3b3}
+:root[data-theme="dark"] .adm-numeros .is-lucro{border-color:#8fb800;background:#161a0a}
+:root[data-theme="dark"] .adm-numeros .is-negativo{border-color:#5b3133;background:#250b0b}
+:root[data-theme="dark"] .adm-numeros .is-negativo strong{color:#e4777c}
+:root[data-theme="dark"] .adm-filtros button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .adm-filtros button b{background:#131310}
+:root[data-theme="dark"] .adm-filtros button.is-active{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .adm-filtros button.is-active b{background:rgba(16,16,16,0.12)}
+:root[data-theme="dark"] .adm-filtros button:focus-visible,:root[data-theme="dark"] .adm-custos button:focus-visible{outline:2px solid #4d6300}
+:root[data-theme="dark"] .adm-leds .crm-som-value small{color:#b3b3b3}
+:root[data-theme="dark"] .crm-som-leds i.is-past{background:color-mix(in srgb, var(--crm-led-on) 38%, var(--crm-led-off))}
+:root[data-theme="dark"] .adm-legenda{color:#b3b3b3}
+:root[data-theme="dark"] .adm-legenda i.is-on{background:var(--crm-led-on)}
+:root[data-theme="dark"] .adm-legenda i.is-past{background:color-mix(in srgb, var(--crm-led-on) 38%, var(--crm-led-off))}
+:root[data-theme="dark"] .adm-cascata-trilho{background:var(--crm-led-off)}
+:root[data-theme="dark"] .adm-cascata-trilho i{background:var(--adm-custo)}
+:root[data-theme="dark"] .adm-cascata-zero{background:#1f2418}
+:root[data-theme="dark"] .adm-cascata .is-total .adm-cascata-trilho i,:root[data-theme="dark"] .adm-cascata .is-lucro .adm-cascata-trilho i{background:var(--crm-led-on)}
+:root[data-theme="dark"] .adm-cascata .is-lucro.is-negativo .adm-cascata-trilho i{background:#d9363e}
+:root[data-theme="dark"] .adm-cascata .is-total,:root[data-theme="dark"] .adm-cascata .is-lucro{border-top:1px dashed #494949}
+:root[data-theme="dark"] .adm-cascata .is-custo .adm-cascata-valor{color:#b3b3b3}
+:root[data-theme="dark"] .adm-cascata .is-lucro.is-negativo .adm-cascata-valor{color:#e4777c}
+:root[data-theme="dark"] .adm-nota{color:#b3b3b3}
+:root[data-theme="dark"] .adm-custos{border:1px solid #48493d;background:#1b1b1b}
+:root[data-theme="dark"] .adm-custos > p{color:#b3b3b3}
+:root[data-theme="dark"] .adm-custo-linha label{color:#b3b3b3}
+:root[data-theme="dark"] .adm-custo-linha input{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .adm-custos button{border:1px solid #494949;background:#1b1b1b;color:#cfd2ca}
+:root[data-theme="dark"] .adm-custos button.primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .adm-custos-acoes span{color:#b3b3b3}
+:root[data-theme="dark"] .adm-tabela td small{color:#b3b3b3}
+:root[data-theme="dark"] .adm-situacao{background:#131310}
+:root[data-theme="dark"] .adm-situacao.is-active{background:#0f1a14;color:#9cc9af}
+:root[data-theme="dark"] .adm-situacao.is-trial{background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .adm-tabela th,:root[data-theme="dark"] .adm-tabela td{border-bottom:1px solid #48493d}
+:root[data-theme="dark"] .adm-tabela th{color:#b3b3b3}
+:root[data-theme="dark"] .adm-tabela tbody tr:last-child td{border-bottom:0}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #494949;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}

@@ -196,8 +196,49 @@ export type StaffMember = {
   name: string;
   email: string;
   role?: 'admin' | import('../../config/equipeInterna').StaffRole;
+  /** Função na equipe interna (volta a valer se deixar de ser administrador). */
+  staffRole?: import('../../config/equipeInterna').StaffRole;
+  /** Administrador principal (configuração do servidor) ou promovido no painel. */
+  adminSource?: 'server' | 'panel';
+  adminGrantedAt?: string;
+  /** E-mail de quem promoveu. */
+  adminGrantedBy?: string;
   createdAt: string;
   senhaProvisoria: boolean;
+};
+
+/** Painel "Assinaturas" do administrador (ver server/services/assinaturasAdmin.ts). */
+export type AdminCategoryId = import('../../config/planos').SoftwarePlanId | 'meta_pixel' | 'traffic_management';
+export type AdminSubscriptionAccount = {
+  id: string;
+  name: string;
+  email: string;
+  businessName: string;
+  createdAt: string;
+  situation: 'active' | 'trial' | 'inactive';
+  reason?: 'trial_ended' | 'expired' | 'cancelled' | 'past_due' | 'pending';
+  planId: import('../../config/planos').SoftwarePlanId | null;
+  endsAt?: string;
+  trialEndsAt?: string;
+  pixel: boolean;
+  traffic: boolean;
+  monthlyBrl: number;
+  billing?: 'card' | 'card_cancelled' | 'manual';
+};
+export type AdminFixedCost = { id: string; name: string; monthlyBrl: number };
+export type AdminSubscriptions = {
+  month: string;
+  monthElapsed: number;
+  usdBrl: number;
+  accounts: AdminSubscriptionAccount[];
+  categories: { id: AdminCategoryId; name: string; price: number; active: number; ever: number; revenueBrl: number }[];
+  counts: { active: number; trial: number; inactive: number };
+  revenueBrl: number;
+  aiCostBrl: number;
+  aiCostProjectedBrl: number;
+  fixedCosts: AdminFixedCost[];
+  fixedCostsBrl: number;
+  profitBrl: number;
 };
 
 /** Painel "Custo de IA" do administrador: uma linha por loja que usou IA no mês. */
@@ -672,6 +713,18 @@ export const api = {
     request<{ staff: StaffMember }>(`/api/admin/staff/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: JSON.stringify({ role })
+    }),
+  /** Torna a pessoa administradora (só administrador). */
+  staffMakeAdmin: (id: string) =>
+    request<{ staff: StaffMember }>(`/api/admin/staff/${encodeURIComponent(id)}/admin`, { method: 'POST' }),
+  /** Tira o papel de administrador de quem foi promovido no painel. */
+  staffRemoveAdmin: (id: string) =>
+    request<{ staff: StaffMember }>(`/api/admin/staff/${encodeURIComponent(id)}/admin`, { method: 'DELETE' }),
+  adminSubscriptions: () => request<AdminSubscriptions>('/api/access/admin/subscriptions'),
+  saveFixedCosts: (items: { id?: string; name: string; monthlyBrl: number }[]) =>
+    request<{ fixedCosts: AdminFixedCost[] }>('/api/access/admin/fixed-costs', {
+      method: 'PUT',
+      body: JSON.stringify({ items })
     }),
   staffRemove: (id: string) =>
     request<{ removed: boolean }>(`/api/admin/staff/${encodeURIComponent(id)}`, { method: 'DELETE' }),

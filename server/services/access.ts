@@ -121,12 +121,12 @@ export interface AgentUsage {
   updatedAt: string;
 }
 
-const activeStatus = (subscription: Subscription | undefined) => {
+export const activeStatus = (subscription: Subscription | undefined) => {
   if (!subscription || subscription.status !== 'active') return false;
   return !subscription.currentPeriodEndsAt || new Date(subscription.currentPeriodEndsAt).getTime() >= Date.now();
 };
 
-const latestPlan = (subscriptions: Subscription[], planId: SubscriptionPlanId) =>
+export const latestPlan = (subscriptions: Subscription[], planId: SubscriptionPlanId) =>
   subscriptions.filter((item) => item.planId === planId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
 const effectiveStatus = (subscription: Subscription | undefined): SubscriptionStatus | 'none' => {

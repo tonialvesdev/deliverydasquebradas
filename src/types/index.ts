@@ -29,6 +29,12 @@ export interface User {
   createdBy?: string;
   /** Quantas lojas o dono pode ter nesta conta (liberado pelo administrador; sem isso, 1). */
   storeLimit?: number;
+  /**
+   * Administrador promovido no painel por outro administrador (id de quem promoveu e quando). Não depende de
+   * ADMIN_EMAILS: o servidor não tira o papel ao reiniciar. Sem estes campos, o administrador veio de ADMIN_EMAILS.
+   */
+  adminGrantedBy?: string;
+  adminGrantedAt?: string;
 }
 export interface SessionUser extends User {
   token: string;

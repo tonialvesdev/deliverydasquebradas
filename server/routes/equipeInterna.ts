@@ -7,6 +7,7 @@ import { collectionCounts, mutateCollection, readCollection } from '../database/
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { databasePage, HIDDEN_COLLECTION } from '../services/bancoConsulta';
 import { audit, requireStaffArea, staffOf } from '../services/equipeInterna';
+import { AdminChangeError, adminByPanel, demoteAdmin, promoteAdmin } from '../services/admins';
 import { gerarSenhaProvisoria } from '../services/novaConta';
 import { addTicketMessage, listTickets, setTicketStatus, TicketError } from '../services/chamados';
 import { ticketText } from '../../src/utils/chamados';
@@ -38,11 +39,20 @@ router.get(
 
 /* ---------- Equipe interna (só administrador) ---------- */
 
-const publicStaff = (user: User) => ({
+const publicStaff = (user: User, users: User[] = []) => ({
   id: user.id,
   name: user.name,
   email: user.email,
   role: user.role === 'admin' ? ('admin' as const) : user.staffRole,
+  /** Função na equipe interna (volta a valer se a pessoa deixar de ser administradora). */
+  staffRole: user.staffRole,
+  /** De onde vem o papel de administrador: a configuração do servidor (principal) ou o painel. */
+  adminSource: user.role !== 'admin' ? undefined : adminByPanel(user) ? ('panel' as const) : ('server' as const),
+  adminGrantedAt: user.role === 'admin' ? user.adminGrantedAt : undefined,
+  adminGrantedBy:
+    user.role === 'admin' && user.adminGrantedBy
+      ? (users.find((item) => item.id === user.adminGrantedBy)?.email ?? 'conta removida')
+      : undefined,
   createdAt: user.createdAt,
   senhaProvisoria: Boolean(user.senhaProvisoria)
 });
@@ -53,7 +63,7 @@ router.get(
   wrap(async (_req, res) => {
     const users = await readCollection<User>('users');
     res.json({
-      staff: users.filter((user) => user.staffRole || user.role === 'admin').map(publicStaff)
+      staff: users.filter((user) => user.staffRole || user.role === 'admin').map((user) => publicStaff(user, users))
     });
   })
 );
@@ -117,13 +127,49 @@ router.delete(
     const admin = res.locals.staff.user as User;
     const removed = await mutateCollection<User, User>('users', (users) => {
       const target = users.find((item) => item.id === req.params.id);
-      // Administradores saem pela lista ADMIN_EMAILS, não por aqui.
+      // Administrador não sai por aqui: primeiro alguém tira o papel de administrador (ou ADMIN_EMAILS, o principal).
       if (!target?.staffRole || target.role === 'admin') return null;
       return { items: users.filter((item) => item.id !== target.id), result: target };
     });
     if (!removed) return res.status(404).json({ message: 'Funcionário não encontrado.' });
     await audit(admin, 'funcionário removido', removed.email);
     res.json({ removed: true });
+  })
+);
+
+/**
+ * Administradores: só um administrador torna outra pessoa administradora (um clique) ou tira o papel de quem foi
+ * promovido no painel. Nenhuma outra função da equipe (atendente, dev frontend, dev backend) faz isso.
+ */
+router.post(
+  '/staff/:id/admin',
+  wrap(requireStaffArea('staff')),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = res.locals.staff.user as User;
+    try {
+      const promoted = await promoteAdmin(admin, String(req.params.id));
+      await audit(admin, 'tornou administrador', promoted.email);
+      res.json({ staff: publicStaff(promoted, [admin]) });
+    } catch (error) {
+      if (error instanceof AdminChangeError) return res.status(error.status).json({ message: error.message });
+      throw error;
+    }
+  })
+);
+
+router.delete(
+  '/staff/:id/admin',
+  wrap(requireStaffArea('staff')),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const admin = res.locals.staff.user as User;
+    try {
+      const demoted = await demoteAdmin(admin, String(req.params.id));
+      await audit(admin, 'tirou o acesso de administrador', demoted.email);
+      res.json({ staff: publicStaff(demoted) });
+    } catch (error) {
+      if (error instanceof AdminChangeError) return res.status(error.status).json({ message: error.message });
+      throw error;
+    }
   })
 );
 

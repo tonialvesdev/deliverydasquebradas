@@ -70,7 +70,7 @@ async function iniciar() {
     }
     return { token: login.corpo.token as string, id: criado.corpo.staff.id as string };
   };
-  return { chamar, admin, funcionario, repositorio };
+  return { chamar, admin, funcionario, repositorio, ligarDuasEtapas, adminId: cadastro.corpo.user.id as string };
 }
 
 beforeEach(() => {
@@ -131,6 +131,102 @@ describe('equipe interna', () => {
         )
       ).status
     ).toBe(403);
+  });
+
+  it('administrador torna outra pessoa administradora com um clique; nenhuma outra função faz isso', async () => {
+    const { chamar, admin, adminId, funcionario, repositorio, ligarDuasEtapas } = await iniciar();
+    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    const back = await funcionario('backend', 'back@maispedido.test');
+    // Dev backend e atendente não promovem ninguém, nem a si mesmos, e não tiram administrador.
+    for (const pessoa of [atendente, back]) {
+      expect((await chamar('POST', `/api/admin/staff/${pessoa.id}/admin`, undefined, pessoa.token)).status).toBe(403);
+      expect((await chamar('DELETE', `/api/admin/staff/${adminId}/admin`, undefined, pessoa.token)).status).toBe(403);
+    }
+    expect((await chamar('POST', `/api/admin/staff/${atendente.id}/admin`, undefined, back.token)).status).toBe(403);
+
+    // O administrador promove o atendente com um clique.
+    const promovido = await chamar('POST', `/api/admin/staff/${atendente.id}/admin`, undefined, admin);
+    expect(promovido.status).toBe(200);
+    expect(promovido.corpo.staff).toMatchObject({
+      role: 'admin',
+      adminSource: 'panel',
+      staffRole: 'attendant',
+      adminGrantedBy: 'dono@maispedido.test'
+    });
+    expect((await chamar('POST', `/api/admin/staff/${atendente.id}/admin`, undefined, admin)).status).toBe(409);
+    // Como todo administrador, só abre o painel depois de ativar a verificação em duas etapas.
+    expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo).toMatchObject({
+      role: 'admin',
+      needsTwoFactor: true,
+      areas: []
+    });
+
+    // O servidor reinicia: quem foi promovido no painel continua administrador (não depende de ADMIN_EMAILS).
+    process.env.ADMIN_EMAILS = 'dono@maispedido.test';
+    await (await import('../services/admins')).ensureAdmins();
+    const papel = async (email: string) =>
+      (await repositorio.readCollection<User>('users')).find((item) => item.email === email)?.role;
+    expect(await papel('atendente@maispedido.test')).toBe('admin');
+    expect(await papel('dono@maispedido.test')).toBe('admin');
+    const equipe = (await chamar('GET', '/api/admin/staff', undefined, admin)).corpo.staff as Record<string, string>[];
+    expect(equipe.find((item) => item.id === adminId)?.adminSource).toBe('server');
+
+    // Ninguém tira o próprio acesso, e o administrador principal não sai pelo painel.
+    expect((await chamar('DELETE', `/api/admin/staff/${adminId}/admin`, undefined, admin)).status).toBe(400);
+    await ligarDuasEtapas(atendente.id);
+    expect((await chamar('DELETE', `/api/admin/staff/${adminId}/admin`, undefined, atendente.token)).status).toBe(409);
+    // O promovido também não toma a conta do principal: nada de link de senha nem de desligar a verificação dele.
+    expect((await chamar('POST', `/api/access/admin/users/${adminId}/password-link`, {}, atendente.token)).status).toBe(
+      403
+    );
+    expect(
+      (await chamar('POST', `/api/access/admin/users/${adminId}/two-factor/disable`, {}, atendente.token)).status
+    ).toBe(403);
+    // O principal pode ajudar o promovido (ele perdeu o celular, por exemplo).
+    expect((await chamar('POST', `/api/access/admin/users/${atendente.id}/password-link`, {}, admin)).status).toBe(200);
+    // Desfazer: o administrador tira o papel e a pessoa volta para a área de atendente.
+    const tirado = await chamar('DELETE', `/api/admin/staff/${atendente.id}/admin`, undefined, admin);
+    expect(tirado.status).toBe(200);
+    expect(tirado.corpo.staff).toMatchObject({ role: 'attendant' });
+    expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo.areas).toEqual([
+      'stores',
+      'support'
+    ]);
+    const registro = (await chamar('GET', '/api/admin/audit', undefined, admin)).corpo.entries as {
+      action: string;
+    }[];
+    expect(registro.map((item) => item.action)).toEqual(
+      expect.arrayContaining(['tornou administrador', 'tirou o acesso de administrador'])
+    );
+  });
+
+  it('assinaturas e lucro do mês: o administrador vê e salva os custos fixos, o atendente não', async () => {
+    const { chamar, admin, funcionario } = await iniciar();
+    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    // Uma loja nova, em teste grátis.
+    await chamar('POST', '/api/auth/register', {
+      name: 'Ana',
+      email: 'ana@loja.com',
+      password: 'senha-da-ana-123',
+      businessName: 'Pizzaria Bella'
+    });
+    const resumo = await chamar('GET', '/api/access/admin/subscriptions', undefined, admin);
+    expect(resumo.status).toBe(200);
+    // O administrador e o funcionário da equipe não contam como clientes.
+    expect(resumo.corpo.counts).toEqual({ active: 0, trial: 1, inactive: 0 });
+    expect(resumo.corpo.accounts[0]).toMatchObject({ email: 'ana@loja.com', businessName: 'Pizzaria Bella' });
+    const salvo = await chamar(
+      'PUT',
+      '/api/access/admin/fixed-costs',
+      { items: [{ name: 'Servidor (Hostinger)', monthlyBrl: 89.9 }] },
+      admin
+    );
+    expect(salvo.status).toBe(200);
+    const depois = (await chamar('GET', '/api/access/admin/subscriptions', undefined, admin)).corpo;
+    expect(depois).toMatchObject({ fixedCostsBrl: 89.9, revenueBrl: 0, profitBrl: -89.9 });
+    expect((await chamar('PUT', '/api/access/admin/fixed-costs', { items: [{ name: '' }] }, admin)).status).toBe(400);
+    expect((await chamar('GET', '/api/access/admin/subscriptions', undefined, atendente.token)).status).toBe(403);
+    expect((await chamar('PUT', '/api/access/admin/fixed-costs', { items: [] }, atendente.token)).status).toBe(403);
   });
 
   it('custo de IA por loja: o administrador vê, o atendente não', async () => {

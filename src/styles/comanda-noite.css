@@ -197,3 +197,20 @@
 :root[data-theme='dark'] .crm-origem button.is-active {
   border-color: #c5fc14;
 }
+
+/* Assinaturas (administrador) no modo noite: as mesmas cores, no degrau validado para o fundo escuro */
+:root[data-theme='dark'] .adm-assinaturas {
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-5: #d55181;
+  --crm-led-on: #c5fc14;
+  --crm-led-off: #2b3120;
+  --crm-chart-surface: #1b1b1b;
+  --adm-custo: #8f8f88;
+}
+:root[data-theme='dark'] .adm-filtros button.is-active,
+:root[data-theme='dark'] .adm-custos button.primary {
+  color: #101010;
+}
