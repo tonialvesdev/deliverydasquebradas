@@ -140,7 +140,7 @@ function BarrasDeSom({ customers }: { customers: CrmCustomer[] }) {
   );
 }
 
-/** Resumo do CRM em gráficos, montado sozinho com os pedidos (cardápio, PDV, WhatsApp e iFood). */
+/** Resumo do CRM em gráficos, montado sozinho com os pedidos que têm telefone (o iFood não manda o do cliente). */
 export function CrmGraficos({ customers }: { customers: CrmCustomer[] }) {
   return (
     <section className="crm-charts" aria-label="Resumo dos clientes em gráficos">
