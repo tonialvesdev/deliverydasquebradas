@@ -176,6 +176,23 @@ async function applyPayments(card: PlanCardSubscription, payments: MpAuthorizedP
   return updated;
 }
 
+/**
+ * O Mercado Pago parou de cobrar (ou voltou): a tela de planos só mostra "renova sozinho" e o botão de cancelar
+ * quando a renovação ainda vai acontecer.
+ */
+async function markRenewal(card: PlanCardSubscription, stopped: boolean) {
+  const reference = `${CARD_REFERENCE}${card.id}`;
+  await mutateCollection<Subscription, undefined>('subscriptions', (items) => {
+    let changed = false;
+    const next = items.map((item) => {
+      if (item.externalReference !== reference || Boolean(item.renewalCancelled) === stopped) return item;
+      changed = true;
+      return { ...item, renewalCancelled: stopped ? true : undefined };
+    });
+    return changed ? { items: next, result: undefined } : null;
+  });
+}
+
 /** Confere no Mercado Pago a situação da assinatura e as cobranças já feitas. */
 export async function refreshPlanCard(card: PlanCardSubscription, now = new Date()) {
   const preapproval = await mpGetPreapproval(token(), card.mpPreapprovalId);
@@ -186,6 +203,9 @@ export async function refreshPlanCard(card: PlanCardSubscription, now = new Date
   if (status && status !== card.status) {
     current = { ...card, status, updatedAt: now.toISOString() };
     await save(current);
+    // Cancelada ou pausada no Mercado Pago (cartão recusado, cancelamento por lá): não renova mais.
+    if (status === 'cancelled' || status === 'paused') await markRenewal(current, true);
+    else if (status === 'authorized' && card.status === 'paused') await markRenewal(current, false);
   }
   if (status === 'authorized' || status === 'cancelled' || status === 'paused')
     current = await applyPayments(current, await mpSearchAuthorizedPayments(token(), card.mpPreapprovalId), now);
@@ -208,7 +228,13 @@ export async function activeCardOf(userId: string) {
 export async function cancelPlanCard(userId: string, now = new Date()) {
   const card = await activeCardOf(userId);
   if (!card) return null;
-  await mpCancelPreapproval(token(), card.mpPreapprovalId);
+  try {
+    await mpCancelPreapproval(token(), card.mpPreapprovalId);
+  } catch (error) {
+    // Já cancelada no Mercado Pago (o aviso ainda não tinha chegado): segue para marcar aqui.
+    const situation = await mpGetPreapproval(token(), card.mpPreapprovalId).catch(() => null);
+    if (situation?.status !== 'cancelled') throw error;
+  }
   const at = now.toISOString();
   await save({ ...card, status: 'cancelled', updatedAt: at });
   const reference = `${CARD_REFERENCE}${card.id}`;

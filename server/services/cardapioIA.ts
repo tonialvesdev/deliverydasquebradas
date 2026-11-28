@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { randomUUID } from 'node:crypto';
-import { localDay } from '../../src/utils/coupons';
+// Dia de Brasília: o servidor roda em UTC, e o limite diário viraria às 21h.
+import { saoPauloDay as localDay } from '../../src/utils/orderStatus';
 import { MenuImportError, parseImportedMenu, type ParsedMenu } from '../../src/utils/importarCardapio';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 

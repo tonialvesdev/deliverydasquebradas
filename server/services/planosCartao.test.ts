@@ -106,6 +106,26 @@ describe('plano no cartão com cobrança mensal', () => {
     expect(await cancelPlanCard(dono.id, agora)).toBeNull();
   });
 
+  it('o Mercado Pago parou de cobrar: o plano vale até o fim do mês pago, mas não diz mais que renova', async () => {
+    const { createPlanCard, refreshPlanCard, cancelPlanCard } = await import('./planosCartao');
+    const { readCollection } = await import('../database/repository');
+    const cartao = await createPlanCard(dono, 'crm', 'ana@loja.com', false, agora);
+    situacao = 'authorized';
+    cobrancas = [{ id: 1, status: 'processed', payment: { id: 91, status: 'approved' } }];
+    const pago = await refreshPlanCard(cartao, agora);
+    // Cartão recusado nas tentativas seguintes: o Mercado Pago cancela a assinatura por lá.
+    situacao = 'cancelled';
+    await refreshPlanCard(pago, agora);
+    const crm = (await readCollection<Subscription>('subscriptions')).find((item) => item.planId === 'crm');
+    expect(crm).toMatchObject({
+      status: 'active',
+      renewalCancelled: true,
+      currentPeriodEndsAt: '2026-12-28T15:00:00.000Z'
+    });
+    // Já cancelada lá: o botão de cancelar não dá erro (não há mais o que cancelar aqui).
+    expect(await cancelPlanCard(dono.id, agora)).toBeNull();
+  });
+
   it('recusa e-mail inválido e aviso de assinatura que não é nossa', async () => {
     const { createPlanCard, handleCardWebhook } = await import('./planosCartao');
     await expect(createPlanCard(dono, 'crm', 'sem-arroba')).rejects.toThrow('e-mail');
