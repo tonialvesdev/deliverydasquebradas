@@ -13,7 +13,8 @@ import {
 } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
-import { requireFeature } from '../services/access';
+import { businessFeatures, requireFeature } from '../services/access';
+import { salesByChannel } from '../../src/utils/canalDeVenda';
 import { crmCustomers, crmLeads, customerHistory, whatsappSuggestions } from '../services/crm';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
@@ -58,6 +59,28 @@ router.get(
       readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)
     ]);
     res.json(crmCustomers(customers, orders));
+  })
+);
+
+/**
+ * Quanto a loja vendeu em cada plataforma (iFood, 99Food, cardápio, WhatsApp, balcão e, com o Pixel no
+ * plano, Instagram e Facebook). Conta todos os pedidos, até os sem telefone do cliente (os do iFood).
+ */
+router.get(
+  '/channels',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const days = [7, 30, 90].includes(Number(req.query.dias)) ? Number(req.query.dias) : 30;
+    const [orders, features] = await Promise.all([
+      readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
+      businessFeatures(business.id)
+    ]);
+    res.json({
+      days,
+      socialTracking: features.includes('pixel'),
+      channels: salesByChannel(orders, Date.now() - days * 86_400_000)
+    });
   })
 );
 

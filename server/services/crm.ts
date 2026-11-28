@@ -11,6 +11,7 @@ import type {
 } from '../../src/types';
 import { itemLabel } from '../../src/utils/productOptions';
 import { lifecycleStage, looksLikePurchaseInterest, metaLeadContact, phoneKey } from '../../src/utils/crm';
+import { countsAsSale, SALES_CHANNELS, salesChannel } from '../../src/utils/canalDeVenda';
 
 /**
  * Montagem dos dados do CRM a partir do que o sistema já guarda: clientes,
@@ -19,7 +20,7 @@ import { lifecycleStage, looksLikePurchaseInterest, metaLeadContact, phoneKey } 
  */
 
 /** Pedidos que contam para o relacionamento: sem cancelados e sem valor a confirmar. */
-const counts = (order: StorefrontOrder) => order.status !== 'cancelled' && !order.totalPending;
+const counts = countsAsSale;
 
 function ordersByPhone(orders: StorefrontOrder[]) {
   const map = new Map<string, StorefrontOrder[]>();
@@ -54,7 +55,8 @@ export function crmCustomers(customers: Customer[], orders: StorefrontOrder[], n
         stage,
         daysSinceLast: Number.isFinite(daysSinceLast) ? daysSinceLast : null,
         tags: customer.tags ?? [],
-        notes: customer.notes ?? ''
+        notes: customer.notes ?? '',
+        channels: SALES_CHANNELS.filter((channel) => own.some((order) => salesChannel(order) === channel))
       };
     })
     .sort((a, b) => b.lastOrderAt.localeCompare(a.lastOrderAt));
@@ -73,6 +75,8 @@ export function customerHistory(customer: Customer, orders: StorefrontOrder[]) {
     total: order.total,
     status: order.status,
     source: order.source ?? 'site',
+    channel: salesChannel(order),
+    ...(order.socialAd ? { fromAd: true } : {}),
     fulfillment: order.fulfillment,
     items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`).join(', '),
     couponCode: order.couponCode,

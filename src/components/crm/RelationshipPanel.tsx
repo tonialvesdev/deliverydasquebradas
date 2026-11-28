@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CrmCustomer } from '../../types';
 import {
   AT_RISK_AFTER_DAYS,
@@ -10,6 +10,15 @@ import {
 } from '../../utils/crm';
 import { CustomerDrawer } from './CustomerDrawer';
 import { CrmGraficos } from './CrmGraficos';
+import { VendasPorPlataforma, type Period } from './VendasPorPlataforma';
+import { api } from '../../services/api/client';
+import {
+  SALES_CHANNEL_LABEL,
+  SALES_CHANNELS,
+  SOCIAL_CHANNELS,
+  type ChannelSales,
+  type SalesChannel
+} from '../../utils/canalDeVenda';
 import { useCrmCustomers } from './CustomersPanel';
 import { LoadingRows } from '../ui';
 import { EmptyState } from '../EmptyState';
@@ -42,8 +51,30 @@ export function RelationshipPanel({
   onBack: () => void;
   embedded?: boolean;
 }) {
-  const { customers, error, replace, remove } = useCrmCustomers();
+  const { customers: all, error, replace, remove } = useCrmCustomers();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [days, setDays] = useState<Period>(30);
+  const [sales, setSales] = useState<{ socialTracking: boolean; channels: ChannelSales[] } | null>(null);
+  const [origin, setOrigin] = useState<SalesChannel | 'all'>('all');
+
+  useEffect(() => {
+    let live = true;
+    api
+      .crmChannels(days)
+      .then((value) => live && setSales(value))
+      .catch(() => live && setSales({ socialTracking: false, channels: [] }));
+    return () => {
+      live = false;
+    };
+  }, [days]);
+
+  // Filtro por origem: Instagram e Facebook só aparecem com o Pixel no plano (sem ele, não são gravados).
+  const origins = SALES_CHANNELS.filter((channel) =>
+    SOCIAL_CHANNELS.includes(channel)
+      ? Boolean(sales?.socialTracking)
+      : Boolean(all?.some((customer) => customer.channels?.includes(channel)))
+  );
+  const customers = all && origin !== 'all' ? all.filter((customer) => customer.channels?.includes(origin)) : all;
   const [expanded, setExpanded] = useState<Partial<Record<LifecycleStage, boolean>>>({});
 
   return (
@@ -70,11 +101,35 @@ export function RelationshipPanel({
           {error}
         </p>
       )}
-      {customers === null && <LoadingRows label="Carregando clientes…" />}
-      {customers?.length === 0 && !error && (
+      {all === null && <LoadingRows label="Carregando clientes…" />}
+      {all?.length === 0 && !error && (
         <EmptyState icon="funnel" title="Nenhum cliente ainda.">
           O funil se monta sozinho com os pedidos que têm telefone.
         </EmptyState>
+      )}
+
+      <VendasPorPlataforma data={sales} days={days} onDays={setDays} />
+
+      {all && all.length > 0 && origins.length > 1 && (
+        <div className="crm-origem" role="group" aria-label="Filtrar clientes pela origem dos pedidos">
+          <span>Clientes que pediram por</span>
+          {(['all', ...origins] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={origin === value ? 'is-active' : undefined}
+              aria-pressed={origin === value}
+              onClick={() => setOrigin(value)}
+            >
+              {value === 'all' ? 'Todas as origens' : SALES_CHANNEL_LABEL[value]}
+            </button>
+          ))}
+        </div>
+      )}
+      {all && all.length > 0 && customers?.length === 0 && (
+        <p className="crm-muted">
+          Nenhum cliente com pedido por {origin === 'all' ? '' : SALES_CHANNEL_LABEL[origin]} ainda.
+        </p>
       )}
 
       {customers && customers.length > 0 && <CrmGraficos customers={customers} />}

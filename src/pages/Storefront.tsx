@@ -27,6 +27,7 @@ import {
   trackMetaPaymentInfo,
   trackMetaPurchase
 } from '../utils/metaPixel';
+import { rememberSocialOrigin, socialOriginFor } from '../utils/origemCliente';
 
 // O mapa (Leaflet) só baixa quando há entregador em rota com a posição ligada.
 const CourierMap = lazy(() =>
@@ -301,6 +302,8 @@ export function Storefront() {
           setLoadError('');
           // Pixel da Meta da loja (só liga uma vez por página, mesmo com as atualizações do cardápio).
           initMetaPixel(slug, value.metaPixelId);
+          // Chegou pelo Instagram ou Facebook: fica guardado para o pedido (o CRM separa por rede).
+          if (firstLoad) rememberSocialOrigin(slug);
         })
         .catch((reason) => {
           if (active && firstLoad) setLoadError(reason instanceof Error ? reason.message : 'Cardápio indisponível.');
@@ -812,6 +815,7 @@ export function Storefront() {
         marketingOptIn: marketingOptIn || undefined,
         // Cookies do Pixel: o servidor manda a compra à Meta junto com eles (Conversions API).
         meta: metaContext(),
+        origin: socialOriginFor(slug),
         items: cartItems.map((item) => ({
           productId: item.id,
           quantity: item.quantity,

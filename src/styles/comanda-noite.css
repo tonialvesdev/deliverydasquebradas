@@ -187,3 +187,13 @@
 :root[data-theme='dark'] .crm-pizza-track {
   stroke: var(--crm-chart-surface);
 }
+
+:root[data-theme='dark'] .crm-plataformas {
+  --crm-bar: #c5fc14;
+  --crm-bar-track: #2b3120;
+  --crm-chart-surface: #1b1b1b;
+}
+:root[data-theme='dark'] .crm-periodo button.is-active,
+:root[data-theme='dark'] .crm-origem button.is-active {
+  border-color: #c5fc14;
+}

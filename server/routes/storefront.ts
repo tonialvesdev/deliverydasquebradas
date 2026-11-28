@@ -89,6 +89,7 @@ import { geocodeAddress, isGeocodeCached } from '../services/geocoding';
 import { couponUsage } from '../services/couponUsage';
 import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
+import { isMarketplace, isSocialNetwork } from '../../src/utils/canalDeVenda';
 import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 import { notifyOrderChange, onOrderPaid } from '../services/orderHooks';
@@ -772,6 +773,8 @@ export type NewOrderInput = {
   checkoutId?: unknown;
   note?: unknown;
   marketingOptIn?: unknown;
+  /** Rede social de onde o cliente chegou (src/utils/origemCliente.ts): só vale no cardápio e com o Pixel no plano. */
+  origin?: unknown;
 };
 
 export type NewOrderOptions = {
@@ -952,6 +955,18 @@ export async function quoteStorefrontOrder(resolved: ResolvedStore, input: NewOr
  * cashback e troco, e dispara o que vem depois (cliente, estoque, cobrança Pix, avisos). Único caminho para pedidos
  * feitos pelo cliente, qualquer que seja o canal: valores vindos de fora nunca definem preço, taxa ou total.
  */
+/**
+ * Instagram/Facebook de onde o cliente chegou. Só é gravado quando o plano tem o Pixel da Meta: sem ele,
+ * o CRM vê o pedido como do cardápio digital, sem a origem.
+ */
+async function socialOriginOf(businessId: string, raw: unknown) {
+  const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  if (!isSocialNetwork(input.network)) return undefined;
+  const features = await businessFeatures(businessId).catch((): string[] => []);
+  if (!features.includes('pixel')) return undefined;
+  return { network: input.network, ad: input.ad === true };
+}
+
 export async function createStorefrontOrder(
   resolved: ResolvedStore,
   input: NewOrderInput,
@@ -983,6 +998,7 @@ export async function createStorefrontOrder(
     payerDocument
   } = prepared;
   const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
+  const social = source === 'site' ? await socialOriginOf(businessId, input.origin) : undefined;
   if (input.couponCode && !coupon)
     return { status: 422, error: 'Cupom não encontrado. Remova o cupom para continuar.' };
   const now = new Date();
@@ -1065,6 +1081,7 @@ export async function createStorefrontOrder(
       note: text(input.note, 500) || undefined,
       // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
       marketingOptIn: input.marketingOptIn === true ? true : undefined,
+      ...(social ? { socialOrigin: social.network, ...(social.ad ? { socialAd: true } : {}) } : {}),
       status,
       acceptedAt: status === 'preparing' ? now.toISOString() : undefined,
       createdAt: now.toISOString(),
@@ -2218,6 +2235,8 @@ router.post(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const source: OrderSource = req.body?.source === 'whatsapp' ? 'whatsapp' : 'pdv';
+    // Lançado no balcão, mas veio de um app de entrega: conta para a plataforma no CRM.
+    const marketplace = source === 'pdv' && isMarketplace(req.body?.marketplace) ? req.body.marketplace : undefined;
     const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), {
       allowPendingTotal: source === 'whatsapp'
     });
@@ -2254,6 +2273,7 @@ router.post(
             return ticketNumber ? { ticketNumber } : {};
           })(),
           source,
+          ...(marketplace ? { marketplace } : {}),
           externalId,
           status,
           acceptedAt: status === 'preparing' ? createdAt : undefined,

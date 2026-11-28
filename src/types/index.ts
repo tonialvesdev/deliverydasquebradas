@@ -175,6 +175,8 @@ export interface CrmCustomer {
   daysSinceLast: number | null;
   tags: string[];
   notes: string;
+  /** Plataformas por onde o cliente já pediu (Instagram e Facebook só com o Pixel no plano). */
+  channels: import('../utils/canalDeVenda').SalesChannel[];
 }
 
 export interface CrmCustomerOrder {
@@ -184,6 +186,10 @@ export interface CrmCustomerOrder {
   total: number;
   status: StorefrontOrderStatus;
   source: OrderSource;
+  /** Plataforma da venda (Instagram, iFood, 99Food...). */
+  channel: import('../utils/canalDeVenda').SalesChannel;
+  /** Veio de um anúncio pago (link com a marcação do anúncio). */
+  fromAd?: boolean;
   fulfillment: OrderFulfillment;
   items: string;
   couponCode?: string;
@@ -607,6 +613,12 @@ export interface StorefrontOrder {
   source?: OrderSource;
   /** Identificador na origem (id da mensagem do WhatsApp): evita registrar o mesmo pedido duas vezes. */
   externalId?: string;
+  /** Lançado no PDV, mas veio de um app de entrega (iFood sem integração, 99Food). */
+  marketplace?: import('../utils/canalDeVenda').Marketplace;
+  /** Cardápio digital: o cliente chegou pelo Instagram ou Facebook (só gravado com o Pixel no plano). */
+  socialOrigin?: import('../utils/canalDeVenda').SocialNetwork;
+  /** E chegou por um anúncio pago. */
+  socialAd?: boolean;
   customerName: string;
   customerPhone: string;
   fulfillment: OrderFulfillment;

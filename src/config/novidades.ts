@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-28-4',
+    date: '2026-11-28',
+    title: 'Vendas por plataforma no CRM',
+    items: [
+      {
+        title: 'Quanto você vendeu em cada lugar',
+        text: 'Em Clientes → Quadro por etapa, o gráfico "Vendas por plataforma" mostra quanto entrou pelo cardápio digital, WhatsApp, balcão, iFood e 99Food nos últimos 7, 30 ou 90 dias. Os pedidos do iFood contam mesmo sem o telefone do cliente.'
+      },
+      {
+        title: 'Pedido do 99Food no PDV',
+        text: 'Ao lançar no PDV um pedido que veio do 99Food (ou do iFood, se a integração não estiver ligada), escolha em "Pedido veio de". Ele passa a contar para aquela plataforma no CRM.'
+      },
+      {
+        title: 'Clientes do Instagram e do Facebook',
+        text: 'Com o Pixel da Meta no plano, o sistema reconhece quem chegou ao cardápio pelo Instagram ou pelo Facebook (e se foi por um anúncio). No CRM, filtre os clientes pela origem dos pedidos.'
+      }
+    ]
+  },
+  {
     id: '2026-11-28-3',
     date: '2026-11-28',
     title: 'Cartão de crédito e gráficos no CRM',

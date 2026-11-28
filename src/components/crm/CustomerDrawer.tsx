@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { SALES_CHANNEL_LABEL } from '../../utils/canalDeVenda';
 import { api } from '../../services/api/client';
 import type { CrmCustomer, CrmCustomerProfile } from '../../types';
 import { daysAgoText, LIFECYCLE_LABEL, whatsappLink } from '../../utils/crm';
@@ -13,7 +14,6 @@ const STATUS_LABEL: Record<string, string> = {
   finished: 'Concluído',
   cancelled: 'Cancelado'
 };
-const SOURCE_LABEL: Record<string, string> = { site: 'Cardápio digital', pdv: 'PDV', whatsapp: 'WhatsApp' };
 
 /** Ficha do cliente: números, histórico de pedidos, etiquetas e anotações. */
 export function CustomerDrawer({
@@ -254,8 +254,8 @@ export function CustomerDrawer({
                   <div>
                     <strong>#{order.orderNumber}</strong>
                     <small>
-                      {day(order.createdAt)} · {SOURCE_LABEL[order.source] ?? order.source} ·{' '}
-                      {STATUS_LABEL[order.status] ?? order.status}
+                      {day(order.createdAt)} · {order.channel ? SALES_CHANNEL_LABEL[order.channel] : order.source}
+                      {order.fromAd ? ' (anúncio)' : ''} · {STATUS_LABEL[order.status] ?? order.status}
                     </small>
                   </div>
                   <p>{order.items}</p>

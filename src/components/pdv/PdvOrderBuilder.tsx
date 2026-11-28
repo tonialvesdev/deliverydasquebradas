@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Marketplace } from '../../utils/canalDeVenda';
 import { api, type StaffOrderPayload } from '../../services/api/client';
 import { isNetworkError, queueOfflineOrder } from '../../services/offlineOrders';
 import { assertOfflineAllowed } from '../../services/offlineLicense';
@@ -140,6 +141,8 @@ export function PdvOrderBuilder({
   const [fulfillment, setFulfillment] = useState<PdvFulfillment>(initial.fulfillment);
   const [selectedTable, setSelectedTable] = useState<number | null>(initial.selectedTable);
   const [payment, setPayment] = useState(initial.payment);
+  // Pedido do iFood (sem a integração) ou do 99Food lançado à mão: o CRM soma as vendas de cada app.
+  const [marketplace, setMarketplace] = useState<Marketplace | ''>('');
   const [note, setNote] = useState(initial.note);
   const [cepFeedback, setCepFeedback] = useState('');
   const [formError, setFormError] = useState('');
@@ -369,6 +372,7 @@ export function PdvOrderBuilder({
 
     const payload: StaffOrderPayload = {
       source: 'pdv',
+      ...(marketplace && !editingOrder ? { marketplace } : {}),
       status: autoAccept ? 'preparing' : 'waiting',
       customerName: customer.trim(),
       customerPhone: phone.trim(),
@@ -931,6 +935,21 @@ export function PdvOrderBuilder({
                 <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ex.: sem cebola" />
               </label>
             </div>
+            {!editingOrder && (
+              <label className="pdv-payment">
+                <span>Pedido veio de</span>
+                <select
+                  value={marketplace}
+                  onChange={(event) => setMarketplace(event.target.value as Marketplace | '')}
+                  aria-describedby="pdv-marketplace-hint"
+                >
+                  <option value="">Balcão, telefone ou mesa</option>
+                  <option value="ifood">iFood</option>
+                  <option value="99food">99Food</option>
+                </select>
+                <small id="pdv-marketplace-hint">Conta nas vendas por plataforma do CRM.</small>
+              </label>
+            )}
             <label className="pdv-payment">
               <span>Forma de pagamento</span>
               <select value={payment} onChange={(event) => setPayment(event.target.value)}>

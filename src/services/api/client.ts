@@ -517,6 +517,8 @@ async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
 /** Pedido lançado pelo PDV ou importado do WhatsApp; o servidor recalcula os totais. */
 export type StaffOrderPayload = {
   source?: 'pdv' | 'whatsapp';
+  /** Pedido do iFood ou do 99Food lançado à mão no PDV. */
+  marketplace?: import('../../utils/canalDeVenda').Marketplace;
   externalId?: string;
   /** Só para pedido lançado sem internet: a hora em que foi feito no balcão. */
   createdAt?: string;
@@ -1021,6 +1023,11 @@ export const api = {
   refundOrderPayment: (orderId: string) =>
     request<OnlineChargeView>(`/api/payments/orders/${encodeURIComponent(orderId)}/refund`, { method: 'POST' }),
   crmCustomers: () => request<CrmCustomer[]>('/api/crm/customers'),
+  /** Vendas por plataforma nos últimos 7, 30 ou 90 dias. */
+  crmChannels: (days: 7 | 30 | 90) =>
+    request<{ days: number; socialTracking: boolean; channels: import('../../utils/canalDeVenda').ChannelSales[] }>(
+      `/api/crm/channels?dias=${days}`
+    ),
   printSettings: () => request<PrintSettingsView>('/api/printing/settings'),
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),

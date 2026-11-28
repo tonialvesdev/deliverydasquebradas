@@ -1438,3 +1438,127 @@
 .crm-pizza-caption {
   pointer-events: none;
 }
+
+/* Vendas por plataforma: barras deitadas de uma cor só (o nome e o valor ficam escritos ao lado). */
+.crm-plataformas {
+  --crm-bar: #4d6300;
+  --crm-bar-track: #eef1e4;
+  --crm-chart-surface: #fff;
+  margin-bottom: 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.crm-plataformas > :not(figcaption):not(.crm-periodo) {
+  grid-column: 1 / -1;
+}
+.crm-periodo,
+.crm-origem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  align-self: start;
+}
+.crm-periodo button,
+.crm-origem button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.crm-periodo button.is-active,
+.crm-origem button.is-active {
+  border-color: var(--crm-bar, #4d6300);
+  background: #c5fc14;
+  color: #1b1b1b;
+  font-weight: 700;
+}
+.crm-periodo button:focus-visible,
+.crm-origem button:focus-visible {
+  outline: 2px solid #4d6300;
+  outline-offset: 2px;
+}
+.crm-plataformas-bars {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-plataformas-bars li {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 150px;
+  gap: 12px;
+  align-items: center;
+}
+.crm-plataformas-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+.crm-plataformas-track {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--crm-bar-track);
+  overflow: hidden;
+}
+.crm-plataformas-track i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--crm-bar);
+  transform-origin: left;
+  animation: crm-bar-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes crm-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.crm-plataformas-value {
+  display: grid;
+  text-align: right;
+}
+.crm-plataformas-value strong {
+  font-size: 14px;
+}
+.crm-plataformas-value small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.crm-plataformas-hints {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.crm-origem {
+  margin-bottom: 14px;
+}
+.crm-origem > span {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .crm-plataformas {
+    grid-template-columns: 1fr;
+  }
+  .crm-plataformas-bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .crm-plataformas-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-plataformas-track i {
+    animation: none;
+  }
+}

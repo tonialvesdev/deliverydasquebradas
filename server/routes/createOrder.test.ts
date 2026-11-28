@@ -193,6 +193,33 @@ describe('criação do pedido', () => {
     expect(analise).toMatchObject({ channel: 'WhatsApp', total: 80 });
   });
 
+  it('grava o Instagram/Facebook de onde o cliente veio só no cardápio e só com o Pixel no plano', async () => {
+    const { rotas, lojaResolvida } = await iniciar();
+    const loja = await lojaResolvida();
+    const instagram = await rotas.createStorefrontOrder(
+      loja,
+      pedidoBalcao({ origin: { network: 'instagram', ad: true } })
+    );
+    expect(instagram).toMatchObject({ order: { source: 'site', socialOrigin: 'instagram', socialAd: true } });
+    const invalida = await rotas.createStorefrontOrder(loja, pedidoBalcao({ origin: { network: 'tiktok' } }));
+    if ('error' in invalida) throw new Error(invalida.error);
+    expect(invalida.order.socialOrigin).toBeUndefined();
+    const whatsapp = await rotas.createStorefrontOrder(loja, pedidoBalcao({ origin: { network: 'facebook' } }), {
+      source: 'whatsapp'
+    });
+    if ('error' in whatsapp) throw new Error(whatsapp.error);
+    expect(whatsapp.order.socialOrigin).toBeUndefined();
+    // Cobrança ligada e o teste grátis sem o Pixel: a origem não é gravada.
+    process.env.COBRAR_PLANOS = '1';
+    try {
+      const semPixel = await rotas.createStorefrontOrder(loja, pedidoBalcao({ origin: { network: 'facebook' } }));
+      if ('error' in semPixel) throw new Error(semPixel.error);
+      expect(semPixel.order.socialOrigin).toBeUndefined();
+    } finally {
+      delete process.env.COBRAR_PLANOS;
+    }
+  });
+
   it('pedido recusado devolve o motivo e não grava nada', async () => {
     const { rotas, lojaResolvida, pedidos } = await iniciar();
     const loja = await lojaResolvida();

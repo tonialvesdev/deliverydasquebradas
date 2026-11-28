@@ -980,6 +980,7 @@
 :root[data-theme="dark"] .pdv-checkout{border-top:1px solid #48493d;background:#1a1a1a}
 :root[data-theme="dark"] .pdv-customer-fields label,:root[data-theme="dark"] .pdv-payment{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-customer-fields input,:root[data-theme="dark"] .pdv-payment select{border:1px solid #404040;background:#1b1b1b;color:#b5b5b5;outline:0}
+:root[data-theme="dark"] .pdv-payment small{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-totals{border-top:1px solid #48493d}
 :root[data-theme="dark"] .pdv-totals > strong{color:#b5b5b5}
 :root[data-theme="dark"] .pdv-form-error{background:#250b0b;color:#d8838f}
@@ -1601,6 +1602,15 @@
 :root[data-theme="dark"] .crm-som-label{color:#b3b3b3}
 :root[data-theme="dark"] .crm-som-unit{color:#b3b3b3}
 :root[data-theme="dark"] .crm-charts-table summary{color:#b3b3b3}
+:root[data-theme="dark"] .crm-plataformas{--crm-bar:#4d6300;--crm-bar-track:#14160f;--crm-chart-surface:#1b1b1b}
+:root[data-theme="dark"] .crm-periodo button,:root[data-theme="dark"] .crm-origem button{border:1px solid #48493d;background:transparent;color:inherit}
+:root[data-theme="dark"] .crm-periodo button.is-active,:root[data-theme="dark"] .crm-origem button.is-active{border-color:var(--crm-bar, #4d6300);background:#c5fc14;color:#1b1b1b}
+:root[data-theme="dark"] .crm-periodo button:focus-visible,:root[data-theme="dark"] .crm-origem button:focus-visible{outline:2px solid #4d6300}
+:root[data-theme="dark"] .crm-plataformas-track{background:var(--crm-bar-track)}
+:root[data-theme="dark"] .crm-plataformas-track i{background:var(--crm-bar)}
+:root[data-theme="dark"] .crm-plataformas-value small{color:#b3b3b3}
+:root[data-theme="dark"] .crm-plataformas-hints{color:#b3b3b3}
+:root[data-theme="dark"] .crm-origem > span{color:#b3b3b3}
 :root[data-theme="dark"] .stock-alert{border:1px solid #f0c95a;background:#1a1607;color:#cfd2ca}
 :root[data-theme="dark"] .stock-alert strong{color:#d9ddd5}
 :root[data-theme="dark"] .stock-alert span{color:#bbbbbb}
