@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>MaisPedidos: demonstração para tráfego pago</title>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('fonts/bricolage.woff2') format('woff2');
+        font-weight: 200 800;
+        font-stretch: 75% 100%;
+      }
+      @font-face {
+        font-family: 'Manrope';
+        src: url('fonts/manrope.woff2') format('woff2');
+        font-weight: 200 800;
+      }
+      :root {
+        --verde: #c5fc14;
+        --fundo: #101010;
+        --painel: #1b1b1b;
+        --branco: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--fundo);
+        overflow: hidden;
+      }
+      #palco {
+        position: relative;
+        overflow: hidden;
+        background: var(--fundo);
+        color: var(--branco);
+        font-family: 'Bricolage Grotesque', sans-serif;
+      }
+      .cena {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      .brilho {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(197, 252, 20, 0.16), rgba(197, 252, 20, 0));
+        pointer-events: none;
+      }
+      /* A legenda de cada cena: uma frase curta, branca, com o destaque em verde. */
+      .frase {
+        position: absolute;
+        margin: 0;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+      .frase em {
+        font-style: normal;
+        color: var(--verde);
+      }
+      .painel {
+        position: absolute;
+        overflow: hidden;
+        background: var(--painel);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+      }
+      .painel img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1600px;
+        height: 900px;
+        transform-origin: 0 0;
+      }
+      /* Celular: moldura grafite com a gravação real do cardápio (390 × 844). */
+      .celular {
+        position: absolute;
+        padding: 12px;
+        border-radius: 56px;
+        background: var(--painel);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+      }
+      .celular .tela {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 44px;
+        background: #000;
+      }
+      .celular img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #selo {
+        position: absolute;
+        display: none;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(197, 252, 20, 0.5);
+        background: rgba(16, 16, 16, 0.88);
+        font:
+          600 22px 'Manrope',
+          sans-serif;
+        color: var(--branco);
+      }
+      #luz {
+        position: absolute;
+        top: -10%;
+        height: 120%;
+        width: 34%;
+        background: linear-gradient(90deg, rgba(197, 252, 20, 0), rgba(197, 252, 20, 0.45), rgba(197, 252, 20, 0));
+        transform: skewX(-12deg);
+        display: none;
+      }
+      .marca {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        left: 0;
+        right: 0;
+      }
+      .marca svg {
+        display: block;
+        overflow: visible;
+      }
+      .nome {
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      .nome b {
+        color: var(--verde);
+        font-weight: 800;
+      }
+      .apoio {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 500;
+        text-align: center;
+      }
+      .oferta {
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-align: center;
+      }
+      #cta {
+        display: inline-block;
+        padding: 18px 44px;
+        border-radius: 999px;
+        background: var(--verde);
+        color: var(--fundo);
+        font:
+          800 46px 'Manrope',
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="palco"></div>
+    <script>
+      // Cada quadro é calculado só a partir do tempo: window.seek(segundos) desenha aquele instante exato.
+      // Roteiro: divulgacao/ROTEIRO-TRAFEGO-PAGO.md. Formatos: vertical (9:16), feed (4:5) e wide (16:9).
+      const params = new URLSearchParams(location.search);
+      const FORMATO = ['vertical', 'feed'].includes(params.get('formato')) ? params.get('formato') : 'wide';
+      const V = FORMATO === 'vertical';
+      const F = FORMATO === 'feed';
+      const W = FORMATO === 'wide';
+      const [LARGURA, ALTURA] = V ? [1080, 1920] : F ? [1080, 1350] : [1920, 1080];
+      const LINK = params.get('link') || 'maispedidoai.tech';
+      const DURACAO = 30;
+      const palco = document.getElementById('palco');
+      palco.style.width = `${LARGURA}px`;
+      palco.style.height = `${ALTURA}px`;
+      const por = (vertical, feed, wide) => (V ? vertical : F ? feed : wide);
+
+      // Curva do MOTION.md: cubic-bezier(0.16, 1, 0.3, 1).
+      function bezier(p) {
+        const [x1, y1, x2, y2] = [0.16, 1, 0.3, 1];
+        const curva = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+        let baixo = 0;
+        let alto = 1;
+        for (let i = 0; i < 24; i++) {
+          const meio = (baixo + alto) / 2;
+          if (curva(x1, x2, meio) < p) baixo = meio;
+          else alto = meio;
+        }
+        return curva(y1, y2, (baixo + alto) / 2);
+      }
+      const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const entrada = (t, inicio, dur = 0.5) => bezier(limitar((t - inicio) / dur));
+      const saida = (t, inicio, dur = 0.3) => limitar((t - inicio) / dur) ** 2;
+      const misturar = (a, b, p) => a + (b - a) * p;
+
+      function criar(pai, classe, html = '') {
+        const el = document.createElement('div');
+        el.className = classe;
+        el.innerHTML = html;
+        pai.appendChild(el);
+        return el;
+      }
+      function caixa(el, [x, y, w, h]) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        if (w !== undefined) el.style.width = `${w}px`;
+        if (h !== undefined) el.style.height = `${h}px`;
+      }
+
+      const NOME = 'Mais<b>Pedidos</b>';
+      let SIMBOLO = '';
+
+      let manifesto = {};
+      const carregando = new Map();
+      function imagem(src) {
+        if (!carregando.has(src)) {
+          const img = new Image();
+          img.src = src;
+          carregando.set(
+            src,
+            img.decode().then(() => img)
+          );
+        }
+        return carregando.get(src);
+      }
+      function quadroEm(clipe, tempo) {
+        const quadros = manifesto[clipe].quadros;
+        let escolhido = quadros[0];
+        for (const quadro of quadros) {
+          if (quadro.t > tempo) break;
+          escolhido = quadro;
+        }
+        return `clipes-trafego/${clipe}/${escolhido.f}`;
+      }
+      const marca = (clipe, rotulo) => manifesto[clipe].marcas[rotulo];
+
+      const pendentes = [];
+      function trocar(img, src) {
+        if (img.dataset.src === src) return;
+        img.dataset.src = src;
+        pendentes.push(
+          imagem(src).then((pronta) => {
+            if (img.dataset.src === src) img.src = pronta.src;
+            return img.decode();
+          })
+        );
+      }
+      /** Gravação do painel (1600 × 900 em CSS): centraliza o ponto (x, y) mostrando "largura" px da tela. */
+      function mostrarTela(painel, clipe, tempo, foco) {
+        const img = painel.querySelector('img');
+        const escala = painel.offsetWidth / foco.largura;
+        const x = painel.offsetWidth / 2 - foco.x * escala;
+        const y = painel.offsetHeight / 2 - foco.y * escala;
+        img.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
+        trocar(img, quadroEm(clipe, tempo));
+      }
+      const mesclar = (a, b, p) => ({
+        x: misturar(a.x, b.x, p),
+        y: misturar(a.y, b.y, p),
+        largura: misturar(a.largura, b.largura, p)
+      });
+      const criarPainel = (pai) => criar(pai, 'painel', '<img alt="" />');
+
+      function frase(pai, html, [x, y, largura], tamanho, alinhar = 'left') {
+        const el = document.createElement('p');
+        el.className = 'frase';
+        el.innerHTML = html;
+        el.style.fontSize = `${tamanho}px`;
+        el.style.textAlign = alinhar;
+        caixa(el, [x, y, largura]);
+        pai.appendChild(el);
+        return el;
+      }
+      function animarFrase(el, t, inicio, fim) {
+        const p = entrada(t, inicio);
+        const s = saida(t, fim);
+        el.style.opacity = p * (1 - s);
+        el.style.transform = `translateY(${(1 - p) * 24 - s * 12}px)`;
+      }
+
+      // Áreas de cada formato. No vertical, tudo dentro da área segura do Reels (y 360 a 1420, x até 960).
+      const A = {
+        legenda: por([60, 380, 900], [60, 70, 960], [110, 56, 1700]),
+        legendaTam: por(72, 64, 72),
+        painel: por([40, 650, 1000, 960], [60, 300, 960, 960], [110, 186, 1700, 860]),
+        brilho: por([40, 600, 1000, 1060], [60, 260, 960, 1000], [300, 60, 1320, 1100])
+      };
+
+      // As cenas usam o manifesto e a logo: são montadas só depois de carregar (montarTudo).
+      const cenas = [];
+      const roteiro = [];
+      const cena = (inicio, fim, montar) => roteiro.push({ inicio, fim, montar });
+      function montarTudo() {
+        for (const { inicio, fim, montar } of roteiro) {
+          const raiz = criar(palco, 'cena');
+          cenas.push({ inicio, fim, raiz, desenhar: montar(raiz) });
+        }
+        palco.appendChild(selo);
+        palco.appendChild(luz);
+      }
+
+      /** Cena com uma gravação do painel: legenda, moldura, brilho atrás e câmera lenta (até 6%). */
+      function cenaDePainel(inicio, fim, legenda, clipe, tempoDoClipe, focoDe, focoAte) {
+        cena(inicio, fim, (raiz) => {
+          const brilho = criar(raiz, 'brilho');
+          caixa(brilho, A.brilho);
+          const painel = criarPainel(raiz);
+          caixa(painel, A.painel);
+          const texto = frase(raiz, legenda, A.legenda, A.legendaTam);
+          return (t) => {
+            const local = t - inicio;
+            const p = entrada(t, inicio, 0.55);
+            painel.style.opacity = p;
+            painel.style.transform = W
+              ? `translateY(${(1 - p) * 40}px) perspective(2200px) rotateX(${misturar(5, 2, limitar(local / (fim - inicio)))}deg)`
+              : `translateY(${(1 - p) * 40}px)`;
+            brilho.style.opacity = p;
+            mostrarTela(painel, clipe, tempoDoClipe(local), mesclar(focoDe, focoAte, limitar(local / (fim - inicio))));
+            animarFrase(texto, t, inicio + 0.25, fim - 0.35);
+          };
+        });
+      }
+
+      // Cena 1 (0 a 3 s): gancho, só tipografia.
+      cena(0, 3, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const lado = por(1000, 1000, 1100);
+        caixa(brilho, [(LARGURA - lado) / 2, (ALTURA - lado) / 2, lado, lado]);
+        const tamanho = por(132, 120, 150);
+        const passo = tamanho * 1.12;
+        const linhas = ['Seu delivery', 'ainda <em>perde</em>', '<em>pedido</em> no', 'WhatsApp?'];
+        const topo = (ALTURA - passo * linhas.length) / 2 - por(40, 10, 10);
+        const x = por(60, 60, 200);
+        const els = linhas.map((html, i) => frase(raiz, html, [x, topo + i * passo, LARGURA - 2 * x], tamanho));
+        return (t) => {
+          brilho.style.opacity = entrada(t, 0, 0.8) * (1 - saida(t, 2.7));
+          els.forEach((el, i) => animarFrase(el, t, 0.05 + i * 0.12, 2.7));
+        };
+      });
+
+      // Cena 2 (3 a 8 s): o cliente pede sozinho no cardápio, no celular (gravação real).
+      cena(3, 8, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const celular = criar(raiz, 'celular', '<div class="tela"><img alt="" /></div>');
+        const img = celular.querySelector('img');
+        const altura = por(960, 960, 900);
+        const largura = Math.round(((altura - 24) * 390) / 844) + 24;
+        const caixaCelular = por(
+          [(LARGURA - largura) / 2, 650, largura, altura],
+          [(LARGURA - largura) / 2, 300, largura, altura],
+          [1240, 90, largura, altura]
+        );
+        caixa(celular, caixaCelular);
+        caixa(brilho, [caixaCelular[0] - 300, caixaCelular[1] - 100, largura + 600, altura + 200]);
+        const texto = W
+          ? frase(raiz, 'Seu cliente pede <em>sozinho</em> no cardápio digital.', [200, 330, 960], 96)
+          : frase(raiz, 'Seu cliente pede <em>sozinho</em> no cardápio digital.', A.legenda, A.legendaTam);
+        // 5 s da cena mostram a gravação do "Adicionar" até o pedido confirmado.
+        const de = marca('cardapio', 'adiciona') - 0.5;
+        const ate = marca('cardapio', 'confirmado') + 0.9;
+        return (t) => {
+          const local = t - 3;
+          const p = entrada(t, 3, 0.55);
+          celular.style.opacity = p;
+          celular.style.transform = `translateY(${(1 - p) * 60}px) scale(${misturar(1, 1.03, limitar(local / 5))})`;
+          brilho.style.opacity = p;
+          trocar(img, quadroEm('cardapio', de + (ate - de) * limitar(local / 4.8)));
+          animarFrase(texto, t, 3.25, 7.65);
+        };
+      });
+
+      // Cena 3 (8 a 13 s): os pedidos andam no quadro do PDV.
+      cenaDePainel(
+        8,
+        13,
+        'Todos os pedidos <em>num quadro só.</em>',
+        'pdv',
+        (local) => 0.6 + local * 1.15,
+        por({ x: 925, y: 515, largura: 650 }, { x: 760, y: 570, largura: 740 }, { x: 925, y: 545, largura: 1290 }),
+        por({ x: 925, y: 515, largura: 620 }, { x: 760, y: 570, largura: 710 }, { x: 925, y: 545, largura: 1230 })
+      );
+
+      // Cena 4 (13 a 17 s): a cozinha recebe o pedido do cardápio sem recarregar.
+      cenaDePainel(
+        13,
+        17,
+        'A cozinha recebe <em>na hora.</em>',
+        'cozinha',
+        (local) => marca('cozinha', 'chegou') - 1.0 + local,
+        por({ x: 613, y: 420, largura: 690 }, { x: 620, y: 400, largura: 720 }, { x: 925, y: 420, largura: 1320 }),
+        por({ x: 613, y: 420, largura: 660 }, { x: 620, y: 400, largura: 690 }, { x: 925, y: 420, largura: 1260 })
+      );
+
+      // Cena 5 (17 a 21 s): o entregador escolhido na comanda. Os quadros entre a escolha e a lista fechar
+      // (aviso do WhatsApp desligado do servidor de gravação) ficam de fora.
+      cenaDePainel(
+        17,
+        21,
+        'Entrega com <em>entregador definido</em> em cada pedido.',
+        'entregador',
+        (local) => {
+          const escolhe = marca('entregador', 'escolhe');
+          const fechou = marca('entregador', 'fechou') + 0.05;
+          const inicio = marca('entregador', 'abre') - 0.5;
+          const antes = escolhe - 0.03 - inicio;
+          return local < antes ? inicio + local : fechou + (local - antes);
+        },
+        por({ x: 765, y: 460, largura: 540 }, { x: 765, y: 495, largura: 580 }, { x: 770, y: 475, largura: 1020 }),
+        por({ x: 765, y: 460, largura: 510 }, { x: 765, y: 495, largura: 550 }, { x: 770, y: 475, largura: 970 })
+      );
+
+      // Cena 6 (21 a 26 s): CRM. Primeiro a pizza e as barras; depois, corte seco para a coluna "Em risco",
+      // com "Chamar no WhatsApp". O enquadramento deixa de fora o gráfico de plataformas (cita o iFood).
+      cena(21, 26, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        caixa(brilho, A.brilho);
+        const painel = criarPainel(raiz);
+        caixa(painel, F ? [60, 380, 960, 520] : A.painel);
+        const texto = frase(raiz, 'Saiba <em>quem sumiu</em> e chame de volta.', A.legenda, A.legendaTam);
+        const quadro = marca('crm', 'quadro');
+        const CORTE = 2.6;
+        const graficosDe = por(
+          { x: 546, y: 540, largura: 520 },
+          { x: 842, y: 575, largura: 1080 },
+          { x: 842, y: 562, largura: 1100 }
+        );
+        const graficosAte = por(
+          { x: 1080, y: 585, largura: 620 },
+          { x: 842, y: 565, largura: 1040 },
+          { x: 842, y: 552, largura: 1060 }
+        );
+        const colunasDe = por(
+          { x: 1054, y: 405, largura: 540 },
+          { x: 842, y: 420, largura: 1080 },
+          { x: 842, y: 400, largura: 1100 }
+        );
+        const colunasAte = por(
+          { x: 1054, y: 405, largura: 510 },
+          { x: 900, y: 420, largura: 900 },
+          { x: 900, y: 400, largura: 1000 }
+        );
+        return (t) => {
+          const local = t - 21;
+          const p = entrada(t, 21, 0.55);
+          painel.style.opacity = p;
+          painel.style.transform = `translateY(${(1 - p) * 40}px)`;
+          brilho.style.opacity = p;
+          if (local < CORTE) {
+            mostrarTela(painel, 'crm', 0.2 + local, mesclar(graficosDe, graficosAte, entrada(t, 21.3, 2)));
+          } else {
+            const resto = local - CORTE;
+            mostrarTela(painel, 'crm', quadro + 0.1 + resto, mesclar(colunasDe, colunasAte, limitar(resto / 2.4)));
+          }
+          animarFrase(texto, t, 21.25, 25.65);
+        };
+      });
+
+      // Cena 7 (26 a 30 s): marca, oferta e o endereço, parada por 3 s.
+      cena(26, 30, (raiz) => {
+        const brilho = criar(raiz, 'brilho');
+        const lado = por(900, 900, 1000);
+        caixa(brilho, [(LARGURA - lado) / 2, (ALTURA - lado) / 2 - 60, lado, lado]);
+        const bloco = criar(raiz, 'marca', SIMBOLO);
+        bloco.style.top = `${por(470, 230, 120)}px`;
+        const svg = bloco.querySelector('svg');
+        const lado2 = por(280, 250, 250);
+        svg.style.width = `${lado2}px`;
+        svg.style.height = `${lado2}px`;
+        const nome = criar(bloco, 'nome', NOME);
+        nome.style.fontSize = `${por(104, 100, 112)}px`;
+        const oferta = criar(bloco, 'oferta', 'Teste <span style="color: var(--verde)">grátis</span> por 14 dias.');
+        oferta.style.fontSize = `${por(64, 60, 64)}px`;
+        oferta.style.marginTop = '34px';
+        const area = criar(bloco, 'apoio');
+        area.style.marginTop = '40px';
+        const botao = document.createElement('span');
+        botao.id = 'cta';
+        botao.textContent = LINK;
+        area.appendChild(botao);
+        return (t) => {
+          brilho.style.opacity = entrada(t, 26, 1);
+          const p = entrada(t, 26.05);
+          svg.style.opacity = p;
+          svg.style.transform = `scale(${0.96 + p * 0.04})`;
+          [nome, oferta, area].forEach((el, i) => {
+            const e = entrada(t, 26.3 + i * 0.25);
+            el.style.opacity = e;
+            el.style.transform = `translateY(${(1 - e) * 24}px)`;
+          });
+          // Fica parada até o fim: o anúncio costuma repetir em loop.
+        };
+      });
+
+      const selo = document.createElement('div');
+      selo.id = 'selo';
+      selo.textContent = 'Dados de demonstração';
+      palco.appendChild(selo);
+      caixa(selo, por([60, 596], [60, 1294], []));
+      if (W) {
+        selo.style.right = '36px';
+        selo.style.bottom = '24px';
+      }
+
+      const luz = document.createElement('div');
+      luz.id = 'luz';
+      palco.appendChild(luz);
+      // Passagem curta de luz verde na saída do gancho.
+      const PASSAGENS = [2.8];
+
+      window.seek = async (t) => {
+        pendentes.length = 0;
+        for (const item of cenas) {
+          const ativa = t >= item.inicio && t < item.fim;
+          item.raiz.style.display = ativa ? 'block' : 'none';
+          if (ativa) item.desenhar(t);
+        }
+        selo.style.display = t >= 3.4 && t < 26 ? 'block' : 'none';
+        const passagem = PASSAGENS.find((inicio) => t >= inicio && t < inicio + 0.4);
+        luz.style.display = passagem === undefined ? 'none' : 'block';
+        if (passagem !== undefined) luz.style.left = `${misturar(-40, 110, (t - passagem) / 0.4)}%`;
+        await Promise.all(pendentes);
+      };
+
+      window.pronto = (async () => {
+        // Logo oficial atual (public/favicon.svg), servida pelo exportador: o desenho não muda.
+        SIMBOLO = (await (await fetch('logo.svg')).text()).replace(/<title>.*?<\/title>/, '');
+        const resposta = await fetch('clipes-trafego/manifesto.txt');
+        for (const clipe of await resposta.json()) manifesto[clipe.nome] = clipe;
+        await Promise.all([
+          document.fonts.load("800 72px 'Bricolage Grotesque'"),
+          document.fonts.load("500 52px 'Manrope'"),
+          document.fonts.load("800 44px 'Manrope'")
+        ]);
+        montarTudo();
+        await window.seek(0);
+      })();
+
+      if (!params.has('render')) {
+        window.pronto.then(() => {
+          const inicio = performance.now();
+          const passo = () => {
+            window.seek(((performance.now() - inicio) / 1000) % DURACAO);
+            requestAnimationFrame(passo);
+          };
+          passo();
+        });
+      }
+    </script>
+  </body>
+</html>

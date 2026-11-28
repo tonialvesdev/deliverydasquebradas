@@ -69,6 +69,7 @@ Os vídeos saem em `divulgacao/saida/`. Essa pasta e `video/clipes/` são gerada
 
 - `brand.md`, `MOTION.md`: identidade e movimento.
 - `ROTEIRO-VIDEO.md`: roteiro do vídeo de apresentação.
+- `ROTEIRO-TRAFEGO-PAGO.md`: vídeo de 30 s e peças estáticas para tráfego pago (deliverys), com o passo a passo de produção. Entrega em `E:\VídeosComerciais`.
 - `capturas/referencia/`: telas antigas da conta demo vazia, anteriores à identidade verde. Não servem para o vídeo final.
 - `examples/`: quadros de referência de animação, quando existirem.
 - `video/`: composição do vídeo (`index.html`) e fontes.
