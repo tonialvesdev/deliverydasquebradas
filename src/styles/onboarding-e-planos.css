@@ -776,3 +776,54 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Pix ou cartão de crédito (cobrança mensal) */
+.pricing-pay-method {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 0;
+  border: 0;
+}
+.pricing-pay-method legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pricing-checkout .pricing-pay-method label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.pricing-checkout .pricing-pay-method label:has(input:checked) {
+  border-color: var(--success-bright);
+  box-shadow: inset 0 0 0 1px var(--success-bright);
+}
+.pricing-checkout .pricing-pay-method input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--success-bright);
+}
+.pricing-pay-method span {
+  display: grid;
+  gap: 2px;
+}
+.pricing-checkout .pricing-pay-method small,
+.pricing-checkout .pricing-card-email small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.pricing-card-email {
+  margin-bottom: 10px;
+}

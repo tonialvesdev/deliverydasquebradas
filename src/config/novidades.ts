@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-28-3',
+    date: '2026-11-28',
+    title: 'Cartão de crédito e gráficos no CRM',
+    items: [
+      {
+        title: 'Pague o plano no cartão de crédito',
+        text: 'Em Planos → "Pagar agora", escolha "Cartão de crédito": o plano é cobrado sozinho todo mês, sem precisar lembrar de pagar. Para parar, toque em "Cancelar renovação"; o plano continua valendo até o fim do mês já pago. O Pix continua disponível.'
+      },
+      {
+        title: 'Gráficos no CRM',
+        text: 'Em Clientes → Quadro por etapa, uma pizza mostra como seus clientes se dividem (primeiro pedido, recorrentes, em risco...) e as barras mostram há quantos dias eles não pedem. Tudo se atualiza sozinho com os pedidos.'
+      }
+    ]
+  },
+  {
     id: '2026-11-28-2',
     date: '2026-11-28',
     title: 'Pixel da Meta nos planos',

@@ -11,11 +11,15 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
  * "Pagar agora": gera o Pix do plano na conta do MaisPedidos, mostra o QR Code e o copia e cola
  * e espera a confirmação sozinho (pago, o plano vale mais 1 mês). No Essencial, antes do Pix, uma
  * caixa pergunta se o Pixel da Meta (adicional) vai junto. 'meta_pixel' paga só o Pixel.
+ * Com o cartão ligado, a pessoa escolhe entre Pix (1 mês) e cartão de crédito (cobrança todo mês até
+ * cancelar): o cartão é digitado na página do Mercado Pago, que volta para /planos?cartao=<id>.
  */
 export function PagarPlanoPix({
   planId,
   renewing,
   pixelDefault = false,
+  cardOn = false,
+  payerEmail = '',
   onClose,
   onPaid
 }: {
@@ -24,11 +28,19 @@ export function PagarPlanoPix({
   renewing: boolean;
   /** A caixa do Pixel já vem marcada (a loja já tem ou já teve o Pixel). */
   pixelDefault?: boolean;
+  /** Oferece o cartão de crédito com cobrança mensal automática. */
+  cardOn?: boolean;
+  /** E-mail sugerido para a conta do Mercado Pago (o do login). */
+  payerEmail?: string;
   onClose: () => void;
   onPaid: () => void;
 }) {
   const asksPixel = planId === 'essential';
-  const [choosing, setChoosing] = useState(asksPixel);
+  const offersCard = cardOn && planId !== 'meta_pixel';
+  const [choosing, setChoosing] = useState(asksPixel || offersCard);
+  const [method, setMethod] = useState<'pix' | 'card'>('pix');
+  const [email, setEmail] = useState(payerEmail);
+  const [redirecting, setRedirecting] = useState(false);
   const [withPixel, setWithPixel] = useState(asksPixel && pixelDefault);
   const [charge, setCharge] = useState<PlanPixCharge | null>(null);
   const [error, setError] = useState('');
@@ -58,9 +70,24 @@ export function PagarPlanoPix({
         setError(reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix agora.')
       );
   };
-  // Sem pergunta (CRM, CRM AI ou só o Pixel), o Pix sai na hora.
+  /** Cartão: cria a assinatura e leva para a página do Mercado Pago. */
+  const goToCard = () => {
+    if (planId === 'meta_pixel') return;
+    setError('');
+    setRedirecting(true);
+    api
+      .createPlanCard(planId, pixelIncluded, email.trim())
+      .then(({ initPoint }) => window.location.assign(initPoint))
+      .catch((reason: unknown) => {
+        setRedirecting(false);
+        setError(reason instanceof Error ? reason.message : 'Não foi possível abrir o pagamento no cartão.');
+      });
+  };
+  const card = method === 'card';
+
+  // Sem pergunta (só o Pixel, ou CRM sem a opção do cartão), o Pix sai na hora.
   useEffect(() => {
-    if (!asksPixel) generate();
+    if (!asksPixel && !offersCard) generate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planId]);
 
@@ -109,7 +136,13 @@ export function PagarPlanoPix({
         aria-labelledby="pix-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <small>{renewing ? 'Renovar por mais 1 mês' : 'Pagamento do plano'}</small>
+        <small>
+          {choosing && card
+            ? 'Assinatura mensal no cartão'
+            : renewing
+              ? 'Renovar por mais 1 mês'
+              : 'Pagamento do plano'}
+        </small>
         <h2 id="pix-title">
           {name}
           {pixelIncluded ? ' + Pixel' : ''} · {formatPlanPrice(total)}
@@ -117,25 +150,69 @@ export function PagarPlanoPix({
 
         {choosing ? (
           <>
-            <label className="pricing-pix-addon">
-              <input type="checkbox" checked={withPixel} onChange={(event) => setWithPixel(event.target.checked)} />
-              <span>
-                <strong>
-                  {pixelDefault ? 'Renovar' : 'Incluir'} o Pixel da Meta (+{formatPlanPrice(PIXEL_ADDON.price)}/mês)
-                </strong>
-                <small>{PIXEL_ADDON.tagline} Vence no mesmo dia que o plano.</small>
-              </span>
-            </label>
+            {offersCard && (
+              <fieldset className="pricing-pay-method">
+                <legend>Como pagar</legend>
+                <label>
+                  <input type="radio" name="metodo" checked={!card} onChange={() => setMethod('pix')} />
+                  <span>
+                    <strong>Pix</strong>
+                    <small>Paga 1 mês agora. Perto de vencer, o painel avisa para pagar de novo.</small>
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="metodo" checked={card} onChange={() => setMethod('card')} />
+                  <span>
+                    <strong>Cartão de crédito</strong>
+                    <small>Cobrado sozinho todo mês, até você cancelar aqui na tela de planos.</small>
+                  </span>
+                </label>
+              </fieldset>
+            )}
+            {asksPixel && (
+              <label className="pricing-pix-addon">
+                <input type="checkbox" checked={withPixel} onChange={(event) => setWithPixel(event.target.checked)} />
+                <span>
+                  <strong>
+                    {pixelDefault ? 'Renovar' : 'Incluir'} o Pixel da Meta (+{formatPlanPrice(PIXEL_ADDON.price)}/mês)
+                  </strong>
+                  <small>{PIXEL_ADDON.tagline} Vence no mesmo dia que o plano.</small>
+                </span>
+              </label>
+            )}
+            {card && (
+              <label className="pricing-card-email">
+                <span>E-mail da sua conta do Mercado Pago</span>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+                <small>Use o mesmo e-mail com que você entra no Mercado Pago, senão ele recusa o cartão.</small>
+              </label>
+            )}
             <p className="pricing-pix-total">
-              Total do Pix: <strong>{formatPlanPrice(total)}</strong>
+              {card ? 'Cobrança por mês' : 'Total do Pix'}: <strong>{formatPlanPrice(total)}</strong>
             </p>
+            {error && (
+              <p className="pricing-checkout-error" role="alert">
+                {error}
+              </p>
+            )}
             <div className="pricing-checkout-actions">
               <button type="button" onClick={onClose}>
                 Fechar
               </button>
-              <button type="button" className="is-primary" onClick={generate}>
-                Gerar o Pix
-              </button>
+              {card ? (
+                <button type="button" className="is-primary" disabled={redirecting} onClick={goToCard}>
+                  {redirecting ? 'Abrindo o Mercado Pago…' : 'Pôr o cartão no Mercado Pago'}
+                </button>
+              ) : (
+                <button type="button" className="is-primary" onClick={generate}>
+                  Gerar o Pix
+                </button>
+              )}
             </div>
           </>
         ) : charge?.status === 'paid' ? (

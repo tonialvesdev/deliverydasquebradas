@@ -171,3 +171,19 @@
   border-color: #3a3f30;
   background: #fff;
 }
+
+/* Gráficos do CRM no modo noite: as mesmas cores, no degrau validado para o fundo escuro */
+:root[data-theme='dark'] .crm-charts {
+  --crm-first: #3987e5;
+  --crm-recurring: #d95926;
+  --crm-recovered: #199e70;
+  --crm-at_risk: #c98500;
+  --crm-inactive: #d55181;
+  --crm-led-on: #c5fc14;
+  --crm-led-off: #2b3120;
+  --crm-chart-surface: #1b1b1b;
+}
+
+:root[data-theme='dark'] .crm-pizza-track {
+  stroke: var(--crm-chart-surface);
+}

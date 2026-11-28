@@ -302,3 +302,81 @@ export function mpOrderStatus(status: string | undefined): OnlinePaymentStatus {
       return 'pending'; // created, at_terminal, action_required
   }
 }
+
+/* ---------- Assinatura no cartão (preapproval) ---------- */
+
+/**
+ * Assinatura sem plano associado: o Mercado Pago cobra o cartão todo mês até alguém cancelar.
+ * Criada "pending", devolve o init_point (página do Mercado Pago onde a pessoa põe o cartão).
+ * O e-mail precisa ser o da conta Mercado Pago de quem paga, senão o pagamento é recusado.
+ * Cada cobrança do mês vira um "authorized payment" (GET /authorized_payments/{id}).
+ */
+export type MpPreapproval = {
+  id: string;
+  status?: 'pending' | 'authorized' | 'paused' | 'cancelled' | string;
+  init_point?: string;
+  external_reference?: string;
+  payer_email?: string;
+  next_payment_date?: string;
+  auto_recurring?: { transaction_amount?: number };
+};
+
+export type MpAuthorizedPayment = {
+  id: number | string;
+  preapproval_id?: string;
+  status?: string;
+  transaction_amount?: number;
+  date_created?: string;
+  debit_date?: string;
+  payment?: { id?: number | string; status?: string; status_detail?: string };
+};
+
+export async function mpCreatePreapproval(
+  token: string,
+  input: {
+    amountCents: number;
+    reason: string;
+    externalReference: string;
+    payerEmail: string;
+    backUrl: string;
+    notificationUrl?: string;
+  }
+) {
+  const { data } = await call<MpPreapproval>(token, 'POST', '/preapproval', {
+    body: {
+      reason: input.reason.slice(0, 120),
+      external_reference: input.externalReference,
+      payer_email: input.payerEmail,
+      back_url: input.backUrl,
+      status: 'pending',
+      auto_recurring: {
+        frequency: 1,
+        frequency_type: 'months',
+        transaction_amount: reais(input.amountCents),
+        currency_id: 'BRL'
+      },
+      ...(input.notificationUrl ? { notification_url: input.notificationUrl } : {})
+    }
+  });
+  return data;
+}
+
+export const mpGetPreapproval = async (token: string, id: string) =>
+  (await call<MpPreapproval>(token, 'GET', `/preapproval/${encodeURIComponent(id)}`)).data;
+
+export const mpCancelPreapproval = async (token: string, id: string) =>
+  (await call<MpPreapproval>(token, 'PUT', `/preapproval/${encodeURIComponent(id)}`, { body: { status: 'cancelled' } }))
+    .data;
+
+export const mpGetAuthorizedPayment = async (token: string, id: string) =>
+  (await call<MpAuthorizedPayment>(token, 'GET', `/authorized_payments/${encodeURIComponent(id)}`)).data;
+
+/** Cobranças mensais de uma assinatura (para conferir quando a pessoa volta do Mercado Pago). */
+export const mpSearchAuthorizedPayments = async (token: string, preapprovalId: string) =>
+  (
+    await call<{ results?: MpAuthorizedPayment[] }>(
+      token,
+      'GET',
+      `/authorized_payments/search?preapproval_id=${encodeURIComponent(preapprovalId)}`
+    )
+  ).data.results ?? [];

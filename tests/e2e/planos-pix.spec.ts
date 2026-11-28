@@ -116,3 +116,62 @@ test('Integrações: sem o Pixel no plano, mostra como liberar', async ({ page, 
   await expect(page.getByText('O Pixel da Meta não está no seu plano.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver planos e o Pixel' })).toHaveAttribute('href', '/planos');
 });
+
+test('cartão de crédito: escolhe, vai ao Mercado Pago e volta com o plano liberado', async ({
+  page,
+  request
+}, info) => {
+  const sessao = await entrarPelaApi(request);
+  await iniciarSessao(page, sessao);
+  let pedido: { planId?: string; withPixel?: boolean; payerEmail?: string } = {};
+  await page.route('**/api/billing/status', (route) =>
+    route.fulfill({ json: { automatic: false, pix: true, card: true } })
+  );
+  await page.route('**/api/billing/card', (route) => {
+    pedido = route.request().postDataJSON();
+    return route.fulfill({
+      status: 201,
+      json: {
+        id: 'cartao-1',
+        planId: 'crm',
+        amountCents: 16990,
+        status: 'pending',
+        initPoint: 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=pre-1'
+      }
+    });
+  });
+  await page.route('https://www.mercadopago.com.br/**', (route) =>
+    route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<h1>Página do Mercado Pago</h1>' })
+  );
+  await page.route('**/api/billing/card/cartao-1', (route) =>
+    route.fulfill({
+      json: {
+        id: 'cartao-1',
+        planId: 'crm',
+        amountCents: 16990,
+        status: 'authorized',
+        periodEndsAt: '2026-12-28T15:00:00.000Z'
+      }
+    })
+  );
+
+  await page.goto('/planos');
+  await page.locator('.pricing-card').nth(1).getByRole('button').click();
+  const janela = page.getByRole('dialog');
+  await janela.getByRole('radio', { name: /Cartão de crédito/ }).check();
+  await expect(janela.getByText('Cobrança por mês: R$ 169,90')).toBeVisible();
+  const email = janela.getByLabel('E-mail da sua conta do Mercado Pago');
+  await email.fill('ana@mercadopago.com');
+  await capturar(page, `${info.project.name}-cartao-1-escolha`);
+  await janela.getByRole('button', { name: 'Pôr o cartão no Mercado Pago' }).click();
+  await expect(page.getByRole('heading', { name: 'Página do Mercado Pago' })).toBeVisible();
+  expect(pedido).toEqual({ planId: 'crm', withPixel: false, payerEmail: 'ana@mercadopago.com' });
+
+  // Volta do Mercado Pago.
+  await page.goto('/planos?cartao=cartao-1');
+  const volta = page.getByRole('dialog');
+  await expect(volta.getByText(/Cartão aprovado! O plano CRM está liberado até 28\/12\/2026/)).toBeVisible();
+  await capturar(page, `${info.project.name}-cartao-2-aprovado`);
+  await volta.getByRole('button', { name: 'Pronto' }).click();
+  await expect(volta).toHaveCount(0);
+});

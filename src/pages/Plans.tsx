@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PagarPlanoPix } from '../components/PagarPlanoPix';
+import { RetornoCartao } from '../components/RetornoCartao';
+import { useAppSession } from '../context/session';
 import { Logo } from '../components/ui';
 import { TiltCard } from '../components/TiltCard';
 import { api } from '../services/api/client';
@@ -52,7 +54,13 @@ export function Plans() {
   /** Pix dos planos (Mercado Pago do MaisPedidos) ligado no servidor. */
   const [pixOn, setPixOn] = useState(false);
   const [pixPlan, setPixPlan] = useState<SoftwarePlanId | 'meta_pixel' | null>(null);
+  /** Cartão de crédito com cobrança mensal (Mercado Pago) ligado no servidor. */
+  const [cardOn, setCardOn] = useState(false);
   const [params, setParams] = useSearchParams();
+  /** Volta da página do cartão do Mercado Pago. */
+  const [cardReturn] = useState(() => params.get('cartao'));
+  const [showCardReturn, setShowCardReturn] = useState(Boolean(cardReturn));
+  const { user: sessionUser } = useAppSession();
 
   const loadAccess = () =>
     api
@@ -63,9 +71,10 @@ export function Plans() {
     void loadAccess();
     api
       .billingStatus()
-      .then(({ automatic: on, pix }) => {
+      .then(({ automatic: on, pix, card }) => {
         setAutomatic(on);
         setPixOn(Boolean(pix));
+        setCardOn(Boolean(card));
       })
       .catch(() => undefined);
   }, []);
@@ -376,7 +385,19 @@ export function Plans() {
           planId={pixPlan}
           renewing={pixPlan === paidPlan || (pixPlan === 'meta_pixel' && Boolean(access?.pixelAddon?.active))}
           pixelDefault={Boolean(access?.pixelAddon)}
+          cardOn={cardOn && !access?.planAutomatic}
+          payerEmail={sessionUser?.email ?? ''}
           onClose={() => setPixPlan(null)}
+          onPaid={() => void loadAccess()}
+        />
+      )}
+      {showCardReturn && cardReturn && (
+        <RetornoCartao
+          id={cardReturn}
+          onClose={() => {
+            setShowCardReturn(false);
+            setParams({}, { replace: true });
+          }}
           onPaid={() => void loadAccess()}
         />
       )}

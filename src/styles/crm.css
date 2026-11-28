@@ -1213,3 +1213,228 @@
   border-color: var(--brand-line);
   box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.2);
 }
+
+/* Gráficos do CRM: pizza das etapas e barras de som (dias sem pedir).
+   Cores categóricas validadas (daltonismo e contraste) no claro e no escuro; a cor segue a etapa. */
+.crm-charts {
+  --crm-first: #2a78d6;
+  --crm-recurring: #eb6834;
+  --crm-recovered: #1baf7a;
+  --crm-at_risk: #eda100;
+  --crm-inactive: #e87ba4;
+  --crm-led-on: #4d6300;
+  --crm-led-off: #e6ebd6;
+  --crm-chart-surface: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.crm-chart {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--crm-chart-surface);
+}
+.crm-chart figcaption {
+  display: grid;
+  gap: 2px;
+}
+.crm-chart figcaption strong {
+  font-size: 15px;
+}
+.crm-chart figcaption span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Pizza (rosca) */
+.crm-pizza-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  align-items: center;
+}
+.crm-pizza svg {
+  width: 168px;
+  height: 168px;
+  flex: none;
+}
+.crm-pizza-track {
+  fill: none;
+  stroke: var(--crm-chart-surface);
+  stroke-width: 26;
+}
+.crm-pizza-slice {
+  fill: none;
+  stroke-width: 26;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.crm-pizza-slice:focus {
+  outline: none;
+}
+.crm-pizza-slice:focus-visible {
+  stroke-width: 32;
+}
+.crm-pizza-slice.is-first {
+  stroke: var(--crm-first);
+}
+.crm-pizza-slice.is-recurring {
+  stroke: var(--crm-recurring);
+}
+.crm-pizza-slice.is-recovered {
+  stroke: var(--crm-recovered);
+}
+.crm-pizza-slice.is-at_risk {
+  stroke: var(--crm-at_risk);
+}
+.crm-pizza-slice.is-inactive {
+  stroke: var(--crm-inactive);
+}
+.crm-pizza .is-dim {
+  opacity: 0.3;
+}
+.crm-pizza-number {
+  fill: var(--ink);
+  font-size: 30px;
+  font-weight: 800;
+}
+.crm-pizza-caption {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.crm-pizza-legend {
+  display: grid;
+  flex: 1 1 170px;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.crm-pizza-legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto 42px;
+  gap: 8px;
+  align-items: center;
+  transition: opacity 0.15s ease;
+}
+.crm-pizza-legend small {
+  color: var(--muted);
+  text-align: right;
+}
+.crm-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.crm-swatch.is-first {
+  background: var(--crm-first);
+}
+.crm-swatch.is-recurring {
+  background: var(--crm-recurring);
+}
+.crm-swatch.is-recovered {
+  background: var(--crm-recovered);
+}
+.crm-swatch.is-at_risk {
+  background: var(--crm-at_risk);
+}
+.crm-swatch.is-inactive {
+  background: var(--crm-inactive);
+}
+
+/* Barras de som: cada coluna é uma pilha de "LEDs" que acendem de baixo para cima */
+.crm-som-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+.crm-som-col {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.crm-som-value {
+  font-size: 13px;
+  font-weight: 800;
+}
+.crm-som-leds {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: 100%;
+  max-width: 34px;
+}
+.crm-som-leds i {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--crm-led-off);
+}
+.crm-som-leds i.is-on {
+  background: var(--crm-led-on);
+  animation: crm-led-up 0.32s ease-out both;
+  animation-delay: calc(var(--col) * 60ms + var(--led) * 28ms);
+}
+@keyframes crm-led-up {
+  from {
+    background: var(--crm-led-off);
+  }
+}
+.crm-som-label {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.crm-som-unit {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-som-leds i.is-on {
+    animation: none;
+  }
+}
+
+/* Tabela (para quem prefere ler os números) */
+.crm-charts-table {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+.crm-charts-table summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.crm-charts-table table {
+  margin-top: 8px;
+  margin-right: 24px;
+  display: inline-table;
+  border-collapse: collapse;
+}
+.crm-charts-table caption {
+  font-weight: 700;
+  text-align: left;
+}
+.crm-charts-table th,
+.crm-charts-table td {
+  padding: 4px 10px 4px 0;
+  font-weight: 400;
+  text-align: left;
+}
+@media (max-width: 760px) {
+  .crm-charts {
+    grid-template-columns: 1fr;
+  }
+}
+.crm-pizza-number,
+.crm-pizza-caption {
+  pointer-events: none;
+}

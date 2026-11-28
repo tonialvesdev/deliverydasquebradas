@@ -9,6 +9,7 @@ import {
   type LifecycleStage
 } from '../../utils/crm';
 import { CustomerDrawer } from './CustomerDrawer';
+import { CrmGraficos } from './CrmGraficos';
 import { useCrmCustomers } from './CustomersPanel';
 import { LoadingRows } from '../ui';
 import { EmptyState } from '../EmptyState';
@@ -75,6 +76,8 @@ export function RelationshipPanel({
           O funil se monta sozinho com os pedidos que têm telefone.
         </EmptyState>
       )}
+
+      {customers && customers.length > 0 && <CrmGraficos customers={customers} />}
 
       {customers && customers.length > 0 && (
         <div className="crm-board" role="list" aria-label="Etapas do relacionamento">

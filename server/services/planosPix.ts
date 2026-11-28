@@ -268,7 +268,17 @@ export async function handlePlanWebhook({ query, body, signature, requestId }: W
   const secret = process.env.MP_PLANOS_WEBHOOK_SECRET?.trim();
   if (secret && !mpValidSignature(secret, signature, requestId, dataId)) return 401;
   const type = text(query.type) ?? text(payload.type) ?? text(query.topic);
-  if (!dataId || type !== 'payment') return 200;
+  if (!dataId) return 200;
+  // Assinatura no cartão (cobrança mensal): ver planosCartao.ts.
+  if (type?.startsWith('subscription_')) {
+    try {
+      await (await import('./planosCartao')).handleCardWebhook(type, dataId);
+      return 200;
+    } catch {
+      return 500;
+    }
+  }
+  if (type !== 'payment') return 200;
   const charge = (await readCollection<PlanCharge>(COLLECTION)).find((item) => item.mpPaymentId === dataId);
   if (!charge) return 200;
   try {

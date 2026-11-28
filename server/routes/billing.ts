@@ -15,6 +15,14 @@ import {
 } from '../services/planosPix';
 import { GatewayError } from '../services/payments/mercadoPago';
 import {
+  cancelPlanCard,
+  cardOf,
+  createPlanCard,
+  planCardEnabled,
+  publicCardSubscription,
+  refreshPlanCard
+} from '../services/planosCartao';
+import {
   BillingError,
   billingEnabled,
   cancelRenewal,
@@ -56,7 +64,52 @@ router.post(
   })
 );
 
-router.get('/status', requireAuth, (_req, res) => res.json({ automatic: billingEnabled(), pix: planPixEnabled() }));
+router.get('/status', requireAuth, (_req, res) =>
+  res.json({ automatic: billingEnabled(), pix: planPixEnabled(), card: planCardEnabled() })
+);
+
+/** Cartão de crédito com cobrança mensal automática: cria a assinatura e devolve a página do Mercado Pago. */
+router.post(
+  '/card',
+  requireAuth,
+  requirePermission('team'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    if (!planCardEnabled())
+      return res.status(409).json({ message: 'O pagamento no cartão ainda não está ligado. Fale com a nossa equipe.' });
+    const planId = req.body?.planId;
+    if (!isSoftwarePlan(planId)) return res.status(400).json({ message: 'Escolha um dos planos do sistema.' });
+    const owner = await ownerOf(req);
+    if (!owner) return res.status(401).json({ message: 'Sessão inválida.' });
+    const email = typeof req.body?.payerEmail === 'string' ? req.body.payerEmail : owner.email;
+    try {
+      const card = await createPlanCard(owner, planId, email, req.body?.withPixel === true);
+      res.status(201).json({ ...publicCardSubscription(card), initPoint: card.initPoint });
+    } catch (error) {
+      const message = pixFailure(error);
+      if (message) return res.status(502).json({ message });
+      throw error;
+    }
+  })
+);
+
+/** Na volta do Mercado Pago, a tela confere se o cartão foi aceito e a primeira cobrança caiu. */
+router.get(
+  '/card/:id',
+  requireAuth,
+  requirePermission('team'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    if (!planCardEnabled()) return res.status(404).json({ message: 'Assinatura não encontrada.' });
+    const owner = await ownerOf(req);
+    const card = owner ? await cardOf(owner.id, String(req.params.id)) : undefined;
+    if (!card) return res.status(404).json({ message: 'Assinatura não encontrada.' });
+    try {
+      res.json(publicCardSubscription(await refreshPlanCard(card)));
+    } catch (error) {
+      if (pixFailure(error)) return res.json(publicCardSubscription(card));
+      throw error;
+    }
+  })
+);
 
 /** Dono do estabelecimento (o plano é dele, mesmo quando um gerente paga). */
 async function ownerOf(req: AuthenticatedRequest) {
@@ -153,9 +206,21 @@ router.post(
   requireAuth,
   requirePermission('team'),
   wrap(async (req: AuthenticatedRequest, res) => {
-    if (!billingEnabled()) return res.status(409).json({ message: 'A cobrança automática não está configurada.' });
     const [user] = await readCollectionBy<User>('users', 'id', req.userId!);
     if (!user) return res.status(401).json({ message: 'Sessão inválida.' });
+    // Cartão no Mercado Pago (o plano é do dono, mesmo quando um gerente cancela).
+    if (planCardEnabled()) {
+      const owner = (await teamContext(user)).owner;
+      try {
+        const cancelled = await cancelPlanCard(owner.id);
+        if (cancelled) return res.json(cancelled);
+      } catch (error) {
+        const message = pixFailure(error);
+        if (message) return res.status(502).json({ message });
+        throw error;
+      }
+    }
+    if (!billingEnabled()) return res.status(409).json({ message: 'Não há cobrança automática ativa para cancelar.' });
     try {
       res.json(await cancelRenewal(user));
     } catch (error) {
