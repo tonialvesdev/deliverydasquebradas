@@ -106,7 +106,7 @@ for (const tema of ['light', 'dark'] as const) {
     await page.getByRole('tab', { name: 'Quadro por etapa' }).click();
     const plataformas = page.locator('figure.crm-plataformas');
     await expect(plataformas.getByText(/Com o Pixel da Meta no plano/)).toBeVisible();
-    await expect(plataformas.getByText(/Pedido veio de: 99Food/)).toBeVisible();
+    await expect(plataformas.getByText(/com os números do relatório do app/)).toBeVisible();
     const origem = page.getByRole('group', { name: 'Filtrar clientes pela origem dos pedidos' });
     await expect(origem.getByRole('button', { name: 'Balcão e telefone' })).toBeVisible();
     await expect(origem.getByRole('button', { name: 'Instagram' })).toHaveCount(0);

@@ -356,6 +356,7 @@ const BUSINESS_COLLECTIONS = [
   'promotions',
   'couriers',
   'crm-leads',
+  'platform-sales',
   'meta-leads',
   'crm-campaigns',
   'whatsapp-messages',

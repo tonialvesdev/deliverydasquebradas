@@ -14,7 +14,7 @@ import {
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { businessFeatures, requireFeature } from '../services/access';
-import { salesByChannel } from '../../src/utils/canalDeVenda';
+import { isMarketplace, salesByChannel, type PlatformSale } from '../../src/utils/canalDeVenda';
 import { crmCustomers, crmLeads, customerHistory, whatsappSuggestions } from '../services/crm';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
@@ -33,6 +33,7 @@ interface IgnoredSuggestion {
   createdAt: string;
 }
 
+const PLATFORM_SALES = 'platform-sales';
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
@@ -72,15 +73,79 @@ router.get(
     const business = await businessFor(req);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const days = [7, 30, 90].includes(Number(req.query.dias)) ? Number(req.query.dias) : 30;
-    const [orders, features] = await Promise.all([
+    const [orders, features, platformSales] = await Promise.all([
       readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
-      businessFeatures(business.id)
+      businessFeatures(business.id),
+      readCollectionBy<PlatformSale>(PLATFORM_SALES, 'businessId', business.id)
     ]);
     res.json({
       days,
       socialTracking: features.includes('pixel'),
-      channels: salesByChannel(orders, Date.now() - days * 86_400_000)
+      channels: salesByChannel(orders, Date.now() - days * 86_400_000, platformSales)
     });
+  })
+);
+
+/** Vendas do 99Food (e do iFood sem integração) lançadas à mão: só para o CRM, nunca viram comanda. */
+router.get(
+  '/platform-sales',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const sales = (await readCollectionBy<PlatformSale>(PLATFORM_SALES, 'businessId', business.id))
+      .filter((sale) => sale.from === 'manual')
+      .sort((a, b) => b.soldAt.localeCompare(a.soldAt) || b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 30);
+    res.json(sales);
+  })
+);
+
+router.post(
+  '/platform-sales',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    if (!isMarketplace(body.platform)) return res.status(400).json({ message: 'Escolha iFood ou 99Food.' });
+    const day = typeof body.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.day) ? body.day : '';
+    // Meio-dia no horário de Brasília: o dia lançado não muda de data em nenhum fuso.
+    const soldAt = day ? Date.parse(`${day}T15:00:00Z`) : NaN;
+    if (!Number.isFinite(soldAt) || soldAt > Date.now() + 86_400_000 || Date.now() - soldAt > 400 * 86_400_000)
+      return res.status(400).json({ message: 'Escolha um dia dos últimos 12 meses.' });
+    const orders = Number(body.orders);
+    if (!Number.isInteger(orders) || orders < 1 || orders > 5000)
+      return res.status(400).json({ message: 'Informe quantos pedidos (de 1 a 5000).' });
+    const total = Math.round(Number(body.total) * 100) / 100;
+    if (!(total > 0) || total > 1_000_000) return res.status(400).json({ message: 'Informe o valor vendido.' });
+    const sale: PlatformSale = {
+      id: randomUUID(),
+      businessId: business.id,
+      platform: body.platform,
+      orders,
+      total,
+      soldAt: new Date(soldAt).toISOString(),
+      status: 'ok',
+      from: 'manual',
+      createdAt: new Date().toISOString()
+    };
+    await mutateCollection<PlatformSale, true>(PLATFORM_SALES, (items) => ({ items: [...items, sale], result: true }));
+    res.status(201).json(sale);
+  })
+);
+
+router.delete(
+  '/platform-sales/:id',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await businessFor(req);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const removed = await mutateCollection<PlatformSale, true>(PLATFORM_SALES, (items) => {
+      const next = items.filter(
+        (item) => !(item.id === req.params.id && item.businessId === business.id && item.from === 'manual')
+      );
+      return next.length === items.length ? null : { items: next, result: true };
+    });
+    if (!removed) return res.status(404).json({ message: 'Lançamento não encontrado.' });
+    res.status(204).end();
   })
 );
 

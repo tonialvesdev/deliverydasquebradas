@@ -1315,11 +1315,6 @@
 .pdv-payment {
   margin-top: 10px;
 }
-.pdv-payment small {
-  color: var(--muted);
-  font-size: var(--fs-xs, 12px);
-  font-weight: var(--fw-regular, 400);
-}
 .pdv-totals {
   display: grid;
   border-top: 1px solid var(--line-soft);

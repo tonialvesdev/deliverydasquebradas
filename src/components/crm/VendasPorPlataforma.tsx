@@ -1,4 +1,5 @@
 import { SALES_CHANNEL_LABEL, type ChannelSales } from '../../utils/canalDeVenda';
+import { LancarVendasPlataforma } from './LancarVendasPlataforma';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const plural = (count: number) => `${count} pedido${count === 1 ? '' : 's'}`;
@@ -12,11 +13,13 @@ export type Period = (typeof PERIODS)[number];
 export function VendasPorPlataforma({
   data,
   days,
-  onDays
+  onDays,
+  onChanged
 }: {
   data: { socialTracking: boolean; channels: ChannelSales[] } | null;
   days: Period;
   onDays: (days: Period) => void;
+  onChanged: () => void;
 }) {
   const channels = data?.channels ?? [];
   const total = channels.reduce((sum, item) => sum + item.revenue, 0);
@@ -80,12 +83,13 @@ export function VendasPorPlataforma({
           )}
           {!hasApps && (
             <li>
-              Os pedidos do iFood entram sozinhos com a integração (Integrações → iFood). Os do 99Food: lance no PDV e
-              escolha &quot;Pedido veio de: 99Food&quot;.
+              As vendas do iFood entram sozinhas com a integração (Integrações → iFood), sem virar comanda. As do
+              99Food: use &quot;Lançar vendas do 99Food ou iFood&quot; com os números do relatório do app.
             </li>
           )}
         </ul>
       )}
+      <LancarVendasPlataforma onChanged={onChanged} />
     </figure>
   );
 }

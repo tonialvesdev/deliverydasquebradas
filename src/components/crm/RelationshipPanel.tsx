@@ -56,6 +56,8 @@ export function RelationshipPanel({
   const [days, setDays] = useState<Period>(30);
   const [sales, setSales] = useState<{ socialTracking: boolean; channels: ChannelSales[] } | null>(null);
   const [origin, setOrigin] = useState<SalesChannel | 'all'>('all');
+  // Muda depois de um lançamento do 99Food/iFood: o gráfico soma de novo.
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -66,7 +68,7 @@ export function RelationshipPanel({
     return () => {
       live = false;
     };
-  }, [days]);
+  }, [days, reload]);
 
   // Filtro por origem: Instagram e Facebook só aparecem com o Pixel no plano (sem ele, não são gravados).
   const origins = SALES_CHANNELS.filter((channel) =>
@@ -108,7 +110,12 @@ export function RelationshipPanel({
         </EmptyState>
       )}
 
-      <VendasPorPlataforma data={sales} days={days} onDays={setDays} />
+      <VendasPorPlataforma
+        data={sales}
+        days={days}
+        onDays={setDays}
+        onChanged={() => setReload((value) => value + 1)}
+      />
 
       {all && all.length > 0 && origins.length > 1 && (
         <div className="crm-origem" role="group" aria-label="Filtrar clientes pela origem dos pedidos">

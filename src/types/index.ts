@@ -613,8 +613,6 @@ export interface StorefrontOrder {
   source?: OrderSource;
   /** Identificador na origem (id da mensagem do WhatsApp): evita registrar o mesmo pedido duas vezes. */
   externalId?: string;
-  /** Lançado no PDV, mas veio de um app de entrega (iFood sem integração, 99Food). */
-  marketplace?: import('../utils/canalDeVenda').Marketplace;
   /** Cardápio digital: o cliente chegou pelo Instagram ou Facebook (só gravado com o Pixel no plano). */
   socialOrigin?: import('../utils/canalDeVenda').SocialNetwork;
   /** E chegou por um anúncio pago. */
@@ -762,6 +760,8 @@ export interface IfoodIntegrationStatus {
   lastError?: string;
   ordersImported: number;
   autoAccept: boolean;
+  /** true: o pedido do iFood vira comanda no PDV (IFOOD_COMANDA=1). false (padrão): só soma no CRM. */
+  ticketMode: boolean;
 }
 
 export interface OrderReview {

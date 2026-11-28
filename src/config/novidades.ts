@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-28-5',
+    date: '2026-11-28',
+    title: 'iFood e 99Food só no CRM',
+    items: [
+      {
+        title: 'Sem comanda para iFood e 99Food',
+        text: 'Os pedidos do iFood e do 99Food não entram mais no PDV, na cozinha nem na impressora: eles só somam nas vendas do CRM. Aceite e acompanhe os pedidos no aplicativo de cada plataforma, como de costume.'
+      },
+      {
+        title: 'Como as vendas entram',
+        text: 'Com a integração do iFood ligada, cada venda soma sozinha (e sai da soma se for cancelada). Para o 99Food, em Clientes → Quadro por etapa, toque em "Lançar vendas do 99Food ou iFood" e informe o dia, quantos pedidos e quanto vendeu, como no relatório do app.'
+      }
+    ]
+  },
+  {
     id: '2026-11-28-4',
     date: '2026-11-28',
     title: 'Vendas por plataforma no CRM',
@@ -24,10 +39,6 @@ export const NOVIDADES: Novidade[] = [
       {
         title: 'Quanto você vendeu em cada lugar',
         text: 'Em Clientes → Quadro por etapa, o gráfico "Vendas por plataforma" mostra quanto entrou pelo cardápio digital, WhatsApp, balcão, iFood e 99Food nos últimos 7, 30 ou 90 dias. Os pedidos do iFood contam mesmo sem o telefone do cliente.'
-      },
-      {
-        title: 'Pedido do 99Food no PDV',
-        text: 'Ao lançar no PDV um pedido que veio do 99Food (ou do iFood, se a integração não estiver ligada), escolha em "Pedido veio de". Ele passa a contar para aquela plataforma no CRM.'
       },
       {
         title: 'Clientes do Instagram e do Facebook',

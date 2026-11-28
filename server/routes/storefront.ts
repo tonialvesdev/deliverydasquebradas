@@ -89,7 +89,7 @@ import { geocodeAddress, isGeocodeCached } from '../services/geocoding';
 import { couponUsage } from '../services/couponUsage';
 import { parseReview, summarizeReviews } from '../services/satisfaction';
 import { parseStaffOrder } from '../validation/staffOrders';
-import { isMarketplace, isSocialNetwork } from '../../src/utils/canalDeVenda';
+import { isSocialNetwork } from '../../src/utils/canalDeVenda';
 import { autoIssueOnFinish } from '../services/fiscal/invoices';
 import { publishLiveEvent, subscribeLiveEvents } from '../services/liveEvents';
 import { notifyOrderChange, onOrderPaid } from '../services/orderHooks';
@@ -2235,8 +2235,6 @@ router.post(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const source: OrderSource = req.body?.source === 'whatsapp' ? 'whatsapp' : 'pdv';
-    // Lançado no balcão, mas veio de um app de entrega: conta para a plataforma no CRM.
-    const marketplace = source === 'pdv' && isMarketplace(req.body?.marketplace) ? req.body.marketplace : undefined;
     const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), {
       allowPendingTotal: source === 'whatsapp'
     });
@@ -2273,7 +2271,6 @@ router.post(
             return ticketNumber ? { ticketNumber } : {};
           })(),
           source,
-          ...(marketplace ? { marketplace } : {}),
           externalId,
           status,
           acceptedAt: status === 'preparing' ? createdAt : undefined,

@@ -13,7 +13,7 @@ import type { IfoodAddress, IfoodItem, IfoodOrderDetails, IfoodPaymentMethod } f
  * cardápio digital, do PDV e do WhatsApp), sem tocar no banco: fácil de testar.
  */
 
-const cents = (value: number) => Math.round((Number(value) || 0) * 100) / 100;
+export const cents = (value: number) => Math.round((Number(value) || 0) * 100) / 100;
 const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const comparable = (value: string) =>
   value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim();

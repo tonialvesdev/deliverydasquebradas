@@ -517,8 +517,6 @@ async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
 /** Pedido lançado pelo PDV ou importado do WhatsApp; o servidor recalcula os totais. */
 export type StaffOrderPayload = {
   source?: 'pdv' | 'whatsapp';
-  /** Pedido do iFood ou do 99Food lançado à mão no PDV. */
-  marketplace?: import('../../utils/canalDeVenda').Marketplace;
   externalId?: string;
   /** Só para pedido lançado sem internet: a hora em que foi feito no balcão. */
   createdAt?: string;
@@ -1028,6 +1026,19 @@ export const api = {
     request<{ days: number; socialTracking: boolean; channels: import('../../utils/canalDeVenda').ChannelSales[] }>(
       `/api/crm/channels?dias=${days}`
     ),
+  /** Vendas do 99Food e do iFood lançadas à mão (só para o CRM, não viram comanda). */
+  platformSales: () => request<import('../../utils/canalDeVenda').PlatformSale[]>('/api/crm/platform-sales'),
+  createPlatformSale: (payload: {
+    platform: import('../../utils/canalDeVenda').Marketplace;
+    day: string;
+    orders: number;
+    total: number;
+  }) =>
+    request<import('../../utils/canalDeVenda').PlatformSale>('/api/crm/platform-sales', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
+  deletePlatformSale: (id: string) => requestNoContent(`/api/crm/platform-sales/${encodeURIComponent(id)}`),
   printSettings: () => request<PrintSettingsView>('/api/printing/settings'),
   savePrintSettings: (payload: PrintSettingsView) =>
     request<PrintSettingsView>('/api/printing/settings', { method: 'PUT', body: JSON.stringify(payload) }),

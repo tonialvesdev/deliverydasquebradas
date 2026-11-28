@@ -37,7 +37,8 @@ import {
   type IfoodOrderAction,
   type IfoodToken
 } from './api';
-import { mapIfoodOrder } from './mapping';
+import { cents, mapIfoodOrder } from './mapping';
+import type { PlatformSale } from '../../../src/utils/canalDeVenda';
 import { applyOrderEffects } from '../orderEffects';
 
 /**
@@ -144,6 +145,62 @@ async function saveConnection(businessId: string, changes: Partial<StoredConnect
   });
 }
 
+/**
+ * Pedido do iFood vira comanda (quadro do PDV, cozinha, impressora, aceite e etapas sincronizadas)?
+ * Padrão: não. O pedido só soma nas vendas do iFood no CRM; a loja aceita e acompanha no Gestor de
+ * Pedidos do iFood. IFOOD_COMANDA=1 volta ao modo comanda.
+ */
+export const ifoodAsTicket = () => /^(1|true|sim)$/i.test(process.env.IFOOD_COMANDA?.trim() ?? '');
+const SALES = 'platform-sales';
+
+/**
+ * Modo só CRM: grava a venda do pedido (uma vez só) e marca como cancelada se o iFood cancelar.
+ * Nada é confirmado no iFood por aqui.
+ */
+async function recordIfoodSale(businessId: string, ifoodOrderId: string, code: string) {
+  const externalId = externalIdOf(ifoodOrderId);
+  const existing = (await readCollectionBy<PlatformSale>(SALES, 'businessId', businessId)).find(
+    (sale) => sale.externalId === externalId
+  );
+  if (code === 'CANCELLED') {
+    if (existing && existing.status !== 'cancelled')
+      await mutateCollection<PlatformSale, true>(SALES, (items) => ({
+        items: items.map((item) => (item.id === existing.id ? { ...item, status: 'cancelled' } : item)),
+        result: true
+      }));
+    return;
+  }
+  // Já gravado, ou fim de um pedido de antes do vínculo: nada a fazer.
+  if (existing || code === 'CONCLUDED') return;
+  const details = await withToken(businessId, (token) => orderDetails(token, ifoodOrderId));
+  const soldAt = Date.parse(details.createdAt ?? '');
+  const created = await mutateCollection<PlatformSale, boolean>(SALES, (items) => {
+    if (items.some((item) => item.businessId === businessId && item.externalId === externalId))
+      return { items, result: false };
+    const sale: PlatformSale = {
+      id: randomUUID(),
+      businessId,
+      platform: 'ifood',
+      externalId,
+      orders: 1,
+      total: cents(details.total?.orderAmount ?? 0),
+      soldAt: Number.isFinite(soldAt) ? new Date(soldAt).toISOString() : new Date().toISOString(),
+      status: 'ok',
+      from: 'integration',
+      ...(details.customer?.name ? { customerName: String(details.customer.name).slice(0, 80) } : {}),
+      createdAt: new Date().toISOString()
+    };
+    return { items: [...items, sale], result: true };
+  });
+  if (created)
+    await mutateCollection<StoredConnection, true>(CONNECTIONS, (items) => ({
+      items: items.map((item) =>
+        item.businessId === businessId ? { ...item, ordersImported: (item.ordersImported ?? 0) + 1 } : item
+      ),
+      result: true
+    }));
+}
+
 async function autoAcceptFor(businessId: string) {
   const [settings] = await readCollectionBy<StorefrontSettings>('storefront-settings', 'businessId', businessId);
   return settings?.autoAcceptOrders === true;
@@ -176,7 +233,8 @@ export async function ifoodStatus(businessId: string): Promise<IfoodIntegrationS
     lastEventAt: connection?.lastEventAt,
     lastError: connection?.lastError,
     ordersImported: connection?.ordersImported ?? 0,
-    autoAccept: await autoAcceptFor(businessId)
+    autoAccept: await autoAcceptFor(businessId),
+    ticketMode: ifoodAsTicket()
   };
 }
 
@@ -665,6 +723,9 @@ const meta = (event: IfoodEvent, ...keys: string[]) => {
 export async function handleIfoodEvent(businessId: string, event: IfoodEvent) {
   const code = fullCode(event);
   if (!event.orderId || code === 'KEEPALIVE') return;
+  // Modo só CRM (padrão): vira venda do iFood no CRM, sem comanda. Pedido que já era comanda termina como comanda.
+  if (!ifoodAsTicket() && !(await localOrder(businessId, event.orderId)))
+    return recordIfoodSale(businessId, event.orderId, code);
   // Fim de pedido que nunca passou por aqui (de antes do vínculo): nada a mostrar.
   if ((code === 'CANCELLED' || code === 'CONCLUDED') && !(await localOrder(businessId, event.orderId))) return;
   const order = await importIfoodOrder(businessId, event.orderId);

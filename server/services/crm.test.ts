@@ -66,13 +66,13 @@ describe('clientes do CRM', () => {
       [cliente('ana', '21988880001', { totalOrders: 3 })],
       [
         pedido('21988880001', 9, { source: 'site', socialOrigin: 'instagram', socialAd: true }),
-        pedido('21988880001', 6, { source: 'pdv', marketplace: '99food' }),
+        pedido('21988880001', 6, { source: 'pdv' }),
         pedido('21988880001', 2, { source: 'whatsapp' }),
         pedido('21988880001', 1, { source: 'site', socialOrigin: 'facebook', status: 'cancelled' })
       ],
       hoje
     );
-    expect(ana.channels).toEqual(['instagram', 'whatsapp', '99food']);
+    expect(ana.channels).toEqual(['instagram', 'whatsapp', 'pdv']);
     const { orders } = customerHistory(cliente('ana', '21988880001'), [
       pedido('21988880001', 9, { source: 'site', socialOrigin: 'instagram', socialAd: true })
     ]);

@@ -92,14 +92,16 @@ export function IfoodPanel({
     event.preventDefault();
     void run(
       () => api.finishIfoodLink(code.trim()),
-      'Loja vinculada. Os próximos pedidos do iFood entram no PDV em até 30 segundos.'
+      status?.ticketMode
+        ? 'Loja vinculada. Os próximos pedidos do iFood entram no PDV em até 30 segundos.'
+        : 'Loja vinculada. As próximas vendas do iFood passam a somar no CRM.'
     ).then(() => setCode(''));
   };
 
   const unlink = () => {
     if (
       !window.confirm(
-        'Desvincular o iFood? Os pedidos novos do iFood deixam de entrar no PDV. Os que já entraram continuam no histórico.'
+        'Desvincular o iFood? As vendas novas do iFood deixam de entrar no sistema. As que já entraram continuam no histórico.'
       )
     )
       return;
@@ -136,16 +138,18 @@ export function IfoodPanel({
     ? Math.max(0, Math.round((Date.parse(status.userCodeExpiresAt) - now) / 1000))
     : 0;
 
+  const ticket = Boolean(status?.ticketMode);
+  const intro = ticket
+    ? 'Os pedidos do iFood entram no mesmo quadro do PDV, vão para a cozinha e para a impressora. Aceitar, iniciar o preparo, despachar e cancelar no PDV também atualiza o iFood.'
+    : 'Os pedidos do iFood não viram comanda: cada venda soma sozinha no CRM (Vendas por plataforma). Aceite e acompanhe os pedidos no Gestor de Pedidos do iFood, como de costume.';
+
   return (
     <section
       className={`operations-module store-tool ifood-panel${embedded ? ' is-embedded' : ''}`}
       style={{ '--module-accent': '#c5fc14' } as CSSProperties}
     >
       {embedded ? (
-        <p className="ifood-embedded-intro">
-          Os pedidos do iFood entram no mesmo quadro do PDV, vão para a cozinha e para a impressora. Aceitar, iniciar o
-          preparo, despachar e cancelar no PDV também atualiza o iFood.
-        </p>
+        <p className="ifood-embedded-intro">{intro}</p>
       ) : (
         <header className="operations-module-header">
           <button type="button" onClick={onBack}>
@@ -153,10 +157,7 @@ export function IfoodPanel({
           </button>
           <p>Integrações</p>
           <h1>iFood</h1>
-          <span>
-            Os pedidos do iFood entram no mesmo quadro do PDV, vão para a cozinha e para a impressora. Aceitar, iniciar
-            o preparo, despachar e cancelar no PDV também atualiza o iFood.
-          </span>
+          <span>{intro}</span>
         </header>
       )}
       {error && (
@@ -308,7 +309,9 @@ export function IfoodPanel({
                     onClick={() =>
                       void run(
                         () => api.chooseIfoodMerchant(merchantId),
-                        'Loja escolhida. Os pedidos dela entram no PDV.'
+                        status?.ticketMode
+                          ? 'Loja escolhida. Os pedidos dela entram no PDV.'
+                          : 'Loja escolhida. As vendas dela somam no CRM.'
                       )
                     }
                   >
@@ -342,34 +345,43 @@ export function IfoodPanel({
           </div>
 
           <aside className="ifood-side">
-            <div className="store-tool-form">
-              <strong>Aceite dos pedidos</strong>
-              <div className="store-tool-checks">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={status.autoAccept}
-                    disabled={busy}
-                    onChange={(event) => void toggleAutoAccept(event.target.checked)}
-                  />{' '}
-                  Aceitar pedidos automaticamente
-                </label>
+            {ticket && (
+              <div className="store-tool-form">
+                <strong>Aceite dos pedidos</strong>
+                <div className="store-tool-checks">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={status.autoAccept}
+                      disabled={busy}
+                      onChange={(event) => void toggleAutoAccept(event.target.checked)}
+                    />{' '}
+                    Aceitar pedidos automaticamente
+                  </label>
+                </div>
+                <p className="store-tool-hint">
+                  É o mesmo botão do PDV. Ligado, o pedido do iFood já entra em preparo e é confirmado no iFood.
+                  Desligado, aceite pelo PDV dentro do prazo do iFood, ou o próprio iFood cancela o pedido.
+                </p>
               </div>
-              <p className="store-tool-hint">
-                É o mesmo botão do PDV. Ligado, o pedido do iFood já entra em preparo e é confirmado no iFood.
-                Desligado, aceite pelo PDV dentro do prazo do iFood, ou o próprio iFood cancela o pedido.
-              </p>
-            </div>
+            )}
             <div className="store-tool-form">
               <strong>Antes de começar</strong>
               <p className="store-tool-hint">
                 O aplicativo do MaisPedidos precisa estar <b>homologado pelo iFood</b> para receber pedidos reais.
                 Enquanto a homologação não termina, só lojas de teste do iFood funcionam.
               </p>
-              <p className="store-tool-hint">
-                O iFood avisa o cliente das mudanças de etapa e dos cancelamentos. Pedidos pagos online aparecem como
-                "Pago online no iFood"; os demais mostram o que cobrar na entrega, com o troco.
-              </p>
+              {ticket ? (
+                <p className="store-tool-hint">
+                  O iFood avisa o cliente das mudanças de etapa e dos cancelamentos. Pedidos pagos online aparecem como
+                  "Pago online no iFood"; os demais mostram o que cobrar na entrega, com o troco.
+                </p>
+              ) : (
+                <p className="store-tool-hint">
+                  Pedido cancelado no iFood sai da soma sozinho. O iFood não envia o telefone do cliente, então as
+                  vendas aparecem no gráfico de plataformas, mas não viram clientes no funil.
+                </p>
+              )}
             </div>
           </aside>
         </div>

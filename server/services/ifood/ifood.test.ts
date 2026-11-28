@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PlatformSale } from '../../../src/utils/canalDeVenda';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,7 +17,8 @@ const ENV_KEYS = [
   'IFOOD_CLIENT_ID',
   'IFOOD_CLIENT_SECRET',
   'IFOOD_POLLING',
-  'COBRAR_PLANOS'
+  'COBRAR_PLANOS',
+  'IFOOD_COMANDA'
 ] as const;
 const originalEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 let pasta: string;
@@ -257,6 +259,8 @@ beforeEach(() => {
   process.env.IFOOD_CLIENT_SECRET = 'client-secret-teste';
   delete process.env.IFOOD_POLLING;
   delete process.env.COBRAR_PLANOS;
+  // A maior parte destes testes é do modo comanda (quadro do PDV); o modo só CRM tem o próprio bloco.
+  process.env.IFOOD_COMANDA = '1';
 });
 
 afterEach(async () => {
@@ -296,6 +300,40 @@ describe('vínculo da loja (aplicativo distribuído)', () => {
     await ctx.startIfoodLink('b1');
     expect(await ctx.finishIfoodLink('b1', 'ERRADO')).toMatchObject({ status: 400 });
     expect((await ctx.ifoodStatus('b1')).status).toBe('pending_code');
+  });
+});
+
+describe('modo só CRM (padrão): pedido do iFood não vira comanda', () => {
+  it('grava a venda uma vez só, não confirma no iFood e tira da soma se cancelar', async () => {
+    delete process.env.IFOOD_COMANDA;
+    const ctx = await carregar();
+    await vincular(ctx);
+    ctx.fake.state.orders.set('ifood-order-1', ifoodOrder());
+    const placed = evento('PLC');
+    ctx.fake.state.events = [placed, { ...placed }, evento('CFM')];
+    await ctx.pollIfoodConnection('b1');
+    ctx.fake.state.events = [placed];
+    await ctx.pollIfoodConnection('b1');
+
+    expect(await pedidos(ctx)).toEqual([]);
+    const vendas = await ctx.readCollection<PlatformSale>('platform-sales');
+    expect(vendas).toHaveLength(1);
+    expect(vendas[0]).toMatchObject({
+      businessId: 'b1',
+      platform: 'ifood',
+      externalId: 'ifood:ifood-order-1',
+      orders: 1,
+      total: 125.79,
+      status: 'ok',
+      from: 'integration',
+      customerName: 'Joana Lima'
+    });
+    expect(chamadas(ctx, /\/(confirm|startPreparation|dispatch)$/)).toHaveLength(0);
+
+    ctx.fake.state.events = [evento('CAN')];
+    await ctx.pollIfoodConnection('b1');
+    expect((await ctx.readCollection<PlatformSale>('platform-sales'))[0].status).toBe('cancelled');
+    expect(await ctx.ifoodStatus('b1')).toMatchObject({ ticketMode: false, ordersImported: 1 });
   });
 });
 
