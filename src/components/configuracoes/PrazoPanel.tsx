@@ -46,7 +46,7 @@ export function PrazoPanel({ onBack }: { onBack: () => void }) {
       await load();
       setMessage(
         rush.enabled
-          ? 'Pronto. O cardápio, o atendente de IA e os avisos já usam o prazo pela fila da cozinha.'
+          ? 'Pronto. O cardápio e os avisos já usam o prazo pela fila da cozinha.'
           : 'Prazo pela fila desligado: vale sempre o prazo normal.'
       );
     } catch (reason) {

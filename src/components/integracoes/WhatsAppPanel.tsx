@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ATENDENTE_IA } from '../../config/recursos';
 import { api } from '../../services/api/client';
 import type { WhatsAppStatus } from '../../types';
 import { readSignupEvent, type SignupSession } from '../../utils/whatsappSignup';
@@ -12,7 +13,7 @@ const ACOMPANHAR: string[] = ['iniciando', 'qr', 'codigo', 'reconectando'];
 
 /** O que depende desta conexão: aparece no cartão para a pessoa saber por que manter conectado. */
 const USOS = [
-  'Atendente de IA respondendo os clientes',
+  ATENDENTE_IA ? 'Atendente de IA respondendo os clientes' : 'Respostas automáticas às perguntas dos clientes',
   'Avisos do pedido para o cliente (aceito, saiu para entrega…)',
   'Resumo do dia e cancelamentos do Dante para o responsável',
   'Códigos de login em duas etapas e de confirmação de número'

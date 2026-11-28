@@ -56,6 +56,21 @@ describe('acesso às IAs', () => {
     await expect(authorizeAgent(user, 'nina')).resolves.toMatchObject({ allowed: false, status: 403 });
   });
 
+  it('Leo e Bia fora do CRM AI têm limite por mês (o Diagnóstico, que não usa IA, não)', async () => {
+    const { writeCollection, getAccessSummary, authorizeAgent, consumeAgentUsage } = await services();
+    const agente = async (id: string) => (await getAccessSummary(user)).agents.find((item) => item.id === id);
+    await writeCollection('subscriptions', [subscription('essential')]);
+    expect(await agente('leo')).toMatchObject({ available: true, limit: 30, remaining: 30 });
+    expect(await agente('delivery_diagnostic')).toMatchObject({ limit: null });
+    await writeCollection('subscriptions', [subscription('crm')]);
+    expect(await agente('bia')).toMatchObject({ limit: 80 });
+    await writeCollection('subscriptions', [subscription('crm_ai')]);
+    expect(await agente('leo')).toMatchObject({ access: 'advanced', limit: 80 });
+    await writeCollection('subscriptions', [subscription('essential')]);
+    for (let i = 0; i < 30; i++) await consumeAgentUsage(user.id, 'leo');
+    await expect(authorizeAgent(user, 'leo')).resolves.toMatchObject({ allowed: false, status: 429 });
+  });
+
   it('o tráfego pago não libera agentes', async () => {
     const { writeCollection, authorizeAgent } = await services();
     await writeCollection('subscriptions', [subscription('traffic_management')]);

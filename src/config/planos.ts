@@ -82,7 +82,7 @@ export const PLAN_CATALOG: PlanInfo[] = [
       'Agentes de IA: Leo (vendas), Lia (criativos), Bruno (financeiro) e Nina (fidelização)',
       'Bia (marketing), Max (tráfego) e Dante (gestão) (Em desenvolvimento)',
       'Diagnóstico aprofundado do delivery',
-      'Atendente de IA no WhatsApp'
+      'Imagens para as redes sociais com a Lia (ChatGPT)'
     ]
   }
 ];
@@ -151,8 +151,7 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Assistente Bia (marketing)', from: 'essential', soon: true },
       { label: 'Agentes Max (tráfego) e Dante (gestão)', from: 'crm_ai', soon: true },
       { label: 'Diagnóstico aprofundado', from: 'crm_ai' },
-      { label: 'Atendente de IA no WhatsApp', from: 'crm_ai' },
-      { label: 'Atendente entende os áudios do cliente (transcrição)', from: 'crm_ai' }
+      { label: 'Imagens para as redes sociais com a Lia (ChatGPT)', from: 'crm_ai' }
     ]
   }
 ];

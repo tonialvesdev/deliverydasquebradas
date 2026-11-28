@@ -424,10 +424,11 @@ test.describe('novidades', () => {
     await page.screenshot({ path: 'test-results/novidades/mercado-com-dados.png', fullPage: true });
   });
 
-  test('a tabela de planos mostra a transcrição de áudio no CRM AI', async ({ page }) => {
+  test('a tabela de planos mostra as imagens da Lia no CRM AI, sem o atendente de IA (desligado)', async ({ page }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/planos');
-    await expect(page.getByText('Atendente entende os áudios do cliente (transcrição)')).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Imagens para as redes sociais com a Lia (ChatGPT)' })).toBeVisible();
+    await expect(page.getByText('Atendente de IA no WhatsApp')).toHaveCount(0);
   });
 });
 

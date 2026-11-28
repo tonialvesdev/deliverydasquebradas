@@ -20,6 +20,7 @@ import { CategoryIcon } from '../pdv/CategoryIcon';
 import { ActionMenu } from './ActionMenu';
 import { MenuCategoryDialog } from './MenuCategoryDialog';
 import { MenuImportDialog } from './MenuImportDialog';
+import { IMPORTAR_CARDAPIO_IA } from '../../config/recursos';
 import { MenuMassEdit } from './MenuMassEdit';
 import { MenuProductForm } from './MenuProductForm';
 import { isOff, MenuSoldOutDialog } from './MenuSoldOutDialog';
@@ -377,9 +378,11 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
           >
             Exemplos
           </button>
-          <button className="menu-import-button" type="button" onClick={() => setImportOpen(true)}>
-            Importar com IA
-          </button>
+          {IMPORTAR_CARDAPIO_IA && (
+            <button className="menu-import-button" type="button" onClick={() => setImportOpen(true)}>
+              Importar com IA
+            </button>
+          )}
           <button
             className="menu-add-button"
             type="button"

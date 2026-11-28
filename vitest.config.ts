@@ -11,7 +11,8 @@ export default mergeConfig(
     test: {
       testTimeout: 20_000,
       // O Pix online fica desligado em produção até o gateway ficar pronto; os testes cobrem ele ligado.
-      env: { PIX_ONLINE_ATIVO: '1' },
+      // Atendente de IA e importação de cardápio com IA também estão desligados em produção (27/11/2026).
+      env: { PIX_ONLINE_ATIVO: '1', ATENDENTE_IA: '1', IMPORTAR_CARDAPIO_IA: '1' },
       exclude: ['**/node_modules/**', '**/dist/**', '**/dist-server/**', '**/.claude/**', 'release*/**', 'tests/e2e/**']
     }
   })

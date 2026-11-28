@@ -1,4 +1,5 @@
 import { Suspense, type ComponentProps, type CSSProperties } from 'react';
+import { ATENDENTE_IA } from '../config/recursos';
 import { Link, useNavigate } from 'react-router-dom';
 import type { AccessSummary, Business } from '../types';
 import { formatPlanPrice, PLAN_CATALOG } from '../config/planos';
@@ -419,7 +420,7 @@ function OperationsModulePanelContent({
         slug="robo-do-whatsapp"
         eyebrow="Atendimento"
         title="Robô do WhatsApp"
-        description="Tudo o que sai sozinho no WhatsApp da loja: as respostas às perguntas dos clientes, os avisos de cada etapa do pedido e o atendente de IA."
+        description={`Tudo o que sai sozinho no WhatsApp da loja: as respostas às perguntas dos clientes${ATENDENTE_IA ? ', os avisos de cada etapa do pedido e o atendente de IA' : ' e os avisos de cada etapa do pedido'}.`}
         onBack={onBack}
         tabs={[
           {
@@ -428,7 +429,7 @@ function OperationsModulePanelContent({
             render: () => <AutoRepliesPanelTab onBack={onBack} />
           },
           { id: 'avisos', label: 'Avisos do pedido', render: () => <StatusNoticesPanel onBack={onBack} embedded /> },
-          { id: 'ia', label: 'Atendente de IA', render: () => aiTab }
+          ...(ATENDENTE_IA ? [{ id: 'ia', label: 'Atendente de IA', render: () => aiTab }] : [])
         ]}
       />
     );

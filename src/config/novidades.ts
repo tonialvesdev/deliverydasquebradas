@@ -17,6 +17,29 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-27-3',
+    date: '2026-11-27',
+    title: 'Equipe de IA e Robô do WhatsApp',
+    items: [
+      {
+        title: 'Robô do WhatsApp com as respostas automáticas',
+        text: 'O WhatsApp da loja responde os clientes pelas respostas automáticas (palavras-chave) e pelos avisos de cada etapa do pedido. O atendente de IA saiu do sistema.'
+      },
+      {
+        title: 'Imagens da Lia pelo ChatGPT',
+        text: 'As imagens da Lia agora saem sempre pelo ChatGPT, que faz tanto arte com texto quanto foto do produto. Não precisa mais escolher o tipo.'
+      },
+      {
+        title: 'Leo e Bia com limite por mês',
+        text: 'Leo e Bia têm um número de conversas por mês conforme o plano: 30 no Essencial e 80 no CRM e no CRM AI. O contador volta a zero todo mês.'
+      },
+      {
+        title: 'Importar cardápio com IA saiu',
+        text: 'O botão "Importar com IA" do Gestor de cardápio foi retirado. Cadastre os produtos pelo próprio Gestor, como de costume.'
+      }
+    ]
+  },
+  {
     id: '2026-11-27-2',
     date: '2026-11-27',
     title: 'Pague o plano por Pix',

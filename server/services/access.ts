@@ -91,6 +91,15 @@ const AGENTS: AgentDefinition[] = [
   }
 ];
 
+/**
+ * Limite por mês das IAs liberadas fora do CRM AI (cada uso tem custo de IA). O Diagnóstico não usa IA e fica
+ * sem limite. No CRM AI vale CRM_LIMITS.
+ */
+const FREE_LIMITS: Partial<Record<AgentId, Record<SoftwarePlanId | 'trial', number>>> = {
+  leo: { trial: 15, essential: 30, crm: 80, crm_ai: 80 },
+  bia: { trial: 15, essential: 30, crm: 80, crm_ai: 80 }
+};
+
 const CRM_LIMITS: Record<AgentId, number> = {
   delivery_diagnostic: 30,
   leo: 80,
@@ -185,7 +194,10 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
   const agents = AGENTS.map((agent): AgentAccess => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
     const advanced = aiActive && agent.crm;
-    const limit = advanced ? (aiSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id]) : null;
+    const basicLimit = agent.free
+      ? FREE_LIMITS[agent.id]?.[software.status === 'trial' ? 'trial' : (software.plan ?? 'trial')]
+      : undefined;
+    const limit = advanced ? (aiSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id]) : (basicLimit ?? null);
     const access = advanced ? 'advanced' : agent.free ? 'free' : agent.future ? 'future' : 'free';
     const available = access === 'free' ? Boolean(agent.free) : access === 'advanced';
     return {

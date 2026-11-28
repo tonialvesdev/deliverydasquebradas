@@ -54,7 +54,12 @@ const MODEL = process.env.ATTENDANT_MODEL?.trim() || 'claude-haiku-5-5';
 const SERVER_FALLBACK = !MODEL.startsWith('claude-haiku');
 const COLLECTION = 'ai-attendant';
 
-export const attendantConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+/**
+ * Atendente de IA no WhatsApp: desligado por decisão do negócio (27/11/2026), as respostas automáticas por
+ * palavra-chave atendem bem e não custam nada por conversa. ATENDENTE_IA=1 (com a chave da Anthropic) religa.
+ */
+export const attendantConfigured = () =>
+  process.env.ATENDENTE_IA?.trim() === '1' && Boolean(process.env.ANTHROPIC_API_KEY?.trim());
 
 let client: Anthropic | null = null;
 const anthropic = () => (client ??= new Anthropic({ timeout: 60_000, maxRetries: 2 }));

@@ -21,6 +21,13 @@ import { MenuImportError } from '../../src/utils/importarCardapio';
  * quem grava é o painel, pela rota de sempre (PUT /api/storefront/catalog), que revalida preços e complementos.
  */
 const router = Router();
+// Desligada por decisão do negócio (27/11/2026): cada importação custa de R$ 1 a R$ 4 de IA e valia até no teste
+// grátis. IMPORTAR_CARDAPIO_IA=1 religa (o botão no painel segue IMPORTAR_CARDAPIO_IA em src/config/recursos.ts).
+router.use((_req, res, next) =>
+  process.env.IMPORTAR_CARDAPIO_IA?.trim() === '1'
+    ? next()
+    : res.status(404).json({ message: 'A importação de cardápio com IA não está disponível.' })
+);
 router.use(requireAuth, requirePermission('menu'));
 
 /** Tentativas por loja por hora, além do limite diário: freia quem fica reenviando arquivos. */

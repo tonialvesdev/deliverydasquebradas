@@ -104,6 +104,17 @@ describe('importação do cardápio com IA (rota)', () => {
     expect(resposta.status).toBe(401);
   });
 
+  it('desligada (sem IMPORTAR_CARDAPIO_IA=1) nem chama a IA', async () => {
+    process.env.IMPORTAR_CARDAPIO_IA = '0';
+    try {
+      const resposta = await post(foto);
+      expect(resposta.status).toBe(404);
+      expect(((await resposta.json()) as { message: string }).message).toContain('não está disponível');
+    } finally {
+      process.env.IMPORTAR_CARDAPIO_IA = '1';
+    }
+  });
+
   it('sem a chave da API responde com mensagem clara', async () => {
     delete process.env.ANTHROPIC_API_KEY;
     const resposta = await post(foto);

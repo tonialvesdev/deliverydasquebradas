@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AgentAccess } from '../../types';
 import { api } from '../../services/api/client';
-import { IMAGE_ENGINE_LABEL, IMAGE_FORMATS, type ImageEngine, type ImageFormat } from '../../utils/agentesIA';
+import { IMAGE_FORMATS, type ImageEngine, type ImageFormat } from '../../utils/agentesIA';
 import { AGENT_CHAT_PROFILES, AGENT_WORKSPACES } from './agents';
 import { AgentAvatar } from './Avatars';
 import { LiaVideoStudio } from './LiaVideoStudio';
@@ -17,10 +17,10 @@ const promptFrom = (text: string) =>
     ?.trim()
     .slice(0, 1500) ?? '';
 
-/** Estúdio de imagem da Lia: GPT Image para arte com texto, FLUX para foto realista. */
+/** Estúdio de imagem da Lia: imagens pelo ChatGPT (GPT Image), que faz arte com texto e foto. */
 function ImageStudio({ images, suggestion }: { images: AgentStatus['images']; suggestion: string }) {
   const [prompt, setPrompt] = useState('');
-  const [engine, setEngine] = useState<ImageEngine>(images.gpt || !images.flux ? 'gpt' : 'flux');
+  const engine: ImageEngine = 'gpt';
   const [format, setFormat] = useState<ImageFormat>('square');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -54,13 +54,7 @@ function ImageStudio({ images, suggestion }: { images: AgentStatus['images']; su
         aria-label="Descrição da imagem"
       />
       <div className="agent-image-options">
-        {(Object.keys(IMAGE_ENGINE_LABEL) as ImageEngine[]).map((item) => (
-          <label key={item} className={engine === item ? 'active' : ''}>
-            <input type="radio" name="engine" checked={engine === item} onChange={() => setEngine(item)} />
-            {IMAGE_ENGINE_LABEL[item]}
-            {!images[item] && <small> · não configurado</small>}
-          </label>
-        ))}
+        {!images.gpt && <small>Imagens ainda não configuradas neste servidor (falta a chave da OpenAI).</small>}
         <select value={format} onChange={(event) => setFormat(event.target.value as ImageFormat)} aria-label="Formato">
           {(Object.keys(IMAGE_FORMATS) as ImageFormat[]).map((item) => (
             <option key={item} value={item}>

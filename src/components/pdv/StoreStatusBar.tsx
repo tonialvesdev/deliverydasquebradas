@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ATENDENTE_IA } from '../../config/recursos';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api/client';
 import type { StorefrontDelivery, StorefrontSettings, WhatsAppStatus } from '../../types';
@@ -181,14 +182,16 @@ export function StoreStatusBar({ loja }: { loja: string }) {
           titulo="Abrir a tela do WhatsApp"
           onClick={() => abrir('whatsapp')}
         />
-        <Item
-          icone="bot"
-          rotulo="Atendente IA"
-          valor={!atendente ? '—' : atendente.enabled && atendente.configured ? 'Ligado' : 'Desligado'}
-          situacao={atendente?.enabled && atendente.configured ? 'ok' : 'aviso'}
-          titulo="Abrir o atendente de IA"
-          onClick={() => abrir('atendente-ia')}
-        />
+        {ATENDENTE_IA && (
+          <Item
+            icone="bot"
+            rotulo="Atendente IA"
+            valor={!atendente ? '—' : atendente.enabled && atendente.configured ? 'Ligado' : 'Desligado'}
+            situacao={atendente?.enabled && atendente.configured ? 'ok' : 'aviso'}
+            titulo="Abrir o atendente de IA"
+            onClick={() => abrir('atendente-ia')}
+          />
+        )}
         <Item
           icone="printer"
           rotulo="Impressão"

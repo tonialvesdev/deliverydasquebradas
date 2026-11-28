@@ -199,12 +199,25 @@ describe('Equipe de IA', () => {
     expect(enviadosParaIA).toHaveLength(0);
   });
 
-  it('sem limite no plano, vale o teto mensal: passou dele, a IA nem é chamada', async () => {
-    // Leo é grátis em todo plano; aqui ele responde pelo DeepSeek, trocado só pela variável de ambiente.
+  it('fora do CRM AI, o Leo tem limite por mês: passou dele, a IA nem é chamada', async () => {
+    // Leo é liberado em todo plano; aqui ele responde pelo DeepSeek, trocado só pela variável de ambiente.
     process.env.DEEPSEEK_API_KEY = 'chave-falsa';
     process.env.AI_AGENT_LEO = 'deepseek:deepseek-v4-pro';
-    process.env.AI_FREE_MONTHLY_LIMIT = '1';
     const c = await iniciar();
+    const { currentPeriod, getAccessSummary } = await import('../services/access');
+    const leo = (await getAccessSummary(dono)).agents.find((agente) => agente.id === 'leo')!;
+    expect(leo.limit).toBeGreaterThan(0);
+    // Falta 1 uso para o limite do mês.
+    await c.writeCollection('agent-usage', [
+      {
+        id: 'uso-leo',
+        userId: dono.id,
+        agentId: 'leo',
+        periodStart: currentPeriod().start,
+        count: leo.limit! - 1,
+        updatedAt: new Date().toISOString()
+      }
+    ]);
     const perguntar = () =>
       c.chamar('POST', '/api/ai-agents/leo/chat', { messages: [{ role: 'user', text: 'E agora?' }] });
     const primeira = await perguntar();
@@ -212,7 +225,7 @@ describe('Equipe de IA', () => {
     expect(primeira.corpo.provider).toBe('deepseek');
     const segunda = await perguntar();
     expect(segunda.status).toBe(429);
-    expect(segunda.corpo.message).toContain('Você usou a conversa deste mês');
+    expect(segunda.corpo.message).toContain('limite de uso');
     expect(enviadosParaIA).toHaveLength(1);
   });
 });

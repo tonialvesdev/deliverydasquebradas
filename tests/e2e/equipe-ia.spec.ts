@@ -20,8 +20,9 @@ test.describe('Equipe de IA', () => {
     await expect(page.getByText('Claude (Anthropic) não configurado')).toBeVisible();
     const estudio = page.getByRole('region', { name: 'Gerar imagem' });
     await expect(estudio).toBeVisible();
-    await expect(estudio.getByText('Arte com texto (GPT Image)')).toBeVisible();
-    await expect(estudio.getByText('Foto realista (FLUX)')).toBeVisible();
+    // Imagens só pelo ChatGPT: sem a escolha de motor.
+    await expect(estudio.getByText('Foto realista (FLUX)')).toHaveCount(0);
+    await expect(estudio.getByText(/falta a chave da OpenAI/)).toBeVisible();
     if (process.env.E2E_CAPTURAS)
       await page.screenshot({ path: `${process.env.E2E_CAPTURAS}/lia.png`, fullPage: true });
 

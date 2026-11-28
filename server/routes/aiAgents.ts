@@ -213,7 +213,8 @@ router.post(
   '/lia/image',
   wrap(async (req: AuthenticatedRequest, res) => {
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim().slice(0, 1500) : '';
-    const engine: ImageEngine = req.body?.engine === 'flux' ? 'flux' : 'gpt';
+    // Imagens só pelo ChatGPT (GPT Image), por decisão do negócio em 27/11/2026: o FLUX fica no código, sem uso.
+    const engine: ImageEngine = 'gpt';
     const format: ImageFormat = Object.hasOwn(IMAGE_FORMATS, String(req.body?.format)) ? req.body.format : 'square';
     if (prompt.length < 10) return res.status(400).json({ message: 'Descreva a imagem com um pouco mais de detalhe.' });
     const allowed = await allow(req, res, 'lia');
@@ -241,7 +242,7 @@ router.post(
     if (name.length < 2) return res.status(400).json({ message: 'Dê um nome ao produto antes de gerar a foto.' });
     const allowed = await allow(req, res, 'lia');
     if (!allowed) return;
-    const engine: ImageEngine = imageReady('flux') ? 'flux' : 'gpt';
+    const engine: ImageEngine = 'gpt';
     try {
       const image = await generateImage({
         engine,
