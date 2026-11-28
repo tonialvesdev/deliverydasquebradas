@@ -14,6 +14,7 @@ import {
 import { safeSourceUrl } from '../services/metaConversions';
 import { wrap } from '../utils/asyncHandler';
 import { requirePermission } from '../services/team';
+import { requireFeature } from '../services/access';
 
 const router = Router();
 
@@ -35,6 +36,7 @@ router.post(
   '/connect',
   requireAuth,
   requirePermission('marketing', 'customers'),
+  requireFeature('pixel'),
   wrap(async (req: AuthenticatedRequest, res) => {
     const businessId = await businessIdFor(req);
     const pixelId = normalizeMetaId(req.body?.pixelId);

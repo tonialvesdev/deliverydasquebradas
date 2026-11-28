@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Subscription, User } from '../../src/types';
-import { PLAN_CATALOG, SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
+import { PIXEL_ADDON, PLAN_CATALOG, SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { mpCreatePix, mpGetPayment, mpPaymentStatus, mpValidSignature } from './payments/mercadoPago';
 
@@ -21,10 +21,15 @@ const COLLECTION = 'plan-charges';
 /** Tempo para pagar o QR Code. Vencido, o lojista gera outro com um toque. */
 const PIX_MINUTES = 30;
 
+/** O que se paga por Pix: um plano do sistema ou só o Pixel da Meta (adicional do Essencial). */
+export type ChargeItemId = SoftwarePlanId | 'meta_pixel';
+
 export type PlanCharge = {
   id: string;
   userId: string;
-  planId: SoftwarePlanId;
+  planId: ChargeItemId;
+  /** Essencial com o Pixel da Meta no mesmo Pix (o lojista marcou a caixa). */
+  withPixel?: boolean;
   amountCents: number;
   mpPaymentId: string;
   qrCode: string;
@@ -44,6 +49,7 @@ export class PlanPixError extends Error {}
 export const publicPlanCharge = (charge: PlanCharge) => ({
   id: charge.id,
   planId: charge.planId,
+  withPixel: charge.withPixel,
   amountCents: charge.amountCents,
   qrCode: charge.qrCode,
   qrCodeBase64: charge.qrCodeBase64,
@@ -63,19 +69,21 @@ export function addOneMonth(from: Date) {
 
 /**
  * Pix pago: o mesmo plano ganha 1 mês a partir do fim do período pago (pagar antes não perde dias);
- * outro plano começa hoje e encerra os demais planos do sistema (troca de plano).
+ * outro plano começa hoje e encerra os demais planos do sistema (troca de plano). O Pixel da Meta é um
+ * adicional: não encerra nada. `fixedEnd` faz o Pixel pago junto com o Essencial vencer no mesmo dia.
  */
 export function applyPlanPayment(
   subscriptions: Subscription[],
   userId: string,
-  planId: SoftwarePlanId,
-  now = new Date()
+  planId: ChargeItemId,
+  now = new Date(),
+  fixedEnd?: string
 ): { items: Subscription[]; endsAt: string } {
   const at = now.toISOString();
+  const software = SOFTWARE_PLANS.includes(planId as SoftwarePlanId);
   const isActive = (item: Subscription) =>
     item.userId === userId &&
     item.status === 'active' &&
-    SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId) &&
     (!item.currentPeriodEndsAt || Date.parse(item.currentPeriodEndsAt) >= now.getTime());
   const same = subscriptions
     .filter((item) => isActive(item) && item.planId === planId)
@@ -83,7 +91,10 @@ export function applyPlanPayment(
   const base = same?.currentPeriodEndsAt
     ? new Date(Math.max(Date.parse(same.currentPeriodEndsAt), now.getTime()))
     : now;
-  const endsAt = addOneMonth(base).toISOString();
+  // Com data fixa, não encurta um período já pago além dela.
+  const endsAt = fixedEnd
+    ? new Date(Math.max(Date.parse(fixedEnd), Date.parse(same?.currentPeriodEndsAt ?? fixedEnd))).toISOString()
+    : addOneMonth(base).toISOString();
   const updated: Subscription = same
     ? { ...same, currentPeriodEndsAt: endsAt, renewalCancelled: undefined, cancelledAt: undefined, updatedAt: at }
     : {
@@ -99,7 +110,7 @@ export function applyPlanPayment(
   const items = subscriptions
     .filter((item) => item.id !== updated.id)
     .map((item) =>
-      isActive(item) && item.planId !== planId
+      software && isActive(item) && item.planId !== planId && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId)
         ? { ...item, status: 'cancelled' as const, cancelledAt: at, updatedAt: at }
         : item
     );
@@ -111,17 +122,35 @@ function notificationUrl() {
   return base?.startsWith('https://') ? `${base}/api/billing/mercadopago/webhook?source_news=webhooks` : undefined;
 }
 
-/** Gera (ou reaproveita, se ainda dá tempo de pagar) o Pix do plano escolhido. */
-export async function createPlanPix(owner: User, planId: SoftwarePlanId, now = new Date()) {
+/** Valor e descrição do que vai ser pago. O Pixel só soma ao Essencial (nos outros planos já vem incluído). */
+export function chargeItem(planId: ChargeItemId, withPixel = false) {
+  if (planId === 'meta_pixel')
+    return {
+      amountCents: Math.round(PIXEL_ADDON.price * 100),
+      description: 'MaisPedidos - Pixel da Meta (1 mês)',
+      withPixel: false
+    };
   const plan = PLAN_CATALOG.find((item) => item.id === planId);
   if (!plan) throw new PlanPixError('Plano inválido.');
-  const amountCents = Math.round(plan.price * 100);
+  const pixel = withPixel && planId === 'essential';
+  return {
+    amountCents: Math.round((plan.price + (pixel ? PIXEL_ADDON.price : 0)) * 100),
+    description: `MaisPedidos - plano ${plan.name}${pixel ? ' + Pixel da Meta' : ''} (1 mês)`,
+    withPixel: pixel
+  };
+}
+
+/** Gera (ou reaproveita, se ainda dá tempo de pagar) o Pix do plano escolhido. */
+export async function createPlanPix(owner: User, planId: ChargeItemId, now = new Date(), withPixel = false) {
+  const item = chargeItem(planId, withPixel);
+  const { amountCents } = item;
   const reusable = (await readCollectionBy<PlanCharge>(COLLECTION, 'userId', owner.id)).find(
-    (item) =>
-      item.status === 'pending' &&
-      item.planId === planId &&
-      item.amountCents === amountCents &&
-      Date.parse(item.expiresAt) - now.getTime() > 5 * 60_000
+    (charge) =>
+      charge.status === 'pending' &&
+      charge.planId === planId &&
+      Boolean(charge.withPixel) === item.withPixel &&
+      charge.amountCents === amountCents &&
+      Date.parse(charge.expiresAt) - now.getTime() > 5 * 60_000
   );
   if (reusable) return reusable;
 
@@ -129,7 +158,7 @@ export async function createPlanPix(owner: User, planId: SoftwarePlanId, now = n
   const expiresAt = new Date(now.getTime() + PIX_MINUTES * 60_000);
   const payment = await mpCreatePix(token(), {
     amountCents,
-    description: `MaisPedidos - plano ${plan.name} (1 mês)`,
+    description: item.description,
     externalReference: `plano:${id}`,
     expiresAt,
     payerEmail: owner.email,
@@ -147,6 +176,7 @@ export async function createPlanPix(owner: User, planId: SoftwarePlanId, now = n
     id,
     userId: owner.id,
     planId,
+    ...(item.withPixel ? { withPixel: true } : {}),
     amountCents,
     mpPaymentId: String(payment.id),
     qrCode: data.qr_code,
@@ -192,7 +222,10 @@ export async function refreshPlanPix(charge: PlanCharge, now = new Date()): Prom
     if (!paid) return (await readCollectionBy<PlanCharge>(COLLECTION, 'id', charge.id))[0] ?? charge;
     const endsAt = await mutateCollection<Subscription, string>('subscriptions', (items) => {
       const outcome = applyPlanPayment(items, paid.userId, paid.planId, now);
-      return { items: outcome.items, result: outcome.endsAt };
+      // Pixel pago junto com o Essencial: vence no mesmo dia que o plano.
+      if (!paid.withPixel) return { items: outcome.items, result: outcome.endsAt };
+      const pixel = applyPlanPayment(outcome.items, paid.userId, 'meta_pixel', now, outcome.endsAt);
+      return { items: pixel.items, result: outcome.endsAt };
     });
     const done = { ...paid, periodEndsAt: endsAt ?? undefined };
     await mutateCollection<PlanCharge, undefined>(COLLECTION, (items) => ({

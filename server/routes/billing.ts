@@ -3,6 +3,7 @@ import type { User } from '../../src/types';
 import { readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { requirePermission, teamContext } from '../services/team';
+import { getAccessSummary } from '../services/access';
 import {
   createPlanPix,
   handlePlanWebhook,
@@ -75,11 +76,25 @@ router.post(
     if (!planPixEnabled())
       return res.status(409).json({ message: 'O pagamento por Pix ainda não está ligado. Fale com a nossa equipe.' });
     const planId = req.body?.planId;
-    if (!isSoftwarePlan(planId)) return res.status(400).json({ message: 'Escolha um dos planos do sistema.' });
+    if (!isSoftwarePlan(planId) && planId !== 'meta_pixel')
+      return res.status(400).json({ message: 'Escolha um dos planos do sistema.' });
     const owner = await ownerOf(req);
     if (!owner) return res.status(401).json({ message: 'Sessão inválida.' });
+    if (planId === 'meta_pixel') {
+      // O Pixel avulso é adicional do Essencial: no CRM e no CRM AI ele já vem incluído.
+      const access = await getAccessSummary(owner);
+      if (access.plan !== 'essential' || access.planStatus !== 'active')
+        return res.status(409).json({
+          message:
+            access.plan && access.planStatus !== 'none' && access.plan !== 'essential'
+              ? 'O Pixel da Meta já vem incluído no seu plano.'
+              : 'O Pixel da Meta é um adicional do plano Essencial. Pague o plano primeiro (dá para incluir o Pixel no mesmo Pix).'
+        });
+    }
     try {
-      res.status(201).json(publicPlanCharge(await createPlanPix(owner, planId)));
+      res
+        .status(201)
+        .json(publicPlanCharge(await createPlanPix(owner, planId, new Date(), req.body?.withPixel === true)));
     } catch (error) {
       const message = pixFailure(error);
       if (message) return res.status(502).json({ message });

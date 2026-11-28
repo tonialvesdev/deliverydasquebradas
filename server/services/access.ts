@@ -223,7 +223,8 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
     };
   });
 
-  const activePlans = [...SOFTWARE_PLANS, 'traffic_management' as const].filter((id) =>
+  const pixelSubscription = latestPlan(subscriptions, 'meta_pixel');
+  const activePlans = [...SOFTWARE_PLANS, 'traffic_management' as const, 'meta_pixel' as const].filter((id) =>
     activeStatus(latestPlan(subscriptions, id))
   );
   return {
@@ -238,12 +239,16 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
       .filter((item) => item.status === 'pending' && SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId))
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.planId as SoftwarePlanId | undefined,
     features: enforced
-      ? software.plan
-        ? PLAN_FEATURES[software.plan]
-        : []
+      ? planFeatures(software.plan, activeStatus(pixelSubscription))
       : aiActive
         ? PLAN_FEATURES.crm_ai
         : PLAN_FEATURES.crm,
+    pixelAddon: pixelSubscription
+      ? {
+          active: activeStatus(pixelSubscription),
+          endsAt: pixelSubscription.currentPeriodEndsAt
+        }
+      : undefined,
     enforced,
     trafficStatus: effectiveStatus(trafficSubscription),
     isAdmin: user.role === 'admin',
@@ -255,21 +260,30 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
   };
 }
 
+/** Recursos do plano, mais o Pixel da Meta comprado à parte (adicional do Essencial). */
+export function planFeatures(plan: SoftwarePlanId | null, pixelPaid: boolean): PlanFeature[] {
+  if (!plan) return [];
+  const features = PLAN_FEATURES[plan];
+  return pixelPaid && !features.includes('pixel') ? [...features, 'pixel'] : features;
+}
+
 /** Recursos liberados para o dono do estabelecimento (rotas públicas do cardápio). */
 export async function businessFeatures(businessId: string): Promise<PlanFeature[]> {
   if (!plansEnforced()) return PLAN_FEATURES.crm_ai;
   const [business] = await readCollectionBy<Business>('businesses', 'id', businessId);
   const [owner] = business ? await readCollectionBy<User>('users', 'id', business.userId) : [];
   if (!owner) return [];
-  const software = softwarePlan(await readCollectionBy<Subscription>('subscriptions', 'userId', owner.id), owner);
-  return software.plan ? PLAN_FEATURES[software.plan] : [];
+  const subscriptions = await readCollectionBy<Subscription>('subscriptions', 'userId', owner.id);
+  const software = softwarePlan(subscriptions, owner);
+  return planFeatures(software.plan, activeStatus(latestPlan(subscriptions, 'meta_pixel')));
 }
 
 export const FEATURE_MESSAGES: Record<PlanFeature, string> = {
   operations:
     'Sua assinatura está inativa. Escolha um plano para voltar a receber pedidos; seus dados continuam guardados.',
   crm: 'Este recurso faz parte do plano CRM.',
-  ai: 'Este recurso faz parte do plano CRM AI.'
+  ai: 'Este recurso faz parte do plano CRM AI.',
+  pixel: 'O Pixel da Meta vem nos planos CRM e CRM AI. No Essencial, é um adicional de R$ 30 por mês.'
 };
 
 /** Middleware: só segue se o plano da conta libera o recurso (responde 402 se não). */

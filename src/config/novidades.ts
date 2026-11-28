@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-28-2',
+    date: '2026-11-28',
+    title: 'Pixel da Meta nos planos',
+    items: [
+      {
+        title: 'Incluído no CRM e no CRM AI',
+        text: 'O Pixel da Meta (que mede os pedidos vindos dos seus anúncios no Instagram e no Facebook) já vem nos planos CRM e CRM AI.'
+      },
+      {
+        title: 'Adicional no Essencial',
+        text: 'No Essencial, o Pixel é um adicional de R$ 30 por mês. Na hora de pagar o plano, marque a caixa "Pixel da Meta" para pagar os dois no mesmo Pix; eles vencem no mesmo dia. Também dá para pagar só o Pixel na tela de planos.'
+      }
+    ]
+  },
+  {
     id: '2026-11-28-1',
     date: '2026-11-28',
     title: 'Mais IAs no plano CRM',

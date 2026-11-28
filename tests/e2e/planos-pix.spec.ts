@@ -47,3 +47,72 @@ for (const tema of ['light', 'dark'] as const) {
     await expect(janela).toHaveCount(0);
   });
 }
+
+test('Essencial: a caixa inclui o Pixel da Meta no mesmo Pix', async ({ page, request }, info) => {
+  const sessao = await entrarPelaApi(request);
+  await iniciarSessao(page, sessao);
+  let pedido: { planId?: string; withPixel?: boolean } = {};
+  await page.route('**/api/billing/status', (route) => route.fulfill({ json: { automatic: false, pix: true } }));
+  await page.route('**/api/billing/pix', (route) => {
+    pedido = route.request().postDataJSON();
+    return route.fulfill({
+      status: 201,
+      json: {
+        id: 'pix-2',
+        planId: 'essential',
+        withPixel: pedido.withPixel,
+        amountCents: pedido.withPixel ? 12990 : 9990,
+        qrCode: '00020126580014br.gov.bcb.pix0136exemplo',
+        qrCodeBase64: QR,
+        expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+        status: 'pending'
+      }
+    });
+  });
+  await page.route('**/api/billing/pix/pix-2', (route) =>
+    route.fulfill({
+      json: {
+        id: 'pix-2',
+        planId: 'essential',
+        withPixel: true,
+        amountCents: 12990,
+        qrCode: 'x',
+        qrCodeBase64: QR,
+        expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+        status: 'paid',
+        periodEndsAt: '2026-12-28T15:00:00.000Z'
+      }
+    })
+  );
+
+  await page.goto('/planos');
+  await page.locator('.pricing-card').nth(0).getByRole('button').click();
+  const janela = page.getByRole('dialog');
+  const caixa = janela.getByRole('checkbox', { name: /Pixel da Meta/ });
+  await expect(caixa).not.toBeChecked();
+  await expect(janela.getByText('Total do Pix: R$ 99,90')).toBeVisible();
+  await caixa.check();
+  await expect(janela.getByText('Total do Pix: R$ 129,90')).toBeVisible();
+  await capturar(page, `${info.project.name}-pix-pixel-caixa`);
+  await janela.getByRole('button', { name: 'Gerar o Pix' }).click();
+  await expect(janela.getByText('Pagamento confirmado!')).toBeVisible({ timeout: 8000 });
+  expect(pedido).toEqual({ planId: 'essential', withPixel: true });
+  await expect(janela.getByText(/O plano Essencial e o Pixel da Meta estão liberados até 28\/12\/2026/)).toBeVisible();
+});
+
+test('Integrações: sem o Pixel no plano, mostra como liberar', async ({ page, request }) => {
+  const sessao = await entrarPelaApi(request);
+  await iniciarSessao(page, sessao);
+  await page.route(/\/api\/(access|dashboard)(\?.*)?$/, async (route) => {
+    const resposta = await route.fetch();
+    const corpo = await resposta.json();
+    if (!corpo.access) return route.fulfill({ response: resposta });
+    corpo.access.features = ['operations'];
+    corpo.access.plan = 'essential';
+    corpo.access.planStatus = 'active';
+    return route.fulfill({ response: resposta, json: corpo });
+  });
+  await page.goto('/dashboard?tela=integracoes');
+  await expect(page.getByText('O Pixel da Meta não está no seu plano.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver planos e o Pixel' })).toHaveAttribute('href', '/planos');
+});

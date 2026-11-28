@@ -2,7 +2,7 @@ export type ScoreCategory = 'marketing' | 'ticket' | 'sales' | 'loyalty' | 'traf
 export type ScoreCategories = Record<ScoreCategory, number>;
 export type UserRole = 'user' | 'traffic_client' | 'admin';
 /** Planos do sistema (essential, crm, crm_ai) e o serviço de tráfego pago. Ver src/config/planos.ts. */
-export type SubscriptionPlanId = 'essential' | 'crm' | 'crm_ai' | 'traffic_management';
+export type SubscriptionPlanId = 'essential' | 'crm' | 'crm_ai' | 'traffic_management' | 'meta_pixel';
 export type SubscriptionStatus = 'pending' | 'active' | 'past_due' | 'cancelled' | 'expired';
 export type AgentId = 'delivery_diagnostic' | 'leo' | 'bia' | 'nina' | 'max' | 'lia' | 'dante' | 'bruno';
 
@@ -77,7 +77,9 @@ export interface AccessSummary {
   /** Plano escolhido aguardando a confirmação do pagamento. */
   pendingPlan?: 'essential' | 'crm' | 'crm_ai';
   /** Recursos liberados para esta conta. */
-  features: ('operations' | 'crm' | 'ai')[];
+  features: ('operations' | 'crm' | 'ai' | 'pixel')[];
+  /** Pixel da Meta comprado à parte (adicional do Essencial): se está pago e até quando. */
+  pixelAddon?: { active: boolean; endsAt?: string };
   /** false quando esta instalação não cobra planos (tudo liberado, como no app local). */
   enforced: boolean;
   trafficStatus: SubscriptionStatus | 'none';

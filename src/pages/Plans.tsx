@@ -9,6 +9,7 @@ import {
   describePlan,
   FEATURE_TABLE,
   formatPlanPrice,
+  PIXEL_ADDON,
   PLAN_CATALOG,
   PLAN_NAMES,
   planIncludes,
@@ -50,7 +51,7 @@ export function Plans() {
   const [confirmCancel, setConfirmCancel] = useState(false);
   /** Pix dos planos (Mercado Pago do MaisPedidos) ligado no servidor. */
   const [pixOn, setPixOn] = useState(false);
-  const [pixPlan, setPixPlan] = useState<SoftwarePlanId | null>(null);
+  const [pixPlan, setPixPlan] = useState<SoftwarePlanId | 'meta_pixel' | null>(null);
   const [params, setParams] = useSearchParams();
 
   const loadAccess = () =>
@@ -237,6 +238,27 @@ export function Plans() {
         })}
       </div>
 
+      <section className="pricing-pixel" aria-label={PIXEL_ADDON.name}>
+        <div>
+          <h3>
+            {PIXEL_ADDON.name} · {formatPlanPrice(PIXEL_ADDON.price)}/mês no Essencial
+          </h3>
+          <p>
+            {PIXEL_ADDON.tagline}{' '}
+            {paidPlan === 'essential'
+              ? access?.pixelAddon?.active && access.pixelAddon.endsAt
+                ? `Ativo até ${new Date(access.pixelAddon.endsAt).toLocaleDateString('pt-BR')}. Na renovação do plano, dá para pagar os dois no mesmo Pix.`
+                : 'Adicional pago à parte. Também dá para incluir na hora de pagar o plano.'
+              : 'Já vem incluído no CRM e no CRM AI.'}
+          </p>
+        </div>
+        {pixOn && canBuy && paidPlan === 'essential' && (
+          <button type="button" onClick={() => setPixPlan('meta_pixel')}>
+            {access?.pixelAddon?.active ? 'Pagar mais 1 mês do Pixel' : 'Pagar o Pixel'}
+          </button>
+        )}
+      </section>
+
       <section className="pricing-compare" aria-label="Comparação dos planos">
         <h2>Compare os planos</h2>
         <div className="pricing-table-wrap">
@@ -352,7 +374,8 @@ export function Plans() {
       {pixPlan && (
         <PagarPlanoPix
           planId={pixPlan}
-          renewing={pixPlan === paidPlan}
+          renewing={pixPlan === paidPlan || (pixPlan === 'meta_pixel' && Boolean(access?.pixelAddon?.active))}
+          pixelDefault={Boolean(access?.pixelAddon)}
           onClose={() => setPixPlan(null)}
           onPaid={() => void loadAccess()}
         />

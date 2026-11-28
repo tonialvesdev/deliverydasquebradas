@@ -106,7 +106,7 @@ describe('planos do sistema', () => {
     const { writeCollection, getAccessSummary } = await services();
     await writeCollection('subscriptions', []);
     const summary = await getAccessSummary(newUser);
-    expect(summary).toMatchObject({ plan: 'crm', planStatus: 'trial', features: ['operations', 'crm'] });
+    expect(summary).toMatchObject({ plan: 'crm', planStatus: 'trial', features: ['operations', 'crm', 'pixel'] });
     expect(Date.parse(summary.trialEndsAt!) - Date.parse(newUser.createdAt)).toBe(14 * 86_400_000);
     const no = (id: string) => summary.agents.find((agent) => agent.id === id);
     expect(no('leo')).toMatchObject({ available: true, limit: 15 });
@@ -138,12 +138,37 @@ describe('planos do sistema', () => {
     expect(await getAccessSummary(user)).toMatchObject({ plan: null, planStatus: 'expired', features: [] });
   });
 
+  it('o Pixel da Meta vem no CRM e é adicional pago à parte no Essencial', async () => {
+    const { writeCollection, getAccessSummary, businessFeatures } = await services();
+    await writeCollection('businesses', [{ id: 'loja-1', userId: user.id, name: 'Loja' }]);
+    await writeCollection('users', [user]);
+    await writeCollection('subscriptions', [subscription('essential')]);
+    expect((await getAccessSummary(user)).features).toEqual(['operations']);
+    expect(await businessFeatures('loja-1')).toEqual(['operations']);
+    await writeCollection('subscriptions', [
+      subscription('essential'),
+      { ...subscription('meta_pixel', 'active', '2099-01-01T00:00:00.000Z'), id: 'px' }
+    ]);
+    expect(await getAccessSummary(user)).toMatchObject({
+      features: ['operations', 'pixel'],
+      currentPlans: ['essential', 'meta_pixel'],
+      pixelAddon: { active: true, endsAt: '2099-01-01T00:00:00.000Z' }
+    });
+    expect(await businessFeatures('loja-1')).toEqual(['operations', 'pixel']);
+    // Pixel vencido: sai do Essencial, mas a tela sabe que a loja já teve (a caixa vem marcada).
+    await writeCollection('subscriptions', [
+      subscription('essential'),
+      { ...subscription('meta_pixel', 'active', '2026-01-01T00:00:00.000Z'), id: 'px' }
+    ]);
+    expect(await getAccessSummary(user)).toMatchObject({ features: ['operations'], pixelAddon: { active: false } });
+  });
+
   it('o administrador tem tudo', async () => {
     const { writeCollection, getAccessSummary } = await services();
     await writeCollection('subscriptions', []);
     expect(await getAccessSummary({ ...user, role: 'admin' })).toMatchObject({
       plan: 'crm_ai',
-      features: ['operations', 'crm', 'ai']
+      features: ['operations', 'crm', 'ai', 'pixel']
     });
   });
 
@@ -151,8 +176,8 @@ describe('planos do sistema', () => {
     delete process.env.COBRAR_PLANOS;
     const { writeCollection, getAccessSummary, businessFeatures } = await services();
     await writeCollection('subscriptions', []);
-    expect(await getAccessSummary(user)).toMatchObject({ enforced: false, features: ['operations', 'crm'] });
-    expect(await businessFeatures('qualquer')).toEqual(['operations', 'crm', 'ai']);
+    expect(await getAccessSummary(user)).toMatchObject({ enforced: false, features: ['operations', 'crm', 'pixel'] });
+    expect(await businessFeatures('qualquer')).toEqual(['operations', 'crm', 'ai', 'pixel']);
   });
 
   it('recursos do dono do estabelecimento para o cardápio público', async () => {

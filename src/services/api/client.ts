@@ -86,7 +86,8 @@ import type { IfoodIntegrationStatus } from '../../types';
 /** Pix de um plano do sistema ("Pagar agora"). */
 export type PlanPixCharge = {
   id: string;
-  planId: 'essential' | 'crm' | 'crm_ai';
+  planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel';
+  withPixel?: boolean;
   amountCents: number;
   qrCode: string;
   qrCodeBase64: string;
@@ -1176,8 +1177,9 @@ export const api = {
     }),
   cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
   billingStatus: () => request<{ automatic: boolean; pix?: boolean }>('/api/billing/status'),
-  createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai') =>
-    request<PlanPixCharge>('/api/billing/pix', { method: 'POST', body: JSON.stringify({ planId }) }),
+  /** Pix do plano; no Essencial, `withPixel` inclui o Pixel da Meta no mesmo Pix. 'meta_pixel' paga só o Pixel. */
+  createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', withPixel = false) =>
+    request<PlanPixCharge>('/api/billing/pix', { method: 'POST', body: JSON.stringify({ planId, withPixel }) }),
   planPix: (id: string) => request<PlanPixCharge>(`/api/billing/pix/${encodeURIComponent(id)}`),
   startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) =>
     request<{ invoiceUrl: string }>('/api/billing/checkout', {

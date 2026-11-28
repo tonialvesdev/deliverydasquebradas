@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Subscription, User } from '../../src/types';
-import { addOneMonth, applyPlanPayment } from './planosPix';
+import { addOneMonth, applyPlanPayment, chargeItem } from './planosPix';
 
 const agora = new Date('2026-11-27T15:00:00Z');
 const sub = (extra: Partial<Subscription>): Subscription => ({
@@ -58,6 +58,29 @@ describe('Pix dos planos: regras', () => {
     expect(items.find((item) => item.id === 'e')).toMatchObject({ status: 'cancelled' });
     expect(items.find((item) => item.id === 'o')).toMatchObject({ status: 'active' });
     expect(items.find((item) => item.planId === 'crm_ai')).toMatchObject({ status: 'active' });
+  });
+});
+
+describe('Pixel da Meta (adicional do Essencial)', () => {
+  it('soma R$ 30 só no Essencial e pode ser pago sozinho', () => {
+    expect(chargeItem('essential', true)).toMatchObject({ amountCents: 12990, withPixel: true });
+    expect(chargeItem('essential', true).description).toBe('MaisPedidos - plano Essencial + Pixel da Meta (1 mês)');
+    expect(chargeItem('essential')).toMatchObject({ amountCents: 9990, withPixel: false });
+    // No CRM o Pixel já vem: a caixa não cobra nada a mais.
+    expect(chargeItem('crm', true)).toMatchObject({ amountCents: 16990, withPixel: false });
+    expect(chargeItem('meta_pixel')).toMatchObject({ amountCents: 3000 });
+  });
+
+  it('pagar o Pixel não encerra o plano, e pagar o plano não encerra o Pixel', () => {
+    const essencial = sub({ id: 'e', planId: 'essential', currentPeriodEndsAt: '2026-12-10T00:00:00.000Z' });
+    const pixel = applyPlanPayment([essencial], 'u1', 'meta_pixel', agora);
+    expect(pixel.items.find((item) => item.id === 'e')).toMatchObject({ status: 'active' });
+    expect(pixel.items.find((item) => item.planId === 'meta_pixel')).toMatchObject({
+      status: 'active',
+      currentPeriodEndsAt: '2026-12-27T15:00:00.000Z'
+    });
+    const plano = applyPlanPayment(pixel.items, 'u1', 'essential', agora);
+    expect(plano.items.find((item) => item.planId === 'meta_pixel')).toMatchObject({ status: 'active' });
   });
 });
 
@@ -137,6 +160,28 @@ describe('Pix dos planos: fluxo com o Mercado Pago simulado', () => {
     const planos = await readCollection<Subscription>('subscriptions');
     expect(planos).toHaveLength(1);
     expect(planos[0]).toMatchObject({ planId: 'crm', status: 'active', currentPeriodEndsAt: pago.periodEndsAt });
+  });
+
+  it('Essencial com o Pixel no mesmo Pix: os dois vencem no mesmo dia', async () => {
+    const { createPlanPix, refreshPlanPix } = await import('./planosPix');
+    const { readCollection } = await import('../database/repository');
+    const pix = await createPlanPix(dono, 'essential', agora, true);
+    expect(pix).toMatchObject({ amountCents: 12990, withPixel: true });
+    expect(chamadas.find((c) => c.method === 'POST')!.body).toMatchObject({
+      transaction_amount: 129.9,
+      description: 'MaisPedidos - plano Essencial + Pixel da Meta (1 mês)'
+    });
+    // Desmarcar a caixa gera outro Pix, sem o Pixel.
+    const semPixel = await createPlanPix(dono, 'essential', agora, false);
+    expect(semPixel.id).not.toBe(pix.id);
+    expect(semPixel.amountCents).toBe(9990);
+    situacao = 'approved';
+    const pago = await refreshPlanPix(pix, agora);
+    const planos = await readCollection<Subscription>('subscriptions');
+    expect(planos.map((item) => [item.planId, item.currentPeriodEndsAt])).toEqual([
+      ['essential', pago.periodEndsAt],
+      ['meta_pixel', pago.periodEndsAt]
+    ]);
   });
 
   it('webhook: recusa assinatura errada e libera o plano com a certa', async () => {

@@ -1195,3 +1195,28 @@
     flex-wrap: wrap;
   }
 }
+
+/* Pixel fora do plano (Essencial sem o adicional) */
+.integrations-locked {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+}
+.integrations-locked p {
+  margin: 0;
+  max-width: 62ch;
+}
+.integrations-locked-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  background: var(--accent, #c5fc14);
+  color: #0f0f0f;
+  font-weight: 700;
+  text-decoration: none;
+}

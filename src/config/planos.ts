@@ -10,30 +10,47 @@
 import type { AccessSummary } from '../types';
 
 export type SoftwarePlanId = 'essential' | 'crm' | 'crm_ai';
-/** O que cada plano libera: operação do delivery, CRM e IA. */
-export type PlanFeature = 'operations' | 'crm' | 'ai';
+/** O que cada plano libera: operação do delivery, CRM, IA e o Pixel da Meta no cardápio. */
+export type PlanFeature = 'operations' | 'crm' | 'ai' | 'pixel';
 
 export const SOFTWARE_PLANS: SoftwarePlanId[] = ['essential', 'crm', 'crm_ai'];
 
 export const PLAN_FEATURES: Record<SoftwarePlanId, PlanFeature[]> = {
   essential: ['operations'],
-  crm: ['operations', 'crm'],
-  crm_ai: ['operations', 'crm', 'ai']
+  crm: ['operations', 'crm', 'pixel'],
+  crm_ai: ['operations', 'crm', 'ai', 'pixel']
+};
+
+/**
+ * Pixel da Meta: já vem no CRM e no CRM AI; no Essencial é um adicional pago à parte, que pode ser
+ * renovado junto com o plano (o mesmo Pix).
+ */
+export const PIXEL_ADDON = {
+  id: 'meta_pixel' as const,
+  name: 'Pixel da Meta',
+  price: 30,
+  tagline: 'Seus anúncios no Instagram e no Facebook medem os pedidos feitos no cardápio digital.'
 };
 
 /** Conta nova testa o plano CRM por este tempo, sem cartão. */
 export const TRIAL_DAYS = 14;
 export const TRIAL_PLAN: SoftwarePlanId = 'crm';
 
-export const PLAN_NAMES: Record<SoftwarePlanId | 'traffic_management', string> = {
+export const PLAN_NAMES: Record<SoftwarePlanId | 'traffic_management' | 'meta_pixel', string> = {
   essential: 'Essencial',
   crm: 'CRM',
   crm_ai: 'CRM AI',
-  traffic_management: 'Gestão de tráfego pago'
+  traffic_management: 'Gestão de tráfego pago',
+  meta_pixel: 'Pixel da Meta'
 };
 
 /** Plano mais simples que libera o recurso. */
-export const FEATURE_PLAN: Record<PlanFeature, SoftwarePlanId> = { operations: 'essential', crm: 'crm', ai: 'crm_ai' };
+export const FEATURE_PLAN: Record<PlanFeature, SoftwarePlanId> = {
+  operations: 'essential',
+  crm: 'crm',
+  ai: 'crm_ai',
+  pixel: 'crm'
+};
 
 export type PlanInfo = {
   id: SoftwarePlanId;
@@ -69,6 +86,7 @@ export const PLAN_CATALOG: PlanInfo[] = [
       'Base de clientes com histórico, etiquetas e anotações',
       'Funil de relacionamento e funil de vendas',
       'Recuperador de vendas',
+      'Pixel da Meta incluído',
       'IAs Nina (fidelização), Bruno (financeiro) e Lia (criativos e imagens)',
       'Cashback (programa de fidelidade) (Em pausa)'
     ]
@@ -148,6 +166,11 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
       { label: 'Funil de relacionamento (em risco, inativos, recorrentes)', from: 'crm' },
       { label: 'Funil de vendas com leads da Meta e do WhatsApp', from: 'crm' },
       { label: 'Recuperador de vendas (pedidos não finalizados)', from: 'crm' },
+      {
+        label: 'Pixel da Meta no cardápio (anúncios medem os pedidos)',
+        from: 'crm',
+        limits: { essential: '+R$ 30/mês' }
+      },
       { label: 'Cashback', from: 'crm', paused: true }
     ]
   },

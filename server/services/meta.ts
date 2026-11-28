@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { businessFeatures } from './access';
 import type { MetaIntegrationStatus, MetaLead, StorefrontOrder } from '../../src/types';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { decryptSecret as decryptStoreSecret, encryptSecret as encryptStoreSecret } from './payments/secrets';
@@ -183,8 +184,12 @@ export async function getMetaIntegrationStatus(businessId: string): Promise<Meta
   };
 }
 
+/** Pixel liberado no plano da loja (CRM, CRM AI ou o adicional do Essencial). */
+const pixelAllowed = async (businessId: string) => (await businessFeatures(businessId)).includes('pixel');
+
 /** Pixel da loja para o cardápio digital (só o ID, que já é público por natureza). */
 export async function publicPixelId(businessId: string) {
+  if (!(await pixelAllowed(businessId))) return undefined;
   return (await connectionForBusiness(businessId))?.pixelId || undefined;
 }
 
@@ -370,6 +375,8 @@ export type DispatchResult = { sent: true; eventsReceived: number } | { sent: fa
 export async function dispatchMetaEvents(businessId: string, events: MetaServerEvent[]): Promise<DispatchResult> {
   const connection = await connectionForBusiness(businessId).catch(() => null);
   if (!connection?.pixelId || !events.length) return { sent: false, reason: 'Pixel não configurado.' };
+  if (!(await pixelAllowed(businessId).catch(() => false)))
+    return { sent: false, reason: 'O Pixel da Meta não está incluído no plano da loja.' };
   const accessToken = conversionsToken(connection);
   if (!accessToken) return { sent: false, reason: 'Sem token da Conversions API.' };
   const result = await sendMetaEvents({
@@ -407,7 +414,7 @@ const PENDING_MAX_AGE_MS = 30 * 86_400_000;
 export async function startMetaOrderTracking(order: StorefrontOrder, browser: BrowserContext) {
   try {
     const connection = await connectionForBusiness(order.businessId);
-    if (!connection?.pixelId) return;
+    if (!connection?.pixelId || !(await pixelAllowed(order.businessId))) return;
     const now = Date.now();
     await mutateCollection<PendingPurchase, true>(PENDING_COLLECTION, (items) => ({
       items: [

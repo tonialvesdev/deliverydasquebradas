@@ -492,14 +492,24 @@ function OperationsModulePanelContent({
             id: 'meta',
             label: 'Meta (Pixel e Conversions API)',
             render: () =>
-              canSeeMeta ? (
+              !canSeeMeta ? (
+                <p className="store-tool-error">
+                  Seu usuário não tem acesso a marketing. Peça ao dono do estabelecimento.
+                </p>
+              ) : access.features.includes('pixel') ? (
                 <div className="integrations-tab">
                   <MetaIntegrationPanel />
                 </div>
               ) : (
-                <p className="store-tool-error">
-                  Seu usuário não tem acesso a marketing. Peça ao dono do estabelecimento.
-                </p>
+                <div className="integrations-tab integrations-locked">
+                  <p>
+                    <strong>O Pixel da Meta não está no seu plano.</strong> Ele já vem no CRM e no CRM AI. No Essencial,
+                    é um adicional de R$ 30 por mês, que dá para pagar junto com o plano.
+                  </p>
+                  <Link to="/planos" className="integrations-locked-link">
+                    Ver planos e o Pixel
+                  </Link>
+                </div>
               )
           },
           {
