@@ -69,6 +69,7 @@ export const PLAN_CATALOG: PlanInfo[] = [
       'Base de clientes com histórico, etiquetas e anotações',
       'Funil de relacionamento e funil de vendas',
       'Recuperador de vendas',
+      'IAs Nina (fidelização), Bruno (financeiro) e Lia (criativos e imagens)',
       'Cashback (programa de fidelidade) (Em pausa)'
     ]
   },
@@ -79,10 +80,10 @@ export const PLAN_CATALOG: PlanInfo[] = [
     tagline: 'Para ter uma equipe de IA trabalhando com você.',
     highlights: [
       'Tudo do CRM',
-      'Agentes de IA: Leo (vendas), Lia (criativos), Bruno (financeiro) e Nina (fidelização)',
+      'Uso das IAs dobrado ou mais: Leo 150, Nina 100, Lia 60 e Bruno 60 por mês',
+      'Mais imagens para as redes sociais com a Lia (ChatGPT)',
       'Bia (marketing), Max (tráfego) e Dante (gestão) (Em desenvolvimento)',
-      'Diagnóstico aprofundado do delivery',
-      'Imagens para as redes sociais com a Lia (ChatGPT)'
+      'Diagnóstico aprofundado do delivery'
     ]
   }
 ];
@@ -103,7 +104,14 @@ export const TRAFFIC_PLAN = {
   note: 'A verba dos anúncios é paga direto à Meta e não está incluída. Precisa de um plano do sistema ativo (a partir do Essencial) para medir os resultados. Quer que o cliente volte depois do primeiro pedido? Some o plano CRM ou CRM AI.'
 };
 
-type FeatureRow = { label: string; from: SoftwarePlanId; soon?: boolean; paused?: boolean };
+type FeatureRow = {
+  label: string;
+  from: SoftwarePlanId;
+  soon?: boolean;
+  paused?: boolean;
+  /** Uso por mês em cada plano (aparece no lugar do ✓). */
+  limits?: Partial<Record<SoftwarePlanId, string>>;
+};
 
 /** Tabela de comparação da tela de planos. */
 export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
@@ -146,12 +154,19 @@ export const FEATURE_TABLE: { group: string; rows: FeatureRow[] }[] = [
   {
     group: 'Inteligência artificial',
     rows: [
-      { label: 'Assistente Leo (vendas)', from: 'essential' },
-      { label: 'Agentes Lia (criativos), Bruno (financeiro) e Nina (fidelização)', from: 'crm_ai' },
-      { label: 'Assistente Bia (marketing)', from: 'essential', soon: true },
-      { label: 'Agentes Max (tráfego) e Dante (gestão)', from: 'crm_ai', soon: true },
-      { label: 'Diagnóstico aprofundado', from: 'crm_ai' },
-      { label: 'Imagens para as redes sociais com a Lia (ChatGPT)', from: 'crm_ai' }
+      { label: 'Leo (vendas)', from: 'essential', limits: { essential: '30/mês', crm: '80/mês', crm_ai: '150/mês' } },
+      { label: 'Nina (fidelização)', from: 'crm', limits: { crm: '50/mês', crm_ai: '100/mês' } },
+      { label: 'Bruno (financeiro)', from: 'crm', limits: { crm: '30/mês', crm_ai: '60/mês' } },
+      { label: 'Lia (criativos)', from: 'crm', limits: { crm: '15/mês', crm_ai: '60/mês' } },
+      { label: 'Imagens para as redes sociais com a Lia (ChatGPT)', from: 'crm' },
+      {
+        label: 'Bia (marketing)',
+        from: 'essential',
+        soon: true,
+        limits: { essential: '30/mês', crm: '80/mês', crm_ai: '150/mês' }
+      },
+      { label: 'Max (tráfego) e Dante (gestão)', from: 'crm_ai', soon: true, limits: { crm_ai: '40/mês cada' } },
+      { label: 'Diagnóstico aprofundado', from: 'crm_ai' }
     ]
   }
 ];
@@ -179,7 +194,7 @@ export function describePlan(access: PlanSituation, now = Date.now()) {
   if (!access.enforced && !access.planAutomatic)
     return {
       title: `Todos os recursos liberados${traffic}`,
-      detail: 'Esta instalação não cobra planos. Os agentes de IA avançados dependem do plano CRM AI.',
+      detail: 'Esta instalação não cobra planos. As IAs seguem os limites de cada plano.',
       tone: 'ok' as const
     };
   if (access.planStatus === 'trial' && access.plan && access.trialEndsAt) {

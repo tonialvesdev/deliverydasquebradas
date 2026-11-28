@@ -133,6 +133,29 @@ describe('equipe interna', () => {
     ).toBe(403);
   });
 
+  it('custo de IA por loja: o administrador vê, o atendente não', async () => {
+    const { chamar, admin, funcionario, repositorio } = await iniciar();
+    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    const { consumeAgentUsage } = await import('../services/access');
+    const eu = (await repositorio.readCollection<User>('users')).find(
+      (item) => item.email === 'dono@maispedido.test'
+    )!.id;
+    expect(eu).toBeTruthy();
+    // US$ 1 em duas conversas do Leo (com o dólar a R$ 5,50: R$ 5,50).
+    await consumeAgentUsage(eu, 'leo', 400_000);
+    await consumeAgentUsage(eu, 'leo', 600_000);
+    process.env.DOLAR_REAL = '5,50';
+    const custo = await chamar('GET', '/api/access/admin/ai-costs', undefined, admin);
+    expect(custo.status).toBe(200);
+    expect(custo.corpo).toMatchObject({ usdBrl: 5.5, totalCostBrl: 5.5 });
+    expect(custo.corpo.stores).toEqual([
+      expect.objectContaining({ userId: eu, name: 'MaisPedidos', totalUses: 2, uses: { leo: 2 }, costBrl: 5.5 })
+    ]);
+    // Mês sem uso: lista vazia.
+    expect((await chamar('GET', '/api/access/admin/ai-costs?mes=2020-01', undefined, admin)).corpo.stores).toEqual([]);
+    expect((await chamar('GET', '/api/access/admin/ai-costs', undefined, atendente.token)).status).toBe(403);
+  });
+
   it('atendente cadastra lojas e só vê e reenvia o acesso das que cadastrou', async () => {
     const { chamar, admin, funcionario } = await iniciar();
     const atendente = await funcionario('attendant', 'atendente@maispedido.test');

@@ -424,11 +424,20 @@ test.describe('novidades', () => {
     await page.screenshot({ path: 'test-results/novidades/mercado-com-dados.png', fullPage: true });
   });
 
-  test('a tabela de planos mostra as imagens da Lia no CRM AI, sem o atendente de IA (desligado)', async ({ page }) => {
+  test('a tabela de planos mostra os usos de cada IA por plano, sem o atendente de IA (desligado)', async ({
+    page
+  }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/planos');
     await expect(page.getByRole('cell', { name: 'Imagens para as redes sociais com a Lia (ChatGPT)' })).toBeVisible();
     await expect(page.getByText('Atendente de IA no WhatsApp')).toHaveCount(0);
+    // Essencial, CRM, CRM AI.
+    const nina = page.locator('tr', { hasText: 'Nina (fidelização)' });
+    await expect(nina.getByRole('cell')).toHaveText(['Nina (fidelização)', '—', '50/mês', '100/mês']);
+    const leo = page.locator('tr', { hasText: 'Leo (vendas)' });
+    await expect(leo.getByRole('cell')).toHaveText(['Leo (vendas)', '30/mês', '80/mês', '150/mês']);
+    if (process.env.E2E_CAPTURAS)
+      await page.screenshot({ path: `${process.env.E2E_CAPTURAS}/planos-limites.png`, fullPage: true });
   });
 });
 

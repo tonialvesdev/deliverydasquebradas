@@ -52,6 +52,7 @@ import type { Promotion, PromotionInput } from '../../utils/promocoes';
 import type { LifecycleStage } from '../../utils/crm';
 import type { AutomationKind, AutomationSettings } from '../../utils/automacoes';
 import type { AgentId, OptionLibraryGroup, OwnerAlerts, StoreContacts } from '../../types';
+import type { SoftwarePlanId } from '../../config/planos';
 import type { LiveEstimate, RushSettings } from '../../utils/prazo';
 
 /** Um envio das automações, como o painel mostra. */
@@ -185,6 +186,24 @@ export type StaffMember = {
   role?: 'admin' | import('../../config/equipeInterna').StaffRole;
   createdAt: string;
   senhaProvisoria: boolean;
+};
+
+/** Painel "Custo de IA" do administrador: uma linha por loja que usou IA no mês. */
+export type AdminAiCosts = {
+  month: string;
+  usdBrl: number;
+  totalCostBrl: number;
+  stores: {
+    userId: string;
+    name: string;
+    email: string;
+    plan: SoftwarePlanId | null;
+    trial: boolean;
+    uses: Partial<Record<AgentId, number>>;
+    totalUses: number;
+    costBrl: number;
+    priceBrl: number;
+  }[];
 };
 
 export type AdminUser = Omit<User, 'password'> & {
@@ -541,6 +560,8 @@ export const api = {
       body: JSON.stringify({ currentPassword, newPassword })
     }),
   adminUsers: () => request<{ users: AdminUser[] }>('/api/access/admin/users'),
+  adminAiCosts: (month?: string) =>
+    request<AdminAiCosts>(`/api/access/admin/ai-costs${month ? `?mes=${encodeURIComponent(month)}` : ''}`),
   /** Consultor cria a conta do cliente; a senha provisória volta uma única vez. */
   adminCreateUser: (payload: { name: string; email: string; businessName: string }) =>
     request<{ user: User; password: string }>('/api/access/admin/users', {

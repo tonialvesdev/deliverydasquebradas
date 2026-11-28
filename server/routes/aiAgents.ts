@@ -16,6 +16,7 @@ import { readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { agentUsageCount, authorizeAgent, consumeAgentUsage } from '../services/access';
 import { agentContext, agentSystem, chatTurns } from '../services/ai/agents';
+import { IMAGE_COST_MICROS, textCostMicros } from '../services/ai/custos';
 import { analysisInput, ANALYSES, isAnalysisKind } from '../services/ai/analises';
 import {
   AiNotConfiguredError,
@@ -61,6 +62,9 @@ async function allow(req: AuthenticatedRequest, res: Response, agent: AgentId) {
   perUser.record(user.id);
   return { user, owner };
 }
+
+const spent = (model: string, result: { inputTokens: number; outputTokens: number }) =>
+  textCostMicros(model, result.inputTokens, result.outputTokens);
 
 function aiError(res: Response, error: unknown, where: string) {
   if (error instanceof AiNotConfiguredError)
@@ -110,7 +114,7 @@ router.post(
         context: await agentContext(id, business),
         turns
       });
-      await consumeAgentUsage(allowed.owner.id, id);
+      await consumeAgentUsage(allowed.owner.id, id, spent(choice.model, result));
       res.json({ reply: result.text, provider: choice.provider, model: choice.model });
     } catch (error) {
       aiError(res, error, `agente ${id}`);
@@ -147,7 +151,7 @@ router.post(
         context: input.context,
         turns: [{ role: 'user', content: input.question }]
       });
-      await consumeAgentUsage(allowed.owner.id, agent);
+      await consumeAgentUsage(allowed.owner.id, agent, spent(choice.model, result));
       res.json({ reply: result.text, agent, counts: input.counts, provider: choice.provider, model: choice.model });
     } catch (error) {
       aiError(res, error, `análise ${kind}`);
@@ -200,7 +204,7 @@ router.post(
           }
         ]
       });
-      await consumeAgentUsage(allowed.owner.id, 'leo');
+      await consumeAgentUsage(allowed.owner.id, 'leo', spent(choice.model, result));
       res.json({ text: result.text.trim().replace(/^["“]|["”]$/g, '') });
     } catch (error) {
       aiError(res, error, 'mensagem do Leo para lead');
@@ -221,7 +225,7 @@ router.post(
     if (!allowed) return;
     try {
       const image = await generateImage({ engine, prompt, format });
-      await consumeAgentUsage(allowed.owner.id, 'lia');
+      await consumeAgentUsage(allowed.owner.id, 'lia', IMAGE_COST_MICROS);
       res.json(image);
     } catch (error) {
       aiError(res, error, 'imagem da Lia');
@@ -249,7 +253,7 @@ router.post(
         prompt: productPhotoPrompt({ name, description, category }),
         format: 'square'
       });
-      await consumeAgentUsage(allowed.owner.id, 'lia');
+      await consumeAgentUsage(allowed.owner.id, 'lia', IMAGE_COST_MICROS);
       res.json(image);
     } catch (error) {
       aiError(res, error, 'foto de produto da Lia');

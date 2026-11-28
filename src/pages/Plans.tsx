@@ -263,7 +263,9 @@ export function Plans() {
                     </td>
                     {SOFTWARE_PLANS.map((id) => (
                       <td key={id} className="pricing-check">
-                        {planIncludes(id, row.from) ? (
+                        {row.limits?.[id] ? (
+                          <span className="pricing-limit">{row.limits[id]}</span>
+                        ) : planIncludes(id, row.from) ? (
                           <span aria-label="Incluído">✓</span>
                         ) : (
                           <span className="is-off" aria-label="Não incluído">
@@ -326,13 +328,7 @@ export function Plans() {
             {access.agents.map((agent) => (
               <article key={agent.id} className={agent.available ? '' : 'is-locked'}>
                 <strong>{agent.name}</strong>
-                <span>
-                  {agent.available
-                    ? agent.access === 'advanced'
-                      ? 'Liberada'
-                      : 'Liberada (básica)'
-                    : agent.upgradeMessage}
-                </span>
+                <span>{agent.available ? 'Liberada' : agent.upgradeMessage}</span>
                 {agent.limit !== null && (
                   <small>
                     {agent.remaining} de {agent.limit} usos restantes este mês

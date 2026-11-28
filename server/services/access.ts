@@ -91,25 +91,24 @@ const AGENTS: AgentDefinition[] = [
   }
 ];
 
+type LimitTier = SoftwarePlanId | 'trial';
+
 /**
- * Limite por mês das IAs liberadas fora do CRM AI (cada uso tem custo de IA). O Diagnóstico não usa IA e fica
- * sem limite. No CRM AI vale CRM_LIMITS.
+ * Usos por mês de cada IA em cada plano (cada uso tem custo de IA). Plano fora da lista: a IA não está
+ * incluída nele. O Diagnóstico não usa IA e fica sem limite em todos os planos.
  */
-const FREE_LIMITS: Partial<Record<AgentId, Record<SoftwarePlanId | 'trial', number>>> = {
-  leo: { trial: 15, essential: 30, crm: 80, crm_ai: 80 },
-  bia: { trial: 15, essential: 30, crm: 80, crm_ai: 80 }
+const AI_LIMITS: Partial<Record<AgentId, Partial<Record<LimitTier, number>>>> = {
+  leo: { trial: 15, essential: 30, crm: 80, crm_ai: 150 },
+  bia: { trial: 15, essential: 30, crm: 80, crm_ai: 150 },
+  nina: { trial: 5, crm: 50, crm_ai: 100 },
+  bruno: { crm: 30, crm_ai: 60 },
+  lia: { trial: 5, crm: 15, crm_ai: 60 },
+  max: { crm_ai: 40 },
+  dante: { crm_ai: 40 }
 };
 
-const CRM_LIMITS: Record<AgentId, number> = {
-  delivery_diagnostic: 30,
-  leo: 80,
-  bia: 80,
-  nina: 50,
-  max: 50,
-  lia: 40,
-  dante: 40,
-  bruno: 40
-};
+/** Menor plano pago que inclui a IA, para a mensagem de quem ainda não tem. */
+const firstPlanWith = (agentId: AgentId) => SOFTWARE_PLANS.find((plan) => AI_LIMITS[agentId]?.[plan] !== undefined);
 
 export interface AgentUsage {
   id: string;
@@ -117,6 +116,8 @@ export interface AgentUsage {
   agentId: AgentId;
   periodStart: string;
   count: number;
+  /** Custo estimado de IA no período, em micro-dólares (ver services/ai/custos.ts). */
+  costMicros?: number;
   updatedAt: string;
 }
 
@@ -191,15 +192,18 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
     (item) => item.periodStart === period.start
   );
 
+  // Sem plano depois do teste: com a cobrança ligada, nenhuma IA; sem cobrança (app desktop), os usos do teste.
+  const tier: LimitTier | null = software.status === 'trial' ? 'trial' : (software.plan ?? (enforced ? null : 'trial'));
   const agents = AGENTS.map((agent): AgentAccess => {
     const used = usage.find((item) => item.agentId === agent.id)?.count ?? 0;
-    const advanced = aiActive && agent.crm;
-    const basicLimit = agent.free
-      ? FREE_LIMITS[agent.id]?.[software.status === 'trial' ? 'trial' : (software.plan ?? 'trial')]
-      : undefined;
-    const limit = advanced ? (aiSubscription?.limits?.[agent.id] ?? CRM_LIMITS[agent.id]) : (basicLimit ?? null);
-    const access = advanced ? 'advanced' : agent.free ? 'free' : agent.future ? 'future' : 'free';
-    const available = access === 'free' ? Boolean(agent.free) : access === 'advanced';
+    const unlimited = agent.id === 'delivery_diagnostic';
+    const planLimit = tier ? AI_LIMITS[agent.id]?.[tier] : undefined;
+    const available = unlimited || planLimit !== undefined;
+    // No CRM AI, um limite combinado na assinatura vale no lugar do da tabela.
+    const custom = aiActive ? aiSubscription?.limits?.[agent.id] : undefined;
+    const limit = custom ?? (available && !unlimited ? planLimit! : null);
+    const access = !available ? (agent.future ? 'future' : 'free') : aiActive && agent.crm ? 'advanced' : 'free';
+    const upgradePlan = firstPlanWith(agent.id);
     return {
       id: agent.id,
       name: agent.name,
@@ -208,12 +212,14 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
       available,
       limit,
       used: limit === null ? 0 : used,
-      remaining: limit === null ? null : Math.max(limit - used),
+      remaining: limit === null ? null : Math.max(0, limit - used),
       upgradeMessage: available
         ? undefined
         : agent.future
           ? 'Disponível em planos futuros.'
-          : 'Disponível no plano CRM AI.'
+          : upgradePlan === 'crm'
+            ? 'Disponível a partir do plano CRM.'
+            : 'Disponível no plano CRM AI.'
     };
   });
 
@@ -303,7 +309,7 @@ export async function agentUsageCount(userId: string, agentId: AgentId) {
   );
 }
 
-export async function consumeAgentUsage(userId: string, agentId: AgentId) {
+export async function consumeAgentUsage(userId: string, agentId: AgentId, costMicros = 0) {
   const period = currentPeriod();
   await mutateCollection<AgentUsage, undefined>('agent-usage', (items) => {
     const index = items.findIndex(
@@ -320,13 +326,19 @@ export async function consumeAgentUsage(userId: string, agentId: AgentId) {
             agentId,
             periodStart: period.start,
             count: 1,
+            costMicros,
             updatedAt
           }
         ],
         result: undefined
       };
     const next = [...items];
-    next[index] = { ...next[index], count: next[index].count + 1, updatedAt };
+    next[index] = {
+      ...next[index],
+      count: next[index].count + 1,
+      costMicros: (next[index].costMicros ?? 0) + costMicros,
+      updatedAt
+    };
     return { items: next, result: undefined };
   });
 }

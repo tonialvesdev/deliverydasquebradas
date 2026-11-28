@@ -1,12 +1,13 @@
 import { Router } from 'express';
-import type { AgentId, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
+import type { AgentId, Business, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
 import { randomUUID } from 'node:crypto';
 import { findOne, mutateCollection, readCollection } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
-import { getAccessSummary } from '../services/access';
+import { currentPeriod, getAccessSummary, softwarePlan, type AgentUsage } from '../services/access';
+import { usdToBrl } from '../services/ai/custos';
 import { currentBusiness } from '../services/currentBusiness';
 import { issueOfflineLicense } from '../services/offlineLicense';
-import { SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
+import { PLAN_CATALOG, SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { wrap } from '../utils/asyncHandler';
 import { createPasswordReset, resetLink, RESET_TTL_MS } from '../auth/passwordReset';
 import { requirePermission } from '../services/team';
@@ -118,6 +119,59 @@ router.get(
         subscriptions: subscriptions.filter((item) => item.userId === user.id),
         interests: interests.filter((item) => item.userId === user.id)
       }))
+    });
+  })
+);
+
+/**
+ * Custo de IA por loja no mês (?mes=AAAA-MM; sem ele, o mês atual): usos de cada agente, custo estimado em
+ * reais e a mensalidade do plano, para comparar. Só quem cuida dos planos.
+ */
+router.get(
+  '/admin/ai-costs',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { areas } = await staffOf(req.userId!);
+    if (!areas.includes('plans')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const asked = typeof req.query.mes === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.mes);
+    const month = asked ? String(req.query.mes) : currentPeriod().start.slice(0, 7);
+    const periodStart = `${month}-01T00:00:00.000Z`;
+    const usage = (await readCollection<AgentUsage>('agent-usage')).filter((item) => item.periodStart === periodStart);
+    const users = new Map((await readCollection<User>('users')).map((item) => [item.id, item]));
+    const businesses = await readCollection<Business>('businesses');
+    const subscriptions = await readCollection<Subscription>('subscriptions');
+    const usdBrl = usdToBrl();
+    const byUser = new Map<string, AgentUsage[]>();
+    for (const item of usage) byUser.set(item.userId, [...(byUser.get(item.userId) ?? []), item]);
+    const stores = [...byUser].map(([userId, items]) => {
+      const user = users.get(userId);
+      const software = user
+        ? softwarePlan(
+            subscriptions.filter((item) => item.userId === userId),
+            user
+          )
+        : null;
+      const plan = software?.plan ?? null;
+      const costMicros = items.reduce((sum, item) => sum + (item.costMicros ?? 0), 0);
+      return {
+        userId,
+        name: businesses.find((item) => item.userId === userId)?.name || user?.name || 'Conta removida',
+        email: user?.email ?? '',
+        plan,
+        trial: software?.status === 'trial',
+        uses: Object.fromEntries(items.map((item) => [item.agentId, item.count])) as Partial<Record<AgentId, number>>,
+        totalUses: items.reduce((sum, item) => sum + item.count, 0),
+        costBrl: Math.round((costMicros / 1_000_000) * usdBrl * 100) / 100,
+        priceBrl:
+          plan && software?.status === 'active' ? (PLAN_CATALOG.find((item) => item.id === plan)?.price ?? 0) : 0
+      };
+    });
+    stores.sort((a, b) => b.costBrl - a.costBrl || b.totalUses - a.totalUses);
+    res.json({
+      month,
+      usdBrl,
+      totalCostBrl: Math.round(stores.reduce((sum, item) => sum + item.costBrl, 0) * 100) / 100,
+      stores
     });
   })
 );

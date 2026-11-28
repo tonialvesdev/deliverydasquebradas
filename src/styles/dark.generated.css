@@ -1707,6 +1707,14 @@
 :root[data-theme="dark"] .admin-banco-colecoes small{color:#b3b3b3}
 :root[data-theme="dark"] .admin-banco-registro{border:1px solid #48493d;background:#191913;color:#d9ddd5}
 :root[data-theme="dark"] .admin-store-limit select{border:1px solid #494949;background:transparent;color:inherit}
+:root[data-theme="dark"] .admin-ai-costs .admin-toolbar select{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .admin-ai-costs .admin-toolbar small,:root[data-theme="dark"] .admin-ai-costs-note{color:#b3b3b3}
+:root[data-theme="dark"] .admin-ai-costs-scroll{border:1px solid #48493d;background:#1b1b1b}
+:root[data-theme="dark"] .admin-ai-costs th,:root[data-theme="dark"] .admin-ai-costs td{border-bottom:1px solid #48493d}
+:root[data-theme="dark"] .admin-ai-costs th{color:#b3b3b3}
+:root[data-theme="dark"] .admin-ai-costs tbody tr:last-child td{border-bottom:0}
+:root[data-theme="dark"] .admin-ai-costs td small{color:#b3b3b3}
+:root[data-theme="dark"] .admin-ai-costs td.is-alert{color:#e4777c}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #494949;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}

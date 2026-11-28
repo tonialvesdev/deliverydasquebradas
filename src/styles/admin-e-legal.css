@@ -732,3 +732,63 @@
   color: inherit;
   font: inherit;
 }
+
+/* Custo de IA por loja (Administração → Custo de IA) */
+.admin-ai-costs .admin-toolbar select {
+  height: 42px;
+  margin-left: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.admin-ai-costs .admin-toolbar p {
+  margin: 0;
+}
+.admin-ai-costs .admin-toolbar small,
+.admin-ai-costs-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.admin-ai-costs-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+.admin-ai-costs table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+.admin-ai-costs th,
+.admin-ai-costs td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.admin-ai-costs th {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.admin-ai-costs tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-ai-costs td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.admin-ai-costs td.is-alert {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.admin-ai-costs-note {
+  margin: 10px 0 0;
+}

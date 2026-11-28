@@ -17,6 +17,25 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-28-1',
+    date: '2026-11-28',
+    title: 'Mais IAs no plano CRM',
+    items: [
+      {
+        title: 'Nina, Bruno e Lia chegaram ao CRM',
+        text: 'No plano CRM agora você usa a Nina (fidelização) 50 vezes por mês, o Bruno (financeiro) 30 e a Lia (criativos e imagens) 15. Antes eram só do CRM AI.'
+      },
+      {
+        title: 'CRM AI com mais usos',
+        text: 'No CRM AI o limite por mês subiu: Leo 150, Nina 100, Lia 60 e Bruno 60. O teste grátis inclui um gostinho de Nina e Lia (5 usos cada).'
+      },
+      {
+        title: 'Limites na tela de planos',
+        text: 'A tabela de planos mostra quantos usos de cada IA vêm em cada plano, e em "Suas IAs" você acompanha quantos ainda restam no mês.'
+      }
+    ]
+  },
+  {
     id: '2026-11-27-3',
     date: '2026-11-27',
     title: 'Equipe de IA e Robô do WhatsApp',

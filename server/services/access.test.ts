@@ -43,17 +43,26 @@ function subscription(
 }
 
 describe('acesso às IAs', () => {
-  it('libera só as IAs básicas sem o plano CRM AI', async () => {
+  it('cada plano libera as IAs dele', async () => {
     const { writeCollection, authorizeAgent, getAccessSummary } = await services();
-    await writeCollection('subscriptions', [subscription('crm')]);
-    const summary = await getAccessSummary(user);
+    await writeCollection('subscriptions', [subscription('essential')]);
+    let summary = await getAccessSummary(user);
     expect(summary.agents.find((agent) => agent.id === 'bia')).toMatchObject({ available: true, access: 'free' });
     expect(summary.agents.find((agent) => agent.id === 'nina')).toMatchObject({
       available: false,
-      upgradeMessage: 'Disponível no plano CRM AI.'
+      upgradeMessage: 'Disponível a partir do plano CRM.'
     });
     await expect(authorizeAgent(user, 'delivery_diagnostic')).resolves.toMatchObject({ allowed: true });
     await expect(authorizeAgent(user, 'nina')).resolves.toMatchObject({ allowed: false, status: 403 });
+
+    await writeCollection('subscriptions', [subscription('crm')]);
+    summary = await getAccessSummary(user);
+    const no = (id: string) => summary.agents.find((agent) => agent.id === id);
+    expect(no('nina')).toMatchObject({ available: true, limit: 50 });
+    expect(no('bruno')).toMatchObject({ available: true, limit: 30 });
+    expect(no('lia')).toMatchObject({ available: true, limit: 15 });
+    expect(no('max')).toMatchObject({ available: false, upgradeMessage: 'Disponível no plano CRM AI.' });
+    expect(no('dante')).toMatchObject({ available: false });
   });
 
   it('Leo e Bia fora do CRM AI têm limite por mês (o Diagnóstico, que não usa IA, não)', async () => {
@@ -65,7 +74,12 @@ describe('acesso às IAs', () => {
     await writeCollection('subscriptions', [subscription('crm')]);
     expect(await agente('bia')).toMatchObject({ limit: 80 });
     await writeCollection('subscriptions', [subscription('crm_ai')]);
-    expect(await agente('leo')).toMatchObject({ access: 'advanced', limit: 80 });
+    expect(await agente('leo')).toMatchObject({ access: 'advanced', limit: 150 });
+    expect(await agente('nina')).toMatchObject({ limit: 100 });
+    expect(await agente('lia')).toMatchObject({ limit: 60 });
+    expect(await agente('bruno')).toMatchObject({ limit: 60 });
+    expect(await agente('max')).toMatchObject({ limit: 40 });
+    expect(await agente('delivery_diagnostic')).toMatchObject({ limit: null });
     await writeCollection('subscriptions', [subscription('essential')]);
     for (let i = 0; i < 30; i++) await consumeAgentUsage(user.id, 'leo');
     await expect(authorizeAgent(user, 'leo')).resolves.toMatchObject({ allowed: false, status: 429 });
@@ -74,7 +88,7 @@ describe('acesso às IAs', () => {
   it('o tráfego pago não libera agentes', async () => {
     const { writeCollection, authorizeAgent } = await services();
     await writeCollection('subscriptions', [subscription('traffic_management')]);
-    await expect(authorizeAgent(user, 'nina')).resolves.toMatchObject({ allowed: false, status: 403 });
+    await expect(authorizeAgent(user, 'bruno')).resolves.toMatchObject({ allowed: false, status: 403 });
   });
 
   it('libera o CRM AI e respeita o limite configurado', async () => {
@@ -88,19 +102,25 @@ describe('acesso às IAs', () => {
 });
 
 describe('planos do sistema', () => {
-  it('conta nova testa o plano CRM, sem IA avançada', async () => {
+  it('conta nova testa o plano CRM, com poucos usos das IAs', async () => {
     const { writeCollection, getAccessSummary } = await services();
     await writeCollection('subscriptions', []);
     const summary = await getAccessSummary(newUser);
     expect(summary).toMatchObject({ plan: 'crm', planStatus: 'trial', features: ['operations', 'crm'] });
     expect(Date.parse(summary.trialEndsAt!) - Date.parse(newUser.createdAt)).toBe(14 * 86_400_000);
-    expect(summary.agents.find((agent) => agent.id === 'nina')?.available).toBe(false);
+    const no = (id: string) => summary.agents.find((agent) => agent.id === id);
+    expect(no('leo')).toMatchObject({ available: true, limit: 15 });
+    expect(no('nina')).toMatchObject({ available: true, limit: 5 });
+    expect(no('lia')).toMatchObject({ available: true, limit: 5 });
+    expect(no('bruno')?.available).toBe(false);
   });
 
   it('depois do teste, sem plano, nada fica liberado', async () => {
     const { writeCollection, getAccessSummary } = await services();
     await writeCollection('subscriptions', []);
-    expect(await getAccessSummary(user)).toMatchObject({ plan: null, planStatus: 'none', features: [] });
+    const summary = await getAccessSummary(user);
+    expect(summary).toMatchObject({ plan: null, planStatus: 'none', features: [] });
+    expect(summary.agents.filter((agent) => agent.available).map((agent) => agent.id)).toEqual(['delivery_diagnostic']);
   });
 
   it('o maior plano ativo vale e o vencido conta como expirado', async () => {

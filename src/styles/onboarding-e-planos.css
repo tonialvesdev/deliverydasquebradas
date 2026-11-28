@@ -373,6 +373,10 @@
   color: #cecece;
   font-weight: 600;
 }
+.pricing-check .pricing-limit {
+  font-size: 13px;
+  white-space: nowrap;
+}
 .pricing-soon {
   margin-left: 8px;
   padding: 2px 8px;
