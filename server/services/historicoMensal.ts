@@ -5,20 +5,25 @@ import { usdToBrl } from './ai/custos';
 import {
   aiCostOfMonth,
   monthElapsed,
+  receivedPayments,
+  revenueOfMonth,
   subscriptionsOverview,
   type CategoryId,
-  type FixedCost
+  type FixedCost,
+  type ReceivedPayment
 } from './assinaturasAdmin';
 import { demoCredentials } from './demoAccount';
 import { reportServerError } from './errorReports';
+import type { PlanCardSubscription } from './planosCartao';
+import type { PlanCharge } from './planosPix';
 
 /**
  * Histórico mês a mês do painel "Assinaturas": receita, gastos (IA e custos fixos) e lucro de cada mês.
  *
+ * A receita é o que entrou pelo sistema no mês (Pix e cartão dos planos); plano ligado à mão não conta.
  * O mês em andamento é calculado na hora, e o servidor guarda de hora em hora como ele está. Quando o mês vira
- * (meia-noite do dia 1º em Brasília), o mês que acabou é fechado: a receita e os custos fixos ficam como estavam
- * no fim dele, e a IA passa a ser o custo final do mês inteiro. Depois disso ele não muda mais, mesmo que os
- * preços, as assinaturas ou os custos fixos mudem.
+ * (meia-noite do dia 1º em Brasília), o mês que acabou é fechado: a receita é refeita com todos os pagamentos dele,
+ * os custos fixos ficam como estavam no fim do mês e a IA passa a ser o custo final. Depois disso ele não muda mais.
  */
 
 export const FIXED_COSTS = 'admin-fixed-costs';
@@ -28,7 +33,7 @@ export interface MonthlyResult {
   /** AAAA-MM, o mês de Brasília. */
   id: string;
   month: string;
-  /** Receita mensal pela tabela de preços (as assinaturas ativas). */
+  /** O que entrou no mês pelo sistema (Pix e cartão dos planos). */
   revenueBrl: number;
   /** IA: no mês fechado, o custo final; no mês em andamento, o custo até agora. */
   aiCostBrl: number;
@@ -37,7 +42,7 @@ export interface MonthlyResult {
   fixedCostsBrl: number;
   /** Receita menos a IA (a prevista, no mês em andamento) e os custos fixos. */
   profitBrl: number;
-  accounts: { active: number; trial: number; inactive: number };
+  accounts: { active: number; manual?: number; trial: number; inactive: number };
   categories: { id: CategoryId; active: number; revenueBrl: number }[];
   closed: boolean;
   updatedAt: string;
@@ -47,17 +52,27 @@ const money = (value: number) => Math.round(value * 100) / 100;
 /** Quantos meses o painel mostra. */
 const HISTORY_MONTHS = 24;
 
+/** De onde saem os números de um mês: o uso das IAs, os pagamentos recebidos e o dólar. */
+export type MonthSources = { usage: AgentUsage[]; payments: ReceivedPayment[]; usdBrl: number };
+
 /** O mês agora: os números que o painel mostra e o que o histórico guarda. */
 export async function liveMonth(now = new Date()) {
-  const [users, subscriptions, businesses, usage, fixedCosts] = await Promise.all([
+  const [users, subscriptions, businesses, usage, fixedCosts, charges, cards] = await Promise.all([
     readCollection<User>('users'),
     readCollection<Subscription>('subscriptions'),
     readCollection<Business>('businesses'),
     readCollection<AgentUsage>('agent-usage'),
-    readCollection<FixedCost>(FIXED_COSTS)
+    readCollection<FixedCost>(FIXED_COSTS),
+    readCollection<PlanCharge>('plan-charges'),
+    readCollection<PlanCardSubscription>('plan-card-subscriptions')
   ]);
+  const payments = receivedPayments(charges, cards);
   const demo = demoCredentials()?.email;
-  const overview = subscriptionsOverview(users, subscriptions, businesses, { now, ignoreEmails: demo ? [demo] : [] });
+  const overview = subscriptionsOverview(users, subscriptions, businesses, {
+    now,
+    ignoreEmails: demo ? [demo] : [],
+    payments
+  });
   const usdBrl = usdToBrl();
   const period = currentPeriod(now);
   const ai = aiCostOfMonth(usage, period.key, usdBrl, now);
@@ -76,48 +91,53 @@ export async function liveMonth(now = new Date()) {
     closed: false,
     updatedAt: now.toISOString()
   };
-  return { overview, usage, usdBrl, fixedCosts, elapsed: monthElapsed(now), result };
+  return { overview, usage, payments, usdBrl, fixedCosts, elapsed: monthElapsed(now), result };
 }
 
-/** Fecha um mês que já acabou: a IA vira o custo final do mês inteiro e o lucro é refeito com ele. */
-export function closeMonth(
-  record: MonthlyResult,
-  usage: AgentUsage[],
-  usdBrl: number,
-  now = new Date()
-): MonthlyResult {
-  const ai = aiCostOfMonth(usage, `${record.month}-01T00:00:00.000Z`, usdBrl).soFarBrl;
+/**
+ * Fecha um mês que já acabou: a receita é refeita com todos os pagamentos que entraram nele, a IA vira o custo
+ * final do mês inteiro e o lucro é refeito com os dois.
+ */
+export function closeMonth(record: MonthlyResult, sources: MonthSources, now = new Date()): MonthlyResult {
+  const ai = aiCostOfMonth(sources.usage, `${record.month}-01T00:00:00.000Z`, sources.usdBrl).soFarBrl;
+  const revenue = revenueOfMonth(sources.payments, record.month);
   return {
     ...record,
+    revenueBrl: revenue.totalBrl,
+    categories: record.categories.map((item) => ({
+      ...item,
+      revenueBrl: money(revenue.byCategory.get(item.id) ?? 0)
+    })),
     aiCostBrl: ai,
     aiCostProjectedBrl: ai,
-    profitBrl: money(record.revenueBrl - ai - record.fixedCostsBrl),
+    profitBrl: money(revenue.totalBrl - ai - record.fixedCostsBrl),
     closed: true,
     updatedAt: now.toISOString()
   };
 }
 
 /** Meses guardados mais o mês em andamento, do mais antigo ao mais novo. Mês passado ainda aberto sai fechado. */
-export function mergeHistory(saved: MonthlyResult[], current: MonthlyResult, usage: AgentUsage[], usdBrl: number) {
+export function mergeHistory(saved: MonthlyResult[], current: MonthlyResult, sources: MonthSources) {
   const past = saved
     .filter((item) => item.month < current.month)
-    .map((item) => (item.closed ? item : closeMonth(item, usage, usdBrl)));
+    .map((item) => (item.closed ? item : closeMonth(item, sources)));
   return [...past, current].sort((a, b) => a.month.localeCompare(b.month)).slice(-HISTORY_MONTHS);
 }
 
 /** Histórico para o painel, com o mês em andamento como está agora. */
-export async function monthlyHistory(current: MonthlyResult, usage: AgentUsage[], usdBrl: number) {
-  return mergeHistory(await readCollection<MonthlyResult>(MONTHLY_RESULTS), current, usage, usdBrl);
+export async function monthlyHistory(current: MonthlyResult, sources: MonthSources) {
+  return mergeHistory(await readCollection<MonthlyResult>(MONTHLY_RESULTS), current, sources);
 }
 
 /** Guarda o mês em andamento como está agora e fecha os meses que já acabaram. */
 export async function saveMonthlyResults(now = new Date()) {
-  const { result, usage, usdBrl } = await liveMonth(now);
+  const { result, usage, payments, usdBrl } = await liveMonth(now);
+  const sources = { usage, payments, usdBrl };
   await mutateCollection<MonthlyResult, undefined>(MONTHLY_RESULTS, (items) => ({
     items: [
       ...items
         .filter((item) => item.id !== result.id)
-        .map((item) => (item.closed || item.month > result.month ? item : closeMonth(item, usage, usdBrl, now))),
+        .map((item) => (item.closed || item.month > result.month ? item : closeMonth(item, sources, now))),
       result
     ],
     result: undefined

@@ -8,12 +8,19 @@ import {
   TRIAL_DAYS,
   type SoftwarePlanId
 } from '../../src/config/planos';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 import { activeStatus, currentPeriod, latestPlan, softwarePlan, type AgentUsage } from './access';
+import type { PlanCardSubscription } from './planosCartao';
+import type { PlanCharge } from './planosPix';
 
 /**
- * Painel "Assinaturas" do administrador: quantas contas estão com plano ativo, em teste ou inativas, quantas
- * assinaturas de cada plano, a receita mensal (preço da tabela de cada plano ativo) e o resultado do mês
- * (receita menos o custo de IA e os custos fixos, como o servidor). Funções puras, testadas sem banco.
+ * Painel "Assinaturas" do administrador: quantas contas estão com plano pago, em teste, ativadas à mão ou
+ * inativas, quantas assinaturas de cada plano, a receita do mês (o que entrou pelo Pix e pelo cartão dos planos) e
+ * o resultado do mês (receita menos o custo de IA e os custos fixos, como o servidor). Funções puras, testadas
+ * sem banco.
+ *
+ * Só conta compra feita no sistema: um plano ligado à mão no painel (cortesia, teste) aparece como "ativada à
+ * mão" e não entra na receita, nos gráficos nem no lucro.
  */
 
 /** Categorias do painel, na ordem fixa das cores: os três planos, o Pixel (adicional) e o tráfego (serviço). */
@@ -27,7 +34,8 @@ export const categoryPrice = (id: CategoryId) =>
       ? TRAFFIC_PLAN.price
       : (PLAN_CATALOG.find((plan) => plan.id === id)?.price ?? 0);
 
-export type Situation = 'active' | 'trial' | 'inactive';
+/** active: plano pago pelo sistema; manual: plano ativo ligado à mão no painel, sem pagamento pelo sistema. */
+export type Situation = 'active' | 'manual' | 'trial' | 'inactive';
 /** Por que a conta está inativa: o teste acabou sem assinar, o plano venceu, foi cancelado... */
 export type InactiveReason = 'trial_ended' | 'expired' | 'cancelled' | 'past_due' | 'pending';
 /** Como o plano ativo é cobrado: cartão com renovação automática (ou cancelada) ou Pix/ativação manual. */
@@ -71,6 +79,81 @@ const money = (value: number) => Math.round(value * 100) / 100;
 const DAY = 86_400_000;
 const CARD_REFERENCE = 'mp-cartao:';
 
+/** Pagamento de plano recebido pelo sistema (Pix ou cartão no Mercado Pago do MaisPedidos). */
+export interface ReceivedPayment {
+  id: string;
+  userId: string;
+  method: 'pix' | 'card';
+  paidAt: string;
+  totalBrl: number;
+  /** Quanto foi para cada categoria: o Essencial com o Pixel no mesmo pagamento divide em duas. */
+  parts: { id: CategoryId; brl: number }[];
+  /** Até quando o plano ficou pago com este pagamento. */
+  periodEndsAt?: string;
+}
+
+function partsOf(planId: CategoryId, withPixel: boolean | undefined, totalBrl: number) {
+  if (!withPixel || planId === 'meta_pixel') return [{ id: planId, brl: money(totalBrl) }];
+  const pixel = Math.min(totalBrl, PIXEL_ADDON.price);
+  return [
+    { id: planId, brl: money(totalBrl - pixel) },
+    { id: 'meta_pixel' as const, brl: money(pixel) }
+  ];
+}
+
+/** Todos os pagamentos de planos que entraram: Pix pagos e cobranças do cartão aprovadas. */
+export function receivedPayments(charges: PlanCharge[], cards: PlanCardSubscription[]): ReceivedPayment[] {
+  const pix = charges
+    .filter((charge) => charge.status === 'paid')
+    .map((charge): ReceivedPayment => {
+      const totalBrl = money(charge.amountCents / 100);
+      return {
+        id: `pix:${charge.id}`,
+        userId: charge.userId,
+        method: 'pix',
+        paidAt: charge.paidAt ?? charge.updatedAt,
+        totalBrl,
+        parts: partsOf(charge.planId, charge.withPixel, totalBrl),
+        periodEndsAt: charge.periodEndsAt
+      };
+    });
+  const card = cards.flatMap((item) => {
+    const logged = item.received ?? [];
+    // Cobranças aprovadas antes de o valor e a data passarem a ser guardados: vale o valor do plano no último pagamento.
+    const older = item.appliedPayments
+      .filter((id) => !logged.some((entry) => entry.id === id))
+      .map((id) => ({ id, amountCents: item.amountCents, paidAt: item.lastPaymentAt ?? item.updatedAt }));
+    return [...logged, ...older].map((entry): ReceivedPayment => {
+      const totalBrl = money(entry.amountCents / 100);
+      return {
+        id: `card:${item.id}:${entry.id}`,
+        userId: item.userId,
+        method: 'card',
+        paidAt: entry.paidAt,
+        totalBrl,
+        parts: partsOf(item.planId, item.withPixel, totalBrl),
+        periodEndsAt: item.periodEndsAt
+      };
+    });
+  });
+  return [...pix, ...card];
+}
+
+/** Pagamentos que entraram num mês de Brasília (AAAA-MM). */
+export const paymentsOfMonth = (payments: ReceivedPayment[], month: string) =>
+  payments.filter((payment) => saoPauloDay(payment.paidAt).slice(0, 7) === month);
+
+/** Receita de um mês: o total e quanto veio de cada categoria. */
+export function revenueOfMonth(payments: ReceivedPayment[], month: string) {
+  const byCategory = new Map<CategoryId, number>();
+  let total = 0;
+  for (const payment of paymentsOfMonth(payments, month)) {
+    total += payment.totalBrl;
+    for (const part of payment.parts) byCategory.set(part.id, (byCategory.get(part.id) ?? 0) + part.brl);
+  }
+  return { totalBrl: money(total), byCategory };
+}
+
 const isSoftware = (item: Subscription) => SOFTWARE_PLANS.includes(item.planId as SoftwarePlanId);
 const newest = (items: Subscription[]) => [...items].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
@@ -82,7 +165,11 @@ export function subscriptionsOverview(
   users: User[],
   subscriptions: Subscription[],
   businesses: Business[],
-  { now = new Date(), ignoreEmails = [] as string[] } = {}
+  {
+    now = new Date(),
+    ignoreEmails = [] as string[],
+    payments = [] as ReceivedPayment[]
+  }: { now?: Date; ignoreEmails?: string[]; payments?: ReceivedPayment[] } = {}
 ) {
   const ignore = new Set(ignoreEmails.map((email) => email.trim().toLowerCase()));
   const owners = users.filter(
@@ -90,27 +177,41 @@ export function subscriptionsOverview(
   );
   const byUser = new Map<string, Subscription[]>();
   for (const item of subscriptions) byUser.set(item.userId, [...(byUser.get(item.userId) ?? []), item]);
+  // Quem tem um pagamento pelo sistema que ainda cobre o dia de hoje.
+  const paidUsers = new Set(
+    payments
+      .filter((payment) => payment.periodEndsAt && Date.parse(payment.periodEndsAt) >= now.getTime())
+      .map((payment) => payment.userId)
+  );
 
   const accounts = owners.map((user): SubscriptionAccount => {
     const own = byUser.get(user.id) ?? [];
     const software = softwarePlan(own, user, now.getTime());
     const situation: Situation =
-      software.status === 'active' ? 'active' : software.status === 'trial' ? 'trial' : 'inactive';
+      software.status === 'active'
+        ? paidUsers.has(user.id)
+          ? 'active'
+          : 'manual'
+        : software.status === 'trial'
+          ? 'trial'
+          : 'inactive';
     const last = newest(own.filter(isSoftware));
     const pixel = activeStatus(latestPlan(own, 'meta_pixel'));
     const traffic = activeStatus(latestPlan(own, 'traffic_management'));
     const planId =
-      situation === 'active'
+      situation === 'active' || situation === 'manual'
         ? software.plan
         : situation === 'inactive'
           ? ((last?.planId as SoftwarePlanId) ?? null)
           : null;
-    const current = situation === 'active' ? software.subscription : undefined;
-    const monthlyBrl = money(
-      (situation === 'active' && planId ? categoryPrice(planId) : 0) +
-        (pixel ? PIXEL_ADDON.price : 0) +
-        (traffic ? TRAFFIC_PLAN.price : 0)
-    );
+    const current = situation === 'active' || situation === 'manual' ? software.subscription : undefined;
+    // Valor por mês só de quem paga pelo sistema: a conta ativada à mão não paga nada por ele.
+    const monthlyBrl =
+      situation === 'active'
+        ? money(
+            (planId ? categoryPrice(planId) : 0) + (pixel ? PIXEL_ADDON.price : 0) + (traffic ? TRAFFIC_PLAN.price : 0)
+          )
+        : 0;
     return {
       id: user.id,
       name: user.name,
@@ -123,7 +224,7 @@ export function subscriptionsOverview(
         : {}),
       planId,
       endsAt:
-        situation === 'active'
+        situation === 'active' || situation === 'manual'
           ? current?.currentPeriodEndsAt
           : situation === 'inactive'
             ? (last?.currentPeriodEndsAt ?? last?.cancelledAt)
@@ -147,23 +248,30 @@ export function subscriptionsOverview(
     };
   });
 
+  const month = revenueOfMonth(payments, currentPeriod(now).key.slice(0, 7));
   const categories = CATEGORIES.map((id): CategorySummary => {
-    const active = accounts.filter((account) =>
-      id === 'meta_pixel'
-        ? account.pixel
-        : id === 'traffic_management'
-          ? account.traffic
-          : account.situation === 'active' && account.planId === id
+    const active = accounts.filter(
+      (account) =>
+        account.situation === 'active' &&
+        (id === 'meta_pixel' ? account.pixel : id === 'traffic_management' ? account.traffic : account.planId === id)
     ).length;
     const ever = owners.filter((user) =>
       (byUser.get(user.id) ?? []).some((item) => item.planId === id && item.status !== 'pending')
     ).length;
     const price = categoryPrice(id);
-    return { id, name: PLAN_NAMES[id], price, active, ever: Math.max(ever, active), revenueBrl: money(active * price) };
+    return {
+      id,
+      name: PLAN_NAMES[id],
+      price,
+      active,
+      ever: Math.max(ever, active),
+      revenueBrl: money(month.byCategory.get(id) ?? 0)
+    };
   });
 
   const counts = {
     active: accounts.filter((account) => account.situation === 'active').length,
+    manual: accounts.filter((account) => account.situation === 'manual').length,
     trial: accounts.filter((account) => account.situation === 'trial').length,
     inactive: accounts.filter((account) => account.situation === 'inactive').length
   };
@@ -171,7 +279,8 @@ export function subscriptionsOverview(
     accounts,
     categories,
     counts,
-    revenueBrl: money(categories.reduce((sum, item) => sum + item.revenueBrl, 0))
+    /** O que entrou no mês pelo sistema (Pix e cartão dos planos). */
+    revenueBrl: month.totalBrl
   };
 }
 

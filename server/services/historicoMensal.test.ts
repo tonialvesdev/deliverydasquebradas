@@ -49,6 +49,20 @@ async function preparar() {
     }
   ]);
   await repositorio.writeCollection('admin-fixed-costs', [{ id: 'f1', name: 'Servidor', monthlyBrl: 50 }]);
+  // O CRM foi comprado pelo sistema: um Pix pago em novembro.
+  await repositorio.writeCollection('plan-charges', [
+    {
+      id: 'pix1',
+      userId: 'u1',
+      planId: 'crm',
+      amountCents: Math.round(PRECO_CRM * 100),
+      status: 'paid',
+      paidAt: '2026-11-03T15:00:00.000Z',
+      periodEndsAt: '2099-01-01T00:00:00.000Z',
+      createdAt: '2026-11-03T15:00:00.000Z',
+      updatedAt: '2026-11-03T15:00:00.000Z'
+    }
+  ]);
   const uso = (custo: number) =>
     repositorio.writeCollection('agent-usage', [
       { id: 'a1', userId: 'u1', agentId: 'leo', periodStart: NOVEMBRO, count: 3, costMicros: custo, updatedAt: '' }
@@ -65,7 +79,7 @@ describe('histórico mês a mês', () => {
     const parcial = await historico.saveMonthlyResults(new Date('2026-11-20T15:00:00.000Z'));
     expect(parcial).toMatchObject({ month: '2026-11', closed: false, revenueBrl: PRECO_CRM, aiCostBrl: 11 });
     expect(parcial.aiCostProjectedBrl).toBeGreaterThan(11);
-    expect(parcial.accounts).toEqual({ active: 1, trial: 0, inactive: 0 });
+    expect(parcial.accounts).toEqual({ active: 1, manual: 0, trial: 0, inactive: 0 });
 
     // Até o fim do mês a IA gastou mais; os custos fixos mudam já em dezembro.
     await uso(3_000_000);
@@ -95,7 +109,7 @@ describe('histórico mês a mês', () => {
     await historico.saveMonthlyResults(new Date('2026-11-30T23:00:00.000Z'));
     // O servidor ficou desligado na virada: dezembro abre sem o fechamento de novembro guardado.
     const agora = await historico.liveMonth(new Date('2026-12-01T10:00:00.000Z'));
-    const lista = await historico.monthlyHistory(agora.result, agora.usage, agora.usdBrl);
+    const lista = await historico.monthlyHistory(agora.result, agora);
     expect(lista.map((item) => [item.month, item.closed])).toEqual([
       ['2026-11', true],
       ['2026-12', false]

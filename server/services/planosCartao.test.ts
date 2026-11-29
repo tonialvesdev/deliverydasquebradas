@@ -8,7 +8,13 @@ import type { Subscription, User } from '../../src/types';
 describe('plano no cartão com cobrança mensal', () => {
   let pasta = '';
   let situacao = 'pending';
-  let cobrancas: { id: number; status: string; payment: { id: number; status: string } }[] = [];
+  let cobrancas: {
+    id: number;
+    status: string;
+    transaction_amount?: number;
+    debit_date?: string;
+    payment: { id: number; status: string };
+  }[] = [];
   const chamadas: { method: string; url: string; body?: any }[] = [];
   const dono: User = { id: 'u1', name: 'Ana Dona', email: 'ana@loja.com', businessId: 'b1', createdAt: '2026-01-01' };
   const agora = new Date('2026-11-28T15:00:00Z');
@@ -72,10 +78,20 @@ describe('plano no cartão com cobrança mensal', () => {
 
     // Cartão aceito e a primeira cobrança aprovada.
     situacao = 'authorized';
-    cobrancas = [{ id: 1, status: 'processed', payment: { id: 91, status: 'approved' } }];
+    cobrancas = [
+      {
+        id: 1,
+        status: 'processed',
+        transaction_amount: 129.9,
+        debit_date: '2026-11-28T14:00:00.000Z',
+        payment: { id: 91, status: 'approved' }
+      }
+    ];
     const pago = await refreshPlanCard(cartao, agora);
     await refreshPlanCard(pago, agora); // volta da página e aviso ao mesmo tempo: não soma de novo
     expect(pago).toMatchObject({ status: 'authorized', periodEndsAt: '2026-12-28T15:00:00.000Z' });
+    // A cobrança fica guardada com o valor e a data: é a receita do painel de Assinaturas.
+    expect(pago.received).toEqual([{ id: '1', amountCents: 12990, paidAt: '2026-11-28T14:00:00.000Z' }]);
     let planos = await readCollection<Subscription>('subscriptions');
     expect(planos.map((item) => [item.planId, item.currentPeriodEndsAt])).toEqual([
       ['essential', '2026-12-28T15:00:00.000Z'],

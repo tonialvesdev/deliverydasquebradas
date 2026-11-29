@@ -200,7 +200,7 @@ router.get(
       fixedCosts: live.fixedCosts,
       fixedCostsBrl: live.result.fixedCostsBrl,
       profitBrl: live.result.profitBrl,
-      history: await monthlyHistory(live.result, live.usage, live.usdBrl)
+      history: await monthlyHistory(live.result, live)
     });
   })
 );

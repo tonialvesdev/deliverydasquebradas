@@ -35,12 +35,15 @@ type Filtro = 'all' | AdminSubscriptionAccount['situation'];
 const FILTROS: { id: Filtro; label: string }[] = [
   { id: 'all', label: 'Todas' },
   { id: 'active', label: 'Ativas' },
+  { id: 'manual', label: 'Ativadas à mão' },
   { id: 'trial', label: 'Teste grátis' },
   { id: 'inactive', label: 'Inativas' }
 ];
 
 function situacao(account: AdminSubscriptionAccount) {
-  if (account.situation === 'active') return account.endsAt ? `Ativa até ${day(account.endsAt)}` : 'Ativa';
+  if (account.situation === 'active') return account.endsAt ? `Paga até ${day(account.endsAt)}` : 'Ativa';
+  if (account.situation === 'manual')
+    return `Ativada à mão${account.endsAt ? ` até ${day(account.endsAt)}` : ''}, sem pagamento pelo sistema`;
   if (account.situation === 'trial') return `Teste grátis até ${day(account.trialEndsAt)}`;
   switch (account.reason) {
     case 'trial_ended':
@@ -206,7 +209,7 @@ function ResultadoDoMes({ data }: { data: AdminSubscriptions }) {
         tipo: 'receita' as const,
         cor: COR[item.id]
       })),
-    { id: 'receita', label: 'Receita mensal', valor: data.revenueBrl, tipo: 'total' },
+    { id: 'receita', label: 'Receita do mês', valor: data.revenueBrl, tipo: 'total' },
     { id: 'ia', label: 'IA (previsão do mês)', valor: data.aiCostProjectedBrl, tipo: 'custo' },
     ...data.fixedCosts.map((item) => ({
       id: item.id,
@@ -268,9 +271,9 @@ function ResultadoDoMes({ data }: { data: AdminSubscriptions }) {
         })}
       </ol>
       <p className="adm-nota">
-        Receita: cada plano ativo pelo preço da tabela, contando os ativados à mão no painel. IA até hoje:{' '}
-        {brl(data.aiCostBrl)} ({Math.round(data.monthElapsed * 100)}% do mês); a previsão segue o mesmo ritmo até o fim
-        do mês, com o dólar a {brl(data.usdBrl)}.
+        Receita: o que entrou no mês pelo Pix e pelo cartão dos planos. Plano ativado à mão no painel não conta. IA até
+        hoje: {brl(data.aiCostBrl)} ({Math.round(data.monthElapsed * 100)}% do mês); a previsão segue o mesmo ritmo até
+        o fim do mês, com o dólar a {brl(data.usdBrl)}.
       </p>
     </figure>
   );
@@ -560,17 +563,17 @@ export function AssinaturasPanel() {
     );
   if (!data) return <LoadingRows rows={5} label="Carregando as assinaturas…" />;
 
-  const total = data.counts.active + data.counts.trial + data.counts.inactive;
+  const total = data.counts.active + (data.counts.manual ?? 0) + data.counts.trial + data.counts.inactive;
   const gastos = data.aiCostProjectedBrl + data.fixedCostsBrl;
-  const contagem: Record<Filtro, number> = { all: total, ...data.counts };
+  const contagem: Record<Filtro, number> = { all: total, manual: 0, ...data.counts };
 
   return (
     <section className="adm-assinaturas" aria-label="Assinaturas">
       <div className="adm-numeros">
         <div>
-          <span>Receita mensal</span>
+          <span>Receita do mês</span>
           <strong>{brl(data.revenueBrl)}</strong>
-          <small>{contas(data.counts.active)} com plano ativo</small>
+          <small>Pago pelo sistema · {contas(data.counts.active)} com plano pago</small>
         </div>
         <div>
           <span>Gastos do mês</span>
@@ -589,7 +592,7 @@ export function AssinaturasPanel() {
       </div>
 
       <div className="adm-filtros" role="group" aria-label="Filtrar contas pela situação da assinatura">
-        {FILTROS.map((item) => (
+        {FILTROS.filter((item) => item.id !== 'manual' || contagem.manual > 0).map((item) => (
           <button
             key={item.id}
             type="button"

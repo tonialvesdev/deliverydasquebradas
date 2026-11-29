@@ -213,7 +213,7 @@ describe('equipe interna', () => {
     const resumo = await chamar('GET', '/api/access/admin/subscriptions', undefined, admin);
     expect(resumo.status).toBe(200);
     // O administrador e o funcionário da equipe não contam como clientes.
-    expect(resumo.corpo.counts).toEqual({ active: 0, trial: 1, inactive: 0 });
+    expect(resumo.corpo.counts).toEqual({ active: 0, manual: 0, trial: 1, inactive: 0 });
     expect(resumo.corpo.accounts[0]).toMatchObject({ email: 'ana@loja.com', businessName: 'Pizzaria Bella' });
     const salvo = await chamar(
       'PUT',

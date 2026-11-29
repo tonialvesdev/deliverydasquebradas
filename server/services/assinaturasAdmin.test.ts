@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Business, Subscription, User } from '../../src/types';
-import { aiCostOfMonth, parseFixedCosts, subscriptionsOverview } from './assinaturasAdmin';
+import {
+  aiCostOfMonth,
+  parseFixedCosts,
+  receivedPayments,
+  subscriptionsOverview,
+  type ReceivedPayment
+} from './assinaturasAdmin';
 
 const agora = new Date('2026-11-28T12:00:00.000Z');
 const conta = (id: string, criada: string, extra: Partial<User> = {}): User => ({
@@ -30,7 +36,7 @@ describe('painel de assinaturas', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('separa ativas, testes e inativas e soma a receita mensal pela tabela', () => {
+  it('separa pagas, ativadas à mão, testes e inativas; a receita é só o que entrou pelo sistema no mês', () => {
     const users = [
       conta('ana', '2026-09-01T00:00:00.000Z'),
       conta('bia', '2026-09-01T00:00:00.000Z'),
@@ -38,6 +44,7 @@ describe('painel de assinaturas', () => {
       conta('dani', '2026-11-25T00:00:00.000Z'), // em teste
       conta('edu', '2026-09-01T00:00:00.000Z'), // teste acabou sem assinar
       conta('fabi', '2026-09-01T00:00:00.000Z'), // venceu
+      conta('gabi', '2026-09-01T00:00:00.000Z'), // plano ligado à mão no painel, sem pagamento
       // Fora da conta: administrador, funcionário da equipe interna, funcionário de loja e a demonstração.
       conta('chefe', '2026-01-01T00:00:00.000Z', { role: 'admin' }),
       conta('suporte', '2026-01-01T00:00:00.000Z', { staffRole: 'attendant' }),
@@ -51,19 +58,45 @@ describe('painel de assinaturas', () => {
       plano('bia', 'traffic_management'),
       plano('caio', 'crm_ai', { externalReference: 'mp-cartao:2', renewalCancelled: true }),
       plano('fabi', 'crm', { currentPeriodEndsAt: '2026-11-10T00:00:00.000Z' }),
+      plano('gabi', 'crm'),
       // O Essencial antigo da Bia (trocou pelo CRM) conta em "já assinaram".
       plano('bia', 'essential', { status: 'cancelled', updatedAt: '2026-10-01T00:00:00.000Z' }),
       plano('chefe', 'crm_ai')
     ];
     const businesses = [{ id: 'b-ana', userId: 'ana', name: 'Pizzaria da Ana' }] as Business[];
+    const pago = (
+      userId: string,
+      valor: number,
+      quando: string,
+      partes: ReceivedPayment['parts']
+    ): ReceivedPayment => ({
+      id: `${userId}-${quando}`,
+      userId,
+      method: 'pix',
+      paidAt: quando,
+      totalBrl: valor,
+      parts: partes,
+      periodEndsAt: '2026-12-20T00:00:00.000Z'
+    });
+    const payments = [
+      pago('ana', 129.9, '2026-11-05T15:00:00.000Z', [
+        { id: 'essential', brl: 99.9 },
+        { id: 'meta_pixel', brl: 30 }
+      ]),
+      pago('bia', 169.9, '2026-11-10T15:00:00.000Z', [{ id: 'crm', brl: 169.9 }]),
+      // Pago em outubro: a conta está paga, mas o dinheiro não é deste mês.
+      pago('caio', 299.9, '2026-10-29T15:00:00.000Z', [{ id: 'crm_ai', brl: 299.9 }])
+    ];
     const resumo = subscriptionsOverview(users, subscriptions, businesses, {
       now: agora,
-      ignoreEmails: ['demo@maispedido.ai']
+      ignoreEmails: ['demo@maispedido.ai'],
+      payments
     });
 
-    expect(resumo.counts).toEqual({ active: 3, trial: 1, inactive: 2 });
+    expect(resumo.counts).toEqual({ active: 3, manual: 1, trial: 1, inactive: 2 });
     const porId = Object.fromEntries(resumo.accounts.map((item) => [item.id, item]));
-    expect(Object.keys(porId).sort()).toEqual(['ana', 'bia', 'caio', 'dani', 'edu', 'fabi']);
+    expect(Object.keys(porId).sort()).toEqual(['ana', 'bia', 'caio', 'dani', 'edu', 'fabi', 'gabi']);
+    expect(porId.gabi).toMatchObject({ situation: 'manual', planId: 'crm', monthlyBrl: 0 });
     expect(porId.ana).toMatchObject({
       situation: 'active',
       planId: 'essential',
@@ -80,11 +113,55 @@ describe('painel de assinaturas', () => {
 
     const categorias = Object.fromEntries(resumo.categories.map((item) => [item.id, item]));
     expect(categorias.essential).toMatchObject({ active: 1, ever: 2, revenueBrl: 99.9 });
-    expect(categorias.crm).toMatchObject({ active: 1, ever: 2, revenueBrl: 169.9 });
-    expect(categorias.crm_ai).toMatchObject({ active: 1, ever: 1, revenueBrl: 299.9 });
+    // O CRM da Gabi foi ligado à mão: não conta como ativa paga.
+    expect(categorias.crm).toMatchObject({ active: 1, ever: 3, revenueBrl: 169.9 });
+    expect(categorias.crm_ai).toMatchObject({ active: 1, ever: 1, revenueBrl: 0 });
     expect(categorias.meta_pixel).toMatchObject({ active: 1, revenueBrl: 30 });
-    expect(categorias.traffic_management).toMatchObject({ active: 1, revenueBrl: 750 });
-    expect(resumo.revenueBrl).toBe(1349.7);
+    expect(categorias.traffic_management).toMatchObject({ active: 1, revenueBrl: 0 });
+    expect(resumo.revenueBrl).toBe(299.8);
+  });
+
+  it('junta os Pix pagos e as cobranças do cartão, dividindo o Essencial com o Pixel', () => {
+    const lista = receivedPayments(
+      [
+        {
+          id: 'c1',
+          userId: 'ana',
+          planId: 'essential',
+          withPixel: true,
+          amountCents: 12990,
+          status: 'paid',
+          paidAt: '2026-11-05T15:00:00.000Z',
+          periodEndsAt: '2026-12-05T15:00:00.000Z'
+        },
+        { id: 'c2', userId: 'ana', planId: 'crm', amountCents: 16990, status: 'expired' }
+      ] as never[],
+      [
+        {
+          id: 'k1',
+          userId: 'bia',
+          planId: 'crm_ai',
+          amountCents: 29990,
+          appliedPayments: ['p1', 'p2'],
+          received: [{ id: 'p2', amountCents: 29990, paidAt: '2026-11-20T15:00:00.000Z' }],
+          lastPaymentAt: '2026-10-20T15:00:00.000Z',
+          periodEndsAt: '2026-12-20T15:00:00.000Z'
+        }
+      ] as never[]
+    );
+    expect(lista).toEqual([
+      expect.objectContaining({
+        method: 'pix',
+        totalBrl: 129.9,
+        parts: [
+          { id: 'essential', brl: 99.9 },
+          { id: 'meta_pixel', brl: 30 }
+        ]
+      }),
+      expect.objectContaining({ method: 'card', paidAt: '2026-11-20T15:00:00.000Z', totalBrl: 299.9 }),
+      // Cobrança antiga, de antes de a data ser guardada: vale a do último pagamento.
+      expect.objectContaining({ method: 'card', paidAt: '2026-10-20T15:00:00.000Z', totalBrl: 299.9 })
+    ]);
   });
 
   it('projeta o custo de IA do mês no ritmo de até hoje', () => {

@@ -39,6 +39,8 @@ export type PlanCardSubscription = {
   status: 'pending' | 'authorized' | 'paused' | 'cancelled';
   /** Cobranças do mês já somadas ao plano (não soma duas vezes com aviso repetido). */
   appliedPayments: string[];
+  /** Cada cobrança aprovada, com o valor e a data: é a receita do painel de Assinaturas. */
+  received?: { id: string; amountCents: number; paidAt: string }[];
   lastPaymentAt?: string;
   periodEndsAt?: string;
   createdAt: string;
@@ -158,8 +160,21 @@ async function applyPayments(card: PlanCardSubscription, payments: MpAuthorizedP
     return { items: current, result: end };
   });
   const at = now.toISOString();
+  const latest = (await cardOf(card.userId, card.id)) ?? card;
+  const received = claimed.map((id) => {
+    const payment = fresh.find((item) => String(item.id) === id);
+    return {
+      id,
+      amountCents:
+        typeof payment?.transaction_amount === 'number'
+          ? Math.round(payment.transaction_amount * 100)
+          : latest.amountCents,
+      paidAt: payment?.debit_date ?? payment?.date_created ?? at
+    };
+  });
   const updated: PlanCardSubscription = {
-    ...((await cardOf(card.userId, card.id)) ?? card),
+    ...latest,
+    received: [...(latest.received ?? []).filter((item) => !claimed.includes(item.id)), ...received],
     status: 'authorized',
     lastPaymentAt: at,
     periodEndsAt: endsAt ?? undefined,

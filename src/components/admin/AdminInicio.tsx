@@ -52,9 +52,9 @@ export function AdminInicio({
           {
             id: 'receita',
             icone: 'wallet' as const,
-            rotulo: 'Receita mensal',
+            rotulo: 'Receita do mês',
             valor: brl(dados.revenueBrl),
-            detalhe: `${dados.counts.active} conta${dados.counts.active === 1 ? '' : 's'} com plano ativo`,
+            detalhe: `Pago pelo sistema · ${dados.counts.active} conta${dados.counts.active === 1 ? '' : 's'} com plano pago`,
             destino: 'subscriptions' as const
           },
           {

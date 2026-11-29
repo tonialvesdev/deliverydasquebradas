@@ -215,7 +215,8 @@ export type AdminSubscriptionAccount = {
   email: string;
   businessName: string;
   createdAt: string;
-  situation: 'active' | 'trial' | 'inactive';
+  /** active: plano pago pelo sistema; manual: ligado à mão no painel, sem pagamento pelo sistema. */
+  situation: 'active' | 'manual' | 'trial' | 'inactive';
   reason?: 'trial_ended' | 'expired' | 'cancelled' | 'past_due' | 'pending';
   planId: import('../../config/planos').SoftwarePlanId | null;
   endsAt?: string;
@@ -236,7 +237,7 @@ export type AdminMonthlyResult = {
   aiCostProjectedBrl: number;
   fixedCostsBrl: number;
   profitBrl: number;
-  accounts: { active: number; trial: number; inactive: number };
+  accounts: { active: number; manual?: number; trial: number; inactive: number };
   closed: boolean;
 };
 export type AdminSubscriptions = {
@@ -245,7 +246,8 @@ export type AdminSubscriptions = {
   usdBrl: number;
   accounts: AdminSubscriptionAccount[];
   categories: { id: AdminCategoryId; name: string; price: number; active: number; ever: number; revenueBrl: number }[];
-  counts: { active: number; trial: number; inactive: number };
+  counts: { active: number; manual?: number; trial: number; inactive: number };
+  /** O que entrou no mês pelo sistema (Pix e cartão dos planos). */
   revenueBrl: number;
   aiCostBrl: number;
   aiCostProjectedBrl: number;
