@@ -9,6 +9,9 @@ release-desktop-v2/
 release-out/
 .obsolete-builds/
 .env
+# Cópias do .env (ex.: .env.bak-...) têm as mesmas senhas: nunca entram no Git.
+.env.*
+!.env.example
 .session-secret
 data/*.local.json
 # Banco de dados e cópias de segurança (os data/*.json versionados servem de dados iniciais)
