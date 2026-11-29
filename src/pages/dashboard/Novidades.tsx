@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { NOVIDADES, novidadesPendentes, type Novidade } from '../../config/novidades';
+import { NOVIDADES, novidadesPara, novidadesPendentes, type Novidade } from '../../config/novidades';
 
 const keyOf = (userId: string) => `maispedido:novidades-vistas:${userId}`;
 function lastSeen(userId: string) {
@@ -28,15 +28,21 @@ const formatDay = (day: string) =>
 export function Novidades({
   userId,
   accountCreatedAt,
+  isAdmin = false,
   open,
   onClose
 }: {
   userId: string;
   accountCreatedAt: string;
+  /** Administrador do sistema: vê também as novidades do painel de administração. */
+  isAdmin?: boolean;
   open: boolean;
   onClose: () => void;
 }) {
-  const [pending, setPending] = useState<Novidade[]>(() => novidadesPendentes(lastSeen(userId), accountCreatedAt));
+  const visiveis = novidadesPara(isAdmin);
+  const [pending, setPending] = useState<Novidade[]>(() =>
+    novidadesPendentes(lastSeen(userId), accountCreatedAt, visiveis)
+  );
   // Conta nova: o histórico conta como visto, para não aparecer depois.
   useEffect(() => {
     if (!lastSeen(userId) && !pending.length) markSeen(userId);
@@ -47,7 +53,7 @@ export function Novidades({
     setPending([]);
     onClose();
   };
-  const notes = open ? NOVIDADES.slice(0, 5) : pending;
+  const notes = open ? visiveis.slice(0, 5) : pending;
   if (!notes.length) return null;
 
   // Direto no <body>: dentro do painel, um elemento pai com transform tiraria a janela do centro da tela.

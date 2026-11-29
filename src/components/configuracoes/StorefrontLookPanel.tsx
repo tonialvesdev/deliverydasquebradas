@@ -1,3 +1,5 @@
+import { Icon } from '../Icon';
+import { instagramHandle } from '../../utils/instagram';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { api } from '../../services/api/client';
 import type { MenuProduct, StorefrontAppearance, StorefrontSettings } from '../../types';
@@ -295,6 +297,21 @@ export function StorefrontLookPanel({
                 onChange={(event) => change({ tagline: event.target.value })}
               />
             </label>
+            <label className="storefront-look-field">
+              <strong>Instagram da loja</strong>
+              <input
+                value={look.instagram ?? ''}
+                maxLength={80}
+                placeholder="@sualoja"
+                autoComplete="off"
+                onChange={(event) => change({ instagram: event.target.value })}
+              />
+              <small>
+                {look.instagram?.trim() && !instagramHandle(look.instagram)
+                  ? 'Confira: use só o nome de usuário, como @sualoja.'
+                  : 'Aparece como um ícone no topo do cardápio; o cliente toca e abre o seu perfil.'}
+              </small>
+            </label>
             <div className="storefront-look-section">
               <h2>Organização do cardápio</h2>
               <small>
@@ -389,6 +406,11 @@ export function StorefrontLookPanel({
                   <small>Pedido direto</small>
                   <strong>{businessName}</strong>
                 </div>
+                {instagramHandle(look.instagram) && (
+                  <b className="storefront-instagram">
+                    <Icon name="instagram" />@{instagramHandle(look.instagram)}
+                  </b>
+                )}
               </div>
               <h2>{look.headline?.trim() || DEFAULT_HEADLINE}</h2>
               <p>{look.tagline?.trim() || `Cardápio de ${businessName}`}</p>

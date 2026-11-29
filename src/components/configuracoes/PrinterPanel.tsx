@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import { api, type PrintSettingsView } from '../../services/api/client';
 import type { OrderSource, PrintJob } from '../../types';
 import {
+  paperFromDriver,
   canPrintDirectly,
   canPrintToPort,
   printHtml,
@@ -40,7 +41,7 @@ type PrinterSettings = Required<
     | 'largeText'
   >
 > &
-  Pick<DirectPrintSettings, 'paperConfirmed' | 'rasterMode' | 'cutCommand'>;
+  Pick<DirectPrintSettings, 'paperConfirmed' | 'rasterMode' | 'cutCommand' | 'paperDetected' | 'paperAutoFixedAt'>;
 
 const DEFAULT_SETTINGS: PrinterSettings = {
   model: 'Bematech MP-4200 TH',
@@ -297,7 +298,10 @@ export function PrinterPanel({
         connection: 'port',
         port: `printer:${thermalQueue.name}`,
         model: modelFromName(thermalQueue.name),
-        characters: guessPaper(thermalQueue.name, modelFromName(thermalQueue.name).split(' ')[0])
+        characters:
+          paperFromDriver(result, thermalQueue.name) ??
+          guessPaper(thermalQueue.name, modelFromName(thermalQueue.name).split(' ')[0]),
+        paperDetected: thermalQueue.paper ?? undefined
       };
       where = `${thermalQueue.displayName} (envio direto)`;
     } else if ((result.networkPrinters ?? []).length && portPrinting) {
@@ -319,7 +323,10 @@ export function PrinterPanel({
         connection: 'windows',
         deviceName: otherQueue.name,
         directPrint: true,
-        characters: guessPaper(otherQueue.name, modelFromName(otherQueue.name).split(' ')[0])
+        characters:
+          paperFromDriver(result, otherQueue.name) ??
+          guessPaper(otherQueue.name, modelFromName(otherQueue.name).split(' ')[0]),
+        paperDetected: otherQueue.paper ?? undefined
       };
       where = `${otherQueue.displayName} (impressora do Windows)`;
     }
@@ -660,6 +667,13 @@ export function PrinterPanel({
                 <option value={48}>80 mm (a mais comum)</option>
                 <option value={32}>58 mm (estreita)</option>
               </select>
+              {settings.paperDetected && (
+                <small className={settings.paperDetected === (settings.characters === 32 ? 58 : 80) ? '' : 'is-warn'}>
+                  {settings.paperDetected === (settings.characters === 32 ? 58 : 80)
+                    ? `O driver da impressora confirma: bobina de ${settings.paperDetected} mm.`
+                    : `O driver da impressora diz ${settings.paperDetected} mm. Com a outra largura a comanda sai cortada ou estreita.`}
+                </small>
+              )}
             </label>
             <label>
               <span>Tamanho da letra</span>

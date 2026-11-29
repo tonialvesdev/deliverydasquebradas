@@ -622,3 +622,99 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Pesquisa de satisfação no Início (dono da loja, depois de 30 dias de conta). */
+.nps-card {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius-lg);
+  background: var(--brand-soft);
+}
+.nps-card h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.nps-card p {
+  margin: 0;
+}
+.nps-notas {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+}
+.nps-notas button {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.nps-notas button.is-escolhida {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.nps-notas button:focus-visible,
+.nps-acoes button:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+.nps-legenda {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.nps-comentario {
+  display: grid;
+  gap: 4px;
+}
+.nps-comentario span {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.nps-comentario textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+.nps-erro {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.nps-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.nps-acoes button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.nps-acoes button.primary {
+  border-color: var(--brand-line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+@media (max-width: 520px) {
+  .nps-notas {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

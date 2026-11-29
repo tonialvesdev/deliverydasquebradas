@@ -493,6 +493,8 @@ export interface StorefrontAppearance {
   headline?: string;
   /** Frase abaixo do título (padrão: a descrição da loja). */
   tagline?: string;
+  /** Instagram da loja (só o nome de usuário, sem @): vira o ícone no topo do cardápio. */
+  instagram?: string;
 }
 
 export interface StorePix {
@@ -612,6 +614,8 @@ export interface PrintSettings {
 }
 
 export interface StorefrontOrder {
+  /** Quantos pedidos o cliente (pelo telefone) já fez na loja, contando este: 1 é o primeiro. Sai na comanda. */
+  customerOrderCount?: number;
   id: string;
   publicToken: string;
   businessId: string;

@@ -66,7 +66,16 @@ export interface SubscriptionAccount {
   phone?: string;
   /** Último pedido da loja (cardápio, PDV ou WhatsApp). */
   lastOrderAt?: string;
+  /** Implantação: o que a loja já configurou para vender. */
+  setup: { menu: boolean; whatsapp: boolean; delivery: boolean; firstOrder: boolean };
+  /** Quanto a conta já pagou pelo sistema, desde sempre (Pix e cartão). */
+  paidTotalBrl: number;
+  /** Primeiro pagamento pelo sistema: há quanto tempo é cliente pagante. */
+  firstPaidAt?: string;
 }
+
+/** O que cada loja já configurou (cardápio com produto, WhatsApp conectado, área de entrega). */
+export type StoreSetup = Record<string, { menu: boolean; whatsapp: boolean; delivery: boolean }>;
 
 export interface CategorySummary {
   id: CategoryId;
@@ -219,8 +228,15 @@ export function subscriptionsOverview(
     now = new Date(),
     ignoreEmails = [] as string[],
     payments = [] as ReceivedPayment[],
-    lastOrders = {} as Record<string, string>
-  }: { now?: Date; ignoreEmails?: string[]; payments?: ReceivedPayment[]; lastOrders?: Record<string, string> } = {}
+    lastOrders = {} as Record<string, string>,
+    setup = {} as StoreSetup
+  }: {
+    now?: Date;
+    ignoreEmails?: string[];
+    payments?: ReceivedPayment[];
+    lastOrders?: Record<string, string>;
+    setup?: StoreSetup;
+  } = {}
 ) {
   const ignore = new Set(ignoreEmails.map((email) => email.trim().toLowerCase()));
   const owners = users.filter(
@@ -228,6 +244,16 @@ export function subscriptionsOverview(
   );
   const byUser = new Map<string, Subscription[]>();
   for (const item of subscriptions) byUser.set(item.userId, [...(byUser.get(item.userId) ?? []), item]);
+  // Quanto cada conta já pagou e quando pagou a primeira vez (valor por cliente).
+  const paidByUser = new Map<string, { total: number; first: string }>();
+  for (const payment of payments) {
+    if (!payment.userId) continue;
+    const current = paidByUser.get(payment.userId);
+    paidByUser.set(payment.userId, {
+      total: (current?.total ?? 0) + payment.totalBrl,
+      first: current && current.first < payment.paidAt ? current.first : payment.paidAt
+    });
+  }
   // Quem tem um pagamento pelo sistema que ainda cobre o dia de hoje.
   const paidUsers = new Set(
     payments
@@ -271,6 +297,14 @@ export function subscriptionsOverview(
       businessName: business?.name ?? '',
       phone: whatsappNumber(business?.ownerWhatsapp || business?.whatsapp || '') || undefined,
       lastOrderAt: business ? lastOrders[business.id] : undefined,
+      setup: {
+        menu: Boolean(business && setup[business.id]?.menu),
+        whatsapp: Boolean(business && setup[business.id]?.whatsapp),
+        delivery: Boolean(business && setup[business.id]?.delivery),
+        firstOrder: Boolean(business && lastOrders[business.id])
+      },
+      paidTotalBrl: money(paidByUser.get(user.id)?.total ?? 0),
+      firstPaidAt: paidByUser.get(user.id)?.first,
       createdAt: user.createdAt,
       situation,
       ...(situation === 'inactive'

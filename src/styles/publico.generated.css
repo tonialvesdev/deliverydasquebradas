@@ -3541,6 +3541,9 @@ svg.icon {
 :root[data-theme="dark"] .storefront-push button{border:1px solid #3f3f3f;background:#1b1b1b;color:#dadada}
 :root[data-theme="dark"] .storefront-push button.is-link{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .storefront-push small{color:#b3b3b3}
+:root[data-theme="dark"] .storefront-instagram{border:1px solid color-mix(in srgb, currentColor 30%, transparent);background:color-mix(in srgb, currentColor 8%, transparent);color:inherit}
+:root[data-theme="dark"] .storefront-instagram:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
+:root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9ddd5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

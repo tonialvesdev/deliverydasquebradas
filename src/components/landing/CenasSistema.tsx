@@ -216,9 +216,9 @@ export const CENAS: Cena[] = [
     tom: 'rgba(46,155,92,.18)',
     conteudo: () => (
       <div className="lp-chat">
-        <div className="lp-msg in">Oi! Vocês entregam no CEP 22780-580?</div>
+        <div className="lp-msg in">Oi! Vocês entregam no CEP 12345-678?</div>
         <div className="lp-msg out">
-          Entregamos sim! 🛵 A taxa para Curicica é <b>R$ 7,00</b>. Quer ver o cardápio?
+          Entregamos sim! 🛵 A taxa para a Vila do Sabor é <b>R$ 7,00</b>. Quer ver o cardápio?
         </div>
         <div className="lp-msg in">Quero! Manda o link</div>
         <div className="lp-msg out">Aqui está o cardápio da loja 😋</div>
@@ -313,8 +313,8 @@ export const CENAS: Cena[] = [
             <span className="lp-num">R$ 486,00</span>
           </div>
           <div className="lp-addr">
-            <span className="sel">Rua Reverência, 120</span>
-            <span>Trabalho · Av. das Américas, 45</span>
+            <span className="sel">Rua das Laranjeiras do Sabor, 120</span>
+            <span>Trabalho · Av. Central da Vila, 45</span>
             <span>Outro endereço</span>
           </div>
         </div>

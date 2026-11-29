@@ -1865,3 +1865,53 @@
     margin-left: 0;
   }
 }
+.admin-impressora {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.admin-impressora.is-erro {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.adm-etapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adm-etapas i {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: var(--fw-bold);
+}
+.adm-etapas i.is-feita {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.adm-cupom-planos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.adm-cupom-planos legend {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.adm-cupom-planos label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+.adm-fora-lista li.is-pausado {
+  opacity: 0.6;
+}

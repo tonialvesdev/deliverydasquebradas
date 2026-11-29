@@ -455,6 +455,8 @@
 :root[data-theme="dark"] .pricing-checkout .pricing-pay-method label:has(input:checked){border-color:#2f9e5b;box-shadow:inset 0 0 0 1px rgba(47,158,91,0.75)}
 :root[data-theme="dark"] .pricing-checkout .pricing-pay-method input{accent-color:#81daa4}
 :root[data-theme="dark"] .pricing-checkout .pricing-pay-method small,:root[data-theme="dark"] .pricing-checkout .pricing-card-email small{color:#b3b3b3}
+:root[data-theme="dark"] .pricing-coupon small.is-ok{color:#c5fc14}
+:root[data-theme="dark"] .pricing-coupon small.is-erro{color:#e4777c}
 :root[data-theme="dark"] .score-card p{color:#c5fc14}
 :root[data-theme="dark"] .score-card strong small{color:#b3b3b3}
 :root[data-theme="dark"] .bar i{background:#131310}
@@ -1864,6 +1866,12 @@
 :root[data-theme="dark"] .adm-fora-campos span{color:#b3b3b3}
 :root[data-theme="dark"] .adm-fora-lista button{border:1px solid #494949;background:transparent;color:#d9ddd5}
 :root[data-theme="dark"] .adm-baixar button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .admin-impressora{color:#b3b3b3}
+:root[data-theme="dark"] .admin-impressora.is-erro{color:#e4777c}
+:root[data-theme="dark"] .adm-etapas i{background:#250b0b;color:#e4777c}
+:root[data-theme="dark"] .adm-etapas i.is-feita{background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .adm-cupom-planos{border:0}
+:root[data-theme="dark"] .adm-cupom-planos legend{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #494949;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}
@@ -2117,6 +2125,8 @@
 :root[data-theme="dark"] .sector-print-head input{border:1px solid #494949}
 :root[data-theme="dark"] .pdv-paper-actions button{border:0;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .pdv-paper-actions .is-quiet{border:1px solid #494949;background:transparent;color:#c6c6c6}
+:root[data-theme="dark"] .printer-pair small{color:#b3b3b3}
+:root[data-theme="dark"] .printer-pair small.is-warn{color:#e4777c}
 :root[data-theme="dark"] .operations-module{--module-accent:#c5fc14;color:#cfcfcf}
 :root[data-theme="dark"] .operations-module-header > button{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .operations-module-header > button:hover{color:#c5fc14}
@@ -2224,6 +2234,15 @@
 :root[data-theme="dark"] .novidades-lista time{color:#b3b3b3}
 :root[data-theme="dark"] .novidades-lista li{border-left:3px solid #c5fc14}
 :root[data-theme="dark"] .novidades-lista li span{color:#b3b3b3}
+:root[data-theme="dark"] .nps-card{border:1px solid #8fb800;background:#161a0a}
+:root[data-theme="dark"] .nps-notas button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .nps-notas button.is-escolhida{border-color:#1f2418;background:#1f2418;color:#ffffff}
+:root[data-theme="dark"] .nps-notas button:focus-visible,:root[data-theme="dark"] .nps-acoes button:focus-visible{outline:2px solid #4d6300}
+:root[data-theme="dark"] .nps-legenda{color:#b3b3b3}
+:root[data-theme="dark"] .nps-comentario textarea{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .nps-erro{color:#e4777c}
+:root[data-theme="dark"] .nps-acoes button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .nps-acoes button.primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .options-backdrop{background:rgba(35,35,35,0.55)}
 :root[data-theme="dark"] .options-dialog{background:#1b1b1b;color:#c6c6c6;box-shadow:0 30px 80px rgba(40,40,40,0.544);outline:0}
 :root[data-theme="dark"] .options-header{border-bottom:1px solid #454539}
@@ -2890,6 +2909,9 @@
 :root[data-theme="dark"] .storefront-push button{border:1px solid #3f3f3f;background:#1b1b1b;color:#dadada}
 :root[data-theme="dark"] .storefront-push button.is-link{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .storefront-push small{color:#b3b3b3}
+:root[data-theme="dark"] .storefront-instagram{border:1px solid color-mix(in srgb, currentColor 30%, transparent);background:color-mix(in srgb, currentColor 8%, transparent);color:inherit}
+:root[data-theme="dark"] .storefront-instagram:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
+:root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9ddd5}
 :root[data-theme="dark"] .courier-header small{color:#c5fc14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

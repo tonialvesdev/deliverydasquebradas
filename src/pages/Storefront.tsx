@@ -1,3 +1,5 @@
+import { Icon } from '../components/Icon';
+import { instagramUrl } from '../utils/instagram';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type PublicOrder, type PublicPixCharge } from '../services/api/client';
@@ -871,6 +873,18 @@ export function Storefront() {
             <small>Pedido direto</small>
             <strong>{store.business.name}</strong>
           </div>
+          {appearance?.instagram && (
+            <a
+              className="storefront-instagram"
+              href={instagramUrl(appearance.instagram)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram de ${store.business.name} (@${appearance.instagram})`}
+            >
+              <Icon name="instagram" />
+              <span>@{appearance.instagram}</span>
+            </a>
+          )}
         </div>
         <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}>
           <i />

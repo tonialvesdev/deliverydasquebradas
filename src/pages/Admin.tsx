@@ -614,6 +614,24 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
                         .join(', ')}
                     </p>
                   )}
+                  {user.printer && (
+                    <p
+                      className={`admin-impressora${
+                        user.printer.driverPaperMm && user.printer.driverPaperMm !== user.printer.paperMm
+                          ? ' is-erro'
+                          : ''
+                      }`}
+                    >
+                      Impressora: {user.printer.name || 'sem nome'} · comanda em {user.printer.paperMm} mm
+                      {user.printer.driverPaperMm
+                        ? user.printer.driverPaperMm === user.printer.paperMm
+                          ? ' (o driver confirma)'
+                          : ` · o driver diz ${user.printer.driverPaperMm} mm: a comanda sai cortada ou estreita`
+                        : ' · bobina não informada pelo driver'}
+                      {user.printer.autoFixedAt ? ` · corrigida sozinha em ${formatDay(user.printer.autoFixedAt)}` : ''}
+                      {` · app ${user.printer.appVersion ?? 'antigo'} · ${formatDay(user.printer.updatedAt)}`}
+                    </p>
+                  )}
                   {canPlans && (
                     <div className="admin-plans">
                       {SLOTS.map((slot) => {

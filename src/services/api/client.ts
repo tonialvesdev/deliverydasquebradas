@@ -105,6 +105,22 @@ export type PlanPixCharge = {
   expiresAt: string;
   status: 'pending' | 'paid' | 'expired' | 'failed';
   periodEndsAt?: string;
+  couponCode?: string;
+  percentOff?: number;
+};
+
+/** Cupom de desconto dos planos (criado no admin). */
+export type AdminPlanCoupon = {
+  id: string;
+  code: string;
+  percentOff: number;
+  plans: ('essential' | 'crm' | 'crm_ai' | 'meta_pixel')[];
+  firstPaymentOnly: boolean;
+  maxUses?: number;
+  uses: number;
+  expiresOn?: string;
+  active: boolean;
+  createdAt: string;
 };
 
 /** Motivo de cancelamento aceito pelo iFood para um pedido (fallback: lista comum, sem consultar o iFood). */
@@ -229,6 +245,11 @@ export type AdminSubscriptionAccount = {
   phone?: string;
   /** Último pedido da loja. */
   lastOrderAt?: string;
+  /** Implantação: o que a loja já configurou para vender. */
+  setup?: { menu: boolean; whatsapp: boolean; delivery: boolean; firstOrder: boolean };
+  /** Quanto já pagou pelo sistema, desde sempre. */
+  paidTotalBrl?: number;
+  firstPaidAt?: string;
 };
 /** Recebimento fora do sistema lançado no painel (tráfego pago, dinheiro, transferência). */
 export type AdminExternalIncome = {
@@ -301,9 +322,20 @@ export type AdminAiCosts = {
   }[];
 };
 
+/** Impressora da loja, como o computador dela informou na última impressão. */
+export type AdminPrinterStatus = {
+  name: string;
+  connection: 'windows' | 'port' | '';
+  paperMm: 58 | 80;
+  driverPaperMm?: 58 | 80;
+  autoFixedAt?: string;
+  appVersion?: string;
+  updatedAt: string;
+};
 export type AdminUser = Omit<User, 'password'> & {
   subscriptions: Subscription[];
   interests: { planId: SubscriptionPlanId; createdAt: string }[];
+  printer?: AdminPrinterStatus;
 };
 
 /** NFC-e (server/services/fiscal): configuração como o painel vê (token mascarado), notas e pedidos recentes. */
@@ -761,6 +793,8 @@ export const api = {
   staffRemoveAdmin: (id: string) =>
     request<{ staff: StaffMember }>(`/api/admin/staff/${encodeURIComponent(id)}/admin`, { method: 'DELETE' }),
   adminSubscriptions: () => request<AdminSubscriptions>('/api/access/admin/subscriptions'),
+  reportPrinterStatus: (status: Omit<AdminPrinterStatus, 'updatedAt'>) =>
+    request<{ ok: boolean }>('/api/access/printer-status', { method: 'POST', body: JSON.stringify(status) }),
   addExternalIncome: (item: Pick<AdminExternalIncome, 'receivedOn' | 'description' | 'category' | 'amountBrl'>) =>
     request<{ item: AdminExternalIncome }>('/api/access/admin/external-income', {
       method: 'POST',
@@ -1314,8 +1348,40 @@ export const api = {
     }),
   planCard: (id: string) => request<PlanCardSubscription>(`/api/billing/card/${encodeURIComponent(id)}`),
   /** Pix do plano; no Essencial, `withPixel` inclui o Pixel da Meta no mesmo Pix. 'meta_pixel' paga só o Pixel. */
-  createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', withPixel = false) =>
-    request<PlanPixCharge>('/api/billing/pix', { method: 'POST', body: JSON.stringify({ planId, withPixel }) }),
+  createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', withPixel = false, couponCode = '') =>
+    request<PlanPixCharge>('/api/billing/pix', {
+      method: 'POST',
+      body: JSON.stringify({ planId, withPixel, ...(couponCode ? { couponCode } : {}) })
+    }),
+  /** Confere o cupom antes de gerar o Pix. */
+  checkPlanCoupon: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', code: string) =>
+    request<{ code: string; percentOff: number }>(
+      `/api/billing/coupon?planId=${encodeURIComponent(planId)}&code=${encodeURIComponent(code)}`
+    ),
+  adminPlanCoupons: () => request<{ coupons: AdminPlanCoupon[] }>('/api/access/admin/plan-coupons'),
+  answerNps: (score: number, comment: string) =>
+    request<{ ok: boolean }>('/api/access/nps', { method: 'POST', body: JSON.stringify({ score, comment }) }),
+  adminNps: () =>
+    request<{
+      answers: number;
+      promoters: number;
+      passives: number;
+      detractors: number;
+      nps: number | null;
+      responses: { id: string; businessName: string; score: number; comment?: string; createdAt: string }[];
+    }>('/api/access/admin/nps'),
+  createPlanCoupon: (
+    coupon: Pick<AdminPlanCoupon, 'code' | 'percentOff' | 'plans' | 'firstPaymentOnly' | 'maxUses' | 'expiresOn'>
+  ) =>
+    request<{ coupon: AdminPlanCoupon }>('/api/access/admin/plan-coupons', {
+      method: 'POST',
+      body: JSON.stringify(coupon)
+    }),
+  setPlanCouponActive: (id: string, active: boolean) =>
+    request<{ coupon: AdminPlanCoupon }>(`/api/access/admin/plan-coupons/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ active })
+    }),
   planPix: (id: string) => request<PlanPixCharge>(`/api/billing/pix/${encodeURIComponent(id)}`),
   cancelRenewal: () => request<{ endsAt?: string }>('/api/billing/cancel', { method: 'POST' }),
   cash: () => request<{ current: CashSessionView | null; history: CashSessionView[] }>('/api/cash'),

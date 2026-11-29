@@ -4,6 +4,7 @@ import { PIXEL_ADDON, PLAN_CATALOG, SOFTWARE_PLANS, type SoftwarePlanId } from '
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { mpCreatePix, mpGetPayment, mpPaymentStatus, mpValidSignature } from './payments/mercadoPago';
 import { notifyPlanPayment } from './avisoPagamento';
+import { checkCoupon, countCouponUse, couponByCode, discounted } from './cuponsPlano';
 
 /**
  * Pagamento dos planos por Pix na conta do Mercado Pago do MaisPedidos (não da loja).
@@ -40,6 +41,9 @@ export type PlanCharge = {
   paidAt?: string;
   /** Até quando o plano ficou pago com este Pix. */
   periodEndsAt?: string;
+  /** Cupom de desconto usado neste Pix (e a porcentagem). */
+  couponCode?: string;
+  percentOff?: number;
   createdAt: string;
   updatedAt: string;
 };
@@ -56,7 +60,9 @@ export const publicPlanCharge = (charge: PlanCharge) => ({
   qrCodeBase64: charge.qrCodeBase64,
   expiresAt: charge.expiresAt,
   status: charge.status,
-  periodEndsAt: charge.periodEndsAt
+  periodEndsAt: charge.periodEndsAt,
+  couponCode: charge.couponCode,
+  percentOff: charge.percentOff
 });
 
 /** Mesmo dia no mês seguinte (31/01 + 1 mês = 28 ou 29/02). */
@@ -142,15 +148,30 @@ export function chargeItem(planId: ChargeItemId, withPixel = false) {
 }
 
 /** Gera (ou reaproveita, se ainda dá tempo de pagar) o Pix do plano escolhido. */
-export async function createPlanPix(owner: User, planId: ChargeItemId, now = new Date(), withPixel = false) {
+/** Cupom para esta compra: confere e devolve a porcentagem (lança CouponError quando não vale). */
+export async function couponFor(owner: User, planId: ChargeItemId, code: string, now = new Date()) {
+  const charges = await readCollectionBy<PlanCharge>(COLLECTION, 'userId', owner.id);
+  const alreadyPaid = charges.some((charge) => charge.status === 'paid');
+  return checkCoupon(await couponByCode(code), planId, alreadyPaid, now);
+}
+
+export async function createPlanPix(
+  owner: User,
+  planId: ChargeItemId,
+  now = new Date(),
+  withPixel = false,
+  couponCode = ''
+) {
   const item = chargeItem(planId, withPixel);
-  const { amountCents } = item;
+  const coupon = couponCode ? await couponFor(owner, planId, couponCode, now) : undefined;
+  const amountCents = coupon ? discounted(item.amountCents, coupon.percentOff) : item.amountCents;
   const reusable = (await readCollectionBy<PlanCharge>(COLLECTION, 'userId', owner.id)).find(
     (charge) =>
       charge.status === 'pending' &&
       charge.planId === planId &&
       Boolean(charge.withPixel) === item.withPixel &&
       charge.amountCents === amountCents &&
+      (charge.couponCode ?? '') === (coupon?.code ?? '') &&
       Date.parse(charge.expiresAt) - now.getTime() > 5 * 60_000
   );
   if (reusable) return reusable;
@@ -159,7 +180,7 @@ export async function createPlanPix(owner: User, planId: ChargeItemId, now = new
   const expiresAt = new Date(now.getTime() + PIX_MINUTES * 60_000);
   const payment = await mpCreatePix(token(), {
     amountCents,
-    description: item.description,
+    description: coupon ? `${item.description} - cupom ${coupon.code}` : item.description,
     externalReference: `plano:${id}`,
     expiresAt,
     payerEmail: owner.email,
@@ -178,6 +199,7 @@ export async function createPlanPix(owner: User, planId: ChargeItemId, now = new
     userId: owner.id,
     planId,
     ...(item.withPixel ? { withPixel: true } : {}),
+    ...(coupon ? { couponCode: coupon.code, percentOff: coupon.percentOff } : {}),
     amountCents,
     mpPaymentId: String(payment.id),
     qrCode: data.qr_code,
@@ -229,6 +251,7 @@ export async function refreshPlanPix(charge: PlanCharge, now = new Date()): Prom
       return { items: pixel.items, result: outcome.endsAt };
     });
     const done = { ...paid, periodEndsAt: endsAt ?? undefined };
+    if (paid.couponCode) await countCouponUse(paid.couponCode);
     notifyPlanPayment({
       userId: paid.userId,
       planId: paid.planId,

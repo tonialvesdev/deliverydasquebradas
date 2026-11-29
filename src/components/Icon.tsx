@@ -145,6 +145,13 @@ const PATHS = {
       <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
     </>
   ),
+  instagram: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="0.6" />
+    </>
+  ),
   plug: (
     <>
       <path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0Z" />

@@ -128,6 +128,23 @@ async function abrirAdministracao(page: Page) {
   await page.route('**/api/admin/audit', (route) => route.fulfill({ json: { entries: [] } }));
   // Números do menu lateral: chamados abertos e erros recentes.
   await page.route('**/api/admin/support', (route) => route.fulfill({ json: { tickets: [] } }));
+  // Cupons dos planos e pesquisa de satisfação.
+  await page.route('**/api/access/admin/plan-coupons', (route) => route.fulfill({ json: { coupons: [] } }));
+  await page.route('**/api/access/admin/nps', (route) =>
+    route.fulfill({
+      json: {
+        answers: 2,
+        promoters: 1,
+        passives: 0,
+        detractors: 1,
+        nps: 0,
+        responses: [
+          { id: 'n1', businessName: 'Loja ana', score: 10, comment: 'Ótimo', createdAt: '2026-11-20T15:00:00.000Z' },
+          { id: 'n2', businessName: 'Loja bia', score: 4, createdAt: '2026-11-21T15:00:00.000Z' }
+        ]
+      }
+    })
+  );
   await page.route('**/api/errors', (route) => route.fulfill({ json: [] }));
   await page.goto('/admin');
 }

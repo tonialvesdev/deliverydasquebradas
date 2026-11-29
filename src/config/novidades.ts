@@ -3,7 +3,8 @@
  * data da nota (conta nova não vê o histórico) e fica guardada em "Novidades", no Início.
  *
  * A cada atualização que muda algo para o cliente, acrescente uma nota NO TOPO, com id novo. Só o que o lojista
- * percebe: nada de mudanças internas da empresa (painel de administração, equipe interna, banco).
+ * percebe. Mudança interna da empresa (painel de administração, equipe interna) vai com `audience: 'admin'`:
+ * aparece só para os administradores, nunca para o lojista.
  */
 
 export type Novidade = {
@@ -13,9 +14,62 @@ export type Novidade = {
   date: string;
   title: string;
   items: { title: string; text: string }[];
+  /** 'admin': só os administradores do sistema veem (novidade do painel de administração). */
+  audience?: 'admin';
 };
 
+/** Notas que esta pessoa vê: o lojista nunca vê as dos administradores. */
+export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
+  all.filter((note) => isAdmin || note.audience !== 'admin');
+
 export const NOVIDADES: Novidade[] = [
+  {
+    id: '2026-11-29-3',
+    date: '2026-11-29',
+    title: 'Administração: vendas e retenção',
+    audience: 'admin',
+    items: [
+      {
+        title: 'A cobrar e lojas paradas',
+        text: 'Em Assinaturas: quem vence nos próximos 5 dias (ou venceu há até 7) e as lojas sem pedido há 7 dias, com o botão "Chamar no WhatsApp" e a mensagem pronta.'
+      },
+      {
+        title: 'Conversão, implantação, valor por cliente e satisfação',
+        text: 'Testes que viraram pagantes, quem parou de pagar, o que cada loja já configurou, quanto cada cliente já pagou e a nota que os lojistas dão ao sistema.'
+      },
+      {
+        title: 'Cupons, recebimentos fora do sistema e planilhas',
+        text: 'Crie cupons de desconto para o Pix dos planos, lance tráfego pago e outros recebimentos no lucro do mês e baixe as planilhas das contas e do resultado mensal.'
+      },
+      {
+        title: 'Avisos e impressoras',
+        text: 'Cada pagamento de plano chega para você como os chamados. No cartão de cada loja aparece a impressora dela e se a largura da comanda bate com a bobina.'
+      }
+    ]
+  },
+  {
+    id: '2026-11-29-2',
+    date: '2026-11-29',
+    title: 'Instagram no cardápio e o nº de pedidos na comanda',
+    items: [
+      {
+        title: 'Instagram no topo do cardápio',
+        text: 'Em Configurações → Seu cardápio digital, informe o Instagram da loja: o ícone aparece no topo do cardápio e o cliente toca para abrir o seu perfil.'
+      },
+      {
+        title: 'Quantos pedidos o cliente já fez',
+        text: 'A comanda impressa mostra "1º pedido na loja (cliente novo)" ou "5º pedido na loja". Em Clientes, filtre pelo número de pedidos: só 1, 2 a 4, 5 ou mais, 10 ou mais.'
+      },
+      {
+        title: 'Comanda na largura certa',
+        text: 'No app para Windows (versão nova), o sistema confere a bobina da impressora pelo driver (58 ou 80 mm) e corrige sozinho a largura quando a comanda saía cortada.'
+      },
+      {
+        title: 'Plano: cupom e lembrete',
+        text: 'Ao pagar o Pix do plano, dá para usar um cupom de desconto. E o sistema avisa pelo WhatsApp e por e-mail 3 dias antes e no dia em que o plano ou o teste vence.'
+      }
+    ]
+  },
   {
     id: '2026-11-29-1',
     date: '2026-11-29',
@@ -734,7 +788,7 @@ export const NOVIDADES: Novidade[] = [
 ];
 
 /** Notas que a pessoa ainda não viu: mais novas que a última vista e de depois da criação da conta. */
-export function novidadesPendentes(lastSeenId: string | null, accountCreatedAt: string, all = NOVIDADES) {
+export function novidadesPendentes(lastSeenId: string | null, accountCreatedAt: string, all: Novidade[] = NOVIDADES) {
   const createdDay = accountCreatedAt.slice(0, 10);
   return all.filter((note) => (!lastSeenId || note.id > lastSeenId) && note.date > createdDay);
 }

@@ -18,6 +18,7 @@ import {
   RecebimentosFora,
   SITUACAO_CSV
 } from './AssinaturasExtras';
+import { CuponsPlanos, Implantacao, Satisfacao, ValorPorCliente } from './AssinaturasRetencao';
 
 const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
@@ -640,6 +641,15 @@ export function AssinaturasPanel() {
       {data.history.length > 0 && <HistoricoMensal data={data} />}
 
       <LojasParadas data={data} />
+
+      <Implantacao data={data} />
+
+      <div className="adm-graficos adm-resultado">
+        <ValorPorCliente data={data} />
+        <CuponsPlanos />
+      </div>
+
+      <Satisfacao />
 
       <div className="admin-toolbar adm-lista-filtros">
         <input

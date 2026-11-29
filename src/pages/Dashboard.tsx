@@ -1,3 +1,4 @@
+import { PesquisaSatisfacao } from './dashboard/PesquisaSatisfacao';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -589,6 +590,9 @@ export function Dashboard() {
                       onOpen={(slug) => navigate({ pathname: '/dashboard', search: `?tela=${slug}` })}
                     />
                   )}
+                  {!data.user.teamRole && data.user.role !== 'admin' && (
+                    <PesquisaSatisfacao userId={data.user.id} accountCreatedAt={data.user.createdAt} />
+                  )}
                   <HomeLauncher
                     userId={data.user.id}
                     firstName={data.user.name.split(' ')[0]}
@@ -809,6 +813,7 @@ export function Dashboard() {
         <Novidades
           userId={data.user.id}
           accountCreatedAt={data.user.createdAt}
+          isAdmin={data.user.role === 'admin'}
           open={newsOpen}
           onClose={() => setNewsOpen(false)}
         />

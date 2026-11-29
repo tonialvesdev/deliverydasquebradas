@@ -846,3 +846,13 @@
   background: transparent;
   color: var(--text);
 }
+.printer-pair small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.printer-pair small.is-warn {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}

@@ -333,6 +333,8 @@ export async function privacyRequests(businessId: string) {
 /** Coleções da loja (por businessId) que entram na exportação do dono. */
 const BUSINESS_COLLECTIONS = [
   'storefront-settings',
+  'printer-status',
+  'nps-responses',
   'storefront-delivery',
   'menu-products',
   'menu-categories',

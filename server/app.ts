@@ -56,6 +56,7 @@ import { startAutomationWorker } from './services/automations';
 import { startPaymentWorker } from './services/pagamentosPendentes';
 import { startDataRetentionWorker } from './services/retencaoDados';
 import { startMonthlyResultsWorker } from './services/historicoMensal';
+import { startPlanReminderWorker } from './services/lembretesPlano';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
@@ -101,6 +102,8 @@ export async function initializeApplication() {
   startDataRetentionWorker();
   // Painel de Assinaturas: guarda de hora em hora o resultado do mês e fecha o mês que acabou (só na nuvem).
   startMonthlyResultsWorker();
+  // Lojista: lembrete de vencimento do teste e do plano, 3 dias antes e no dia (com a cobrança dos planos ligada).
+  startPlanReminderWorker();
   // Monitor: anota a cada minuto que está no ar e, depois de uma queda, avisa os administradores (só na nuvem).
   void startSystemMonitor().catch((error) =>
     console.warn('[maispedido] não foi possível ligar o monitor do sistema:', (error as Error).message)

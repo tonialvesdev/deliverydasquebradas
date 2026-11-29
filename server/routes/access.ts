@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { AgentId, Business, Subscription, SubscriptionPlanId, SubscriptionStatus, User } from '../../src/types';
 import { randomUUID } from 'node:crypto';
-import { findOne, mutateCollection, readCollection } from '../database/repository';
+import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { currentPeriod, getAccessSummary, softwarePlan, type AgentUsage } from '../services/access';
 import { usdToBrl } from '../services/ai/custos';
@@ -24,6 +24,8 @@ import {
   type FixedCost
 } from '../services/assinaturasAdmin';
 import { EXTERNAL_INCOME, FIXED_COSTS, liveMonth, monthlyHistory } from '../services/historicoMensal';
+import { parsePlanCoupon, PLAN_COUPONS, type PlanCoupon } from '../services/cuponsPlano';
+import { NPS_RESPONSES, parseNps, npsSummary, type NpsResponse } from '../services/pesquisaSatisfacao';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -116,6 +118,9 @@ router.get(
     }
     // Funcionários da equipe interna ficam na aba Equipe, não na lista de clientes.
     const users = (await readCollection<User>('users')).filter((item) => !item.staffRole);
+    const printers = new Map(
+      (await readCollection<PrinterStatus>(PRINTER_STATUS)).map((item) => [item.businessId, item] as const)
+    );
     const subscriptions = await readCollection<Subscription>('subscriptions');
     const interests = await readCollection<PlanInterest>('plan-interests');
     // Só o "sim/não" da verificação em duas etapas: o segredo fica em outra coleção e nunca sai daqui.
@@ -125,9 +130,56 @@ router.get(
         ...user,
         twoFactorEnabled: withTwoFactor.has(user.id),
         subscriptions: subscriptions.filter((item) => item.userId === user.id),
-        interests: interests.filter((item) => item.userId === user.id)
+        interests: interests.filter((item) => item.userId === user.id),
+        printer: user.businessId ? printers.get(user.businessId) : undefined
       }))
     });
+  })
+);
+
+/**
+ * Impressora de cada loja, como o computador dela informa ao imprimir: nome, largura da comanda e a bobina que o
+ * driver do Windows diz. O suporte vê no admin quem está com a largura errada (comanda cortada).
+ */
+const PRINTER_STATUS = 'printer-status';
+type PrinterStatus = {
+  id: string;
+  businessId: string;
+  name: string;
+  connection: 'windows' | 'port' | '';
+  paperMm: 58 | 80;
+  driverPaperMm?: 58 | 80;
+  autoFixedAt?: string;
+  appVersion?: string;
+  updatedAt: string;
+};
+const texto = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+const bobina = (value: unknown) => (value === 58 || value === 80 ? value : undefined);
+router.post(
+  '/printer-status',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const paperMm = bobina(req.body?.paperMm);
+    if (!paperMm) return res.status(400).json({ message: 'Informe a largura da bobina.' });
+    const autoFixedAt = texto(req.body?.autoFixedAt, 40);
+    const record: PrinterStatus = {
+      id: business.id,
+      businessId: business.id,
+      name: texto(req.body?.name, 120),
+      connection: req.body?.connection === 'windows' || req.body?.connection === 'port' ? req.body.connection : '',
+      paperMm,
+      driverPaperMm: bobina(req.body?.driverPaperMm),
+      autoFixedAt: autoFixedAt && !Number.isNaN(Date.parse(autoFixedAt)) ? autoFixedAt : undefined,
+      appVersion: texto(req.body?.appVersion, 20) || undefined,
+      updatedAt: new Date().toISOString()
+    };
+    await mutateCollection<PrinterStatus, true>(PRINTER_STATUS, (items) => ({
+      items: [...items.filter((item) => item.businessId !== business.id), record],
+      result: true
+    }));
+    res.json({ ok: true });
   })
 );
 
@@ -208,6 +260,88 @@ router.get(
       externalIncome: live.externalIncome,
       history: await monthlyHistory(live.result, live)
     });
+  })
+);
+
+/** Cupons de desconto dos planos (só o administrador). */
+router.get(
+  '/admin/plan-coupons',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { areas } = await staffOf(req.userId!);
+    if (!areas.includes('plans')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const coupons = await readCollection<PlanCoupon>(PLAN_COUPONS);
+    res.json({ coupons: coupons.sort((a, b) => b.createdAt.localeCompare(a.createdAt)) });
+  })
+);
+
+router.post(
+  '/admin/plan-coupons',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const coupon = parsePlanCoupon(req.body, randomUUID);
+    if (!coupon)
+      return res.status(400).json({
+        message:
+          'Confira o cupom: código com 3 letras ou mais, desconto de 1% a 90%, limite e validade (hoje ou depois).'
+      });
+    const created = await mutateCollection<PlanCoupon, PlanCoupon | 'duplicate'>(PLAN_COUPONS, (items) =>
+      items.some((item) => item.code === coupon.code)
+        ? { items, result: 'duplicate' }
+        : { items: [...items, coupon], result: coupon }
+    );
+    if (created === 'duplicate') return res.status(409).json({ message: 'Já existe um cupom com este código.' });
+    await audit(admin, 'criou cupom de plano', `${coupon.code}: ${coupon.percentOff}%`);
+    res.status(201).json({ coupon });
+  })
+);
+
+router.patch(
+  '/admin/plan-coupons/:id',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const active = req.body?.active === true;
+    const updated = await mutateCollection<PlanCoupon, PlanCoupon>(PLAN_COUPONS, (items) => {
+      const index = items.findIndex((item) => item.id === req.params.id);
+      if (index < 0) return null;
+      const next = [...items];
+      next[index] = { ...items[index], active };
+      return { items: next, result: next[index] };
+    });
+    if (!updated) return res.status(404).json({ message: 'Cupom não encontrado.' });
+    await audit(admin, active ? 'reativou cupom de plano' : 'pausou cupom de plano', updated.code);
+    res.json({ coupon: updated });
+  })
+);
+
+/** Pesquisa de satisfação (nota de 0 a 10): o lojista responde no painel; a média e os comentários vão ao admin. */
+router.post(
+  '/nps',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const [user] = await readCollectionBy<User>('users', 'id', req.userId!);
+    const business = await currentBusiness(req.userId!);
+    if (!user || !business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const answer = parseNps(req.body, randomUUID, user, business);
+    if (!answer) return res.status(400).json({ message: 'Escolha uma nota de 0 a 10.' });
+    await mutateCollection<NpsResponse, true>(NPS_RESPONSES, (items) => ({ items: [...items, answer], result: true }));
+    res.status(201).json({ ok: true });
+  })
+);
+
+router.get(
+  '/admin/nps',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { areas } = await staffOf(req.userId!);
+    if (!areas.includes('plans')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    res.json(npsSummary(await readCollection<NpsResponse>(NPS_RESPONSES)));
   })
 );
 

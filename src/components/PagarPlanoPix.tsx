@@ -37,7 +37,11 @@ export function PagarPlanoPix({
 }) {
   const asksPixel = planId === 'essential';
   const offersCard = cardOn && planId !== 'meta_pixel';
-  const [choosing, setChoosing] = useState(asksPixel || offersCard);
+  // Plano do sistema sempre passa pela escolha: é onde fica o campo do cupom de desconto.
+  const [choosing, setChoosing] = useState(asksPixel || offersCard || planId !== 'meta_pixel');
+  const [couponText, setCouponText] = useState('');
+  const [coupon, setCoupon] = useState<{ code: string; percentOff: number } | null>(null);
+  const [couponMessage, setCouponMessage] = useState('');
   const [method, setMethod] = useState<'pix' | 'card'>('pix');
   const [email, setEmail] = useState(payerEmail);
   const [redirecting, setRedirecting] = useState(false);
@@ -50,7 +54,10 @@ export function PagarPlanoPix({
   const basePrice =
     planId === 'meta_pixel' ? PIXEL_ADDON.price : PLAN_CATALOG.find((item) => item.id === planId)!.price;
   const pixelIncluded = asksPixel && withPixel;
-  const total = basePrice + (pixelIncluded ? PIXEL_ADDON.price : 0);
+  const fullTotal = basePrice + (pixelIncluded ? PIXEL_ADDON.price : 0);
+  // Com o cupom, o Pix sai com desconto (o cartão continua com o valor cheio).
+  const pixTotal = coupon ? Math.max(1, Math.round(fullTotal * (100 - coupon.percentOff)) / 100) : fullTotal;
+  const total = charge ? charge.amountCents / 100 : method === 'card' ? fullTotal : pixTotal;
   const name = planId === 'meta_pixel' ? PIXEL_ADDON.name : `Plano ${PLAN_NAMES[planId]}`;
   const paidName =
     planId === 'meta_pixel'
@@ -64,11 +71,26 @@ export function PagarPlanoPix({
     setCharge(null);
     setChoosing(false);
     api
-      .createPlanPix(planId, pixelIncluded)
+      .createPlanPix(planId, pixelIncluded, coupon?.code ?? '')
       .then(setCharge)
       .catch((reason: unknown) =>
         setError(reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix agora.')
       );
+  };
+  const applyCoupon = () => {
+    const code = couponText.trim();
+    if (!code) return;
+    setCouponMessage('');
+    api
+      .checkPlanCoupon(planId, code)
+      .then((found) => {
+        setCoupon(found);
+        setCouponMessage(`Cupom ${found.code}: ${found.percentOff}% de desconto no Pix.`);
+      })
+      .catch((reason: unknown) => {
+        setCoupon(null);
+        setCouponMessage(reason instanceof Error ? reason.message : 'Cupom não encontrado.');
+      });
   };
   /** Cartão: cria a assinatura e leva para a página do Mercado Pago. */
   const goToCard = () => {
@@ -192,8 +214,35 @@ export function PagarPlanoPix({
                 <small>Use o mesmo e-mail com que você entra no Mercado Pago, senão ele recusa o cartão.</small>
               </label>
             )}
+            {!card && planId !== 'meta_pixel' && (
+              <div className="pricing-coupon">
+                <label>
+                  <span>Cupom de desconto</span>
+                  <input
+                    value={couponText}
+                    onChange={(event) => {
+                      setCouponText(event.target.value.toUpperCase());
+                      setCoupon(null);
+                      setCouponMessage('');
+                    }}
+                    placeholder="Opcional"
+                    autoComplete="off"
+                    maxLength={24}
+                  />
+                </label>
+                <button type="button" onClick={applyCoupon} disabled={!couponText.trim()}>
+                  Aplicar
+                </button>
+                {couponMessage && (
+                  <small role="status" className={coupon ? 'is-ok' : 'is-erro'}>
+                    {couponMessage}
+                  </small>
+                )}
+              </div>
+            )}
             <p className="pricing-pix-total">
               {card ? 'Cobrança por mês' : 'Total do Pix'}: <strong>{formatPlanPrice(total)}</strong>
+              {!card && coupon && <small> (de {formatPlanPrice(fullTotal)})</small>}
             </p>
             {error && (
               <p className="pricing-checkout-error" role="alert">

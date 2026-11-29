@@ -906,7 +906,11 @@ async function createWindow() {
       impressorasNaRede().catch(() => [])
     ]);
     return {
-      printers: printers.map((printer) => ({ name: printer.name, displayName: printer.displayName || printer.name })),
+      printers: printers.map((printer) => ({
+        name: printer.name,
+        displayName: printer.displayName || printer.name,
+        paper: (dispositivos.bobinas || {})[printer.name] ?? null
+      })),
       ports: dispositivos.ports,
       usbWithoutPort: dispositivos.usbWithoutPort,
       usbPrinterPorts: dispositivos.usbPrinterPorts,
@@ -1129,14 +1133,17 @@ const marcaUsb = (id) => {
  * Usa o PowerShell do Windows (leitura apenas).
  */
 function dispositivosDeImpressao() {
-  if (process.platform !== 'win32') return Promise.resolve({ ports: [], usbWithoutPort: [], usbPrinterPorts: [] });
+  if (process.platform !== 'win32')
+    return Promise.resolve({ ports: [], usbWithoutPort: [], usbPrinterPorts: [], bobinas: {} });
   const script =
     "$ErrorActionPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
     "$d=@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' -or $_.PNPDeviceID -like 'USBPRINT*' -or ($_.PNPDeviceID -like 'USB\\VID_*' -and ($_.PNPClass -eq 'Printer' -or $_.ConfigManagerErrorCode -eq 28)) } | " +
     'Select-Object Name,PNPDeviceID,PNPClass,ConfigManagerErrorCode);' +
     '$filas=@(Get-Printer | Select-Object -ExpandProperty PortName);' +
     "$u=@(Get-PrinterPort | Where-Object { $_.Name -like 'USB*' } | ForEach-Object { [pscustomobject]@{Port=$_.Name;Description=$_.Description;Used=($filas -contains $_.Name)} });" +
-    '[pscustomobject]@{Devices=$d;UsbPorts=$u} | ConvertTo-Json -Compress -Depth 4';
+    // Tamanhos de papel que o driver de cada impressora aceita ("58mm x 3276mm", "80(72.1) x 297 mm"): dizem a bobina.
+    '$p=@(Get-CimInstance Win32_Printer | ForEach-Object { [pscustomobject]@{Name=$_.Name;Papers=@($_.PrinterPaperNames)} });' +
+    '[pscustomobject]@{Devices=$d;UsbPorts=$u;Papers=$p} | ConvertTo-Json -Compress -Depth 4';
   return new Promise((resolve) => {
     require('node:child_process').execFile(
       'powershell.exe',
@@ -1145,15 +1152,21 @@ function dispositivosDeImpressao() {
       (_erro, saida) => {
         let lista = [];
         let portasUsb = [];
+        let papeis = [];
         try {
           const lido = JSON.parse(String(saida || '').trim() || '{}');
           const lista1 = lido.Devices ?? [];
           lista = Array.isArray(lista1) ? lista1 : [lista1];
           const portas1 = lido.UsbPorts ?? [];
           portasUsb = Array.isArray(portas1) ? portas1 : [portas1];
+          const papeis1 = lido.Papers ?? [];
+          papeis = Array.isArray(papeis1) ? papeis1 : [papeis1];
         } catch {
           lista = [];
         }
+        // Bobina de cada fila do Windows, pelo papel do driver (58 ou 80 mm; null quando não dá para saber).
+        const bobinas = {};
+        for (const item of papeis) if (item && item.Name) bobinas[String(item.Name)] = bobinaDoDriver(item.Papers);
         const ports = [];
         const usbWithoutPort = [];
         for (const item of lista) {
@@ -1184,10 +1197,23 @@ function dispositivosDeImpressao() {
             description: String(item.Description || ''),
             used: Boolean(item.Used)
           }));
-        resolve({ ports, usbWithoutPort, usbPrinterPorts });
+        resolve({ ports, usbWithoutPort, usbPrinterPorts, bobinas });
       }
     );
   });
+}
+
+/**
+ * Largura da bobina pelos tamanhos de papel do driver. Térmica de 58 mm lista "58mm", "57mm" ou "48mm" (a área
+ * impressa); a de 80 mm, "80mm", "79mm", "76mm" ou "72mm". Driver que aceita as duas larguras não decide: null.
+ */
+function bobinaDoDriver(papeis) {
+  const nomes = (Array.isArray(papeis) ? papeis : [papeis]).map((nome) => String(nome || '')).join(' | ');
+  const tem58 = /(^|[^\d.])(58|57|48)(\s*\(|\s*mm|\s*x|\s*\*)/i.test(nomes);
+  const tem80 = /(^|[^\d.])(80|79|76|72)(\s*\(|\s*mm|\s*x|\s*\*)/i.test(nomes);
+  if (tem58 && !tem80) return 58;
+  if (tem80 && !tem58) return 80;
+  return null;
 }
 
 /** Janela invisível de desenho das comandas: criada uma vez e reaproveitada (desenhar fica bem mais rápido). */

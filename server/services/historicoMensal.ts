@@ -1,4 +1,4 @@
-import type { Business, StorefrontOrder, Subscription, User } from '../../src/types';
+import type { Business, MenuProduct, StorefrontDelivery, StorefrontOrder, Subscription, User } from '../../src/types';
 import { mutateCollection, readCollection } from '../database/repository';
 import { currentPeriod, type AgentUsage } from './access';
 import { usdToBrl } from './ai/custos';
@@ -12,7 +12,8 @@ import {
   type CategoryId,
   type ExternalIncome,
   type FixedCost,
-  type ReceivedPayment
+  type ReceivedPayment,
+  type StoreSetup
 } from './assinaturasAdmin';
 import { demoCredentials } from './demoAccount';
 import { reportServerError } from './errorReports';
@@ -61,7 +62,20 @@ export type MonthSources = { usage: AgentUsage[]; payments: ReceivedPayment[]; u
 
 /** O mês agora: os números que o painel mostra e o que o histórico guarda. */
 export async function liveMonth(now = new Date()) {
-  const [users, subscriptions, businesses, usage, fixedCosts, charges, cards, external, orders] = await Promise.all([
+  const [
+    users,
+    subscriptions,
+    businesses,
+    usage,
+    fixedCosts,
+    charges,
+    cards,
+    external,
+    orders,
+    products,
+    deliveries,
+    connections
+  ] = await Promise.all([
     readCollection<User>('users'),
     readCollection<Subscription>('subscriptions'),
     readCollection<Business>('businesses'),
@@ -70,8 +84,21 @@ export async function liveMonth(now = new Date()) {
     readCollection<PlanCharge>('plan-charges'),
     readCollection<PlanCardSubscription>('plan-card-subscriptions'),
     readCollection<ExternalIncome>(EXTERNAL_INCOME),
-    readCollection<StorefrontOrder>('storefront-orders')
+    readCollection<StorefrontOrder>('storefront-orders'),
+    readCollection<MenuProduct>('menu-products'),
+    readCollection<StorefrontDelivery>('storefront-delivery'),
+    readCollection<{ businessId: string }>('whatsapp-connections')
   ]);
+  // Implantação de cada loja: cardápio com produto, WhatsApp conectado ao sistema e área de entrega ativa.
+  const setup: StoreSetup = {};
+  for (const business of businesses)
+    setup[business.id] = {
+      menu: products.some((item) => item.businessId === business.id),
+      whatsapp: connections.some((item) => item.businessId === business.id),
+      delivery: deliveries.some(
+        (item) => item.businessId === business.id && (item.zones ?? []).some((zone) => zone.active !== false)
+      )
+    };
   const payments = [...receivedPayments(charges, cards), ...externalPayments(external)];
   // Último pedido de cada loja: mostra quem parou de vender (risco de cancelar).
   const lastOrders: Record<string, string> = {};
@@ -83,7 +110,8 @@ export async function liveMonth(now = new Date()) {
     now,
     ignoreEmails: demo ? [demo] : [],
     payments,
-    lastOrders
+    lastOrders,
+    setup
   });
   const usdBrl = usdToBrl();
   const period = currentPeriod(now);

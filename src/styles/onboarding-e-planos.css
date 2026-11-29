@@ -823,3 +823,25 @@
 .pricing-card-email {
   margin-bottom: 10px;
 }
+/* Cupom de desconto no Pix do plano. */
+.pricing-coupon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pricing-coupon label {
+  display: grid;
+  flex: 1 1 180px;
+  gap: 4px;
+}
+.pricing-coupon small {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+.pricing-coupon small.is-ok {
+  color: var(--brand-text);
+}
+.pricing-coupon small.is-erro {
+  color: var(--danger);
+}

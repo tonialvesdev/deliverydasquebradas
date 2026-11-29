@@ -6,6 +6,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { requirePermission, teamContext } from '../services/team';
 import { getAccessSummary } from '../services/access';
 import {
+  couponFor,
   createPlanPix,
   handlePlanWebhook,
   planChargeOf,
@@ -24,6 +25,7 @@ import {
   refreshPlanCard
 } from '../services/planosCartao';
 import { wrap } from '../utils/asyncHandler';
+import { CouponError } from '../services/cuponsPlano';
 
 /**
  * Pagamento dos planos na conta do MaisPedidos no Mercado Pago: Pix mês a mês ("Pagar agora") ou cartão com
@@ -129,10 +131,42 @@ router.post(
     try {
       res
         .status(201)
-        .json(publicPlanCharge(await createPlanPix(owner, planId, new Date(), req.body?.withPixel === true)));
+        .json(
+          publicPlanCharge(
+            await createPlanPix(
+              owner,
+              planId,
+              new Date(),
+              req.body?.withPixel === true,
+              typeof req.body?.couponCode === 'string' ? req.body.couponCode : ''
+            )
+          )
+        );
     } catch (error) {
+      if (error instanceof CouponError) return res.status(400).json({ message: error.message });
       const message = pixFailure(error);
       if (message) return res.status(502).json({ message });
+      throw error;
+    }
+  })
+);
+
+/** Confere o cupom antes de gerar o Pix: a tela mostra o desconto. */
+router.get(
+  '/coupon',
+  requireAuth,
+  requirePermission('team'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const planId = req.query.planId;
+    if (!isSoftwarePlan(planId) && planId !== 'meta_pixel')
+      return res.status(400).json({ message: 'Escolha um dos planos do sistema.' });
+    const owner = await ownerOf(req);
+    if (!owner) return res.status(401).json({ message: 'Sessão inválida.' });
+    try {
+      const coupon = await couponFor(owner, planId, String(req.query.code ?? ''));
+      res.json({ code: coupon.code, percentOff: coupon.percentOff });
+    } catch (error) {
+      if (error instanceof CouponError) return res.status(400).json({ message: error.message });
       throw error;
     }
   })

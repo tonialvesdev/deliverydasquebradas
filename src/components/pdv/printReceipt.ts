@@ -2,6 +2,7 @@ import type { PdvOrder } from './types';
 import { scheduleLabel } from '../../utils/agendamento';
 import { orderFulfillment } from './orders';
 import {
+  reportPrinterStatus,
   ensureDesktopPrinter,
   printHtml,
   receiptLogo,
@@ -186,6 +187,9 @@ export function receiptHtml(order: PdvOrder, businessName: string, options: Rece
     `<div class="label">${order.tableNumber && !delivery ? 'MESA / CLIENTE' : 'CLIENTE'}</div>`,
     `<div class="name">${printSafe(order.customer)}</div>`,
     order.phone ? `<div class="small">Tel.: ${printSafe(order.phone)}</div>` : '',
+    order.customerOrders > 0
+      ? `<div class="small"><b>${order.customerOrders === 1 ? '1º pedido na loja (cliente novo)' : `${order.customerOrders}º pedido na loja`}</b></div>`
+      : '',
     delivery
       ? address
         ? `<div class="addr">${printSafe(`${address.street}, ${address.number} – ${address.neighborhood}`)}</div>${address.complement ? `<div class="small">Compl.: ${printSafe(address.complement)}</div>` : ''}<div class="small">${printSafe(`${address.city}/${address.state}${address.cep ? ` · CEP ${address.cep}` : ''}`)}</div>`
@@ -295,6 +299,7 @@ export async function printOrderReceipt(
 ) {
   // No app: sem impressora escolhida, procura a térmica ligada antes de imprimir.
   const printerSettings = await ensureDesktopPrinter(businessId);
+  void reportPrinterStatus(businessId, printerSettings);
   const html = receiptFor(order, businessName, printerSettings, {
     reprint: options.reprint ?? Boolean(order.printedAt),
     logo: await receiptLogo(businessId),

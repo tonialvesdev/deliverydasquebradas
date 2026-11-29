@@ -22,6 +22,21 @@ const STAGES: LifecycleStage[] = ['first', 'recurring', 'recovered', 'at_risk', 
 type Sort = 'recent' | 'spent' | 'orders';
 
 /** Clientes da loja carregados do CRM, compartilhados pelas telas Clientes e Relacionamento. */
+type OrderRange = 'all' | 'one' | 'few' | 'five' | 'ten';
+const ORDER_RANGES: { id: OrderRange; label: string }[] = [
+  { id: 'all', label: 'Qualquer nº de pedidos' },
+  { id: 'one', label: 'Só 1 pedido' },
+  { id: 'few', label: '2 a 4 pedidos' },
+  { id: 'five', label: '5 pedidos ou mais' },
+  { id: 'ten', label: '10 pedidos ou mais' }
+];
+const inOrderRange = (orders: number, range: OrderRange) =>
+  range === 'all' ||
+  (range === 'one' && orders === 1) ||
+  (range === 'few' && orders >= 2 && orders <= 4) ||
+  (range === 'five' && orders >= 5) ||
+  (range === 'ten' && orders >= 10);
+
 export function useCrmCustomers() {
   const [customers, setCustomers] = useState<CrmCustomer[] | null>(null);
   const [error, setError] = useState('');
@@ -59,6 +74,8 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
   const [tag, setTag] = useState('');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort>('recent');
+  /** Quantos pedidos o cliente fez na loja: todos, só 1, 2 a 4, 5 ou mais, 10 ou mais. */
+  const [orderRange, setOrderRange] = useState<OrderRange>('all');
   const [openId, setOpenId] = useState<string | null>(null);
 
   const counts = useMemo(
@@ -79,6 +96,7 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
     return (customers ?? [])
       .filter((customer) => stage === 'all' || customer.stage === stage)
       .filter((customer) => !tag || customer.tags.includes(tag))
+      .filter((customer) => inOrderRange(customer.totalOrders, orderRange))
       .filter(
         (customer) =>
           !term ||
@@ -93,7 +111,7 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
             ? b.totalOrders - a.totalOrders
             : b.lastOrderAt.localeCompare(a.lastOrderAt)
       );
-  }, [customers, search, sort, stage, tag]);
+  }, [customers, search, sort, stage, tag, orderRange]);
   // Ao filtrar ou reordenar, as linhas deslizam até o lugar novo e as que entram aparecem.
   const rowsRef = useRef<HTMLTableSectionElement>(null);
   useFlip(rowsRef, (row) => row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }));
@@ -205,6 +223,17 @@ export function CustomersPanel({ businessName, onBack }: { businessName: string;
                   ))}
                 </select>
               )}
+              <select
+                value={orderRange}
+                onChange={(event) => setOrderRange(event.target.value as OrderRange)}
+                aria-label="Filtrar pelo número de pedidos"
+              >
+                {ORDER_RANGES.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
               <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label="Ordenar">
                 <option value="recent">Pedido mais recente</option>
                 <option value="spent">Quem mais gastou</option>

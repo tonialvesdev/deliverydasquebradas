@@ -102,6 +102,7 @@ import { notifyCourierAssigned } from '../services/orderNotices';
 import { courierLocationFor } from '../services/couriers';
 import { checkRush, endRushPause, estimateFor, withLiveEstimate } from '../services/prazo';
 import { rushPaused, sanitizeRush, DEFAULT_RUSH } from '../../src/utils/prazo';
+import { instagramHandle } from '../../src/utils/instagram';
 import { recordActivity, recordCategoryChange, recordMenuChange, recordSettingsChange } from '../services/activity';
 import {
   ensurePixCharge,
@@ -156,10 +157,12 @@ function sanitizeAppearance(value: unknown, previous?: StorefrontAppearance): St
   const cover = image(input.cover, MAX_COVER_LENGTH);
   const headline = text(input.headline, 60);
   const tagline = text(input.tagline, 160);
+  const instagram = instagramHandle(input.instagram);
   if (logo) appearance.logo = logo;
   if (cover) appearance.cover = cover;
   if (headline) appearance.headline = headline;
   if (tagline) appearance.tagline = tagline;
+  if (instagram) appearance.instagram = instagram;
   return Object.keys(appearance).length ? appearance : undefined;
 }
 
@@ -460,6 +463,20 @@ export function initialStorefrontOrderStatus(settings: StorefrontSettings): Stor
 }
 
 /** Próximo número de pedido do estabelecimento; vale para todas as origens. */
+/**
+ * Que pedido do cliente na loja é este (1 = o primeiro), pelo telefone: conta os pedidos dele que não foram
+ * cancelados. Sem telefone que identifique alguém, não marca nada.
+ */
+export function customerOrderCountFor(orders: StorefrontOrder[], businessId: string, phone: string | undefined) {
+  const digits = digitsOf(phone ?? '');
+  if (digits.length < 10) return undefined;
+  return (
+    orders.filter(
+      (item) => item.businessId === businessId && item.status !== 'cancelled' && digitsOf(item.customerPhone) === digits
+    ).length + 1
+  );
+}
+
 export function nextOrderNumber(orders: StorefrontOrder[], businessId: string) {
   return Math.max(2000, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
 }
@@ -1038,6 +1055,7 @@ export async function createStorefrontOrder(
       };
     const orderNumber = nextOrderNumber(orders, businessId);
     const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
+    const customerOrderCount = customerOrderCountFor(orders, businessId, customerPhone);
     // Agendado espera em "Novos": vai para o preparo perto do horário.
     // Pix automático: não vai para a cozinha antes de pago (na mesa, o cliente já está sendo atendido).
     const awaitingPayment = Boolean(pixProvider && payment === 'pix' && fulfillment !== 'table' && total > 0);
@@ -1048,6 +1066,7 @@ export async function createStorefrontOrder(
       businessId,
       orderNumber,
       ...(ticketNumber ? { ticketNumber } : {}),
+      ...(customerOrderCount ? { customerOrderCount } : {}),
       source,
       externalId,
       customerName,
@@ -2255,6 +2274,10 @@ router.post(
           ...(() => {
             const ticketNumber = nextTicketNumber(orders, business.id, ticketSince);
             return ticketNumber ? { ticketNumber } : {};
+          })(),
+          ...(() => {
+            const customerOrderCount = customerOrderCountFor(orders, business.id, parsed.value.customerPhone);
+            return customerOrderCount ? { customerOrderCount } : {};
           })(),
           source,
           externalId,

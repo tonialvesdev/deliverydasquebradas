@@ -27,7 +27,27 @@ export type DirectPrintSettings = {
    * que as térmicas mais simples entendem quando o padrão sai com símbolos.
    */
   rasterMode?: 'gs-v-0' | 'esc-star';
+  /** Bobina que o driver do Windows informa (58 ou 80 mm), conferida pelo app (0.4.21 em diante). */
+  paperDetected?: 58 | 80;
+  /** O sistema corrigiu sozinho a largura para a do driver (a comanda saía cortada ou estreita). */
+  paperAutoFixedAt?: string;
 };
+
+type DesktopFound = Awaited<ReturnType<NonNullable<NonNullable<Window['maispedidoDesktop']>['verificarImpressora']>>>;
+
+/** Nome da fila do Windows em uso: "printer:POS-58" (envio direto) ou a impressora do Windows. */
+export const queueNameOf = (settings: Pick<DirectPrintSettings, 'connection' | 'port' | 'deviceName'>) =>
+  settings.connection === 'port' && settings.port?.startsWith('printer:')
+    ? settings.port.slice(8)
+    : settings.connection === 'windows'
+      ? (settings.deviceName ?? '')
+      : '';
+
+/** Bobina de uma fila do Windows pelo papel do driver: 32 colunas (58 mm), 48 (80 mm) ou undefined. */
+export function paperFromDriver(found: Pick<DesktopFound, 'printers'> | null | undefined, queue: string) {
+  const paper = found?.printers.find((printer) => printer.name === queue)?.paper;
+  return paper === 58 ? (32 as const) : paper === 80 ? (48 as const) : undefined;
+}
 
 /** O app desktop instalado sabe mandar a comanda no modo de compatibilidade (versão 0.4.15 em diante). */
 export const supportsCompatibilityMode = () =>
@@ -90,8 +110,8 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
   const settings = loadPrintSettings(businessId);
   const desktop = typeof window !== 'undefined' ? window.maispedidoDesktop : undefined;
   if (!desktop?.imprimirNaPorta || !desktop.verificarImpressora) return settings;
-  if (settings.connection === 'port' && settings.port) return settings;
-  if (settings.connection === 'windows' && settings.deviceName) return settings;
+  if ((settings.connection === 'port' && settings.port) || (settings.connection === 'windows' && settings.deviceName))
+    return conferirBobina(businessId, settings);
   const found = await desktop.verificarImpressora().catch(() => null);
   if (!found) return settings;
   const usb = found.ports.find((port) => port.usb && port.brand) ?? found.ports.find((port) => port.usb);
@@ -110,7 +130,11 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
           connection: 'port',
           port: `printer:${queue.name}`,
           model: modelFromName(queue.name),
-          characters: settings.characters ?? guessPaper(queue.name, modelFromName(queue.name).split(' ')[0])
+          characters:
+            settings.characters ??
+            paperFromDriver(found, queue.name) ??
+            guessPaper(queue.name, modelFromName(queue.name).split(' ')[0]),
+          paperDetected: queue.paper ?? undefined
         }
       : null;
   if (!next) return settings;
@@ -120,6 +144,63 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
     // Sem armazenamento: imprime agora e procura de novo na próxima.
   }
   return next;
+}
+
+/** A bobina é conferida uma vez por abertura do sistema (o app lê o driver do Windows em 1 ou 2 segundos). */
+let bobinaConferida = false;
+
+/**
+ * Impressora já escolhida: confere uma vez a bobina pelo driver do Windows. Se o driver diz 58 mm e a comanda está
+ * em 80 mm (sai cortada), ou o contrário (sai estreita), corrige sozinho e guarda. Uma impressora ligada direto na
+ * porta (sem fila do Windows) não informa a bobina: fica como está.
+ */
+async function conferirBobina(businessId: string, settings: DirectPrintSettings): Promise<DirectPrintSettings> {
+  const queue = queueNameOf(settings);
+  if (bobinaConferida || !queue || !window.maispedidoDesktop?.verificarImpressora) return settings;
+  bobinaConferida = true;
+  const found = await window.maispedidoDesktop.verificarImpressora().catch(() => null);
+  const driver = paperFromDriver(found, queue);
+  if (!driver) return settings;
+  const next: DirectPrintSettings = {
+    ...settings,
+    paperDetected: driver === 32 ? 58 : 80,
+    ...(settings.characters !== driver
+      ? { characters: driver, paperConfirmed: true, paperAutoFixedAt: new Date().toISOString() }
+      : {})
+  };
+  try {
+    window.localStorage.setItem(printerSettingsKey(businessId), JSON.stringify(next));
+  } catch {
+    // Sem armazenamento: vale para esta impressão.
+  }
+  return next;
+}
+
+/**
+ * Conta ao servidor como está a impressora deste computador (o suporte vê no admin). Uma vez por dia, ou na hora
+ * quando algo muda. Falhar aqui nunca atrapalha a impressão.
+ */
+export async function reportPrinterStatus(businessId: string, settings: DirectPrintSettings) {
+  const name = queueNameOf(settings) || settings.port || settings.deviceName || '';
+  if (!name) return;
+  const status = {
+    name,
+    connection: settings.connection ?? ('' as const),
+    paperMm: (receiptWidthDots(settings) === 384 ? 58 : 80) as 58 | 80,
+    driverPaperMm: settings.paperDetected,
+    autoFixedAt: settings.paperAutoFixedAt,
+    appVersion: (await window.maispedidoDesktop?.versao?.().catch(() => undefined)) || undefined
+  };
+  const key = `maispedido_printer_status_${businessId}`;
+  const signature = JSON.stringify(status);
+  try {
+    const last = JSON.parse(window.localStorage.getItem(key) || '{}') as { signature?: string; at?: number };
+    if (last.signature === signature && Date.now() - (last.at ?? 0) < 86_400_000) return;
+    window.localStorage.setItem(key, JSON.stringify({ signature, at: Date.now() }));
+  } catch {
+    // Sem armazenamento: manda mesmo assim.
+  }
+  void api.reportPrinterStatus(status).catch(() => undefined);
 }
 
 /** Largura útil em pontos: bobina de 58 mm (32 colunas) tem 384; a de 80 mm, 576. */
