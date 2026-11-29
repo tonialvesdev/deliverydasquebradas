@@ -11,6 +11,7 @@ import {
   type MpAuthorizedPayment
 } from './payments/mercadoPago';
 import { applyPlanPayment, chargeItem, PlanPixError } from './planosPix';
+import { notifyPlanPayment } from './avisoPagamento';
 
 /**
  * Plano pago no cartão de crédito, com cobrança automática todo mês na conta do Mercado Pago do
@@ -181,6 +182,14 @@ async function applyPayments(card: PlanCardSubscription, payments: MpAuthorizedP
     updatedAt: at
   };
   await save(updated);
+  for (const payment of received)
+    notifyPlanPayment({
+      userId: card.userId,
+      planId: card.planId,
+      withPixel: card.withPixel,
+      amountCents: payment.amountCents,
+      method: 'cartão'
+    });
   // Outra assinatura no cartão do mesmo lojista (plano antigo) para de cobrar.
   for (const other of (await readCollectionBy<PlanCardSubscription>(COLLECTION, 'userId', card.userId)).filter(
     (item) => item.id !== card.id && (item.status === 'authorized' || item.status === 'pending')

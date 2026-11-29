@@ -225,6 +225,28 @@ export type AdminSubscriptionAccount = {
   traffic: boolean;
   monthlyBrl: number;
   billing?: 'card' | 'card_cancelled' | 'manual';
+  /** WhatsApp do responsável (ou da loja), só dígitos com 55. */
+  phone?: string;
+  /** Último pedido da loja. */
+  lastOrderAt?: string;
+};
+/** Recebimento fora do sistema lançado no painel (tráfego pago, dinheiro, transferência). */
+export type AdminExternalIncome = {
+  id: string;
+  receivedOn: string;
+  description: string;
+  category: AdminCategoryId;
+  amountBrl: number;
+  createdAt: string;
+};
+/** Conversão de um mês (AAAA-MM). */
+export type AdminFunnel = {
+  month: string;
+  newAccounts: number;
+  trialsEnded: number;
+  trialsConverted: number;
+  firstPayments: number;
+  lost: number;
 };
 export type AdminFixedCost = { id: string; name: string; monthlyBrl: number };
 /** Um mês do histórico do painel de Assinaturas (ver server/services/historicoMensal.ts). */
@@ -256,6 +278,9 @@ export type AdminSubscriptions = {
   profitBrl: number;
   /** Do mês mais antigo ao mês em andamento (o último). */
   history: AdminMonthlyResult[];
+  /** Mês passado e o mês em andamento. */
+  funnel?: AdminFunnel[];
+  externalIncome?: AdminExternalIncome[];
 };
 
 /** Painel "Custo de IA" do administrador: uma linha por loja que usou IA no mês. */
@@ -736,6 +761,13 @@ export const api = {
   staffRemoveAdmin: (id: string) =>
     request<{ staff: StaffMember }>(`/api/admin/staff/${encodeURIComponent(id)}/admin`, { method: 'DELETE' }),
   adminSubscriptions: () => request<AdminSubscriptions>('/api/access/admin/subscriptions'),
+  addExternalIncome: (item: Pick<AdminExternalIncome, 'receivedOn' | 'description' | 'category' | 'amountBrl'>) =>
+    request<{ item: AdminExternalIncome }>('/api/access/admin/external-income', {
+      method: 'POST',
+      body: JSON.stringify(item)
+    }),
+  deleteExternalIncome: (id: string) =>
+    request<{ ok: boolean }>(`/api/access/admin/external-income/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   saveFixedCosts: (items: { id?: string; name: string; monthlyBrl: number }[]) =>
     request<{ fixedCosts: AdminFixedCost[] }>('/api/access/admin/fixed-costs', {
       method: 'PUT',

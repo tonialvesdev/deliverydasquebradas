@@ -17,8 +17,13 @@ import { audit, staffOf } from '../services/equipeInterna';
 import { createSupportSession, SUPPORT_SESSION_MINUTES } from '../auth/session';
 import { recordActivity } from '../services/activity';
 import { canTouchAccount } from '../services/admins';
-import { parseFixedCosts, type FixedCost } from '../services/assinaturasAdmin';
-import { FIXED_COSTS, liveMonth, monthlyHistory } from '../services/historicoMensal';
+import {
+  parseExternalIncome,
+  parseFixedCosts,
+  type ExternalIncome,
+  type FixedCost
+} from '../services/assinaturasAdmin';
+import { EXTERNAL_INCOME, FIXED_COSTS, liveMonth, monthlyHistory } from '../services/historicoMensal';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -200,8 +205,52 @@ router.get(
       fixedCosts: live.fixedCosts,
       fixedCostsBrl: live.result.fixedCostsBrl,
       profitBrl: live.result.profitBrl,
+      externalIncome: live.externalIncome,
       history: await monthlyHistory(live.result, live)
     });
+  })
+);
+
+/** Recebimento fora do sistema (tráfego pago, dinheiro, transferência): entra na receita do mês em que chegou. */
+router.post(
+  '/admin/external-income',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const item = parseExternalIncome(req.body, randomUUID);
+    if (!item)
+      return res.status(400).json({
+        message: 'Confira o recebimento: descrição, categoria, valor em reais e o dia (hoje ou antes).'
+      });
+    await mutateCollection<ExternalIncome, true>(EXTERNAL_INCOME, (items) => ({
+      items: [...items, item],
+      result: true
+    }));
+    await audit(
+      admin,
+      'recebimento fora do sistema',
+      `${item.description}: R$ ${item.amountBrl.toFixed(2).replace('.', ',')} em ${item.receivedOn}`
+    );
+    res.status(201).json({ item });
+  })
+);
+
+router.delete(
+  '/admin/external-income/:id',
+  requireAuth,
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const { user: admin, areas } = await staffOf(req.userId!);
+    if (!admin || !areas.includes('plans'))
+      return res.status(403).json({ message: 'Acesso administrativo necessário.' });
+    const removed = await mutateCollection<ExternalIncome, ExternalIncome>(EXTERNAL_INCOME, (items) => {
+      const found = items.find((item) => item.id === req.params.id);
+      return found ? { items: items.filter((item) => item.id !== found.id), result: found } : null;
+    });
+    if (!removed) return res.status(404).json({ message: 'Recebimento não encontrado.' });
+    await audit(admin, 'apagou recebimento fora do sistema', `${removed.description}: ${removed.receivedOn}`);
+    res.json({ ok: true });
   })
 );
 

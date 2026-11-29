@@ -8,6 +8,7 @@ import {
   TRIAL_DAYS,
   type SoftwarePlanId
 } from '../../src/config/planos';
+import { whatsappNumber } from '../../src/utils/crm';
 import { saoPauloDay } from '../../src/utils/orderStatus';
 import { activeStatus, currentPeriod, latestPlan, softwarePlan, type AgentUsage } from './access';
 import type { PlanCardSubscription } from './planosCartao';
@@ -61,6 +62,10 @@ export interface SubscriptionAccount {
   /** Quanto a conta paga por mês hoje (tabela de preços). */
   monthlyBrl: number;
   billing?: Billing;
+  /** WhatsApp do responsável (ou da loja), só dígitos com 55: para o botão "Chamar no WhatsApp". */
+  phone?: string;
+  /** Último pedido da loja (cardápio, PDV ou WhatsApp). */
+  lastOrderAt?: string;
 }
 
 export interface CategorySummary {
@@ -83,7 +88,8 @@ const CARD_REFERENCE = 'mp-cartao:';
 export interface ReceivedPayment {
   id: string;
   userId: string;
-  method: 'pix' | 'card';
+  /** external: lançado à mão no painel (tráfego pago, dinheiro, transferência). */
+  method: 'pix' | 'card' | 'external';
   paidAt: string;
   totalBrl: number;
   /** Quanto foi para cada categoria: o Essencial com o Pixel no mesmo pagamento divide em duas. */
@@ -139,6 +145,50 @@ export function receivedPayments(charges: PlanCharge[], cards: PlanCardSubscript
   return [...pix, ...card];
 }
 
+/** Recebimento fora do sistema, lançado pelo administrador (tráfego pago, dinheiro, transferência). */
+export interface ExternalIncome {
+  id: string;
+  /** Dia do recebimento (AAAA-MM-DD, Brasília). */
+  receivedOn: string;
+  description: string;
+  category: CategoryId;
+  amountBrl: number;
+  createdAt: string;
+}
+
+/** Recebimentos de fora entram na receita do mês em que chegaram; não mudam a situação de nenhuma conta. */
+export const externalPayments = (items: ExternalIncome[]): ReceivedPayment[] =>
+  items.map((item) => ({
+    id: `fora:${item.id}`,
+    userId: '',
+    method: 'external',
+    // Meio-dia em Brasília: o dia não muda com o fuso.
+    paidAt: `${item.receivedOn}T15:00:00.000Z`,
+    totalBrl: money(item.amountBrl),
+    parts: [{ id: item.category, brl: money(item.amountBrl) }]
+  }));
+
+/** Confere o recebimento enviado pelo painel. Devolve null quando algo está fora do formato. */
+export function parseExternalIncome(raw: unknown, newId: () => string, now = new Date()): ExternalIncome | null {
+  const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const description = typeof input.description === 'string' ? input.description.trim().slice(0, 80) : '';
+  const amount = Number(input.amountBrl);
+  const day = typeof input.receivedOn === 'string' ? input.receivedOn : '';
+  const category = CATEGORIES.includes(input.category as CategoryId) ? (input.category as CategoryId) : null;
+  if (!description || !category || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T12:00:00Z`))) return null;
+  // Nada no futuro: é dinheiro que já entrou.
+  if (day > saoPauloDay(now)) return null;
+  return {
+    id: newId(),
+    receivedOn: day,
+    description,
+    category,
+    amountBrl: money(amount),
+    createdAt: now.toISOString()
+  };
+}
+
 /** Pagamentos que entraram num mês de Brasília (AAAA-MM). */
 export const paymentsOfMonth = (payments: ReceivedPayment[], month: string) =>
   payments.filter((payment) => saoPauloDay(payment.paidAt).slice(0, 7) === month);
@@ -168,8 +218,9 @@ export function subscriptionsOverview(
   {
     now = new Date(),
     ignoreEmails = [] as string[],
-    payments = [] as ReceivedPayment[]
-  }: { now?: Date; ignoreEmails?: string[]; payments?: ReceivedPayment[] } = {}
+    payments = [] as ReceivedPayment[],
+    lastOrders = {} as Record<string, string>
+  }: { now?: Date; ignoreEmails?: string[]; payments?: ReceivedPayment[]; lastOrders?: Record<string, string> } = {}
 ) {
   const ignore = new Set(ignoreEmails.map((email) => email.trim().toLowerCase()));
   const owners = users.filter(
@@ -186,6 +237,7 @@ export function subscriptionsOverview(
 
   const accounts = owners.map((user): SubscriptionAccount => {
     const own = byUser.get(user.id) ?? [];
+    const business = businesses.find((item) => item.userId === user.id);
     const software = softwarePlan(own, user, now.getTime());
     const situation: Situation =
       software.status === 'active'
@@ -216,7 +268,9 @@ export function subscriptionsOverview(
       id: user.id,
       name: user.name,
       email: user.email,
-      businessName: businesses.find((item) => item.userId === user.id)?.name ?? '',
+      businessName: business?.name ?? '',
+      phone: whatsappNumber(business?.ownerWhatsapp || business?.whatsapp || '') || undefined,
+      lastOrderAt: business ? lastOrders[business.id] : undefined,
       createdAt: user.createdAt,
       situation,
       ...(situation === 'inactive'
@@ -279,8 +333,50 @@ export function subscriptionsOverview(
     accounts,
     categories,
     counts,
+    funnel: [previousMonth(now), currentPeriod(now).key.slice(0, 7)].map((month) =>
+      funnelOf(month, owners, payments, now)
+    ),
     /** O que entrou no mês pelo sistema (Pix e cartão dos planos). */
     revenueBrl: month.totalBrl
+  };
+}
+
+const previousMonth = (now: Date) => {
+  const [year, month] = currentPeriod(now).key.slice(0, 7).split('-').map(Number);
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
+};
+
+/**
+ * Conversão de um mês: contas novas, testes que acabaram (e quantos já pagaram), primeiros pagamentos e contas
+ * perdidas (o último período pago acabou no mês e ninguém pagou de novo).
+ */
+export function funnelOf(month: string, owners: User[], payments: ReceivedPayment[], now = new Date()) {
+  const ofMonth = (iso: string) => saoPauloDay(iso).slice(0, 7) === month;
+  const byUser = new Map<string, ReceivedPayment[]>();
+  for (const payment of payments)
+    if (payment.userId) byUser.set(payment.userId, [...(byUser.get(payment.userId) ?? []), payment]);
+  const trialEnd = (user: User) => new Date(Date.parse(user.createdAt) + TRIAL_DAYS * DAY).toISOString();
+  const trialsEnded = owners.filter((user) => ofMonth(trialEnd(user)) && Date.parse(trialEnd(user)) <= now.getTime());
+  const firstPayment = (userId: string) =>
+    (byUser.get(userId) ?? []).map((payment) => payment.paidAt).sort()[0] as string | undefined;
+  const lastEnd = (userId: string) =>
+    (byUser.get(userId) ?? [])
+      .map((payment) => payment.periodEndsAt ?? '')
+      .sort()
+      .at(-1);
+  return {
+    month,
+    newAccounts: owners.filter((user) => ofMonth(user.createdAt)).length,
+    trialsEnded: trialsEnded.length,
+    trialsConverted: trialsEnded.filter((user) => byUser.has(user.id)).length,
+    firstPayments: owners.filter((user) => {
+      const first = firstPayment(user.id);
+      return first !== undefined && ofMonth(first);
+    }).length,
+    lost: owners.filter((user) => {
+      const end = lastEnd(user.id);
+      return Boolean(end) && ofMonth(end!) && Date.parse(end!) < now.getTime();
+    }).length
   };
 }
 

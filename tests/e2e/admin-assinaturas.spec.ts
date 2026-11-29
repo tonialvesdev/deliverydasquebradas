@@ -7,6 +7,8 @@ import { expect, test } from './fixtures';
  * clique). A conta de demonstração não ativa a verificação em duas etapas, então o painel recebe respostas
  * prontas do servidor (as regras de acesso estão nos testes de server/routes/equipeInterna.test.ts).
  */
+/** Datas a partir de agora: "a cobrar" e "lojas paradas" dependem do dia de hoje. */
+const daqui = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString();
 const conta = (id: string, situation: 'active' | 'trial' | 'inactive', extra: Record<string, unknown> = {}) => ({
   id,
   name: `Dono ${id}`,
@@ -18,6 +20,7 @@ const conta = (id: string, situation: 'active' | 'trial' | 'inactive', extra: Re
   pixel: false,
   traffic: false,
   monthlyBrl: 0,
+  lastOrderAt: daqui(-1),
   ...extra
 });
 function mes(
@@ -61,7 +64,8 @@ const assinaturas = {
       billing: 'card_cancelled',
       endsAt: '2026-12-15T00:00:00.000Z'
     }),
-    conta('edu', 'trial', { trialEndsAt: '2026-12-05T00:00:00.000Z' }),
+    // Teste acabando em 2 dias e sem nenhum pedido: aparece em "a cobrar" e em "lojas paradas".
+    conta('edu', 'trial', { trialEndsAt: daqui(2), phone: '5521999990000', lastOrderAt: undefined }),
     conta('fabi', 'trial', { trialEndsAt: '2026-12-08T00:00:00.000Z' }),
     conta('gil', 'inactive', { reason: 'trial_ended', trialEndsAt: '2026-10-01T15:00:00.000Z' }),
     conta('hel', 'inactive', { reason: 'expired', planId: 'essential', endsAt: '2026-11-10T00:00:00.000Z' })
@@ -79,6 +83,20 @@ const assinaturas = {
   fixedCosts: [{ id: 'servidor', name: 'Servidor (Hostinger)', monthlyBrl: 89.9 }],
   fixedCostsBrl: 89.9,
   profitBrl: 1383.7,
+  funnel: [
+    { month: '2026-10', newAccounts: 3, trialsEnded: 2, trialsConverted: 1, firstPayments: 1, lost: 0 },
+    { month: '2026-11', newAccounts: 2, trialsEnded: 1, trialsConverted: 1, firstPayments: 2, lost: 1 }
+  ],
+  externalIncome: [
+    {
+      id: 'f1',
+      receivedOn: '2026-11-20',
+      description: 'Tráfego da Loja bia',
+      category: 'traffic_management',
+      amountBrl: 750,
+      createdAt: '2026-11-20T15:00:00.000Z'
+    }
+  ],
   // Setembro deu prejuízo, outubro fechou com lucro e novembro está em andamento.
   history: [
     mes('2026-09', { revenueBrl: 99.9, aiCostBrl: 20, aiCostProjectedBrl: 20, profitBrl: -10, ativas: 1 }),
@@ -177,6 +195,29 @@ for (const tema of ['light', 'dark'] as const) {
     await expect(meses.first()).toContainText('Até agora');
     await expect(meses.first()).toContainText('R$ 1.383,70');
     await expect(meses.last().locator('td.adm-negativo')).toHaveText('-R$ 10,00');
+
+    // A cobrar: o teste do Edu acaba em 2 dias; o botão abre o WhatsApp com a mensagem pronta.
+    const cobrar = painel.getByRole('region', { name: 'A cobrar' });
+    await expect(cobrar.locator('li')).toHaveCount(1);
+    await expect(cobrar.locator('li')).toContainText('Teste grátis acaba');
+    await expect(cobrar.getByRole('link', { name: 'Chamar no WhatsApp' })).toHaveAttribute(
+      'href',
+      /^https:\/\/wa\.me\/5521999990000\?text=/
+    );
+    // Conversão: mês passado e este mês.
+    const conversao = painel.getByRole('region', { name: 'Conversão e cancelamentos' });
+    await expect(conversao.locator('dl')).toHaveCount(2);
+    await expect(conversao.locator('dl').last()).toContainText('Novembro (até agora)');
+    // Lojas paradas: o Edu nunca recebeu pedido.
+    await expect(painel.getByRole('region', { name: 'Lojas paradas' })).toContainText('Nunca recebeu pedido');
+    // Recebimentos fora do sistema: o tráfego lançado aparece na lista.
+    await expect(painel.getByRole('form', { name: 'Recebimentos fora do sistema' })).toContainText(
+      'Tráfego da Loja bia'
+    );
+    // Planilha das contas.
+    const baixando = page.waitForEvent('download');
+    await painel.getByRole('button', { name: 'Baixar contas (planilha)' }).click();
+    expect((await baixando).suggestedFilename()).toBe('maispedidos-contas-2026-11.csv');
 
     // Custos fixos: acrescenta o domínio e salva.
     const custos = painel.getByRole('form', { name: 'Custos fixos do mês' });

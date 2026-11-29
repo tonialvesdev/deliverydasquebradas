@@ -1800,7 +1800,7 @@
 :root[data-theme="dark"] .adm-custos{border:1px solid #48493d;background:#1b1b1b}
 :root[data-theme="dark"] .adm-custos > p{color:#b3b3b3}
 :root[data-theme="dark"] .adm-custo-linha label{color:#b3b3b3}
-:root[data-theme="dark"] .adm-custo-linha input{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
+:root[data-theme="dark"] .adm-custo-linha input,:root[data-theme="dark"] .adm-fora-campos input,:root[data-theme="dark"] .adm-fora-campos select{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
 :root[data-theme="dark"] .adm-custos button{border:1px solid #494949;background:#1b1b1b;color:#cfd2ca}
 :root[data-theme="dark"] .adm-custos button.primary{border-color:#8fb800;background:#c5fc14;color:#0f0f0f}
 :root[data-theme="dark"] .adm-custos-acoes span{color:#b3b3b3}
@@ -1850,6 +1850,20 @@
 :root[data-theme="dark"] .adm-cartao.is-alerta .adm-cartao-icone{background:#1a1507;color:#dfca9e}
 :root[data-theme="dark"] .adm-cartao.is-negativo strong{color:#e4777c}
 @media (max-width: 900px){:root[data-theme="dark"] .adm-lateral-rodape{border:0}}
+:root[data-theme="dark"] .adm-bloco{border:1px solid #48493d;background:#1b1b1b}
+:root[data-theme="dark"] .adm-bloco header p{color:#b3b3b3}
+:root[data-theme="dark"] .adm-cobrar-lista li,:root[data-theme="dark"] .adm-fora-lista li{border-top:1px solid #48493d}
+:root[data-theme="dark"] .adm-cobrar-lista li:first-child,:root[data-theme="dark"] .adm-fora-lista li:first-child{border-top:0}
+:root[data-theme="dark"] .adm-cobrar-lista small,:root[data-theme="dark"] .adm-fora-lista small{color:#b3b3b3}
+:root[data-theme="dark"] .adm-whatsapp{border:1px solid #8fb800;background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .adm-whatsapp:focus-visible{outline:2px solid #4d6300}
+:root[data-theme="dark"] .adm-sem-whatsapp{color:#b3b3b3}
+:root[data-theme="dark"] .adm-conversao-meses dl{background:#191913}
+:root[data-theme="dark"] .adm-conversao-meses span{color:#b3b3b3}
+:root[data-theme="dark"] .adm-conversao-meses .is-perda dd{color:#e4777c}
+:root[data-theme="dark"] .adm-fora-campos span{color:#b3b3b3}
+:root[data-theme="dark"] .adm-fora-lista button{border:1px solid #494949;background:transparent;color:#d9ddd5}
+:root[data-theme="dark"] .adm-baixar button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #494949;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}

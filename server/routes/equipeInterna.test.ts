@@ -229,6 +229,23 @@ describe('equipe interna', () => {
     expect((await chamar('PUT', '/api/access/admin/fixed-costs', { items: [{ name: '' }] }, admin)).status).toBe(400);
     expect((await chamar('GET', '/api/access/admin/subscriptions', undefined, atendente.token)).status).toBe(403);
     expect((await chamar('PUT', '/api/access/admin/fixed-costs', { items: [] }, atendente.token)).status).toBe(403);
+
+    // Recebimento fora do sistema: entra na receita do mês e some ao apagar; só o administrador lança.
+    const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+    const recebimento = { description: 'Tráfego', category: 'traffic_management', amountBrl: 750, receivedOn: hoje };
+    expect((await chamar('POST', '/api/access/admin/external-income', recebimento, atendente.token)).status).toBe(403);
+    const lancado = await chamar('POST', '/api/access/admin/external-income', recebimento, admin);
+    expect(lancado.status).toBe(201);
+    const comFora = (await chamar('GET', '/api/access/admin/subscriptions', undefined, admin)).corpo;
+    expect(comFora).toMatchObject({ revenueBrl: 750, profitBrl: 660.1 });
+    expect(comFora.externalIncome).toEqual([expect.objectContaining({ description: 'Tráfego', amountBrl: 750 })]);
+    expect(
+      (await chamar('DELETE', `/api/access/admin/external-income/${lancado.corpo.item.id}`, undefined, admin)).status
+    ).toBe(200);
+    expect((await chamar('GET', '/api/access/admin/subscriptions', undefined, admin)).corpo.revenueBrl).toBe(0);
+    expect(
+      (await chamar('POST', '/api/access/admin/external-income', { ...recebimento, amountBrl: 0 }, admin)).status
+    ).toBe(400);
   });
 
   it('custo de IA por loja: o administrador vê, o atendente não', async () => {

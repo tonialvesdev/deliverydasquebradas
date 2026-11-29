@@ -1080,7 +1080,9 @@
   font-size: 12px;
   font-weight: var(--fw-bold);
 }
-.adm-custo-linha input {
+.adm-custo-linha input,
+.adm-fora-campos input,
+.adm-fora-campos select {
   min-width: 0;
   height: 38px;
   padding: 0 10px;
@@ -1692,5 +1694,174 @@
   }
   .adm-cartao strong {
     font-size: 24px;
+  }
+}
+
+/* Assinaturas: a cobrar, conversão, lojas paradas, recebimentos fora do sistema e planilhas. */
+.adm-bloco {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.adm-bloco header h2,
+.adm-fora h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.adm-bloco header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-cobrar-lista,
+.adm-fora-lista {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-cobrar-lista li,
+.adm-fora-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.adm-cobrar-lista li:first-child,
+.adm-fora-lista li:first-child {
+  border-top: 0;
+}
+.adm-cobrar-lista li > span,
+.adm-fora-lista li > span {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 2px;
+  min-width: 0;
+}
+.adm-cobrar-lista small,
+.adm-fora-lista small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--brand-line);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adm-whatsapp:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+.adm-sem-whatsapp {
+  color: var(--muted);
+}
+.adm-conversao-meses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.adm-conversao-meses dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+.adm-conversao-meses dt {
+  grid-column: 1 / -1;
+  font-weight: var(--fw-bold);
+}
+.adm-conversao-meses div {
+  display: grid;
+  gap: 2px;
+}
+.adm-conversao-meses dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-variation-settings: 'wdth' 80;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.adm-conversao-meses span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-conversao-meses .is-perda dd {
+  color: var(--danger);
+}
+.adm-coluna {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.adm-fora-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.adm-fora-campos label {
+  display: grid;
+  gap: 4px;
+}
+.adm-fora-campos span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.adm-fora-lista li b {
+  white-space: nowrap;
+}
+.adm-fora-lista button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.adm-baixar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.adm-baixar button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .adm-fora-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-baixar {
+    margin-left: 0;
   }
 }

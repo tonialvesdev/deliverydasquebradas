@@ -2,8 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Business, Subscription, User } from '../../src/types';
 import {
   aiCostOfMonth,
+  externalPayments,
+  funnelOf,
+  parseExternalIncome,
   parseFixedCosts,
   receivedPayments,
+  revenueOfMonth,
   subscriptionsOverview,
   type ReceivedPayment
 } from './assinaturasAdmin';
@@ -63,7 +67,15 @@ describe('painel de assinaturas', () => {
       plano('bia', 'essential', { status: 'cancelled', updatedAt: '2026-10-01T00:00:00.000Z' }),
       plano('chefe', 'crm_ai')
     ];
-    const businesses = [{ id: 'b-ana', userId: 'ana', name: 'Pizzaria da Ana' }] as Business[];
+    const businesses = [
+      {
+        id: 'b-ana',
+        userId: 'ana',
+        name: 'Pizzaria da Ana',
+        whatsapp: '(21) 3333-4444',
+        ownerWhatsapp: '21 99888-7766'
+      }
+    ] as Business[];
     const pago = (
       userId: string,
       valor: number,
@@ -90,7 +102,8 @@ describe('painel de assinaturas', () => {
     const resumo = subscriptionsOverview(users, subscriptions, businesses, {
       now: agora,
       ignoreEmails: ['demo@maispedido.ai'],
-      payments
+      payments,
+      lastOrders: { 'b-ana': '2026-11-27T20:00:00.000Z' }
     });
 
     expect(resumo.counts).toEqual({ active: 3, manual: 1, trial: 1, inactive: 2 });
@@ -103,7 +116,10 @@ describe('painel de assinaturas', () => {
       pixel: true,
       monthlyBrl: 129.9,
       billing: 'card',
-      businessName: 'Pizzaria da Ana'
+      businessName: 'Pizzaria da Ana',
+      // O WhatsApp do responsável vale antes do da loja.
+      phone: '5521998887766',
+      lastOrderAt: '2026-11-27T20:00:00.000Z'
     });
     expect(porId.bia).toMatchObject({ planId: 'crm', traffic: true, monthlyBrl: 919.9, billing: 'manual' });
     expect(porId.caio).toMatchObject({ planId: 'crm_ai', billing: 'card_cancelled', monthlyBrl: 299.9 });
@@ -186,5 +202,60 @@ describe('painel de assinaturas', () => {
     expect(parseFixedCosts([{ name: '', monthlyBrl: 10 }], novo)).toBeNull();
     expect(parseFixedCosts([{ name: 'X', monthlyBrl: -1 }], novo)).toBeNull();
     expect(parseFixedCosts('nada', novo)).toBeNull();
+  });
+
+  it('recebimento fora do sistema: confere o que chega e entra na receita do mês em que chegou', () => {
+    const novo = () => 'f1';
+    const item = parseExternalIncome(
+      { description: ' Tráfego da Bella ', category: 'traffic_management', amountBrl: '750', receivedOn: '2026-11-27' },
+      novo,
+      agora
+    );
+    expect(item).toMatchObject({ id: 'f1', description: 'Tráfego da Bella', amountBrl: 750, receivedOn: '2026-11-27' });
+    // Sem descrição, categoria que não existe, valor zero ou dia no futuro: recusa.
+    const base = { description: 'X', category: 'crm', amountBrl: 10, receivedOn: '2026-11-27' };
+    expect(parseExternalIncome({ ...base, description: '' }, novo, agora)).toBeNull();
+    expect(parseExternalIncome({ ...base, category: 'outra' }, novo, agora)).toBeNull();
+    expect(parseExternalIncome({ ...base, amountBrl: 0 }, novo, agora)).toBeNull();
+    expect(parseExternalIncome({ ...base, receivedOn: '2026-11-29' }, novo, agora)).toBeNull();
+    const receita = revenueOfMonth(externalPayments([item!]), '2026-11');
+    expect(receita.totalBrl).toBe(750);
+    expect(receita.byCategory.get('traffic_management')).toBe(750);
+    expect(revenueOfMonth(externalPayments([item!]), '2026-10').totalBrl).toBe(0);
+  });
+
+  it('conversão do mês: contas novas, testes que pagaram, primeiros pagamentos e quem parou de pagar', () => {
+    const donos = [
+      conta('nova', '2026-11-20T12:00:00.000Z'), // conta nova, ainda em teste
+      conta('virou', '2026-11-01T12:00:00.000Z'), // teste acabou dia 15 e pagou
+      conta('saiu', '2026-11-02T12:00:00.000Z'), // teste acabou dia 16 sem pagar
+      conta('perdida', '2026-08-01T12:00:00.000Z') // pagou em outubro e o plano acabou dia 20/11
+    ];
+    const pagamento = (userId: string, paidAt: string, periodEndsAt: string): ReceivedPayment => ({
+      id: userId,
+      userId,
+      method: 'pix',
+      paidAt,
+      totalBrl: 99.9,
+      parts: [{ id: 'essential', brl: 99.9 }],
+      periodEndsAt
+    });
+    const novembro = funnelOf(
+      '2026-11',
+      donos,
+      [
+        pagamento('virou', '2026-11-15T15:00:00.000Z', '2026-12-15T15:00:00.000Z'),
+        pagamento('perdida', '2026-10-20T15:00:00.000Z', '2026-11-20T15:00:00.000Z')
+      ],
+      agora
+    );
+    expect(novembro).toEqual({
+      month: '2026-11',
+      newAccounts: 3,
+      trialsEnded: 2,
+      trialsConverted: 1,
+      firstPayments: 1,
+      lost: 1
+    });
   });
 });

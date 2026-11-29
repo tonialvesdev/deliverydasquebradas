@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type AdminSubscriptions } from '../../services/api/client';
 import { Icon, type IconName } from '../Icon';
 import { HistoricoMensal, PizzaPlanos } from './AssinaturasPanel';
+import { contasACobrar, DIAS_PARA_COBRAR, DIAS_PARADA, diasSemPedido } from './AssinaturasExtras';
 
 const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -46,9 +47,35 @@ export function AdminInicio({
     };
   }, [verPlanos]);
 
+  const aCobrar = dados ? contasACobrar(dados.accounts).length : 0;
+  const paradas = dados
+    ? dados.accounts.filter((account) => {
+        if (account.situation === 'inactive') return false;
+        const dias = diasSemPedido(account);
+        return dias === null || dias >= DIAS_PARADA;
+      }).length
+    : 0;
   const cartoes: Cartao[] = [
     ...(dados
       ? [
+          {
+            id: 'cobrar',
+            icone: 'bell' as const,
+            rotulo: 'A cobrar',
+            valor: String(aCobrar),
+            detalhe: aCobrar ? `Vencem em até ${DIAS_PARA_COBRAR} dias ou venceram` : 'Ninguém para cobrar agora',
+            destino: 'subscriptions' as const,
+            tom: aCobrar ? ('alerta' as const) : undefined
+          },
+          {
+            id: 'paradas',
+            icone: 'clock' as const,
+            rotulo: 'Lojas paradas',
+            valor: String(paradas),
+            detalhe: paradas ? `Sem pedidos há ${DIAS_PARADA} dias ou mais` : 'Todas vendendo',
+            destino: 'subscriptions' as const,
+            tom: paradas ? ('alerta' as const) : undefined
+          },
           {
             id: 'receita',
             icone: 'wallet' as const,

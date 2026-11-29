@@ -1,14 +1,16 @@
-import type { Business, Subscription, User } from '../../src/types';
+import type { Business, StorefrontOrder, Subscription, User } from '../../src/types';
 import { mutateCollection, readCollection } from '../database/repository';
 import { currentPeriod, type AgentUsage } from './access';
 import { usdToBrl } from './ai/custos';
 import {
   aiCostOfMonth,
+  externalPayments,
   monthElapsed,
   receivedPayments,
   revenueOfMonth,
   subscriptionsOverview,
   type CategoryId,
+  type ExternalIncome,
   type FixedCost,
   type ReceivedPayment
 } from './assinaturasAdmin';
@@ -27,6 +29,8 @@ import type { PlanCharge } from './planosPix';
  */
 
 export const FIXED_COSTS = 'admin-fixed-costs';
+/** Recebimentos fora do sistema lançados pelo administrador (tráfego pago, dinheiro, transferência). */
+export const EXTERNAL_INCOME = 'admin-external-income';
 export const MONTHLY_RESULTS = 'admin-monthly-results';
 
 export interface MonthlyResult {
@@ -57,21 +61,29 @@ export type MonthSources = { usage: AgentUsage[]; payments: ReceivedPayment[]; u
 
 /** O mês agora: os números que o painel mostra e o que o histórico guarda. */
 export async function liveMonth(now = new Date()) {
-  const [users, subscriptions, businesses, usage, fixedCosts, charges, cards] = await Promise.all([
+  const [users, subscriptions, businesses, usage, fixedCosts, charges, cards, external, orders] = await Promise.all([
     readCollection<User>('users'),
     readCollection<Subscription>('subscriptions'),
     readCollection<Business>('businesses'),
     readCollection<AgentUsage>('agent-usage'),
     readCollection<FixedCost>(FIXED_COSTS),
     readCollection<PlanCharge>('plan-charges'),
-    readCollection<PlanCardSubscription>('plan-card-subscriptions')
+    readCollection<PlanCardSubscription>('plan-card-subscriptions'),
+    readCollection<ExternalIncome>(EXTERNAL_INCOME),
+    readCollection<StorefrontOrder>('storefront-orders')
   ]);
-  const payments = receivedPayments(charges, cards);
+  const payments = [...receivedPayments(charges, cards), ...externalPayments(external)];
+  // Último pedido de cada loja: mostra quem parou de vender (risco de cancelar).
+  const lastOrders: Record<string, string> = {};
+  for (const order of orders)
+    if (!lastOrders[order.businessId] || order.createdAt > lastOrders[order.businessId])
+      lastOrders[order.businessId] = order.createdAt;
   const demo = demoCredentials()?.email;
   const overview = subscriptionsOverview(users, subscriptions, businesses, {
     now,
     ignoreEmails: demo ? [demo] : [],
-    payments
+    payments,
+    lastOrders
   });
   const usdBrl = usdToBrl();
   const period = currentPeriod(now);
@@ -91,7 +103,8 @@ export async function liveMonth(now = new Date()) {
     closed: false,
     updatedAt: now.toISOString()
   };
-  return { overview, usage, payments, usdBrl, fixedCosts, elapsed: monthElapsed(now), result };
+  const externalIncome = [...external].sort((a, b) => b.receivedOn.localeCompare(a.receivedOn)).slice(0, 60);
+  return { overview, usage, payments, usdBrl, fixedCosts, externalIncome, elapsed: monthElapsed(now), result };
 }
 
 /**

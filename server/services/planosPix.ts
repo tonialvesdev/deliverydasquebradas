@@ -3,6 +3,7 @@ import type { Subscription, User } from '../../src/types';
 import { PIXEL_ADDON, PLAN_CATALOG, SOFTWARE_PLANS, type SoftwarePlanId } from '../../src/config/planos';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { mpCreatePix, mpGetPayment, mpPaymentStatus, mpValidSignature } from './payments/mercadoPago';
+import { notifyPlanPayment } from './avisoPagamento';
 
 /**
  * Pagamento dos planos por Pix na conta do Mercado Pago do MaisPedidos (não da loja).
@@ -228,6 +229,13 @@ export async function refreshPlanPix(charge: PlanCharge, now = new Date()): Prom
       return { items: pixel.items, result: outcome.endsAt };
     });
     const done = { ...paid, periodEndsAt: endsAt ?? undefined };
+    notifyPlanPayment({
+      userId: paid.userId,
+      planId: paid.planId,
+      withPixel: paid.withPixel,
+      amountCents: paid.amountCents,
+      method: 'Pix'
+    });
     await mutateCollection<PlanCharge, undefined>(COLLECTION, (items) => ({
       items: items.map((item) => (item.id === done.id ? done : item)),
       result: undefined

@@ -9,6 +9,15 @@ import {
 } from '../../services/api/client';
 import { parseBrl } from '../../utils/money';
 import { LoadingRows } from '../ui';
+import {
+  ACobrar,
+  baixarCsv,
+  Conversao,
+  diasSemPedido,
+  LojasParadas,
+  RecebimentosFora,
+  SITUACAO_CSV
+} from './AssinaturasExtras';
 
 const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
@@ -61,10 +70,16 @@ function situacao(account: AdminSubscriptionAccount) {
   }
 }
 
+/** "Hoje", "Há 3 dias" ou "Nunca" (sem nenhum pedido). */
+function ultimoPedido(account: AdminSubscriptionAccount) {
+  const dias = diasSemPedido(account);
+  return dias === null ? 'Nunca' : dias === 0 ? 'Hoje' : dias === 1 ? 'Ontem' : `Há ${dias} dias`;
+}
+
 const COBRANCA: Record<NonNullable<AdminSubscriptionAccount['billing']>, string> = {
   card: 'Cartão, renova sozinho',
   card_cancelled: 'Cartão, renovação cancelada',
-  manual: 'Pix ou ativação manual'
+  manual: 'Pix, mês a mês'
 };
 
 /** Pizza (rosca) das assinaturas ativas por plano do sistema. */
@@ -403,7 +418,7 @@ export function HistoricoMensal({ data, compacto = false }: { data: AdminSubscri
                 <th>Custos fixos</th>
                 <th>Lucro</th>
                 <th>Margem</th>
-                <th>Contas ativas</th>
+                <th>Contas pagas</th>
               </tr>
             </thead>
             <tbody>
@@ -591,6 +606,8 @@ export function AssinaturasPanel() {
         </div>
       </div>
 
+      <ACobrar data={data} />
+
       <div className="adm-filtros" role="group" aria-label="Filtrar contas pela situação da assinatura">
         {FILTROS.filter((item) => item.id !== 'manual' || contagem.manual > 0).map((item) => (
           <button
@@ -610,12 +627,19 @@ export function AssinaturasPanel() {
         <LedCategorias data={data} />
       </div>
 
+      {data.funnel && data.funnel.length > 0 && <Conversao funnel={data.funnel} />}
+
       <div className="adm-graficos adm-resultado">
         <ResultadoDoMes data={data} />
-        <CustosFixos data={data} onSalvo={() => setVersao((valor) => valor + 1)} />
+        <div className="adm-coluna">
+          <CustosFixos data={data} onSalvo={() => setVersao((valor) => valor + 1)} />
+          <RecebimentosFora data={data} onMudou={() => setVersao((valor) => valor + 1)} />
+        </div>
       </div>
 
       {data.history.length > 0 && <HistoricoMensal data={data} />}
+
+      <LojasParadas data={data} />
 
       <div className="admin-toolbar adm-lista-filtros">
         <input
@@ -638,6 +662,47 @@ export function AssinaturasPanel() {
         <span>
           {lista.length} de {total} contas
         </span>
+        <span className="adm-baixar">
+          <button
+            type="button"
+            onClick={() =>
+              baixarCsv(`maispedidos-contas-${data.month}.csv`, [
+                ['Loja', 'Responsável', 'E-mail', 'Situação', 'Plano', 'Valor por mês', 'Vence em', 'Último pedido'],
+                ...lista.map((item) => [
+                  item.businessName,
+                  item.name,
+                  item.email,
+                  SITUACAO_CSV[item.situation],
+                  item.planId ? PLAN_NAMES[item.planId] : '',
+                  item.monthlyBrl,
+                  day(item.endsAt ?? item.trialEndsAt),
+                  day(item.lastOrderAt)
+                ])
+              ])
+            }
+          >
+            Baixar contas (planilha)
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              baixarCsv(`maispedidos-resultado-mensal-${data.month}.csv`, [
+                ['Mês', 'Receita', 'IA', 'Custos fixos', 'Lucro', 'Contas pagas', 'Fechado'],
+                ...data.history.map((mes) => [
+                  mes.month,
+                  mes.revenueBrl,
+                  mes.aiCostProjectedBrl,
+                  mes.fixedCostsBrl,
+                  mes.profitBrl,
+                  String(mes.accounts.active),
+                  mes.closed ? 'sim' : 'não (mês em andamento)'
+                ])
+              ])
+            }
+          >
+            Baixar resultado mês a mês
+          </button>
+        </span>
       </div>
 
       {lista.length === 0 ? (
@@ -652,6 +717,7 @@ export function AssinaturasPanel() {
                 <th>Plano</th>
                 <th>Valor por mês</th>
                 <th>Cobrança</th>
+                <th>Último pedido</th>
               </tr>
             </thead>
             <tbody>
@@ -677,7 +743,8 @@ export function AssinaturasPanel() {
                     )}
                   </td>
                   <td>{item.monthlyBrl > 0 ? brl(item.monthlyBrl) : '—'}</td>
-                  <td>{item.billing ? COBRANCA[item.billing] : '—'}</td>
+                  <td>{item.situation === 'manual' ? 'Sem pagamento' : item.billing ? COBRANCA[item.billing] : '—'}</td>
+                  <td>{ultimoPedido(item)}</td>
                 </tr>
               ))}
             </tbody>
