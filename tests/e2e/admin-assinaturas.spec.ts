@@ -108,6 +108,9 @@ async function abrirAdministracao(page: Page) {
   await page.route('**/api/access/admin/users', (route) => route.fulfill({ json: { users: [] } }));
   await page.route('**/api/access/admin/subscriptions', (route) => route.fulfill({ json: assinaturas }));
   await page.route('**/api/admin/audit', (route) => route.fulfill({ json: { entries: [] } }));
+  // Números do menu lateral: chamados abertos e erros recentes.
+  await page.route('**/api/admin/support', (route) => route.fulfill({ json: { tickets: [] } }));
+  await page.route('**/api/errors', (route) => route.fulfill({ json: [] }));
   await page.goto('/admin');
 }
 

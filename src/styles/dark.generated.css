@@ -1771,7 +1771,7 @@
 :root[data-theme="dark"] .admin-origem{color:#b3b3b3}
 :root[data-theme="dark"] .admin-aviso{border:1px solid #8fb800;background:#161a0a;color:#d9ddd5}
 :root[data-theme="dark"] .admin-aviso button{border:1px solid #494949;background:#1b1b1b;color:#d9ddd5}
-:root[data-theme="dark"] .adm-assinaturas{--viz-1:#2a78d6;--viz-2:#eb6834;--viz-3:#1baf7a;--viz-4:#eda100;--viz-5:#e87ba4;--crm-led-on:#4d6300;--crm-led-off:#464c34;--crm-chart-surface:#1b1b1b;--adm-custo:#747474}
+:root[data-theme="dark"] .adm-assinaturas,:root[data-theme="dark"] .adm-inicio{--viz-1:#2a78d6;--viz-2:#eb6834;--viz-3:#1baf7a;--viz-4:#eda100;--viz-5:#e87ba4;--crm-led-on:#4d6300;--crm-led-off:#464c34;--crm-chart-surface:#1b1b1b;--adm-custo:#747474}
 :root[data-theme="dark"] .adm-numeros > div{border:1px solid #48493d;background:#1b1b1b}
 :root[data-theme="dark"] .adm-numeros span{color:#b3b3b3}
 :root[data-theme="dark"] .adm-numeros small{color:#b3b3b3}
@@ -1821,6 +1821,35 @@
 :root[data-theme="dark"] .adm-historico-mes.is-parcial .adm-historico-coluna i{background-image:repeating-linear-gradient(135deg, rgba(27,27,27,0.32) 0 3px, transparent 3px 7px)}
 :root[data-theme="dark"] .adm-historico-rotulo{color:#b3b3b3}
 :root[data-theme="dark"] .adm-tabela td.adm-negativo{color:#e4777c}
+:root[data-theme="dark"] .admin-page.adm-casca{background:radial-gradient(1100px 560px at 88% -12%, #525d28 0, rgba(82,93,40,0) 62%),
+    radial-gradient(900px 520px at -8% 108%, #464a38 0, rgba(70,74,56,0) 58%), #191913}
+:root[data-theme="dark"] .adm-lateral,:root[data-theme="dark"] .adm-topo{border:1px solid #48493d;background:rgba(27,27,27,0.74);box-shadow:0 12px 32px rgba(31,36,24,0.119)}
+:root[data-theme="dark"] .adm-marca{color:#d9ddd5}
+:root[data-theme="dark"] .adm-marca small{color:#b3b3b3}
+:root[data-theme="dark"] .adm-menu-grupo > span{color:#b3b3b3}
+:root[data-theme="dark"] .adm-menu button,:root[data-theme="dark"] .adm-lateral-rodape button,:root[data-theme="dark"] .adm-lateral-rodape a{border:0;background:transparent;color:#d9ddd5}
+:root[data-theme="dark"] .adm-menu button .icon,:root[data-theme="dark"] .adm-lateral-rodape .icon{color:#b3b3b3}
+:root[data-theme="dark"] .adm-menu button:hover,:root[data-theme="dark"] .adm-lateral-rodape button:hover,:root[data-theme="dark"] .adm-lateral-rodape a:hover{background:#131310}
+:root[data-theme="dark"] .adm-menu button[aria-pressed='true']{background:#c5fc14;color:#0f0f0f;box-shadow:0 6px 16px rgba(143,184,0,0.476)}
+:root[data-theme="dark"] .adm-menu button[aria-pressed='true'] .icon{color:#0f0f0f}
+:root[data-theme="dark"] .adm-menu button b{background:#1f2418;color:#ffffff}
+:root[data-theme="dark"] .adm-menu button:focus-visible,:root[data-theme="dark"] .adm-lateral-rodape button:focus-visible,:root[data-theme="dark"] .adm-lateral-rodape a:focus-visible,:root[data-theme="dark"] .adm-cartao:focus-visible{outline:2px solid #4d6300}
+:root[data-theme="dark"] .adm-lateral-rodape{border-top:1px solid #48493d}
+:root[data-theme="dark"] .adm-busca{border:1px solid #48493d;background:#191913;color:#b3b3b3}
+:root[data-theme="dark"] .adm-busca input{border:0;outline:0;background:transparent;color:#d9ddd5}
+:root[data-theme="dark"] .adm-busca:focus-within{border-color:#8fb800}
+:root[data-theme="dark"] .adm-quem > i{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .adm-quem small{color:#b3b3b3}
+:root[data-theme="dark"] .adm-titulo p{color:#b3b3b3}
+:root[data-theme="dark"] .adm-cartao{border:1px solid #48493d;background:rgba(27,27,27,0.78);box-shadow:0 10px 26px rgba(31,36,24,0.102);color:#d9ddd5}
+:root[data-theme="dark"] .adm-cartao:hover{box-shadow:0 16px 32px rgba(31,36,24,0.17)}
+:root[data-theme="dark"] .adm-cartao-icone{background:#161a0a;color:#c5fc14}
+:root[data-theme="dark"] .adm-cartao small{color:#b3b3b3}
+:root[data-theme="dark"] .adm-cartao.is-lucro{border-color:#8fb800;background:#161a0a}
+:root[data-theme="dark"] .adm-cartao.is-lucro .adm-cartao-icone{background:#c5fc14;color:#0f0f0f}
+:root[data-theme="dark"] .adm-cartao.is-alerta .adm-cartao-icone{background:#1a1507;color:#dfca9e}
+:root[data-theme="dark"] .adm-cartao.is-negativo strong{color:#e4777c}
+@media (max-width: 900px){:root[data-theme="dark"] .adm-lateral-rodape{border:0}}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #494949;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}

@@ -199,7 +199,8 @@
 }
 
 /* Assinaturas (administrador) no modo noite: as mesmas cores, no degrau validado para o fundo escuro */
-:root[data-theme='dark'] .adm-assinaturas {
+:root[data-theme='dark'] .adm-assinaturas,
+:root[data-theme='dark'] .adm-inicio {
   --viz-1: #3987e5;
   --viz-2: #d95926;
   --viz-3: #199e70;
@@ -218,4 +219,13 @@
 :root[data-theme='dark'] .adm-cascata-zero,
 :root[data-theme='dark'] .adm-historico-zero {
   background: #d9ddd5;
+}
+/* Números de pendência do menu da administração: pílula clara no fundo escuro. */
+:root[data-theme='dark'] .adm-menu button b {
+  background: #d9ddd5;
+  color: #101010;
+}
+:root[data-theme='dark'] .adm-cartao.is-alerta .adm-cartao-icone {
+  background: #3a2f12;
+  color: #f2c14e;
 }

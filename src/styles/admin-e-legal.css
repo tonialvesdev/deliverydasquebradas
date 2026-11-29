@@ -839,7 +839,8 @@
 
 /* Assinaturas (administrador): números do mês, filtros, pizza e LEDs dos planos e o resultado em cascata.
    Cores categóricas validadas (daltonismo e contraste) no claro e no escuro; a cor segue o plano. */
-.adm-assinaturas {
+.adm-assinaturas,
+.adm-inicio {
   --viz-1: #2a78d6;
   --viz-2: #eb6834;
   --viz-3: #1baf7a;
@@ -1306,5 +1307,390 @@
   /* Mais de 6 meses não cabem com nome no celular: um sim, um não, sempre com o mês atual (o último). */
   .adm-historico-area.is-muitos .adm-historico-mes:nth-last-child(even) .adm-historico-rotulo {
     visibility: hidden;
+  }
+}
+
+/* Casca da administração: menu lateral e barra de cima em cartões flutuantes ("vidro" discreto sobre o papel),
+   título com saudação e cartões de resumo no Início. Cores da Comanda: papel, tinta oliva e o verde-limão. */
+.admin-page.adm-casca {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 18px;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 18px;
+  background: radial-gradient(1100px 560px at 88% -12%, #eaf5c2 0, rgba(234, 245, 194, 0) 62%),
+    radial-gradient(900px 520px at -8% 108%, #e3e7d6 0, rgba(227, 231, 214, 0) 58%), var(--surface-muted);
+}
+.adm-lateral,
+.adm-topo {
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 12px 32px rgba(31, 36, 24, 0.07);
+  backdrop-filter: blur(14px);
+}
+.adm-lateral {
+  position: sticky;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-self: start;
+  height: calc(100vh - 36px);
+  padding: 18px 12px 12px;
+  overflow-y: auto;
+  border-radius: 22px;
+}
+.adm-marca {
+  display: grid;
+  gap: 2px;
+  padding: 0 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.adm-marca small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+}
+.adm-menu {
+  display: grid;
+  gap: 16px;
+}
+.adm-menu-grupo {
+  display: grid;
+  gap: 2px;
+}
+.adm-menu-grupo > span {
+  padding: 0 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+}
+.adm-menu button,
+.adm-lateral-rodape button,
+.adm-lateral-rodape a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.adm-menu button .icon,
+.adm-lateral-rodape .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.adm-menu button:hover,
+.adm-lateral-rodape button:hover,
+.adm-lateral-rodape a:hover {
+  background: var(--surface-soft);
+}
+.adm-menu button[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 6px 16px rgba(143, 184, 0, 0.28);
+}
+.adm-menu button[aria-pressed='true'] .icon {
+  color: var(--on-brand);
+}
+.adm-menu button b {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  text-align: center;
+}
+.adm-menu button:focus-visible,
+.adm-lateral-rodape button:focus-visible,
+.adm-lateral-rodape a:focus-visible,
+.adm-cartao:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+.adm-lateral-rodape {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.adm-conteudo {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.adm-topo {
+  position: sticky;
+  z-index: 5;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 18px;
+}
+.adm-busca {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  max-width: 460px;
+  padding: 0 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+.adm-busca .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.adm-busca input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.adm-busca:focus-within {
+  border-color: var(--brand-line);
+}
+.adm-topo-direita {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.adm-quem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.15;
+}
+.adm-quem > i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+}
+.adm-quem strong {
+  display: block;
+  font-size: var(--fs-md);
+}
+.adm-quem small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.admin-header.adm-titulo {
+  margin: 4px 0 0;
+}
+.adm-titulo h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 36px;
+  font-variation-settings: 'wdth' 80;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.adm-titulo p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.adm-inicio {
+  display: grid;
+  gap: 16px;
+}
+.adm-cartoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-cartao {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  width: 100%;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 26px rgba(31, 36, 24, 0.06);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.adm-cartao:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(31, 36, 24, 0.1);
+}
+.adm-cartao-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.adm-cartao-icone .icon {
+  width: 18px;
+  height: 18px;
+}
+.adm-cartao strong {
+  font-family: var(--display);
+  font-size: 30px;
+  font-variation-settings: 'wdth' 80;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.adm-cartao-rotulo {
+  font-weight: var(--fw-bold);
+}
+.adm-cartao small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.adm-cartao.is-lucro {
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+.adm-cartao.is-lucro .adm-cartao-icone {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.adm-cartao.is-alerta .adm-cartao-icone {
+  background: #fff1cc;
+  color: #7a5200;
+}
+.adm-cartao.is-negativo strong {
+  color: var(--danger);
+}
+.adm-inicio-graficos.adm-graficos {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-cartao {
+    transition: none;
+  }
+  .adm-cartao:hover {
+    transform: none;
+  }
+}
+@media (max-width: 900px) {
+  .admin-page.adm-casca {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .adm-lateral {
+    position: static;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    padding: 12px;
+    overflow: visible;
+  }
+  .adm-marca {
+    flex: 1 1 auto;
+  }
+  .adm-menu {
+    display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 3;
+    gap: 4px;
+    margin: 0 -12px -12px;
+    padding: 0 12px 12px;
+    overflow-x: auto;
+  }
+  .adm-menu-grupo {
+    display: contents;
+  }
+  .adm-menu-grupo > span {
+    display: none;
+  }
+  .adm-menu button {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+  }
+  .adm-lateral-rodape {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .adm-lateral-rodape button,
+  .adm-lateral-rodape a {
+    width: auto;
+  }
+  .adm-topo {
+    position: static;
+  }
+  .adm-quem span {
+    display: none;
+  }
+  .adm-topo {
+    padding: 8px;
+  }
+  .adm-topo .theme-toggle-label {
+    display: none;
+  }
+  .adm-titulo h1 {
+    font-size: 28px;
+  }
+  .adm-inicio-graficos.adm-graficos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-cartoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-cartao {
+    padding: 14px;
+  }
+  .adm-cartao strong {
+    font-size: 24px;
   }
 }

@@ -7,6 +7,9 @@ import { staffRoleLabel, type StaffArea, type StaffRole } from '../config/equipe
 import { useAppSession } from '../context/session';
 import { TwoFactorRow } from './dashboard/SecuritySettings';
 import { Logo } from '../components/ui';
+import { Icon, type IconName } from '../components/Icon';
+import { AdminInicio } from '../components/admin/AdminInicio';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
 import { ChamadosPanel } from '../components/admin/ChamadosPanel';
 import { CustoIAPanel } from '../components/admin/CustoIAPanel';
@@ -81,8 +84,9 @@ function in30Days() {
   return localDay(date);
 }
 
-type View = 'clients' | 'subscriptions' | 'ai-costs' | 'support' | 'errors' | 'database' | 'staff';
+type View = 'overview' | 'clients' | 'subscriptions' | 'ai-costs' | 'support' | 'errors' | 'database' | 'staff';
 const VIEW_TITLE: Record<View, string> = {
+  overview: 'Início',
   clients: 'Clientes e planos',
   subscriptions: 'Assinaturas',
   'ai-costs': 'Custo de IA',
@@ -91,10 +95,53 @@ const VIEW_TITLE: Record<View, string> = {
   database: 'Banco de dados',
   staff: 'Equipe'
 };
+const VIEW_ICON: Record<View, IconName> = {
+  overview: 'home',
+  clients: 'store',
+  subscriptions: 'wallet',
+  'ai-costs': 'sparkles',
+  support: 'chat',
+  errors: 'pulse',
+  database: 'database',
+  staff: 'users'
+};
+/** Grupos do menu lateral; cada função só vê as abas dela, e grupo vazio some. */
+const GRUPOS: { titulo: string; views: View[] }[] = [
+  { titulo: 'Visão geral', views: ['overview'] },
+  { titulo: 'Negócio', views: ['clients', 'subscriptions', 'ai-costs'] },
+  { titulo: 'Atendimento', views: ['support'] },
+  { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
+];
+const DIA = 86_400_000;
 
-/** Abas que cada função vê (ver src/config/equipeInterna.ts). */
+/** "Bom dia", "Boa tarde" ou "Boa noite" no horário de Brasília. */
+function saudacao(now = new Date()) {
+  const hora = Number(
+    new Intl.DateTimeFormat('pt-BR', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' }).format(now)
+  );
+  return hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+}
+const hojePorExtenso = () => {
+  const texto = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'America/Sao_Paulo'
+  });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
+const iniciais = (nome: string) =>
+  nome
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0]!.toUpperCase())
+    .join('');
+
+/** Abas que cada função vê (ver src/config/equipeInterna.ts). O Início é de quem cuida dos planos. */
 function viewsFor(areas: StaffArea[]): View[] {
   return [
+    ...(areas.includes('plans') ? (['overview'] as const) : []),
     ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
     ...(areas.includes('plans') ? (['subscriptions', 'ai-costs'] as const) : []),
     ...(areas.includes('support') ? (['support'] as const) : []),
@@ -187,6 +234,26 @@ export function Admin() {
   const view: View | undefined = chosenView && views.includes(chosenView) ? chosenView : views[0];
   const isAdmin = me?.role === 'admin';
   const canPlans = Boolean(me?.areas.includes('plans'));
+  // Números do menu lateral: chamados esperando resposta e erros das últimas 24 horas.
+  const [chamadosAbertos, setChamadosAbertos] = useState<number | null>(null);
+  const [errosRecentes, setErrosRecentes] = useState<number | null>(null);
+  useEffect(() => {
+    if (!me || me.needsTwoFactor) return;
+    if (me.areas.includes('support'))
+      api
+        .adminTickets()
+        .then(({ tickets }) => setChamadosAbertos(tickets.filter((ticket) => ticket.status === 'open').length))
+        .catch(() => undefined);
+    if (me.areas.includes('errors-front') || me.areas.includes('errors-back'))
+      api
+        .adminErrors()
+        .then((reports) =>
+          setErrosRecentes(reports.filter((report) => Date.now() - Date.parse(report.lastSeenAt) < DIA).length)
+        )
+        .catch(() => undefined);
+  }, [me]);
+  const contagem: Partial<Record<View, number | null>> = { support: chamadosAbertos, errors: errosRecentes };
+  const tituloDa = (item: View) => (item === 'clients' && !canPlans ? 'Lojas cadastradas' : VIEW_TITLE[item]);
   const loadMe = () =>
     api
       .staffMe()
@@ -321,241 +388,355 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
     }
   };
 
+  const primeiroNome = (me?.name ?? sessionUser?.name ?? '').split(' ')[0];
+  const papel = me ? (isAdmin ? 'Administrador' : staffRoleLabel(me.role as StaffRole)) : '';
   return (
-    <main className="admin-page">
-      <header className="admin-header">
-        <Link to="/dashboard" className="admin-logo">
+    <main className="admin-page adm-casca">
+      <aside className="adm-lateral">
+        <Link to={sessionUser?.staffRole ? '/admin' : '/dashboard'} className="adm-marca">
           <Logo />
+          <small>Administração</small>
         </Link>
-        <div>
-          <p className="eyebrow">
-            Administração
-            {me && !isAdmin ? ` · ${me.name.split(' ')[0]} (${staffRoleLabel(me.role as StaffRole)})` : ''}
-          </p>
-          <h1>{view === 'clients' && !canPlans ? 'Lojas cadastradas' : view ? VIEW_TITLE[view] : 'Administração'}</h1>
-        </div>
-        {sessionUser?.staffRole ? (
-          <span className="admin-back admin-staff-actions">
-            <button type="button" onClick={() => setSenhaAberta((open) => !open)}>
-              Minha senha
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                signOut();
-                navigate('/login');
-              }}
-            >
-              Sair
-            </button>
-          </span>
-        ) : (
-          <Link to="/dashboard" className="admin-back">
-            ‹ Voltar ao painel
-          </Link>
+        {!forbidden && views.length > 0 && (
+          <nav className="adm-menu" aria-label="Seções da administração">
+            {GRUPOS.map((grupo) => {
+              const itens = grupo.views.filter((item) => views.includes(item));
+              if (!itens.length) return null;
+              return (
+                <div key={grupo.titulo} className="adm-menu-grupo">
+                  <span>{grupo.titulo}</span>
+                  {itens.map((item) => (
+                    <button key={item} type="button" aria-pressed={view === item} onClick={() => setView(item)}>
+                      <Icon name={VIEW_ICON[item]} />
+                      {tituloDa(item)}
+                      {Boolean(contagem[item]) && <b aria-label={`${contagem[item]} pendentes`}>{contagem[item]}</b>}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </nav>
         )}
-      </header>
-
-      {sessionUser?.staffRole && (senhaAberta || sessionUser.senhaProvisoria) && (
-        <section className="admin-senha-provisoria">
-          {sessionUser.senhaProvisoria && (
-            <p className="admin-security-alert" role="alert">
-              <strong>Você está com a senha provisória.</strong> Troque pela sua agora.
-            </p>
+        <div className="adm-lateral-rodape">
+          {sessionUser?.staffRole ? (
+            <>
+              <button type="button" onClick={() => setSenhaAberta((open) => !open)}>
+                <Icon name="shield" />
+                Minha senha
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  signOut();
+                  navigate('/login');
+                }}
+              >
+                <Icon name="logout" />
+                Sair
+              </button>
+            </>
+          ) : (
+            <Link to="/dashboard">
+              <Icon name="panel" />
+              Voltar ao painel
+            </Link>
           )}
-          <MinhaSenha onClose={() => setSenhaAberta(false)} />
-        </section>
-      )}
+        </div>
+      </aside>
 
-      {!forbidden && views.length > 1 && (
-        <nav className="admin-tabs" aria-label="Seções da administração">
-          {views.map((item) => (
-            <button key={item} type="button" aria-pressed={view === item} onClick={() => setView(item)}>
-              {item === 'clients' && !canPlans ? 'Lojas cadastradas' : VIEW_TITLE[item]}
-            </button>
-          ))}
-        </nav>
-      )}
-
-      {forbidden ? (
-        <p className="admin-empty">{forbidden}</p>
-      ) : me?.needsTwoFactor ? (
-        <section className="admin-nova-conta admin-duas-etapas">
-          <p className="admin-security-alert" role="alert">
-            <strong>Ative a verificação em duas etapas para usar o painel de administração.</strong> Quem vê todas as
-            lojas ou o banco precisa dela: mesmo com a senha, ninguém entra sem o código do seu celular.
-          </p>
-          <div className="settings-list">
-            <TwoFactorRow />
-          </div>
-          <div className="admin-nova-conta-acoes">
-            <button type="button" className="primary" onClick={() => void loadMe()}>
-              Já ativei, abrir o painel
-            </button>
-          </div>
-        </section>
-      ) : !me ? (
-        error ? (
-          <p className="admin-error" role="alert">
-            {error}
-          </p>
-        ) : (
-          <p className="admin-empty ui-loading">Carregando…</p>
-        )
-      ) : view === 'subscriptions' ? (
-        <AssinaturasPanel />
-      ) : view === 'ai-costs' ? (
-        <CustoIAPanel />
-      ) : view === 'errors' ? (
-        <ErrorReportsPanel />
-      ) : view === 'support' ? (
-        <ChamadosPanel />
-      ) : view === 'database' ? (
-        <BancoDeDadosPanel />
-      ) : view === 'staff' ? (
-        <EquipeInternaPanel />
-      ) : (
-        <>
-          <div className="admin-toolbar">
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar por nome ou e-mail"
-              aria-label="Buscar cliente"
-            />
-            {users && (
-              <span>
-                {visible.length} de {users.length} contas
-                {canPlans &&
-                  ` · ${(users as AdminUserWithSecurity[]).filter((user) => user.twoFactorEnabled).length} com verificação em duas etapas`}
+      <div className="adm-conteudo">
+        <header className="adm-topo">
+          {views.includes('clients') ? (
+            <label className="adm-busca">
+              <Icon name="search" />
+              <input
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setView('clients');
+                }}
+                placeholder="Buscar loja por nome ou e-mail"
+                aria-label="Buscar cliente"
+              />
+            </label>
+          ) : (
+            <span />
+          )}
+          <span className="adm-topo-direita">
+            <ThemeToggle />
+            {me && (
+              <span className="adm-quem">
+                <i aria-hidden="true">{iniciais(me.name)}</i>
+                <span>
+                  <strong>{me.name}</strong>
+                  <small>{papel}</small>
+                </span>
               </span>
             )}
+          </span>
+        </header>
+
+        <header className="admin-header adm-titulo">
+          <div>
+            {view === 'overview' ? (
+              <>
+                <h1>
+                  {saudacao()}
+                  {primeiroNome ? `, ${primeiroNome}` : ''}
+                </h1>
+                <p>{hojePorExtenso()}. Veja o que pede atenção hoje.</p>
+              </>
+            ) : (
+              <h1>{view ? tituloDa(view) : 'Administração'}</h1>
+            )}
           </div>
-          {isAdmin && ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && (
+        </header>
+
+        {sessionUser?.staffRole && (senhaAberta || sessionUser.senhaProvisoria) && (
+          <section className="admin-senha-provisoria">
+            {sessionUser.senhaProvisoria && (
+              <p className="admin-security-alert" role="alert">
+                <strong>Você está com a senha provisória.</strong> Troque pela sua agora.
+              </p>
+            )}
+            <MinhaSenha onClose={() => setSenhaAberta(false)} />
+          </section>
+        )}
+
+        {forbidden ? (
+          <p className="admin-empty">{forbidden}</p>
+        ) : me?.needsTwoFactor ? (
+          <section className="admin-nova-conta admin-duas-etapas">
             <p className="admin-security-alert" role="alert">
-              <strong>Sua conta de administrador está sem verificação em duas etapas.</strong> Ela dá acesso a todas as
-              contas: ative em <Link to="/dashboard">Conta → Segurança</Link>.
+              <strong>Ative a verificação em duas etapas para usar o painel de administração.</strong> Quem vê todas as
+              lojas ou o banco precisa dela: mesmo com a senha, ninguém entra sem o código do seu celular.
             </p>
-          )}
-          <NovaContaCliente onCriada={() => void load()} />
-          {canPlans && (
-            <p className="admin-hint">
-              Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga.
-              Cada conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte. Ao
-              vencer, o plano para sozinho e os pedidos novos da loja ficam pausados.
-            </p>
-          )}
-          {error && (
+            <div className="settings-list">
+              <TwoFactorRow />
+            </div>
+            <div className="admin-nova-conta-acoes">
+              <button type="button" className="primary" onClick={() => void loadMe()}>
+                Já ativei, abrir o painel
+              </button>
+            </div>
+          </section>
+        ) : !me ? (
+          error ? (
             <p className="admin-error" role="alert">
               {error}
             </p>
-          )}
-          {!users && !error && <p className="admin-empty ui-loading">Carregando…</p>}
+          ) : (
+            <p className="admin-empty ui-loading">Carregando…</p>
+          )
+        ) : view === 'overview' ? (
+          <AdminInicio
+            verPlanos={canPlans}
+            chamadosAbertos={chamadosAbertos}
+            errosRecentes={errosRecentes}
+            onIr={setView}
+          />
+        ) : view === 'subscriptions' ? (
+          <AssinaturasPanel />
+        ) : view === 'ai-costs' ? (
+          <CustoIAPanel />
+        ) : view === 'errors' ? (
+          <ErrorReportsPanel />
+        ) : view === 'support' ? (
+          <ChamadosPanel />
+        ) : view === 'database' ? (
+          <BancoDeDadosPanel />
+        ) : view === 'staff' ? (
+          <EquipeInternaPanel />
+        ) : (
+          <>
+            <div className="admin-toolbar">
+              {users && (
+                <span>
+                  {visible.length} de {users.length} contas
+                  {canPlans &&
+                    ` · ${(users as AdminUserWithSecurity[]).filter((user) => user.twoFactorEnabled).length} com verificação em duas etapas`}
+                </span>
+              )}
+            </div>
+            {isAdmin && ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && (
+              <p className="admin-security-alert" role="alert">
+                <strong>Sua conta de administrador está sem verificação em duas etapas.</strong> Ela dá acesso a todas
+                as contas: ative em <Link to="/dashboard">Conta → Segurança</Link>.
+              </p>
+            )}
+            <NovaContaCliente onCriada={() => void load()} />
+            {canPlans && (
+              <p className="admin-hint">
+                Cobrança manual: depois de receber o pagamento (Pix, boleto), escolha o plano e ative até a data paga.
+                Cada conta tem um plano do sistema por vez (ativar outro encerra o anterior); o tráfego pago é à parte.
+                Ao vencer, o plano para sozinho e os pedidos novos da loja ficam pausados.
+              </p>
+            )}
+            {error && (
+              <p className="admin-error" role="alert">
+                {error}
+              </p>
+            )}
+            {!users && !error && <p className="admin-empty ui-loading">Carregando…</p>}
 
-          <div className="admin-list">
-            {visible.map((user) => (
-              <article key={user.id} className="admin-user">
-                <header>
-                  <div>
-                    <strong>{user.name}</strong>
-                    <small>
-                      {user.email} · desde {formatDay(user.createdAt)}
-                    </small>
-                  </div>
-                  {canPlans ? (
-                    <span className="admin-badges">
-                      {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
-                      {(user as AdminUserWithSecurity).twoFactorEnabled ? (
-                        <em className="admin-badge is-2fa">2FA ativa</em>
-                      ) : (
-                        <em className="admin-badge is-no-2fa">Sem 2FA</em>
-                      )}
-                    </span>
-                  ) : (
-                    <span className="admin-badges">
-                      <em className="admin-badge">{user.senhaProvisoria ? 'Ainda não trocou a senha' : 'Já entrou'}</em>
-                    </span>
+            <div className="admin-list">
+              {visible.map((user) => (
+                <article key={user.id} className="admin-user">
+                  <header>
+                    <div>
+                      <strong>{user.name}</strong>
+                      <small>
+                        {user.email} · desde {formatDay(user.createdAt)}
+                      </small>
+                    </div>
+                    {canPlans ? (
+                      <span className="admin-badges">
+                        {user.role === 'admin' && <em className="admin-badge">Administrador</em>}
+                        {(user as AdminUserWithSecurity).twoFactorEnabled ? (
+                          <em className="admin-badge is-2fa">2FA ativa</em>
+                        ) : (
+                          <em className="admin-badge is-no-2fa">Sem 2FA</em>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="admin-badges">
+                        <em className="admin-badge">
+                          {user.senhaProvisoria ? 'Ainda não trocou a senha' : 'Já entrou'}
+                        </em>
+                      </span>
+                    )}
+                  </header>
+                  {user.interests.length > 0 && (
+                    <p className="admin-interest">
+                      Pediu para contratar:{' '}
+                      {user.interests
+                        .map((item) => `${PLAN_NAMES[item.planId]} (${formatDay(item.createdAt)})`)
+                        .join(', ')}
+                    </p>
                   )}
-                </header>
-                {user.interests.length > 0 && (
-                  <p className="admin-interest">
-                    Pediu para contratar:{' '}
-                    {user.interests
-                      .map((item) => `${PLAN_NAMES[item.planId]} (${formatDay(item.createdAt)})`)
-                      .join(', ')}
-                  </p>
-                )}
-                {canPlans && (
-                  <div className="admin-plans">
-                    {SLOTS.map((slot) => {
-                      const key = `${user.id}:${slot.id}`;
-                      if (slot.id === 'software') {
-                        const current = softwareStatus(user);
-                        const requested = user.interests.find((item) => item.planId !== 'traffic_management')
-                          ?.planId as SoftwarePlanId | undefined;
-                        const selected = chosen[user.id] ?? requested ?? current.planId ?? 'essential';
-                        const label =
-                          current.status === 'trial' && current.trialEnds
-                            ? `Teste grátis até ${formatDay(new Date(current.trialEnds).toISOString())}`
-                            : `${current.planId ? `${PLAN_NAMES[current.planId]} · ` : ''}${STATUS_LABEL[current.status]}${current.status === 'active' && current.latest?.currentPeriodEndsAt ? ` até ${formatDay(current.latest.currentPeriodEndsAt)}` : ''}`;
+                  {canPlans && (
+                    <div className="admin-plans">
+                      {SLOTS.map((slot) => {
+                        const key = `${user.id}:${slot.id}`;
+                        if (slot.id === 'software') {
+                          const current = softwareStatus(user);
+                          const requested = user.interests.find((item) => item.planId !== 'traffic_management')
+                            ?.planId as SoftwarePlanId | undefined;
+                          const selected = chosen[user.id] ?? requested ?? current.planId ?? 'essential';
+                          const label =
+                            current.status === 'trial' && current.trialEnds
+                              ? `Teste grátis até ${formatDay(new Date(current.trialEnds).toISOString())}`
+                              : `${current.planId ? `${PLAN_NAMES[current.planId]} · ` : ''}${STATUS_LABEL[current.status]}${current.status === 'active' && current.latest?.currentPeriodEndsAt ? ` até ${formatDay(current.latest.currentPeriodEndsAt)}` : ''}`;
+                          return (
+                            <section key={slot.id} className={`admin-plan is-${current.status}`}>
+                              <div>
+                                <b>{slot.name}</b>
+                                <span>{label}</span>
+                              </div>
+                              <div className="admin-plan-fields">
+                                <label>
+                                  <span>Plano</span>
+                                  <select
+                                    value={selected}
+                                    onChange={(event) =>
+                                      setChosen((items) => ({
+                                        ...items,
+                                        [user.id]: event.target.value as SoftwarePlanId
+                                      }))
+                                    }
+                                  >
+                                    {SOFTWARE_PLANS.map((id) => (
+                                      <option key={id} value={id}>
+                                        {PLAN_NAMES[id]}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <label>
+                                  <span>Ativo até</span>
+                                  <input
+                                    type="date"
+                                    value={until[key] ?? in30Days()}
+                                    min={localDay(new Date())}
+                                    onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
+                                  />
+                                </label>
+                              </div>
+                              <div className="admin-actions">
+                                <button
+                                  type="button"
+                                  className="primary"
+                                  disabled={busy === key}
+                                  onClick={() => void setPlan(user, selected, 'active', key)}
+                                >
+                                  {current.status === 'active' && current.planId === selected ? 'Renovar' : 'Ativar'}
+                                </button>
+                                {current.status === 'active' && current.planId && (
+                                  <button
+                                    type="button"
+                                    disabled={busy === key}
+                                    onClick={() => void setPlan(user, current.planId!, 'past_due', key)}
+                                  >
+                                    Em atraso
+                                  </button>
+                                )}
+                                {current.status === 'active' && current.planId && (
+                                  <button
+                                    type="button"
+                                    disabled={busy === key}
+                                    onClick={() => void setPlan(user, current.planId!, 'cancelled', key)}
+                                  >
+                                    Cancelar
+                                  </button>
+                                )}
+                              </div>
+                            </section>
+                          );
+                        }
+                        const { status, latest } = planStatus(user.subscriptions, slot.id);
                         return (
-                          <section key={slot.id} className={`admin-plan is-${current.status}`}>
+                          <section key={slot.id} className={`admin-plan is-${status}`}>
                             <div>
                               <b>{slot.name}</b>
-                              <span>{label}</span>
+                              <span>
+                                {STATUS_LABEL[status]}
+                                {status === 'active' && latest?.currentPeriodEndsAt
+                                  ? ` até ${formatDay(latest.currentPeriodEndsAt)}`
+                                  : ''}
+                              </span>
                             </div>
-                            <div className="admin-plan-fields">
-                              <label>
-                                <span>Plano</span>
-                                <select
-                                  value={selected}
-                                  onChange={(event) =>
-                                    setChosen((items) => ({
-                                      ...items,
-                                      [user.id]: event.target.value as SoftwarePlanId
-                                    }))
-                                  }
-                                >
-                                  {SOFTWARE_PLANS.map((id) => (
-                                    <option key={id} value={id}>
-                                      {PLAN_NAMES[id]}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                              <label>
-                                <span>Ativo até</span>
-                                <input
-                                  type="date"
-                                  value={until[key] ?? in30Days()}
-                                  min={localDay(new Date())}
-                                  onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
-                                />
-                              </label>
-                            </div>
+                            <label>
+                              <span>Ativo até</span>
+                              <input
+                                type="date"
+                                value={until[key] ?? in30Days()}
+                                min={localDay(new Date())}
+                                onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
+                              />
+                            </label>
                             <div className="admin-actions">
                               <button
                                 type="button"
                                 className="primary"
                                 disabled={busy === key}
-                                onClick={() => void setPlan(user, selected, 'active', key)}
+                                onClick={() => void setPlan(user, 'traffic_management', 'active', key)}
                               >
-                                {current.status === 'active' && current.planId === selected ? 'Renovar' : 'Ativar'}
+                                {status === 'active' ? 'Renovar' : 'Ativar'}
                               </button>
-                              {current.status === 'active' && current.planId && (
+                              {status !== 'none' && status !== 'cancelled' && (
                                 <button
                                   type="button"
                                   disabled={busy === key}
-                                  onClick={() => void setPlan(user, current.planId!, 'past_due', key)}
+                                  onClick={() => void setPlan(user, 'traffic_management', 'past_due', key)}
                                 >
                                   Em atraso
                                 </button>
                               )}
-                              {current.status === 'active' && current.planId && (
+                              {status !== 'none' && status !== 'cancelled' && (
                                 <button
                                   type="button"
                                   disabled={busy === key}
-                                  onClick={() => void setPlan(user, current.planId!, 'cancelled', key)}
+                                  onClick={() => void setPlan(user, 'traffic_management', 'cancelled', key)}
                                 >
                                   Cancelar
                                 </button>
@@ -563,120 +744,73 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
                             </div>
                           </section>
                         );
-                      }
-                      const { status, latest } = planStatus(user.subscriptions, slot.id);
-                      return (
-                        <section key={slot.id} className={`admin-plan is-${status}`}>
-                          <div>
-                            <b>{slot.name}</b>
-                            <span>
-                              {STATUS_LABEL[status]}
-                              {status === 'active' && latest?.currentPeriodEndsAt
-                                ? ` até ${formatDay(latest.currentPeriodEndsAt)}`
-                                : ''}
-                            </span>
-                          </div>
-                          <label>
-                            <span>Ativo até</span>
-                            <input
-                              type="date"
-                              value={until[key] ?? in30Days()}
-                              min={localDay(new Date())}
-                              onChange={(event) => setUntil((items) => ({ ...items, [key]: event.target.value }))}
-                            />
-                          </label>
-                          <div className="admin-actions">
-                            <button
-                              type="button"
-                              className="primary"
-                              disabled={busy === key}
-                              onClick={() => void setPlan(user, 'traffic_management', 'active', key)}
-                            >
-                              {status === 'active' ? 'Renovar' : 'Ativar'}
-                            </button>
-                            {status !== 'none' && status !== 'cancelled' && (
-                              <button
-                                type="button"
-                                disabled={busy === key}
-                                onClick={() => void setPlan(user, 'traffic_management', 'past_due', key)}
-                              >
-                                Em atraso
-                              </button>
-                            )}
-                            {status !== 'none' && status !== 'cancelled' && (
-                              <button
-                                type="button"
-                                disabled={busy === key}
-                                onClick={() => void setPlan(user, 'traffic_management', 'cancelled', key)}
-                              >
-                                Cancelar
-                              </button>
-                            )}
-                          </div>
-                        </section>
-                      );
-                    })}
-                  </div>
-                )}
-                <footer>
-                  {canPlans && !user.teamRole && (
-                    <label className="admin-store-limit">
-                      <span>Lojas na conta</span>
-                      <select
-                        value={user.storeLimit ?? 1}
-                        disabled={busy === `lojas:${user.id}`}
-                        onChange={(event) => void changeStoreLimit(user, Number(event.target.value))}
+                      })}
+                    </div>
+                  )}
+                  <footer>
+                    {canPlans && !user.teamRole && (
+                      <label className="admin-store-limit">
+                        <span>Lojas na conta</span>
+                        <select
+                          value={user.storeLimit ?? 1}
+                          disabled={busy === `lojas:${user.id}`}
+                          onChange={(event) => void changeStoreLimit(user, Number(event.target.value))}
+                        >
+                          {[1, 2, 3, 4, 5, 6, 8, 10].map((count) => (
+                            <option key={count} value={count}>
+                              {count === 1 ? '1 loja' : `até ${count} lojas`}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {canPlans && !user.teamRole && !user.staffRole && user.role !== 'admin' && (
+                      <button
+                        type="button"
+                        className="admin-support-enter"
+                        disabled={busy === `suporte:${user.id}`}
+                        onClick={() => void enterAccount(user)}
                       >
-                        {[1, 2, 3, 4, 5, 6, 8, 10].map((count) => (
-                          <option key={count} value={count}>
-                            {count === 1 ? '1 loja' : `até ${count} lojas`}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  {canPlans && !user.teamRole && !user.staffRole && user.role !== 'admin' && (
-                    <button
-                      type="button"
-                      className="admin-support-enter"
-                      disabled={busy === `suporte:${user.id}`}
-                      onClick={() => void enterAccount(user)}
-                    >
-                      Entrar na conta (suporte)
-                    </button>
-                  )}
-                  <button type="button" disabled={busy === `senha:${user.id}`} onClick={() => void passwordLink(user)}>
-                    Gerar link para redefinir a senha
-                  </button>
-                  {canPlans && (user as AdminUserWithSecurity).twoFactorEnabled && (
-                    <button
-                      type="button"
-                      disabled={busy === `2fa:${user.id}`}
-                      onClick={() => void disableTwoFactor(user)}
-                    >
-                      Desativar 2FA (perdeu o celular)
-                    </button>
-                  )}
-                  {links[user.id] && (
-                    <span className="admin-link">
-                      <input
-                        readOnly
-                        value={links[user.id]}
-                        onFocus={(event) => event.target.select()}
-                        aria-label="Link de redefinição"
-                      />
-                      <button type="button" onClick={() => void navigator.clipboard?.writeText(links[user.id])}>
-                        Copiar
+                        Entrar na conta (suporte)
                       </button>
-                      <small>Vale por 1 hora. Envie ao cliente pelo WhatsApp.</small>
-                    </span>
-                  )}
-                </footer>
-              </article>
-            ))}
-          </div>
-        </>
-      )}
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy === `senha:${user.id}`}
+                      onClick={() => void passwordLink(user)}
+                    >
+                      Gerar link para redefinir a senha
+                    </button>
+                    {canPlans && (user as AdminUserWithSecurity).twoFactorEnabled && (
+                      <button
+                        type="button"
+                        disabled={busy === `2fa:${user.id}`}
+                        onClick={() => void disableTwoFactor(user)}
+                      >
+                        Desativar 2FA (perdeu o celular)
+                      </button>
+                    )}
+                    {links[user.id] && (
+                      <span className="admin-link">
+                        <input
+                          readOnly
+                          value={links[user.id]}
+                          onFocus={(event) => event.target.select()}
+                          aria-label="Link de redefinição"
+                        />
+                        <button type="button" onClick={() => void navigator.clipboard?.writeText(links[user.id])}>
+                          Copiar
+                        </button>
+                        <small>Vale por 1 hora. Envie ao cliente pelo WhatsApp.</small>
+                      </span>
+                    )}
+                  </footer>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </main>
   );
 }

@@ -65,7 +65,7 @@ const COBRANCA: Record<NonNullable<AdminSubscriptionAccount['billing']>, string>
 };
 
 /** Pizza (rosca) das assinaturas ativas por plano do sistema. */
-function PizzaPlanos({ data }: { data: AdminSubscriptions }) {
+export function PizzaPlanos({ data }: { data: AdminSubscriptions }) {
   const [ativo, setAtivo] = useState<AdminCategoryId | null>(null);
   const fatias = data.categories.filter((item) => SOFTWARE_PLANS.includes(item.id as SoftwarePlanId));
   const total = fatias.reduce((sum, item) => sum + item.active, 0);
@@ -308,7 +308,8 @@ const gastosDo = (mes: AdminMonthlyResult) => mes.aiCostProjectedBrl + mes.fixed
  * cascata) e no que sobrou (verde). No mês com prejuízo, a receita inteira foi para os gastos e o que faltou desce
  * abaixo da linha do zero, em vermelho. O mês em andamento conta a previsão da IA e aparece como parcial.
  */
-function HistoricoMensal({ data }: { data: AdminSubscriptions }) {
+/** `compacto`: só o gráfico (o Início da administração), sem a tabela nem a nota. */
+export function HistoricoMensal({ data, compacto = false }: { data: AdminSubscriptions; compacto?: boolean }) {
   const meses = data.history.slice(-12);
   const alto = Math.max(1, ...meses.map((mes) => mes.revenueBrl));
   const prejuizoMaior = Math.max(0, ...meses.map((mes) => -mes.profitBrl));
@@ -388,38 +389,40 @@ function HistoricoMensal({ data }: { data: AdminSubscriptions }) {
           );
         })}
       </div>
-      <div className="admin-ai-costs-scroll adm-tabela">
-        <table aria-label="Resultado de cada mês">
-          <thead>
-            <tr>
-              <th>Mês</th>
-              <th>Receita</th>
-              <th>IA</th>
-              <th>Custos fixos</th>
-              <th>Lucro</th>
-              <th>Margem</th>
-              <th>Contas ativas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...data.history].reverse().map((mes) => (
-              <tr key={mes.month}>
-                <td>
-                  <strong>{mesLongo(mes.month)}</strong>
-                  {!mes.closed && <small>Até agora, com a IA pela previsão do mês</small>}
-                </td>
-                <td>{brl(mes.revenueBrl)}</td>
-                <td>{brl(mes.aiCostProjectedBrl)}</td>
-                <td>{brl(mes.fixedCostsBrl)}</td>
-                <td className={mes.profitBrl < 0 ? 'adm-negativo' : undefined}>{brl(mes.profitBrl)}</td>
-                <td>{mes.revenueBrl > 0 ? `${percent(mes.profitBrl, mes.revenueBrl)}%` : '—'}</td>
-                <td>{mes.accounts.active}</td>
+      {!compacto && (
+        <div className="admin-ai-costs-scroll adm-tabela">
+          <table aria-label="Resultado de cada mês">
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Receita</th>
+                <th>IA</th>
+                <th>Custos fixos</th>
+                <th>Lucro</th>
+                <th>Margem</th>
+                <th>Contas ativas</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {data.history.length === 1 && primeiro && (
+            </thead>
+            <tbody>
+              {[...data.history].reverse().map((mes) => (
+                <tr key={mes.month}>
+                  <td>
+                    <strong>{mesLongo(mes.month)}</strong>
+                    {!mes.closed && <small>Até agora, com a IA pela previsão do mês</small>}
+                  </td>
+                  <td>{brl(mes.revenueBrl)}</td>
+                  <td>{brl(mes.aiCostProjectedBrl)}</td>
+                  <td>{brl(mes.fixedCostsBrl)}</td>
+                  <td className={mes.profitBrl < 0 ? 'adm-negativo' : undefined}>{brl(mes.profitBrl)}</td>
+                  <td>{mes.revenueBrl > 0 ? `${percent(mes.profitBrl, mes.revenueBrl)}%` : '—'}</td>
+                  <td>{mes.accounts.active}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!compacto && data.history.length === 1 && primeiro && (
         <p className="adm-nota">
           O histórico começou em {mesLongo(primeiro.month)}. Na virada de cada mês (meia-noite do dia 1º, horário de
           Brasília), o mês que acabou fica guardado aqui com o custo final da IA.
