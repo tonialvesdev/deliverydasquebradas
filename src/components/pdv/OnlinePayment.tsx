@@ -9,7 +9,7 @@ import type { PdvOrder } from './types';
  * do pedido, cobrança na maquininha (Mercado Pago Point) e estorno de pedido cancelado.
  */
 
-const PROVIDER_LABEL = { mercadopago: 'Mercado Pago', asaas: 'Asaas' } as const;
+const PROVIDER_LABEL = { mercadopago: 'Mercado Pago' } as const;
 
 type Tone = 'pending' | 'paid' | 'expired' | 'refunded' | 'failed';
 

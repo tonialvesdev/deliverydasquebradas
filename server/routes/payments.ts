@@ -9,14 +9,12 @@ import { wrap } from '../utils/asyncHandler';
 import {
   cancelPointCharge,
   effectiveStatus,
-  handleAsaasWebhook,
   handleMercadoPagoWebhook,
   pointChargeStatus,
   refundOrderPayment,
   startPointCharge,
   type OnlineCharge
 } from '../services/payments/charges';
-import { asaasTestConnection, type AsaasEnvironment } from '../services/payments/asaas';
 import { GatewayError, mpListTerminals, mpSetPdvMode, mpTestConnection } from '../services/payments/mercadoPago';
 import {
   activePixProvider,
@@ -30,12 +28,12 @@ import { recordActivity } from '../services/activity';
 import { brl } from '../../src/utils/atividades';
 
 /**
- * Pagamentos online da loja: configuração dos gateways (Mercado Pago e Asaas), webhooks,
- * maquininha (Mercado Pago Point) e estorno. O Pix do cardápio fica em routes/storefront.ts.
+ * Pagamentos online da loja pela conta dela no Mercado Pago: configuração, webhooks,
+ * maquininha (Point) e estorno. O Pix do cardápio fica em routes/storefront.ts.
  */
 const router = Router();
 
-// Webhooks não têm sessão: quem valida é a assinatura (Mercado Pago) ou o token (Asaas).
+// Webhooks não têm sessão: quem valida é a assinatura do Mercado Pago.
 const webhookLimiter = new AttemptLimiter(240, 60_000);
 const webhookRequest = (req: Request) => ({
   query: req.query as Record<string, unknown>,
@@ -49,15 +47,6 @@ router.post(
     if (webhookLimiter.blockedFor(`mp:${req.ip}`)) return res.sendStatus(429);
     webhookLimiter.record(`mp:${req.ip}`);
     res.sendStatus(await handleMercadoPagoWebhook(String(req.params.key), webhookRequest(req)));
-  })
-);
-
-router.post(
-  '/webhooks/asaas/:key',
-  wrap(async (req, res) => {
-    if (webhookLimiter.blockedFor(`asaas:${req.ip}`)) return res.sendStatus(429);
-    webhookLimiter.record(`asaas:${req.ip}`);
-    res.sendStatus(await handleAsaasWebhook(String(req.params.key), webhookRequest(req)));
   })
 );
 
@@ -102,7 +91,7 @@ router.put(
     await recordActivity(
       req,
       'payment.gateway',
-      `Pix automático: ${saved.value.pixProvider === 'none' ? 'desligado' : saved.value.pixProvider === 'mercadopago' ? 'Mercado Pago' : 'Asaas'}`
+      `Pix automático: ${saved.value.pixProvider === 'mercadopago' ? 'Mercado Pago' : 'desligado'}`
     );
     res.json(publicGatewaySettings(saved.value, publicOrigin(req)));
   })
@@ -144,21 +133,6 @@ router.post(
         if (!token) return res.status(400).json({ message: 'Informe o access token do Mercado Pago.' });
         const { account } = await mpTestConnection(token);
         return res.json({ ok: true, message: `Conectado à conta ${account || 'do Mercado Pago'}.` });
-      }
-      if (req.body?.provider === 'asaas') {
-        const apiKey = typed || saved.asaas.apiKey;
-        const environment: AsaasEnvironment =
-          req.body?.environment === 'producao'
-            ? 'producao'
-            : req.body?.environment === 'sandbox'
-              ? 'sandbox'
-              : saved.asaas.environment;
-        if (!apiKey) return res.status(400).json({ message: 'Informe a chave de API do Asaas.' });
-        await asaasTestConnection({ apiKey, environment });
-        return res.json({
-          ok: true,
-          message: `Conectado ao Asaas (${environment === 'producao' ? 'produção' : 'sandbox'}).`
-        });
       }
       res.status(400).json({ message: 'Escolha o provedor para testar.' });
     } catch (error) {

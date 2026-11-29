@@ -13,20 +13,10 @@ type Draft = {
   pixProvider: Provider;
   mpToken: string;
   mpSecret: string;
-  asaasKey: string;
-  asaasEnvironment: 'sandbox' | 'producao';
-  asaasToken: string;
 };
 type Feedback = { tone: 'ok' | 'error'; text: string } | null;
 
-const draftFrom = (view: PaymentGatewayView): Draft => ({
-  pixProvider: view.pixProvider,
-  mpToken: '',
-  mpSecret: '',
-  asaasKey: '',
-  asaasEnvironment: view.asaas.environment,
-  asaasToken: ''
-});
+const draftFrom = (view: PaymentGatewayView): Draft => ({ pixProvider: view.pixProvider, mpToken: '', mpSecret: '' });
 const terminalLabel = (id: string) => `Point · ${id.split('__').pop() || id}`;
 
 /** URL de webhook pronta para copiar e colar no provedor. */
@@ -54,8 +44,8 @@ function WebhookUrl({ url }: { url: string }) {
 }
 
 /**
- * Gateways da loja: Pix automático (Mercado Pago ou Asaas, com a conta da própria loja) e a
- * maquininha Mercado Pago Point. As credenciais vão criptografadas; aqui só aparece o final delas.
+ * Conta da loja no Mercado Pago: Pix automático e a maquininha Point. As credenciais vão
+ * criptografadas; aqui só aparece o final delas.
  */
 export function PaymentGatewayPanel() {
   const [view, setView] = useState<PaymentGatewayView | null>(null);
@@ -99,12 +89,7 @@ export function PaymentGatewayPanel() {
       const saved = await api.savePaymentGateways(
         extra ?? {
           pixProvider: draft.pixProvider,
-          mercadoPago: { accessToken: draft.mpToken || undefined, webhookSecret: draft.mpSecret || undefined },
-          asaas: {
-            apiKey: draft.asaasKey || undefined,
-            environment: draft.asaasEnvironment,
-            webhookToken: draft.asaasToken || undefined
-          }
+          mercadoPago: { accessToken: draft.mpToken || undefined, webhookSecret: draft.mpSecret || undefined }
         }
       );
       setView(saved);
@@ -112,7 +97,7 @@ export function PaymentGatewayPanel() {
       setFeedback({
         tone: 'ok',
         text: saved.pixReady
-          ? `Pix automático ligado pelo ${saved.pixProvider === 'asaas' ? 'Asaas' : 'Mercado Pago'}: o cliente recebe um QR que confirma o pagamento sozinho.`
+          ? 'Pix automático ligado pelo Mercado Pago: o cliente recebe um QR que confirma o pagamento sozinho.'
           : 'Configuração salva. O cardápio continua com o Pix pela chave da loja (conferência manual).'
       });
     } catch (reason) {
@@ -126,11 +111,7 @@ export function PaymentGatewayPanel() {
     setTesting(provider);
     setTestResult((current) => ({ ...current, [provider]: null }));
     try {
-      const result = await api.testPaymentGateway(
-        provider,
-        provider === 'mercadopago' ? draft.mpToken || undefined : draft.asaasKey || undefined,
-        provider === 'asaas' ? draft.asaasEnvironment : undefined
-      );
+      const result = await api.testPaymentGateway(provider, draft.mpToken || undefined);
       setTestResult((current) => ({ ...current, [provider]: { tone: 'ok', text: result.message } }));
     } catch (reason) {
       setTestResult((current) => ({

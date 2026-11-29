@@ -17,6 +17,21 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-29-1',
+    date: '2026-11-29',
+    title: 'Cardápio digital mais rápido',
+    items: [
+      {
+        title: 'Abre mais rápido no celular',
+        text: 'O cardápio digital, o acompanhamento do pedido e o link do entregador baixam bem menos arquivos para abrir: no 4G, o seu cliente vê o cardápio antes. Nada mudou no visual.'
+      },
+      {
+        title: 'Limites das IAs no mês de Brasília',
+        text: 'Os usos das IAs do mês voltam a contar à meia-noite do dia 1º, no horário de Brasília (antes viravam às 21h do último dia). Em Conta, o "Ciclo atual" mostra do dia 1º ao último dia do mês.'
+      }
+    ]
+  },
+  {
     id: '2026-11-28-5',
     date: '2026-11-28',
     title: 'iFood e 99Food só no CRM',

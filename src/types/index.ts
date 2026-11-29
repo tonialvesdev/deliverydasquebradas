@@ -49,7 +49,7 @@ export interface Subscription {
   startedAt?: string;
   currentPeriodEndsAt?: string;
   cancelledAt?: string;
-  /** Id da assinatura no gateway (Asaas), quando a cobrança é automática. */
+  /** Cartão com cobrança automática no Mercado Pago (mp-cartao:<id>). Sem ela, o plano foi pago por Pix ou ativado à mão. */
   externalReference?: string;
   /** O cliente cancelou a renovação: o plano vale até o fim do período pago. */
   renewalCancelled?: boolean;
@@ -77,7 +77,7 @@ export interface AccessSummary {
   trialEndsAt?: string;
   /** Data até quando o plano atual está pago. */
   planEndsAt?: string;
-  /** Plano pago pela cobrança automática (Asaas) e se a renovação foi cancelada. */
+  /** Plano pago pela cobrança automática (cartão no Mercado Pago) e se a renovação foi cancelada. */
   planAutomatic?: boolean;
   renewalCancelled?: boolean;
   /** Plano escolhido aguardando a confirmação do pagamento. */
@@ -777,7 +777,7 @@ export interface OrderReview {
 }
 
 /** Gateways que a loja pode conectar para receber dos clientes (cada loja usa a própria conta). */
-export type OnlinePaymentProvider = 'mercadopago' | 'asaas';
+export type OnlinePaymentProvider = 'mercadopago';
 export type OnlinePaymentStatus =
   | 'creating'
   | 'pending'
@@ -863,8 +863,8 @@ export interface PublicStorefront {
   orderable?: boolean;
   /** Pausa automática por cozinha cheia: a loja volta a aceitar pedidos neste horário. */
   busyUntil?: string;
-  /** Pix automático (gateway da loja): o checkout pede o CPF quando o provedor exige. */
-  pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
+  /** Pix automático (gateway da loja): o QR com o valor do pedido, que confirma o pagamento sozinho. */
+  pixAutomatic?: { provider: OnlinePaymentProvider };
   /** Destaques do topo, já resolvidos (ids na ordem) e o título da faixa. */
   highlights?: { title: string; productIds: string[] };
   /** "Peça também" do carrinho (ids na ordem da loja). */

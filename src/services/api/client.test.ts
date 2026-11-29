@@ -17,9 +17,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('erros 502, 503 e 504', () => {
   it.each([502, 503, 504])('%i com mensagem do servidor mostra o motivo real', async (status) => {
-    responder(status, JSON.stringify({ message: 'O Asaas recusou a chave.' }));
+    responder(status, JSON.stringify({ message: 'O Mercado Pago recusou a chave.' }));
     const erro = await falhaDe();
-    expect(erro.message).toBe('O Asaas recusou a chave.');
+    expect(erro.message).toBe('O Mercado Pago recusou a chave.');
     expect(erro.status).toBe(status);
   });
 

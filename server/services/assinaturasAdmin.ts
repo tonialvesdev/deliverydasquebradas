@@ -8,7 +8,7 @@ import {
   TRIAL_DAYS,
   type SoftwarePlanId
 } from '../../src/config/planos';
-import { activeStatus, latestPlan, softwarePlan, type AgentUsage } from './access';
+import { activeStatus, currentPeriod, latestPlan, softwarePlan, type AgentUsage } from './access';
 
 /**
  * Painel "Assinaturas" do administrador: quantas contas estão com plano ativo, em teste ou inativas, quantas
@@ -175,10 +175,11 @@ export function subscriptionsOverview(
   };
 }
 
-/** Quanto do mês (UTC, o mesmo período dos limites de IA) já passou: 0 a 1. */
+/** Quanto do mês (de Brasília, o mesmo período dos limites de IA) já passou: 0 a 1. */
 export function monthElapsed(now = new Date()) {
-  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
-  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  const period = currentPeriod(now);
+  const start = Date.parse(period.start);
+  const end = Date.parse(period.end);
   return Math.min(1, Math.max(0, (now.getTime() - start) / (end - start)));
 }
 
@@ -191,7 +192,8 @@ export function aiCostOfMonth(usage: AgentUsage[], periodStart: string, usdBrl: 
     .filter((item) => item.periodStart === periodStart)
     .reduce((sum, item) => sum + (item.costMicros ?? 0), 0);
   const soFar = money((micros / 1_000_000) * usdBrl);
-  const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
+  const period = currentPeriod(now);
+  const daysInMonth = Math.round((Date.parse(period.end) - Date.parse(period.start)) / 86_400_000);
   const share = Math.max(monthElapsed(now), 1 / daysInMonth);
   return { soFarBrl: soFar, projectedBrl: money(soFar / share) };
 }

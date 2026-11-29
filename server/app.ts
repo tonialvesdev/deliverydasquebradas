@@ -55,6 +55,7 @@ import { startAttendantWorker } from './services/atendenteFila';
 import { startAutomationWorker } from './services/automations';
 import { startPaymentWorker } from './services/pagamentosPendentes';
 import { startDataRetentionWorker } from './services/retencaoDados';
+import { startMonthlyResultsWorker } from './services/historicoMensal';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
@@ -98,6 +99,8 @@ export async function initializeApplication() {
   startOwnerReports();
   // LGPD: apaga o que passou do tempo de guarda (conversas, checkouts abandonados) e mascara CPF nas mensagens.
   startDataRetentionWorker();
+  // Painel de Assinaturas: guarda de hora em hora o resultado do mês e fecha o mês que acabou (só na nuvem).
+  startMonthlyResultsWorker();
   // Monitor: anota a cada minuto que está no ar e, depois de uma queda, avisa os administradores (só na nuvem).
   void startSystemMonitor().catch((error) =>
     console.warn('[maispedido] não foi possível ligar o monitor do sistema:', (error as Error).message)

@@ -3,6 +3,7 @@ import { PLAN_NAMES, SOFTWARE_PLANS, type SoftwarePlanId } from '../../config/pl
 import {
   api,
   type AdminCategoryId,
+  type AdminMonthlyResult,
   type AdminSubscriptionAccount,
   type AdminSubscriptions
 } from '../../services/api/client';
@@ -275,6 +276,159 @@ function ResultadoDoMes({ data }: { data: AdminSubscriptions }) {
   );
 }
 
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MESES_LONGOS = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro'
+];
+const partesDoMes = (month: string) => month.split('-').map(Number) as [number, number];
+const mesCurto = (month: string) => {
+  const [ano, mes] = partesDoMes(month);
+  return `${MESES[mes - 1]}/${String(ano).slice(2)}`;
+};
+const mesLongo = (month: string) => {
+  const [ano, mes] = partesDoMes(month);
+  return `${MESES_LONGOS[mes - 1]} de ${ano}`;
+};
+/** Gastos do mês: a IA (prevista, no mês em andamento) mais os custos fixos. */
+const gastosDo = (mes: AdminMonthlyResult) => mes.aiCostProjectedBrl + mes.fixedCostsBrl;
+
+/**
+ * Histórico mês a mês. Cada coluna tem a altura da receita do mês, dividida no que foi gasto (cinza, como na
+ * cascata) e no que sobrou (verde). No mês com prejuízo, a receita inteira foi para os gastos e o que faltou desce
+ * abaixo da linha do zero, em vermelho. O mês em andamento conta a previsão da IA e aparece como parcial.
+ */
+function HistoricoMensal({ data }: { data: AdminSubscriptions }) {
+  const meses = data.history.slice(-12);
+  const alto = Math.max(1, ...meses.map((mes) => mes.revenueBrl));
+  const prejuizoMaior = Math.max(0, ...meses.map((mes) => -mes.profitBrl));
+  // Abaixo do zero cabe o maior prejuízo; um prejuízo pequeno ainda ganha uma faixa visível (3% da altura).
+  const fundo = prejuizoMaior > 0 ? Math.max(prejuizoMaior, alto * 0.03) : 0;
+  const escala = (valor: number) => (valor / (alto + fundo)) * 100;
+  /** Altura da barra em %: um valor acima de zero nunca some (pelo menos uns 4 px). */
+  const altura = (valor: number) => (valor > 0 ? Math.max(escala(valor), 2.2) : 0);
+  const zero = escala(fundo);
+  const primeiro = data.history[0];
+  return (
+    <figure className="crm-chart adm-grafico adm-historico">
+      <figcaption>
+        <strong>Histórico mês a mês</strong>
+        <span>
+          Quanto entrou (a coluna inteira), quanto foi gasto com IA e custos fixos e quanto sobrou. O mês que acabou
+          fica guardado como fechou.
+        </span>
+      </figcaption>
+      <ul className="adm-legenda">
+        <li>
+          <i className="is-gasto" aria-hidden="true" />
+          Gastos
+        </li>
+        <li>
+          <i className="is-lucro" aria-hidden="true" />
+          Lucro
+        </li>
+        {prejuizoMaior > 0 && (
+          <li>
+            <i className="is-prejuizo" aria-hidden="true" />
+            Prejuízo
+          </li>
+        )}
+      </ul>
+      <div
+        className={`adm-historico-area${meses.length > 6 ? ' is-muitos' : ''}`}
+        role="img"
+        aria-label={`Receita, gastos e lucro de ${meses.length} ${meses.length === 1 ? 'mês' : 'meses'}; os valores estão na tabela abaixo.`}
+      >
+        <span className="adm-historico-topo">{brl(alto)}</span>
+        <b className="adm-historico-zero" style={{ bottom: `${zero}%` }} aria-hidden="true" />
+        {meses.map((mes) => {
+          const gastos = gastosDo(mes);
+          const coberto = Math.min(gastos, mes.revenueBrl);
+          const lucro = Math.max(0, mes.profitBrl);
+          const prejuizo = Math.max(0, -mes.profitBrl);
+          const resultado = mes.profitBrl < 0 ? `prejuízo de ${brl(prejuizo)}` : `lucro de ${brl(mes.profitBrl)}`;
+          const dica = `${mesLongo(mes.month)}${mes.closed ? '' : ' (até agora)'}: receita ${brl(mes.revenueBrl)}, gastos ${brl(gastos)} (IA ${brl(mes.aiCostProjectedBrl)} e fixos ${brl(mes.fixedCostsBrl)}), ${resultado}`;
+          return (
+            <div key={mes.month} className={`adm-historico-mes${mes.closed ? '' : ' is-parcial'}`} title={dica}>
+              <span className="adm-historico-coluna" aria-hidden="true">
+                {coberto > 0 && (
+                  <i
+                    className={`is-gasto${lucro > 0 ? '' : ' is-topo'}`}
+                    style={{ bottom: `${zero}%`, height: `${escala(coberto)}%` }}
+                  />
+                )}
+                {lucro > 0 && (
+                  <i
+                    className="is-lucro is-topo"
+                    style={{ bottom: `${zero + escala(coberto)}%`, height: `${escala(lucro)}%` }}
+                  />
+                )}
+                {prejuizo > 0 && (
+                  <i
+                    className="is-prejuizo"
+                    style={{ bottom: `${zero - altura(prejuizo)}%`, height: `${altura(prejuizo)}%` }}
+                  />
+                )}
+              </span>
+              <span className="adm-historico-rotulo">
+                {mesCurto(mes.month)}
+                {!mes.closed && <small>parcial</small>}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="admin-ai-costs-scroll adm-tabela">
+        <table aria-label="Resultado de cada mês">
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Receita</th>
+              <th>IA</th>
+              <th>Custos fixos</th>
+              <th>Lucro</th>
+              <th>Margem</th>
+              <th>Contas ativas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...data.history].reverse().map((mes) => (
+              <tr key={mes.month}>
+                <td>
+                  <strong>{mesLongo(mes.month)}</strong>
+                  {!mes.closed && <small>Até agora, com a IA pela previsão do mês</small>}
+                </td>
+                <td>{brl(mes.revenueBrl)}</td>
+                <td>{brl(mes.aiCostProjectedBrl)}</td>
+                <td>{brl(mes.fixedCostsBrl)}</td>
+                <td className={mes.profitBrl < 0 ? 'adm-negativo' : undefined}>{brl(mes.profitBrl)}</td>
+                <td>{mes.revenueBrl > 0 ? `${percent(mes.profitBrl, mes.revenueBrl)}%` : '—'}</td>
+                <td>{mes.accounts.active}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.history.length === 1 && primeiro && (
+        <p className="adm-nota">
+          O histórico começou em {mesLongo(primeiro.month)}. Na virada de cada mês (meia-noite do dia 1º, horário de
+          Brasília), o mês que acabou fica guardado aqui com o custo final da IA.
+        </p>
+      )}
+    </figure>
+  );
+}
+
 type LinhaCusto = { id?: string; name: string; valor: string };
 const paraLinhas = (data: AdminSubscriptions): LinhaCusto[] =>
   data.fixedCosts.length
@@ -362,7 +516,8 @@ function CustosFixos({ data, onSalvo }: { data: AdminSubscriptions; onSalvo: () 
 
 /**
  * Assinaturas (só o administrador): quantas contas estão ativas, em teste e inativas (com filtro e a lista), os
- * planos ativos em pizza e em barras de LED, e o resultado do mês: receita, gastos com IA e servidor, lucro real.
+ * planos ativos em pizza e em barras de LED, o resultado do mês (receita, gastos com IA e servidor, lucro real) e o
+ * histórico mês a mês.
  */
 export function AssinaturasPanel() {
   const [data, setData] = useState<AdminSubscriptions | null>(null);
@@ -454,6 +609,8 @@ export function AssinaturasPanel() {
         <CustosFixos data={data} onSalvo={() => setVersao((valor) => valor + 1)} />
       </div>
 
+      {data.history.length > 0 && <HistoricoMensal data={data} />}
+
       <div className="admin-toolbar adm-lista-filtros">
         <input
           value={busca}
@@ -481,7 +638,7 @@ export function AssinaturasPanel() {
         <p className="admin-empty">Nenhuma conta neste filtro.</p>
       ) : (
         <div className="admin-ai-costs-scroll adm-tabela">
-          <table>
+          <table aria-label="Contas">
             <thead>
               <tr>
                 <th>Conta</th>

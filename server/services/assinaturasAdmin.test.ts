@@ -93,11 +93,11 @@ describe('painel de assinaturas', () => {
       { periodStart: '2026-11-01T00:00:00.000Z', costMicros: 1_000_000 },
       { periodStart: '2026-10-01T00:00:00.000Z', costMicros: 9_000_000 }
     ] as never[];
-    // US$ 3 até o meio do dia 16 (metade do mês de 30 dias): R$ 15 até agora, R$ 30 no mês.
-    const metade = aiCostOfMonth(uso, '2026-11-01T00:00:00.000Z', 5, new Date('2026-11-16T00:00:00.000Z'));
+    // US$ 3 até a meia-noite do dia 16 em Brasília (metade do mês de 30 dias): R$ 15 até agora, R$ 30 no mês.
+    const metade = aiCostOfMonth(uso, '2026-11-01T00:00:00.000Z', 5, new Date('2026-11-16T03:00:00.000Z'));
     expect(metade).toEqual({ soFarBrl: 15, projectedBrl: 30 });
-    // No primeiro dia, conta pelo menos um dia inteiro (a projeção não explode).
-    const inicio = aiCostOfMonth(uso, '2026-11-01T00:00:00.000Z', 5, new Date('2026-11-01T01:00:00.000Z'));
+    // No primeiro dia (1h da manhã em Brasília), conta pelo menos um dia inteiro (a projeção não explode).
+    const inicio = aiCostOfMonth(uso, '2026-11-01T00:00:00.000Z', 5, new Date('2026-11-01T04:00:00.000Z'));
     expect(inicio.projectedBrl).toBe(450);
   });
 

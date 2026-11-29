@@ -1189,3 +1189,122 @@
 .adm-tabela tbody tr:last-child td {
   border-bottom: 0;
 }
+/* Histórico mês a mês: a coluna tem a altura da receita, dividida em gastos (cinza, como na cascata) e lucro
+   (verde do LED aceso); o prejuízo desce abaixo do zero, em vermelho. O mês em andamento tem listras (parcial). */
+.adm-historico {
+  display: grid;
+  gap: 12px;
+}
+.adm-historico .adm-legenda {
+  justify-content: flex-start;
+}
+.adm-legenda i.is-gasto,
+.adm-historico-coluna i.is-gasto {
+  background-color: var(--adm-custo);
+}
+.adm-legenda i.is-lucro,
+.adm-historico-coluna i.is-lucro {
+  background-color: var(--crm-led-on);
+}
+.adm-legenda i.is-prejuizo,
+.adm-historico-coluna i.is-prejuizo {
+  background-color: var(--danger-bright);
+}
+.adm-historico-area {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  height: 180px;
+  margin: 22px 0 34px;
+}
+.adm-historico-area::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--line);
+}
+.adm-historico-topo {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+}
+.adm-historico-zero {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 2px;
+  margin-bottom: -1px;
+  background: var(--ink);
+}
+.adm-historico-mes {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 76px;
+}
+.adm-historico-coluna {
+  position: absolute;
+  inset: 0;
+}
+.adm-historico-coluna i {
+  position: absolute;
+  right: 16%;
+  left: 16%;
+  min-height: 2px;
+}
+.adm-historico-coluna i.is-topo {
+  border-radius: 4px 4px 0 0;
+}
+.adm-historico-coluna i.is-prejuizo {
+  border-radius: 0 0 4px 4px;
+}
+/* 2 px da cor do fundo entre o lucro e os gastos. */
+.adm-historico-coluna i.is-lucro {
+  box-shadow: 0 2px 0 var(--crm-chart-surface);
+}
+.adm-historico-mes.is-parcial .adm-historico-coluna i {
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0 3px, transparent 3px 7px);
+}
+.adm-historico-rotulo {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: -4px;
+  left: -4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.adm-historico-rotulo small {
+  display: block;
+  font-size: 11px;
+  font-weight: var(--fw-regular);
+}
+.adm-tabela td.adm-negativo {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+@media (max-width: 520px) {
+  .adm-historico-area {
+    gap: 3px;
+  }
+  .adm-historico-coluna i {
+    right: 8%;
+    left: 8%;
+  }
+  .adm-historico-rotulo {
+    font-size: 11px;
+  }
+  /* Mais de 6 meses não cabem com nome no celular: um sim, um não, sempre com o mês atual (o último). */
+  .adm-historico-area.is-muitos .adm-historico-mes:nth-last-child(even) .adm-historico-rotulo {
+    visibility: hidden;
+  }
+}

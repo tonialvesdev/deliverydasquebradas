@@ -226,6 +226,19 @@ export type AdminSubscriptionAccount = {
   billing?: 'card' | 'card_cancelled' | 'manual';
 };
 export type AdminFixedCost = { id: string; name: string; monthlyBrl: number };
+/** Um mês do histórico do painel de Assinaturas (ver server/services/historicoMensal.ts). */
+export type AdminMonthlyResult = {
+  month: string;
+  revenueBrl: number;
+  /** IA até agora (mês em andamento) ou o custo final (mês fechado). */
+  aiCostBrl: number;
+  /** IA do mês inteiro: a previsão no mês em andamento. */
+  aiCostProjectedBrl: number;
+  fixedCostsBrl: number;
+  profitBrl: number;
+  accounts: { active: number; trial: number; inactive: number };
+  closed: boolean;
+};
 export type AdminSubscriptions = {
   month: string;
   monthElapsed: number;
@@ -239,6 +252,8 @@ export type AdminSubscriptions = {
   fixedCosts: AdminFixedCost[];
   fixedCostsBrl: number;
   profitBrl: number;
+  /** Do mês mais antigo ao mês em andamento (o último). */
+  history: AdminMonthlyResult[];
 };
 
 /** Painel "Custo de IA" do administrador: uma linha por loja que usou IA no mês. */
@@ -364,7 +379,7 @@ export type PublicOrder = StorefrontOrder & {
   courierLocation?: { latitude: number; longitude: number; at: string };
   pix?: { code: string; receiver: string; key: string; amount: number };
   pixCharge?: PublicPixCharge;
-  pixAutomatic?: { provider: OnlinePaymentProvider; requiresDocument: boolean };
+  pixAutomatic?: { provider: OnlinePaymentProvider };
   storeSlug?: string;
   /** WhatsApp da loja (só dígitos, com 55) para o botão "Acompanhar pelo WhatsApp". */
   storeWhatsapp?: string;
@@ -392,10 +407,9 @@ export type PaymentGatewayView = {
     terminalId: string;
     terminalName?: string;
   };
-  asaas: { configured: boolean; apiKeyHint: string; webhookTokenHint: string; environment: 'sandbox' | 'producao' };
   pixReady: boolean;
   pointReady: boolean;
-  webhookUrls: { mercadopago: string; asaas: string };
+  webhookUrls: { mercadopago: string };
   updatedAt: string;
 };
 export type PaymentGatewayPayload = {
@@ -407,7 +421,6 @@ export type PaymentGatewayPayload = {
     terminalName?: string;
     remove?: boolean;
   };
-  asaas?: { apiKey?: string; environment?: 'sandbox' | 'producao'; webhookToken?: string; remove?: boolean };
 };
 export type PointTerminal = { id: string; operatingMode: string; posId?: number; storeId?: string };
 /** Cobrança online como o PDV vê (maquininha ou estorno). */
@@ -1041,19 +1054,19 @@ export const api = {
     request<ParsedMenu>('/api/storefront/catalog/ai-import', { method: 'POST', body: JSON.stringify(payload) }),
   publicStorefrontOrder: (token: string) =>
     request<PublicOrder>(`/api/storefront/public/orders/${encodeURIComponent(token)}`, undefined, false),
-  renewPixCharge: (token: string, payerDocument?: string) =>
+  renewPixCharge: (token: string) =>
     request<PublicPixCharge>(
       `/api/storefront/public/orders/${encodeURIComponent(token)}/pix-charge`,
-      { method: 'POST', body: JSON.stringify({ payerDocument }) },
+      { method: 'POST', body: '{}' },
       false
     ),
   paymentGateways: () => request<PaymentGatewayView>('/api/payments/settings'),
   savePaymentGateways: (payload: PaymentGatewayPayload) =>
     request<PaymentGatewayView>('/api/payments/settings', { method: 'PUT', body: JSON.stringify(payload) }),
-  testPaymentGateway: (provider: OnlinePaymentProvider, credential?: string, environment?: 'sandbox' | 'producao') =>
+  testPaymentGateway: (provider: OnlinePaymentProvider, credential?: string) =>
     request<{ ok: boolean; message: string }>('/api/payments/settings/test', {
       method: 'POST',
-      body: JSON.stringify({ provider, credential, environment })
+      body: JSON.stringify({ provider, credential })
     }),
   pointTerminals: () => request<PointTerminal[]>('/api/payments/point/terminals'),
   setPointPdvMode: (id: string) =>
@@ -1258,7 +1271,7 @@ export const api = {
       body: JSON.stringify({ status })
     }),
   cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
-  billingStatus: () => request<{ automatic: boolean; pix?: boolean; card?: boolean }>('/api/billing/status'),
+  billingStatus: () => request<{ pix?: boolean; card?: boolean }>('/api/billing/status'),
   /** Cartão de crédito com cobrança mensal: devolve a página do Mercado Pago para pôr o cartão. */
   createPlanCard: (planId: 'essential' | 'crm' | 'crm_ai', withPixel: boolean, payerEmail: string) =>
     request<PlanCardSubscription & { initPoint: string }>('/api/billing/card', {
@@ -1270,11 +1283,6 @@ export const api = {
   createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', withPixel = false) =>
     request<PlanPixCharge>('/api/billing/pix', { method: 'POST', body: JSON.stringify({ planId, withPixel }) }),
   planPix: (id: string) => request<PlanPixCharge>(`/api/billing/pix/${encodeURIComponent(id)}`),
-  startCheckout: (planId: 'essential' | 'crm' | 'crm_ai', document: string) =>
-    request<{ invoiceUrl: string }>('/api/billing/checkout', {
-      method: 'POST',
-      body: JSON.stringify({ planId, document })
-    }),
   cancelRenewal: () => request<{ endsAt?: string }>('/api/billing/cancel', { method: 'POST' }),
   cash: () => request<{ current: CashSessionView | null; history: CashSessionView[] }>('/api/cash'),
   openCash: (openingAmount: string) =>

@@ -44,12 +44,6 @@ export function Plans() {
   const [access, setAccess] = useState<AccessSummary | null>(null);
   const [notice, setNotice] = useState('');
   const [sending, setSending] = useState<SubscriptionPlanId | null>(null);
-  /** Cobrança automática (Asaas) configurada no servidor. */
-  const [automatic, setAutomatic] = useState(false);
-  const [checkoutPlan, setCheckoutPlan] = useState<SoftwarePlanId | null>(null);
-  const [taxDocument, setTaxDocument] = useState('');
-  const [checkoutError, setCheckoutError] = useState('');
-  const [paymentUrl, setPaymentUrl] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
   /** Pix dos planos (Mercado Pago do MaisPedidos) ligado no servidor. */
   const [pixOn, setPixOn] = useState(false);
@@ -71,8 +65,7 @@ export function Plans() {
     void loadAccess();
     api
       .billingStatus()
-      .then(({ automatic: on, pix, card }) => {
-        setAutomatic(on);
+      .then(({ pix, card }) => {
         setPixOn(Boolean(pix));
         setCardOn(Boolean(card));
       })
@@ -86,22 +79,6 @@ export function Plans() {
       setNotice((await api.requestPlan(planId)).message);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Não foi possível enviar seu pedido.');
-    } finally {
-      setSending(null);
-    }
-  };
-
-  const startCheckout = async () => {
-    if (!checkoutPlan) return;
-    setSending(checkoutPlan);
-    setCheckoutError('');
-    try {
-      const { invoiceUrl } = await api.startCheckout(checkoutPlan, taxDocument);
-      setPaymentUrl(invoiceUrl);
-      window.open(invoiceUrl, '_blank', 'noopener');
-      void loadAccess();
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : 'Não foi possível abrir o pagamento.');
     } finally {
       setSending(null);
     }
@@ -124,14 +101,8 @@ export function Plans() {
   };
 
   const canBuy = access ? access.permissions.includes('team') : false;
-  const choose = (planId: SoftwarePlanId) => {
-    if (pixOn) setPixPlan(planId);
-    else if (automatic) {
-      setCheckoutPlan(planId);
-      setPaymentUrl('');
-      setCheckoutError('');
-    } else void requestPlan(planId);
-  };
+  /** Com o Pix dos planos ligado, paga na hora; senão, o pedido vai para a equipe ativar. */
+  const choose = (planId: SoftwarePlanId) => (pixOn ? setPixPlan(planId) : void requestPlan(planId));
   const situation = access ? describePlan(access) : null;
   const paidPlan = access?.planStatus === 'active' ? access.plan : null;
   const trafficActive = access?.trafficStatus === 'active';
@@ -400,75 +371,6 @@ export function Plans() {
           }}
           onPaid={() => void loadAccess()}
         />
-      )}
-      {checkoutPlan && (
-        <div className="pricing-checkout-backdrop" role="presentation" onMouseDown={() => setCheckoutPlan(null)}>
-          <form
-            className="pricing-checkout"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="checkout-title"
-            onMouseDown={(event) => event.stopPropagation()}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void startCheckout();
-            }}
-          >
-            <small>Assinatura mensal</small>
-            <h2 id="checkout-title">
-              Plano {PLAN_NAMES[checkoutPlan]} ·{' '}
-              {formatPlanPrice(PLAN_CATALOG.find((plan) => plan.id === checkoutPlan)!.price)}/mês
-            </h2>
-            {paymentUrl ? (
-              <>
-                <p>
-                  Abrimos a página de pagamento (Pix, boleto ou cartão). Assim que o pagamento for confirmado, o plano é
-                  ativado sozinho e renova todo mês.
-                </p>
-                <a className="pricing-checkout-link" href={paymentUrl} target="_blank" rel="noreferrer">
-                  Abrir a página de pagamento de novo
-                </a>
-                <button type="button" onClick={() => setCheckoutPlan(null)}>
-                  Fechar
-                </button>
-              </>
-            ) : (
-              <>
-                <p>
-                  Para emitir a cobrança, informe o CPF ou o CNPJ de quem vai pagar. Você escolhe Pix, boleto ou cartão
-                  na página de pagamento.
-                </p>
-                <label>
-                  <span>CPF ou CNPJ</span>
-                  <input
-                    value={taxDocument}
-                    onChange={(event) => {
-                      setTaxDocument(event.target.value);
-                      setCheckoutError('');
-                    }}
-                    inputMode="numeric"
-                    autoFocus
-                    required
-                    placeholder="000.000.000-00"
-                  />
-                </label>
-                {checkoutError && (
-                  <p className="pricing-checkout-error" role="alert">
-                    {checkoutError}
-                  </p>
-                )}
-                <div className="pricing-checkout-actions">
-                  <button type="button" onClick={() => setCheckoutPlan(null)}>
-                    Voltar
-                  </button>
-                  <button type="submit" className="is-primary" disabled={sending === checkoutPlan}>
-                    {sending === checkoutPlan ? 'Abrindo…' : 'Ir para o pagamento'}
-                  </button>
-                </div>
-              </>
-            )}
-          </form>
-        </div>
       )}
     </main>
   );

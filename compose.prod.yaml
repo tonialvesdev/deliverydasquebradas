@@ -22,6 +22,14 @@ services:
       # Para abrir a tela "Criar conta" ao público, coloque CADASTRO_ABERTO=1 no .env.
       CADASTRO_ABERTO: ${CADASTRO_ABERTO:-0}
     # A porta 3001 não é publicada: só o proxy fala com o sistema, pela rede interna.
+    # Registros no diário do servidor (journald), e não no arquivo do contêiner: o arquivo some a cada
+    # atualização (o contêiner é recriado), o diário fica. Quanto tempo guarda é a regra do próprio servidor
+    # (/etc/systemd/journald.conf). Ler: docker compose logs app (só o contêiner atual) ou, com as
+    # atualizações anteriores, journalctl -t maispedidos-app --since "2 days ago".
+    logging: !override
+      driver: journald
+      options:
+        tag: maispedidos-app
 
   proxy:
     image: caddy:2.11-alpine

@@ -18,6 +18,7 @@ import {
   type PlanFeature,
   type SoftwarePlanId
 } from '../../src/config/planos';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { teamContext } from './team';
@@ -140,10 +141,21 @@ const effectiveStatus = (subscription: Subscription | undefined): SubscriptionSt
   return subscription.status;
 };
 
+/**
+ * Mês de uso das IAs (limites e custo): o mês de Brasília, que vira à meia-noite do dia 1º. O servidor roda em
+ * UTC; contado em UTC, o mês virava às 21h do último dia.
+ * - key: rótulo do mês gravado no uso de cada agente (AAAA-MM-01T00:00:00.000Z, o mesmo formato de antes).
+ * - start e end: o começo e o fim do mês de verdade (meia-noite do dia 1º em Brasília, escrita em UTC).
+ */
 export const currentPeriod = (date = new Date()) => {
-  const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
-  const end = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
-  return { start: start.toISOString(), end: end.toISOString() };
+  const [year, month] = saoPauloDay(date).split('-').map(Number);
+  // Brasília fica em UTC−3 o ano todo (não há horário de verão desde 2019).
+  const midnight = (monthIndex: number) => new Date(Date.UTC(year, monthIndex, 1, 3)).toISOString();
+  return {
+    key: new Date(Date.UTC(year, month - 1, 1)).toISOString(),
+    start: midnight(month - 1),
+    end: midnight(month)
+  };
 };
 
 /**
@@ -189,7 +201,7 @@ export async function getAccessSummary(user: User): Promise<AccessSummary> {
   const aiSubscription = latestPlan(subscriptions, 'crm_ai');
   const period = currentPeriod();
   const usage = (await readCollectionBy<AgentUsage>('agent-usage', 'userId', owner.id)).filter(
-    (item) => item.periodStart === period.start
+    (item) => item.periodStart === period.key
   );
 
   // Sem plano depois do teste: com a cobrança ligada, nenhuma IA; sem cobrança (app desktop), os usos do teste.
@@ -318,7 +330,7 @@ export async function agentUsageCount(userId: string, agentId: AgentId) {
   const period = currentPeriod();
   return (
     (await readCollectionBy<AgentUsage>('agent-usage', 'userId', userId)).find(
-      (item) => item.agentId === agentId && item.periodStart === period.start
+      (item) => item.agentId === agentId && item.periodStart === period.key
     )?.count ?? 0
   );
 }
@@ -327,7 +339,7 @@ export async function consumeAgentUsage(userId: string, agentId: AgentId, costMi
   const period = currentPeriod();
   await mutateCollection<AgentUsage, undefined>('agent-usage', (items) => {
     const index = items.findIndex(
-      (item) => item.userId === userId && item.agentId === agentId && item.periodStart === period.start
+      (item) => item.userId === userId && item.agentId === agentId && item.periodStart === period.key
     );
     const updatedAt = new Date().toISOString();
     if (index < 0)
@@ -335,10 +347,10 @@ export async function consumeAgentUsage(userId: string, agentId: AgentId, costMi
         items: [
           ...items,
           {
-            id: `${userId}:${agentId}:${period.start}`,
+            id: `${userId}:${agentId}:${period.key}`,
             userId,
             agentId,
-            periodStart: period.start,
+            periodStart: period.key,
             count: 1,
             costMicros,
             updatedAt

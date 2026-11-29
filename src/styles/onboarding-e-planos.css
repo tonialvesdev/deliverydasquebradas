@@ -607,10 +607,6 @@
   background: var(--brand);
   color: var(--on-brand);
 }
-.pricing-checkout-link {
-  color: var(--brand-text);
-  font-weight: 800;
-}
 .pricing > .pricing-checkout-backdrop {
   width: auto;
   margin: 0;

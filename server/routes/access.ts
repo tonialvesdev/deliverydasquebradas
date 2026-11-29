@@ -17,14 +17,8 @@ import { audit, staffOf } from '../services/equipeInterna';
 import { createSupportSession, SUPPORT_SESSION_MINUTES } from '../auth/session';
 import { recordActivity } from '../services/activity';
 import { canTouchAccount } from '../services/admins';
-import {
-  aiCostOfMonth,
-  monthElapsed,
-  parseFixedCosts,
-  subscriptionsOverview,
-  type FixedCost
-} from '../services/assinaturasAdmin';
-import { demoCredentials } from '../services/demoAccount';
+import { parseFixedCosts, type FixedCost } from '../services/assinaturasAdmin';
+import { FIXED_COSTS, liveMonth, monthlyHistory } from '../services/historicoMensal';
 
 const router = Router();
 const statuses: SubscriptionStatus[] = ['pending', 'active', 'past_due', 'cancelled', 'expired'];
@@ -143,7 +137,7 @@ router.get(
     const { areas } = await staffOf(req.userId!);
     if (!areas.includes('plans')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
     const asked = typeof req.query.mes === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.mes);
-    const month = asked ? String(req.query.mes) : currentPeriod().start.slice(0, 7);
+    const month = asked ? String(req.query.mes) : currentPeriod().key.slice(0, 7);
     const periodStart = `${month}-01T00:00:00.000Z`;
     const usage = (await readCollection<AgentUsage>('agent-usage')).filter((item) => item.periodStart === periodStart);
     const users = new Map((await readCollection<User>('users')).map((item) => [item.id, item]));
@@ -185,11 +179,9 @@ router.get(
   })
 );
 
-const FIXED_COSTS = 'admin-fixed-costs';
-
 /**
- * Painel "Assinaturas": contas ativas, em teste e inativas, assinaturas por plano, receita mensal e o resultado do
- * mês (receita menos IA e custos fixos). Só o administrador.
+ * Painel "Assinaturas": contas ativas, em teste e inativas, assinaturas por plano, receita mensal, o resultado do
+ * mês (receita menos IA e custos fixos) e o histórico mês a mês. Só o administrador.
  */
 router.get(
   '/admin/subscriptions',
@@ -197,33 +189,18 @@ router.get(
   wrap(async (req: AuthenticatedRequest, res) => {
     const { areas } = await staffOf(req.userId!);
     if (!areas.includes('plans')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
-    const now = new Date();
-    const [users, subscriptions, businesses, usage, fixedCosts] = await Promise.all([
-      readCollection<User>('users'),
-      readCollection<Subscription>('subscriptions'),
-      readCollection<Business>('businesses'),
-      readCollection<AgentUsage>('agent-usage'),
-      readCollection<FixedCost>(FIXED_COSTS)
-    ]);
-    const demo = demoCredentials()?.email;
-    const overview = subscriptionsOverview(users, subscriptions, businesses, {
-      now,
-      ignoreEmails: demo ? [demo] : []
-    });
-    const usdBrl = usdToBrl();
-    const period = currentPeriod(now);
-    const ai = aiCostOfMonth(usage, period.start, usdBrl, now);
-    const fixedCostsBrl = Math.round(fixedCosts.reduce((sum, item) => sum + item.monthlyBrl, 0) * 100) / 100;
+    const live = await liveMonth(new Date());
     res.json({
-      ...overview,
-      month: period.start.slice(0, 7),
-      monthElapsed: monthElapsed(now),
-      usdBrl,
-      aiCostBrl: ai.soFarBrl,
-      aiCostProjectedBrl: ai.projectedBrl,
-      fixedCosts,
-      fixedCostsBrl,
-      profitBrl: Math.round((overview.revenueBrl - ai.projectedBrl - fixedCostsBrl) * 100) / 100
+      ...live.overview,
+      month: live.result.month,
+      monthElapsed: live.elapsed,
+      usdBrl: live.usdBrl,
+      aiCostBrl: live.result.aiCostBrl,
+      aiCostProjectedBrl: live.result.aiCostProjectedBrl,
+      fixedCosts: live.fixedCosts,
+      fixedCostsBrl: live.result.fixedCostsBrl,
+      profitBrl: live.result.profitBrl,
+      history: await monthlyHistory(live.result, live.usage, live.usdBrl)
     });
   })
 );

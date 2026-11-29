@@ -104,7 +104,6 @@ import { checkRush, endRushPause, estimateFor, withLiveEstimate } from '../servi
 import { rushPaused, sanitizeRush, DEFAULT_RUSH } from '../../src/utils/prazo';
 import { recordActivity, recordCategoryChange, recordMenuChange, recordSettingsChange } from '../services/activity';
 import {
-  cleanPayerDocument,
   ensurePixCharge,
   pixChargeForOrder,
   publicPixCharge,
@@ -602,8 +601,8 @@ router.get(
       products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), 'storefront'),
       couponsAvailable: liveCoupons.length > 0,
       welcomeCoupon: welcome ? { code: welcome.code, description: describeCoupon(welcome) } : undefined,
-      // Pix automático: o Asaas exige o CPF do pagador para gerar a cobrança.
-      pixAutomatic: pixProvider ? { provider: pixProvider, requiresDocument: pixProvider === 'asaas' } : undefined
+      // Pix automático pelo gateway da loja.
+      pixAutomatic: pixProvider ? { provider: pixProvider } : undefined
     };
     // Destaques e "Peça também": só produtos que o cliente consegue pedir agora (à venda e não esgotados).
     const orderable = response.products.filter((product) => !product.soldOut).map((product) => product.id);
@@ -764,7 +763,6 @@ export type NewOrderInput = {
   items?: unknown;
   address?: unknown;
   payment?: unknown;
-  payerDocument?: unknown;
   changeFor?: unknown;
   couponCode?: unknown;
   useCashback?: unknown;
@@ -806,7 +804,6 @@ type PreparedOrder = {
   quote: { fee: number; zoneId?: string };
   payment: StorefrontOrder['payment'];
   pixProvider: ReturnType<typeof activePixProvider>;
-  payerDocument: string;
 };
 
 /** Confere tudo o que não depende dos outros pedidos: loja aberta, itens à venda, preços, endereço, taxa e pagamento. */
@@ -917,9 +914,6 @@ async function prepareNewOrder(
     return { status: 400, error: 'Esta forma de pagamento não é aceita pela loja. Escolha outra.' };
   // Pix automático (gateway da loja): o valor sai do total gravado abaixo, nunca de quem chamou.
   const pixProvider = payment === 'pix' ? activePixProvider(await gatewaySettingsFor(businessId)) : null;
-  const payerDocument = pixProvider === 'asaas' ? cleanPayerDocument(input.payerDocument) : '';
-  if (pixProvider === 'asaas' && !payerDocument)
-    return { status: 400, error: 'Informe um CPF válido para pagar com Pix.' };
   return {
     scheduledFor,
     tableNumber,
@@ -931,8 +925,7 @@ async function prepareNewOrder(
     address,
     quote,
     payment,
-    pixProvider,
-    payerDocument
+    pixProvider
   };
 }
 
@@ -994,8 +987,7 @@ export async function createStorefrontOrder(
     address,
     quote,
     payment,
-    pixProvider,
-    payerDocument
+    pixProvider
   } = prepared;
   const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
   const social = source === 'site' ? await socialOriginOf(businessId, input.origin) : undefined;
@@ -1098,7 +1090,7 @@ export async function createStorefrontOrder(
   rememberOrderToken(created);
   // O pedido já vale: uma falha daqui em diante não pode dizer ao cliente que deu errado (ele pediria de novo).
   try {
-    await completeOrderEffects(resolved.business, created, payerDocument);
+    await completeOrderEffects(resolved.business, created);
   } catch (error) {
     void reportServerError(error, `etapas do pedido ${created.orderNumber}`);
   }
@@ -1118,7 +1110,7 @@ const clearOrderEffects = (orderId: string) =>
   });
 
 /** Etapas depois de gravar o pedido. Todas podem ser refeitas sem contar nada duas vezes. */
-async function completeOrderEffects(business: Business, order: StorefrontOrder, payerDocument?: string) {
+async function completeOrderEffects(business: Business, order: StorefrontOrder) {
   if (order.checkoutId) await markCheckoutConverted(order);
   await recordOrderEffects(order);
   await applyOrderEffects(business, order);
@@ -1127,7 +1119,7 @@ async function completeOrderEffects(business: Business, order: StorefrontOrder, 
   // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
   // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
   if (order.payment === 'pix' && activePixProvider(await gatewaySettingsFor(order.businessId)))
-    await ensurePixCharge(order, { document: payerDocument, storeName: business.name }).catch(() => undefined);
+    await ensurePixCharge(order, { storeName: business.name }).catch(() => undefined);
   await clearOrderEffects(order.id);
 }
 
@@ -1516,7 +1508,7 @@ router.get(
       storeWhatsapp: storeWhatsapp || undefined,
       // Entregador em rota com a página aberta: o cliente vê onde ele está.
       courierLocation: await courierLocationFor(order),
-      pixAutomatic: pixAutomatic ? { provider: pixAutomatic, requiresDocument: pixAutomatic === 'asaas' } : undefined
+      pixAutomatic: pixAutomatic ? { provider: pixAutomatic } : undefined
     });
   })
 );
@@ -1530,21 +1522,15 @@ router.post(
     const order = await findByToken(String(req.params.token));
     if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
     const business = (await readCollection<Business>('businesses')).find((item) => item.id === order.businessId);
-    const outcome = await ensurePixCharge(order, {
-      renew: true,
-      document: req.body?.payerDocument,
-      storeName: business?.name
-    });
+    const outcome = await ensurePixCharge(order, { renew: true, storeName: business?.name });
     if ('error' in outcome)
-      return res
-        .status(outcome.code === 'provider_failed' ? 502 : outcome.code === 'document_required' ? 400 : 409)
-        .json({
-          message:
-            outcome.code === 'provider_failed'
-              ? 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.'
-              : outcome.error,
-          code: outcome.code
-        });
+      return res.status(outcome.code === 'provider_failed' ? 502 : 409).json({
+        message:
+          outcome.code === 'provider_failed'
+            ? 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.'
+            : outcome.error,
+        code: outcome.code
+      });
     res.json(publicPixCharge(outcome.charge));
   })
 );

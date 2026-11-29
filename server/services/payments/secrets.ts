@@ -2,8 +2,8 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { deriveSecretKey } from '../../auth/session';
 
 /**
- * Credenciais dos gateways de pagamento de cada loja (token do Mercado Pago, chave do Asaas,
- * segredos dos webhooks) vão para o banco criptografadas com AES-256-GCM, como o token da
+ * Credenciais do gateway de pagamento de cada loja (token e segredo do webhook do Mercado Pago)
+ * vão para o banco criptografadas com AES-256-GCM, como o token da
  * Focus NFe. A chave é derivada do segredo de sessão: o app desktop não tem .env.
  */
 const key = () => deriveSecretKey('payment-gateway');

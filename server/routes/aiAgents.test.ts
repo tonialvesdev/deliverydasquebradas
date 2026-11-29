@@ -213,7 +213,7 @@ describe('Equipe de IA', () => {
         id: 'uso-leo',
         userId: dono.id,
         agentId: 'leo',
-        periodStart: currentPeriod().start,
+        periodStart: currentPeriod().key,
         count: leo.limit! - 1,
         updatedAt: new Date().toISOString()
       }

@@ -1,12 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import type { OnlinePaymentProvider } from '../../../src/types';
 import { mutateCollection, readCollection, readCollectionBy } from '../../database/repository';
-import type { AsaasEnvironment } from './asaas';
 import { decryptSecret, encryptSecret, secretHint } from './secrets';
 
 /**
- * Gateways de pagamento de cada loja: qual provedor gera o Pix automático e as credenciais
- * (sempre criptografadas no banco; o painel só vê o final de cada uma).
+ * Gateway de pagamentos de cada loja (conta da loja no Mercado Pago): Pix automático e maquininha. As credenciais
+ * ficam sempre criptografadas no banco; o painel só vê o final de cada uma.
  */
 const SETTINGS = 'payment-gateway-settings';
 
@@ -19,18 +18,16 @@ export type GatewaySettings = {
   /** Identificador público da loja na URL dos webhooks (não é segredo: quem valida é a assinatura/token). */
   webhookKey: string;
   mercadoPago: { accessToken: string; webhookSecret: string; terminalId: string; terminalName?: string };
-  asaas: { apiKey: string; environment: AsaasEnvironment; webhookToken: string };
   updatedAt: string;
 };
 
-type StoredGatewaySettings = Omit<GatewaySettings, 'mercadoPago' | 'asaas'> & {
+type StoredGatewaySettings = Omit<GatewaySettings, 'mercadoPago'> & {
   mercadoPago?: {
     accessTokenEncrypted?: string;
     webhookSecretEncrypted?: string;
     terminalId?: string;
     terminalName?: string;
   };
-  asaas?: { apiKeyEncrypted?: string; environment?: AsaasEnvironment; webhookTokenEncrypted?: string };
 };
 
 /** Configuração como o painel vê: sem nenhuma credencial em texto. */
@@ -43,12 +40,11 @@ export type PublicGatewaySettings = {
     terminalId: string;
     terminalName?: string;
   };
-  asaas: { configured: boolean; apiKeyHint: string; webhookTokenHint: string; environment: AsaasEnvironment };
   /** Pix automático pronto para uso no cardápio. */
   pixReady: boolean;
   /** Maquininha escolhida e conta do Mercado Pago conectada. */
   pointReady: boolean;
-  webhookUrls: { mercadopago: string; asaas: string };
+  webhookUrls: { mercadopago: string };
   updatedAt: string;
 };
 
@@ -58,7 +54,8 @@ function fromStored(saved: StoredGatewaySettings | undefined, businessId: string
   return {
     id: saved?.id ?? businessId,
     businessId,
-    pixProvider: saved?.pixProvider ?? 'none',
+    // Loja que tinha escolhido o Asaas (que saiu do sistema) volta para "sem Pix automático".
+    pixProvider: saved?.pixProvider === 'mercadopago' ? 'mercadopago' : 'none',
     webhookKey: saved?.webhookKey ?? '',
     mercadoPago: {
       accessToken: decryptSecret(saved?.mercadoPago?.accessTokenEncrypted),
@@ -66,15 +63,11 @@ function fromStored(saved: StoredGatewaySettings | undefined, businessId: string
       terminalId: saved?.mercadoPago?.terminalId ?? '',
       terminalName: saved?.mercadoPago?.terminalName
     },
-    asaas: {
-      apiKey: decryptSecret(saved?.asaas?.apiKeyEncrypted),
-      environment: saved?.asaas?.environment === 'producao' ? 'producao' : 'sandbox',
-      webhookToken: decryptSecret(saved?.asaas?.webhookTokenEncrypted)
-    },
     updatedAt: saved?.updatedAt ?? ''
   };
 }
 
+/** Só o que o sistema usa: credenciais antigas de outro gateway saem no próximo salvamento. */
 function toStored(value: GatewaySettings): StoredGatewaySettings {
   return {
     id: value.id,
@@ -87,11 +80,6 @@ function toStored(value: GatewaySettings): StoredGatewaySettings {
       webhookSecretEncrypted: encryptSecret(value.mercadoPago.webhookSecret),
       terminalId: value.mercadoPago.terminalId || undefined,
       terminalName: value.mercadoPago.terminalName || undefined
-    },
-    asaas: {
-      apiKeyEncrypted: encryptSecret(value.asaas.apiKey),
-      environment: value.asaas.environment,
-      webhookTokenEncrypted: encryptSecret(value.asaas.webhookToken)
     }
   };
 }
@@ -133,9 +121,7 @@ export async function ensureWebhookKey(businessId: string) {
 }
 
 export const mercadoPagoConnected = (settings: GatewaySettings) => Boolean(settings.mercadoPago.accessToken);
-export const asaasConnected = (settings: GatewaySettings) => Boolean(settings.asaas.apiKey);
 
-/** Provedor que gera o Pix automático agora, ou null (o cardápio continua com o Pix estático). */
 /**
  * Pix online (QR Code com o valor e confirmação automática) ligado no sistema todo? Depende do gateway de
  * pagamentos do MaisPedidos, que ainda está sendo preparado: até lá fica desligado (PIX_ONLINE_ATIVO=1 liga).
@@ -143,11 +129,10 @@ export const asaasConnected = (settings: GatewaySettings) => Boolean(settings.as
  */
 export const pixOnlineAtivo = () => process.env.PIX_ONLINE_ATIVO?.trim() === '1';
 
+/** Provedor que gera o Pix automático agora, ou null (o cardápio continua com o Pix estático). */
 export function activePixProvider(settings: GatewaySettings): OnlinePaymentProvider | null {
   if (!pixOnlineAtivo()) return null;
-  if (settings.pixProvider === 'mercadopago' && mercadoPagoConnected(settings)) return 'mercadopago';
-  if (settings.pixProvider === 'asaas' && asaasConnected(settings)) return 'asaas';
-  return null;
+  return settings.pixProvider === 'mercadopago' && mercadoPagoConnected(settings) ? 'mercadopago' : null;
 }
 
 export const pointReady = (settings: GatewaySettings) =>
@@ -164,20 +149,11 @@ export function publicGatewaySettings(settings: GatewaySettings, origin: string)
       terminalId: settings.mercadoPago.terminalId,
       terminalName: settings.mercadoPago.terminalName
     },
-    asaas: {
-      configured: asaasConnected(settings),
-      apiKeyHint: secretHint(settings.asaas.apiKey),
-      webhookTokenHint: secretHint(settings.asaas.webhookToken),
-      environment: settings.asaas.environment
-    },
     pixReady: Boolean(activePixProvider(settings)),
     pointReady: pointReady(settings),
-    webhookUrls: settings.webhookKey
-      ? {
-          mercadopago: `${base}/api/payments/webhooks/mercadopago/${settings.webhookKey}`,
-          asaas: `${base}/api/payments/webhooks/asaas/${settings.webhookKey}`
-        }
-      : { mercadopago: '', asaas: '' },
+    webhookUrls: {
+      mercadopago: settings.webhookKey ? `${base}/api/payments/webhooks/mercadopago/${settings.webhookKey}` : ''
+    },
     updatedAt: settings.updatedAt
   };
 }
@@ -187,7 +163,7 @@ const objectInput = (value: unknown) => (value && typeof value === 'object' ? (v
 
 /**
  * Valida e grava. Credencial vazia mantém a atual (o painel nunca recebe a credencial para
- * reenviar); `remove: true` em um provedor apaga as credenciais dele.
+ * reenviar); `remove: true` apaga as credenciais do Mercado Pago.
  */
 export async function saveGatewaySettings(
   businessId: string,
@@ -196,13 +172,8 @@ export async function saveGatewaySettings(
   const input = objectInput(body);
   const current = await ensureWebhookKey(businessId);
   const mp = objectInput(input.mercadoPago);
-  const asaas = objectInput(input.asaas);
   const pixProvider: PixProvider =
-    input.pixProvider === 'mercadopago' || input.pixProvider === 'asaas'
-      ? input.pixProvider
-      : input.pixProvider === 'none'
-        ? 'none'
-        : current.pixProvider;
+    input.pixProvider === 'mercadopago' || input.pixProvider === 'none' ? input.pixProvider : current.pixProvider;
 
   const mercadoPago =
     mp.remove === true
@@ -225,32 +196,9 @@ export async function saveGatewaySettings(
   if (mercadoPago.terminalId && !mercadoPago.accessToken)
     return { error: 'Conecte a conta do Mercado Pago antes de escolher a maquininha.' };
 
-  const asaasValue =
-    asaas.remove === true
-      ? { apiKey: '', environment: 'sandbox' as AsaasEnvironment, webhookToken: '' }
-      : {
-          apiKey: secretInput(asaas.apiKey) || current.asaas.apiKey,
-          environment: (asaas.environment === 'producao'
-            ? 'producao'
-            : asaas.environment === 'sandbox'
-              ? 'sandbox'
-              : current.asaas.environment) as AsaasEnvironment,
-          webhookToken: secretInput(asaas.webhookToken) || current.asaas.webhookToken
-        };
-  if (asaasValue.webhookToken && asaasValue.webhookToken.length < 12)
-    return { error: 'O token do webhook do Asaas precisa ter pelo menos 12 caracteres.' };
-
-  const value: GatewaySettings = {
-    ...current,
-    pixProvider,
-    mercadoPago,
-    asaas: asaasValue,
-    updatedAt: new Date().toISOString()
-  };
+  const value: GatewaySettings = { ...current, pixProvider, mercadoPago, updatedAt: new Date().toISOString() };
   if (pixProvider === 'mercadopago' && !mercadoPagoConnected(value))
     return { error: 'Para gerar o Pix pelo Mercado Pago, informe o access token da sua conta.' };
-  if (pixProvider === 'asaas' && !asaasConnected(value))
-    return { error: 'Para gerar o Pix pelo Asaas, informe a chave de API da sua conta.' };
   await persist(value);
   return { value };
 }

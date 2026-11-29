@@ -101,7 +101,7 @@ período de teste. O app desktop no modo "só neste computador" já é, na prát
 | Cópias de segurança | Uma cópia cobre todos; restaurar uma loja só exige ferramenta própria | Cópia e restauração por loja, simples e independentes |
 | Escalabilidade | Limitada hoje pelo modelo de gravação (ver abaixo) | Cada loja tem o seu limite; cresce somando servidores |
 | Operação | Simples: um sistema, um domínio, um monitor | Complexa: domínios, certificados, webhooks e monitoramento por loja |
-| Integrações (WhatsApp, Meta, iFood, Asaas) | Um aplicativo e um webhook para todas as lojas, como já está | Um endereço de webhook por loja, ou um roteador na frente |
+| Integrações (WhatsApp, Meta, iFood, Mercado Pago) | Um aplicativo e um webhook para todas as lojas, como já está | Um endereço de webhook por loja, ou um roteador na frente |
 
 **O limite real do Modelo A hoje não é o Docker, é o modelo de gravação.** Cada gravação
 (`mutateCollection`) lê a coleção inteira, de todas as lojas, dentro de uma transação que bloqueia as

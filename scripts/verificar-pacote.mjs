@@ -23,7 +23,6 @@ const PATTERNS = {
   'chave da Anthropic': /sk-ant-[A-Za-z0-9_-]{20,}/,
   'chave da OpenAI': /\bsk-(?:proj-)?[A-Za-z0-9]{32,}/,
   'token do Mercado Pago': /\bAPP_USR-\d{6,}-\d{6}-[a-f0-9]{20,}/,
-  'chave do Asaas': /\$aact_[A-Za-z0-9]{20,}/,
   'chave do Resend': /\bre_[A-Za-z0-9]{8}_[A-Za-z0-9]{16,}/,
   'chave privada (PEM)': /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
   'token do GitHub': /\bgh[pousr]_[A-Za-z0-9]{36,}/,

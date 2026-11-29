@@ -363,7 +363,7 @@ export const MODULES: ModuleEntry[] = [
     slug: 'pagamentos',
     label: 'Pagamentos',
     description: 'Pix no cardápio (com confirmação automática por gateway) e maquininha integrada ao PDV.',
-    keywords: 'pix maquininha mercado pago asaas',
+    keywords: 'pix maquininha mercado pago',
     icon: 'card',
     group: 'configuracoes',
     action: { kind: 'module', module: 'payment' }

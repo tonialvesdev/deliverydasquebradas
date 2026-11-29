@@ -15,7 +15,7 @@ Plataforma de gestão para operações de delivery. O MaisPedidos reúne pedidos
 - complementos nos produtos (tamanhos, meio a meio, adicionais) com mínimo e máximo de escolhas, preço calculado no servidor e observação por item, no cardápio digital e no PDV;
 - horário de funcionamento por dia da semana (até 3 turnos, inclusive passando da meia-noite): o cardápio digital abre e fecha sozinho e mostra quando abre;
 - equipe: o dono cadastra funcionários (gerente, atendente, cozinha) com convite por link; cada papel só vê e só consegue fazer o que pode, conferido no servidor;
-- cobrança automática dos planos pelo Asaas (opcional): assinatura mensal com Pix, boleto ou cartão, ativação e atraso automáticos pelo webhook, troca de plano e cancelamento da renovação;
+- pagamento dos planos na conta do MaisPedidos no Mercado Pago (opcional): Pix mês a mês ("Pagar agora") ou cartão com cobrança automática, ativação pelo webhook e cancelamento da renovação;
 - Pix no cardápio digital: QR Code e copia e cola (BR Code do Banco Central) com o valor e o número do pedido, aviso "Já paguei" do cliente e confirmação do recebimento no PDV. Com gateway (Pix automático), o código vale 5 minutos, o pedido só vai para a cozinha depois de pago e é cancelado 30 minutos depois de o último Pix vencer;
 - pedidos agendados: o cliente escolhe dia e horário (dentro do horário de funcionamento, inclusive com a loja fechada agora); o pedido espera em "Novos" e o aceite automático o manda para a cozinha perto da hora;
 - cardápio na mesa por QR Code: um QR por mesa (pronto para imprimir); o cliente pede só com o nome e o pedido entra no PDV e na cozinha como pedido da mesa;

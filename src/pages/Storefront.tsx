@@ -264,8 +264,6 @@ export function Storefront() {
   }, [store?.settings.paymentMethods]);
   const [changeFor, setChangeFor] = useState('');
   const [marketingOptIn, setMarketingOptIn] = useState(false);
-  /** CPF do pagador: só pedido quando o Pix automático da loja é pelo Asaas (exigência do Asaas). */
-  const [payerDocument, setPayerDocument] = useState('');
   const [note, setNote] = useState('');
   const [cepError, setCepError] = useState('');
   const [couponInput, setCouponInput] = useState('');
@@ -791,9 +789,6 @@ export function Storefront() {
     if (!tableMode && fulfillment === 'delivery' && quote.status !== 'ready')
       return setError(quote.status === 'error' ? quote.message : 'Aguarde o cálculo da entrega.');
     if (scheduling && !selectedSlot) return setError('Escolha o dia e o horário do agendamento.');
-    const needsDocument = payment === 'pix' && store?.pixAutomatic?.requiresDocument;
-    if (needsDocument && ![11, 14].includes(payerDocument.replace(/\D/g, '').length))
-      return setError('Informe seu CPF para gerar o Pix.');
     setSubmitting(true);
     setError('');
     try {
@@ -806,7 +801,6 @@ export function Storefront() {
         payment,
         changeFor: payment === 'cash' && changeFor.trim() ? changeValue : undefined,
         note,
-        payerDocument: needsDocument ? payerDocument : undefined,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
         useCashback: cashbackApplied > 0,
         cashbackPass: cashbackApplied > 0 ? cashbackPass : undefined,
@@ -1478,19 +1472,6 @@ export function Storefront() {
                 />
               </label>
             )}
-            {payment === 'pix' && store.pixAutomatic?.requiresDocument && (
-              <label className="storefront-change">
-                <span>CPF de quem paga (para gerar o Pix)</span>
-                <input
-                  value={payerDocument}
-                  onChange={(event) => setPayerDocument(event.target.value)}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={18}
-                  placeholder="000.000.000-00"
-                />
-              </label>
-            )}
             <label className="storefront-note">
               <span>Observações</span>
               <textarea
@@ -1950,7 +1931,6 @@ export function StorefrontOrderTracking() {
             charge={order.pixCharge}
             orderNumber={customerOrderNumber(order)}
             token={token}
-            requiresDocument={Boolean(order.pixAutomatic?.requiresDocument)}
             onRenewed={(charge) => setOrder((current) => current && { ...current, pixCharge: charge })}
           />
         )}
@@ -1958,7 +1938,6 @@ export function StorefrontOrderTracking() {
           <PixRetry
             token={token}
             hasStaticPix={Boolean(order.pix)}
-            requiresDocument={order.pixAutomatic.requiresDocument}
             onRenewed={(charge) => setOrder((current) => current && { ...current, pixCharge: charge, pix: undefined })}
           />
         )}
@@ -2137,13 +2116,11 @@ function AutomaticPixCard({
   charge,
   orderNumber,
   token,
-  requiresDocument,
   onRenewed
 }: {
   charge: PublicPixCharge;
   orderNumber: number;
   token: string;
-  requiresDocument: boolean;
   onRenewed: (charge: PublicPixCharge) => void;
 }) {
   const [qr, setQr] = useState('');
@@ -2176,13 +2153,7 @@ function AutomaticPixCard({
       <section className="storefront-pix is-expired">
         <h2>O Pix expirou</h2>
         <p>O código vale por 5 minutos. Se você ainda não pagou, gere um novo Pix com o mesmo valor.</p>
-        <PixRetry
-          token={token}
-          hasStaticPix={false}
-          requiresDocument={requiresDocument}
-          label="Gerar novo Pix"
-          onRenewed={onRenewed}
-        />
+        <PixRetry token={token} hasStaticPix={false} label="Gerar novo Pix" onRenewed={onRenewed} />
       </section>
     );
   if (charge.status === 'creating' || !charge.code)
@@ -2220,33 +2191,27 @@ function AutomaticPixCard({
   );
 }
 
-/** Gera o Pix automático de novo (expirou ou o provedor falhou). Com o Asaas, pede o CPF se faltar. */
+/** Gera o Pix automático de novo (expirou ou o provedor falhou). */
 function PixRetry({
   token,
   hasStaticPix,
-  requiresDocument,
   label,
   onRenewed
 }: {
   token: string;
   hasStaticPix: boolean;
-  requiresDocument: boolean;
   label?: string;
   onRenewed: (charge: PublicPixCharge) => void;
 }) {
-  const [document, setDocument] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [askDocument, setAskDocument] = useState(false);
   const retry = async () => {
     setSending(true);
     setError('');
     try {
-      onRenewed(await api.renewPixCharge(token, document || undefined));
+      onRenewed(await api.renewPixCharge(token));
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix.';
-      if (requiresDocument && /CPF/i.test(message)) setAskDocument(true);
-      setError(message);
+      setError(reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix.');
     } finally {
       setSending(false);
     }
@@ -2259,18 +2224,6 @@ function PixRetry({
   if (label)
     return (
       <>
-        {askDocument && (
-          <label>
-            <span>CPF de quem paga</span>
-            <input
-              value={document}
-              onChange={(event) => setDocument(event.target.value)}
-              inputMode="numeric"
-              maxLength={18}
-              placeholder="000.000.000-00"
-            />
-          </label>
-        )}
         {button}
         {error && <p className="storefront-error">{error}</p>}
       </>
@@ -2282,18 +2235,6 @@ function PixRetry({
           ? 'Não conseguimos gerar o Pix com confirmação automática. Você pode pagar pelo Pix abaixo e avisar a loja.'
           : 'Não foi possível gerar o Pix agora. Tente de novo em instantes ou fale com a loja.'}
       </p>
-      {askDocument && (
-        <label>
-          <span>CPF de quem paga</span>
-          <input
-            value={document}
-            onChange={(event) => setDocument(event.target.value)}
-            inputMode="numeric"
-            maxLength={18}
-            placeholder="000.000.000-00"
-          />
-        </label>
-      )}
       {button}
       {error && <p className="storefront-error">{error}</p>}
     </section>

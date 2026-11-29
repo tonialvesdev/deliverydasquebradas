@@ -116,23 +116,39 @@ describe('credenciais dos gateways', () => {
   it('ficam criptografadas no banco e o painel só vê o final', async () => {
     const { saveGatewaySettings, gatewaySettingsFor, publicGatewaySettings, readCollection } = await carregar();
     await saveGatewaySettings('b1', {
-      pixProvider: 'asaas',
-      mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP },
-      asaas: { apiKey: '$aact_chave_secreta_da_loja', environment: 'producao', webhookToken: 'token-webhook-asaas-123' }
+      pixProvider: 'mercadopago',
+      mercadoPago: { accessToken: TOKEN_MP, webhookSecret: SEGREDO_MP }
     });
     const bruto = JSON.stringify(await readCollection('payment-gateway-settings'));
-    for (const segredo of [TOKEN_MP, SEGREDO_MP, '$aact_chave_secreta_da_loja', 'token-webhook-asaas-123'])
-      expect(bruto).not.toContain(segredo);
+    for (const segredo of [TOKEN_MP, SEGREDO_MP]) expect(bruto).not.toContain(segredo);
     const lido = await gatewaySettingsFor('b1');
     expect(lido.mercadoPago.accessToken).toBe(TOKEN_MP);
-    expect(lido.asaas).toMatchObject({ apiKey: '$aact_chave_secreta_da_loja', environment: 'producao' });
     const publico = publicGatewaySettings(lido, 'https://loja.exemplo.com');
     expect(JSON.stringify(publico)).not.toContain(TOKEN_MP);
     expect(publico.mercadoPago.accessTokenHint).toBe('••••abcd');
-    expect(publico.webhookUrls.asaas).toMatch(
-      /^https:\/\/loja\.exemplo\.com\/api\/payments\/webhooks\/asaas\/[\w-]{16,}$/
+    expect(publico.webhookUrls.mercadopago).toMatch(
+      /^https:\/\/loja\.exemplo\.com\/api\/payments\/webhooks\/mercadopago\/[\w-]{16,}$/
     );
     expect(publico.pixReady).toBe(true);
+  });
+
+  it('loja que tinha escolhido o Asaas (que saiu do sistema) fica sem Pix automático, e a chave antiga sai ao salvar', async () => {
+    const { saveGatewaySettings, gatewaySettingsFor, writeCollection, readCollection } = await carregar();
+    await writeCollection('payment-gateway-settings', [
+      {
+        id: 'b1',
+        businessId: 'b1',
+        pixProvider: 'asaas',
+        webhookKey: 'chave-do-webhook-antiga-123',
+        asaas: { apiKeyEncrypted: 'x', environment: 'sandbox', webhookTokenEncrypted: 'y' },
+        updatedAt: '2026-11-01T12:00:00.000Z'
+      }
+    ]);
+    expect((await gatewaySettingsFor('b1')).pixProvider).toBe('none');
+    await saveGatewaySettings('b1', { mercadoPago: { accessToken: TOKEN_MP } });
+    const [gravado] = await readCollection<Record<string, unknown>>('payment-gateway-settings');
+    expect(gravado).not.toHaveProperty('asaas');
+    expect(gravado).toMatchObject({ pixProvider: 'none', webhookKey: 'chave-do-webhook-antiga-123' });
   });
 
   it('credencial vazia mantém a atual e "remove" apaga', async () => {
@@ -345,79 +361,6 @@ describe('Pix automático no Mercado Pago', () => {
     // id alfanumérico (Orders): a assinatura vem sobre o id em minúsculas.
     expect(mpValidSignature(SEGREDO_MP, assinatura('ord01abc', 'abc'), 'abc', 'ORD01ABC')).toBe(true);
     expect(mpValidSignature('', assinatura('9001', 'abc'), 'abc', '9001')).toBe(false);
-  });
-});
-
-describe('Pix automático no Asaas', () => {
-  async function lojaComAsaas() {
-    const modulo = await carregar();
-    await modulo.saveGatewaySettings('b1', {
-      pixProvider: 'asaas',
-      asaas: { apiKey: '$aact_chave_da_loja', environment: 'sandbox', webhookToken: 'token-do-webhook-asaas' }
-    });
-    await modulo.writeCollection('storefront-orders', [pedido]);
-    return modulo;
-  }
-
-  const responderAsaas =
-    (pago = false) =>
-    (chamada: Chamada): Resposta => {
-      if (chamada.url.includes('/customers?')) return { body: { data: [] } };
-      if (chamada.url.endsWith('/customers')) return { body: { id: 'cus_1' } };
-      if (chamada.url.includes('/payments?externalReference')) return { body: { data: [] } };
-      if (chamada.method === 'POST' && chamada.url.endsWith('/payments'))
-        return { body: { id: 'pay_1', status: 'PENDING', value: 42.5 } };
-      if (chamada.url.endsWith('/pixQrCode')) return { body: { payload: '00020126-asaas', encodedImage: 'iVBOR' } };
-      if (chamada.url.endsWith('/payments/pay_1'))
-        return { body: { id: 'pay_1', status: pago ? 'RECEIVED' : 'PENDING', value: 42.5 } };
-      return { status: 404, body: {} };
-    };
-
-  it('cria cliente, cobrança PIX e QR uma vez só, com o valor do servidor', async () => {
-    const { ensurePixCharge } = await lojaComAsaas();
-    const chamadas = simularFetch(responderAsaas());
-    expect(await ensurePixCharge(pedido as never)).toMatchObject({ code: 'document_required' });
-    const criado = await ensurePixCharge(pedido as never, { document: '529.982.247-25' });
-    await ensurePixCharge(pedido as never, { document: '529.982.247-25' });
-    expect('charge' in criado && criado.charge.code).toBe('00020126-asaas');
-    const cobrancas = chamadas.filter((chamada) => chamada.method === 'POST' && chamada.url.endsWith('/payments'));
-    expect(cobrancas).toHaveLength(1);
-    expect(cobrancas[0].body).toMatchObject({
-      customer: 'cus_1',
-      billingType: 'PIX',
-      value: 42.5,
-      externalReference: 'pedido-1:1'
-    });
-    expect(cobrancas[0].url.startsWith('https://api-sandbox.asaas.com/v3')).toBe(true);
-    expect(cobrancas[0].headers.access_token).toBe('$aact_chave_da_loja');
-    expect(chamadas.find((chamada) => chamada.url.endsWith('/customers'))?.body).toMatchObject({
-      cpfCnpj: '52998224725',
-      notificationDisabled: true
-    });
-  });
-
-  it('webhook: token errado é recusado; token certo consulta a cobrança e marca pago', async () => {
-    const { ensurePixCharge, handleAsaasWebhook, gatewaySettingsFor, findOne } = await lojaComAsaas();
-    simularFetch(responderAsaas());
-    await ensurePixCharge(pedido as never, { document: '52998224725' });
-    const { webhookKey } = await gatewaySettingsFor('b1');
-    const chamadas = simularFetch(responderAsaas(true));
-    const corpo = { event: 'PAYMENT_RECEIVED', payment: { id: 'pay_1', status: 'RECEIVED' } };
-    expect(
-      await handleAsaasWebhook(webhookKey, { query: {}, headers: { 'asaas-access-token': 'errado' }, body: corpo })
-    ).toBe(401);
-    expect(chamadas).toHaveLength(0);
-    expect(
-      await handleAsaasWebhook(webhookKey, {
-        query: {},
-        headers: { 'asaas-access-token': 'token-do-webhook-asaas' },
-        body: corpo
-      })
-    ).toBe(200);
-    expect(chamadas).toEqual([
-      expect.objectContaining({ method: 'GET', url: 'https://api-sandbox.asaas.com/v3/payments/pay_1' })
-    ]);
-    expect((await findOne<any>('storefront-orders', 'pedido-1'))?.paidAt).toBeTruthy();
   });
 });
 

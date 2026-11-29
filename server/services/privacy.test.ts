@@ -290,12 +290,11 @@ async function carregar() {
       id: 'op1',
       businessId: 'b1',
       orderId: '1',
-      provider: 'asaas',
+      provider: 'mercadopago',
       kind: 'pix',
       status: 'paid',
       amountCents: 4500,
       attempt: 1,
-      payerDocument: '52998224725',
       createdAt: '2026-10-20T12:00:00.000Z',
       updatedAt: '2026-10-20T12:00:00.000Z'
     }
@@ -357,7 +356,7 @@ describe('exportação dos dados do cliente (LGPD)', () => {
       expect.objectContaining({ pedido: 1, chave: '3326', situacao: 'authorized' })
     ]);
     expect(dados!.pagamentosOnline).toEqual([
-      expect.objectContaining({ tipo: 'pix', provedor: 'asaas', valor: 45, cpfInformado: '52998224725' })
+      expect.objectContaining({ tipo: 'pix', provedor: 'mercadopago', valor: 45 })
     ]);
     expect(dados!.consentimentos.atendenteIaPausadoAte).toEqual(['2026-10-30T10:00:00.000Z']);
     // Nada de outra pessoa nem de outra loja.
@@ -419,7 +418,7 @@ describe('exclusão/anonimização dos dados do cliente (LGPD)', () => {
     expect(anonimo.review).toEqual({ rating: 5, createdAt: '2026-10-20T13:00:00.000Z' });
     expect(await readCollection('fiscal-invoices')).toHaveLength(1);
     expect(await readCollection('cash-sessions')).toHaveLength(1);
-    // O pagamento online continua (valor e situação), só sem o CPF.
+    // O pagamento online continua (valor e situação).
     expect(await readCollection('online-payments')).toEqual([
       expect.objectContaining({ id: 'op1', status: 'paid', amountCents: 4500 })
     ]);
@@ -455,8 +454,7 @@ describe('exclusão/anonimização dos dados do cliente (LGPD)', () => {
       leadsMeta: 1,
       mensagens: 2,
       campanhas: 1,
-      atendenteIa: 1,
-      pagamentos: 1
+      atendenteIa: 1
     });
   });
 

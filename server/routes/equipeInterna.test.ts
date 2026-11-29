@@ -224,6 +224,8 @@ describe('equipe interna', () => {
     expect(salvo.status).toBe(200);
     const depois = (await chamar('GET', '/api/access/admin/subscriptions', undefined, admin)).corpo;
     expect(depois).toMatchObject({ fixedCostsBrl: 89.9, revenueBrl: 0, profitBrl: -89.9 });
+    // Histórico mês a mês: o mês em andamento é o último, calculado na hora.
+    expect(depois.history.at(-1)).toMatchObject({ month: depois.month, closed: false, profitBrl: -89.9 });
     expect((await chamar('PUT', '/api/access/admin/fixed-costs', { items: [{ name: '' }] }, admin)).status).toBe(400);
     expect((await chamar('GET', '/api/access/admin/subscriptions', undefined, atendente.token)).status).toBe(403);
     expect((await chamar('PUT', '/api/access/admin/fixed-costs', { items: [] }, atendente.token)).status).toBe(403);

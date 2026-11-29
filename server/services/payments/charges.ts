@@ -1,5 +1,5 @@
 import { customerOrderNumber } from '../../../src/utils/avisos';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type {
   OnlinePaymentProvider,
   OnlinePaymentStatus,
@@ -10,7 +10,6 @@ import { findOne, mutateCollection, readCollection, readCollectionBy } from '../
 import { notifyOrderPaid } from '../orderHooks';
 import { publishLiveEvent } from '../liveEvents';
 import { reportError } from '../errorReports';
-import { validCpf, validCnpj } from '../fiscal/nfce';
 import {
   GatewayError,
   mpCancelOrder,
@@ -26,16 +25,6 @@ import {
   mpValidSignature
 } from './mercadoPago';
 import {
-  asaasCreatePix,
-  asaasCustomer,
-  asaasDeletePayment,
-  asaasFindByReference,
-  asaasGetPayment,
-  asaasPixQrCode,
-  asaasRefund,
-  asaasStatus
-} from './asaas';
-import {
   activePixProvider,
   gatewaySettingsByWebhookKey,
   gatewaySettingsFor,
@@ -44,7 +33,7 @@ import {
 } from './settings';
 
 /**
- * Cobranças online dos pedidos: Pix automático (Mercado Pago ou Asaas) e maquininha
+ * Cobranças online dos pedidos pela conta da loja no Mercado Pago: Pix automático e maquininha
  * (Mercado Pago Point). Regras que valem para tudo aqui:
  * - o valor é sempre o total do pedido gravado no servidor, em centavos;
  * - uma cobrança ativa por pedido: a vaga é reservada numa transação antes de chamar o
@@ -78,8 +67,6 @@ export type OnlineCharge = {
   expiresAt?: string;
   method?: 'credit_card' | 'debit_card';
   terminalId?: string;
-  /** Asaas: o CPF/CNPJ do pagador é obrigatório para criar o cliente; fica só aqui, nunca vai para o cardápio. */
-  payerDocument?: string;
   providerStatus?: string;
   message?: string;
   paidAt?: string;
@@ -212,7 +199,7 @@ type ProviderView = { status: OnlinePaymentStatus; providerStatus?: string; paid
 
 async function queryProvider(settings: GatewaySettings, charge: OnlineCharge): Promise<ProviderView> {
   if (!charge.providerId) throw new GatewayError('Cobrança sem identificador no provedor.');
-  if (charge.provider === 'mercadopago' && charge.kind === 'pix') {
+  if (charge.kind === 'pix') {
     const payment = await mpGetPayment(settings.mercadoPago.accessToken, charge.providerId);
     return {
       status: mpPaymentStatus(payment.status),
@@ -221,20 +208,12 @@ async function queryProvider(settings: GatewaySettings, charge: OnlineCharge): P
       paidAt: payment.date_approved
     };
   }
-  if (charge.provider === 'mercadopago') {
-    const order = await mpGetOrder(settings.mercadoPago.accessToken, charge.providerId);
-    const paid = order.transactions?.payments?.[0]?.amount;
-    return {
-      status: mpOrderStatus(order.status),
-      providerStatus: order.status_detail ? `${order.status}/${order.status_detail}` : order.status,
-      paidCents: paid ? toCents(Number(paid)) : undefined
-    };
-  }
-  const payment = await asaasGetPayment(settings.asaas, charge.providerId);
+  const order = await mpGetOrder(settings.mercadoPago.accessToken, charge.providerId);
+  const paid = order.transactions?.payments?.[0]?.amount;
   return {
-    status: asaasStatus(payment),
-    providerStatus: payment.deleted ? 'DELETED' : payment.status,
-    paidCents: typeof payment.value === 'number' ? toCents(payment.value) : undefined
+    status: mpOrderStatus(order.status),
+    providerStatus: order.status_detail ? `${order.status}/${order.status_detail}` : order.status,
+    paidCents: paid ? toCents(Number(paid)) : undefined
   };
 }
 
@@ -259,7 +238,7 @@ export async function refreshCharge(charge: OnlineCharge, options: { force?: boo
   const settings = await gatewaySettingsFor(charge.businessId);
   try {
     const view = await queryProvider(settings, claimed);
-    // Um Pix que expirou do nosso lado continua "pendente" no Asaas: só o pagamento muda alguma coisa.
+    // Um Pix que expirou do nosso lado pode continuar "pendente" no provedor: só o pagamento muda alguma coisa.
     if (view.status === 'pending' && claimed.status !== 'pending') return claimed;
     return await applyStatus(claimed, view.status, view);
   } catch (error) {
@@ -272,16 +251,10 @@ export async function refreshCharge(charge: OnlineCharge, options: { force?: boo
 
 export type PixChargeOutcome =
   | { charge: OnlineCharge }
-  | { error: string; code: 'not_configured' | 'not_chargeable' | 'document_required' | 'provider_failed' };
+  | { error: string; code: 'not_configured' | 'not_chargeable' | 'provider_failed' };
 
 const chargeable = (order: StorefrontOrder) =>
   order.payment === 'pix' && !order.paidAt && order.status !== 'cancelled' && !order.totalPending && order.total > 0;
-
-/** Documento do pagador (Asaas): CPF ou CNPJ válidos, só dígitos. */
-export function cleanPayerDocument(value: unknown) {
-  const digits = typeof value === 'string' ? value.replace(/\D/g, '') : '';
-  return validCpf(digits) || validCnpj(digits) ? digits : '';
-}
 
 /** E-mail do pagador: o Mercado Pago exige um e-mail e o cardápio não pede, então vai um endereço do pedido. */
 function payerEmail(order: StorefrontOrder) {
@@ -310,8 +283,7 @@ async function retirePix(settings: GatewaySettings, charge: OnlineCharge) {
     const checked = await refreshCharge(charge, { force: true }).catch(() => charge);
     if (checked.status === 'paid') return checked;
     try {
-      if (charge.provider === 'mercadopago') await mpCancelPayment(settings.mercadoPago.accessToken, charge.providerId);
-      else await asaasDeletePayment(settings.asaas, charge.providerId);
+      await mpCancelPayment(settings.mercadoPago.accessToken, charge.providerId);
     } catch {
       /* já expirado ou removido no provedor: segue */
     }
@@ -326,7 +298,7 @@ async function retirePix(settings: GatewaySettings, charge: OnlineCharge) {
  */
 export async function ensurePixCharge(
   given: Pick<StorefrontOrder, 'id' | 'businessId'>,
-  options: { renew?: boolean; document?: string; storeName?: string } = {}
+  options: { renew?: boolean; storeName?: string } = {}
 ): Promise<PixChargeOutcome> {
   // O valor e a situação vêm do pedido gravado, nunca de quem chamou.
   const order = await findOne<StorefrontOrder>('storefront-orders', given.id);
@@ -337,7 +309,6 @@ export async function ensurePixCharge(
   if (!provider) return { error: 'A loja não conectou um gateway de Pix.', code: 'not_configured' };
   if (!chargeable(order)) return { error: 'Este pedido não tem Pix a pagar.', code: 'not_chargeable' };
   const amountCents = toCents(order.total);
-  const document = cleanPayerDocument(options.document);
 
   // Pix a substituir (expirado, valor antigo ou de outro provedor): sai do caminho antes de reservar a vaga.
   const before = latestOf(await chargesForOrder(order.businessId, order.id, 'pix'));
@@ -371,13 +342,7 @@ export async function ensurePixCharge(
         return { items, result: { charge: latest, create: false } };
       // Tentativa que falhou (ou caiu no meio) com os mesmos termos: tenta de novo com a MESMA chave de idempotência.
       if (latest && sameTerms && (latest.status === 'failed' || latest.status === 'creating') && !latest.providerId) {
-        const retry: OnlineCharge = {
-          ...latest,
-          status: 'creating',
-          message: undefined,
-          payerDocument: document || latest.payerDocument,
-          updatedAt: nowIso()
-        };
+        const retry: OnlineCharge = { ...latest, status: 'creating', message: undefined, updatedAt: nowIso() };
         return {
           items: items.map((item) => (item.id === retry.id ? retry : item)),
           result: { charge: retry, create: true }
@@ -398,7 +363,6 @@ export async function ensurePixCharge(
         externalReference: `${order.id}:${attempt}`,
         amountCents,
         status: 'creating',
-        payerDocument: document || latest?.payerDocument,
         createdAt: nowIso(),
         updatedAt: nowIso()
       };
@@ -412,59 +376,22 @@ export async function ensurePixCharge(
   const description = `Pedido #${customerOrderNumber(order)}${options.storeName ? ` · ${options.storeName}` : ''}`;
   const expiresAt = new Date(Date.now() + PIX_TTL_MS);
   try {
-    if (provider === 'mercadopago') {
-      const payment = await mpCreatePix(settings.mercadoPago.accessToken, {
-        amountCents,
-        description,
-        externalReference: reserved.externalReference,
-        expiresAt,
-        payerEmail: payerEmail(order),
-        payerName: order.customerName,
-        notificationUrl: notificationUrl(settings),
-        idempotencyKey: reserved.idempotencyKey
-      });
-      const code = payment.point_of_interaction?.transaction_data?.qr_code;
-      if (!code)
-        throw new GatewayError(
-          'O Mercado Pago não devolveu o código Pix. Confira se a conta tem chave Pix cadastrada.'
-        );
-      const saved = await updateCharge(reserved.id, {
-        providerId: String(payment.id),
-        code,
-        expiresAt: expiresAt.toISOString(),
-        status: 'pending',
-        providerStatus: payment.status,
-        lastCheckedAt: nowIso()
-      });
-      const charge = saved ?? reserved;
-      await syncOrder(charge);
-      return { charge };
-    }
-    const payer = reserved.payerDocument;
-    if (!payer) {
-      await updateCharge(reserved.id, { status: 'failed', message: 'CPF necessário para gerar o Pix.' });
-      return { error: 'Informe o CPF para gerar o Pix.', code: 'document_required' };
-    }
-    // Antes de criar, procura a cobrança desta tentativa: uma resposta perdida não vira cobrança duplicada.
-    const existing = await asaasFindByReference(settings.asaas, reserved.externalReference);
-    const payment =
-      existing ??
-      (await asaasCreatePix(settings.asaas, {
-        customer: await asaasCustomer(settings.asaas, {
-          name: order.customerName,
-          document: payer,
-          phone: order.customerPhone
-        }),
-        amountCents,
-        description,
-        externalReference: reserved.externalReference
-      }));
-    const qr = await asaasPixQrCode(settings.asaas, payment.id);
-    if (!qr.payload)
-      throw new GatewayError('O Asaas não devolveu o código Pix. Confira se a conta tem chave Pix cadastrada.');
+    const payment = await mpCreatePix(settings.mercadoPago.accessToken, {
+      amountCents,
+      description,
+      externalReference: reserved.externalReference,
+      expiresAt,
+      payerEmail: payerEmail(order),
+      payerName: order.customerName,
+      notificationUrl: notificationUrl(settings),
+      idempotencyKey: reserved.idempotencyKey
+    });
+    const code = payment.point_of_interaction?.transaction_data?.qr_code;
+    if (!code)
+      throw new GatewayError('O Mercado Pago não devolveu o código Pix. Confira se a conta tem chave Pix cadastrada.');
     const saved = await updateCharge(reserved.id, {
-      providerId: payment.id,
-      code: qr.payload,
+      providerId: String(payment.id),
+      code,
       expiresAt: expiresAt.toISOString(),
       status: 'pending',
       providerStatus: payment.status,
@@ -482,7 +409,7 @@ export async function ensurePixCharge(
 }
 
 /**
- * Pix que passou do prazo: cancela de verdade no provedor (no Asaas o código continuaria pagável) e marca como expirado.
+ * Pix que passou do prazo: cancela de verdade no provedor (para o código não ser pago depois) e marca como expirado.
  * Se o cliente pagou no último instante, a cobrança fica como paga. Devolve as que expiraram.
  */
 export async function expireOverduePix(now = Date.now()) {
@@ -608,29 +535,6 @@ export async function handleMercadoPagoWebhook(key: string, request: WebhookRequ
   }
 }
 
-/** Aviso do Asaas: confere o token do webhook (asaas-access-token) e consulta a cobrança no Asaas. */
-export async function handleAsaasWebhook(key: string, request: WebhookRequest): Promise<number> {
-  const settings = await gatewaySettingsByWebhookKey(key);
-  if (!settings) return 404;
-  const expected = settings.asaas.webhookToken;
-  const received = header(request, 'asaas-access-token') ?? '';
-  const a = Buffer.from(received),
-    b = Buffer.from(expected);
-  if (!expected || a.length !== b.length || !timingSafeEqual(a, b)) return 401;
-  const body = (request.body && typeof request.body === 'object' ? request.body : {}) as { payment?: { id?: unknown } };
-  const paymentId = asText(body.payment?.id);
-  if (!paymentId) return 200;
-  const charge = await chargeByProviderId(settings.businessId, 'asaas', paymentId);
-  if (!charge) return 200;
-  try {
-    await refreshCharge(charge, { force: true });
-    return 200;
-  } catch (error) {
-    report('asaas', 'webhook', error);
-    return error instanceof GatewayError && (error.unreachable || error.status >= 500) ? 500 : 200;
-  }
-}
-
 /* ---------- estorno ---------- */
 
 export type ChargeOutcome = { charge: OnlineCharge } | { error: string; status: number };
@@ -670,22 +574,14 @@ export async function refundOrderPayment(
   try {
     let status: OnlinePaymentStatus = 'refund_pending';
     let providerStatus: string | undefined;
-    if (reserved.provider === 'mercadopago' && reserved.kind === 'pix') {
+    if (reserved.kind === 'pix') {
       const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId!, key);
       providerStatus = `refund/${refund.status}`;
       if (refund.status === 'approved') status = 'refunded';
-    } else if (reserved.provider === 'mercadopago') {
+    } else {
       const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId!, key);
       providerStatus = refunded.status;
       if (refunded.status === 'refunded') status = 'refunded';
-    } else {
-      const payment = await asaasRefund(
-        settings.asaas,
-        reserved.providerId!,
-        `Pedido #${reserved.orderNumber} cancelado`
-      );
-      providerStatus = payment.status;
-      if (asaasStatus(payment) === 'refunded') status = 'refunded';
     }
     const message =
       status === 'refunded' ? 'Estorno feito.' : 'Estorno pedido ao provedor; a confirmação chega em instantes.';

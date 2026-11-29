@@ -153,7 +153,7 @@ export async function exportCustomerData(
         ambiente: invoice.environment,
         emitidaEm: invoice.createdAt
       })),
-    // Pagamentos online (Pix automático, maquininha): valores, situação e o CPF informado, sem ids internos do provedor.
+    // Pagamentos online (Pix automático, maquininha): valores e situação, sem ids internos do provedor.
     pagamentosOnline: charges
       .filter((charge) => orderIds.has(charge.orderId))
       .map((charge) => ({
@@ -161,7 +161,6 @@ export async function exportCustomerData(
         provedor: charge.provider,
         situacao: charge.status,
         valor: charge.amountCents / 100,
-        cpfInformado: charge.payerDocument,
         criadoEm: charge.createdAt,
         pagoEm: charge.paidAt
       })),
@@ -239,18 +238,7 @@ export async function anonymizeCustomer(
       return changed ? { items: next, result: changed } : null;
     })) ?? 0;
 
-  // Pagamentos online: o registro financeiro fica (valor e situação), o CPF do pagador sai.
-  counts.pagamentos =
-    (await mutateCollection<OnlineCharge, number>('online-payments', (items) => {
-      let changed = 0;
-      const next = items.map((charge) => {
-        if (charge.businessId !== businessId || !orderIds.has(charge.orderId) || !charge.payerDocument) return charge;
-        changed += 1;
-        const { payerDocument: _document, ...rest } = charge;
-        return rest;
-      });
-      return changed ? { items: next, result: changed } : null;
-    })) ?? 0;
+  // Pagamentos online: o registro financeiro fica (valor e situação); não há dado pessoal neles.
 
   // Base de análise: o id do cliente tem o telefone (site-<loja>-<telefone>).
   counts.analise =

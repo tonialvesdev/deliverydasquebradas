@@ -529,8 +529,14 @@ export function AccountSettings({
               <span>Ciclo atual</span>
               <div className="settings-value">
                 <strong>
-                  {new Date(data.access.periodStart).toLocaleDateString('pt-BR')} –{' '}
-                  {new Date(data.access.periodEnd).toLocaleDateString('pt-BR')}
+                  {/* O mês das IAs é o de Brasília: do dia 1º ao último dia (o fim é a meia-noite do mês seguinte). */}
+                  {new Date(data.access.periodStart).toLocaleDateString('pt-BR', {
+                    timeZone: 'America/Sao_Paulo'
+                  })}{' '}
+                  –{' '}
+                  {new Date(Date.parse(data.access.periodEnd) - 1).toLocaleDateString('pt-BR', {
+                    timeZone: 'America/Sao_Paulo'
+                  })}
                 </strong>
                 <small>Período de utilização dos agentes</small>
               </div>

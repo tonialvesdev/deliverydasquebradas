@@ -102,7 +102,7 @@ Preencha no `.env`:
 Não é preciso preencher `PORT`, `NODE_ENV`, `MAISPEDIDO_DATA_DIR`, `MAISPEDIDO_WEB_DIR`,
 `MAISPEDIDO_DOWNLOADS_DIR`, `PUBLIC_APP_URL` nem `TRUST_PROXY`: no Docker esses valores são definidos
 pelos arquivos `compose` e o que estiver no `.env` é ignorado. As demais variáveis (WhatsApp, Meta,
-Asaas, IAs, iFood, e-mail) funcionam como descrito em `docs/PUBLICAR-NO-SERVIDOR.md`.
+Mercado Pago, IAs, iFood, e-mail) funcionam como descrito em `docs/PUBLICAR-NO-SERVIDOR.md`.
 
 Suba:
 
@@ -151,6 +151,7 @@ Com `COMPOSE_FILE` definido no `.env`, os comandos são os mesmos no teste e na 
 | Parar e remover os contêineres (os volumes e os dados continuam) | `docker compose down` |
 | Ver os registros ao vivo | `docker compose logs -f app` |
 | Ver as últimas 200 linhas | `docker compose logs --tail 200 app` |
+| Registros de antes da última atualização (produção) | `journalctl -t maispedidos-app --since "2 days ago"`: em produção o sistema escreve no diário do servidor (journald), que guarda os registros mesmo quando o contêiner é recriado |
 | Ver os registros do proxy | `docker compose logs -f proxy` |
 | Reiniciar só o sistema | `docker compose restart app` |
 | Conferir a saúde por fora | `curl https://SEU_DOMINIO/api/health` |
@@ -318,7 +319,7 @@ Com Postgres, a tela **Cópias de segurança** continua funcionando, mas gera um
 | `port is already allocated` | Outra aplicação usa a porta. No teste local, mude `PORTA_LOCAL` no `.env`. No servidor, pare o que ocupa a 80/443 (`sudo ss -ltnp`). |
 | Erro de permissão em `/data` | O volume foi preenchido por outro usuário. Devolva ao usuário do sistema: `docker run --rm -v maispedidos_dados:/data alpine chown -R 1000:1000 /data`. |
 | `env file .env not found` | Versão antiga do Docker Compose. Atualize para 2.24 ou mais nova, ou crie o `.env` (`cp .env.example .env`). |
-| Disco cheio | `docker system df` mostra o uso. `docker image prune -f` remove imagens antigas. Os registros já são limitados a 50 MB por serviço. |
+| Disco cheio | `docker system df` mostra o uso. `docker image prune -f` remove imagens antigas. Os registros já são limitados: 50 MB por serviço no arquivo do contêiner e, em produção, o diário do servidor segue o `SystemMaxUse` de `/etc/systemd/journald.conf`. |
 | Todos saíram do sistema depois de uma troca | O `SESSION_SECRET` mudou. Sessões abertas deixam de valer e os tokens gravados precisam ser informados de novo; por isso guarde o `.env`. |
 
 ## Conferir depois de subir

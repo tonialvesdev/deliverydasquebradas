@@ -15,7 +15,7 @@ import {
 import { sendBotButtons, sendBotText } from './atendenteEnvio';
 import { reportServerError } from './errorReports';
 import { onOrderPaid } from './orderHooks';
-import { cleanPayerDocument, ensurePixCharge, PIX_TTL_MS, type OnlineCharge } from './payments/charges';
+import { ensurePixCharge, PIX_TTL_MS, type OnlineCharge } from './payments/charges';
 
 /**
  * Pedido pelo WhatsApp. A IA só preenche um rascunho e pede o resumo; os valores saem do cardápio e o texto do resumo
@@ -41,8 +41,6 @@ export type OrderDraft = {
   location?: { latitude: number; longitude: number };
   payment?: 'pix' | 'cash' | 'card';
   changeFor?: number;
-  /** CPF para o Pix no Asaas. Apagado quando o pedido é registrado. */
-  payerDocument?: string;
   note?: string;
   /** Total mostrado no último resumo: se o valor mudar até o cliente confirmar, ele vê o novo antes. */
   summaryTotal?: number;
@@ -86,7 +84,6 @@ const orderInput = (draft: OrderDraft): NewOrderInput => ({
   address: draft.address,
   payment: draft.payment,
   changeFor: draft.changeFor,
-  payerDocument: draft.payerDocument,
   note: draft.note
 });
 
@@ -103,7 +100,7 @@ function missingFields(draft: OrderDraft) {
   return missing;
 }
 
-/** Como a IA enxerga o rascunho a cada mensagem. O CPF nunca volta para ela. */
+/** Como a IA enxerga o rascunho a cada mensagem. */
 export async function draftState(businessId: string, contact: string) {
   const draft = await openDraft(businessId, contact);
   if (!draft) return 'Pedido em andamento: nenhum.';
@@ -115,7 +112,6 @@ export async function draftState(businessId: string, contact: string) {
     localizacaoRecebida: Boolean(draft.location),
     pagamento: draft.payment,
     trocoPara: draft.changeFor,
-    cpfInformado: Boolean(draft.payerDocument),
     observacao: draft.note,
     falta: missingFields(draft)
   })}`;
@@ -184,7 +180,6 @@ export const ORDER_TOOLS = [
           description: 'card = cartão na entrega ou retirada.'
         },
         changeFor: { type: 'number', description: 'Pagamento em dinheiro: troco para quanto.' },
-        payerDocument: { type: 'string', description: 'CPF ou CNPJ, só quando uma ferramenta pedir.' },
         note: { type: 'string', description: 'Observação geral do pedido.' }
       }
     }
@@ -231,11 +226,6 @@ function draftChanges(input: Record<string, unknown>): Partial<OrderDraft> | { e
   }
   if (input.payment === 'pix' || input.payment === 'cash' || input.payment === 'card') changes.payment = input.payment;
   if (typeof input.changeFor === 'number' && Number.isFinite(input.changeFor)) changes.changeFor = input.changeFor;
-  if (input.payerDocument !== undefined) {
-    const document = cleanPayerDocument(input.payerDocument);
-    if (!document) return { error: 'CPF ou CNPJ inválido. Peça para o cliente conferir.' };
-    changes.payerDocument = document;
-  }
   if (input.note !== undefined) changes.note = text(input.note, 500) || undefined;
   return changes;
 }
@@ -335,7 +325,7 @@ export async function runOrderTool(
     const store = await storeOf(business);
     if (!store) return toolError('Loja não encontrada.');
     const quote = await quoteStorefrontOrder(store, orderInput(current), pointOf(current));
-    // O motivo vem das mesmas regras do cardápio (fechado, fora da área, pedido mínimo, CPF...).
+    // O motivo vem das mesmas regras do cardápio (fechado, fora da área, pedido mínimo...).
     if ('error' in quote) return toolError(quote.error);
     await saveDraft({ ...current, summaryTotal: quote.total });
     await sendBotButtons(
@@ -432,7 +422,7 @@ async function confirmOrder(business: Business, contact: string, draftId: string
     return;
   }
   const { order } = result;
-  await saveDraft({ ...draft, status: 'ordered', payerDocument: undefined });
+  await saveDraft({ ...draft, status: 'ordered' });
   await sendBotText(
     business,
     contact,
@@ -493,7 +483,7 @@ export async function offerNewPix(business: Business, charge: OnlineCharge) {
   );
 }
 
-/** Rascunhos abandonados ou já convertidos saem do banco (podem ter endereço e CPF). */
+/** Rascunhos abandonados ou já convertidos saem do banco (podem ter endereço). */
 export async function purgeOldDrafts(now = Date.now()) {
   await mutateCollection<OrderDraft, true>(COLLECTION, (drafts) => {
     const kept = drafts.filter((draft) => now - Date.parse(draft.updatedAt) < DRAFT_DAYS * 86_400_000);

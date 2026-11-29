@@ -22,7 +22,7 @@ Preencha o `.env`. Obrigatório para vender:
 | `PUBLIC_APP_URL` e `VITE_PUBLIC_APP_URL` | o endereço do sistema, ex.: `https://app.seudominio.com.br` |
 | `TRUST_PROXY` | `1` se houver Nginx, Cloudflare ou o proxy do provedor na frente |
 | `ADMIN_EMAILS` | o seu e-mail. Deixe em branco na primeira subida: só vira administrador a conta que já existia quando o e-mail entrou aqui (veja o passo 1 de "Depois de subir") |
-| `ASAAS_API_KEY`, `ASAAS_AMBIENTE`, `ASAAS_WEBHOOK_TOKEN` | opcional: cobrança automática dos planos pelo Asaas (veja o passo 7) |
+| `MP_PLANOS_ACCESS_TOKEN`, `MP_PLANOS_WEBHOOK_SECRET` | opcional: pagamento dos planos (Pix e cartão) na conta do MaisPedidos no Mercado Pago (veja o passo 7) |
 | `COBRAR_PLANOS` | `1` para cobrar os planos: contas novas testam o CRM por 14 dias e, sem plano ativo, param de receber pedidos novos |
 | `VITE_EMPRESA_*` e `VITE_SUPORTE_*` | razão social, CNPJ, cidade e contatos do suporte |
 | `DATABASE_URL` | opcional: banco Postgres em vez do SQLite (veja "Banco de dados: SQLite ou Postgres", no fim) |
@@ -79,12 +79,12 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    ou CRM AI) e ative até a data paga. Os pedidos de contratação feitos na tela de
    planos aparecem no cartão do cliente. Preços e o que cada plano inclui ficam em
    `src/config/planos.ts`.
-7. Cobrança automática (opcional): crie a conta no Asaas, teste primeiro com
-   `ASAAS_AMBIENTE=sandbox` e a chave do ambiente de testes. No Asaas, cadastre o webhook
-   com a URL `https://SEU_DOMINIO/api/billing/asaas/webhook`, o token igual a
-   `ASAAS_WEBHOOK_TOKEN` e os eventos de cobrança e de assinatura. Faça uma assinatura de
-   teste pela tela de planos, pague no sandbox e confira se o plano ativa sozinho. Só então
-   troque para `ASAAS_AMBIENTE=producao` com a chave de produção. Use junto com `COBRAR_PLANOS=1`.
+7. Pagamento dos planos (opcional): na conta do MaisPedidos no Mercado Pago, crie uma aplicação
+   em mercadopago.com.br/developers e coloque o access token de produção em `MP_PLANOS_ACCESS_TOKEN`.
+   Cadastre o webhook com a URL `https://SEU_DOMINIO/api/billing/mercadopago/webhook` e os eventos
+   **Pagamentos** e **Planos e assinaturas**, e copie a assinatura secreta para `MP_PLANOS_WEBHOOK_SECRET`.
+   Pague um Pix de valor baixo pela tela de planos e confira se o plano ativa sozinho. Use junto com
+   `COBRAR_PLANOS=1`.
 8. Atendente de IA no WhatsApp (opcional, plano CRM AI): crie uma chave em
    console.anthropic.com e coloque em `ANTHROPIC_API_KEY`. Cada resposta do atendente é uma
    chamada paga à API do Claude, cobrada na conta dona da chave. O atendente usa o WhatsApp
@@ -334,16 +334,16 @@ tirar a `DATABASE_URL` (o `maispedido.db` antigo continua lá, sem as alteraçõ
   Um arquivo `.db` do SQLite não é restaurado pelo painel no modo Postgres: use `npm run db:migrar-postgres`.
 ## 12. Pagamentos online da loja (Pix automático e maquininha)
 
-Cada loja conecta a **própria** conta (não é a conta do Asaas que cobra os planos) em
+Cada loja conecta a **própria** conta do Mercado Pago (não é a conta que cobra os planos) em
 **Configurações → Pagamentos**:
 
-- **Pix automático**: Mercado Pago (access token de produção + assinatura secreta do webhook)
-  ou Asaas (chave de API, ambiente sandbox/produção + token do webhook). O pedido em Pix ganha
-  um QR dinâmico de 5 minutos (o pedido espera em "Novos" até ser pago e é cancelado 30 minutos depois de o último Pix vencer) e fica pago sozinho. No Asaas o checkout pede o CPF do pagador.
+- **Pix automático** (só com `PIX_ONLINE_ATIVO=1`): access token de produção + assinatura secreta do
+  webhook. O pedido em Pix ganha um QR dinâmico de 5 minutos (o pedido espera em "Novos" até ser pago e é
+  cancelado 30 minutos depois de o último Pix vencer) e fica pago sozinho.
 - **Maquininha**: Mercado Pago Point em modo PDV; o PDV envia o valor do pedido para ela.
 
-A tela mostra as URLs de webhook prontas para copiar
-(`https://SEU_DOMINIO/api/payments/webhooks/mercadopago/<id>` e `.../asaas/<id>`). Elas usam o
+A tela mostra a URL de webhook pronta para copiar
+(`https://SEU_DOMINIO/api/payments/webhooks/mercadopago/<id>`). Ela usa o
 `PUBLIC_APP_URL`, que precisa ser **https** e acessível pela internet. Sem webhook, a tela do
 cliente ainda confere o pagamento no provedor a cada 20 segundos. As credenciais ficam
 criptografadas com chave derivada do `SESSION_SECRET` (trocá-lo obriga a informar de novo).

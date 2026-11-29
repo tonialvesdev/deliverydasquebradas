@@ -20,6 +20,20 @@ const conta = (id: string, situation: 'active' | 'trial' | 'inactive', extra: Re
   monthlyBrl: 0,
   ...extra
 });
+function mes(
+  month: string,
+  valores: {
+    revenueBrl: number;
+    aiCostBrl: number;
+    aiCostProjectedBrl: number;
+    profitBrl: number;
+    ativas: number;
+    closed?: boolean;
+  }
+) {
+  const { ativas, closed = true, ...resto } = valores;
+  return { month, ...resto, fixedCostsBrl: 89.9, accounts: { active: ativas, trial: 0, inactive: 0 }, closed };
+}
 const assinaturas = {
   month: '2026-11',
   monthElapsed: 0.9,
@@ -64,7 +78,20 @@ const assinaturas = {
   aiCostProjectedBrl: 46,
   fixedCosts: [{ id: 'servidor', name: 'Servidor (Hostinger)', monthlyBrl: 89.9 }],
   fixedCostsBrl: 89.9,
-  profitBrl: 1383.7
+  profitBrl: 1383.7,
+  // Setembro deu prejuízo, outubro fechou com lucro e novembro está em andamento.
+  history: [
+    mes('2026-09', { revenueBrl: 99.9, aiCostBrl: 20, aiCostProjectedBrl: 20, profitBrl: -10, ativas: 1 }),
+    mes('2026-10', { revenueBrl: 609.6, aiCostBrl: 40.2, aiCostProjectedBrl: 40.2, profitBrl: 479.5, ativas: 3 }),
+    mes('2026-11', {
+      revenueBrl: 1519.6,
+      aiCostBrl: 41.4,
+      aiCostProjectedBrl: 46,
+      profitBrl: 1383.7,
+      ativas: 4,
+      closed: false
+    })
+  ]
 };
 
 async function abrirAdministracao(page: Page) {
@@ -112,13 +139,14 @@ for (const tema of ['light', 'dark'] as const) {
 
     // Filtros com a contagem: inativas mostra só as duas.
     const filtros = painel.getByRole('group', { name: 'Filtrar contas pela situação da assinatura' });
+    const contas = painel.getByRole('table', { name: 'Contas' }).locator('tbody tr');
     await expect(filtros.getByRole('button', { name: /Todas 8/ })).toHaveAttribute('aria-pressed', 'true');
     await filtros.getByRole('button', { name: /Inativas 2/ }).click();
-    await expect(painel.locator('tbody tr')).toHaveCount(2);
+    await expect(contas).toHaveCount(2);
     await expect(painel.getByText('Teste acabou em 01/10/2026 sem assinar')).toBeVisible();
     await filtros.getByRole('button', { name: /Ativas 4/ }).click();
-    await expect(painel.locator('tbody tr')).toHaveCount(4);
-    await expect(painel.locator('tbody tr').first()).toContainText('R$ 919,90');
+    await expect(contas).toHaveCount(4);
+    await expect(contas.first()).toContainText('R$ 919,90');
 
     // Pizza dos planos ativos e LEDs por categoria.
     const pizza = painel.locator('figure.crm-pizza');
@@ -133,6 +161,19 @@ for (const tema of ['light', 'dark'] as const) {
     const cascata = painel.locator('.adm-cascata');
     await expect(cascata.locator('li.is-lucro')).toContainText('R$ 1.383,70');
     await expect(cascata.locator('li.is-custo').first()).toContainText('−R$ 46,00');
+
+    // Histórico mês a mês: uma coluna por mês, a de novembro parcial; a tabela vem do mais novo ao mais antigo.
+    const historico = painel.locator('figure.adm-historico');
+    await expect(historico.locator('.adm-historico-mes')).toHaveCount(3);
+    await expect(historico.locator('.adm-historico-mes.is-parcial')).toHaveText(/nov\/26\s*parcial/);
+    await expect(historico.locator('.adm-historico-mes').first()).toHaveAttribute('title', /prejuízo de R\$\s10,00/);
+    await expect(historico.locator('.adm-historico-coluna .is-prejuizo')).toHaveCount(1);
+    const meses = historico.getByRole('table', { name: 'Resultado de cada mês' }).locator('tbody tr');
+    await expect(meses).toHaveCount(3);
+    await expect(meses.first()).toContainText('novembro de 2026');
+    await expect(meses.first()).toContainText('Até agora');
+    await expect(meses.first()).toContainText('R$ 1.383,70');
+    await expect(meses.last().locator('td.adm-negativo')).toHaveText('-R$ 10,00');
 
     // Custos fixos: acrescenta o domínio e salva.
     const custos = painel.getByRole('form', { name: 'Custos fixos do mês' });

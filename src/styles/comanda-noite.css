@@ -214,3 +214,8 @@
 :root[data-theme='dark'] .adm-custos button.primary {
   color: #101010;
 }
+/* Linha do zero da cascata e do histórico: clara no fundo escuro (o gerador mantinha a tinta escura). */
+:root[data-theme='dark'] .adm-cascata-zero,
+:root[data-theme='dark'] .adm-historico-zero {
+  background: #d9ddd5;
+}

@@ -15,7 +15,6 @@ import type {
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const CLIENTE = '5521988887777';
-const CPF = '52998224725';
 const ORIGEM = 'https://loja.exemplo.com';
 const MINUTO = 60_000;
 
@@ -84,32 +83,42 @@ const dadosDeBalcao = (payment = 'cash') => ({
   payment
 });
 
-/** Asaas simulado: `pago` decide a resposta da consulta, e as chamadas ficam registradas. */
+/** Mercado Pago da loja simulado: `pago` decide a resposta da consulta, e as chamadas ficam registradas. */
 let pago = false;
 let cobrancasCriadas = 0;
-const chamadasAsaas: { method: string; url: string }[] = [];
-function simularAsaas() {
+const chamadasGateway: { method: string; url: string }[] = [];
+/** O Pix foi cancelado no Mercado Pago (PUT com status "cancelled" no pagamento). */
+const cancelou = (id?: number) =>
+  chamadasGateway.some(
+    (item) =>
+      item.method === 'PUT' &&
+      (id === undefined ? /\/v1\/payments\/\d+$/ : new RegExp(`/v1/payments/${id}$`)).test(item.url)
+  );
+function simularMercadoPago() {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init: RequestInit = {}) => {
       const method = init.method ?? 'GET';
       const endereco = String(url);
-      chamadasAsaas.push({ method, url: endereco });
+      chamadasGateway.push({ method, url: endereco });
       let body: unknown = {};
-      if (endereco.includes('/customers?')) body = { data: [] };
-      else if (endereco.endsWith('/customers')) body = { id: 'cus_1' };
-      else if (endereco.includes('/payments?externalReference')) body = { data: [] };
-      else if (method === 'POST' && endereco.endsWith('/payments'))
-        body = { id: `pay_${++cobrancasCriadas}`, status: 'PENDING', value: 80 };
-      else if (endereco.endsWith('/pixQrCode')) body = { payload: `00020126-codigo-${cobrancasCriadas}` };
-      else if (/\/payments\/pay_\d+$/.test(endereco))
-        body = { id: 'pay_x', status: pago ? 'RECEIVED' : 'PENDING', value: 80 };
+      if (method === 'POST' && endereco.endsWith('/v1/payments')) {
+        const id = ++cobrancasCriadas;
+        body = {
+          id,
+          status: 'pending',
+          transaction_amount: 80,
+          point_of_interaction: { transaction_data: { qr_code: `00020126-codigo-${id}` } }
+        };
+      } else if (method === 'PUT' && /\/v1\/payments\/\d+$/.test(endereco)) body = { id: 1, status: 'cancelled' };
+      else if (/\/v1\/payments\/\d+$/.test(endereco))
+        body = { id: 1, status: pago ? 'approved' : 'pending', transaction_amount: 80 };
       return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
     })
   );
 }
 
-async function iniciar({ asaas = false, ajustesDaLoja = {} as Partial<StorefrontSettings> } = {}) {
+async function iniciar({ gateway = false, ajustesDaLoja = {} as Partial<StorefrontSettings> } = {}) {
   vi.resetModules();
   vi.doMock('@anthropic-ai/sdk', () => ({
     default: class {
@@ -149,13 +158,13 @@ async function iniciar({ asaas = false, ajustesDaLoja = {} as Partial<Storefront
   const pendentes = await import('./pagamentosPendentes');
   const rotas = await import('../routes/storefront');
   esperarEfeitos = (await import('./orderEffects')).settleOrderEffects;
-  if (asaas) {
+  if (gateway) {
     const { saveGatewaySettings } = await import('./payments/settings');
     await saveGatewaySettings('b', {
-      pixProvider: 'asaas',
-      asaas: { apiKey: '$aact_chave_da_loja', environment: 'sandbox', webhookToken: 'token-do-webhook-asaas' }
+      pixProvider: 'mercadopago',
+      mercadoPago: { accessToken: 'APP_USR-chave-da-loja-123', webhookSecret: 'segredo-do-webhook' }
     });
-    simularAsaas();
+    simularMercadoPago();
   }
 
   let segundos = 0;
@@ -201,9 +210,9 @@ async function ateOResumo(c: Awaited<ReturnType<typeof iniciar>>, dados: Record<
   await c.cliente('quero 2 pizzas');
 }
 
-/** Pedido em Pix confirmado, com o Asaas ligado. */
+/** Pedido em Pix confirmado, com o Mercado Pago da loja ligado. */
 async function pedidoEmPix(c: Awaited<ReturnType<typeof iniciar>>) {
-  await ateOResumo(c, { ...dadosDeBalcao('pix'), payerDocument: CPF });
+  await ateOResumo(c, dadosDeBalcao('pix'));
   await c.tocar(c.ultimoBotao());
   return (await c.pedidos())[0];
 }
@@ -216,7 +225,7 @@ beforeEach(() => {
   process.env.ANTHROPIC_API_KEY = 'chave-de-teste';
   pago = false;
   cobrancasCriadas = 0;
-  chamadasAsaas.length = 0;
+  chamadasGateway.length = 0;
   criarResposta.mockReset();
   enviarTexto.mockReset().mockResolvedValue('wamid.texto');
   enviarBotoes.mockReset().mockResolvedValue('wamid.botoes');
@@ -412,24 +421,11 @@ describe('pedido pelo WhatsApp', () => {
     );
     expect(ajustesDoAtendente.paused[CLIENTE]).toBeTruthy();
   });
-
-  it('o CPF não volta para a IA e é apagado quando o pedido é registrado', async () => {
-    const c = await iniciar({ asaas: true });
-    await ateOResumo(c, { ...dadosDeBalcao('pix'), payerDocument: CPF });
-    criarResposta.mockResolvedValueOnce(responder('Já estou com seus dados.'));
-    await c.cliente('oi');
-    const sistema = JSON.stringify(criarResposta.mock.calls.at(-1)?.[0].system);
-    expect(sistema).not.toContain(CPF);
-    expect(sistema).toContain('cpfInformado');
-    await c.tocar(c.ultimoBotao());
-    const rascunhos = await c.repositorio.readCollection<{ id: string; payerDocument?: string }>('order-drafts');
-    expect(rascunhos[0].payerDocument).toBeUndefined();
-  });
 });
 
 describe('Pix automático de 5 minutos', () => {
   it('o cliente recebe o copia e cola sozinho numa mensagem, e o pedido espera mesmo com o aceite automático', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const pedido = await pedidoEmPix(c);
     expect(pedido).toMatchObject({ status: 'waiting', awaitingPayment: true, total: 80 });
     expect(c.mensagensDaLoja()).toContain('00020126-codigo-1');
@@ -437,7 +433,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('pago dentro do prazo: vai para o preparo e o cliente é avisado', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const pedido = await pedidoEmPix(c);
     pago = true;
     const { refreshCharge, chargesForOrder } = await import('./payments/charges');
@@ -450,7 +446,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('sem aceite automático: pago, fica em "Novos" para a equipe aceitar', async () => {
-    const c = await iniciar({ asaas: true, ajustesDaLoja: { autoAcceptOrders: false } });
+    const c = await iniciar({ gateway: true, ajustesDaLoja: { autoAcceptOrders: false } });
     const pedido = await pedidoEmPix(c);
     pago = true;
     const { refreshCharge, chargesForOrder } = await import('./payments/charges');
@@ -459,24 +455,24 @@ describe('Pix automático de 5 minutos', () => {
     expect((await c.pedidos())[0].status).toBe('waiting');
   });
 
-  it('venceu: cancela no Asaas, oferece outro Pix e o pedido continua esperando', async () => {
-    const c = await iniciar({ asaas: true });
+  it('venceu: cancela no Mercado Pago, oferece outro Pix e o pedido continua esperando', async () => {
+    const c = await iniciar({ gateway: true });
     await pedidoEmPix(c);
     await c.pendentes.runPaymentSweep(Date.now() + 5 * MINUTO + 1_000);
-    expect(chamadasAsaas.some((item) => item.method === 'DELETE' && item.url.endsWith('/payments/pay_1'))).toBe(true);
+    expect(cancelou(1)).toBe(true);
     expect((await c.pedidos())[0]).toMatchObject({ status: 'waiting', awaitingPayment: true });
     expect(enviarBotoes.mock.calls.at(-1)?.[3]).toEqual([expect.objectContaining({ title: 'Gerar novo Pix' })]);
   });
 
   it('antes dos 5 minutos nada é cancelado', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     await pedidoEmPix(c);
     await c.pendentes.runPaymentSweep(Date.now() + 4 * MINUTO);
-    expect(chamadasAsaas.some((item) => item.method === 'DELETE')).toBe(false);
+    expect(cancelou()).toBe(false);
   });
 
-  it('"Gerar novo Pix" manda outro código, sem pedir o CPF de novo', async () => {
-    const c = await iniciar({ asaas: true });
+  it('"Gerar novo Pix" manda outro código', async () => {
+    const c = await iniciar({ gateway: true });
     await pedidoEmPix(c);
     await c.pendentes.runPaymentSweep(Date.now() + 5 * MINUTO + 1_000);
     await c.tocar(c.ultimoBotao('Gerar novo Pix'));
@@ -485,16 +481,16 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('pagou no último instante: na hora de vencer, a cobrança fica paga e o pedido segue', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     await pedidoEmPix(c);
     pago = true;
     await c.pendentes.runPaymentSweep(Date.now() + 5 * MINUTO + 1_000);
-    expect(chamadasAsaas.some((item) => item.method === 'DELETE')).toBe(false);
+    expect(cancelou()).toBe(false);
     await expect.poll(async () => (await c.pedidos())[0].status).toBe('preparing');
   });
 
   it('30 minutos depois de vencer, sem pagamento: o pedido é cancelado e o cliente é avisado uma vez', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const pedido = await pedidoEmPix(c);
     const agora = Date.now();
     await c.pendentes.runPaymentSweep(agora + 5 * MINUTO + 1_000);
@@ -512,7 +508,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('gerar um novo Pix dá mais tempo: o prazo conta do último', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     await pedidoEmPix(c);
     const agora = Date.now();
     await c.pendentes.runPaymentSweep(agora + 5 * MINUTO + 1_000);
@@ -536,7 +532,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('pagamento que chega no instante do cancelamento: o pedido não é cancelado', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const lidoAntes = await pedidoEmPix(c);
     await c.repositorio.mutateCollection<StorefrontOrder, true>('storefront-orders', (items) => ({
       items: items.map((item) => ({ ...item, paidAt: new Date().toISOString() })),
@@ -548,7 +544,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('a equipe aceitou o pedido sem esperar: ele não é cancelado depois', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const pedido = await pedidoEmPix(c);
     await c.rotas.changeOrderStatus(loja, pedido.id, 'preparing');
     await c.pendentes.runPaymentSweep(Date.now() + 60 * MINUTO);
@@ -556,7 +552,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('a equipe confirmou o pagamento à mão: o pedido é liberado', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const pedido = await pedidoEmPix(c);
     await c.repositorio.mutateCollection<StorefrontOrder, true>('storefront-orders', (items) => ({
       items: items.map((item) => ({ ...item, paidAt: new Date().toISOString() })),
@@ -568,7 +564,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('pedido pago cujo aviso se perdeu numa queda é liberado pela verificação', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     await c.repositorio.mutateCollection<StorefrontOrder, true>('storefront-orders', () => ({
       items: [],
       result: true
@@ -583,13 +579,12 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('cardápio digital: mesma regra, e não manda mensagem de novo Pix (a tela já oferece)', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     const criado = await c.rotas.createStorefrontOrder((await c.rotas.resolvePublicStore('loja-b'))!, {
       customerName: 'Bia',
       customerPhone: CLIENTE,
       fulfillment: 'pickup',
       payment: 'pix',
-      payerDocument: CPF,
       items: [{ productId: 'pizza', quantity: 1 }]
     });
     expect(criado).toMatchObject({ order: { status: 'waiting', awaitingPayment: true, source: 'site' } });
@@ -600,7 +595,7 @@ describe('Pix automático de 5 minutos', () => {
   });
 
   it('dinheiro continua indo direto para o preparo com o aceite automático', async () => {
-    const c = await iniciar({ asaas: true });
+    const c = await iniciar({ gateway: true });
     await ateOResumo(c);
     await c.tocar(c.ultimoBotao());
     const [pedido] = await c.pedidos();

@@ -158,7 +158,7 @@ const COMING_SOON: Record<
       'Planos mensais da sua loja, como "4 pizzas por mês" ou "marmita de segunda a sexta": o cliente paga todo mês e você sabe quanto vai entrar.',
     planned: [
       'Planos com preço, quantidade de pedidos por mês e itens que entram',
-      'Cobrança recorrente no Pix ou cartão pela conta da loja no Asaas',
+      'Cobrança recorrente no Pix ou no cartão, todo mês',
       'O assinante pede pelo cardápio ou pelo WhatsApp e o sistema desconta do saldo do mês',
       'Pausa e cancelamento pelo próprio cliente, com aviso antes de cada cobrança',
       'Painel com assinantes ativos, receita do mês e quem está para cancelar'
