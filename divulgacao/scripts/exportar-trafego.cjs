@@ -58,7 +58,7 @@ const LEGENDAS = [
   [13, 17, 'A cozinha recebe na hora.'],
   [17, 21, 'Entrega com entregador definido em cada pedido.'],
   [21, 26, 'Saiba quem sumiu e chame de volta.'],
-  [26, 30, 'MaisPedidos. Teste grátis por 14 dias. maispedidoai.tech']
+  [26, 30, 'MaisPedidos. Fale com um consultor. maispedidoai.tech']
 ];
 const hora = (s) =>
   `00:00:${String(Math.floor(s)).padStart(2, '0')},${String(Math.round((s % 1) * 1000)).padStart(3, '0')}`;

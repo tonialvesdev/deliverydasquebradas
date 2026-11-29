@@ -20,7 +20,7 @@
 | 4   | 13–17 s | **Gravação real:** a tela da cozinha recebe o pedido sem recarregar.                               | "A cozinha recebe **na hora**."                       |
 | 5   | 17–21 s | **Gravação real:** entregador escolhido no pedido.                                                 | "Entrega com **entregador definido** em cada pedido." |
 | 6   | 21–26 s | **Gravação real:** CRM com a pizza das etapas, as barras de dias sem pedir e "Chamar no WhatsApp". | "Saiba **quem sumiu** e chame de volta."              |
-| 7   | 26–30 s | Símbolo, nome e chamada, parada por 3 s.                                                           | "MaisPedidos. **Teste grátis por 14 dias.**" + link   |
+| 7   | 26–30 s | Símbolo, nome e chamada, parada por 3 s.                                                           | "MaisPedidos. **Fale com um consultor.**" + link       |
 
 ## Fora deste vídeo (regra de não divulgar o que não está pronto)
 
@@ -32,11 +32,11 @@
 
 1. Aprovar o roteiro (ou pedir mudanças).
 2. Link da chamada: `maispedidoai.tech`?
-3. Frase do teste grátis.
+3. Frase "Fale com um consultor" (o cadastro é pelo consultor; trocado em 29/11/2026).
 
 ## Peças estáticas (pedido do usuário em 28/11/2026)
 
-Sete imagens, cada uma com uma tela real, a frase de venda, o selo "Dados de demonstração" e a chamada "Teste grátis por 14 dias. maispedidoai.tech". Saem em feed (1080 × 1350) e story (1080 × 1920).
+Sete imagens, cada uma com uma tela real, a frase de venda, o selo "Dados de demonstração" e a chamada "Fale com um consultor. maispedidoai.tech". Saem em feed (1080 × 1350) e story (1080 × 1920).
 
 | #   | Peça                    | Frase                                                    |
 | --- | ----------------------- | -------------------------------------------------------- |
