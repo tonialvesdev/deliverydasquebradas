@@ -5,7 +5,7 @@ const RELOAD_KEY = 'maispedido_chunk_reload';
 /** Falha típica de quem tem o sistema aberto durante uma atualização: o arquivo antigo não existe mais no servidor. */
 function isChunkLoadError(error: unknown) {
   const message = error instanceof Error ? `${error.name} ${error.message}` : String(error);
-  return /dynamically imported module|Importing a module script failed|Failed to fetch|error loading dynamically|ChunkLoadError/i.test(
+  return /dynamically imported module|Importing a module script failed|Failed to fetch|error loading dynamically|ChunkLoadError|Unable to preload CSS/i.test(
     message
   );
 }

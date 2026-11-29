@@ -11,7 +11,7 @@
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",
-    "theme:dark": "node scripts/generate-dark-theme.mjs",
+    "theme:dark": "node scripts/generate-dark-theme.mjs && node scripts/generate-public-css.mjs",
     "prebuild": "npm run theme:dark",
     "build": "tsc -b && vite build",
     "start": "tsx server/index.ts",

@@ -6,25 +6,71 @@ import { RedirectIfAuthenticated, RequireAuth } from './RequireAuth';
 import { PageTransition } from './PageTransition';
 import { RouteFallback } from './RouteFallback';
 
+/**
+ * Tela do sistema (painel, login, planos, admin...): o CSS completo do sistema (src/styles/index.css) vem junto.
+ * Ele é pedido antes da tela, então entra na página antes do CSS da própria tela, na mesma ordem de quando vinha
+ * no main.tsx. As páginas públicas (landing, cardápio, entregador, termos) ficam só com o
+ * styles/publico.generated.css que o main.tsx carrega: quem abre o cardápio no 4G não baixa o painel inteiro.
+ */
+function doSistema<T>(load: () => Promise<T>) {
+  return () => {
+    const estilos = import('../styles/index.css');
+    return Promise.all([estilos, load()]).then(([, tela]) => tela);
+  };
+}
+
 // Cada tela vira um pedaço separado: quem só visita a landing não baixa o
 // dashboard, o onboarding nem a tela de planos.
 const Landing = lazyNamed(() => import('../pages/Landing'), 'Landing');
-const Download = lazyNamed(() => import('../pages/Download'), 'Download');
-const Auth = lazyNamed(() => import('../pages/Auth'), 'Auth');
-const Onboarding = lazyNamed(() => import('../pages/Onboarding'), 'Onboarding');
-const Processing = lazyNamed(() => import('../pages/Processing'), 'Processing');
-const Dashboard = lazyNamed(() => import('../pages/Dashboard'), 'Dashboard');
-const Plans = lazyNamed(() => import('../pages/Plans'), 'Plans');
+const Download = lazyNamed(
+  doSistema(() => import('../pages/Download')),
+  'Download'
+);
+const Auth = lazyNamed(
+  doSistema(() => import('../pages/Auth')),
+  'Auth'
+);
+const Onboarding = lazyNamed(
+  doSistema(() => import('../pages/Onboarding')),
+  'Onboarding'
+);
+const Processing = lazyNamed(
+  doSistema(() => import('../pages/Processing')),
+  'Processing'
+);
+const Dashboard = lazyNamed(
+  doSistema(() => import('../pages/Dashboard')),
+  'Dashboard'
+);
+const Plans = lazyNamed(
+  doSistema(() => import('../pages/Plans')),
+  'Plans'
+);
 const Storefront = lazyNamed(() => import('../pages/Storefront'), 'Storefront');
 const StorefrontOrderTracking = lazyNamed(() => import('../pages/Storefront'), 'StorefrontOrderTracking');
-const ForgotPassword = lazyNamed(() => import('../pages/PasswordRecovery'), 'ForgotPassword');
-const ResetPassword = lazyNamed(() => import('../pages/PasswordRecovery'), 'ResetPassword');
-const ConfirmEmail = lazyNamed(() => import('../pages/PasswordRecovery'), 'ConfirmEmail');
+const ForgotPassword = lazyNamed(
+  doSistema(() => import('../pages/PasswordRecovery')),
+  'ForgotPassword'
+);
+const ResetPassword = lazyNamed(
+  doSistema(() => import('../pages/PasswordRecovery')),
+  'ResetPassword'
+);
+const ConfirmEmail = lazyNamed(
+  doSistema(() => import('../pages/PasswordRecovery')),
+  'ConfirmEmail'
+);
 const TermsOfUse = lazyNamed(() => import('../pages/Legal'), 'TermsOfUse');
 const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy');
 const CourierPage = lazyNamed(() => import('../pages/CourierPage'), 'CourierPage');
-const Admin = lazyNamed(() => import('../pages/Admin'), 'Admin');
-const PainelWhatsApp = lazyNamed(() => import('../pages/PainelWhatsApp'), 'PainelWhatsApp');
+const Admin = lazyNamed(
+  doSistema(() => import('../pages/Admin')),
+  'Admin'
+);
+const PainelWhatsApp = lazyNamed(
+  doSistema(() => import('../pages/PainelWhatsApp')),
+  'PainelWhatsApp'
+);
 
 // Landing, download e painel já têm o botão de tema no próprio cabeçalho.
 const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard', '/painel-whatsapp']);

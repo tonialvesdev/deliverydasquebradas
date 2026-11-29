@@ -11,5 +11,6 @@ data/
 launcher/deps/
 desktop/server.cjs
 src/styles/dark.generated.css
+src/styles/publico.generated.css
 package-lock.json
 *.md

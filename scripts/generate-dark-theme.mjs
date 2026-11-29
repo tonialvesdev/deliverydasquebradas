@@ -6,8 +6,8 @@
  * por papel (fundo, texto, borda, sombra). Os acentos da marca (verde-limão,
  * âmbar) são mantidos; superfícies e textos neutros são invertidos.
  *
- * Rode `npm run theme:dark` depois de editar qualquer CSS de src/. O `npm run build`
- * já regenera o arquivo.
+ * Rode `npm run theme:dark` depois de editar qualquer CSS de src/ (ele também refaz o
+ * src/styles/publico.generated.css). O `npm run build` já regenera os dois.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// Mesma ordem de importação do main.tsx: a cascata do tema escuro segue a do claro.
+// Mesma ordem de importação do src/styles/index.css: a cascata do tema escuro segue a do claro.
 const STYLES = path.join(root, 'src', 'styles');
 const OUTPUT_NAME = 'dark.generated.css';
 const OUTPUT = path.join(STYLES, OUTPUT_NAME);

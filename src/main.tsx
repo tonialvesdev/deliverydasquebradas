@@ -4,8 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { SessionProvider } from './context/session';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRouter } from './router';
-// Todo o CSS global, na ordem da cascata: ver src/styles/index.css.
-import './styles/index.css';
+// Só o CSS que as páginas públicas usam (cardápio, entregador, landing): as telas do sistema carregam o
+// src/styles/index.css completo junto com elas (ver src/router/index.tsx e scripts/generate-public-css.mjs).
+import './styles/publico.generated.css';
 import { installDialogMotion } from './utils/transicoes';
 import { AtualizacaoDesktop } from './components/AtualizacaoDesktop';
 
