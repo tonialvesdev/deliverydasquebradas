@@ -173,15 +173,19 @@ async function applyPayments(card: PlanCardSubscription, payments: MpAuthorizedP
       paidAt: payment?.debit_date ?? payment?.date_created ?? at
     };
   });
+  // A primeira cobrança confirma a assinatura. Cobrança atrasada de uma assinatura já cancelada ou pausada soma o
+  // mês pago, mas não a faz voltar a "cobrando" (a tela mostraria "renova sozinho" e o botão de cancelar).
+  const stillCharging = latest.status === 'pending' || latest.status === 'authorized';
   const updated: PlanCardSubscription = {
     ...latest,
     received: [...(latest.received ?? []).filter((item) => !claimed.includes(item.id)), ...received],
-    status: 'authorized',
+    status: stillCharging ? 'authorized' : latest.status,
     lastPaymentAt: at,
     periodEndsAt: endsAt ?? undefined,
     updatedAt: at
   };
   await save(updated);
+  if (!stillCharging) await markRenewal(updated, true);
   for (const payment of received)
     notifyPlanPayment({
       userId: card.userId,
@@ -190,7 +194,9 @@ async function applyPayments(card: PlanCardSubscription, payments: MpAuthorizedP
       amountCents: payment.amountCents,
       method: 'cartão'
     });
-  // Outra assinatura no cartão do mesmo lojista (plano antigo) para de cobrar.
+  // Outra assinatura no cartão do mesmo lojista (plano antigo) para de cobrar. Só quando esta é a que está cobrando:
+  // a cobrança atrasada de uma assinatura antiga não cancela a atual.
+  if (!stillCharging) return updated;
   for (const other of (await readCollectionBy<PlanCardSubscription>(COLLECTION, 'userId', card.userId)).filter(
     (item) => item.id !== card.id && (item.status === 'authorized' || item.status === 'pending')
   )) {

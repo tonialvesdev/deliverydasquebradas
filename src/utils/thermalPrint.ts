@@ -110,8 +110,10 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
   const settings = loadPrintSettings(businessId);
   const desktop = typeof window !== 'undefined' ? window.maispedidoDesktop : undefined;
   if (!desktop?.imprimirNaPorta || !desktop.verificarImpressora) return settings;
-  if ((settings.connection === 'port' && settings.port) || (settings.connection === 'windows' && settings.deviceName))
-    return conferirBobina(businessId, settings);
+  if ((settings.connection === 'port' && settings.port) || (settings.connection === 'windows' && settings.deviceName)) {
+    void conferirBobina(businessId, settings).catch(() => undefined);
+    return settings;
+  }
   const found = await desktop.verificarImpressora().catch(() => null);
   if (!found) return settings;
   const usb = found.ports.find((port) => port.usb && port.brand) ?? found.ports.find((port) => port.usb);
@@ -146,35 +148,45 @@ export async function ensureDesktopPrinter(businessId: string): Promise<DirectPr
   return next;
 }
 
-/** A bobina é conferida uma vez por abertura do sistema (o app lê o driver do Windows em 1 ou 2 segundos). */
+/** A bobina é conferida uma vez por abertura do sistema (o app lê o driver do Windows em segundo plano). */
 let bobinaConferida = false;
 
 /**
- * Impressora já escolhida: confere uma vez a bobina pelo driver do Windows. Se o driver diz 58 mm e a comanda está
- * em 80 mm (sai cortada), ou o contrário (sai estreita), corrige sozinho e guarda. Uma impressora ligada direto na
- * porta (sem fila do Windows) não informa a bobina: fica como está.
+ * Impressora já escolhida: confere uma vez a bobina pelo driver do Windows, em segundo plano (a comanda não espera
+ * a busca, que procura também impressoras na rede). Se a largura nunca foi confirmada e o driver diz outra (58 mm
+ * com a comanda em 80, que sai cortada, ou o contrário), corrige sozinho e guarda. A largura que a loja confirmou
+ * (teste da impressora ou escolha na tela Impressora) nunca é trocada: há térmicas de 58 mm instaladas com o driver
+ * "POS-80". A diferença só fica registrada e aparece no admin. Uma impressora ligada direto na porta (sem fila do
+ * Windows) não informa a bobina.
  */
-async function conferirBobina(businessId: string, settings: DirectPrintSettings): Promise<DirectPrintSettings> {
+export async function conferirBobina(businessId: string, settings: DirectPrintSettings): Promise<void> {
   const queue = queueNameOf(settings);
-  if (bobinaConferida || !queue || !window.maispedidoDesktop?.verificarImpressora) return settings;
+  if (bobinaConferida || !queue || !window.maispedidoDesktop?.verificarImpressora) return;
   bobinaConferida = true;
   const found = await window.maispedidoDesktop.verificarImpressora().catch(() => null);
   const driver = paperFromDriver(found, queue);
-  if (!driver) return settings;
+  if (!driver) return;
+  // Relê o que está guardado: outra comanda pode ter mudado a porta enquanto o driver era lido.
+  const latest = loadPrintSettings(businessId);
+  if (queueNameOf(latest) !== queue) return;
+  const fix = !latest.paperConfirmed && latest.characters !== driver;
   const next: DirectPrintSettings = {
-    ...settings,
+    ...latest,
     paperDetected: driver === 32 ? 58 : 80,
-    ...(settings.characters !== driver
-      ? { characters: driver, paperConfirmed: true, paperAutoFixedAt: new Date().toISOString() }
-      : {})
+    ...(fix ? { characters: driver, paperConfirmed: true, paperAutoFixedAt: new Date().toISOString() } : {})
   };
   try {
     window.localStorage.setItem(printerSettingsKey(businessId), JSON.stringify(next));
   } catch {
-    // Sem armazenamento: vale para esta impressão.
+    // Sem armazenamento: confere de novo na próxima abertura.
   }
-  return next;
+  await reportPrinterStatus(businessId, next);
 }
+
+/** Só para os testes: a próxima comanda confere a bobina de novo. */
+export const conferirBobinaDeNovo = () => {
+  bobinaConferida = false;
+};
 
 /**
  * Conta ao servidor como está a impressora deste computador (o suporte vê no admin). Uma vez por dia, ou na hora

@@ -590,7 +590,8 @@ export function Dashboard() {
                       onOpen={(slug) => navigate({ pathname: '/dashboard', search: `?tela=${slug}` })}
                     />
                   )}
-                  {!data.user.teamRole && data.user.role !== 'admin' && (
+                  {/* Só o dono responde: nem funcionário, nem o suporte do MaisPedidos dentro da conta. */}
+                  {!data.user.teamRole && data.user.role !== 'admin' && !user?.support && (
                     <PesquisaSatisfacao userId={data.user.id} accountCreatedAt={data.user.createdAt} />
                   )}
                   <HomeLauncher

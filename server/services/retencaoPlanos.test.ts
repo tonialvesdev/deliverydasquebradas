@@ -83,6 +83,12 @@ describe('lembrete de vencimento para o lojista', () => {
     expect(teste.text).toContain('acaba hoje');
   });
 
+  it('conta sem nome não derruba os lembretes: a mensagem começa com "Olá!"', () => {
+    const semNome = { ...dono('teste', '2026-11-15T20:00:00.000Z'), name: '' };
+    const [lembrete] = remindersDue([semNome], [], lojas, new Set(), agora);
+    expect(lembrete.text.startsWith('Olá! O teste grátis')).toBe(true);
+  });
+
   it('o mesmo lembrete não sai duas vezes', () => {
     const enviados = new Set(['pix:plan:2026-12-01:antes', 'teste:trial:2026-11-29:hoje']);
     expect(remindersDue(usuarios, planos, lojas, enviados, agora)).toEqual([]);

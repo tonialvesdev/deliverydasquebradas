@@ -27,7 +27,7 @@ export const DIAS_PARADA = 7;
 export type Cobranca = { account: AdminSubscriptionAccount; motivo: string; quando: string; mensagem: string };
 
 const nomeDa = (account: AdminSubscriptionAccount) => account.businessName || account.name;
-const primeiroNome = (account: AdminSubscriptionAccount) => account.name.split(' ')[0] || account.name;
+const primeiroNome = (account: AdminSubscriptionAccount) => (account.name ?? '').trim().split(/\s+/)[0];
 
 /**
  * Contas para chamar agora: teste grátis acabando, plano sem renovação automática vencendo (Pix ou ativado à mão)
@@ -38,7 +38,9 @@ export function contasACobrar(accounts: AdminSubscriptionAccount[], now = Date.n
   const dentro = (iso: string | undefined, de: number, ate: number) =>
     Boolean(iso) && Date.parse(iso!) >= de && Date.parse(iso!) <= ate;
   for (const account of accounts) {
-    const ola = `Olá, ${primeiroNome(account)}! Aqui é do MaisPedidos.`;
+    const ola = primeiroNome(account)
+      ? `Olá, ${primeiroNome(account)}! Aqui é do MaisPedidos.`
+      : 'Olá! Aqui é do MaisPedidos.';
     if (account.situation === 'trial' && dentro(account.trialEndsAt, now, now + DIAS_PARA_COBRAR * DIA))
       lista.push({
         account,
@@ -215,7 +217,7 @@ export function LojasParadas({ data }: { data: AdminSubscriptions }) {
                   className="adm-whatsapp"
                   href={linkWhatsapp(
                     account.phone,
-                    `Olá, ${primeiroNome(account)}! Aqui é do MaisPedidos. Vi que a ${nomeDa(account)} não recebeu pedidos pelo sistema nos últimos dias. Posso te ajudar com alguma coisa?`
+                    `${primeiroNome(account) ? `Olá, ${primeiroNome(account)}!` : 'Olá!'} Aqui é do MaisPedidos. Vi que a ${nomeDa(account)} não recebeu pedidos pelo sistema nos últimos dias. Posso te ajudar com alguma coisa?`
                   )}
                   target="_blank"
                   rel="noreferrer"
@@ -353,9 +355,13 @@ export function RecebimentosFora({ data, onMudou }: { data: AdminSubscriptions; 
 /* ---------- planilhas ---------- */
 
 const numero = (value: number) => value.toFixed(2).replace('.', ',');
-const celula = (value: string | number) => {
-  const text = typeof value === 'number' ? numero(value) : value;
-  return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+/**
+ * Célula da planilha. Texto que começa com = + - @ (ou tab) vira fórmula no Excel: o nome da loja é o lojista quem
+ * escreve, então ganha um apóstrofo na frente e fica só texto.
+ */
+export const celula = (value: string | number) => {
+  const text = typeof value === 'number' ? numero(value) : /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 /** Baixa uma planilha CSV que o Excel abre em português (ponto e vírgula, vírgula nos centavos, acentos). */

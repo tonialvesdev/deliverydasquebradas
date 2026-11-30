@@ -147,14 +147,26 @@ export function chargeItem(planId: ChargeItemId, withPixel = false) {
   };
 }
 
-/** Gera (ou reaproveita, se ainda dá tempo de pagar) o Pix do plano escolhido. */
-/** Cupom para esta compra: confere e devolve a porcentagem (lança CouponError quando não vale). */
+/**
+ * Cupom para esta compra: confere e devolve a porcentagem (lança CouponError quando não vale). "Já pagou" conta o
+ * Pix e o cartão: quem já pagou no cartão não usa o cupom de primeiro pagamento no Pix.
+ */
 export async function couponFor(owner: User, planId: ChargeItemId, code: string, now = new Date()) {
-  const charges = await readCollectionBy<PlanCharge>(COLLECTION, 'userId', owner.id);
-  const alreadyPaid = charges.some((charge) => charge.status === 'paid');
+  const [charges, cards] = await Promise.all([
+    readCollectionBy<PlanCharge>(COLLECTION, 'userId', owner.id),
+    readCollectionBy<{ appliedPayments?: string[]; received?: unknown[] }>(
+      'plan-card-subscriptions',
+      'userId',
+      owner.id
+    )
+  ]);
+  const alreadyPaid =
+    charges.some((charge) => charge.status === 'paid') ||
+    cards.some((card) => (card.received?.length ?? 0) > 0 || (card.appliedPayments?.length ?? 0) > 0);
   return checkCoupon(await couponByCode(code), planId, alreadyPaid, now);
 }
 
+/** Gera (ou reaproveita, se ainda dá tempo de pagar) o Pix do plano escolhido. */
 export async function createPlanPix(
   owner: User,
   planId: ChargeItemId,

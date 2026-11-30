@@ -142,6 +142,25 @@ describe('plano no cartão com cobrança mensal', () => {
     expect(await cancelPlanCard(dono.id, agora)).toBeNull();
   });
 
+  it('cobrança atrasada de uma assinatura cancelada soma o mês, mas não volta a dizer que renova', async () => {
+    const { createPlanCard, refreshPlanCard, handleCardWebhook, activeCardOf } = await import('./planosCartao');
+    const { readCollection } = await import('../database/repository');
+    const cartao = await createPlanCard(dono, 'crm', 'ana@loja.com', false, agora);
+    situacao = 'authorized';
+    cobrancas = [{ id: 1, status: 'processed', payment: { id: 91, status: 'approved' } }];
+    await refreshPlanCard(cartao, agora);
+    situacao = 'cancelled';
+    await refreshPlanCard((await activeCardOf(dono.id))!, agora);
+    // O aviso da última cobrança (aprovada antes do cancelamento) chega depois.
+    cobrancas.push({ id: 2, status: 'processed', payment: { id: 92, status: 'approved' } });
+    expect(await handleCardWebhook('subscription_authorized_payment', '2')).toBe(true);
+    const [salvo] = await readCollection<{ status: string }>('plan-card-subscriptions');
+    expect(salvo.status).toBe('cancelled');
+    const crm = (await readCollection<Subscription>('subscriptions')).find((item) => item.planId === 'crm');
+    expect(crm).toMatchObject({ currentPeriodEndsAt: '2027-01-28T15:00:00.000Z', renewalCancelled: true });
+    expect(await activeCardOf(dono.id)).toBeUndefined();
+  });
+
   it('recusa e-mail inválido e aviso de assinatura que não é nossa', async () => {
     const { createPlanCard, handleCardWebhook } = await import('./planosCartao');
     await expect(createPlanCard(dono, 'crm', 'sem-arroba')).rejects.toThrow('e-mail');

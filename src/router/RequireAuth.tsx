@@ -17,7 +17,14 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   if (!user) {
-    return <Navigate to="/login" replace state={{ reason: wasSessionExpired() ? 'expired' : 'auth' }} />;
+    // "from": depois de entrar, volta para a tela pedida (ex.: o link do lembrete do plano, /planos?pagar=crm).
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ reason: wasSessionExpired() ? 'expired' : 'auth', from: `${location.pathname}${location.search}` }}
+      />
+    );
   }
   // Funcionário da equipe MaisPedidos não tem loja: só usa o painel de administração.
   if (user.staffRole && location.pathname !== '/admin') return <Navigate to="/admin" replace />;

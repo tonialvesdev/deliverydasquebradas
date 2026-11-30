@@ -34,6 +34,9 @@ for (const tema of ['light', 'dark'] as const) {
     await page.goto('/planos');
     await page.locator('.pricing-card').nth(1).getByRole('button').click();
     const janela = page.getByRole('dialog');
+    // Plano do sistema passa pela escolha, onde fica o cupom de desconto (mesmo sem o cartão ligado).
+    await expect(janela.getByLabel('Cupom de desconto')).toBeVisible();
+    await janela.getByRole('button', { name: 'Gerar o Pix' }).click();
     await expect(janela.getByRole('img', { name: 'QR Code do Pix' })).toBeVisible();
     await expect(janela.getByText('Aguardando o pagamento')).toBeVisible();
     await expect(janela.locator('textarea')).toHaveValue(/br\.gov\.bcb\.pix/);

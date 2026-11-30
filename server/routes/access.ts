@@ -100,6 +100,14 @@ router.get(
   requireAuth,
   wrap(async (req: AuthenticatedRequest, res) => {
     const { user: staff, areas } = await staffOf(req.userId!);
+    // Nome das lojas de cada conta: a busca do admin acha a loja pelo nome dela.
+    const storeNames = new Map<string, string>();
+    for (const business of await readCollection<Business>('businesses'))
+      if (business.name?.trim())
+        storeNames.set(
+          business.userId,
+          [storeNames.get(business.userId), business.name.trim()].filter(Boolean).join(', ')
+        );
     if (!areas.includes('plans')) {
       // Atendente: só as lojas que ele cadastrou, sem planos nem dados de segurança.
       if (!areas.includes('stores')) return res.status(403).json({ message: 'Acesso administrativo necessário.' });
@@ -111,6 +119,7 @@ router.get(
           email: item.email,
           createdAt: item.createdAt,
           senhaProvisoria: item.senhaProvisoria,
+          businessName: storeNames.get(item.id),
           subscriptions: [],
           interests: []
         }))
@@ -129,6 +138,7 @@ router.get(
       users: users.map(({ password, ...user }) => ({
         ...user,
         twoFactorEnabled: withTwoFactor.has(user.id),
+        businessName: storeNames.get(user.id),
         subscriptions: subscriptions.filter((item) => item.userId === user.id),
         interests: interests.filter((item) => item.userId === user.id),
         printer: user.businessId ? printers.get(user.businessId) : undefined
@@ -330,7 +340,14 @@ router.post(
     if (!user || !business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const answer = parseNps(req.body, randomUUID, user, business);
     if (!answer) return res.status(400).json({ message: 'Escolha uma nota de 0 a 10.' });
-    await mutateCollection<NpsResponse, true>(NPS_RESPONSES, (items) => ({ items: [...items, answer], result: true }));
+    // Respondeu de novo em menos de 30 dias (outro computador, outra pessoa da loja): vale a resposta nova.
+    const recent = (item: NpsResponse) =>
+      item.businessId === answer.businessId &&
+      Date.parse(answer.createdAt) - Date.parse(item.createdAt) < 30 * 86_400_000;
+    await mutateCollection<NpsResponse, true>(NPS_RESPONSES, (items) => ({
+      items: [...items.filter((item) => !recent(item)), answer],
+      result: true
+    }));
     res.status(201).json({ ok: true });
   })
 );

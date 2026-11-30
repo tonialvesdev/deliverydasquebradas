@@ -19,6 +19,8 @@ export function RetornoCartao({ id, onClose, onPaid }: { id: string; onClose: ()
   const notified = useRef(false);
   const paid = card?.status === 'authorized' && Boolean(card.periodEndsAt);
   const closed = card?.status === 'cancelled' && !card.periodEndsAt;
+  /** Cancelada depois de cobrar (no Mercado Pago ou aqui): o mês pago continua valendo, sem renovar. */
+  const endedPaid = card?.status === 'cancelled' && Boolean(card.periodEndsAt);
 
   useEffect(() => {
     const started = Date.now();
@@ -73,6 +75,11 @@ export function RetornoCartao({ id, onClose, onPaid }: { id: string; onClose: ()
           <p className="pricing-pix-ok" role="status">
             Cartão aprovado! O {plan} está liberado até {day(card!.periodEndsAt!)} e renova sozinho todo mês. Para
             parar, use &quot;Cancelar renovação&quot; aqui na tela de planos.
+          </p>
+        ) : endedPaid ? (
+          <p role="status">
+            A assinatura no cartão foi cancelada e não renova mais. O {plan} continua liberado até{' '}
+            {day(card!.periodEndsAt!)}.
           </p>
         ) : closed ? (
           <p className="pricing-checkout-error" role="alert">

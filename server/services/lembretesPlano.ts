@@ -53,7 +53,9 @@ export function remindersDue(
     const software = softwarePlan(own, user, now.getTime());
     const business = businesses.find((item) => item.userId === user.id);
     const store = business?.name || 'sua loja';
-    const first = user.name.split(' ')[0] || user.name;
+    // Conta sem nome (cadastro antigo) não pode derrubar os lembretes de todo mundo.
+    const first = (user.name ?? '').trim().split(/\s+/)[0];
+    const hello = first ? `Olá, ${first}!` : 'Olá!';
     let endsAt: string | undefined;
     let what: 'trial' | 'plan';
     if (software.status === 'trial' && software.trialEndsAt) {
@@ -76,8 +78,8 @@ export function remindersDue(
     const link = what === 'plan' && software.plan ? `${base}/planos?pagar=${software.plan}` : `${base}/planos`;
     const text =
       what === 'trial'
-        ? `Olá, ${first}! O teste grátis do MaisPedidos da ${store} acaba ${when} (${dayLabel(endsAt!)}). Para continuar recebendo pedidos, escolha um plano: ${link}`
-        : `Olá, ${first}! O plano ${planName} do MaisPedidos da ${store} vence ${when} (${dayLabel(endsAt!)}). Para renovar, é só pagar o Pix pelo link: ${link}`;
+        ? `${hello} O teste grátis do MaisPedidos da ${store} acaba ${when} (${dayLabel(endsAt!)}). Para continuar recebendo pedidos, escolha um plano: ${link}`
+        : `${hello} O plano ${planName} do MaisPedidos da ${store} vence ${when} (${dayLabel(endsAt!)}). Para renovar, é só pagar o Pix pelo link: ${link}`;
     due.push({
       id,
       userId: user.id,

@@ -24,6 +24,45 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-30-3',
+    date: '2026-11-30',
+    title: 'Revisão do painel de administração',
+    audience: 'admin',
+    items: [
+      {
+        title: 'Busca pelo nome da loja',
+        text: 'A busca do topo acha a loja pelo nome dela, além do nome do responsável e do e-mail, e o cartão mostra o nome da loja.'
+      },
+      {
+        title: 'Planilhas seguras',
+        text: 'Nome de loja que começa com =, +, - ou @ sai como texto nas planilhas: não vira fórmula ao abrir no Excel.'
+      },
+      {
+        title: 'Cartão e cupons',
+        text: 'A cobrança atrasada de uma assinatura de cartão já cancelada soma o mês pago, mas não a reativa nem cancela a assinatura atual. O cupom de primeiro pagamento não vale para quem já pagou no cartão.'
+      }
+    ]
+  },
+  {
+    id: '2026-11-30-2',
+    date: '2026-11-30',
+    title: 'Ajustes no pagamento do plano e na impressora',
+    items: [
+      {
+        title: 'Entrar e voltar para onde estava',
+        text: 'Ao abrir um link do sistema sem estar logado (como o "Pagar agora" do lembrete de vencimento), depois de entrar você vai direto para aquela tela, e não para o Início.'
+      },
+      {
+        title: 'Largura da comanda respeitada',
+        text: 'A largura da bobina escolhida na tela Impressora não é mais trocada sozinha pelo que o driver do Windows diz (há impressoras de 58 mm instaladas com driver de 80). A conferência pelo driver também não atrasa mais a primeira comanda do dia.'
+      },
+      {
+        title: 'Cupom no pagamento do plano',
+        text: 'O campo do cupom aparece em todos os planos, e o valor com desconto mostrado antes de gerar o Pix é exatamente o valor cobrado.'
+      }
+    ]
+  },
+  {
     id: '2026-11-30-1',
     date: '2026-11-30',
     title: 'Comanda sem letras estranhas nas impressoras simples',

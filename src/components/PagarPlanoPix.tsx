@@ -37,8 +37,9 @@ export function PagarPlanoPix({
 }) {
   const asksPixel = planId === 'essential';
   const offersCard = cardOn && planId !== 'meta_pixel';
-  // Plano do sistema sempre passa pela escolha: é onde fica o campo do cupom de desconto.
-  const [choosing, setChoosing] = useState(asksPixel || offersCard || planId !== 'meta_pixel');
+  // Plano do sistema sempre passa pela escolha: é onde fica o campo do cupom de desconto. Só o Pixel avulso vai direto.
+  const hasChoice = planId !== 'meta_pixel';
+  const [choosing, setChoosing] = useState(hasChoice);
   const [couponText, setCouponText] = useState('');
   const [coupon, setCoupon] = useState<{ code: string; percentOff: number } | null>(null);
   const [couponMessage, setCouponMessage] = useState('');
@@ -55,8 +56,11 @@ export function PagarPlanoPix({
     planId === 'meta_pixel' ? PIXEL_ADDON.price : PLAN_CATALOG.find((item) => item.id === planId)!.price;
   const pixelIncluded = asksPixel && withPixel;
   const fullTotal = basePrice + (pixelIncluded ? PIXEL_ADDON.price : 0);
-  // Com o cupom, o Pix sai com desconto (o cartão continua com o valor cheio).
-  const pixTotal = coupon ? Math.max(1, Math.round(fullTotal * (100 - coupon.percentOff)) / 100) : fullTotal;
+  // Com o cupom, o Pix sai com desconto (o cartão continua com o valor cheio). Mesma conta do servidor, em centavos:
+  // o valor mostrado antes de gerar é o mesmo do Pix.
+  const pixTotal = coupon
+    ? Math.max(100, Math.round(Math.round(fullTotal * 100) * (1 - coupon.percentOff / 100))) / 100
+    : fullTotal;
   const total = charge ? charge.amountCents / 100 : method === 'card' ? fullTotal : pixTotal;
   const name = planId === 'meta_pixel' ? PIXEL_ADDON.name : `Plano ${PLAN_NAMES[planId]}`;
   const paidName =
@@ -73,9 +77,11 @@ export function PagarPlanoPix({
     api
       .createPlanPix(planId, pixelIncluded, coupon?.code ?? '')
       .then(setCharge)
-      .catch((reason: unknown) =>
-        setError(reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix agora.')
-      );
+      .catch((reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : 'Não foi possível gerar o Pix agora.');
+        // Volta à escolha (ex.: o cupom esgotou): dá para tirar o cupom e gerar de novo.
+        if (hasChoice) setChoosing(true);
+      });
   };
   const applyCoupon = () => {
     const code = couponText.trim();
@@ -107,9 +113,9 @@ export function PagarPlanoPix({
   };
   const card = method === 'card';
 
-  // Sem pergunta (só o Pixel, ou CRM sem a opção do cartão), o Pix sai na hora.
+  // Sem escolha (só o Pixel da Meta), o Pix sai na hora.
   useEffect(() => {
-    if (!asksPixel && !offersCard) generate();
+    if (!hasChoice) generate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planId]);
 

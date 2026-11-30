@@ -671,7 +671,7 @@ export function PrinterPanel({
                 <small className={settings.paperDetected === (settings.characters === 32 ? 58 : 80) ? '' : 'is-warn'}>
                   {settings.paperDetected === (settings.characters === 32 ? 58 : 80)
                     ? `O driver da impressora confirma: bobina de ${settings.paperDetected} mm.`
-                    : `O driver da impressora diz ${settings.paperDetected} mm. Com a outra largura a comanda sai cortada ou estreita.`}
+                    : `O driver da impressora diz ${settings.paperDetected} mm. Se a comanda sai cortada ou estreita, use "Verificar impressora" e responda o teste para confirmar a largura (há térmicas de 58 mm instaladas com driver de 80).`}
                 </small>
               )}
             </label>

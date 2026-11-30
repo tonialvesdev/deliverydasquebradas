@@ -16,6 +16,7 @@ import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
 import { isTwoFactorChallenge, type TwoFactorChallenge } from '../services/api/security';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { linkConsultor } from '../config/empresa';
+import { returnPath } from '../utils/returnPath';
 
 type OpcoesLogin = { cadastroAberto: boolean; googleClientId: string | null };
 
@@ -389,6 +390,8 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { signIn } = useAppSession();
+  /** Depois de entrar: a tela que a pessoa tentou abrir (ex.: o link do lembrete do plano) ou o painel. */
+  const [afterLogin] = useState(() => returnPath(location.state) ?? '/dashboard');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const register = mode === 'register';
@@ -428,9 +431,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
       }
       const session = result as Awaited<ReturnType<typeof api.login>>;
       clearSessionExpired();
-      setAfterSignIn('/dashboard');
+      setAfterSignIn(afterLogin);
       signIn({ ...session.user, token: session.token });
-      navigate('/dashboard');
+      navigate(afterLogin);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ocorreu um erro.');
     } finally {
@@ -467,10 +470,10 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
       }
       const session = result as Awaited<ReturnType<typeof api.login>>;
       clearSessionExpired();
-      setAfterSignIn(register ? '/onboarding' : '/dashboard');
+      setAfterSignIn(register ? '/onboarding' : afterLogin);
       if (register) setSignupBusinessName(String(data.businessName ?? ''));
       signIn({ ...session.user, token: session.token });
-      navigate(register ? '/onboarding' : '/dashboard');
+      navigate(register ? '/onboarding' : afterLogin);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ocorreu um erro.');
     } finally {
@@ -497,9 +500,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
             info={challengeInfo}
             onSuccess={(result) => {
               clearSessionExpired();
-              setAfterSignIn('/dashboard');
+              setAfterSignIn(afterLogin);
               signIn({ ...result.user, token: result.token });
-              navigate('/dashboard');
+              navigate(afterLogin);
             }}
             onRestart={(message) => {
               setChallenge('');

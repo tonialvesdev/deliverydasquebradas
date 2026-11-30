@@ -284,11 +284,7 @@
         const selo = el('div', 'selo', 'Dados de demonstração');
         posicionar(selo, [caixa[0], caixa[1] + caixa[3] + 14]);
 
-        const chamada = el(
-          'div',
-          'chamada',
-          '<span>Fale com um consultor.</span><strong>maispedidoai.tech</strong>'
-        );
+        const chamada = el('div', 'chamada', '<span>Fale com um consultor.</span><strong>maispedidoai.tech</strong>');
         posicionar(chamada, [60, chamadaY, 960]);
 
         await Promise.all([...espera, document.fonts.ready]);

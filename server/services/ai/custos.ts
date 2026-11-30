@@ -21,7 +21,9 @@ export const IMAGE_COST_MICROS = 20_000;
 /** Tokens × preço por milhão = micro-dólares. */
 export function textCostMicros(model: string, inputTokens: number, outputTokens: number) {
   const [input, output] = TEXT_PRICES.find(([pattern]) => pattern.test(model))?.slice(1) ?? DEFAULT_PRICE;
-  return Math.round(Math.max(0, inputTokens) * (input as number) + Math.max(0, outputTokens) * (output as number));
+  // Provedor que não devolve a contagem: conta 0 (um NaN estragaria a soma do mês no painel).
+  const tokens = (value: number) => Math.max(0, Number(value) || 0);
+  return Math.round(tokens(inputTokens) * (input as number) + tokens(outputTokens) * (output as number));
 }
 
 /** Cotação usada no painel (DOLAR_REAL no servidor; padrão R$ 5,50). */

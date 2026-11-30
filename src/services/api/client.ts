@@ -333,6 +333,8 @@ export type AdminPrinterStatus = {
   updatedAt: string;
 };
 export type AdminUser = Omit<User, 'password'> & {
+  /** Nome da loja (ou das lojas) da conta. */
+  businessName?: string;
   subscriptions: Subscription[];
   interests: { planId: SubscriptionPlanId; createdAt: string }[];
   printer?: AdminPrinterStatus;

@@ -292,7 +292,8 @@ export function Admin() {
   const visible = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
     return (users ?? []).filter(
-      (user) => !term || `${user.name} ${user.email}`.toLocaleLowerCase('pt-BR').includes(term)
+      (user) =>
+        !term || `${user.businessName ?? ''} ${user.name} ${user.email}`.toLocaleLowerCase('pt-BR').includes(term)
     );
   }, [search, users]);
 
@@ -584,8 +585,9 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
                 <article key={user.id} className="admin-user">
                   <header>
                     <div>
-                      <strong>{user.name}</strong>
+                      <strong>{user.businessName || user.name}</strong>
                       <small>
+                        {user.businessName ? `${user.name} · ` : ''}
                         {user.email} · desde {formatDay(user.createdAt)}
                       </small>
                     </div>

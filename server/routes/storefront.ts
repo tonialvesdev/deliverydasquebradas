@@ -462,7 +462,6 @@ export function initialStorefrontOrderStatus(settings: StorefrontSettings): Stor
   return settings.autoAcceptOrders ? 'preparing' : 'waiting';
 }
 
-/** Próximo número de pedido do estabelecimento; vale para todas as origens. */
 /**
  * Que pedido do cliente na loja é este (1 = o primeiro), pelo telefone: conta os pedidos dele que não foram
  * cancelados. Sem telefone que identifique alguém, não marca nada.
@@ -477,6 +476,7 @@ export function customerOrderCountFor(orders: StorefrontOrder[], businessId: str
   );
 }
 
+/** Próximo número de pedido do estabelecimento; vale para todas as origens. */
 export function nextOrderNumber(orders: StorefrontOrder[], businessId: string) {
   return Math.max(2000, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
 }
@@ -961,11 +961,6 @@ export async function quoteStorefrontOrder(resolved: ResolvedStore, input: NewOr
 }
 
 /**
- * Cria um pedido com as regras da loja: horário, itens à venda, preço do cardápio, taxa da área de entrega, cupom,
- * cashback e troco, e dispara o que vem depois (cliente, estoque, cobrança Pix, avisos). Único caminho para pedidos
- * feitos pelo cliente, qualquer que seja o canal: valores vindos de fora nunca definem preço, taxa ou total.
- */
-/**
  * Instagram/Facebook de onde o cliente chegou. Só é gravado quando o plano tem o Pixel da Meta: sem ele,
  * o CRM vê o pedido como do cardápio digital, sem a origem.
  */
@@ -977,6 +972,11 @@ async function socialOriginOf(businessId: string, raw: unknown) {
   return { network: input.network, ad: input.ad === true };
 }
 
+/**
+ * Cria um pedido com as regras da loja: horário, itens à venda, preço do cardápio, taxa da área de entrega, cupom,
+ * cashback e troco, e dispara o que vem depois (cliente, estoque, cobrança Pix, avisos). Único caminho para pedidos
+ * feitos pelo cliente, qualquer que seja o canal: valores vindos de fora nunca definem preço, taxa ou total.
+ */
 export async function createStorefrontOrder(
   resolved: ResolvedStore,
   input: NewOrderInput,
