@@ -959,7 +959,8 @@ async function createWindow() {
       let portaUsada = porta;
       if (rede) await escreverNaRede(rede, dados);
       else if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
-      else portaUsada = await escreverNaPortaComRecuperacao(porta, dados);
+      // Compasso de uma térmica simples (~60 mm/s = 480 linhas por segundo); a comanda sai no tempo do papel.
+      else portaUsada = await escreverNaPortaComRecuperacao(porta, dados, Math.ceil(largura / 8) * 480);
       if (process.env.MAISPEDIDO_DEBUG_IMPRESSAO)
         console.log(
           `[impressao] desenho ${desenhada - inicio} ms, envio ${Date.now() - desenhada} ms, ${dados.length} bytes`
@@ -1308,8 +1309,11 @@ async function desenharNaJanela(html, largura) {
 
 /**
  * Imagem -> comandos ESC/POS: preto e branco com pontilhado (a logo colorida vira tons de cinza),
- * impressa em faixas de 128 linhas (GS v 0), depois avanço, corte e gaveta.
+ * impressa em faixas de 24 linhas (GS v 0), depois avanço, corte e gaveta. Faixas curtas cabem na memória pequena
+ * das térmicas simples (58 mm genéricas): com faixas de 128 linhas elas perdiam bytes no meio da imagem e o resto
+ * da comanda saía como letras ("ÿÿÿÿ").
  */
+const FAIXA_GS_V = 24;
 function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0', limpeza = false }) {
   const { width: w, height: h } = imagem.getSize();
   const bgra = imagem.toBitmap();
@@ -1361,8 +1365,8 @@ function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0', l
     }
     partes.push(Buffer.from([0x1b, 0x32]));
   } else {
-    for (let topo = 0; topo < h; topo += 128) {
-      const alt = Math.min(128, h - topo);
+    for (let topo = 0; topo < h; topo += FAIXA_GS_V) {
+      const alt = Math.min(FAIXA_GS_V, h - topo);
       const bloco = Buffer.alloc(8 + bytesPorLinha * alt);
       bloco.set([0x1d, 0x76, 0x30, 0x00, bytesPorLinha & 0xff, bytesPorLinha >> 8, alt & 0xff, alt >> 8]);
       for (let y = 0; y < alt; y++)
@@ -1396,12 +1400,22 @@ while ($true) {
   $resposta = 'OK'
   try {
     $dados = [IO.File]::ReadAllBytes($partes[1])
+    # Ritmo (bytes por segundo): a porta USB entrega muito mais rápido do que a térmica imprime; as simples não
+    # seguram o excesso e perdem bytes no meio da imagem. Depois de um adiantamento, manda no compasso do papel.
+    $taxa = 0; if ($partes.Length -gt 2) { $taxa = [int]$partes[2] }
     $p = New-Object IO.Ports.SerialPort $partes[0], 115200, 'None', 8, 'One'
     $p.DtrEnable = $true; $p.RtsEnable = $true; $p.WriteTimeout = 60000
     try { $p.Open() } catch { $resposta = 'ERR:ABRIR:' + $_.Exception.GetType().Name }
     if ($resposta -eq 'OK') {
       try {
-        for ($i = 0; $i -lt $dados.Length; $i += 4096) { $p.Write($dados, $i, [Math]::Min(4096, $dados.Length - $i)) }
+        $relogio = [Diagnostics.Stopwatch]::StartNew()
+        for ($i = 0; $i -lt $dados.Length; $i += 512) {
+          $p.Write($dados, $i, [Math]::Min(512, $dados.Length - $i))
+          if ($taxa -gt 0) {
+            $adiantado = (($i + 512 - 4096) * 1000.0 / $taxa) - $relogio.ElapsedMilliseconds
+            if ($adiantado -gt 5) { Start-Sleep -Milliseconds ([int]$adiantado) }
+          }
+        }
         $p.BaseStream.Flush()
         # Fechar a porta descarta o que ainda não saiu: espera a fila de envio esvaziar (a impressora recebe mais
         # devagar do que o sistema manda). Antes fechava em 60 ms e o fim da comanda se perdia: a impressora ficava
@@ -1449,7 +1463,7 @@ function iniciarTrabalhadorPorta() {
   return trabalhador;
 }
 
-async function escreverNaPorta(porta, dados) {
+async function escreverNaPorta(porta, dados, taxa = 0) {
   const os = require('node:os');
   const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
   await fs.promises.writeFile(temporario, dados);
@@ -1459,7 +1473,7 @@ async function escreverNaPorta(porta, dados) {
     const resposta = await Promise.race([
       new Promise((resolve) => {
         trabalhador.esperando.push(resolve);
-        trabalhador.processo.stdin.write(`${porta}|${temporario}\n`);
+        trabalhador.processo.stdin.write(`${porta}|${temporario}|${Math.max(0, Math.round(taxa))}\n`);
       }),
       new Promise((resolve) => {
         limite = setTimeout(() => resolve('ERR:TEMPO'), 90_000);
@@ -1489,9 +1503,9 @@ async function escreverNaPorta(porta, dados) {
  * de novo: se falhar, procura a impressora outra vez. Voltou na mesma porta ou em outra, tenta de novo; se o
  * Windows travou o aparelho, avisa como resolver. Devolve a porta usada.
  */
-async function escreverNaPortaComRecuperacao(porta, dados) {
+async function escreverNaPortaComRecuperacao(porta, dados, taxa) {
   try {
-    await escreverNaPorta(porta, dados);
+    await escreverNaPorta(porta, dados, taxa);
     return porta;
   } catch (erro) {
     if (!['ENOENT', 'EBUSY', 'ETIMEDOUT', ''].includes(erro?.code ?? '')) throw erro;
@@ -1505,7 +1519,7 @@ async function escreverNaPortaComRecuperacao(porta, dados) {
       ? porta
       : (usb.find((item) => !item.broken && item.brand) ?? usb.find((item) => !item.broken))?.port;
     if (!destino) throw erro;
-    await escreverNaPorta(destino, dados);
+    await escreverNaPorta(destino, dados, taxa);
     return destino;
   }
 }

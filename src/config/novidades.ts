@@ -24,6 +24,17 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-30-1',
+    date: '2026-11-30',
+    title: 'Comanda sem letras estranhas nas impressoras simples',
+    items: [
+      {
+        title: 'Impressora de 58 mm sem "ÿÿÿÿ"',
+        text: 'No app para Windows (versão 0.4.22), a comanda vai para a impressora no ritmo em que ela imprime e em partes menores. As térmicas mais simples não perdem mais o meio da comanda, que antes saía como uma folha cheia de símbolos.'
+      }
+    ]
+  },
+  {
     id: '2026-11-29-3',
     date: '2026-11-29',
     title: 'Administração: vendas e retenção',
