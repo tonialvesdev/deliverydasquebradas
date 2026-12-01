@@ -268,9 +268,9 @@ export const MODULES: ModuleEntry[] = [
   {
     id: 'satisfaction',
     slug: 'satisfacao',
-    label: 'Satisfação',
+    label: 'Avaliações',
     description: 'Notas e comentários dos pedidos.',
-    keywords: 'avaliação estrelas',
+    keywords: 'avaliação estrelas satisfação',
     icon: 'star',
     group: 'clientes',
     action: { kind: 'module', module: 'satisfaction' }

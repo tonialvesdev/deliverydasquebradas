@@ -1,3 +1,4 @@
+import { PainelOperacionalCard } from './dashboard/PainelOperacionalCard';
 import { WHATSAPP } from '../config/recursos';
 import { PesquisaSatisfacao } from './dashboard/PesquisaSatisfacao';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
@@ -590,6 +591,11 @@ export function Dashboard() {
                 <>
                   {access.permissions.includes('reports') && (
                     <MilestoneCard businessId={business.id} businessName={business.name} />
+                  )}
+                  {access.permissions.includes('reports') && (
+                    <PainelOperacionalCard
+                      onAbrirVisaoGeral={() => navigate({ pathname: '/dashboard', search: '?tela=visao-geral' })}
+                    />
                   )}
                   {access.permissions.includes('settings') && (
                     <FirstSteps

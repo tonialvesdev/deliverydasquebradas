@@ -1,3 +1,4 @@
+import type { PainelOperacional } from '../../utils/painelOperacional';
 import type { ConversaChat, MensagemChat } from '../../utils/chatPedido';
 import type {
   MarketplaceBanner,
@@ -1020,6 +1021,25 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(payload)
     }),
+  /** Gestor da loja: status com pausa rápida, painel operacional e financeiro do app. */
+  statusDaLoja: () =>
+    request<{ situacao: 'aberta' | 'pausada' | 'fechada' | 'fora-do-horario' | 'sem-cardapio'; ate?: string; horario?: string }>(
+      '/api/gestor/status'
+    ),
+  pausarLoja: (minutos: number) =>
+    request<{ situacao: 'pausada'; ate: string }>('/api/gestor/pausa', { method: 'POST', body: JSON.stringify({ minutos }) }),
+  retomarLoja: () => request<{ ok: true }>('/api/gestor/pausa', { method: 'DELETE' }),
+  painelOperacional: (dias: number) => request<PainelOperacional>(`/api/gestor/painel?dias=${dias}`),
+  financeiroDoApp: (dias: number) =>
+    request<{
+      dias: number;
+      comissaoPercentual: number;
+      pedidos: number;
+      vendas: number;
+      comissao: number;
+      liquido: number;
+      lista: { id: string; numero: number; cliente: string; data: string; total: number; comissao: number; liquido: number }[];
+    }>(`/api/gestor/financeiro?dias=${dias}`),
   /** Chat do pedido: o cliente pela tela de acompanhamento (o link é a senha). */
   chatDoPedido: (token: string) =>
     request<{ mensagens: MensagemChat[]; aberto: boolean }>(`/api/chat/pedido/${encodeURIComponent(token)}`, undefined, false),

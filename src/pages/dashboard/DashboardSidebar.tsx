@@ -1,3 +1,4 @@
+import { StatusDaLoja } from './StatusDaLoja';
 import { EQUIPE_IA } from '../../config/recursos';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { StoreSwitcher } from '../../components/lojas/StoreSwitcher';
@@ -254,6 +255,7 @@ export function DashboardSidebar(props: Props) {
           <Icon name="panel" />
         </button>
       </div>
+      {!compact && <StatusDaLoja podeMudar={allowed('pdv')} />}
       <button
         type="button"
         className="sidebar-search"

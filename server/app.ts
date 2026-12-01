@@ -49,6 +49,7 @@ import paymentRoutes from './routes/payments';
 import ifoodRoutes from './routes/ifood';
 import marketplaceRoutes from './routes/marketplace';
 import chatRoutes from './routes/chat';
+import gestorRoutes from './routes/gestor';
 import automationRoutes from './routes/automations';
 import aiAgentRoutes from './routes/aiAgents';
 import storeContactRoutes from './routes/contatosLoja';
@@ -194,6 +195,7 @@ export function createApp() {
   app.use('/api/ifood', ifoodRoutes);
   app.use('/api/marketplace', marketplaceRoutes);
   app.use('/api/chat', chatRoutes);
+  app.use('/api/gestor', gestorRoutes);
   app.use('/api/automations', automationRoutes);
   app.use('/api/ai-agents', aiAgentRoutes);
   app.use('/api/store-contacts', storeContactRoutes);

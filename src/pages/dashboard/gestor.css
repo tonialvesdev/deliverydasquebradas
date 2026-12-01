@@ -1,0 +1,194 @@
+/* Gestor da loja: painel operacional do Início e status da loja no menu lateral. */
+.po {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 20px;
+  border: 1px solid var(--line, #e4dfda);
+  border-radius: 14px;
+  background: var(--paper, #fff);
+}
+.po-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.po-topo h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.po-topo p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted, #615a53);
+}
+.po-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.po-acoes select {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line, #d7d2ce);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.po-link {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #c8201a;
+  border-radius: 8px;
+  background: transparent;
+  color: #c8201a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.po-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+.po-grade article {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-muted, #f5f3f1);
+}
+.po-grade span {
+  font-size: 13px;
+  color: var(--muted, #615a53);
+}
+.po-grade strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+.po-grade .is-carregando strong {
+  height: 26px;
+  border-radius: 6px;
+  background: var(--line, #e4dfda);
+}
+.po-var {
+  font-weight: 700;
+}
+.po-var.is-boa {
+  color: #1f7a45;
+}
+.po-var.is-ruim {
+  color: #c8201a;
+}
+.po-var.is-neutra {
+  font-weight: 500;
+  opacity: 0.6;
+}
+.po-erro {
+  margin: 0;
+  color: #c8201a;
+}
+:root[data-theme='dark'] .po {
+  background: #221f1c;
+  border-color: #3c3835;
+}
+:root[data-theme='dark'] .po-grade article {
+  background: #2a2622;
+}
+:root[data-theme='dark'] .po-var.is-boa {
+  color: #4cc27a;
+}
+:root[data-theme='dark'] .po-var.is-ruim,
+:root[data-theme='dark'] .po-link {
+  color: #ff5a36;
+  border-color: #ff5a36;
+}
+
+/* Status da loja no menu lateral (fundo escuro do menu) */
+.status-loja {
+  position: relative;
+  margin: 0 0 12px;
+}
+.status-loja-botao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f3f1;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.status-loja-botao:disabled {
+  cursor: default;
+}
+.status-loja-botao i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4cc27a;
+  box-shadow: 0 0 0 4px rgba(76, 194, 122, 0.2);
+}
+.status-loja.is-pausada .status-loja-botao i {
+  background: #fcbe14;
+  box-shadow: 0 0 0 4px rgba(252, 190, 20, 0.2);
+}
+.status-loja.is-fechada .status-loja-botao i {
+  background: #ff5a36;
+  box-shadow: 0 0 0 4px rgba(255, 90, 54, 0.2);
+}
+.status-loja-botao span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.status-loja-botao strong {
+  font-size: 14px;
+}
+.status-loja-botao small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.status-loja-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 30;
+  display: grid;
+  padding: 6px;
+  border-radius: 10px;
+  background: #fff;
+  color: #211e1b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+.status-loja-menu button {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.status-loja-menu button:hover {
+  background: #f5f3f1;
+}
+.status-loja-menu p {
+  margin: 4px 8px;
+  font-size: 13px;
+  color: #c8201a;
+}

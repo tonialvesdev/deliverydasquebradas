@@ -85,6 +85,17 @@ export async function checkRush(businessId: string, now = Date.now()) {
   return true;
 }
 
+/** Pausa pedida pela loja ("Pausar por 30 min" no status da loja): usa a mesma pausa da cozinha cheia. */
+export async function pausarLoja(businessId: string, minutos: number, now = Date.now()) {
+  const until = new Date(now + minutos * 60_000).toISOString();
+  const pausada = await saveRushPause(businessId, (current) => ({
+    ...current,
+    rushPause: { until, startedAt: new Date(now).toISOString() }
+  }));
+  if (pausada) publishLiveEvent(businessId, 'orders');
+  return pausada ? until : null;
+}
+
 /** "Voltar a receber agora": encerra a pausa automática no cardápio e no iFood. */
 export async function endRushPause(businessId: string) {
   let interruptionId: string | undefined;
