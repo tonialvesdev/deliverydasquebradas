@@ -18,3 +18,11 @@ export const ATENDENTE_IA = false;
  * foto criada pela Lia e as menções nas telas de entrada e nos planos.
  */
 export const EQUIPE_IA = false;
+
+/**
+ * WhatsApp: fora do Delivery das Quebradas em 01/12/2026, por decisão do negócio. A conversa com o cliente é pelo
+ * chat do pedido (módulo Chat no painel, e o chat na tela de acompanhamento do pedido). Esconde o módulo WhatsApp,
+ * o Robô do WhatsApp, as mensagens automáticas por WhatsApp, a faixa de "WhatsApp desconectado" e os botões
+ * de WhatsApp do cardápio e do acompanhamento.
+ */
+export const WHATSAPP = false;

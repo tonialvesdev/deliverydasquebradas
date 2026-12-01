@@ -14,7 +14,7 @@
   align-items: center;
   gap: 28px;
   max-width: 1180px;
-  min-height: 100svh;
+  min-height: min(100svh, 760px);
   margin: 0 auto;
   padding: 104px max(18px, env(safe-area-inset-right, 0px)) 48px max(18px, env(safe-area-inset-left, 0px));
 }
@@ -49,7 +49,10 @@
   color: var(--ink);
 }
 .la-marca-texto {
-  background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%);
+  /* Texto escuro sobre o amarelo nos dois temas (no escuro, o texto claro sumia no marca-texto). */
+  padding: 0 0.08em;
+  color: #211e1b;
+  background: var(--lime);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -370,4 +373,16 @@
 /* Na pílula (cabeçalho encolhido ao rolar) o botão de tema fica só com o ícone, para caber. */
 .lp-top.is-pill .theme-toggle-label {
   display: none;
+}
+
+/* Cartão dos entregadores: fundo amarelo, texto escuro também no tema escuro. */
+:root .la .la-cartao h2,
+:root .la .la-cartao p,
+:root[data-theme='dark'] .la .la-cartao h2,
+:root[data-theme='dark'] .la .la-cartao p {
+  color: #211e1b;
+}
+:root .la .la-cartao .la-k,
+:root[data-theme='dark'] .la .la-cartao .la-k {
+  color: #7a1510;
 }

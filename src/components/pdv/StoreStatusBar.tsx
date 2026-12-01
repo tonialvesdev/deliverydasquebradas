@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ATENDENTE_IA } from '../../config/recursos';
+import { ATENDENTE_IA, WHATSAPP } from '../../config/recursos';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api/client';
 import type { StorefrontDelivery, StorefrontSettings, WhatsAppStatus } from '../../types';
@@ -176,6 +176,7 @@ export function StoreStatusBar({ loja }: { loja: string }) {
           titulo={entregaSituacao.titulo}
           onClick={() => abrir('areas-de-entrega')}
         />
+        {WHATSAPP && (
         <Item
           icone="chat"
           rotulo="WhatsApp"
@@ -184,6 +185,7 @@ export function StoreStatusBar({ loja }: { loja: string }) {
           titulo="Abrir a tela do WhatsApp"
           onClick={() => abrir('whatsapp')}
         />
+        )}
         {ATENDENTE_IA && (
           <Item
             icone="bot"

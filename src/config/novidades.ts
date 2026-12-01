@@ -24,6 +24,25 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-01-2',
+    date: '2026-12-01',
+    title: 'Chat com o cliente e ícone novo',
+    items: [
+      {
+        title: 'Chat do pedido',
+        text: 'No menu, Chat: converse com quem está fazendo pedido. O cliente escreve pela tela de acompanhamento do pedido e vê a sua resposta na hora. Mensagens novas aparecem com um número vermelho na conversa.'
+      },
+      {
+        title: 'App Delivery das Quebradas',
+        text: 'Sua loja aparece na vitrine do app junto com as outras lojas da quebrada. Em Configurações → Seu cardápio digital, escolha se ela aparece e em qual categoria.'
+      },
+      {
+        title: 'Ícone DDQ',
+        text: 'O sistema, o app do computador e a aba do navegador ganharam o ícone DDQ.'
+      }
+    ]
+  },
+  {
     id: '2026-12-01-1',
     date: '2026-12-01',
     title: 'Bem-vindo ao Delivery das Quebradas',

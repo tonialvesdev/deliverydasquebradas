@@ -1,6 +1,7 @@
+import { WHATSAPP } from '../config/recursos';
 import { Icon } from '../components/Icon';
 import { instagramUrl } from '../utils/instagram';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type PublicOrder, type PublicPixCharge } from '../services/api/client';
 import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
@@ -47,6 +48,7 @@ import {
 } from '../utils/pedirDeNovo';
 import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
 import { rememberOrder, VIA_APP_KEY } from '../utils/marketplace';
+import { ChatPedido } from '../components/chat/ChatPedido';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `deliverydq:public-cart:${slug}`;
@@ -1195,7 +1197,7 @@ export function Storefront() {
                 />
               </label>
               <label>
-                <span>{tableMode ? 'WhatsApp (opcional)' : 'WhatsApp'}</span>
+                <span>{WHATSAPP ? (tableMode ? 'WhatsApp (opcional)' : 'WhatsApp') : tableMode ? 'Celular (opcional)' : 'Celular'}</span>
                 <input
                   value={customerPhone}
                   onChange={(event) => setCustomerPhone(event.target.value)}
@@ -1208,7 +1210,9 @@ export function Storefront() {
             </div>
             {!tableMode && (
               <p className="storefront-field-hint">
-                Se o pedido não for concluído, {store.business.name} pode te chamar no WhatsApp para ajudar.
+                {WHATSAPP
+                  ? `Se o pedido não for concluído, ${store.business.name} pode te chamar no WhatsApp para ajudar.`
+                  : `${store.business.name} usa este número só para falar com você sobre o pedido.`}
               </p>
             )}
           </section>
@@ -1637,6 +1641,7 @@ export function Storefront() {
             </p>
           )}
           {/* Consentimento para ofertas (LGPD): começa desmarcado; sem ele, só as mensagens do próprio pedido. */}
+          {WHATSAPP && (
           <label className="storefront-optin">
             <input
               type="checkbox"
@@ -1647,6 +1652,7 @@ export function Storefront() {
               Quero receber ofertas e cupons da {store.business.name} no WhatsApp. Para sair, é só responder “SAIR”.
             </span>
           </label>
+          )}
           <p className="storefront-privacy">
             Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este
             pedido.{' '}
@@ -1844,6 +1850,8 @@ const trackingSteps: Array<{ status: StorefrontOrder['status']; label: string }>
 
 export function StorefrontOrderTracking() {
   const { token = '' } = useParams();
+  const carregarChat = useCallback(async () => (await api.chatDoPedido(token)).mensagens, [token]);
+  const enviarChat = useCallback((texto: string) => api.enviarChatDoPedido(token, texto), [token]);
   const [order, setOrder] = useState<PublicOrder | null>(null);
   const [error, setError] = useState('');
   // Pedido concluído ou cancelado não muda mais: o acompanhamento para de consultar o servidor.
@@ -1914,7 +1922,7 @@ export function StorefrontOrderTracking() {
           <strong>{money(order.total)}</strong>
         </div>
         {/* O cliente manda a mensagem pronta para a loja: a partir dela, recebe cada etapa do pedido no WhatsApp. */}
-        {order.storeWhatsapp && order.status !== 'cancelled' && order.status !== 'finished' && (
+        {WHATSAPP && order.storeWhatsapp && order.status !== 'cancelled' && order.status !== 'finished' && (
           <div className="storefront-whatsapp-follow">
             <a
               href={`https://wa.me/${order.storeWhatsapp}?text=${encodeURIComponent(
@@ -2056,7 +2064,15 @@ export function StorefrontOrderTracking() {
             Pedir de novo
           </Link>
         )}
-        <Link to="/">Conheça o Delivery das Quebradas</Link>
+        <ChatPedido
+          lado="cliente"
+          titulo="Fale com a loja"
+          vazio="Alguma dúvida sobre o pedido? Mande uma mensagem para a loja."
+          fechado={order.status === 'cancelled'}
+          carregar={carregarChat}
+          enviar={enviarChat}
+        />
+        <Link to="/pedir">Ver outras lojas do Delivery das Quebradas</Link>
       </section>
     </main>
   );

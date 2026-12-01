@@ -1,4 +1,4 @@
-import { EQUIPE_IA } from '../../config/recursos';
+import { EQUIPE_IA, WHATSAPP } from '../../config/recursos';
 import { useCallback, useEffect, useState } from 'react';
 import { CASHBACK_PAUSED } from '../../utils/cashback';
 import type { IconName } from '../../components/Icon';
@@ -96,9 +96,20 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'module', module: 'cash' }
   },
   {
+    id: 'chat',
+    slug: 'chat',
+    label: 'Chat',
+    description: 'Converse com quem está fazendo pedido: o cliente fala pela tela de acompanhamento.',
+    keywords: 'conversas mensagens atendimento cliente pedido chat',
+    icon: 'chat',
+    group: 'operacao',
+    action: { kind: 'module', module: 'chat' }
+  },
+  {
     id: 'whatsapp',
     slug: 'whatsapp',
     label: 'WhatsApp',
+    hidden: !WHATSAPP,
     description: 'Conversas com os clientes, que podem virar pedido.',
     keywords: 'conversas mensagens atendimento',
     icon: 'chat',
@@ -233,7 +244,7 @@ export const MODULES: ModuleEntry[] = [
     id: 'crm-funnel',
     slug: 'funil',
     label: 'Funil de vendas',
-    description: 'Contatos da Meta e do WhatsApp até o primeiro pedido.',
+    description: WHATSAPP ? 'Contatos da Meta e do WhatsApp até o primeiro pedido.' : 'Contatos da Meta até o primeiro pedido.',
     keywords: 'crm leads meta',
     icon: 'funnel',
     group: 'clientes',
@@ -250,6 +261,7 @@ export const MODULES: ModuleEntry[] = [
     icon: 'megaphone',
     group: 'clientes',
     action: { kind: 'module', module: 'customer-messages' },
+    hidden: !WHATSAPP,
     requires: 'crm',
     counter: 'recovery'
   },
@@ -410,7 +422,8 @@ export const MODULES: ModuleEntry[] = [
       'respostas automaticas avisos ao cliente avisos de status atendente de ia robô robo whatsapp boas vindas notificação inteligência artificial',
     icon: 'bot',
     group: 'configuracoes',
-    action: { kind: 'module', module: 'whatsapp-robot' }
+    action: { kind: 'module', module: 'whatsapp-robot' },
+    hidden: !WHATSAPP
   },
   {
     id: 'printer',
@@ -572,6 +585,7 @@ export function usePinnedModules(userId: string) {
  */
 export const AREA_PERMISSION: Record<string, Permission> = {
   whatsapp: 'orders',
+  chat: 'orders',
   pdv: 'orders',
   delivery: 'settings',
   printer: 'orders',

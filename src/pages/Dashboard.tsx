@@ -1,3 +1,4 @@
+import { WHATSAPP } from '../config/recursos';
 import { PesquisaSatisfacao } from './dashboard/PesquisaSatisfacao';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
@@ -545,7 +546,7 @@ export function Dashboard() {
               <SenhaProvisoriaBanner onTrocar={editFromAccount} />
             )}
             <PlanBanner access={access} />
-            {!user?.support && (
+            {WHATSAPP && !user?.support && (
               <WhatsAppQuedaBanner
                 podeConectar={access.permissions.includes('settings')}
                 naTelaDoWhatsapp={view.kind === 'whatsapp'}

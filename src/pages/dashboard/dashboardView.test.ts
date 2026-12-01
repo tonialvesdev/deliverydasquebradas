@@ -138,7 +138,11 @@ describe('telas juntadas e escondidas (2026-11-25)', () => {
     }
     expect(viewFromSearch('?tela=diagnostico', dono).view).toEqual({ kind: 'overview', section: 'diagnostico' });
     // As telas novas aparecem no menu.
-    for (const slug of ['robo-do-whatsapp', 'mensagens-para-clientes', 'desempenho-do-cardapio'])
-      expect(listados, slug).toContain(slug);
+    for (const slug of ['chat', 'desempenho-do-cardapio']) expect(listados, slug).toContain(slug);
+    // Sem o WhatsApp no Delivery das Quebradas: as telas dele saem do menu, mas o endereço ainda abre.
+    for (const slug of ['whatsapp', 'robo-do-whatsapp', 'mensagens-para-clientes']) {
+      expect(listados, slug).not.toContain(slug);
+      expect(entryBySlug(slug), slug).toBeDefined();
+    }
   });
 });

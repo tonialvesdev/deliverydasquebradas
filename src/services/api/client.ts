@@ -1,3 +1,4 @@
+import type { ConversaChat, MensagemChat } from '../../utils/chatPedido';
 import type {
   MarketplaceBanner,
   MarketplaceCategoryId,
@@ -1019,6 +1020,20 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(payload)
     }),
+  /** Chat do pedido: o cliente pela tela de acompanhamento (o link é a senha). */
+  chatDoPedido: (token: string) =>
+    request<{ mensagens: MensagemChat[]; aberto: boolean }>(`/api/chat/pedido/${encodeURIComponent(token)}`, undefined, false),
+  enviarChatDoPedido: (token: string, text: string) =>
+    request<MensagemChat>(
+      `/api/chat/pedido/${encodeURIComponent(token)}`,
+      { method: 'POST', body: JSON.stringify({ text }) },
+      false
+    ),
+  /** Chat do pedido: a loja pelo painel. */
+  conversasDoChat: () => request<{ conversas: ConversaChat[] }>('/api/chat/conversas'),
+  mensagensDoChat: (orderId: string) => request<{ mensagens: MensagemChat[] }>(`/api/chat/${encodeURIComponent(orderId)}`),
+  responderChat: (orderId: string, text: string) =>
+    request<MensagemChat>(`/api/chat/${encodeURIComponent(orderId)}`, { method: 'POST', body: JSON.stringify({ text }) }),
   marketplaceAdmin: () => request<MarketplaceConfig>('/api/marketplace/admin'),
   saveMarketplaceAdmin: (config: Omit<MarketplaceConfig, 'id' | 'updatedAt'>) =>
     request<MarketplaceConfig>('/api/marketplace/admin', { method: 'PUT', body: JSON.stringify(config) }),

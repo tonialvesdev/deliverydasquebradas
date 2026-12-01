@@ -1,3 +1,4 @@
+import { ChatPanel } from './chat/ChatPanel';
 import { EQUIPE_IA } from '../config/recursos';
 import { Suspense, type ComponentProps, type CSSProperties } from 'react';
 import { ATENDENTE_IA } from '../config/recursos';
@@ -87,7 +88,8 @@ export type OperationsModule =
   | 'print-queue'
   | 'whatsapp-robot'
   | 'customer-messages'
-  | 'menu-performance';
+  | 'menu-performance'
+  | 'chat';
 
 type ComingSoonModule = Exclude<
   OperationsModule,
@@ -129,6 +131,7 @@ type ComingSoonModule = Exclude<
   | 'whatsapp-robot'
   | 'customer-messages'
   | 'menu-performance'
+  | 'chat'
 >;
 
 /**
@@ -365,6 +368,8 @@ function OperationsModulePanelContent({
   if (module === 'menu') {
     return <MenuManager business={business} onBack={onBack} />;
   }
+
+  if (module === 'chat') return <ChatPanel onBack={onBack} />;
 
   if (module === 'kds') {
     return <KitchenDisplay business={business} onBack={onBack} />;

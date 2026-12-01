@@ -1,3 +1,4 @@
+import { WHATSAPP } from '../config/recursos';
 import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
@@ -85,6 +86,7 @@ export function AppBar({
           </>
         )}
       </div>
+      {WHATSAPP && (
       <button
         type="button"
         className="window-whatsapp"
@@ -98,6 +100,7 @@ export function AppBar({
         <Icon name="chat" />
         <span>WhatsApp</span>
       </button>
+      )}
       <div className="window-end">
         {/* aria-live (e não role="status"): as telas já têm o seu próprio aviso de status, e ele é único. */}
         <span className={`window-status${online ? '' : ' is-offline'}`} aria-live="polite">

@@ -36,7 +36,7 @@ const PARA_LOJAS = [
   'Sua loja na vitrine do app, com nota, cupom e promoções em destaque',
   'Cardápio digital próprio com link e QR Code (pedido pelo seu link não paga comissão)',
   'PDV, tela da cozinha e impressão automática da comanda',
-  'WhatsApp com respostas automáticas e aviso de pedido ao cliente',
+  'Chat com o cliente durante o pedido, direto no painel',
   'Seus entregadores com rota no celular e acompanhamento no mapa',
   'Cupons, cashback, clientes e relatórios de vendas'
 ];
@@ -59,7 +59,7 @@ const DUVIDAS = [
   {
     pergunta: 'Como acompanho o meu pedido?',
     resposta:
-      'Depois de pedir, você vê cada etapa na tela e, quando sai para entrega, o entregador no mapa. Seus pedidos ficam em "Pedidos", no app.'
+      'Depois de pedir, você vê cada etapa na tela, conversa com a loja pelo chat e, quando sai para entrega, vê o entregador no mapa. Seus pedidos ficam em "Pedidos", no app.'
   },
   {
     pergunta: 'Tenho uma loja. Quanto custa para vender no app?',

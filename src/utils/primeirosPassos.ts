@@ -3,6 +3,8 @@
  * por que vale a pena e abre a tela certa. O servidor marca sozinho o que já está feito.
  */
 
+import { WHATSAPP } from '../config/recursos';
+
 export type FirstStepId =
   | 'store-data'
   | 'look'
@@ -31,7 +33,7 @@ export type FirstStep = {
   optional?: boolean;
 };
 
-export const FIRST_STEPS: FirstStep[] = [
+const TODOS_OS_PASSOS: FirstStep[] = [
   {
     id: 'store-data',
     title: 'Confira os dados da loja',
@@ -162,6 +164,10 @@ export const FIRST_STEPS: FirstStep[] = [
     action: 'Copiar o link'
   }
 ];
+
+/** Sem o WhatsApp no sistema (WHATSAPP em src/config/recursos.ts), os passos dele saem do guia. */
+const PASSOS_DO_WHATSAPP: FirstStepId[] = ['whatsapp', 'auto-replies', 'notices'];
+export const FIRST_STEPS: FirstStep[] = TODOS_OS_PASSOS.filter((step) => WHATSAPP || !PASSOS_DO_WHATSAPP.includes(step.id));
 
 export type FirstStepsStatus = {
   done: Partial<Record<FirstStepId, boolean>>;
