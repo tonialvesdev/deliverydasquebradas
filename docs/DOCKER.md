@@ -117,7 +117,7 @@ conta, nem a de demonstração, e com o cadastro fechado (`CADASTRO_ABERTO` vale
 cria as contas dos clientes é o administrador, em `/admin`. A primeira conta, a sua, sai pelo terminal:
 
 ```bash
-docker compose exec app node dist-server/criar-conta.cjs voce@email.com "Seu nome" "Sua empresa"
+docker compose exec deliverydq node dist-server/criar-conta.cjs voce@email.com "Seu nome" "Sua empresa"
 ```
 
 O comando mostra uma senha provisória uma única vez. Coloque o mesmo e-mail em `ADMIN_EMAILS` no `.env`,
@@ -149,13 +149,13 @@ Com `COMPOSE_FILE` definido no `.env`, os comandos são os mesmos no teste e na 
 | Parar (os dados ficam guardados) | `docker compose stop` |
 | Iniciar de novo | `docker compose start` |
 | Parar e remover os contêineres (os volumes e os dados continuam) | `docker compose down` |
-| Ver os registros ao vivo | `docker compose logs -f app` |
-| Ver as últimas 200 linhas | `docker compose logs --tail 200 app` |
+| Ver os registros ao vivo | `docker compose logs -f deliverydq` |
+| Ver as últimas 200 linhas | `docker compose logs --tail 200 deliverydq` |
 | Registros de antes da última atualização (produção) | `journalctl -t deliverydq-app --since "2 days ago"`: em produção o sistema escreve no diário do servidor (journald), que guarda os registros mesmo quando o contêiner é recriado |
 | Ver os registros do proxy | `docker compose logs -f proxy` |
-| Reiniciar só o sistema | `docker compose restart app` |
+| Reiniciar só o sistema | `docker compose restart deliverydq` |
 | Conferir a saúde por fora | `curl https://SEU_DOMINIO/api/health` |
-| Abrir um terminal dentro do contêiner | `docker compose exec app sh` |
+| Abrir um terminal dentro do contêiner | `docker compose exec deliverydq sh` |
 
 **Nunca rode `docker compose down -v` em produção:** o `-v` apaga os volumes, ou seja, o banco de dados.
 
@@ -169,7 +169,7 @@ git pull
 docker compose up -d --build
 # 4. Confere
 docker compose ps
-docker compose logs --tail 50 app
+docker compose logs --tail 50 deliverydq
 ```
 
 A troca leva poucos segundos. O banco fica no volume e não é tocado pela atualização. Para voltar à
@@ -182,7 +182,7 @@ Para liberar espaço das imagens antigas: `docker image prune -f`.
 Quando algo ficou estranho depois de uma atualização:
 
 ```bash
-docker compose build --no-cache app
+docker compose build --no-cache deliverydq
 docker compose up -d --force-recreate
 ```
 
@@ -210,7 +210,7 @@ para fora:
 
 ```bash
 # Copia as cópias diárias para a pasta atual do servidor
-docker compose cp app:/data/backups ./backups-$(date +%F)
+docker compose cp deliverydq:/data/backups ./backups-$(date +%F)
 ```
 
 Agende isso (por exemplo, com `cron`) e envie a pasta para outro lugar: outro servidor, S3, Google
@@ -220,10 +220,10 @@ Para uma cópia completa do volume (banco, cópias e segredo de sessão), pare o
 arquivo não ser copiado no meio de uma gravação:
 
 ```bash
-docker compose stop app
+docker compose stop deliverydq
 docker run --rm -v deliverydq_dados:/data:ro -v "$PWD":/copia alpine \
   tar czf /copia/deliverydq-dados-$(date +%F).tgz -C /data .
-docker compose start app
+docker compose start deliverydq
 ```
 
 ### Restaurar
@@ -236,10 +236,10 @@ guardada ou enviando um arquivo `.db`. O arquivo é conferido antes e os dados a
 
 ```bash
 docker compose up -d --build         # cria os volumes
-docker compose stop app
+docker compose stop deliverydq
 docker run --rm -v deliverydq_dados:/data -v "$PWD":/copia alpine \
   sh -c "rm -rf /data/* /data/.session-secret && tar xzf /copia/deliverydq-dados-AAAA-MM-DD.tgz -C /data && chown -R 1000:1000 /data"
-docker compose start app
+docker compose start deliverydq
 ```
 
 O `chown 1000:1000` devolve os arquivos ao usuário sem privilégios que roda o sistema.
@@ -247,11 +247,11 @@ O `chown 1000:1000` devolve os arquivos ao usuário sem privilégios que roda o 
 **Só com uma cópia diária (`deliverydq-AAAA-MM-DD.db`):**
 
 ```bash
-docker compose stop app
-docker compose cp ./deliverydq-AAAA-MM-DD.db app:/data/deliverydq.db
+docker compose stop deliverydq
+docker compose cp ./deliverydq-AAAA-MM-DD.db deliverydq:/data/deliverydq.db
 docker run --rm -v deliverydq_dados:/data alpine \
   sh -c "rm -f /data/deliverydq.db-wal /data/deliverydq.db-shm && chown 1000:1000 /data/deliverydq.db"
-docker compose start app
+docker compose start deliverydq
 ```
 
 Faça um teste de restauração antes de abrir para clientes. Cópia nunca restaurada não é garantia.
@@ -280,9 +280,9 @@ docker compose up -d --build
 Para levar os dados do SQLite que já está no volume para o Postgres (o SQLite só é lido):
 
 ```bash
-docker compose stop app
-docker compose run --rm app node dist-server/migrar-postgres.cjs
-docker compose start app
+docker compose stop deliverydq
+docker compose run --rm deliverydq node dist-server/migrar-postgres.cjs
+docker compose start deliverydq
 ```
 
 Cópia de segurança e restauração do Postgres:
@@ -312,7 +312,7 @@ Com Postgres, a tela **Cópias de segurança** continua funcionando, mas gera um
 | Sintoma | Causa provável e o que fazer |
 | --- | --- |
 | `Defina DOMINIO no .env` ou `Defina SESSION_SECRET no .env` ao subir | Falta a variável no `.env`. O Docker recusa subir a produção sem elas. |
-| `app` fica `unhealthy` ou reiniciando | `docker compose logs --tail 100 app`. O servidor escreve o motivo antes de sair (por exemplo, não conseguiu conectar ao Postgres). |
+| `deliverydq` fica `unhealthy` ou reiniciando | `docker compose logs --tail 100 deliverydq`. O servidor escreve o motivo antes de sair (por exemplo, não conseguiu conectar ao Postgres). |
 | O site não abre em `https://` | Confira se o domínio aponta para o servidor (`dig +short SEU_DOMINIO`), se as portas 80 e 443 estão liberadas no firewall e no provedor, e `docker compose logs proxy`. |
 | Certificado não é emitido | O Let's Encrypt precisa alcançar a porta 80. Com a Cloudflare na frente, use o modo "Full (strict)" ou desligue o proxy laranja na primeira emissão. |
 | Mudei dados da empresa e não apareceu | As variáveis `VITE_*` entram na construção: `docker compose up -d --build`. |
@@ -326,14 +326,14 @@ Com Postgres, a tela **Cópias de segurança** continua funcionando, mas gera um
 
 Roteiro para a primeira subida (e para repetir depois de mudanças nos arquivos de Docker):
 
-1. `docker compose ps`: `app` aparece como `healthy`.
+1. `docker compose ps`: `deliverydq` aparece como `healthy`.
 2. `curl -s http://localhost:3001/api/health` (teste local) ou `curl -s https://SEU_DOMINIO/api/health`:
    responde `{"ok":true,...}`.
 3. Crie uma conta, cadastre um produto e faça um pedido pelo PDV.
-4. `docker compose restart app` e confira que a conta, o produto e o pedido continuam lá.
+4. `docker compose restart deliverydq` e confira que a conta, o produto e o pedido continuam lá.
 5. `docker compose down` e `docker compose up -d`: os dados continuam (o volume não foi apagado).
-6. `docker compose exec app id`: o usuário é `node` (uid 1000), não `root`.
-7. `docker compose exec app sh -c "touch /app/teste"`: precisa falhar (sistema de arquivos somente leitura).
+6. `docker compose exec deliverydq id`: o usuário é `node` (uid 1000), não `root`.
+7. `docker compose exec deliverydq sh -c "touch /app/teste"`: precisa falhar (sistema de arquivos somente leitura).
 8. Em produção: `curl -sI http://SEU_DOMINIO` redireciona para `https://`, e
    `curl -sI https://SEU_DOMINIO/assets/<um arquivo .js>` traz `content-encoding`.
 9. Com Postgres: `docker compose exec db pg_isready -U deliverydq` responde `accepting connections`.

@@ -13,7 +13,7 @@
 name: deliverydq
 
 services:
-  app:
+  deliverydq:
     build:
       context: .
       args:

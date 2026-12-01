@@ -7,7 +7,7 @@ import { criarConta, gerarSenhaProvisoria } from './services/novaConta';
  * Cria uma conta pelo terminal do servidor. Serve para a primeira conta (a do administrador),
  * já que com o cadastro fechado ninguém consegue se cadastrar pela tela:
  *
- *   docker compose exec app node dist-server/criar-conta.cjs email@exemplo.com "Nome" "Estabelecimento"
+ *   docker compose exec deliverydq node dist-server/criar-conta.cjs email@exemplo.com "Nome" "Estabelecimento"
  *
  * Mostra a senha gerada uma única vez. Depois, coloque o e-mail em ADMIN_EMAILS e reinicie para
  * a conta virar administradora. As contas dos clientes são criadas pelo painel /admin.

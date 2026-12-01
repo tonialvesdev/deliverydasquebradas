@@ -11,7 +11,7 @@
 
 	# "app" é o nome do serviço na rede interna do Docker. Os avisos em tempo real do painel
 	# (/api/storefront/events) passam direto: o Caddy não segura respostas do tipo text/event-stream.
-	reverse_proxy app:3001
+	reverse_proxy deliverydq:3001
 
 	# Sem limite de tamanho aqui de propósito: quem limita o envio de fotos do cardápio (25 MB) e de
 	# cópias de segurança (1 GB) é o próprio sistema, com a mensagem certa para cada caso.

@@ -6,7 +6,7 @@
 # Não use este arquivo no servidor: lá vale o compose.prod.yaml.
 
 services:
-  app:
+  deliverydq:
     ports:
       - '127.0.0.1:${PORTA_LOCAL:-3001}:3001'
     environment:

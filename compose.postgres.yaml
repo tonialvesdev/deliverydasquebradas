@@ -10,7 +10,7 @@
 # Exige no .env: POSTGRES_PASSWORD (uma senha longa, só com letras e números).
 
 services:
-  app:
+  deliverydq:
     environment:
       DATABASE_URL: postgres://deliverydq:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@db:5432/deliverydq
       # A conexão não sai da rede interna do Docker.
