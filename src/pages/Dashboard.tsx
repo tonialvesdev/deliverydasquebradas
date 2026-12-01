@@ -26,6 +26,7 @@ import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisoriaBanner';
 import { SuporteBanner } from './dashboard/SuporteBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
+import { WhatsAppQuedaBanner } from './dashboard/WhatsAppQuedaBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
 import { FirstSteps } from './dashboard/FirstSteps';
 import { Novidades } from './dashboard/Novidades';
@@ -544,6 +545,12 @@ export function Dashboard() {
               <SenhaProvisoriaBanner onTrocar={editFromAccount} />
             )}
             <PlanBanner access={access} />
+            {!user?.support && (
+              <WhatsAppQuedaBanner
+                podeConectar={access.permissions.includes('settings')}
+                naTelaDoWhatsapp={view.kind === 'whatsapp'}
+              />
+            )}
             <Suspense fallback={<PanelFallback />}>
               {accountView ? (
                 <AccountSettings

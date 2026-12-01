@@ -24,6 +24,25 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-01-1',
+    date: '2026-12-01',
+    title: 'Aviso quando o WhatsApp desconectar',
+    items: [
+      {
+        title: 'QR Code de volta',
+        text: 'A conexão do WhatsApp pelo QR Code voltou a mostrar o QR. Antes, a tela parava em "A conexão não foi concluída".'
+      },
+      {
+        title: 'Você fica sabendo na hora',
+        text: 'Se o WhatsApp conectado pelo QR Code ou pelo número cair (desconectado pelo celular, aberto em outro lugar ou sem voltar sozinho em alguns minutos), o dono da loja recebe um e-mail e o painel mostra uma faixa vermelha com o botão "Conectar de novo". Enquanto ele está desconectado, o robô, os avisos de pedido e os códigos de login pelo WhatsApp ficam parados.'
+      },
+      {
+        title: 'Faixa do PDV mais fiel',
+        text: 'No PDV, o item WhatsApp só mostra "Conectado" quando a conexão está funcionando de verdade.'
+      }
+    ]
+  },
+  {
     id: '2026-11-30-4',
     date: '2026-11-30',
     title: 'Comandas sem símbolos nas impressoras simples',

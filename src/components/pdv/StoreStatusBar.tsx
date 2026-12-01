@@ -144,7 +144,9 @@ export function StoreStatusBar({ loja }: { loja: string }) {
     }
   };
 
-  const whatsappConectado = Boolean(whatsapp?.configured);
+  // Pelo QR Code o registro da conexão fica mesmo com a sessão caída (erro, aberta em outro lugar): vale o estado dela.
+  const whatsappConectado =
+    Boolean(whatsapp?.configured) && (whatsapp?.provider !== 'web' || whatsapp.web?.status === 'conectado');
   const reconectando = whatsapp?.web?.status === 'reconectando';
   const desktop = Boolean(window.maispedidoDesktop?.imprimir);
 

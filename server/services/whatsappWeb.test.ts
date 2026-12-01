@@ -385,6 +385,101 @@ describe('desconectar', () => {
   });
 });
 
+describe('aviso de WhatsApp desconectado', () => {
+  /** Troca o fetch global: os e-mails (Resend) ficam guardados em vez de sair. */
+  function capturarEmails() {
+    process.env.RESEND_API_KEY = 're_teste';
+    process.env.EMAIL_FROM = 'MaisPedidos <avisos@exemplo.com>';
+    const emails: { to: string[]; subject: string; text: string }[] = [];
+    globalThis.fetch = (async (url: string, opcoes?: RequestInit) => {
+      if (String(url).includes('api.resend.com')) {
+        const email = JSON.parse(String(opcoes?.body));
+        // Só os avisos de queda (o cadastro também manda o e-mail de confirmação).
+        if (/WhatsApp/.test(email.subject)) emails.push(email);
+        return new Response('{}', { status: 200 });
+      }
+      return fetchOriginal(url, opcoes);
+    }) as typeof fetch;
+    return emails;
+  }
+  afterEach(() => {
+    globalThis.fetch = fetchOriginal;
+  });
+  const fechar401 = () =>
+    ultimo().emitir('connection.update', {
+      connection: 'close',
+      lastDisconnect: { error: { output: { statusCode: 401 } } }
+    });
+
+  it('desconectado pelo celular: o dono recebe um e-mail e o painel mostra a queda até conectar de novo', async () => {
+    const emails = capturarEmails();
+    const { conectar, status } = await iniciar();
+    await conectar();
+    fechar401();
+    await esperar(async () => (await status()).queda?.motivo === 'celular');
+    await esperar(() => emails.length === 1);
+    expect(emails[0].to).toEqual(['dona@loja.com']);
+    expect(emails[0].subject).toBe('WhatsApp da Pizzaria desconectado');
+    expect(emails[0].text).toMatch(/desconectado pelo celular/);
+    expect(emails[0].text).toContain('https://app.exemplo.com/dashboard?tela=whatsapp');
+    await conectar();
+    await esperar(async () => !(await status()).queda);
+  });
+
+  it('caiu de novo pouco depois: a faixa volta, mas não manda outro e-mail', async () => {
+    const emails = capturarEmails();
+    const { conectar, status } = await iniciar();
+    await conectar();
+    fechar401();
+    await esperar(async () => Boolean((await status()).queda));
+    await conectar();
+    await esperar(async () => !(await status()).queda);
+    fechar401();
+    await esperar(async () => Boolean((await status()).queda));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(emails).toHaveLength(1);
+  });
+
+  it('queda de rede: avisa só se não voltar a tempo', async () => {
+    const emails = capturarEmails();
+    const { conectar, status, web } = await iniciar();
+    // A primeira tentativa de reconexão sai em 2 s: o prazo do aviso fica um pouco depois.
+    web.definirEsperaAntesDoAviso(3_000);
+    await conectar();
+    // Volta antes do prazo: nenhum aviso.
+    ultimo().emitir('connection.update', {
+      connection: 'close',
+      lastDisconnect: { error: { output: { statusCode: 428 } } }
+    });
+    await esperar(() => sockets.length === 2);
+    ultimo().user = { id: '5521999990000@s.whatsapp.net' };
+    ultimo().emitir('connection.update', { connection: 'open' });
+    await esperar(async () => (await status()).web?.status === 'conectado');
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    expect((await status()).queda).toBeUndefined();
+    expect(emails).toHaveLength(0);
+    // Não volta: depois do prazo, avisa.
+    ultimo().emitir('connection.update', {
+      connection: 'close',
+      lastDisconnect: { error: { output: { statusCode: 428 } } }
+    });
+    await new Promise((resolve) => setTimeout(resolve, 3_300));
+    await esperar(async () => (await status()).queda?.motivo === 'sem-conexao');
+    await esperar(() => emails.length === 1);
+    expect(emails[0].text).toMatch(/não voltou sozinha/);
+  });
+
+  it('desconectado pelo painel, de propósito: sem aviso nem faixa', async () => {
+    const emails = capturarEmails();
+    const { chamar, token, conectar, status } = await iniciar();
+    await conectar();
+    expect((await chamar('POST', '/api/whatsapp/web/disconnect', {}, token)).status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect((await status()).queda).toBeUndefined();
+    expect(emails).toHaveLength(0);
+  });
+});
+
 describe('conteúdo das mensagens do WhatsApp Web', () => {
   it('traduz texto, botões, localização, mídia e ignora reações', () => {
     expect(parseWebMessage({ conversation: '  Oi  ' })).toEqual({ text: 'Oi', kind: 'text' });

@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import type { WhatsAppMessage } from '../../src/types';
 import { dataDirectoryPath, mutateCollection, readCollection } from '../database/repository';
 import { publishLiveEvent } from './liveEvents';
+import { registrarQueda, resolverQueda } from './avisoWhatsappCaiu';
 import { reportServerError } from './errorReports';
 import { parseWebMessage, type WebMessage } from './whatsappWebMensagem';
 
@@ -69,6 +70,32 @@ type Sessao = {
 
 const sessoes = new Map<string, Sessao>();
 const estadosSemSessao = new Map<string, EstadoWeb>();
+
+/** Conexão que caiu e está tentando voltar: se não voltar neste tempo, o dono é avisado. */
+let esperaAntesDoAvisoMs = 5 * 60_000;
+const avisosPendentes = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Só para os testes: encurta a espera antes do aviso de queda. */
+export function definirEsperaAntesDoAviso(ms: number) {
+  esperaAntesDoAvisoMs = ms;
+}
+
+function cancelarAvisoPendente(businessId: string) {
+  clearTimeout(avisosPendentes.get(businessId));
+  avisosPendentes.delete(businessId);
+}
+
+function avisarSeNaoVoltar(businessId: string) {
+  if (avisosPendentes.has(businessId)) return;
+  const timer = setTimeout(() => {
+    avisosPendentes.delete(businessId);
+    // Ainda tentando (a sessão existe) e não conectou: avisa. Se a loja desconectou de propósito, não há sessão.
+    if (sessoes.has(businessId) && estadoWeb(businessId).status !== 'conectado')
+      void registrarQueda(businessId, 'sem-conexao');
+  }, esperaAntesDoAvisoMs);
+  timer.unref?.();
+  avisosPendentes.set(businessId, timer);
+}
 
 /** Códigos de desconexão da biblioteca (DisconnectReason). */
 const DESCONECTADO_NO_CELULAR = 401;
@@ -325,6 +352,8 @@ async function aoMudarConexao(
     sessao.tentativas = 0;
     await registrarConexao(sessao.businessId, telefone, nome);
     mudarEstado(sessao, { status: 'conectado', telefone, nome });
+    cancelarAvisoPendente(sessao.businessId);
+    await resolverQueda(sessao.businessId);
     return;
   }
   if (dados.connection === 'close') {
@@ -341,6 +370,8 @@ async function aoMudarConexao(
         atualizadoEm: agora()
       });
       publishLiveEvent(sessao.businessId, 'whatsapp');
+      cancelarAvisoPendente(sessao.businessId);
+      await registrarQueda(sessao.businessId, 'celular');
       return;
     }
     if (codigo === SUBSTITUIDA) {
@@ -353,6 +384,8 @@ async function aoMudarConexao(
         atualizadoEm: agora()
       });
       publishLiveEvent(sessao.businessId, 'whatsapp');
+      cancelarAvisoPendente(sessao.businessId);
+      await registrarQueda(sessao.businessId, 'outro-lugar');
       return;
     }
     if (!sessao.conectouAlgumaVez && codigo !== REINICIAR) {
@@ -376,7 +409,11 @@ async function aoMudarConexao(
     // reconecta sozinho, esperando mais a cada tentativa (até 1 minuto).
     sessao.encerrada = true;
     const espera = codigo === REINICIAR ? 0 : Math.min(60_000, 2_000 * 2 ** sessao.tentativas);
-    if (sessao.conectouAlgumaVez) mudarEstado(sessao, { status: 'reconectando', telefone: sessao.estado.telefone });
+    if (sessao.conectouAlgumaVez) {
+      mudarEstado(sessao, { status: 'reconectando', telefone: sessao.estado.telefone });
+      // O reinício pedido logo depois de parear volta na hora; queda de verdade avisa se não voltar.
+      if (codigo !== REINICIAR) avisarSeNaoVoltar(sessao.businessId);
+    }
     setTimeout(() => {
       if (sessoes.get(sessao.businessId) !== sessao) return;
       void abrirSessao(sessao.businessId, sessao.metodo, sessao.telefonePedido, {
@@ -409,6 +446,8 @@ export async function desconectarWeb(businessId: string) {
   await encerrarSessao(businessId);
   apagarSessaoSalva(businessId);
   await removerConexao(businessId);
+  cancelarAvisoPendente(businessId);
+  await resolverQueda(businessId);
   estadosSemSessao.set(businessId, { status: 'desconectado', atualizadoEm: agora() });
   publishLiveEvent(businessId, 'whatsapp');
 }
@@ -420,6 +459,8 @@ export async function pararWebAoTrocarDeConexao(businessId: string) {
   await encerrarSessao(businessId);
   apagarSessaoSalva(businessId);
   estadosSemSessao.delete(businessId);
+  cancelarAvisoPendente(businessId);
+  await resolverQueda(businessId);
 }
 
 /** Ao subir o servidor: volta a conectar as lojas que usam o WhatsApp Web (a sessão está salva). */
@@ -443,6 +484,7 @@ export async function retomarConexoesWeb() {
 /** Só para os testes: fecha todas as sessões abertas. */
 export async function encerrarTodasAsSessoesWeb() {
   for (const businessId of [...sessoes.keys()]) await encerrarSessao(businessId);
+  for (const businessId of [...avisosPendentes.keys()]) cancelarAvisoPendente(businessId);
   estadosSemSessao.clear();
   botoesPendentes.clear();
   recebidasGuardadas.clear();

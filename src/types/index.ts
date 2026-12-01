@@ -991,6 +991,8 @@ export interface WhatsAppStatus {
   /** Qual conexão a loja usa: 'meta' (oficial) ou 'web' (QR Code ou número). */
   provider?: 'meta' | 'web';
   web?: WhatsAppWebState;
+  /** A conexão pelo QR Code ou pelo número caiu sem a loja pedir: o painel mostra a faixa até reconectar. */
+  queda?: { motivo: 'celular' | 'outro-lugar' | 'sem-conexao'; desde: string };
   signupReady?: boolean;
   missing: string[];
   phoneNumberId?: string;

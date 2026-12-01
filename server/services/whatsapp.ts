@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } from 'node:crypto';
 import type { WhatsAppStatus } from '../../src/types';
 import { mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { quedaAberta } from './avisoWhatsappCaiu';
 import { baixarMidiaWeb, enviarBotoesWeb, enviarTextoWeb, estadoWeb, pararWebAoTrocarDeConexao } from './whatsappWeb';
 
 type MetaConfig = {
@@ -107,8 +108,11 @@ export async function getWhatsAppStatus(businessId: string): Promise<WhatsAppSta
   const missing = serverMissing();
   const connection = await getConnectionForBusiness(businessId);
   const web = estadoWeb(businessId);
+  const aberta = await quedaAberta(businessId);
+  const queda = aberta ? { motivo: aberta.motivo, desde: aberta.desde } : undefined;
   if (connection?.provider === 'web')
     return {
+      queda,
       configured: true,
       provider: 'web',
       signupReady: missing.length === 0,
@@ -123,6 +127,7 @@ export async function getWhatsAppStatus(businessId: string): Promise<WhatsAppSta
     signupReady: missing.length === 0,
     missing,
     web,
+    queda,
     ...(connection
       ? {
           phoneNumberId: connection.phoneNumberId,
