@@ -132,8 +132,12 @@ h3 {
     padding: 55px 0;
   }
 }
+/* backwards: terminada a entrada, nenhum transform fica no bloco (com "both" ficava, e tudo que é
+   position: fixed lá dentro passava a rolar junto com a página, como o cabeçalho da página inicial).
+   isolation mantém a ordem de empilhamento de antes: as janelas abertas fora do bloco continuam por cima. */
 .page-transition {
-  animation: page-in var(--t-slow) var(--ease-out) both;
+  isolation: isolate;
+  animation: page-in var(--t-slow) var(--ease-out) backwards;
 }
 .reveal-root > section {
   transition:

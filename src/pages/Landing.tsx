@@ -21,7 +21,7 @@ function Titulo() {
     </span>
   );
   return (
-    <h1 id="lp-titulo" aria-label="Seu time de IA para vender mais no delivery.">
+    <h1 id="lp-titulo" tabIndex={-1} aria-label="Seu time de IA para vender mais no delivery.">
       {TITULO.map((parte, k) =>
         Array.isArray(parte) ? (
           <span key={k} aria-hidden="true">
@@ -303,6 +303,39 @@ export function Landing() {
           </p>
         </section>
       </main>
+      <VoltarAoInicio />
     </div>
+  );
+}
+
+/** Botão que acompanha a página: aparece depois da abertura e volta ao topo. */
+function VoltarAoInicio() {
+  const [visivel, setVisivel] = useState(false);
+  useEffect(() => {
+    const conferir = () => setVisivel(window.scrollY > window.innerHeight * 0.8);
+    conferir();
+    window.addEventListener('scroll', conferir, { passive: true });
+    window.addEventListener('resize', conferir);
+    return () => {
+      window.removeEventListener('scroll', conferir);
+      window.removeEventListener('resize', conferir);
+    };
+  }, []);
+  return (
+    <button
+      type="button"
+      className={`lp-topo${visivel ? ' is-on' : ''}`}
+      aria-hidden={!visivel}
+      tabIndex={visivel ? 0 : -1}
+      onClick={() => {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        document.getElementById('lp-titulo')?.focus({ preventScroll: true });
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+      </svg>
+      Voltar ao início
+    </button>
   );
 }

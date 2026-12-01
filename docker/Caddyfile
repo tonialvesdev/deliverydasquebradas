@@ -1,7 +1,11 @@
 # Proxy do MaisPedidos em produção (usado pelo compose.prod.yaml).
 # O Caddy emite e renova o certificado HTTPS do domínio sozinho e redireciona http:// para https://.
 
-{$DOMINIO} {
+# O endereço com "www" também abre: ganha certificado próprio e redireciona para o endereço principal.
+{$DOMINIO}, www.{$DOMINIO} {
+	@www host www.{$DOMINIO}
+	redir @www https://{$DOMINIO}{uri} permanent
+
 	# O Node não comprime as respostas: a compressão é feita aqui.
 	encode zstd gzip
 
