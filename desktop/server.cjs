@@ -19124,17 +19124,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router45(req, res, next) {
-        router45.handle(req, res, next);
+      function router46(req, res, next) {
+        router46.handle(req, res, next);
       }
-      setPrototypeOf(router45, proto);
-      router45.params = {};
-      router45._params = [];
-      router45.caseSensitive = opts.caseSensitive;
-      router45.mergeParams = opts.mergeParams;
-      router45.strict = opts.strict;
-      router45.stack = [];
-      return router45;
+      setPrototypeOf(router46, proto);
+      router46.params = {};
+      router46._params = [];
+      router46.caseSensitive = opts.caseSensitive;
+      router46.mergeParams = opts.mergeParams;
+      router46.strict = opts.strict;
+      router46.stack = [];
+      return router46;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -22167,7 +22167,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router45 = require_router();
+    var Router46 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22232,7 +22232,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router45({
+        this._router = new Router46({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22241,17 +22241,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle2(req, res, callback) {
-      var router45 = this._router;
+      var router46 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router45) {
+      if (!router46) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router45.handle(req, res, done);
+      router46.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22271,15 +22271,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router45 = this._router;
+      var router46 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router45.use(path10, fn2);
+          return router46.use(path10, fn2);
         }
         debug(".use app under %s", path10);
         fn2.mountpath = path10;
         fn2.parent = this;
-        router45.use(path10, function mounted_app(req, res, next) {
+        router46.use(path10, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -24096,7 +24096,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router45 = require_router();
+    var Router46 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -24119,7 +24119,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router45;
+    exports2.Router = Router46;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -46939,6 +46939,15 @@ async function checkRush(businessId, now2 = Date.now()) {
     await reportServerError(error, "ifood:pausa-automatica");
   }
   return true;
+}
+async function pausarLoja(businessId, minutos, now2 = Date.now()) {
+  const until = new Date(now2 + minutos * 6e4).toISOString();
+  const pausada = await saveRushPause(businessId, (current) => ({
+    ...current,
+    rushPause: { until, startedAt: new Date(now2).toISOString() }
+  }));
+  if (pausada) publishLiveEvent(businessId, "orders");
+  return pausada ? until : null;
 }
 async function endRushPause(businessId) {
   let interruptionId;
@@ -71930,7 +71939,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express45 = __toESM(require_express2(), 1);
+var import_express46 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path6 = __toESM(require("node:path"), 1);
 var import_node_fs11 = require("node:fs");
@@ -80481,8 +80490,157 @@ router39.post(
 );
 var chat_default = router39;
 
-// server/routes/automations.ts
+// server/routes/gestor.ts
 var import_express40 = __toESM(require_express2(), 1);
+
+// src/utils/painelOperacional.ts
+var DIA = 864e5;
+var centavos = (valor) => Math.round(valor * 100) / 100;
+function numerosDoPeriodo(pedidos, inicio, fim) {
+  const doPeriodo = pedidos.filter((pedido) => {
+    const quando = Date.parse(pedido.createdAt);
+    return quando >= inicio && quando < fim;
+  });
+  const validos = doPeriodo.filter((pedido) => pedido.status !== "cancelled");
+  const cancelados = doPeriodo.filter((pedido) => pedido.status === "cancelled");
+  const vendas = validos.reduce((soma, pedido) => soma + pedido.total, 0);
+  const notas = pedidos.map((pedido) => pedido.review).filter((review) => {
+    if (!review) return false;
+    const quando = Date.parse(review.createdAt);
+    return quando >= inicio && quando < fim;
+  }).map((review) => review.rating);
+  return {
+    vendas: centavos(vendas),
+    pedidos: validos.length,
+    ticketMedio: validos.length ? centavos(vendas / validos.length) : 0,
+    valorCancelado: centavos(cancelados.reduce((soma, pedido) => soma + pedido.total, 0)),
+    cancelados: cancelados.length,
+    taxaCancelamento: doPeriodo.length ? Math.round(cancelados.length / doPeriodo.length * 1e3) / 10 : 0,
+    nota: notas.length ? Math.round(notas.reduce((a, b) => a + b, 0) / notas.length * 10) / 10 : null,
+    avaliacoes: notas.length,
+    pedidosPeloApp: validos.filter((pedido) => pedido.marketplace).length
+  };
+}
+function variacaoDe(atual, anterior) {
+  if (atual === null || anterior === null || anterior === 0) return null;
+  return Math.round((atual - anterior) / Math.abs(anterior) * 1e3) / 10;
+}
+function painelOperacional(pedidos, dias2, agora2 = Date.now()) {
+  const fim = agora2;
+  const inicio = fim - dias2 * DIA;
+  const atual = numerosDoPeriodo(pedidos, inicio, fim);
+  const anterior = numerosDoPeriodo(pedidos, inicio - dias2 * DIA, inicio);
+  const variacao = Object.fromEntries(
+    Object.keys(atual).map((chave) => [chave, variacaoDe(atual[chave], anterior[chave])])
+  );
+  return { dias: dias2, atual, anterior, variacao };
+}
+
+// server/routes/gestor.ts
+init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_prazo2();
+init_team();
+init_asyncHandler();
+init_storefront();
+var router40 = (0, import_express40.Router)();
+router40.use(requireAuth);
+var dias = (valor, padrao) => {
+  const numero = Math.floor(Number(valor));
+  return [1, 7, 15, 30, 90].includes(numero) ? numero : padrao;
+};
+router40.get(
+  "/status",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const [saved] = await readCollectionBy2("storefront-settings", "businessId", business.id);
+    const resolved = saved ? await resolvePublicStore(saved.slug) : null;
+    if (!saved || !resolved) return res.json({ situacao: "sem-cardapio" });
+    const situacao = resolved.busyUntil ? "pausada" : !saved.acceptingOrders ? "fechada" : resolved.settings.acceptingOrders ? "aberta" : "fora-do-horario";
+    res.set("Cache-Control", "no-store");
+    res.json({ situacao, ate: resolved.busyUntil, horario: resolved.opening.text || void 0 });
+  })
+);
+router40.post(
+  "/pausa",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "orders"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode pausar a loja.", code: "permission_required" });
+    const minutos = Math.floor(Number(req.body?.minutos));
+    if (![15, 30, 60, 120].includes(minutos)) return res.status(400).json({ message: "Escolha 15, 30, 60 ou 120 minutos." });
+    const ate = await pausarLoja(business.id, minutos);
+    if (!ate) return res.status(409).json({ message: "Salve antes os ajustes do card\xE1pio digital." });
+    res.json({ situacao: "pausada", ate });
+  })
+);
+router40.delete(
+  "/pausa",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "orders"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode reabrir a loja.", code: "permission_required" });
+    await endRushPause(business.id);
+    res.json({ ok: true });
+  })
+);
+router40.get(
+  "/painel",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "reports"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o v\xEA os relat\xF3rios.", code: "permission_required" });
+    const pedidos = await readCollectionBy2("storefront-orders", "businessId", business.id);
+    res.set("Cache-Control", "no-store");
+    res.json(painelOperacional(pedidos, dias(req.query.dias, 7)));
+  })
+);
+router40.get(
+  "/financeiro",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "reports"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o v\xEA os relat\xF3rios.", code: "permission_required" });
+    const periodo = dias(req.query.dias, 30);
+    const desde = Date.now() - periodo * 864e5;
+    const [pedidos, config] = await Promise.all([
+      readCollectionBy2("storefront-orders", "businessId", business.id),
+      marketplaceConfig()
+    ]);
+    const doApp = pedidos.filter((pedido) => pedido.marketplace && pedido.status !== "cancelled" && Date.parse(pedido.createdAt) >= desde).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((pedido) => {
+      const comissao = commissionFor(pedido.subtotal, pedido.discount, config.commissionPercent);
+      return {
+        id: pedido.id,
+        numero: pedido.orderNumber,
+        cliente: pedido.customerName,
+        data: pedido.createdAt,
+        total: pedido.total,
+        comissao,
+        liquido: Math.round((pedido.total - comissao) * 100) / 100
+      };
+    });
+    const soma = (campo) => Math.round(doApp.reduce((total, pedido) => total + pedido[campo], 0) * 100) / 100;
+    res.json({
+      dias: periodo,
+      comissaoPercentual: config.commissionPercent,
+      pedidos: doApp.length,
+      vendas: soma("total"),
+      comissao: soma("comissao"),
+      liquido: soma("liquido"),
+      lista: doApp.slice(0, 200)
+    });
+  })
+);
+var gestor_default = router40;
+
+// server/routes/automations.ts
+var import_express41 = __toESM(require_express2(), 1);
 init_passwordReset();
 init_requireAuth();
 init_access();
@@ -80494,9 +80652,9 @@ init_team();
 init_whatsapp();
 init_asyncHandler();
 init_automacoes();
-var router40 = (0, import_express40.Router)();
-router40.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
-router40.get(
+var router41 = (0, import_express41.Router)();
+router41.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
+router41.get(
   "/",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -80517,7 +80675,7 @@ router40.get(
     });
   })
 );
-router40.put(
+router41.put(
   "/",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -80532,10 +80690,10 @@ router40.put(
     res.json(publicSettings);
   })
 );
-var automations_default = router40;
+var automations_default = router41;
 
 // server/routes/aiAgents.ts
-var import_express41 = __toESM(require_express2(), 1);
+var import_express42 = __toESM(require_express2(), 1);
 
 // server/services/ai/fotoProduto.ts
 function productPhotoPrompt(input) {
@@ -80894,8 +81052,8 @@ init_currentBusiness();
 init_errorReports();
 init_team();
 init_asyncHandler();
-var router41 = (0, import_express41.Router)();
-router41.use(requireAuth);
+var router42 = (0, import_express42.Router)();
+router42.use(requireAuth);
 var perUser = new AttemptLimiter(10, 6e4);
 var isLive = (id) => LIVE_AGENTS.includes(id);
 var freeLimit = () => Math.max(1, Number(process.env.AI_FREE_MONTHLY_LIMIT) || 20);
@@ -80922,7 +81080,7 @@ function aiError(res, error, where) {
   void reportServerError(error, where);
   return res.status(500).json({ message: "N\xE3o foi poss\xEDvel falar com a IA agora. Tente de novo." });
 }
-router41.get(
+router42.get(
   "/",
   wrap(async (_req, res) => {
     res.json({
@@ -80942,7 +81100,7 @@ router41.get(
     });
   })
 );
-router41.post(
+router42.post(
   "/:id/chat",
   wrap(async (req, res) => {
     const id = String(req.params.id);
@@ -80967,7 +81125,7 @@ router41.post(
     }
   })
 );
-router41.post(
+router42.post(
   "/analysis/:kind",
   wrap(async (req, res) => {
     const kind = String(req.params.kind);
@@ -81005,7 +81163,7 @@ var LEAD_STAGE = {
   won: "j\xE1 fez pedido",
   lost: "n\xE3o comprou e esfriou"
 };
-router41.post(
+router42.post(
   "/leo/lead-message",
   wrap(async (req, res) => {
     const clip8 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -81044,7 +81202,7 @@ router41.post(
     }
   })
 );
-router41.post(
+router42.post(
   "/lia/image",
   wrap(async (req, res) => {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim().slice(0, 1500) : "";
@@ -81062,7 +81220,7 @@ router41.post(
     }
   })
 );
-router41.post(
+router42.post(
   "/lia/product-photo",
   wrap(async (req, res) => {
     const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 100) : "";
@@ -81085,10 +81243,10 @@ router41.post(
     }
   })
 );
-var aiAgents_default = router41;
+var aiAgents_default = router42;
 
 // server/routes/contatosLoja.ts
-var import_express42 = __toESM(require_express2(), 1);
+var import_express43 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_activity();
@@ -81328,8 +81486,8 @@ init_crm();
 init_numerosConfirmados();
 init_team();
 init_asyncHandler();
-var router42 = (0, import_express42.Router)();
-router42.use(requireAuth, requirePermission("settings"));
+var router43 = (0, import_express43.Router)();
+router43.use(requireAuth, requirePermission("settings"));
 var kindOf2 = (value) => value === "store" || value === "owner" ? value : null;
 function view2(business, state) {
   return {
@@ -81364,7 +81522,7 @@ async function confirmByConnection(business) {
   }) ?? business;
 }
 var failure = (error) => error instanceof PhoneError ? { status: error.status, message: error.message } : null;
-router42.get(
+router43.get(
   "/",
   wrap(async (req, res) => {
     const found = await currentBusiness(req.userId);
@@ -81373,7 +81531,7 @@ router42.get(
     res.json(view2(business, await reportState(business.id)));
   })
 );
-router42.post(
+router43.post(
   "/code",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -81389,7 +81547,7 @@ router42.post(
     }
   })
 );
-router42.post(
+router43.post(
   "/confirm",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -81411,7 +81569,7 @@ router42.post(
     }
   })
 );
-router42.put(
+router43.put(
   "/alerts",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -81432,7 +81590,7 @@ router42.put(
     res.json(view2(updated, await reportState(updated.id)));
   })
 );
-router42.post(
+router43.post(
   "/test-report",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -81447,7 +81605,7 @@ router42.post(
     }
   })
 );
-var contatosLoja_default = router42;
+var contatosLoja_default = router43;
 
 // server/app.ts
 init_atendenteFila();
@@ -81717,7 +81875,7 @@ function startPlanReminderWorker() {
 init_service();
 
 // server/routes/security.ts
-var import_express43 = __toESM(require_express2(), 1);
+var import_express44 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_password();
@@ -81726,8 +81884,8 @@ init_currentBusiness();
 init_numerosConfirmados();
 init_asyncHandler();
 init_activity();
-var router43 = (0, import_express43.Router)();
-router43.use(requireAuth);
+var router44 = (0, import_express44.Router)();
+router44.use(requireAuth);
 var passwordByUser = new AttemptLimiter(8, 15 * 6e4);
 var tooMany2 = (ms) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 var DEMO_MESSAGE = "A conta de demonstra\xE7\xE3o \xE9 compartilhada e n\xE3o usa verifica\xE7\xE3o em duas etapas. Ative na sua conta pr\xF3pria.";
@@ -81758,7 +81916,7 @@ function codeError(check) {
 async function senderForUser(user) {
   return codeSender((await currentBusiness(user.id))?.id);
 }
-router43.get(
+router44.get(
   "/two-factor",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81770,7 +81928,7 @@ router43.get(
     });
   })
 );
-router43.post(
+router44.post(
   "/two-factor/setup",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81783,7 +81941,7 @@ router43.post(
     res.json(result);
   })
 );
-router43.post(
+router44.post(
   "/two-factor/confirm",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81795,7 +81953,7 @@ router43.post(
     res.json({ recoveryCodes: result.recoveryCodes, message: "Verifica\xE7\xE3o em duas etapas ativada." });
   })
 );
-router43.post(
+router44.post(
   "/two-factor/recovery-codes",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81810,7 +81968,7 @@ router43.post(
     res.json({ recoveryCodes, message: "C\xF3digos novos gerados. Os anteriores n\xE3o valem mais." });
   })
 );
-router43.post(
+router44.post(
   "/two-factor/whatsapp/setup",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81827,7 +81985,7 @@ router43.post(
     res.json({ phone: result.phone, expiresAt: result.expiresAt });
   })
 );
-router43.post(
+router44.post(
   "/two-factor/whatsapp/confirm",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81838,7 +81996,7 @@ router43.post(
     res.json({ recoveryCodes: result.recoveryCodes, message: "C\xF3digo pelo WhatsApp ativado." });
   })
 );
-router43.post(
+router44.post(
   "/two-factor/whatsapp/send-code",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81850,7 +82008,7 @@ router43.post(
     res.json({ phone: result.phone, expiresAt: result.expiresAt });
   })
 );
-router43.post(
+router44.post(
   "/two-factor/disable",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81876,10 +82034,10 @@ router43.post(
     res.json({ message: "Verifica\xE7\xE3o em duas etapas desativada." });
   })
 );
-var security_default = router43;
+var security_default = router44;
 
 // server/routes/privacy.ts
-var import_express44 = __toESM(require_express2(), 1);
+var import_express45 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_team();
@@ -82168,8 +82326,8 @@ async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */
 init_asyncHandler();
 init_activity();
 init_orderStatus();
-var router44 = (0, import_express44.Router)();
-router44.use(requireAuth);
+var router45 = (0, import_express45.Router)();
+router45.use(requireAuth);
 var passwordByUser2 = new AttemptLimiter(8, 15 * 6e4);
 var ANONYMIZE_CONFIRMATION = "EXCLUIR";
 var day = (date = /* @__PURE__ */ new Date()) => saoPauloDay(date);
@@ -82183,7 +82341,7 @@ async function requester(req) {
   const user = await findOne2("users", req.userId);
   return user ? { userId: user.id, name: user.name, email: user.email } : { userId: req.userId, name: "", email: "" };
 }
-router44.get(
+router45.get(
   "/retention",
   requirePermission("settings"),
   wrap(async (req, res) => {
@@ -82192,7 +82350,7 @@ router44.get(
     res.json(await retentionSettingsFor(business.id));
   })
 );
-router44.put(
+router45.put(
   "/retention",
   requirePermission("settings"),
   wrap(async (req, res) => {
@@ -82204,7 +82362,7 @@ router44.put(
     res.json(saved);
   })
 );
-router44.get(
+router45.get(
   "/customers/:id/export",
   requirePermission("customers"),
   wrap(async (req, res) => {
@@ -82222,7 +82380,7 @@ router44.get(
     sendJsonFile(res, `dados-do-cliente-${day()}.json`, data);
   })
 );
-router44.post(
+router45.post(
   "/customers/:id/anonymize",
   requirePermission("customers"),
   wrap(async (req, res) => {
@@ -82264,7 +82422,7 @@ router44.post(
     });
   })
 );
-router44.get(
+router45.get(
   "/account/export",
   wrap(async (req, res) => {
     const user = await findOne2("users", req.userId);
@@ -82282,7 +82440,7 @@ router44.get(
     sendJsonFile(res, `meus-dados-deliverydq-${day()}.json`, data);
   })
 );
-router44.get(
+router45.get(
   "/requests",
   requirePermission("team"),
   wrap(async (req, res) => {
@@ -82291,7 +82449,7 @@ router44.get(
     res.json({ requests: (await privacyRequests(business.id)).slice(0, 100) });
   })
 );
-var privacy_default = router44;
+var privacy_default = router45;
 
 // server/app.ts
 init_errorReports();
@@ -82331,7 +82489,7 @@ async function initializeApplication() {
     );
 }
 function createApp() {
-  const app = (0, import_express45.default)();
+  const app = (0, import_express46.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy)
@@ -82344,9 +82502,9 @@ function createApp() {
   app.use(securityHeaders(hasWeb ? webIndex : void 0));
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express45.default.json({ limit: "25mb" }));
-  app.use("/api/storefront/menu", import_express45.default.json({ limit: "25mb" }));
-  app.use(import_express45.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express46.default.json({ limit: "25mb" }));
+  app.use("/api/storefront/menu", import_express46.default.json({ limit: "25mb" }));
+  app.use(import_express46.default.json({ limit: "2mb" }));
   app.get("/api/health", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json({
@@ -82392,6 +82550,7 @@ function createApp() {
   app.use("/api/ifood", ifood_default);
   app.use("/api/marketplace", marketplace_default);
   app.use("/api/chat", chat_default);
+  app.use("/api/gestor", gestor_default);
   app.use("/api/automations", automations_default);
   app.use("/api/ai-agents", aiAgents_default);
   app.use("/api/store-contacts", contatosLoja_default);
@@ -82401,7 +82560,7 @@ function createApp() {
   if ((0, import_node_fs11.existsSync)(downloadsDirectory)) {
     app.use(
       "/downloads",
-      import_express45.default.static(downloadsDirectory, {
+      import_express46.default.static(downloadsDirectory, {
         index: false,
         maxAge: "1h",
         setHeaders: (res, file) => {
@@ -82413,7 +82572,7 @@ function createApp() {
   if (hasWeb) {
     app.get("/pedido/:slug/imagem", storefrontPreviewImage);
     app.get("/pedido/:slug", storefrontPage(webIndex));
-    app.use(import_express45.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
+    app.use(import_express46.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.setHeader("Cache-Control", "no-cache");
