@@ -26312,6 +26312,373 @@ var init_crm = __esm({
   }
 });
 
+// server/services/admins.ts
+function canTouchAccount(actor, target) {
+  if (target.role !== "admin" || actor.id === target.id) return true;
+  return isPrincipalAdmin(actor) && !isPrincipalAdmin(target);
+}
+function withoutAdmin(user, subscriptions) {
+  const { role: _role, adminGrantedBy: _by, adminGrantedAt: _at, ...rest } = user;
+  const traffic = activeStatus(
+    latestPlan(
+      subscriptions.filter((item) => item.userId === user.id),
+      "traffic_management"
+    )
+  );
+  return traffic ? { ...rest, role: "traffic_client" } : rest;
+}
+async function ensureAdmins(now2 = /* @__PURE__ */ new Date()) {
+  const emails = adminEmails();
+  const seen = await mutateCollection2(SEEN, (items) => {
+    const kept = items.filter((item) => emails.includes(item.email));
+    const added = emails.filter((email) => !kept.some((item) => item.email === email)).map((email) => ({ id: email, email, since: now2.toISOString() }));
+    const next = [...kept, ...added];
+    const result = new Map(next.map((item) => [item.email, Date.parse(item.since)]));
+    return { items: next, result };
+  });
+  if (!seen) return;
+  const subscriptions = await readCollection2("subscriptions");
+  const late = [];
+  await mutateCollection2("users", (users) => {
+    let changed = false;
+    const next = users.map((user) => {
+      const since = seen.get(user.email);
+      const eligible = since !== void 0 && !user.teamRole && Date.parse(user.createdAt) <= since;
+      const panel = adminByPanel(user);
+      if (since !== void 0 && !eligible && !user.teamRole && !panel) late.push(user.email);
+      const admin = eligible || panel;
+      if (admin === (user.role === "admin")) return user;
+      changed = true;
+      if (admin) return { ...user, role: "admin" };
+      return withoutAdmin(user, subscriptions);
+    });
+    return changed ? { items: next, result: void 0 } : null;
+  });
+  for (const email of late)
+    console.warn(
+      `[deliverydq] ${email} est\xE1 em ADMIN_EMAILS, mas a conta foi criada depois: n\xE3o virou administrador. Se a conta \xE9 sua, tire o e-mail da lista, reinicie, coloque de novo e reinicie outra vez.`
+    );
+}
+async function promoteAdmin(actor, targetId, now2 = /* @__PURE__ */ new Date()) {
+  if (actor.role !== "admin") throw new AdminChangeError("S\xF3 um administrador pode fazer isso.", 403);
+  let problem = null;
+  const promoted = await mutateCollection2("users", (users) => {
+    const target = users.find((item) => item.id === targetId);
+    if (!target) problem = new AdminChangeError("Conta n\xE3o encontrada.", 404);
+    else if (target.teamRole)
+      problem = new AdminChangeError("Funcion\xE1rio de uma loja n\xE3o pode ser administrador do sistema.");
+    else if (target.role === "admin") problem = new AdminChangeError("Esta pessoa j\xE1 \xE9 administradora.", 409);
+    if (problem || !target) return null;
+    const next = { ...target, role: "admin", adminGrantedBy: actor.id, adminGrantedAt: now2.toISOString() };
+    return { items: users.map((item) => item.id === target.id ? next : item), result: next };
+  });
+  if (problem) throw problem;
+  if (!promoted) throw new AdminChangeError("N\xE3o foi poss\xEDvel promover.", 500);
+  return promoted;
+}
+async function demoteAdmin(actor, targetId) {
+  if (actor.role !== "admin") throw new AdminChangeError("S\xF3 um administrador pode fazer isso.", 403);
+  if (actor.id === targetId)
+    throw new AdminChangeError("Voc\xEA n\xE3o pode tirar o seu pr\xF3prio acesso. Pe\xE7a a outro administrador.");
+  const subscriptions = await readCollection2("subscriptions");
+  let problem = null;
+  const demoted = await mutateCollection2("users", (users) => {
+    const target = users.find((item) => item.id === targetId);
+    if (!target) problem = new AdminChangeError("Conta n\xE3o encontrada.", 404);
+    else if (target.role !== "admin") problem = new AdminChangeError("Esta pessoa n\xE3o \xE9 administradora.", 409);
+    else if (!adminByPanel(target))
+      problem = new AdminChangeError(
+        "Este \xE9 o administrador principal, definido na configura\xE7\xE3o do servidor. Ele n\xE3o sai pelo painel.",
+        409
+      );
+    if (problem || !target) return null;
+    const next = withoutAdmin(target, subscriptions);
+    return { items: users.map((item) => item.id === target.id ? next : item), result: next };
+  });
+  if (problem) throw problem;
+  if (!demoted) throw new AdminChangeError("N\xE3o foi poss\xEDvel tirar o acesso.", 500);
+  return demoted;
+}
+var adminEmails, SEEN, adminByPanel, isPrincipalAdmin, AdminChangeError;
+var init_admins = __esm({
+  "server/services/admins.ts"() {
+    "use strict";
+    init_repository();
+    init_access();
+    adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(/[,;\s]+/).map((email) => email.trim().toLowerCase()).filter(Boolean);
+    SEEN = "admin-emails-seen";
+    adminByPanel = (user) => Boolean(user.adminGrantedBy) && !user.teamRole;
+    isPrincipalAdmin = (user) => user.role === "admin" && !adminByPanel(user);
+    AdminChangeError = class extends Error {
+      constructor(message, status = 400) {
+        super(message);
+        this.status = status;
+      }
+      status;
+    };
+  }
+});
+
+// server/services/errorReports.ts
+function sanitizeErrorInput(body, fallbackSource = "client") {
+  if (!body || typeof body !== "object") return null;
+  const data = body;
+  const message = clip(data.message, 500);
+  if (!message) return null;
+  const source = data.source === "server" || data.source === "desktop" || data.source === "client" ? data.source : fallbackSource;
+  return {
+    source,
+    message,
+    stack: clip(data.stack, 4e3),
+    url: clip(data.url, 300),
+    release: clip(data.release, 40),
+    origin: clip(data.origin, 120)
+  };
+}
+async function recordError(input, now2 = /* @__PURE__ */ new Date()) {
+  try {
+    const fingerprint = errorFingerprint(input);
+    const at = now2.toISOString();
+    const outcome = await mutateCollection2(
+      COLLECTION3,
+      (items) => {
+        const index = items.findIndex((item) => item.fingerprint === fingerprint);
+        if (index >= 0) {
+          const next = [...items];
+          next[index] = {
+            ...items[index],
+            count: items[index].count + 1,
+            lastSeenAt: at,
+            stack: input.stack ?? items[index].stack,
+            url: input.url ?? items[index].url,
+            release: input.release ?? items[index].release
+          };
+          return { items: next, result: { report: next[index], isNew: false } };
+        }
+        const report2 = {
+          id: (0, import_node_crypto10.randomUUID)(),
+          fingerprint,
+          ...input,
+          release: input.release || release() || void 0,
+          count: 1,
+          firstSeenAt: at,
+          lastSeenAt: at
+        };
+        const kept = [...items, report2].sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt)).slice(0, MAX_ERROR_REPORTS);
+        return { items: kept, result: { report: report2, isNew: true } };
+      }
+    );
+    return outcome;
+  } catch (error) {
+    console.warn("[deliverydq] n\xE3o foi poss\xEDvel registrar o erro:", error.message);
+    return null;
+  }
+}
+function forward(input) {
+  const url = process.env.ERROR_REPORT_FORWARD_URL?.trim();
+  if (!url) return;
+  const origin = input.origin || process.env.DELIVERYDQ_INSTALLATION_NAME?.trim() || void 0;
+  void fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...process.env.ERROR_REPORT_KEY ? { "x-error-report-key": process.env.ERROR_REPORT_KEY } : {}
+    },
+    body: JSON.stringify({ ...input, origin, release: input.release || release() || void 0 }),
+    signal: AbortSignal.timeout(8e3)
+  }).catch(() => {
+  });
+}
+function alertAdmins(report2) {
+  const recipients = adminEmails();
+  if (!recipients.length || !emailConfigured()) return;
+  const now2 = Date.now();
+  while (alertTimes.length && now2 - alertTimes[0] > 36e5) alertTimes.shift();
+  if (alertTimes.length >= ALERTS_PER_HOUR) return;
+  alertTimes.push(now2);
+  const where = { server: "no servidor", client: "no navegador", desktop: "no app desktop" }[report2.source];
+  const text15 = `Erro novo ${where}${report2.origin ? ` (${report2.origin})` : ""}:
+
+${report2.message}
+
+${report2.url ? `Tela: ${report2.url}
+` : ""}${report2.release ? `Vers\xE3o: ${report2.release}
+` : ""}
+${report2.stack ?? ""}`;
+  const escape2 = (value) => value.replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
+  for (const to of recipients) {
+    void sendEmail({
+      to,
+      subject: `[Delivery das Quebradas] Erro novo: ${report2.message.slice(0, 80)}`,
+      text: text15,
+      html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape2(text15)}</pre>`
+    }).catch(() => void 0);
+  }
+}
+async function reportError(input) {
+  const outcome = await recordError(input);
+  if (!input.origin) forward(input);
+  if (outcome?.isNew) alertAdmins(outcome.report);
+  return outcome;
+}
+function reportServerError(error, url) {
+  const value = error instanceof Error ? error : new Error(String(error));
+  return reportError({ source: "server", message: value.message || value.name, stack: value.stack, url });
+}
+async function listErrorReports() {
+  return (await readCollection2(COLLECTION3)).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
+}
+async function deleteErrorReports(id, sources) {
+  return mutateCollection2(COLLECTION3, (items) => {
+    const allowed2 = (item) => !sources || sources.includes(item.source);
+    const next = items.filter((item) => !allowed2(item) || (id ? item.id !== id : false));
+    return next.length === items.length ? null : { items: next, result: items.length - next.length };
+  });
+}
+function installProcessErrorHandlers() {
+  if (processHandlersInstalled) return;
+  processHandlersInstalled = true;
+  process.on("unhandledRejection", (reason) => {
+    console.error("[deliverydq] promessa rejeitada sem tratamento:", reason);
+    void reportServerError(reason);
+  });
+  process.on("uncaughtExceptionMonitor", (error) => {
+    void reportServerError(error);
+  });
+}
+var import_node_crypto10, COLLECTION3, MAX_ERROR_REPORTS, ALERTS_PER_HOUR, alertTimes, clip, stackHead, errorFingerprint, release, processHandlersInstalled;
+var init_errorReports = __esm({
+  "server/services/errorReports.ts"() {
+    "use strict";
+    import_node_crypto10 = require("node:crypto");
+    init_repository();
+    init_admins();
+    init_email();
+    COLLECTION3 = "error-reports";
+    MAX_ERROR_REPORTS = 300;
+    ALERTS_PER_HOUR = 5;
+    alertTimes = [];
+    clip = (value, max) => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : void 0;
+    stackHead = (stack) => (stack ?? "").split("\n").map((line) => line.trim()).find((line) => line.startsWith("at ") || line.includes("@"))?.replace(/:\d+(:\d+)?\)?$/, "") ?? "";
+    errorFingerprint = (input) => (0, import_node_crypto10.createHash)("sha1").update(`${input.origin ?? ""}|${input.source}|${input.message.replace(/\d+/g, "#")}|${stackHead(input.stack)}`).digest("hex").slice(0, 16);
+    release = () => process.env.npm_package_version || process.env.DELIVERYDQ_RELEASE || "";
+    processHandlersInstalled = false;
+  }
+});
+
+// server/services/liveEvents.ts
+function publishLiveEvent(businessId, event) {
+  if (!businessId) return;
+  try {
+    bus.emit(businessId, event);
+  } catch {
+  }
+}
+function subscribeLiveEvents(businessId, listener) {
+  bus.on(businessId, listener);
+  return () => {
+    bus.off(businessId, listener);
+  };
+}
+var import_node_events2, bus;
+var init_liveEvents = __esm({
+  "server/services/liveEvents.ts"() {
+    "use strict";
+    import_node_events2 = require("node:events");
+    bus = new import_node_events2.EventEmitter();
+    bus.setMaxListeners(0);
+  }
+});
+
+// server/services/avisoWhatsappCaiu.ts
+function mensagemDeQueda(loja, motivo, link) {
+  const texto2 = `O WhatsApp da ${loja} se desconectou do Delivery das Quebradas: ${TEXTO_MOTIVO[motivo]}. Enquanto isso, o rob\xF4 de respostas, os avisos de pedido aos clientes e os c\xF3digos de login pelo WhatsApp est\xE3o parados.
+
+Para voltar, abra a tela WhatsApp do sistema, toque em "Gerar novo QR Code" e leia com o celular da loja${link ? `: ${link}` : "."}`;
+  return {
+    subject: `WhatsApp da ${loja} desconectado`,
+    text: texto2,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5">${escapar(texto2).split("\n\n").map((parte) => `<p>${parte}</p>`).join("")}</div>`
+  };
+}
+async function quedaAberta(businessId) {
+  const queda = businessId ? await findOne2(COLECAO, businessId) : void 0;
+  return queda && !queda.resolvidaEm ? queda : null;
+}
+async function registrarQueda(businessId, motivo, agora2 = /* @__PURE__ */ new Date()) {
+  try {
+    const avisar = await mutateCollection2(COLECAO, (items) => {
+      const anterior = items.find((item) => item.id === businessId);
+      if (anterior && !anterior.resolvidaEm) return null;
+      const avisadoHaPouco = anterior?.avisadoEm && agora2.getTime() - Date.parse(anterior.avisadoEm) < INTERVALO_ENTRE_AVISOS_MS;
+      const queda = {
+        id: businessId,
+        businessId,
+        motivo,
+        desde: agora2.toISOString(),
+        avisadoEm: avisadoHaPouco ? anterior.avisadoEm : agora2.toISOString()
+      };
+      return { items: [...items.filter((item) => item.id !== businessId), queda], result: !avisadoHaPouco };
+    });
+    publishLiveEvent(businessId, "whatsapp");
+    if (avisar) await avisarDono(businessId, motivo);
+  } catch (erro) {
+    reportServerError(erro, "WhatsApp Web: aviso de queda");
+  }
+}
+async function resolverQueda(businessId, agora2 = /* @__PURE__ */ new Date()) {
+  try {
+    const mudou = await mutateCollection2(
+      COLECAO,
+      (items) => items.some((item) => item.id === businessId && !item.resolvidaEm) ? {
+        items: items.map((item) => item.id === businessId ? { ...item, resolvidaEm: agora2.toISOString() } : item),
+        result: true
+      } : null
+    );
+    if (mudou) publishLiveEvent(businessId, "whatsapp");
+  } catch (erro) {
+    reportServerError(erro, "WhatsApp Web: fim da queda");
+  }
+}
+async function avisarDono(businessId, motivo) {
+  const loja = await findOne2("businesses", businessId);
+  if (!loja) return;
+  const dono = (loja.userId ? await findOne2("users", loja.userId) : void 0) ?? (await readCollection2("users")).find(
+    (user) => user.businessId === businessId && !user.staffRole && !user.teamRole
+  );
+  const base = process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, "") || process.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "";
+  const mensagem = mensagemDeQueda(loja.name || "sua loja", motivo, base ? `${base}/dashboard?tela=whatsapp` : "");
+  if (dono?.email && emailConfigured())
+    await sendEmail({ to: dono.email, ...mensagem }).catch(
+      (erro) => reportServerError(erro, "WhatsApp Web: e-mail de queda")
+    );
+  const plataforma = process.env.DELIVERYDQ_VERIFICADOR_LOJA?.trim();
+  const telefone = whatsappNumber(loja.ownerWhatsapp || loja.whatsapp || "");
+  if (plataforma && plataforma !== businessId && telefone.length >= 12) {
+    const { sendWhatsAppText: sendWhatsAppText2 } = await Promise.resolve().then(() => (init_whatsapp(), whatsapp_exports));
+    await sendWhatsAppText2(plataforma, telefone, mensagem.text).catch(() => void 0);
+  }
+}
+var COLECAO, INTERVALO_ENTRE_AVISOS_MS, TEXTO_MOTIVO, escapar;
+var init_avisoWhatsappCaiu = __esm({
+  "server/services/avisoWhatsappCaiu.ts"() {
+    "use strict";
+    init_crm();
+    init_repository();
+    init_email();
+    init_errorReports();
+    init_liveEvents();
+    COLECAO = "whatsapp-quedas";
+    INTERVALO_ENTRE_AVISOS_MS = 6 * 60 * 6e4;
+    TEXTO_MOTIVO = {
+      celular: "o Delivery das Quebradas foi desconectado pelo celular (em Aparelhos conectados)",
+      "outro-lugar": "a conex\xE3o foi aberta em outro lugar",
+      "sem-conexao": "a conex\xE3o caiu e n\xE3o voltou sozinha"
+    };
+    escapar = (valor) => valor.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
+  }
+});
+
 // node_modules/qrcode/lib/can-promise.js
 var require_can_promise = __commonJS({
   "node_modules/qrcode/lib/can-promise.js"(exports2, module2) {
@@ -30842,284 +31209,6 @@ var require_server = __commonJS({
 var require_lib4 = __commonJS({
   "node_modules/qrcode/lib/index.js"(exports2, module2) {
     module2.exports = require_server();
-  }
-});
-
-// server/services/liveEvents.ts
-function publishLiveEvent(businessId, event) {
-  if (!businessId) return;
-  try {
-    bus.emit(businessId, event);
-  } catch {
-  }
-}
-function subscribeLiveEvents(businessId, listener) {
-  bus.on(businessId, listener);
-  return () => {
-    bus.off(businessId, listener);
-  };
-}
-var import_node_events2, bus;
-var init_liveEvents = __esm({
-  "server/services/liveEvents.ts"() {
-    "use strict";
-    import_node_events2 = require("node:events");
-    bus = new import_node_events2.EventEmitter();
-    bus.setMaxListeners(0);
-  }
-});
-
-// server/services/admins.ts
-function canTouchAccount(actor, target) {
-  if (target.role !== "admin" || actor.id === target.id) return true;
-  return isPrincipalAdmin(actor) && !isPrincipalAdmin(target);
-}
-function withoutAdmin(user, subscriptions) {
-  const { role: _role, adminGrantedBy: _by, adminGrantedAt: _at, ...rest } = user;
-  const traffic = activeStatus(
-    latestPlan(
-      subscriptions.filter((item) => item.userId === user.id),
-      "traffic_management"
-    )
-  );
-  return traffic ? { ...rest, role: "traffic_client" } : rest;
-}
-async function ensureAdmins(now2 = /* @__PURE__ */ new Date()) {
-  const emails = adminEmails();
-  const seen = await mutateCollection2(SEEN, (items) => {
-    const kept = items.filter((item) => emails.includes(item.email));
-    const added = emails.filter((email) => !kept.some((item) => item.email === email)).map((email) => ({ id: email, email, since: now2.toISOString() }));
-    const next = [...kept, ...added];
-    const result = new Map(next.map((item) => [item.email, Date.parse(item.since)]));
-    return { items: next, result };
-  });
-  if (!seen) return;
-  const subscriptions = await readCollection2("subscriptions");
-  const late = [];
-  await mutateCollection2("users", (users) => {
-    let changed = false;
-    const next = users.map((user) => {
-      const since = seen.get(user.email);
-      const eligible = since !== void 0 && !user.teamRole && Date.parse(user.createdAt) <= since;
-      const panel = adminByPanel(user);
-      if (since !== void 0 && !eligible && !user.teamRole && !panel) late.push(user.email);
-      const admin = eligible || panel;
-      if (admin === (user.role === "admin")) return user;
-      changed = true;
-      if (admin) return { ...user, role: "admin" };
-      return withoutAdmin(user, subscriptions);
-    });
-    return changed ? { items: next, result: void 0 } : null;
-  });
-  for (const email of late)
-    console.warn(
-      `[deliverydq] ${email} est\xE1 em ADMIN_EMAILS, mas a conta foi criada depois: n\xE3o virou administrador. Se a conta \xE9 sua, tire o e-mail da lista, reinicie, coloque de novo e reinicie outra vez.`
-    );
-}
-async function promoteAdmin(actor, targetId, now2 = /* @__PURE__ */ new Date()) {
-  if (actor.role !== "admin") throw new AdminChangeError("S\xF3 um administrador pode fazer isso.", 403);
-  let problem = null;
-  const promoted = await mutateCollection2("users", (users) => {
-    const target = users.find((item) => item.id === targetId);
-    if (!target) problem = new AdminChangeError("Conta n\xE3o encontrada.", 404);
-    else if (target.teamRole)
-      problem = new AdminChangeError("Funcion\xE1rio de uma loja n\xE3o pode ser administrador do sistema.");
-    else if (target.role === "admin") problem = new AdminChangeError("Esta pessoa j\xE1 \xE9 administradora.", 409);
-    if (problem || !target) return null;
-    const next = { ...target, role: "admin", adminGrantedBy: actor.id, adminGrantedAt: now2.toISOString() };
-    return { items: users.map((item) => item.id === target.id ? next : item), result: next };
-  });
-  if (problem) throw problem;
-  if (!promoted) throw new AdminChangeError("N\xE3o foi poss\xEDvel promover.", 500);
-  return promoted;
-}
-async function demoteAdmin(actor, targetId) {
-  if (actor.role !== "admin") throw new AdminChangeError("S\xF3 um administrador pode fazer isso.", 403);
-  if (actor.id === targetId)
-    throw new AdminChangeError("Voc\xEA n\xE3o pode tirar o seu pr\xF3prio acesso. Pe\xE7a a outro administrador.");
-  const subscriptions = await readCollection2("subscriptions");
-  let problem = null;
-  const demoted = await mutateCollection2("users", (users) => {
-    const target = users.find((item) => item.id === targetId);
-    if (!target) problem = new AdminChangeError("Conta n\xE3o encontrada.", 404);
-    else if (target.role !== "admin") problem = new AdminChangeError("Esta pessoa n\xE3o \xE9 administradora.", 409);
-    else if (!adminByPanel(target))
-      problem = new AdminChangeError(
-        "Este \xE9 o administrador principal, definido na configura\xE7\xE3o do servidor. Ele n\xE3o sai pelo painel.",
-        409
-      );
-    if (problem || !target) return null;
-    const next = withoutAdmin(target, subscriptions);
-    return { items: users.map((item) => item.id === target.id ? next : item), result: next };
-  });
-  if (problem) throw problem;
-  if (!demoted) throw new AdminChangeError("N\xE3o foi poss\xEDvel tirar o acesso.", 500);
-  return demoted;
-}
-var adminEmails, SEEN, adminByPanel, isPrincipalAdmin, AdminChangeError;
-var init_admins = __esm({
-  "server/services/admins.ts"() {
-    "use strict";
-    init_repository();
-    init_access();
-    adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(/[,;\s]+/).map((email) => email.trim().toLowerCase()).filter(Boolean);
-    SEEN = "admin-emails-seen";
-    adminByPanel = (user) => Boolean(user.adminGrantedBy) && !user.teamRole;
-    isPrincipalAdmin = (user) => user.role === "admin" && !adminByPanel(user);
-    AdminChangeError = class extends Error {
-      constructor(message, status = 400) {
-        super(message);
-        this.status = status;
-      }
-      status;
-    };
-  }
-});
-
-// server/services/errorReports.ts
-function sanitizeErrorInput(body, fallbackSource = "client") {
-  if (!body || typeof body !== "object") return null;
-  const data = body;
-  const message = clip(data.message, 500);
-  if (!message) return null;
-  const source = data.source === "server" || data.source === "desktop" || data.source === "client" ? data.source : fallbackSource;
-  return {
-    source,
-    message,
-    stack: clip(data.stack, 4e3),
-    url: clip(data.url, 300),
-    release: clip(data.release, 40),
-    origin: clip(data.origin, 120)
-  };
-}
-async function recordError(input, now2 = /* @__PURE__ */ new Date()) {
-  try {
-    const fingerprint = errorFingerprint(input);
-    const at = now2.toISOString();
-    const outcome = await mutateCollection2(
-      COLLECTION3,
-      (items) => {
-        const index = items.findIndex((item) => item.fingerprint === fingerprint);
-        if (index >= 0) {
-          const next = [...items];
-          next[index] = {
-            ...items[index],
-            count: items[index].count + 1,
-            lastSeenAt: at,
-            stack: input.stack ?? items[index].stack,
-            url: input.url ?? items[index].url,
-            release: input.release ?? items[index].release
-          };
-          return { items: next, result: { report: next[index], isNew: false } };
-        }
-        const report2 = {
-          id: (0, import_node_crypto10.randomUUID)(),
-          fingerprint,
-          ...input,
-          release: input.release || release() || void 0,
-          count: 1,
-          firstSeenAt: at,
-          lastSeenAt: at
-        };
-        const kept = [...items, report2].sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt)).slice(0, MAX_ERROR_REPORTS);
-        return { items: kept, result: { report: report2, isNew: true } };
-      }
-    );
-    return outcome;
-  } catch (error) {
-    console.warn("[deliverydq] n\xE3o foi poss\xEDvel registrar o erro:", error.message);
-    return null;
-  }
-}
-function forward(input) {
-  const url = process.env.ERROR_REPORT_FORWARD_URL?.trim();
-  if (!url) return;
-  const origin = input.origin || process.env.DELIVERYDQ_INSTALLATION_NAME?.trim() || void 0;
-  void fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...process.env.ERROR_REPORT_KEY ? { "x-error-report-key": process.env.ERROR_REPORT_KEY } : {}
-    },
-    body: JSON.stringify({ ...input, origin, release: input.release || release() || void 0 }),
-    signal: AbortSignal.timeout(8e3)
-  }).catch(() => {
-  });
-}
-function alertAdmins(report2) {
-  const recipients = adminEmails();
-  if (!recipients.length || !emailConfigured()) return;
-  const now2 = Date.now();
-  while (alertTimes.length && now2 - alertTimes[0] > 36e5) alertTimes.shift();
-  if (alertTimes.length >= ALERTS_PER_HOUR) return;
-  alertTimes.push(now2);
-  const where = { server: "no servidor", client: "no navegador", desktop: "no app desktop" }[report2.source];
-  const text15 = `Erro novo ${where}${report2.origin ? ` (${report2.origin})` : ""}:
-
-${report2.message}
-
-${report2.url ? `Tela: ${report2.url}
-` : ""}${report2.release ? `Vers\xE3o: ${report2.release}
-` : ""}
-${report2.stack ?? ""}`;
-  const escape2 = (value) => value.replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
-  for (const to of recipients) {
-    void sendEmail({
-      to,
-      subject: `[Delivery das Quebradas] Erro novo: ${report2.message.slice(0, 80)}`,
-      text: text15,
-      html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape2(text15)}</pre>`
-    }).catch(() => void 0);
-  }
-}
-async function reportError(input) {
-  const outcome = await recordError(input);
-  if (!input.origin) forward(input);
-  if (outcome?.isNew) alertAdmins(outcome.report);
-  return outcome;
-}
-function reportServerError(error, url) {
-  const value = error instanceof Error ? error : new Error(String(error));
-  return reportError({ source: "server", message: value.message || value.name, stack: value.stack, url });
-}
-async function listErrorReports() {
-  return (await readCollection2(COLLECTION3)).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
-}
-async function deleteErrorReports(id, sources) {
-  return mutateCollection2(COLLECTION3, (items) => {
-    const allowed2 = (item) => !sources || sources.includes(item.source);
-    const next = items.filter((item) => !allowed2(item) || (id ? item.id !== id : false));
-    return next.length === items.length ? null : { items: next, result: items.length - next.length };
-  });
-}
-function installProcessErrorHandlers() {
-  if (processHandlersInstalled) return;
-  processHandlersInstalled = true;
-  process.on("unhandledRejection", (reason) => {
-    console.error("[deliverydq] promessa rejeitada sem tratamento:", reason);
-    void reportServerError(reason);
-  });
-  process.on("uncaughtExceptionMonitor", (error) => {
-    void reportServerError(error);
-  });
-}
-var import_node_crypto10, COLLECTION3, MAX_ERROR_REPORTS, ALERTS_PER_HOUR, alertTimes, clip, stackHead, errorFingerprint, release, processHandlersInstalled;
-var init_errorReports = __esm({
-  "server/services/errorReports.ts"() {
-    "use strict";
-    import_node_crypto10 = require("node:crypto");
-    init_repository();
-    init_admins();
-    init_email();
-    COLLECTION3 = "error-reports";
-    MAX_ERROR_REPORTS = 300;
-    ALERTS_PER_HOUR = 5;
-    alertTimes = [];
-    clip = (value, max) => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : void 0;
-    stackHead = (stack) => (stack ?? "").split("\n").map((line) => line.trim()).find((line) => line.startsWith("at ") || line.includes("@"))?.replace(/:\d+(:\d+)?\)?$/, "") ?? "";
-    errorFingerprint = (input) => (0, import_node_crypto10.createHash)("sha1").update(`${input.origin ?? ""}|${input.source}|${input.message.replace(/\d+/g, "#")}|${stackHead(input.stack)}`).digest("hex").slice(0, 16);
-    release = () => process.env.npm_package_version || process.env.DELIVERYDQ_RELEASE || "";
-    processHandlersInstalled = false;
   }
 });
 
@@ -45213,7 +45302,7 @@ var init_storefront = __esm({
           fee: amount4(zone2.fee),
           minimumOrder: amount4(zone2.minimumOrder),
           active: zone2.active !== false,
-          color: text6(zone2.color, 20) || "#8fb800",
+          color: text6(zone2.color, 20) || "#b80c00",
           points: Array.isArray(zone2.points) ? zone2.points.filter(validPoint2).slice(0, 200) : void 0
         }));
         const address = req.body?.address && validPoint2(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
@@ -70172,6 +70261,20 @@ var init_whatsappRecebidas = __esm({
 });
 
 // server/services/whatsappWeb.ts
+function cancelarAvisoPendente(businessId) {
+  clearTimeout(avisosPendentes.get(businessId));
+  avisosPendentes.delete(businessId);
+}
+function avisarSeNaoVoltar(businessId) {
+  if (avisosPendentes.has(businessId)) return;
+  const timer9 = setTimeout(() => {
+    avisosPendentes.delete(businessId);
+    if (sessoes.has(businessId) && estadoWeb(businessId).status !== "conectado")
+      void registrarQueda(businessId, "sem-conexao");
+  }, esperaAntesDoAvisoMs);
+  timer9.unref?.();
+  avisosPendentes.set(businessId, timer9);
+}
 function mudarEstado(sessao, estado) {
   sessao.estado = { ...estado, metodo: sessao.metodo, atualizadoEm: agora() };
   publishLiveEvent(sessao.businessId, "whatsapp");
@@ -70307,6 +70410,8 @@ async function aoMudarConexao(sessao, dados) {
     sessao.tentativas = 0;
     await registrarConexao(sessao.businessId, telefone, nome);
     mudarEstado(sessao, { status: "conectado", telefone, nome });
+    cancelarAvisoPendente(sessao.businessId);
+    await resolverQueda(sessao.businessId);
     return;
   }
   if (dados.connection === "close") {
@@ -70322,6 +70427,8 @@ async function aoMudarConexao(sessao, dados) {
         atualizadoEm: agora()
       });
       publishLiveEvent(sessao.businessId, "whatsapp");
+      cancelarAvisoPendente(sessao.businessId);
+      await registrarQueda(sessao.businessId, "celular");
       return;
     }
     if (codigo === SUBSTITUIDA) {
@@ -70333,6 +70440,8 @@ async function aoMudarConexao(sessao, dados) {
         atualizadoEm: agora()
       });
       publishLiveEvent(sessao.businessId, "whatsapp");
+      cancelarAvisoPendente(sessao.businessId);
+      await registrarQueda(sessao.businessId, "outro-lugar");
       return;
     }
     if (!sessao.conectouAlgumaVez && codigo !== REINICIAR) {
@@ -70350,7 +70459,10 @@ async function aoMudarConexao(sessao, dados) {
     }
     sessao.encerrada = true;
     const espera = codigo === REINICIAR ? 0 : Math.min(6e4, 2e3 * 2 ** sessao.tentativas);
-    if (sessao.conectouAlgumaVez) mudarEstado(sessao, { status: "reconectando", telefone: sessao.estado.telefone });
+    if (sessao.conectouAlgumaVez) {
+      mudarEstado(sessao, { status: "reconectando", telefone: sessao.estado.telefone });
+      if (codigo !== REINICIAR) avisarSeNaoVoltar(sessao.businessId);
+    }
     setTimeout(() => {
       if (sessoes.get(sessao.businessId) !== sessao) return;
       void abrirSessao(sessao.businessId, sessao.metodo, sessao.telefonePedido, {
@@ -70378,6 +70490,8 @@ async function desconectarWeb(businessId) {
   await encerrarSessao(businessId);
   apagarSessaoSalva(businessId);
   await removerConexao(businessId);
+  cancelarAvisoPendente(businessId);
+  await resolverQueda(businessId);
   estadosSemSessao.set(businessId, { status: "desconectado", atualizadoEm: agora() });
   publishLiveEvent(businessId, "whatsapp");
 }
@@ -70387,6 +70501,8 @@ async function pararWebAoTrocarDeConexao(businessId) {
   await encerrarSessao(businessId);
   apagarSessaoSalva(businessId);
   estadosSemSessao.delete(businessId);
+  cancelarAvisoPendente(businessId);
+  await resolverQueda(businessId);
 }
 async function retomarConexoesWeb() {
   const conexoes = (await readCollection2("whatsapp-connections")).filter((item) => item.provider === "web");
@@ -70546,7 +70662,7 @@ function respostaDeBotao(businessId, contato, texto2) {
   botoesPendentes.delete(chave);
   return escolhido.id;
 }
-var import_node_crypto30, import_node_fs6, import_node_path4, import_qrcode, sessoes, estadosSemSessao, DESCONECTADO_NO_CELULAR, REINICIAR, SUBSTITUIDA, QR_EXPIROU, agora, somenteDigitos, pastaDaSessao, loggerMudo, fabricaBaileys, fabrica, recebidasGuardadas, GUARDA_MS, filas, ultimoEnvio, intervaloMinimoMs, intervaloMaximoMs, botoesPendentes, BOTOES_MS, normalizar;
+var import_node_crypto30, import_node_fs6, import_node_path4, import_qrcode, sessoes, estadosSemSessao, esperaAntesDoAvisoMs, avisosPendentes, DESCONECTADO_NO_CELULAR, REINICIAR, SUBSTITUIDA, QR_EXPIROU, agora, somenteDigitos, pastaDaSessao, loggerMudo, fabricaBaileys, fabrica, recebidasGuardadas, GUARDA_MS, filas, ultimoEnvio, intervaloMinimoMs, intervaloMaximoMs, botoesPendentes, BOTOES_MS, normalizar;
 var init_whatsappWeb = __esm({
   "server/services/whatsappWeb.ts"() {
     "use strict";
@@ -70556,10 +70672,13 @@ var init_whatsappWeb = __esm({
     import_qrcode = __toESM(require_lib4(), 1);
     init_repository();
     init_liveEvents();
+    init_avisoWhatsappCaiu();
     init_errorReports();
     init_whatsappWebMensagem();
     sessoes = /* @__PURE__ */ new Map();
     estadosSemSessao = /* @__PURE__ */ new Map();
+    esperaAntesDoAvisoMs = 5 * 6e4;
+    avisosPendentes = /* @__PURE__ */ new Map();
     DESCONECTADO_NO_CELULAR = 401;
     REINICIAR = 515;
     SUBSTITUIDA = 440;
@@ -70588,7 +70707,7 @@ var init_whatsappWeb = __esm({
     fabricaBaileys = async (pasta, aoSalvarCredenciais) => {
       const baileys = await import("baileys");
       const { state, saveCreds } = await baileys.useMultiFileAuthState(pasta);
-      const versao = await baileys.fetchLatestBaileysVersion().catch(() => null);
+      const versao = await baileys.fetchLatestWaWebVersion({}).then((resposta) => resposta.isLatest ? resposta : null).catch(() => null) ?? await baileys.fetchLatestBaileysVersion().catch(() => null);
       const socket = baileys.default({
         auth: { creds: state.creds, keys: baileys.makeCacheableSignalKeyStore(state.keys, loggerMudo) },
         ...versao?.version ? { version: versao.version } : {},
@@ -70627,6 +70746,21 @@ var init_whatsappWeb = __esm({
 });
 
 // server/services/whatsapp.ts
+var whatsapp_exports = {};
+__export(whatsapp_exports, {
+  OUTSIDE_WINDOW_CODE: () => OUTSIDE_WINDOW_CODE,
+  completeEmbeddedSignup: () => completeEmbeddedSignup,
+  downloadWhatsAppMedia: () => downloadWhatsAppMedia,
+  findConnectionByPhoneNumberId: () => findConnectionByPhoneNumberId,
+  getConnectionForBusiness: () => getConnectionForBusiness,
+  getEmbeddedSignupConfig: () => getEmbeddedSignupConfig,
+  getMetaConfig: () => getMetaConfig,
+  getWhatsAppStatus: () => getWhatsAppStatus,
+  semJanelaDe24Horas: () => semJanelaDe24Horas,
+  sendWhatsAppButtons: () => sendWhatsAppButtons,
+  sendWhatsAppTemplate: () => sendWhatsAppTemplate,
+  sendWhatsAppText: () => sendWhatsAppText
+});
 function getMetaConfig() {
   return {
     appId: env3("META_APP_ID"),
@@ -70664,8 +70798,11 @@ async function getWhatsAppStatus(businessId) {
   const missing = serverMissing();
   const connection2 = await getConnectionForBusiness(businessId);
   const web = estadoWeb(businessId);
+  const aberta = await quedaAberta(businessId);
+  const queda = aberta ? { motivo: aberta.motivo, desde: aberta.desde } : void 0;
   if (connection2?.provider === "web")
     return {
+      queda,
       configured: true,
       provider: "web",
       signupReady: missing.length === 0,
@@ -70680,6 +70817,7 @@ async function getWhatsAppStatus(businessId) {
     signupReady: missing.length === 0,
     missing,
     web,
+    queda,
     ...connection2 ? {
       phoneNumberId: connection2.phoneNumberId,
       businessAccountId: connection2.businessAccountId,
@@ -70861,6 +70999,7 @@ var init_whatsapp = __esm({
     "use strict";
     import_node_crypto31 = require("node:crypto");
     init_repository();
+    init_avisoWhatsappCaiu();
     init_whatsappWeb();
     env3 = (name) => process.env[name]?.trim() || "";
     key6 = () => (0, import_node_crypto31.createHash)("sha256").update(getMetaConfig().encryptionKey).digest();
