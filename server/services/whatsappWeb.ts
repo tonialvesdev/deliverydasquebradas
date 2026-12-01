@@ -102,7 +102,13 @@ const loggerMudo = {
 const fabricaBaileys: FabricaSocket = async (pasta, aoSalvarCredenciais) => {
   const baileys = await import('baileys');
   const { state, saveCreds } = await baileys.useMultiFileAuthState(pasta);
-  const versao = await baileys.fetchLatestBaileysVersion().catch(() => null);
+  // Versão atual do WhatsApp Web, lida do próprio site. A lista do repositório da biblioteca
+  // (fetchLatestBaileysVersion) fica para trás, e o WhatsApp recusa versão velha com erro 405 antes do QR.
+  const versao =
+    (await baileys
+      .fetchLatestWaWebVersion({})
+      .then((resposta) => (resposta.isLatest ? resposta : null))
+      .catch(() => null)) ?? (await baileys.fetchLatestBaileysVersion().catch(() => null));
   const socket = baileys.default({
     auth: { creds: state.creds, keys: baileys.makeCacheableSignalKeyStore(state.keys, loggerMudo as never) },
     ...(versao?.version ? { version: versao.version } : {}),
