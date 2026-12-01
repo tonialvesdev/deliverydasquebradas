@@ -93,7 +93,7 @@ const money = (value: number) => Math.round(value * 100) / 100;
 const DAY = 86_400_000;
 const CARD_REFERENCE = 'mp-cartao:';
 
-/** Pagamento de plano recebido pelo sistema (Pix ou cartão no Mercado Pago do MaisPedidos). */
+/** Pagamento de plano recebido pelo sistema (Pix ou cartão no Mercado Pago do Delivery das Quebradas). */
 export interface ReceivedPayment {
   id: string;
   userId: string;

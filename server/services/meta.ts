@@ -392,7 +392,7 @@ export async function dispatchMetaEvents(businessId: string, events: MetaServerE
     count: result.ok ? result.eventsReceived || events.length : 0
   }).catch(() => undefined);
   if (!result.ok) {
-    console.warn('[maispedido] Conversions API:', result.error);
+    console.warn('[deliverydq] Conversions API:', result.error);
     return { sent: false, reason: result.error };
   }
   return { sent: true, eventsReceived: result.eventsReceived };
@@ -425,7 +425,7 @@ export async function startMetaOrderTracking(order: StorefrontOrder, browser: Br
     }));
     await dispatchMetaEvents(order.businessId, [paymentInfoEvent(order, browser)]);
   } catch (error) {
-    console.warn('[maispedido] Conversions API (pedido novo):', (error as Error)?.message);
+    console.warn('[deliverydq] Conversions API (pedido novo):', (error as Error)?.message);
   }
 }
 
@@ -442,7 +442,7 @@ export async function sendMetaPurchaseOnce(order: StorefrontOrder) {
     if (!pending || order.status === 'cancelled') return;
     await dispatchMetaEvents(order.businessId, [purchaseEvent(order, pending.browser)]);
   } catch (error) {
-    console.warn('[maispedido] Conversions API (compra):', (error as Error)?.message);
+    console.warn('[deliverydq] Conversions API (compra):', (error as Error)?.message);
   }
 }
 

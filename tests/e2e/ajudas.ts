@@ -2,7 +2,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { expect } from './fixtures';
 
 /** Conta de demonstração criada pelo servidor de teste (HABILITAR_DEMO=1). */
-export const DEMO = { email: 'demo@maispedido.ai', password: 'maispedido2026' };
+export const DEMO = { email: 'demo@deliverydq.ai', password: 'deliverydq2026' };
 
 export type Sessao = { token: string; user: Record<string, unknown> };
 
@@ -36,8 +36,8 @@ export async function iniciarSessao(page: Page, sessao: Sessao, tema: 'light' | 
       try {
         if (window.sessionStorage.getItem('e2e-iniciado')) return;
         window.sessionStorage.setItem('e2e-iniciado', '1');
-        window.localStorage.setItem('maispedido_session', valor);
-        window.localStorage.setItem('maispedido-theme', temaInicial);
+        window.localStorage.setItem('deliverydq_session', valor);
+        window.localStorage.setItem('deliverydq-theme', temaInicial);
         // Aceite automático desligado: o pedido novo espera na primeira etapa, como o teste precisa.
         window.localStorage.setItem(chaveAceite, 'false');
       } catch {
@@ -47,7 +47,7 @@ export async function iniciarSessao(page: Page, sessao: Sessao, tema: 'light' | 
     [
       JSON.stringify({ ...sessao.user, token: sessao.token }),
       tema,
-      `maispedido_pdv_${String(sessao.user.businessId)}_auto_accept`
+      `deliverydq_pdv_${String(sessao.user.businessId)}_auto_accept`
     ] as const
   );
 }
@@ -56,7 +56,7 @@ export async function iniciarSessao(page: Page, sessao: Sessao, tema: 'light' | 
 export async function definirTema(page: Page, tema: 'light' | 'dark') {
   await page.addInitScript((valor) => {
     try {
-      window.localStorage.setItem('maispedido-theme', valor);
+      window.localStorage.setItem('deliverydq-theme', valor);
     } catch {
       /* armazenamento indisponível */
     }

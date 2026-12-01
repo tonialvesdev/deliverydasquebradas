@@ -142,8 +142,8 @@
   }
 }
 .button:hover:not(:disabled) {
-  background: #a3d60b;
-  border-color: #8fb800;
+  background: #d6a00b;
+  border-color: #b80c00;
 }
 .logo b {
   margin-left: 5px;

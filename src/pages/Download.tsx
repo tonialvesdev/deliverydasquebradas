@@ -56,7 +56,7 @@ export function Download() {
         <section className="section download-hero">
           <div className="download-copy">
             <p className="eyebrow">Download</p>
-            <h1>Instale o MaisPedidos no computador da loja.</h1>
+            <h1>Instale o Delivery das Quebradas no computador da loja.</h1>
             <p>
               O app abre o sistema numa janela própria, avisa de pedido novo com som e imprime direto na impressora da
               cozinha. As atualizações chegam sozinhas.
@@ -67,7 +67,7 @@ export function Download() {
             <span className="download-card-icon">
               <Icon name="download" />
             </span>
-            <h2>MaisPedidos para Windows</h2>
+            <h2>Delivery das Quebradas para Windows</h2>
             <p className="download-requisitos">Windows 10 ou 11, 64 bits</p>
 
             {estado.tipo === 'carregando' && <p className="download-status">Procurando a versão mais nova…</p>}
@@ -94,7 +94,7 @@ export function Download() {
                 <p className="download-status">O instalador está sendo atualizado. Peça o link ao consultor.</p>
                 <a
                   className="button download-botao"
-                  href={linkConsultor('Olá! Quero o link para baixar o MaisPedidos.')}
+                  href={linkConsultor('Olá! Quero o link para baixar o Delivery das Quebradas.')}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

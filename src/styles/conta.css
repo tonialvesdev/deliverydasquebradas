@@ -168,8 +168,8 @@
   font-weight: var(--fw-bold) !important;
 }
 .settings-badge.verified {
-  background: #eff8cf;
-  color: #526b00 !important;
+  background: #f8edcf;
+  color: #6b0700 !important;
 }
 .profile-photo-actions {
   display: flex;
@@ -216,7 +216,7 @@
   white-space: nowrap;
 }
 .settings-photo-button:focus-within {
-  outline: 3px solid rgba(143, 184, 0, 0.2);
+  outline: 3px solid rgba(184, 12, 0, 0.2);
   outline-offset: 2px;
 }
 .profile-photo-actions button {
@@ -259,7 +259,7 @@
 .location-editor input:focus {
   border-color: var(--brand-line);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.12);
 }
 /* O nome da loja ocupa a linha toda; cidade, UF e os botões ficam embaixo. */
 .location-editor .location-name {
@@ -342,7 +342,7 @@
 .integration-channel-field input:focus {
   border-color: var(--brand-line);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.12);
 }
 .integration-channel-row > button:disabled {
   cursor: wait;
@@ -883,10 +883,10 @@
 }
 :root[data-theme='dark'] .account-settings .settings-row:hover:not(.is-editing),
 :root[data-theme='dark'] .account-settings .account-settings-nav nav button:hover:not(.active) {
-  background: rgba(197, 252, 20, 0.09);
+  background: rgba(252, 190, 20, 0.09);
 }
 :root[data-theme='dark'] .account-settings .account-settings-nav nav button:hover:not(.active) {
-  color: #e8ffa0;
+  color: #ffe6a0;
 }
 @media (max-width: 680px) {
   .account-settings .settings-row {

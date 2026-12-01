@@ -24,10 +24,10 @@ export type FlushResult = {
   remaining: number;
 };
 
-export const OFFLINE_ORDERS_EVENT = 'maispedido:offline-orders';
+export const OFFLINE_ORDERS_EVENT = 'deliverydq:offline-orders';
 export const OFFLINE_ID_PREFIX = 'offline:';
 
-const queueKey = (businessId: string) => `maispedido_pdv_${businessId}_offline_queue`;
+const queueKey = (businessId: string) => `deliverydq_pdv_${businessId}_offline_queue`;
 
 export function pendingOfflineOrders(businessId: string): QueuedOrder[] {
   try {

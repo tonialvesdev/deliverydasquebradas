@@ -135,7 +135,7 @@ export function trackMetaPaymentInfo(order: TrackedOrder) {
 
 /** A Meta só junta Pixel e servidor dentro de 48 h: depois disso o navegador não marca mais. */
 const PURCHASE_WINDOW_MS = 48 * 3_600_000;
-const purchaseKey = (orderId: string) => `maispedido:meta-compra:${orderId}`;
+const purchaseKey = (orderId: string) => `deliverydq:meta-compra:${orderId}`;
 
 /**
  * Compra no Pixel, na página de acompanhamento, quando o pedido foi pago ou concluído.

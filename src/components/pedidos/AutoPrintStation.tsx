@@ -39,7 +39,7 @@ export function AutoPrintStation({ businessId, businessName }: { businessId: str
       const settings = loadPrintSettings(businessId);
       // Padrão: o computador com a impressora configurada imprime as automáticas (desmarcar vale).
       const station = settings.autoPrintStation ?? Boolean(settings.connection === 'port' && settings.port);
-      if (station && window.maispedidoDesktop?.imprimir) {
+      if (station && window.deliverydqDesktop?.imprimir) {
         const stationId = printStationId(businessId);
         await runPrintRound({
           claim: () => api.claimPrintJob(stationId),

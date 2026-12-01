@@ -23,7 +23,7 @@ const TIPS: Record<MetricId, string> = {
 };
 
 /**
- * Comparação anônima: os números da loja nos últimos 30 dias e a mediana de lojas parecidas no MaisPedidos.
+ * Comparação anônima: os números da loja nos últimos 30 dias e a mediana de lojas parecidas no Delivery das Quebradas.
  * Nenhuma loja vê o número de outra.
  */
 export function BenchmarkPanel({ onBack }: { onBack: () => void }) {
@@ -38,7 +38,7 @@ export function BenchmarkPanel({ onBack }: { onBack: () => void }) {
   }, []);
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}>
+    <section className="operations-module store-tool" style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}>
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
           ‹ Início
@@ -46,7 +46,7 @@ export function BenchmarkPanel({ onBack }: { onBack: () => void }) {
         <p>Análises</p>
         <h1>Comparar com o mercado</h1>
         <span>
-          Seus números dos últimos {BENCHMARK_DAYS} dias ao lado da mediana de lojas parecidas que usam o MaisPedidos. A
+          Seus números dos últimos {BENCHMARK_DAYS} dias ao lado da mediana de lojas parecidas que usam o Delivery das Quebradas. A
           comparação é anônima: ninguém vê o número de outra loja, e o grupo só aparece com pelo menos {MIN_PEERS}{' '}
           lojas.
         </span>

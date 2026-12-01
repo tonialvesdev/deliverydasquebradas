@@ -16,11 +16,11 @@ describe('registro do servidor sem as chaves do WhatsApp', () => {
 
     const sessao = { currentRatchet: { rootKey: Buffer.from('segredo-da-sessao') } };
     console.info('Closing session:', sessao);
-    console.log('[maispedido] banco de dados: SQLite', { normal: true });
+    console.log('[deliverydq] banco de dados: SQLite', { normal: true });
 
     expect(escrito[0]).toEqual(['[whatsapp] Closing session']);
     expect(JSON.stringify(escrito)).not.toContain('segredo');
     // O resto do registro do sistema continua igual.
-    expect(escrito[1]).toEqual(['[maispedido] banco de dados: SQLite', { normal: true }]);
+    expect(escrito[1]).toEqual(['[deliverydq] banco de dados: SQLite', { normal: true }]);
   });
 });

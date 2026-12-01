@@ -79,7 +79,7 @@ router.post(
       if (users.some((user) => user.email === email))
         return {
           items: users,
-          result: { status: 409, message: 'Este e-mail já tem uma conta no MaisPedidos. Use outro e-mail.' }
+          result: { status: 409, message: 'Este e-mail já tem uma conta no Delivery das Quebradas. Use outro e-mail.' }
         };
       if (users.filter((user) => user.businessId === business.id).length >= MAX_MEMBERS)
         return { items: users, result: { status: 409, message: `O limite é de ${MAX_MEMBERS} pessoas na equipe.` } };

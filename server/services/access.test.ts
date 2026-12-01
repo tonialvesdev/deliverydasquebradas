@@ -21,14 +21,14 @@ async function services() {
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(path.join(tmpdir(), 'maispedido-access-'));
-  process.env.MAISPEDIDO_DATA_DIR = directory;
+  directory = mkdtempSync(path.join(tmpdir(), 'deliverydq-access-'));
+  process.env.DELIVERYDQ_DATA_DIR = directory;
   process.env.COBRAR_PLANOS = '1';
 });
 afterEach(async () => {
   // No Windows o arquivo do banco não pode ser apagado enquanto estiver aberto.
   (await import('../database/repository')).closeDatabases();
-  delete process.env.MAISPEDIDO_DATA_DIR;
+  delete process.env.DELIVERYDQ_DATA_DIR;
   delete process.env.COBRAR_PLANOS;
   rmSync(directory, { recursive: true, force: true });
 });

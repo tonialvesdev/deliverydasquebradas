@@ -28,7 +28,7 @@ function since(iso: string | undefined, now: number) {
 }
 
 /**
- * Integração com o iFood: a loja vincula o aplicativo do MaisPedidos no Portal do Parceiro
+ * Integração com o iFood: a loja vincula o aplicativo do Delivery das Quebradas no Portal do Parceiro
  * (código de vínculo + código de autorização) e os pedidos do iFood passam a entrar no PDV.
  */
 export function IfoodPanel({
@@ -146,7 +146,7 @@ export function IfoodPanel({
   return (
     <section
       className={`operations-module store-tool ifood-panel${embedded ? ' is-embedded' : ''}`}
-      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as CSSProperties}
     >
       {embedded ? (
         <p className="ifood-embedded-intro">{intro}</p>
@@ -228,7 +228,7 @@ export function IfoodPanel({
                     Gere o <b>código de vínculo</b> aqui.
                   </li>
                   <li>
-                    Abra o <b>Portal do Parceiro</b> do iFood com o usuário da loja e autorize o aplicativo MaisPedidos
+                    Abra o <b>Portal do Parceiro</b> do iFood com o usuário da loja e autorize o aplicativo Delivery das Quebradas
                     com esse código.
                   </li>
                   <li>
@@ -368,7 +368,7 @@ export function IfoodPanel({
             <div className="store-tool-form">
               <strong>Antes de começar</strong>
               <p className="store-tool-hint">
-                O aplicativo do MaisPedidos precisa estar <b>homologado pelo iFood</b> para receber pedidos reais.
+                O aplicativo do Delivery das Quebradas precisa estar <b>homologado pelo iFood</b> para receber pedidos reais.
                 Enquanto a homologação não termina, só lojas de teste do iFood funcionam.
               </p>
               {ticket ? (

@@ -16,9 +16,9 @@ async function desenharCartao(link: string, loja: string) {
   canvas.width = largura;
   canvas.height = altura;
   const g = canvas.getContext('2d')!;
-  g.fillStyle = '#f6f6f4';
+  g.fillStyle = '#f6f5f4';
   g.fillRect(0, 0, largura, altura);
-  g.fillStyle = '#c5fc14';
+  g.fillStyle = '#fcbe14';
   g.fillRect(0, 0, largura, 26);
   g.fillStyle = '#111111';
   g.textAlign = 'center';
@@ -39,7 +39,7 @@ async function desenharCartao(link: string, loja: string) {
   g.font = '500 30px "Segoe UI", system-ui, sans-serif';
   g.fillText(link.replace(/^https?:\/\//, ''), largura / 2, 1170);
   g.font = '600 28px "Segoe UI", system-ui, sans-serif';
-  g.fillText(`Feito com MaisPedidos · ${dominio()}`, largura / 2, 1290);
+  g.fillText(`Feito com Delivery das Quebradas · ${dominio()}`, largura / 2, 1290);
   return canvas.toDataURL('image/png');
 }
 

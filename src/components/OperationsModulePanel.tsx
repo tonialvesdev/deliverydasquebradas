@@ -141,7 +141,7 @@ const COMING_SOON: Record<
   advanced: {
     eyebrow: 'Saúde da operação',
     title: 'Gestão avançada',
-    accent: '#c5fc14',
+    accent: '#fcbe14',
     description: 'Financeiro, estoque e compras no mesmo lugar dos pedidos.',
     planned: [
       'Financeiro: contas a pagar e a receber',
@@ -153,7 +153,7 @@ const COMING_SOON: Record<
   'subscription-club': {
     eyebrow: 'Receita recorrente',
     title: 'Clube de assinatura',
-    accent: '#c5fc14',
+    accent: '#fcbe14',
     description:
       'Planos mensais da sua loja, como "4 pizzas por mês" ou "marmita de segunda a sexta": o cliente paga todo mês e você sabe quanto vai entrar.',
     planned: [
@@ -270,7 +270,7 @@ function PlanLockedPanel({
   return (
     <section
       className={`operations-module operations-coming-soon plan-locked${embedded ? ' is-embedded' : ''}`}
-      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as CSSProperties}
     >
       {!embedded && (
         <header className="operations-module-header">

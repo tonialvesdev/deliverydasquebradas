@@ -53,7 +53,7 @@ describe('painel de assinaturas', () => {
       conta('chefe', '2026-01-01T00:00:00.000Z', { role: 'admin' }),
       conta('suporte', '2026-01-01T00:00:00.000Z', { staffRole: 'attendant' }),
       conta('caixa', '2026-01-01T00:00:00.000Z', { teamRole: 'attendant' }),
-      conta('demo', '2026-11-27T00:00:00.000Z', { email: 'demo@maispedido.ai' })
+      conta('demo', '2026-11-27T00:00:00.000Z', { email: 'demo@deliverydq.ai' })
     ];
     const subscriptions = [
       plano('ana', 'essential', { externalReference: 'mp-cartao:1' }),
@@ -101,7 +101,7 @@ describe('painel de assinaturas', () => {
     ];
     const resumo = subscriptionsOverview(users, subscriptions, businesses, {
       now: agora,
-      ignoreEmails: ['demo@maispedido.ai'],
+      ignoreEmails: ['demo@deliverydq.ai'],
       payments,
       lastOrders: { 'b-ana': '2026-11-27T20:00:00.000Z' }
     });

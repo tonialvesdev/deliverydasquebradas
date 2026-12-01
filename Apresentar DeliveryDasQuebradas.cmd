@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title MaisPedidos - Apresentacao
+title Delivery das Quebradas - Apresentacao
 cd /d "%~dp0"
 
-if exist "launcher\MaisPedidos.exe" (
-  start "" "launcher\MaisPedidos.exe"
+if exist "launcher\DeliveryDasQuebradas.exe" (
+  start "" "launcher\DeliveryDasQuebradas.exe"
   exit /b 0
 )
 

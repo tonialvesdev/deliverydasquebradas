@@ -258,14 +258,14 @@ const chargeable = (order: StorefrontOrder) =>
 
 /** E-mail do pagador: o Mercado Pago exige um e-mail e o cardápio não pede, então vai um endereço do pedido. */
 function payerEmail(order: StorefrontOrder) {
-  let host = 'maispedido.ai';
+  let host = 'deliverydq.ai';
   try {
     host =
-      new URL(process.env.PUBLIC_APP_URL?.trim() || 'https://maispedido.ai').hostname.replace(/^www\./, '') || host;
+      new URL(process.env.PUBLIC_APP_URL?.trim() || 'https://deliverydq.ai').hostname.replace(/^www\./, '') || host;
   } catch {
     /* mantém o padrão */
   }
-  if (!host.includes('.') || /^[\d.]+$/.test(host)) host = 'maispedido.ai';
+  if (!host.includes('.') || /^[\d.]+$/.test(host)) host = 'deliverydq.ai';
   return `pedido${order.orderNumber}.${order.id.slice(0, 8)}@${host}`;
 }
 

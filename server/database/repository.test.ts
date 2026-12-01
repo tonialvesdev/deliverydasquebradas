@@ -8,13 +8,13 @@ import { closePglite, connectRepositoryToPglite, resetPglite, TEST_DATABASE_URL,
 type Item = { id: string; name: string; value?: number; businessId?: string; userId?: string; accessToken?: string };
 type Backend = 'sqlite' | 'postgres';
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 const originalDatabaseUrl = process.env.DATABASE_URL;
 let pasta: string;
 let fechar: (() => Promise<void> | void) | undefined;
 
 /**
- * O repositório respeita `MAISPEDIDO_DATA_DIR`, então cada teste roda numa pasta
+ * O repositório respeita `DELIVERYDQ_DATA_DIR`, então cada teste roda numa pasta
  * temporária — os dados reais do projeto nunca são tocados. No modo Postgres, o
  * banco é um Postgres em memória (PGlite), zerado antes de cada teste.
  */
@@ -29,7 +29,7 @@ async function loadRepository(backend: Backend = 'sqlite') {
 function useBackend(backend: Backend) {
   beforeEach(async () => {
     pasta = mkdtempSync(join(tmpdir(), 'mp-repo-'));
-    process.env.MAISPEDIDO_DATA_DIR = pasta;
+    process.env.DELIVERYDQ_DATA_DIR = pasta;
     if (backend === 'postgres') {
       process.env.DATABASE_URL = TEST_DATABASE_URL;
       await resetPglite();
@@ -44,8 +44,8 @@ afterEach(async () => {
   await fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
   if (originalDatabaseUrl === undefined) delete process.env.DATABASE_URL;
   else process.env.DATABASE_URL = originalDatabaseUrl;
 });
@@ -67,11 +67,11 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     const modulo = await load();
     expect(modulo.usingPostgres()).toBe(backend === 'postgres');
     expect(await modulo.prepareDatabase()).toMatch(
-      backend === 'postgres' ? /^Postgres em pglite-em-memoria:5432\/maispedido$/ : /^SQLite em .*maispedido\.db$/
+      backend === 'postgres' ? /^Postgres em pglite-em-memoria:5432\/deliverydq$/ : /^SQLite em .*deliverydq\.db$/
     );
     await modulo.readCollection('qualquer');
     // No Postgres, nenhum arquivo de banco é criado na pasta de dados.
-    expect(readdirSync(pasta).includes('maispedido.db')).toBe(backend === 'sqlite');
+    expect(readdirSync(pasta).includes('deliverydq.db')).toBe(backend === 'sqlite');
   });
 
   it('devolve lista vazia para coleção inexistente', async () => {
@@ -312,7 +312,7 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
     const hoje = new Date('2026-10-22T12:00:00Z');
     const arquivo = await backupDatabase(hoje);
-    expect(arquivo).toMatch(backend === 'postgres' ? /maispedido-2026-10-22\.json\.gz$/ : /maispedido-2026-10-22\.db$/);
+    expect(arquivo).toMatch(backend === 'postgres' ? /deliverydq-2026-10-22\.json\.gz$/ : /deliverydq-2026-10-22\.db$/);
     expect(existsSync(arquivo!)).toBe(true);
     expect(await backupDatabase(hoje)).toBeNull();
   });
@@ -326,8 +326,8 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
 
     const copias = readdirSync(join(pasta, 'backups')).sort();
     expect(copias).toHaveLength(7);
-    expect(copias[0]).toBe(`maispedido-2026-10-04${backupExtension()}`);
-    expect(copias.at(-1)).toBe(`maispedido-2026-10-10${backupExtension()}`);
+    expect(copias[0]).toBe(`deliverydq-2026-10-04${backupExtension()}`);
+    expect(copias.at(-1)).toBe(`deliverydq-2026-10-10${backupExtension()}`);
   });
 
   it('copia e restaura o banco inteiro, conferindo a cópia antes', async () => {
@@ -356,7 +356,7 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     ]);
   });
 
-  it('recusa arquivo que não é cópia do MaisPedidos', async () => {
+  it('recusa arquivo que não é cópia do Delivery das Quebradas', async () => {
     const { InvalidBackupError, inspectBackup } = await load();
     const falso = join(pasta, 'planilha.db');
     writeFileSync(falso, 'isto não é um banco');
@@ -364,7 +364,7 @@ describe.each<Backend>(['sqlite', 'postgres'])('repositório (%s)', (backend) =>
     writeFileSync(outroGzip, gzipSync('{"qualquer":"coisa"}\n'));
 
     await expect(inspectBackup(falso)).rejects.toThrow(InvalidBackupError);
-    await expect(inspectBackup(outroGzip)).rejects.toThrow('não é uma cópia de segurança do MaisPedidos');
+    await expect(inspectBackup(outroGzip)).rejects.toThrow('não é uma cópia de segurança do Delivery das Quebradas');
   });
 });
 
@@ -439,7 +439,7 @@ describe('exportação lógica (.json.gz)', () => {
 
   it('é um JSON por linha, com cabeçalho e conferência no fim', async () => {
     const { linhas } = await exportar();
-    expect(JSON.parse(linhas[0])).toMatchObject({ formato: 'maispedido-exportacao', versao: 1, origem: 'postgres' });
+    expect(JSON.parse(linhas[0])).toMatchObject({ formato: 'deliverydq-exportacao', versao: 1, origem: 'postgres' });
     expect(linhas.slice(1, -1).map((linha) => JSON.parse(linha))).toEqual([
       { c: 'clientes', p: 0, d: { id: 'c1', name: 'Ana' } },
       { c: 'clientes', p: 1, d: { id: 'c2', name: 'Bia' } },
@@ -470,7 +470,7 @@ describe('exportação lógica (.json.gz)', () => {
     const futuro = join(pasta, 'futuro.json.gz');
     writeFileSync(
       futuro,
-      gzipSync(`${[JSON.stringify({ formato: 'maispedido-exportacao', versao: 99 }), ...linhas.slice(1)].join('\n')}\n`)
+      gzipSync(`${[JSON.stringify({ formato: 'deliverydq-exportacao', versao: 99 }), ...linhas.slice(1)].join('\n')}\n`)
     );
     await expect(inspectBackup(futuro)).rejects.toThrow(InvalidBackupError);
     await expect(inspectBackup(futuro)).rejects.toThrow(/versão mais nova/);
@@ -499,7 +499,7 @@ describe('exportação lógica (.json.gz)', () => {
 
     expect((await readCollection<Item>('clientes')).map((item) => item.id)).toEqual(['c1', 'c2']);
     expect((await readCollectionBy<Item>('pedidos', 'id', 'p1'))[0].name).toBe('Pizza');
-    expect(readdirSync(pasta)).toContain('maispedido.db');
+    expect(readdirSync(pasta)).toContain('deliverydq.db');
   });
 });
 
@@ -519,17 +519,17 @@ describe('esquema do Postgres', () => {
 
     const db = await testPglite();
     const indices = await db.query<{ indexname: string }>(
-      "SELECT indexname FROM pg_indexes WHERE tablename = 'maispedido_records' ORDER BY indexname"
+      "SELECT indexname FROM pg_indexes WHERE tablename = 'deliverydq_records' ORDER BY indexname"
     );
     expect(indices.rows.map((row) => row.indexname)).toEqual([
-      'maispedido_records_by_business',
-      'maispedido_records_by_id',
-      'maispedido_records_by_token',
-      'maispedido_records_by_user',
-      'maispedido_records_pkey'
+      'deliverydq_records_by_business',
+      'deliverydq_records_by_id',
+      'deliverydq_records_by_token',
+      'deliverydq_records_by_user',
+      'deliverydq_records_pkey'
     ]);
     const versao = await db.query<{ value: string }>(
-      "SELECT value FROM maispedido_meta WHERE key = 'versao-do-esquema'"
+      "SELECT value FROM deliverydq_meta WHERE key = 'versao-do-esquema'"
     );
     expect(versao.rows).toEqual([{ value: '1' }]);
   });
@@ -538,10 +538,10 @@ describe('esquema do Postgres', () => {
     const primeira = await loadRepository('postgres');
     await primeira.prepareDatabase();
     await primeira.closeDatabases();
-    await (await testPglite()).exec("UPDATE maispedido_meta SET value = '99' WHERE key = 'versao-do-esquema'");
+    await (await testPglite()).exec("UPDATE deliverydq_meta SET value = '99' WHERE key = 'versao-do-esquema'");
 
     const segunda = await loadRepository('postgres');
-    await expect(segunda.prepareDatabase()).rejects.toThrow(/versão mais nova do MaisPedidos/);
+    await expect(segunda.prepareDatabase()).rejects.toThrow(/versão mais nova do Delivery das Quebradas/);
   });
 
   it('explica a falha de conexão e tenta de novo na próxima chamada', async () => {
@@ -556,7 +556,7 @@ describe('esquema do Postgres', () => {
     });
 
     await expect(modulo.prepareDatabase()).rejects.toThrow(
-      'Não foi possível usar o banco Postgres em pglite-em-memoria:5432/maispedido: a conexão foi recusada'
+      'Não foi possível usar o banco Postgres em pglite-em-memoria:5432/deliverydq: a conexão foi recusada'
     );
     await expect(modulo.readCollection('x')).rejects.toThrow(/conexão foi recusada/);
     expect(tentativas).toBe(2);
@@ -593,8 +593,8 @@ describe('esquema do Postgres', () => {
       "BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '30s'",
       'SELECT pg_advisory_xact_lock_shared($1, $2)',
       'SELECT pg_advisory_xact_lock($1, hashtext($2))',
-      expect.stringMatching(/^SELECT data FROM maispedido_records WHERE collection = \$1 ORDER BY position$/),
-      expect.stringMatching(/^INSERT INTO maispedido_records .* ON CONFLICT \(collection, position\) DO UPDATE/),
+      expect.stringMatching(/^SELECT data FROM deliverydq_records WHERE collection = \$1 ORDER BY position$/),
+      expect.stringMatching(/^INSERT INTO deliverydq_records .* ON CONFLICT \(collection, position\) DO UPDATE/),
       'COMMIT'
     ]);
 
@@ -605,7 +605,7 @@ describe('esquema do Postgres', () => {
     expect(comandos.slice(0, 3)).toEqual([
       "BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '30s'",
       'SELECT pg_advisory_xact_lock($1, $2)',
-      'DELETE FROM maispedido_records'
+      'DELETE FROM deliverydq_records'
     ]);
     expect(comandos.at(-1)).toBe('COMMIT');
   });

@@ -1,4 +1,4 @@
-# MaisPedidos em Docker: definição comum a todos os ambientes.
+# Delivery das Quebradas em Docker: definição comum a todos os ambientes.
 # Guia completo: docs/DOCKER.md
 #
 #   Neste computador (teste):  docker compose up -d --build
@@ -10,7 +10,7 @@
 # Sozinho, este arquivo não publica nenhuma porta: quem decide como o sistema é acessado é o
 # arquivo do ambiente (override para teste local, prod para o servidor).
 
-name: maispedidos
+name: deliverydq
 
 services:
   app:
@@ -19,7 +19,7 @@ services:
       args:
         # Entram na interface na hora da compilação (não são segredos). Mudou? Reconstrua com --build.
         VITE_PUBLIC_APP_URL: ${VITE_PUBLIC_APP_URL:-}
-        VITE_EMPRESA_MARCA: ${VITE_EMPRESA_MARCA:-MaisPedidos}
+        VITE_EMPRESA_MARCA: ${VITE_EMPRESA_MARCA:-Delivery das Quebradas}
         VITE_EMPRESA_RAZAO_SOCIAL: ${VITE_EMPRESA_RAZAO_SOCIAL:-}
         VITE_EMPRESA_CNPJ: ${VITE_EMPRESA_CNPJ:-}
         VITE_EMPRESA_CIDADE: ${VITE_EMPRESA_CIDADE:-}
@@ -27,8 +27,8 @@ services:
         VITE_SUPORTE_WHATSAPP: ${VITE_SUPORTE_WHATSAPP:-}
         VITE_VENDAS_WHATSAPP: ${VITE_VENDAS_WHATSAPP:-}
         VITE_DOCUMENTOS_VERSAO: ${VITE_DOCUMENTOS_VERSAO:-}
-        MAISPEDIDO_RELEASE: ${MAISPEDIDO_RELEASE:-}
-    image: maispedidos:${MAISPEDIDO_RELEASE:-local}
+        DELIVERYDQ_RELEASE: ${DELIVERYDQ_RELEASE:-}
+    image: deliverydq:${DELIVERYDQ_RELEASE:-local}
     restart: unless-stopped
     # Chaves e senhas ficam no .env (que não vai para o repositório nem para a imagem).
     env_file:
@@ -38,11 +38,11 @@ services:
       # Estes valores são do contêiner e valem mesmo que o .env diga outra coisa.
       NODE_ENV: production
       PORT: '3001'
-      MAISPEDIDO_WEB_DIR: /app/dist
-      MAISPEDIDO_DATA_DIR: /data
-      MAISPEDIDO_DOWNLOADS_DIR: /downloads
-      MAISPEDIDO_SESSION_SECRET_FILE: /data/.session-secret
-      MAISPEDIDO_ENV_FILE: /app/.env.ausente
+      DELIVERYDQ_WEB_DIR: /app/dist
+      DELIVERYDQ_DATA_DIR: /data
+      DELIVERYDQ_DOWNLOADS_DIR: /downloads
+      DELIVERYDQ_SESSION_SECRET_FILE: /data/.session-secret
+      DELIVERYDQ_ENV_FILE: /app/.env.ausente
     volumes:
       # Banco de dados (SQLite) e cópias de segurança. É o volume que NÃO pode ser perdido.
       - dados:/data

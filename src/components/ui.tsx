@@ -11,7 +11,7 @@ export const Logo = () => (
       <LogoSimbolo />
     </span>
     <strong className="logo-name">
-      Mais<b>Pedidos</b>
+      Delivery <b>das Quebradas</b>
     </strong>
   </div>
 );
@@ -39,7 +39,7 @@ function useOnline() {
  * No navegador abre numa aba nova: o WhatsApp não deixa a página dele ser embutida em outro site.
  */
 export function abrirWhatsAppWeb() {
-  if (window.maispedidoDesktop?.abrirWhatsApp) window.maispedidoDesktop.abrirWhatsApp();
+  if (window.deliverydqDesktop?.abrirWhatsApp) window.deliverydqDesktop.abrirWhatsApp();
   else window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer');
 }
 
@@ -90,7 +90,7 @@ export function AppBar({
         className="window-whatsapp"
         onClick={abrirWhatsAppWeb}
         title={
-          window.maispedidoDesktop?.abrirWhatsApp
+          window.deliverydqDesktop?.abrirWhatsApp
             ? 'Abrir o WhatsApp Web aqui no app'
             : 'Abrir o WhatsApp Web numa aba nova'
         }
@@ -111,7 +111,7 @@ export function AppBar({
 }
 
 export function WindowChrome({
-  title = 'MaisPedidos',
+  title = 'Delivery das Quebradas',
   context,
   themeToggle = false,
   children

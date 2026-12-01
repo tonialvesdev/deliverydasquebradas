@@ -122,21 +122,21 @@ describe('resposta do modelo', () => {
 });
 
 describe('limite diário por loja', () => {
-  const originalEnv = { dir: process.env.MAISPEDIDO_DATA_DIR, limit: process.env.MENU_IMPORT_DAILY_LIMIT };
+  const originalEnv = { dir: process.env.DELIVERYDQ_DATA_DIR, limit: process.env.MENU_IMPORT_DAILY_LIMIT };
   let pasta: string;
   let fechar: (() => void) | undefined;
 
   beforeEach(() => {
     pasta = mkdtempSync(join(tmpdir(), 'mp-imp-'));
-    process.env.MAISPEDIDO_DATA_DIR = pasta;
+    process.env.DELIVERYDQ_DATA_DIR = pasta;
     process.env.MENU_IMPORT_DAILY_LIMIT = '2';
   });
 
   afterEach(() => {
     fechar?.();
     rmSync(pasta, { recursive: true, force: true });
-    if (originalEnv.dir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-    else process.env.MAISPEDIDO_DATA_DIR = originalEnv.dir;
+    if (originalEnv.dir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+    else process.env.DELIVERYDQ_DATA_DIR = originalEnv.dir;
     if (originalEnv.limit === undefined) delete process.env.MENU_IMPORT_DAILY_LIMIT;
     else process.env.MENU_IMPORT_DAILY_LIMIT = originalEnv.limit;
   });

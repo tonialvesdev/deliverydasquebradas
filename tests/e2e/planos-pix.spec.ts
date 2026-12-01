@@ -2,7 +2,7 @@
 import { entrarPelaApi, iniciarSessao } from './ajudas';
 import { expect, test } from './fixtures';
 
-// "Pagar agora" na tela de planos: Pix do plano (Mercado Pago do MaisPedidos) simulado na rede.
+// "Pagar agora" na tela de planos: Pix do plano (Mercado Pago do Delivery das Quebradas) simulado na rede.
 // Capturas para revisar a tela (opcional): E2E_CAPTURAS=pasta npx playwright test planos-pix
 const capturar = async (page: Page, nome: string) => {
   const pasta = process.env.E2E_CAPTURAS;

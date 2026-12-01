@@ -222,7 +222,7 @@ test.describe('novidades', () => {
     await expect(page.locator('.home-launcher')).toBeVisible();
     // O painel guarda a licença assinada pelo servidor.
     await expect
-      .poll(() => page.evaluate(() => window.localStorage.getItem('maispedido_offline_license')))
+      .poll(() => page.evaluate(() => window.localStorage.getItem('deliverydq_offline_license')))
       .toBeTruthy();
 
     // Servidor fora do ar (o app continua carregando; só a API cai): abre com as cópias guardadas.
@@ -248,12 +248,12 @@ test.describe('novidades', () => {
     await expect(page.locator('.home-launcher')).toBeVisible();
     const loja = String(sessao.user.businessId);
     await page.evaluate((id) => {
-      window.localStorage.setItem(`maispedido_pdv_${id}_orders_cache`, '[{"cliente":"Ana"}]');
-      window.localStorage.setItem(`maispedido_pdv_${id}_offline_queue`, '[{"pendente":true}]');
-      window.localStorage.setItem(`maispedido_thermal_printer_${id}`, '{"largura":80}');
+      window.localStorage.setItem(`deliverydq_pdv_${id}_orders_cache`, '[{"cliente":"Ana"}]');
+      window.localStorage.setItem(`deliverydq_pdv_${id}_offline_queue`, '[{"pendente":true}]');
+      window.localStorage.setItem(`deliverydq_thermal_printer_${id}`, '{"largura":80}');
     }, loja);
     await expect
-      .poll(() => page.evaluate(() => window.localStorage.getItem('maispedido_offline_license')))
+      .poll(() => page.evaluate(() => window.localStorage.getItem('deliverydq_offline_license')))
       .toBeTruthy();
 
     // No celular, o menu da conta fica dentro do menu lateral, que começa fechado.
@@ -272,11 +272,11 @@ test.describe('novidades', () => {
     const restou = await page.evaluate((id) => {
       const ler = (chave: string) => window.localStorage.getItem(chave);
       return {
-        copiaDePedidos: ler(`maispedido_pdv_${id}_orders_cache`),
-        filaOffline: ler(`maispedido_pdv_${id}_offline_queue`),
-        impressora: ler(`maispedido_thermal_printer_${id}`),
-        licenca: ler('maispedido_offline_license'),
-        sessao: ler('maispedido_session')
+        copiaDePedidos: ler(`deliverydq_pdv_${id}_orders_cache`),
+        filaOffline: ler(`deliverydq_pdv_${id}_offline_queue`),
+        impressora: ler(`deliverydq_thermal_printer_${id}`),
+        licenca: ler('deliverydq_offline_license'),
+        sessao: ler('deliverydq_session')
       };
     }, loja);
     expect(restou).toEqual({

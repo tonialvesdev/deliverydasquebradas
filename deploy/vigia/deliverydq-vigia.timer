@@ -1,5 +1,5 @@
 [Unit]
-Description=Roda o vigia do MaisPedidos a cada minuto
+Description=Roda o vigia do Delivery das Quebradas a cada minuto
 
 [Timer]
 OnBootSec=3min

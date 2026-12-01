@@ -8,7 +8,7 @@ import type { SocialNetwork } from './canalDeVenda';
 export type SocialOrigin = { network: SocialNetwork; ad: boolean };
 
 const KEEP_MS = 7 * 86_400_000;
-const key = (slug: string) => `maispedido:origem:${slug}`;
+const key = (slug: string) => `deliverydq:origem:${slug}`;
 
 const PAID = /(paid|cpc|ppc|ads?\b|anuncio|patrocinad)/i;
 

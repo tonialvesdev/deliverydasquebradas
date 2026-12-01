@@ -5,9 +5,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 /**
  * Prepara o app desktop: interface (dist), servidor local (desktop/server.cjs) e
  * desktop/config.json com os padrões desta distribuição, lidos das variáveis:
- * - MAISPEDIDO_CLOUD_URL: servidor na nuvem (ex.: https://app.seudominio.com.br). Com ele, o app
+ * - DELIVERYDQ_CLOUD_URL: servidor na nuvem (ex.: https://app.seudominio.com.br). Com ele, o app
  *   instalado abre direto na nuvem; sem ele, funciona só no computador, como antes.
- * - MAISPEDIDO_UPDATE_URL: de onde vêm as atualizações (padrão: <nuvem>/downloads/desktop).
+ * - DELIVERYDQ_UPDATE_URL: de onde vêm as atualizações (padrão: <nuvem>/downloads/desktop).
  * - ERROR_REPORT_KEY: a mesma ERROR_INGEST_KEY do servidor central, para os erros chegarem lá.
  */
 const shell = (command) =>
@@ -21,7 +21,7 @@ mkdirSync('desktop', { recursive: true });
 const env = (name) => (process.env[name] ?? '').trim().replace(/\/$/, '');
 writeFileSync(
   'desktop/config.json',
-  `${JSON.stringify({ cloudUrl: env('MAISPEDIDO_CLOUD_URL'), updateUrl: env('MAISPEDIDO_UPDATE_URL'), errorReportKey: env('ERROR_REPORT_KEY') }, null, 2)}\n`
+  `${JSON.stringify({ cloudUrl: env('DELIVERYDQ_CLOUD_URL'), updateUrl: env('DELIVERYDQ_UPDATE_URL'), errorReportKey: env('ERROR_REPORT_KEY') }, null, 2)}\n`
 );
 
 await build({

@@ -39,9 +39,9 @@ async function iniciar() {
   const criarAdmin = async () => {
     const resposta = await chamar('POST', '/api/auth/register', {
       name: 'Consultor',
-      email: 'consultor@maispedido.test',
+      email: 'consultor@deliverydq.test',
       password: 'senha-do-consultor',
-      businessName: 'MaisPedidos'
+      businessName: 'Delivery das Quebradas'
     });
     expect(resposta.status).toBe(201);
     await repositorio.mutateCollection<User, undefined>('users', (users) => ({
@@ -82,9 +82,9 @@ function tokenGoogle(dados: Record<string, unknown> = {}, cabecalho: Record<stri
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-consultor-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   process.env.PUBLIC_APP_URL = 'https://app.exemplo.com';
   delete process.env.RESEND_API_KEY;
   delete process.env.CADASTRO_ABERTO;
@@ -231,7 +231,7 @@ describe('login com o Google', () => {
   it('o administrador entra pelo Google sem plano', async () => {
     const { chamar } = await clienteComConta();
     const resposta = await chamar('POST', '/api/auth/google', {
-      credential: tokenGoogle({ email: 'consultor@maispedido.test' })
+      credential: tokenGoogle({ email: 'consultor@deliverydq.test' })
     });
     expect(resposta.status).toBe(200);
   });
@@ -251,7 +251,7 @@ describe('login com o Google', () => {
     const { chamar } = await clienteComConta();
     const google = (credential: string) => chamar('POST', '/api/auth/google', { credential });
     const [cabecalho, , assinatura] = tokenGoogle().split('.');
-    const outroCorpo = tokenGoogle({ email: 'consultor@maispedido.test' }).split('.')[1];
+    const outroCorpo = tokenGoogle({ email: 'consultor@deliverydq.test' }).split('.')[1];
     expect((await google(`${cabecalho}.${outroCorpo}.${assinatura}`)).status).toBe(401);
     expect((await google(tokenGoogle({ aud: 'outro-sistema' }))).status).toBe(401);
     expect((await google(tokenGoogle({ iss: 'https://evil.example' }))).status).toBe(401);

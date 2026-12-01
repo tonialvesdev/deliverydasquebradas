@@ -84,7 +84,7 @@ export function unavailableText(unavailable: RepeatResult['unavailable']) {
 /** Resumo do último pedido feito neste navegador, para o cartão "Seu último pedido" do cardápio. */
 export type LastOrder = { token: string; orderNumber: number; total: number; createdAt: string; items: RepeatItem[] };
 
-export const lastOrderKey = (slug: string) => `maispedido:last-order:${slug}`;
+export const lastOrderKey = (slug: string) => `deliverydq:last-order:${slug}`;
 
 /** O que guardar do pedido: só o necessário para refazer o carrinho (nada de endereço ou telefone). */
 export function lastOrderOf(

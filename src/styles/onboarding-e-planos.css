@@ -214,7 +214,7 @@
     conic-gradient(from var(--angle, 0deg), var(--brand), var(--accent), var(--lime), var(--brand)) border-box;
   box-shadow:
     var(--elev-3),
-    0 14px 36px rgba(197, 252, 20, 0.16);
+    0 14px 36px rgba(252, 190, 20, 0.16);
   animation: pricing-border-spin 6s linear infinite;
 }
 @keyframes pricing-border-spin {
@@ -631,7 +631,7 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface-soft, #f6f6f0);
+  background: var(--surface-soft, #f5f3f1);
   color: inherit;
   font:
     12px/1.45 ui-monospace,

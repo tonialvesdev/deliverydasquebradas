@@ -1,4 +1,4 @@
-# Proxy do MaisPedidos em produção (usado pelo compose.prod.yaml).
+# Proxy do Delivery das Quebradas em produção (usado pelo compose.prod.yaml).
 # O Caddy emite e renova o certificado HTTPS do domínio sozinho e redireciona http:// para https://.
 
 # O endereço com "www" também abre: ganha certificado próprio e redireciona para o endereço principal.

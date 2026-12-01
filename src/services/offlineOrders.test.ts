@@ -88,7 +88,7 @@ describe('pedidos do PDV sem conexão', () => {
     const queue = pendingOfflineOrders('b1');
     expect(queue).toHaveLength(2);
     expect(queue[0].payload).toMatchObject({ externalId: first.id, createdAt: '2026-10-28T12:00:00.000Z' });
-    expect(events).toEqual(['maispedido:offline-orders', 'maispedido:offline-orders']);
+    expect(events).toEqual(['deliverydq:offline-orders', 'deliverydq:offline-orders']);
   });
 
   it('envia na ordem e para no primeiro erro de rede, mantendo o resto na fila', async () => {

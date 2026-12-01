@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { StorefrontOrder } from '../../src/types';
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 const originalSecret = process.env.SESSION_SECRET;
 let pasta: string;
 let fechar: (() => void) | undefined;
@@ -49,7 +49,7 @@ async function carregar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-meta-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
   enviados = [];
   vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
@@ -63,8 +63,8 @@ afterEach(() => {
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
   if (originalSecret === undefined) delete process.env.SESSION_SECRET;
   else process.env.SESSION_SECRET = originalSecret;
 });

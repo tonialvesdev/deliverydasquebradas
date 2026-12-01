@@ -151,7 +151,7 @@ export function CampaignsPanel({
   return (
     <section
       className={`operations-module store-tool crm campaigns-panel${embedded ? ' is-embedded' : ''}`}
-      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}
     >
       {!embedded && (
         <header className="operations-module-header">

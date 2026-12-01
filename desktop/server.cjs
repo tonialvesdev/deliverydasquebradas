@@ -24545,7 +24545,7 @@ async function* readLogicalBackup(file) {
         if (value.formato !== FORMAT) throw notABackup();
         if (typeof value.versao !== "number" || value.versao > VERSION)
           throw new InvalidBackupError(
-            "Esta c\xF3pia foi feita por uma vers\xE3o mais nova do MaisPedidos. Atualize o sistema antes de restaurar."
+            "Esta c\xF3pia foi feita por uma vers\xE3o mais nova do Delivery das Quebradas. Atualize o sistema antes de restaurar."
           );
         continue;
       }
@@ -24592,12 +24592,12 @@ var init_logicalBackup = __esm({
     import_node_string_decoder = require("node:string_decoder");
     import_node_zlib = require("node:zlib");
     LOGICAL_BACKUP_EXTENSION = ".json.gz";
-    FORMAT = "maispedido-exportacao";
+    FORMAT = "deliverydq-exportacao";
     VERSION = 1;
     MAX_LINE_LENGTH = 256 * 1024 * 1024;
     InvalidBackupError = class extends Error {
     };
-    notABackup = () => new InvalidBackupError("O arquivo n\xE3o \xE9 uma c\xF3pia de seguran\xE7a do MaisPedidos.");
+    notABackup = () => new InvalidBackupError("O arquivo n\xE3o \xE9 uma c\xF3pia de seguran\xE7a do Delivery das Quebradas.");
     damagedBackup = () => new InvalidBackupError("A c\xF3pia de seguran\xE7a est\xE1 danificada e n\xE3o pode ser usada.");
     GZIP_MAGIC = [31, 139];
     SQLITE_HEADER = "SQLite format 3\0";
@@ -24686,7 +24686,7 @@ function poolConfigFromEnv(env4 = process.env) {
     ssl: sslFromEnv(env4),
     connectionTimeoutMillis: 1e4,
     idleTimeoutMillis: 3e4,
-    application_name: "maispedido"
+    application_name: "deliverydq"
   };
 }
 function describeDatabaseUrl(url = "") {
@@ -24710,7 +24710,7 @@ function connectionError(error) {
     "28P01": "usu\xE1rio ou senha incorretos.",
     "28000": "acesso recusado pelo servidor. Confira usu\xE1rio, senha e as regras de acesso (pg_hba.conf / lista de IPs liberados).",
     "3D000": "o banco de dados n\xE3o existe. Crie-o antes (CREATE DATABASE).",
-    "42501": "o usu\xE1rio n\xE3o tem permiss\xE3o para criar as tabelas do MaisPedidos."
+    "42501": "o usu\xE1rio n\xE3o tem permiss\xE3o para criar as tabelas do Delivery das Quebradas."
   };
   let reason = reasons[code ?? ""];
   if (!reason && /timeout/i.test(message)) reason = "o servidor n\xE3o respondeu a tempo.";
@@ -24752,7 +24752,7 @@ async function migrate(pool) {
     );
     const version = rows[0] ? Number(rows[0].value) : 0;
     if (version > SCHEMA_VERSION)
-      throw new Error("as tabelas foram criadas por uma vers\xE3o mais nova do MaisPedidos. Atualize o sistema.");
+      throw new Error("as tabelas foram criadas por uma vers\xE3o mais nova do Delivery das Quebradas. Atualize o sistema.");
     if (version < SCHEMA_VERSION) {
       await client3.query(
         `INSERT INTO ${META_TABLE} (key, value) VALUES ('versao-do-esquema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
@@ -24767,7 +24767,7 @@ function connection() {
     const pool = createPool();
     pool.on(
       "error",
-      (error) => console.warn("[maispedido] uma conex\xE3o com o Postgres caiu e ser\xE1 reaberta:", error.message)
+      (error) => console.warn("[deliverydq] uma conex\xE3o com o Postgres caiu e ser\xE1 reaberta:", error.message)
     );
     try {
       await migrate(pool);
@@ -25000,8 +25000,8 @@ var init_postgres = __esm({
     import_pg = __toESM(require("pg"), 1);
     init_records();
     init_logicalBackup();
-    RECORDS_TABLE = "maispedido_records";
-    META_TABLE = "maispedido_meta";
+    RECORDS_TABLE = "deliverydq_records";
+    META_TABLE = "deliverydq_meta";
     SCHEMA_VERSION = 1;
     LOCK_DATABASE = 19792;
     LOCK_COLLECTION = 19793;
@@ -25169,11 +25169,11 @@ async function backupDatabase(now2 = /* @__PURE__ */ new Date()) {
   const backups = backupDirectoryPath();
   (0, import_node_fs3.mkdirSync)(backups, { recursive: true });
   const day2 = now2.toISOString().slice(0, 10);
-  if ((0, import_node_fs3.existsSync)(import_node_path.default.join(backups, `maispedido-${day2}.db`)) || (0, import_node_fs3.existsSync)(import_node_path.default.join(backups, `maispedido-${day2}${LOGICAL_BACKUP_EXTENSION}`)))
+  if ((0, import_node_fs3.existsSync)(import_node_path.default.join(backups, `deliverydq-${day2}.db`)) || (0, import_node_fs3.existsSync)(import_node_path.default.join(backups, `deliverydq-${day2}${LOGICAL_BACKUP_EXTENSION}`)))
     return null;
-  const target = import_node_path.default.join(backups, `maispedido-${day2}${backupExtension()}`);
+  const target = import_node_path.default.join(backups, `deliverydq-${day2}${backupExtension()}`);
   await snapshotDatabase(target);
-  const old = (0, import_node_fs3.readdirSync)(backups).filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/.test(file)).sort().reverse().slice(BACKUPS_TO_KEEP);
+  const old = (0, import_node_fs3.readdirSync)(backups).filter((file) => /^deliverydq-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/.test(file)).sort().reverse().slice(BACKUPS_TO_KEEP);
   old.forEach((file) => (0, import_node_fs3.rmSync)(import_node_path.default.join(backups, file), { force: true }));
   return target;
 }
@@ -25270,10 +25270,10 @@ var init_repository = __esm({
     usingPostgres = () => Boolean(void 0);
     postgres = () => postgresModule ??= Promise.resolve().then(() => (init_postgres(), postgres_exports));
     defaultDataDirectory = import_node_path.default.resolve(process.cwd(), "data");
-    dataDirectory = () => import_node_path.default.resolve(process.env.MAISPEDIDO_DATA_DIR || defaultDataDirectory);
+    dataDirectory = () => import_node_path.default.resolve(process.env.DELIVERYDQ_DATA_DIR || defaultDataDirectory);
     defaultDataDirectoryPath = defaultDataDirectory;
     dataDirectoryPath = dataDirectory;
-    DATABASE_FILE = "maispedido.db";
+    DATABASE_FILE = "deliverydq.db";
     NON_COLLECTION_FILES = /* @__PURE__ */ new Set(["demo-account.json"]);
     databases = /* @__PURE__ */ new Map();
     BACKUP_DIRECTORY = "backups";
@@ -25371,7 +25371,7 @@ var init_session = __esm({
     DEFAULT_TTL_DAYS = 30;
     TOKEN_VERSION = "v1";
     secretFile = import_node_path2.default.resolve(
-      process.env.MAISPEDIDO_SESSION_SECRET_FILE || import_node_path2.default.join(process.cwd(), ".session-secret")
+      process.env.DELIVERYDQ_SESSION_SECRET_FILE || import_node_path2.default.join(process.cwd(), ".session-secret")
     );
     cachedSecret = null;
     cachedWarning = null;
@@ -26033,22 +26033,22 @@ async function sendEmail(message) {
 function passwordResetEmail(name, link) {
   const first = name.trim().split(/\s+/)[0] || "ol\xE1";
   return {
-    subject: "Redefinir sua senha do MaisPedidos",
+    subject: "Redefinir sua senha do Delivery das Quebradas",
     text: `Ol\xE1, ${first}!
 
-Recebemos um pedido para redefinir a senha da sua conta no MaisPedidos.
+Recebemos um pedido para redefinir a senha da sua conta no Delivery das Quebradas.
 Abra o link abaixo em at\xE9 1 hora para criar uma senha nova:
 
 ${link}
 
 Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.`,
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5"><p>Ol\xE1, ${escapeHtml(first)}!</p><p>Recebemos um pedido para redefinir a senha da sua conta no MaisPedidos.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#101010;color:#fff;text-decoration:none;font-weight:bold">Criar senha nova</a></p><p style="color:#6f7890;font-size:13px">O link vale por 1 hora. Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.</p></div>`
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#101010;line-height:1.5"><p>Ol\xE1, ${escapeHtml(first)}!</p><p>Recebemos um pedido para redefinir a senha da sua conta no Delivery das Quebradas.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#101010;color:#fff;text-decoration:none;font-weight:bold">Criar senha nova</a></p><p style="color:#6f7890;font-size:13px">O link vale por 1 hora. Se n\xE3o foi voc\xEA, ignore este e-mail: sua senha continua a mesma.</p></div>`
   };
 }
 function emailConfirmationEmail(name, link) {
   const first = name.trim().split(/\s+/)[0] || "ol\xE1";
   return {
-    subject: "Confirme seu e-mail no MaisPedidos",
+    subject: "Confirme seu e-mail no Delivery das Quebradas",
     text: `Ol\xE1, ${first}!
 
 Falta pouco para publicar o seu card\xE1pio. Abra o link abaixo em at\xE9 7 dias para confirmar o seu e-mail:
@@ -30913,7 +30913,7 @@ async function ensureAdmins(now2 = /* @__PURE__ */ new Date()) {
   });
   for (const email of late)
     console.warn(
-      `[maispedido] ${email} est\xE1 em ADMIN_EMAILS, mas a conta foi criada depois: n\xE3o virou administrador. Se a conta \xE9 sua, tire o e-mail da lista, reinicie, coloque de novo e reinicie outra vez.`
+      `[deliverydq] ${email} est\xE1 em ADMIN_EMAILS, mas a conta foi criada depois: n\xE3o virou administrador. Se a conta \xE9 sua, tire o e-mail da lista, reinicie, coloque de novo e reinicie outra vez.`
     );
 }
 async function promoteAdmin(actor, targetId, now2 = /* @__PURE__ */ new Date()) {
@@ -31027,14 +31027,14 @@ async function recordError(input, now2 = /* @__PURE__ */ new Date()) {
     );
     return outcome;
   } catch (error) {
-    console.warn("[maispedido] n\xE3o foi poss\xEDvel registrar o erro:", error.message);
+    console.warn("[deliverydq] n\xE3o foi poss\xEDvel registrar o erro:", error.message);
     return null;
   }
 }
 function forward(input) {
   const url = process.env.ERROR_REPORT_FORWARD_URL?.trim();
   if (!url) return;
-  const origin = input.origin || process.env.MAISPEDIDO_INSTALLATION_NAME?.trim() || void 0;
+  const origin = input.origin || process.env.DELIVERYDQ_INSTALLATION_NAME?.trim() || void 0;
   void fetch(url, {
     method: "POST",
     headers: {
@@ -31066,7 +31066,7 @@ ${report2.stack ?? ""}`;
   for (const to of recipients) {
     void sendEmail({
       to,
-      subject: `[MaisPedidos] Erro novo: ${report2.message.slice(0, 80)}`,
+      subject: `[Delivery das Quebradas] Erro novo: ${report2.message.slice(0, 80)}`,
       text: text15,
       html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape2(text15)}</pre>`
     }).catch(() => void 0);
@@ -31096,7 +31096,7 @@ function installProcessErrorHandlers() {
   if (processHandlersInstalled) return;
   processHandlersInstalled = true;
   process.on("unhandledRejection", (reason) => {
-    console.error("[maispedido] promessa rejeitada sem tratamento:", reason);
+    console.error("[deliverydq] promessa rejeitada sem tratamento:", reason);
     void reportServerError(reason);
   });
   process.on("uncaughtExceptionMonitor", (error) => {
@@ -31118,7 +31118,7 @@ var init_errorReports = __esm({
     clip = (value, max) => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : void 0;
     stackHead = (stack) => (stack ?? "").split("\n").map((line) => line.trim()).find((line) => line.startsWith("at ") || line.includes("@"))?.replace(/:\d+(:\d+)?\)?$/, "") ?? "";
     errorFingerprint = (input) => (0, import_node_crypto10.createHash)("sha1").update(`${input.origin ?? ""}|${input.source}|${input.message.replace(/\d+/g, "#")}|${stackHead(input.stack)}`).digest("hex").slice(0, 16);
-    release = () => process.env.npm_package_version || process.env.MAISPEDIDO_RELEASE || "";
+    release = () => process.env.npm_package_version || process.env.DELIVERYDQ_RELEASE || "";
     processHandlersInstalled = false;
   }
 });
@@ -39796,7 +39796,7 @@ async function sendOrderPush(order, previousStatus, storeName) {
       await import_web_push.default.sendNotification({ endpoint: subscription.endpoint, keys: subscription.keys }, payload, {
         vapidDetails: {
           // Contato do remetente exigido pelos serviços de push: o endereço público do sistema.
-          subject: process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || "https://maispedidoai.tech",
+          subject: process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || "https://deliverydasquebradas.maispedidoai.tech",
           ...keys2
         },
         TTL: 6 * 3600,
@@ -40879,7 +40879,7 @@ function searchNominatim(parameters) {
 async function requestNominatim(parameters) {
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
     headers: {
-      "User-Agent": "MaisPedidos/0.1 (delivery-address-geocoding)",
+      "User-Agent": "DeliveryDasQuebradas/0.1 (delivery-address-geocoding)",
       "Accept-Language": "pt-BR,pt;q=0.9"
     },
     signal: AbortSignal.timeout(8e3)
@@ -41543,7 +41543,7 @@ async function autoIssueOnFinish(order) {
     if (!settings.autoIssue || !fiscalConfigured(settings) || order.totalPending) return;
     await issueInvoiceForOrder(order.businessId, order.id);
   } catch (error) {
-    console.warn("[maispedido] emiss\xE3o autom\xE1tica da NFC-e:", error.message);
+    console.warn("[deliverydq] emiss\xE3o autom\xE1tica da NFC-e:", error.message);
   }
 }
 var import_node_crypto17, SETTINGS, tokenKey, INVOICES, fiscalConfigured, onlyDigits;
@@ -41576,10 +41576,10 @@ function notifyOrderChange(change) {
   for (const listener of listeners) {
     try {
       void Promise.resolve(listener(change)).catch(
-        (error) => console.warn("[maispedido] integra\xE7\xE3o de pedidos falhou:", error?.message)
+        (error) => console.warn("[deliverydq] integra\xE7\xE3o de pedidos falhou:", error?.message)
       );
     } catch (error) {
-      console.warn("[maispedido] integra\xE7\xE3o de pedidos falhou:", error?.message);
+      console.warn("[deliverydq] integra\xE7\xE3o de pedidos falhou:", error?.message);
     }
   }
 }
@@ -41591,7 +41591,7 @@ function onOrderPaid(listener) {
 }
 function notifyOrderPaid(order) {
   for (const listener of paidListeners)
-    void Promise.resolve().then(() => listener(order)).catch((error) => console.warn("[maispedido] pagamento confirmado:", error?.message));
+    void Promise.resolve().then(() => listener(order)).catch((error) => console.warn("[deliverydq] pagamento confirmado:", error?.message));
 }
 var listeners, paidListeners;
 var init_orderHooks = __esm({
@@ -42146,7 +42146,7 @@ var init_atividades = __esm({
       "security.2fa.disable": { label: "Desativou a verifica\xE7\xE3o em duas etapas", category: "seguranca" },
       "privacy.anonymize": { label: "Excluiu os dados de um cliente (LGPD)", category: "seguranca" },
       "privacy.retention": { label: "Mudou o tempo de guarda das conversas (LGPD)", category: "seguranca" },
-      "support.access": { label: "Suporte MaisPedidos entrou na conta", category: "seguranca" }
+      "support.access": { label: "Suporte Delivery das Quebradas entrou na conta", category: "seguranca" }
     };
     ACTIVITY_RETENTION_DAYS = 180;
     ACTIVITY_MAX_PER_BUSINESS = 2e3;
@@ -42207,7 +42207,7 @@ async function recordActivity(req, action, details = "") {
       businessId,
       userId: user.id,
       // Feito pelo suporte (acesso do administrador): a loja vê quem foi, não o nome do dono.
-      userName: req.supportBy ? `Suporte MaisPedidos (${req.supportBy.name})` : user.name?.trim() || "Equipe",
+      userName: req.supportBy ? `Suporte Delivery das Quebradas (${req.supportBy.name})` : user.name?.trim() || "Equipe",
       userRole: context4.role,
       action,
       category: ACTIVITY_ACTIONS[action].category,
@@ -42226,7 +42226,7 @@ async function recordActivity(req, action, details = "") {
     });
   } catch (error) {
     console.warn(
-      "[maispedido] n\xE3o foi poss\xEDvel registrar a atividade:",
+      "[deliverydq] n\xE3o foi poss\xEDvel registrar a atividade:",
       error instanceof Error ? error.message : error
     );
   }
@@ -42718,12 +42718,12 @@ async function refreshCharge(charge, options = {}) {
   }
 }
 function payerEmail(order) {
-  let host = "maispedido.ai";
+  let host = "deliverydq.ai";
   try {
-    host = new URL(process.env.PUBLIC_APP_URL?.trim() || "https://maispedido.ai").hostname.replace(/^www\./, "") || host;
+    host = new URL(process.env.PUBLIC_APP_URL?.trim() || "https://deliverydq.ai").hostname.replace(/^www\./, "") || host;
   } catch {
   }
-  if (!host.includes(".") || /^[\d.]+$/.test(host)) host = "maispedido.ai";
+  if (!host.includes(".") || /^[\d.]+$/.test(host)) host = "deliverydq.ai";
   return `pedido${order.orderNumber}.${order.id.slice(0, 8)}@${host}`;
 }
 function notificationUrl(settings) {
@@ -43580,7 +43580,7 @@ async function dispatchMetaEvents(businessId, events) {
     count: result.ok ? result.eventsReceived || events.length : 0
   }).catch(() => void 0);
   if (!result.ok) {
-    console.warn("[maispedido] Conversions API:", result.error);
+    console.warn("[deliverydq] Conversions API:", result.error);
     return { sent: false, reason: result.error };
   }
   return { sent: true, eventsReceived: result.eventsReceived };
@@ -43599,7 +43599,7 @@ async function startMetaOrderTracking(order, browser) {
     }));
     await dispatchMetaEvents(order.businessId, [paymentInfoEvent(order, browser)]);
   } catch (error) {
-    console.warn("[maispedido] Conversions API (pedido novo):", error?.message);
+    console.warn("[deliverydq] Conversions API (pedido novo):", error?.message);
   }
 }
 async function sendMetaPurchaseOnce(order) {
@@ -43611,7 +43611,7 @@ async function sendMetaPurchaseOnce(order) {
     if (!pending2 || order.status === "cancelled") return;
     await dispatchMetaEvents(order.businessId, [purchaseEvent(order, pending2.browser)]);
   } catch (error) {
-    console.warn("[maispedido] Conversions API (compra):", error?.message);
+    console.warn("[deliverydq] Conversions API (compra):", error?.message);
   }
 }
 async function dropMetaPendingPurchase(orderId) {
@@ -46234,7 +46234,7 @@ async function resolveMerchants(businessId, token3) {
   );
   const available = merchants.filter((merchant) => !takenElsewhere.has(merchant.id));
   if (!available.length)
-    return { error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no MaisPedidos." };
+    return { error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no Delivery das Quebradas." };
   if (available.length === 1)
     return { status: "connected", merchants: available, merchantId: available[0].id, merchantName: available[0].name };
   return { status: "choose_merchant", merchants: available, merchantId: void 0, merchantName: void 0 };
@@ -46291,7 +46291,7 @@ async function chooseIfoodMerchant(businessId, merchantId) {
     (item) => item.businessId !== businessId && item.merchantId === merchant.id
   );
   if (taken)
-    return { error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no MaisPedidos.", status: 409 };
+    return { error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no Delivery das Quebradas.", status: 409 };
   await saveConnection(businessId, { status: "connected", merchantId: merchant.id, merchantName: merchant.name });
   return { ok: true };
 }
@@ -46480,7 +46480,7 @@ async function pushStageToIfood(order, options = {}) {
     return await patchIfood(order.id, { ...done, syncError: void 0, syncErrorAt: void 0 });
   } catch (error) {
     if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:sincronizar-etapa");
-    console.warn(`[maispedido] iFood: pedido #${order.orderNumber} n\xE3o sincronizou:`, failureText(error));
+    console.warn(`[deliverydq] iFood: pedido #${order.orderNumber} n\xE3o sincronizou:`, failureText(error));
     const what = order.status === "cancelled" ? "O cancelamento n\xE3o chegou ao iFood" : "A etapa n\xE3o chegou ao iFood";
     return patchIfood(order.id, {
       ...done,
@@ -46683,7 +46683,7 @@ function startIfoodWorker(intervalMs = POLL_INTERVAL_MS) {
     try {
       await runIfoodPollingCycle(started);
     } catch (error) {
-      console.warn("[maispedido] iFood: rodada de polling falhou:", error?.message);
+      console.warn("[deliverydq] iFood: rodada de polling falhou:", error?.message);
     }
     pollTimer = setTimeout(tick, Math.max(1e3, intervalMs - (Date.now() - started)));
     pollTimer.unref();
@@ -47091,7 +47091,7 @@ async function notifyOrderStatus(business, order, previousStatus, now2 = Date.no
     return "sent";
   } catch (error) {
     const reason = error instanceof Error ? error.message : "N\xE3o foi poss\xEDvel enviar pelo WhatsApp.";
-    console.warn(`[maispedido] aviso de status do pedido ${order.orderNumber} n\xE3o enviado:`, reason);
+    console.warn(`[deliverydq] aviso de status do pedido ${order.orderNumber} n\xE3o enviado:`, reason);
     await finish(entry, { status: "failed", error: reason.slice(0, 300) }).catch(() => void 0);
     return "failed";
   }
@@ -70329,7 +70329,7 @@ async function aoMudarConexao(sessao, dados) {
       sessoes.delete(sessao.businessId);
       estadosSemSessao.set(sessao.businessId, {
         status: "erro",
-        mensagem: "Esta conex\xE3o foi aberta em outro lugar. Conecte de novo aqui se quiser usar o MaisPedidos.",
+        mensagem: "Esta conex\xE3o foi aberta em outro lugar. Conecte de novo aqui se quiser usar o Delivery das Quebradas.",
         atualizadoEm: agora()
       });
       publishLiveEvent(sessao.businessId, "whatsapp");
@@ -70922,7 +70922,7 @@ function normalizePhone(value) {
   return digits5.length >= 12 && digits5.length <= 15 ? digits5 : null;
 }
 async function senderFor(businessId) {
-  const platform = process.env.MAISPEDIDO_VERIFICADOR_LOJA?.trim();
+  const platform = process.env.DELIVERYDQ_VERIFICADOR_LOJA?.trim();
   if (platform && await getConnectionForBusiness(platform)) return platform;
   if (businessId && await getConnectionForBusiness(businessId)) return businessId;
   return null;
@@ -70952,7 +70952,7 @@ async function requestPhoneCode(business, kind, rawPhone, now2 = Date.now()) {
   await sendWhatsAppText(
     sender,
     phone,
-    `*${code}* \xE9 o seu c\xF3digo do MaisPedidos.
+    `*${code}* \xE9 o seu c\xF3digo do Delivery das Quebradas.
 
 Ele confirma este n\xFAmero como ${LABEL[kind]} de ${business.name}. Vale por 10 minutos. N\xE3o passe este c\xF3digo para ningu\xE9m.`
   );
@@ -71183,7 +71183,7 @@ async function notifyStore(ticket, reply) {
   if (!send) return;
   await send(
     phone,
-    `\u{1F4AC} A equipe MaisPedidos respondeu o seu chamado #${ticket.number} (${ticket.subject}):
+    `\u{1F4AC} A equipe Delivery das Quebradas respondeu o seu chamado #${ticket.number} (${ticket.subject}):
 
 ${reply.slice(0, 600)}
 
@@ -71231,7 +71231,7 @@ async function addTicketMessage(ticketId, from, author, text15, businessId, now2
         {
           id: (0, import_node_crypto45.randomUUID)(),
           from,
-          authorName: from === "team" ? `${author.name.split(" ")[0]} (MaisPedidos)` : author.name,
+          authorName: from === "team" ? `${author.name.split(" ")[0]} (Delivery das Quebradas)` : author.name,
           text: text15,
           at: now2.toISOString()
         }
@@ -71592,7 +71592,7 @@ function chargeItem(planId, withPixel = false) {
   if (planId === "meta_pixel")
     return {
       amountCents: Math.round(PIXEL_ADDON.price * 100),
-      description: "MaisPedidos - Pixel da Meta (1 m\xEAs)",
+      description: "Delivery das Quebradas - Pixel da Meta (1 m\xEAs)",
       withPixel: false
     };
   const plan = PLAN_CATALOG.find((item) => item.id === planId);
@@ -71600,7 +71600,7 @@ function chargeItem(planId, withPixel = false) {
   const pixel = withPixel && planId === "essential";
   return {
     amountCents: Math.round((plan.price + (pixel ? PIXEL_ADDON.price : 0)) * 100),
-    description: `MaisPedidos - plano ${plan.name}${pixel ? " + Pixel da Meta" : ""} (1 m\xEAs)`,
+    description: `Delivery das Quebradas - plano ${plan.name}${pixel ? " + Pixel da Meta" : ""} (1 m\xEAs)`,
     withPixel: pixel
   };
 }
@@ -71639,7 +71639,7 @@ async function createPlanPix(owner, planId, now2 = /* @__PURE__ */ new Date(), w
   const data = payment.point_of_interaction?.transaction_data;
   if (!data?.qr_code)
     throw new PlanPixError(
-      "O Mercado Pago n\xE3o devolveu o QR Code. Confira se a conta do MaisPedidos tem uma chave Pix cadastrada."
+      "O Mercado Pago n\xE3o devolveu o QR Code. Confira se a conta do Delivery das Quebradas tem uma chave Pix cadastrada."
     );
   const at = now2.toISOString();
   const charge = {
@@ -71926,10 +71926,10 @@ init_password();
 function demoEnabled() {
   if (process.env.DESATIVAR_DEMO === "1") return false;
   if (false) return true;
-  return Boolean(process.env.MAISPEDIDO_DEMO_SEED_FILE) || process.env.HABILITAR_DEMO === "1";
+  return Boolean(process.env.DELIVERYDQ_DEMO_SEED_FILE) || process.env.HABILITAR_DEMO === "1";
 }
 var seedFile = import_node_path3.default.resolve(
-  process.env.MAISPEDIDO_DEMO_SEED_FILE || import_node_path3.default.join(defaultDataDirectoryPath, "demo-account.json")
+  process.env.DELIVERYDQ_DEMO_SEED_FILE || import_node_path3.default.join(defaultDataDirectoryPath, "demo-account.json")
 );
 function readSeed() {
   if (!(0, import_node_fs5.existsSync)(seedFile)) return null;
@@ -71938,7 +71938,7 @@ function readSeed() {
     if (!parsed?.email || !parsed?.password || !parsed?.business) return null;
     return parsed;
   } catch (error) {
-    console.warn("[maispedido] data/demo-account.json inv\xE1lido:", error.message);
+    console.warn("[deliverydq] data/demo-account.json inv\xE1lido:", error.message);
     return null;
   }
 }
@@ -71953,7 +71953,7 @@ function isDemoEmail(email) {
 }
 var isLoopback = (address) => /^(127\.|::1$|::ffff:127\.)/.test(address ?? "");
 function demoLoginBlocked(email, remoteAddress) {
-  if (process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL !== "1" || isLoopback(remoteAddress)) return false;
+  if (process.env.DELIVERYDQ_DEMO_SOMENTE_LOCAL !== "1" || isLoopback(remoteAddress)) return false;
   return demoCredentials()?.email === email;
 }
 var DEMO_PHOTOS = {
@@ -71964,7 +71964,7 @@ var DEMO_PHOTOS = {
   "suco-natural": "suco"
 };
 function examplePhoto(file) {
-  const folders = [process.env.MAISPEDIDO_WEB_DIR, "dist", "public"].filter(
+  const folders = [process.env.DELIVERYDQ_WEB_DIR, "dist", "public"].filter(
     (folder) => Boolean(folder)
   );
   for (const folder of folders) {
@@ -72088,7 +72088,7 @@ async function ensureDemoAccount() {
     next[index] = base;
     return { items: next, result: void 0 };
   });
-  console.log(`[maispedido] conta de demonstra\xE7\xE3o pronta: ${email}`);
+  console.log(`[deliverydq] conta de demonstra\xE7\xE3o pronta: ${email}`);
 }
 
 // server/auth/twoFactor.ts
@@ -72101,7 +72101,7 @@ init_password();
 var import_node_crypto8 = require("node:crypto");
 var TOTP_DIGITS = 6;
 var TOTP_PERIOD_SECONDS = 30;
-var TOTP_ISSUER = "MaisPedidos";
+var TOTP_ISSUER = "Delivery das Quebradas";
 var BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 function base32Encode(data) {
   let bits = 0;
@@ -72486,7 +72486,7 @@ async function sendWhatsappCode(userId, purpose, send, phone, now2 = /* @__PURE_
   try {
     await send(
       target,
-      purpose === "setup" ? `*${code}* \xE9 o c\xF3digo para ligar a verifica\xE7\xE3o em duas etapas do MaisPedidos neste WhatsApp. Vale por 5 minutos.` : `*${code}* \xE9 o seu c\xF3digo para entrar no MaisPedidos. Vale por 5 minutos. Se n\xE3o foi voc\xEA, troque sua senha.`
+      purpose === "setup" ? `*${code}* \xE9 o c\xF3digo para ligar a verifica\xE7\xE3o em duas etapas do Delivery das Quebradas neste WhatsApp. Vale por 5 minutos.` : `*${code}* \xE9 o seu c\xF3digo para entrar no Delivery das Quebradas. Vale por 5 minutos. Se n\xE3o foi voc\xEA, troque sua senha.`
     );
   } catch (error) {
     return { ok: false, status: 502, message: `N\xE3o foi poss\xEDvel mandar o c\xF3digo: ${error.message}` };
@@ -72631,7 +72631,7 @@ router2.post(
     const { user, business } = criada;
     if (user.emailPendingSince)
       void sendConfirmationEmail(req, user).catch(
-        (error) => console.warn("[maispedido] e-mail de confirma\xE7\xE3o n\xE3o enviado:", error.message)
+        (error) => console.warn("[deliverydq] e-mail de confirma\xE7\xE3o n\xE3o enviado:", error.message)
       );
     res.status(201).json({ user: publicUser(user), business, token: createSession(user.id) });
   })
@@ -72653,7 +72653,7 @@ router2.post(
     }
     if (demoLoginBlocked(email, req.socket.remoteAddress)) {
       return res.status(403).json({
-        message: "A conta de demonstra\xE7\xE3o s\xF3 pode ser usada no computador onde o MaisPedidos est\xE1 instalado."
+        message: "A conta de demonstra\xE7\xE3o s\xF3 pode ser usada no computador onde o Delivery das Quebradas est\xE1 instalado."
       });
     }
     loginByEmail.reset(emailKey);
@@ -72681,7 +72681,7 @@ router2.post(
     const blocked = googleByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
     const identidade = await verificarTokenGoogle(clean2(req.body?.credential)).catch((error) => {
-      console.warn("[maispedido] login com o Google:", error.message);
+      console.warn("[deliverydq] login com o Google:", error.message);
       return { erro: "N\xE3o foi poss\xEDvel falar com o Google agora. Tente de novo ou entre com a senha." };
     });
     if ("erro" in identidade) {
@@ -72764,7 +72764,7 @@ router2.post(
       try {
         await sendEmail({ to: user.email, ...passwordResetEmail(user.name, resetLink(req, token3)) });
       } catch (error) {
-        console.warn("[maispedido] n\xE3o foi poss\xEDvel enviar o e-mail de redefini\xE7\xE3o:", error.message);
+        console.warn("[deliverydq] n\xE3o foi poss\xEDvel enviar o e-mail de redefini\xE7\xE3o:", error.message);
       }
     }
     res.json({
@@ -72815,7 +72815,7 @@ router2.post(
     try {
       await sendConfirmationEmail(req, user);
     } catch (error) {
-      console.warn("[maispedido] e-mail de confirma\xE7\xE3o n\xE3o enviado:", error.message);
+      console.warn("[deliverydq] e-mail de confirma\xE7\xE3o n\xE3o enviado:", error.message);
       return res.status(500).json({ message: "N\xE3o foi poss\xEDvel enviar o e-mail agora. Tente de novo em instantes." });
     }
     res.json({ message: "Enviamos um link novo." });
@@ -73322,7 +73322,7 @@ function compareWithPeers(own, all) {
       peers: active2.filter((store) => store.segment === own.segment && store.state === own.state)
     },
     { label: `${own.segment} no Brasil`, peers: active2.filter((store) => store.segment === own.segment) },
-    { label: "deliveries do MaisPedidos", peers: active2 }
+    { label: "deliveries do Delivery das Quebradas", peers: active2 }
   ];
   const chosen = (own.segment ? groups : groups.slice(2)).find((group) => group.peers.length >= MIN_PEERS);
   if (!chosen) return null;
@@ -74267,7 +74267,7 @@ async function saveMonthlyResults(now2 = /* @__PURE__ */ new Date()) {
 var HOUR = 60 * 60 * 1e3;
 var timer3;
 function startMonthlyResultsWorker() {
-  if (timer3 || process.env.MAISPEDIDO_COMPUTADOR_LOCAL === "1") return false;
+  if (timer3 || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === "1") return false;
   if (process.env.VITEST || false) return false;
   const run = () => void saveMonthlyResults().catch((error) => reportServerError(error, "hist\xF3rico mensal das assinaturas"));
   run();
@@ -74763,7 +74763,7 @@ router6.post(
       createdBy: admin.id
     });
     if (!criada) return res.status(409).json({ message: "J\xE1 existe uma conta com este e-mail." });
-    console.log(`[maispedido] conta de ${email} criada por ${admin.email}.`);
+    console.log(`[deliverydq] conta de ${email} criada por ${admin.email}.`);
     await audit(admin, "loja cadastrada", businessName);
     const { password: _hash, ...user } = criada.user;
     res.status(201).json({ user, password });
@@ -74832,7 +74832,7 @@ router6.post(
       return res.status(403).json({ message: "S\xF3 o administrador principal mexe no acesso de outro administrador." });
     const removed = await disableTwoFactor(user.id);
     await audit(admin, "verifica\xE7\xE3o em duas etapas desativada", user.email);
-    console.warn(`[maispedido] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
+    console.warn(`[deliverydq] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
     res.json({ disabled: Boolean(removed) });
   })
 );
@@ -75398,7 +75398,7 @@ router12.post(
         try {
           await importMetaLead(pageId, providerId);
         } catch (error) {
-          console.warn("[maispedido] lead da Meta n\xE3o importado:", error instanceof Error ? error.message : error);
+          console.warn("[deliverydq] lead da Meta n\xE3o importado:", error instanceof Error ? error.message : error);
         }
       }
     }
@@ -75497,13 +75497,13 @@ function interfacePriority(name) {
   return /wi-?fi|wireless|wlan/i.test(name) ? 0 : /ethernet/i.test(name) ? 1 : /virtual|vethernet|vmware|virtualbox|docker|wsl|loopback/i.test(name) ? 3 : 2;
 }
 router14.get("/local-network", requireAuth, (req, res) => {
-  const enabled = process.env.MAISPEDIDO_LAN_TEST_ENABLED === "true" || false;
+  const enabled = process.env.DELIVERYDQ_LAN_TEST_ENABLED === "true" || false;
   if (!enabled) {
     res.json({ enabled: false, networks: [] });
     return;
   }
-  const servesBuiltInterface = Boolean(process.env.MAISPEDIDO_WEB_DIR?.trim());
-  const port = servesBuiltInterface ? req.socket.localPort : Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+  const servesBuiltInterface = Boolean(process.env.DELIVERYDQ_WEB_DIR?.trim());
+  const port = servesBuiltInterface ? req.socket.localPort : Number(process.env.DELIVERYDQ_DEV_CLIENT_PORT) || 5173;
   const networks = Object.entries((0, import_node_os2.networkInterfaces)()).flatMap(
     ([name, addresses]) => (addresses || []).filter((item) => item.family === "IPv4" && !item.internal && !item.address.startsWith("169.254.")).map((item) => ({ name, address: item.address, origin: `http://${item.address}:${port}` }))
   ).sort((a, b) => interfacePriority(a.name) - interfacePriority(b.name));
@@ -75538,7 +75538,7 @@ var import_node_crypto40 = require("node:crypto");
 var import_node_path5 = __toESM(require("node:path"), 1);
 init_repository();
 var KINDS = [
-  { kind: "daily", pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
+  { kind: "daily", pattern: /^deliverydq-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
   { kind: "manual", pattern: /^manual-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 10 },
   { kind: "before-restore", pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 5 }
 ];
@@ -75581,7 +75581,7 @@ function setExtraDirectory(value) {
     );
   if (!(0, import_node_fs7.existsSync)(directory) || !(0, import_node_fs7.statSync)(directory).isDirectory())
     throw new InvalidBackupError("Pasta n\xE3o encontrada. Crie a pasta antes e confira o caminho.");
-  const probe = import_node_path5.default.join(directory, `.maispedido-teste-${(0, import_node_crypto40.randomUUID)()}`);
+  const probe = import_node_path5.default.join(directory, `.deliverydq-teste-${(0, import_node_crypto40.randomUUID)()}`);
   try {
     (0, import_node_fs7.writeFileSync)(probe, "ok");
     (0, import_node_fs7.rmSync)(probe, { force: true });
@@ -75676,12 +75676,12 @@ init_team();
 init_orderStatus();
 var router15 = (0, import_express15.Router)();
 var MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
-var localMachineAllowed = () => process.env.MAISPEDIDO_COMPUTADOR_LOCAL === "1" || false;
+var localMachineAllowed = () => process.env.DELIVERYDQ_COMPUTADOR_LOCAL === "1" || false;
 var requireBackupAccess = wrap(async (req, res, next) => {
   if (localMachineAllowed() && isLocalMachineRequest(req) && await hasPermission(req.userId, "team")) return next();
   if ((await staffOf(req.userId)).areas.includes("staff")) return next();
   res.status(403).json({
-    message: "Dispon\xEDvel s\xF3 no computador onde o MaisPedidos est\xE1 instalado ou para o administrador do sistema."
+    message: "Dispon\xEDvel s\xF3 no computador onde o Delivery das Quebradas est\xE1 instalado ou para o administrador do sistema."
   });
 });
 router15.use(requireAuth, requireBackupAccess);
@@ -75710,7 +75710,7 @@ router15.get(
   "/download",
   wrap(async (_req, res, next) => {
     const file = await exportBackup();
-    const name = `maispedido-backup-${saoPauloDay(/* @__PURE__ */ new Date())}${backupExtension()}`;
+    const name = `deliverydq-backup-${saoPauloDay(/* @__PURE__ */ new Date())}${backupExtension()}`;
     res.download(file, name, (error) => {
       (0, import_node_fs8.rmSync)(file, { force: true });
       if (error && !res.headersSent) next(error);
@@ -75733,14 +75733,14 @@ router15.post(
   wrap(async (req, res) => {
     const declared = Number(req.header("content-length"));
     if (declared > MAX_RESTORE_BYTES)
-      return res.status(413).json({ message: "Arquivo grande demais para uma c\xF3pia do MaisPedidos." });
+      return res.status(413).json({ message: "Arquivo grande demais para uma c\xF3pia do Delivery das Quebradas." });
     const file = uploadPath();
     let received = 0;
     const limit2 = new import_node_stream.Transform({
       transform(chunk, _encoding, done) {
         received += chunk.length;
         done(
-          received > MAX_RESTORE_BYTES ? new InvalidBackupError("Arquivo grande demais para uma c\xF3pia do MaisPedidos.") : null,
+          received > MAX_RESTORE_BYTES ? new InvalidBackupError("Arquivo grande demais para uma c\xF3pia do Delivery das Quebradas.") : null,
           chunk
         );
       }
@@ -76812,7 +76812,7 @@ router19.post(
     });
     if (created === "limit")
       return res.status(403).json({
-        message: storeLimitOf(user) === 1 ? "Sua conta tem 1 loja. Para abrir outra, fale com o suporte do MaisPedidos e pe\xE7a a libera\xE7\xE3o." : `Sua conta j\xE1 tem as ${storeLimitOf(user)} lojas liberadas. Para abrir mais, fale com o suporte.`,
+        message: storeLimitOf(user) === 1 ? "Sua conta tem 1 loja. Para abrir outra, fale com o suporte do Delivery das Quebradas e pe\xE7a a libera\xE7\xE3o." : `Sua conta j\xE1 tem as ${storeLimitOf(user)} lojas liberadas. Para abrir mais, fale com o suporte.`,
         code: "store_limit"
       });
     res.status(201).json({ id: business.id, name: business.name, city: business.city, main: false });
@@ -76976,14 +76976,14 @@ function downtimeNotice(lastBeat, now2) {
   if (lastBeat === null || now2 - lastBeat < DOWNTIME_ALERT_MS) return null;
   const minutes4 = Math.round((now2 - lastBeat) / 6e4);
   const span = minutes4 >= 120 ? `${Math.round(minutes4 / 60)} h` : `${minutes4} min`;
-  return `\u26A0\uFE0F *MaisPedidos ficou fora do ar* de ${time(lastBeat)} at\xE9 ${time(now2)} (cerca de ${span}) e j\xE1 voltou sozinho. Vale conferir se alguma loja reclamou.`;
+  return `\u26A0\uFE0F *Delivery das Quebradas ficou fora do ar* de ${time(lastBeat)} at\xE9 ${time(now2)} (cerca de ${span}) e j\xE1 voltou sozinho. Vale conferir se alguma loja reclamou.`;
 }
 var beat = (now2 = Date.now()) => mutateCollection2(COLLECTION11, (items) => ({
   items: [...items.filter((item) => item.id !== ID), { id: ID, at: new Date(now2).toISOString() }],
   result: true
 }));
 async function startSystemMonitor() {
-  if (timer4 || process.env.MAISPEDIDO_COMPUTADOR_LOCAL === "1" || process.env.SYSTEM_MONITOR?.trim() === "0") return;
+  if (timer4 || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === "1" || process.env.SYSTEM_MONITOR?.trim() === "0") return;
   if (process.env.VITEST || false) return;
   const now2 = Date.now();
   const last = await findOne2(COLLECTION11, ID).catch(() => void 0);
@@ -76993,7 +76993,7 @@ async function startSystemMonitor() {
   timer4.unref();
   if (notice)
     setTimeout(
-      () => void notifyAdmins(notice, "MaisPedidos ficou fora do ar").catch(
+      () => void notifyAdmins(notice, "Delivery das Quebradas ficou fora do ar").catch(
         (error) => reportServerError(error, "aviso de sistema fora do ar")
       ),
       NOTICE_DELAY_MS
@@ -77057,7 +77057,7 @@ router21.post(
       if (users.some((user) => user.email === email))
         return {
           items: users,
-          result: { status: 409, message: "Este e-mail j\xE1 tem uma conta no MaisPedidos. Use outro e-mail." }
+          result: { status: 409, message: "Este e-mail j\xE1 tem uma conta no Delivery das Quebradas. Use outro e-mail." }
         };
       if (users.filter((user) => user.businessId === business.id).length >= MAX_MEMBERS)
         return { items: users, result: { status: 409, message: `O limite \xE9 de ${MAX_MEMBERS} pessoas na equipe.` } };
@@ -78351,7 +78351,7 @@ function previewTags(preview) {
   return [
     `<link rel="canonical" href="${escapeHtml2(preview.url)}" />`,
     tag("property", "og:type", "website"),
-    tag("property", "og:site_name", "MaisPedidos"),
+    tag("property", "og:site_name", "Delivery das Quebradas"),
     tag("property", "og:locale", "pt_BR"),
     tag("property", "og:title", preview.title),
     tag("property", "og:description", preview.description),
@@ -79213,7 +79213,7 @@ router34.get(
   wrap(async (req, res) => {
     const { user, areas, needsTwoFactor } = await staffOf(req.userId);
     if (!user || !areas.length && !needsTwoFactor)
-      return res.status(403).json({ message: "Esta \xE1rea \xE9 s\xF3 para a equipe MaisPedidos." });
+      return res.status(403).json({ message: "Esta \xE1rea \xE9 s\xF3 para a equipe Delivery das Quebradas." });
     res.json({
       name: user.name,
       email: user.email,
@@ -79890,7 +79890,7 @@ init_stock();
 var DAY12 = 864e5;
 var brl6 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 var pct = (part, total) => total ? `${Math.round(part / total * 100)}%` : "0%";
-var COMMON = `Voc\xEA faz parte da Equipe de IA do MaisPedidos, um sistema de delivery. Fala com o dono ou a equipe da loja (nunca com o cliente final).
+var COMMON = `Voc\xEA faz parte da Equipe de IA do Delivery das Quebradas, um sistema de delivery. Fala com o dono ou a equipe da loja (nunca com o cliente final).
 Regras:
 - Responda em portugu\xEAs do Brasil, direto e pr\xE1tico. Frases curtas. Use listas quando ajudar.
 - Use s\xF3 os n\xFAmeros do bloco "Dados da loja". Nunca invente n\xFAmero, pre\xE7o, prazo ou resultado. Se faltar dado, diga o que falta.
@@ -80541,7 +80541,7 @@ function buildDailyReport(business, orders, from, to, lastWeek = []) {
       );
     }
   }
-  lines.push("", "\u2014 Dante, gestor da sua Equipe de IA \xB7 MaisPedidos");
+  lines.push("", "\u2014 Dante, gestor da sua Equipe de IA \xB7 Delivery das Quebradas");
   return { text: lines.join("\n"), orders: valid2.length, revenue };
 }
 async function saveState(businessId, changes) {
@@ -80606,7 +80606,7 @@ function cancellationText(business, order, previous) {
     `Motivo: ${reason}`,
     `Canal: ${sourceOf(order)} \xB7 estava ${STAGE[previous]}`,
     "",
-    "\u2014 Dante \xB7 MaisPedidos"
+    "\u2014 Dante \xB7 Delivery das Quebradas"
   ].join("\n");
 }
 async function notifyCancellation(order, previous) {
@@ -80963,7 +80963,7 @@ function remindersDue(users, subscriptions, businesses, sentIds, now2 = /* @__PU
     const when = days === 0 ? "hoje" : days === 1 ? "amanh\xE3" : `em ${days} dias`;
     const planName = software.plan ? PLAN_NAMES[software.plan] : "";
     const link = what === "plan" && software.plan ? `${base}/planos?pagar=${software.plan}` : `${base}/planos`;
-    const text15 = what === "trial" ? `${hello} O teste gr\xE1tis do MaisPedidos da ${store} acaba ${when} (${dayLabel3(endsAt)}). Para continuar recebendo pedidos, escolha um plano: ${link}` : `${hello} O plano ${planName} do MaisPedidos da ${store} vence ${when} (${dayLabel3(endsAt)}). Para renovar, \xE9 s\xF3 pagar o Pix pelo link: ${link}`;
+    const text15 = what === "trial" ? `${hello} O teste gr\xE1tis do Delivery das Quebradas da ${store} acaba ${when} (${dayLabel3(endsAt)}). Para continuar recebendo pedidos, escolha um plano: ${link}` : `${hello} O plano ${planName} do Delivery das Quebradas da ${store} vence ${when} (${dayLabel3(endsAt)}). Para renovar, \xE9 s\xF3 pagar o Pix pelo link: ${link}`;
     due.push({
       id,
       userId: user.id,
@@ -81023,7 +81023,7 @@ async function sendPlanReminders(now2 = /* @__PURE__ */ new Date()) {
 var HOUR2 = 60 * 60 * 1e3;
 var timer8;
 function startPlanReminderWorker() {
-  if (timer8 || process.env.MAISPEDIDO_COMPUTADOR_LOCAL === "1") return false;
+  if (timer8 || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === "1") return false;
   if (process.env.VITEST || false) return false;
   const run = () => void sendPlanReminders().catch((error) => reportServerError(error, "lembretes de plano"));
   run();
@@ -81252,7 +81252,7 @@ async function exportCustomerData(business, customerId, now2 = /* @__PURE__ */ n
   const orderIds = new Set(own.map((order) => order.id));
   const paused = Object.entries(attendant[0]?.paused ?? {}).filter(([contact]) => matches(contact));
   return {
-    formato: "MaisPedidos \u2014 dados do titular (LGPD, art. 18)",
+    formato: "Delivery das Quebradas \u2014 dados do titular (LGPD, art. 18)",
     geradoEm: now2.toISOString(),
     controlador: { estabelecimento: business.name, cidade: [business.city, business.state].filter(Boolean).join("/") },
     cadastro: records.map(({ businessId: _businessId, ...item }) => item),
@@ -81462,7 +81462,7 @@ async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */
   const { password: _password, ...account } = user;
   const subscriptions = await readCollectionBy2("subscriptions", "userId", user.id);
   const base = {
-    formato: "MaisPedidos \u2014 dados da conta (LGPD, art. 18)",
+    formato: "Delivery das Quebradas \u2014 dados da conta (LGPD, art. 18)",
     geradoEm: now2.toISOString(),
     conta: withoutSecrets(account),
     assinaturas: withoutSecrets(subscriptions)
@@ -81598,7 +81598,7 @@ router42.get(
         subject: context4.role === "owner" ? "Conta e dados da loja" : "Dados da pr\xF3pria conta"
       });
     }
-    sendJsonFile(res, `meus-dados-maispedido-${day()}.json`, data);
+    sendJsonFile(res, `meus-dados-deliverydq-${day()}.json`, data);
   })
 );
 router42.get(
@@ -81618,7 +81618,7 @@ var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
 function dailyBackup() {
   runDailyBackup().catch(
-    (error) => console.warn("[maispedido] n\xE3o foi poss\xEDvel criar a c\xF3pia de seguran\xE7a:", error.message)
+    (error) => console.warn("[deliverydq] n\xE3o foi poss\xEDvel criar a c\xF3pia de seguran\xE7a:", error.message)
   );
 }
 async function initializeApplication() {
@@ -81629,12 +81629,12 @@ async function initializeApplication() {
   dailyBackupTimer ??= setInterval(dailyBackup, DAILY_BACKUP_CHECK_MS);
   dailyBackupTimer.unref();
   try {
-    if (startIfoodWorker()) console.log("[maispedido] integra\xE7\xE3o iFood ligada (polling a cada 30 s).");
+    if (startIfoodWorker()) console.log("[deliverydq] integra\xE7\xE3o iFood ligada (polling a cada 30 s).");
   } catch (error) {
-    console.warn("[maispedido] n\xE3o foi poss\xEDvel iniciar a integra\xE7\xE3o iFood:", error.message);
+    console.warn("[deliverydq] n\xE3o foi poss\xEDvel iniciar a integra\xE7\xE3o iFood:", error.message);
   }
-  if (startAutomationWorker()) console.log("[maispedido] automa\xE7\xF5es do CRM ligadas (verifica\xE7\xE3o a cada minuto).");
-  if (startAttendantWorker()) console.log("[maispedido] fila do atendente de IA ligada.");
+  if (startAutomationWorker()) console.log("[deliverydq] automa\xE7\xF5es do CRM ligadas (verifica\xE7\xE3o a cada minuto).");
+  if (startAttendantWorker()) console.log("[deliverydq] fila do atendente de IA ligada.");
   startOrderEffectsWorker();
   startPaymentWorker();
   startOwnerReports();
@@ -81642,11 +81642,11 @@ async function initializeApplication() {
   startMonthlyResultsWorker();
   startPlanReminderWorker();
   void startSystemMonitor().catch(
-    (error) => console.warn("[maispedido] n\xE3o foi poss\xEDvel ligar o monitor do sistema:", error.message)
+    (error) => console.warn("[deliverydq] n\xE3o foi poss\xEDvel ligar o monitor do sistema:", error.message)
   );
   if (process.env.WHATSAPP_WEB?.trim() !== "0")
     void retomarConexoesWeb().catch(
-      (error) => console.warn("[maispedido] n\xE3o foi poss\xEDvel reconectar o WhatsApp Web:", error.message)
+      (error) => console.warn("[deliverydq] n\xE3o foi poss\xEDvel reconectar o WhatsApp Web:", error.message)
     );
 }
 function createApp() {
@@ -81657,7 +81657,7 @@ function createApp() {
     app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
   const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || "").split(",").map((origin) => origin.trim().replace(/\/$/, "")).filter(Boolean);
   app.use((0, import_cors.default)(allowedOrigins.length ? { origin: allowedOrigins } : void 0));
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim() ? import_node_path6.default.resolve(process.env.MAISPEDIDO_WEB_DIR.trim()) : "";
+  const webDirectory = process.env.DELIVERYDQ_WEB_DIR?.trim() ? import_node_path6.default.resolve(process.env.DELIVERYDQ_WEB_DIR.trim()) : "";
   const webIndex = webDirectory ? import_node_path6.default.join(webDirectory, "index.html") : "";
   const hasWeb = Boolean(webDirectory) && (0, import_node_fs11.existsSync)(webIndex);
   app.use(securityHeaders(hasWeb ? webIndex : void 0));
@@ -81670,8 +81670,8 @@ function createApp() {
     res.setHeader("Cache-Control", "no-store");
     res.json({
       ok: true,
-      app: "maispedido",
-      version: process.env.MAISPEDIDO_RELEASE || process.env.npm_package_version || ""
+      app: "deliverydq",
+      version: process.env.DELIVERYDQ_RELEASE || process.env.npm_package_version || ""
     });
   });
   app.use("/api/auth", auth_default);
@@ -81714,7 +81714,7 @@ function createApp() {
   app.use("/api/store-contacts", contatosLoja_default);
   app.use("/api/security", security_default);
   app.use("/api/privacy", privacy_default);
-  const downloadsDirectory = import_node_path6.default.resolve(process.env.MAISPEDIDO_DOWNLOADS_DIR?.trim() || "downloads");
+  const downloadsDirectory = import_node_path6.default.resolve(process.env.DELIVERYDQ_DOWNLOADS_DIR?.trim() || "downloads");
   if ((0, import_node_fs11.existsSync)(downloadsDirectory)) {
     app.use(
       "/downloads",
@@ -81741,7 +81741,7 @@ function createApp() {
       if (req.path.startsWith("/api/")) return next();
       const hostname = req.hostname;
       if (!/^[a-z\d.:-]+$/i.test(hostname)) return next();
-      const clientPort = Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+      const clientPort = Number(process.env.DELIVERYDQ_DEV_CLIENT_PORT) || 5173;
       res.redirect(307, `http://${hostname}:${clientPort}${req.originalUrl}`);
     });
   }
@@ -81753,7 +81753,7 @@ function createApp() {
         res.status(clientError).json({ message: "Requisi\xE7\xE3o inv\xE1lida." });
         return;
       }
-      console.error("[maispedido] erro na API:", error);
+      console.error("[deliverydq] erro na API:", error);
       void reportServerError(error, `${req.method} ${req.path}`);
       res.status(500).json({ message: "N\xE3o foi poss\xEDvel concluir a opera\xE7\xE3o. Tente novamente." });
     }

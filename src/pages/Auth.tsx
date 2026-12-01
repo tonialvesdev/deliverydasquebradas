@@ -20,7 +20,7 @@ import { returnPath } from '../utils/returnPath';
 
 type OpcoesLogin = { cadastroAberto: boolean; googleClientId: string | null };
 
-const REMEMBERED_LOGIN_KEY = 'maispedido.remembered-login';
+const REMEMBERED_LOGIN_KEY = 'deliverydq.remembered-login';
 
 type RememberedLogin = {
   email: string;
@@ -79,7 +79,7 @@ function AuthProductPreview() {
   };
 
   return (
-    <section className="auth-preview" aria-label="Demonstração do MaisPedidos">
+    <section className="auth-preview" aria-label="Demonstração do Delivery das Quebradas">
       <div className="demo-heading">
         <p>Bem-vindo,</p>
         <h2>Delivery do Futuro</h2>
@@ -87,7 +87,7 @@ function AuthProductPreview() {
         <IllustrativeTag />
       </div>
       <div className="demo-player">
-        <WindowChrome title="MaisPedidos" context={demoScenes.find((item) => item.id === scene)?.label} />
+        <WindowChrome title="Delivery das Quebradas" context={demoScenes.find((item) => item.id === scene)?.label} />
         <div className="demo-screen" key={scene}>
           {scene === 'funnel' && (
             <div className="demo-funnel">
@@ -397,7 +397,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const register = mode === 'register';
   // Abertura (index.html): a tela de entrar já está montada, a comanda é destacada.
   useEffect(() => {
-    if (!register) window.maispedidoAbertura?.pronto('login');
+    if (!register) window.deliverydqAbertura?.pronto('login');
   }, [register]);
   const [rememberedLogin] = useState<RememberedLogin | null>(() => (register ? null : readRememberedLogin()));
   const [rememberLogin, setRememberLogin] = useState(() => Boolean(rememberedLogin));
@@ -418,7 +418,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   }, []);
   const cadastroFechado = opcoes?.cadastroAberto === false;
   // No app desktop o Google recusa o login dentro da janela do aplicativo: lá o botão não aparece.
-  const googleClientId = !register && !window.maispedidoDesktop ? opcoes?.googleClientId : null;
+  const googleClientId = !register && !window.deliverydqDesktop ? opcoes?.googleClientId : null;
 
   async function entrarComGoogle(credential: string) {
     setLoading(true);
@@ -511,7 +511,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
           />
         ) : register && cadastroFechado ? (
           <div className="auth-box">
-            <p className="eyebrow">Acesso ao MaisPedidos</p>
+            <p className="eyebrow">Acesso ao Delivery das Quebradas</p>
             <h1>Sua conta é criada pelo nosso consultor.</h1>
             <p className="auth-closed-text">
               Fale com ele pelo WhatsApp: ele cria seu acesso, te passa uma senha provisória e você troca pela sua

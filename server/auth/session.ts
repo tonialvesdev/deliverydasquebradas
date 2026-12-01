@@ -16,7 +16,7 @@ import path from 'node:path';
 const DEFAULT_TTL_DAYS = 30;
 const TOKEN_VERSION = 'v1';
 const secretFile = path.resolve(
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE || path.join(process.cwd(), '.session-secret')
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE || path.join(process.cwd(), '.session-secret')
 );
 
 let cachedSecret: Buffer | null = null;

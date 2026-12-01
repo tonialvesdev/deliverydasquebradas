@@ -124,7 +124,7 @@ export const mercadoPagoConnected = (settings: GatewaySettings) => Boolean(setti
 
 /**
  * Pix online (QR Code com o valor e confirmação automática) ligado no sistema todo? Depende do gateway de
- * pagamentos do MaisPedidos, que ainda está sendo preparado: até lá fica desligado (PIX_ONLINE_ATIVO=1 liga).
+ * pagamentos do Delivery das Quebradas, que ainda está sendo preparado: até lá fica desligado (PIX_ONLINE_ATIVO=1 liga).
  * Desligado, a loja só cadastra a chave e o cliente paga o Pix na entrega ou na retirada.
  */
 export const pixOnlineAtivo = () => process.env.PIX_ONLINE_ATIVO?.trim() === '1';

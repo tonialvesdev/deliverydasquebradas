@@ -39,8 +39,8 @@ export function contasACobrar(accounts: AdminSubscriptionAccount[], now = Date.n
     Boolean(iso) && Date.parse(iso!) >= de && Date.parse(iso!) <= ate;
   for (const account of accounts) {
     const ola = primeiroNome(account)
-      ? `Olá, ${primeiroNome(account)}! Aqui é do MaisPedidos.`
-      : 'Olá! Aqui é do MaisPedidos.';
+      ? `Olá, ${primeiroNome(account)}! Aqui é do Delivery das Quebradas.`
+      : 'Olá! Aqui é do Delivery das Quebradas.';
     if (account.situation === 'trial' && dentro(account.trialEndsAt, now, now + DIAS_PARA_COBRAR * DIA))
       lista.push({
         account,
@@ -217,7 +217,7 @@ export function LojasParadas({ data }: { data: AdminSubscriptions }) {
                   className="adm-whatsapp"
                   href={linkWhatsapp(
                     account.phone,
-                    `${primeiroNome(account) ? `Olá, ${primeiroNome(account)}!` : 'Olá!'} Aqui é do MaisPedidos. Vi que a ${nomeDa(account)} não recebeu pedidos pelo sistema nos últimos dias. Posso te ajudar com alguma coisa?`
+                    `${primeiroNome(account) ? `Olá, ${primeiroNome(account)}!` : 'Olá!'} Aqui é do Delivery das Quebradas. Vi que a ${nomeDa(account)} não recebeu pedidos pelo sistema nos últimos dias. Posso te ajudar com alguma coisa?`
                   )}
                   target="_blank"
                   rel="noreferrer"

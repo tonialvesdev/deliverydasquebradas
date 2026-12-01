@@ -219,9 +219,9 @@ async function pedidoEmPix(c: Awaited<ReturnType<typeof iniciar>>) {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-pedido-whatsapp-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   process.env.ANTHROPIC_API_KEY = 'chave-de-teste';
   pago = false;
   cobrancasCriadas = 0;

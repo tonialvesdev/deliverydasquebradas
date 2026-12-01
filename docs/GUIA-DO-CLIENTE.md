@@ -1,4 +1,4 @@
-# MaisPedidos — primeiros passos
+# Delivery das Quebradas — primeiros passos
 
 Guia para o estabelecimento começar a vender. Leva cerca de 30 minutos.
 

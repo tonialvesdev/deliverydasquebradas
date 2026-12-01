@@ -99,11 +99,11 @@ describe('licença do uso sem internet', () => {
     const { servidor, app } = await carregar();
     const emitida = servidor.issueOfflineLicense({ userId: 'u1', businessId: 'b1', access: acesso() }, agora);
     app.storeOfflineLicense({ ...emitida, serverTime: agora });
-    const salvo = JSON.parse(store.get('maispedido_offline_license')!);
+    const salvo = JSON.parse(store.get('deliverydq_offline_license')!);
     const [dados, assinatura] = salvo.license.split('.');
     const payload = JSON.parse(Buffer.from(dados, 'base64url').toString('utf8'));
     const esticado = Buffer.from(JSON.stringify({ ...payload, validUntil: agora + 999 * HORA })).toString('base64url');
-    store.set('maispedido_offline_license', JSON.stringify({ ...salvo, license: `${esticado}.${assinatura}` }));
+    store.set('deliverydq_offline_license', JSON.stringify({ ...salvo, license: `${esticado}.${assinatura}` }));
     expect(await app.offlineVerdict('u1', agora + 100 * HORA)).toEqual({ ok: false, reason: 'invalid' });
   });
 
@@ -148,30 +148,30 @@ describe('saída da conta', () => {
   it('apaga os dados da loja e mantém preferências e a fila de pedidos ainda não enviados', async () => {
     const { store } = fakeWindow();
     for (const chave of [
-      'maispedido_pdv_b1_orders_cache',
-      'maispedido_pdv_b1_orders',
-      'maispedido:menu-products:b1',
-      'maispedido:menu-categories:b1',
-      'maispedido_delivery_areas_b1',
-      'maispedido_store_address_b1',
-      'maispedido_order_alerts_b1',
-      'maispedido_order_notifications_b1',
-      'maispedido_offline_license',
-      'maispedido_pdv_b1_offline_queue',
-      'maispedido_pdv_b1_current_draft',
-      'maispedido_thermal_printer_b1',
-      'maispedido_order_notification_settings_b1',
-      'maispedido-theme'
+      'deliverydq_pdv_b1_orders_cache',
+      'deliverydq_pdv_b1_orders',
+      'deliverydq:menu-products:b1',
+      'deliverydq:menu-categories:b1',
+      'deliverydq_delivery_areas_b1',
+      'deliverydq_store_address_b1',
+      'deliverydq_order_alerts_b1',
+      'deliverydq_order_notifications_b1',
+      'deliverydq_offline_license',
+      'deliverydq_pdv_b1_offline_queue',
+      'deliverydq_pdv_b1_current_draft',
+      'deliverydq_thermal_printer_b1',
+      'deliverydq_order_notification_settings_b1',
+      'deliverydq-theme'
     ])
       store.set(chave, '1');
     const { clearBusinessData } = await import('./session/store');
     clearBusinessData(window.localStorage as Storage);
     expect([...store.keys()].sort()).toEqual([
-      'maispedido-theme',
-      'maispedido_order_notification_settings_b1',
-      'maispedido_pdv_b1_current_draft',
-      'maispedido_pdv_b1_offline_queue',
-      'maispedido_thermal_printer_b1'
+      'deliverydq-theme',
+      'deliverydq_order_notification_settings_b1',
+      'deliverydq_pdv_b1_current_draft',
+      'deliverydq_pdv_b1_offline_queue',
+      'deliverydq_thermal_printer_b1'
     ]);
   });
 });

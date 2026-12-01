@@ -15,10 +15,10 @@ import { closePglite, connectRepositoryToPglite, resetPglite, TEST_DATABASE_URL 
 
 const ENV = [
   'DATABASE_URL',
-  'MAISPEDIDO_DATA_DIR',
+  'DELIVERYDQ_DATA_DIR',
   'HABILITAR_DEMO',
   'SESSION_SECRET',
-  'MAISPEDIDO_SESSION_SECRET_FILE'
+  'DELIVERYDQ_SESSION_SECRET_FILE'
 ] as const;
 const saved = Object.fromEntries(ENV.map((name) => [name, process.env[name]]));
 let pasta: string;
@@ -30,10 +30,10 @@ beforeAll(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-pg-app-'));
   Object.assign(process.env, {
     DATABASE_URL: TEST_DATABASE_URL,
-    MAISPEDIDO_DATA_DIR: join(pasta, 'dados'),
+    DELIVERYDQ_DATA_DIR: join(pasta, 'dados'),
     HABILITAR_DEMO: '1',
     SESSION_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres-0123456789',
-    MAISPEDIDO_SESSION_SECRET_FILE: join(pasta, 'session-secret')
+    DELIVERYDQ_SESSION_SECRET_FILE: join(pasta, 'session-secret')
   });
   await resetPglite();
   vi.resetModules();
@@ -84,7 +84,7 @@ describe('servidor no modo Postgres', () => {
   it('login, pedido, leitura, cópia, download e restauração', async () => {
     const login = await api<{ token: string }>('/api/auth/login', undefined, {
       method: 'POST',
-      body: JSON.stringify({ email: 'demo@maispedido.ai', password: 'maispedido2026' })
+      body: JSON.stringify({ email: 'demo@deliverydq.ai', password: 'deliverydq2026' })
     });
     expect(login.status).toBe(200);
     const token = login.body.token;
@@ -114,7 +114,7 @@ describe('servidor no modo Postgres', () => {
 
     const download = await fetch(`${base}/api/backup/download`, { headers: { 'x-session-token': token } });
     expect(download.status).toBe(200);
-    expect(download.headers.get('content-disposition')).toMatch(/maispedido-backup-\d{4}-\d{2}-\d{2}\.json\.gz/);
+    expect(download.headers.get('content-disposition')).toMatch(/deliverydq-backup-\d{4}-\d{2}-\d{2}\.json\.gz/);
     const arquivo = Buffer.from(await download.arrayBuffer());
     expect(gunzipSync(arquivo).toString('utf8')).toContain('Cliente Postgres');
 
@@ -139,6 +139,6 @@ describe('servidor no modo Postgres', () => {
     expect(ids).not.toContain(depois.body.id);
 
     // Nenhum arquivo de banco SQLite foi criado: os dados estão no Postgres.
-    expect(readdirSync(join(pasta, 'dados'))).not.toContain('maispedido.db');
+    expect(readdirSync(join(pasta, 'dados'))).not.toContain('deliverydq.db');
   }, 60_000);
 });

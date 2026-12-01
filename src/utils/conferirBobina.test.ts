@@ -16,7 +16,7 @@ describe('bobina conferida pelo driver', () => {
         setItem: (chave: string, valor: string) => void memoria.set(chave, String(valor)),
         removeItem: (chave: string) => void memoria.delete(chave)
       },
-      maispedidoDesktop: {
+      deliverydqDesktop: {
         // Térmica de 58 mm instalada com o driver de 80 mm: o driver diz 80.
         verificarImpressora: async () => ({
           printers: [{ name: 'POS-80', displayName: 'POS-80', paper: 80 }],

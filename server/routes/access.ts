@@ -572,7 +572,7 @@ router.post(
       createdBy: admin.id
     });
     if (!criada) return res.status(409).json({ message: 'Já existe uma conta com este e-mail.' });
-    console.log(`[maispedido] conta de ${email} criada por ${admin.email}.`);
+    console.log(`[deliverydq] conta de ${email} criada por ${admin.email}.`);
     await audit(admin, 'loja cadastrada', businessName);
     const { password: _hash, ...user } = criada.user;
     res.status(201).json({ user, password });
@@ -658,7 +658,7 @@ router.post(
       return res.status(403).json({ message: 'Só o administrador principal mexe no acesso de outro administrador.' });
     const removed = await disableTwoFactor(user.id);
     await audit(admin, 'verificação em duas etapas desativada', user.email);
-    console.warn(`[maispedido] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
+    console.warn(`[deliverydq] 2FA de ${user.email} desativada pelo administrador ${admin.email}.`);
     res.json({ disabled: Boolean(removed) });
   })
 );

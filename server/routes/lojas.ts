@@ -83,7 +83,7 @@ router.post(
       return res.status(403).json({
         message:
           storeLimitOf(user) === 1
-            ? 'Sua conta tem 1 loja. Para abrir outra, fale com o suporte do MaisPedidos e peça a liberação.'
+            ? 'Sua conta tem 1 loja. Para abrir outra, fale com o suporte do Delivery das Quebradas e peça a liberação.'
             : `Sua conta já tem as ${storeLimitOf(user)} lojas liberadas. Para abrir mais, fale com o suporte.`,
         code: 'store_limit'
       });

@@ -11,9 +11,9 @@
       :root {
         --ink: #101010;
         --text: #555555;
-        --line: #deded8;
-        --blue: #c5fc14;
-        --bg: #f6f6f2;
+        --line: #dddbd9;
+        --blue: #fcbe14;
+        --bg: #f5f4f3;
         --card: #fff;
         color-scheme: light;
       }
@@ -22,7 +22,7 @@
           --ink: #f2f2f2;
           --text: #b5b5b5;
           --line: #333333;
-          --blue: #c5fc14;
+          --blue: #fcbe14;
           --bg: #101010;
           --card: #1b1b1b;
           color-scheme: dark;
@@ -90,7 +90,7 @@
     <main>
       <h1>Sem conexão com o servidor</h1>
       <p>
-        Não deu para abrir o MaisPedidos pela internet. Confira o cabo ou o Wi-Fi. Assim que o sistema abrir uma vez com
+        Não deu para abrir o Delivery das Quebradas pela internet. Confira o cabo ou o Wi-Fi. Assim que o sistema abrir uma vez com
         internet, ele passa a abrir mesmo quando a conexão cair.
       </p>
       <div class="actions">
@@ -107,7 +107,7 @@
       });
       // Instalador dos clientes: só existe a conexão com o servidor, não há o que trocar.
       if (new URLSearchParams(location.search).get('gerenciado')) document.getElementById('change').hidden = true;
-      document.getElementById('change').addEventListener('click', () => window.maispedidoDesktop?.abrirConexao?.());
+      document.getElementById('change').addEventListener('click', () => window.deliverydqDesktop?.abrirConexao?.());
       // Volta sozinho quando a internet voltar.
       window.addEventListener('online', () => {
         if (/^https?:\/\//.test(target)) location.href = target;

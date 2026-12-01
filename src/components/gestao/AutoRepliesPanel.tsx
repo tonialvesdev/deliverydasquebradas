@@ -58,13 +58,13 @@ const FIELDS: { key: TextKey; label: string; when: string }[] = [
 const EXEMPLO: Record<string, string> = {
   cliente: 'Ana',
   loja: 'Sua loja',
-  link: 'https://maispedidoai.tech/pedido/sua-loja',
+  link: 'https://deliverydasquebradas.maispedidoai.tech/pedido/sua-loja',
   horario: 'Seg a sex: 18:00 às 23:00; Sáb e dom: 18:00 às 00:00',
   situacao: 'Agora estamos abertos!',
   entrega: 'Entregamos: taxa a partir de R$ 5,00, cerca de 40 min.\nRetirada no local: cerca de 20 min.',
   pagamentos: 'Pix, cartão, dinheiro',
   endereco: 'Rua das Flores, 120 – Centro, Rio de Janeiro/RJ',
-  pedido: 'Seu pedido #12 está em preparo. Acompanhe: https://maispedidoai.tech/pedido/status/…',
+  pedido: 'Seu pedido #12 está em preparo. Acompanhe: https://deliverydasquebradas.maispedidoai.tech/pedido/status/…',
   taxa: 'R$ 6,00'
 };
 const STEPS_ON: (keyof NoticeSettings['steps'])[] = ['received', 'accepted', 'out_for_delivery', 'ready_for_pickup'];

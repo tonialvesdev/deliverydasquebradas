@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { base32Decode, hotp, totpStep } from './totp';
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 const originalSecret = process.env.SESSION_SECRET;
 let pasta: string;
 let fechar: (() => void) | undefined;
@@ -30,8 +30,8 @@ async function carregar() {
     {
       id: 'demo',
       name: 'Demonstração',
-      email: 'demo@maispedido.ai',
-      password: senha.hashPassword('maispedido2026'),
+      email: 'demo@deliverydq.ai',
+      password: senha.hashPassword('deliverydq2026'),
       businessId: 'b2',
       createdAt: ''
     }
@@ -54,7 +54,7 @@ async function ativar(modulo: Awaited<ReturnType<typeof carregar>>, agora = new 
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-2fa-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
 });
 
@@ -67,8 +67,8 @@ afterEach(async () => {
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
   if (originalSecret === undefined) delete process.env.SESSION_SECRET;
   else process.env.SESSION_SECRET = originalSecret;
 });
@@ -79,7 +79,7 @@ describe('ativação da verificação em duas etapas', () => {
     const agora = new Date('2026-10-29T12:00:00Z');
     const inicio = await modulo.startSetup('u1', 'ana@loja.com', agora);
     if ('error' in inicio) throw new Error(inicio.error);
-    expect(inicio.uri).toContain('otpauth://totp/MaisPedidos:ana%40loja.com');
+    expect(inicio.uri).toContain('otpauth://totp/Delivery%20das%20Quebradas:ana%40loja.com');
     expect((await modulo.twoFactorStatus('u1')).enabled).toBe(false);
 
     expect(await modulo.confirmSetup('u1', '000000', agora)).toHaveProperty('error');
@@ -353,13 +353,13 @@ describe('login em duas etapas (rotas)', () => {
 
   it('a conta de demonstração não liga a 2FA e nunca pede código', async () => {
     const { modulo, post } = await api();
-    const login = await post('/api/auth/login', { email: 'demo@maispedido.ai', password: 'maispedido2026' });
+    const login = await post('/api/auth/login', { email: 'demo@deliverydq.ai', password: 'deliverydq2026' });
     expect(typeof login.body.token).toBe('string');
     expect(
-      (await post('/api/security/two-factor/setup', { password: 'maispedido2026' }, String(login.body.token))).status
+      (await post('/api/security/two-factor/setup', { password: 'deliverydq2026' }, String(login.body.token))).status
     ).toBe(400);
     // Mesmo que um banco copiado traga a 2FA ligada na demonstração, o login não trava.
-    await modulo.startSetup('demo', 'demo@maispedido.ai');
+    await modulo.startSetup('demo', 'demo@deliverydq.ai');
     await modulo.mutateCollection<{ id: string; pendingSecretEncrypted?: string; secretEncrypted?: string }, undefined>(
       'two-factor',
       (items) => ({
@@ -368,7 +368,7 @@ describe('login em duas etapas (rotas)', () => {
       })
     );
     expect(await modulo.twoFactorEnabled('demo')).toBe(true);
-    const outra = await post('/api/auth/login', { email: 'demo@maispedido.ai', password: 'maispedido2026' });
+    const outra = await post('/api/auth/login', { email: 'demo@deliverydq.ai', password: 'deliverydq2026' });
     expect(typeof outra.body.token).toBe('string');
   });
 });
@@ -418,7 +418,7 @@ describe('código pelo WhatsApp', () => {
     const depois = new Date(agora.getTime() + 2 * 60_000);
     await modulo.sendWhatsappCode('u1', 'login', zap.enviar, undefined, depois);
     const codigoLogin = zap.ultimoCodigo();
-    expect(zap.mensagens.at(-1)!.texto).toContain('entrar no MaisPedidos');
+    expect(zap.mensagens.at(-1)!.texto).toContain('entrar no Delivery das Quebradas');
     const entrou = await modulo.redeemChallenge(desafio.token, codigoLogin, depois);
     expect(entrou).toMatchObject({ ok: true, userId: 'u1', method: 'whatsapp' });
 

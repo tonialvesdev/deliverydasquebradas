@@ -172,7 +172,7 @@
 .store-tool-dates input:focus {
   border-color: var(--brand-line);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.12);
 }
 .store-tool-segmented {
   display: flex;
@@ -220,7 +220,7 @@
   pointer-events: none;
 }
 .store-tool-segmented label:focus-within {
-  outline: 3px solid rgba(143, 184, 0, 0.25);
+  outline: 3px solid rgba(184, 12, 0, 0.25);
   outline-offset: 2px;
 }
 .store-tool-checks {
@@ -1719,7 +1719,7 @@
 }
 .storefront-look-field input:not([type='radio']):focus {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.12);
 }
 .storefront-look-logo {
   display: flex;
@@ -2065,8 +2065,8 @@
   font-weight: var(--fw-bold);
 }
 .menu-report-tag.is-campeao {
-  background: #eff8cf;
-  color: #526b00;
+  background: #f8edcf;
+  color: #6b0700;
 }
 .menu-report-tag.is-abre-e-nao-pede {
   background: #fff1df;

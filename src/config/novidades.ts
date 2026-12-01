@@ -326,7 +326,7 @@ export const NOVIDADES: Novidade[] = [
     title: 'Cardápio digital de visual novo',
     items: [
       {
-        title: 'O cardápio com a cara do MaisPedidos',
+        title: 'O cardápio com a cara do Delivery das Quebradas',
         text: 'O cardápio que seus clientes abrem ganhou o visual da nossa página: papel com pontinhos, botões e cartões novos e o modo noite em verde-oliva escuro. Nada muda no jeito de pedir.'
       }
     ]
@@ -338,7 +338,7 @@ export const NOVIDADES: Novidade[] = [
     items: [
       {
         title: 'O sistema abre com uma comanda',
-        text: 'Ao abrir o MaisPedidos, o logo aparece no meio da tela enquanto o sistema carrega. Quando fica pronto, a comanda é destacada e mostra o painel, ou a tela de entrar se você não estiver logado.'
+        text: 'Ao abrir o Delivery das Quebradas, o logo aparece no meio da tela enquanto o sistema carrega. Quando fica pronto, a comanda é destacada e mostra o painel, ou a tela de entrar se você não estiver logado.'
       }
     ]
   },
@@ -360,10 +360,10 @@ export const NOVIDADES: Novidade[] = [
   {
     id: '2026-11-26-9',
     date: '2026-11-26',
-    title: 'Logo novo do MaisPedidos',
+    title: 'Logo novo do Delivery das Quebradas',
     items: [
       {
-        title: 'O MaisPedidos de cara nova',
+        title: 'O Delivery das Quebradas de cara nova',
         text: 'O logo ganhou um degradê do limão ao verde, com o hambúrguer em destaque. Ele já aparece no sistema, no cardápio digital, na aba do navegador, no ícone do celular e na imagem do link compartilhado.'
       },
       {
@@ -789,7 +789,7 @@ export const NOVIDADES: Novidade[] = [
     items: [
       {
         title: 'Pix online em breve',
-        text: 'Em Pagamentos, a loja agora só cadastra a chave Pix. O Pix online, com QR Code e confirmação automática, chega com o gateway de pagamentos do MaisPedidos. Até lá, quem escolhe Pix no cardápio paga na entrega ou na retirada.'
+        text: 'Em Pagamentos, a loja agora só cadastra a chave Pix. O Pix online, com QR Code e confirmação automática, chega com o gateway de pagamentos do Delivery das Quebradas. Até lá, quem escolhe Pix no cardápio paga na entrega ou na retirada.'
       }
     ]
   },
@@ -811,7 +811,7 @@ export const NOVIDADES: Novidade[] = [
     items: [
       {
         title: 'Suporte: abra um chamado',
-        text: 'Em Configurações → Suporte, conte o que aconteceu e a equipe MaisPedidos é avisada na hora. A resposta chega na mesma tela e no WhatsApp do responsável pela loja.'
+        text: 'Em Configurações → Suporte, conte o que aconteceu e a equipe Delivery das Quebradas é avisada na hora. A resposta chega na mesma tela e no WhatsApp do responsável pela loja.'
       },
       {
         title: 'Aviso no celular do cliente',

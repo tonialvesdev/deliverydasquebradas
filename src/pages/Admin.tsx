@@ -260,7 +260,7 @@ export function Admin() {
       .then(setMe)
       .catch((reason) => {
         if (reason instanceof ApiError && reason.status === 403)
-          setForbidden('Esta área é só para a equipe MaisPedidos.');
+          setForbidden('Esta área é só para a equipe Delivery das Quebradas.');
         else setError(reason instanceof Error ? reason.message : 'Não foi possível abrir a administração.');
       });
   useEffect(() => {

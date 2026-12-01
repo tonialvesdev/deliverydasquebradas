@@ -48,7 +48,7 @@ async function iniciar() {
     usuario('atendente', 'z', { staffRole: 'attendant' })
   ]);
   await repositorio.writeCollection<Business>('businesses', [
-    loja('adm', 'toninho', 'MaisPedidos'),
+    loja('adm', 'toninho', 'Delivery das Quebradas'),
     loja('a', 'cliente', 'Açaí do Alexandre')
   ]);
   await repositorio.writeCollection<MenuProduct>('menu-products', [
@@ -72,9 +72,9 @@ async function iniciar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-suporte-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
 });
 
 afterEach(async () => {
@@ -125,7 +125,7 @@ describe('acesso de suporte', () => {
     // A loja vê nas Atividades que foi o suporte (e não o dono) que entrou e alterou.
     const atividades = await readCollection<{ action: string; userName: string }>('activity-log');
     expect(atividades.map((item) => item.action)).toContain('support.access');
-    expect(atividades.every((item) => item.userName === 'Suporte MaisPedidos (Toninho)')).toBe(true);
+    expect(atividades.every((item) => item.userName === 'Suporte Delivery das Quebradas (Toninho)')).toBe(true);
   });
 
   it('o acesso cai quando a pessoa deixa de ser administradora', async () => {

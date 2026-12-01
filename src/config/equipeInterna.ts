@@ -1,5 +1,5 @@
 /**
- * Equipe interna da MaisPedidos (não confundir com a equipe de cada loja, em equipe.ts).
+ * Equipe interna da Delivery das Quebradas (não confundir com a equipe de cada loja, em equipe.ts).
  *
  * O administrador (e-mail em ADMIN_EMAILS) vê tudo e cadastra os funcionários. Cada funcionário só vê a área
  * da sua função no painel de administração.

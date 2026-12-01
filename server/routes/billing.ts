@@ -28,14 +28,14 @@ import { wrap } from '../utils/asyncHandler';
 import { CouponError } from '../services/cuponsPlano';
 
 /**
- * Pagamento dos planos na conta do MaisPedidos no Mercado Pago: Pix mês a mês ("Pagar agora") ou cartão com
+ * Pagamento dos planos na conta do Delivery das Quebradas no Mercado Pago: Pix mês a mês ("Pagar agora") ou cartão com
  * cobrança automática. Sem as chaves no servidor, as rotas avisam que a contratação é pela equipe.
  */
 const router = Router();
 
 const isSoftwarePlan = (planId: unknown): planId is SoftwarePlanId => SOFTWARE_PLANS.includes(planId as SoftwarePlanId);
 
-/** Aviso de pagamento do Mercado Pago na conta do MaisPedidos (Pix dos planos). */
+/** Aviso de pagamento do Mercado Pago na conta do Delivery das Quebradas (Pix dos planos). */
 router.post(
   '/mercadopago/webhook',
   wrap(async (req, res) => {

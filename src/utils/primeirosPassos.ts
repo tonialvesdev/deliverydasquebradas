@@ -132,7 +132,7 @@ export const FIRST_STEPS: FirstStep[] = [
     title: 'Configure a impressora',
     why: 'A comanda sai sozinha a cada pedido, com a logo da loja e o que cobrar na entrega.',
     how: [
-      'Use o aplicativo do MaisPedidos no computador da loja (baixe em maispedidoai.tech/download).',
+      'Use o aplicativo do Delivery das Quebradas no computador da loja (baixe em deliverydasquebradas.maispedidoai.tech/download).',
       'Ligue a impressora no USB, abra Impressora e clique em Verificar impressora.',
       'Faça a impressão de teste e deixe ligada a impressão automática.'
     ],

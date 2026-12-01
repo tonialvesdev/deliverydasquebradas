@@ -137,17 +137,17 @@ describe('aviso de pedido cancelado', () => {
 describe('envio pelo WhatsApp do responsável', () => {
   let pasta: string;
   let fechar: (() => void) | undefined;
-  const original = process.env.MAISPEDIDO_DATA_DIR;
+  const original = process.env.DELIVERYDQ_DATA_DIR;
   beforeEach(() => {
     pasta = mkdtempSync(join(tmpdir(), 'mp-dante-'));
-    process.env.MAISPEDIDO_DATA_DIR = join(pasta, 'dados');
+    process.env.DELIVERYDQ_DATA_DIR = join(pasta, 'dados');
     enviados.length = 0;
   });
   afterEach(() => {
     fechar?.();
     rmSync(pasta, { recursive: true, force: true });
-    if (original === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-    else process.env.MAISPEDIDO_DATA_DIR = original;
+    if (original === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+    else process.env.DELIVERYDQ_DATA_DIR = original;
   });
 
   async function carregar(alertas = { dailyReport: true, cancellations: true }) {

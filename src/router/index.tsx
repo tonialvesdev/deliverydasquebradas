@@ -83,9 +83,9 @@ const TELAS_COM_ABERTURA = /^\/(dashboard|login)(\/|$)/;
 
 export function AppRouter() {
   const { pathname } = useLocation();
-  // Foi para outra página (equipe MaisPedidos no /admin, cadastro, planos): a abertura sai na hora, sem esperar.
+  // Foi para outra página (equipe Delivery das Quebradas no /admin, cadastro, planos): a abertura sai na hora, sem esperar.
   useEffect(() => {
-    if (!TELAS_COM_ABERTURA.test(pathname)) window.maispedidoAbertura?.pronto();
+    if (!TELAS_COM_ABERTURA.test(pathname)) window.deliverydqAbertura?.pronto();
   }, [pathname]);
   return (
     <PageTransition>

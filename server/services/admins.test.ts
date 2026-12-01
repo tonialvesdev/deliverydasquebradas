@@ -20,13 +20,13 @@ const roles = async () => {
 };
 
 beforeEach(() => {
-  directory = mkdtempSync(path.join(tmpdir(), 'maispedido-admins-'));
-  process.env.MAISPEDIDO_DATA_DIR = directory;
+  directory = mkdtempSync(path.join(tmpdir(), 'deliverydq-admins-'));
+  process.env.DELIVERYDQ_DATA_DIR = directory;
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 afterEach(async () => {
   (await import('../database/repository')).closeDatabases();
-  delete process.env.MAISPEDIDO_DATA_DIR;
+  delete process.env.DELIVERYDQ_DATA_DIR;
   delete process.env.ADMIN_EMAILS;
   vi.restoreAllMocks();
   rmSync(directory, { recursive: true, force: true });

@@ -39,7 +39,7 @@
 }
 .home-search:focus-within {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.22);
+  box-shadow: 0 0 0 3px rgba(184, 12, 0, 0.22);
 }
 .home-search span {
   display: grid;

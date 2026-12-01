@@ -64,7 +64,7 @@ describe('Pix dos planos: regras', () => {
 describe('Pixel da Meta (adicional do Essencial)', () => {
   it('soma R$ 30 só no Essencial e pode ser pago sozinho', () => {
     expect(chargeItem('essential', true)).toMatchObject({ amountCents: 12990, withPixel: true });
-    expect(chargeItem('essential', true).description).toBe('MaisPedidos - plano Essencial + Pixel da Meta (1 mês)');
+    expect(chargeItem('essential', true).description).toBe('Delivery das Quebradas - plano Essencial + Pixel da Meta (1 mês)');
     expect(chargeItem('essential')).toMatchObject({ amountCents: 9990, withPixel: false });
     // No CRM o Pixel já vem: a caixa não cobra nada a mais.
     expect(chargeItem('crm', true)).toMatchObject({ amountCents: 16990, withPixel: false });
@@ -98,10 +98,10 @@ describe('Pix dos planos: fluxo com o Mercado Pago simulado', () => {
 
   beforeEach(() => {
     pasta = mkdtempSync(join(tmpdir(), 'planos-pix-'));
-    process.env.MAISPEDIDO_DATA_DIR = pasta;
+    process.env.DELIVERYDQ_DATA_DIR = pasta;
     process.env.MP_PLANOS_ACCESS_TOKEN = 'APP_USR-plataforma-teste';
     process.env.MP_PLANOS_WEBHOOK_SECRET = 'segredo-webhook';
-    process.env.PUBLIC_APP_URL = 'https://maispedidoai.tech';
+    process.env.PUBLIC_APP_URL = 'https://deliverydasquebradas.maispedidoai.tech';
     situacao = 'pending';
     chamadas.length = 0;
     vi.stubGlobal(
@@ -128,7 +128,7 @@ describe('Pix dos planos: fluxo com o Mercado Pago simulado', () => {
   afterEach(async () => {
     vi.unstubAllGlobals();
     (await import('../database/repository')).closeDatabases();
-    for (const key of ['MAISPEDIDO_DATA_DIR', 'MP_PLANOS_ACCESS_TOKEN', 'MP_PLANOS_WEBHOOK_SECRET', 'PUBLIC_APP_URL'])
+    for (const key of ['DELIVERYDQ_DATA_DIR', 'MP_PLANOS_ACCESS_TOKEN', 'MP_PLANOS_WEBHOOK_SECRET', 'PUBLIC_APP_URL'])
       delete process.env[key];
     rmSync(pasta, { recursive: true, force: true });
   });
@@ -144,7 +144,7 @@ describe('Pix dos planos: fluxo com o Mercado Pago simulado', () => {
       transaction_amount: 169.9,
       payment_method_id: 'pix',
       external_reference: `plano:${pix.id}`,
-      notification_url: 'https://maispedidoai.tech/api/billing/mercadopago/webhook?source_news=webhooks',
+      notification_url: 'https://deliverydasquebradas.maispedidoai.tech/api/billing/mercadopago/webhook?source_news=webhooks',
       payer: { email: 'ana@loja.com', first_name: 'Ana' }
     });
     // Tocar de novo em "Pagar agora" mostra o mesmo Pix (não cria outro).
@@ -169,7 +169,7 @@ describe('Pix dos planos: fluxo com o Mercado Pago simulado', () => {
     expect(pix).toMatchObject({ amountCents: 12990, withPixel: true });
     expect(chamadas.find((c) => c.method === 'POST')!.body).toMatchObject({
       transaction_amount: 129.9,
-      description: 'MaisPedidos - plano Essencial + Pixel da Meta (1 mês)'
+      description: 'Delivery das Quebradas - plano Essencial + Pixel da Meta (1 mês)'
     });
     // Desmarcar a caixa gera outro Pix, sem o Pixel.
     const semPixel = await createPlanPix(dono, 'essential', agora, false);

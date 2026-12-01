@@ -5,7 +5,7 @@ import { useDraggablePosition } from '../../hooks/useDraggablePosition';
 import type { StorefrontOrder, WhatsAppMessage } from '../../types';
 import { Icon } from '../Icon';
 
-export const ORDER_RECEIVED_EVENT = 'maispedido:order-received';
+export const ORDER_RECEIVED_EVENT = 'deliverydq:order-received';
 
 type OrderOrigin = 'site' | 'whatsapp' | 'pdv' | 'ifood';
 type OrderReceivedDetail = {
@@ -29,10 +29,10 @@ export function notifyOrderReceived(detail: OrderReceivedDetail = {}) {
   window.dispatchEvent(new CustomEvent<OrderReceivedDetail>(ORDER_RECEIVED_EVENT, { detail }));
 }
 
-const seenStorageKey = (businessId: string) => `maispedido_order_alerts_${businessId}`;
-const notificationStorageKey = (businessId: string) => `maispedido_order_notifications_${businessId}`;
-const positionStorageKey = (businessId: string) => `maispedido_order_notification_position_${businessId}`;
-const settingsStorageKey = (businessId: string) => `maispedido_order_notification_settings_${businessId}`;
+const seenStorageKey = (businessId: string) => `deliverydq_order_alerts_${businessId}`;
+const notificationStorageKey = (businessId: string) => `deliverydq_order_notifications_${businessId}`;
+const positionStorageKey = (businessId: string) => `deliverydq_order_notification_position_${businessId}`;
+const settingsStorageKey = (businessId: string) => `deliverydq_order_notification_settings_${businessId}`;
 const originLabel: Record<OrderOrigin, string> = { site: 'Site', whatsapp: 'WhatsApp', pdv: 'PDV', ifood: 'iFood' };
 
 function storedValue<T>(key: string, fallback: T): T {
@@ -149,7 +149,7 @@ export function OrderNotificationMonitor({
       setAlerts((current) => [...fresh, ...current].slice(0, 80));
       window.setTimeout(() => playNotification(), 0);
       // No app desktop com a janela na bandeja, o aviso também aparece no Windows.
-      window.maispedidoDesktop?.avisarPedido?.(
+      window.deliverydqDesktop?.avisarPedido?.(
         fresh.length === 1 ? fresh[0].title : `${fresh.length} pedidos novos`,
         fresh.length === 1
           ? fresh[0].summary

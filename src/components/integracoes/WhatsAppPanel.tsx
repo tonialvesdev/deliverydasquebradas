@@ -76,7 +76,7 @@ export function WhatsAppPanel() {
   }, [webStatus]);
 
   const desconectarWeb = async () => {
-    if (!window.confirm('Desconectar o WhatsApp da loja? O MaisPedidos para de receber e enviar mensagens.')) return;
+    if (!window.confirm('Desconectar o WhatsApp da loja? O Delivery das Quebradas para de receber e enviar mensagens.')) return;
     setDesconectando(true);
     setError('');
     try {
@@ -200,7 +200,7 @@ export function WhatsAppPanel() {
           <div>
             <h2>Conecte seu WhatsApp Business</h2>
             <p>
-              Autorize o MaisPedidos pelo ambiente seguro da Meta. Você continuará nesta tela durante todo o processo.
+              Autorize o Delivery das Quebradas pelo ambiente seguro da Meta. Você continuará nesta tela durante todo o processo.
               Depois, cadastre uma forma de pagamento no WhatsApp Manager: a Meta exige para concluir a conexão.
             </p>
           </div>

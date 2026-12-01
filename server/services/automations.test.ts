@@ -85,7 +85,7 @@ beforeEach(() => {
   // passava enquanto a data de hoje fosse anterior a `agora`. Só o Date é trocado; os temporizadores não.
   vi.setSystemTime(agora);
   pasta = mkdtempSync(join(tmpdir(), 'mp-automacoes-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   delete process.env.PUBLIC_APP_URL;
   delete process.env.VITE_PUBLIC_APP_URL;
 });

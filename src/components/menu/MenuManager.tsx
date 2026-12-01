@@ -359,7 +359,7 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   };
 
   return (
-    <section className="operations-module menu-catalog" style={{ '--module-accent': '#c5fc14' } as CSSProperties}>
+    <section className="operations-module menu-catalog" style={{ '--module-accent': '#fcbe14' } as CSSProperties}>
       <header className="operations-module-header menu-catalog-header">
         <div>
           <button type="button" onClick={onBack}>

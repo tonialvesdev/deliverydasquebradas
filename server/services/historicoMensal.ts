@@ -194,7 +194,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
  * (o painel de administração é de lá; o app do computador da loja não precisa disso).
  */
 export function startMonthlyResultsWorker() {
-  if (timer || process.env.MAISPEDIDO_COMPUTADOR_LOCAL === '1') return false;
+  if (timer || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === '1') return false;
   if (process.env.VITEST || process.env.NODE_ENV === 'test') return false;
   const run = () =>
     void saveMonthlyResults().catch((error) => reportServerError(error, 'histórico mensal das assinaturas'));

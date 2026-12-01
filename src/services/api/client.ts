@@ -625,7 +625,7 @@ async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
     throw new ApiError(body?.message || 'Não foi possível baixar a cópia.', response.status);
   }
   const fileName =
-    /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') || '')?.[1] || 'maispedido-backup.db';
+    /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') || '')?.[1] || 'deliverydq-backup.db';
   return { blob: await response.blob(), fileName };
 }
 

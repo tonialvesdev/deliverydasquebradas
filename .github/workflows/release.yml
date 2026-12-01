@@ -1,7 +1,7 @@
 # Gera o instalador do Windows ao criar uma tag de versão (ex.: git tag v0.2.0 && git push --tags).
 #
 # Configuração no GitHub (Settings > Secrets and variables > Actions):
-#   Variables: MAISPEDIDO_CLOUD_URL  endereço do servidor na nuvem (obrigatório: sem ele, o build para)
+#   Variables: DELIVERYDQ_CLOUD_URL  endereço do servidor na nuvem (obrigatório: sem ele, o build para)
 #   Secrets:   ERROR_REPORT_KEY      igual à ERROR_INGEST_KEY do servidor (erros dos computadores chegam lá)
 #              CSC_LINK, CSC_KEY_PASSWORD  certificado de assinatura (.pfx em base64) e a senha; opcionais
 #              DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH  para enviar a atualização ao servidor; opcionais
@@ -60,8 +60,8 @@ jobs:
       # nesses casos nada é publicado.
       - name: Gerar instalador e versão portátil (e conferir servidor e segredos)
         env:
-          MAISPEDIDO_RELEASE_DIR: release-out
-          MAISPEDIDO_CLOUD_URL: ${{ vars.MAISPEDIDO_CLOUD_URL }}
+          DELIVERYDQ_RELEASE_DIR: release-out
+          DELIVERYDQ_CLOUD_URL: ${{ vars.DELIVERYDQ_CLOUD_URL }}
           ERROR_REPORT_KEY: ${{ secrets.ERROR_REPORT_KEY }}
         run: npm run desktop:clientes
 
@@ -75,7 +75,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: maispedido-desktop
+          name: deliverydq-desktop
           path: |
             release-out/*.exe
             release-out/*.blockmap

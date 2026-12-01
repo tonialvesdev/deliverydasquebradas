@@ -94,7 +94,7 @@ export function compareWithPeers(own: StoreMetrics, all: StoreMetrics[]): Compar
       peers: active.filter((store) => store.segment === own.segment && store.state === own.state)
     },
     { label: `${own.segment} no Brasil`, peers: active.filter((store) => store.segment === own.segment) },
-    { label: 'deliveries do MaisPedidos', peers: active }
+    { label: 'deliveries do Delivery das Quebradas', peers: active }
   ];
   // Sem segmento informado, só o grupo geral faz sentido.
   const chosen = (own.segment ? groups : groups.slice(2)).find((group) => group.peers.length >= MIN_PEERS);

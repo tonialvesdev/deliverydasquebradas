@@ -148,7 +148,7 @@ export function StoreStatusBar({ loja }: { loja: string }) {
   const whatsappConectado =
     Boolean(whatsapp?.configured) && (whatsapp?.provider !== 'web' || whatsapp.web?.status === 'conectado');
   const reconectando = whatsapp?.web?.status === 'reconectando';
-  const desktop = Boolean(window.maispedidoDesktop?.imprimir);
+  const desktop = Boolean(window.deliverydqDesktop?.imprimir);
 
   return (
     <div className="loja-faixa" role="region" aria-label="Situação da loja">

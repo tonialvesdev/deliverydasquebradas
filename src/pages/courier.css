@@ -48,7 +48,7 @@
 }
 .courier-order.is-delivery {
   border-color: #cfcfcf;
-  box-shadow: 0 8px 24px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 8px 24px rgba(252, 190, 20, 0.1);
 }
 .courier-order header {
   display: flex;
@@ -140,8 +140,8 @@
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #eef7d4;
-  color: #2c3a00;
+  background: #f7eed4;
+  color: #3a0400;
   font-size: 0.9rem;
 }
 .courier-sharing.is-denied,

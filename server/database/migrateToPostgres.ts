@@ -19,11 +19,11 @@ import {
 } from './postgres';
 
 /**
- * Copia todos os dados de um SQLite do MaisPedidos para o Postgres da DATABASE_URL.
+ * Copia todos os dados de um SQLite do Delivery das Quebradas para o Postgres da DATABASE_URL.
  *
- *   npm run db:migrar-postgres                 (origem: MAISPEDIDO_DATA_DIR/maispedido.db)
+ *   npm run db:migrar-postgres                 (origem: DELIVERYDQ_DATA_DIR/deliverydq.db)
  *   npm run db:migrar-postgres -- --substituir (apaga o que já houver no Postgres)
- *   npm run db:migrar-postgres -- --origem C:\caminho\maispedido.db
+ *   npm run db:migrar-postgres -- --origem C:\caminho\deliverydq.db
  *
  * - A origem só é lida (aberta somente para leitura): nada é apagado nem alterado nela.
  * - Tudo entra numa única transação, e a quantidade de documentos (e de caracteres)
@@ -55,9 +55,9 @@ export async function migrateSqliteToPostgres(options: {
   const source = path.resolve(options.source);
   if (!existsSync(source))
     throw new MigrationError(
-      `Banco SQLite não encontrado em ${source}. Defina MAISPEDIDO_DATA_DIR (a pasta onde está o maispedido.db) ou use --origem.`
+      `Banco SQLite não encontrado em ${source}. Defina DELIVERYDQ_DATA_DIR (a pasta onde está o deliverydq.db) ou use --origem.`
     );
-  // Recusa arquivo que não seja um banco do MaisPedidos íntegro, com a mesma checagem da restauração.
+  // Recusa arquivo que não seja um banco do Delivery das Quebradas íntegro, com a mesma checagem da restauração.
   inspectSqliteBackup(source);
   const expected = sqliteCollectionTotals(source);
 

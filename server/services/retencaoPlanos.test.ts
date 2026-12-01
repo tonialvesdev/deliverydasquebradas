@@ -72,12 +72,12 @@ describe('lembrete de vencimento para o lojista', () => {
   ];
 
   it('avisa 3 dias antes e no dia; o cartão que renova sozinho fica de fora', () => {
-    const lista = remindersDue(usuarios, planos, lojas, new Set(), agora, 'https://maispedidoai.tech');
+    const lista = remindersDue(usuarios, planos, lojas, new Set(), agora, 'https://deliverydasquebradas.maispedidoai.tech');
     expect(lista.map((item) => item.userId).sort()).toEqual(['pix', 'teste']);
     const pix = lista.find((item) => item.userId === 'pix')!;
     expect(pix).toMatchObject({ phone: '5521999990000', id: 'pix:plan:2026-12-01:antes' });
     expect(pix.text).toContain('vence em 2 dias');
-    expect(pix.text).toContain('https://maispedidoai.tech/planos?pagar=crm');
+    expect(pix.text).toContain('https://deliverydasquebradas.maispedidoai.tech/planos?pagar=crm');
     const teste = lista.find((item) => item.userId === 'teste')!;
     expect(teste.text).toContain('teste grátis');
     expect(teste.text).toContain('acaba hoje');

@@ -8,7 +8,7 @@ import { publishLiveEvent } from './liveEvents';
 /**
  * Aviso de WhatsApp desconectado (conexão pelo QR Code ou pelo número). Quando a conexão cai sem a loja ter
  * pedido (desconectada pelo celular, aberta em outro lugar ou sem voltar por alguns minutos), o robô, os avisos
- * de pedido e os códigos de login param. O dono recebe um e-mail (e uma mensagem pelo WhatsApp do MaisPedidos,
+ * de pedido e os códigos de login param. O dono recebe um e-mail (e uma mensagem pelo WhatsApp do Delivery das Quebradas,
  * se houver) e o painel mostra uma faixa até reconectar.
  */
 
@@ -29,7 +29,7 @@ const COLECAO = 'whatsapp-quedas';
 export const INTERVALO_ENTRE_AVISOS_MS = 6 * 60 * 60_000;
 
 const TEXTO_MOTIVO: Record<MotivoQueda, string> = {
-  celular: 'o MaisPedidos foi desconectado pelo celular (em Aparelhos conectados)',
+  celular: 'o Delivery das Quebradas foi desconectado pelo celular (em Aparelhos conectados)',
   'outro-lugar': 'a conexão foi aberta em outro lugar',
   'sem-conexao': 'a conexão caiu e não voltou sozinha'
 };
@@ -39,7 +39,7 @@ const escapar = (valor: string) =>
 
 export function mensagemDeQueda(loja: string, motivo: MotivoQueda, link: string) {
   const texto =
-    `O WhatsApp da ${loja} se desconectou do MaisPedidos: ${TEXTO_MOTIVO[motivo]}. ` +
+    `O WhatsApp da ${loja} se desconectou do Delivery das Quebradas: ${TEXTO_MOTIVO[motivo]}. ` +
     'Enquanto isso, o robô de respostas, os avisos de pedido aos clientes e os códigos de login pelo WhatsApp estão parados.\n\n' +
     `Para voltar, abra a tela WhatsApp do sistema, toque em "Gerar novo QR Code" e leia com o celular da loja${link ? `: ${link}` : '.'}`;
   return {
@@ -119,8 +119,8 @@ async function avisarDono(businessId: string, motivo: MotivoQueda) {
     await sendEmail({ to: dono.email, ...mensagem }).catch((erro) =>
       reportServerError(erro, 'WhatsApp Web: e-mail de queda')
     );
-  // Pelo WhatsApp do MaisPedidos (nunca pelo da própria loja, que é o que caiu).
-  const plataforma = process.env.MAISPEDIDO_VERIFICADOR_LOJA?.trim();
+  // Pelo WhatsApp do Delivery das Quebradas (nunca pelo da própria loja, que é o que caiu).
+  const plataforma = process.env.DELIVERYDQ_VERIFICADOR_LOJA?.trim();
   const telefone = whatsappNumber(loja.ownerWhatsapp || loja.whatsapp || '');
   if (plataforma && plataforma !== businessId && telefone.length >= 12) {
     const { sendWhatsAppText } = await import('./whatsapp');

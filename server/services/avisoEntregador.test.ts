@@ -46,7 +46,7 @@ const pedido = (extra: Partial<StorefrontOrder> = {}): StorefrontOrder =>
 
 describe('dados da entrega para o entregador', () => {
   it('leva cliente, telefone, endereço com mapa, itens, observação, o que cobrar e o troco', () => {
-    const texto = courierDeliveryMessage(pedido(), 'Açaí do Tanque', 'https://maispedidoai.tech/entregador/abc');
+    const texto = courierDeliveryMessage(pedido(), 'Açaí do Tanque', 'https://deliverydasquebradas.maispedidoai.tech/entregador/abc');
     expect(texto).toContain('Entrega do pedido #1 – Açaí do Tanque');
     expect(texto).toContain('👤 Victória');
     expect(texto).toContain('📞 (22) 98872-3185');
@@ -57,7 +57,7 @@ describe('dados da entrega para o entregador', () => {
     expect(texto).toContain('Obs.: Tocar o interfone');
     expect(texto).toMatch(/Cobrar R\$\s36,00 – Dinheiro/);
     expect(texto).toMatch(/Troco para R\$\s50,00: levar R\$\s14,00/);
-    expect(texto).toContain('https://maispedidoai.tech/entregador/abc');
+    expect(texto).toContain('https://deliverydasquebradas.maispedidoai.tech/entregador/abc');
   });
 
   it('pedido já pago: não cobrar; ponto do cardápio vira o link do mapa', () => {

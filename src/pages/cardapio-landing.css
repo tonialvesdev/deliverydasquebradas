@@ -6,17 +6,17 @@
  * O prefixo :root:root vence as regras do storefront.css e do tema noturno gerado.
  */
 :root:root :is(.storefront-shell, .storefront-tracking) {
-  --cl-paper: #f6f6f0;
+  --cl-paper: #f5f3f1;
   --cl-card: #ffffff;
-  --cl-ink: #1f2418;
-  --cl-muted: #5d6450;
-  --cl-line: #d8d9cc;
-  --cl-dash: #c4c6b6;
-  --cl-dot: rgba(36, 48, 26, 0.13);
-  --cl-lime: #c5fc14;
-  --cl-lime-line: #8fb800;
-  --cl-on-lime: #1f2418;
-  --cl-shadow: 0 1px 0 rgba(36, 48, 26, 0.07), 0 10px 26px rgba(36, 48, 26, 0.1);
+  --cl-ink: #211e1b;
+  --cl-muted: #615a53;
+  --cl-line: #d7d2ce;
+  --cl-dash: #c4beb8;
+  --cl-dot: rgba(42, 37, 32, 0.13);
+  --cl-lime: #fcbe14;
+  --cl-lime-line: #b80c00;
+  --cl-on-lime: #211e1b;
+  --cl-shadow: 0 1px 0 rgba(42, 37, 32, 0.07), 0 10px 26px rgba(42, 37, 32, 0.1);
   --storefront-ink: var(--cl-ink);
   --storefront-muted: var(--cl-muted);
   --storefront-line: var(--cl-line);
@@ -28,13 +28,13 @@
   font-family: var(--body), system-ui, sans-serif;
 }
 :root:root[data-theme='dark'] :is(.storefront-shell, .storefront-tracking) {
-  --cl-paper: #171a12;
-  --cl-card: #1f231a;
-  --cl-ink: #e9eedb;
-  --cl-muted: #a9b496;
-  --cl-line: #3a4130;
-  --cl-dash: #48503b;
-  --cl-dot: rgba(233, 238, 219, 0.1);
+  --cl-paper: #181614;
+  --cl-card: #211e1c;
+  --cl-ink: #ebe4de;
+  --cl-muted: #b0a49b;
+  --cl-line: #3c3835;
+  --cl-dash: #4a4541;
+  --cl-dot: rgba(235, 228, 222, 0.1);
   --cl-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 26px rgba(0, 0, 0, 0.4);
 }
 
@@ -173,12 +173,12 @@
 /* ---------- carrinho e finalização ---------- */
 :root:root .storefront-shell .storefront-cart-bar {
   border-radius: 12px;
-  background: #24301a;
-  color: #e9eedb;
+  background: #2a2520;
+  color: #ebe4de;
 }
 :root:root[data-theme='dark'] .storefront-shell .storefront-cart-bar {
   border: 1px solid var(--cl-lime-line);
-  background: #0f130b;
+  background: #110f0d;
 }
 :root:root .storefront-shell .storefront-cart {
   background: var(--cl-paper);

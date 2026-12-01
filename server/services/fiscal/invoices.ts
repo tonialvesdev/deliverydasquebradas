@@ -255,6 +255,6 @@ export async function autoIssueOnFinish(order: StorefrontOrder) {
     if (!settings.autoIssue || !fiscalConfigured(settings) || order.totalPending) return;
     await issueInvoiceForOrder(order.businessId, order.id);
   } catch (error) {
-    console.warn('[maispedido] emissão automática da NFC-e:', (error as Error).message);
+    console.warn('[deliverydq] emissão automática da NFC-e:', (error as Error).message);
   }
 }

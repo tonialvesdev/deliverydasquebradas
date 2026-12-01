@@ -163,7 +163,7 @@ export async function sendOrderPush(
         vapidDetails: {
           // Contato do remetente exigido pelos serviços de push: o endereço público do sistema.
           subject:
-            process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || 'https://maispedidoai.tech',
+            process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || 'https://deliverydasquebradas.maispedidoai.tech',
           ...keys
         },
         TTL: 6 * 3_600,

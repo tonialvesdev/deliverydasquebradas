@@ -1,5 +1,5 @@
 /*
- * Service worker do MaisPedidos (gerado no build pelo vite.config.ts a partir deste modelo).
+ * Service worker do Delivery das Quebradas (gerado no build pelo vite.config.ts a partir deste modelo).
  *
  * Guarda os arquivos do sistema (JS, CSS, fontes) para a tela abrir mesmo sem internet.
  * - Navegação (abrir uma página): tenta o servidor primeiro; sem conexão, usa a última cópia.
@@ -9,7 +9,7 @@
  */
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
-const CACHE = `maispedido-app-${VERSION}`;
+const CACHE = `deliverydq-app-${VERSION}`;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -27,7 +27,7 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const names = await caches.keys();
       await Promise.all(
-        names.filter((name) => name.startsWith('maispedido-app-') && name !== CACHE).map((name) => caches.delete(name))
+        names.filter((name) => name.startsWith('deliverydq-app-') && name !== CACHE).map((name) => caches.delete(name))
       );
       await self.clients.claim();
     })()
@@ -84,7 +84,7 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'MaisPedidos', body: event.data ? event.data.text() : '' };
+    data = { title: 'Delivery das Quebradas', body: event.data ? event.data.text() : '' };
   }
   const title = data.title || 'Seu pedido';
   event.waitUntil(

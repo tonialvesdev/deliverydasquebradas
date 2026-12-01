@@ -54,7 +54,7 @@ const registroDe = (chamadas: Chamada[]) => chamadas.find((chamada) => chamada.u
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-whatsapp-'));
   Object.assign(process.env, {
-    MAISPEDIDO_DATA_DIR: pasta,
+    DELIVERYDQ_DATA_DIR: pasta,
     META_APP_ID: 'app',
     META_APP_SECRET: 'segredo',
     WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID: 'config',

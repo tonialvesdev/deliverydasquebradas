@@ -47,10 +47,10 @@ async function iniciar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-seguranca-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
-  delete process.env.MAISPEDIDO_COMPUTADOR_LOCAL;
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  delete process.env.DELIVERYDQ_COMPUTADOR_LOCAL;
 });
 afterEach(async () => {
   await new Promise((resolve) => (servidor ? servidor.close(resolve) : resolve(undefined)));
@@ -69,9 +69,9 @@ describe('cópias de segurança', () => {
     expect((await chamar('GET', '/api/backup/download')).status).toBe(403);
   });
 
-  it('no app desktop e no launcher (MAISPEDIDO_COMPUTADOR_LOCAL=1) o dono usa as cópias', async () => {
+  it('no app desktop e no launcher (DELIVERYDQ_COMPUTADOR_LOCAL=1) o dono usa as cópias', async () => {
     process.env.NODE_ENV = 'production';
-    process.env.MAISPEDIDO_COMPUTADOR_LOCAL = '1';
+    process.env.DELIVERYDQ_COMPUTADOR_LOCAL = '1';
     const chamar = await iniciar();
     expect((await chamar('GET', '/api/backup')).status).toBe(200);
   });
@@ -79,12 +79,12 @@ describe('cópias de segurança', () => {
 
 describe('administrador', () => {
   it('cadastrar-se com um e-mail de ADMIN_EMAILS não dá acesso de administrador', async () => {
-    process.env.ADMIN_EMAILS = 'chefe@maispedido.test';
+    process.env.ADMIN_EMAILS = 'chefe@deliverydq.test';
     const chamar = await iniciar();
     const cadastro = await chamar(
       'POST',
       '/api/auth/register',
-      { name: 'Intruso', email: 'chefe@maispedido.test', password: 'senha-forte-123', businessName: 'Loja falsa' },
+      { name: 'Intruso', email: 'chefe@deliverydq.test', password: 'senha-forte-123', businessName: 'Loja falsa' },
       null
     );
     expect(cadastro.status).toBe(201);

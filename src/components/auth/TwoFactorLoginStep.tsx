@@ -96,7 +96,7 @@ export function TwoFactorLoginStep({
           : sending
             ? 'Mandando o código para o seu WhatsApp…'
             : `Vamos mandar um código de 6 dígitos para o WhatsApp ${methods.whatsappPhone}.`
-        : 'Abra o aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…) e digite o código de 6 dígitos do MaisPedidos.';
+        : 'Abra o aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…) e digite o código de 6 dígitos do Delivery das Quebradas.';
 
   return (
     <form className="auth-box auth-two-factor" onSubmit={submit}>

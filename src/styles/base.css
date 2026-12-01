@@ -426,7 +426,7 @@ h3,
   font-style: normal;
   font-size: 13px;
   color: var(--brand-text);
-  background: rgba(197, 252, 20, 0.22);
+  background: rgba(252, 190, 20, 0.22);
   display: inline-grid;
   place-items: center;
   min-width: 30px;
@@ -491,8 +491,8 @@ h3,
   right: -340px;
   top: -280px;
   box-shadow:
-    0 0 0 55px rgba(143, 184, 0, 0.09),
-    0 0 0 110px rgba(143, 184, 0, 0.045);
+    0 0 0 55px rgba(184, 12, 0, 0.09),
+    0 0 0 110px rgba(184, 12, 0, 0.045);
 }
 .loader-box {
   border: 1px solid var(--line);
@@ -513,7 +513,7 @@ h3,
 .field select:focus-visible {
   outline: none;
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.2);
+  box-shadow: 0 0 0 3px rgba(184, 12, 0, 0.2);
 }
 .progress {
   margin: 10px 0 38px;
@@ -576,7 +576,7 @@ h3,
 }
 .sales-period input:focus {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.12);
 }
 .sales-period button {
   height: 38px;
@@ -672,7 +672,7 @@ h3,
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a3d60b;
+  background: #d6a00b;
 }
 .window-title {
   display: flex;
@@ -775,13 +775,13 @@ button:focus-visible,
 .notice {
   margin: 0 0 16px;
   padding: 11px 14px;
-  border: 1px solid #cfe08a;
+  border: 1px solid #e0c98a;
   font-size: 13px;
   line-height: 1.5;
   border-radius: var(--radius);
-  border-color: #cfe681;
-  background: #f7fbdf;
-  color: #354509;
+  border-color: #e6cb81;
+  background: #fbf4df;
+  color: #450d09;
 }
 .message.ai {
   align-self: flex-end;
@@ -812,7 +812,7 @@ button:focus-visible,
 }
 .recommendations .three .card:hover {
   border-color: #dcdcdc;
-  box-shadow: 0 16px 34px rgba(197, 252, 20, 0.11);
+  box-shadow: 0 16px 34px rgba(252, 190, 20, 0.11);
   transform: translateY(-3px);
 }
 .recommendations .three .card i {
@@ -990,22 +990,22 @@ button:focus-visible,
   --muted: #555555;
   /* Igual ao --muted: texto pequeno também precisa ser legível. */
   --subtle: #555555;
-  --bone: #f6f6f2;
+  --bone: #f5f4f3;
   --paper: #ffffff;
-  --surface-muted: #f6f6f4;
-  --surface-soft: #eeeeea;
-  --line: #deded8;
-  --line-soft: #e8e8e3;
+  --surface-muted: #f6f5f4;
+  --surface-soft: #edeceb;
+  --line: #dddbd9;
+  --line-soft: #e7e5e4;
   --on-brand: #0f0f0f;
-  --brand-text: #4d6300;
-  --brand-line: #8fb800;
-  --brand: #c5fc14;
-  --brand-hover: #a3d60b;
-  --brand-dark: #a3d60b;
-  --brand-soft: #f3fbd6;
-  --accent: #a3d60b;
-  --accent-dark: #4d6300;
-  --lime: #c5fc14;
+  --brand-text: #630700;
+  --brand-line: #b80c00;
+  --brand: #fcbe14;
+  --brand-hover: #d6a00b;
+  --brand-dark: #d6a00b;
+  --brand-soft: #fbf1d6;
+  --accent: #d6a00b;
+  --accent-dark: #630700;
+  --lime: #fcbe14;
   --amber: #f0c95a;
   --success: #1f7a45;
   --success-bright: #2f9e5b;
@@ -1126,7 +1126,7 @@ p {
   background: var(--brand);
   color: var(--on-brand);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(197, 252, 20, 0.32);
+  box-shadow: 0 6px 16px rgba(252, 190, 20, 0.32);
 }
 .theme-toggle:active {
   transform: scale(0.96);
@@ -1148,7 +1148,7 @@ p {
   color: #3a2a00;
 }
 .theme-toggle-icon.is-moon {
-  background: #c5fc14;
+  background: #fcbe14;
   color: var(--on-brand);
 }
 .theme-toggle-icon.is-moon svg {

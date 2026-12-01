@@ -9,7 +9,7 @@ const enderecoSistema = () =>
 export function mensagemDeAcesso(nome: string, email: string, senha: string, endereco: string) {
   const primeiroNome = nome.trim().split(/\s+/)[0] || nome;
   return [
-    `Olá, ${primeiroNome}! Seu acesso ao MaisPedidos está pronto.`,
+    `Olá, ${primeiroNome}! Seu acesso ao Delivery das Quebradas está pronto.`,
     '',
     `E-mail: ${email}`,
     `Senha provisória: ${senha}`,

@@ -14,16 +14,16 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: System.Reflection.AssemblyTitle("MaisPedidos")]
-[assembly: System.Reflection.AssemblyProduct("MaisPedidos")]
-[assembly: System.Reflection.AssemblyDescription("Launcher de apresentacao do MaisPedidos")]
+[assembly: System.Reflection.AssemblyTitle("Delivery das Quebradas")]
+[assembly: System.Reflection.AssemblyProduct("Delivery das Quebradas")]
+[assembly: System.Reflection.AssemblyDescription("Launcher de apresentacao do Delivery das Quebradas")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
 
-namespace MaisPedidoLauncher
+namespace DeliveryDasQuebradasLauncher
 {
     // ---------------------------------------------------------------------
-    // Conversa com a API local do MaisPedidos.
+    // Conversa com a API local do Delivery das Quebradas.
     // ---------------------------------------------------------------------
     internal static class Api
     {
@@ -148,7 +148,7 @@ namespace MaisPedidoLauncher
         public static void Iniciar()
         {
             RaizDoProjeto = LocalizarRaiz();
-            if (RaizDoProjeto == null) throw new InvalidOperationException("Não encontrei o package.json do MaisPedidos a partir de " + AppDomain.CurrentDomain.BaseDirectory);
+            if (RaizDoProjeto == null) throw new InvalidOperationException("Não encontrei o package.json do Delivery das Quebradas a partir de " + AppDomain.CurrentDomain.BaseDirectory);
 
             var node = LocalizarNode();
             var tsx = Path.Combine(RaizDoProjeto, "node_modules", "tsx", "dist", "cli.mjs");
@@ -255,7 +255,7 @@ namespace MaisPedidoLauncher
             {
                 if (!apiOk)
                 {
-                    status("Iniciando os serviços do MaisPedidos...");
+                    status("Iniciando os serviços do Delivery das Quebradas...");
                     apiOk = await Task.Run(() => Api.ServicoNoAr(Api.Base + "/api/demo"));
                 }
                 if (apiOk && !webOk)
@@ -479,7 +479,7 @@ namespace MaisPedidoLauncher
                 }
                 catch { }
             }
-            var titulo = string.IsNullOrEmpty(Text) ? "MaisPedidos" : Text;
+            var titulo = string.IsNullOrEmpty(Text) ? "Delivery das Quebradas" : Text;
             var tamanho = TextRenderer.MeasureText(g, titulo, Font, Size.Empty, TextFormatFlags.NoPadding);
             var limite = Math.Max(0, AreaDoBotao(2).Left - x - 8);
             TextRenderer.DrawText(g, titulo, Font, new Rectangle(x, (Height - tamanho.Height) / 2, limite, tamanho.Height + 2), CorDoTexto,
@@ -673,7 +673,7 @@ namespace MaisPedidoLauncher
         private void CriarBandeja()
         {
             var menu = new ContextMenuStrip();
-            var abrir = new ToolStripMenuItem("Abrir MaisPedidos", null, (s, e) => MostrarDaBandeja());
+            var abrir = new ToolStripMenuItem("Abrir Delivery das Quebradas", null, (s, e) => MostrarDaBandeja());
             abrir.Font = new Font(abrir.Font, FontStyle.Bold);
             menu.Items.Add(abrir);
             menu.Items.Add(new ToolStripSeparator());
@@ -681,7 +681,7 @@ namespace MaisPedidoLauncher
             bandeja = new NotifyIcon
             {
                 Icon = Icon ?? SystemIcons.Application,
-                Text = "MaisPedidos",
+                Text = "Delivery das Quebradas",
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -702,7 +702,7 @@ namespace MaisPedidoLauncher
             Hide();
             if (avisoBandejaMostrado) return;
             avisoBandejaMostrado = true;
-            bandeja.ShowBalloonTip(6000, "O MaisPedidos continua aberto",
+            bandeja.ShowBalloonTip(6000, "O Delivery das Quebradas continua aberto",
                 "Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.", ToolTipIcon.Info);
         }
 
@@ -717,13 +717,13 @@ namespace MaisPedidoLauncher
         {
             if (Visible && WindowState != FormWindowState.Minimized) return;
             titulo = string.IsNullOrEmpty(titulo) ? "Novo pedido" : (titulo.Length > 60 ? titulo.Substring(0, 60) : titulo);
-            texto = string.IsNullOrEmpty(texto) ? "Abra o MaisPedidos para ver." : (texto.Length > 200 ? texto.Substring(0, 200) : texto);
+            texto = string.IsNullOrEmpty(texto) ? "Abra o Delivery das Quebradas para ver." : (texto.Length > 200 ? texto.Substring(0, 200) : texto);
             bandeja.ShowBalloonTip(8000, titulo, texto, ToolTipIcon.Info);
         }
 
         private void Montar()
         {
-            Text = "MaisPedidos";
+            Text = "Delivery das Quebradas";
             // Sem a moldura do Windows: a barra no estilo do Windows 11 (BarraTitulo) faz esse papel.
             FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1180, 760);
@@ -938,7 +938,7 @@ namespace MaisPedidoLauncher
                 return;
             }
             // Sem isto, o Windows desenhava por um instante a moldura clássica (barra azul com
-            // "MaisPedidos", minimizar, maximizar e fechar e bordas claras) ao abrir e ao ativar a
+            // "Delivery das Quebradas", minimizar, maximizar e fechar e bordas claras) ao abrir e ao ativar a
             // janela, antes de a nossa barra aparecer por cima.
             if (m.Msg == WmNcPaint)
             {
@@ -1003,11 +1003,11 @@ namespace MaisPedidoLauncher
             cartao.Paint += (s, e) => ControlPaint.DrawBorder(e.Graphics, cartao.ClientRectangle, borda, ButtonBorderStyle.Solid);
 
             var selo = new Label { Text = "●", Font = new Font("Segoe UI", 15f), ForeColor = verdeEscuro, AutoSize = true, Location = new Point(26, 26) };
-            var marca = new Label { Text = "MaisPedidos", Font = new Font("Segoe UI Semibold", 15f), ForeColor = escuro, AutoSize = true, Location = new Point(48, 26) };
+            var marca = new Label { Text = "Delivery das Quebradas", Font = new Font("Segoe UI Semibold", 15f), ForeColor = escuro, AutoSize = true, Location = new Point(48, 26) };
             var titulo = new Label { Text = "Entre na sua conta.", Font = new Font("Georgia", 20f, FontStyle.Bold), ForeColor = escuro, AutoSize = true, Location = new Point(28, 84) };
             var legenda = new Label
             {
-                Text = "Acesso ao ambiente de apresentação do MaisPedidos.",
+                Text = "Acesso ao ambiente de apresentação do Delivery das Quebradas.",
                 ForeColor = cinza,
                 AutoSize = false,
                 Size = new Size(384, 36),
@@ -1076,7 +1076,7 @@ namespace MaisPedidoLauncher
 
             rotuloStatus = new Label
             {
-                Text = "Iniciando os serviços do MaisPedidos...",
+                Text = "Iniciando os serviços do Delivery das Quebradas...",
                 ForeColor = cinza,
                 AutoSize = false,
                 Height = 22,
@@ -1120,7 +1120,7 @@ namespace MaisPedidoLauncher
             try
             {
                 var endereco = await Servicos.EsperarProntoAsync(texto => rotuloStatus.Text = texto, 120);
-                rotuloStatus.Text = "Abrindo o MaisPedidos...";
+                rotuloStatus.Text = "Abrindo o Delivery das Quebradas...";
                 await AbrirLoginWebAsync(endereco);
             }
             catch (Exception ex)
@@ -1223,7 +1223,7 @@ namespace MaisPedidoLauncher
         private async Task GarantirNavegadorAsync()
         {
             if (navegador != null) return;
-            var pastaDados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaisPedidoAI", "WebView");
+            var pastaDados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Delivery das Quebradas", "WebView");
             Directory.CreateDirectory(pastaDados);
 
             // Escondido na bandeja, o sistema não pode ficar lento: sem isto o navegador
@@ -1245,7 +1245,7 @@ namespace MaisPedidoLauncher
                 "(function(){var avisar=function(){try{window.chrome.webview.postMessage('tema:'+(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'))}catch(e){}};" +
                 "var iniciar=function(){avisar();new MutationObserver(avisar).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});};" +
                 "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();})();");
-            // Impressão direta: a página ganha window.maispedidoDesktop (a mesma ponte do app
+            // Impressão direta: a página ganha window.deliverydqDesktop (a mesma ponte do app
             // Electron) para listar as impressoras do Windows e imprimir a comanda sem a janela de impressão.
             await navegador.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(ScriptPonteImpressao);
             navegador.CoreWebView2.WebMessageReceived += async (s, e) =>
@@ -1289,15 +1289,15 @@ namespace MaisPedidoLauncher
         /// canal de mensagens do WebView2. Sem resposta em 60 s, a página recebe um erro.
         /// </summary>
         private const string ScriptPonteImpressao =
-            "(function(){if(window.maispedidoDesktop||!window.chrome||!window.chrome.webview)return;var pendentes={},seq=0;" +
+            "(function(){if(window.deliverydqDesktop||!window.chrome||!window.chrome.webview)return;var pendentes={},seq=0;" +
             "function pedir(tipo,dados,falha){return new Promise(function(resolver){var id=String(++seq);pendentes[id]=resolver;" +
-            "var pedido={canal:'maispedido',tipo:tipo,id:id};for(var k in dados)pedido[k]=dados[k];window.chrome.webview.postMessage(JSON.stringify(pedido));" +
+            "var pedido={canal:'deliverydq',tipo:tipo,id:id};for(var k in dados)pedido[k]=dados[k];window.chrome.webview.postMessage(JSON.stringify(pedido));" +
             "setTimeout(function(){if(pendentes[id]){delete pendentes[id];resolver(falha);}},60000);});}" +
-            "window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(!d||d.canal!=='maispedido'||!pendentes[d.id])return;var r=pendentes[d.id];delete pendentes[d.id];r(d.resultado);});" +
-            "window.maispedidoDesktop={avisarTema:function(){}," +
+            "window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(!d||d.canal!=='deliverydq'||!pendentes[d.id])return;var r=pendentes[d.id];delete pendentes[d.id];r(d.resultado);});" +
+            "window.deliverydqDesktop={avisarTema:function(){}," +
             "listarImpressoras:function(){return pedir('listar',{},[]);}," +
             "imprimir:function(html,impressora){return pedir('imprimir',{html:String(html),deviceName:impressora?String(impressora):''},{ok:false,message:'O aplicativo não respondeu à impressão.'});}," +
-            "avisarPedido:function(titulo,texto){try{window.chrome.webview.postMessage(JSON.stringify({canal:'maispedido',tipo:'pedido',id:'0',titulo:String(titulo),texto:String(texto)}));}catch(e){}}};})();";
+            "avisarPedido:function(titulo,texto){try{window.chrome.webview.postMessage(JSON.stringify({canal:'deliverydq',tipo:'pedido',id:'0',titulo:String(titulo),texto:String(texto)}));}catch(e){}}};})();";
 
         private WebView2 navegadorImpressao;
         private readonly System.Threading.SemaphoreSlim filaImpressao = new System.Threading.SemaphoreSlim(1, 1);
@@ -1315,7 +1315,7 @@ namespace MaisPedidoLauncher
             Dictionary<string, object> pedido;
             try { pedido = serializador.Deserialize<Dictionary<string, object>>(json); } catch { return; }
             object canal, tipo, id;
-            if (pedido == null || !pedido.TryGetValue("canal", out canal) || (canal as string) != "maispedido" || !pedido.TryGetValue("tipo", out tipo) || !pedido.TryGetValue("id", out id)) return;
+            if (pedido == null || !pedido.TryGetValue("canal", out canal) || (canal as string) != "deliverydq" || !pedido.TryGetValue("tipo", out tipo) || !pedido.TryGetValue("id", out id)) return;
 
             if ((tipo as string) == "pedido")
             {
@@ -1341,7 +1341,7 @@ namespace MaisPedidoLauncher
             else return;
 
             if (navegador == null || navegador.CoreWebView2 == null) return;
-            navegador.CoreWebView2.PostWebMessageAsJson(serializador.Serialize(new Dictionary<string, object> { { "canal", "maispedido" }, { "id", id }, { "resultado", resultado } }));
+            navegador.CoreWebView2.PostWebMessageAsJson(serializador.Serialize(new Dictionary<string, object> { { "canal", "deliverydq" }, { "id", id }, { "resultado", resultado } }));
         }
 
         /// <summary>Impressoras instaladas no Windows, no formato da ponte do app desktop.</summary>
@@ -1433,10 +1433,10 @@ namespace MaisPedidoLauncher
             // O aplicativo desktop deve pedir login a cada abertura. Isso também
             // elimina sessões de versões antigas que restauravam o painel sozinhas.
             await navegador.CoreWebView2.ExecuteScriptAsync(
-                "localStorage.removeItem('maispedido_session'); sessionStorage.removeItem('maispedido_session_expired'); 'ok'"
+                "localStorage.removeItem('deliverydq_session'); sessionStorage.removeItem('deliverydq_session_expired'); 'ok'"
             );
             await NavegarEEsperarAsync(endereco + "/login");
-            Text = "MaisPedidos";
+            Text = "Delivery das Quebradas";
             abas.SelectedTab = paginaSistema;
             ExibirJanela();
         }
@@ -1448,13 +1448,13 @@ namespace MaisPedidoLauncher
             var origem = "http://localhost:" + Servicos.PortaWeb;
             var sessao = "{\"id\":\"" + Escapar(id) + "\",\"name\":\"" + Escapar(nome) + "\",\"email\":\"" + Escapar(email.ToLowerInvariant()) +
                          "\",\"businessId\":\"" + Escapar(businessId) + "\",\"createdAt\":\"" + Escapar(criadoEm) + "\",\"token\":\"" + Escapar(token) + "\"}";
-            var script = "localStorage.setItem('maispedido_session', JSON.stringify(" + sessao + ")); 'ok'";
+            var script = "localStorage.setItem('deliverydq_session', JSON.stringify(" + sessao + ")); 'ok'";
 
             // O armazenamento só está acessível depois que a página da mesma origem carrega.
             await NavegarEEsperarAsync(origem + "/login");
             await navegador.CoreWebView2.ExecuteScriptAsync(script);
 
-            Text = string.IsNullOrEmpty(nome) ? "MaisPedidos" : "MaisPedidos — " + nome;
+            Text = string.IsNullOrEmpty(nome) ? "Delivery das Quebradas" : "Delivery das Quebradas — " + nome;
             abas.SelectedTab = paginaSistema;
             navegador.CoreWebView2.Navigate(origem + "/dashboard");
         }
@@ -1468,7 +1468,7 @@ namespace MaisPedidoLauncher
             string bruto;
             try
             {
-                bruto = await navegador.CoreWebView2.ExecuteScriptAsync("localStorage.getItem('maispedido_session')");
+                bruto = await navegador.CoreWebView2.ExecuteScriptAsync("localStorage.getItem('deliverydq_session')");
             }
             catch
             {
@@ -1485,7 +1485,7 @@ namespace MaisPedidoLauncher
             if (!resposta.Ok) return;
 
             var nome = ExtrairAninhado(resposta.Corpo, "\"user\"", "name");
-            Text = string.IsNullOrEmpty(nome) ? "MaisPedidos" : "MaisPedidos — " + nome;
+            Text = string.IsNullOrEmpty(nome) ? "Delivery das Quebradas" : "Delivery das Quebradas — " + nome;
             abas.SelectedTab = paginaSistema;
             navegador.CoreWebView2.Navigate(endereco + "/dashboard");
         }
@@ -1561,14 +1561,14 @@ namespace MaisPedidoLauncher
 
             // Uma instância só: abrir o launcher de novo mostra a janela que estava na bandeja.
             bool primeira;
-            using (var unica = new System.Threading.Mutex(true, "MaisPedidoAI.Launcher", out primeira))
+            using (var unica = new System.Threading.Mutex(true, "DeliveryDasQuebradas.Launcher", out primeira))
             {
                 if (!primeira)
                 {
-                    try { System.Threading.EventWaitHandle.OpenExisting("MaisPedidoAI.Mostrar").Set(); } catch { }
+                    try { System.Threading.EventWaitHandle.OpenExisting("DeliveryDasQuebradas.Mostrar").Set(); } catch { }
                     return;
                 }
-                using (var sinal = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "MaisPedidoAI.Mostrar"))
+                using (var sinal = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "DeliveryDasQuebradas.Mostrar"))
                 {
                     var janela = new JanelaPrincipal();
                     janela.Shown += async (s, e) => await janela.IniciarAsync();

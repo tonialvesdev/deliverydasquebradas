@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // Registro para diagnóstico: no console para quem estiver depurando e no servidor para o administrador.
-    console.error('[maispedido] erro de renderização:', error, info.componentStack);
+    console.error('[deliverydq] erro de renderização:', error, info.componentStack);
     reportClientError(error, { componentStack: info.componentStack ?? undefined });
     this.setState({ details: extractComponentStack(info.componentStack) });
   }
@@ -45,12 +45,12 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   handleWindowError = (event: ErrorEvent) => {
-    console.error('[maispedido] erro não tratado:', event.error ?? event.message);
+    console.error('[deliverydq] erro não tratado:', event.error ?? event.message);
     reportClientError(event.error ?? event.message);
   };
 
   handleRejection = (event: PromiseRejectionEvent) => {
-    console.error('[maispedido] promessa rejeitada sem tratamento:', event.reason);
+    console.error('[deliverydq] promessa rejeitada sem tratamento:', event.reason);
     // Erro de API (ApiError) já virou mensagem na tela e, se for do servidor, já foi registrado lá.
     if ((event.reason as { name?: string } | null)?.name !== 'ApiError') reportClientError(event.reason);
   };

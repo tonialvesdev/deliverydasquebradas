@@ -6,7 +6,7 @@ import { TicketThread } from './TicketThread';
 const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
 /**
- * Suporte (lado da loja): abrir um chamado para a equipe MaisPedidos e acompanhar as respostas. A equipe é avisada
+ * Suporte (lado da loja): abrir um chamado para a equipe Delivery das Quebradas e acompanhar as respostas. A equipe é avisada
  * na hora no WhatsApp; a resposta chega aqui e no WhatsApp do responsável pela loja.
  */
 export function SupportPanel({ onBack }: { onBack: () => void }) {
@@ -47,7 +47,7 @@ export function SupportPanel({ onBack }: { onBack: () => void }) {
         subject: String(data.get('subject') ?? ''),
         message: String(data.get('message') ?? ''),
         page: document.referrer ? new URL(document.referrer).pathname : window.location.pathname,
-        app: window.maispedidoDesktop ? 'App do computador' : 'Navegador'
+        app: window.deliverydqDesktop ? 'App do computador' : 'Navegador'
       });
       form.reset();
       setCreating(false);
@@ -70,7 +70,7 @@ export function SupportPanel({ onBack }: { onBack: () => void }) {
         <p>Ajuda</p>
         <h1>Suporte</h1>
         <span>
-          Algo não funciona ou ficou com dúvida? Abra um chamado: a equipe MaisPedidos é avisada na hora e a resposta
+          Algo não funciona ou ficou com dúvida? Abra um chamado: a equipe Delivery das Quebradas é avisada na hora e a resposta
           chega aqui e no WhatsApp do responsável pela loja.
         </span>
       </header>

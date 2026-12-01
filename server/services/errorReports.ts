@@ -79,7 +79,7 @@ export const errorFingerprint = (input: Pick<ErrorInput, 'source' | 'message' | 
     .digest('hex')
     .slice(0, 16);
 
-const release = () => process.env.npm_package_version || process.env.MAISPEDIDO_RELEASE || '';
+const release = () => process.env.npm_package_version || process.env.DELIVERYDQ_RELEASE || '';
 
 /** Grava (ou soma ao registro igual) e devolve se o erro é novo. Nunca lança: registrar erro não pode virar outro erro. */
 export async function recordError(
@@ -123,7 +123,7 @@ export async function recordError(
     );
     return outcome;
   } catch (error) {
-    console.warn('[maispedido] não foi possível registrar o erro:', (error as Error).message);
+    console.warn('[deliverydq] não foi possível registrar o erro:', (error as Error).message);
     return null;
   }
 }
@@ -131,7 +131,7 @@ export async function recordError(
 function forward(input: ErrorInput) {
   const url = process.env.ERROR_REPORT_FORWARD_URL?.trim();
   if (!url) return;
-  const origin = input.origin || process.env.MAISPEDIDO_INSTALLATION_NAME?.trim() || undefined;
+  const origin = input.origin || process.env.DELIVERYDQ_INSTALLATION_NAME?.trim() || undefined;
   void fetch(url, {
     method: 'POST',
     headers: {
@@ -159,7 +159,7 @@ function alertAdmins(report: ErrorReport) {
   for (const to of recipients) {
     void sendEmail({
       to,
-      subject: `[MaisPedidos] Erro novo: ${report.message.slice(0, 80)}`,
+      subject: `[Delivery das Quebradas] Erro novo: ${report.message.slice(0, 80)}`,
       text,
       html: `<pre style="font-family:monospace;white-space:pre-wrap">${escape(text)}</pre>`
     }).catch(() => undefined);
@@ -203,7 +203,7 @@ export function installProcessErrorHandlers() {
   if (processHandlersInstalled) return;
   processHandlersInstalled = true;
   process.on('unhandledRejection', (reason) => {
-    console.error('[maispedido] promessa rejeitada sem tratamento:', reason);
+    console.error('[deliverydq] promessa rejeitada sem tratamento:', reason);
     void reportServerError(reason);
   });
   process.on('uncaughtExceptionMonitor', (error) => {

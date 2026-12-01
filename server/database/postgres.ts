@@ -20,7 +20,7 @@ import {
  * documentos JSON, cada gravação numa transação e `mutateCollection` como seção
  * crítica por coleção.
  *
- * Esquema: uma tabela só (`maispedido_records`), com uma linha por documento —
+ * Esquema: uma tabela só (`deliverydq_records`), com uma linha por documento —
  * coleção, posição na lista, o texto JSON exato e colunas com os campos indexados
  * (`id`, `businessId`, `userId`, `accessToken`). Uma tabela por coleção exigiria
  * criar tabelas em tempo de execução a cada coleção nova; com uma só, a migração é
@@ -44,11 +44,11 @@ import {
  * modo "transaction".
  */
 
-export const RECORDS_TABLE = 'maispedido_records';
-export const META_TABLE = 'maispedido_meta';
+export const RECORDS_TABLE = 'deliverydq_records';
+export const META_TABLE = 'deliverydq_meta';
 const SCHEMA_VERSION = 1;
 
-// Chaves das travas consultivas (pares de inteiros, só do MaisPedidos).
+// Chaves das travas consultivas (pares de inteiros, só do Delivery das Quebradas).
 const LOCK_DATABASE = 0x4d50;
 const LOCK_COLLECTION = 0x4d51;
 const KEY_ALL_DATA = 0;
@@ -130,7 +130,7 @@ export function poolConfigFromEnv(env: NodeJS.ProcessEnv = process.env): PoolCon
     ssl: sslFromEnv(env),
     connectionTimeoutMillis: 10_000,
     idleTimeoutMillis: 30_000,
-    application_name: 'maispedido'
+    application_name: 'deliverydq'
   };
 }
 
@@ -167,7 +167,7 @@ function connectionError(error: unknown): Error {
     '28000':
       'acesso recusado pelo servidor. Confira usuário, senha e as regras de acesso (pg_hba.conf / lista de IPs liberados).',
     '3D000': 'o banco de dados não existe. Crie-o antes (CREATE DATABASE).',
-    '42501': 'o usuário não tem permissão para criar as tabelas do MaisPedidos.'
+    '42501': 'o usuário não tem permissão para criar as tabelas do Delivery das Quebradas.'
   };
   let reason = reasons[code ?? ''];
   if (!reason && /timeout/i.test(message)) reason = 'o servidor não respondeu a tempo.';
@@ -214,7 +214,7 @@ async function migrate(pool: Pool) {
     );
     const version = rows[0] ? Number(rows[0].value) : 0;
     if (version > SCHEMA_VERSION)
-      throw new Error('as tabelas foram criadas por uma versão mais nova do MaisPedidos. Atualize o sistema.');
+      throw new Error('as tabelas foram criadas por uma versão mais nova do Delivery das Quebradas. Atualize o sistema.');
     if (version < SCHEMA_VERSION) {
       await client.query(
         `INSERT INTO ${META_TABLE} (key, value) VALUES ('versao-do-esquema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
@@ -232,7 +232,7 @@ function connection(): Promise<Pool> {
     const pool = createPool();
     // Sem este ouvinte, uma conexão ociosa derrubada pelo provedor encerraria o processo.
     pool.on('error', (error) =>
-      console.warn('[maispedido] uma conexão com o Postgres caiu e será reaberta:', error.message)
+      console.warn('[deliverydq] uma conexão com o Postgres caiu e será reaberta:', error.message)
     );
     try {
       await migrate(pool);
@@ -426,7 +426,7 @@ export type ReplaceOptions = {
   requireEmpty?: boolean;
   /** Conferência final, dentro da transação: se lançar, nada é gravado. */
   verify?: (client: PoolClient, summary: BackupSummary) => Promise<void>;
-  /** Anotação em maispedido_meta, gravada junto. */
+  /** Anotação em deliverydq_meta, gravada junto. */
   meta?: { key: string; value: string };
 };
 
@@ -517,7 +517,7 @@ export async function exportDatabase(target: string): Promise<BackupSummary> {
   );
 }
 
-/** Confere se o arquivo é uma exportação do MaisPedidos íntegra antes de qualquer restauração. */
+/** Confere se o arquivo é uma exportação do Delivery das Quebradas íntegra antes de qualquer restauração. */
 export async function inspectBackupFile(file: string): Promise<BackupSummary> {
   if (!isLogicalBackupFile(file)) {
     if (isSqliteFile(file))

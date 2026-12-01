@@ -1,5 +1,5 @@
 /**
- * Chamados de suporte: a loja abre pelo painel (Configurações → Suporte), a equipe MaisPedidos recebe o aviso no
+ * Chamados de suporte: a loja abre pelo painel (Configurações → Suporte), a equipe Delivery das Quebradas recebe o aviso no
  * WhatsApp/e-mail e responde pelo painel de administração. A conversa fica no chamado, dos dois lados.
  */
 
@@ -21,7 +21,7 @@ export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
 
 export type TicketMessage = {
   id: string;
-  /** Quem escreveu: a loja ou a equipe MaisPedidos. */
+  /** Quem escreveu: a loja ou a equipe Delivery das Quebradas. */
   from: 'store' | 'team';
   authorName: string;
   text: string;

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { entrarPelaApi, iniciarSessao } from './ajudas';
 import { expect, test } from './fixtures';
 
-// Comanda da atualização do app desktop. O navegador faz o papel do app: a ponte "maispedidoDesktop"
+// Comanda da atualização do app desktop. O navegador faz o papel do app: a ponte "deliverydqDesktop"
 // é simulada e o teste manda cada etapa (baixando, instalando, pronto, erro), no modo claro e no noite.
 // Capturas para revisar a tela (opcional): E2E_CAPTURAS=pasta npx playwright test atualizacao-comanda
 const capturar = async (page: Page, nome: string) => {
@@ -22,7 +22,7 @@ for (const tema of ['light', 'dark'] as const) {
       const ouvintes: ((estado: unknown) => void)[] = [];
       (window as unknown as { __atualizacao: (e: unknown) => void }).__atualizacao = (estado) =>
         ouvintes.forEach((ouvir) => ouvir(estado));
-      (window as unknown as { maispedidoDesktop: unknown }).maispedidoDesktop = {
+      (window as unknown as { deliverydqDesktop: unknown }).deliverydqDesktop = {
         avisarTema: () => undefined,
         atualizacao: {
           estado: () => Promise.resolve(null),

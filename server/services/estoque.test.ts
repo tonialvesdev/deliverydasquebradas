@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { Business, MenuProduct, StorefrontOrder } from '../../src/types';
 import type { Ingredient, Recipe, StockMovement } from '../../src/utils/estoque';
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 let pasta: string;
 let fechar: (() => void) | undefined;
 
@@ -114,14 +114,14 @@ const estoqueAtual = async (c: Awaited<ReturnType<typeof carregar>>) =>
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-estoque-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
 });
 afterEach(() => {
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
 });
 
 describe('baixa de estoque pelos pedidos', () => {

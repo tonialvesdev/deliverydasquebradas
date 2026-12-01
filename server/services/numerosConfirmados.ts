@@ -8,7 +8,7 @@ import { getConnectionForBusiness, sendWhatsAppText } from './whatsapp';
  * Números da loja que ficam travados: o WhatsApp da loja e o do responsável só mudam com um código de 6 dígitos
  * mandado pelo WhatsApp para o número novo. Quem não tem o celular na mão não troca o número.
  *
- * O código sai pelo WhatsApp do MaisPedidos (a loja indicada em MAISPEDIDO_VERIFICADOR_LOJA) ou, sem ele,
+ * O código sai pelo WhatsApp do Delivery das Quebradas (a loja indicada em DELIVERYDQ_VERIFICADOR_LOJA) ou, sem ele,
  * pelo WhatsApp conectado da própria loja.
  */
 export type PhoneKind = 'store' | 'owner';
@@ -68,15 +68,15 @@ export function normalizePhone(value: unknown) {
 const currentDigits = (business: Business, kind: PhoneKind) =>
   whatsappNumber((kind === 'store' ? business.whatsapp : business.ownerWhatsapp) ?? '');
 
-/** Quem envia o código: o WhatsApp do MaisPedidos, se estiver conectado; senão o da própria loja. */
+/** Quem envia o código: o WhatsApp do Delivery das Quebradas, se estiver conectado; senão o da própria loja. */
 async function senderFor(businessId?: string) {
-  const platform = process.env.MAISPEDIDO_VERIFICADOR_LOJA?.trim();
+  const platform = process.env.DELIVERYDQ_VERIFICADOR_LOJA?.trim();
   if (platform && (await getConnectionForBusiness(platform))) return platform;
   if (businessId && (await getConnectionForBusiness(businessId))) return businessId;
   return null;
 }
 
-/** Função que manda um código pelo WhatsApp (do MaisPedidos ou da loja), ou null se nenhum estiver conectado. */
+/** Função que manda um código pelo WhatsApp (do Delivery das Quebradas ou da loja), ou null se nenhum estiver conectado. */
 export async function codeSender(businessId?: string) {
   const sender = await senderFor(businessId);
   return sender ? (phone: string, text: string) => sendWhatsAppText(sender, phone, text) : null;
@@ -109,7 +109,7 @@ export async function requestPhoneCode(business: Business, kind: PhoneKind, rawP
   await sendWhatsAppText(
     sender,
     phone,
-    `*${code}* é o seu código do MaisPedidos.\n\nEle confirma este número como ${LABEL[kind]} de ${business.name}. Vale por 10 minutos. Não passe este código para ninguém.`
+    `*${code}* é o seu código do Delivery das Quebradas.\n\nEle confirma este número como ${LABEL[kind]} de ${business.name}. Vale por 10 minutos. Não passe este código para ninguém.`
   );
   const record: Verification = {
     id,

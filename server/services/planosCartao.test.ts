@@ -21,9 +21,9 @@ describe('plano no cartão com cobrança mensal', () => {
 
   beforeEach(() => {
     pasta = mkdtempSync(join(tmpdir(), 'planos-cartao-'));
-    process.env.MAISPEDIDO_DATA_DIR = pasta;
+    process.env.DELIVERYDQ_DATA_DIR = pasta;
     process.env.MP_PLANOS_ACCESS_TOKEN = 'APP_USR-plataforma-teste';
-    process.env.PUBLIC_APP_URL = 'https://maispedidoai.tech';
+    process.env.PUBLIC_APP_URL = 'https://deliverydasquebradas.maispedidoai.tech';
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(agora);
     situacao = 'pending';
@@ -50,7 +50,7 @@ describe('plano no cartão com cobrança mensal', () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     (await import('../database/repository')).closeDatabases();
-    for (const key of ['MAISPEDIDO_DATA_DIR', 'MP_PLANOS_ACCESS_TOKEN', 'PUBLIC_APP_URL']) delete process.env[key];
+    for (const key of ['DELIVERYDQ_DATA_DIR', 'MP_PLANOS_ACCESS_TOKEN', 'PUBLIC_APP_URL']) delete process.env[key];
     rmSync(pasta, { recursive: true, force: true });
   });
 
@@ -68,7 +68,7 @@ describe('plano no cartão com cobrança mensal', () => {
       payer_email: 'ana@loja.com',
       status: 'pending',
       external_reference: `mp-cartao:${cartao.id}`,
-      back_url: `https://maispedidoai.tech/planos?cartao=${cartao.id}`,
+      back_url: `https://deliverydasquebradas.maispedidoai.tech/planos?cartao=${cartao.id}`,
       auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: 129.9, currency_id: 'BRL' }
     });
 

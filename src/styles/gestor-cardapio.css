@@ -28,7 +28,7 @@
 }
 .menu-quality > button:hover {
   border-color: #d3d3d3;
-  box-shadow: 0 8px 20px rgba(197, 252, 20, 0.08);
+  box-shadow: 0 8px 20px rgba(252, 190, 20, 0.08);
 }
 .menu-quality span {
   color: var(--menu-muted);
@@ -200,7 +200,7 @@
 }
 .menu-drag-handle {
   padding: 0 4px;
-  color: #9a9c8c;
+  color: #9a948e;
   font-size: var(--fs-xs);
   letter-spacing: -3px;
   cursor: grab;
@@ -430,7 +430,7 @@
 }
 .menu-price-input:focus-within {
   border-color: #c2c2c2;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.1);
   background: #fff;
 }
 .menu-price-input.has-error {
@@ -503,7 +503,7 @@
   transform: translateX(14px);
 }
 .menu-soldout-switch input:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.3);
+  outline: 3px solid rgba(184, 12, 0, 0.3);
   outline-offset: 2px;
 }
 
@@ -706,7 +706,7 @@
   pointer-events: none;
 }
 .menu-choice-cards label:has(input:focus-visible) {
-  outline: 3px solid rgba(143, 184, 0, 0.3);
+  outline: 3px solid rgba(184, 12, 0, 0.3);
 }
 .menu-choice-cards strong {
   font-size: var(--fs-sm);
@@ -1410,7 +1410,7 @@
   height: 34px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--paper-deep, #efefe6);
+  background: var(--paper-deep, #eeeae7);
   color: var(--text-soft);
   font: inherit;
   font-size: var(--fs-md);
@@ -1496,7 +1496,7 @@
   pointer-events: none;
 }
 .pizza-yes-no label:has(input:focus-visible) {
-  outline: 3px solid rgba(143, 184, 0, 0.3);
+  outline: 3px solid rgba(184, 12, 0, 0.3);
 }
 /* Categoria com "pizza" no nome que ainda é de itens comuns: convite para transformar. */
 .menu-pizza-convert {
@@ -1505,7 +1505,7 @@
   padding: 12px 14px;
   border: 1px dashed var(--dash, var(--line));
   border-radius: var(--radius-lg);
-  background: var(--paper-deep, #f6f6f0);
+  background: var(--paper-deep, #f5f3f1);
   font-size: var(--fs-sm);
   line-height: 1.45;
 }
@@ -1534,7 +1534,7 @@
   width: 16px;
   height: 16px;
   margin: 2px 0 0;
-  accent-color: var(--olive, #24301a);
+  accent-color: var(--olive, #2a2520);
 }
 .pizza-required span {
   display: grid;

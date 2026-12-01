@@ -133,9 +133,9 @@ async function iniciar({ ligado = true, plano = 'crm_ai' } = {}) {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-fila-atendente-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   process.env.ANTHROPIC_API_KEY = 'chave-de-teste';
   process.env.META_APP_SECRET = SEGREDO;
   criarResposta.mockReset().mockResolvedValue(respostaDaIA('Oi! Como posso ajudar?'));

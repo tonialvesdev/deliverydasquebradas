@@ -101,7 +101,7 @@ export function previewTags(preview: LinkPreview) {
   return [
     `<link rel="canonical" href="${escapeHtml(preview.url)}" />`,
     tag('property', 'og:type', 'website'),
-    tag('property', 'og:site_name', 'MaisPedidos'),
+    tag('property', 'og:site_name', 'Delivery das Quebradas'),
     tag('property', 'og:locale', 'pt_BR'),
     tag('property', 'og:title', preview.title),
     tag('property', 'og:description', preview.description),

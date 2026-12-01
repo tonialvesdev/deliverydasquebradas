@@ -3,23 +3,23 @@ import { lerLatestYml } from './Download';
 
 const latest = `version: 0.4.0
 files:
-  - url: MaisPedidos-Setup-0.4.0.exe
+  - url: DeliveryDasQuebradas-Setup-0.4.0.exe
     sha512: abc==
     size: 98765432
-path: MaisPedidos-Setup-0.4.0.exe
+path: DeliveryDasQuebradas-Setup-0.4.0.exe
 sha512: abc==
 releaseDate: '2026-11-21T01:00:00.000Z'
 `;
 
 describe('latest.yml do instalador', () => {
   it('lê a versão, o arquivo e o tamanho', () => {
-    expect(lerLatestYml(latest)).toEqual({ versao: '0.4.0', arquivo: 'MaisPedidos-Setup-0.4.0.exe', tamanhoMb: 99 });
+    expect(lerLatestYml(latest)).toEqual({ versao: '0.4.0', arquivo: 'DeliveryDasQuebradas-Setup-0.4.0.exe', tamanhoMb: 99 });
   });
 
   it('aceita o nome entre aspas e sem tamanho', () => {
-    expect(lerLatestYml("version: '1.0.0'\npath: 'MaisPedidos Setup 1.0.0.exe'\n")).toEqual({
+    expect(lerLatestYml("version: '1.0.0'\npath: 'DeliveryDasQuebradas Setup 1.0.0.exe'\n")).toEqual({
       versao: '1.0.0',
-      arquivo: 'MaisPedidos Setup 1.0.0.exe',
+      arquivo: 'DeliveryDasQuebradas Setup 1.0.0.exe',
       tamanhoMb: null
     });
   });

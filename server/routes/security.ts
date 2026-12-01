@@ -60,7 +60,7 @@ function codeError(check: Exclude<CodeCheck, { ok: true }>) {
   };
 }
 
-/** Quem manda o código desta pessoa: o WhatsApp do MaisPedidos ou o da loja dela. */
+/** Quem manda o código desta pessoa: o WhatsApp do Delivery das Quebradas ou o da loja dela. */
 async function senderForUser(user: User) {
   return codeSender((await currentBusiness(user.id))?.id);
 }

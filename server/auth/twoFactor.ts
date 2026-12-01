@@ -530,8 +530,8 @@ export async function sendWhatsappCode(
     await send(
       target,
       purpose === 'setup'
-        ? `*${code}* é o código para ligar a verificação em duas etapas do MaisPedidos neste WhatsApp. Vale por 5 minutos.`
-        : `*${code}* é o seu código para entrar no MaisPedidos. Vale por 5 minutos. Se não foi você, troque sua senha.`
+        ? `*${code}* é o código para ligar a verificação em duas etapas do Delivery das Quebradas neste WhatsApp. Vale por 5 minutos.`
+        : `*${code}* é o seu código para entrar no Delivery das Quebradas. Vale por 5 minutos. Se não foi você, troque sua senha.`
     );
   } catch (error) {
     return { ok: false, status: 502, message: `Não foi possível mandar o código: ${(error as Error).message}` };

@@ -2,7 +2,7 @@
   --storefront-ink: #292929;
   --storefront-muted: #6b6b6b;
   --storefront-line: #e8e8e8;
-  --storefront-blue: #c5fc14;
+  --storefront-blue: #fcbe14;
   --storefront-green: #18a875;
   --storefront-paper: #fdfdfd;
 }
@@ -35,7 +35,7 @@
   width: 390px;
   height: 390px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(197, 252, 20, 0.13), rgba(197, 252, 20, 0.04) 55%, transparent 70%);
+  background: radial-gradient(circle, rgba(252, 190, 20, 0.13), rgba(252, 190, 20, 0.04) 55%, transparent 70%);
   pointer-events: none;
 }
 .storefront-brand {
@@ -49,7 +49,7 @@
   width: 42px;
   height: 42px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--storefront-blue), #c5fc14);
+  background: linear-gradient(135deg, var(--storefront-blue), #fcbe14);
   color: var(--on-brand);
   font-size: 13px;
   font-weight: 800;
@@ -90,7 +90,7 @@
   color: var(--brand-text);
 }
 .storefront-status.is-open i {
-  background: #a3d60b;
+  background: #d6a00b;
   box-shadow: 0 0 0 3px rgba(24, 183, 126, 0.15);
 }
 .storefront-hero h1 {
@@ -478,7 +478,7 @@
 .storefront-checkout textarea:focus {
   border-color: var(--storefront-blue);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.11);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.11);
 }
 .storefront-choice-grid {
   display: grid;
@@ -934,9 +934,9 @@
   width: 100%;
   margin: 10px 0 0;
   padding: 9px 12px;
-  border: 1px dashed var(--brand-line, #c7d97a);
+  border: 1px dashed var(--brand-line, #d9c07a);
   border-radius: 10px;
-  background: var(--brand-soft, #f6fbe4);
+  background: var(--brand-soft, #fbf5e4);
   color: var(--brand-text);
   font: inherit;
   font-size: 13px;
@@ -1003,7 +1003,7 @@
 }
 .storefront-review textarea:focus {
   border-color: var(--storefront-blue);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.11);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.11);
 }
 .storefront-review > button {
   min-height: 46px;
@@ -1059,7 +1059,7 @@
   width: 17px;
   height: 17px;
   margin: 1px 0 0;
-  accent-color: #c5fc14;
+  accent-color: #fcbe14;
 }
 @media (max-width: 560px) {
   .storefront-checkout > header {
@@ -1096,7 +1096,7 @@
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: #a3d60b;
+  accent-color: #d6a00b;
   flex: none;
 }
 .storefront-cashback span {
@@ -1415,7 +1415,7 @@
   left: 0;
   border-radius: 999px;
   background: var(--storefront-blue);
-  box-shadow: 0 6px 16px rgba(197, 252, 20, 0.3);
+  box-shadow: 0 6px 16px rgba(252, 190, 20, 0.3);
   pointer-events: none;
   transition:
     transform 0.45s var(--ease-spring),
@@ -1539,11 +1539,11 @@
 }
 @keyframes storefront-track-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(197, 252, 20, 0.45);
+    box-shadow: 0 0 0 0 rgba(252, 190, 20, 0.45);
   }
   80%,
   100% {
-    box-shadow: 0 0 0 11px rgba(197, 252, 20, 0);
+    box-shadow: 0 0 0 11px rgba(252, 190, 20, 0);
   }
 }
 @keyframes storefront-moto-ride {
@@ -1806,8 +1806,8 @@
   display: none;
 }
 .storefront-search input:focus {
-  border-color: #b5e012;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.22);
+  border-color: #e0a912;
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.22);
 }
 .storefront-search button {
   position: absolute;
@@ -1914,7 +1914,7 @@
     transform 0.18s ease;
 }
 .storefront-highlight:hover {
-  border-color: #b5e012;
+  border-color: #e0a912;
   transform: translateY(-2px);
 }
 .storefront-highlight .storefront-product-visual {
@@ -2090,7 +2090,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--lime, #c5fc14);
+  background: var(--lime, #fcbe14);
   color: #111;
   font: inherit;
   font-weight: 700;
@@ -2120,7 +2120,7 @@
 .storefront-push button {
   min-height: 44px;
   padding: 0 18px;
-  border: 1px solid var(--storefront-line, #dcdcd6);
+  border: 1px solid var(--storefront-line, #dbd9d7);
   border-radius: 999px;
   background: #fff;
   color: #1c1c1c;

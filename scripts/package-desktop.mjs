@@ -6,18 +6,18 @@ import { verifyPackage } from './verificar-pacote.mjs';
 
 /**
  * Gera o instalador (NSIS) e a versão portátil. O NSIS sai com o latest.yml e o .blockmap:
- * copie os três para a pasta downloads/desktop do servidor (MAISPEDIDO_DOWNLOADS_DIR) e os
+ * copie os três para a pasta downloads/desktop do servidor (DELIVERYDQ_DOWNLOADS_DIR) e os
  * computadores instalados se atualizam sozinhos (ver docs/PUBLICAR-NO-SERVIDOR.md).
  *
  * Assinatura de código: com CSC_LINK (arquivo .pfx ou base64) e CSC_KEY_PASSWORD definidos,
  * o electron-builder assina sozinho. Sem eles, gera sem assinatura (o Windows avisa "editor desconhecido").
  *
- * MAISPEDIDO_RELEASE_DIR escolhe a pasta de saída (o CI usa release-out/).
+ * DELIVERYDQ_RELEASE_DIR escolhe a pasta de saída (o CI usa release-out/).
  */
 execFileSync('cmd.exe', ['/d', '/s', '/c', 'npm run desktop:prepare'], { stdio: 'inherit' });
-const output = process.env.MAISPEDIDO_RELEASE_DIR?.trim() || path.join(tmpdir(), `MaisPedidoBuild-${Date.now()}`);
+const output = process.env.DELIVERYDQ_RELEASE_DIR?.trim() || path.join(tmpdir(), `DeliveryDasQuebradasBuild-${Date.now()}`);
 // O endereço real das atualizações é definido pelo app ao abrir (desktop/main.cjs); este só faz o build gerar o latest.yml.
-const feed = process.env.MAISPEDIDO_UPDATE_URL?.trim() || 'https://servidor-do-maispedido/downloads/desktop';
+const feed = process.env.DELIVERYDQ_UPDATE_URL?.trim() || 'https://servidor-do-deliverydq/downloads/desktop';
 if (!process.env.CSC_LINK && !process.env.WIN_CSC_LINK)
   console.warn('\n[aviso] Sem CSC_LINK: o instalador sai sem assinatura digital.\n');
 // Direto pelo Node, sem cmd.exe: o "/s" do cmd tira aspas e quebraria caminhos com espaço.
@@ -51,6 +51,6 @@ console.log('Pacote limpo: nenhum segredo, banco de dados ou dado pessoal.');
 console.log(
   check.config.cloudUrl
     ? `Abre na nuvem: ${check.config.cloudUrl}`
-    : '[aviso] Sem MAISPEDIDO_CLOUD_URL: o app abre "só neste computador". Não distribua este instalador a clientes.'
+    : '[aviso] Sem DELIVERYDQ_CLOUD_URL: o app abre "só neste computador". Não distribua este instalador a clientes.'
 );
 console.log(`\nExecutáveis gerados em: ${output}\n`);

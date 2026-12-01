@@ -561,7 +561,7 @@
   border-style: dashed;
 }
 
-/* Suporte: chamados da loja para a equipe MaisPedidos (a mesma conversa aparece no painel de administração). */
+/* Suporte: chamados da loja para a equipe Delivery das Quebradas (a mesma conversa aparece no painel de administração). */
 .support-actions {
   display: flex;
   flex-wrap: wrap;

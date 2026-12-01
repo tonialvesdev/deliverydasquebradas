@@ -18,13 +18,13 @@ if [ -z "$atual" ]; then
   exit 0
 fi
 
-versoes=$(ls | sed -n 's/^MaisPedidos Setup \([0-9][0-9.]*\)\.exe$/\1/p' | sort -t. -k1,1n -k2,2n -k3,3n)
+versoes=$(ls | sed -n 's/^DeliveryDasQuebradas Setup \([0-9][0-9.]*\)\.exe$/\1/p' | sort -t. -k1,1n -k2,2n -k3,3n)
 total=$(printf '%s\n' "$versoes" | grep -c . || true)
 apagar=$((total - manter))
 [ "$apagar" -gt 0 ] || { echo "Nada para apagar ($total versões)."; exit 0; }
 
 printf '%s\n' "$versoes" | head -n "$apagar" | while read -r v; do
   [ "$v" = "$atual" ] && continue
-  rm -f -- "MaisPedidos Setup $v.exe" "MaisPedidos Setup $v.exe.blockmap"
+  rm -f -- "DeliveryDasQuebradas Setup $v.exe" "DeliveryDasQuebradas Setup $v.exe.blockmap"
   echo "Apagado: $v"
 done

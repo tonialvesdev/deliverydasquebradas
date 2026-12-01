@@ -25,7 +25,7 @@ router.get(
   wrap(async (req: AuthenticatedRequest, res) => {
     const { user, areas, needsTwoFactor } = await staffOf(req.userId!);
     if (!user || (!areas.length && !needsTwoFactor))
-      return res.status(403).json({ message: 'Esta área é só para a equipe MaisPedidos.' });
+      return res.status(403).json({ message: 'Esta área é só para a equipe Delivery das Quebradas.' });
     res.json({
       name: user.name,
       email: user.email,

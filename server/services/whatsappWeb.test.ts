@@ -113,9 +113,9 @@ const recebida = (id: string, de: string, conteudo: Record<string, unknown>, ext
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-wa-web-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   process.env.PUBLIC_APP_URL = 'https://app.exemplo.com';
   process.env.ATENDENTE_IA = '0';
   delete process.env.ANTHROPIC_API_KEY;
@@ -389,7 +389,7 @@ describe('aviso de WhatsApp desconectado', () => {
   /** Troca o fetch global: os e-mails (Resend) ficam guardados em vez de sair. */
   function capturarEmails() {
     process.env.RESEND_API_KEY = 're_teste';
-    process.env.EMAIL_FROM = 'MaisPedidos <avisos@exemplo.com>';
+    process.env.EMAIL_FROM = 'Delivery das Quebradas <avisos@exemplo.com>';
     const emails: { to: string[]; subject: string; text: string }[] = [];
     globalThis.fetch = (async (url: string, opcoes?: RequestInit) => {
       if (String(url).includes('api.resend.com')) {

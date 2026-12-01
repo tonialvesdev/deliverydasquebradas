@@ -4,9 +4,9 @@ import { withViewTransition } from '../utils/transicoes';
 export type Theme = 'light' | 'dark';
 
 /** Mesma chave lida pelo script do index.html, que aplica o tema antes da primeira pintura. */
-export const THEME_KEY = 'maispedido-theme';
+export const THEME_KEY = 'deliverydq-theme';
 
-const THEME_COLORS: Record<Theme, string> = { light: '#f6f6f2', dark: '#101010' };
+const THEME_COLORS: Record<Theme, string> = { light: '#f5f4f3', dark: '#101010' };
 const listeners = new Set<() => void>();
 
 function storedTheme(): Theme | null {
@@ -34,11 +34,11 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
   // No app desktop, a barra de título (fora da página) acompanha o tema.
-  window.maispedidoDesktop?.avisarTema(theme);
+  window.deliverydqDesktop?.avisarTema(theme);
 }
 
 // O tema inicial é aplicado pelo script do index.html; aqui só avisamos a barra do app desktop.
-if (typeof window !== 'undefined') window.maispedidoDesktop?.avisarTema(currentTheme());
+if (typeof window !== 'undefined') window.deliverydqDesktop?.avisarTema(currentTheme());
 
 function setTheme(theme: Theme) {
   applyTheme(theme);

@@ -69,7 +69,7 @@ function dailyBackup() {
   // Uma cópia por dia, guardando as 7 últimas. Falhar aqui não pode impedir o sistema de abrir.
   // Em segundo plano: no Postgres a cópia é uma exportação que pode levar alguns segundos.
   runDailyBackup().catch((error) =>
-    console.warn('[maispedido] não foi possível criar a cópia de segurança:', (error as Error).message)
+    console.warn('[deliverydq] não foi possível criar a cópia de segurança:', (error as Error).message)
   );
 }
 
@@ -84,14 +84,14 @@ export async function initializeApplication() {
   dailyBackupTimer.unref();
   // Pedidos do iFood: polling a cada 30 s para as lojas vinculadas (desliga com IFOOD_POLLING=0).
   try {
-    if (startIfoodWorker()) console.log('[maispedido] integração iFood ligada (polling a cada 30 s).');
+    if (startIfoodWorker()) console.log('[deliverydq] integração iFood ligada (polling a cada 30 s).');
   } catch (error) {
-    console.warn('[maispedido] não foi possível iniciar a integração iFood:', (error as Error).message);
+    console.warn('[deliverydq] não foi possível iniciar a integração iFood:', (error as Error).message);
   }
   // Automações do CRM: confere a cada minuto o que está na hora de enviar (desliga com AUTOMATIONS=0).
-  if (startAutomationWorker()) console.log('[maispedido] automações do CRM ligadas (verificação a cada minuto).');
+  if (startAutomationWorker()) console.log('[deliverydq] automações do CRM ligadas (verificação a cada minuto).');
   // Atendente de IA: responde as conversas da fila, inclusive as que ficaram para trás num reinício.
-  if (startAttendantWorker()) console.log('[maispedido] fila do atendente de IA ligada.');
+  if (startAttendantWorker()) console.log('[deliverydq] fila do atendente de IA ligada.');
   // Pedidos gravados que não terminaram as etapas seguintes (servidor caiu no meio ou algo falhou).
   startOrderEffectsWorker();
   // Pix automático: expira no provedor em 5 minutos, oferece outro e cancela o pedido sem pagamento.
@@ -106,12 +106,12 @@ export async function initializeApplication() {
   startPlanReminderWorker();
   // Monitor: anota a cada minuto que está no ar e, depois de uma queda, avisa os administradores (só na nuvem).
   void startSystemMonitor().catch((error) =>
-    console.warn('[maispedido] não foi possível ligar o monitor do sistema:', (error as Error).message)
+    console.warn('[deliverydq] não foi possível ligar o monitor do sistema:', (error as Error).message)
   );
   // WhatsApp Web (QR Code ou número): as lojas conectadas voltam sozinhas, com a sessão salva (desliga com WHATSAPP_WEB=0).
   if (process.env.WHATSAPP_WEB?.trim() !== '0')
     void retomarConexoesWeb().catch((error) =>
-      console.warn('[maispedido] não foi possível reconectar o WhatsApp Web:', (error as Error).message)
+      console.warn('[deliverydq] não foi possível reconectar o WhatsApp Web:', (error as Error).message)
     );
 }
 
@@ -129,9 +129,9 @@ export function createApp() {
     .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean);
   app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
-  // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: MAISPEDIDO_WEB_DIR=./dist).
-  const webDirectory = process.env.MAISPEDIDO_WEB_DIR?.trim()
-    ? path.resolve(process.env.MAISPEDIDO_WEB_DIR.trim())
+  // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: DELIVERYDQ_WEB_DIR=./dist).
+  const webDirectory = process.env.DELIVERYDQ_WEB_DIR?.trim()
+    ? path.resolve(process.env.DELIVERYDQ_WEB_DIR.trim())
     : '';
   const webIndex = webDirectory ? path.join(webDirectory, 'index.html') : '';
   const hasWeb = Boolean(webDirectory) && existsSync(webIndex);
@@ -149,8 +149,8 @@ export function createApp() {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      app: 'maispedido',
-      version: process.env.MAISPEDIDO_RELEASE || process.env.npm_package_version || ''
+      app: 'deliverydq',
+      version: process.env.DELIVERYDQ_RELEASE || process.env.npm_package_version || ''
     });
   });
   app.use('/api/auth', authRoutes);
@@ -198,7 +198,7 @@ export function createApp() {
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.
-  const downloadsDirectory = path.resolve(process.env.MAISPEDIDO_DOWNLOADS_DIR?.trim() || 'downloads');
+  const downloadsDirectory = path.resolve(process.env.DELIVERYDQ_DOWNLOADS_DIR?.trim() || 'downloads');
   if (existsSync(downloadsDirectory)) {
     app.use(
       '/downloads',
@@ -231,7 +231,7 @@ export function createApp() {
       if (req.path.startsWith('/api/')) return next();
       const hostname = req.hostname;
       if (!/^[a-z\d.:-]+$/i.test(hostname)) return next();
-      const clientPort = Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+      const clientPort = Number(process.env.DELIVERYDQ_DEV_CLIENT_PORT) || 5173;
       res.redirect(307, `http://${hostname}:${clientPort}${req.originalUrl}`);
     });
   }
@@ -244,7 +244,7 @@ export function createApp() {
         res.status(clientError).json({ message: 'Requisição inválida.' });
         return;
       }
-      console.error('[maispedido] erro na API:', error);
+      console.error('[deliverydq] erro na API:', error);
       void reportServerError(error, `${req.method} ${req.path}`);
       res.status(500).json({ message: 'Não foi possível concluir a operação. Tente novamente.' });
     }

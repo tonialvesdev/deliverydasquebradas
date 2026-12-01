@@ -1,5 +1,5 @@
 {
-  "name": "maispedido-ai",
+  "name": "deliverydasquebradas",
   "version": "0.4.23",
   "private": true,
   "type": "module",
@@ -66,8 +66,8 @@
     "vitest": "^5.1.0"
   },
   "build": {
-    "appId": "com.maispedido.desktop",
-    "productName": "MaisPedidos",
+    "appId": "com.deliverydq.desktop",
+    "productName": "DeliveryDasQuebradas",
     "directories": {
       "output": "release-desktop-v2"
     },
@@ -83,7 +83,7 @@
       "desktop/offline.html",
       "desktop/config.json",
       "desktop/server.cjs",
-      "launcher/maispedido.ico",
+      "launcher/deliverydq.ico",
       "package.json",
       "!**/node_modules/baileys/**",
       "!**/node_modules/whatsapp-rust-bridge/**",
@@ -92,7 +92,7 @@
     ],
     "asar": true,
     "win": {
-      "icon": "launcher/maispedido.ico",
+      "icon": "launcher/deliverydq.ico",
       "target": [
         "nsis",
         "portable"
@@ -103,7 +103,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MaisPedidos",
+      "shortcutName": "Delivery das Quebradas",
       "deleteAppDataOnUninstall": false
     }
   }

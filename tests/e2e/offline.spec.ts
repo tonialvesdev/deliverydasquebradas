@@ -80,7 +80,7 @@ test.describe('PDV sem conexão', () => {
       const limite = Date.now() + 30_000;
       let ausentes = lista;
       while (Date.now() < limite) {
-        const nomes = (await caches.keys()).filter((nome) => nome.startsWith('maispedido-app-'));
+        const nomes = (await caches.keys()).filter((nome) => nome.startsWith('deliverydq-app-'));
         const guardados = new Set<string>();
         for (const nome of nomes)
           for (const pedido of await (await caches.open(nome)).keys()) guardados.add(new URL(pedido.url).pathname);

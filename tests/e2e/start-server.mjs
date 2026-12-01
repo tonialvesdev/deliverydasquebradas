@@ -28,13 +28,13 @@ const servidor = spawn(process.execPath, ['dist-server/index.cjs'], {
     PORT: porta,
     NODE_ENV: 'production',
     HABILITAR_DEMO: '1',
-    ADMIN_EMAILS: 'demo@maispedido.ai',
+    ADMIN_EMAILS: 'demo@deliverydq.ai',
     SESSION_SECRET: 'segredo-de-teste-e2e-0123456789abcdef',
-    MAISPEDIDO_DATA_DIR: path.join(pasta, 'data'),
-    MAISPEDIDO_WEB_DIR: path.join(raiz, 'dist'),
+    DELIVERYDQ_DATA_DIR: path.join(pasta, 'data'),
+    DELIVERYDQ_WEB_DIR: path.join(raiz, 'dist'),
     // Arquivos que não existem: o teste não pode herdar chaves nem o segredo de sessão da máquina.
-    MAISPEDIDO_ENV_FILE: path.join(pasta, 'nao-existe.env'),
-    MAISPEDIDO_SESSION_SECRET_FILE: path.join(pasta, 'segredo-de-sessao')
+    DELIVERYDQ_ENV_FILE: path.join(pasta, 'nao-existe.env'),
+    DELIVERYDQ_SESSION_SECRET_FILE: path.join(pasta, 'segredo-de-sessao')
   }
 });
 

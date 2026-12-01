@@ -73,7 +73,7 @@ export function WhatsAppWebConnect({
         <h2>{metodo === 'qr' ? 'Conecte lendo o QR Code' : 'Conecte pelo número do celular'}</h2>
         <p>
           {metodo === 'qr'
-            ? 'Igual ao WhatsApp Web: o MaisPedidos vira um aparelho conectado ao WhatsApp da loja.'
+            ? 'Igual ao WhatsApp Web: o Delivery das Quebradas vira um aparelho conectado ao WhatsApp da loja.'
             : 'Sem câmera: o WhatsApp mostra um campo para digitar um código de 8 letras.'}
         </p>
         <PassosNoCelular metodo={metodo} />

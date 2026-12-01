@@ -18,7 +18,7 @@ let fechar: (() => Promise<void>) | undefined;
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-cashback-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
   delete process.env.DATABASE_URL;
   enviados.length = 0;

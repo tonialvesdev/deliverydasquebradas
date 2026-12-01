@@ -38,7 +38,7 @@ async function iniciar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-retencao-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
 });
 afterEach(() => {
   fechar?.();

@@ -134,7 +134,7 @@ router.post(
     // Sem esperar: e-mail lento ou fora do ar não atrasa nem impede o cadastro. O painel oferece o reenvio.
     if (user.emailPendingSince)
       void sendConfirmationEmail(req, user).catch((error) =>
-        console.warn('[maispedido] e-mail de confirmação não enviado:', (error as Error).message)
+        console.warn('[deliverydq] e-mail de confirmação não enviado:', (error as Error).message)
       );
 
     res.status(201).json({ user: publicUser(user), business, token: createSession(user.id) });
@@ -158,7 +158,7 @@ router.post(
     }
     if (demoLoginBlocked(email, req.socket.remoteAddress)) {
       return res.status(403).json({
-        message: 'A conta de demonstração só pode ser usada no computador onde o MaisPedidos está instalado.'
+        message: 'A conta de demonstração só pode ser usada no computador onde o Delivery das Quebradas está instalado.'
       });
     }
     loginByEmail.reset(emailKey);
@@ -180,7 +180,7 @@ router.post(
 
 /** Plano do sistema ativo e dentro da validade (o funcionário usa o plano do dono; o administrador sempre está em dia). */
 async function assinaturaEmDia(user: User) {
-  // Funcionário da equipe MaisPedidos não tem loja nem plano: entra pelo Google como pela senha.
+  // Funcionário da equipe Delivery das Quebradas não tem loja nem plano: entra pelo Google como pela senha.
   if (user.staffRole) return true;
   return (await getAccessSummary(user)).planStatus === 'active';
 }
@@ -196,7 +196,7 @@ router.post(
     const blocked = googleByIp.blockedFor(ipKey);
     if (blocked) return res.status(429).json(tooMany(blocked));
     const identidade = await verificarTokenGoogle(clean(req.body?.credential)).catch((error) => {
-      console.warn('[maispedido] login com o Google:', (error as Error).message);
+      console.warn('[deliverydq] login com o Google:', (error as Error).message);
       return { erro: 'Não foi possível falar com o Google agora. Tente de novo ou entre com a senha.' };
     });
     if ('erro' in identidade) {
@@ -292,7 +292,7 @@ router.post(
       try {
         await sendEmail({ to: user.email, ...passwordResetEmail(user.name, resetLink(req, token)) });
       } catch (error) {
-        console.warn('[maispedido] não foi possível enviar o e-mail de redefinição:', (error as Error).message);
+        console.warn('[deliverydq] não foi possível enviar o e-mail de redefinição:', (error as Error).message);
       }
     }
     res.json({
@@ -350,7 +350,7 @@ router.post(
     try {
       await sendConfirmationEmail(req, user);
     } catch (error) {
-      console.warn('[maispedido] e-mail de confirmação não enviado:', (error as Error).message);
+      console.warn('[deliverydq] e-mail de confirmação não enviado:', (error as Error).message);
       return res.status(500).json({ message: 'Não foi possível enviar o e-mail agora. Tente de novo em instantes.' });
     }
     res.json({ message: 'Enviamos um link novo.' });

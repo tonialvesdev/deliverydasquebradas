@@ -25,11 +25,11 @@ services:
     # Registros no diário do servidor (journald), e não no arquivo do contêiner: o arquivo some a cada
     # atualização (o contêiner é recriado), o diário fica. Quanto tempo guarda é a regra do próprio servidor
     # (/etc/systemd/journald.conf). Ler: docker compose logs app (só o contêiner atual) ou, com as
-    # atualizações anteriores, journalctl -t maispedidos-app --since "2 days ago".
+    # atualizações anteriores, journalctl -t deliverydq-app --since "2 days ago".
     logging: !override
       driver: journald
       options:
-        tag: maispedidos-app
+        tag: deliverydq-app
 
   proxy:
     image: caddy:2.11-alpine

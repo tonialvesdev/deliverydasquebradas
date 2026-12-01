@@ -9,7 +9,7 @@ import { createPgConfig } from '@electric-sql/pglite/node-postgres';
  */
 
 /** Endereço fictício: só serve para ligar o modo Postgres (a conexão vem do PGlite). */
-export const TEST_DATABASE_URL = 'postgres://teste:segredo@pglite-em-memoria:5432/maispedido';
+export const TEST_DATABASE_URL = 'postgres://teste:segredo@pglite-em-memoria:5432/deliverydq';
 
 let shared: PGlite | undefined;
 
@@ -20,10 +20,10 @@ export async function testPglite(): Promise<PGlite> {
   return shared;
 }
 
-/** Apaga as tabelas do MaisPedidos: o próximo uso recria o esquema do zero. */
+/** Apaga as tabelas do Delivery das Quebradas: o próximo uso recria o esquema do zero. */
 export async function resetPglite() {
   const db = await testPglite();
-  await db.exec('DROP TABLE IF EXISTS maispedido_records; DROP TABLE IF EXISTS maispedido_meta;');
+  await db.exec('DROP TABLE IF EXISTS deliverydq_records; DROP TABLE IF EXISTS deliverydq_meta;');
 }
 
 export async function closePglite() {

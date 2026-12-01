@@ -16,11 +16,11 @@ vi.mock('./whatsapp', () => ({
 
 let pasta: string;
 let fechar: (() => void) | undefined;
-const originais = { dir: process.env.MAISPEDIDO_DATA_DIR, secret: process.env.SESSION_SECRET };
+const originais = { dir: process.env.DELIVERYDQ_DATA_DIR, secret: process.env.SESSION_SECRET };
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-numeros-'));
-  process.env.MAISPEDIDO_DATA_DIR = join(pasta, 'dados');
+  process.env.DELIVERYDQ_DATA_DIR = join(pasta, 'dados');
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
   enviados.length = 0;
   conectado = true;
@@ -28,8 +28,8 @@ beforeEach(() => {
 afterEach(() => {
   fechar?.();
   rmSync(pasta, { recursive: true, force: true });
-  if (originais.dir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originais.dir;
+  if (originais.dir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originais.dir;
   if (originais.secret === undefined) delete process.env.SESSION_SECRET;
   else process.env.SESSION_SECRET = originais.secret;
 });

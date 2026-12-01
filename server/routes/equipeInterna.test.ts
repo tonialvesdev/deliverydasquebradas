@@ -32,9 +32,9 @@ async function iniciar() {
   };
   const cadastro = await chamar('POST', '/api/auth/register', {
     name: 'Dono',
-    email: 'dono@maispedido.test',
+    email: 'dono@deliverydq.test',
     password: 'senha-do-dono-123',
-    businessName: 'MaisPedidos'
+    businessName: 'Delivery das Quebradas'
   });
   await repositorio.mutateCollection<User, undefined>('users', (users) => ({
     items: users.map((user) => (user.id === cadastro.corpo.user.id ? { ...user, role: 'admin' as const } : user)),
@@ -75,9 +75,9 @@ async function iniciar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-equipe-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   delete process.env.CADASTRO_ABERTO;
   delete process.env.DATABASE_URL;
 });
@@ -93,9 +93,9 @@ afterEach(async () => {
 describe('equipe interna', () => {
   it('cada função só abre a sua área', async () => {
     const { chamar, funcionario } = await iniciar();
-    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
-    const front = await funcionario('frontend', 'front@maispedido.test');
-    const back = await funcionario('backend', 'back@maispedido.test');
+    const atendente = await funcionario('attendant', 'atendente@deliverydq.test');
+    const front = await funcionario('frontend', 'front@deliverydq.test');
+    const back = await funcionario('backend', 'back@deliverydq.test');
 
     expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo.areas).toEqual([
       'stores',
@@ -135,8 +135,8 @@ describe('equipe interna', () => {
 
   it('administrador torna outra pessoa administradora com um clique; nenhuma outra função faz isso', async () => {
     const { chamar, admin, adminId, funcionario, repositorio, ligarDuasEtapas } = await iniciar();
-    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
-    const back = await funcionario('backend', 'back@maispedido.test');
+    const atendente = await funcionario('attendant', 'atendente@deliverydq.test');
+    const back = await funcionario('backend', 'back@deliverydq.test');
     // Dev backend e atendente não promovem ninguém, nem a si mesmos, e não tiram administrador.
     for (const pessoa of [atendente, back]) {
       expect((await chamar('POST', `/api/admin/staff/${pessoa.id}/admin`, undefined, pessoa.token)).status).toBe(403);
@@ -151,7 +151,7 @@ describe('equipe interna', () => {
       role: 'admin',
       adminSource: 'panel',
       staffRole: 'attendant',
-      adminGrantedBy: 'dono@maispedido.test'
+      adminGrantedBy: 'dono@deliverydq.test'
     });
     expect((await chamar('POST', `/api/admin/staff/${atendente.id}/admin`, undefined, admin)).status).toBe(409);
     // Como todo administrador, só abre o painel depois de ativar a verificação em duas etapas.
@@ -162,12 +162,12 @@ describe('equipe interna', () => {
     });
 
     // O servidor reinicia: quem foi promovido no painel continua administrador (não depende de ADMIN_EMAILS).
-    process.env.ADMIN_EMAILS = 'dono@maispedido.test';
+    process.env.ADMIN_EMAILS = 'dono@deliverydq.test';
     await (await import('../services/admins')).ensureAdmins();
     const papel = async (email: string) =>
       (await repositorio.readCollection<User>('users')).find((item) => item.email === email)?.role;
-    expect(await papel('atendente@maispedido.test')).toBe('admin');
-    expect(await papel('dono@maispedido.test')).toBe('admin');
+    expect(await papel('atendente@deliverydq.test')).toBe('admin');
+    expect(await papel('dono@deliverydq.test')).toBe('admin');
     const equipe = (await chamar('GET', '/api/admin/staff', undefined, admin)).corpo.staff as Record<string, string>[];
     expect(equipe.find((item) => item.id === adminId)?.adminSource).toBe('server');
 
@@ -202,7 +202,7 @@ describe('equipe interna', () => {
 
   it('assinaturas e lucro do mês: o administrador vê e salva os custos fixos, o atendente não', async () => {
     const { chamar, admin, funcionario } = await iniciar();
-    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    const atendente = await funcionario('attendant', 'atendente@deliverydq.test');
     // Uma loja nova, em teste grátis.
     await chamar('POST', '/api/auth/register', {
       name: 'Ana',
@@ -250,10 +250,10 @@ describe('equipe interna', () => {
 
   it('custo de IA por loja: o administrador vê, o atendente não', async () => {
     const { chamar, admin, funcionario, repositorio } = await iniciar();
-    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    const atendente = await funcionario('attendant', 'atendente@deliverydq.test');
     const { consumeAgentUsage } = await import('../services/access');
     const eu = (await repositorio.readCollection<User>('users')).find(
-      (item) => item.email === 'dono@maispedido.test'
+      (item) => item.email === 'dono@deliverydq.test'
     )!.id;
     expect(eu).toBeTruthy();
     // US$ 1 em duas conversas do Leo (com o dólar a R$ 5,50: R$ 5,50).
@@ -264,7 +264,7 @@ describe('equipe interna', () => {
     expect(custo.status).toBe(200);
     expect(custo.corpo).toMatchObject({ usdBrl: 5.5, totalCostBrl: 5.5 });
     expect(custo.corpo.stores).toEqual([
-      expect.objectContaining({ userId: eu, name: 'MaisPedidos', totalUses: 2, uses: { leo: 2 }, costBrl: 5.5 })
+      expect.objectContaining({ userId: eu, name: 'Delivery das Quebradas', totalUses: 2, uses: { leo: 2 }, costBrl: 5.5 })
     ]);
     // Mês sem uso: lista vazia.
     expect((await chamar('GET', '/api/access/admin/ai-costs?mes=2020-01', undefined, admin)).corpo.stores).toEqual([]);
@@ -273,7 +273,7 @@ describe('equipe interna', () => {
 
   it('atendente cadastra lojas e só vê e reenvia o acesso das que cadastrou', async () => {
     const { chamar, admin, funcionario } = await iniciar();
-    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
+    const atendente = await funcionario('attendant', 'atendente@deliverydq.test');
     const loja = await chamar(
       'POST',
       '/api/access/admin/users',
@@ -299,22 +299,22 @@ describe('equipe interna', () => {
     ).toBe(403);
     // O administrador vê as lojas, mas não os funcionários na lista de clientes.
     const todos = await chamar('GET', '/api/access/admin/users', undefined, admin);
-    expect(todos.corpo.users.map((user: User) => user.email)).not.toContain('atendente@maispedido.test');
+    expect(todos.corpo.users.map((user: User) => user.email)).not.toContain('atendente@deliverydq.test');
   });
 
   it('banco: só leitura, segredos ocultos, dados pessoais mascarados e consulta registrada', async () => {
     const { chamar, admin, funcionario } = await iniciar();
-    const back = await funcionario('backend', 'back@maispedido.test');
+    const back = await funcionario('backend', 'back@deliverydq.test');
     const colecoes = await chamar('GET', '/api/admin/database', undefined, back.token);
     const users = colecoes.corpo.collections.find((item: { name: string }) => item.name === 'users');
     expect(users.records).toBeGreaterThan(0);
     const pagina = await chamar('GET', '/api/admin/database/users?page=1&q=', undefined, back.token);
     const texto = JSON.stringify(pagina.corpo.records);
     expect(texto).not.toMatch(/scrypt|\$2[aby]\$|senha-do-dono/);
-    expect(texto).toContain('do****@maispedido.test');
-    expect(texto).not.toContain('dono@maispedido.test');
+    expect(texto).toContain('do****@deliverydq.test');
+    expect(texto).not.toContain('dono@deliverydq.test');
     // Buscar pelo e-mail completo não acha nada: a busca roda sobre o texto mascarado.
-    const busca = await chamar('GET', '/api/admin/database/users?page=1&q=dono%40maispedido', undefined, back.token);
+    const busca = await chamar('GET', '/api/admin/database/users?page=1&q=dono%40deliverydq', undefined, back.token);
     expect(busca.corpo.total).toBe(0);
     // Nada de escrita pelo banco.
     expect((await chamar('PUT', '/api/admin/database/users', { x: 1 }, back.token)).status).toBe(404);
@@ -326,8 +326,8 @@ describe('equipe interna', () => {
 
   it('chamados: a loja abre, a equipe responde e outra loja não vê', async () => {
     const { chamar, admin, funcionario } = await iniciar();
-    const atendente = await funcionario('attendant', 'atendente@maispedido.test');
-    const front = await funcionario('frontend', 'front@maispedido.test');
+    const atendente = await funcionario('attendant', 'atendente@deliverydq.test');
+    const front = await funcionario('frontend', 'front@deliverydq.test');
     const loja = await chamar('POST', '/api/auth/register', {
       name: 'Ana',
       email: 'ana@loja.com',
@@ -381,7 +381,7 @@ describe('equipe interna', () => {
 
   it('funcionário removido perde o acesso na hora', async () => {
     const { chamar, admin, funcionario } = await iniciar();
-    const front = await funcionario('frontend', 'front@maispedido.test');
+    const front = await funcionario('frontend', 'front@deliverydq.test');
     expect((await chamar('DELETE', `/api/admin/staff/${front.id}`, undefined, admin)).status).toBe(200);
     expect((await chamar('GET', '/api/admin/me', undefined, front.token)).status).toBe(401);
   });

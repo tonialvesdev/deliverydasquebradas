@@ -106,7 +106,7 @@ export function AutomationsPanel({ onBack, embedded = false }: { onBack: () => v
   return (
     <section
       className={`operations-module store-tool notices-panel automations-panel${embedded ? ' is-embedded' : ''}`}
-      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as CSSProperties}
     >
       {!embedded && (
         <header className="operations-module-header">

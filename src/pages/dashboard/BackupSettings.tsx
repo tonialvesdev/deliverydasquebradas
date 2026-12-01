@@ -99,7 +99,7 @@ export function BackupSettings() {
   };
 
   const chooseFolder = async () => {
-    const folder = await window.maispedidoDesktop?.escolherPasta?.();
+    const folder = await window.deliverydqDesktop?.escolherPasta?.();
     if (folder) await saveFolder(folder);
   };
 
@@ -205,7 +205,7 @@ export function BackupSettings() {
           <input
             value={extraDirectory}
             maxLength={400}
-            placeholder="C:\Users\voce\OneDrive\MaisPedidos"
+            placeholder="C:\Users\voce\OneDrive\Delivery das Quebradas"
             onChange={(event) => {
               setExtraDirectory(event.target.value);
               setFolderFeedback('');
@@ -213,7 +213,7 @@ export function BackupSettings() {
           />
         </label>
         <div className="backup-actions">
-          {window.maispedidoDesktop?.escolherPasta && (
+          {window.deliverydqDesktop?.escolherPasta && (
             <button type="button" disabled={locked} onClick={() => void chooseFolder()}>
               Escolher…
             </button>

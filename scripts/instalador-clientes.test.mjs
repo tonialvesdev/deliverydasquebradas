@@ -32,7 +32,7 @@ describe('conferência do servidor', () => {
   const respondendo = (status, corpo) => async () => new Response(corpo, { status });
 
   it('passa quando o servidor se identifica', async () => {
-    const buscar = respondendo(200, JSON.stringify({ ok: true, app: 'maispedido' }));
+    const buscar = respondendo(200, JSON.stringify({ ok: true, app: 'deliverydq' }));
     expect(await conferirServidor('https://a.com.br', buscar)).toBe('');
   });
 
@@ -40,7 +40,7 @@ describe('conferência do servidor', () => {
     expect(await conferirServidor('https://a.com.br', respondendo(200, '<html></html>'))).toContain(
       'não é um servidor'
     );
-    expect(await conferirServidor('https://a.com.br', respondendo(502, '{"app":"maispedido"}'))).toContain(
+    expect(await conferirServidor('https://a.com.br', respondendo(502, '{"app":"deliverydq"}'))).toContain(
       'não é um servidor'
     );
     const foraDoAr = async () => {

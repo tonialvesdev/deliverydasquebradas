@@ -14,7 +14,7 @@ import { reportServerError } from './errorReports';
 import { codeSender } from './numerosConfirmados';
 
 /**
- * Chamados de suporte. A equipe MaisPedidos só é avisada quando uma loja ABRE um chamado (não a cada erro do
+ * Chamados de suporte. A equipe Delivery das Quebradas só é avisada quando uma loja ABRE um chamado (não a cada erro do
  * sistema): mensagem no WhatsApp do responsável cadastrado na loja de cada administrador e, se o envio de e-mail
  * estiver configurado, um e-mail. Quando a equipe responde, a loja recebe um aviso no WhatsApp do responsável.
  */
@@ -90,7 +90,7 @@ async function notifyStore(ticket: SupportTicket, reply: string) {
   if (!send) return;
   await send(
     phone,
-    `💬 A equipe MaisPedidos respondeu o seu chamado #${ticket.number} (${ticket.subject}):\n\n${reply.slice(0, 600)}\n\nVeja e responda no sistema, em Suporte.`
+    `💬 A equipe Delivery das Quebradas respondeu o seu chamado #${ticket.number} (${ticket.subject}):\n\n${reply.slice(0, 600)}\n\nVeja e responda no sistema, em Suporte.`
   ).catch((error) => reportServerError(error, `aviso da resposta do chamado ${ticket.number}`));
 }
 
@@ -151,7 +151,7 @@ export async function addTicketMessage(
         {
           id: randomUUID(),
           from,
-          authorName: from === 'team' ? `${author.name.split(' ')[0]} (MaisPedidos)` : author.name,
+          authorName: from === 'team' ? `${author.name.split(' ')[0]} (Delivery das Quebradas)` : author.name,
           text,
           at: now.toISOString()
         }

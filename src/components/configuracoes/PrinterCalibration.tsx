@@ -22,7 +22,7 @@ export function calibrationHtml(widthDots: number, attempt: string) {
 .ruler .b{background:#000;color:#fff}.ends{display:flex;justify-content:space-between;font-size:30px;font-weight:900;margin-top:4px}.small{font-size:18px;text-align:center;margin-top:8px}
 </style></head><body>
 <div class="c t">TESTE DA IMPRESSORA</div>
-<div class="c">MaisPedidos</div>
+<div class="c">Delivery das Quebradas</div>
 <div class="band">ACENTOS</div>
 <div class="acc">AÇÃO · coração · pão · Ônibus · água</div>
 <div class="band">RÉGUA</div>
@@ -62,7 +62,7 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
     const problem = await printHtml(
       calibrationHtml(next.characters === 32 ? 384 : 576, attempt),
       { ...next, directPrint: true },
-      'maispedido-teste-impressora'
+      'deliverydq-teste-impressora'
     );
     setBusy(false);
     if (problem) setNote(`O teste não saiu: ${problem}`);
@@ -160,7 +160,7 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
         <>
           <strong>A impressora parece estar num modo próprio da marca</strong>
           <small>
-            O MaisPedidos usa o padrão das térmicas (ESC/POS). Algumas Bematech, Daruma e Star vêm de fábrica em outro
+            O Delivery das Quebradas usa o padrão das térmicas (ESC/POS). Algumas Bematech, Daruma e Star vêm de fábrica em outro
             modo. Para conferir e trocar:
           </small>
           <ol>

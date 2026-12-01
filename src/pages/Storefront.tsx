@@ -48,8 +48,8 @@ import {
 import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const cartKey = (slug: string) => `maispedido:public-cart:${slug}`;
-const checkoutIdKey = (slug: string) => `maispedido:checkout:${slug}`;
+const cartKey = (slug: string) => `deliverydq:public-cart:${slug}`;
+const checkoutIdKey = (slug: string) => `deliverydq:checkout:${slug}`;
 const newCheckoutId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
@@ -470,7 +470,7 @@ export function Storefront() {
   const [useCashback, setUseCashback] = useState(true);
   const phoneLookup = checkout && cashbackOn && phoneReady ? phoneKey(customerPhone) : '';
   // Confirmação do WhatsApp por código: só o dono do número vê e usa o saldo. O passe fica neste navegador por 2 h.
-  const passKey = `maispedido:cashback-passe:${slug}:${phoneLookup}`;
+  const passKey = `deliverydq:cashback-passe:${slug}:${phoneLookup}`;
   const [cashbackPass, setCashbackPass] = useState('');
   const [cashbackVerify, setCashbackVerify] = useState<{
     can: boolean;
@@ -847,7 +847,7 @@ export function Storefront() {
       <main className="storefront-state">
         <strong>Cardápio indisponível</strong>
         <p>{loadError}</p>
-        <Link to="/">Voltar ao MaisPedidos</Link>
+        <Link to="/">Voltar ao Delivery das Quebradas</Link>
       </main>
     );
 
@@ -2030,7 +2030,7 @@ export function StorefrontOrderTracking() {
             Pedir de novo
           </Link>
         )}
-        <Link to="/">Conheça o MaisPedidos</Link>
+        <Link to="/">Conheça o Delivery das Quebradas</Link>
       </section>
     </main>
   );

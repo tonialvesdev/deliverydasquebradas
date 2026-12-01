@@ -84,7 +84,7 @@ function loadSettings(businessId: string): PrinterSettings {
 }
 
 type Check = NonNullable<
-  Awaited<ReturnType<NonNullable<NonNullable<Window['maispedidoDesktop']>['verificarImpressora']>>>
+  Awaited<ReturnType<NonNullable<NonNullable<Window['deliverydqDesktop']>['verificarImpressora']>>>
 >;
 type CheckState =
   | { step: 'idle' }
@@ -188,7 +188,7 @@ export function PrinterPanel({
   }, []);
 
   const scan = async () => {
-    const result = await window.maispedidoDesktop?.verificarImpressora?.().catch(() => null);
+    const result = await window.deliverydqDesktop?.verificarImpressora?.().catch(() => null);
     setFound(result ?? null);
     return result ?? null;
   };
@@ -254,7 +254,7 @@ export function PrinterPanel({
   const printSample = async (current: PrinterSettings = settings) => {
     const html = receiptFor(sample.order, businessName, current, { logo });
     // No navegador, o teste abre a janela de impressão; no app, sai direto.
-    return printHtml(html, { ...current, directPrint: current.directPrint || desktop }, 'maispedido-thermal-test');
+    return printHtml(html, { ...current, directPrint: current.directPrint || desktop }, 'deliverydq-thermal-test');
   };
   const printTest = async () => {
     setPrintFeedback('Imprimindo…');
@@ -271,7 +271,7 @@ export function PrinterPanel({
         step: 'done',
         tone: 'error',
         title: 'Não foi possível procurar',
-        text: 'Abra o sistema pelo app MaisPedidos para Windows, no computador ligado à impressora.'
+        text: 'Abra o sistema pelo app Delivery das Quebradas para Windows, no computador ligado à impressora.'
       });
       return;
     }
@@ -308,7 +308,7 @@ export function PrinterPanel({
       const rede = result.networkPrinters![0];
       next = { ...settings, connection: 'port', port: `tcp:${rede.host}:${rede.port}`, model: 'Outra térmica ESC/POS' };
       where = `Impressora na rede, em ${rede.host}`;
-    } else if (freeUsbPort && window.maispedidoDesktop?.instalarImpressora) {
+    } else if (freeUsbPort && window.deliverydqDesktop?.instalarImpressora) {
       setCheck({
         step: 'done',
         tone: 'warn',
@@ -350,7 +350,7 @@ export function PrinterPanel({
   /** Instala a impressora USB com o driver genérico do Windows e já faz o teste. */
   const install = async (port: string) => {
     setCheck({ step: 'installing' });
-    const result = await window.maispedidoDesktop
+    const result = await window.deliverydqDesktop
       ?.instalarImpressora?.(port)
       .catch(() => ({ ok: false, message: 'Não foi possível instalar.' }) as const);
     if (!result?.ok || !result.printer) {
@@ -457,7 +457,7 @@ export function PrinterPanel({
             )}
             {!desktop && (
               <small className="printer-verify-hint">
-                Disponível no app MaisPedidos para Windows, instalado no computador da impressora.
+                Disponível no app Delivery das Quebradas para Windows, instalado no computador da impressora.
               </small>
             )}
           </div>
@@ -739,7 +739,7 @@ export function PrinterPanel({
                 </label>
               ) : (
                 <small>
-                  A comanda automática sai pelo app MaisPedidos para Windows, instalado no computador da impressora. O
+                  A comanda automática sai pelo app Delivery das Quebradas para Windows, instalado no computador da impressora. O
                   navegador não imprime sem abrir a janela de impressão.
                 </small>
               )}

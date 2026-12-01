@@ -393,8 +393,8 @@ export const MODULES: ModuleEntry[] = [
     id: 'support',
     slug: 'suporte',
     label: 'Suporte',
-    description: 'Abra um chamado para a equipe MaisPedidos e acompanhe a resposta.',
-    keywords: 'suporte ajuda chamado problema duvida erro atendimento maispedidos contato',
+    description: 'Abra um chamado para a equipe Delivery das Quebradas e acompanhe a resposta.',
+    keywords: 'suporte ajuda chamado problema duvida erro atendimento deliverydq contato',
     icon: 'chat',
     group: 'configuracoes',
     action: { kind: 'module', module: 'support' }
@@ -522,8 +522,8 @@ export function searchModules(entries: ModuleEntry[], query: string) {
     : entries;
 }
 
-const PIN_EVENT = 'maispedido:fixados';
-const pinKey = (userId: string) => `maispedido:fixados:${userId}`;
+const PIN_EVENT = 'deliverydq:fixados';
+const pinKey = (userId: string) => `deliverydq:fixados:${userId}`;
 
 function readPins(userId: string): string[] {
   try {

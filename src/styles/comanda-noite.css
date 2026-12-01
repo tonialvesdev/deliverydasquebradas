@@ -3,12 +3,12 @@
  * Vem depois do tema noturno gerado e não passa pelo gerador (scripts/generate-dark-theme.mjs ignora *-noite.css).
  */
 :root[data-theme='dark'] {
-  --paper-tone: #15170f;
-  --paper-deep: #1b1e14;
-  --dash: #3d4232;
-  --olive: #0f1209;
-  --olive-text: #e3e8d4;
-  --olive-muted: #9aa486;
+  --paper-tone: #151311;
+  --paper-deep: #1b1917;
+  --dash: #3e3a36;
+  --olive: #100d0b;
+  --olive-text: #e5ded7;
+  --olive-muted: #a0948b;
 }
 :root[data-theme='dark'] body,
 :root[data-theme='dark'] .app-shell,
@@ -20,14 +20,14 @@
 :root[data-theme='dark'] .system-window .app-shell > aside,
 :root[data-theme='dark'] .app-shell > aside {
   background: var(--olive);
-  border-right: 1px solid #23281a;
+  border-right: 1px solid #24211e;
 }
 :root[data-theme='dark'] .pdv-column {
   --pdv-col-bg: var(--paper-deep);
   background: var(--pdv-col-bg);
 }
 :root[data-theme='dark'] .pdv-order {
-  background: #22261a;
+  background: #23201d;
 }
 :root[data-theme='dark'] .pdv-column.waiting > header strong {
   background: #4a1a14;
@@ -38,17 +38,17 @@
   color: #ffd97a;
 }
 :root[data-theme='dark'] .first-step.is-open {
-  background: #1b1e14;
+  background: #1b1917;
 }
 :root[data-theme='dark'] .first-step-mark {
-  background: #2a2e21;
+  background: #2a2725;
 }
 :root[data-theme='dark'] .metric-grid > .card {
-  border-top-color: #c5fc14;
+  border-top-color: #fcbe14;
 }
 :root[data-theme='dark'] .kitchen-ticket {
   --pdv-col-bg: var(--paper-tone);
-  background: #22261a;
+  background: #23201d;
 }
 :root[data-theme='dark'] .kitchen-ticket.is-late {
   background: #2c1c16;
@@ -57,13 +57,13 @@
   background: var(--paper-deep);
 }
 :root[data-theme='dark'] .crm-column > header h2 {
-  background: #2a2e21;
-  color: #e3e8d4;
+  background: #2a2725;
+  color: #e5ded7;
 }
 :root[data-theme='dark'] .crm-column.is-lead-new > header h2,
 :root[data-theme='dark'] .crm-column.is-first > header h2 {
-  background: #c5fc14;
-  color: #1f2418;
+  background: #fcbe14;
+  color: #211e1b;
 }
 :root[data-theme='dark'] .crm-column.is-lead-contacted > header h2,
 :root[data-theme='dark'] .crm-column.is-at_risk > header h2 {
@@ -72,8 +72,8 @@
 }
 :root[data-theme='dark'] .crm-column.is-lead-qualified > header h2,
 :root[data-theme='dark'] .crm-column.is-recovered > header h2 {
-  background: #33410f;
-  color: #d8f58a;
+  background: #41120f;
+  color: #f5d88a;
 }
 :root[data-theme='dark'] .crm-column.is-lead-won > header h2,
 :root[data-theme='dark'] .crm-column.is-recurring > header h2 {
@@ -85,26 +85,26 @@
   background: var(--paper-tone);
 }
 :root[data-theme='dark'] .settings-page > header {
-  border-bottom-color: #c5fc14;
+  border-bottom-color: #fcbe14;
 }
 :root[data-theme='dark'] .store-tool-metrics article {
-  border-top-color: #c5fc14;
+  border-top-color: #fcbe14;
 }
 :root[data-theme='dark'] .store-tool-table th {
-  border-bottom-color: #c5fc14;
+  border-bottom-color: #fcbe14;
 }
 :root[data-theme='dark'] .storefront-shell,
 :root[data-theme='dark'] .storefront-state,
 :root[data-theme='dark'] .storefront-tracking {
-  --storefront-paper: #15170f;
+  --storefront-paper: #151311;
   background: var(--storefront-paper);
 }
 :root[data-theme='dark'] .storefront-order-summary,
 :root[data-theme='dark'] .storefront-tracking > section {
-  background: #22261a;
+  background: #23201d;
 }
 :root[data-theme='dark'] .storefront-order-summary > strong {
-  border-top-color: #c5fc14;
+  border-top-color: #fcbe14;
 }
 :root[data-theme='dark'] .storefront-tracking-total {
   background: transparent;
@@ -112,63 +112,63 @@
 /* "Suas IAs" selecionada: verde-limão com texto escuro também no modo noite (o gerador clareava o texto). */
 :root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected,
 :root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected strong {
-  color: #1f2418;
+  color: #211e1b;
 }
 :root[data-theme='dark'] .app-shell > aside .sidebar-ai-team button.is-selected small {
-  color: #3d4a26;
+  color: #403730;
 }
 
 /* Cartão do cliente no PDV: no modo noite o botão escuro sumiria no fundo. */
 :root[data-theme='dark'] .pdv-saved-addresses button:hover {
-  border-color: #e9eedb;
+  border-color: #ebe4de;
 }
 :root[data-theme='dark'] .pdv-repeat-order button {
-  border-color: #c5fc14;
-  background: #c5fc14;
-  color: #1f2418;
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #211e1b;
 }
 :root[data-theme='dark'] .pdv-repeat-order button:hover {
-  background: #d4ff4a;
+  background: #ffcf4a;
 }
 
 /* Comanda da atualização: papel-carbono como as comandas do PDV; texto marcado escuro sobre o marca-texto. */
 :root[data-theme='dark'] .update-comanda-ticket {
-  background: #22261a;
+  background: #23201d;
 }
 :root[data-theme='dark'] .update-comanda-ticket::after {
   background:
-    linear-gradient(135deg, #22261a 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
-    linear-gradient(225deg, #22261a 50%, transparent 50%) 7px 0 / 14px 10px repeat-x;
+    linear-gradient(135deg, #23201d 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, #23201d 50%, transparent 50%) 7px 0 / 14px 10px repeat-x;
 }
 :root[data-theme='dark'] .update-comanda-ink {
-  color: #1f2418;
+  color: #211e1b;
 }
 :root[data-theme='dark'] .update-comanda-name::before {
-  background: #c5fc14;
+  background: #fcbe14;
 }
 :root[data-theme='dark'] .update-comanda-close {
-  border-color: #c5fc14;
-  background: #c5fc14;
-  color: #1f2418;
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #211e1b;
 }
 :root[data-theme='dark'] .update-comanda-close:hover {
-  background: #d4ff4a;
+  background: #ffcf4a;
 }
 
 /* Landing no modo noite: o quadro do início no mesmo papel-carbono oliva das comandas. */
 :root[data-theme='dark'] .hero-station {
-  background: #22261a;
+  background: #23201d;
 }
 :root[data-theme='dark'] .order-ticket,
 :root[data-theme='dark'] .station-insight {
-  background: #2a2e21;
+  background: #2a2725;
 }
 :root[data-theme='dark'] .hero-score {
-  background: #1b1e14;
+  background: #1b1917;
 }
 /* QR Code do Pix do plano: fundo branco também à noite, senão o app do banco não lê. */
 :root[data-theme='dark'] .pricing-pix-qr {
-  border-color: #3a3f30;
+  border-color: #3b3734;
   background: #fff;
 }
 
@@ -179,8 +179,8 @@
   --crm-recovered: #199e70;
   --crm-at_risk: #c98500;
   --crm-inactive: #d55181;
-  --crm-led-on: #c5fc14;
-  --crm-led-off: #2b3120;
+  --crm-led-on: #fcbe14;
+  --crm-led-off: #2c2825;
   --crm-chart-surface: #1b1b1b;
 }
 
@@ -189,13 +189,13 @@
 }
 
 :root[data-theme='dark'] .crm-plataformas {
-  --crm-bar: #c5fc14;
-  --crm-bar-track: #2b3120;
+  --crm-bar: #fcbe14;
+  --crm-bar-track: #2c2825;
   --crm-chart-surface: #1b1b1b;
 }
 :root[data-theme='dark'] .crm-periodo button.is-active,
 :root[data-theme='dark'] .crm-origem button.is-active {
-  border-color: #c5fc14;
+  border-color: #fcbe14;
 }
 
 /* Assinaturas (administrador) no modo noite: as mesmas cores, no degrau validado para o fundo escuro */
@@ -206,8 +206,8 @@
   --viz-3: #199e70;
   --viz-4: #c98500;
   --viz-5: #d55181;
-  --crm-led-on: #c5fc14;
-  --crm-led-off: #2b3120;
+  --crm-led-on: #fcbe14;
+  --crm-led-off: #2c2825;
   --crm-chart-surface: #1b1b1b;
   --adm-custo: #8f8f88;
 }
@@ -218,11 +218,11 @@
 /* Linha do zero da cascata e do histórico: clara no fundo escuro (o gerador mantinha a tinta escura). */
 :root[data-theme='dark'] .adm-cascata-zero,
 :root[data-theme='dark'] .adm-historico-zero {
-  background: #d9ddd5;
+  background: #dcd9d6;
 }
 /* Números de pendência do menu da administração: pílula clara no fundo escuro. */
 :root[data-theme='dark'] .adm-menu button b {
-  background: #d9ddd5;
+  background: #dcd9d6;
   color: #101010;
 }
 :root[data-theme='dark'] .adm-cartao.is-alerta .adm-cartao-icone {

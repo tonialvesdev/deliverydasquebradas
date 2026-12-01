@@ -33,7 +33,7 @@ export type DirectPrintSettings = {
   paperAutoFixedAt?: string;
 };
 
-type DesktopFound = Awaited<ReturnType<NonNullable<NonNullable<Window['maispedidoDesktop']>['verificarImpressora']>>>;
+type DesktopFound = Awaited<ReturnType<NonNullable<NonNullable<Window['deliverydqDesktop']>['verificarImpressora']>>>;
 
 /** Nome da fila do Windows em uso: "printer:POS-58" (envio direto) ou a impressora do Windows. */
 export const queueNameOf = (settings: Pick<DirectPrintSettings, 'connection' | 'port' | 'deviceName'>) =>
@@ -51,7 +51,7 @@ export function paperFromDriver(found: Pick<DesktopFound, 'printers'> | null | u
 
 /** O app desktop instalado sabe mandar a comanda no modo de compatibilidade (versão 0.4.15 em diante). */
 export const supportsCompatibilityMode = () =>
-  typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.recursosImpressao?.includes('compatibilidade'));
+  typeof window !== 'undefined' && Boolean(window.deliverydqDesktop?.recursosImpressao?.includes('compatibilidade'));
 
 /** Há uma impressora escolhida neste computador, mas a largura da bobina nunca foi confirmada. */
 export const paperNeedsConfirmation = (settings: DirectPrintSettings) =>
@@ -60,7 +60,7 @@ export const paperNeedsConfirmation = (settings: DirectPrintSettings) =>
     (settings.connection === 'port' && settings.port) || (settings.connection === 'windows' && settings.deviceName)
   );
 
-export const printerSettingsKey = (businessId: string) => `maispedido_thermal_printer_${businessId}`;
+export const printerSettingsKey = (businessId: string) => `deliverydq_thermal_printer_${businessId}`;
 
 export function loadPrintSettings(businessId: string): DirectPrintSettings {
   try {
@@ -80,7 +80,7 @@ export const MODEL_BY_BRAND: Record<string, string> = {
 export const NOT_THERMAL = /pdf|xps|onenote|fax|anydesk|send to|enviar para/i;
 /** Filas do Windows que parecem térmicas ESC/POS: recebem a comanda direto (RAW), com acentos certos e corte. */
 export const LOOKS_THERMAL =
-  /bematech|epson tm|tm-t|elgin|\bi[789]\b|daruma|dr ?\d{3}|tanca|knup|sweda|bixolon|star|gertec|control ?id|jetway|\bpos\b|pos-?\d|t[ée]rmica|termica|thermal|80 ?mm|58 ?mm|generic|text only|maispedidos/i;
+  /bematech|epson tm|tm-t|elgin|\bi[789]\b|daruma|dr ?\d{3}|tanca|knup|sweda|bixolon|star|gertec|control ?id|jetway|\bpos\b|pos-?\d|t[ée]rmica|termica|thermal|80 ?mm|58 ?mm|generic|text only|deliverydq/i;
 export function modelFromName(name: string) {
   const brand = Object.keys(MODEL_BY_BRAND).find((item) => name.toLowerCase().includes(item.toLowerCase()));
   return brand ? MODEL_BY_BRAND[brand] : 'Outra térmica ESC/POS';
@@ -108,7 +108,7 @@ export function guessPaper(name: string, brand = ''): 32 | 48 {
  */
 export async function ensureDesktopPrinter(businessId: string): Promise<DirectPrintSettings> {
   const settings = loadPrintSettings(businessId);
-  const desktop = typeof window !== 'undefined' ? window.maispedidoDesktop : undefined;
+  const desktop = typeof window !== 'undefined' ? window.deliverydqDesktop : undefined;
   if (!desktop?.imprimirNaPorta || !desktop.verificarImpressora) return settings;
   if ((settings.connection === 'port' && settings.port) || (settings.connection === 'windows' && settings.deviceName)) {
     void conferirBobina(businessId, settings).catch(() => undefined);
@@ -161,9 +161,9 @@ let bobinaConferida = false;
  */
 export async function conferirBobina(businessId: string, settings: DirectPrintSettings): Promise<void> {
   const queue = queueNameOf(settings);
-  if (bobinaConferida || !queue || !window.maispedidoDesktop?.verificarImpressora) return;
+  if (bobinaConferida || !queue || !window.deliverydqDesktop?.verificarImpressora) return;
   bobinaConferida = true;
-  const found = await window.maispedidoDesktop.verificarImpressora().catch(() => null);
+  const found = await window.deliverydqDesktop.verificarImpressora().catch(() => null);
   const driver = paperFromDriver(found, queue);
   if (!driver) return;
   // Relê o que está guardado: outra comanda pode ter mudado a porta enquanto o driver era lido.
@@ -201,9 +201,9 @@ export async function reportPrinterStatus(businessId: string, settings: DirectPr
     paperMm: (receiptWidthDots(settings) === 384 ? 58 : 80) as 58 | 80,
     driverPaperMm: settings.paperDetected,
     autoFixedAt: settings.paperAutoFixedAt,
-    appVersion: (await window.maispedidoDesktop?.versao?.().catch(() => undefined)) || undefined
+    appVersion: (await window.deliverydqDesktop?.versao?.().catch(() => undefined)) || undefined
   };
-  const key = `maispedido_printer_status_${businessId}`;
+  const key = `deliverydq_printer_status_${businessId}`;
   const signature = JSON.stringify(status);
   try {
     const last = JSON.parse(window.localStorage.getItem(key) || '{}') as { signature?: string; at?: number };
@@ -242,7 +242,7 @@ export function cutCommand(settings: Pick<DirectPrintSettings, 'model' | 'cut' |
 
 /* ---------- logo da comanda ---------- */
 
-const logoKey = (businessId: string) => `maispedido_receipt_logo_${businessId}`;
+const logoKey = (businessId: string) => `deliverydq_receipt_logo_${businessId}`;
 const LOGO_TTL_MS = 5 * 60_000;
 const logoCache = new Map<string, { at: number; logo: string }>();
 
@@ -278,7 +278,7 @@ export async function receiptLogo(businessId: string): Promise<string> {
 
 /** Identifica este computador na fila de impressão: a reserva de cada comanda é feita em nome dele. */
 export function printStationId(businessId: string) {
-  const key = `maispedido_print_station_${businessId}`;
+  const key = `deliverydq_print_station_${businessId}`;
   try {
     const saved = window.localStorage.getItem(key);
     if (saved) return saved;
@@ -291,10 +291,10 @@ export function printStationId(businessId: string) {
 }
 
 /** O app desktop consegue imprimir direto, sem a janela de impressão. */
-export const canPrintDirectly = () => typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.imprimir);
+export const canPrintDirectly = () => typeof window !== 'undefined' && Boolean(window.deliverydqDesktop?.imprimir);
 
 /** O app desktop consegue imprimir direto na porta da impressora (sem driver). */
-export const canPrintToPort = () => typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.imprimirNaPorta);
+export const canPrintToPort = () => typeof window !== 'undefined' && Boolean(window.deliverydqDesktop?.imprimirNaPorta);
 
 /**
  * Imprime um documento HTML (sem scripts). No app desktop:
@@ -309,8 +309,8 @@ export async function printHtml(
   /** Para guardar a porta nova quando a impressora volta em outra porta. */
   businessId?: string
 ): Promise<string | null> {
-  if (settings.connection === 'port' && settings.port && window.maispedidoDesktop?.imprimirNaPorta) {
-    const result = await window.maispedidoDesktop.imprimirNaPorta({
+  if (settings.connection === 'port' && settings.port && window.deliverydqDesktop?.imprimirNaPorta) {
+    const result = await window.deliverydqDesktop.imprimirNaPorta({
       html,
       port: settings.port,
       widthDots: receiptWidthDots(settings),
@@ -331,10 +331,10 @@ export async function printHtml(
     }
     return result.ok ? null : result.message || 'A impressora não respondeu.';
   }
-  if (window.maispedidoDesktop?.imprimir) {
+  if (window.deliverydqDesktop?.imprimir) {
     if (!settings.deviceName && !settings.directPrint)
       return 'Nenhuma impressora encontrada. Confira se ela está ligada e com o cabo no computador, e use "Verificar impressora" em Configurações → Impressora.';
-    const result = await window.maispedidoDesktop.imprimir(html, settings.deviceName);
+    const result = await window.deliverydqDesktop.imprimir(html, settings.deviceName);
     return result.ok ? null : result.message || 'A impressora não respondeu.';
   }
   const popup = window.open('', windowName, 'width=480,height=720');

@@ -377,7 +377,7 @@ export function AccountSettings({
               <span>Endereço de e-mail</span>
               <div className="settings-value">
                 <strong>{data.user.email}</strong>
-                <small>Usado para entrar no MaisPedidos</small>
+                <small>Usado para entrar no Delivery das Quebradas</small>
               </div>
               <span className="settings-badge verified">Verificado</span>
             </div>
@@ -487,7 +487,7 @@ export function AccountSettings({
             <div className="settings-row">
               <span>Sessão atual</span>
               <div className="settings-value">
-                <strong>Aplicativo MaisPedidos</strong>
+                <strong>Aplicativo Delivery das Quebradas</strong>
                 <small>Sessão protegida por token autenticado</small>
               </div>
               <span className="settings-badge verified">Ativa</span>

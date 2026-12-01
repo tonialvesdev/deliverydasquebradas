@@ -1,5 +1,5 @@
 /**
- * Planos do MaisPedidos. Um único lugar com nomes, preços, o que cada plano libera
+ * Planos do Delivery das Quebradas. Um único lugar com nomes, preços, o que cada plano libera
  * e a tabela de comparação: o servidor usa para liberar os recursos e a tela de
  * planos usa para explicar. Para mudar um preço, mude aqui.
  *

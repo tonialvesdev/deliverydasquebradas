@@ -1,13 +1,13 @@
 {
   "userName": "Visitante da Demonstração",
-  "email": "demo@maispedido.ai",
-  "password": "maispedido2026",
+  "email": "demo@deliverydq.ai",
+  "password": "deliverydq2026",
   "business": {
     "name": "Burger Demo",
     "segment": "Hamburgueria",
     "city": "São Paulo",
     "state": "SP",
-    "description": "Loja de demonstração do MaisPedidos.",
+    "description": "Loja de demonstração do Delivery das Quebradas.",
     "averageTicket": 48.5,
     "monthlyRevenue": 45000,
     "monthlyOrders": 937,

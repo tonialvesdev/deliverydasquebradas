@@ -3,7 +3,7 @@ import { TICKET_STATUS_LABEL, type SupportTicket } from '../../utils/chamados';
 
 const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
-/** Conversa do chamado (loja e equipe MaisPedidos) com a caixa de resposta. Usada nos dois lados. */
+/** Conversa do chamado (loja e equipe Delivery das Quebradas) com a caixa de resposta. Usada nos dois lados. */
 export function TicketThread({
   ticket,
   side,
@@ -55,7 +55,7 @@ export function TicketThread({
             side === 'store'
               ? ticket.status === 'resolved'
                 ? 'Ainda precisa de ajuda? Escreva aqui e o chamado volta a ficar aberto.'
-                : 'Escreva para a equipe MaisPedidos…'
+                : 'Escreva para a equipe Delivery das Quebradas…'
               : 'Resposta para a loja (ela recebe um aviso no WhatsApp)…'
           }
           aria-label="Mensagem"

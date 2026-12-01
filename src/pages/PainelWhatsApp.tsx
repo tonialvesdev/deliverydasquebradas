@@ -8,7 +8,7 @@ import { api } from '../services/api/client';
 
 type Conversation = Awaited<ReturnType<typeof api.robotConversations>>['conversations'][number];
 
-const MAPA_KEY = 'maispedido:painel-whatsapp:conversas';
+const MAPA_KEY = 'deliverydq:painel-whatsapp:conversas';
 const normalizar = (texto: string) =>
   texto.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim();
 const digitos = (texto: string) => texto.replace(/\D/g, '');
@@ -47,7 +47,7 @@ function acharConversa(nome: string, conversas: Conversation[]) {
  * sem sair da conversa.
  */
 export function PainelWhatsApp() {
-  const ponte = typeof window !== 'undefined' ? window.maispedidoDesktop?.painelWhatsApp : undefined;
+  const ponte = typeof window !== 'undefined' ? window.deliverydqDesktop?.painelWhatsApp : undefined;
   const [business, setBusiness] = useState<{ id: string; name: string } | null>(null);
   const [aberto, setAberto] = useState(true);
   const [nomeConversa, setNomeConversa] = useState('');

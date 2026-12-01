@@ -380,7 +380,7 @@ async function aoMudarConexao(
       sessoes.delete(sessao.businessId);
       estadosSemSessao.set(sessao.businessId, {
         status: 'erro',
-        mensagem: 'Esta conexão foi aberta em outro lugar. Conecte de novo aqui se quiser usar o MaisPedidos.',
+        mensagem: 'Esta conexão foi aberta em outro lugar. Conecte de novo aqui se quiser usar o Delivery das Quebradas.',
         atualizadoEm: agora()
       });
       publishLiveEvent(sessao.businessId, 'whatsapp');

@@ -6,7 +6,7 @@ test.describe('painel', () => {
     // Começa no tema claro, para o teste não depender do tema do sistema.
     await page.addInitScript(() => {
       try {
-        if (!window.localStorage.getItem('maispedido-theme')) window.localStorage.setItem('maispedido-theme', 'light');
+        if (!window.localStorage.getItem('deliverydq-theme')) window.localStorage.setItem('deliverydq-theme', 'light');
       } catch {
         /* sem armazenamento */
       }
@@ -33,7 +33,7 @@ test.describe('painel', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
     // Cada tela tem o seu endereço e o seu título de aba.
     await expect(page).toHaveURL(/\/dashboard\?tela=pdv$/);
-    await expect(page).toHaveTitle('PDV · MaisPedidos');
+    await expect(page).toHaveTitle('PDV · Delivery das Quebradas');
 
     // O botão Voltar do navegador retorna à tela anterior do painel, em vez de sair dele.
     await page.goBack();

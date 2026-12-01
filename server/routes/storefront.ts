@@ -1880,7 +1880,7 @@ router.put(
       fee: amount(zone.fee),
       minimumOrder: amount(zone.minimumOrder),
       active: zone.active !== false,
-      color: text(zone.color, 20) || '#8fb800',
+      color: text(zone.color, 20) || '#b80c00',
       points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : undefined
     }));
     const address =

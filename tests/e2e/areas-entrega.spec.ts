@@ -31,7 +31,7 @@ test.describe('áreas de entrega', () => {
             radiusKm: 0,
             minimumOrder: 0,
             center: [-22.957, -43.383],
-            color: '#8fb800',
+            color: '#b80c00',
             points: [
               [-22.95, -43.39],
               [-22.95, -43.375],

@@ -4,7 +4,7 @@
 // (nuvem ou só este computador), usada pela tela de sem conexão, e mostra a comanda da atualização.
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('maispedidoDesktop', {
+contextBridge.exposeInMainWorld('deliverydqDesktop', {
   avisarTema: (tema) => ipcRenderer.send('janela:tema', tema === 'dark' ? 'dark' : 'light'),
   escolherPasta: () => ipcRenderer.invoke('sistema:escolher-pasta'),
   listarImpressoras: () => ipcRenderer.invoke('impressao:listar'),

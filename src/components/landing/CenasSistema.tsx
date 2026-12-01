@@ -65,7 +65,7 @@ export const CENAS: Cena[] = [
     titulo: 'Cardápio digital.',
     texto: 'Seu cliente pede pelo link, em poucos toques, e paga como preferir.',
     janela: 'Cardápio digital · Burger da Casa',
-    tom: 'rgba(197,252,20,.20)',
+    tom: 'rgba(252, 190, 20, .20)',
     conteudo: () => (
       <>
         <div className="lp-item">
@@ -135,7 +135,7 @@ export const CENAS: Cena[] = [
     titulo: 'PDV num quadro só.',
     texto: 'Novos, em preparo e em entrega: cada pedido anda de coluna em coluna.',
     janela: 'PDV · Quadro de pedidos',
-    tom: 'rgba(197,252,20,.18)',
+    tom: 'rgba(252, 190, 20, .18)',
     conteudo: () => (
       <div className="lp-cols">
         <div className="lp-col">
@@ -257,7 +257,7 @@ export const CENAS: Cena[] = [
     titulo: 'Comanda impressa.',
     texto: 'Saiu do preparo, a comanda sai sozinha na impressora da cozinha.',
     janela: 'Impressão · Comanda automática',
-    tom: 'rgba(197,252,20,.16)',
+    tom: 'rgba(252, 190, 20, .16)',
     conteudo: () => (
       <div className="lp-printer">
         <div className="lp-slot" />
@@ -295,7 +295,7 @@ export const CENAS: Cena[] = [
     titulo: 'Cliente que volta.',
     texto: 'Pelo telefone, o PDV mostra o histórico e os endereços que ele já usou.',
     janela: 'PDV · Novo pedido',
-    tom: 'rgba(143,184,0,.20)',
+    tom: 'rgba(184, 12, 0, .20)',
     conteudo: (visivel) => (
       <>
         <small style={{ color: 'var(--muted)' }}>Telefone</small>
@@ -326,7 +326,7 @@ export const CENAS: Cena[] = [
     titulo: 'Seu time de IA.',
     texto: 'Agentes que encontram onde vender mais e dizem o que fazer primeiro.',
     janela: 'Equipe de IA · Diagnóstico',
-    tom: 'rgba(197,252,20,.22)',
+    tom: 'rgba(252, 190, 20, .22)',
     conteudo: () => (
       <>
         <div className="lp-team">

@@ -63,9 +63,9 @@ async function iniciar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-automacoes-rotas-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   process.env.META_APP_SECRET = 'segredo-do-app-da-meta';
   // Nada sai para a internet: só o servidor de teste responde.
   vi.stubGlobal('fetch', (url: string | URL | Request, init?: RequestInit) =>

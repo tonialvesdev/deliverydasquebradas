@@ -12,7 +12,7 @@ import type {
   WhatsAppMessage
 } from '../../src/types';
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 let pasta: string;
 let fechar: (() => void) | undefined;
 
@@ -314,20 +314,20 @@ async function carregar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-lgpd-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
 });
 afterEach(() => {
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
 });
 
 /** Todas as coleções do banco, como texto, para procurar dado pessoal em qualquer lugar. */
 async function bancoInteiro() {
   const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
-  const db = new DatabaseSync(join(pasta, 'maispedido.db'));
+  const db = new DatabaseSync(join(pasta, 'deliverydq.db'));
   try {
     return db.prepare('SELECT collection, data FROM records').all() as { collection: string; data: string }[];
   } finally {

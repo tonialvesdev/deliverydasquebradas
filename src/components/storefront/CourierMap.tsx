@@ -43,7 +43,7 @@ export function CourierMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={courier} icon={courierIcon} />
-        {target && <CircleMarker center={target} radius={9} pathOptions={{ color: '#4d6300', fillOpacity: 0.6 }} />}
+        {target && <CircleMarker center={target} radius={9} pathOptions={{ color: '#630700', fillOpacity: 0.6 }} />}
         <Follow courier={courier} destination={target} />
       </MapContainer>
       <p className={stale ? 'is-stale' : ''}>

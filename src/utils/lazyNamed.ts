@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 
-const RELOAD_KEY = 'maispedido_chunk_reload';
+const RELOAD_KEY = 'deliverydq_chunk_reload';
 
 /** Falha típica de quem tem o sistema aberto durante uma atualização: o arquivo antigo não existe mais no servidor. */
 function isChunkLoadError(error: unknown) {

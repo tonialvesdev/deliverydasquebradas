@@ -103,9 +103,9 @@ async function iniciar(planoIA = false) {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-agentes-ia-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   for (const chave of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'DEEPSEEK_API_KEY', 'BFL_API_KEY'])
     delete process.env[chave];
   enviadosParaIA = [];

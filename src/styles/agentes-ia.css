@@ -87,7 +87,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 4px rgba(252, 190, 20, 0.12);
 }
 .agent-chat-body {
   padding: 22px;
@@ -122,7 +122,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c5fc14;
+  background: #fcbe14;
 }
 .agent-workspace-metrics {
   display: grid;
@@ -187,12 +187,12 @@
 }
 .agent-chat-messages article.agent {
   align-self: stretch;
-  border-color: rgba(143, 184, 0, 0.22);
+  border-color: rgba(184, 12, 0, 0.22);
   border-radius: var(--radius-lg);
 }
 .agent-chat-messages article.user {
   border: 0;
-  background: linear-gradient(135deg, var(--brand), #c5fc14);
+  background: linear-gradient(135deg, var(--brand), #fcbe14);
   color: var(--on-brand);
 }
 .agent-chat-messages article span {
@@ -271,8 +271,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #eff8cf;
-  color: #526b00;
+  background: #f8edcf;
+  color: #6b0700;
   font-size: var(--fs-lg);
 }
 .agent-chat-composer textarea {
@@ -298,13 +298,13 @@
   padding: 11px 16px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--brand), #c5fc14);
+  background: linear-gradient(135deg, var(--brand), #fcbe14);
   color: var(--on-brand);
   font: inherit;
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
   cursor: pointer;
-  box-shadow: 0 7px 17px rgba(197, 252, 20, 0.21);
+  box-shadow: 0 7px 17px rgba(252, 190, 20, 0.21);
 }
 .agent-chat-composer button:disabled {
   background: var(--surface-soft);
@@ -459,7 +459,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 4px rgba(252, 190, 20, 0.12);
 }
 .agent-conversation .agent-chat-messages {
   position: static;
@@ -562,7 +562,7 @@
   min-width: 5px;
   border-radius: 8px 8px 2px 2px;
   height: 22%;
-  background: rgba(197, 252, 20, 0.35);
+  background: rgba(252, 190, 20, 0.35);
 }
 .agent-chat-body {
   background: var(--paper);
@@ -641,7 +641,7 @@
   cursor: pointer;
 }
 .agent-image-options label.active {
-  border-color: #8fb800;
+  border-color: #b80c00;
   background: #fcfcfc;
 }
 .agent-image-options small {
@@ -652,7 +652,7 @@
   min-height: 40px;
   border: 0;
   border-radius: var(--radius);
-  background: #c5fc14;
+  background: #fcbe14;
   color: var(--on-brand);
   font: inherit;
   font-size: var(--fs-sm);

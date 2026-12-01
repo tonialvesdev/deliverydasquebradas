@@ -8,7 +8,7 @@ const hour = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: 
 const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
 /**
- * "Pagar agora": gera o Pix do plano na conta do MaisPedidos, mostra o QR Code e o copia e cola
+ * "Pagar agora": gera o Pix do plano na conta do Delivery das Quebradas, mostra o QR Code e o copia e cola
  * e espera a confirmação sozinho (pago, o plano vale mais 1 mês). No Essencial, antes do Pix, uma
  * caixa pergunta se o Pixel da Meta (adicional) vai junto. 'meta_pixel' paga só o Pixel.
  * Com o cartão ligado, a pessoa escolhe entre Pix (1 mês) e cartão de crédito (cobrança todo mês até

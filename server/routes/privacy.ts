@@ -159,7 +159,7 @@ router.get(
         subject: context.role === 'owner' ? 'Conta e dados da loja' : 'Dados da própria conta'
       });
     }
-    sendJsonFile(res, `meus-dados-maispedido-${day()}.json`, data);
+    sendJsonFile(res, `meus-dados-deliverydq-${day()}.json`, data);
   })
 );
 

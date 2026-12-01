@@ -13,7 +13,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   useEffect(() => {
-    if (!user) document.title = 'Entrar · MaisPedidos';
+    if (!user) document.title = 'Entrar · Delivery das Quebradas';
   }, [user]);
 
   if (!user) {
@@ -26,7 +26,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
       />
     );
   }
-  // Funcionário da equipe MaisPedidos não tem loja: só usa o painel de administração.
+  // Funcionário da equipe Delivery das Quebradas não tem loja: só usa o painel de administração.
   if (user.staffRole && location.pathname !== '/admin') return <Navigate to="/admin" replace />;
 
   return <>{children}</>;

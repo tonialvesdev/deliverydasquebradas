@@ -7,14 +7,14 @@ import { closePglite, connectRepositoryToPglite, resetPglite, TEST_DATABASE_URL,
 
 type Item = { id: string; name: string; businessId?: string };
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 const originalDatabaseUrl = process.env.DATABASE_URL;
 let pasta: string;
 let fechar: (() => Promise<void>) | undefined;
 
 const hash = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-/** Cria um SQLite do MaisPedidos com dados, como o de uma instalação que já está rodando. */
+/** Cria um SQLite do Delivery das Quebradas com dados, como o de uma instalação que já está rodando. */
 async function sqliteComDados() {
   delete process.env.DATABASE_URL;
   vi.resetModules();
@@ -30,7 +30,7 @@ async function sqliteComDados() {
   );
   await repositorio.writeCollection<Item>('vazia', []);
   await repositorio.closeDatabases();
-  return join(pasta, 'maispedido.db');
+  return join(pasta, 'deliverydq.db');
 }
 
 async function carregarMigracao() {
@@ -44,7 +44,7 @@ async function carregarMigracao() {
 
 beforeEach(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-migracao-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   await resetPglite();
 });
 
@@ -52,8 +52,8 @@ afterEach(async () => {
   await fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
   if (originalDatabaseUrl === undefined) delete process.env.DATABASE_URL;
   else process.env.DATABASE_URL = originalDatabaseUrl;
 });
@@ -103,7 +103,7 @@ describe('migração do SQLite para o Postgres', () => {
     expect(await readCollection<Item>('users')).toEqual([{ id: 'u1', name: 'Dona', businessId: 'l1' }]);
   });
 
-  it('recusa origem inexistente ou que não é banco do MaisPedidos', async () => {
+  it('recusa origem inexistente ou que não é banco do Delivery das Quebradas', async () => {
     const { InvalidBackupError, migrateSqliteToPostgres, MigrationError } = await carregarMigracao();
     await expect(migrateSqliteToPostgres({ source: join(pasta, 'nao-existe.db') })).rejects.toThrow(MigrationError);
 

@@ -109,7 +109,7 @@ export function StockPanel({
   return (
     <section
       className="operations-module store-tool stock-panel"
-      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

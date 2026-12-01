@@ -17,7 +17,7 @@ const path = require('node:path');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 // Pasta de dados alternativa (testes e desenvolvimento), para não misturar com o app instalado.
-if (process.env.MAISPEDIDO_USER_DATA_DIR) app.setPath('userData', process.env.MAISPEDIDO_USER_DATA_DIR);
+if (process.env.DELIVERYDQ_USER_DATA_DIR) app.setPath('userData', process.env.DELIVERYDQ_USER_DATA_DIR);
 
 /** Altura da barra de título no estilo do Windows 11 (desktop/titlebar.html). */
 const TITLEBAR_HEIGHT = 32;
@@ -35,7 +35,7 @@ let autoUpdater = null;
 let quitting = false;
 let trayHintShown = false;
 
-const iconPath = () => path.join(app.getAppPath(), 'launcher', 'maispedido.ico');
+const iconPath = () => path.join(app.getAppPath(), 'launcher', 'deliverydq.ico');
 
 function readJson(file, fallback) {
   try {
@@ -66,7 +66,7 @@ function serverOrigin(value) {
   return '';
 }
 
-const defaultCloudUrl = () => serverOrigin(process.env.MAISPEDIDO_CLOUD_URL || buildConfig.cloudUrl);
+const defaultCloudUrl = () => serverOrigin(process.env.DELIVERYDQ_CLOUD_URL || buildConfig.cloudUrl);
 
 /**
  * Instalador dos clientes: gerado com o endereço do servidor, sempre abre nele. O modo "só neste computador" fica de
@@ -120,7 +120,7 @@ function buildTrayMenu() {
   const connection = loadConnection();
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Abrir MaisPedidos', click: showWindow },
+      { label: 'Abrir Delivery das Quebradas', click: showWindow },
       ...(managedCloudUrl()
         ? []
         : [
@@ -196,7 +196,7 @@ function installUpdate() {
     /* sem o arquivo, a comanda só não aparece marcada depois de abrir */
   }
   quitting = true;
-  // Instala sem as telas do instalador e abre o MaisPedidos de novo, já na versão nova.
+  // Instala sem as telas do instalador e abre o Delivery das Quebradas de novo, já na versão nova.
   autoUpdater.quitAndInstall(true, true);
 }
 
@@ -213,7 +213,7 @@ let updateDownloading = false;
 function setupAutoUpdate() {
   const connection = loadConnection();
   const feed = String(
-    process.env.MAISPEDIDO_UPDATE_URL ||
+    process.env.DELIVERYDQ_UPDATE_URL ||
       buildConfig.updateUrl ||
       (connection.cloudUrl ? connection.cloudUrl + '/downloads/desktop' : '')
   )
@@ -231,7 +231,7 @@ function setupAutoUpdate() {
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.disableWebInstaller = true;
   autoUpdater.on('error', (error) => {
-    console.warn('[maispedido] atualização:', error?.message || error);
+    console.warn('[deliverydq] atualização:', error?.message || error);
     if (!updateDownloading) return;
     updateDownloading = false;
     setUpdateProgress(-1);
@@ -241,7 +241,7 @@ function setupAutoUpdate() {
         version: updateOffered || '',
         current: app.getVersion(),
         message:
-          'Não foi possível baixar a atualização. Confira a internet. O MaisPedidos pergunta de novo na próxima vez que abrir.'
+          'Não foi possível baixar a atualização. Confira a internet. O Delivery das Quebradas pergunta de novo na próxima vez que abrir.'
       });
       return;
     }
@@ -250,7 +250,7 @@ function setupAutoUpdate() {
         type: 'warning',
         title: 'Atualização',
         message: 'Não foi possível baixar a atualização.',
-        detail: 'Confira a internet. O MaisPedidos vai perguntar de novo na próxima vez que abrir.',
+        detail: 'Confira a internet. O Delivery das Quebradas vai perguntar de novo na próxima vez que abrir.',
         buttons: ['OK'],
         noLink: true
       });
@@ -318,7 +318,7 @@ async function checkUpdatesNow() {
     await aviso(
       'info',
       `Você está na versão ${app.getVersion()}.`,
-      'Esta cópia do MaisPedidos não se atualiza sozinha (versão portátil ou de teste). Baixe a versão nova em maispedidoai.tech/download.'
+      'Esta cópia do Delivery das Quebradas não se atualiza sozinha (versão portátil ou de teste). Baixe a versão nova em deliverydasquebradas.maispedidoai.tech/download.'
     );
     return { status: 'unavailable', current: app.getVersion() };
   }
@@ -327,7 +327,7 @@ async function checkUpdatesNow() {
     return { status: 'installing', version: updateReady, current: app.getVersion() };
   }
   if (updateDownloading) {
-    await aviso('info', 'A atualização já está sendo baixada.', 'O MaisPedidos reinicia sozinho quando terminar.');
+    await aviso('info', 'A atualização já está sendo baixada.', 'O Delivery das Quebradas reinicia sozinho quando terminar.');
     return { status: 'downloading', version: updateOffered, current: app.getVersion() };
   }
   if (checkingNow) return { status: 'checking', current: app.getVersion() };
@@ -343,10 +343,10 @@ async function checkUpdatesNow() {
       void offerUpdate();
       return { status: 'available', version: updateOffered, current: app.getVersion() };
     }
-    await aviso('info', 'O MaisPedidos está atualizado.', `Você já está na versão mais nova (${app.getVersion()}).`);
+    await aviso('info', 'O Delivery das Quebradas está atualizado.', `Você já está na versão mais nova (${app.getVersion()}).`);
     return { status: 'latest', current: app.getVersion() };
   } catch (error) {
-    console.warn('[maispedido] atualização:', error?.message || error);
+    console.warn('[deliverydq] atualização:', error?.message || error);
     await aviso('warning', 'Não foi possível verificar agora.', 'Confira a internet e tente de novo.');
     return { status: 'error', current: app.getVersion() };
   } finally {
@@ -371,9 +371,9 @@ async function offerUpdate() {
     const { response } = await dialog.showMessageBox(mainWindow, {
       type: 'info',
       title: 'Atualização disponível',
-      message: `Nova versão do MaisPedidos: ${updateOffered}`,
+      message: `Nova versão do Delivery das Quebradas: ${updateOffered}`,
       detail:
-        `Você está na versão ${app.getVersion()}. Ao atualizar, o MaisPedidos baixa a versão nova e ` +
+        `Você está na versão ${app.getVersion()}. Ao atualizar, o Delivery das Quebradas baixa a versão nova e ` +
         'reinicia sozinho em cerca de um minuto. Pedidos e configurações continuam como estão.',
       buttons: ['Atualizar agora', 'Depois'],
       defaultId: 0,
@@ -387,22 +387,22 @@ async function offerUpdate() {
     if (Notification.isSupported() && !mainWindow.isVisible())
       new Notification({
         title: 'Baixando a atualização',
-        body: `A versão ${updateOffered} está sendo baixada. O MaisPedidos reinicia sozinho quando terminar.`
+        body: `A versão ${updateOffered} está sendo baixada. O Delivery das Quebradas reinicia sozinho quando terminar.`
       }).show();
     await autoUpdater.downloadUpdate();
   } catch (error) {
-    console.warn('[maispedido] atualização:', error?.message || error);
+    console.warn('[deliverydq] atualização:', error?.message || error);
   } finally {
     offering = false;
   }
 }
 
-/** Confere se o endereço responde como um servidor do MaisPedidos. */
+/** Confere se o endereço responde como um servidor do Delivery das Quebradas. */
 async function checkServer(origin) {
   try {
     const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(8000) });
     const body = await response.json().catch(() => null);
-    return response.ok && body?.app === 'maispedido' ? '' : 'Esse endereço não parece ser um servidor do MaisPedidos.';
+    return response.ok && body?.app === 'deliverydq' ? '' : 'Esse endereço não parece ser um servidor do Delivery das Quebradas.';
   } catch {
     return 'Não foi possível falar com esse endereço. Confira se está certo e se há internet.';
   }
@@ -415,7 +415,7 @@ function openConnectionWindow() {
     return;
   }
   connectionWindow = new BrowserWindow({
-    title: 'Conexão do MaisPedidos',
+    title: 'Conexão do Delivery das Quebradas',
     width: 560,
     height: 600,
     resizable: false,
@@ -423,7 +423,7 @@ function openConnectionWindow() {
     maximizable: false,
     icon: iconPath(),
     autoHideMenuBar: true,
-    backgroundColor: '#f6f6f2',
+    backgroundColor: '#f5f4f3',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -489,7 +489,7 @@ function showWindow() {
  */
 function createTray() {
   tray = new Tray(iconPath());
-  tray.setToolTip('MaisPedidos');
+  tray.setToolTip('Delivery das Quebradas');
   buildTrayMenu();
   tray.on('click', showWindow);
   tray.on('balloon-click', showWindow);
@@ -500,25 +500,25 @@ function configurePrivateStorage(connection) {
   const dataDirectory = path.join(privateRoot, 'data');
   fs.mkdirSync(dataDirectory, { recursive: true });
   process.env.NODE_ENV = 'production';
-  process.env.MAISPEDIDO_DATA_DIR = dataDirectory;
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = path.join(privateRoot, 'session-secret');
-  process.env.MAISPEDIDO_WEB_DIR = path.join(app.getAppPath(), 'dist');
-  // O instalador não traz conta de demonstração: o banco nasce vazio. Só com MAISPEDIDO_DEMO_SEED_FILE já definida
+  process.env.DELIVERYDQ_DATA_DIR = dataDirectory;
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = path.join(privateRoot, 'session-secret');
+  process.env.DELIVERYDQ_WEB_DIR = path.join(app.getAppPath(), 'dist');
+  // O instalador não traz conta de demonstração: o banco nasce vazio. Só com DELIVERYDQ_DEMO_SEED_FILE já definida
   // no computador (a máquina de quem desenvolve) a conta é criada.
   delete process.env.HABILITAR_DEMO;
-  process.env.MAISPEDIDO_LAN_TEST_ENABLED = connection.lan ? 'true' : 'false';
+  process.env.DELIVERYDQ_LAN_TEST_ENABLED = connection.lan ? 'true' : 'false';
   // A senha da demonstração é pública: com a rede liberada, ela só entra deste computador.
-  process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL = '1';
+  process.env.DELIVERYDQ_DEMO_SOMENTE_LOCAL = '1';
   // Cópias de segurança pelo próprio computador da loja (server/routes/backup.ts).
-  process.env.MAISPEDIDO_COMPUTADOR_LOCAL = '1';
+  process.env.DELIVERYDQ_COMPUTADOR_LOCAL = '1';
   delete process.env.MOSTRAR_CREDENCIAIS_DEMO;
   delete process.env.DEMO_EMAIL;
-  process.env.MAISPEDIDO_RELEASE = app.getVersion();
+  process.env.DELIVERYDQ_RELEASE = app.getVersion();
   // Erros do servidor local seguem para o servidor central, quando o build tem um.
   if (connection.cloudUrl && buildConfig.errorReportKey) {
     process.env.ERROR_REPORT_FORWARD_URL = connection.cloudUrl + '/api/errors/ingest';
     process.env.ERROR_REPORT_KEY = buildConfig.errorReportKey;
-    process.env.MAISPEDIDO_INSTALLATION_NAME = ('desktop ' + (process.env.COMPUTERNAME || '')).trim();
+    process.env.DELIVERYDQ_INSTALLATION_NAME = ('desktop ' + (process.env.COMPUTERNAME || '')).trim();
   }
 }
 
@@ -578,14 +578,14 @@ async function createWindow() {
   const appOrigin = connection.mode === 'cloud' ? connection.cloudUrl : await startLocalApplication(connection);
   const isMac = process.platform === 'darwin';
   mainWindow = new BaseWindow({
-    title: 'MaisPedidos',
+    title: 'Delivery das Quebradas',
     width: 1440,
     height: 920,
     minWidth: 1024,
     minHeight: 700,
     show: false,
     frame: false,
-    backgroundColor: '#f6f6f2',
+    backgroundColor: '#f5f4f3',
     icon: iconPath(),
     // No Mac, os botões são os do próprio sistema, posicionados dentro da nossa barra.
     ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 12, y: 9 } } : {})
@@ -660,7 +660,7 @@ async function createWindow() {
       return;
     titleView.webContents.send('janela:tema', tema === 'dark' ? 'dark' : 'light');
     // O fundo da própria janela acompanha o tema (é ele que aparece ao redimensionar ou em qualquer fresta).
-    const fundo = tema === 'dark' ? '#101010' : '#f6f6f2';
+    const fundo = tema === 'dark' ? '#101010' : '#f5f4f3';
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(fundo);
     appView.setBackgroundColor(fundo);
   });
@@ -953,8 +953,8 @@ async function createWindow() {
       const imagem = await desenharComanda(pedido.html, largura);
       const desenhada = Date.now();
       // Diagnóstico: guarda a imagem exata da comanda (só com a variável ligada).
-      if (process.env.MAISPEDIDO_SALVAR_COMANDA)
-        fs.writeFileSync(process.env.MAISPEDIDO_SALVAR_COMANDA, imagem.toPNG());
+      if (process.env.DELIVERYDQ_SALVAR_COMANDA)
+        fs.writeFileSync(process.env.DELIVERYDQ_SALVAR_COMANDA, imagem.toPNG());
       const dados = comandoEscPos(imagem, {
         corte: ['esc-i', 'gs-v-0', 'gs-v-1', 'gs-v-66', 'esc-m', 'none'].includes(pedido.cut) ? pedido.cut : 'esc-i',
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
@@ -978,7 +978,7 @@ async function createWindow() {
       const total = prazos[prazos.length - 1] ?? 0;
       const falta = rede || filaWindows ? comeco + total - Date.now() : total - (prazos[prazos.length - 4] ?? 0);
       impressoraOcupadaAte.set(chave, Date.now() + Math.max(0, falta) + 300);
-      if (process.env.MAISPEDIDO_DEBUG_IMPRESSAO)
+      if (process.env.DELIVERYDQ_DEBUG_IMPRESSAO)
         console.log(
           `[impressao] desenho ${desenhada - inicio} ms, envio ${Date.now() - desenhada} ms, ${dados.length} bytes`
         );
@@ -1009,7 +1009,7 @@ async function createWindow() {
   });
 
   // Pedido novo com a janela escondida ou minimizada: aviso do Windows; clicar abre o sistema.
-  // "Chegou um pedido": aviso no canto do Windows, como o do WhatsApp, mesmo com o MaisPedidos aberto na tela.
+  // "Chegou um pedido": aviso no canto do Windows, como o do WhatsApp, mesmo com o Delivery das Quebradas aberto na tela.
   ipcMain.on('sistema:avisar-pedido', (event, aviso) => {
     if (!fromApp(event) || !mainWindow) return;
     const detalhe = typeof aviso?.titulo === 'string' ? aviso.titulo.slice(0, 120) : '';
@@ -1030,7 +1030,7 @@ async function createWindow() {
     if (!trayHintShown && tray) {
       trayHintShown = true;
       tray.displayBalloon({
-        title: 'O MaisPedidos continua aberto',
+        title: 'O Delivery das Quebradas continua aberto',
         content:
           'Pedidos, avisos e impressão seguem funcionando. Para encerrar, clique com o botão direito neste ícone e escolha Sair.',
         iconType: 'info'
@@ -1097,8 +1097,8 @@ else {
   // Abrir o app de novo (atalho, menu Iniciar) mostra a janela que estava na bandeja.
   app.on('second-instance', showWindow);
   // Mesmo identificador do instalador (build.appId no package.json): é por ele que o Windows mostra o nome e o
-  // ícone do MaisPedidos nos avisos. Diferente, o aviso aparecia como "Electron".
-  if (process.platform === 'win32') app.setAppUserModelId('com.maispedido.desktop');
+  // ícone do Delivery das Quebradas nos avisos. Diferente, o aviso aparecia como "Electron".
+  if (process.platform === 'win32') app.setAppUserModelId('com.deliverydq.desktop');
   process.on('uncaughtExceptionMonitor', reportMainError);
   app
     .whenReady()
@@ -1109,7 +1109,7 @@ else {
     .catch((error) => {
       reportMainError(error);
       dialog.showErrorBox(
-        'MaisPedidos',
+        'Delivery das Quebradas',
         `Não foi possível iniciar o sistema.\n\n${error instanceof Error ? error.message : String(error)}`
       );
       app.quit();
@@ -1521,7 +1521,7 @@ function iniciarTrabalhadorPorta() {
   if (trabalhadorPorta && !trabalhadorPorta.processo.killed && trabalhadorPorta.processo.exitCode === null)
     return trabalhadorPorta;
   const os = require('node:os');
-  const arquivo = path.join(os.tmpdir(), `maispedidos-porta-${process.pid}.ps1`);
+  const arquivo = path.join(os.tmpdir(), `deliverydq-porta-${process.pid}.ps1`);
   fs.writeFileSync(arquivo, `\ufeff${SCRIPT_PORTA}`, 'utf8');
   const processo = require('node:child_process').spawn(
     'powershell.exe',
@@ -1550,7 +1550,7 @@ function iniciarTrabalhadorPorta() {
 
 async function escreverNaPorta(porta, dados, prazos = []) {
   const os = require('node:os');
-  const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
+  const temporario = path.join(os.tmpdir(), `deliverydq-comanda-${process.pid}-${Date.now()}.bin`);
   await fs.promises.writeFile(temporario, dados);
   try {
     const trabalhador = iniciarTrabalhadorPorta();
@@ -1628,7 +1628,7 @@ async function rodarPowerShell(conteudo, parametros, tempoLimite = 90_000) {
   const os = require('node:os');
   const arquivo = path.join(
     os.tmpdir(),
-    `maispedidos-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.ps1`
+    `deliverydq-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.ps1`
   );
   // BOM: o PowerShell 5 lê o arquivo como UTF-8.
   await fs.promises.writeFile(arquivo, `\ufeff${conteudo}`, 'utf8');
@@ -1657,7 +1657,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
-public static class MaisPedidosRaw {
+public static class DeliveryDasQuebradasRaw {
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
   public class DOCINFO { public string pDocName; public string pOutputFile; public string pDataType; }
   [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool OpenPrinter(string nome, out IntPtr h, IntPtr d);
@@ -1671,7 +1671,7 @@ public static class MaisPedidosRaw {
     IntPtr h;
     if (!OpenPrinter(nome, out h, IntPtr.Zero)) return "ABRIR";
     try {
-      DOCINFO di = new DOCINFO(); di.pDocName = "Comanda MaisPedidos"; di.pDataType = "RAW";
+      DOCINFO di = new DOCINFO(); di.pDocName = "Comanda Delivery das Quebradas"; di.pDataType = "RAW";
       if (StartDocPrinter(h, 1, di) == 0) return "DOC";
       StartPagePrinter(h);
       int escritos;
@@ -1683,12 +1683,12 @@ public static class MaisPedidosRaw {
   }
 }
 "@
-Write-Output ([MaisPedidosRaw]::Enviar($Fila, [IO.File]::ReadAllBytes($Arquivo)))
+Write-Output ([DeliveryDasQuebradasRaw]::Enviar($Fila, [IO.File]::ReadAllBytes($Arquivo)))
 `;
 
 async function escreverNaFilaDoWindows(fila, dados) {
   const os = require('node:os');
-  const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
+  const temporario = path.join(os.tmpdir(), `deliverydq-comanda-${process.pid}-${Date.now()}.bin`);
   await fs.promises.writeFile(temporario, dados);
   try {
     const { saida, morto } = await rodarPowerShell(SCRIPT_RAW, ['-Fila', fila, '-Arquivo', temporario]);
@@ -1702,10 +1702,10 @@ async function escreverNaFilaDoWindows(fila, dados) {
 }
 
 /** Nome da fila criada pelo "Instalar impressora". */
-const FILA_MAISPEDIDOS = 'Termica MaisPedidos';
+const FILA_DELIVERYDQ = 'Termica Delivery das Quebradas';
 
 /**
- * Cria a fila "Termica MaisPedidos" na porta USB, com o driver "Generic / Text Only" que já vem no Windows.
+ * Cria a fila "Termica Delivery das Quebradas" na porta USB, com o driver "Generic / Text Only" que já vem no Windows.
  * Roda com elevação (o Windows mostra a confirmação de administrador). A comanda vai em RAW, então o driver
  * genérico basta para qualquer térmica ESC/POS.
  */
@@ -1721,7 +1721,7 @@ try {
 } catch { exit 3 }
 `;
   const os = require('node:os');
-  const arquivo = path.join(os.tmpdir(), `maispedidos-instalar-${Date.now()}.ps1`);
+  const arquivo = path.join(os.tmpdir(), `deliverydq-instalar-${Date.now()}.ps1`);
   await fs.promises.writeFile(arquivo, `\ufeff${instalar}`, 'utf8');
   // Start-Process -Verb RunAs: a confirmação do Windows. Cancelada, o Start-Process falha (código 5).
   const elevar = `param([string]$Arquivo, [string]$Porta, [string]$Nome)
@@ -1733,10 +1733,10 @@ try {
   try {
     const { codigo } = await rodarPowerShell(
       elevar,
-      ['-Arquivo', arquivo, '-Porta', porta, '-Nome', FILA_MAISPEDIDOS],
+      ['-Arquivo', arquivo, '-Porta', porta, '-Nome', FILA_DELIVERYDQ],
       180_000
     );
-    if (codigo === 0) return { ok: true, printer: FILA_MAISPEDIDOS };
+    if (codigo === 0) return { ok: true, printer: FILA_DELIVERYDQ };
     if (codigo === 5) return { ok: false, message: 'A instalação foi cancelada na confirmação do Windows.' };
     return {
       ok: false,

@@ -14,7 +14,7 @@ const QRCODE_PACKAGES = /[\\/]node_modules[\\/](qrcode|pngjs|dijkstrajs)[\\/]/;
  */
 function offlineServiceWorker(): Plugin {
   return {
-    name: 'maispedido-offline-sw',
+    name: 'deliverydq-offline-sw',
     apply: 'build',
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle)

@@ -96,10 +96,10 @@ export function LandingHeader({ naInicial = false }: { naInicial?: boolean }) {
 
   return (
     <header className={`lp-top${pilula ? ' is-pill' : ''}`}>
-      <Link to="/" className="lp-logo" aria-label="MaisPedidos, página inicial">
+      <Link to="/" className="lp-logo" aria-label="Delivery das Quebradas, página inicial">
         <LogoSimbolo className="lp-logo-simbolo" />
         <span>
-          Mais<b>Pedidos</b>
+          Delivery <b>das Quebradas</b>
         </span>
       </Link>
       <nav aria-label="Seções" ref={menu} onMouseLeave={() => setSobMouse(null)}>

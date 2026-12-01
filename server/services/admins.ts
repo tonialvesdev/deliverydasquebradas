@@ -93,7 +93,7 @@ export async function ensureAdmins(now = new Date()) {
   });
   for (const email of late)
     console.warn(
-      `[maispedido] ${email} está em ADMIN_EMAILS, mas a conta foi criada depois: não virou administrador. ` +
+      `[deliverydq] ${email} está em ADMIN_EMAILS, mas a conta foi criada depois: não virou administrador. ` +
         'Se a conta é sua, tire o e-mail da lista, reinicie, coloque de novo e reinicie outra vez.'
     );
 }

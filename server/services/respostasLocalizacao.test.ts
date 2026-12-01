@@ -75,14 +75,14 @@ async function conversar(mensagens: WhatsAppMessage[]) {
   await repositorio.writeCollection('whatsapp-messages', mensagens);
   const { saveAutoReplies, answerWithRules } = await import('./respostasAutomaticas');
   await saveAutoReplies('b', { enabled: true });
-  await answerWithRules(loja, '5521999990000', 'https://maispedidoai.tech');
+  await answerWithRules(loja, '5521999990000', 'https://deliverydasquebradas.maispedidoai.tech');
   return enviadas.at(-1) ?? '';
 }
 
 beforeEach(() => {
   enviadas.length = 0;
   pasta = mkdtempSync(join(tmpdir(), 'mp-robo-local-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
 });
 afterEach(() => {
   fechar?.();

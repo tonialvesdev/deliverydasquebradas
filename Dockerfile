@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Imagem do MaisPedidos (interface + API num processo só).
+# Imagem do Delivery das Quebradas (interface + API num processo só).
 # Guia de uso: docs/DOCKER.md
 #
 # Três etapas: a primeira compila, a segunda instala só as dependências de produção e a terceira
@@ -31,7 +31,7 @@ COPY . .
 # Dados públicos que entram na interface na hora da compilação (endereço do sistema e dados da
 # empresa nos Termos de uso). Mudou algum deles? Reconstrua a imagem. Nenhum é segredo.
 ARG VITE_PUBLIC_APP_URL=""
-ARG VITE_EMPRESA_MARCA="MaisPedidos"
+ARG VITE_EMPRESA_MARCA="Delivery das Quebradas"
 ARG VITE_EMPRESA_RAZAO_SOCIAL=""
 ARG VITE_EMPRESA_CNPJ=""
 ARG VITE_EMPRESA_CIDADE=""
@@ -66,19 +66,19 @@ RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 
 # Versão mostrada em /api/health e nos registros de erro.
-ARG MAISPEDIDO_RELEASE=""
+ARG DELIVERYDQ_RELEASE=""
 
-# MAISPEDIDO_SESSION_SECRET_FILE: sem SESSION_SECRET, o segredo de sessão é guardado no volume de
-# dados, e não na imagem. MAISPEDIDO_ENV_FILE aponta para um arquivo que não existe: nenhum .env
+# DELIVERYDQ_SESSION_SECRET_FILE: sem SESSION_SECRET, o segredo de sessão é guardado no volume de
+# dados, e não na imagem. DELIVERYDQ_ENV_FILE aponta para um arquivo que não existe: nenhum .env
 # vive dentro da imagem, a configuração vem do ambiente do contêiner.
 ENV NODE_ENV=production \
     PORT=3001 \
-    MAISPEDIDO_RELEASE=$MAISPEDIDO_RELEASE \
-    MAISPEDIDO_WEB_DIR=/app/dist \
-    MAISPEDIDO_DATA_DIR=/data \
-    MAISPEDIDO_DOWNLOADS_DIR=/downloads \
-    MAISPEDIDO_SESSION_SECRET_FILE=/data/.session-secret \
-    MAISPEDIDO_ENV_FILE=/app/.env.ausente
+    DELIVERYDQ_RELEASE=$DELIVERYDQ_RELEASE \
+    DELIVERYDQ_WEB_DIR=/app/dist \
+    DELIVERYDQ_DATA_DIR=/data \
+    DELIVERYDQ_DOWNLOADS_DIR=/downloads \
+    DELIVERYDQ_SESSION_SECRET_FILE=/data/.session-secret \
+    DELIVERYDQ_ENV_FILE=/app/.env.ausente
 
 WORKDIR /app
 

@@ -4,11 +4,11 @@ import { linkConsultor } from '../config/empresa';
 import { formatPlanPrice, PLAN_CATALOG, TRAFFIC_PLAN, TRIAL_DAYS } from '../config/planos';
 import { LandingHeader, irParaSecao } from '../components/landing/LandingHeader';
 import { CENAS, type Cena } from '../components/landing/CenasSistema';
-import { LogoSimbolo } from '../components/LogoSimbolo';
+import { LogoCompleto } from '../components/LogoSimbolo';
 import { prefersReducedMotion } from '../components/motion';
 import './landing-nova.css';
 
-const mensagemPlano = (nome: string) => `Olá! Vim pelo site e quero contratar o plano ${nome} do MaisPedidos.`;
+const mensagemPlano = (nome: string) => `Olá! Vim pelo site e quero contratar o plano ${nome} do Delivery das Quebradas.`;
 
 /** Título da abertura, palavra por palavra; "vender mais" ganha o marca-texto. */
 const TITULO: (string | string[])[] = ['Seu', 'time', 'de', 'IA', 'para', ['vender', 'mais'], 'no', 'delivery.'];
@@ -167,11 +167,11 @@ export function Landing() {
       <main>
         <section className="lp-hero" aria-labelledby="lp-titulo">
           <div className="lp-hero-inner">
-            <LogoSimbolo className="lp-mark" animado />
+            <LogoCompleto className="lp-mark lp-mark-completo" />
             <p className="lp-kicker">Inteligência para delivery</p>
             <Titulo />
             <p className="lp-lead">
-              O MaisPedidos analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar
+              O Delivery das Quebradas analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar
               pedidos, ticket médio e recompra.
             </p>
             <div className="lp-actions">
@@ -186,7 +186,7 @@ export function Landing() {
                   irParaSecao('sistema');
                 }}
               >
-                Conhecer o MaisPedidos
+                Conhecer o Delivery das Quebradas
               </a>
             </div>
           </div>
@@ -199,7 +199,7 @@ export function Landing() {
         <section className="lp-intro-film lp-reveal" id="sistema">
           <p className="k">O sistema por dentro</p>
           <h2 data-titulo="">Do pedido à entrega, tudo num painel só.</h2>
-          <p className="l">Cada parte do MaisPedidos, funcionando.</p>
+          <p className="l">Cada parte do Delivery das Quebradas, funcionando.</p>
         </section>
 
         <section className="lp-rows" aria-label="O sistema em cenas">
@@ -278,7 +278,7 @@ export function Landing() {
               <small className="lp-plus">+ verba dos anúncios</small>
               <a
                 className="lp-plan-cta is-primary"
-                href={linkConsultor('Olá! Vim pelo site e quero saber da gestão de tráfego pago do MaisPedidos.')}
+                href={linkConsultor('Olá! Vim pelo site e quero saber da gestão de tráfego pago do Delivery das Quebradas.')}
                 target="_blank"
                 rel="noopener noreferrer"
               >

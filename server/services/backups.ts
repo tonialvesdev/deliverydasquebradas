@@ -38,7 +38,7 @@ export type BackupSettings = { extraDirectory: string; lastExtraCopyAt?: string;
 
 // .db: SQLite; .json.gz: exportação do Postgres. As duas aparecem na lista e podem ser restauradas.
 const KINDS: { kind: BackupKind; pattern: RegExp; keep: number }[] = [
-  { kind: 'daily', pattern: /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
+  { kind: 'daily', pattern: /^deliverydq-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
   { kind: 'manual', pattern: /^manual-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 10 },
   { kind: 'before-restore', pattern: /^antes-de-restaurar-\d{4}-\d{2}-\d{2}-\d{6}\.(db|json\.gz)$/, keep: 5 }
 ];
@@ -102,7 +102,7 @@ export function setExtraDirectory(value: string): BackupSettings {
     );
   if (!existsSync(directory) || !statSync(directory).isDirectory())
     throw new InvalidBackupError('Pasta não encontrada. Crie a pasta antes e confira o caminho.');
-  const probe = path.join(directory, `.maispedido-teste-${randomUUID()}`);
+  const probe = path.join(directory, `.deliverydq-teste-${randomUUID()}`);
   try {
     writeFileSync(probe, 'ok');
     rmSync(probe, { force: true });

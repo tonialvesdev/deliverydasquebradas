@@ -69,7 +69,7 @@ export function AtualizacaoDesktop() {
   const botao = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const ponte = window.maispedidoDesktop?.atualizacao;
+    const ponte = window.deliverydqDesktop?.atualizacao;
     if (!ponte) return;
     let ativo = true;
     ponte
@@ -130,7 +130,7 @@ export function AtualizacaoDesktop() {
         <div className="update-comanda-feed">
           <article className="update-comanda-ticket">
             <div className="update-comanda-head">
-              <strong>MaisPedidos</strong>
+              <strong>Delivery das Quebradas</strong>
               <span>Atualização</span>
             </div>
             <p className="update-comanda-version" id="update-comanda-title">

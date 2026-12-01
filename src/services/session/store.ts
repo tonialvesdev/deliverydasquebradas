@@ -2,13 +2,13 @@ import type { SessionUser } from '../../types';
 import { clearOfflineResponses } from '../api/offlineCache';
 
 /** Chave única da sessão no localStorage. */
-export const SESSION_KEY = 'maispedido_session';
+export const SESSION_KEY = 'deliverydq_session';
 
 /** Marca que a última requisição levou 401 e a sessão precisa ser refeita. */
-export const SESSION_EXPIRED_KEY = 'maispedido_session_expired';
+export const SESSION_EXPIRED_KEY = 'deliverydq_session_expired';
 
 /** Avisa o React (e outras abas) que a sessão mudou fora do ciclo de render. */
-const SESSION_EVENT_NAME = 'maispedido:session';
+const SESSION_EVENT_NAME = 'deliverydq:session';
 
 function isSessionUser(value: unknown): value is SessionUser {
   if (!value || typeof value !== 'object') return false;
@@ -54,7 +54,7 @@ export function getStoredToken(): string {
  * Várias lojas na mesma conta: qual loja está aberta NESTE aparelho (vai em toda requisição no cabeçalho
  * x-store-id). Vazio = a loja principal. O servidor só aceita loja do próprio dono.
  */
-const storeKey = (userId: string) => `maispedido_store:${userId}`;
+const storeKey = (userId: string) => `deliverydq_store:${userId}`;
 export function getActiveStore(): string {
   const userId = getStoredSession()?.id;
   if (!userId || typeof window === 'undefined') return '';
@@ -100,10 +100,10 @@ export function setStoredSession(session: SessionUser): boolean {
  * feitos sem internet que ainda não subiram: apagar a fila perderia vendas, e ela sobe quando a loja entrar de novo.
  */
 const BUSINESS_DATA_KEYS = [
-  /^maispedido_pdv_.+_(orders_cache|orders)$/,
-  /^maispedido:menu-(products|categories):/,
-  /^maispedido_(delivery_areas|store_address|order_alerts|order_notifications)_/,
-  /^maispedido_offline_license$/
+  /^deliverydq_pdv_.+_(orders_cache|orders)$/,
+  /^deliverydq:menu-(products|categories):/,
+  /^deliverydq_(delivery_areas|store_address|order_alerts|order_notifications)_/,
+  /^deliverydq_offline_license$/
 ];
 
 export function clearBusinessData(storage: Storage = window.localStorage) {
@@ -132,7 +132,7 @@ export function clearStoredSession() {
  * Acesso de suporte: a sessão do administrador fica guardada enquanto ele está na conta do cliente e volta ao
  * sair (ou quando o acesso de 2 horas acaba). Os dados da loja do cliente guardados no computador saem junto.
  */
-const SUPPORT_RETURN_KEY = 'maispedido_session_suporte_volta';
+const SUPPORT_RETURN_KEY = 'deliverydq_session_suporte_volta';
 
 export function enterSupportSession(client: Omit<SessionUser, 'token' | 'support'>, token: string, expiresAt: string) {
   const admin = getStoredSession();

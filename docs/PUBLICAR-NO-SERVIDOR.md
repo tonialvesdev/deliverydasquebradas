@@ -1,4 +1,4 @@
-# Publicar o MaisPedidos num servidor
+# Publicar o Delivery das Quebradas num servidor
 
 Roteiro para colocar o sistema no ar para clientes pagantes. Vale para qualquer
 servidor Linux com Node.js 22.5 ou mais novo (VPS, Railway, Render, Fly.io etc.).
@@ -6,7 +6,7 @@ servidor Linux com Node.js 22.5 ou mais novo (VPS, Railway, Render, Fly.io etc.)
 ## 1. Preparar
 
 ```bash
-git clone <repositório> maispedido && cd maispedido
+git clone <repositório> deliverydq && cd deliverydq
 npm ci
 cp .env.example .env
 ```
@@ -17,12 +17,12 @@ Preencha o `.env`. Obrigatório para vender:
 |---|---|
 | `NODE_ENV` | `production` |
 | `SESSION_SECRET` | resultado de `openssl rand -hex 32` |
-| `MAISPEDIDO_DATA_DIR` | pasta **vazia** e fora do projeto, ex.: `/var/lib/maispedido` |
-| `MAISPEDIDO_WEB_DIR` | `./dist` |
+| `DELIVERYDQ_DATA_DIR` | pasta **vazia** e fora do projeto, ex.: `/var/lib/deliverydq` |
+| `DELIVERYDQ_WEB_DIR` | `./dist` |
 | `PUBLIC_APP_URL` e `VITE_PUBLIC_APP_URL` | o endereço do sistema, ex.: `https://app.seudominio.com.br` |
 | `TRUST_PROXY` | `1` se houver Nginx, Cloudflare ou o proxy do provedor na frente |
 | `ADMIN_EMAILS` | o seu e-mail. Deixe em branco na primeira subida: só vira administrador a conta que já existia quando o e-mail entrou aqui (veja o passo 1 de "Depois de subir") |
-| `MP_PLANOS_ACCESS_TOKEN`, `MP_PLANOS_WEBHOOK_SECRET` | opcional: pagamento dos planos (Pix e cartão) na conta do MaisPedidos no Mercado Pago (veja o passo 7) |
+| `MP_PLANOS_ACCESS_TOKEN`, `MP_PLANOS_WEBHOOK_SECRET` | opcional: pagamento dos planos (Pix e cartão) na conta do Delivery das Quebradas no Mercado Pago (veja o passo 7) |
 | `COBRAR_PLANOS` | `1` para cobrar os planos: contas novas testam o CRM por 14 dias e, sem plano ativo, param de receber pedidos novos |
 | `VITE_EMPRESA_*` e `VITE_SUPORTE_*` | razão social, CNPJ, cidade e contatos do suporte |
 | `DATABASE_URL` | opcional: banco Postgres em vez do SQLite (veja "Banco de dados: SQLite ou Postgres", no fim) |
@@ -41,9 +41,9 @@ npm run start:prod     # node dist-server/index.cjs
 ```
 
 Mantenha o processo rodando com o gerenciador do provedor, `systemd` ou `pm2`
-(`pm2 start dist-server/index.cjs --name maispedido`).
+(`pm2 start dist-server/index.cjs --name deliverydq`).
 
-- Em produção o servidor **não sobe** sem `MAISPEDIDO_DATA_DIR` (ou `DATABASE_URL`): a pasta
+- Em produção o servidor **não sobe** sem `DELIVERYDQ_DATA_DIR` (ou `DATABASE_URL`): a pasta
   `data/` do repositório tem contas de exemplo com senha conhecida.
 - Com SQLite, rode **um processo só** (nada de `pm2 -i max`/modo cluster). O limite de
   tentativas de login fica na memória do processo; para vários processos, use o Postgres.
@@ -71,7 +71,7 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    Tirar o e-mail da lista e reiniciar tira o acesso.
 2. Em **Conta → Cópias de segurança**, faça uma cópia e baixe o arquivo.
 3. Configure uma cópia fora do servidor, por exemplo um `cron` diário que copie
-   `MAISPEDIDO_DATA_DIR/backups` para outro lugar (outro servidor, S3, Google Drive
+   `DELIVERYDQ_DATA_DIR/backups` para outro lugar (outro servidor, S3, Google Drive
    via `rclone`). Uma cópia que só existe no mesmo disco não protege contra a perda do servidor.
 4. Abra `/termos` e `/privacidade` e confira os dados da empresa.
 5. Teste "Esqueci minha senha" com uma conta sua.
@@ -79,7 +79,7 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
    ou CRM AI) e ative até a data paga. Os pedidos de contratação feitos na tela de
    planos aparecem no cartão do cliente. Preços e o que cada plano inclui ficam em
    `src/config/planos.ts`.
-7. Pagamento dos planos (opcional): na conta do MaisPedidos no Mercado Pago, crie uma aplicação
+7. Pagamento dos planos (opcional): na conta do Delivery das Quebradas no Mercado Pago, crie uma aplicação
    em mercadopago.com.br/developers e coloque o access token de produção em `MP_PLANOS_ACCESS_TOKEN`.
    Cadastre o webhook com a URL `https://SEU_DOMINIO/api/billing/mercadopago/webhook` e os eventos
    **Pagamentos** e **Planos e assinaturas**, e copie a assinatura secreta para `MP_PLANOS_WEBHOOK_SECRET`.
@@ -106,7 +106,7 @@ do provedor). O cardápio digital e o login não devem funcionar em `http://`.
 
 ### Antes de abrir para clientes
 
-- [ ] O servidor subiu com `NODE_ENV=production` e `MAISPEDIDO_DATA_DIR` (ou `DATABASE_URL`).
+- [ ] O servidor subiu com `NODE_ENV=production` e `DELIVERYDQ_DATA_DIR` (ou `DATABASE_URL`).
 - [ ] O site abre em `https://`, e `http://` redireciona para ele.
 - [ ] A compressão está ligada: no navegador (F12 → Rede), os arquivos `.js` vêm com
       `content-encoding: gzip` ou `br`.
@@ -126,7 +126,7 @@ git pull && npm ci && npm run build && npm run build:server
 # reinicie o processo
 ```
 
-O banco fica em `MAISPEDIDO_DATA_DIR` e não é tocado pela atualização. Faça uma
+O banco fica em `DELIVERYDQ_DATA_DIR` e não é tocado pela atualização. Faça uma
 cópia em **Conta → Cópias de segurança** antes de atualizar.
 
 A cada envio para a `main`, o GitHub Actions (`.github/workflows/ci.yml`) roda os
@@ -165,7 +165,7 @@ npm run desktop:clientes -- https://app.seudominio.com.br
 
 O app instalado sempre abre nesse servidor e não oferece o modo "só neste computador". É esse o instalador dos clientes. O comando para, sem gerar nada, se o endereço for inválido ou se o servidor não responder. Para o seu próprio computador, use `npm run desktop:package`, que gera a versão local e não deve ser distribuída. O mais prático é deixar o
 GitHub Actions gerar: configure em **Settings → Secrets and variables → Actions** a
-variável `MAISPEDIDO_CLOUD_URL` e o segredo `ERROR_REPORT_KEY`. Depois suba a versão
+variável `DELIVERYDQ_CLOUD_URL` e o segredo `ERROR_REPORT_KEY`. Depois suba a versão
 no `package.json` e crie a tag:
 
 ```bash
@@ -181,9 +181,9 @@ Baixam em segundo plano e instalam quando o app é fechado, ou pelo menu **Reini
 atualizar** do ícone perto do relógio. Nunca reiniciam sozinhos no meio do expediente.
 Para publicar uma versão:
 
-1. Defina `MAISPEDIDO_DOWNLOADS_DIR` no servidor (ex.: `/var/lib/maispedido-downloads`) e
+1. Defina `DELIVERYDQ_DOWNLOADS_DIR` no servidor (ex.: `/var/lib/deliverydq-downloads`) e
    crie dentro dela a pasta `desktop`.
-2. Copie para essa pasta `desktop` o `MaisPedidos Setup X.Y.Z.exe`, o `.blockmap` e, **por
+2. Copie para essa pasta `desktop` o `DeliveryDasQuebradas Setup X.Y.Z.exe`, o `.blockmap` e, **por
    último**, o `latest.yml`. O release do GitHub faz isso sozinho se você cadastrar os segredos
    `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_PATH`.
 
@@ -269,14 +269,14 @@ volta se o pedido for cancelado. O **Registro de atividades** (só o dono vê) g
 até 2.000 registros por loja; os mais antigos saem sozinhos.
 ## 11. Banco de dados: SQLite ou Postgres
 
-Sem configurar nada, o servidor guarda tudo num arquivo SQLite (`MAISPEDIDO_DATA_DIR/maispedido.db`).
+Sem configurar nada, o servidor guarda tudo num arquivo SQLite (`DELIVERYDQ_DATA_DIR/deliverydq.db`).
 Serve bem para um servidor só. Com `DATABASE_URL`, o servidor passa a usar um **Postgres**, o que
 permite banco gerenciado (Neon, Supabase, RDS, Railway, Render…), backups do provedor e servidor
 de aplicação descartável (sem disco persistente para o banco). O sistema funciona igual nos dois.
 
 > Os dados ficam corretos mesmo com dois processos gravando ao mesmo tempo, mas as atualizações
 > ao vivo do painel e o limite de tentativas de login ainda valem por processo. Continue com um
-> processo do MaisPedidos por vez.
+> processo do Delivery das Quebradas por vez.
 
 O **app desktop continua sempre no SQLite** do próprio computador, mesmo que a máquina tenha
 `DATABASE_URL` definida. No modo "na nuvem", ele usa o banco deste servidor, seja qual for.
@@ -285,7 +285,7 @@ O **app desktop continua sempre no SQLite** do próprio computador, mesmo que a 
 
 | Variável | O que colocar |
 |---|---|
-| `DATABASE_URL` | `postgres://usuario:senha@servidor:5432/maispedido` |
+| `DATABASE_URL` | `postgres://usuario:senha@servidor:5432/deliverydq` |
 | `DATABASE_POOL_SIZE` | conexões por processo (padrão 10). Some todos os processos e fique abaixo do limite do plano |
 | `DATABASE_SSL` | `on` (certificado validado), `off` ou `no-verify` (provedores com certificado próprio). Só vale se a URL não tiver `sslmode=` |
 | `DATABASE_SSL_CA` | opcional: arquivo `.pem` da autoridade certificadora, quando o provedor fornece |
@@ -293,18 +293,18 @@ O **app desktop continua sempre no SQLite** do próprio computador, mesmo que a 
 **Criar o banco:** crie um banco vazio e um usuário dono dele, por exemplo:
 
 ```sql
-CREATE USER maispedido WITH PASSWORD 'troque-esta-senha';
-CREATE DATABASE maispedido OWNER maispedido;
+CREATE USER deliverydq WITH PASSWORD 'troque-esta-senha';
+CREATE DATABASE deliverydq OWNER deliverydq;
 ```
 
 Em banco gerenciado, basta criar o banco no painel e copiar a URL de conexão. As tabelas
-(`maispedido_records` e `maispedido_meta`) são criadas sozinhas na primeira inicialização, e de
+(`deliverydq_records` e `deliverydq_meta`) são criadas sozinhas na primeira inicialização, e de
 novo a cada versão que precisar (é seguro iniciar vários processos juntos). Se o servidor não
 conseguir conectar, ele não sobe: mostra o motivo (senha, endereço, SSL, banco inexistente) e sai.
 Atrás de PgBouncer ou do pooler do provedor, use o modo "transaction" ou "session".
 
-**Trazer os dados de um SQLite que já está em uso:** pare o servidor, aponte `MAISPEDIDO_DATA_DIR`
-para a pasta do `maispedido.db` e `DATABASE_URL` para o Postgres novo e rode:
+**Trazer os dados de um SQLite que já está em uso:** pare o servidor, aponte `DELIVERYDQ_DATA_DIR`
+para a pasta do `deliverydq.db` e `DATABASE_URL` para o Postgres novo e rode:
 
 ```bash
 npm run db:migrar-postgres
@@ -314,19 +314,19 @@ O arquivo do SQLite só é lido (não é apagado nem alterado). Tudo entra numa 
 a quantidade de documentos de cada coleção é conferida antes de confirmar: se não bater, nada fica
 gravado. Se o Postgres já tiver dados (por exemplo, porque o servidor já subiu com ele e criou a
 conta do administrador), a migração recusa; para apagar o que está lá e copiar de novo, use
-`npm run db:migrar-postgres -- --substituir`. Para usar outro arquivo: `-- --origem /caminho/maispedido.db`.
+`npm run db:migrar-postgres -- --substituir`. Para usar outro arquivo: `-- --origem /caminho/deliverydq.db`.
 Depois, inicie o servidor com `DATABASE_URL` e confira os dados. Para voltar ao SQLite, basta
-tirar a `DATABASE_URL` (o `maispedido.db` antigo continua lá, sem as alterações feitas no Postgres).
+tirar a `DATABASE_URL` (o `deliverydq.db` antigo continua lá, sem as alterações feitas no Postgres).
 
 **Cópias de segurança com Postgres:**
 
 - O backup de verdade do banco é **responsabilidade do provedor**: ative o backup automático
   (com recuperação a um ponto no tempo, se o plano tiver) ou agende um `pg_dump` diário, por exemplo
-  `pg_dump "$DATABASE_URL" -Fc -f maispedido-$(date +%F).dump`, guardado fora do servidor.
+  `pg_dump "$DATABASE_URL" -Fc -f deliverydq-$(date +%F).dump`, guardado fora do servidor.
   Restaurar um dump: `pg_restore --clean --no-owner -d "$DATABASE_URL" arquivo.dump`.
 - A tela **Conta → Cópias de segurança** continua funcionando, mas lá as cópias são uma
   **exportação lógica** (`.json.gz`: um documento JSON por linha, compactado), gravada em
-  `MAISPEDIDO_DATA_DIR/backups` do servidor. Serve para baixar uma cópia, desfazer uma restauração e
+  `DELIVERYDQ_DATA_DIR/backups` do servidor. Serve para baixar uma cópia, desfazer uma restauração e
   levar os dados para outro servidor (inclusive de volta para um com SQLite, que aceita esse
   arquivo). Ela é feita sem travar o sistema, mas exporta o banco inteiro: em bancos grandes, demora.
 - Ao restaurar, o arquivo é conferido inteiro (formato, ordem e contagem no fim) e entra numa
@@ -350,14 +350,14 @@ criptografadas com chave derivada do `SESSION_SECRET` (trocá-lo obriga a inform
 Sem gateway conectado, continua o Pix pela chave da loja com conferência manual.
 ## 13. iFood (pedidos do iFood no PDV)
 
-O MaisPedidos usa a **Merchant API** do iFood como **aplicativo distribuído**: um único
+O Delivery das Quebradas usa a **Merchant API** do iFood como **aplicativo distribuído**: um único
 aplicativo do SaaS, e cada loja autoriza esse aplicativo no Portal do Parceiro com um
 código de vínculo. O servidor guarda os tokens de cada loja criptografados e busca os
 eventos de todas as lojas vinculadas a cada 30 segundos (o polling também mantém a loja
 aberta no app do iFood).
 
 1. Crie a conta em [developer.ifood.com.br](https://developer.ifood.com.br) com o CNPJ da
-   empresa do MaisPedidos e cadastre um aplicativo **distribuído** com os módulos
+   empresa do Delivery das Quebradas e cadastre um aplicativo **distribuído** com os módulos
    **Merchant**, **Order** e **Events**.
 2. Copie o *client id* e o *client secret* para o `.env` e reinicie:
    ```

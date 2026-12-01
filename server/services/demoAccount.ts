@@ -18,15 +18,15 @@ import { hashPassword } from '../auth/password';
 /**
  * A senha da demonstração está no repositório: num servidor público ela daria
  * acesso a qualquer um. Por isso, em produção a conta só é criada com HABILITAR_DEMO=1 ou com
- * MAISPEDIDO_DEMO_SEED_FILE. O instalador não traz nem um nem outro: a instalação nasce sem ela.
+ * DELIVERYDQ_DEMO_SEED_FILE. O instalador não traz nem um nem outro: a instalação nasce sem ela.
  */
 export function demoEnabled() {
   if (process.env.DESATIVAR_DEMO === '1') return false;
   if (process.env.NODE_ENV !== 'production') return true;
-  return Boolean(process.env.MAISPEDIDO_DEMO_SEED_FILE) || process.env.HABILITAR_DEMO === '1';
+  return Boolean(process.env.DELIVERYDQ_DEMO_SEED_FILE) || process.env.HABILITAR_DEMO === '1';
 }
 const seedFile = path.resolve(
-  process.env.MAISPEDIDO_DEMO_SEED_FILE || path.join(defaultDataDirectoryPath, 'demo-account.json')
+  process.env.DELIVERYDQ_DEMO_SEED_FILE || path.join(defaultDataDirectoryPath, 'demo-account.json')
 );
 
 interface DemoSeed {
@@ -43,7 +43,7 @@ function readSeed(): DemoSeed | null {
     if (!parsed?.email || !parsed?.password || !parsed?.business) return null;
     return parsed;
   } catch (error) {
-    console.warn('[maispedido] data/demo-account.json inválido:', (error as Error).message);
+    console.warn('[deliverydq] data/demo-account.json inválido:', (error as Error).message);
     return null;
   }
 }
@@ -72,7 +72,7 @@ const isLoopback = (address: string | undefined) => /^(127\.|::1$|::ffff:127\.)/
  * só entra no próprio computador: um celular no mesmo Wi-Fi não acessa a conta.
  */
 export function demoLoginBlocked(email: string, remoteAddress: string | undefined) {
-  if (process.env.MAISPEDIDO_DEMO_SOMENTE_LOCAL !== '1' || isLoopback(remoteAddress)) return false;
+  if (process.env.DELIVERYDQ_DEMO_SOMENTE_LOCAL !== '1' || isLoopback(remoteAddress)) return false;
   return demoCredentials()?.email === email;
 }
 
@@ -87,7 +87,7 @@ const DEMO_PHOTOS: Record<string, string> = {
 
 /** Foto de exemplo como data URL, lida da pasta do site já compilado (ou de public/, em desenvolvimento). */
 function examplePhoto(file: string) {
-  const folders = [process.env.MAISPEDIDO_WEB_DIR, 'dist', 'public'].filter((folder): folder is string =>
+  const folders = [process.env.DELIVERYDQ_WEB_DIR, 'dist', 'public'].filter((folder): folder is string =>
     Boolean(folder)
   );
   for (const folder of folders) {
@@ -230,5 +230,5 @@ export async function ensureDemoAccount(): Promise<void> {
     next[index] = base;
     return { items: next, result: undefined };
   });
-  console.log(`[maispedido] conta de demonstração pronta: ${email}`);
+  console.log(`[deliverydq] conta de demonstração pronta: ${email}`);
 }

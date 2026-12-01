@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 let pasta: string;
 let fechar: (() => void) | undefined;
 
@@ -16,15 +16,15 @@ async function carregar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-erros-'));
-  process.env.MAISPEDIDO_DATA_DIR = join(pasta, 'dados');
+  process.env.DELIVERYDQ_DATA_DIR = join(pasta, 'dados');
 });
 
 afterEach(() => {
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
 });
 
 describe('registro de erros', () => {

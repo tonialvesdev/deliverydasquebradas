@@ -34,7 +34,7 @@ export function downtimeNotice(lastBeat: number | null, now: number) {
   if (lastBeat === null || now - lastBeat < DOWNTIME_ALERT_MS) return null;
   const minutes = Math.round((now - lastBeat) / 60_000);
   const span = minutes >= 120 ? `${Math.round(minutes / 60)} h` : `${minutes} min`;
-  return `⚠️ *MaisPedidos ficou fora do ar* de ${time(lastBeat)} até ${time(now)} (cerca de ${span}) e já voltou sozinho. Vale conferir se alguma loja reclamou.`;
+  return `⚠️ *Delivery das Quebradas ficou fora do ar* de ${time(lastBeat)} até ${time(now)} (cerca de ${span}) e já voltou sozinho. Vale conferir se alguma loja reclamou.`;
 }
 
 const beat = (now = Date.now()) =>
@@ -45,7 +45,7 @@ const beat = (now = Date.now()) =>
 
 /** Liga o monitor. Só no servidor da nuvem: o app do computador da loja fica desligado à noite, e isso é normal. */
 export async function startSystemMonitor() {
-  if (timer || process.env.MAISPEDIDO_COMPUTADOR_LOCAL === '1' || process.env.SYSTEM_MONITOR?.trim() === '0') return;
+  if (timer || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === '1' || process.env.SYSTEM_MONITOR?.trim() === '0') return;
   if (process.env.VITEST || process.env.NODE_ENV === 'test') return;
   const now = Date.now();
   const last = await findOne<Heartbeat>(COLLECTION, ID).catch(() => undefined);
@@ -56,7 +56,7 @@ export async function startSystemMonitor() {
   if (notice)
     setTimeout(
       () =>
-        void notifyAdmins(notice, 'MaisPedidos ficou fora do ar').catch((error) =>
+        void notifyAdmins(notice, 'Delivery das Quebradas ficou fora do ar').catch((error) =>
           reportServerError(error, 'aviso de sistema fora do ar')
         ),
       NOTICE_DELAY_MS

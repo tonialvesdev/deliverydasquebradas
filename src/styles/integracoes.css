@@ -1215,7 +1215,7 @@
   min-height: 42px;
   padding: 0 16px;
   border-radius: var(--radius);
-  background: var(--accent, #c5fc14);
+  background: var(--accent, #fcbe14);
   color: #0f0f0f;
   font-weight: 700;
   text-decoration: none;

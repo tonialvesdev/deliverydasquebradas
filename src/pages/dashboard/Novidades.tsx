@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NOVIDADES, novidadesPara, novidadesPendentes, type Novidade } from '../../config/novidades';
 
-const keyOf = (userId: string) => `maispedido:novidades-vistas:${userId}`;
+const keyOf = (userId: string) => `deliverydq:novidades-vistas:${userId}`;
 function lastSeen(userId: string) {
   try {
     return window.localStorage.getItem(keyOf(userId));
@@ -67,7 +67,7 @@ export function Novidades({
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header>
-          <small>Novidades do MaisPedidos</small>
+          <small>Novidades do Delivery das Quebradas</small>
           <h2 id="novidades-titulo">{open ? 'O que mudou no sistema' : 'O sistema foi atualizado'}</h2>
         </header>
         <div className="novidades-lista">

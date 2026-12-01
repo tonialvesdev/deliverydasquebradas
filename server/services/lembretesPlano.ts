@@ -10,7 +10,7 @@ import { codeSender } from './numerosConfirmados';
 
 /**
  * Lembrete de vencimento para o lojista: 3 dias antes e no dia em que acaba o teste grátis ou o plano que não
- * renova sozinho (Pix, ativado à mão ou cartão com a renovação cancelada). Vai pelo WhatsApp do MaisPedidos e
+ * renova sozinho (Pix, ativado à mão ou cartão com a renovação cancelada). Vai pelo WhatsApp do Delivery das Quebradas e
  * por e-mail, com o link para pagar. Cada lembrete sai uma vez só; só com a cobrança dos planos ligada.
  */
 
@@ -78,8 +78,8 @@ export function remindersDue(
     const link = what === 'plan' && software.plan ? `${base}/planos?pagar=${software.plan}` : `${base}/planos`;
     const text =
       what === 'trial'
-        ? `${hello} O teste grátis do MaisPedidos da ${store} acaba ${when} (${dayLabel(endsAt!)}). Para continuar recebendo pedidos, escolha um plano: ${link}`
-        : `${hello} O plano ${planName} do MaisPedidos da ${store} vence ${when} (${dayLabel(endsAt!)}). Para renovar, é só pagar o Pix pelo link: ${link}`;
+        ? `${hello} O teste grátis do Delivery das Quebradas da ${store} acaba ${when} (${dayLabel(endsAt!)}). Para continuar recebendo pedidos, escolha um plano: ${link}`
+        : `${hello} O plano ${planName} do Delivery das Quebradas da ${store} vence ${when} (${dayLabel(endsAt!)}). Para renovar, é só pagar o Pix pelo link: ${link}`;
     due.push({
       id,
       userId: user.id,
@@ -146,7 +146,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 
 /** De hora em hora confere quem precisa de lembrete (só na nuvem, com a cobrança dos planos ligada). */
 export function startPlanReminderWorker() {
-  if (timer || process.env.MAISPEDIDO_COMPUTADOR_LOCAL === '1') return false;
+  if (timer || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === '1') return false;
   if (process.env.VITEST || process.env.NODE_ENV === 'test') return false;
   const run = () => void sendPlanReminders().catch((error) => reportServerError(error, 'lembretes de plano'));
   run();

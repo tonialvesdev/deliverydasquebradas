@@ -1,6 +1,6 @@
-# MaisPedidos em Docker
+# Delivery das Quebradas em Docker
 
-Guia para rodar o MaisPedidos em contêineres, do teste no seu computador até o servidor de produção.
+Guia para rodar o Delivery das Quebradas em contêineres, do teste no seu computador até o servidor de produção.
 Não é preciso conhecer Docker a fundo: cada comando abaixo diz o que faz.
 
 > **Situação da validação.** Os arquivos de Docker deste repositório foram escritos e revisados, e o
@@ -23,7 +23,7 @@ Não é preciso conhecer Docker a fundo: cada comando abaixo diz o que faz.
 
 | Serviço | Imagem | Para que serve | Quando existe |
 | --- | --- | --- | --- |
-| `app` | construída aqui (`Dockerfile`, base `node:22.23-bookworm-slim`) | Interface e API do MaisPedidos, num processo só | Sempre |
+| `app` | construída aqui (`Dockerfile`, base `node:22.23-bookworm-slim`) | Interface e API do Delivery das Quebradas, num processo só | Sempre |
 | `proxy` | `caddy:2.11-alpine` | HTTPS automático, compressão e redirecionamento de http para https | Produção (`compose.prod.yaml`) |
 | `db` | `postgres:17-alpine` | Banco Postgres no lugar do SQLite | Só se você escolher (`compose.postgres.yaml`) |
 
@@ -70,7 +70,7 @@ docker compose up -d --build
 
 Abra `http://localhost:3001` e crie uma conta em **Criar conta**. Só este computador acessa: a porta fica
 presa ao endereço `127.0.0.1`. Para usar a conta de demonstração nesse teste, coloque `HABILITAR_DEMO=1`
-no `.env` e suba de novo (`demo@maispedido.ai` / `maispedido2026`). Nunca faça isso num servidor público. Em
+no `.env` e suba de novo (`demo@deliverydq.ai` / `deliverydq2026`). Nunca faça isso num servidor público. Em
 produção o `compose.prod.yaml` já impede: ele força `HABILITAR_DEMO` vazio e a conta não é criada.
 
 Para desenvolver (editar o código e ver a mudança na hora), o Docker não é necessário: continue com
@@ -82,7 +82,7 @@ Você precisa de um servidor Linux com as portas **80** e **443** abertas e de u
 para ele (registro `A` com o IP do servidor).
 
 ```bash
-git clone <repositório> maispedidos && cd maispedidos
+git clone <repositório> deliverydq && cd deliverydq
 cp .env.example .env
 nano .env
 ```
@@ -99,8 +99,8 @@ Preencha no `.env`:
 | `COBRAR_PLANOS` | `1` para cobrar os planos |
 | `COMPOSE_FILE` | `compose.yaml:compose.prod.yaml`, para não repetir os `-f` em todo comando |
 
-Não é preciso preencher `PORT`, `NODE_ENV`, `MAISPEDIDO_DATA_DIR`, `MAISPEDIDO_WEB_DIR`,
-`MAISPEDIDO_DOWNLOADS_DIR`, `PUBLIC_APP_URL` nem `TRUST_PROXY`: no Docker esses valores são definidos
+Não é preciso preencher `PORT`, `NODE_ENV`, `DELIVERYDQ_DATA_DIR`, `DELIVERYDQ_WEB_DIR`,
+`DELIVERYDQ_DOWNLOADS_DIR`, `PUBLIC_APP_URL` nem `TRUST_PROXY`: no Docker esses valores são definidos
 pelos arquivos `compose` e o que estiver no `.env` é ignorado. As demais variáveis (WhatsApp, Meta,
 Mercado Pago, IAs, iFood, e-mail) funcionam como descrito em `docs/PUBLICAR-NO-SERVIDOR.md`.
 
@@ -151,7 +151,7 @@ Com `COMPOSE_FILE` definido no `.env`, os comandos são os mesmos no teste e na 
 | Parar e remover os contêineres (os volumes e os dados continuam) | `docker compose down` |
 | Ver os registros ao vivo | `docker compose logs -f app` |
 | Ver as últimas 200 linhas | `docker compose logs --tail 200 app` |
-| Registros de antes da última atualização (produção) | `journalctl -t maispedidos-app --since "2 days ago"`: em produção o sistema escreve no diário do servidor (journald), que guarda os registros mesmo quando o contêiner é recriado |
+| Registros de antes da última atualização (produção) | `journalctl -t deliverydq-app --since "2 days ago"`: em produção o sistema escreve no diário do servidor (journald), que guarda os registros mesmo quando o contêiner é recriado |
 | Ver os registros do proxy | `docker compose logs -f proxy` |
 | Reiniciar só o sistema | `docker compose restart app` |
 | Conferir a saúde por fora | `curl https://SEU_DOMINIO/api/health` |
@@ -194,10 +194,10 @@ Isso refaz a imagem e os contêineres. Os volumes (dados) não são apagados.
 
 | Volume | Conteúdo | Perder significa |
 | --- | --- | --- |
-| `maispedidos_dados` | `maispedido.db` (todas as lojas), `backups/` e o segredo de sessão | perder tudo |
-| `maispedidos_downloads` | instaladores do app desktop | publicar os instaladores de novo |
-| `maispedidos_caddy_dados` | certificados HTTPS | emitir os certificados de novo (há limite semanal) |
-| `maispedidos_pg_dados` | banco Postgres (só com `compose.postgres.yaml`) | perder tudo |
+| `deliverydq_dados` | `deliverydq.db` (todas as lojas), `backups/` e o segredo de sessão | perder tudo |
+| `deliverydq_downloads` | instaladores do app desktop | publicar os instaladores de novo |
+| `deliverydq_caddy_dados` | certificados HTTPS | emitir os certificados de novo (há limite semanal) |
+| `deliverydq_pg_dados` | banco Postgres (só com `compose.postgres.yaml`) | perder tudo |
 
 Os volumes sobrevivem a `stop`, `down`, reinicialização do servidor e atualização. Só são apagados
 com `docker compose down -v` ou `docker volume rm`.
@@ -221,8 +221,8 @@ arquivo não ser copiado no meio de uma gravação:
 
 ```bash
 docker compose stop app
-docker run --rm -v maispedidos_dados:/data:ro -v "$PWD":/copia alpine \
-  tar czf /copia/maispedidos-dados-$(date +%F).tgz -C /data .
+docker run --rm -v deliverydq_dados:/data:ro -v "$PWD":/copia alpine \
+  tar czf /copia/deliverydq-dados-$(date +%F).tgz -C /data .
 docker compose start app
 ```
 
@@ -237,20 +237,20 @@ guardada ou enviando um arquivo `.db`. O arquivo é conferido antes e os dados a
 ```bash
 docker compose up -d --build         # cria os volumes
 docker compose stop app
-docker run --rm -v maispedidos_dados:/data -v "$PWD":/copia alpine \
-  sh -c "rm -rf /data/* /data/.session-secret && tar xzf /copia/maispedidos-dados-AAAA-MM-DD.tgz -C /data && chown -R 1000:1000 /data"
+docker run --rm -v deliverydq_dados:/data -v "$PWD":/copia alpine \
+  sh -c "rm -rf /data/* /data/.session-secret && tar xzf /copia/deliverydq-dados-AAAA-MM-DD.tgz -C /data && chown -R 1000:1000 /data"
 docker compose start app
 ```
 
 O `chown 1000:1000` devolve os arquivos ao usuário sem privilégios que roda o sistema.
 
-**Só com uma cópia diária (`maispedido-AAAA-MM-DD.db`):**
+**Só com uma cópia diária (`deliverydq-AAAA-MM-DD.db`):**
 
 ```bash
 docker compose stop app
-docker compose cp ./maispedido-AAAA-MM-DD.db app:/data/maispedido.db
-docker run --rm -v maispedidos_dados:/data alpine \
-  sh -c "rm -f /data/maispedido.db-wal /data/maispedido.db-shm && chown 1000:1000 /data/maispedido.db"
+docker compose cp ./deliverydq-AAAA-MM-DD.db app:/data/deliverydq.db
+docker run --rm -v deliverydq_dados:/data alpine \
+  sh -c "rm -f /data/deliverydq.db-wal /data/deliverydq.db-shm && chown 1000:1000 /data/deliverydq.db"
 docker compose start app
 ```
 
@@ -261,7 +261,7 @@ Faça um teste de restauração antes de abrir para clientes. Cópia nunca resta
 O banco atual nunca é alterado por estes passos: ele só é copiado.
 
 1. Na instalação atual, faça uma cópia em **Conta → Cópias de segurança** e baixe o arquivo `.db`
-   (ou pegue o mais recente de `backups/`). Não copie o `maispedido.db` com o sistema aberto.
+   (ou pegue o mais recente de `backups/`). Não copie o `deliverydq.db` com o sistema aberto.
 2. Suba o Docker e crie uma conta qualquer só para entrar.
 3. Em **Conta → Cópias de segurança → Restaurar**, envie o arquivo. Todas as lojas, pedidos e contas
    da instalação antiga passam a valer.
@@ -288,8 +288,8 @@ docker compose start app
 Cópia de segurança e restauração do Postgres:
 
 ```bash
-docker compose exec db pg_dump -U maispedido -Fc maispedido > maispedido-$(date +%F).dump
-docker compose exec -T db pg_restore --clean --no-owner -U maispedido -d maispedido < maispedido-AAAA-MM-DD.dump
+docker compose exec db pg_dump -U deliverydq -Fc deliverydq > deliverydq-$(date +%F).dump
+docker compose exec -T db pg_restore --clean --no-owner -U deliverydq -d deliverydq < deliverydq-AAAA-MM-DD.dump
 ```
 
 Com Postgres, a tela **Cópias de segurança** continua funcionando, mas gera uma exportação
@@ -317,7 +317,7 @@ Com Postgres, a tela **Cópias de segurança** continua funcionando, mas gera um
 | Certificado não é emitido | O Let's Encrypt precisa alcançar a porta 80. Com a Cloudflare na frente, use o modo "Full (strict)" ou desligue o proxy laranja na primeira emissão. |
 | Mudei dados da empresa e não apareceu | As variáveis `VITE_*` entram na construção: `docker compose up -d --build`. |
 | `port is already allocated` | Outra aplicação usa a porta. No teste local, mude `PORTA_LOCAL` no `.env`. No servidor, pare o que ocupa a 80/443 (`sudo ss -ltnp`). |
-| Erro de permissão em `/data` | O volume foi preenchido por outro usuário. Devolva ao usuário do sistema: `docker run --rm -v maispedidos_dados:/data alpine chown -R 1000:1000 /data`. |
+| Erro de permissão em `/data` | O volume foi preenchido por outro usuário. Devolva ao usuário do sistema: `docker run --rm -v deliverydq_dados:/data alpine chown -R 1000:1000 /data`. |
 | `env file .env not found` | Versão antiga do Docker Compose. Atualize para 2.24 ou mais nova, ou crie o `.env` (`cp .env.example .env`). |
 | Disco cheio | `docker system df` mostra o uso. `docker image prune -f` remove imagens antigas. Os registros já são limitados: 50 MB por serviço no arquivo do contêiner e, em produção, o diário do servidor segue o `SystemMaxUse` de `/etc/systemd/journald.conf`. |
 | Todos saíram do sistema depois de uma troca | O `SESSION_SECRET` mudou. Sessões abertas deixam de valer e os tokens gravados precisam ser informados de novo; por isso guarde o `.env`. |
@@ -336,4 +336,4 @@ Roteiro para a primeira subida (e para repetir depois de mudanças nos arquivos 
 7. `docker compose exec app sh -c "touch /app/teste"`: precisa falhar (sistema de arquivos somente leitura).
 8. Em produção: `curl -sI http://SEU_DOMINIO` redireciona para `https://`, e
    `curl -sI https://SEU_DOMINIO/assets/<um arquivo .js>` traz `content-encoding`.
-9. Com Postgres: `docker compose exec db pg_isready -U maispedido` responde `accepting connections`.
+9. Com Postgres: `docker compose exec db pg_isready -U deliverydq` responde `accepting connections`.

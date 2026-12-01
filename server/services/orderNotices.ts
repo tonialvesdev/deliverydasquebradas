@@ -354,7 +354,7 @@ export async function notifyOrderStatus(
     return 'sent';
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'Não foi possível enviar pelo WhatsApp.';
-    console.warn(`[maispedido] aviso de status do pedido ${order.orderNumber} não enviado:`, reason);
+    console.warn(`[deliverydq] aviso de status do pedido ${order.orderNumber} não enviado:`, reason);
     await finish(entry, { status: 'failed', error: reason.slice(0, 300) }).catch(() => undefined);
     return 'failed';
   }

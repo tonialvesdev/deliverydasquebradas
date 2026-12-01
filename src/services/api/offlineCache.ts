@@ -5,7 +5,7 @@
  * limite de 5 MB do localStorage) e é separada por usuário; sair da conta apaga tudo.
  */
 
-const PREFIX = 'maispedido-api:';
+const PREFIX = 'deliverydq-api:';
 
 const available = () => typeof window !== 'undefined' && 'caches' in window;
 const cacheName = (userId: string) => `${PREFIX}${userId}`;

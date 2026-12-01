@@ -10,7 +10,7 @@ import type { RecordRow } from './records';
  * Postgres, onde não existe um arquivo de banco para copiar. É um texto JSON por
  * linha, compactado com gzip, que qualquer programa consegue abrir:
  *
- *   {"formato":"maispedido-exportacao","versao":1,"origem":"postgres","criadaEm":"…"}
+ *   {"formato":"deliverydq-exportacao","versao":1,"origem":"postgres","criadaEm":"…"}
  *   {"c":"orders","p":0,"d":{…documento…}}
  *   …
  *   {"fim":true,"registros":1234,"colecoes":15}
@@ -22,7 +22,7 @@ import type { RecordRow } from './records';
  */
 
 export const LOGICAL_BACKUP_EXTENSION = '.json.gz';
-const FORMAT = 'maispedido-exportacao';
+const FORMAT = 'deliverydq-exportacao';
 const VERSION = 1;
 /** Maior linha aceita (um documento): fotos do cardápio em data URL cabem com folga. */
 const MAX_LINE_LENGTH = 256 * 1024 * 1024;
@@ -32,7 +32,7 @@ export type BackupSummary = { records: number; collections: number };
 /** Arquivo recusado para restauração; a mensagem é para o usuário. */
 export class InvalidBackupError extends Error {}
 
-export const notABackup = () => new InvalidBackupError('O arquivo não é uma cópia de segurança do MaisPedidos.');
+export const notABackup = () => new InvalidBackupError('O arquivo não é uma cópia de segurança do Delivery das Quebradas.');
 export const damagedBackup = () => new InvalidBackupError('A cópia de segurança está danificada e não pode ser usada.');
 
 const GZIP_MAGIC = [0x1f, 0x8b];
@@ -148,7 +148,7 @@ function parseLine(line: string): Record<string, unknown> {
 
 /**
  * Lê e valida o arquivo, devolvendo os documentos na ordem. Qualquer problema
- * (não é cópia do MaisPedidos, gzip corrompido, posições fora de ordem, arquivo
+ * (não é cópia do Delivery das Quebradas, gzip corrompido, posições fora de ordem, arquivo
  * cortado) lança InvalidBackupError — inclusive depois de já ter devolvido linhas,
  * por isso quem restaura precisa estar dentro de uma transação.
  */
@@ -172,7 +172,7 @@ export async function* readLogicalBackup(file: string): AsyncGenerator<RecordRow
         if (value.formato !== FORMAT) throw notABackup();
         if (typeof value.versao !== 'number' || value.versao > VERSION)
           throw new InvalidBackupError(
-            'Esta cópia foi feita por uma versão mais nova do MaisPedidos. Atualize o sistema antes de restaurar.'
+            'Esta cópia foi feita por uma versão mais nova do Delivery das Quebradas. Atualize o sistema antes de restaurar.'
           );
         continue;
       }

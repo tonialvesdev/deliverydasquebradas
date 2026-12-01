@@ -23,7 +23,7 @@ export interface User {
   /** Funcionário do estabelecimento (o dono não tem este campo). */ teamRole?: 'manager' | 'attendant' | 'kitchen';
   /** Conta criada pelo consultor com senha gerada: o painel sugere trocar até o cliente escolher a dele. */
   senhaProvisoria?: boolean;
-  /** Funcionário da MaisPedidos (atendente, dev frontend, dev backend): só usa o painel de administração. */
+  /** Funcionário da Delivery das Quebradas (atendente, dev frontend, dev backend): só usa o painel de administração. */
   staffRole?: import('../config/equipeInterna').StaffRole;
   /** Quem da equipe interna criou esta conta (loja cadastrada por um atendente, funcionário pelo administrador). */
   createdBy?: string;

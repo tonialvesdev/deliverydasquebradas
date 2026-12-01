@@ -81,7 +81,7 @@ export function Dashboard() {
   // Abertura (index.html): com o painel carregado (ou com o aviso de erro na tela), a comanda é destacada.
   const painelPronto = Boolean(data) || Boolean(error);
   useEffect(() => {
-    if (painelPronto) window.maispedidoAbertura?.pronto('painel');
+    if (painelPronto) window.deliverydqAbertura?.pronto('painel');
   }, [painelPronto]);
   const [notice, setNotice] = useState('');
   const [navOpen, setNavOpen] = useState(false);
@@ -110,7 +110,7 @@ export function Dashboard() {
   // Menu recolhido (só ícones), lembrado neste navegador.
   const [navCompact, setNavCompact] = useState(() => {
     try {
-      return window.localStorage.getItem('maispedido:menu-compacto') === '1';
+      return window.localStorage.getItem('deliverydq:menu-compacto') === '1';
     } catch {
       return false;
     }
@@ -118,7 +118,7 @@ export function Dashboard() {
   const toggleNavCompact = (value = !navCompact) => {
     setNavCompact(value);
     try {
-      window.localStorage.setItem('maispedido:menu-compacto', value ? '1' : '0');
+      window.localStorage.setItem('deliverydq:menu-compacto', value ? '1' : '0');
     } catch {
       /* sem armazenamento: só nesta tela */
     }
@@ -347,9 +347,9 @@ export function Dashboard() {
       : undefined;
   const screenName = selectedAgentName ?? activeEntry?.label ?? 'Início';
   useEffect(() => {
-    document.title = `${screenName} · MaisPedidos`;
+    document.title = `${screenName} · Delivery das Quebradas`;
     return () => {
-      document.title = 'MaisPedidos';
+      document.title = 'Delivery das Quebradas';
     };
   }, [screenName]);
 
@@ -597,7 +597,7 @@ export function Dashboard() {
                       onOpen={(slug) => navigate({ pathname: '/dashboard', search: `?tela=${slug}` })}
                     />
                   )}
-                  {/* Só o dono responde: nem funcionário, nem o suporte do MaisPedidos dentro da conta. */}
+                  {/* Só o dono responde: nem funcionário, nem o suporte do Delivery das Quebradas dentro da conta. */}
                   {!data.user.teamRole && data.user.role !== 'admin' && !user?.support && (
                     <PesquisaSatisfacao userId={data.user.id} accountCreatedAt={data.user.createdAt} />
                   )}

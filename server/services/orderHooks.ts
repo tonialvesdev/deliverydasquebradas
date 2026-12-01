@@ -30,10 +30,10 @@ export function notifyOrderChange(change: OrderChange) {
   for (const listener of listeners) {
     try {
       void Promise.resolve(listener(change)).catch((error) =>
-        console.warn('[maispedido] integração de pedidos falhou:', (error as Error)?.message)
+        console.warn('[deliverydq] integração de pedidos falhou:', (error as Error)?.message)
       );
     } catch (error) {
-      console.warn('[maispedido] integração de pedidos falhou:', (error as Error)?.message);
+      console.warn('[deliverydq] integração de pedidos falhou:', (error as Error)?.message);
     }
   }
 }
@@ -54,5 +54,5 @@ export function notifyOrderPaid(order: StorefrontOrder) {
   for (const listener of paidListeners)
     void Promise.resolve()
       .then(() => listener(order))
-      .catch((error) => console.warn('[maispedido] pagamento confirmado:', (error as Error)?.message));
+      .catch((error) => console.warn('[deliverydq] pagamento confirmado:', (error as Error)?.message));
 }

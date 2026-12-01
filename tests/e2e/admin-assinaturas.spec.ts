@@ -234,7 +234,7 @@ for (const tema of ['light', 'dark'] as const) {
     // Planilha das contas.
     const baixando = page.waitForEvent('download');
     await painel.getByRole('button', { name: 'Baixar contas (planilha)' }).click();
-    expect((await baixando).suggestedFilename()).toBe('maispedidos-contas-2026-11.csv');
+    expect((await baixando).suggestedFilename()).toBe('deliverydq-contas-2026-11.csv');
 
     // Custos fixos: acrescenta o domínio e salva.
     const custos = painel.getByRole('form', { name: 'Custos fixos do mês' });

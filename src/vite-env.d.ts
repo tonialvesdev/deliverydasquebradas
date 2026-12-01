@@ -5,9 +5,9 @@ declare const __APP_VERSION__: string;
 
 interface Window {
   /** Abertura do sistema (index.html): avisa que o painel ou o login está pronto, e a comanda é destacada. */
-  maispedidoAbertura?: { pronto: (destino?: 'painel' | 'login') => void };
+  deliverydqAbertura?: { pronto: (destino?: 'painel' | 'login') => void };
   /** Disponível só dentro do app desktop (desktop/app-preload.cjs). */
-  maispedidoDesktop?: {
+  deliverydqDesktop?: {
     avisarTema: (tema: 'light' | 'dark') => void;
     /** Seletor de pasta nativo; '' quando o usuário cancela. */
     escolherPasta?: () => Promise<string>;

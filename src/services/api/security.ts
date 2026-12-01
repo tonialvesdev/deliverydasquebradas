@@ -145,6 +145,6 @@ export const securityApi = {
       `/api/privacy/customers/${encodeURIComponent(customerId)}/anonymize`,
       json({ password, confirmation })
     ),
-  exportAccount: () => downloadJson('/api/privacy/account/export', 'meus-dados-maispedido.json'),
+  exportAccount: () => downloadJson('/api/privacy/account/export', 'meus-dados-deliverydq.json'),
   privacyRequests: () => request<{ requests: PrivacyRequestView[] }>('/api/privacy/requests', { cache: 'no-store' })
 };

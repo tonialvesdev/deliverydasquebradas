@@ -846,8 +846,8 @@
   --viz-3: #1baf7a;
   --viz-4: #eda100;
   --viz-5: #e87ba4;
-  --crm-led-on: #4d6300;
-  --crm-led-off: #e6ebd6;
+  --crm-led-on: #630700;
+  --crm-led-off: #e8e0d9;
   --crm-chart-surface: #fff;
   --adm-custo: #85857e;
   display: grid;
@@ -1322,14 +1322,14 @@
   min-height: 100vh;
   margin: 0;
   padding: 18px;
-  background: radial-gradient(1100px 560px at 88% -12%, #eaf5c2 0, rgba(234, 245, 194, 0) 62%),
-    radial-gradient(900px 520px at -8% 108%, #e3e7d6 0, rgba(227, 231, 214, 0) 58%), var(--surface-muted);
+  background: radial-gradient(1100px 560px at 88% -12%, #f5e7c2 0, rgba(245, 231, 194, 0) 62%),
+    radial-gradient(900px 520px at -8% 108%, #e4ded9 0, rgba(228, 222, 217, 0) 58%), var(--surface-muted);
 }
 .adm-lateral,
 .adm-topo {
   border: 1px solid var(--line-soft);
   background: rgba(255, 255, 255, 0.74);
-  box-shadow: 0 12px 32px rgba(31, 36, 24, 0.07);
+  box-shadow: 0 12px 32px rgba(33, 30, 27, 0.07);
   backdrop-filter: blur(14px);
 }
 .adm-lateral {
@@ -1405,7 +1405,7 @@
 .adm-menu button[aria-pressed='true'] {
   background: var(--brand);
   color: var(--on-brand);
-  box-shadow: 0 6px 16px rgba(143, 184, 0, 0.28);
+  box-shadow: 0 6px 16px rgba(184, 12, 0, 0.28);
 }
 .adm-menu button[aria-pressed='true'] .icon {
   color: var(--on-brand);
@@ -1550,7 +1550,7 @@
   border: 1px solid var(--line-soft);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 10px 26px rgba(31, 36, 24, 0.06);
+  box-shadow: 0 10px 26px rgba(33, 30, 27, 0.06);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -1561,7 +1561,7 @@
 }
 .adm-cartao:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 32px rgba(31, 36, 24, 0.1);
+  box-shadow: 0 16px 32px rgba(33, 30, 27, 0.1);
 }
 .adm-cartao-icone {
   display: grid;

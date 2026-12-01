@@ -87,7 +87,7 @@ export function PrintQueuePanel({ onBack }: { onBack: () => void }) {
         <h1>Fila de impressão</h1>
         <span>
           As comandas automáticas dos últimos dias: o que já saiu, o que está na fila e o que deu erro. Quem imprime é o
-          app MaisPedidos aberto no computador da impressora.
+          app Delivery das Quebradas aberto no computador da impressora.
         </span>
       </header>
 

@@ -3,7 +3,7 @@ import { AnimatedNumber } from '../../components/motion';
 import { api } from '../../services/api/client';
 import { downloadBlob, drawMilestoneReel, milestonePoints, recordCanvas, REEL } from '../../utils/videoReel';
 
-const seenKey = (businessId: string) => `maispedido_milestone_seen_${businessId}`;
+const seenKey = (businessId: string) => `deliverydq_milestone_seen_${businessId}`;
 
 function seenMilestone(businessId: string) {
   try {
@@ -52,7 +52,7 @@ export function MilestoneCard({ businessId, businessName }: { businessId: string
     setFeedback('');
     try {
       const points = milestonePoints(number);
-      const reel = { number, label: 'pedidos', storeName: businessName, accent: '#c5fc14' };
+      const reel = { number, label: 'pedidos', storeName: businessName, accent: '#fcbe14' };
       const { blob, extension } = await recordCanvas(canvas.current, (time) =>
         drawMilestoneReel(context, reel, points, time)
       );

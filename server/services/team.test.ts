@@ -26,13 +26,13 @@ const cozinha: User = { ...atendente, id: 'coz', email: 'coz@x.com', teamRole: '
 const loja = { id: 'loja', userId: 'dono' } as Business;
 
 beforeEach(() => {
-  directory = mkdtempSync(path.join(tmpdir(), 'maispedido-equipe-'));
-  process.env.MAISPEDIDO_DATA_DIR = directory;
+  directory = mkdtempSync(path.join(tmpdir(), 'deliverydq-equipe-'));
+  process.env.DELIVERYDQ_DATA_DIR = directory;
   process.env.COBRAR_PLANOS = '1';
 });
 afterEach(async () => {
   (await import('../database/repository')).closeDatabases();
-  delete process.env.MAISPEDIDO_DATA_DIR;
+  delete process.env.DELIVERYDQ_DATA_DIR;
   delete process.env.COBRAR_PLANOS;
   rmSync(directory, { recursive: true, force: true });
 });

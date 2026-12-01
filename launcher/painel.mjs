@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Launcher de apresentação do MaisPedidos.
+ * Launcher de apresentação do Delivery das Quebradas.
  *
  * Sobe a API e a interface, espera as duas responderem, mostra as credenciais de
  * demonstração e abre o navegador já na tela de login. Encerrar com Ctrl+C.
@@ -36,7 +36,7 @@ function banner(credenciais, urlFinal) {
   const linha = '─'.repeat(62);
   console.log('');
   console.log(cores.verde(linha));
-  console.log(`  ${cores.negrito('MaisPedidos')} ${cores.cinza('· ambiente de apresentação')}`);
+  console.log(`  ${cores.negrito('Delivery das Quebradas')} ${cores.cinza('· ambiente de apresentação')}`);
   console.log(cores.verde(linha));
   console.log(`  Sistema:     ${cores.negrito(urlFinal)}`);
   console.log(`  API:         ${API}`);
@@ -127,7 +127,7 @@ async function principal() {
     ...process.env,
     MOSTRAR_CREDENCIAIS_DEMO: '1',
     // Cópias de segurança pelo próprio computador (server/routes/backup.ts).
-    MAISPEDIDO_COMPUTADOR_LOCAL: '1',
+    DELIVERYDQ_COMPUTADOR_LOCAL: '1',
     FORCE_COLOR: '1'
   };
 

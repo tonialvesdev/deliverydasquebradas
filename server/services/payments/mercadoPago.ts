@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { OnlinePaymentStatus } from '../../../src/types';
 
 /**
- * Cliente da API do Mercado Pago com as credenciais DA LOJA (não do MaisPedidos).
+ * Cliente da API do Mercado Pago com as credenciais DA LOJA (não do Delivery das Quebradas).
  *
  * - Pix automático: POST /v1/payments com payment_method_id "pix" e X-Idempotency-Key.
  * - Maquininha (Point): API de Orders (POST /v1/orders com type "point"), terminais em

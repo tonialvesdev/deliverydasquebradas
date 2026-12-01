@@ -8,7 +8,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export const TOTP_DIGITS = 6;
 export const TOTP_PERIOD_SECONDS = 30;
-export const TOTP_ISSUER = 'MaisPedidos';
+export const TOTP_ISSUER = 'Delivery das Quebradas';
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -95,7 +95,7 @@ export function matchTotp(
   return null;
 }
 
-/** Endereço otpauth:// do QR Code. O rótulo "MaisPedidos:email" identifica a conta no aplicativo. */
+/** Endereço otpauth:// do QR Code. O rótulo "Delivery das Quebradas:email" identifica a conta no aplicativo. */
 export function otpauthUri(secretBase32: string, account: string, issuer = TOTP_ISSUER) {
   const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`;
   const params = new URLSearchParams({

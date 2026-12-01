@@ -25,7 +25,7 @@ const DAY = 86_400_000;
 const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const pct = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '0%');
 
-const COMMON = `Você faz parte da Equipe de IA do MaisPedidos, um sistema de delivery. Fala com o dono ou a equipe da loja (nunca com o cliente final).
+const COMMON = `Você faz parte da Equipe de IA do Delivery das Quebradas, um sistema de delivery. Fala com o dono ou a equipe da loja (nunca com o cliente final).
 Regras:
 - Responda em português do Brasil, direto e prático. Frases curtas. Use listas quando ajudar.
 - Use só os números do bloco "Dados da loja". Nunca invente número, preço, prazo ou resultado. Se faltar dado, diga o que falta.

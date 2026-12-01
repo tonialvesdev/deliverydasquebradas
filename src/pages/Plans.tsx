@@ -45,7 +45,7 @@ export function Plans() {
   const [notice, setNotice] = useState('');
   const [sending, setSending] = useState<SubscriptionPlanId | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  /** Pix dos planos (Mercado Pago do MaisPedidos) ligado no servidor. */
+  /** Pix dos planos (Mercado Pago do Delivery das Quebradas) ligado no servidor. */
   const [pixOn, setPixOn] = useState(false);
   const [pixPlan, setPixPlan] = useState<SoftwarePlanId | 'meta_pixel' | null>(null);
   /** Cartão de crédito com cobrança mensal (Mercado Pago) ligado no servidor. */

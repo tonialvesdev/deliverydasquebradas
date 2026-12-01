@@ -294,7 +294,7 @@ async function resolveMerchants(
   );
   const available = merchants.filter((merchant) => !takenElsewhere.has(merchant.id));
   if (!available.length)
-    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no MaisPedidos.' };
+    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no Delivery das Quebradas.' };
   if (available.length === 1)
     return { status: 'connected', merchants: available, merchantId: available[0].id, merchantName: available[0].name };
   return { status: 'choose_merchant', merchants: available, merchantId: undefined, merchantName: undefined };
@@ -360,7 +360,7 @@ export async function chooseIfoodMerchant(businessId: string, merchantId: unknow
     (item) => item.businessId !== businessId && item.merchantId === merchant.id
   );
   if (taken)
-    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no MaisPedidos.', status: 409 };
+    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no Delivery das Quebradas.', status: 409 };
   await saveConnection(businessId, { status: 'connected', merchantId: merchant.id, merchantName: merchant.name });
   return { ok: true };
 }
@@ -643,7 +643,7 @@ export async function pushStageToIfood(
     return await patchIfood(order.id, { ...done, syncError: undefined, syncErrorAt: undefined });
   } catch (error) {
     if (!(error instanceof IfoodApiError)) void reportServerError(error, 'ifood:sincronizar-etapa');
-    console.warn(`[maispedido] iFood: pedido #${order.orderNumber} não sincronizou:`, failureText(error));
+    console.warn(`[deliverydq] iFood: pedido #${order.orderNumber} não sincronizou:`, failureText(error));
     const what = order.status === 'cancelled' ? 'O cancelamento não chegou ao iFood' : 'A etapa não chegou ao iFood';
     return patchIfood(order.id, {
       ...done,
@@ -921,7 +921,7 @@ export function startIfoodWorker(intervalMs = POLL_INTERVAL_MS) {
     try {
       await runIfoodPollingCycle(started);
     } catch (error) {
-      console.warn('[maispedido] iFood: rodada de polling falhou:', (error as Error)?.message);
+      console.warn('[deliverydq] iFood: rodada de polling falhou:', (error as Error)?.message);
     }
     // Intervalo contado do início da rodada: a cadência de 30 s se mantém mesmo com muitas lojas.
     pollTimer = setTimeout(tick, Math.max(1_000, intervalMs - (Date.now() - started)));

@@ -14,8 +14,8 @@ import {
  * pedidos offline só são usadas enquanto ela vale. Conta bloqueada: a licença vem "blocked" e as cópias são apagadas.
  */
 
-const STORAGE_KEY = 'maispedido_offline_license';
-export const OFFLINE_BLOCKED_EVENT = 'maispedido:offline-blocked';
+const STORAGE_KEY = 'deliverydq_offline_license';
+export const OFFLINE_BLOCKED_EVENT = 'deliverydq:offline-blocked';
 
 type Stored = { license: string; publicKey: string; lastServerTime: number };
 

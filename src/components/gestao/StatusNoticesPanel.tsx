@@ -71,7 +71,7 @@ export function StatusNoticesPanel({ onBack, embedded = false }: { onBack: () =>
   return (
     <section
       className={`operations-module store-tool notices-panel${embedded ? ' is-embedded' : ''}`}
-      style={{ '--module-accent': '#c5fc14' } as CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as CSSProperties}
     >
       {!embedded && (
         <header className="operations-module-header">

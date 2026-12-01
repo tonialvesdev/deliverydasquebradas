@@ -116,7 +116,7 @@ export function AttendantPanel({ onBack, embedded = false }: { onBack: () => voi
   return (
     <section
       className={`operations-module store-tool attendant-panel${embedded ? ' is-embedded' : ''}`}
-      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}
     >
       {!embedded && (
         <header className="operations-module-header">

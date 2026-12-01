@@ -629,7 +629,7 @@
   height: 36px;
   border-radius: var(--radius);
   background: var(--lime);
-  color: #3f5400;
+  color: #540600;
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
 }
@@ -670,7 +670,7 @@
   font-weight: var(--fw-bold);
 }
 .metric-comparison.positive {
-  color: #438000;
+  color: #800900;
 }
 .metric-comparison.negative {
   color: #aa3b73;
@@ -810,11 +810,11 @@
   color: #168457;
 }
 .system-window .score-line i {
-  background: linear-gradient(90deg, #a3d60b, #c5fc14);
+  background: linear-gradient(90deg, #d6a00b, #fcbe14);
 }
 .system-window .bar i b,
 .system-window .orders-bar i {
-  background: linear-gradient(90deg, #a3d60b, #c5fc14);
+  background: linear-gradient(90deg, #d6a00b, #fcbe14);
 }
 @media (max-width: 800px) {
   .system-desktop {
@@ -869,7 +869,7 @@
 .score-card > b,
 .system-window .score-card > b {
   background: var(--lime);
-  color: #31400a;
+  color: #400e0a;
 }
 .score-line i,
 .system-window .score-line i {
@@ -1271,7 +1271,7 @@
 }
 .sidebar-ai-team button > i.is-online {
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.25);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.25);
 }
 .sidebar-ai-team button.is-locked {
   opacity: 0.55;
@@ -1545,8 +1545,8 @@
   color: #c56a09 !important;
 }
 .operation-tag.is-free {
-  background: #e7f8cb !important;
-  color: #4f790d !important;
+  background: #f8eccb !important;
+  color: #79140d !important;
 }
 .operation-tag.is-soon {
   background: var(--surface-soft) !important;

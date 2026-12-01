@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 type Item = { id: string; name: string };
 
-const originalDataDir = process.env.MAISPEDIDO_DATA_DIR;
+const originalDataDir = process.env.DELIVERYDQ_DATA_DIR;
 let pasta: string;
 let fechar: (() => void) | undefined;
 
@@ -19,15 +19,15 @@ async function carregar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-backup-'));
-  process.env.MAISPEDIDO_DATA_DIR = join(pasta, 'dados');
+  process.env.DELIVERYDQ_DATA_DIR = join(pasta, 'dados');
 });
 
 afterEach(() => {
   fechar?.();
   fechar = undefined;
   rmSync(pasta, { recursive: true, force: true });
-  if (originalDataDir === undefined) delete process.env.MAISPEDIDO_DATA_DIR;
-  else process.env.MAISPEDIDO_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.DELIVERYDQ_DATA_DIR;
+  else process.env.DELIVERYDQ_DATA_DIR = originalDataDir;
 });
 
 describe('cópias de segurança pelo painel', () => {
@@ -59,7 +59,7 @@ describe('cópias de segurança pelo painel', () => {
     ).toEqual(['before-restore', 'before-restore', 'manual']);
   });
 
-  it('recusa arquivo que não é cópia do MaisPedidos sem mexer nos dados', async () => {
+  it('recusa arquivo que não é cópia do Delivery das Quebradas sem mexer nos dados', async () => {
     const { InvalidBackupError, readCollection, restoreFromFile, writeCollection } = await carregar();
     await writeCollection<Item>('clientes', [{ id: 'c1', name: 'Ana' }]);
     const falso = join(pasta, 'planilha.db');
@@ -83,7 +83,7 @@ describe('cópias de segurança pelo painel', () => {
 
   it('não aceita nome de cópia com caminho', async () => {
     const { InvalidBackupError, restoreFromBackup } = await carregar();
-    await expect(restoreFromBackup('../maispedido.db')).rejects.toThrow(InvalidBackupError);
+    await expect(restoreFromBackup('../deliverydq.db')).rejects.toThrow(InvalidBackupError);
     await expect(restoreFromBackup('manual-2026-10-23-143005.db')).rejects.toThrow(InvalidBackupError);
   });
 
@@ -98,7 +98,7 @@ describe('cópias de segurança pelo painel', () => {
     await runDailyBackup(new Date('2026-10-22T12:00:00Z'));
     setExtraDirectory(nuvem);
     // A cópia mais recente vai na hora em que a pasta é escolhida.
-    expect(existsSync(join(nuvem, 'maispedido-2026-10-22.db'))).toBe(true);
+    expect(existsSync(join(nuvem, 'deliverydq-2026-10-22.db'))).toBe(true);
 
     for (let segundo = 10; segundo < 22; segundo++) await createManualBackup(new Date(`2026-10-23T10:00:${segundo}Z`));
     const arquivos = readdirSync(nuvem);

@@ -9,33 +9,33 @@
  */
 
 :root {
-  --olive: #24301a;
-  --olive-soft: #2f3d22;
-  --olive-text: #e9eedb;
-  --olive-muted: #a9b496;
-  --paper-tone: #f6f6f0;
-  --paper-deep: #efefe6;
-  --ink: #1f2418;
-  --ink-soft: #2c3223;
-  --text: #363b2d;
-  --text-soft: #43493a;
-  --muted: #525847;
-  --subtle: #525847;
-  --bone: #f6f6f0;
-  --surface-muted: #f6f6f0;
-  --surface-soft: #ecece3;
-  --line: #d8d9cc;
-  --line-soft: #e4e5da;
-  --dash: #c4c6b6;
+  --olive: #2a2520;
+  --olive-soft: #362f29;
+  --olive-text: #ebe4de;
+  --olive-muted: #b0a49b;
+  --paper-tone: #f5f3f1;
+  --paper-deep: #eeeae7;
+  --ink: #211e1b;
+  --ink-soft: #2e2a27;
+  --text: #373431;
+  --text-soft: #45413e;
+  --muted: #554f4a;
+  --subtle: #554f4a;
+  --bone: #f5f3f1;
+  --surface-muted: #f5f3f1;
+  --surface-soft: #ebe7e4;
+  --line: #d7d2ce;
+  --line-soft: #e3dfdc;
+  --dash: #c4beb8;
   --radius-sm: 6px;
   --radius: 8px;
   --radius-lg: 10px;
   /* Papel sobre o balcão: uma linha de sombra curta, sem nuvem cinza em volta. */
-  --shadow: 0 1px 0 rgba(36, 48, 26, 0.07), 0 2px 8px rgba(36, 48, 26, 0.05);
-  --shadow-soft: 0 1px 0 rgba(36, 48, 26, 0.07);
-  --elev-1: 0 1px 0 rgba(36, 48, 26, 0.07);
-  --elev-2: 0 1px 0 rgba(36, 48, 26, 0.07), 0 2px 8px rgba(36, 48, 26, 0.05);
-  --elev-3: 0 1px 0 rgba(36, 48, 26, 0.08), 0 10px 26px rgba(36, 48, 26, 0.1);
+  --shadow: 0 1px 0 rgba(42, 37, 32, 0.07), 0 2px 8px rgba(42, 37, 32, 0.05);
+  --shadow-soft: 0 1px 0 rgba(42, 37, 32, 0.07);
+  --elev-1: 0 1px 0 rgba(42, 37, 32, 0.07);
+  --elev-2: 0 1px 0 rgba(42, 37, 32, 0.07), 0 2px 8px rgba(42, 37, 32, 0.05);
+  --elev-3: 0 1px 0 rgba(42, 37, 32, 0.08), 0 10px 26px rgba(42, 37, 32, 0.1);
   --display-tight: 'wdth' 80;
 }
 
@@ -75,20 +75,31 @@
   color: var(--olive-text);
   border-right: 0;
 }
+/* Ícone do Delivery das Quebradas no menu: a arte tem detalhe, precisa de tamanho para aparecer. */
+:root .app-shell > aside .logo > span,
+:root .system-window .app-shell > aside .logo > span,
+:root .logo > span {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+:root .logo > span img {
+  border-radius: 9px;
+}
 :root .app-shell > aside .logo-name,
 :root .app-shell > aside .logo {
   color: var(--olive-text);
 }
 :root .app-shell > aside .logo b,
 :root .system-window .app-shell > aside .logo b {
-  color: #c5fc14;
+  color: #fcbe14;
 }
 :root .app-shell > aside .sidebar-compact-toggle {
   color: var(--olive-muted);
 }
 :root .app-shell > aside .sidebar-compact-toggle:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #c5fc14;
+  color: #fcbe14;
 }
 :root .app-shell > aside .sidebar-search {
   border-color: rgba(255, 255, 255, 0.12);
@@ -112,13 +123,13 @@
 }
 :root .app-shell > aside nav a.active,
 :root .app-shell > aside nav .sidebar-operation-item.active {
-  background: #c5fc14;
-  color: #1f2418;
+  background: #fcbe14;
+  color: #211e1b;
   box-shadow: none;
 }
 :root .app-shell > aside nav a.active .icon,
 :root .app-shell > aside nav .sidebar-operation-item.active .icon {
-  color: #1f2418;
+  color: #211e1b;
 }
 :root .app-shell > aside .operation-group-title,
 :root .app-shell > aside .sidebar-ai-title {
@@ -160,12 +171,12 @@
   color: #ffffff;
 }
 :root .app-shell > aside .sidebar-ai-team button.is-selected {
-  background: #c5fc14;
-  color: #1f2418;
+  background: #fcbe14;
+  color: #211e1b;
   box-shadow: none;
 }
 :root .app-shell > aside .sidebar-ai-team button.is-selected small {
-  color: #3d4a26;
+  color: #403730;
 }
 
 /* ---------- PDV: etapas como marca-texto, pedidos como comandas ---------- */
@@ -199,8 +210,8 @@
 }
 :root .pdv-column.delivery > header strong,
 :root .pdv-column.finished > header strong {
-  background: #c5fc14;
-  color: #1f2418;
+  background: #fcbe14;
+  color: #211e1b;
 }
 :root .pdv-column > header > b {
   background: transparent;
@@ -450,10 +461,10 @@
 :root .store-tool-tabs button.active,
 :root .store-tool-periods button.active,
 :root .store-tool-segmented label.active {
-  border-color: #c5fc14;
-  background: #c5fc14;
+  border-color: #fcbe14;
+  background: #fcbe14;
   box-shadow: none;
-  color: #1f2418;
+  color: #211e1b;
 }
 :root .store-tool-tabs button b {
   font-variant-numeric: tabular-nums;
@@ -503,12 +514,12 @@
 :root .crm-column > header h2 {
   justify-self: start;
   padding: 1px 6px;
-  background: #ecece3;
+  background: #ebe7e4;
 }
 :root .crm-column.is-lead-new > header h2,
 :root .crm-column.is-first > header h2 {
-  background: #c5fc14;
-  color: #1f2418;
+  background: #fcbe14;
+  color: #211e1b;
 }
 :root .crm-column.is-lead-contacted > header h2,
 :root .crm-column.is-at_risk > header h2 {
@@ -517,8 +528,8 @@
 }
 :root .crm-column.is-lead-qualified > header h2,
 :root .crm-column.is-recovered > header h2 {
-  background: #e3f5b0;
-  color: #3f5200;
+  background: #f5e3b0;
+  color: #520500;
 }
 :root .crm-column.is-lead-won > header h2,
 :root .crm-column.is-recurring > header h2 {
@@ -527,8 +538,8 @@
 }
 :root .crm-column.is-lead-lost > header h2,
 :root .crm-column.is-inactive > header h2 {
-  background: #e4e4dc;
-  color: #4a4f40;
+  background: #e3e0dd;
+  color: #4b4744;
 }
 :root .crm-column.is-over {
   outline: 2px dashed var(--brand-line);
@@ -554,12 +565,12 @@
   border-right: 1px dashed var(--dash);
 }
 :root .account-settings-nav nav button.active {
-  background: #c5fc14;
+  background: #fcbe14;
   box-shadow: none;
-  color: #1f2418;
+  color: #211e1b;
 }
 :root .account-settings-nav nav button.active span {
-  color: #1f2418;
+  color: #211e1b;
 }
 :root .settings-page > header {
   border-bottom: 2px solid var(--ink);
@@ -601,8 +612,8 @@
 :root .storefront-shell,
 :root .storefront-state,
 :root .storefront-tracking {
-  --storefront-paper: #f6f6f0;
-  --storefront-line: #e3e4d8;
+  --storefront-paper: #f5f3f1;
+  --storefront-line: #e2deda;
 }
 :root .storefront-hero h1,
 :root .storefront-section-title,
@@ -636,8 +647,8 @@
   border: 0;
   border-radius: 4px 4px 0 0;
   box-shadow:
-    0 1px 0 rgba(36, 48, 26, 0.08),
-    0 6px 18px rgba(36, 48, 26, 0.06);
+    0 1px 0 rgba(42, 37, 32, 0.08),
+    0 6px 18px rgba(42, 37, 32, 0.06);
 }
 :root .storefront-order-summary::after {
   content: '';
@@ -684,8 +695,8 @@
   border: 0;
   border-radius: 6px 6px 0 0;
   box-shadow:
-    0 1px 0 rgba(36, 48, 26, 0.08),
-    0 14px 40px rgba(36, 48, 26, 0.1);
+    0 1px 0 rgba(42, 37, 32, 0.08),
+    0 14px 40px rgba(42, 37, 32, 0.1);
 }
 :root .storefront-tracking > section::after {
   content: '';

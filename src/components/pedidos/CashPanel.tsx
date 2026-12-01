@@ -111,7 +111,7 @@ export function CashPanel({ onBack, canSeeHistory }: { onBack: () => void; canSe
   return (
     <section
       className="operations-module store-tool cash-panel"
-      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>

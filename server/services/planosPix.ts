@@ -7,12 +7,12 @@ import { notifyPlanPayment } from './avisoPagamento';
 import { checkCoupon, countCouponUse, couponByCode, discounted } from './cuponsPlano';
 
 /**
- * Pagamento dos planos por Pix na conta do Mercado Pago do MaisPedidos (não da loja).
+ * Pagamento dos planos por Pix na conta do Mercado Pago do Delivery das Quebradas (não da loja).
  * O lojista toca em "Pagar agora", recebe o QR Code e o copia e cola; pago, o plano vale mais 1 mês.
  * Não é débito automático: todo mês ele paga de novo (o painel avisa perto do vencimento).
  *
  * Variáveis de ambiente:
- * - MP_PLANOS_ACCESS_TOKEN: access token de produção da aplicação do MaisPedidos no Mercado Pago.
+ * - MP_PLANOS_ACCESS_TOKEN: access token de produção da aplicação do Delivery das Quebradas no Mercado Pago.
  * - MP_PLANOS_WEBHOOK_SECRET: "assinatura secreta" dos webhooks da aplicação. Sem ela o aviso também
  *   é aceito, porque a situação do pagamento é sempre consultada no próprio Mercado Pago.
  */
@@ -134,7 +134,7 @@ export function chargeItem(planId: ChargeItemId, withPixel = false) {
   if (planId === 'meta_pixel')
     return {
       amountCents: Math.round(PIXEL_ADDON.price * 100),
-      description: 'MaisPedidos - Pixel da Meta (1 mês)',
+      description: 'Delivery das Quebradas - Pixel da Meta (1 mês)',
       withPixel: false
     };
   const plan = PLAN_CATALOG.find((item) => item.id === planId);
@@ -142,7 +142,7 @@ export function chargeItem(planId: ChargeItemId, withPixel = false) {
   const pixel = withPixel && planId === 'essential';
   return {
     amountCents: Math.round((plan.price + (pixel ? PIXEL_ADDON.price : 0)) * 100),
-    description: `MaisPedidos - plano ${plan.name}${pixel ? ' + Pixel da Meta' : ''} (1 mês)`,
+    description: `Delivery das Quebradas - plano ${plan.name}${pixel ? ' + Pixel da Meta' : ''} (1 mês)`,
     withPixel: pixel
   };
 }
@@ -203,7 +203,7 @@ export async function createPlanPix(
   const data = payment.point_of_interaction?.transaction_data;
   if (!data?.qr_code)
     throw new PlanPixError(
-      'O Mercado Pago não devolveu o QR Code. Confira se a conta do MaisPedidos tem uma chave Pix cadastrada.'
+      'O Mercado Pago não devolveu o QR Code. Confira se a conta do Delivery das Quebradas tem uma chave Pix cadastrada.'
     );
   const at = now.toISOString();
   const charge: PlanCharge = {
@@ -303,7 +303,7 @@ type WebhookInput = {
 
 const text = (value: unknown) => (typeof value === 'string' || typeof value === 'number' ? String(value) : undefined);
 
-/** Aviso do Mercado Pago na conta do MaisPedidos. Devolve o código HTTP da resposta. */
+/** Aviso do Mercado Pago na conta do Delivery das Quebradas. Devolve o código HTTP da resposta. */
 export async function handlePlanWebhook({ query, body, signature, requestId }: WebhookInput): Promise<number> {
   if (!planPixEnabled()) return 404;
   const payload = (body && typeof body === 'object' ? body : {}) as { type?: unknown; data?: { id?: unknown } };

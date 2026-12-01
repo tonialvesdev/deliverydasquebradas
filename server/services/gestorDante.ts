@@ -174,7 +174,7 @@ export function buildDailyReport(
       );
     }
   }
-  lines.push('', '— Dante, gestor da sua Equipe de IA · MaisPedidos');
+  lines.push('', '— Dante, gestor da sua Equipe de IA · Delivery das Quebradas');
   return { text: lines.join('\n'), orders: valid.length, revenue };
 }
 
@@ -260,7 +260,7 @@ export function cancellationText(
     `Motivo: ${reason}`,
     `Canal: ${sourceOf(order)} · estava ${STAGE[previous]}`,
     '',
-    '— Dante · MaisPedidos'
+    '— Dante · Delivery das Quebradas'
   ].join('\n');
 }
 

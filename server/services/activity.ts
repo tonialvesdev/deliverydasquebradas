@@ -39,7 +39,7 @@ export async function recordActivity(
       businessId,
       userId: user.id,
       // Feito pelo suporte (acesso do administrador): a loja vê quem foi, não o nome do dono.
-      userName: req.supportBy ? `Suporte MaisPedidos (${req.supportBy.name})` : user.name?.trim() || 'Equipe',
+      userName: req.supportBy ? `Suporte Delivery das Quebradas (${req.supportBy.name})` : user.name?.trim() || 'Equipe',
       userRole: context.role,
       action,
       category: ACTIVITY_ACTIONS[action].category,
@@ -58,7 +58,7 @@ export async function recordActivity(
     });
   } catch (error) {
     console.warn(
-      '[maispedido] não foi possível registrar a atividade:',
+      '[deliverydq] não foi possível registrar a atividade:',
       error instanceof Error ? error.message : error
     );
   }

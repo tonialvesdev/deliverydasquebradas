@@ -14,7 +14,7 @@ let fechar: (() => void) | undefined;
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-historico-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   delete process.env.DATABASE_URL;
   delete process.env.DOLAR_REAL;
   delete process.env.HABILITAR_DEMO;

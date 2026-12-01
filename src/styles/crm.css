@@ -143,7 +143,7 @@
 }
 .crm-column.is-recovered,
 .crm-column.is-lead-qualified {
-  border-top-color: #8fb800;
+  border-top-color: #b80c00;
 }
 .crm-column.is-at_risk,
 .crm-column.is-lead-contacted {
@@ -989,7 +989,7 @@
 .attendant-bubble.is-user {
   align-self: flex-end;
   border-bottom-right-radius: 4px;
-  background: #d9fdd3;
+  background: #fdf2d3;
   color: #17331f;
 }
 .attendant-bubble.is-assistant {
@@ -1211,7 +1211,7 @@
 /* Campo de etiquetas sem borda própria: a moldura mostra o foco, como os outros campos. */
 .crm-tags:focus-within {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.2);
+  box-shadow: 0 0 0 3px rgba(184, 12, 0, 0.2);
 }
 
 /* Gráficos do CRM: pizza das etapas e barras de som (dias sem pedir).
@@ -1222,8 +1222,8 @@
   --crm-recovered: #1baf7a;
   --crm-at_risk: #eda100;
   --crm-inactive: #e87ba4;
-  --crm-led-on: #4d6300;
-  --crm-led-off: #e6ebd6;
+  --crm-led-on: #630700;
+  --crm-led-off: #e8e0d9;
   --crm-chart-surface: #fff;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
@@ -1441,8 +1441,8 @@
 
 /* Vendas por plataforma: barras deitadas de uma cor só (o nome e o valor ficam escritos ao lado). */
 .crm-plataformas {
-  --crm-bar: #4d6300;
-  --crm-bar-track: #eef1e4;
+  --crm-bar: #630700;
+  --crm-bar-track: #efeae6;
   --crm-chart-surface: #fff;
   margin-bottom: 14px;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1472,14 +1472,14 @@
 }
 .crm-periodo button.is-active,
 .crm-origem button.is-active {
-  border-color: var(--crm-bar, #4d6300);
-  background: #c5fc14;
+  border-color: var(--crm-bar, #630700);
+  background: #fcbe14;
   color: #1b1b1b;
   font-weight: 700;
 }
 .crm-periodo button:focus-visible,
 .crm-origem button:focus-visible {
-  outline: 2px solid #4d6300;
+  outline: 2px solid #630700;
   outline-offset: 2px;
 }
 .crm-plataformas-bars {
@@ -1619,8 +1619,8 @@
   cursor: pointer;
 }
 .crm-lancar button.is-primary {
-  border-color: #4d6300;
-  background: #c5fc14;
+  border-color: #630700;
+  background: #fcbe14;
   color: #1b1b1b;
 }
 .crm-lancar-hint,

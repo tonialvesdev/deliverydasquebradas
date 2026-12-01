@@ -29,7 +29,7 @@ type CepResponse = {
 };
 
 const DEFAULT_CENTER: LatLngTuple = [-23.55052, -46.633308];
-const ZONE_COLORS = ['#8fb800', '#2f9e5b', '#6b6b6b', '#f59e0b'];
+const ZONE_COLORS = ['#b80c00', '#2f9e5b', '#6b6b6b', '#f59e0b'];
 const STORE_ICON = divIcon({
   className: 'store-map-marker',
   html: '<span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V20h13v-7.5"/></svg></span>',
@@ -37,8 +37,8 @@ const STORE_ICON = divIcon({
   iconAnchor: [19, 38]
 });
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const storageKey = (businessId: string) => `maispedido_delivery_areas_${businessId}`;
-const addressStorageKey = (businessId: string) => `maispedido_store_address_${businessId}`;
+const storageKey = (businessId: string) => `deliverydq_delivery_areas_${businessId}`;
+const addressStorageKey = (businessId: string) => `deliverydq_store_address_${businessId}`;
 
 function loadZones(businessId: string): DeliveryZone[] {
   try {
@@ -538,7 +538,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
             {drawing && drawingPoints.length > 0 && (
               <Polyline
                 positions={drawingCursor ? [...drawingPoints, drawingCursor] : drawingPoints}
-                pathOptions={{ color: '#8fb800', dashArray: '7 7', weight: 3 }}
+                pathOptions={{ color: '#b80c00', dashArray: '7 7', weight: 3 }}
               />
             )}
             {drawing &&
@@ -549,7 +549,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
                   radius={index === 0 ? (nearDrawingStart ? 10 : 7) : 4}
                   pathOptions={{
                     color: '#fff',
-                    fillColor: index === 0 && nearDrawingStart ? '#20a77d' : '#8fb800',
+                    fillColor: index === 0 && nearDrawingStart ? '#20a77d' : '#b80c00',
                     fillOpacity: 1,
                     weight: index === 0 ? 3 : 2
                   }}
@@ -564,7 +564,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
             {draftPolygon && (
               <Polygon
                 positions={draftPolygon}
-                pathOptions={{ color: '#8fb800', fillColor: '#8fb800', fillOpacity: 0.16, dashArray: '7 7', weight: 3 }}
+                pathOptions={{ color: '#b80c00', fillColor: '#b80c00', fillOpacity: 0.16, dashArray: '7 7', weight: 3 }}
               />
             )}
           </MapContainer>

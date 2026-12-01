@@ -82,7 +82,7 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
   return (
     <section
       className="operations-module store-tool payment-panel"
-      style={{ '--module-accent': '#c5fc14' } as React.CSSProperties}
+      style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}
     >
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
@@ -103,7 +103,7 @@ export function PaymentPanel({ onBack }: { onBack: () => void }) {
       <div className="stock-alert is-info">
         <strong>Pix online em breve</strong>
         <span>
-          O Pix online depende do gateway de pagamentos do MaisPedidos, que está sendo preparado. Cadastre sua chave
+          O Pix online depende do gateway de pagamentos do Delivery das Quebradas, que está sendo preparado. Cadastre sua chave
           agora: quando ele for liberado, o Pix aparece no cardápio sozinho. Até lá, o cliente que escolhe Pix paga na
           entrega ou na retirada.
         </span>

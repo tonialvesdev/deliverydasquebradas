@@ -26,7 +26,7 @@ segurança.
 | Cardápio com um produto simples e um com opções | Entrega configurada no mapa, cobrindo um endereço real |
 | Atendente ligado | Marque também **Anotar pedidos pelo WhatsApp** |
 | Avisos de status | Anote se estão ligados: eles também enviam mensagens durante os testes |
-| App para Windows instalado na versão nova | Gerado com `MAISPEDIDO_CLOUD_URL` apontando para o servidor de testes |
+| App para Windows instalado na versão nova | Gerado com `DELIVERYDQ_CLOUD_URL` apontando para o servidor de testes |
 | Impressora térmica no computador | **Impressora**: escolha a impressora e faça o teste térmico |
 
 ## 2. Conexão do número

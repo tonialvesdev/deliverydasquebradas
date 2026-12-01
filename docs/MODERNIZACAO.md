@@ -1,4 +1,4 @@
-# Modernização do MaisPedidos — registro do trabalho
+# Modernização do Delivery das Quebradas — registro do trabalho
 
 Registro do que foi diagnosticado, do que foi feito e do que ficou pendente na modernização de
 novembro de 2026 (visual, menus, desempenho, correções e Docker). Uma etapa só entra como concluída
@@ -13,7 +13,7 @@ Medido no build de produção, com pasta de dados temporária e a conta de demon
 | Estabilidade | 182 telas percorridas (390, 768, 1366 e 1920 px; temas claro e noite): nenhum erro de console, nenhuma resposta HTTP de erro, nenhuma rolagem horizontal. Criar pedido pelo PDV funcionou. |
 | Testes | 692 de 693 passavam. O que falhava (`server/services/automations.test.ts`) dependia do relógio real e passou a quebrar em 09/11/2026. |
 | Hooks do React | Nenhuma violação das regras de hooks; 10 avisos de dependências, revisados um a um (nenhum era defeito). |
-| Navegação | Os 36 módulos dividiam a URL `/dashboard`: F5 no PDV voltava para o Início e o botão Voltar saía do painel. Todas as abas tinham o título "MaisPedidos". O menu lateral e a barra superior rolavam para fora da tela em páginas longas. |
+| Navegação | Os 36 módulos dividiam a URL `/dashboard`: F5 no PDV voltava para o Início e o botão Voltar saía do painel. Todas as abas tinham o título "Delivery das Quebradas". O menu lateral e a barra superior rolavam para fora da tela em páginas longas. |
 | Menus | A mesma tela aparecia com até quatro nomes (PDV, Pedidos (PDV), Pedidos e salão, Central de pedidos). O Início agrupava os módulos em 7 grupos e o menu lateral em 5, com divisões diferentes. |
 | Visual | Títulos de 21 a 54 px conforme a tela; cabeçalho consumindo cerca de 280 px antes do quadro do PDV; 444 `<button>` escritos à mão contra 10 usos do componente `Button`; 352 cores literais e 143 sombras diferentes no CSS. |
 | Acessibilidade | Cerca de 1.400 textos por varredura abaixo de 4,5:1 no tema claro, quase todos por meia dúzia de cinzas repetidos. No cardápio público, os botões "Continuar" e "Fazer pedido" tinham texto branco sobre o verde da marca (1,2:1), nos dois temas. |
@@ -89,7 +89,7 @@ Medido no build de produção, com pasta de dados temporária e a conta de demon
 **Recomendação: manter a aplicação compartilhada (Modelo A), que é o que o sistema já é**, e tratar a
 instância isolada (Modelo B) como oferta para o cliente que exigir, não como padrão.
 
-O MaisPedidos já nasceu compartilhado: cada documento carrega o `businessId`, o servidor resolve a
+O Delivery das Quebradas já nasceu compartilhado: cada documento carrega o `businessId`, o servidor resolve a
 loja pelo usuário da sessão em cada rota, há administração central (`/admin`), cobrança de planos e
 período de teste. O app desktop no modo "só neste computador" já é, na prática, uma instância isolada.
 
@@ -125,7 +125,7 @@ surpreendido quando a base crescer.
 ## Pendências
 
 - **Rodar o Docker de verdade** (seção "Conferir depois de subir" de `docs/DOCKER.md`).
-- **Remover a pasta antiga do projeto no C:** o projeto foi copiado para `E:MaisPedidos` (cópia conferida) e o atalho da área de trabalho já aponta para lá. A pasta antiga só pode ser apagada com o VS Code fechado.
+- **Remover a pasta antiga do projeto no C:** o projeto foi copiado para `E:Delivery das Quebradas` (cópia conferida) e o atalho da área de trabalho já aponta para lá. A pasta antiga só pode ser apagada com o VS Code fechado.
 - **CSS único de 553 KB:** dividir por rota exige reorganizar a cascata (as regras de acabamento vêm
   depois das telas). Ficou como plano, com ganho estimado de 60 a 70 KB comprimidos no cardápio público.
 - **Fotos do cardápio dentro do banco** (em base64): pesam nas respostas e não usam cache do navegador.

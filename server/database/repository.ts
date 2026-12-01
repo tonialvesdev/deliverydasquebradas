@@ -19,7 +19,7 @@ import { parseRows, serialize, type RecordRow } from './records';
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
 
 /**
- * Persistência em SQLite (arquivo único `maispedido.db`, modo WAL).
+ * Persistência em SQLite (arquivo único `deliverydq.db`, modo WAL).
  *
  * A API continua a de coleções de documentos — `readCollection`, `writeCollection`,
  * `mutateCollection` — para que as rotas não precisem mudar, mas por baixo cada
@@ -29,14 +29,14 @@ const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof impor
  * índices por `id`, `businessId` e `userId` para as buscas mais comuns.
  *
  * Os antigos `data/*.json` são importados automaticamente na primeira abertura e
- * permanecem no disco como cópia; para reimportar, apague `maispedido.db`.
+ * permanecem no disco como cópia; para reimportar, apague `deliverydq.db`.
  *
  * Com DATABASE_URL definida, o servidor usa o Postgres (postgres.ts), com a mesma
  * API e o mesmo comportamento; sem ela, este SQLite. O app desktop é gerado sem
  * ler essa variável (scripts/build-desktop.mjs): no computador da loja é sempre SQLite.
  */
 
-/** Postgres quando DATABASE_URL está definida. Lida a cada chamada, como MAISPEDIDO_DATA_DIR. */
+/** Postgres quando DATABASE_URL está definida. Lida a cada chamada, como DELIVERYDQ_DATA_DIR. */
 export const usingPostgres = () => Boolean(process.env.DATABASE_URL?.trim());
 
 // Carregado só quando usado: sem DATABASE_URL o módulo do Postgres (e o `pg`) nem é aberto.
@@ -44,20 +44,20 @@ let postgresModule: Promise<typeof import('./postgres')> | undefined;
 const postgres = () => (postgresModule ??= import('./postgres'));
 
 /**
- * Diretório do banco. `MAISPEDIDO_DATA_DIR` permite apontar para outro lugar
+ * Diretório do banco. `DELIVERYDQ_DATA_DIR` permite apontar para outro lugar
  * (testes, ambientes isolados, app desktop). É lido a cada chamada para que a
  * configuração valha mesmo depois do módulo carregado.
  */
 const defaultDataDirectory = path.resolve(process.cwd(), 'data');
-const dataDirectory = () => path.resolve(process.env.MAISPEDIDO_DATA_DIR || defaultDataDirectory);
+const dataDirectory = () => path.resolve(process.env.DELIVERYDQ_DATA_DIR || defaultDataDirectory);
 
-/** Diretório padrão (sem MAISPEDIDO_DATA_DIR), usado por seeds versionados. */
+/** Diretório padrão (sem DELIVERYDQ_DATA_DIR), usado por seeds versionados. */
 export const defaultDataDirectoryPath = defaultDataDirectory;
 
 /** Diretório em uso, exposto para diagnóstico e testes. */
 export const dataDirectoryPath = dataDirectory;
 
-export const DATABASE_FILE = 'maispedido.db';
+export const DATABASE_FILE = 'deliverydq.db';
 
 /** Arquivos .json do diretório de dados que não são coleções. */
 const NON_COLLECTION_FILES = new Set(['demo-account.json']);
@@ -288,7 +288,7 @@ export async function snapshotDatabase(target: string): Promise<void> {
 }
 
 /**
- * Faz uma cópia consistente do banco por dia (`backups/maispedido-AAAA-MM-DD.db`, ou
+ * Faz uma cópia consistente do banco por dia (`backups/deliverydq-AAAA-MM-DD.db`, ou
  * `.json.gz` no Postgres) e mantém as últimas 7. Devolve o caminho da cópia nova, ou null se hoje já existe.
  */
 export async function backupDatabase(now = new Date()): Promise<string | null> {
@@ -298,15 +298,15 @@ export async function backupDatabase(now = new Date()): Promise<string | null> {
   const day = now.toISOString().slice(0, 10);
   // Uma cópia por dia, em qualquer dos formatos (o servidor pode ter trocado de banco).
   if (
-    existsSync(path.join(backups, `maispedido-${day}.db`)) ||
-    existsSync(path.join(backups, `maispedido-${day}${LOGICAL_BACKUP_EXTENSION}`))
+    existsSync(path.join(backups, `deliverydq-${day}.db`)) ||
+    existsSync(path.join(backups, `deliverydq-${day}${LOGICAL_BACKUP_EXTENSION}`))
   )
     return null;
-  const target = path.join(backups, `maispedido-${day}${backupExtension()}`);
+  const target = path.join(backups, `deliverydq-${day}${backupExtension()}`);
   await snapshotDatabase(target);
 
   const old = readdirSync(backups)
-    .filter((file) => /^maispedido-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/.test(file))
+    .filter((file) => /^deliverydq-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/.test(file))
     .sort()
     .reverse()
     .slice(BACKUPS_TO_KEEP);
@@ -316,7 +316,7 @@ export async function backupDatabase(now = new Date()): Promise<string | null> {
 
 export { InvalidBackupError, type BackupSummary };
 
-/** Confere se o arquivo é uma cópia do MaisPedidos íntegra antes de qualquer restauração. */
+/** Confere se o arquivo é uma cópia do Delivery das Quebradas íntegra antes de qualquer restauração. */
 export async function inspectBackup(file: string): Promise<BackupSummary> {
   if (usingPostgres()) return (await postgres()).inspectBackupFile(file);
   // A exportação do Postgres (.json.gz) também é aceita: leva os dados de volta para o SQLite.
@@ -324,7 +324,7 @@ export async function inspectBackup(file: string): Promise<BackupSummary> {
   return inspectSqliteBackup(file);
 }
 
-/** Validação de um arquivo .db do MaisPedidos (também usada pela migração para o Postgres). */
+/** Validação de um arquivo .db do Delivery das Quebradas (também usada pela migração para o Postgres). */
 export function inspectSqliteBackup(file: string): BackupSummary {
   if (!isSqliteFile(file)) throw notABackup();
 
@@ -403,7 +403,7 @@ async function restoreSqliteFromLogical(source: string) {
 
 /* ---------- leitura de um arquivo .db avulso (migração para o Postgres) ---------- */
 
-/** Documentos de um arquivo .db do MaisPedidos, em ordem, sem alterá-lo. */
+/** Documentos de um arquivo .db do Delivery das Quebradas, em ordem, sem alterá-lo. */
 export function* readSqliteRecords(file: string, pageSize = 500): Generator<RecordRow> {
   const db = new DatabaseSync(file, { readOnly: true });
   try {

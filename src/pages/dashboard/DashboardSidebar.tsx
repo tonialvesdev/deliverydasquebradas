@@ -56,7 +56,7 @@ function sidebarPlan(access: DashboardData['access']) {
 }
 
 // v2: o padrão mudou (menu mais curto); todos recomeçam do novo padrão uma vez e a escolha volta a ser lembrada.
-const collapsedKey = (userId: string) => `maispedido:menu-recolhido-v2:${userId}`;
+const collapsedKey = (userId: string) => `deliverydq:menu-recolhido-v2:${userId}`;
 /**
  * Menu mais curto: abertas só as seções do dia a dia (Operação e Cardápio e vendas). A seção da tela aberta
  * aparece sempre, e o que a pessoa abrir ou fechar fica lembrado.
@@ -120,18 +120,18 @@ export function DashboardSidebar(props: Props) {
   const navigate = useNavigate();
   const allowed = (area: string) => allowedArea(access.permissions, area);
   // App desktop: versão instalada e "Verificar atualizações" (o próprio app mostra a resposta).
-  const desktopUpdates = typeof window !== 'undefined' && Boolean(window.maispedidoDesktop?.verificarAtualizacoes);
+  const desktopUpdates = typeof window !== 'undefined' && Boolean(window.deliverydqDesktop?.verificarAtualizacoes);
   const [appVersion, setAppVersion] = useState('');
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   useEffect(() => {
-    void window.maispedidoDesktop
+    void window.deliverydqDesktop
       ?.versao?.()
       .then(setAppVersion)
       .catch(() => undefined);
   }, []);
   const checkUpdates = async () => {
     setCheckingUpdates(true);
-    await window.maispedidoDesktop?.verificarAtualizacoes?.().catch(() => undefined);
+    await window.deliverydqDesktop?.verificarAtualizacoes?.().catch(() => undefined);
     setCheckingUpdates(false);
   };
   const planChip = sidebarPlan(access);
@@ -397,7 +397,7 @@ export function DashboardSidebar(props: Props) {
                 Sair
               </button>
             </div>
-            {appVersion && <small className="account-version">MaisPedidos para Windows · versão {appVersion}</small>}
+            {appVersion && <small className="account-version">Delivery das Quebradas para Windows · versão {appVersion}</small>}
             <button type="button" className="account-switch" onClick={leaveAccount}>
               <span aria-hidden="true">
                 <Icon name="plus" />

@@ -6,7 +6,7 @@ import { canOpenStore, runWithActiveStore } from '../services/lojaAtiva';
 
 export interface AuthenticatedRequest extends Request {
   userId?: string;
-  /** Acesso de suporte: o administrador da MaisPedidos que está dentro da conta. */
+  /** Acesso de suporte: o administrador da Delivery das Quebradas que está dentro da conta. */
   supportBy?: { id: string; name: string };
 }
 

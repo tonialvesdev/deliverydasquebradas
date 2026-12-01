@@ -38,14 +38,14 @@ export const MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
  * ou substituiria o banco de todas as lojas.
  */
 const localMachineAllowed = () =>
-  process.env.MAISPEDIDO_COMPUTADOR_LOCAL === '1' || process.env.NODE_ENV !== 'production';
+  process.env.DELIVERYDQ_COMPUTADOR_LOCAL === '1' || process.env.NODE_ENV !== 'production';
 
 const requireBackupAccess = wrap(async (req: AuthenticatedRequest, res, next) => {
   if (localMachineAllowed() && isLocalMachineRequest(req) && (await hasPermission(req.userId!, 'team'))) return next();
   // Administrador do sistema, com a verificação em duas etapas ligada (restaurar troca o banco de todas as lojas).
   if ((await staffOf(req.userId!)).areas.includes('staff')) return next();
   res.status(403).json({
-    message: 'Disponível só no computador onde o MaisPedidos está instalado ou para o administrador do sistema.'
+    message: 'Disponível só no computador onde o Delivery das Quebradas está instalado ou para o administrador do sistema.'
   });
 });
 
@@ -82,7 +82,7 @@ router.get(
   wrap(async (_req, res, next) => {
     const file = await exportBackup();
     // .db no SQLite; .json.gz (exportação lógica) no Postgres.
-    const name = `maispedido-backup-${saoPauloDay(new Date())}${backupExtension()}`;
+    const name = `deliverydq-backup-${saoPauloDay(new Date())}${backupExtension()}`;
     res.download(file, name, (error) => {
       rmSync(file, { force: true });
       if (error && !res.headersSent) next(error);
@@ -108,7 +108,7 @@ router.post(
   wrap(async (req, res) => {
     const declared = Number(req.header('content-length'));
     if (declared > MAX_RESTORE_BYTES)
-      return res.status(413).json({ message: 'Arquivo grande demais para uma cópia do MaisPedidos.' });
+      return res.status(413).json({ message: 'Arquivo grande demais para uma cópia do Delivery das Quebradas.' });
 
     const file = uploadPath();
     let received = 0;
@@ -117,7 +117,7 @@ router.post(
         received += chunk.length;
         done(
           received > MAX_RESTORE_BYTES
-            ? new InvalidBackupError('Arquivo grande demais para uma cópia do MaisPedidos.')
+            ? new InvalidBackupError('Arquivo grande demais para uma cópia do Delivery das Quebradas.')
             : null,
           chunk
         );

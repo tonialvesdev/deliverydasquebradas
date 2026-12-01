@@ -8,7 +8,7 @@ import {
   receiptWidthDots
 } from '../../utils/thermalPrint';
 
-const dismissKey = (businessId: string) => `maispedido_bobina_depois_${businessId}`;
+const dismissKey = (businessId: string) => `deliverydq_bobina_depois_${businessId}`;
 
 /**
  * Aviso do PDV no app desktop: a impressora foi achada sozinha e a largura da bobina (58 ou 80 mm) ainda não foi

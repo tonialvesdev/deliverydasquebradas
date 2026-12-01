@@ -12,7 +12,7 @@ import type { IfoodEvent, IfoodOrderDetails } from './api';
  */
 
 const ENV_KEYS = [
-  'MAISPEDIDO_DATA_DIR',
+  'DELIVERYDQ_DATA_DIR',
   'SESSION_SECRET',
   'IFOOD_CLIENT_ID',
   'IFOOD_CLIENT_SECRET',
@@ -253,7 +253,7 @@ const chamadas = (ctx: Loaded, pattern: RegExp) => ctx.fake.state.calls.filter((
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-ifood-'));
-  process.env.MAISPEDIDO_DATA_DIR = join(pasta, 'dados');
+  process.env.DELIVERYDQ_DATA_DIR = join(pasta, 'dados');
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
   process.env.IFOOD_CLIENT_ID = 'client-id-teste';
   process.env.IFOOD_CLIENT_SECRET = 'client-secret-teste';

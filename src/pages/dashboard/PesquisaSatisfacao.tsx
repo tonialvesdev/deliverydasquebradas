@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../../services/api/client';
 
 const DIA = 86_400_000;
-const keyOf = (userId: string) => `maispedido:nps:${userId}`;
+const keyOf = (userId: string) => `deliverydq:nps:${userId}`;
 
 /** Quando a pesquisa pode aparecer de novo: 90 dias depois de responder, 14 depois de "Agora não". */
 function liberadaEm(userId: string) {
@@ -54,10 +54,10 @@ export function PesquisaSatisfacao({ userId, accountCreatedAt }: { userId: strin
   return (
     <section className="nps-card" aria-labelledby="nps-titulo">
       {obrigado ? (
-        <p role="status">Obrigado! Sua resposta ajuda a melhorar o MaisPedidos.</p>
+        <p role="status">Obrigado! Sua resposta ajuda a melhorar o Delivery das Quebradas.</p>
       ) : (
         <>
-          <h2 id="nps-titulo">De 0 a 10, quanto você indicaria o MaisPedidos para outra loja?</h2>
+          <h2 id="nps-titulo">De 0 a 10, quanto você indicaria o Delivery das Quebradas para outra loja?</h2>
           <div className="nps-notas" role="radiogroup" aria-label="Nota de 0 a 10">
             {Array.from({ length: 11 }, (_, valor) => (
               <button

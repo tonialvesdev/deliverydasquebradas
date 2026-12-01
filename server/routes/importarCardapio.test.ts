@@ -19,9 +19,9 @@ const modelo = (products: unknown[], notes: string[] = []) => ({
 });
 
 const originalEnv = {
-  data: process.env.MAISPEDIDO_DATA_DIR,
+  data: process.env.DELIVERYDQ_DATA_DIR,
   secret: process.env.SESSION_SECRET,
-  secretFile: process.env.MAISPEDIDO_SESSION_SECRET_FILE,
+  secretFile: process.env.DELIVERYDQ_SESSION_SECRET_FILE,
   limit: process.env.MENU_IMPORT_DAILY_LIMIT,
   key: process.env.ANTHROPIC_API_KEY
 };
@@ -42,9 +42,9 @@ const restore = (name: string, value: string | undefined) => {
 
 beforeEach(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-ia-'));
-  process.env.MAISPEDIDO_DATA_DIR = join(pasta, 'dados');
+  process.env.DELIVERYDQ_DATA_DIR = join(pasta, 'dados');
   process.env.SESSION_SECRET = 'segredo-de-teste-importar-0123456789';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'secret');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'secret');
   process.env.MENU_IMPORT_DAILY_LIMIT = '3';
   process.env.ANTHROPIC_API_KEY = 'sk-ant-de-teste';
   fakeReply = modelo([]);
@@ -87,9 +87,9 @@ afterEach(async () => {
   server = undefined;
   fechar?.();
   rmSync(pasta, { recursive: true, force: true });
-  restore('MAISPEDIDO_DATA_DIR', originalEnv.data);
+  restore('DELIVERYDQ_DATA_DIR', originalEnv.data);
   restore('SESSION_SECRET', originalEnv.secret);
-  restore('MAISPEDIDO_SESSION_SECRET_FILE', originalEnv.secretFile);
+  restore('DELIVERYDQ_SESSION_SECRET_FILE', originalEnv.secretFile);
   restore('MENU_IMPORT_DAILY_LIMIT', originalEnv.limit);
   restore('ANTHROPIC_API_KEY', originalEnv.key);
 });

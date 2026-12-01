@@ -45,7 +45,7 @@ const AREA = {
       radiusKm: 0,
       minimumOrder: 0,
       center: [-22.957, -43.383],
-      color: '#8fb800',
+      color: '#b80c00',
       points: [
         [-22.9, -43.45],
         [-22.9, -43.3],

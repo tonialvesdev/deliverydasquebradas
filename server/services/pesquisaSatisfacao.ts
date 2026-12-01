@@ -1,7 +1,7 @@
 import type { Business, User } from '../../src/types';
 
 /**
- * Pesquisa de satisfação dos lojistas (NPS): "De 0 a 10, quanto você indicaria o MaisPedidos?" e um comentário.
+ * Pesquisa de satisfação dos lojistas (NPS): "De 0 a 10, quanto você indicaria o Delivery das Quebradas?" e um comentário.
  * Aparece no painel depois de 30 dias de conta e, respondida, só volta 90 dias depois. O admin vê o NPS
  * (% de quem dá 9 ou 10 menos % de quem dá 0 a 6) e os comentários: avisa quem está para cancelar.
  */

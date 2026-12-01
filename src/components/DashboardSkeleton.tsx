@@ -6,7 +6,7 @@ export function DashboardSkeleton() {
   return (
     <div className="system-desktop">
       <div className="system-window">
-        <AppBar store="MaisPedidos" screen="Carregando" />
+        <AppBar store="Delivery das Quebradas" screen="Carregando" />
         <div className="app-shell" aria-busy="true" aria-live="polite">
           <aside>
             <Skeleton className="skeleton-logo" />

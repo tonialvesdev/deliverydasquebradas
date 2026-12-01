@@ -3,8 +3,8 @@ import type { MenuCategory, MenuProduct } from '../types';
 export type MenuCatalogProduct = Omit<MenuProduct, 'businessId'> & { businessId?: string };
 export type MenuCatalogCategory = Omit<MenuCategory, 'businessId'> & { businessId?: string };
 
-export const menuCatalogStorageKey = (businessId: string) => `maispedido:menu-products:${businessId}`;
-export const menuCategoriesStorageKey = (businessId: string) => `maispedido:menu-categories:${businessId}`;
+export const menuCatalogStorageKey = (businessId: string) => `deliverydq:menu-products:${businessId}`;
+export const menuCategoriesStorageKey = (businessId: string) => `deliverydq:menu-categories:${businessId}`;
 
 /** Cópia local das categorias (ordem, pausa, horário, canal): o PDV sem internet continua respeitando. */
 export function loadMenuCategories(businessId: string): MenuCatalogCategory[] {

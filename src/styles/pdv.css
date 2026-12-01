@@ -47,7 +47,7 @@
   border-top: 3px solid var(--stage-preparing);
 }
 .pdv-column.delivery {
-  border-top: 3px solid #8fb800;
+  border-top: 3px solid #b80c00;
 }
 .pdv-column.finished {
   border-top: 3px solid var(--stage-done);
@@ -80,7 +80,7 @@
   background: var(--stage-preparing);
 }
 .pdv-column.delivery > header i {
-  background: #c5fc14;
+  background: #fcbe14;
 }
 .pdv-column.finished > header i {
   background: var(--stage-done);
@@ -114,7 +114,7 @@
   scrollbar-gutter: stable;
 }
 .pdv-order-list:focus-visible {
-  outline: 2px solid rgba(143, 184, 0, 0.48);
+  outline: 2px solid rgba(184, 12, 0, 0.48);
   outline-offset: -2px;
   border-radius: var(--radius);
 }
@@ -208,7 +208,7 @@
   background: var(--stage-preparing);
 }
 .pdv-column.delivery .pdv-order > button {
-  background: #c5fc14;
+  background: #fcbe14;
   color: var(--on-brand);
 }
 .pdv-order > button:hover:not(:disabled) {
@@ -261,7 +261,7 @@
   background: var(--stage-preparing);
 }
 .pdv-moving-order.from-delivery > button {
-  background: #c5fc14;
+  background: #fcbe14;
 }
 .pdv-customer {
   display: grid;
@@ -429,7 +429,7 @@
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
   cursor: pointer;
-  box-shadow: 0 7px 17px rgba(197, 252, 20, 0.2);
+  box-shadow: 0 7px 17px rgba(252, 190, 20, 0.2);
   transition:
     background 0.18s ease,
     transform 0.18s ease;
@@ -444,7 +444,7 @@
   transform: translateY(-1px);
 }
 .pdv-new-order:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.25);
+  outline: 3px solid rgba(184, 12, 0, 0.25);
   outline-offset: 2px;
 }
 .pdv-order-builder {
@@ -517,7 +517,7 @@
 }
 .pdv-product-search:focus-within {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.1);
 }
 .pdv-product-search input::placeholder {
   color: #767676;
@@ -556,14 +556,14 @@
   transform: translateY(-1px);
 }
 .pdv-category-strip button:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.2);
+  outline: 3px solid rgba(184, 12, 0, 0.2);
   outline-offset: 2px;
 }
 .pdv-category-strip button.active {
   border-color: var(--brand-line);
   background: var(--brand-soft);
   color: var(--brand-text);
-  box-shadow: 0 5px 14px rgba(197, 252, 20, 0.13);
+  box-shadow: 0 5px 14px rgba(252, 190, 20, 0.13);
 }
 .pdv-category-icon {
   display: grid;
@@ -642,11 +642,11 @@
 }
 .pdv-product-card:hover {
   border-color: #d3d3d3;
-  box-shadow: 0 9px 20px rgba(197, 252, 20, 0.09);
+  box-shadow: 0 9px 20px rgba(252, 190, 20, 0.09);
   transform: translateY(-1px);
 }
 .pdv-product-card:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.2);
+  outline: 3px solid rgba(184, 12, 0, 0.2);
   outline-offset: 1px;
 }
 /* Esgotado: aparece apagado e não entra no pedido. */
@@ -665,8 +665,8 @@
   color: var(--brand-text);
 }
 .pdv-product-symbol.tone-2 {
-  background: #edf7d3;
-  color: #587300;
+  background: #f7edd3;
+  color: #730800;
 }
 .pdv-product-symbol.tone-3 {
   background: #f1f1f1;
@@ -771,7 +771,7 @@
 .pdv-customer-fields input:focus,
 .pdv-payment select:focus {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 2px rgba(252, 190, 20, 0.1);
 }
 .pdv-totals > span,
 .pdv-totals > strong {
@@ -1489,13 +1489,13 @@
   transition: transform 0.18s var(--ease-spring);
 }
 .pdv-auto-accept > button.is-on {
-  background: #c5fc14;
+  background: #fcbe14;
 }
 .pdv-auto-accept > button.is-on i {
   transform: translateX(15px);
 }
 .pdv-auto-accept > button:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.22);
+  outline: 3px solid rgba(184, 12, 0, 0.22);
   outline-offset: 2px;
 }
 .pdv-accept-settings.is-editing {
@@ -1559,7 +1559,7 @@
 .pdv-prep-fields input:focus {
   border-color: var(--brand-line);
   background: #fff;
-  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 2px rgba(252, 190, 20, 0.1);
 }
 .pdv-accept-settings > p {
   margin: 8px 0 0;
@@ -1759,7 +1759,7 @@
   border-color: var(--brand-line);
   background: var(--brand-soft);
   color: var(--brand-text);
-  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.13);
+  box-shadow: 0 0 0 2px rgba(252, 190, 20, 0.13);
 }
 .pdv-table-grid > button.is-occupied {
   border-color: #f0c2c4;
@@ -1769,7 +1769,7 @@
   opacity: 1;
 }
 .pdv-table-grid > button:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.2);
+  outline: 3px solid rgba(184, 12, 0, 0.2);
   outline-offset: 1px;
 }
 .pdv-add-table {
@@ -1843,7 +1843,7 @@
   transform: translateY(-1px);
 }
 .pdv-order[role='button']:focus-visible {
-  outline: 3px solid rgba(143, 184, 0, 0.22);
+  outline: 3px solid rgba(184, 12, 0, 0.22);
   outline-offset: 1px;
 }
 .pdv-order-detail {
@@ -1969,7 +1969,7 @@
   border-left-color: var(--stage-preparing);
 }
 .pdv-detail-deadline.stage-delivery {
-  border-left-color: #8fb800;
+  border-left-color: #b80c00;
   color: var(--brand-text);
 }
 .pdv-detail-deadline.stage-finished {
@@ -2261,7 +2261,7 @@
 }
 .pdv-order-search:focus-within {
   border-color: #bebebe;
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.1);
 }
 .pdv-order-search svg {
   width: 17px;
@@ -2790,7 +2790,7 @@
   pointer-events: none;
 }
 .pdv-point-methods label:focus-within {
-  outline: 3px solid rgba(143, 184, 0, 0.25);
+  outline: 3px solid rgba(184, 12, 0, 0.25);
   outline-offset: 2px;
 }
 .pdv-point-status {
@@ -2972,7 +2972,7 @@
 }
 .pdv-order-search:focus-within {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(143, 184, 0, 0.22);
+  box-shadow: 0 0 0 3px rgba(184, 12, 0, 0.22);
 }
 @media (min-width: 1181px) {
   .pdv-column {
@@ -3183,7 +3183,7 @@
   place-items: center;
   height: 120px;
   background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.35), transparent 40%),
-    linear-gradient(135deg, #c5fc14, #8fd400);
+    linear-gradient(135deg, #fcbe14, #d49b00);
 }
 .cardapio-celular {
   display: grid;
@@ -3192,7 +3192,7 @@
   height: 64px;
   border-radius: 18px;
   background: #111;
-  color: #c5fc14;
+  color: #fcbe14;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
 }
 .cardapio-celular .icon {
@@ -3501,9 +3501,9 @@
   border-color: var(--ink);
 }
 .pdv-saved-addresses button[aria-pressed='true'] {
-  border-color: #8fb800;
-  background: #c5fc14;
-  color: #1f2418;
+  border-color: #b80c00;
+  background: #fcbe14;
+  color: #211e1b;
   font-weight: var(--fw-bold);
 }
 .pdv-saved-addresses button.is-other {
@@ -3524,7 +3524,7 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius-sm);
   background: var(--ink);
-  color: #f6f6f0;
+  color: #f5f3f1;
   font: inherit;
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
@@ -3596,7 +3596,7 @@
   padding: 10px 12px;
   border: 1px solid var(--line-soft, var(--line));
   border-radius: var(--radius);
-  background: var(--paper-tone, #f6f6f0);
+  background: var(--paper-tone, #f5f3f1);
 }
 .pdv-whatsapp-suggestion-text {
   display: grid;
@@ -3684,7 +3684,7 @@
 .pdv-helmet-button:hover,
 .pdv-helmet-button[aria-expanded='true'] {
   border-style: solid;
-  border-color: var(--olive, #24301a);
+  border-color: var(--olive, #2a2520);
   color: var(--text);
 }
 .pdv-helmet-button.is-assigned {
@@ -3742,7 +3742,7 @@
   cursor: pointer;
 }
 .pdv-helmet-menu > button:hover {
-  background: var(--paper-tone, #f6f6f0);
+  background: var(--paper-tone, #f5f3f1);
 }
 .pdv-helmet-menu > button.is-current {
   border-color: var(--brand);

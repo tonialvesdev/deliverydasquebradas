@@ -185,7 +185,7 @@
   background: var(--lime);
   top: -7px;
   right: 74px;
-  box-shadow: 0 0 0 8px rgba(197, 252, 20, 0.15);
+  box-shadow: 0 0 0 8px rgba(252, 190, 20, 0.15);
 }
 .station-topline {
   display: flex;
@@ -436,12 +436,12 @@
   border-color: var(--brand-line);
 }
 .mini-cta:hover {
-  background: #a3d60b;
-  border-color: #8fb800;
+  background: #d6a00b;
+  border-color: #b80c00;
 }
 .station-topline i {
   display: inline-block;
-  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.12);
+  box-shadow: 0 0 0 4px rgba(252, 190, 20, 0.12);
   animation: live-pulse 1.8s ease-in-out infinite;
   background: var(--lime);
 }
@@ -460,7 +460,7 @@
   bottom: -130px;
   font: 700 340px/1 var(--display);
   transform: rotate(8deg);
-  color: rgba(197, 252, 20, 0.09);
+  color: rgba(252, 190, 20, 0.09);
 }
 .analysis-list div {
   justify-content: space-between;
@@ -488,8 +488,8 @@
   position: relative;
   overflow: hidden;
   color: #fff;
-  background: radial-gradient(60% 80% at 12% 8%, rgba(197, 252, 20, 0.14), transparent 62%),
-    radial-gradient(55% 75% at 92% 96%, rgba(197, 252, 20, 0.1), transparent 62%), #101010;
+  background: radial-gradient(60% 80% at 12% 8%, rgba(252, 190, 20, 0.14), transparent 62%),
+    radial-gradient(55% 75% at 92% 96%, rgba(252, 190, 20, 0.1), transparent 62%), #101010;
 }
 .final-cta .button {
   position: relative;
@@ -497,7 +497,7 @@
   background: var(--lime);
   border-color: var(--brand-line);
   color: var(--cta-ink);
-  box-shadow: 0 14px 34px rgba(197, 252, 20, 0.22);
+  box-shadow: 0 14px 34px rgba(252, 190, 20, 0.22);
 }
 .final-cta .button:hover {
   background: var(--lime);
@@ -693,8 +693,8 @@
   opacity: 0;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(197, 252, 20, 0.17),
-    rgba(197, 252, 20, 0.07) 45%,
+    rgba(252, 190, 20, 0.17),
+    rgba(252, 190, 20, 0.07) 45%,
     transparent 72%
   );
   transition: opacity var(--t-base) var(--ease);
@@ -736,7 +736,7 @@
   content: '';
   position: absolute;
   inset: 6% 4% -8%;
-  background: radial-gradient(closest-side, rgba(197, 252, 20, 0.22), rgba(197, 252, 20, 0.1) 62%, transparent);
+  background: radial-gradient(closest-side, rgba(252, 190, 20, 0.22), rgba(252, 190, 20, 0.1) 62%, transparent);
   filter: blur(36px);
 }
 .mockup {
@@ -1017,7 +1017,7 @@
   height: 380px;
   margin-left: -190px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(197, 252, 20, 0.2), rgba(197, 252, 20, 0.08) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(252, 190, 20, 0.2), rgba(252, 190, 20, 0.08) 60%, transparent);
   filter: blur(24px);
 }
 .phone {
@@ -1314,7 +1314,7 @@
 }
 .phone-view.is-done li.is-now::before {
   background: var(--brand);
-  box-shadow: 0 0 0 4px rgba(197, 252, 20, 0.18);
+  box-shadow: 0 0 0 4px rgba(252, 190, 20, 0.18);
 }
 .phone-view.is-done p {
   margin: 14px 0 0;
@@ -1775,7 +1775,7 @@
   color: var(--olive-muted);
 }
 :root .order-ticket small {
-  border-top-color: rgba(233, 238, 219, 0.22);
+  border-top-color: rgba(235, 228, 222, 0.22);
 }
 :root .order-ticket small strong,
 :root .order-ticket p {
@@ -1794,12 +1794,12 @@
   color: var(--olive-muted);
 }
 :root .analysis-list div {
-  border-bottom-color: rgba(233, 238, 219, 0.14);
+  border-bottom-color: rgba(235, 228, 222, 0.14);
 }
 :root .final-cta {
   color: var(--olive-text);
-  background: radial-gradient(60% 80% at 12% 8%, rgba(197, 252, 20, 0.14), transparent 62%),
-    radial-gradient(55% 75% at 92% 96%, rgba(197, 252, 20, 0.1), transparent 62%), var(--olive);
+  background: radial-gradient(60% 80% at 12% 8%, rgba(252, 190, 20, 0.14), transparent 62%),
+    radial-gradient(55% 75% at 92% 96%, rgba(252, 190, 20, 0.1), transparent 62%), var(--olive);
 }
 :root .final-cta h2 {
   color: var(--olive-text);

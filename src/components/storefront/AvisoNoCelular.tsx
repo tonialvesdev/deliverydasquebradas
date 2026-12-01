@@ -3,7 +3,7 @@ import { api } from '../../services/api/client';
 
 type State = 'checking' | 'off' | 'on' | 'busy' | 'denied' | 'unsupported' | 'ios-install';
 
-const flagKey = (token: string) => `maispedido:aviso-celular:${token}`;
+const flagKey = (token: string) => `deliverydq:aviso-celular:${token}`;
 
 /** Chave pública (base64url) no formato que o navegador pede. */
 function keyBytes(base64: string) {

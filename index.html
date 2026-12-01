@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MaisPedidos</title>
+    <title>Delivery das Quebradas</title>
     <meta
       name="description"
       content="Diagnóstico inteligente para delivery: descubra o que está segurando seus pedidos, seu ticket médio e sua recompra."
     />
-    <meta name="theme-color" content="#f6f6f2" />
+    <meta name="theme-color" content="#f5f4f3" />
     <script>
       // Aplica o tema salvo (ou o do sistema) antes da primeira pintura, sem piscar.
       (function () {
         try {
-          var saved = localStorage.getItem('maispedido-theme');
+          var saved = localStorage.getItem('deliverydq-theme');
           var theme =
             saved === 'dark' || saved === 'light'
               ? saved
@@ -35,17 +35,17 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-48.png?v=3" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <style>
       /* Abertura do sistema (painel e login): a comanda cobre a tela enquanto carrega e é destacada quando fica pronto.
          Fica aqui para aparecer no primeiro instante, antes do resto. Aprovada em 2026-11-26. */
       .ab {
-        --ab-paper: #f6f6f0;
-        --ab-ink: #1f2418;
-        --ab-muted: #5d6450;
-        --ab-dash: #c4c6b6;
+        --ab-paper: #f5f3f1;
+        --ab-ink: #211e1b;
+        --ab-muted: #615a53;
+        --ab-dash: #c4beb8;
         position: fixed;
         inset: 0;
         z-index: 2147483000;
@@ -54,10 +54,10 @@
         background: var(--ab-paper);
       }
       :root[data-theme='dark'] .ab {
-        --ab-paper: #171a12;
-        --ab-ink: #e9eedb;
-        --ab-muted: #a9b496;
-        --ab-dash: #48503b;
+        --ab-paper: #181614;
+        --ab-ink: #ebe4de;
+        --ab-muted: #b0a49b;
+        --ab-dash: #4a4541;
       }
       .ab[hidden] {
         display: none;
@@ -72,7 +72,7 @@
         background:
           linear-gradient(135deg, var(--ab-paper) 50%, transparent 50%) 0 0 / 18px 14px repeat-x,
           linear-gradient(225deg, var(--ab-paper) 50%, transparent 50%) 9px 0 / 18px 14px repeat-x;
-        filter: drop-shadow(0 6px 6px rgba(15, 19, 11, 0.18));
+        filter: drop-shadow(0 6px 6px rgba(17, 15, 13, 0.18));
       }
       .ab-in {
         display: grid;
@@ -84,10 +84,12 @@
         width: 104px;
         height: 104px;
         overflow: visible;
+        border-radius: 22px;
+        animation: ab-aparece 0.45s ease 0.1s both;
       }
       .ab-line {
         fill: none;
-        stroke: #8fb800;
+        stroke: #b80c00;
         stroke-width: 3.5;
         stroke-linejoin: round;
         stroke-dasharray: 1400;
@@ -125,7 +127,7 @@
         animation: ab-sobe 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s forwards;
       }
       .ab-name b {
-        color: #8fb800;
+        color: #b80c00;
       }
       .ab-bar {
         position: relative;
@@ -149,7 +151,7 @@
         height: 100%;
         width: calc(var(--p, 0) * 100%);
         border-radius: 3px;
-        background: #c5fc14;
+        background: #fcbe14;
         transform: skewX(-8deg);
         transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
@@ -229,59 +231,15 @@
     <div id="root"></div>
     <div id="abertura" class="ab" role="status" aria-live="polite" hidden>
       <div class="ab-in">
-        <svg class="ab-logo" viewBox="10 10 236 236" aria-hidden="true">
-          <g class="ab-fill">
-            <defs>
-              <linearGradient id="ab-p" gradientUnits="userSpaceOnUse" x1="96" y1="44" x2="226" y2="200">
-                <stop offset="0" stop-color="#eaff2c" />
-                <stop offset=".45" stop-color="#a6f514" />
-                <stop offset="1" stop-color="#3ccc0c" />
-              </linearGradient>
-              <linearGradient id="ab-r" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="98" y2="0">
-                <stop offset="0" stop-color="#e2ff2a" />
-                <stop offset="1" stop-color="#7ced12" />
-              </linearGradient>
-            </defs>
-            <g fill="url(#ab-r)">
-              <rect x="38.5" y="82.0" width="58.9" height="15.8" rx="7.8" />
-              <rect x="16.9" y="115.1" width="74.7" height="16.5" rx="8.3" />
-              <rect x="48.4" y="148.3" width="37.3" height="16.5" rx="8.3" />
-            </g>
-            <path
-              fill="url(#ab-p)"
-              fill-rule="evenodd"
-              d="M 91.1 47.6 193.1 47.6 202.3 49.3 212.2 53.3 219.7 58.3 228.0 66.7 233.8 75.7 237.9 86.5 239.6 97.3 238.8 113.1 234.6 128.0 230.5 136.3 217.2 152.0 211.4 156.2 195.7 162.8 184.0 164.5 137.6 164.5 135.1 166.9 134.2 170.2 128.5 206.7 126.8 208.4 96.1 208.4 119.3 74.1 115.2 70.0 90.3 70.0 87.0 65.8 87.0 60.0 88.7 51.7 Z M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
-            />
-            <path
-              fill="none"
-              stroke="#2aa60c"
-              stroke-width="7"
-              stroke-linejoin="round"
-              d="M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
-            />
-            <path
-              fill="#ffffff"
-              d="M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
-            />
-            <path
-              fill="#3fc90d"
-              d="M 140.9 102.3 202.3 102.3 203.1 109.8 181.5 110.6 174.1 114.8 169.1 114.8 162.5 110.6 140.1 110.6 138.4 105.6 Z"
-            />
-            <path fill="#3fc90d" d="M 138.4 123.0 203.1 123.0 203.1 127.1 199.0 131.3 142.6 131.3 140.1 129.7 Z" />
-          </g>
-          <path
-            class="ab-line"
-            d="M 91.1 47.6 193.1 47.6 202.3 49.3 212.2 53.3 219.7 58.3 228.0 66.7 233.8 75.7 237.9 86.5 239.6 97.3 238.8 113.1 234.6 128.0 230.5 136.3 217.2 152.0 211.4 156.2 195.7 162.8 184.0 164.5 137.6 164.5 135.1 166.9 134.2 170.2 128.5 206.7 126.8 208.4 96.1 208.4 119.3 74.1 115.2 70.0 90.3 70.0 87.0 65.8 87.0 60.0 88.7 51.7 Z M 165.0 70.8 179.0 70.8 190.7 73.3 203.1 80.7 209.8 89.1 212.2 94.8 212.2 110.6 217.2 113.9 217.2 118.8 212.2 123.0 211.4 131.3 206.4 137.9 201.4 140.5 140.1 140.5 135.9 138.8 131.8 134.6 130.2 130.5 130.2 123.0 125.2 119.7 124.3 116.4 125.2 113.9 129.3 110.6 130.9 104.0 130.2 96.5 133.5 89.1 140.9 80.7 148.4 75.7 Z"
-          />
-        </svg>
-        <p class="ab-name">Mais<b>Pedidos</b></p>
+        <img class="ab-logo" src="/logo-icone.png" alt="" aria-hidden="true" width="104" height="104" />
+        <p class="ab-name">Delivery <b>das Quebradas</b></p>
         <div class="ab-bar" aria-hidden="true"><i></i></div>
         <p class="ab-status">Abrindo o sistema…</p>
       </div>
     </div>
     <script>
       // Abertura: só no painel e no login (a página inicial, o cardápio e o link do entregador abrem direto).
-      // O sistema chama maispedidoAbertura.pronto('painel' | 'login') quando a tela está montada; sem isso, sai em 10 s.
+      // O sistema chama deliverydqAbertura.pronto('painel' | 'login') quando a tela está montada; sem isso, sai em 10 s.
       (function () {
         var el = document.getElementById('abertura');
         var naRota = /^\/(dashboard|login)(\/|$)/.test(location.pathname);
@@ -328,7 +286,7 @@
             Math.max(0, 1300 - (Date.now() - inicio))
           );
         }
-        window.maispedidoAbertura = { pronto: pronto };
+        window.deliverydqAbertura = { pronto: pronto };
         setTimeout(pronto, 10000);
       })();
     </script>

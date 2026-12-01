@@ -12,7 +12,7 @@
 services:
   app:
     environment:
-      DATABASE_URL: postgres://maispedido:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@db:5432/maispedido
+      DATABASE_URL: postgres://deliverydq:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@db:5432/deliverydq
       # A conexão não sai da rede interna do Docker.
       DATABASE_SSL: 'off'
     depends_on:
@@ -23,8 +23,8 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: maispedido
-      POSTGRES_USER: maispedido
+      POSTGRES_DB: deliverydq
+      POSTGRES_USER: deliverydq
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
     volumes:
       # Os dados do Postgres. É o volume que NÃO pode ser perdido quando este arquivo está em uso.
@@ -33,7 +33,7 @@ services:
       - interna
     # Nenhuma porta publicada: o banco só é alcançado pelo sistema, na rede interna.
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U maispedido -d maispedido']
+      test: ['CMD-SHELL', 'pg_isready -U deliverydq -d deliverydq']
       interval: 10s
       timeout: 5s
       retries: 6

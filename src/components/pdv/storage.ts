@@ -1,6 +1,6 @@
 /** Preferências e rascunhos do PDV guardados neste navegador (os pedidos em si ficam no servidor). */
 
-export const storageKey = (businessId: string, name: string) => `maispedido_pdv_${businessId}_${name}`;
+export const storageKey = (businessId: string, name: string) => `deliverydq_pdv_${businessId}_${name}`;
 export const draftKey = (businessId: string) => storageKey(businessId, 'current_draft');
 /** Cópia local dos pedidos do servidor, só para abrir o painel rápido; o servidor é a fonte. */
 export const ordersCacheKey = (businessId: string) => storageKey(businessId, 'orders_cache');

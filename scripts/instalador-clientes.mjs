@@ -5,14 +5,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /**
  * Gera o instalador que vai para os clientes: npm run desktop:clientes -- https://app.seudominio.com.br
- * (ou com a variável MAISPEDIDO_CLOUD_URL, como no GitHub Actions).
+ * (ou com a variável DELIVERYDQ_CLOUD_URL, como no GitHub Actions).
  *
  * Sem endereço válido, o app instalado cairia em silêncio no modo "só neste computador", com um banco em cada
  * máquina. Por isso este comando se recusa a gerar nesse caso, e confere se o servidor responde antes do build.
  * Para o seu próprio computador, use npm run desktop:package.
  */
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
-const EXEMPLO = /(^|[.-])(seudominio|seu_dominio|exemplo|example|servidor-do-maispedido)([.-]|$)/;
+const EXEMPLO = /(^|[.-])(seudominio|seu_dominio|exemplo|example|servidor-do-deliverydq)([.-]|$)/;
 
 /** Mesma regra do app (serverOrigin em desktop/main.cjs), sem as redes internas: um cliente não as alcança. */
 export function validarEndereco(valor) {
@@ -33,7 +33,7 @@ export function validarEndereco(valor) {
   return { origem: url.origin, local };
 }
 
-/** O endereço precisa ser mesmo um servidor MaisPedidos no ar: /api/health se identifica. */
+/** O endereço precisa ser mesmo um servidor Delivery das Quebradas no ar: /api/health se identifica. */
 export async function conferirServidor(origem, buscar = fetch) {
   let resposta;
   try {
@@ -42,8 +42,8 @@ export async function conferirServidor(origem, buscar = fetch) {
     return `Não consegui acessar ${origem}. O servidor está no ar e o endereço está certo?`;
   }
   const corpo = await resposta.json().catch(() => null);
-  if (!resposta.ok || corpo?.app !== 'maispedido') {
-    return `${origem} respondeu, mas não é um servidor do MaisPedidos (confira o endereço).`;
+  if (!resposta.ok || corpo?.app !== 'deliverydq') {
+    return `${origem} respondeu, mas não é um servidor do Delivery das Quebradas (confira o endereço).`;
   }
   return '';
 }
@@ -53,7 +53,7 @@ async function principal() {
     console.error(`\nInstalador NÃO gerado. ${mensagem}\n`);
     process.exit(1);
   };
-  const { origem, local, erro } = validarEndereco(process.argv[2] ?? process.env.MAISPEDIDO_CLOUD_URL);
+  const { origem, local, erro } = validarEndereco(process.argv[2] ?? process.env.DELIVERYDQ_CLOUD_URL);
   if (erro) parar(erro);
   const falha = await conferirServidor(origem);
   if (falha) parar(falha);
@@ -68,7 +68,7 @@ async function principal() {
     execFileSync(process.execPath, [path.join('scripts', 'package-desktop.mjs')], {
       cwd: raiz,
       stdio: 'inherit',
-      env: { ...process.env, MAISPEDIDO_CLOUD_URL: origem }
+      env: { ...process.env, DELIVERYDQ_CLOUD_URL: origem }
     });
   } finally {
     // O desktop/config.json do build não pode ficar valendo aqui: travaria o app de desenvolvimento neste servidor.

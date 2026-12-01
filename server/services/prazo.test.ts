@@ -43,7 +43,7 @@ async function carregar() {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-prazo-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   pausarIfood.mockReset().mockResolvedValue('pausa-ifood-1');
   retomarIfood.mockReset().mockResolvedValue(undefined);
 });

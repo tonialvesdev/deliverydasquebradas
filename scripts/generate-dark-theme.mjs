@@ -34,8 +34,8 @@ const SOURCES = [
 ];
 const SCOPE = ':root[data-theme="dark"]';
 const ON_BRAND = '#0f0f0f';
-const BRAND_TEXT = '#4d6300';
-const BRAND = { r: 197, g: 252, b: 20 };
+const BRAND_TEXT = '#630700';
+const BRAND = { r: 252, g: 190, b: 20 };
 const PAGE = '#101010';
 const PAGE_TEXT = '#f2f2f2';
 
@@ -144,7 +144,7 @@ function remap(color, kind) {
   let { h, s, l } = rgbToHsl(color.r, color.g, color.b);
   // Papéis fixos da marca: o texto sobre o verde não inverte, e o texto verde-oliva do tema claro vira o verde.
   const hex = formatColor({ ...color, a: 1 });
-  if (kind === 'text' && (hex === ON_BRAND || hex === '#c5fc14' || hex === '#a3d60b')) return color;
+  if (kind === 'text' && (hex === ON_BRAND || hex === '#fcbe14' || hex === '#d6a00b')) return color;
   if (kind === 'text' && hex === BRAND_TEXT) return { ...BRAND, a: color.a };
   // Cinzas continuam neutros: o fundo noturno é grafite.
   const neutral = s < 0.15;
@@ -327,7 +327,7 @@ function build() {
   const base = [
     `${SCOPE}{color-scheme:dark}`,
     `${SCOPE},${SCOPE} body{background:${PAGE};color:${PAGE_TEXT}}`,
-    `${SCOPE} ::selection{background:#c5fc14;color:#0f0f0f}`,
+    `${SCOPE} ::selection{background:#fcbe14;color:#0f0f0f}`,
     `${SCOPE} img{filter:brightness(.92)}`,
     // A prévia do cupom simula papel térmico: continua clara nos dois temas.
     `${SCOPE} .thermal-receipt{background:#fffdf3;color:#151515}`,

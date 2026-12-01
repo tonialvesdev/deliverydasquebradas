@@ -14,7 +14,7 @@ type Props = {
 
 /** O que fica só neste navegador: guia oculto, passos marcados à mão (divulgar, pular a impressora). */
 type LocalState = { hidden?: boolean; marked?: Partial<Record<FirstStepId, boolean>> };
-const keyOf = (businessId: string) => `maispedido:primeiros-passos:${businessId}`;
+const keyOf = (businessId: string) => `deliverydq:primeiros-passos:${businessId}`;
 function readLocal(businessId: string): LocalState {
   try {
     return JSON.parse(window.localStorage.getItem(keyOf(businessId)) || '{}') as LocalState;

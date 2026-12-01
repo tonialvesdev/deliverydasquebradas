@@ -15,7 +15,7 @@ import { notifyPlanPayment } from './avisoPagamento';
 
 /**
  * Plano pago no cartão de crédito, com cobrança automática todo mês na conta do Mercado Pago do
- * MaisPedidos (assinatura "preapproval"). O lojista põe o cartão na página do Mercado Pago; cada
+ * Delivery das Quebradas (assinatura "preapproval"). O lojista põe o cartão na página do Mercado Pago; cada
  * cobrança aprovada soma 1 mês ao plano (e ao Pixel, se foi junto). Só para quando ele cancela.
  *
  * Usa o mesmo MP_PLANOS_ACCESS_TOKEN do Pix dos planos. CARTAO_PLANOS=0 esconde a opção.

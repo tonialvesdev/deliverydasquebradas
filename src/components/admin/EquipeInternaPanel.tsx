@@ -12,7 +12,7 @@ const formatWhen = (iso: string) => new Date(iso).toLocaleString('pt-BR', { date
 function mensagemFuncionario(nome: string, email: string, senha: string, funcao: StaffRole) {
   const primeiro = nome.trim().split(/\s+/)[0] || nome;
   return [
-    `Olá, ${primeiro}! Seu acesso à equipe MaisPedidos (${staffRoleLabel(funcao)}) está pronto.`,
+    `Olá, ${primeiro}! Seu acesso à equipe Delivery das Quebradas (${staffRoleLabel(funcao)}) está pronto.`,
     '',
     `Entre em: ${enderecoSistema()}/login`,
     `E-mail: ${email}`,

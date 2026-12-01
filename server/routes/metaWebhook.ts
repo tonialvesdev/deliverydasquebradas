@@ -37,7 +37,7 @@ router.post(
         try {
           await importMetaLead(pageId, providerId);
         } catch (error) {
-          console.warn('[maispedido] lead da Meta não importado:', error instanceof Error ? error.message : error);
+          console.warn('[deliverydq] lead da Meta não importado:', error instanceof Error ? error.message : error);
         }
       }
     }

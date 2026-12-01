@@ -30,7 +30,7 @@ export function reportClientError(error: unknown, extra?: { componentStack?: str
     sent.add(key);
     // Endereço sem a busca nem o fragmento: tokens de pedido e de redefinição de senha não saem daqui.
     const url = `${window.location.pathname.replace(/\/(status|redefinir-senha|entregador)\/[^/]+/, '/$1/…')}`;
-    const source = window.maispedidoDesktop ? 'desktop' : 'client';
+    const source = window.deliverydqDesktop ? 'desktop' : 'client';
     void fetch('/api/errors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

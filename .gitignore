@@ -22,13 +22,13 @@ data/backups/
 .cursor/
 
 # Launcher: artefatos gerados pelo build.ps1
-launcher/MaisPedidos.exe
-launcher/MaisPedido AI.exe
+launcher/DeliveryDasQuebradas.exe
+launcher/DeliveryDasQuebradas.exe
 launcher/WebView2Loader.dll
 launcher/Microsoft.Web.WebView2.*.dll
 launcher/deps/
-launcher/*_MaisPedidos.exe
-launcher/*_MaisPedido AI.exe
+launcher/*_DeliveryDasQuebradas.exe
+launcher/*_DeliveryDasQuebradas.exe
 launcher/window-*.png
 
 # Logs e caches gerados ao rodar ou compilar

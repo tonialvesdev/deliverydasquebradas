@@ -1,6 +1,6 @@
-# MaisPedidos
+# Delivery das Quebradas
 
-Plataforma de gestão para operações de delivery. O MaisPedidos reúne pedidos, cardápio, clientes, áreas de entrega e indicadores do negócio em um único painel, com diagnóstico operacional e recomendações baseadas nos dados cadastrados.
+Plataforma de gestão para operações de delivery. O Delivery das Quebradas reúne pedidos, cardápio, clientes, áreas de entrega e indicadores do negócio em um único painel, com diagnóstico operacional e recomendações baseadas nos dados cadastrados.
 
 ## Funcionalidades
 
@@ -15,7 +15,7 @@ Plataforma de gestão para operações de delivery. O MaisPedidos reúne pedidos
 - complementos nos produtos (tamanhos, meio a meio, adicionais) com mínimo e máximo de escolhas, preço calculado no servidor e observação por item, no cardápio digital e no PDV;
 - horário de funcionamento por dia da semana (até 3 turnos, inclusive passando da meia-noite): o cardápio digital abre e fecha sozinho e mostra quando abre;
 - equipe: o dono cadastra funcionários (gerente, atendente, cozinha) com convite por link; cada papel só vê e só consegue fazer o que pode, conferido no servidor;
-- pagamento dos planos na conta do MaisPedidos no Mercado Pago (opcional): Pix mês a mês ("Pagar agora") ou cartão com cobrança automática, ativação pelo webhook e cancelamento da renovação;
+- pagamento dos planos na conta do Delivery das Quebradas no Mercado Pago (opcional): Pix mês a mês ("Pagar agora") ou cartão com cobrança automática, ativação pelo webhook e cancelamento da renovação;
 - Pix no cardápio digital: QR Code e copia e cola (BR Code do Banco Central) com o valor e o número do pedido, aviso "Já paguei" do cliente e confirmação do recebimento no PDV. Com gateway (Pix automático), o código vale 5 minutos, o pedido só vai para a cozinha depois de pago e é cancelado 30 minutos depois de o último Pix vencer;
 - pedidos agendados: o cliente escolhe dia e horário (dentro do horário de funcionamento, inclusive com a loja fechada agora); o pedido espera em "Novos" e o aceite automático o manda para a cozinha perto da hora;
 - cardápio na mesa por QR Code: um QR por mesa (pronto para imprimir); o cliente pede só com o nome e o pedido entra no PDV e na cozinha como pedido da mesa;
@@ -85,22 +85,22 @@ A interface ficará disponível em `http://localhost:5173` e a API em `http://lo
 3. O onboarding faz o diagnóstico da loja.
 4. Com `COBRAR_PLANOS=1`, a conta testa o plano CRM por 14 dias, sem cartão. Sem plano ativo, os pedidos novos param, mas os dados ficam guardados.
 5. Funcionários entram por convite do dono.
-6. O instalador gerado com `MAISPEDIDO_CLOUD_URL` só abre no servidor, com a mesma conta do navegador.
+6. O instalador gerado com `DELIVERYDQ_CLOUD_URL` só abre no servidor, com a mesma conta do navegador.
 
 ## Conta de demonstração
 
-A conta existe só no ambiente de desenvolvimento e no launcher de apresentação (`Apresentar MaisPedidos.cmd`). O instalador não a traz: a instalação nasce vazia.
+A conta existe só no ambiente de desenvolvimento e no launcher de apresentação (`Apresentar DeliveryDasQuebradas.cmd`). O instalador não a traz: a instalação nasce vazia.
 
-Para usá-la também no app instalado, nesta máquina, defina a variável de ambiente `MAISPEDIDO_DEMO_SEED_FILE` com o caminho de `data/demo-account.json`.
+Para usá-la também no app instalado, nesta máquina, defina a variável de ambiente `DELIVERYDQ_DEMO_SEED_FILE` com o caminho de `data/demo-account.json`.
 
 O ambiente local cria a conta no primeiro início:
 
 | Campo | Valor |
 | --- | --- |
-| E-mail | `demo@maispedido.ai` |
-| Senha | `maispedido2026` |
+| E-mail | `demo@deliverydq.ai` |
+| Senha | `deliverydq2026` |
 
-As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta. Com `NODE_ENV=production` a conta **não** é criada (a senha está no repositório), exceto com `HABILITAR_DEMO=1` ou `MAISPEDIDO_DEMO_SEED_FILE`. No servidor de produção em Docker (`compose.prod.yaml`) ela nunca é criada: o arquivo força `HABILITAR_DEMO` vazio. Lá, crie sua própria conta em **Criar conta**.
+As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento automático na tela de login, inicie o sistema pelo launcher ou defina `MOSTRAR_CREDENCIAIS_DEMO=1`. Use `DESATIVAR_DEMO=1` para não criar a conta. Com `NODE_ENV=production` a conta **não** é criada (a senha está no repositório), exceto com `HABILITAR_DEMO=1` ou `DELIVERYDQ_DEMO_SEED_FILE`. No servidor de produção em Docker (`compose.prod.yaml`) ela nunca é criada: o arquivo força `HABILITAR_DEMO` vazio. Lá, crie sua própria conta em **Criar conta**.
 
 ## Scripts
 
@@ -118,7 +118,7 @@ As credenciais vêm de `data/demo-account.json`. Para exibir o preenchimento aut
 
 ## Launcher de apresentação
 
-No Windows, execute `Apresentar MaisPedidos.cmd` para iniciar o ambiente de apresentação. Também é possível usar o launcher pelo terminal:
+No Windows, execute `Apresentar DeliveryDasQuebradas.cmd` para iniciar o ambiente de apresentação. Também é possível usar o launcher pelo terminal:
 
 ```bash
 node launcher/painel.mjs
@@ -173,7 +173,7 @@ server/                 API Express
   database/             repositório SQLite (coleções de documentos, índices, backup)
   routes/               endpoints HTTP
   services/             regras de negócio e integrações
-data/                   banco local (maispedido.db), dados iniciais em JSON e conta de demonstração
+data/                   banco local (deliverydq.db), dados iniciais em JSON e conta de demonstração
 desktop/                arquivos usados pelo pacote Electron
 launcher/               inicialização e ferramentas de apresentação
 scripts/                rotinas de build e empacotamento
@@ -181,13 +181,13 @@ scripts/                rotinas de build e empacotamento
 
 ## Dados e segurança
 
-Os dados ficam em um banco SQLite (`maispedido.db`, dentro de `data/` ou da pasta indicada em `MAISPEDIDO_DATA_DIR`). Cada gravação é uma transação: entra inteira ou não entra, mesmo que o programa seja fechado no meio, e vários processos podem usar o mesmo banco sem se corromper.
+Os dados ficam em um banco SQLite (`deliverydq.db`, dentro de `data/` ou da pasta indicada em `DELIVERYDQ_DATA_DIR`). Cada gravação é uma transação: entra inteira ou não entra, mesmo que o programa seja fechado no meio, e vários processos podem usar o mesmo banco sem se corromper.
 
-- **Dados iniciais:** na primeira abertura, os arquivos `data/*.json` são importados automaticamente e permanecem como cópia. Para reimportar, apague `maispedido.db`.
-- **Cópia de segurança:** a cada dia de uso (conferido de hora em hora, para o PDV que fica aberto dias seguidos) o sistema guarda uma cópia consistente em `backups/maispedido-AAAA-MM-DD.db`, mantendo as 7 mais recentes. Em **Conta → Cópias de segurança** dá para:
+- **Dados iniciais:** na primeira abertura, os arquivos `data/*.json` são importados automaticamente e permanecem como cópia. Para reimportar, apague `deliverydq.db`.
+- **Cópia de segurança:** a cada dia de uso (conferido de hora em hora, para o PDV que fica aberto dias seguidos) o sistema guarda uma cópia consistente em `backups/deliverydq-AAAA-MM-DD.db`, mantendo as 7 mais recentes. Em **Conta → Cópias de segurança** dá para:
   - fazer uma cópia na hora (`backups/manual-…`, as 10 mais recentes) ou baixar o banco inteiro como arquivo `.db`;
   - escolher uma **pasta extra** (ex.: uma pasta do OneDrive ou do Google Drive), que recebe uma cópia a cada nova cópia: é o jeito de ter backup fora do computador sem pagar servidor;
-  - **restaurar** uma cópia guardada ou um arquivo `.db` enviado. O arquivo é conferido antes (precisa ser uma cópia íntegra do MaisPedidos), a troca é feita numa única transação e os dados de antes ficam em `backups/antes-de-restaurar-…`, para desfazer.
+  - **restaurar** uma cópia guardada ou um arquivo `.db` enviado. O arquivo é conferido antes (precisa ser uma cópia íntegra do Delivery das Quebradas), a troca é feita numa única transação e os dados de antes ficam em `backups/antes-de-restaurar-…`, para desfazer.
 
   Copiar e restaurar mexem nos dados de todas as lojas: funcionam no computador onde o sistema está instalado (app desktop) ou para administradores (`ADMIN_EMAILS`). Pedidos vindos da rede local, do proxy do Vite ou de um túnel (Cloudflare) de quem não é administrador recebem 403.
 - **Escala:** o SQLite atende bem uma loja ou um conjunto pequeno de lojas num mesmo computador. Para várias instâncias do servidor em máquinas diferentes, migre para um banco de rede.

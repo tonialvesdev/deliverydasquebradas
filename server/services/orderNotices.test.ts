@@ -79,7 +79,7 @@ const clienteEscreveu = (c: Awaited<ReturnType<typeof carregar>>, horas: number)
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-avisos-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   chamadas = [];
   Object.assign(process.env, {
     META_APP_ID: 'app',

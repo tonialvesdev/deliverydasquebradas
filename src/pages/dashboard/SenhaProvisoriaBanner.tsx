@@ -1,5 +1,5 @@
 /** Avisa o painel que a senha foi trocada (o aviso de senha provisória sai na hora). */
-export const SENHA_TROCADA = 'maispedido:senha-trocada';
+export const SENHA_TROCADA = 'deliverydq:senha-trocada';
 
 /** Aviso no topo do painel enquanto o cliente usa a senha que o consultor gerou. */
 export function SenhaProvisoriaBanner({ onTrocar }: { onTrocar: () => void }) {

@@ -8,52 +8,54 @@
    fundo de pontinhos que muda de tom a cada cena. Cores e letra do sistema (visual Comanda). */
 .lp,
 .lp-top {
-  --paper: #f6f6f0;
+  --paper: #f5f3f1;
   --card: #ffffff;
-  --ticket: #fffffb;
-  --olive: #24301a;
-  --olive-soft: #2f3d22;
-  --olive-text: #e9eedb;
-  --olive-muted: #a9b496;
-  --ink: #1f2418;
-  --muted: #5d6450;
-  --line: #d8d9cc;
-  --dash: #c4c6b6;
-  --lime: #c5fc14;
-  --lime-line: #8fb800;
-  --on-lime: #1f2418;
-  --dot: rgba(36, 48, 26, 0.16);
-  --tint: rgba(197, 252, 20, 0.18);
+  --ticket: #fffefb;
+  --olive: #2a2520;
+  --olive-soft: #362f29;
+  --olive-text: #ebe4de;
+  --olive-muted: #b0a49b;
+  --ink: #211e1b;
+  --muted: #615a53;
+  --line: #d7d2ce;
+  --dash: #c4beb8;
+  --lime: #fcbe14;
+  --lime-line: #b80c00;
+  --on-lime: #211e1b;
+  --dot: rgba(42, 37, 32, 0.16);
+  --tint: rgba(252, 190, 20, 0.18);
   --red-soft: #fbd5cf;
   --red-ink: #4a1a14;
   --amber-soft: #fde7a8;
   --amber-ink: #4a3a0c;
-  --wa: #e7f8df;
+  --wa: #f8f1df;
   --wa-ink: #17381a;
-  --shadow: 0 1px 0 rgba(36, 48, 26, 0.07), 0 18px 40px rgba(36, 48, 26, 0.12);
+  --shadow: 0 1px 0 rgba(42, 37, 32, 0.07), 0 18px 40px rgba(42, 37, 32, 0.12);
   --display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
   --body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 :root[data-theme='dark'] .lp,
 :root[data-theme='dark'] .lp-top {
-  --paper: #171a12;
-  --card: #1f231a;
-  --ticket: #22261a;
-  --olive: #0f130b;
-  --olive-soft: #1b2214;
-  --ink: #e9eedb;
-  --muted: #a9b496;
-  --line: #3a4130;
-  --dash: #48503b;
-  --dot: rgba(233, 238, 219, 0.14);
-  --tint: rgba(197, 252, 20, 0.12);
+  --paper: #181614;
+  --card: #211e1c;
+  --ticket: #23201d;
+  --olive: #110f0d;
+  --olive-soft: #1e1b18;
+  --ink: #ebe4de;
+  --muted: #b0a49b;
+  --line: #3c3835;
+  --dash: #4a4541;
+  --dot: rgba(235, 228, 222, 0.14);
+  --tint: rgba(252, 190, 20, 0.12);
+  /* Vermelho mais claro: o vermelho-escuro do tema claro some no fundo escuro. */
+  --lime-line: #ff5a36;
   --red-soft: #4a1a14;
   --red-ink: #fbd5cf;
   --amber-soft: #4a3a0c;
   --amber-ink: #fde7a8;
   --wa: #1d3320;
-  --wa-ink: #d9f5d0;
+  --wa-ink: #f5ebd0;
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
@@ -281,6 +283,7 @@ a:focus-visible {
   width: 32px;
   height: 32px;
   flex: none;
+  border-radius: 8px;
 }
 @media (max-width: 700px) {
   .lp-top .theme-toggle .theme-toggle-label {
@@ -310,6 +313,14 @@ a:focus-visible {
   width: clamp(64px, 9vw, 88px);
   height: auto;
   color: var(--ink);
+}
+/* Logo completo do Delivery das Quebradas: tem fundo preto próprio e vira um cartaz no tema claro. */
+.lp-mark.lp-mark-completo {
+  width: clamp(260px, 42vw, 460px);
+  border-radius: 28px;
+  background: #000;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  animation: lp-aparece 0.6s ease both;
 }
 .lp-mark {
   width: clamp(84px, 11vw, 120px);

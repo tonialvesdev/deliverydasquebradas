@@ -676,7 +676,7 @@ export function AssinaturasPanel() {
           <button
             type="button"
             onClick={() =>
-              baixarCsv(`maispedidos-contas-${data.month}.csv`, [
+              baixarCsv(`deliverydq-contas-${data.month}.csv`, [
                 ['Loja', 'Responsável', 'E-mail', 'Situação', 'Plano', 'Valor por mês', 'Vence em', 'Último pedido'],
                 ...lista.map((item) => [
                   item.businessName,
@@ -696,7 +696,7 @@ export function AssinaturasPanel() {
           <button
             type="button"
             onClick={() =>
-              baixarCsv(`maispedidos-resultado-mensal-${data.month}.csv`, [
+              baixarCsv(`deliverydq-resultado-mensal-${data.month}.csv`, [
                 ['Mês', 'Receita', 'IA', 'Custos fixos', 'Lucro', 'Contas pagas', 'Fechado'],
                 ...data.history.map((mes) => [
                   mes.month,

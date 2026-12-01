@@ -1,12 +1,12 @@
 #!/bin/sh
-# Vigia do MaisPedidos no servidor (roda a cada minuto pelo systemd: maispedidos-vigia.timer).
+# Vigia do Delivery das Quebradas no servidor (roda a cada minuto pelo systemd: deliverydq-vigia.timer).
 # Se o site não responder 3 vezes seguidas, sobe o contêiner de novo; se continuar sem responder, reinicia.
 # Não reinicia durante uma atualização (docker compose --build em andamento) nem mais que uma vez a cada 10 minutos.
 # Quando o sistema volta, ele mesmo avisa os administradores no WhatsApp (server/services/monitorSistema.ts).
 
-URL="${VIGIA_URL:-https://maispedidoai.tech/api/health}"
-PASTA="${VIGIA_PASTA:-/opt/maispedidos}"
-ESTADO=/var/lib/maispedidos-vigia
+URL="${VIGIA_URL:-https://deliverydasquebradas.maispedidoai.tech/api/health}"
+PASTA="${VIGIA_PASTA:-/opt/deliverydq}"
+ESTADO=/var/lib/deliverydq-vigia
 mkdir -p "$ESTADO"
 
 if curl -fsS --max-time 15 "$URL" >/dev/null 2>&1; then

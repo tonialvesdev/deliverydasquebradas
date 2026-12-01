@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-process.env.MAISPEDIDO_DATA_DIR = path.join(raiz, 'data');
+process.env.DELIVERYDQ_DATA_DIR = path.join(raiz, 'data');
 
 // No Windows o import dinâmico precisa de URL, não de caminho absoluto.
 const { runDiagnostic } = await import(

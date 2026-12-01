@@ -15,7 +15,7 @@ function interfacePriority(name: string) {
 }
 
 router.get('/local-network', requireAuth, (req, res) => {
-  const enabled = process.env.MAISPEDIDO_LAN_TEST_ENABLED === 'true' || process.env.NODE_ENV !== 'production';
+  const enabled = process.env.DELIVERYDQ_LAN_TEST_ENABLED === 'true' || process.env.NODE_ENV !== 'production';
   if (!enabled) {
     res.json({ enabled: false, networks: [] });
     return;
@@ -23,8 +23,8 @@ router.get('/local-network', requireAuth, (req, res) => {
 
   // No desktop, API e interface usam a mesma porta temporária. Durante o
   // desenvolvimento, a interface é servida pelo Vite na porta 5173.
-  const servesBuiltInterface = Boolean(process.env.MAISPEDIDO_WEB_DIR?.trim());
-  const port = servesBuiltInterface ? req.socket.localPort : Number(process.env.MAISPEDIDO_DEV_CLIENT_PORT) || 5173;
+  const servesBuiltInterface = Boolean(process.env.DELIVERYDQ_WEB_DIR?.trim());
+  const port = servesBuiltInterface ? req.socket.localPort : Number(process.env.DELIVERYDQ_DEV_CLIENT_PORT) || 5173;
   const networks = Object.entries(networkInterfaces())
     .flatMap(([name, addresses]) =>
       (addresses || [])

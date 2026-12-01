@@ -156,7 +156,7 @@
 }
 .store-address-form input:focus {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.1);
 }
 .store-cep > span:last-child,
 .store-map-link > span:nth-of-type(2) {
@@ -256,7 +256,7 @@
 }
 .delivery-zone-form input:focus {
   border-color: var(--brand-line);
-  box-shadow: 0 0 0 3px rgba(197, 252, 20, 0.1);
+  box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.1);
 }
 .delivery-zone-fields {
   display: grid;
@@ -275,11 +275,11 @@
   min-height: 39px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #a3d60b;
+  background: #d6a00b;
   font-size: var(--fs-sm);
 }
 .delivery-zone-form > .button:hover {
-  background: #a3d60b;
+  background: #d6a00b;
 }
 .delivery-zone-list {
   min-height: 0;
@@ -327,7 +327,7 @@
 }
 .delivery-zone-list article.is-selected {
   border-color: #cecece;
-  box-shadow: 0 0 0 2px rgba(197, 252, 20, 0.08);
+  box-shadow: 0 0 0 2px rgba(252, 190, 20, 0.08);
 }
 .delivery-zone-list article > i {
   width: 8px;

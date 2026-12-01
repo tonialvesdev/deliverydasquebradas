@@ -84,9 +84,9 @@ const pedido = {
 
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'mp-conta-'));
-  process.env.MAISPEDIDO_DATA_DIR = pasta;
+  process.env.DELIVERYDQ_DATA_DIR = pasta;
   process.env.SESSION_SECRET = 'segredo-de-teste-com-mais-de-16-caracteres';
-  process.env.MAISPEDIDO_SESSION_SECRET_FILE = join(pasta, 'segredo');
+  process.env.DELIVERYDQ_SESSION_SECRET_FILE = join(pasta, 'segredo');
   process.env.PUBLIC_APP_URL = 'https://app.exemplo.com';
   delete process.env.RESEND_API_KEY;
   delete process.env.EMAIL_FROM;
@@ -113,7 +113,7 @@ afterEach(async () => {
 
 const comEmail = () => {
   process.env.RESEND_API_KEY = 're_teste';
-  process.env.EMAIL_FROM = 'MaisPedidos <nao-responda@exemplo.com>';
+  process.env.EMAIL_FROM = 'Delivery das Quebradas <nao-responda@exemplo.com>';
 };
 
 describe('senha da conta nova', () => {
