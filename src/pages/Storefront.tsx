@@ -46,6 +46,7 @@ import {
   type RepeatItem
 } from '../utils/pedirDeNovo';
 import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
+import { rememberOrder, VIA_APP_KEY } from '../utils/marketplace';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `deliverydq:public-cart:${slug}`;
@@ -241,6 +242,15 @@ export function Storefront() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  /** Aberto pela vitrine do app (?via=app): mostra "Voltar às lojas" e o pedido sai marcado como do app. */
+  const [viaApp] = useState(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('via') === 'app') sessionStorage.setItem(VIA_APP_KEY, slug);
+      return sessionStorage.getItem(VIA_APP_KEY) === slug;
+    } catch {
+      return false;
+    }
+  });
   const [store, setStore] = useState<PublicStorefront | null>(null);
   const [cart, setCart] = useState<CartLine[]>(() => storedCart(slug));
   /** Produto com complementos aberto para escolher (ou item do carrinho sendo editado). */
@@ -795,6 +805,7 @@ export function Storefront() {
     setError('');
     try {
       const order = await api.createStorefrontOrder(slug, {
+        via: viaApp ? 'marketplace' : undefined,
         customerName,
         customerPhone,
         fulfillment: tableMode ? 'table' : fulfillment,
@@ -820,6 +831,16 @@ export function Storefront() {
         }))
       });
       trackMetaPaymentInfo(order);
+      // "Meus pedidos" do app: o pedido fica guardado neste aparelho.
+      if (!tableMode)
+        rememberOrder({
+          token: order.publicToken,
+          slug,
+          storeName: store?.business.name ?? slug,
+          orderNumber: order.orderNumber,
+          total: order.total,
+          createdAt: order.createdAt
+        });
       if (!tableMode) {
         saveStoredValue(lastOrderKey(slug), lastOrderOf(order));
         setLastOrder(lastOrderOf(order));
@@ -862,6 +883,11 @@ export function Storefront() {
   return (
     <main className="storefront-shell">
       <header className={`storefront-hero${appearance?.cover ? ' has-cover' : ''}`}>
+        {viaApp && (
+          <Link className="storefront-app-back" to="/pedir">
+            <span aria-hidden="true">←</span> Lojas
+          </Link>
+        )}
         {appearance?.cover && <img className="storefront-cover" src={appearance.cover} alt="" aria-hidden="true" />}
         <div className="storefront-brand">
           {store.business.logo ? (

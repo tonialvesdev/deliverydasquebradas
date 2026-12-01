@@ -480,6 +480,8 @@ export interface StorefrontSettings {
   highlights?: { mode: 'auto' | 'manual'; productIds: string[]; title?: string };
   /** "Peça também": produtos sugeridos no carrinho, na ordem escolhida pela loja. */
   upsell?: { productIds: string[] };
+  /** App Delivery das Quebradas: a loja aparece na vitrine (padrão: sim) e em qual categoria. */
+  marketplace?: { listed: boolean; category?: import('../utils/marketplace').MarketplaceCategoryId };
   updatedAt: string;
 }
 
@@ -614,6 +616,8 @@ export interface PrintSettings {
 }
 
 export interface StorefrontOrder {
+  /** Pedido feito pela vitrine do app Delivery das Quebradas: entra no relatório de comissão. */
+  marketplace?: boolean;
   /** Quantos pedidos o cliente (pelo telefone) já fez na loja, contando este: 1 é o primeiro. Sai na comanda. */
   customerOrderCount?: number;
   id: string;

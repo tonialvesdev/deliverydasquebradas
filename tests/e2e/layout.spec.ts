@@ -43,6 +43,16 @@ test.describe('sem rolagem horizontal', () => {
         expect(medida.rolagem, JSON.stringify(medida)).toBeLessThanOrEqual(medida.janela);
       });
 
+      test(`app de pedidos a ${largura}px (${tema})`, async ({ page }) => {
+        await page.setViewportSize({ width: largura, height: 900 });
+        await definirTema(page, tema);
+        await page.goto('/pedir');
+        await expect(page.getByRole('heading', { name: /Lojas/ })).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        const medida = await larguraExcedente(page);
+        expect(medida.rolagem, JSON.stringify(medida)).toBeLessThanOrEqual(medida.janela);
+      });
+
       test(`planos a ${largura}px (${tema})`, async ({ page }) => {
         await page.setViewportSize({ width: largura, height: 900 });
         await iniciarSessao(page, sessao, tema);

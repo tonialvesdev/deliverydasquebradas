@@ -1,0 +1,63 @@
+/* "Aparecer no app Delivery das Quebradas" (Configurações → Seu cardápio digital). */
+.app-vitrine {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #121110;
+  color: #f5f3f1;
+}
+.app-vitrine-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app-vitrine h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #fcbe14;
+}
+.app-vitrine p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 14px;
+  color: #d8d0c8;
+}
+.app-vitrine-chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 700;
+  cursor: pointer;
+}
+.app-vitrine-chave input {
+  width: 18px;
+  height: 18px;
+  accent-color: #fcbe14;
+}
+.app-vitrine-categoria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.app-vitrine-categoria select {
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #211e1b;
+  font: inherit;
+}
+.app-vitrine-aviso {
+  color: #fcbe14 !important;
+}

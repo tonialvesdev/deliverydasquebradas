@@ -32,7 +32,7 @@ const OUTPUT_NAME = 'publico.generated.css';
 const OUTPUT = path.join(STYLES, OUTPUT_NAME);
 
 /** Páginas abertas por quem não usa o sistema: clientes das lojas, entregadores e visitantes da landing. */
-export const PUBLIC_PAGES = ['Landing', 'Storefront', 'CourierPage', 'Legal'];
+export const PUBLIC_PAGES = ['Landing', 'Storefront', 'CourierPage', 'Legal', 'Marketplace'];
 /** Classes que bibliotecas põem nas páginas públicas (o mapa do entregador e do acompanhamento). */
 const LIBRARY_PREFIXES = ['leaflet-'];
 

@@ -2912,6 +2912,8 @@
 :root[data-theme="dark"] .storefront-instagram{border:1px solid color-mix(in srgb, currentColor 30%, transparent);background:color-mix(in srgb, currentColor 8%, transparent);color:inherit}
 :root[data-theme="dark"] .storefront-instagram:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
 :root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
+:root[data-theme="dark"] .storefront-app-back{background:#111111;color:#ffffff;box-shadow:0 4px 14px rgba(0,0,0,0.425)}
+:root[data-theme="dark"] .storefront-app-back:hover{background:#000000}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9d9d9}
 :root[data-theme="dark"] .courier-header small{color:#fcbe14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

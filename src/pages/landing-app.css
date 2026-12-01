@@ -1,0 +1,373 @@
+/* Página inicial do Delivery das Quebradas (marketplace): usa as cores e botões de landing-nova.css. */
+.la {
+  --la-red: #c8201a;
+  overflow-x: clip;
+}
+:root[data-theme='dark'] .la {
+  --la-red: #ff5a36;
+}
+
+/* ---------- abertura ---------- */
+.la-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 28px;
+  max-width: 1180px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 104px max(18px, env(safe-area-inset-right, 0px)) 48px max(18px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 960px) {
+  .la-hero {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+  }
+}
+.la-hero-texto {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.la-kicker,
+.la-k {
+  margin: 0;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--la-red);
+}
+.la h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+  font-size: clamp(42px, 7.4vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.la-marca-texto {
+  background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.la-lead {
+  margin: 0;
+  max-width: 56ch;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.la-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.la-btn-grande {
+  min-height: 54px;
+  padding: 0 26px;
+  font-size: 17px;
+}
+.la-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.la-categorias a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+.la-categorias a:hover {
+  border-color: var(--lime-line);
+}
+.la-hero-logo {
+  display: grid;
+  place-items: center;
+}
+.la-logo {
+  width: min(100%, 520px);
+  height: auto;
+  border-radius: 28px;
+  background: #000;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: lp-aparece 0.6s ease both;
+}
+
+/* ---------- seções ---------- */
+.la-secao {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 18px;
+}
+.la-secao > h2,
+.la-escuro h2,
+.la-final h2 {
+  margin: 8px 0 28px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 82;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.02;
+  color: var(--ink);
+}
+.la-passos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.la-passos li,
+.la-vantagens article {
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.la-num {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--lime);
+  color: #211e1b;
+  font-weight: 900;
+  font-size: 20px;
+}
+.la-passos h3,
+.la-vantagens h3 {
+  margin: 14px 0 6px;
+  font-size: 20px;
+  color: var(--ink);
+}
+.la-passos p,
+.la-vantagens p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.la-vantagens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.la-vantagens article > span {
+  font-size: 30px;
+}
+.la-centro {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+/* para lojas: faixa preta */
+.la-escuro {
+  background: #121110;
+  color: #f5f3f1;
+}
+.la-escuro-in {
+  display: grid;
+  gap: 32px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 80px 18px;
+}
+@media (min-width: 960px) {
+  .la-escuro-in {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+.la-escuro h2 {
+  color: #fff;
+}
+.la-escuro .la-k {
+  color: var(--lime);
+}
+.la-escuro .la-lead {
+  color: #cfc6be;
+  margin-bottom: 20px;
+}
+:root .la .la-escuro a.lp-btn.ghost,
+:root[data-theme='dark'] .la .la-escuro a.lp-btn.ghost {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.la-lista {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.la-lista li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  line-height: 1.45;
+}
+.la-lista svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* entregadores */
+.la-cartao {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fcbe14, #f7931e);
+  color: #211e1b;
+}
+@media (min-width: 860px) {
+  .la-cartao {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+.la-cartao-icone {
+  font-size: 56px;
+}
+.la-cartao h2 {
+  margin: 4px 0 8px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.05;
+  color: #211e1b;
+}
+.la-cartao p {
+  margin: 0;
+  max-width: 60ch;
+  line-height: 1.55;
+}
+.la-cartao .la-k {
+  color: #7a1510;
+}
+:root .la .la-cartao a.lp-btn,
+:root[data-theme='dark'] .la .la-cartao a.lp-btn {
+  background: #121110;
+  color: #fcbe14;
+  border-color: #121110;
+}
+
+/* dúvidas */
+.la-faq {
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+}
+.la-faq details {
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.la-faq summary {
+  padding: 18px 20px;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.la-faq summary::-webkit-details-marker {
+  display: none;
+}
+.la-faq summary::after {
+  content: '+';
+  float: right;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--la-red);
+}
+.la-faq details[open] summary::after {
+  content: '–';
+}
+.la-faq details p {
+  margin: 0;
+  padding: 0 20px 18px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* final e rodapé */
+.la-final {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 80px 18px 100px;
+  text-align: center;
+}
+.la-final h2 {
+  margin: 0;
+}
+.la-final p {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--muted);
+}
+.la-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 18px 96px;
+  border-top: 1px dashed var(--dash);
+  font-size: 14px;
+  color: var(--muted);
+}
+.la-rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.la-rodape a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.la-rodape a:hover {
+  text-decoration: underline;
+}
+
+/* Menu e marca numa linha só; em telas menores o menu de seções some (cabe só a marca e os botões). */
+.lp-top nav a,
+.lp-top .lp-logo {
+  white-space: nowrap;
+}
+@media (max-width: 1180px) {
+  .lp-top nav {
+    display: none;
+  }
+}
+/* Na pílula (cabeçalho encolhido ao rolar) o botão de tema fica só com o ícone, para caber. */
+.lp-top.is-pill .theme-toggle-label {
+  display: none;
+}

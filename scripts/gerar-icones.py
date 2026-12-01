@@ -17,6 +17,8 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARTE = RAIZ / 'marca' / 'logo-deliverydasquebradas.png'
+# Ícone DDQ (coroa sobre "DDQ"): quando existe, é ele o ícone do app, do launcher, da aba e do menu do sistema.
+ICONE_DDQ = RAIZ / 'marca' / 'icone-ddq.png'
 PUBLICO = RAIZ / 'public'
 ICONE = (1095, 277, 1532, 736)  # borda vermelha do ícone, com 2 px de folga
 COMPLETO = (0, 40, 1094, 990)
@@ -48,9 +50,23 @@ def icone_sem_cantos(arte):
     return quadrado
 
 
+def icone_ddq():
+    """O ícone DDQ num quadrado com cantos arredondados (fundo preto da arte, cantos transparentes)."""
+    from PIL import ImageDraw
+
+    arte = Image.open(ICONE_DDQ).convert('RGBA')
+    lado = min(arte.size)
+    esquerda, topo = (arte.width - lado) // 2, (arte.height - lado) // 2
+    quadrado = arte.crop((esquerda, topo, esquerda + lado, topo + lado))
+    mascara = Image.new('L', (lado, lado), 0)
+    ImageDraw.Draw(mascara).rounded_rectangle((0, 0, lado - 1, lado - 1), radius=round(lado * 0.2), fill=255)
+    quadrado.putalpha(mascara)
+    return quadrado
+
+
 def main():
     arte = Image.open(ARTE).convert('RGB')
-    ic = icone_sem_cantos(arte)
+    ic = icone_ddq() if ICONE_DDQ.exists() else icone_sem_cantos(arte)
     reduzir = lambda lado: ic.resize((lado, lado), Image.LANCZOS)
     reduzir(256).save(PUBLICO / 'logo-icone.png', optimize=True)
     for nome, lado in [('favicon-32.png', 32), ('favicon-48.png', 48), ('icon-192.png', 192), ('icon-512.png', 512)]:

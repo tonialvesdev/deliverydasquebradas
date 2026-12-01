@@ -22,6 +22,7 @@ function doSistema<T>(load: () => Promise<T>) {
 // Cada tela vira um pedaço separado: quem só visita a landing não baixa o
 // dashboard, o onboarding nem a tela de planos.
 const Landing = lazyNamed(() => import('../pages/Landing'), 'Landing');
+const Marketplace = lazyNamed(() => import('../pages/Marketplace'), 'Marketplace');
 const Download = lazyNamed(
   doSistema(() => import('../pages/Download')),
   'Download'
@@ -73,7 +74,7 @@ const PainelWhatsApp = lazyNamed(
 );
 
 // Landing, download e painel já têm o botão de tema no próprio cabeçalho.
-const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/download', '/dashboard', '/painel-whatsapp', '/admin']);
+const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/pedir', '/download', '/dashboard', '/painel-whatsapp', '/admin']);
 /** Cardápio digital: o botão de tema fica no rodapé (flutuando, ele cobria os botões "Escolher" no celular). */
 const isStorefrontMenu = (pathname: string) =>
   pathname.startsWith('/pedido/') && !pathname.startsWith('/pedido/status/');
@@ -94,6 +95,7 @@ export function AppRouter() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/download" element={<Download />} />
+          <Route path="/pedir" element={<Marketplace />} />
           <Route path="/pedido/status/:token" element={<StorefrontOrderTracking />} />
           <Route path="/pedido/:slug" element={<Storefront />} />
           <Route path="/entregador/:token" element={<CourierPage />} />

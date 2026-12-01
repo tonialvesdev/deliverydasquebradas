@@ -772,6 +772,8 @@ router.post(
 
 /** Dados de um pedido novo como chegam do canal: nada aqui é confiável, tudo é conferido em `createStorefrontOrder`. */
 export type NewOrderInput = {
+  /** 'marketplace': o cliente chegou pela vitrine do app (o pedido conta para a comissão). */
+  via?: unknown;
   customerName?: unknown;
   customerPhone?: unknown;
   fulfillment?: unknown;
@@ -1069,6 +1071,7 @@ export async function createStorefrontOrder(
       ...(customerOrderCount ? { customerOrderCount } : {}),
       source,
       externalId,
+      ...(source === 'site' && input.via === 'marketplace' ? { marketplace: true } : {}),
       customerName,
       customerPhone,
       fulfillment,

@@ -1,3 +1,4 @@
+import { AppVitrinePanel } from './AppVitrinePanel';
 import { Icon } from '../Icon';
 import { instagramHandle } from '../../utils/instagram';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
@@ -218,6 +219,7 @@ export function StorefrontLookPanel({
           no Gestor de cardápio.
         </span>
       </header>
+      <AppVitrinePanel />
       {error && (
         <p className="store-tool-error" role="alert">
           {error}

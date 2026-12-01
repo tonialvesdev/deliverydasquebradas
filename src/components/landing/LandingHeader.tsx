@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { linkConsultor } from '../../config/empresa';
 import { prefersReducedMotion } from '../motion';
 import { ThemeToggle } from '../ThemeToggle';
 import { LogoSimbolo } from '../LogoSimbolo';
 import '../../pages/landing-nova.css';
 
 const secoes = [
-  { id: 'sistema', label: 'O sistema' },
-  { id: 'time-ia', label: 'Equipe de IA' },
-  { id: 'planos', label: 'Planos' }
+  { id: 'como-funciona', label: 'Como funciona' },
+  { id: 'lojas', label: 'Para lojas' },
+  { id: 'entregadores', label: 'Entregadores' },
+  { id: 'duvidas', label: 'Dúvidas' }
 ];
 /** Altura do cabeçalho flutuante: a seção para logo abaixo dele. */
 const RECUO = 96;
@@ -39,7 +39,7 @@ export function irParaSecao(id: string) {
 /**
  * Cabeçalho da página inicial e da página de download: flutua sobre a página e vira uma "pílula" ao rolar. No menu,
  * um marcador limão desliza até o link sob o mouse e, na página inicial, acompanha a seção que está na tela.
- * A página inicial é de venda: não tem "Entrar" nem "Criar conta" (quem já é cliente entra pelo app instalado).
+ * O botão principal leva ao app de pedidos (/pedir); lojista entra pelo sistema instalado (Download).
  */
 export function LandingHeader({ naInicial = false }: { naInicial?: boolean }) {
   const [pilula, setPilula] = useState(false);
@@ -124,20 +124,14 @@ export function LandingHeader({ naInicial = false }: { naInicial?: boolean }) {
           )
         )}
         <Link to="/download" {...propsDoLink('download')} aria-current={naInicial ? undefined : 'page'}>
-          Download
+          Sistema da loja
         </Link>
       </nav>
       <div className="lp-top-end">
-        <a
-          className="lp-btn"
-          href={linkConsultor()}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Falar com um consultor no WhatsApp"
-        >
-          <span className="lp-long">Falar com um consultor</span>
-          <span className="lp-short">Consultor</span>
-        </a>
+        <Link className="lp-btn" to="/pedir">
+          <span className="lp-long">Pedir agora</span>
+          <span className="lp-short">Pedir</span>
+        </Link>
         <ThemeToggle />
       </div>
     </header>

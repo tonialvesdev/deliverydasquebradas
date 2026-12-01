@@ -1,0 +1,80 @@
+/* App Delivery das Quebradas no painel de administração. */
+.admin-mk {
+  display: grid;
+  gap: 18px;
+}
+.admin-mk-bloco {
+  display: grid;
+  gap: 12px;
+}
+.admin-mk-form {
+  max-width: 820px;
+}
+.admin-mk-form h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.admin-mk-form > label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.admin-mk-form small {
+  font-weight: 500;
+  opacity: 0.75;
+}
+.admin-mk-form input,
+.admin-mk-form select {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 8px;
+  background: var(--paper, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+}
+.admin-mk-form fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--dash, #ccc);
+  border-radius: 10px;
+}
+.admin-mk-form legend {
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.admin-mk-banner {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 1fr auto auto;
+  gap: 6px;
+}
+.admin-mk-banner button,
+.admin-mk-add {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-mk-add {
+  justify-self: start;
+  padding: 6px 10px;
+  box-shadow: inset 0 0 0 1px var(--line, #ddd);
+}
+.admin-mk-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .admin-mk-banner {
+    grid-template-columns: 1fr 1fr;
+  }
+}

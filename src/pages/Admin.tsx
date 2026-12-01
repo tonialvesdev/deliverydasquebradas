@@ -1,3 +1,4 @@
+import { MarketplaceAdminPanel } from '../components/admin/MarketplaceAdminPanel';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BancoDeDadosPanel } from '../components/admin/BancoDeDadosPanel';
@@ -84,10 +85,20 @@ function in30Days() {
   return localDay(date);
 }
 
-type View = 'overview' | 'clients' | 'subscriptions' | 'ai-costs' | 'support' | 'errors' | 'database' | 'staff';
+type View =
+  | 'overview'
+  | 'clients'
+  | 'marketplace'
+  | 'subscriptions'
+  | 'ai-costs'
+  | 'support'
+  | 'errors'
+  | 'database'
+  | 'staff';
 const VIEW_TITLE: Record<View, string> = {
   overview: 'Início',
   clients: 'Clientes e planos',
+  marketplace: 'App e comissões',
   subscriptions: 'Assinaturas',
   'ai-costs': 'Custo de IA',
   support: 'Chamados',
@@ -98,6 +109,7 @@ const VIEW_TITLE: Record<View, string> = {
 const VIEW_ICON: Record<View, IconName> = {
   overview: 'home',
   clients: 'store',
+  marketplace: 'bag',
   subscriptions: 'wallet',
   'ai-costs': 'sparkles',
   support: 'chat',
@@ -108,7 +120,7 @@ const VIEW_ICON: Record<View, IconName> = {
 /** Grupos do menu lateral; cada função só vê as abas dela, e grupo vazio some. */
 const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
-  { titulo: 'Negócio', views: ['clients', 'subscriptions', 'ai-costs'] },
+  { titulo: 'Negócio', views: ['clients', 'marketplace', 'subscriptions', 'ai-costs'] },
   { titulo: 'Atendimento', views: ['support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
 ];
@@ -143,7 +155,7 @@ function viewsFor(areas: StaffArea[]): View[] {
   return [
     ...(areas.includes('plans') ? (['overview'] as const) : []),
     ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
-    ...(areas.includes('plans') ? (['subscriptions', 'ai-costs'] as const) : []),
+    ...(areas.includes('plans') ? (['marketplace', 'subscriptions', 'ai-costs'] as const) : []),
     ...(areas.includes('support') ? (['support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
@@ -536,6 +548,8 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             errosRecentes={errosRecentes}
             onIr={setView}
           />
+        ) : view === 'marketplace' ? (
+          <MarketplaceAdminPanel />
         ) : view === 'subscriptions' ? (
           <AssinaturasPanel />
         ) : view === 'ai-costs' ? (

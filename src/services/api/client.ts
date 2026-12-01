@@ -1,3 +1,10 @@
+import type {
+  MarketplaceBanner,
+  MarketplaceCategoryId,
+  MarketplaceConfig,
+  MarketplaceDish,
+  MarketplaceStore
+} from '../../utils/marketplace';
 import type { AutoReplySettings } from '../../utils/respostasAutomaticas';
 import type {
   AccessSummary,
@@ -988,6 +995,42 @@ export const api = {
     request<StorefrontOrder>(`/api/storefront/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   publicStorefront: (slug: string) =>
     request<PublicStorefront>(`/api/storefront/public/${encodeURIComponent(slug)}`, undefined, false),
+  /** App Delivery das Quebradas: lojas da vitrine (com taxa e distância para o ponto do cliente, se houver). */
+  marketplaceStores: (point?: [number, number]) =>
+    request<{ stores: MarketplaceStore[]; banners: MarketplaceBanner[] }>(
+      `/api/marketplace/stores${point ? `?lat=${point[0]}&lng=${point[1]}` : ''}`,
+      undefined,
+      false
+    ),
+  marketplaceSearch: (query: string) =>
+    request<{ dishes: MarketplaceDish[] }>(`/api/marketplace/search?q=${encodeURIComponent(query)}`, undefined, false),
+  marketplaceLocate: (address: Record<string, string>) =>
+    request<{ latitude: number; longitude: number }>(
+      '/api/marketplace/locate',
+      { method: 'POST', body: JSON.stringify(address) },
+      false
+    ),
+  marketplaceMyStore: () =>
+    request<{ listed: boolean; category: MarketplaceCategoryId | null; segment: string; hasSettings: boolean }>(
+      '/api/marketplace/minha-loja'
+    ),
+  saveMarketplaceMyStore: (payload: { listed: boolean; category: MarketplaceCategoryId | null }) =>
+    request<{ listed: boolean; category: MarketplaceCategoryId | null }>('/api/marketplace/minha-loja', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    }),
+  marketplaceAdmin: () => request<MarketplaceConfig>('/api/marketplace/admin'),
+  saveMarketplaceAdmin: (config: Omit<MarketplaceConfig, 'id' | 'updatedAt'>) =>
+    request<MarketplaceConfig>('/api/marketplace/admin', { method: 'PUT', body: JSON.stringify(config) }),
+  marketplaceReport: (days: number) =>
+    request<{
+      days: number;
+      commissionPercent: number;
+      orders: number;
+      sales: number;
+      commission: number;
+      stores: { businessId: string; name: string; orders: number; sales: number; commission: number }[];
+    }>(`/api/marketplace/admin/relatorio?days=${days}`),
   /** Itens do carrinho guardado (link da mensagem de carrinho abandonado). */
   publicCheckout: (slug: string, checkoutId: string) =>
     request<{ items: { productId: string; quantity: number }[] }>(

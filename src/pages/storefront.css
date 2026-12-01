@@ -2188,3 +2188,24 @@
     padding: 7px;
   }
 }
+
+/* Aberto pela vitrine do app: volta para a lista de lojas. */
+.storefront-app-back {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  margin: 0 0 14px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.storefront-app-back:hover {
+  background: #000;
+}

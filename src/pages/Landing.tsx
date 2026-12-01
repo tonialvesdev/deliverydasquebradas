@@ -1,49 +1,76 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { linkConsultor } from '../config/empresa';
-import { formatPlanPrice, PLAN_CATALOG, TRAFFIC_PLAN, TRIAL_DAYS } from '../config/planos';
 import { LandingHeader, irParaSecao } from '../components/landing/LandingHeader';
-import { CENAS, type Cena } from '../components/landing/CenasSistema';
 import { LogoCompleto } from '../components/LogoSimbolo';
 import { prefersReducedMotion } from '../components/motion';
+import { MARKETPLACE_CATEGORIES } from '../utils/marketplace';
 import './landing-nova.css';
+import './landing-app.css';
 
-const mensagemPlano = (nome: string) => `Olá! Vim pelo site e quero contratar o plano ${nome} do Delivery das Quebradas.`;
+const PASSOS = [
+  {
+    titulo: 'Escolha a loja',
+    texto: 'Veja quem está aberto, quanto custa a entrega, o tempo e a nota de quem já pediu. Filtre por categoria, cupom ou entrega grátis.'
+  },
+  {
+    titulo: 'Monte o pedido',
+    texto: 'Adicionais, observação, cupom e forma de pagamento. Quer pra mais tarde? Agende. Prefere buscar? Retire na loja.'
+  },
+  {
+    titulo: 'Acompanhe até a porta',
+    texto: 'Status ao vivo do preparo à entrega, com o entregador no mapa. Chegou? Dê sua nota e ajude a quebrada a escolher.'
+  }
+];
 
-/** Título da abertura, palavra por palavra; "vender mais" ganha o marca-texto. */
-const TITULO: (string | string[])[] = ['Seu', 'time', 'de', 'IA', 'para', ['vender', 'mais'], 'no', 'delivery.'];
+const VANTAGENS = [
+  { icone: '💸', titulo: 'Paga do seu jeito', texto: 'Pix, cartão ou dinheiro na entrega, com troco.' },
+  { icone: '🎟️', titulo: 'Cupom e cashback', texto: 'Desconto no primeiro pedido e crédito de volta nas lojas que oferecem.' },
+  { icone: '⭐', titulo: 'Nota de verdade', texto: 'Só avalia quem pediu. Você vê a média antes de escolher.' },
+  { icone: '🕒', titulo: 'Agende ou retire', texto: 'Peça agora, deixe marcado pra depois ou passe na loja e economize a taxa.' },
+  { icone: '📍', titulo: 'Taxa antes de pedir', texto: 'Informe o endereço e veja quem entrega aí e quanto custa. Sem surpresa.' },
+  { icone: '🏘️', titulo: 'O dinheiro fica no bairro', texto: 'Aqui você pede das lojas da sua região e fortalece quem é daqui.' }
+];
 
-function Titulo() {
-  let i = 0;
-  const palavra = (texto: string) => (
-    <span key={`${texto}-${i}`} className="lp-w" style={{ '--i': i++ } as CSSProperties}>
-      {texto}
-    </span>
-  );
-  return (
-    <h1 id="lp-titulo" tabIndex={-1} aria-label="Seu time de IA para vender mais no delivery.">
-      {TITULO.map((parte, k) =>
-        Array.isArray(parte) ? (
-          <span key={k} aria-hidden="true">
-            {/* O espaço depois do trecho marcado fica fora do marca-texto. */}
-            <span className="lp-hl">
-              {parte.map((p, j) => (
-                <span key={p}>
-                  {palavra(p)}
-                  {j < parte.length - 1 ? ' ' : ''}
-                </span>
-              ))}
-            </span>{' '}
-          </span>
-        ) : (
-          <span key={k} aria-hidden="true">
-            {palavra(parte)}{' '}
-          </span>
-        )
-      )}
-    </h1>
-  );
-}
+const PARA_LOJAS = [
+  'Sua loja na vitrine do app, com nota, cupom e promoções em destaque',
+  'Cardápio digital próprio com link e QR Code (pedido pelo seu link não paga comissão)',
+  'PDV, tela da cozinha e impressão automática da comanda',
+  'WhatsApp com respostas automáticas e aviso de pedido ao cliente',
+  'Seus entregadores com rota no celular e acompanhamento no mapa',
+  'Cupons, cashback, clientes e relatórios de vendas'
+];
+
+const DUVIDAS = [
+  {
+    pergunta: 'Preciso baixar algum aplicativo para pedir?',
+    resposta:
+      'Não. O Delivery das Quebradas abre no navegador do celular. Se quiser, use "Adicionar à tela inicial" e ele fica como um app.'
+  },
+  {
+    pergunta: 'Quanto custa a entrega?',
+    resposta:
+      'Cada loja define a sua taxa por região. Informe o endereço no app e a taxa de cada loja aparece antes de você pedir.'
+  },
+  {
+    pergunta: 'Como eu pago?',
+    resposta: 'Pix, cartão ou dinheiro, de acordo com o que cada loja aceita. As formas aparecem antes de fechar o pedido.'
+  },
+  {
+    pergunta: 'Como acompanho o meu pedido?',
+    resposta:
+      'Depois de pedir, você vê cada etapa na tela e, quando sai para entrega, o entregador no mapa. Seus pedidos ficam em "Pedidos", no app.'
+  },
+  {
+    pergunta: 'Tenho uma loja. Quanto custa para vender no app?',
+    resposta:
+      'Você paga uma comissão só sobre os pedidos que vierem pela vitrine do app. Pedidos pelo seu próprio link ou QR Code não pagam comissão. Fale com a gente para combinar.'
+  },
+  {
+    pergunta: 'Meu bairro já tem lojas?',
+    resposta: 'Abra o app e informe seu endereço: aparecem as lojas que entregam aí. Estamos chegando em novos bairros toda semana.'
+  }
+];
 
 const Check = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -51,73 +78,14 @@ const Check = () => (
   </svg>
 );
 
-/** Uma cena do sistema: aparece pronta; a animação dentro da janela roda quando ela chega na tela. */
-function LinhaCena({
-  cena,
-  posicao,
-  total,
-  onVisivel
-}: {
-  cena: Cena;
-  posicao: number;
-  total: number;
-  onVisivel: () => void;
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [visivel, setVisivel] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver !== 'function') {
-      setVisivel(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entrada]) => {
-        if (!entrada.isIntersecting) return;
-        setVisivel(true);
-        onVisivel();
-      },
-      { threshold: 0.35 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onVisivel]);
-  const dois = (n: number) => String(n).padStart(2, '0');
-  return (
-    <article ref={ref} id={cena.id} className={`lp-row-scene${visivel ? ' on' : ''}`}>
-      <div className="lp-copy-row">
-        <span className="lp-count">
-          {dois(posicao)} / {dois(total)}
-        </span>
-        <h3 data-titulo="">{cena.titulo}</h3>
-        <p>{cena.texto}</p>
-      </div>
-      <div className="lp-win">
-        <div className="lp-win-bar">
-          <i />
-          <i />
-          <i />
-          <span>{cena.janela}</span>
-        </div>
-        <div className="lp-scenes">
-          <div className={`lp-scene${visivel ? ' on' : ''}`}>{cena.conteudo(visivel)}</div>
-        </div>
-        <span className="lp-tag">Cena ilustrativa</span>
-      </div>
-    </article>
-  );
-}
-
 /**
- * Página inicial (aprovada em 2026-11-26): abertura que se monta sozinha, as cenas do sistema uma embaixo da outra
- * (rolagem normal, nada prende o visitante), planos e o final. As cenas são ilustrativas.
+ * Página inicial do Delivery das Quebradas (marketplace de delivery): para quem pede, para quem tem loja e para
+ * quem entrega. O botão principal leva ao app (/pedir).
  */
 export function Landing() {
   const raiz = useRef<HTMLDivElement | null>(null);
-  const brilho = useRef<HTMLDivElement | null>(null);
 
-  // Vindo de outra página por um link do menu (/#planos): rola até a seção pedida.
+  // Vindo de outra página por um link do menu (/#lojas): rola até a seção pedida.
   const { hash } = useLocation();
   useEffect(() => {
     if (!hash) return;
@@ -125,7 +93,11 @@ export function Landing() {
     return () => cancelAnimationFrame(quadro);
   }, [hash]);
 
-  // Títulos, planos e o final entram suaves quando aparecem (sem movimento reduzido, aparecem na hora).
+  useEffect(() => {
+    document.title = 'Delivery das Quebradas · O delivery da sua quebrada';
+  }, []);
+
+  // Títulos e blocos entram suaves quando aparecem (com movimento reduzido, aparecem na hora).
   useEffect(() => {
     const alvos = Array.from(raiz.current?.querySelectorAll<HTMLElement>('.lp-reveal') ?? []);
     if (typeof IntersectionObserver !== 'function' || prefersReducedMotion()) {
@@ -139,170 +111,194 @@ export function Landing() {
           entrada.target.classList.add('in');
           observer.unobserve(entrada.target);
         }),
-      { threshold: 0.2 }
+      // Basta encostar na tela (as últimas perguntas e o final ficavam escondidos em telas baixas).
+      { threshold: 0, rootMargin: '0px 0px -40px 0px' }
     );
     alvos.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
-  const tingir = (cena: Cena, k: number) => () => {
-    raiz.current?.style.setProperty('--tint', cena.tom);
-    brilho.current?.style.setProperty(
-      '--gx',
-      ['75%', '80%', '60%', '70%', '80%', '65%', '75%', '70%', '60%'][k] ?? '70%'
-    );
-    brilho.current?.style.setProperty(
-      '--gy',
-      ['35%', '55%', '40%', '60%', '45%', '35%', '55%', '40%', '50%'][k] ?? '45%'
-    );
-  };
-  const [aoVer] = useState(() => CENAS.map((cena, k) => tingir(cena, k)));
-
   return (
-    <div className="lp" ref={raiz}>
-      <div className="lp-glow" ref={brilho} aria-hidden="true" />
+    <div className="lp la" ref={raiz}>
       <div className="lp-dots" aria-hidden="true" />
       <LandingHeader naInicial />
 
       <main>
-        <section className="lp-hero" aria-labelledby="lp-titulo">
-          <div className="lp-hero-inner">
-            <LogoCompleto className="lp-mark lp-mark-completo" />
-            <p className="lp-kicker">Inteligência para delivery</p>
-            <Titulo />
-            <p className="lp-lead">
-              O Delivery das Quebradas analisa seu negócio, encontra seus principais gargalos e mostra onde você pode aumentar
-              pedidos, ticket médio e recompra.
+        <section className="la-hero" aria-labelledby="lp-titulo">
+          <div className="la-hero-texto">
+            <p className="la-kicker">O delivery da sua quebrada</p>
+            <h1 id="lp-titulo" tabIndex={-1}>
+              Comida boa da quebrada, <span className="la-marca-texto">na sua porta.</span>
+            </h1>
+            <p className="la-lead">
+              Lanche, pizza, açaí, marmita e muito mais das lojas do seu bairro. Você escolhe, paga do seu jeito e
+              acompanha o pedido até chegar.
             </p>
-            <div className="lp-actions">
-              <a className="lp-btn" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
-                Falar com um consultor
-              </a>
+            <div className="la-acoes">
+              <Link className="lp-btn la-btn-grande" to="/pedir">
+                Pedir agora
+              </Link>
               <a
-                className="lp-btn ghost"
-                href="#sistema"
+                className="lp-btn ghost la-btn-grande"
+                href="#lojas"
                 onClick={(event) => {
                   event.preventDefault();
-                  irParaSecao('sistema');
+                  irParaSecao('lojas');
                 }}
               >
-                Conhecer o Delivery das Quebradas
+                Tenho uma loja
               </a>
             </div>
+            <nav className="la-categorias" aria-label="Categorias">
+              {MARKETPLACE_CATEGORIES.slice(0, 8).map((categoria) => (
+                <Link key={categoria.id} to={`/pedir?categoria=${categoria.id}`}>
+                  <span aria-hidden="true">{categoria.emoji}</span>
+                  {categoria.label}
+                </Link>
+              ))}
+            </nav>
           </div>
-          <div className="lp-cue" aria-hidden="true">
-            Role para ver o sistema
-            <i />
+          <div className="la-hero-logo">
+            <LogoCompleto className="la-logo" />
           </div>
         </section>
 
-        <section className="lp-intro-film lp-reveal" id="sistema">
-          <p className="k">O sistema por dentro</p>
-          <h2 data-titulo="">Do pedido à entrega, tudo num painel só.</h2>
-          <p className="l">Cada parte do Delivery das Quebradas, funcionando.</p>
-        </section>
-
-        <section className="lp-rows" aria-label="O sistema em cenas">
-          {CENAS.map((cena, k) => (
-            <LinhaCena key={cena.titulo} cena={cena} posicao={k + 1} total={CENAS.length} onVisivel={aoVer[k]} />
-          ))}
-        </section>
-
-        <section className="lp-plans" id="planos">
-          <p className="lp-k lp-reveal">Planos</p>
-          <h2 className="lp-reveal" data-titulo="">
-            Escolha o plano do seu delivery.
+        <section className="la-secao" id="como-funciona" aria-labelledby="la-como-titulo">
+          <p className="la-k lp-reveal">Como funciona</p>
+          <h2 id="la-como-titulo" className="lp-reveal" data-titulo="">
+            Do bateu a fome ao toc-toc na porta.
           </h2>
-          <p className="lp-plans-lead lp-reveal">
-            Sem fidelidade: troque de plano quando quiser. Contas novas testam o plano CRM por {TRIAL_DAYS} dias.
-          </p>
-          <div className="lp-plan-grid">
-            {PLAN_CATALOG.map((plano, i) => (
-              <article
-                key={plano.id}
-                className={`lp-plan lp-reveal${plano.recommended ? ' is-rec' : ''}`}
-                style={{ '--d': `${i * 120}ms` } as CSSProperties}
-              >
-                {plano.recommended && <em className="lp-plan-badge">Recomendado</em>}
-                <h3>{plano.name}</h3>
-                <p className="lp-plan-tag">{plano.tagline}</p>
-                <p className="lp-plan-price">
-                  {formatPlanPrice(plano.price)}
-                  <small>/mês</small>
-                </p>
-                <ul>
-                  {plano.highlights.map((item) => (
-                    <li key={item}>
-                      <Check />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  className={`lp-plan-cta${plano.recommended ? ' is-primary' : ''}`}
-                  href={linkConsultor(mensagemPlano(plano.name))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Quero este plano
-                </a>
+          <ol className="la-passos">
+            {PASSOS.map((passo, k) => (
+              <li key={passo.titulo} className="lp-reveal">
+                <span className="la-num" aria-hidden="true">
+                  {k + 1}
+                </span>
+                <h3>{passo.titulo}</h3>
+                <p>{passo.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="la-secao" aria-labelledby="la-vantagens-titulo">
+          <p className="la-k lp-reveal">Por que pedir aqui</p>
+          <h2 id="la-vantagens-titulo" className="lp-reveal">
+            Feito pra quem é da quebrada.
+          </h2>
+          <div className="la-vantagens">
+            {VANTAGENS.map((item) => (
+              <article key={item.titulo} className="lp-reveal">
+                <span aria-hidden="true">{item.icone}</span>
+                <h3>{item.titulo}</h3>
+                <p>{item.texto}</p>
               </article>
             ))}
           </div>
-          <div className="lp-traffic lp-reveal">
-            <div>
-              <p className="lp-k lime">Serviço à parte</p>
-              <h3>{TRAFFIC_PLAN.name}</h3>
-              <p className="lp-plan-tag">{TRAFFIC_PLAN.tagline}</p>
-              <ul>
-                {TRAFFIC_PLAN.highlights.map((item) => (
-                  <li key={item}>
-                    <Check />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="lp-note">{TRAFFIC_PLAN.note}</p>
-            </div>
-            <aside>
-              <span className="lp-off">
-                <s aria-label={`De ${formatPlanPrice(TRAFFIC_PLAN.fullPrice)}`}>
-                  {formatPlanPrice(TRAFFIC_PLAN.fullPrice)}
-                </s>
-                <em>50% off</em>
-              </span>
-              <p className="lp-plan-price">
-                {formatPlanPrice(TRAFFIC_PLAN.price)}
-                <small>/mês</small>
-              </p>
-              <small className="lp-plus">+ verba dos anúncios</small>
-              <a
-                className="lp-plan-cta is-primary"
-                href={linkConsultor('Olá! Vim pelo site e quero saber da gestão de tráfego pago do Delivery das Quebradas.')}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Quero falar com a equipe
-              </a>
-            </aside>
+          <div className="la-centro lp-reveal">
+            <Link className="lp-btn la-btn-grande" to="/pedir">
+              Ver lojas abertas
+            </Link>
           </div>
         </section>
 
-        <section className="lp-after" id="fim">
-          <h2 className="lp-reveal" data-titulo="">
-            O próximo pedido melhor pode começar agora.
+        <section className="la-escuro" id="lojas" aria-labelledby="la-lojas-titulo">
+          <div className="la-escuro-in">
+            <div>
+              <p className="la-k lp-reveal">Para lojas</p>
+              <h2 id="la-lojas-titulo" className="lp-reveal" data-titulo="">
+                Venda mais com o Delivery das Quebradas.
+              </h2>
+              <p className="la-lead lp-reveal">
+                Entre na vitrine do app e ganhe, junto, o sistema completo para tocar o delivery: do pedido à entrega,
+                num painel só.
+              </p>
+              <div className="la-acoes lp-reveal">
+                <a
+                  className="lp-btn la-btn-grande"
+                  href={linkConsultor('Olá! Tenho uma loja e quero vender no Delivery das Quebradas.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Quero vender no app
+                </a>
+                <Link className="lp-btn ghost la-btn-grande" to="/download">
+                  Baixar o sistema da loja
+                </Link>
+              </div>
+            </div>
+            <ul className="la-lista lp-reveal">
+              {PARA_LOJAS.map((item) => (
+                <li key={item}>
+                  <Check />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="la-secao la-entregadores" id="entregadores" aria-labelledby="la-entregadores-titulo">
+          <div className="la-cartao lp-reveal">
+            <span className="la-cartao-icone" aria-hidden="true">
+              🛵
+            </span>
+            <div>
+              <p className="la-k">Para entregadores</p>
+              <h2 id="la-entregadores-titulo" data-titulo="">
+                Tem moto e conhece a quebrada?
+              </h2>
+              <p>
+                As lojas recebem os pedidos aqui e chamam entregadores da região. A corrida chega no seu celular, com o
+                endereço, a rota no mapa e o valor a cobrar. Sem app para instalar.
+              </p>
+            </div>
+            <a
+              className="lp-btn la-btn-grande"
+              href={linkConsultor('Olá! Sou entregador e quero fazer entregas pelo Delivery das Quebradas.')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Quero entregar
+            </a>
+          </div>
+        </section>
+
+        <section className="la-secao" id="duvidas" aria-labelledby="la-duvidas-titulo">
+          <p className="la-k lp-reveal">Dúvidas</p>
+          <h2 id="la-duvidas-titulo" className="lp-reveal" data-titulo="">
+            Perguntas frequentes
           </h2>
-          <a className="lp-btn lp-reveal" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
-            Falar com um consultor
-          </a>
-          <p className="lp-reveal">
-            Já é cliente?{' '}
-            <Link className="lp-dl" to="/download">
-              Baixe o sistema
-            </Link>
-          </p>
+          <div className="la-faq">
+            {DUVIDAS.map((item) => (
+              <details key={item.pergunta} className="lp-reveal">
+                <summary>{item.pergunta}</summary>
+                <p>{item.resposta}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="la-final" aria-labelledby="la-final-titulo">
+          <h2 id="la-final-titulo" className="lp-reveal">
+            Bateu a fome?
+          </h2>
+          <p className="lp-reveal">As lojas da sua quebrada estão a um toque.</p>
+          <Link className="lp-btn la-btn-grande lp-reveal" to="/pedir">
+            Pedir agora
+          </Link>
         </section>
       </main>
+
+      <footer className="la-rodape">
+        <span>© {new Date().getFullYear()} Delivery das Quebradas</span>
+        <nav aria-label="Links">
+          <Link to="/pedir">Pedir</Link>
+          <Link to="/download">Sistema da loja</Link>
+          <Link to="/termos">Termos de uso</Link>
+          <Link to="/privacidade">Privacidade</Link>
+        </nav>
+      </footer>
       <VoltarAoInicio />
     </div>
   );
