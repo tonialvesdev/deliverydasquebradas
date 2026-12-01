@@ -921,6 +921,12 @@ async function createWindow() {
   // Comanda direto na porta: desenhada como imagem (acentos e letras grandes saem iguais em qualquer
   // térmica), com corte e gaveta. A página fica numa janela invisível, com scripts bloqueados pela CSP.
   let filaDeImpressao = Promise.resolve();
+  /**
+   * Até quando cada impressora ainda está imprimindo a última comanda. A comanda e as folhas dos setores saem
+   * seguidas: mandar a próxima com a anterior ainda no papel enche a memória das térmicas simples, que perdem
+   * bytes e imprimem o resto como símbolos ("ÿÿÿÿ"). O teste da impressora, uma folha só, nunca mostrava isso.
+   */
+  const impressoraOcupadaAte = new Map();
   ipcMain.handle('impressao:imprimir-porta', (event, pedido) => {
     const vez = filaDeImpressao.then(() => imprimirNaPorta(event, pedido));
     filaDeImpressao = vez.catch(() => undefined);
@@ -956,11 +962,22 @@ async function createWindow() {
         modo: pedido.modo === 'esc-star' ? 'esc-star' : 'gs-v-0',
         limpeza: !rede && !filaWindows
       });
+      // Quando o papel termina cada pedaço da comanda, numa térmica lenta.
+      const prazos = prazosDoEnvio(dados);
+      const chave = rede ? `${rede.host}:${rede.port}` : filaWindows || porta;
+      const espera = Math.min(30_000, (impressoraOcupadaAte.get(chave) ?? 0) - Date.now());
+      if (espera > 0) await new Promise((resolve) => setTimeout(resolve, espera));
+      const comeco = Date.now();
       let portaUsada = porta;
       if (rede) await escreverNaRede(rede, dados);
       else if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
-      // Compasso de uma térmica simples (~60 mm/s = 480 linhas por segundo); a comanda sai no tempo do papel.
-      else portaUsada = await escreverNaPortaComRecuperacao(porta, dados, Math.ceil(largura / 8) * 480);
+      // Na porta, a comanda sai no tempo do papel.
+      else portaUsada = await escreverNaPortaComRecuperacao(porta, dados, prazos);
+      // A próxima folha espera esta sair do papel. Na porta, o envio acompanhou o papel e falta só o fim
+      // (os últimos pedaços); na fila do Windows e na rede, o envio termina bem antes da impressão.
+      const total = prazos[prazos.length - 1] ?? 0;
+      const falta = rede || filaWindows ? comeco + total - Date.now() : total - (prazos[prazos.length - 4] ?? 0);
+      impressoraOcupadaAte.set(chave, Date.now() + Math.max(0, falta) + 300);
       if (process.env.MAISPEDIDO_DEBUG_IMPRESSAO)
         console.log(
           `[impressao] desenho ${desenhada - inicio} ms, envio ${Date.now() - desenhada} ms, ${dados.length} bytes`
@@ -1387,6 +1404,62 @@ function comandoEscPos(imagem, { corte, gaveta, linhasExtras, modo = 'gs-v-0', l
   return Buffer.concat(partes);
 }
 
+/** Pontos pretos em cada valor de byte. */
+const PONTOS = Uint8Array.from({ length: 256 }, (_, v) => v.toString(2).replace(/0/g, '').length);
+/** Tamanho de cada pedaço enviado à porta; o envio fica no máximo 3 pedaços (1,5 KB) à frente do papel. */
+const PEDACO_PORTA = 512;
+const PEDACOS_ADIANTADOS = 3;
+
+/**
+ * Quando a térmica termina de imprimir cada pedaço de 512 bytes da comanda (ms desde o início), supondo uma
+ * impressora lenta: 40 mm/s (320 linhas por segundo) e mais devagar nas linhas muito pretas (faixas de título,
+ * logo), porque a cabeça não aquece tantos pontos de uma vez. As térmicas simples não avisam que a memória
+ * encheu: o que chega a mais se perde e o resto da imagem sai como símbolos ("ÿÿÿÿ"). Mandar no ritmo da mais
+ * lenta custa só alguns segundos nas rápidas.
+ */
+function prazosDoEnvio(dados, linhasPorSegundo = 320) {
+  const msLinha = 1000 / linhasPorSegundo;
+  const custo = (pretos, total) => msLinha * (1 + Math.max(0, pretos / total - 0.25) * 2);
+  const prazos = [];
+  let t = 0;
+  let i = 0;
+  const marca = () => {
+    while ((prazos.length + 1) * PEDACO_PORTA <= i) prazos.push(Math.round(t));
+  };
+  while (i < dados.length) {
+    if (dados[i] === 0x1d && dados[i + 1] === 0x76 && dados[i + 2] === 0x30 && i + 8 <= dados.length) {
+      const porLinha = dados[i + 4] + dados[i + 5] * 256;
+      const alt = dados[i + 6] + dados[i + 7] * 256;
+      i += 8;
+      for (let y = 0; y < alt && i < dados.length; y++) {
+        let pretos = 0;
+        for (let x = 0; x < porLinha && i < dados.length; x++, i++) pretos += PONTOS[dados[i]];
+        t += custo(pretos, Math.max(1, porLinha * 8));
+        marca();
+      }
+      continue;
+    }
+    if (dados[i] === 0x1b && dados[i + 1] === 0x2a && i + 5 <= dados.length) {
+      const w = dados[i + 3] + dados[i + 4] * 256;
+      const fim = Math.min(dados.length, i + 5 + w * 3);
+      let pretos = 0;
+      for (i += 5; i < fim; i++) pretos += PONTOS[dados[i]];
+      t += 24 * custo(pretos, Math.max(1, w * 24));
+      marca();
+      continue;
+    }
+    if (dados[i] === 0x0a)
+      t += msLinha * 12; // avanço de uma linha de texto
+    else if (dados[i] === 0x1b && (dados[i + 1] === 0x69 || dados[i + 1] === 0x6d))
+      t += 400; // corte
+    else if (dados[i] === 0x1d && dados[i + 1] === 0x56) t += 400;
+    i++;
+    marca();
+  }
+  while (prazos.length < Math.ceil(dados.length / PEDACO_PORTA)) prazos.push(Math.round(t));
+  return prazos;
+}
+
 /**
  * Envio para a porta COM: um PowerShell fica aberto em segundo plano e recebe as comandas (porta e arquivo, uma
  * por linha). Usa o SerialPort do Windows com o sinal DTR ligado: sem ele, térmicas USB como a Bematech ficam
@@ -1400,21 +1473,33 @@ while ($true) {
   $resposta = 'OK'
   try {
     $dados = [IO.File]::ReadAllBytes($partes[1])
-    # Ritmo (bytes por segundo): a porta USB entrega muito mais rápido do que a térmica imprime; as simples não
-    # seguram o excesso e perdem bytes no meio da imagem. Depois de um adiantamento, manda no compasso do papel.
-    $taxa = 0; if ($partes.Length -gt 2) { $taxa = [int]$partes[2] }
+    # Ritmo: a porta USB entrega muito mais rápido do que a térmica imprime; as simples não seguram o excesso e
+    # perdem bytes no meio da imagem. $prazos diz quando o papel termina cada pedaço de 512 bytes: o pedaço novo só
+    # sai quando o de 3 pedaços atrás já foi impresso.
+    $prazos = @(); if ($partes.Length -gt 2 -and $partes[2]) { $prazos = @($partes[2].Split(',') | ForEach-Object { [double]$_ }) }
     $p = New-Object IO.Ports.SerialPort $partes[0], 115200, 'None', 8, 'One'
     $p.DtrEnable = $true; $p.RtsEnable = $true; $p.WriteTimeout = 60000
     try { $p.Open() } catch { $resposta = 'ERR:ABRIR:' + $_.Exception.GetType().Name }
     if ($resposta -eq 'OK') {
       try {
         $relogio = [Diagnostics.Stopwatch]::StartNew()
+        # $fins: quando o papel termina cada pedaço já enviado. Um pedaço só começa a ser impresso depois de chegar
+        # e depois do anterior; o tempo de cada um vem de $prazos.
+        $fins = New-Object 'System.Collections.Generic.List[double]'
+        $k = 0; $fim = 0.0
         for ($i = 0; $i -lt $dados.Length; $i += 512) {
-          $p.Write($dados, $i, [Math]::Min(512, $dados.Length - $i))
-          if ($taxa -gt 0) {
-            $adiantado = (($i + 512 - 4096) * 1000.0 / $taxa) - $relogio.ElapsedMilliseconds
-            if ($adiantado -gt 5) { Start-Sleep -Milliseconds ([int]$adiantado) }
+          if ($k -ge 3) {
+            $espera = $fins[$k - 3] - $relogio.ElapsedMilliseconds
+            if ($espera -gt 5) { Start-Sleep -Milliseconds ([int]$espera) }
           }
+          $p.Write($dados, $i, [Math]::Min(512, $dados.Length - $i))
+          $limitePedaco = [DateTime]::Now.AddSeconds(5)
+          while ($p.BytesToWrite -gt 0 -and [DateTime]::Now -lt $limitePedaco) { Start-Sleep -Milliseconds 2 }
+          $duracao = 0.0
+          if ($prazos.Length -gt $k) { $duracao = $prazos[$k]; if ($k -gt 0) { $duracao -= $prazos[$k - 1] } }
+          $fim = [Math]::Max($fim, [double]$relogio.ElapsedMilliseconds) + $duracao
+          $fins.Add($fim)
+          $k++
         }
         $p.BaseStream.Flush()
         # Fechar a porta descarta o que ainda não saiu: espera a fila de envio esvaziar (a impressora recebe mais
@@ -1463,7 +1548,7 @@ function iniciarTrabalhadorPorta() {
   return trabalhador;
 }
 
-async function escreverNaPorta(porta, dados, taxa = 0) {
+async function escreverNaPorta(porta, dados, prazos = []) {
   const os = require('node:os');
   const temporario = path.join(os.tmpdir(), `maispedidos-comanda-${process.pid}-${Date.now()}.bin`);
   await fs.promises.writeFile(temporario, dados);
@@ -1473,7 +1558,7 @@ async function escreverNaPorta(porta, dados, taxa = 0) {
     const resposta = await Promise.race([
       new Promise((resolve) => {
         trabalhador.esperando.push(resolve);
-        trabalhador.processo.stdin.write(`${porta}|${temporario}|${Math.max(0, Math.round(taxa))}\n`);
+        trabalhador.processo.stdin.write(`${porta}|${temporario}|${prazos.join(',')}\n`);
       }),
       new Promise((resolve) => {
         limite = setTimeout(() => resolve('ERR:TEMPO'), 90_000);
@@ -1503,9 +1588,9 @@ async function escreverNaPorta(porta, dados, taxa = 0) {
  * de novo: se falhar, procura a impressora outra vez. Voltou na mesma porta ou em outra, tenta de novo; se o
  * Windows travou o aparelho, avisa como resolver. Devolve a porta usada.
  */
-async function escreverNaPortaComRecuperacao(porta, dados, taxa) {
+async function escreverNaPortaComRecuperacao(porta, dados, prazos) {
   try {
-    await escreverNaPorta(porta, dados, taxa);
+    await escreverNaPorta(porta, dados, prazos);
     return porta;
   } catch (erro) {
     if (!['ENOENT', 'EBUSY', 'ETIMEDOUT', ''].includes(erro?.code ?? '')) throw erro;
@@ -1519,7 +1604,7 @@ async function escreverNaPortaComRecuperacao(porta, dados, taxa) {
       ? porta
       : (usb.find((item) => !item.broken && item.brand) ?? usb.find((item) => !item.broken))?.port;
     if (!destino) throw erro;
-    await escreverNaPorta(destino, dados, taxa);
+    await escreverNaPorta(destino, dados, prazos);
     return destino;
   }
 }

@@ -24,6 +24,21 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-11-30-4',
+    date: '2026-11-30',
+    title: 'Comandas sem símbolos nas impressoras simples',
+    items: [
+      {
+        title: 'No ritmo do papel',
+        text: 'No app para Windows (versão 0.4.23), a comanda vai para a impressora no ritmo em que ela consegue imprimir, mais devagar nas faixas pretas. As térmicas simples de 58 mm não perdem mais o meio de uma comanda comprida, que saía como uma folha de símbolos ("ÿÿÿÿ"), mesmo quando a folha de teste saía certa.'
+      },
+      {
+        title: 'Uma folha de cada vez',
+        text: 'Quando saem várias folhas seguidas (a comanda e as dos setores, ou dois pedidos juntos), o app espera a impressora terminar uma antes de mandar a próxima.'
+      }
+    ]
+  },
+  {
     id: '2026-11-30-3',
     date: '2026-11-30',
     title: 'Revisão do painel de administração',
