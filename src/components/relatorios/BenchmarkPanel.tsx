@@ -18,7 +18,7 @@ const TIPS: Record<MetricId, string> = {
   ticket: 'Combos, adicionais e sugestão de bebida no atendimento costumam subir o ticket.',
   ordersPerDay: 'Campanhas para quem sumiu e o recuperador de carrinho trazem pedido sem gastar com anúncio.',
   cancelRate: 'Veja o motivo dos cancelamentos em Satisfação: muitas vezes é produto em falta ou cozinha cheia.',
-  rating: 'Peça a análise de reclamações ao Leo em Satisfação para achar o que se repete.',
+  rating: 'Veja as notas baixas e os comentários em Satisfação para achar o que se repete.',
   repeatRate: 'A automação "Segundo pedido" e o cupom para quem pediu uma vez ajudam o cliente a voltar.'
 };
 

@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../../config/recursos';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { StoreSwitcher } from '../../components/lojas/StoreSwitcher';
 import { useNavigate } from 'react-router-dom';
@@ -143,7 +144,7 @@ export function DashboardSidebar(props: Props) {
 
   /** Os agentes aparecem logo abaixo do botão "Equipe de IA", que abre e fecha a lista. */
   const agentsList = () =>
-    allowed('equipe') ? (
+    EQUIPE_IA && allowed('equipe') ? (
       <section
         id="sidebar-ai-agents"
         className={`sidebar-ai-team ${aiTeamOpen ? 'is-open' : ''}`}

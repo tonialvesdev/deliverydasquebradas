@@ -78,8 +78,8 @@ export function WhatsAppWebConnect({
         </p>
         <PassosNoCelular metodo={metodo} />
         <p className="wa-web-diferenca">
-          <b>Já usa o WhatsApp na aba de cima do app?</b> Aquela aba é só para você conversar. O robô, os avisos do
-          Dante e os códigos de login usam esta conexão: conecte aqui também, no mesmo celular. O WhatsApp aceita até 4
+          <b>Já usa o WhatsApp na aba de cima do app?</b> Aquela aba é só para você conversar. O robô, os avisos
+          ao responsável e os códigos de login usam esta conexão: conecte aqui também, no mesmo celular. O WhatsApp aceita até 4
           aparelhos conectados ao mesmo tempo.
         </p>
         <p className="wa-web-risco">

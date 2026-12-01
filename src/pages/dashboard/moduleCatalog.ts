@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../../config/recursos';
 import { useCallback, useEffect, useState } from 'react';
 import { CASHBACK_PAUSED } from '../../utils/cashback';
 import type { IconName } from '../../components/Icon';
@@ -54,7 +55,7 @@ export const MODULE_GROUPS: { id: ModuleGroupId; title: string }[] = [
   { id: 'operacao', title: 'Operação' },
   { id: 'vendas', title: 'Cardápio e vendas' },
   { id: 'clientes', title: 'Clientes' },
-  { id: 'analises', title: 'Análises e IA' },
+  { id: 'analises', title: EQUIPE_IA ? 'Análises e IA' : 'Análises' },
   { id: 'configuracoes', title: 'Configurações' }
 ];
 
@@ -304,7 +305,8 @@ export const MODULES: ModuleEntry[] = [
     keywords: 'agentes inteligência artificial',
     icon: 'sparkles',
     group: 'analises',
-    action: { kind: 'agent', agent: 'bia' }
+    action: { kind: 'agent', agent: 'bia' },
+    hidden: !EQUIPE_IA
   },
 
   // Configurações: o que se ajusta uma vez e raramente muda.

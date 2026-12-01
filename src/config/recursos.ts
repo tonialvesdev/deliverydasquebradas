@@ -11,3 +11,10 @@ export const IMPORTAR_CARDAPIO_IA = false;
  * palavra-chave atendem bem e não custam IA por conversa. Esconde a aba, o item na barra do PDV e as menções.
  */
 export const ATENDENTE_IA = false;
+
+/**
+ * Equipe de IA (Leo, Bia, Lia, Nina, Bruno, Dante...): desligada no Delivery das Quebradas em 01/12/2026, por decisão
+ * do negócio. Esconde o item e a lista de agentes do menu, os cartões "Pedir análise", o "Escrever com o Leo", a
+ * foto criada pela Lia e as menções nas telas de entrada e nos planos.
+ */
+export const EQUIPE_IA = false;

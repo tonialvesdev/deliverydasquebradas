@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../config/recursos';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT } from '../config/conta';
@@ -41,8 +42,12 @@ function readRememberedLogin(): RememberedLogin | null {
 const demoScenes = [
   { id: 'funnel', label: 'CRM · Funil' },
   { id: 'report', label: 'Relatórios · CRM' },
-  { id: 'team', label: 'Equipe de IA' },
-  { id: 'assistant', label: 'Leo · Vendas' },
+  ...(EQUIPE_IA
+    ? ([
+        { id: 'team', label: 'Equipe de IA' },
+        { id: 'assistant', label: 'Leo · Vendas' }
+      ] as const)
+    : []),
   { id: 'diagnostic', label: 'Diagnóstico' },
   { id: 'orders', label: 'Pedidos' }
 ] as const;

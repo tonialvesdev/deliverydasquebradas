@@ -265,3 +265,7 @@ export function describePlan(access: PlanSituation, now = Date.now()) {
     tone: 'danger' as const
   };
 }
+
+/** Texto que fala da Equipe de IA: some das telas enquanto ela estiver desligada (EQUIPE_IA em recursos.ts). */
+export const mencionaIA = (texto: string) =>
+  /IAs?|inteligência artificial|(Leo|Bia|Nina|Lia|Bruno|Max|Dante)|[Dd]iagnóstico aprofundado/.test(texto);

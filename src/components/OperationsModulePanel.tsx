@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../config/recursos';
 import { Suspense, type ComponentProps, type CSSProperties } from 'react';
 import { ATENDENTE_IA } from '../config/recursos';
 import { Link, useNavigate } from 'react-router-dom';
@@ -294,7 +295,9 @@ function PlanLockedPanel({
         <p>
           Faz parte do plano <b>{crm.name}</b> ({formatPlanPrice(crm.price)}/mês)
           {content.plan
-            ? ', junto com tudo do CRM e os agentes de IA.'
+            ? EQUIPE_IA
+              ? ', junto com tudo do CRM e os agentes de IA.'
+              : ', junto com tudo do CRM.'
             : ', junto com clientes, funis e recuperador de vendas.'}
         </p>
         <Link className="plan-locked-cta" to="/planos">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../services/api/client';
+import { EQUIPE_IA } from '../config/recursos';
 
 type Kind = Parameters<typeof api.aiAnalysis>[0];
 
@@ -7,7 +8,7 @@ type Kind = Parameters<typeof api.aiAnalysis>[0];
  * Cartão "pedir análise a um agente": o sistema separa os dados e o agente da Equipe de IA explica e recomenda.
  * Cada clique conta no limite de uso do agente; sem dados, a resposta vem do sistema e não conta.
  */
-export function AiAnalysisCard({
+function CartaoAnalise({
   kind,
   days,
   agentName,
@@ -60,4 +61,9 @@ export function AiAnalysisCard({
       )}
     </article>
   );
+}
+
+/** Com a Equipe de IA desligada (src/config/recursos.ts), o cartão não aparece. */
+export function AiAnalysisCard(props: Parameters<typeof CartaoAnalise>[0]) {
+  return EQUIPE_IA ? <CartaoAnalise {...props} /> : null;
 }

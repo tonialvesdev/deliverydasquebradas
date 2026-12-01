@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../config/recursos';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PagarPlanoPix } from '../components/PagarPlanoPix';
@@ -10,6 +11,7 @@ import type { AccessSummary, SubscriptionPlanId } from '../types';
 import {
   describePlan,
   FEATURE_TABLE,
+  mencionaIA,
   formatPlanPrice,
   PIXEL_ADDON,
   PLAN_CATALOG,
@@ -187,13 +189,15 @@ export function Plans() {
             >
               {plan.recommended && <em className="pricing-badge">Recomendado</em>}
               <h2>{plan.name}</h2>
-              <p className="pricing-tagline">{plan.tagline}</p>
+              <p className="pricing-tagline">
+                {EQUIPE_IA || !mencionaIA(plan.tagline) ? plan.tagline : 'Para quem quer tudo do sistema.'}
+              </p>
               <strong className="pricing-price">
                 {formatPlanPrice(plan.price)}
                 <small>/mês</small>
               </strong>
               <ul>
-                {plan.highlights.map((item) => (
+                {plan.highlights.filter((item) => EQUIPE_IA || !mencionaIA(item)).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -251,12 +255,12 @@ export function Plans() {
                 ))}
               </tr>
             </thead>
-            {FEATURE_TABLE.map((group) => (
+            {FEATURE_TABLE.filter((group) => EQUIPE_IA || !mencionaIA(group.group)).map((group) => (
               <tbody key={group.group}>
                 <tr className="pricing-group">
                   <th colSpan={4}>{group.group}</th>
                 </tr>
-                {group.rows.map((row) => (
+                {group.rows.filter((row) => EQUIPE_IA || !mencionaIA(row.label)).map((row) => (
                   <tr key={row.label}>
                     <td>
                       {row.label}
@@ -323,7 +327,7 @@ export function Plans() {
         </aside>
       </section>
 
-      {access && (
+      {EQUIPE_IA && access && (
         <section className="pricing-agents">
           <h2>Suas IAs</h2>
           <div>

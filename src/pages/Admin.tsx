@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../config/recursos';
 import { MarketplaceAdminPanel } from '../components/admin/MarketplaceAdminPanel';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -155,7 +156,8 @@ function viewsFor(areas: StaffArea[]): View[] {
   return [
     ...(areas.includes('plans') ? (['overview'] as const) : []),
     ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
-    ...(areas.includes('plans') ? (['marketplace', 'subscriptions', 'ai-costs'] as const) : []),
+    ...(areas.includes('plans') ? (['marketplace', 'subscriptions'] as const) : []),
+    ...(areas.includes('plans') && EQUIPE_IA ? (['ai-costs'] as const) : []),
     ...(areas.includes('support') ? (['support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),

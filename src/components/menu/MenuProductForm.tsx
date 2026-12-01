@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../../config/recursos';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
@@ -333,6 +334,7 @@ export function MenuProductForm({
                   </button>
                 )}
               </div>
+              {EQUIPE_IA && (
               <button
                 type="button"
                 className="menu-lia-photo"
@@ -342,6 +344,7 @@ export function MenuProductForm({
                 <span className="agent-face agent-face-lia" aria-hidden="true" />
                 {generating ? 'Criando a foto…' : draft.image ? 'Pedir outra foto para a Lia' : 'Gerar foto com a Lia'}
               </button>
+              )}
             </div>
             <div className="menu-product-fields">
               {looksLikePizza && (

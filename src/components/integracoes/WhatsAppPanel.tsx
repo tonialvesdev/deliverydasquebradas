@@ -15,7 +15,7 @@ const ACOMPANHAR: string[] = ['iniciando', 'qr', 'codigo', 'reconectando'];
 const USOS = [
   ATENDENTE_IA ? 'Atendente de IA respondendo os clientes' : 'Respostas automáticas às perguntas dos clientes',
   'Avisos do pedido para o cliente (aceito, saiu para entrega…)',
-  'Resumo do dia e cancelamentos do Dante para o responsável',
+  'Resumo do dia e cancelamentos para o responsável',
   'Códigos de login em duas etapas e de confirmação de número'
 ];
 type SignupConfig = { ready: boolean; appId: string; configId: string; graphVersion: string; missing: string[] };

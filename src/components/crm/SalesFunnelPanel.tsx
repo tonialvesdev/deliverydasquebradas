@@ -1,3 +1,4 @@
+import { EQUIPE_IA } from '../../config/recursos';
 import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import { api } from '../../services/api/client';
 import type { CrmLead, WhatsappLeadSuggestion } from '../../types';
@@ -508,9 +509,11 @@ function LeadMessageDialog({
           </p>
         )}
         <div className="store-tool-actions">
-          <button type="button" disabled={busy} onClick={() => void askLeo()}>
-            {busy ? 'O Leo está escrevendo…' : 'Escrever com o Leo'}
-          </button>
+          {EQUIPE_IA && (
+            <button type="button" disabled={busy} onClick={() => void askLeo()}>
+              {busy ? 'O Leo está escrevendo…' : 'Escrever com o Leo'}
+            </button>
+          )}
           <a
             className={`store-tool-primary${text.trim() ? '' : ' is-disabled'}`}
             href={text.trim() ? link : undefined}
