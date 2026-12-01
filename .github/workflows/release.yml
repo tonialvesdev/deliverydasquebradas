@@ -105,3 +105,5 @@ jobs:
           # O instalador e o .blockmap vão antes; o latest.yml por último, para ninguém baixar uma versão pela metade.
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new update/*.exe update/*.blockmap "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new update/latest.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          # Só as duas últimas versões ficam no servidor (a atual e a anterior, para voltar rápido).
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "sh -s -- '$DEPLOY_PATH'" < scripts/limpar-instaladores-antigos.sh
