@@ -71421,15 +71421,17 @@ async function applyPayments(card, payments, now2) {
       paidAt: payment?.debit_date ?? payment?.date_created ?? at
     };
   });
+  const stillCharging = latest.status === "pending" || latest.status === "authorized";
   const updated = {
     ...latest,
     received: [...(latest.received ?? []).filter((item) => !claimed.includes(item.id)), ...received],
-    status: "authorized",
+    status: stillCharging ? "authorized" : latest.status,
     lastPaymentAt: at,
     periodEndsAt: endsAt ?? void 0,
     updatedAt: at
   };
   await save(updated);
+  if (!stillCharging) await markRenewal(updated, true);
   for (const payment of received)
     notifyPlanPayment({
       userId: card.userId,
@@ -71438,6 +71440,7 @@ async function applyPayments(card, payments, now2) {
       amountCents: payment.amountCents,
       method: "cart\xE3o"
     });
+  if (!stillCharging) return updated;
   for (const other of (await readCollectionBy2(COLLECTION12, "userId", card.userId)).filter(
     (item) => item.id !== card.id && (item.status === "authorized" || item.status === "pending")
   )) {
@@ -71602,8 +71605,15 @@ function chargeItem(planId, withPixel = false) {
   };
 }
 async function couponFor(owner, planId, code, now2 = /* @__PURE__ */ new Date()) {
-  const charges = await readCollectionBy2(COLLECTION13, "userId", owner.id);
-  const alreadyPaid = charges.some((charge) => charge.status === "paid");
+  const [charges, cards] = await Promise.all([
+    readCollectionBy2(COLLECTION13, "userId", owner.id),
+    readCollectionBy2(
+      "plan-card-subscriptions",
+      "userId",
+      owner.id
+    )
+  ]);
+  const alreadyPaid = charges.some((charge) => charge.status === "paid") || cards.some((card) => (card.received?.length ?? 0) > 0 || (card.appliedPayments?.length ?? 0) > 0);
   return checkCoupon(await couponByCode(code), planId, alreadyPaid, now2);
 }
 async function createPlanPix(owner, planId, now2 = /* @__PURE__ */ new Date(), withPixel = false, couponCode = "") {
@@ -73735,7 +73745,8 @@ var DEFAULT_PRICE = [2, 10];
 var IMAGE_COST_MICROS = 2e4;
 function textCostMicros(model2, inputTokens, outputTokens) {
   const [input, output] = TEXT_PRICES.find(([pattern]) => pattern.test(model2))?.slice(1) ?? DEFAULT_PRICE;
-  return Math.round(Math.max(0, inputTokens) * input + Math.max(0, outputTokens) * output);
+  const tokens = (value) => Math.max(0, Number(value) || 0);
+  return Math.round(tokens(inputTokens) * input + tokens(outputTokens) * output);
 }
 var usdToBrl = () => Number(process.env.DOLAR_REAL?.replace(",", ".")) || 5.5;
 
@@ -74360,6 +74371,13 @@ router6.get(
   requireAuth,
   wrap(async (req, res) => {
     const { user: staff, areas } = await staffOf(req.userId);
+    const storeNames = /* @__PURE__ */ new Map();
+    for (const business of await readCollection2("businesses"))
+      if (business.name?.trim())
+        storeNames.set(
+          business.userId,
+          [storeNames.get(business.userId), business.name.trim()].filter(Boolean).join(", ")
+        );
     if (!areas.includes("plans")) {
       if (!areas.includes("stores")) return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
       const own = (await readCollection2("users")).filter((item) => item.createdBy === staff.id);
@@ -74370,6 +74388,7 @@ router6.get(
           email: item.email,
           createdAt: item.createdAt,
           senhaProvisoria: item.senhaProvisoria,
+          businessName: storeNames.get(item.id),
           subscriptions: [],
           interests: []
         }))
@@ -74386,6 +74405,7 @@ router6.get(
       users: users.map(({ password, ...user }) => ({
         ...user,
         twoFactorEnabled: withTwoFactor.has(user.id),
+        businessName: storeNames.get(user.id),
         subscriptions: subscriptions.filter((item) => item.userId === user.id),
         interests: interests.filter((item) => item.userId === user.id),
         printer: user.businessId ? printers.get(user.businessId) : void 0
@@ -74550,7 +74570,11 @@ router6.post(
     if (!user || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
     const answer = parseNps(req.body, import_node_crypto37.randomUUID, user, business);
     if (!answer) return res.status(400).json({ message: "Escolha uma nota de 0 a 10." });
-    await mutateCollection2(NPS_RESPONSES, (items) => ({ items: [...items, answer], result: true }));
+    const recent = (item) => item.businessId === answer.businessId && Date.parse(answer.createdAt) - Date.parse(item.createdAt) < 30 * 864e5;
+    await mutateCollection2(NPS_RESPONSES, (items) => ({
+      items: [...items.filter((item) => !recent(item)), answer],
+      result: true
+    }));
     res.status(201).json({ ok: true });
   })
 );
@@ -80918,7 +80942,8 @@ function remindersDue(users, subscriptions, businesses, sentIds, now2 = /* @__PU
     const software = softwarePlan(own, user, now2.getTime());
     const business = businesses.find((item) => item.userId === user.id);
     const store = business?.name || "sua loja";
-    const first = user.name.split(" ")[0] || user.name;
+    const first = (user.name ?? "").trim().split(/\s+/)[0];
+    const hello = first ? `Ol\xE1, ${first}!` : "Ol\xE1!";
     let endsAt;
     let what;
     if (software.status === "trial" && software.trialEndsAt) {
@@ -80938,7 +80963,7 @@ function remindersDue(users, subscriptions, businesses, sentIds, now2 = /* @__PU
     const when = days === 0 ? "hoje" : days === 1 ? "amanh\xE3" : `em ${days} dias`;
     const planName = software.plan ? PLAN_NAMES[software.plan] : "";
     const link = what === "plan" && software.plan ? `${base}/planos?pagar=${software.plan}` : `${base}/planos`;
-    const text15 = what === "trial" ? `Ol\xE1, ${first}! O teste gr\xE1tis do MaisPedidos da ${store} acaba ${when} (${dayLabel3(endsAt)}). Para continuar recebendo pedidos, escolha um plano: ${link}` : `Ol\xE1, ${first}! O plano ${planName} do MaisPedidos da ${store} vence ${when} (${dayLabel3(endsAt)}). Para renovar, \xE9 s\xF3 pagar o Pix pelo link: ${link}`;
+    const text15 = what === "trial" ? `${hello} O teste gr\xE1tis do MaisPedidos da ${store} acaba ${when} (${dayLabel3(endsAt)}). Para continuar recebendo pedidos, escolha um plano: ${link}` : `${hello} O plano ${planName} do MaisPedidos da ${store} vence ${when} (${dayLabel3(endsAt)}). Para renovar, \xE9 s\xF3 pagar o Pix pelo link: ${link}`;
     due.push({
       id,
       userId: user.id,
