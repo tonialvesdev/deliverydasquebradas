@@ -188,6 +188,10 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     paidAt: order.paidAt,
     onlinePayment: order.onlinePayment,
     ifood: order.ifood,
+    statusHistory: order.statusHistory,
+    acceptedAt: order.acceptedAt,
+    deliveredAt: order.deliveredAt,
+    cancelledAt: order.cancelledAt,
     preparingStartedAt: acceptedAt,
     prepDeadlineAt: acceptedAt ? acceptedAt + prepDuration * 60_000 : undefined
   };

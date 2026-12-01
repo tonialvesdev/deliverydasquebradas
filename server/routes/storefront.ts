@@ -114,6 +114,7 @@ import {
 import { activePixProvider, gatewaySettingsFor, pixOnlineAtivo } from '../services/payments/settings';
 import { accepts, sanitizePaymentMethods } from '../../src/utils/formasPagamento';
 import { dispatchMetaEvents, publicPixelId, sendMetaPurchaseOnce, startMetaOrderTracking } from '../services/meta';
+import { appendStatusStep } from '../../src/utils/linhaDoTempo';
 import {
   buildUserData,
   isRelayedEvent,
@@ -2414,7 +2415,14 @@ export async function changeOrderStatus(
     if (!additions) return null;
     const now = new Date().toISOString();
     const acceptedAt = orders[index].acceptedAt ?? (status === 'preparing' ? now : undefined);
-    const order: StorefrontOrder = { ...orders[index], ...additions, status, acceptedAt, updatedAt: now };
+    const order: StorefrontOrder = {
+      ...orders[index],
+      ...additions,
+      status,
+      acceptedAt,
+      statusHistory: appendStatusStep(orders[index].statusHistory, status, now),
+      updatedAt: now
+    };
     // A equipe aceitou ou encerrou o pedido: ele não está mais esperando o pagamento para andar.
     if (status !== 'waiting') order.awaitingPayment = undefined;
     // Cancelado por aqui (e não pela tela de cancelamento): a hora do cancelamento também fica registrada.
@@ -2504,6 +2512,7 @@ router.post(
           cancelReason: reason,
           cancelMessage: message,
           cancelledAt: now,
+          statusHistory: appendStatusStep(orders[index].statusHistory, 'cancelled', now),
           cancelNotifiedAt: undefined,
           cashbackEarned: undefined,
           cashbackEarnedAt: undefined,

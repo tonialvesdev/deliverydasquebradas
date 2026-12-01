@@ -810,33 +810,6 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
 }
-.pdv-ifood-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
-.pdv-ifood-filter span {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #d4202c;
-  color: #fff;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-}
-.pdv-ifood-filter.is-on {
-  border-color: #d4202c;
-  color: #b31b25;
-}
 .pdv-detail-sidebar > article.pdv-detail-ifood {
   border-color: #f3c2c5;
 }

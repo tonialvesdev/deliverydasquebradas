@@ -43,7 +43,8 @@ export function textoDaMensagem(valor: unknown) {
  */
 export function resumoDasConversas(pedidos: StorefrontOrder[], mensagens: MensagemChat[], agora = Date.now()) {
   const porPedido = new Map<string, MensagemChat[]>();
-  for (const mensagem of mensagens) porPedido.set(mensagem.orderId, [...(porPedido.get(mensagem.orderId) ?? []), mensagem]);
+  for (const mensagem of mensagens)
+    porPedido.set(mensagem.orderId, [...(porPedido.get(mensagem.orderId) ?? []), mensagem]);
   const recente = (pedido: StorefrontOrder) =>
     !['finished', 'cancelled'].includes(pedido.status) && agora - Date.parse(pedido.createdAt) < 12 * 3_600_000;
   return pedidos
@@ -63,4 +64,29 @@ export function resumoDasConversas(pedidos: StorefrontOrder[], mensagens: Mensag
     })
     .sort((a, b) => Number(b.naoLidas > 0) - Number(a.naoLidas > 0) || b.atividade.localeCompare(a.atividade))
     .slice(0, 100);
+}
+
+/** Primeiro nome do cliente para as respostas prontas ("Cliente iFood" e vazios viram uma saudação neutra). */
+const primeiroNome = (nome: string) => {
+  const primeiro = nome.trim().split(/\s+/)[0] ?? '';
+  return primeiro && !/^cliente$/i.test(primeiro) ? primeiro.slice(0, 30) : '';
+};
+
+/**
+ * Respostas prontas do chat do pedido, conforme a etapa. Só preenchem a caixa de texto: a equipe confere e envia.
+ */
+export function respostasProntas(nomeCliente: string, status: StorefrontOrder['status']) {
+  const nome = primeiroNome(nomeCliente);
+  const ola = nome ? `Olá, ${nome}!` : 'Olá!';
+  const porEtapa: Partial<Record<StorefrontOrder['status'], string>> = {
+    waiting: `${ola} Recebemos o seu pedido e já vamos confirmar.`,
+    preparing: `${ola} Seu pedido já está sendo preparado.`,
+    delivery: `${ola} Seu pedido já saiu e está a caminho.`,
+    finished: `Obrigado pela preferência${nome ? `, ${nome}` : ''}! Se puder, deixe sua avaliação: ela ajuda muito a loja.`
+  };
+  return [
+    `${ola} Obrigado pelo contato, estou verificando e já te respondo.`,
+    porEtapa[status],
+    'Posso ajudar em mais alguma coisa?'
+  ].filter((texto): texto is string => Boolean(texto));
 }

@@ -6,6 +6,22 @@ import { ifoodAttention, matchesOrderSearch, orderFulfillment, STAGES } from './
 import { CapaceteEntregador } from './CapaceteEntregador';
 import { useCouriers } from './useCouriers';
 import { PreparationTimer } from './PreparationTimer';
+import {
+  ACCEPT_LIMIT_MIN,
+  activeFilterCount,
+  isBoardSort,
+  isFrequentCustomer,
+  lateMinutes,
+  matchesBoardFilters,
+  NO_FILTERS,
+  pdvStatus,
+  sortBoardOrders,
+  type BoardFilters,
+  type BoardSort
+} from './operacao';
+import { BoardFiltersMenu } from './BoardFiltersMenu';
+import { OperationPulseChip } from './OperationPulseChip';
+import { suggestPrepTimes } from '../../utils/linhaDoTempo';
 import type { OrderStage, PdvDraft, PdvOrder, PrepTimes } from './types';
 import { Icon } from '../Icon';
 import { api } from '../../services/api/client';
@@ -28,6 +44,9 @@ function announceArrival(card: HTMLElement) {
 import { OnlinePaymentBadge } from './OnlinePayment';
 import { StoreStatusBar } from './StoreStatusBar';
 import { phoneDisplay } from '../../utils/avisos';
+
+/** Ordem das colunas escolhida neste computador. */
+const SORT_KEY = 'pdv-board-sort';
 
 type Props = {
   /** Nome da loja, para o cartão do cardápio digital. */
@@ -80,9 +99,24 @@ export function PdvBoard({
   const [prepTimeDraft, setPrepTimeDraft] = useState(prepTimes);
   const [prepTimeError, setPrepTimeError] = useState('');
   const [clockNow, setClockNow] = useState(Date.now());
-  /** Filtro opcional: só os pedidos do iFood (aparece quando há algum no quadro). */
-  const [onlyIfood, setOnlyIfood] = useState(false);
-  const hasIfood = orders.some((order) => order.ifood);
+  /** Filtros do quadro (canal, tipo e situação) e a ordem das colunas; a ordem fica lembrada neste computador. */
+  const [filters, setFilters] = useState<BoardFilters>(NO_FILTERS);
+  const [sort, setSortState] = useState<BoardSort>(() => {
+    try {
+      const saved = window.localStorage.getItem(SORT_KEY);
+      return isBoardSort(saved) ? saved : 'recent';
+    } catch {
+      return 'recent';
+    }
+  });
+  const setSort = (next: BoardSort) => {
+    setSortState(next);
+    try {
+      window.localStorage.setItem(SORT_KEY, next);
+    } catch {
+      /* sem armazenamento: vale só nesta sessão */
+    }
+  };
   const setActiveStage = onActiveStageChange;
 
   // Cartões deslizam quando a coluna muda; pedido que nunca esteve no quadro ganha a chegada.
@@ -122,10 +156,11 @@ export function PdvBoard({
           // A busca ainda acha os pedidos limpos.
           (orderSearch.trim() || !isCleared(order)) &&
           matchesOrderSearch(order, orderSearch) &&
-          (!onlyIfood || !hasIfood || order.ifood)
+          matchesBoardFilters(order, filters, clockNow)
       ),
+    // O relógio só entra quando o filtro depende dele (atrasados): senão a lista seria refeita a cada segundo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasIfood, onlyIfood, orderSearch, orders, clearedIds]
+    [filters, orderSearch, orders, clearedIds, filters.situation === 'late' ? clockNow : 0]
   );
   const clearFinished = async () => {
     const ids = orders.filter((order) => order.stage === 'finished' && order.storefrontOrderId && !order.offline);
@@ -154,6 +189,27 @@ export function PdvBoard({
     const firstMatch = orders.find((order) => matchesOrderSearch(order, value));
     if (firstMatch) setActiveStage(firstMatch.stage);
   };
+
+  // Tempo de preparo pelo histórico: só calculado com o editor aberto.
+  const prepSuggestion = useMemo(
+    () =>
+      isEditingPrepTime
+        ? suggestPrepTimes(
+            orders
+              .filter((order) => order.createdAt && !order.offline)
+              .map((order) => ({
+                createdAt: order.createdAt!,
+                status: pdvStatus(order),
+                fulfillment: orderFulfillment(order),
+                acceptedAt: order.acceptedAt,
+                deliveredAt: order.deliveredAt,
+                statusHistory: order.statusHistory
+              })),
+            prepTimes
+          )
+        : null,
+    [isEditingPrepTime, orders, prepTimes]
+  );
 
   const openPrepTimeEditor = () => {
     setPrepTimeDraft(prepTimes);
@@ -203,24 +259,29 @@ export function PdvBoard({
               </button>
             )}
           </div>
-          {hasIfood && (
-            <button
-              type="button"
-              className={`pdv-ifood-filter${onlyIfood ? ' is-on' : ''}`}
-              aria-pressed={onlyIfood}
-              onClick={() => setOnlyIfood((current) => !current)}
-            >
-              <span aria-hidden="true">iFood</span>
-              {onlyIfood ? 'Mostrando só iFood' : 'Só pedidos do iFood'}
-            </button>
-          )}
-          {orderSearch && (
+          <BoardFiltersMenu filters={filters} onFiltersChange={setFilters} sort={sort} onSortChange={setSort} />
+          {(orderSearch || activeFilterCount(filters) > 0) && (
             <span className="pdv-search-result" role="status">
               {boardOrders.length} {boardOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
             </span>
           )}
         </div>
         <div className="pdv-header-actions">
+          <OperationPulseChip
+            orders={orders}
+            now={clockNow}
+            autoAccept={autoAccept}
+            onEnableAutoAccept={() => onAutoAcceptChange(true)}
+            onRaisePrepTime={() =>
+              onPrepTimesChange({
+                ...prepTimes,
+                counterMax: Math.min(180, prepTimes.counterMax + 10),
+                deliveryMax: Math.min(180, prepTimes.deliveryMax + 10)
+              })
+            }
+            onOpenStock={() => navigate({ pathname: '/dashboard', search: '?tela=cardapio' })}
+            onShowLate={() => setFilters({ ...NO_FILTERS, situation: 'late' })}
+          />
           <button type="button" className="pdv-new-order" onClick={onNewOrder}>
             <span>+</span> Novo pedido
           </button>
@@ -276,7 +337,11 @@ export function PdvBoard({
       </nav>
       <div className="pdv-board" ref={boardRef}>
         {STAGES.map((stage) => {
-          const stageOrders = boardOrders.filter((order) => order.stage === stage.id);
+          const stageOrders = sortBoardOrders(
+            boardOrders.filter((order) => order.stage === stage.id),
+            sort,
+            clockNow
+          );
           return (
             <section
               key={stage.id}
@@ -366,6 +431,32 @@ export function PdvBoard({
                           <strong>Tempo de preparo</strong>
                           <span>Em minutos</span>
                         </header>
+                        {prepSuggestion && (
+                          <div className="pdv-prep-suggestion">
+                            <p>
+                              <strong>Sugestão pelo seu histórico:</strong> balcão {prepSuggestion.counterMin} a{' '}
+                              {prepSuggestion.counterMax} min · delivery {prepSuggestion.deliveryMin} a{' '}
+                              {prepSuggestion.deliveryMax} min
+                              <small>
+                                Calculado com os pedidos dos últimos 14 dias ({prepSuggestion.samples.counter} no
+                                balcão, {prepSuggestion.samples.delivery} no delivery).
+                              </small>
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPrepTimeDraft({
+                                  counterMin: prepSuggestion.counterMin,
+                                  counterMax: prepSuggestion.counterMax,
+                                  deliveryMin: prepSuggestion.deliveryMin,
+                                  deliveryMax: prepSuggestion.deliveryMax
+                                })
+                              }
+                            >
+                              Usar sugestão
+                            </button>
+                          </div>
+                        )}
                         <div className="pdv-prep-fields">
                           <fieldset>
                             <legend>Balcão</legend>
@@ -490,6 +581,11 @@ export function PdvBoard({
                       {order.scheduledFor && !order.cancelled && (
                         <p className="pdv-order-scheduled">Agendado · {scheduleLabel(order.scheduledFor)}</p>
                       )}
+                      {stage.id === 'waiting' && lateMinutes(order, clockNow) > 0 && (
+                        <p className="pdv-order-late" role="status">
+                          Esperando aceite há {lateMinutes(order, clockNow) + ACCEPT_LIMIT_MIN} min
+                        </p>
+                      )}
                       <header>
                         <strong>
                           Pedido #{order.ticketNumber ?? order.id}
@@ -522,7 +618,10 @@ export function PdvBoard({
                             title="O cliente mandou mensagem: abrir o chat deste pedido"
                             onClick={(event) => {
                               event.stopPropagation();
-                              navigate({ pathname: '/dashboard', search: `?tela=chat&pedido=${order.storefrontOrderId}` });
+                              navigate({
+                                pathname: '/dashboard',
+                                search: `?tela=chat&pedido=${order.storefrontOrderId}`
+                              });
                             }}
                           >
                             Chat · {chatNaoLidas.get(order.storefrontOrderId)}
@@ -540,6 +639,14 @@ export function PdvBoard({
                           {order.customerOrders}
                         </span>
                         <h2>{order.customer}</h2>
+                        {isFrequentCustomer(order) && (
+                          <em
+                            className="pdv-customer-frequent"
+                            title={`Cliente frequente: ${order.customerOrders} pedidos na loja. Vale um cuidado a mais.`}
+                          >
+                            Frequente
+                          </em>
+                        )}
                         {/* Sem telefone não há o que discar: um texto curto no lugar de um link que não leva a nada. */}
                         {order.phone.replace(/\D/g, '') ? (
                           <a

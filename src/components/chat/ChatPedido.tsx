@@ -15,7 +15,8 @@ export function ChatPedido({
   vazio,
   carregar,
   enviar,
-  fechado = false
+  fechado = false,
+  respostas = []
 }: {
   lado: MensagemChat['from'];
   titulo: string;
@@ -23,6 +24,8 @@ export function ChatPedido({
   carregar: () => Promise<MensagemChat[]>;
   enviar: (texto: string) => Promise<MensagemChat>;
   fechado?: boolean;
+  /** Respostas prontas: tocar preenche a caixa de texto (nada sai sem a equipe enviar). */
+  respostas?: string[];
 }) {
   const [mensagens, setMensagens] = useState<MensagemChat[] | null>(null);
   const [texto, setTexto] = useState('');
@@ -99,25 +102,36 @@ export function ChatPedido({
       {fechado ? (
         <p className="chat-aviso">Este pedido foi cancelado: a conversa está encerrada.</p>
       ) : (
-        <form className="chat-form" onSubmit={mandar}>
-          <textarea
-            value={texto}
-            onChange={(event) => setTexto(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
-                void mandar(event);
-              }
-            }}
-            maxLength={600}
-            rows={2}
-            placeholder="Escreva sua mensagem"
-            aria-label="Mensagem"
-          />
-          <button type="submit" disabled={enviando || !texto.trim()}>
-            {enviando ? 'Enviando…' : 'Enviar'}
-          </button>
-        </form>
+        <>
+          {respostas.length > 0 && (
+            <div className="chat-respostas" aria-label="Respostas prontas">
+              {respostas.map((resposta) => (
+                <button key={resposta} type="button" onClick={() => setTexto(resposta)} title="Preenche a mensagem">
+                  {resposta}
+                </button>
+              ))}
+            </div>
+          )}
+          <form className="chat-form" onSubmit={mandar}>
+            <textarea
+              value={texto}
+              onChange={(event) => setTexto(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault();
+                  void mandar(event);
+                }
+              }}
+              maxLength={600}
+              rows={2}
+              placeholder="Escreva sua mensagem"
+              aria-label="Mensagem"
+            />
+            <button type="submit" disabled={enviando || !texto.trim()}>
+              {enviando ? 'Enviando…' : 'Enviar'}
+            </button>
+          </form>
+        </>
       )}
     </section>
   );

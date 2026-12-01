@@ -410,3 +410,20 @@ describe('acompanhamento do pedido', () => {
     expect((await fetch(base + token)).status).toBe(404);
   });
 });
+
+describe('linha do tempo do pedido', () => {
+  it('cada mudança de etapa fica gravada com a hora, na ordem', async () => {
+    const { rotas, lojaResolvida, pedidos } = await iniciar();
+    const store = await lojaResolvida();
+    const resultado = await rotas.createStorefrontOrder(store, pedidoBalcao());
+    if ('error' in resultado) throw new Error(resultado.error);
+    await rotas.changeOrderStatus(store.business, resultado.order.id, 'preparing');
+    await rotas.changeOrderStatus(store.business, resultado.order.id, 'preparing');
+    await rotas.changeOrderStatus(store.business, resultado.order.id, 'delivery');
+    await rotas.changeOrderStatus(store.business, resultado.order.id, 'finished');
+    const gravado = (await pedidos()).find((item) => item.id === resultado.order.id)!;
+    expect(gravado.statusHistory?.map((step) => step.status)).toEqual(['preparing', 'delivery', 'finished']);
+    expect(gravado.statusHistory?.every((step) => Number.isFinite(Date.parse(step.at)))).toBe(true);
+    expect(gravado.statusHistory?.[0].at).toBe(gravado.acceptedAt);
+  });
+});

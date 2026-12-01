@@ -1,0 +1,444 @@
+/*
+ * Ferramentas de operação do quadro do PDV: filtros e ordem, termômetro da operação, pedido esperando aceite,
+ * cliente frequente, tempo de preparo sugerido e a linha do tempo do pedido.
+ */
+
+/* ---------- filtros e ordem ---------- */
+.pdv-filters {
+  position: relative;
+  flex: none;
+}
+.pdv-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pdv-filters-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.pdv-filters-toggle.is-on {
+  border-color: var(--brand-line);
+  color: var(--brand-text);
+  background: var(--brand-soft);
+}
+.pdv-filters-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 1fr));
+  gap: 12px 16px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(16, 16, 16, 0.16);
+}
+.pdv-filters-panel fieldset {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pdv-filters-panel legend {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pdv-filters-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.pdv-filters-panel label.is-on {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-weight: var(--fw-bold);
+}
+.pdv-filters-panel input {
+  accent-color: #e8571c;
+}
+.pdv-filters-panel footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.pdv-filters-panel footer button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pdv-filters-panel footer button.primary {
+  border-color: #101010;
+  background: #101010;
+  color: #fcbe14;
+}
+.pdv-filters-panel footer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- termômetro da operação ---------- */
+.pdv-pulse {
+  position: relative;
+}
+.pdv-pulse-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pdv-pulse-chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1f7a45;
+  box-shadow: 0 0 0 3px #e7f7ee;
+}
+.pdv-pulse-chip.is-attention i {
+  background: #e8571c;
+  box-shadow: 0 0 0 3px #fde6d8;
+}
+.pdv-pulse-chip.is-critical {
+  border-color: #b8252c;
+  color: #b8252c;
+}
+.pdv-pulse-chip.is-critical i {
+  background: #d9363e;
+  box-shadow: 0 0 0 3px #ffe1e1;
+  animation: pdv-pulse-blink 1.4s ease-in-out infinite;
+}
+.pdv-pulse-chip b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #101010;
+  color: #fcbe14;
+  font-size: var(--fs-xs);
+}
+@keyframes pdv-pulse-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdv-pulse-chip.is-critical i {
+    animation: none;
+  }
+}
+.pdv-pulse-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(16, 16, 16, 0.16);
+}
+.pdv-pulse-panel header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pdv-pulse-panel header strong {
+  color: var(--ink);
+  font-size: var(--fs-lg);
+}
+.pdv-pulse-panel header span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.pdv-pulse-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pdv-pulse-numbers > * {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: #f6f5f4;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.pdv-pulse-numbers button {
+  cursor: pointer;
+}
+.pdv-pulse-numbers button:disabled {
+  cursor: default;
+}
+.pdv-pulse-numbers small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.pdv-pulse-numbers b {
+  font-size: var(--fs-xl);
+}
+.pdv-pulse-numbers .is-bad {
+  border-color: #f3c2c5;
+  background: #fff1f1;
+  color: #b8252c;
+}
+.pdv-pulse-reasons,
+.pdv-pulse-tips {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pdv-pulse-reasons li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: #f6f5f4;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.pdv-pulse-tips li {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: #fff3dc;
+  color: #5c3b00;
+}
+.pdv-pulse-tips p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.pdv-pulse-tips small {
+  color: #7a4e00;
+  font-size: var(--fs-xs);
+}
+.pdv-pulse-tips button {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #101010;
+  color: #fcbe14;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pdv-pulse-calm {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- cartão do pedido ---------- */
+.pdv-order-late {
+  margin: -2px 0 8px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  background: #fff1f1;
+  color: #b8252c;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+.pdv-customer-frequent {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #101010;
+  color: #fcbe14;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+
+/* ---------- tempo de preparo sugerido ---------- */
+.pdv-prep-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fbf1d6;
+  color: #3a2a00;
+  font-size: var(--fs-xs);
+}
+.pdv-prep-suggestion p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.pdv-prep-suggestion small {
+  color: #6b5200;
+}
+.pdv-prep-suggestion button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #101010;
+  color: #fcbe14;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+/* ---------- linha do tempo do detalhe ---------- */
+.pdv-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
+}
+.pdv-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.pdv-timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: #e7e5e4;
+}
+.pdv-timeline li:first-child::before {
+  top: 50%;
+}
+.pdv-timeline li:last-child::before {
+  bottom: 50%;
+}
+.pdv-timeline i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #dddbd9;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.pdv-timeline li.is-done {
+  color: var(--text);
+}
+.pdv-timeline li.is-done i {
+  border-color: #e8571c;
+  background: #e8571c;
+}
+.pdv-timeline li.is-current span {
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+.pdv-timeline li.is-current i {
+  box-shadow: 0 0 0 4px #fde6d8;
+}
+.pdv-timeline li.is-cancelled i {
+  border-color: #b8252c;
+  background: #b8252c;
+}
+.pdv-timeline li.is-cancelled span {
+  color: #b8252c;
+}
+.pdv-timeline b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.pdv-timeline-took {
+  display: block;
+  padding: 0 12px 12px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 720px) {
+  .pdv-filters-panel {
+    grid-template-columns: 1fr;
+    position: fixed;
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+  .pdv-pulse-panel {
+    position: fixed;
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+}

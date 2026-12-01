@@ -20,6 +20,11 @@ import {
 } from './OnlinePayment';
 import { api } from '../../services/api/client';
 import { phoneDisplay } from '../../utils/avisos';
+import { orderTimeline, preparationTook } from '../../utils/linhaDoTempo';
+import { pdvStatus } from './operacao';
+
+const clock = (iso: string) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 
 type Props = {
   order: PdvOrder;
@@ -75,6 +80,17 @@ export function PdvOrderDetail({
   };
   const cancelled = Boolean(selectedOrder.cancelled);
   const stage = STAGES.find((item) => item.id === selectedOrder.stage)!;
+  const timelineOrder = {
+    createdAt: selectedOrder.createdAt,
+    status: pdvStatus(selectedOrder),
+    fulfillment: orderFulfillment(selectedOrder),
+    acceptedAt: selectedOrder.acceptedAt,
+    deliveredAt: selectedOrder.deliveredAt,
+    cancelledAt: selectedOrder.cancelledAt,
+    statusHistory: selectedOrder.statusHistory
+  };
+  const timeline = orderTimeline(timelineOrder);
+  const took = selectedOrder.stage === 'finished' && !cancelled ? preparationTook(timelineOrder) : null;
   const isPickup = orderFulfillment(selectedOrder) === 'pickup';
   const serviceTitle = selectedOrder.tableNumber
     ? `Mesa ${selectedOrder.tableNumber}`
@@ -399,21 +415,31 @@ export function PdvOrderDetail({
               </small>
             </div>
           </article>
-          <details>
+          <details open>
             <summary>
-              <span>Histórico</span>
+              <span>Linha do tempo</span>
               <i>
                 <Icon name="chevronDown" />
               </i>
             </summary>
-            <div>
-              <p>
-                <b>{selectedOrder.time}</b> Pedido recebido
-              </p>
-              <p>
-                <b>Agora</b> {stage.label}
-              </p>
-            </div>
+            <ol className="pdv-timeline" aria-label="Linha do tempo do pedido">
+              {timeline.map((step) => (
+                <li
+                  key={step.id}
+                  className={`${step.done ? 'is-done' : ''}${step.current ? ' is-current' : ''}${step.id === 'cancelled' ? ' is-cancelled' : ''}`}
+                >
+                  <i aria-hidden="true" />
+                  <span>{step.label}</span>
+                  <b>{step.at ? clock(step.at) : step.done ? '—' : ''}</b>
+                </li>
+              ))}
+            </ol>
+            {took !== null && (
+              <small className="pdv-timeline-took">
+                {orderFulfillment(selectedOrder) === 'delivery' ? 'Do aceite à entrega' : 'Do aceite ao pronto'}: {took}{' '}
+                min
+              </small>
+            )}
           </details>
         </aside>
         <main className="pdv-detail-content">

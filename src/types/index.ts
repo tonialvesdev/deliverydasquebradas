@@ -654,6 +654,8 @@ export interface StorefrontOrder {
   ticketNumber?: number;
   /** Momento em que o pedido foi aceito e entrou em preparo. */
   acceptedAt?: string;
+  /** Cada mudança de etapa com a hora (linha do tempo do pedido e tempo de preparo sugerido). */
+  statusHistory?: import('../utils/linhaDoTempo').StatusStep[];
   zoneId?: string;
   items: StorefrontOrderItem[];
   subtotal: number;

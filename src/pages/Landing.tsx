@@ -11,32 +11,53 @@ import './landing-app.css';
 const PASSOS = [
   {
     titulo: 'Escolha a loja',
-    texto: 'Veja quem está aberto, quanto custa a entrega, o tempo e a nota de quem já pediu. Filtre por categoria, cupom ou entrega grátis.'
+    texto:
+      'Veja quem está aberto, quanto custa a entrega, o tempo e a nota de quem já pediu. Filtre por categoria, cupom ou entrega grátis.'
   },
   {
     titulo: 'Monte o pedido',
-    texto: 'Adicionais, observação, cupom e forma de pagamento. Quer pra mais tarde? Agende. Prefere buscar? Retire na loja.'
+    texto:
+      'Adicionais, observação, cupom e forma de pagamento. Quer pra mais tarde? Agende. Prefere buscar? Retire na loja.'
   },
   {
     titulo: 'Acompanhe até a porta',
-    texto: 'Status ao vivo do preparo à entrega, com o entregador no mapa. Chegou? Dê sua nota e ajude a quebrada a escolher.'
+    texto:
+      'Status ao vivo do preparo à entrega, com o entregador no mapa. Chegou? Dê sua nota e ajude a quebrada a escolher.'
   }
 ];
 
 const VANTAGENS = [
   { icone: '💸', titulo: 'Paga do seu jeito', texto: 'Pix, cartão ou dinheiro na entrega, com troco.' },
-  { icone: '🎟️', titulo: 'Cupom e cashback', texto: 'Desconto no primeiro pedido e crédito de volta nas lojas que oferecem.' },
+  {
+    icone: '🎟️',
+    titulo: 'Cupom e cashback',
+    texto: 'Desconto no primeiro pedido e crédito de volta nas lojas que oferecem.'
+  },
   { icone: '⭐', titulo: 'Nota de verdade', texto: 'Só avalia quem pediu. Você vê a média antes de escolher.' },
-  { icone: '🕒', titulo: 'Agende ou retire', texto: 'Peça agora, deixe marcado pra depois ou passe na loja e economize a taxa.' },
-  { icone: '📍', titulo: 'Taxa antes de pedir', texto: 'Informe o endereço e veja quem entrega aí e quanto custa. Sem surpresa.' },
-  { icone: '🏘️', titulo: 'O dinheiro fica no bairro', texto: 'Aqui você pede das lojas da sua região e fortalece quem é daqui.' }
+  {
+    icone: '🕒',
+    titulo: 'Agende ou retire',
+    texto: 'Peça agora, deixe marcado pra depois ou passe na loja e economize a taxa.'
+  },
+  {
+    icone: '📍',
+    titulo: 'Taxa antes de pedir',
+    texto: 'Informe o endereço e veja quem entrega aí e quanto custa. Sem surpresa.'
+  },
+  {
+    icone: '🏘️',
+    titulo: 'O dinheiro fica no bairro',
+    texto: 'Aqui você pede das lojas da sua região e fortalece quem é daqui.'
+  }
 ];
 
 const PARA_LOJAS = [
   'Sua loja na vitrine do app, com nota, cupom e promoções em destaque',
   'Cardápio digital próprio com link e QR Code (pedido pelo seu link não paga comissão)',
   'PDV, tela da cozinha e impressão automática da comanda',
-  'Chat com o cliente durante o pedido, direto no painel',
+  'Termômetro da operação: atrasos e cancelamentos das últimas 2 horas, com a dica do que fazer na hora',
+  'Linha do tempo de cada pedido, filtros no quadro e tempo de preparo calculado pelo seu histórico',
+  'Chat com o cliente durante o pedido, com respostas prontas, direto no painel',
   'Seus entregadores com rota no celular e acompanhamento no mapa',
   'Cupons, cashback, clientes e relatórios de vendas'
 ];
@@ -54,7 +75,8 @@ const DUVIDAS = [
   },
   {
     pergunta: 'Como eu pago?',
-    resposta: 'Pix, cartão ou dinheiro, de acordo com o que cada loja aceita. As formas aparecem antes de fechar o pedido.'
+    resposta:
+      'Pix, cartão ou dinheiro, de acordo com o que cada loja aceita. As formas aparecem antes de fechar o pedido.'
   },
   {
     pergunta: 'Como acompanho o meu pedido?',
@@ -68,7 +90,8 @@ const DUVIDAS = [
   },
   {
     pergunta: 'Meu bairro já tem lojas?',
-    resposta: 'Abra o app e informe seu endereço: aparecem as lojas que entregam aí. Estamos chegando em novos bairros toda semana.'
+    resposta:
+      'Abra o app e informe seu endereço: aparecem as lojas que entregam aí. Estamos chegando em novos bairros toda semana.'
   }
 ];
 

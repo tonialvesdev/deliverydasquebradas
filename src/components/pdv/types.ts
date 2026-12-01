@@ -6,6 +6,7 @@ import type {
   StorefrontOrderItem
 } from '../../types';
 import type { CancelReasonId } from '../../utils/cancelamento';
+import type { StatusStep } from '../../utils/linhaDoTempo';
 
 export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
 export type PdvView = 'board' | 'new-order' | 'order-detail';
@@ -74,6 +75,11 @@ export type PdvOrder = {
   courierName?: string;
   /** Pedido do iFood: código de exibição, avisos e solicitação do cliente. */
   ifood?: IfoodOrderInfo;
+  /** Horas de cada etapa (linha do tempo do detalhe e termômetro da operação). */
+  statusHistory?: StatusStep[];
+  acceptedAt?: string;
+  deliveredAt?: string;
+  cancelledAt?: string;
 };
 
 export type PrepTimes = { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };

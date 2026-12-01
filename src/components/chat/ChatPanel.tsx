@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { ConversaChat } from '../../utils/chatPedido';
+import { respostasProntas } from '../../utils/chatPedido';
 import { ChatPedido } from './ChatPedido';
 import './chat.css';
 
@@ -118,6 +119,7 @@ export function ChatPanel({ onBack }: { onBack: () => void }) {
               titulo={`Pedido #${conversa.orderNumber} · ${conversa.customerName}`}
               vazio="Nenhuma mensagem ainda. Escreva para o cliente: ele vê na tela do pedido."
               fechado={conversa.status === 'cancelled'}
+              respostas={respostasProntas(conversa.customerName, conversa.status)}
               carregar={carregar}
               enviar={enviar}
             />
