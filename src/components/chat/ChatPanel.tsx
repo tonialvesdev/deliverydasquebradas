@@ -26,7 +26,8 @@ const quando = (iso: string) =>
  */
 export function ChatPanel({ onBack }: { onBack: () => void }) {
   const [conversas, setConversas] = useState<ConversaChat[] | null>(null);
-  const [aberta, setAberta] = useState<string | null>(null);
+  // Vindo do cartão do pedido no PDV (?pedido=<id>): a conversa já abre.
+  const [aberta, setAberta] = useState<string | null>(() => new URLSearchParams(window.location.search).get('pedido'));
   const [erro, setErro] = useState('');
 
   const atualizar = useCallback(async () => {

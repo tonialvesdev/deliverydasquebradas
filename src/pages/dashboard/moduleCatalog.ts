@@ -278,6 +278,16 @@ export const MODULES: ModuleEntry[] = [
 
   // Análises e IA
   {
+    id: 'financeiro',
+    slug: 'financeiro',
+    label: 'Financeiro',
+    description: 'Vendas pelo app, a comissão de cada pedido e o que fica com a loja.',
+    keywords: 'repasse comissão extrato dinheiro a receber app marketplace',
+    icon: 'wallet',
+    group: 'analises',
+    action: { kind: 'module', module: 'financeiro' }
+  },
+  {
     id: 'overview',
     slug: 'visao-geral',
     label: 'Visão geral',
@@ -586,6 +596,7 @@ export function usePinnedModules(userId: string) {
 export const AREA_PERMISSION: Record<string, Permission> = {
   whatsapp: 'orders',
   chat: 'orders',
+  financeiro: 'reports',
   pdv: 'orders',
   delivery: 'settings',
   printer: 'orders',

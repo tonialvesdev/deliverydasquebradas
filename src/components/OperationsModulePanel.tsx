@@ -1,3 +1,4 @@
+import { FinanceiroPanel } from './financeiro/FinanceiroPanel';
 import { ChatPanel } from './chat/ChatPanel';
 import { EQUIPE_IA } from '../config/recursos';
 import { Suspense, type ComponentProps, type CSSProperties } from 'react';
@@ -89,7 +90,8 @@ export type OperationsModule =
   | 'whatsapp-robot'
   | 'customer-messages'
   | 'menu-performance'
-  | 'chat';
+  | 'chat'
+  | 'financeiro';
 
 type ComingSoonModule = Exclude<
   OperationsModule,
@@ -132,6 +134,7 @@ type ComingSoonModule = Exclude<
   | 'customer-messages'
   | 'menu-performance'
   | 'chat'
+  | 'financeiro'
 >;
 
 /**
@@ -370,6 +373,7 @@ function OperationsModulePanelContent({
   }
 
   if (module === 'chat') return <ChatPanel onBack={onBack} />;
+  if (module === 'financeiro') return <FinanceiroPanel onBack={onBack} />;
 
   if (module === 'kds') {
     return <KitchenDisplay business={business} onBack={onBack} />;

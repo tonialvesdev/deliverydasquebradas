@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+import { useChatNaoLidas } from '../chat/useChatNaoLidas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleLabel } from '../../utils/agendamento';
 import { ifoodAttention, matchesOrderSearch, orderFulfillment, STAGES } from './orders';
@@ -71,6 +73,8 @@ export function PdvBoard({
   onStartFresh
 }: Props) {
   const { couriers, reload: reloadCouriers } = useCouriers();
+  const chatNaoLidas = useChatNaoLidas();
+  const navigate = useNavigate();
   const [orderSearch, setOrderSearch] = useState('');
   const [isEditingPrepTime, setIsEditingPrepTime] = useState(false);
   const [prepTimeDraft, setPrepTimeDraft] = useState(prepTimes);
@@ -510,6 +514,19 @@ export function PdvBoard({
                                 ? 'Pix a confirmar'
                                 : 'Pix pendente'}
                           </em>
+                        ) : null}
+                        {order.storefrontOrderId && chatNaoLidas.get(order.storefrontOrderId) ? (
+                          <button
+                            type="button"
+                            className="pdv-order-chat"
+                            title="O cliente mandou mensagem: abrir o chat deste pedido"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              navigate({ pathname: '/dashboard', search: `?tela=chat&pedido=${order.storefrontOrderId}` });
+                            }}
+                          >
+                            Chat · {chatNaoLidas.get(order.storefrontOrderId)}
+                          </button>
                         ) : null}
                         <time>{order.time}</time>
                       </header>

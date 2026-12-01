@@ -217,3 +217,27 @@
   margin: 18px 0 72px;
   text-align: left;
 }
+
+/* Cartão do pedido no PDV: o cliente mandou mensagem. */
+.pdv-order-chat {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: #c8201a;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  animation: pdv-chat-pisca 1.6s ease-in-out infinite;
+}
+@keyframes pdv-chat-pisca {
+  50% {
+    box-shadow: 0 0 0 4px rgba(200, 32, 26, 0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdv-order-chat {
+    animation: none;
+  }
+}
