@@ -19124,17 +19124,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router43(req, res, next) {
-        router43.handle(req, res, next);
+      function router45(req, res, next) {
+        router45.handle(req, res, next);
       }
-      setPrototypeOf(router43, proto);
-      router43.params = {};
-      router43._params = [];
-      router43.caseSensitive = opts.caseSensitive;
-      router43.mergeParams = opts.mergeParams;
-      router43.strict = opts.strict;
-      router43.stack = [];
-      return router43;
+      setPrototypeOf(router45, proto);
+      router45.params = {};
+      router45._params = [];
+      router45.caseSensitive = opts.caseSensitive;
+      router45.mergeParams = opts.mergeParams;
+      router45.strict = opts.strict;
+      router45.stack = [];
+      return router45;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -22167,7 +22167,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router43 = require_router();
+    var Router45 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22232,7 +22232,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router43({
+        this._router = new Router45({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22241,17 +22241,17 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle2(req, res, callback) {
-      var router43 = this._router;
+      var router45 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router43) {
+      if (!router45) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router43.handle(req, res, done);
+      router45.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
@@ -22271,15 +22271,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router43 = this._router;
+      var router45 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router43.use(path10, fn2);
+          return router45.use(path10, fn2);
         }
         debug(".use app under %s", path10);
         fn2.mountpath = path10;
         fn2.parent = this;
-        router43.use(path10, function mounted_app(req, res, next) {
+        router45.use(path10, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -22381,7 +22381,7 @@ var require_application = __commonJS({
     };
     app.del = deprecate.function(app.delete, "app.del: Use app.delete instead");
     app.render = function render(name, options, callback) {
-      var cache5 = this.cache;
+      var cache6 = this.cache;
       var done = callback;
       var engines = this.engines;
       var opts = options;
@@ -22400,7 +22400,7 @@ var require_application = __commonJS({
         renderOptions.cache = this.enabled("view cache");
       }
       if (renderOptions.cache) {
-        view3 = cache5[name];
+        view3 = cache6[name];
       }
       if (!view3) {
         var View2 = this.get("view");
@@ -22416,7 +22416,7 @@ var require_application = __commonJS({
           return done(err);
         }
         if (renderOptions.cache) {
-          cache5[name] = view3;
+          cache6[name] = view3;
         }
       }
       tryRender(view3, renderOptions, done);
@@ -24096,7 +24096,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router43 = require_router();
+    var Router45 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -24119,7 +24119,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router43;
+    exports2.Router = Router45;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -25137,6 +25137,12 @@ async function readCollectionBy2(name, field2, value) {
     name,
     rows.map((row) => row.data)
   );
+}
+async function writeCollection2(name, data) {
+  if (usingPostgres()) return (await postgres()).writeCollection(name, data);
+  const db = openDatabase(dataDirectory());
+  const next = serialize(name, data);
+  inTransaction(db, () => replaceRows2(db, name, loadRows2(db, name), next));
 }
 async function findOne2(name, id) {
   if (usingPostgres()) return (await postgres()).findOne(name, id);
@@ -44281,6 +44287,7 @@ async function createStorefrontOrder(resolved, input, { source = "site", externa
       ...customerOrderCount ? { customerOrderCount } : {},
       source,
       externalId,
+      ...source === "site" && input.via === "marketplace" ? { marketplace: true } : {},
       customerName,
       customerPhone,
       fulfillment,
@@ -49978,7 +49985,7 @@ function wrapFetchWithMiddleware(fetchFn, middleware, options, client3) {
   };
 }
 function createMiddlewareContext(options, client3) {
-  const cache5 = /* @__PURE__ */ new WeakMap();
+  const cache6 = /* @__PURE__ */ new WeakMap();
   return {
     options,
     // Resolved per chain, so changes to the client's `logLevel`/`logger`
@@ -49988,10 +49995,10 @@ function createMiddlewareContext(options, client3) {
       if (options?.stream && response.ok) {
         return parseMiddlewareResponse(response, options, client3);
       }
-      let parsed = cache5.get(response);
+      let parsed = cache6.get(response);
       if (!parsed) {
         parsed = parseMiddlewareResponse(response, options, client3);
-        cache5.set(response, parsed);
+        cache6.set(response, parsed);
       }
       return parsed;
     }
@@ -71923,7 +71930,7 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express43 = __toESM(require_express2(), 1);
+var import_express45 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_node_path6 = __toESM(require("node:path"), 1);
 var import_node_fs11 = require("node:fs");
@@ -79939,8 +79946,543 @@ router37.post(
 );
 var ifood_default = router37;
 
-// server/routes/automations.ts
+// server/routes/marketplace.ts
 var import_express38 = __toESM(require_express2(), 1);
+
+// src/utils/marketplace.ts
+var MARKETPLACE_CATEGORIES = [
+  { id: "lanches", label: "Lanches", emoji: "\u{1F354}" },
+  { id: "pizza", label: "Pizza", emoji: "\u{1F355}" },
+  { id: "acai", label: "A\xE7a\xED", emoji: "\u{1F347}" },
+  { id: "marmita", label: "Marmita", emoji: "\u{1F35B}" },
+  { id: "japonesa", label: "Japonesa", emoji: "\u{1F363}" },
+  { id: "hotdog", label: "Hot dog", emoji: "\u{1F32D}" },
+  { id: "pastel", label: "Pastel", emoji: "\u{1F95F}" },
+  { id: "doces", label: "Doces", emoji: "\u{1F370}" },
+  { id: "bebidas", label: "Bebidas", emoji: "\u{1F964}" },
+  { id: "saudavel", label: "Saud\xE1vel", emoji: "\u{1F957}" },
+  { id: "padaria", label: "Padaria", emoji: "\u{1F956}" },
+  { id: "outros", label: "Outros", emoji: "\u{1F6CD}\uFE0F" }
+];
+var isMarketplaceCategory = (value) => MARKETPLACE_CATEGORIES.some((category) => category.id === value);
+function categoryFromSegment(segment) {
+  const value = (segment ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  if (/hamburg|lanch|burg/.test(value)) return "lanches";
+  if (/pizz/.test(value)) return "pizza";
+  if (/acai/.test(value)) return "acai";
+  if (/hot ?dog|cachorro/.test(value)) return "hotdog";
+  if (/pastel/.test(value)) return "pastel";
+  if (/doce|confeit|sorvet|bolo/.test(value)) return "doces";
+  if (/sushi|japon|temaki/.test(value)) return "japonesa";
+  if (/marmit|restaurante|comida caseira|self/.test(value)) return "marmita";
+  if (/bebida|adega|distribuidora/.test(value)) return "bebidas";
+  if (/saudav|fit|salada|natural/.test(value)) return "saudavel";
+  if (/padar|cafe/.test(value)) return "padaria";
+  return "outros";
+}
+var DEFAULT_MARKETPLACE_CONFIG = {
+  id: "config",
+  commissionPercent: 12,
+  featured: [],
+  hidden: [],
+  banners: [],
+  updatedAt: ""
+};
+var cleanText = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+var slugList = (value) => Array.isArray(value) ? [...new Set(value.map((item) => cleanText(item, 80).toLowerCase()).filter((item) => /^[a-z0-9-]+$/.test(item)))].slice(
+  0,
+  60
+) : [];
+function sanitizeMarketplaceConfig(input, now2 = /* @__PURE__ */ new Date()) {
+  const value = input && typeof input === "object" ? input : {};
+  const percent = Number(value.commissionPercent);
+  const banners = Array.isArray(value.banners) ? value.banners : [];
+  return {
+    id: "config",
+    commissionPercent: Number.isFinite(percent) ? Math.min(50, Math.max(0, Math.round(percent * 10) / 10)) : 12,
+    featured: slugList(value.featured),
+    hidden: slugList(value.hidden),
+    banners: banners.map((item, index) => {
+      const banner = item && typeof item === "object" ? item : {};
+      const title = cleanText(banner.title, 60);
+      if (!title) return null;
+      const slug = cleanText(banner.slug, 80).toLowerCase();
+      const tone = banner.tone === "vermelho" || banner.tone === "preto" ? banner.tone : "amarelo";
+      return {
+        id: cleanText(banner.id, 40) || `banner-${index + 1}`,
+        title,
+        text: cleanText(banner.text, 120),
+        .../^[a-z0-9-]+$/.test(slug) ? { slug } : {},
+        tone
+      };
+    }).filter((banner) => banner !== null).slice(0, 6),
+    updatedAt: now2.toISOString()
+  };
+}
+var semAcento = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function dishMatches(name, query) {
+  const words = semAcento(query).split(/\s+/).filter(Boolean);
+  const haystack = semAcento(name);
+  return words.length > 0 && words.every((word) => haystack.includes(word));
+}
+function commissionFor(subtotal, discount, percent) {
+  const base = Math.max(0, subtotal - (discount ?? 0));
+  return Math.round(base * percent) / 100;
+}
+
+// server/routes/marketplace.ts
+init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_geocoding();
+
+// server/services/marketplace.ts
+init_orderStatus();
+init_coupons();
+init_repository();
+init_storefront();
+init_imagensPublicas();
+var CONFIG_COLLECTION = "marketplace-config";
+var REVIEW_DAYS = 180;
+var CACHE_MS3 = 3e4;
+async function marketplaceConfig() {
+  const [saved] = await readCollection2(CONFIG_COLLECTION);
+  return saved ? { ...DEFAULT_MARKETPLACE_CONFIG, ...saved } : DEFAULT_MARKETPLACE_CONFIG;
+}
+var MARKETPLACE_CONFIG_COLLECTION = CONFIG_COLLECTION;
+function distanceKm2(first, second) {
+  const radians = (value2) => value2 * Math.PI / 180;
+  const deltaLatitude = radians(second[0] - first[0]);
+  const deltaLongitude = radians(second[1] - first[1]);
+  const value = Math.sin(deltaLatitude / 2) ** 2 + Math.cos(radians(first[0])) * Math.cos(radians(second[0])) * Math.sin(deltaLongitude / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+var cache5 = null;
+function clearMarketplaceCache() {
+  cache5 = null;
+}
+function ratingOf(orders, now2 = /* @__PURE__ */ new Date()) {
+  const since = now2.getTime() - REVIEW_DAYS * 864e5;
+  const notes = orders.map((order) => order.review).filter((review) => Boolean(review) && Date.parse(review.createdAt) >= since).map((review) => review.rating);
+  return {
+    rating: notes.length ? Math.round(notes.reduce((sum, note) => sum + note, 0) / notes.length * 10) / 10 : null,
+    ratingCount: notes.length
+  };
+}
+async function storeBase(business, saved) {
+  if (saved?.marketplace?.listed === false) return null;
+  const resolved = await resolvePublicStore(saved?.slug ?? "");
+  if (!resolved || !resolved.settings.enabled || resolved.business.id !== business.id) return null;
+  const { settings, opening } = resolved;
+  const slug = settings.slug;
+  const [deliveries, orders, coupons, catalog] = await Promise.all([
+    readCollectionBy2("storefront-delivery", "businessId", business.id),
+    readCollectionBy2("storefront-orders", "businessId", business.id),
+    readCollectionBy2("coupons", "businessId", business.id),
+    liveCatalog(business.id)
+  ]);
+  const delivery = deliveries[0];
+  const activeZones = delivery?.zones.filter((zone2) => zone2.active) ?? [];
+  const delivers = settings.deliveryEnabled && activeZones.length > 0;
+  const today = saoPauloDay(/* @__PURE__ */ new Date());
+  const welcome = coupons.find(
+    (coupon) => coupon.active && coupon.firstOrderOnly && coupon.maxUses === void 0 && (!coupon.expiresOn || coupon.expiresOn >= today)
+  );
+  const category = isMarketplaceCategory(settings.marketplace?.category) ? settings.marketplace.category : categoryFromSegment(business.segment);
+  const logo = settings.appearance?.logo;
+  const cover = settings.appearance?.cover;
+  return {
+    businessId: business.id,
+    delivers,
+    defaultFee: delivers ? Math.min(...activeZones.map((zone2) => zone2.fee)) : settings.defaultDeliveryFee,
+    delivery,
+    store: {
+      slug,
+      name: business.name,
+      category,
+      description: (business.description ?? "").slice(0, 160),
+      ...logo ? { logo: publicImageUrl(slug, "logo", "loja", logo) } : {},
+      ...cover ? { cover: publicImageUrl(slug, "capa", "loja", cover) } : {},
+      city: business.city,
+      ...delivery?.address?.neighborhood ? { neighborhood: delivery.address.neighborhood } : {},
+      open: settings.acceptingOrders,
+      schedulable: !settings.acceptingOrders && resolved.orderable && Boolean(settings.scheduling?.enabled),
+      ...opening.text ? { openingText: opening.text } : {},
+      etaMinutes: settings.estimatedDeliveryMinutes,
+      minimumOrder: settings.minimumOrder,
+      pickup: settings.pickupEnabled,
+      ...ratingOf(orders),
+      ...welcome ? { coupon: describeCoupon(welcome) } : {},
+      promo: catalog.some((product) => Boolean(product.promotion))
+    }
+  };
+}
+async function allBases() {
+  if (cache5 && Date.now() - cache5.at < CACHE_MS3) return cache5.bases;
+  const [businesses, settings] = await Promise.all([
+    readCollection2("businesses"),
+    readCollection2("storefront-settings")
+  ]);
+  const bySettings = new Map(settings.map((item) => [item.businessId, item]));
+  const bases = (await Promise.all(
+    businesses.filter((business) => bySettings.has(business.id)).map((business) => storeBase(business, bySettings.get(business.id)).catch(() => null))
+  )).filter((base) => base !== null);
+  cache5 = { at: Date.now(), bases };
+  return bases;
+}
+async function marketplaceStores(point) {
+  const [bases, config] = await Promise.all([allBases(), marketplaceConfig()]);
+  return bases.filter((base) => !config.hidden.includes(base.store.slug)).map((base) => {
+    const zone2 = point && base.delivers ? matchingZone(base.delivery.zones, point) : void 0;
+    const center = base.delivery?.address?.center;
+    const deliversHere = point ? base.delivers ? Boolean(zone2) : false : null;
+    return {
+      ...base.store,
+      deliveryFee: !base.delivers ? null : zone2 ? zone2.fee : base.defaultFee,
+      minimumOrder: zone2?.minimumOrder || base.store.minimumOrder,
+      deliversHere,
+      ...point && center ? { distanceKm: Math.round(distanceKm2(point, center) * 10) / 10 } : {},
+      featured: config.featured.includes(base.store.slug)
+    };
+  });
+}
+async function marketplaceDishes(query) {
+  if (query.trim().length < 2) return [];
+  const [bases, config] = await Promise.all([allBases(), marketplaceConfig()]);
+  const found = [];
+  for (const base of bases) {
+    if (config.hidden.includes(base.store.slug)) continue;
+    const catalog = await liveCatalog(base.businessId);
+    for (const product of catalog) {
+      if (!product.available || product.soldOut || !dishMatches(product.name, query)) continue;
+      found.push({
+        slug: base.store.slug,
+        storeName: base.store.name,
+        storeOpen: base.store.open,
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        ...product.image ? { image: publicImageUrl(base.store.slug, "produto", product.id, product.image) } : {}
+      });
+      if (found.length >= 30) return found;
+    }
+  }
+  return found;
+}
+async function marketplaceReport(days, now2 = /* @__PURE__ */ new Date()) {
+  const config = await marketplaceConfig();
+  const since = now2.getTime() - days * 864e5;
+  const [orders, businesses] = await Promise.all([
+    readCollection2("storefront-orders"),
+    readCollection2("businesses")
+  ]);
+  const names = new Map(businesses.map((business) => [business.id, business.name]));
+  const rows = /* @__PURE__ */ new Map();
+  for (const order of orders) {
+    if (!order.marketplace || order.status === "cancelled" || Date.parse(order.createdAt) < since) continue;
+    const row = rows.get(order.businessId) ?? {
+      businessId: order.businessId,
+      name: names.get(order.businessId) ?? "Loja removida",
+      orders: 0,
+      sales: 0,
+      commission: 0
+    };
+    row.orders += 1;
+    row.sales += order.total;
+    row.commission += commissionFor(order.subtotal, order.discount, config.commissionPercent);
+    rows.set(order.businessId, row);
+  }
+  const stores = [...rows.values()].map((row) => ({ ...row, sales: Math.round(row.sales * 100) / 100, commission: Math.round(row.commission * 100) / 100 })).sort((a, b) => b.sales - a.sales);
+  return {
+    days,
+    commissionPercent: config.commissionPercent,
+    orders: stores.reduce((sum, row) => sum + row.orders, 0),
+    sales: Math.round(stores.reduce((sum, row) => sum + row.sales, 0) * 100) / 100,
+    commission: Math.round(stores.reduce((sum, row) => sum + row.commission, 0) * 100) / 100,
+    stores
+  };
+}
+
+// server/routes/marketplace.ts
+init_team();
+init_asyncHandler();
+var router38 = (0, import_express38.Router)();
+function pointFrom(query) {
+  const lat = Number(query.lat);
+  const lng = Number(query.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return void 0;
+  return [lat, lng];
+}
+router38.get(
+  "/stores",
+  wrap(async (req, res) => {
+    const [stores, config] = await Promise.all([marketplaceStores(pointFrom(req.query)), marketplaceConfig()]);
+    res.set("Cache-Control", "no-store");
+    res.json({ stores, banners: config.banners });
+  })
+);
+router38.get(
+  "/search",
+  wrap(async (req, res) => {
+    const query = typeof req.query.q === "string" ? req.query.q.slice(0, 60) : "";
+    res.json({ dishes: await marketplaceDishes(query) });
+  })
+);
+var limited2 = /* @__PURE__ */ new Map();
+router38.post(
+  "/locate",
+  wrap(async (req, res) => {
+    const now2 = Date.now();
+    const recent = (limited2.get(req.ip ?? "") ?? []).filter((at) => now2 - at < 6e4);
+    if (recent.length >= 20) return res.status(429).json({ message: "Muitas consultas. Aguarde um minuto." });
+    limited2.set(req.ip ?? "", [...recent, now2]);
+    if (limited2.size > 5e3) limited2.clear();
+    const body = req.body ?? {};
+    const text15 = (value, max = 120) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    const address = {
+      cep: text15(body.cep, 9).replace(/\D/g, ""),
+      street: text15(body.street),
+      number: text15(body.number, 20),
+      complement: "",
+      neighborhood: text15(body.neighborhood),
+      city: text15(body.city),
+      state: text15(body.state, 2)
+    };
+    if (!address.city && address.cep.length !== 8)
+      return res.status(400).json({ message: "Informe o CEP ou a cidade." });
+    const exact = address.street && address.city ? await geocodeAddress(address).catch(() => null) : null;
+    const point = exact ? [exact.latitude, exact.longitude] : address.cep.length === 8 ? await pointFromCep(address.cep).catch(() => null) : null;
+    if (!point) return res.status(404).json({ message: "N\xE3o achamos esse endere\xE7o no mapa. Confira o CEP e o n\xFAmero." });
+    res.json({ latitude: point[0], longitude: point[1] });
+  })
+);
+router38.get(
+  "/minha-loja",
+  requireAuth,
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const [saved] = await readCollectionBy2("storefront-settings", "businessId", business.id);
+    res.json({
+      listed: saved?.marketplace?.listed !== false,
+      category: saved?.marketplace?.category ?? null,
+      segment: business.segment,
+      hasSettings: Boolean(saved)
+    });
+  })
+);
+router38.put(
+  "/minha-loja",
+  requireAuth,
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "settings"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode mudar os ajustes da loja.", code: "permission_required" });
+    const body = req.body ?? {};
+    const marketplace = {
+      listed: body.listed !== false,
+      ...isMarketplaceCategory(body.category) ? { category: body.category } : {}
+    };
+    const saved = await mutateCollection2("storefront-settings", (items) => {
+      const index = items.findIndex((item) => item.businessId === business.id);
+      if (index < 0) return null;
+      const next = [...items];
+      next[index] = { ...items[index], marketplace, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+      return { items: next, result: true };
+    });
+    if (!saved)
+      return res.status(409).json({ message: "Salve antes os ajustes do seu card\xE1pio digital (Configura\xE7\xF5es \u2192 Seu card\xE1pio digital)." });
+    clearMarketplaceCache();
+    res.json({ listed: marketplace.listed, category: marketplace.category ?? null });
+  })
+);
+router38.get(
+  "/admin",
+  requireAuth,
+  wrap(requireStaffArea("plans", "stores")),
+  wrap(async (_req, res) => {
+    res.json(await marketplaceConfig());
+  })
+);
+router38.put(
+  "/admin",
+  requireAuth,
+  wrap(requireStaffArea("plans")),
+  wrap(async (req, res) => {
+    const config = sanitizeMarketplaceConfig(req.body);
+    await writeCollection2(MARKETPLACE_CONFIG_COLLECTION, [config]);
+    clearMarketplaceCache();
+    await audit(res.locals.staff?.user, "marketplace.config", `comiss\xE3o ${config.commissionPercent}%, ${config.featured.length} destaque(s)`);
+    res.json(config);
+  })
+);
+router38.get(
+  "/admin/relatorio",
+  requireAuth,
+  wrap(requireStaffArea("plans")),
+  wrap(async (req, res) => {
+    const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
+    res.json(await marketplaceReport(days));
+  })
+);
+var marketplace_default = router38;
+
+// server/routes/chat.ts
+var import_node_crypto57 = require("node:crypto");
+var import_express39 = __toESM(require_express2(), 1);
+init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_team();
+init_asyncHandler();
+
+// src/utils/chatPedido.ts
+var MAXIMO = 600;
+function textoDaMensagem(valor) {
+  if (typeof valor !== "string") return "";
+  return valor.replace(/\r\n?/g, "\n").replace(/[^\S\n]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, MAXIMO);
+}
+function resumoDasConversas(pedidos, mensagens, agora2 = Date.now()) {
+  const porPedido = /* @__PURE__ */ new Map();
+  for (const mensagem of mensagens) porPedido.set(mensagem.orderId, [...porPedido.get(mensagem.orderId) ?? [], mensagem]);
+  const recente = (pedido) => !["finished", "cancelled"].includes(pedido.status) && agora2 - Date.parse(pedido.createdAt) < 12 * 36e5;
+  return pedidos.filter((pedido) => porPedido.has(pedido.id) || recente(pedido)).map((pedido) => {
+    const lista = [...porPedido.get(pedido.id) ?? []].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const ultima = lista.at(-1);
+    return {
+      orderId: pedido.id,
+      orderNumber: pedido.orderNumber,
+      customerName: pedido.customerName,
+      status: pedido.status,
+      ...ultima ? { ultima: { text: ultima.text, from: ultima.from, createdAt: ultima.createdAt } } : {},
+      naoLidas: lista.filter((mensagem) => mensagem.from === "cliente" && !mensagem.readAt).length,
+      atividade: ultima?.createdAt ?? pedido.createdAt
+    };
+  }).sort((a, b) => Number(b.naoLidas > 0) - Number(a.naoLidas > 0) || b.atividade.localeCompare(a.atividade)).slice(0, 100);
+}
+
+// server/routes/chat.ts
+var router39 = (0, import_express39.Router)();
+var COLECAO2 = "order-chat";
+async function pedidoPeloToken(token3) {
+  if (!/^[a-z0-9]{16,64}$/i.test(token3)) return void 0;
+  return (await readCollection2("storefront-orders")).find((order) => order.publicToken === token3);
+}
+async function mensagensDoPedido(businessId, orderId) {
+  return (await readCollectionBy2(COLECAO2, "businessId", businessId)).filter((mensagem) => mensagem.orderId === orderId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+async function marcarLidas(businessId, orderId, de) {
+  const agora2 = (/* @__PURE__ */ new Date()).toISOString();
+  await mutateCollection2(COLECAO2, (items) => {
+    let mudou = 0;
+    const next = items.map(
+      (item) => item.businessId === businessId && item.orderId === orderId && item.from === de && !item.readAt ? (mudou++, { ...item, readAt: agora2 }) : item
+    );
+    return mudou ? { items: next, result: mudou } : null;
+  });
+}
+async function gravar(order, from, text15) {
+  const mensagem = {
+    id: (0, import_node_crypto57.randomUUID)(),
+    businessId: order.businessId,
+    orderId: order.id,
+    from,
+    text: text15,
+    createdAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  await mutateCollection2(COLECAO2, (items) => ({ items: [...items, mensagem], result: mensagem }));
+  return mensagem;
+}
+var limite = /* @__PURE__ */ new Map();
+function dentroDoLimite(chave) {
+  const agora2 = Date.now();
+  const recentes = (limite.get(chave) ?? []).filter((at) => agora2 - at < 6e4);
+  if (recentes.length >= 20) return false;
+  limite.set(chave, [...recentes, agora2]);
+  if (limite.size > 5e3) limite.clear();
+  return true;
+}
+router39.get(
+  "/pedido/:token",
+  wrap(async (req, res) => {
+    const order = await pedidoPeloToken(String(req.params.token));
+    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    const mensagens = await mensagensDoPedido(order.businessId, order.id);
+    if (mensagens.some((mensagem) => mensagem.from === "loja" && !mensagem.readAt))
+      await marcarLidas(order.businessId, order.id, "loja");
+    res.set("Cache-Control", "no-store");
+    res.json({ mensagens, aberto: order.status !== "cancelled" });
+  })
+);
+router39.post(
+  "/pedido/:token",
+  wrap(async (req, res) => {
+    const token3 = String(req.params.token);
+    if (!dentroDoLimite(`${req.ip}:${token3}`))
+      return res.status(429).json({ message: "Muitas mensagens seguidas. Aguarde um minuto." });
+    const order = await pedidoPeloToken(token3);
+    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    if (order.status === "cancelled") return res.status(409).json({ message: "Este pedido foi cancelado." });
+    const texto2 = textoDaMensagem(req.body?.text);
+    if (!texto2) return res.status(400).json({ message: "Escreva a mensagem." });
+    res.status(201).json(await gravar(order, "cliente", texto2));
+  })
+);
+router39.get(
+  "/conversas",
+  requireAuth,
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "orders"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o v\xEA os pedidos.", code: "permission_required" });
+    const [mensagens, pedidos] = await Promise.all([
+      readCollectionBy2(COLECAO2, "businessId", business.id),
+      readCollectionBy2("storefront-orders", "businessId", business.id)
+    ]);
+    res.set("Cache-Control", "no-store");
+    res.json({ conversas: resumoDasConversas(pedidos, mensagens) });
+  })
+);
+router39.get(
+  "/:orderId",
+  requireAuth,
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const order = (await readCollectionBy2("storefront-orders", "businessId", business.id)).find(
+      (item) => item.id === req.params.orderId
+    );
+    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    const mensagens = await mensagensDoPedido(business.id, order.id);
+    if (mensagens.some((mensagem) => mensagem.from === "cliente" && !mensagem.readAt))
+      await marcarLidas(business.id, order.id, "cliente");
+    res.set("Cache-Control", "no-store");
+    res.json({ mensagens });
+  })
+);
+router39.post(
+  "/:orderId",
+  requireAuth,
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    if (!await hasPermission(req.userId, "orders"))
+      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode responder clientes.", code: "permission_required" });
+    const order = (await readCollectionBy2("storefront-orders", "businessId", business.id)).find(
+      (item) => item.id === req.params.orderId
+    );
+    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    const texto2 = textoDaMensagem(req.body?.text);
+    if (!texto2) return res.status(400).json({ message: "Escreva a mensagem." });
+    res.status(201).json(await gravar(order, "loja", texto2));
+  })
+);
+var chat_default = router39;
+
+// server/routes/automations.ts
+var import_express40 = __toESM(require_express2(), 1);
 init_passwordReset();
 init_requireAuth();
 init_access();
@@ -79952,9 +80494,9 @@ init_team();
 init_whatsapp();
 init_asyncHandler();
 init_automacoes();
-var router38 = (0, import_express38.Router)();
-router38.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
-router38.get(
+var router40 = (0, import_express40.Router)();
+router40.use(requireAuth, requirePermission("customers"), requireFeature("crm"));
+router40.get(
   "/",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -79975,7 +80517,7 @@ router38.get(
     });
   })
 );
-router38.put(
+router40.put(
   "/",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -79990,10 +80532,10 @@ router38.put(
     res.json(publicSettings);
   })
 );
-var automations_default = router38;
+var automations_default = router40;
 
 // server/routes/aiAgents.ts
-var import_express39 = __toESM(require_express2(), 1);
+var import_express41 = __toESM(require_express2(), 1);
 
 // server/services/ai/fotoProduto.ts
 function productPhotoPrompt(input) {
@@ -80352,8 +80894,8 @@ init_currentBusiness();
 init_errorReports();
 init_team();
 init_asyncHandler();
-var router39 = (0, import_express39.Router)();
-router39.use(requireAuth);
+var router41 = (0, import_express41.Router)();
+router41.use(requireAuth);
 var perUser = new AttemptLimiter(10, 6e4);
 var isLive = (id) => LIVE_AGENTS.includes(id);
 var freeLimit = () => Math.max(1, Number(process.env.AI_FREE_MONTHLY_LIMIT) || 20);
@@ -80380,7 +80922,7 @@ function aiError(res, error, where) {
   void reportServerError(error, where);
   return res.status(500).json({ message: "N\xE3o foi poss\xEDvel falar com a IA agora. Tente de novo." });
 }
-router39.get(
+router41.get(
   "/",
   wrap(async (_req, res) => {
     res.json({
@@ -80400,7 +80942,7 @@ router39.get(
     });
   })
 );
-router39.post(
+router41.post(
   "/:id/chat",
   wrap(async (req, res) => {
     const id = String(req.params.id);
@@ -80425,7 +80967,7 @@ router39.post(
     }
   })
 );
-router39.post(
+router41.post(
   "/analysis/:kind",
   wrap(async (req, res) => {
     const kind = String(req.params.kind);
@@ -80463,7 +81005,7 @@ var LEAD_STAGE = {
   won: "j\xE1 fez pedido",
   lost: "n\xE3o comprou e esfriou"
 };
-router39.post(
+router41.post(
   "/leo/lead-message",
   wrap(async (req, res) => {
     const clip8 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -80502,7 +81044,7 @@ router39.post(
     }
   })
 );
-router39.post(
+router41.post(
   "/lia/image",
   wrap(async (req, res) => {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim().slice(0, 1500) : "";
@@ -80520,7 +81062,7 @@ router39.post(
     }
   })
 );
-router39.post(
+router41.post(
   "/lia/product-photo",
   wrap(async (req, res) => {
     const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 100) : "";
@@ -80543,10 +81085,10 @@ router39.post(
     }
   })
 );
-var aiAgents_default = router39;
+var aiAgents_default = router41;
 
 // server/routes/contatosLoja.ts
-var import_express40 = __toESM(require_express2(), 1);
+var import_express42 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_activity();
@@ -80786,8 +81328,8 @@ init_crm();
 init_numerosConfirmados();
 init_team();
 init_asyncHandler();
-var router40 = (0, import_express40.Router)();
-router40.use(requireAuth, requirePermission("settings"));
+var router42 = (0, import_express42.Router)();
+router42.use(requireAuth, requirePermission("settings"));
 var kindOf2 = (value) => value === "store" || value === "owner" ? value : null;
 function view2(business, state) {
   return {
@@ -80822,7 +81364,7 @@ async function confirmByConnection(business) {
   }) ?? business;
 }
 var failure = (error) => error instanceof PhoneError ? { status: error.status, message: error.message } : null;
-router40.get(
+router42.get(
   "/",
   wrap(async (req, res) => {
     const found = await currentBusiness(req.userId);
@@ -80831,7 +81373,7 @@ router40.get(
     res.json(view2(business, await reportState(business.id)));
   })
 );
-router40.post(
+router42.post(
   "/code",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -80847,7 +81389,7 @@ router40.post(
     }
   })
 );
-router40.post(
+router42.post(
   "/confirm",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -80869,7 +81411,7 @@ router40.post(
     }
   })
 );
-router40.put(
+router42.put(
   "/alerts",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -80890,7 +81432,7 @@ router40.put(
     res.json(view2(updated, await reportState(updated.id)));
   })
 );
-router40.post(
+router42.post(
   "/test-report",
   wrap(async (req, res) => {
     const business = await currentBusiness(req.userId);
@@ -80905,7 +81447,7 @@ router40.post(
     }
   })
 );
-var contatosLoja_default = router40;
+var contatosLoja_default = router42;
 
 // server/app.ts
 init_atendenteFila();
@@ -81175,7 +81717,7 @@ function startPlanReminderWorker() {
 init_service();
 
 // server/routes/security.ts
-var import_express41 = __toESM(require_express2(), 1);
+var import_express43 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_password();
@@ -81184,8 +81726,8 @@ init_currentBusiness();
 init_numerosConfirmados();
 init_asyncHandler();
 init_activity();
-var router41 = (0, import_express41.Router)();
-router41.use(requireAuth);
+var router43 = (0, import_express43.Router)();
+router43.use(requireAuth);
 var passwordByUser = new AttemptLimiter(8, 15 * 6e4);
 var tooMany2 = (ms) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 var DEMO_MESSAGE = "A conta de demonstra\xE7\xE3o \xE9 compartilhada e n\xE3o usa verifica\xE7\xE3o em duas etapas. Ative na sua conta pr\xF3pria.";
@@ -81216,7 +81758,7 @@ function codeError(check) {
 async function senderForUser(user) {
   return codeSender((await currentBusiness(user.id))?.id);
 }
-router41.get(
+router43.get(
   "/two-factor",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81228,7 +81770,7 @@ router41.get(
     });
   })
 );
-router41.post(
+router43.post(
   "/two-factor/setup",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81241,7 +81783,7 @@ router41.post(
     res.json(result);
   })
 );
-router41.post(
+router43.post(
   "/two-factor/confirm",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81253,7 +81795,7 @@ router41.post(
     res.json({ recoveryCodes: result.recoveryCodes, message: "Verifica\xE7\xE3o em duas etapas ativada." });
   })
 );
-router41.post(
+router43.post(
   "/two-factor/recovery-codes",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81268,7 +81810,7 @@ router41.post(
     res.json({ recoveryCodes, message: "C\xF3digos novos gerados. Os anteriores n\xE3o valem mais." });
   })
 );
-router41.post(
+router43.post(
   "/two-factor/whatsapp/setup",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81285,7 +81827,7 @@ router41.post(
     res.json({ phone: result.phone, expiresAt: result.expiresAt });
   })
 );
-router41.post(
+router43.post(
   "/two-factor/whatsapp/confirm",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81296,7 +81838,7 @@ router41.post(
     res.json({ recoveryCodes: result.recoveryCodes, message: "C\xF3digo pelo WhatsApp ativado." });
   })
 );
-router41.post(
+router43.post(
   "/two-factor/whatsapp/send-code",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81308,7 +81850,7 @@ router41.post(
     res.json({ phone: result.phone, expiresAt: result.expiresAt });
   })
 );
-router41.post(
+router43.post(
   "/two-factor/disable",
   wrap(async (req, res) => {
     const user = await me(req);
@@ -81334,10 +81876,10 @@ router41.post(
     res.json({ message: "Verifica\xE7\xE3o em duas etapas desativada." });
   })
 );
-var security_default = router41;
+var security_default = router43;
 
 // server/routes/privacy.ts
-var import_express42 = __toESM(require_express2(), 1);
+var import_express44 = __toESM(require_express2(), 1);
 init_repository();
 init_requireAuth();
 init_team();
@@ -81346,7 +81888,7 @@ init_password();
 init_attempts();
 
 // server/services/privacy.ts
-var import_node_crypto57 = require("node:crypto");
+var import_node_crypto58 = require("node:crypto");
 init_cashback();
 init_crm();
 init_repository();
@@ -81468,7 +82010,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   const { records, matches } = found;
   const stamp2 = now2.toISOString();
   const customerIds = new Set(records.map((item) => item.id));
-  const anonymousId = `removido-${(0, import_node_crypto57.randomUUID)()}`;
+  const anonymousId = `removido-${(0, import_node_crypto58.randomUUID)()}`;
   const counts2 = {};
   const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
   const own = orders.filter((order) => matches(order.customerPhone));
@@ -81549,7 +82091,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   return { counts: counts2, orderNumbers: own.map((order) => order.orderNumber).sort((a, b) => a - b) };
 }
 async function recordPrivacyRequest(request, now2 = /* @__PURE__ */ new Date()) {
-  const entry = { ...request, id: (0, import_node_crypto57.randomUUID)(), createdAt: now2.toISOString() };
+  const entry = { ...request, id: (0, import_node_crypto58.randomUUID)(), createdAt: now2.toISOString() };
   await mutateCollection2(PRIVACY_REQUESTS, (items) => ({
     items: [...items, entry],
     result: void 0
@@ -81626,8 +82168,8 @@ async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */
 init_asyncHandler();
 init_activity();
 init_orderStatus();
-var router42 = (0, import_express42.Router)();
-router42.use(requireAuth);
+var router44 = (0, import_express44.Router)();
+router44.use(requireAuth);
 var passwordByUser2 = new AttemptLimiter(8, 15 * 6e4);
 var ANONYMIZE_CONFIRMATION = "EXCLUIR";
 var day = (date = /* @__PURE__ */ new Date()) => saoPauloDay(date);
@@ -81641,7 +82183,7 @@ async function requester(req) {
   const user = await findOne2("users", req.userId);
   return user ? { userId: user.id, name: user.name, email: user.email } : { userId: req.userId, name: "", email: "" };
 }
-router42.get(
+router44.get(
   "/retention",
   requirePermission("settings"),
   wrap(async (req, res) => {
@@ -81650,7 +82192,7 @@ router42.get(
     res.json(await retentionSettingsFor(business.id));
   })
 );
-router42.put(
+router44.put(
   "/retention",
   requirePermission("settings"),
   wrap(async (req, res) => {
@@ -81662,7 +82204,7 @@ router42.put(
     res.json(saved);
   })
 );
-router42.get(
+router44.get(
   "/customers/:id/export",
   requirePermission("customers"),
   wrap(async (req, res) => {
@@ -81680,7 +82222,7 @@ router42.get(
     sendJsonFile(res, `dados-do-cliente-${day()}.json`, data);
   })
 );
-router42.post(
+router44.post(
   "/customers/:id/anonymize",
   requirePermission("customers"),
   wrap(async (req, res) => {
@@ -81722,7 +82264,7 @@ router42.post(
     });
   })
 );
-router42.get(
+router44.get(
   "/account/export",
   wrap(async (req, res) => {
     const user = await findOne2("users", req.userId);
@@ -81740,7 +82282,7 @@ router42.get(
     sendJsonFile(res, `meus-dados-deliverydq-${day()}.json`, data);
   })
 );
-router42.get(
+router44.get(
   "/requests",
   requirePermission("team"),
   wrap(async (req, res) => {
@@ -81749,7 +82291,7 @@ router42.get(
     res.json({ requests: (await privacyRequests(business.id)).slice(0, 100) });
   })
 );
-var privacy_default = router42;
+var privacy_default = router44;
 
 // server/app.ts
 init_errorReports();
@@ -81789,7 +82331,7 @@ async function initializeApplication() {
     );
 }
 function createApp() {
-  const app = (0, import_express43.default)();
+  const app = (0, import_express45.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy)
@@ -81802,9 +82344,9 @@ function createApp() {
   app.use(securityHeaders(hasWeb ? webIndex : void 0));
   app.use("/api/whatsapp/webhook", whatsappWebhook_default);
   app.use("/api/meta/webhook", metaWebhook_default);
-  app.use("/api/storefront/catalog", import_express43.default.json({ limit: "25mb" }));
-  app.use("/api/storefront/menu", import_express43.default.json({ limit: "25mb" }));
-  app.use(import_express43.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express45.default.json({ limit: "25mb" }));
+  app.use("/api/storefront/menu", import_express45.default.json({ limit: "25mb" }));
+  app.use(import_express45.default.json({ limit: "2mb" }));
   app.get("/api/health", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json({
@@ -81848,6 +82390,8 @@ function createApp() {
   app.use("/api/support", chamados_default);
   app.use("/api/payments", payments_default);
   app.use("/api/ifood", ifood_default);
+  app.use("/api/marketplace", marketplace_default);
+  app.use("/api/chat", chat_default);
   app.use("/api/automations", automations_default);
   app.use("/api/ai-agents", aiAgents_default);
   app.use("/api/store-contacts", contatosLoja_default);
@@ -81857,7 +82401,7 @@ function createApp() {
   if ((0, import_node_fs11.existsSync)(downloadsDirectory)) {
     app.use(
       "/downloads",
-      import_express43.default.static(downloadsDirectory, {
+      import_express45.default.static(downloadsDirectory, {
         index: false,
         maxAge: "1h",
         setHeaders: (res, file) => {
@@ -81869,7 +82413,7 @@ function createApp() {
   if (hasWeb) {
     app.get("/pedido/:slug/imagem", storefrontPreviewImage);
     app.get("/pedido/:slug", storefrontPage(webIndex));
-    app.use(import_express43.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
+    app.use(import_express45.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();
       res.setHeader("Cache-Control", "no-cache");
