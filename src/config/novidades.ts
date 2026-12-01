@@ -24,6 +24,29 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-01-3',
+    date: '2026-12-01',
+    title: 'Status da loja, painel operacional e Financeiro',
+    items: [
+      {
+        title: 'Status da loja no menu',
+        text: 'No topo do menu: loja aberta, pausada ou fechada. Toque para pausar por 15, 30, 60 ou 120 minutos (o cardápio e o app param de receber pedidos) e para voltar a receber.'
+      },
+      {
+        title: 'Painel operacional no Início',
+        text: 'Vendas, pedidos, ticket médio, cancelamentos, nota e pedidos pelo app, comparados com o período anterior.'
+      },
+      {
+        title: 'Chat no cartão do pedido',
+        text: 'No PDV, o pedido com mensagem nova do cliente mostra "Chat" em vermelho. Um toque abre a conversa.'
+      },
+      {
+        title: 'Financeiro',
+        text: 'Em Análises → Financeiro: o que você vendeu pelo app, a comissão de cada pedido e o que fica com a loja.'
+      }
+    ]
+  },
+  {
     id: '2026-12-01-2',
     date: '2026-12-01',
     title: 'Chat com o cliente e ícone novo',
