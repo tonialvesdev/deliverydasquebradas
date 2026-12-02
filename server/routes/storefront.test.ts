@@ -97,6 +97,34 @@ describe('cardápio público', () => {
     expect(deliveryQuote(settings, delivery, 'pickup', 40)).toMatchObject({ fee: 0, minimumOrder: 20 });
   });
 
+  it('raio geral: fora das regiões, quem está no raio da loja paga a taxa do raio', () => {
+    const comRaio: StorefrontDelivery = {
+      ...delivery,
+      address: { center: [-23.55, -46.65] } as StorefrontDelivery['address'],
+      maxRadiusKm: 20,
+      radiusFee: 12
+    };
+    // Fora do Centro (~16 km ao sul), mas dentro dos 20 km.
+    expect(deliveryQuote(settings, comRaio, 'delivery', 40, [-23.7, -46.65])).toEqual({
+      fee: 12,
+      minimumOrder: 20,
+      zoneId: undefined
+    });
+    // Dentro do Centro, a região continua valendo.
+    expect(deliveryQuote(settings, comRaio, 'delivery', 40, [-23.55, -46.65])).toMatchObject({
+      fee: 8,
+      zoneId: 'centro'
+    });
+    // Só com o raio, sem regiões, a loja também entrega.
+    expect(deliveryQuote(settings, { ...comRaio, zones: [] }, 'delivery', 40, [-23.6, -46.65])).toMatchObject({
+      fee: 12
+    });
+    // Longe demais: explica a distância.
+    expect(deliveryQuote(settings, comRaio, 'delivery', 40, [-23.9, -46.65])).toEqual({
+      error: 'Este endereço fica a 38,9 km da loja, e ela entrega até 20 km.'
+    });
+  });
+
   it('não oferece entrega sem uma área ativa cadastrada ou sem localização', () => {
     expect(deliveryQuote(settings, undefined, 'delivery', 40, [-23.55, -46.65])).toEqual({
       error: 'Sinto muito, não entregamos na sua região'

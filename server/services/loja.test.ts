@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Courier, StorefrontOrder } from '../../src/types';
 import { couponUsage } from './couponUsage';
-import { courierReport, parseCourier } from './couriers';
+import { courierReport, deliveryMinutes, isDayOff, parseCourier } from './couriers';
 import { parseReview, summarizeReviews } from './satisfaction';
 
 function pedido(parcial: Partial<StorefrontOrder>): StorefrontOrder {
@@ -110,10 +110,77 @@ describe('entregadores', () => {
       new Date('2026-10-24T00:00:00Z')
     );
     expect(relatorio.rows).toEqual([
-      { courierId: 'j', name: 'João', deliveries: 2, deliveryFees: 18, ordersTotal: 128, payout: 12 },
-      { courierId: 'm', name: 'Maria', deliveries: 1, deliveryFees: 8, ordersTotal: 58, payout: 5.5 },
-      { courierId: 'x', name: 'Pedro', deliveries: 1, deliveryFees: 8, ordersTotal: 58, payout: 0 }
+      {
+        courierId: 'j',
+        name: 'João',
+        deliveries: 2,
+        averageMinutes: null,
+        deliveryFees: 18,
+        ordersTotal: 128,
+        payout: 12
+      },
+      {
+        courierId: 'm',
+        name: 'Maria',
+        deliveries: 1,
+        averageMinutes: null,
+        deliveryFees: 8,
+        ordersTotal: 58,
+        payout: 5.5
+      },
+      {
+        courierId: 'x',
+        name: 'Pedro',
+        deliveries: 1,
+        averageMinutes: null,
+        deliveryFees: 8,
+        ordersTotal: 58,
+        payout: 0
+      }
     ]);
     expect(relatorio.unassigned).toBe(1);
+  });
+
+  it('usa o repasse gravado no pedido: mudar o cadastro depois não muda entregas feitas', () => {
+    const relatorio = courierReport(
+      [pedido({ courierId: 'j', courierPayout: 4 }), pedido({ courierId: 'j' })],
+      [joao],
+      new Date('2026-10-23T00:00:00Z'),
+      new Date('2026-10-24T00:00:00Z')
+    );
+    // 4 (gravado no pedido) + 6 (pedido antigo, sem repasse gravado: vale o cadastro).
+    expect(relatorio.rows[0].payout).toBe(10);
+  });
+
+  it('tempo médio: de sair da loja até entregar, pela linha do tempo', () => {
+    const saiu = (inicio: string, fim: string) =>
+      pedido({
+        courierId: 'j',
+        status: 'finished',
+        statusHistory: [
+          { status: 'preparing', at: '2026-10-23T12:00:00Z' },
+          { status: 'delivery', at: inicio },
+          { status: 'finished', at: fim }
+        ]
+      });
+    const rapido = saiu('2026-10-23T12:10:00Z', '2026-10-23T12:30:00Z');
+    expect(deliveryMinutes(rapido)).toBe(20);
+    expect(deliveryMinutes(pedido({}))).toBeNull();
+    // Entregue registrado pelo entregador vale mais que a etapa finalizado.
+    expect(deliveryMinutes({ ...rapido, deliveredAt: '2026-10-23T12:25:00Z' })).toBe(15);
+    const relatorio = courierReport(
+      [rapido, saiu('2026-10-23T13:00:00Z', '2026-10-23T13:41:00Z'), pedido({ courierId: 'j' })],
+      [joao],
+      new Date('2026-10-23T00:00:00Z'),
+      new Date('2026-10-24T00:00:00Z')
+    );
+    // Média de 20 e 41; o pedido sem horários não entra na conta.
+    expect(relatorio.rows[0]).toMatchObject({ deliveries: 3, averageMinutes: 31 });
+  });
+
+  it('folga vale só para o dia marcado', () => {
+    expect(isDayOff({ dayOff: '2026-12-02' }, '2026-12-02')).toBe(true);
+    expect(isDayOff({ dayOff: '2026-12-02' }, '2026-12-03')).toBe(false);
+    expect(isDayOff({}, '2026-12-02')).toBe(false);
   });
 });

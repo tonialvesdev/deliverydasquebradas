@@ -429,6 +429,8 @@ export interface DeliveryZone {
   active: boolean;
   color: string;
   points?: [number, number][];
+  /** Quando o endereço cai em mais de uma região, vale a de maior prioridade (no empate, a menor). */
+  priority?: number;
 }
 
 export interface StorefrontSettings {
@@ -541,6 +543,10 @@ export interface StorefrontDelivery {
   businessId: string;
   address: StoreAddress | null;
   zones: DeliveryZone[];
+  /** Raio geral (km) a partir da loja: fora das regiões, quem está nele paga a taxa padrão. 0 = só as regiões. */
+  maxRadiusKm?: number;
+  /** Taxa de quem está no raio geral, fora das regiões. */
+  radiusFee?: number;
   updatedAt: string;
 }
 
@@ -670,6 +676,16 @@ export interface StorefrontOrder {
   discount?: number;
   /** Tipo do cupom usado: o de entrega grátis desconta a taxa, não os produtos. */
   discountKind?: CouponKind;
+  /**
+   * Quem entrega: "own" = motoboy da própria loja; "network" = entregador da rede do Delivery das Quebradas (fase 3).
+   * Os três valores da entrega ficam separados: o frete (`deliveryFee`, pago pelo cliente), o repasse ao entregador
+   * (`courierPayout`) e a margem da plataforma (`platformMargin`). Pedidos antigos não têm esses campos.
+   */
+  deliveryMode?: 'own' | 'network';
+  /** Repasse ao entregador, congelado quando ele é escolhido (mudar o cadastro depois não muda pedidos antigos). */
+  courierPayout?: number;
+  /** O que fica com a plataforma nesta entrega (0 na entrega própria). */
+  platformMargin?: number;
   /** Entregador escolhido no PDV; o nome fica gravado para o histórico mesmo se o cadastro mudar. */
   courierId?: string;
   courierName?: string;
@@ -850,6 +866,8 @@ export interface Courier {
   active: boolean;
   /** Código do link pessoal do entregador (/entregador/código). */
   accessToken?: string;
+  /** Dia (AAAA-MM-DD, Brasília) em que o entregador está de folga: some da escolha do pedido só nesse dia. */
+  dayOff?: string;
   createdAt: string;
   updatedAt: string;
 }

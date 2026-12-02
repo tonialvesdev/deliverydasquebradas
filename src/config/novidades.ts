@@ -24,6 +24,29 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-02-3',
+    date: '2026-12-02',
+    title: 'Entregas: raio da loja, prioridade das regiões e folga dos entregadores',
+    items: [
+      {
+        title: 'Raio geral da loja',
+        text: 'Em Ajustes → Áreas de entrega, defina até quantos km a loja entrega e a taxa para quem está nesse raio, fora das regiões desenhadas. O cliente fora do raio vê a distância e até onde a loja entrega.'
+      },
+      {
+        title: 'Regiões com prioridade e edição',
+        text: 'Quando uma região fica dentro de outra, vale a de prioridade maior (no empate, a menor). Agora dá para editar nome, taxa, pedido mínimo e prioridade de uma região já criada.'
+      },
+      {
+        title: 'Pedido mínimo que diz quanto falta',
+        text: 'Abaixo do mínimo do endereço, o cliente vê quanto falta para fechar o pedido.'
+      },
+      {
+        title: 'Entregadores: folga do dia e desempenho',
+        text: 'Marque quem está de folga hoje: ele some da escolha do entregador até amanhã. Em Desempenho, veja entregas, tempo médio na rua e quanto pagar a cada um, com o repasse gravado em cada pedido.'
+      }
+    ]
+  },
+  {
     id: '2026-12-02-2',
     date: '2026-12-02',
     title: 'Painel novo, histórico de pedidos e cardápio em tabela',

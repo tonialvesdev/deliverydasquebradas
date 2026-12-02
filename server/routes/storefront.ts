@@ -49,6 +49,14 @@ import {
   describeCoupon
 } from '../../src/utils/coupons';
 import { saoPauloDay } from '../../src/utils/orderStatus';
+import {
+  SEM_COBERTURA,
+  coberturaDoPonto,
+  faltaParaMinimo,
+  pontoNoPoligono,
+  regiaoDoPonto,
+  temCobertura
+} from '../../src/utils/coberturaEntrega';
 import { customerHistory } from '../../src/utils/clienteFrequente';
 import { phoneKey } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
@@ -391,38 +399,18 @@ async function addressPoint(address: StorefrontCustomerAddress): Promise<[number
   return result ? [result.latitude, result.longitude] : undefined;
 }
 
-export function pointInsidePolygon(point: [number, number], polygon: [number, number][]) {
-  const [latitude, longitude] = point;
-  let inside = false;
-  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
-    const [yi, xi] = polygon[index];
-    const [yj, xj] = polygon[previous];
-    if (yi > latitude !== yj > latitude && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi || Number.EPSILON) + xi)
-      inside = !inside;
-  }
-  return inside;
-}
+/** Mantidos pelo nome antigo: a regra fica em `coberturaEntrega` (a mesma da vitrine e do app). */
+export const pointInsidePolygon = pontoNoPoligono;
+export const matchingZone = regiaoDoPonto;
 
-function distanceKm(first: [number, number], second: [number, number]) {
-  const radians = (value: number) => (value * Math.PI) / 180;
-  const deltaLatitude = radians(second[0] - first[0]);
-  const deltaLongitude = radians(second[1] - first[1]);
-  const value =
-    Math.sin(deltaLatitude / 2) ** 2 +
-    Math.cos(radians(first[0])) * Math.cos(radians(second[0])) * Math.sin(deltaLongitude / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
-}
-
-export function matchingZone(zones: DeliveryZone[], point?: [number, number]) {
-  if (!point) return undefined;
-  return zones
-    .filter((zone) => zone.active)
-    .find((zone) =>
-      zone.points && zone.points.length >= 3
-        ? pointInsidePolygon(point, zone.points)
-        : zone.radiusKm > 0 && distanceKm(point, zone.center) <= zone.radiusKm
-    );
-}
+/** Configuração de cobertura da loja (regiões, raio geral, taxa padrão e mínimo). */
+export const coverageConfig = (settings: StorefrontSettings, delivery: StorefrontDelivery | undefined) => ({
+  zonas: delivery?.zones ?? [],
+  loja: delivery?.address?.center,
+  raioKm: delivery?.maxRadiusKm ?? 0,
+  taxaPadrao: delivery?.radiusFee ?? settings.defaultDeliveryFee ?? 0,
+  minimoLoja: settings.minimumOrder ?? 0
+});
 
 export function deliveryQuote(
   settings: StorefrontSettings,
@@ -436,14 +424,11 @@ export function deliveryQuote(
     return { fee: 0, minimumOrder: settings.minimumOrder, zoneId: undefined };
   }
   if (!settings.deliveryEnabled) return { error: 'A entrega não está disponível no momento.' };
-  const activeZones = delivery?.zones.filter((zone) => zone.active) ?? [];
-  if (!activeZones.length || !point) return { error: 'Sinto muito, não entregamos na sua região' };
-  const zone = matchingZone(activeZones, point);
-  if (!zone) return { error: 'Sinto muito, não entregamos na sua região' };
-  const minimumOrder = Math.max(settings.minimumOrder, zone?.minimumOrder ?? 0);
-  if (subtotal < minimumOrder)
-    return { error: `O pedido mínimo para este endereço é R$ ${minimumOrder.toFixed(2).replace('.', ',')}.` };
-  return { fee: zone.fee, minimumOrder, zoneId: zone.id };
+  const cobertura = coberturaDoPonto(coverageConfig(settings, delivery), point);
+  if (!cobertura.atende) return { error: cobertura.motivo };
+  const falta = faltaParaMinimo(subtotal, cobertura.minimo);
+  if (falta) return { error: falta };
+  return { fee: cobertura.taxa, minimumOrder: cobertura.minimo, zoneId: cobertura.zona?.id };
 }
 
 export function initialStorefrontOrderStatus(settings: StorefrontSettings): StorefrontOrderStatus {
@@ -573,10 +558,11 @@ router.get(
     const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
     // Sem nenhuma área de entrega ativa, a entrega não é oferecida: o cliente não preenche o endereço à toa
     // para só no fim descobrir que não entregamos (o pedido seria recusado de qualquer jeito).
-    const zones = (
+    const storeDelivery = (
       await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', resolved.business.id)
-    )[0]?.zones;
-    const deliveryEnabled = resolved.settings.deliveryEnabled && Boolean(zones?.some((zone) => zone.active));
+    )[0];
+    const deliveryEnabled =
+      resolved.settings.deliveryEnabled && temCobertura(coverageConfig(resolved.settings, storeDelivery));
     const liveCoupons = (await readCollectionBy<Coupon>('coupons', 'businessId', resolved.business.id)).filter(
       (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= saoPauloDay(new Date()))
     );
@@ -721,8 +707,8 @@ router.post(
     const address = fulfillment === 'delivery' ? publicDeliveryAddress(req.body?.address) : undefined;
     if (fulfillment === 'delivery' && !address)
       return res.status(400).json({ message: 'Preencha o endereço completo para calcular a entrega.' });
-    if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
-      return res.status(422).json({ message: 'Sinto muito, não entregamos na sua região' });
+    if (fulfillment === 'delivery' && !temCobertura(coverageConfig(resolved.settings, delivery)))
+      return res.status(422).json({ message: SEM_COBERTURA });
     // A cotação é pública e se repete a cada mudança no carrinho; só endereço novo vai ao mapa,
     // e esse tem limite por visitante (senão um robô esgota o mapa de todas as lojas).
     if (address && !isGeocodeCached(address) && !limitPublicRequest(`mapa:${req.ip}`))
@@ -900,8 +886,8 @@ async function prepareNewOrder(
   if (fulfillment === 'delivery' && !address)
     return { status: 400, error: 'Preencha o endereço completo para entrega.' };
   const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', businessId))[0];
-  if (fulfillment === 'delivery' && !delivery?.zones.some((zone) => zone.active))
-    return { status: 422, error: 'Sinto muito, não entregamos na sua região' };
+  if (fulfillment === 'delivery' && !temCobertura(coverageConfig(resolved.settings, delivery)))
+    return { status: 422, error: SEM_COBERTURA };
   let point: [number, number] | undefined;
   try {
     point = knownPoint ?? (address ? await addressPoint(address) : undefined);
@@ -1065,6 +1051,8 @@ export async function createStorefrontOrder(
       tableNumber,
       address,
       zoneId: quote.zoneId,
+      // Por enquanto toda entrega é da própria loja (a rede de entregadores entra na fase 3).
+      ...(fulfillment === 'delivery' ? { deliveryMode: 'own' as const, platformMargin: 0 } : {}),
       items,
       subtotal,
       deliveryFee: quote.fee,
@@ -1860,17 +1848,23 @@ router.put(
       minimumOrder: amount(zone.minimumOrder),
       active: zone.active !== false,
       color: text(zone.color, 20) || '#b80c00',
-      points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : undefined
+      points: Array.isArray(zone.points) ? zone.points.filter(validPoint).slice(0, 200) : undefined,
+      priority: Math.min(99, Math.max(0, Math.round(Number(zone.priority) || 0)))
     }));
     const address =
       req.body?.address && validPoint(req.body.address.center)
         ? { ...req.body.address, center: req.body.address.center }
         : null;
+    const [previous] = await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id);
     const delivery: StorefrontDelivery = {
       id: business.id,
       businessId: business.id,
       address,
       zones,
+      // Raio geral: até 50 km; a taxa dele vale para quem está no raio e fora das regiões.
+      // Quem salva só as regiões não manda o raio: continua o que estava.
+      maxRadiusKm: Math.min(50, Math.round(amount(req.body?.maxRadiusKm, previous?.maxRadiusKm ?? 0) * 10) / 10),
+      radiusFee: amount(req.body?.radiusFee, previous?.radiusFee ?? 0),
       updatedAt: new Date().toISOString()
     };
     await mutateCollection<StorefrontDelivery, undefined>('storefront-delivery', (items) => ({
@@ -2592,8 +2586,16 @@ router.patch(
         if (index < 0) return null;
         if (orders[index].fulfillment !== 'delivery')
           return { items: orders, result: { message: 'Só pedidos de entrega têm entregador.' } };
+        // Entrega própria: o repasse é o valor por entrega do motoboy, congelado agora; a plataforma não fica com nada.
         const order: StorefrontOrder = {
           ...orders[index],
+          deliveryMode: orders[index].deliveryMode ?? 'own',
+          courierPayout: courier
+            ? orders[index].courierId === courier.id && orders[index].courierPayout !== undefined
+              ? orders[index].courierPayout
+              : courier.paymentPerDelivery
+            : undefined,
+          platformMargin: 0,
           courierId: courier?.id,
           courierName: courier?.name,
           courierPhone: courier?.phone || undefined,

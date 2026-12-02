@@ -26,15 +26,30 @@ export function parseCourier(body: unknown): { value: CourierFields } | { error:
   return { value: { name, phone, vehicle, paymentPerDelivery: cents(payment), active: input.active !== false } };
 }
 
+/** O entregador está de folga neste dia (AAAA-MM-DD, Brasília)? */
+export const isDayOff = (courier: Pick<Courier, 'dayOff'>, day: string) => courier.dayOff === day;
+
+/** Minutos entre sair para a entrega e ser entregue (pela linha do tempo do pedido), ou null sem os dois horários. */
+export function deliveryMinutes(order: StorefrontOrder) {
+  const steps = order.statusHistory ?? [];
+  const out = [...steps].reverse().find((step) => step.status === 'delivery')?.at;
+  const done = order.deliveredAt ?? [...steps].reverse().find((step) => step.status === 'finished')?.at;
+  if (!out || !done) return null;
+  const minutes = (Date.parse(done) - Date.parse(out)) / 60_000;
+  return Number.isFinite(minutes) && minutes >= 0 && minutes < 24 * 60 ? minutes : null;
+}
+
 export type CourierReportRow = {
   courierId: string;
   name: string;
   deliveries: number;
+  /** Tempo médio (min) entre sair da loja e entregar; null sem entregas com os dois horários. */
+  averageMinutes: number | null;
   /** Taxas de entrega cobradas dos clientes nesses pedidos. */
   deliveryFees: number;
   /** Valor dos pedidos entregues (com a taxa). */
   ordersTotal: number;
-  /** A pagar ao entregador: entregas × valor por entrega do cadastro. */
+  /** A pagar ao entregador: o repasse gravado em cada pedido (ou, nos antigos, o valor por entrega do cadastro). */
   payout: number;
 };
 
@@ -50,6 +65,7 @@ export function courierReport(orders: StorefrontOrder[], couriers: Courier[], fr
     return order.fulfillment === 'delivery' && order.status !== 'cancelled' && created >= from && created < to;
   });
   const rows = new Map<string, CourierReportRow>();
+  const times = new Map<string, number[]>();
   for (const order of inPeriod) {
     if (!order.courierId) continue;
     const courier = couriers.find((item) => item.id === order.courierId);
@@ -57,6 +73,7 @@ export function courierReport(orders: StorefrontOrder[], couriers: Courier[], fr
       courierId: order.courierId,
       name: courier?.name ?? order.courierName ?? 'Entregador removido',
       deliveries: 0,
+      averageMinutes: null,
       deliveryFees: 0,
       ordersTotal: 0,
       payout: 0
@@ -64,8 +81,14 @@ export function courierReport(orders: StorefrontOrder[], couriers: Courier[], fr
     row.deliveries += 1;
     row.deliveryFees = cents(row.deliveryFees + order.deliveryFee);
     row.ordersTotal = cents(row.ordersTotal + order.total);
-    row.payout = cents(row.deliveries * (courier?.paymentPerDelivery ?? 0));
+    row.payout = cents(row.payout + (order.courierPayout ?? courier?.paymentPerDelivery ?? 0));
+    const minutes = deliveryMinutes(order);
+    if (minutes !== null) times.set(order.courierId, [...(times.get(order.courierId) ?? []), minutes]);
     rows.set(order.courierId, row);
+  }
+  for (const [id, list] of times) {
+    const row = rows.get(id);
+    if (row) row.averageMinutes = Math.round(list.reduce((sum, value) => sum + value, 0) / list.length);
   }
   return {
     rows: [...rows.values()].sort((a, b) => b.deliveries - a.deliveries || a.name.localeCompare(b.name)),

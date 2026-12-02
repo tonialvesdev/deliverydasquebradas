@@ -12,7 +12,8 @@ import {
 import { saoPauloDay } from '../../src/utils/orderStatus';
 import { describeCoupon } from '../../src/utils/coupons';
 import { readCollection, readCollectionBy } from '../database/repository';
-import { liveCatalog, matchingZone, resolvePublicStore } from '../routes/storefront';
+import { coverageConfig, liveCatalog, resolvePublicStore } from '../routes/storefront';
+import { coberturaDoPonto, distanciaKm, temCobertura, type ConfigCobertura } from '../../src/utils/coberturaEntrega';
 import { publicImageUrl } from './imagensPublicas';
 
 const CONFIG_COLLECTION = 'marketplace-config';
@@ -26,16 +27,6 @@ export async function marketplaceConfig(): Promise<MarketplaceConfig> {
 
 export const MARKETPLACE_CONFIG_COLLECTION = CONFIG_COLLECTION;
 
-function distanceKm(first: [number, number], second: [number, number]) {
-  const radians = (value: number) => (value * Math.PI) / 180;
-  const deltaLatitude = radians(second[0] - first[0]);
-  const deltaLongitude = radians(second[1] - first[1]);
-  const value =
-    Math.sin(deltaLatitude / 2) ** 2 +
-    Math.cos(radians(first[0])) * Math.cos(radians(second[0])) * Math.sin(deltaLongitude / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
-}
-
 /** O que não depende do endereço do cliente: lido de todas as lojas e guardado por 30 segundos. */
 type StoreBase = {
   store: Omit<MarketplaceStore, 'deliveryFee' | 'deliversHere' | 'distanceKm' | 'featured'>;
@@ -43,6 +34,7 @@ type StoreBase = {
   delivers: boolean;
   defaultFee: number;
   delivery?: StorefrontDelivery;
+  coverage: ConfigCobertura;
 };
 
 let cache: { at: number; bases: StoreBase[] } | null = null;
@@ -79,11 +71,20 @@ async function storeBase(business: Business, saved: StorefrontSettings | undefin
   ]);
   const delivery = deliveries[0];
   const activeZones = delivery?.zones.filter((zone) => zone.active) ?? [];
-  const delivers = settings.deliveryEnabled && activeZones.length > 0;
+  const coverage = coverageConfig(settings, delivery);
+  const delivers = settings.deliveryEnabled && temCobertura(coverage);
+  // Taxa "a partir de": a menor entre as regiões e a do raio geral.
+  const fees = [
+    ...activeZones.map((zone) => zone.fee),
+    ...((delivery?.maxRadiusKm ?? 0) > 0 ? [coverage.taxaPadrao] : [])
+  ];
   const today = saoPauloDay(new Date());
   const welcome = coupons.find(
     (coupon) =>
-      coupon.active && coupon.firstOrderOnly && coupon.maxUses === undefined && (!coupon.expiresOn || coupon.expiresOn >= today)
+      coupon.active &&
+      coupon.firstOrderOnly &&
+      coupon.maxUses === undefined &&
+      (!coupon.expiresOn || coupon.expiresOn >= today)
   );
   const category = isMarketplaceCategory(settings.marketplace?.category)
     ? settings.marketplace!.category
@@ -93,8 +94,9 @@ async function storeBase(business: Business, saved: StorefrontSettings | undefin
   return {
     businessId: business.id,
     delivers,
-    defaultFee: delivers ? Math.min(...activeZones.map((zone) => zone.fee)) : settings.defaultDeliveryFee,
+    defaultFee: delivers && fees.length ? Math.min(...fees) : settings.defaultDeliveryFee,
     delivery,
+    coverage,
     store: {
       slug,
       name: business.name,
@@ -142,15 +144,15 @@ export async function marketplaceStores(point?: [number, number]): Promise<Marke
   return bases
     .filter((base) => !config.hidden.includes(base.store.slug))
     .map((base) => {
-      const zone = point && base.delivers ? matchingZone(base.delivery!.zones, point) : undefined;
+      const cobertura = point && base.delivers ? coberturaDoPonto(base.coverage, point) : undefined;
       const center = base.delivery?.address?.center;
-      const deliversHere = point ? (base.delivers ? Boolean(zone) : false) : null;
+      const deliversHere = point ? Boolean(cobertura?.atende) : null;
       return {
         ...base.store,
-        deliveryFee: !base.delivers ? null : zone ? zone.fee : base.defaultFee,
-        minimumOrder: zone?.minimumOrder || base.store.minimumOrder,
+        deliveryFee: !base.delivers ? null : cobertura?.atende ? cobertura.taxa : base.defaultFee,
+        minimumOrder: cobertura?.atende ? cobertura.minimo : base.store.minimumOrder,
         deliversHere,
-        ...(point && center ? { distanceKm: Math.round(distanceKm(point, center) * 10) / 10 } : {}),
+        ...(point && center ? { distanceKm: Math.round(distanciaKm(point, center) * 10) / 10 } : {}),
         featured: config.featured.includes(base.store.slug)
       };
     });
@@ -190,7 +192,10 @@ export async function marketplaceReport(days: number, now = new Date()) {
     readCollection<Business>('businesses')
   ]);
   const names = new Map(businesses.map((business) => [business.id, business.name]));
-  const rows = new Map<string, { businessId: string; name: string; orders: number; sales: number; commission: number }>();
+  const rows = new Map<
+    string,
+    { businessId: string; name: string; orders: number; sales: number; commission: number }
+  >();
   for (const order of orders) {
     if (!order.marketplace || order.status === 'cancelled' || Date.parse(order.createdAt) < since) continue;
     const row = rows.get(order.businessId) ?? {
@@ -206,7 +211,11 @@ export async function marketplaceReport(days: number, now = new Date()) {
     rows.set(order.businessId, row);
   }
   const stores = [...rows.values()]
-    .map((row) => ({ ...row, sales: Math.round(row.sales * 100) / 100, commission: Math.round(row.commission * 100) / 100 }))
+    .map((row) => ({
+      ...row,
+      sales: Math.round(row.sales * 100) / 100,
+      commission: Math.round(row.commission * 100) / 100
+    }))
     .sort((a, b) => b.sales - a.sales);
   return {
     days,

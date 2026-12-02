@@ -5,6 +5,7 @@ import { Icon } from '../Icon';
 import type { PdvOrder } from './types';
 import { orderFulfillment } from './orders';
 import { kmLabel, nearbyDeliveries } from '../../utils/rastreamento';
+import { saoPauloDay } from '../../utils/orderStatus';
 
 /** Escolha do entregador no detalhe de um pedido de entrega. */
 export function CourierPicker({ order, orders = [] }: { order: PdvOrder; orders?: PdvOrder[] }) {
@@ -62,8 +63,12 @@ export function CourierPicker({ order, orders = [] }: { order: PdvOrder; orders?
     }
   };
 
-  // Um entregador pausado continua aparecendo se já estiver neste pedido.
-  const options = (couriers ?? []).filter((courier) => courier.active || courier.id === selected);
+  // Pausado ou de folga hoje não aparece, a não ser que já esteja neste pedido.
+  const hoje = saoPauloDay(new Date());
+  const options = (couriers ?? []).filter(
+    (courier) => (courier.active && courier.dayOff !== hoje) || courier.id === selected
+  );
+  const deFolga = (couriers ?? []).filter((courier) => courier.active && courier.dayOff === hoje).length;
 
   return (
     <article className="pdv-courier-picker">
@@ -93,6 +98,11 @@ export function CourierPicker({ order, orders = [] }: { order: PdvOrder; orders?
               <option value={selected}>{order.courierName ?? 'Entregador removido'}</option>
             )}
           </select>
+        )}
+        {deFolga > 0 && (
+          <small className="pdv-courier-folga">
+            {deFolga === 1 ? '1 entregador de folga hoje.' : `${deFolga} entregadores de folga hoje.`}
+          </small>
         )}
         {feedback && <small role="status">{feedback}</small>}
         {nearby.length > 0 && (

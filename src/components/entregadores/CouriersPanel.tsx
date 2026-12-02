@@ -1,14 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { whatsappLink } from '../../utils/crm';
 import { api, type CourierPayload, type CourierReport } from '../../services/api/client';
 import type { Courier, CourierVehicle } from '../../types';
 import { localDay } from '../../utils/coupons';
 import { parseBrl } from '../../utils/money';
-import { LoadingRows } from '../ui';
-import { EmptyState } from '../EmptyState';
+import { saoPauloDay } from '../../utils/orderStatus';
 
 type Draft = { name: string; phone: string; vehicle: CourierVehicle; paymentPerDelivery: string; active: boolean };
-type Tab = 'cadastro' | 'relatorio';
+type Aba = 'equipe' | 'desempenho';
 type Period = 'today' | 'week' | 'month' | 'custom';
 
 const EMPTY: Draft = { name: '', phone: '', vehicle: 'moto', paymentPerDelivery: '', active: true };
@@ -19,6 +18,7 @@ export const VEHICLE_LABEL: Record<CourierVehicle, string> = {
   outro: 'Outro'
 };
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const minutos = (value: number | null) => (value === null ? '—' : `${value} min`);
 
 const payloadOf = (draft: Draft): CourierPayload => ({
   name: draft.name,
@@ -47,9 +47,19 @@ export function periodRange(period: Exclude<Period, 'custom'>, now = new Date())
   return { from: localDay(new Date(now.getFullYear(), now.getMonth(), 1)), to: end };
 }
 
-/** Entregadores: cadastro e relatório de entregas por período. */
-export function CouriersPanel({ onBack }: { onBack: () => void }) {
-  const [tab, setTab] = useState<Tab>('cadastro');
+/** Situação do motoboy hoje: pausado (cadastro), de folga (só hoje) ou disponível. */
+export function situacaoHoje(courier: Pick<Courier, 'active' | 'dayOff'>, hoje: string) {
+  if (!courier.active) return 'pausado' as const;
+  return courier.dayOff === hoje ? ('folga' as const) : ('disponivel' as const);
+}
+const NOME_SITUACAO = { disponivel: 'Disponível hoje', folga: 'De folga hoje', pausado: 'Pausado' };
+
+/**
+ * Entregadores próprios da loja: a equipe (cadastro, folga do dia e link pessoal) e o desempenho por período
+ * (entregas, tempo médio e quanto pagar a cada um).
+ */
+export function CouriersPanel({ onBack: _onBack }: { onBack: () => void }) {
+  const [aba, setAba] = useState<Aba>('equipe');
   const [couriers, setCouriers] = useState<Courier[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -59,24 +69,11 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   /** Link pessoal aberto para copiar ou enviar. */
   const [courierLink, setCourierLink] = useState<{ id: string; url: string } | null>(null);
-
-  const openLink = async (courier: Courier, renew = false) => {
-    setMessage('');
-    try {
-      const { token } = await api.courierLink(courier.id, renew);
-      setCourierLink({
-        id: courier.id,
-        url: `${String(import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/entregador/${token}`
-      });
-      if (renew) setMessage(`Link novo para ${courier.name}. O link anterior deixou de funcionar.`);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Não foi possível gerar o link.');
-    }
-  };
   const [period, setPeriod] = useState<Period>('today');
   const [range, setRange] = useState(() => periodRange('today'));
   const [report, setReport] = useState<CourierReport | null>(null);
   const [reportError, setReportError] = useState('');
+  const hoje = saoPauloDay(new Date());
 
   useEffect(() => {
     api
@@ -89,7 +86,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (tab !== 'relatorio' || !range.from || !range.to || range.from > range.to) return;
+    if (aba !== 'desempenho' || !range.from || !range.to || range.from > range.to) return;
     let active = true;
     setReport(null);
     setReportError('');
@@ -104,11 +101,25 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
     return () => {
       active = false;
     };
-  }, [tab, range]);
+  }, [aba, range]);
 
   const choosePeriod = (next: Period) => {
     setPeriod(next);
     if (next !== 'custom') setRange(periodRange(next));
+  };
+
+  const openLink = async (courier: Courier, renew = false) => {
+    setMessage('');
+    try {
+      const { token } = await api.courierLink(courier.id, renew);
+      setCourierLink({
+        id: courier.id,
+        url: `${String(import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/entregador/${token}`
+      });
+      if (renew) setMessage(`Link novo para ${courier.name}. O link anterior deixou de funcionar.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Não foi possível gerar o link.');
+    }
   };
 
   const openForm = (courier?: Courier) => {
@@ -126,6 +137,8 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
     setDraft((current) => current && { ...current, ...changes });
     setFormError('');
   };
+  const replace = (saved: Courier) =>
+    setCouriers((current) => (current ?? []).map((item) => (item.id === saved.id ? saved : item)));
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -136,13 +149,12 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
       const saved = editingId
         ? await api.updateCourier(editingId, payloadOf(draft))
         : await api.createCourier(payloadOf(draft));
-      setCouriers((current) =>
-        editingId ? (current ?? []).map((item) => (item.id === saved.id ? saved : item)) : [...(current ?? []), saved]
-      );
+      if (editingId) replace(saved);
+      else setCouriers((current) => [...(current ?? []), saved]);
       setMessage(
         editingId
           ? `${saved.name} atualizado.`
-          : `${saved.name} cadastrado. Escolha o entregador no detalhe do pedido de entrega, no PDV.`
+          : `${saved.name} cadastrado. Escolha o entregador no pedido de entrega, no gestor de pedidos.`
       );
       closeForm();
     } catch (error) {
@@ -154,10 +166,23 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
 
   const toggleActive = async (courier: Courier) => {
     try {
-      const saved = await api.updateCourier(courier.id, { ...payloadOf(draftOf(courier)), active: !courier.active });
-      setCouriers((current) => (current ?? []).map((item) => (item.id === saved.id ? saved : item)));
+      replace(await api.updateCourier(courier.id, { ...payloadOf(draftOf(courier)), active: !courier.active }));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Não foi possível alterar o entregador.');
+    }
+  };
+
+  const toggleFolga = async (courier: Courier) => {
+    const folga = courier.dayOff !== hoje;
+    try {
+      replace(await api.setCourierDayOff(courier.id, folga));
+      setMessage(
+        folga
+          ? `${courier.name} de folga hoje: não aparece na escolha do entregador até amanhã.`
+          : `${courier.name} disponível hoje.`
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Não foi possível alterar a folga.');
     }
   };
 
@@ -173,56 +198,78 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const contagem = (couriers ?? []).reduce(
+    (soma, courier) => ({ ...soma, [situacaoHoje(courier, hoje)]: soma[situacaoHoje(courier, hoje)] + 1 }),
+    { disponivel: 0, folga: 0, pausado: 0 }
+  );
   const totals = report?.rows.reduce(
     (sum, row) => ({
       deliveries: sum.deliveries + row.deliveries,
       deliveryFees: sum.deliveryFees + row.deliveryFees,
-      payout: sum.payout + row.payout
+      payout: sum.payout + row.payout,
+      minutes: row.averageMinutes === null ? sum.minutes : [...sum.minutes, [row.averageMinutes, row.deliveries]]
     }),
-    { deliveries: 0, deliveryFees: 0, payout: 0 }
+    { deliveries: 0, deliveryFees: 0, payout: 0, minutes: [] as number[][] }
   );
+  // Tempo médio geral ponderado pelas entregas de cada um.
+  const pesoTotal = totals?.minutes.reduce((soma, [, peso]) => soma + peso, 0) ?? 0;
+  const tempoGeral =
+    totals && pesoTotal
+      ? Math.round(totals.minutes.reduce((soma, [valor, peso]) => soma + valor * peso, 0) / pesoTotal)
+      : null;
 
   return (
-    <section className="operations-module store-tool" style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}>
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Entregas</p>
-        <h1>Entregadores</h1>
-        <span>
-          Cadastre quem faz as entregas, escolha o entregador de cada pedido no PDV e veja quanto cada um entregou e tem
-          a receber.
-        </span>
+    <section className="tela entregadores">
+      <header className="tela-cabecalho">
+        <div>
+          <h1>Entregadores</h1>
+          <p>Os motoboys da sua loja. Escolha quem leva cada pedido no gestor de pedidos.</p>
+        </div>
+        {aba === 'equipe' && (
+          <button type="button" className="botao-principal" onClick={() => openForm()} disabled={Boolean(draft)}>
+            Novo entregador
+          </button>
+        )}
       </header>
 
-      <nav className="store-tool-tabs" aria-label="Entregadores">
-        <button type="button" className={tab === 'cadastro' ? 'active' : ''} onClick={() => setTab('cadastro')}>
-          Cadastro
+      <nav className="abas" role="tablist" aria-label="Entregadores">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={aba === 'equipe'}
+          className={aba === 'equipe' ? 'is-ativa' : ''}
+          onClick={() => setAba('equipe')}
+        >
+          Equipe{couriers ? ` (${couriers.length})` : ''}
         </button>
-        <button type="button" className={tab === 'relatorio' ? 'active' : ''} onClick={() => setTab('relatorio')}>
-          Relatório de entregas
+        <button
+          type="button"
+          role="tab"
+          aria-selected={aba === 'desempenho'}
+          className={aba === 'desempenho' ? 'is-ativa' : ''}
+          onClick={() => setAba('desempenho')}
+        >
+          Desempenho
         </button>
       </nav>
 
-      {tab === 'cadastro' && (
-        <>
-          <div className="store-tool-toolbar">
-            <button type="button" className="store-tool-primary" onClick={() => openForm()} disabled={Boolean(draft)}>
-              + Novo entregador
-            </button>
-            {message && (
-              <p className="store-tool-message" role="status">
-                {message}
-              </p>
-            )}
-          </div>
+      {message && (
+        <p className="tela-nota entregadores-aviso" role="status">
+          {message}
+        </p>
+      )}
 
+      {aba === 'equipe' && (
+        <>
           {draft && (
-            <form className="store-tool-form" onSubmit={save}>
+            <form
+              className="entregadores-form"
+              onSubmit={save}
+              aria-label={editingId ? 'Editar entregador' : 'Novo entregador'}
+            >
               <h2>{editingId ? 'Editar entregador' : 'Novo entregador'}</h2>
-              <div className="store-tool-grid">
-                <label>
+              <div className="entregadores-form-campos">
+                <label className="campo">
                   <span>Nome</span>
                   <input
                     value={draft.name}
@@ -232,7 +279,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
                     autoFocus
                   />
                 </label>
-                <label>
+                <label className="campo">
                   <span>WhatsApp</span>
                   <input
                     value={draft.phone}
@@ -242,7 +289,7 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
                     maxLength={24}
                   />
                 </label>
-                <label>
+                <label className="campo">
                   <span>Veículo</span>
                   <select
                     value={draft.vehicle}
@@ -255,8 +302,8 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
                     ))}
                   </select>
                 </label>
-                <label>
-                  <span>Valor pago por entrega (R$)</span>
+                <label className="campo">
+                  <span>Repasse por entrega (R$)</span>
                   <input
                     value={draft.paymentPerDelivery}
                     onChange={(event) => update({ paymentPerDelivery: event.target.value })}
@@ -265,132 +312,208 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
                   />
                 </label>
               </div>
-              <div className="store-tool-checks">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={draft.active}
-                    onChange={(event) => update({ active: event.target.checked })}
-                  />{' '}
-                  Disponível para entregas
-                </label>
-              </div>
+              <label className="entregadores-check">
+                <input
+                  type="checkbox"
+                  checked={draft.active}
+                  onChange={(event) => update({ active: event.target.checked })}
+                />
+                Faz entregas para a loja (desmarque para pausar o cadastro)
+              </label>
               {formError && (
-                <p className="store-tool-error" role="alert">
+                <p className="tela-erro" role="alert">
                   {formError}
                 </p>
               )}
-              <div className="store-tool-actions">
-                <button type="button" onClick={closeForm} disabled={saving}>
+              <div className="entregadores-form-acoes">
+                <button type="button" className="botao-secundario" onClick={closeForm} disabled={saving}>
                   Cancelar
                 </button>
-                <button type="submit" className="store-tool-primary" disabled={saving}>
+                <button type="submit" className="botao-principal" disabled={saving}>
                   {saving ? 'Salvando…' : 'Salvar'}
                 </button>
               </div>
             </form>
           )}
 
-          {couriers === null && <LoadingRows label="Carregando entregadores…" />}
+          {couriers === null && <p className="tela-vazio">Carregando entregadores…</p>}
           {couriers?.length === 0 && !draft && (
-            <EmptyState icon="scooter" title="Nenhum entregador cadastrado.">
-              Cadastre a equipe para escolher quem leva cada pedido.
-            </EmptyState>
+            <p className="tela-vazio">
+              Nenhum entregador cadastrado. Use “Novo entregador” para escolher quem leva cada pedido.
+            </p>
           )}
 
-          <div className="courier-list">
-            {couriers?.map((courier) => (
-              <article key={courier.id} className={`courier-card${courier.active ? '' : ' is-paused'}`}>
-                <span className="courier-avatar" aria-hidden="true">
-                  {courier.name.trim().charAt(0).toUpperCase()}
-                </span>
-                <div className="courier-info">
-                  <strong>{courier.name}</strong>
-                  <small>
-                    {VEHICLE_LABEL[courier.vehicle]}
-                    {courier.phone ? ` · ${courier.phone}` : ''}
-                    {courier.paymentPerDelivery ? ` · ${money(courier.paymentPerDelivery)} por entrega` : ''}
-                  </small>
-                </div>
-                <em className={`store-tool-badge is-${courier.active ? 'ok' : 'paused'}`}>
-                  {courier.active ? 'Disponível' : 'Pausado'}
-                </em>
-                {confirmDelete === courier.id ? (
-                  <div className="store-tool-confirm">
-                    <span>Remover {courier.name}? As entregas já feitas continuam no relatório.</span>
-                    <button type="button" onClick={() => setConfirmDelete(null)}>
-                      Cancelar
-                    </button>
-                    <button type="button" className="danger" onClick={() => void remove(courier)}>
-                      Remover
-                    </button>
-                  </div>
-                ) : (
-                  <div className="store-tool-row-actions">
-                    <button type="button" onClick={() => void openLink(courier)}>
-                      Link do entregador
-                    </button>
-                    <button type="button" onClick={() => openForm(courier)} disabled={Boolean(draft)}>
-                      Editar
-                    </button>
-                    <button type="button" onClick={() => void toggleActive(courier)}>
-                      {courier.active ? 'Pausar' : 'Ativar'}
-                    </button>
-                    <button type="button" className="danger-text" onClick={() => setConfirmDelete(courier.id)}>
-                      Remover
-                    </button>
-                  </div>
-                )}
-                {courierLink?.id === courier.id && (
-                  <div className="courier-link-box">
-                    <input
-                      readOnly
-                      value={courierLink.url}
-                      onFocus={(event) => event.target.select()}
-                      aria-label="Link do entregador"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void navigator.clipboard?.writeText(courierLink.url);
-                        setMessage('Link copiado.');
-                      }}
-                    >
-                      Copiar
-                    </button>
-                    {whatsappLink(courier.phone) && (
-                      <a
-                        href={whatsappLink(
-                          courier.phone,
-                          `Olá, ${courier.name.split(' ')[0]}! Este é o seu link de entregas: ${courierLink.url}`
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Enviar no WhatsApp
-                      </a>
-                    )}
-                    <button type="button" className="danger-text" onClick={() => void openLink(courier, true)}>
-                      Gerar link novo
-                    </button>
-                    <small>
-                      Pelo link, o entregador vê as entregas atribuídas a ele no PDV, abre a rota e marca "Entreguei".
-                    </small>
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
+          {Boolean(couriers?.length) && (
+            <>
+              <ul className="entregadores-resumo" aria-label="Situação da equipe hoje">
+                <li className="is-disponivel">
+                  <b>{contagem.disponivel}</b> {contagem.disponivel === 1 ? 'disponível' : 'disponíveis'}
+                </li>
+                <li className="is-folga">
+                  <b>{contagem.folga}</b> de folga
+                </li>
+                <li className="is-pausado">
+                  <b>{contagem.pausado}</b> {contagem.pausado === 1 ? 'pausado' : 'pausados'}
+                </li>
+              </ul>
+              <div className="tabela-rolagem">
+                <table className="tabela entregadores-tabela">
+                  <thead>
+                    <tr>
+                      <th scope="col">Entregador</th>
+                      <th scope="col" className="is-numero">
+                        Repasse
+                      </th>
+                      <th scope="col">Hoje</th>
+                      <th scope="col">
+                        <span className="sr-only">Ações</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {couriers!.map((courier) => {
+                      const situacao = situacaoHoje(courier, hoje);
+                      return (
+                        <Fragment key={courier.id}>
+                          <tr className={`is-${situacao}`}>
+                            <td>
+                              <span className="entregadores-pessoa">
+                                <span className="entregadores-avatar" aria-hidden="true">
+                                  {courier.name.trim().charAt(0).toUpperCase()}
+                                </span>
+                                <span>
+                                  <strong>{courier.name}</strong>
+                                  <small>
+                                    {VEHICLE_LABEL[courier.vehicle]}
+                                    {courier.phone ? ` · ${courier.phone}` : ''}
+                                  </small>
+                                </span>
+                              </span>
+                            </td>
+                            <td className="is-numero">
+                              {courier.paymentPerDelivery ? money(courier.paymentPerDelivery) : '—'}
+                            </td>
+                            <td>
+                              <span className="entregadores-hoje">
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  className={`interruptor${situacao === 'disponivel' ? ' is-on' : ''}`}
+                                  aria-checked={situacao === 'disponivel'}
+                                  aria-label={`${courier.name} trabalha hoje`}
+                                  disabled={!courier.active}
+                                  onClick={() => void toggleFolga(courier)}
+                                >
+                                  <i />
+                                </button>
+                                <span className={`entregadores-situacao is-${situacao}`}>
+                                  {NOME_SITUACAO[situacao]}
+                                </span>
+                              </span>
+                            </td>
+                            <td>
+                              {confirmDelete === courier.id ? (
+                                <span className="entregadores-acoes">
+                                  <span>Remover? As entregas feitas continuam no desempenho.</span>
+                                  <button type="button" onClick={() => setConfirmDelete(null)}>
+                                    Não
+                                  </button>
+                                  <button type="button" className="is-perigo" onClick={() => void remove(courier)}>
+                                    Remover
+                                  </button>
+                                </span>
+                              ) : (
+                                <span className="entregadores-acoes">
+                                  <button type="button" onClick={() => void openLink(courier)}>
+                                    Link
+                                  </button>
+                                  <button type="button" onClick={() => openForm(courier)} disabled={Boolean(draft)}>
+                                    Editar
+                                  </button>
+                                  <button type="button" onClick={() => void toggleActive(courier)}>
+                                    {courier.active ? 'Pausar' : 'Reativar'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="is-perigo"
+                                    onClick={() => setConfirmDelete(courier.id)}
+                                    aria-label={`Remover ${courier.name}`}
+                                  >
+                                    Remover
+                                  </button>
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                          {courierLink?.id === courier.id && (
+                            <tr className="entregadores-link-linha">
+                              <td colSpan={4}>
+                                <div className="entregadores-link">
+                                  <input
+                                    readOnly
+                                    value={courierLink.url}
+                                    onFocus={(event) => event.target.select()}
+                                    aria-label="Link do entregador"
+                                  />
+                                  <button
+                                    type="button"
+                                    className="botao-secundario"
+                                    onClick={() => {
+                                      void navigator.clipboard?.writeText(courierLink.url);
+                                      setMessage('Link copiado.');
+                                    }}
+                                  >
+                                    Copiar
+                                  </button>
+                                  {whatsappLink(courier.phone) && (
+                                    <a
+                                      className="botao-secundario"
+                                      href={whatsappLink(
+                                        courier.phone,
+                                        `Olá, ${courier.name.split(' ')[0]}! Este é o seu link de entregas: ${courierLink.url}`
+                                      )}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      Enviar no WhatsApp
+                                    </a>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="is-perigo"
+                                    onClick={() => void openLink(courier, true)}
+                                  >
+                                    Gerar link novo
+                                  </button>
+                                  <small>
+                                    Pelo link, o entregador vê as entregas dele, abre a rota e marca “Entreguei”.
+                                  </small>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="tela-nota">
+                De folga vale só para hoje: amanhã o entregador volta sozinho para a lista. Pausar tira o cadastro da
+                escolha até você reativar.
+              </p>
+            </>
+          )}
         </>
       )}
 
-      {tab === 'relatorio' && (
+      {aba === 'desempenho' && (
         <>
-          <div className="store-tool-periods">
+          <div className="entregadores-periodo" role="group" aria-label="Período">
             {(
               [
                 ['today', 'Hoje'],
-                ['week', 'Últimos 7 dias'],
+                ['week', '7 dias'],
                 ['month', 'Este mês'],
                 ['custom', 'Escolher datas']
               ] as const
@@ -398,14 +521,15 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
               <button
                 key={value}
                 type="button"
-                className={period === value ? 'active' : ''}
+                aria-pressed={period === value}
+                className={period === value ? 'is-ativo' : ''}
                 onClick={() => choosePeriod(value)}
               >
                 {label}
               </button>
             ))}
             {period === 'custom' && (
-              <span className="store-tool-dates">
+              <span className="entregadores-datas">
                 <input
                   type="date"
                   value={range.from}
@@ -425,52 +549,68 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
             )}
           </div>
           {reportError && (
-            <p className="store-tool-error" role="alert">
+            <p className="tela-erro" role="alert">
               {reportError}
             </p>
           )}
-          {!report && !reportError && <LoadingRows label="Gerando relatório…" />}
+          {!report && !reportError && <p className="tela-vazio">Calculando…</p>}
           {report && totals && (
             <>
-              <div className="store-tool-metrics">
-                <article>
-                  <span>Entregas</span>
-                  <strong>{totals.deliveries}</strong>
-                </article>
-                <article>
-                  <span>Taxas cobradas</span>
-                  <strong>{money(totals.deliveryFees)}</strong>
-                </article>
-                <article>
-                  <span>A pagar aos entregadores</span>
-                  <strong>{money(totals.payout)}</strong>
-                </article>
-              </div>
+              <dl className="historico-totais">
+                <div>
+                  <dt>Entregas</dt>
+                  <dd>{totals.deliveries}</dd>
+                </div>
+                <div>
+                  <dt>Tempo médio na rua</dt>
+                  <dd>{minutos(tempoGeral)}</dd>
+                </div>
+                <div>
+                  <dt>Frete cobrado</dt>
+                  <dd>{money(totals.deliveryFees)}</dd>
+                </div>
+                <div>
+                  <dt>A pagar aos entregadores</dt>
+                  <dd>{money(totals.payout)}</dd>
+                </div>
+              </dl>
               {report.rows.length === 0 ? (
-                <EmptyState icon="receipt" title="Nenhuma entrega com entregador neste período." compact>
-                  Escolha o entregador no detalhe de cada pedido de entrega, no PDV.
-                </EmptyState>
+                <p className="tela-vazio">
+                  Nenhuma entrega com entregador neste período. Escolha o entregador no pedido de entrega, no gestor.
+                </p>
               ) : (
-                <div className="store-tool-table-wrap">
-                  <table className="store-tool-table">
+                <div className="tabela-rolagem">
+                  <table className="tabela">
                     <thead>
                       <tr>
-                        <th>Entregador</th>
-                        <th>Entregas</th>
-                        <th>Taxas cobradas</th>
-                        <th>Valor dos pedidos</th>
-                        <th>A pagar</th>
+                        <th scope="col">Entregador</th>
+                        <th scope="col" className="is-numero">
+                          Entregas
+                        </th>
+                        <th scope="col" className="is-numero">
+                          Tempo médio
+                        </th>
+                        <th scope="col" className="is-numero">
+                          Frete cobrado
+                        </th>
+                        <th scope="col" className="is-numero">
+                          Valor dos pedidos
+                        </th>
+                        <th scope="col" className="is-numero">
+                          A pagar
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {report.rows.map((row) => (
                         <tr key={row.courierId}>
                           <td>{row.name}</td>
-                          <td>{row.deliveries}</td>
-                          <td>{money(row.deliveryFees)}</td>
-                          <td>{money(row.ordersTotal)}</td>
-                          <td>
-                            <b>{money(row.payout)}</b>
+                          <td className="is-numero">{row.deliveries}</td>
+                          <td className="is-numero">{minutos(row.averageMinutes)}</td>
+                          <td className="is-numero">{money(row.deliveryFees)}</td>
+                          <td className="is-numero">{money(row.ordersTotal)}</td>
+                          <td className="is-numero">
+                            <strong>{money(row.payout)}</strong>
                           </td>
                         </tr>
                       ))}
@@ -478,12 +618,12 @@ export function CouriersPanel({ onBack }: { onBack: () => void }) {
                   </table>
                 </div>
               )}
-              {report.unassigned > 0 && (
-                <p className="store-tool-hint">
-                  {report.unassigned} {report.unassigned === 1 ? 'entrega ficou' : 'entregas ficaram'} sem entregador
-                  neste período.
-                </p>
-              )}
+              <p className="tela-nota">
+                Tempo médio: de quando o pedido sai da loja até ser entregue. O valor a pagar usa o repasse gravado em
+                cada pedido, então mudar o repasse no cadastro não altera entregas já feitas.
+                {report.unassigned > 0 &&
+                  ` ${report.unassigned} ${report.unassigned === 1 ? 'entrega ficou' : 'entregas ficaram'} sem entregador.`}
+              </p>
             </>
           )}
         </>

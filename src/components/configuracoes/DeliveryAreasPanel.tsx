@@ -117,6 +117,15 @@ function PolygonDrawingEvents({
   return null;
 }
 
+type ZoneEdit = { id: string; name: string; fee: string; minimumOrder: string; priority: string };
+
+/** Número digitado no jeito brasileiro (1.234,5). NaN quando não é um número válido. */
+const decimal = (value: string) => {
+  const parsed = Number(value.trim().replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : NaN;
+};
+const brNumber = (value: number) => String(value).replace('.', ',');
+
 export function DeliveryAreasPanel({ businessId, location }: { businessId: string; location: string }) {
   const [zones, setZones] = useState<DeliveryZone[]>(() => loadZones(businessId));
   const [storeAddress, setStoreAddress] = useState<StoreAddress | null>(() => loadStoreAddress(businessId));
@@ -152,7 +161,15 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const [name, setName] = useState('');
   const [fee, setFee] = useState(5);
   const [minimumOrder, setMinimumOrder] = useState(0);
+  const [priority, setPriority] = useState(0);
   const [message, setMessage] = useState('Use o lápis para desenhar a nova área no mapa.');
+  // Raio geral: fora das regiões, quem está até este raio da loja paga a taxa do raio.
+  const [radiusKm, setRadiusKm] = useState(0);
+  const [radiusFee, setRadiusFee] = useState(0);
+  const [radiusDraft, setRadiusDraft] = useState({ km: '0', fee: '0' });
+  const [radiusMessage, setRadiusMessage] = useState('');
+  // Edição de uma região já criada.
+  const [zoneEdit, setZoneEdit] = useState<ZoneEdit | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -164,6 +181,9 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
         if (!active) return;
         if (delivery) {
           setZones(delivery.zones);
+          setRadiusKm(delivery.maxRadiusKm ?? 0);
+          setRadiusFee(delivery.radiusFee ?? 0);
+          setRadiusDraft({ km: brNumber(delivery.maxRadiusKm ?? 0), fee: brNumber(delivery.radiusFee ?? 0) });
           setStoreAddress(delivery.address);
           // O cartão e a mensagem seguem o endereço salvo no servidor (não a cópia deste aparelho, que pode
           // estar vazia): com endereço cadastrado, o cartão fica fechado e o mapa já mostra a loja e as áreas.
@@ -206,6 +226,60 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
   const storeAddressLabel = storeAddress
     ? `${storeAddress.street}, ${storeAddress.number}${storeAddress.complement ? ` · ${storeAddress.complement}` : ''} · ${storeAddress.city}/${storeAddress.state}`
     : location || 'Cadastre o endereço da loja';
+
+  const saveRadius = async () => {
+    const km = decimal(radiusDraft.km);
+    const taxa = decimal(radiusDraft.fee);
+    if (Number.isNaN(km) || km > 50) return setRadiusMessage('Informe um raio entre 0 e 50 km.');
+    if (Number.isNaN(taxa)) return setRadiusMessage('Informe a taxa do raio.');
+    if (km > 0 && !storeAddress) return setRadiusMessage('Cadastre o endereço da loja antes: o raio começa nela.');
+    try {
+      const saved = await api.saveStorefrontDelivery({
+        zones,
+        address: storeAddress,
+        maxRadiusKm: km,
+        radiusFee: taxa
+      });
+      setRadiusKm(saved.maxRadiusKm ?? 0);
+      setRadiusFee(saved.radiusFee ?? 0);
+      setRadiusMessage(
+        (saved.maxRadiusKm ?? 0) > 0
+          ? `Raio salvo: até ${brNumber(saved.maxRadiusKm ?? 0)} km da loja, com taxa de ${money(saved.radiusFee ?? 0)} fora das regiões.`
+          : 'Raio desligado: a loja entrega só nas regiões desenhadas.'
+      );
+    } catch (error) {
+      setRadiusMessage(error instanceof Error ? error.message : 'Não foi possível salvar o raio.');
+    }
+  };
+
+  const openZoneEdit = (zone: DeliveryZone) =>
+    setZoneEdit({
+      id: zone.id,
+      name: zone.name,
+      fee: brNumber(zone.fee),
+      minimumOrder: brNumber(zone.minimumOrder),
+      priority: String(zone.priority ?? 0)
+    });
+
+  const saveZoneEdit = () => {
+    if (!zoneEdit) return;
+    const taxa = decimal(zoneEdit.fee);
+    const minimo = decimal(zoneEdit.minimumOrder);
+    const prioridade = Number(zoneEdit.priority);
+    if (!zoneEdit.name.trim()) return setMessage('Informe o nome da região.');
+    if (Number.isNaN(taxa) || Number.isNaN(minimo)) return setMessage('Confira a taxa e o pedido mínimo.');
+    if (!Number.isInteger(prioridade) || prioridade < 0 || prioridade > 99)
+      return setMessage('A prioridade vai de 0 a 99.');
+    saveZones(
+      zones.map((zone) =>
+        zone.id === zoneEdit.id
+          ? { ...zone, name: zoneEdit.name.trim(), fee: taxa, minimumOrder: minimo, priority: prioridade }
+          : zone
+      )
+    );
+    setMessage(`Região “${zoneEdit.name.trim()}” atualizada.`);
+    setZoneEdit(null);
+  };
 
   const saveZones = (next: DeliveryZone[]) => {
     setZones(next);
@@ -346,7 +420,8 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
       minimumOrder: Math.max(0, minimumOrder),
       active: true,
       color: ZONE_COLORS[zones.length % ZONE_COLORS.length],
-      points: draftPolygon.map((point) => [point[0], point[1]])
+      points: draftPolygon.map((point) => [point[0], point[1]]),
+      priority: Math.min(99, Math.max(0, Math.round(priority) || 0))
     };
     saveZones([...zones, zone]);
     setSelectedZoneId(zone.id);
@@ -357,6 +432,7 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     setCenter(null);
     setDraftPolygon(null);
     setName('');
+    setPriority(0);
     setMessage(`Área “${zone.name}” criada com sucesso.`);
   };
 
@@ -486,6 +562,17 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
               onNearStart={setNearDrawingStart}
             />
             <MapCenter center={mapCenter} />
+            {storeAddress && radiusKm > 0 && (
+              <Circle
+                center={storeAddress.center}
+                radius={radiusKm * 1000}
+                pathOptions={{ color: '#e8571c', fillColor: '#e8571c', fillOpacity: 0.05, dashArray: '8 8', weight: 2 }}
+              >
+                <Tooltip sticky>
+                  Raio geral · até {brNumber(radiusKm)} km · {money(radiusFee)}
+                </Tooltip>
+              </Circle>
+            )}
             {storeAddress && (
               <Marker position={storeAddress.center} icon={STORE_ICON}>
                 <Tooltip direction="top" offset={[0, -34]}>
@@ -673,6 +760,42 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
               </button>
             </div>
           </details>
+          <div className="delivery-zone-form delivery-radius-card">
+            <header>
+              <strong>Raio geral da loja</strong>
+              <span>
+                Fora das regiões desenhadas, quem está até este raio da loja paga a taxa do raio. Use 0 para entregar só
+                nas regiões.
+              </span>
+            </header>
+            <div className="delivery-zone-fields">
+              <label>
+                <span>Raio (km)</span>
+                <input
+                  inputMode="decimal"
+                  value={radiusDraft.km}
+                  onChange={(event) => setRadiusDraft((atual) => ({ ...atual, km: event.target.value }))}
+                />
+              </label>
+              <label>
+                <span>Taxa no raio (R$)</span>
+                <input
+                  inputMode="decimal"
+                  value={radiusDraft.fee}
+                  onChange={(event) => setRadiusDraft((atual) => ({ ...atual, fee: event.target.value }))}
+                />
+              </label>
+            </div>
+            {radiusMessage && (
+              <p className="delivery-zone-message" role="status">
+                {radiusMessage}
+              </p>
+            )}
+            <button type="button" className="button" onClick={() => void saveRadius()}>
+              Salvar raio
+            </button>
+          </div>
+
           <div className="delivery-zone-form">
             <header>
               <strong>Nova área</strong>
@@ -710,7 +833,21 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
                       onChange={(event) => setMinimumOrder(Number(event.target.value))}
                     />
                   </label>
+                  <label>
+                    <span>Prioridade</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      step="1"
+                      value={priority}
+                      onChange={(event) => setPriority(Number(event.target.value))}
+                    />
+                  </label>
                 </div>
+                <small className="delivery-zone-hint">
+                  Se esta região ficar dentro de outra, vale a de prioridade maior. No empate, vale a menor.
+                </small>
               </>
             ) : (
               <div className="delivery-zone-awaiting">
@@ -754,8 +891,21 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
                     <span>
                       {zone.points?.length ? 'Área personalizada' : `${zone.radiusKm} km`} · {money(zone.fee)} · mínimo{' '}
                       {money(zone.minimumOrder)}
+                      {zone.priority ? ` · prioridade ${zone.priority}` : ''}
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    className="delivery-zone-edit"
+                    aria-label={`Editar ${zone.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setSelectedZoneId(zone.id);
+                      openZoneEdit(zone);
+                    }}
+                  >
+                    Editar
+                  </button>
                   <button
                     type="button"
                     className={zone.active ? 'is-active' : ''}
@@ -777,6 +927,59 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
                   >
                     ×
                   </button>
+                  {zoneEdit?.id === zone.id && (
+                    <div
+                      className="delivery-zone-editor"
+                      role="group"
+                      aria-label={`Editar a região ${zone.name}`}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <label>
+                        <span>Nome</span>
+                        <input
+                          value={zoneEdit.name}
+                          onChange={(event) => setZoneEdit({ ...zoneEdit, name: event.target.value })}
+                          autoFocus
+                        />
+                      </label>
+                      <div className="delivery-zone-fields">
+                        <label>
+                          <span>Taxa (R$)</span>
+                          <input
+                            inputMode="decimal"
+                            value={zoneEdit.fee}
+                            onChange={(event) => setZoneEdit({ ...zoneEdit, fee: event.target.value })}
+                          />
+                        </label>
+                        <label>
+                          <span>Mínimo (R$)</span>
+                          <input
+                            inputMode="decimal"
+                            value={zoneEdit.minimumOrder}
+                            onChange={(event) => setZoneEdit({ ...zoneEdit, minimumOrder: event.target.value })}
+                          />
+                        </label>
+                        <label>
+                          <span>Prioridade</span>
+                          <input
+                            type="number"
+                            min="0"
+                            max="99"
+                            value={zoneEdit.priority}
+                            onChange={(event) => setZoneEdit({ ...zoneEdit, priority: event.target.value })}
+                          />
+                        </label>
+                      </div>
+                      <div className="delivery-zone-editor-acoes">
+                        <button type="button" onClick={() => setZoneEdit(null)}>
+                          Cancelar
+                        </button>
+                        <button type="button" className="button" onClick={saveZoneEdit}>
+                          Salvar região
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </article>
               ))
             )}

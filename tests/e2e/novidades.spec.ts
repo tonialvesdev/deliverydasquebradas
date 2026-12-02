@@ -71,6 +71,8 @@ test.describe('novidades', () => {
       data: { courierId: entregador.id }
     });
     expect(escolha.ok(), 'escolher o entregador').toBeTruthy();
+    // Entrega própria: o repasse do motoboy fica gravado no pedido e a plataforma não fica com nada.
+    expect(await escolha.json()).toMatchObject({ deliveryMode: 'own', courierPayout: 7, platformMargin: 0 });
 
     // Celular do entregador, com a localização liberada.
     const celular = await browser.newContext({

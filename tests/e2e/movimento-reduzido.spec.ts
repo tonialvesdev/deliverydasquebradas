@@ -43,7 +43,6 @@ test.describe('movimento reduzido', () => {
     await expect(page.locator('.painel-trilho')).toBeVisible();
     await abrirModulo(page, 'Entregadores');
     await expect(page.getByRole('heading', { level: 1, name: 'Entregadores' })).toBeVisible();
-    await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
     await abrirModulo(page, 'Gestor de pedidos');
     await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);

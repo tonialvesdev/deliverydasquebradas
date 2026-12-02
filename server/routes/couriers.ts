@@ -5,6 +5,7 @@ import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import {
   courierReport,
+  isDayOff,
   forgetLocation,
   LOCATIONS,
   parseCourier,
@@ -16,6 +17,7 @@ import { wrap } from '../utils/asyncHandler';
 import { requirePermission } from '../services/team';
 import { changeOrderStatus } from './storefront';
 import { validPoint } from '../../src/utils/rastreamento';
+import { saoPauloDay } from '../../src/utils/orderStatus';
 
 /** Cadastro de entregadores e relatório de entregas (painel da loja). */
 const router = Router();
@@ -268,6 +270,33 @@ router.put(
     });
     if (!updated) return res.status(404).json({ message: 'Entregador não encontrado.' });
     res.json(updated);
+  })
+);
+
+/** Folga de hoje: o entregador some da escolha do entregador nos pedidos até o fim do dia (horário de Brasília). */
+router.post(
+  '/:id/folga',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    if (typeof req.body?.today !== 'boolean') return res.status(400).json({ message: 'Informe se é folga hoje.' });
+    const today = saoPauloDay(new Date());
+    const updated = await mutateCollection<Courier, Courier>('couriers', (couriers) => {
+      const index = couriers.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+      if (index < 0) return null;
+      const { dayOff: _anterior, ...rest } = couriers[index];
+      const courier: Courier = {
+        ...rest,
+        ...(req.body.today ? { dayOff: today } : {}),
+        updatedAt: new Date().toISOString()
+      };
+      const next = [...couriers];
+      next[index] = courier;
+      return { items: next, result: courier };
+    });
+    if (!updated) return res.status(404).json({ message: 'Entregador não encontrado.' });
+    res.json({ ...updated, offToday: isDayOff(updated, today) });
   })
 );
 

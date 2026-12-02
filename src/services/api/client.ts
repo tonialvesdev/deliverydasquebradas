@@ -392,6 +392,8 @@ export type CourierReport = {
     courierId: string;
     name: string;
     deliveries: number;
+    /** Minutos entre sair da loja e entregar (média); null sem horários. */
+    averageMinutes: number | null;
     deliveryFees: number;
     ordersTotal: number;
     payout: number;
@@ -947,8 +949,10 @@ export const api = {
       { method: 'PUT', body: JSON.stringify({ products, categories, ...(optionLibrary ? { optionLibrary } : {}) }) }
     ),
   storeAddress: () => request<{ address: StorefrontDelivery['address'] }>('/api/storefront/delivery'),
-  saveStorefrontDelivery: (delivery: Pick<StorefrontDelivery, 'address' | 'zones'>) =>
-    request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
+  saveStorefrontDelivery: (
+    delivery: Pick<StorefrontDelivery, 'address' | 'zones'> &
+      Partial<Pick<StorefrontDelivery, 'maxRadiusKm' | 'radiusFee'>>
+  ) => request<StorefrontDelivery>('/api/storefront/delivery', { method: 'PUT', body: JSON.stringify(delivery) }),
   rushStatus: () =>
     request<{
       rush: RushSettings;
@@ -1181,6 +1185,12 @@ export const api = {
   updateCourier: (id: string, payload: CourierPayload) =>
     request<Courier>(`/api/couriers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteCourier: (id: string) => requestNoContent(`/api/couriers/${id}`),
+  /** Folga de hoje (some da escolha do entregador até o fim do dia). */
+  setCourierDayOff: (id: string, today: boolean) =>
+    request<Courier>(`/api/couriers/${encodeURIComponent(id)}/folga`, {
+      method: 'POST',
+      body: JSON.stringify({ today })
+    }),
   courierReport: (from: string, to: string) => request<CourierReport>(`/api/couriers/report?from=${from}&to=${to}`),
   /** Escolhe o entregador; ele recebe os dados da entrega no WhatsApp (`resend`: manda de novo ao mesmo). */
   assignCourier: (orderId: string, courierId: string, resend = false) =>
