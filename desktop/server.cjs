@@ -40560,6 +40560,51 @@ function appendStatusStep(history, status, at) {
   return [...current, { status, at }].slice(-MAX_STEPS);
 }
 
+// src/utils/historicoPedidos.ts
+var HISTORICO_LIMITE = 500;
+var DIA = /^\d{4}-\d{2}-\d{2}$/;
+var HISTORICO_MAX_DIAS = 92;
+var semAcento = (valor) => valor.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR");
+function periodoDoHistorico(de, ate) {
+  if (!DIA.test(de) || !DIA.test(ate) || de > ate) return { erro: "Escolha um per\xEDodo v\xE1lido." };
+  const inicio = Date.parse(`${de}T00:00:00-03:00`);
+  const fim = Date.parse(`${ate}T00:00:00-03:00`) + 864e5;
+  if (!Number.isFinite(inicio) || !Number.isFinite(fim)) return { erro: "Escolha um per\xEDodo v\xE1lido." };
+  if ((fim - inicio) / 864e5 > HISTORICO_MAX_DIAS)
+    return { erro: `Escolha um per\xEDodo de at\xE9 ${HISTORICO_MAX_DIAS} dias.` };
+  return { inicio, fim };
+}
+var naSituacao = (pedido, situacao) => situacao === "todos" || situacao === "concluidos" && pedido.status === "finished" || situacao === "cancelados" && pedido.status === "cancelled" || situacao === "andamento" && pedido.status !== "finished" && pedido.status !== "cancelled";
+function bate(pedido, busca) {
+  const termo = semAcento(busca.trim()).replace(/^#/, "");
+  if (!termo) return true;
+  const digitos = termo.replace(/\D/g, "");
+  return String(pedido.orderNumber).includes(termo) || pedido.ticketNumber !== void 0 && String(pedido.ticketNumber) === termo || semAcento(pedido.customerName).includes(termo) || digitos.length >= 4 && pedido.customerPhone.replace(/\D/g, "").includes(digitos) || Boolean(pedido.ifood && semAcento(pedido.ifood.displayId).includes(termo));
+}
+function historicoDePedidos(pedidos, filtro) {
+  const periodo = periodoDoHistorico(filtro.de, filtro.ate);
+  if ("erro" in periodo) return periodo;
+  const situacao = filtro.situacao ?? "todos";
+  const tipo = filtro.tipo ?? "todos";
+  const doPeriodo = pedidos.filter((pedido) => {
+    const quando = Date.parse(pedido.createdAt);
+    return quando >= periodo.inicio && quando < periodo.fim;
+  });
+  const filtrados = doPeriodo.filter((pedido) => naSituacao(pedido, situacao)).filter((pedido) => tipo === "todos" || pedido.fulfillment === tipo).filter((pedido) => bate(pedido, filtro.busca ?? "")).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.orderNumber - a.orderNumber);
+  const vendidos = filtrados.filter((pedido) => pedido.status !== "cancelled");
+  const vendas = Math.round(vendidos.reduce((soma, pedido) => soma + pedido.total, 0) * 100) / 100;
+  return {
+    pedidos: filtrados.slice(0, HISTORICO_LIMITE),
+    cortado: filtrados.length > HISTORICO_LIMITE,
+    total: {
+      pedidos: vendidos.length,
+      vendas,
+      cancelados: filtrados.length - vendidos.length,
+      ticketMedio: vendidos.length ? Math.round(vendas / vendidos.length * 100) / 100 : 0
+    }
+  };
+}
+
 // server/routes/storefront.ts
 var router3 = (0, import_express3.Router)();
 var CLOSED_ORDERS_ON_BOARD = 100;
@@ -42080,6 +42125,30 @@ router3.get(
         (order) => order.status === "finished" || order.status === "cancelled" ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
       )
     );
+  })
+);
+router3.get(
+  "/orders/history",
+  requirePermission("orders"),
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const situacoes = ["todos", "concluidos", "cancelados", "andamento"];
+    const tipos = ["todos", "delivery", "pickup", "table"];
+    const situacao = situacoes.find((item) => item === req.query.situacao) ?? "todos";
+    const tipo = tipos.find((item) => item === req.query.tipo) ?? "todos";
+    const resultado = historicoDePedidos(
+      await readCollectionBy2("storefront-orders", "businessId", business.id),
+      {
+        de: String(req.query.de ?? ""),
+        ate: String(req.query.ate ?? ""),
+        busca: String(req.query.busca ?? "").slice(0, 80),
+        situacao,
+        tipo
+      }
+    );
+    if ("erro" in resultado) return res.status(400).json({ message: resultado.erro });
+    res.json(resultado);
   })
 );
 async function businessCatalog(businessId) {
@@ -45619,10 +45688,10 @@ function sanitizeMarketplaceConfig(input, now2 = /* @__PURE__ */ new Date()) {
     updatedAt: now2.toISOString()
   };
 }
-var semAcento = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+var semAcento2 = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 function dishMatches(name, query) {
-  const words = semAcento(query).split(/\s+/).filter(Boolean);
-  const haystack = semAcento(name);
+  const words = semAcento2(query).split(/\s+/).filter(Boolean);
+  const haystack = semAcento2(name);
   return words.length > 0 && words.every((word) => haystack.includes(word));
 }
 function commissionFor(subtotal, discount, percent) {
@@ -46076,7 +46145,7 @@ var chat_default = router21;
 var import_express22 = __toESM(require_express2(), 1);
 
 // src/utils/painelOperacional.ts
-var DIA = 864e5;
+var DIA2 = 864e5;
 var centavos = (valor) => Math.round(valor * 100) / 100;
 function numerosDoPeriodo(pedidos, inicio, fim) {
   const doPeriodo = pedidos.filter((pedido) => {
@@ -46109,11 +46178,14 @@ function variacaoDe(atual, anterior) {
 }
 function painelOperacional(pedidos, dias2, agora = Date.now()) {
   const fim = agora;
-  const inicio = fim - dias2 * DIA;
+  const inicio = fim - dias2 * DIA2;
   const atual = numerosDoPeriodo(pedidos, inicio, fim);
-  const anterior = numerosDoPeriodo(pedidos, inicio - dias2 * DIA, inicio);
+  const anterior = numerosDoPeriodo(pedidos, inicio - dias2 * DIA2, inicio);
   const variacao = Object.fromEntries(
-    Object.keys(atual).map((chave) => [chave, variacaoDe(atual[chave], anterior[chave])])
+    Object.keys(atual).map((chave) => [
+      chave,
+      variacaoDe(atual[chave], anterior[chave])
+    ])
   );
   return { dias: dias2, atual, anterior, variacao };
 }

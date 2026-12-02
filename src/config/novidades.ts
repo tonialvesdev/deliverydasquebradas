@@ -24,6 +24,29 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-02-2',
+    date: '2026-12-02',
+    title: 'Painel novo, histórico de pedidos e cardápio em tabela',
+    items: [
+      {
+        title: 'Painel novo',
+        text: 'Os módulos ficam na barra de ícones à esquerda. No topo: o status da loja, as conversas, o suporte e as notificações.'
+      },
+      {
+        title: 'Histórico de pedidos',
+        text: 'Os pedidos de qualquer período, com busca por número, cliente ou telefone, e o total vendido, os cancelados e o ticket médio.'
+      },
+      {
+        title: 'Cardápio em tabela',
+        text: 'Categorias ao lado e itens em lista. Marque vários para pôr à venda, esgotar ou pausar de uma vez; os complementos têm uma aba própria.'
+      },
+      {
+        title: 'Horários e Ajustes',
+        text: 'Os horários aparecem numa grade da semana. Aceite automático, tempo de preparo, impressora, áreas de entrega e iFood ficam juntos em Ajustes.'
+      }
+    ]
+  },
+  {
     id: '2026-12-02-1',
     date: '2026-12-02',
     title: 'Gestor de pedidos no lugar do PDV',
