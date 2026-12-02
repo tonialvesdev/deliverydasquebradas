@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OpeningHours } from '../types';
-import { openingStatus, sanitizeOpeningHours, weekMinute, weekSummary } from './horario';
+import { blocosDaSemana, horasAbertas, openingStatus, sanitizeOpeningHours, weekMinute, weekSummary } from './horario';
 
 // Datas em UTC; São Paulo é UTC-3.
 const sp = (iso: string) => new Date(`${iso}-03:00`);
@@ -87,5 +87,37 @@ describe('horário de funcionamento', () => {
       { days: 'Sáb', hours: '18:00–02:00' },
       { days: 'Dom', hours: 'Fechado' }
     ]);
+  });
+});
+
+describe('grade da semana', () => {
+  it('turno normal vira um bloco no próprio dia', () => {
+    const blocos = blocosDaSemana([[], [{ start: '11:00', end: '15:00' }], [], [], [], [], []]);
+    expect(blocos[1]).toEqual([{ inicio: 660, fim: 900, rotulo: '11:00 – 15:00', continuacao: false }]);
+    expect(horasAbertas(blocos[1])).toBe(4);
+  });
+
+  it('turno que vira a noite continua no começo do dia seguinte (sábado passa para domingo)', () => {
+    const blocos = blocosDaSemana([[], [], [], [], [], [], [{ start: '18:00', end: '02:00' }]]);
+    expect(blocos[6]).toEqual([{ inicio: 1080, fim: 1440, rotulo: '18:00 – 02:00', continuacao: false }]);
+    expect(blocos[0]).toEqual([{ inicio: 0, fim: 120, rotulo: '18:00 – 02:00', continuacao: true }]);
+    expect(horasAbertas(blocos[6])).toBe(6);
+  });
+
+  it('turno até meia-noite não cria bloco vazio no dia seguinte; início igual ao fim é ignorado', () => {
+    const blocos = blocosDaSemana([
+      [
+        { start: '18:00', end: '00:00' },
+        { start: '10:00', end: '10:00' }
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ]);
+    expect(blocos[0]).toHaveLength(1);
+    expect(blocos[1]).toEqual([]);
   });
 });

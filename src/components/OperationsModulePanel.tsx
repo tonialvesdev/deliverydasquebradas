@@ -14,6 +14,8 @@ const CouriersPanel = lazyNamed(() => import('./entregadores/CouriersPanel'), 'C
 const IfoodPanel = lazyNamed(() => import('./integracoes/IfoodPanel'), 'IfoodPanel');
 const SupportPanel = lazyNamed(() => import('./suporte/SupportPanel'), 'SupportPanel');
 const PrintQueuePanel = lazyNamed(() => import('./pedidos/PrintQueuePanel'), 'PrintQueuePanel');
+const HistoricoPedidos = lazyNamed(() => import('./historico/HistoricoPedidos'), 'HistoricoPedidos');
+const AjustesPanel = lazyNamed(() => import('./ajustes/AjustesPanel'), 'AjustesPanel');
 
 /** Módulos do painel da loja que abrem numa tela própria (o gestor de pedidos, as áreas e a impressora são telas do painel). */
 export type OperationsModule =
@@ -26,7 +28,9 @@ export type OperationsModule =
   | 'ifood'
   | 'integrations'
   | 'support'
-  | 'print-queue';
+  | 'print-queue'
+  | 'history'
+  | 'settings';
 
 /** Escolhe o módulo e mostra o carregamento enquanto o arquivo dele é baixado. */
 export function OperationsModulePanel(props: ComponentProps<typeof OperationsModulePanelContent>) {
@@ -80,6 +84,10 @@ function OperationsModulePanelContent({
       return <SupportPanel onBack={onBack} />;
     case 'print-queue':
       return <PrintQueuePanel onBack={onBack} />;
+    case 'history':
+      return <HistoricoPedidos business={business} />;
+    case 'settings':
+      return <AjustesPanel business={business} access={access} onBack={onBack} />;
     case 'ifood':
     case 'integrations':
       return <IfoodPanel businessId={business.id} onBack={onBack} />;

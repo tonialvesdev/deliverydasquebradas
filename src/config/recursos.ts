@@ -26,3 +26,9 @@ export const EQUIPE_IA = false;
  * de WhatsApp do cardápio e do acompanhamento.
  */
 export const WHATSAPP = false;
+
+/**
+ * Planos com nome e preço na página /planos. Desligado em 02/12/2026 até os planos do Delivery das Quebradas serem
+ * definidos: o botão "Conheça os planos" continua, e a página só convida a falar com a equipe.
+ */
+export const PLANOS_PUBLICADOS = false;

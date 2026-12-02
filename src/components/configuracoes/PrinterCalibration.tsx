@@ -160,8 +160,8 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
         <>
           <strong>A impressora parece estar num modo próprio da marca</strong>
           <small>
-            O Delivery das Quebradas usa o padrão das térmicas (ESC/POS). Algumas Bematech, Daruma e Star vêm de fábrica em outro
-            modo. Para conferir e trocar:
+            O Delivery das Quebradas usa o padrão das térmicas (ESC/POS). Algumas Bematech, Daruma e Star vêm de fábrica
+            em outro modo. Para conferir e trocar:
           </small>
           <ol>
             <li>Desligue a impressora.</li>

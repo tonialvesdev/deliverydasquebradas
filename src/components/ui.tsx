@@ -20,7 +20,7 @@ export const Logo = () => (
 export const IllustrativeTag = () => <span className="illustrative-tag">Exemplo ilustrativo</span>;
 
 /** O navegador está com internet? Atualiza sozinho quando a conexão cai ou volta. */
-function useOnline() {
+export function useOnline() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);

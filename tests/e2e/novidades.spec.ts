@@ -110,7 +110,7 @@ test.describe('novidades', () => {
     errosDoNavegador.ignorar(/Conecte-se à internet|72 horas/);
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
-    await expect(page.locator('.home-launcher')).toBeVisible();
+    await expect(page.locator('.painel-trilho')).toBeVisible();
     // O painel guarda a licença assinada pelo servidor.
     await expect
       .poll(() => page.evaluate(() => window.localStorage.getItem('deliverydq_offline_license')))
@@ -119,14 +119,14 @@ test.describe('novidades', () => {
     // Servidor fora do ar (o app continua carregando; só a API cai): abre com as cópias guardadas.
     await page.route('**/api/**', (route) => route.abort('internetdisconnected'));
     await page.reload();
-    await expect(page.locator('.home-launcher')).toBeVisible();
+    await expect(page.locator('.painel-trilho')).toBeVisible();
 
     // 73 horas depois, ainda sem servidor: não abre com dados antigos e explica o motivo.
     await page.clock.install({ time: Date.now() + 73 * 3_600_000 });
     await page.reload();
     await expect(page.getByText(/mais de 72 horas sem falar com o servidor/)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'Conecte-se à internet' })).toBeVisible();
-    await expect(page.locator('.home-launcher')).toHaveCount(0);
+    await expect(page.locator('.painel-trilho')).toHaveCount(0);
     await page.screenshot({ path: 'test-results/novidades/licenca-vencida.png' });
     await page.unroute('**/api/**');
   });
@@ -136,7 +136,7 @@ test.describe('novidades', () => {
   }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
-    await expect(page.locator('.home-launcher')).toBeVisible();
+    await expect(page.locator('.painel-trilho')).toBeVisible();
     const loja = String(sessao.user.businessId);
     await page.evaluate((id) => {
       window.localStorage.setItem(`deliverydq_pdv_${id}_orders_cache`, '[{"cliente":"Ana"}]');
@@ -147,14 +147,14 @@ test.describe('novidades', () => {
       .poll(() => page.evaluate(() => window.localStorage.getItem('deliverydq_offline_license')))
       .toBeTruthy();
 
-    // No celular, o menu da conta fica dentro do menu lateral, que começa fechado.
+    // No celular, a conta fica no trilho, que começa fechado.
     const abrirMenu = page.getByRole('button', { name: 'Abrir menu' });
     if (await abrirMenu.isVisible()) {
       await abrirMenu.click();
-      // A conta fica no fim do menu lateral.
-      await page.locator('.account-trigger').scrollIntoViewIfNeeded();
+      // A conta fica no fim do trilho.
+      await page.locator('.trilho-avatar').scrollIntoViewIfNeeded();
     }
-    await page.locator('.account-trigger').click();
+    await page.locator('.trilho-avatar').click();
     await page
       .getByRole('dialog', { name: 'Opções da conta' })
       .getByRole('button', { name: 'Sair', exact: true })
@@ -179,19 +179,13 @@ test.describe('novidades', () => {
     });
   });
 
-  test('a tabela de planos mostra os usos de cada IA por plano, sem o atendente de IA (desligado)', async ({
-    page
-  }) => {
+  test('a tabela de planos fica vazia: sem nomes, sem valores e sem pagamento', async ({ page }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/planos');
-    await expect(page.getByRole('cell', { name: 'Imagens para as redes sociais com a Lia (ChatGPT)' })).toBeVisible();
-    await expect(page.getByText('Atendente de IA no WhatsApp')).toHaveCount(0);
-    // Essencial, CRM, CRM AI.
-    const nina = page.locator('tr', { hasText: 'Nina (fidelização)' });
-    await expect(nina.getByRole('cell')).toHaveText(['Nina (fidelização)', '—', '50/mês', '100/mês']);
-    const leo = page.locator('tr', { hasText: 'Leo (vendas)' });
-    await expect(leo.getByRole('cell')).toHaveText(['Leo (vendas)', '30/mês', '80/mês', '150/mês']);
-    if (process.env.E2E_CAPTURAS)
-      await page.screenshot({ path: `${process.env.E2E_CAPTURAS}/planos-limites.png`, fullPage: true });
+    const tabela = page.getByRole('region', { name: 'Tabela de planos' });
+    await expect(tabela.getByRole('cell', { name: 'Gestor de pedidos' })).toBeVisible();
+    await expect(tabela.getByRole('columnheader', { name: 'Plano a definir' })).toHaveCount(3);
+    await expect(page.getByText(/R\$/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
   });
 });

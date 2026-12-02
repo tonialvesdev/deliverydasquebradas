@@ -75,6 +75,16 @@ export const MODULES: ModuleEntry[] = [
     counter: 'waiting'
   },
   {
+    id: 'history',
+    slug: 'historico',
+    label: 'Histórico',
+    description: 'Pedidos de qualquer dia, com busca, filtros e o total vendido no período.',
+    keywords: 'histórico pedidos anteriores relatório vendas período',
+    icon: 'doc',
+    group: 'operacao',
+    action: { kind: 'module', module: 'history' }
+  },
+  {
     id: 'kds',
     slug: 'cozinha',
     label: 'Cozinha',
@@ -142,6 +152,16 @@ export const MODULES: ModuleEntry[] = [
   },
 
   // Configurações: o que se ajusta uma vez e raramente muda.
+  {
+    id: 'settings',
+    slug: 'configuracoes',
+    label: 'Ajustes',
+    description: 'Aceite e tempo de preparo, agendamento, impressão, áreas de entrega e iFood.',
+    keywords: 'configurações ajustes aceite automático tempo de preparo impressora agendamento',
+    icon: 'gear',
+    group: 'configuracoes',
+    action: { kind: 'module', module: 'settings' }
+  },
   {
     id: 'delivery',
     slug: 'areas-de-entrega',
@@ -301,6 +321,8 @@ export const AREA_PERMISSION: Record<string, Permission> = {
   chat: 'orders',
   financeiro: 'reports',
   pdv: 'orders',
+  history: 'orders',
+  settings: 'settings',
   delivery: 'settings',
   printer: 'orders',
   scheduled: 'orders',

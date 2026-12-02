@@ -109,6 +109,7 @@ import {
 import { activePixProvider, gatewaySettingsFor, pixOnlineAtivo } from '../services/payments/settings';
 import { accepts, sanitizePaymentMethods } from '../../src/utils/formasPagamento';
 import { appendStatusStep } from '../../src/utils/linhaDoTempo';
+import { historicoDePedidos } from '../../src/utils/historicoPedidos';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -2157,6 +2158,32 @@ router.get(
         order.status === 'finished' || order.status === 'cancelled' ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
       )
     );
+  })
+);
+
+/** Histórico: pedidos de um período, com busca, situação, tipo de entrega e o total vendido. */
+router.get(
+  '/orders/history',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const situacoes = ['todos', 'concluidos', 'cancelados', 'andamento'] as const;
+    const tipos = ['todos', 'delivery', 'pickup', 'table'] as const;
+    const situacao = situacoes.find((item) => item === req.query.situacao) ?? 'todos';
+    const tipo = tipos.find((item) => item === req.query.tipo) ?? 'todos';
+    const resultado = historicoDePedidos(
+      await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
+      {
+        de: String(req.query.de ?? ''),
+        ate: String(req.query.ate ?? ''),
+        busca: String(req.query.busca ?? '').slice(0, 80),
+        situacao,
+        tipo
+      }
+    );
+    if ('erro' in resultado) return res.status(400).json({ message: resultado.erro });
+    res.json(resultado);
   })
 );
 

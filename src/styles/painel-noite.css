@@ -1,0 +1,28 @@
+/*
+ * Ajuste à mão do painel no modo noite (o gerador do tema escuro não passa por arquivos *-noite.css).
+ * O trilho fica um tom abaixo do fundo, para continuar separado dele, e o texto de apoio ganha contraste.
+ */
+:root[data-theme='dark'] .system-desktop {
+  --p-asfalto: #0e0b08;
+  --p-asfalto-2: #1f1a14;
+  --p-papel: #16130f;
+  --p-branco: #1e1a16;
+  --p-linha: #3a342d;
+  --p-texto: #f1ece6;
+  --p-apoio: #a69e93;
+}
+:root[data-theme='dark'] .painel-trilho {
+  border-right: 1px solid var(--p-linha);
+}
+:root[data-theme='dark'] .tabela tbody tr[tabindex]:hover td {
+  background: #24201b;
+}
+:root[data-theme='dark'] .tela-erro,
+:root[data-theme='dark'] .historico-canal {
+  background: #3a1513;
+  color: #ff8a80;
+}
+:root[data-theme='dark'] .trilho-planos {
+  border-color: #4a3d16;
+  background: #241d0c;
+}

@@ -167,7 +167,9 @@ const TODOS_OS_PASSOS: FirstStep[] = [
 
 /** Sem o WhatsApp no sistema (WHATSAPP em src/config/recursos.ts), os passos dele saem do guia. */
 const PASSOS_DO_WHATSAPP: FirstStepId[] = ['whatsapp', 'auto-replies', 'notices'];
-export const FIRST_STEPS: FirstStep[] = TODOS_OS_PASSOS.filter((step) => WHATSAPP || !PASSOS_DO_WHATSAPP.includes(step.id));
+export const FIRST_STEPS: FirstStep[] = TODOS_OS_PASSOS.filter(
+  (step) => WHATSAPP || !PASSOS_DO_WHATSAPP.includes(step.id)
+);
 
 export type FirstStepsStatus = {
   done: Partial<Record<FirstStepId, boolean>>;

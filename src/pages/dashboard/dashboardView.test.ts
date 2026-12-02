@@ -29,11 +29,13 @@ describe('catálogo de módulos', () => {
   it('o painel é o gestor de pedidos e o que a operação precisa (sem WhatsApp, CRM, caixa, cupons nem IA)', () => {
     expect(LISTED_MODULES.map((entry) => entry.slug)).toEqual([
       'pdv',
+      'historico',
       'cozinha',
       'agendados',
       'entregadores',
       'fila-de-impressao',
       'cardapio',
+      'configuracoes',
       'areas-de-entrega',
       'horarios',
       'impressora',
@@ -61,7 +63,7 @@ describe('catálogo de módulos', () => {
     expect(nomes('gestor de pedidos')).toContain('pdv');
     expect(nomes('kds')).toEqual(['kds']);
     expect(nomes('horario de funcionamento')).toEqual(['hours']);
-    expect(nomes('ifood')).toEqual(['integrations']);
+    expect(nomes('ifood')).toEqual(['settings', 'integrations']);
     expect(nomes('zzz-nada')).toEqual([]);
   });
 });

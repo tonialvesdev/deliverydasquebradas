@@ -39,6 +39,24 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* animacoes.css */
 @keyframes page-in {
   from {
@@ -1074,8 +1092,8 @@ button:focus-visible,
   --stage-done: #3ca55c;
   --stage-done-text: #287a42;
   --stage-done-soft: #e3f6e8;
-  --display: 'Bricolage Grotesque', sans-serif;
-  --body: 'Manrope', sans-serif;
+  --display: 'Inter', 'Manrope', system-ui, sans-serif;
+  --body: 'Inter', 'Manrope', system-ui, sans-serif;
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
@@ -1435,14 +1453,6 @@ p {
 @keyframes pricing-border-spin {
   to {
     --angle: 360deg;
-  }
-}
-@keyframes pricing-pix-pulse {
-  70% {
-    box-shadow: 0 0 0 8px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 /* painel.css */
@@ -3130,6 +3140,70 @@ svg.icon {
   min-height: calc(100dvh - 110px);
   animation: account-page-in 0.28s var(--ease-spring) both;
 }
+/* painel-novo.css */
+.tela {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.abas {
+  position: relative;
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--p-linha);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.abas button {
+  flex: none;
+  padding: 10px 0 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--p-apoio);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.abas button.is-ativa {
+  border-bottom-color: var(--p-texto);
+  color: var(--p-texto);
+}
+.campo {
+  display: grid;
+  gap: 5px;
+}
+.campo > span {
+  color: var(--p-apoio);
+  font-size: 12px;
+  font-weight: 600;
+}
+.campo input,
+.campo select {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--p-linha);
+  border-radius: 10px;
+  background: var(--p-branco);
+  color: var(--p-texto);
+  font: inherit;
+  font-size: 14px;
+}
+.campo input:focus,
+.campo select:focus {
+  outline: 2px solid var(--p-amarelo);
+  outline-offset: 0;
+  border-color: var(--p-amarelo-escuro);
+}
+.tela {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tela > *,
+.cardapio-corpo > * {
+  min-width: 0;
+}
 /* dark.generated.css */
 :root[data-theme="dark"]{color:#d9d9d9;background:#181614}
 :root[data-theme="dark"] a{color:inherit}
@@ -3348,6 +3422,12 @@ svg.icon {
     linear-gradient(45deg, #1a1a1a 6px, transparent 0) 0 100% / 14px 10px repeat-x}
 :root[data-theme="dark"] .storefront-tracking-total{border-top:2px dashed #545454;border-bottom:2px dashed #545454;background:transparent}
 :root[data-theme="dark"] .gestor{--gestor-novo:#df4545;--gestor-preparo:#d59d00;--gestor-pronto:#e8571c;--gestor-rota:#b80c00;--gestor-final:#3ca55c}
+:root[data-theme="dark"] .abas{border-bottom:1px solid var(--p-linha)}
+:root[data-theme="dark"] .abas button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--p-apoio)}
+:root[data-theme="dark"] .abas button.is-ativa{border-bottom-color:var(--p-texto);color:var(--p-texto)}
+:root[data-theme="dark"] .campo > span{color:var(--p-apoio)}
+:root[data-theme="dark"] .campo input,:root[data-theme="dark"] .campo select{border:1px solid var(--p-linha);background:var(--p-branco);color:var(--p-texto)}
+:root[data-theme="dark"] .campo input:focus,:root[data-theme="dark"] .campo select:focus{outline:2px solid var(--p-amarelo);border-color:var(--p-amarelo-escuro)}
 :root[data-theme="dark"] .storefront-shell{background:#1a1a1a;color:#cfcfcf}
 :root[data-theme="dark"] .storefront-hero{background:#1b1b1b;border-bottom:1px solid #3f3f3f}
 :root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle, rgba(252,190,20,0.13), rgba(252,190,20,0.04) 55%, transparent 70%)}

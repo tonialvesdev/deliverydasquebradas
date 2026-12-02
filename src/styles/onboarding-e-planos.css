@@ -500,192 +500,7 @@
   flex-wrap: wrap;
   gap: 10px 18px;
 }
-.pricing-cancel-link {
-  border: 0;
-  background: none;
-  color: #8a2c31;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.pricing-cancel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-.pricing-cancel button {
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.pricing-cancel button.is-danger {
-  border-color: var(--danger-bright);
-  background: var(--danger-bright);
-  color: #fff;
-}
-.pricing-checkout-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1300;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(35, 35, 35, 0.55);
-  backdrop-filter: blur(6px);
-}
-.pricing-checkout {
-  display: grid;
-  gap: 12px;
-  width: min(460px, 100%);
-  padding: 24px;
-  border-radius: 20px;
-  background: #fff;
-  color: var(--ink);
-  box-shadow: var(--elev-4);
-}
-.pricing-checkout small {
-  color: var(--muted);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 11px;
-}
-.pricing-checkout h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 22px;
-}
-.pricing-checkout p {
-  margin: 0;
-  color: #555555;
-  line-height: 1.55;
-}
-.pricing-checkout label {
-  display: grid;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 13px;
-}
-.pricing-checkout input {
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  font: inherit;
-  font-size: 16px;
-}
-.pricing-checkout-error {
-  color: var(--danger) !important;
-  font-weight: 700;
-}
-.pricing-checkout-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-.pricing-checkout button {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid #dddddd;
-  border-radius: var(--radius);
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.pricing-checkout button.is-primary {
-  border-color: var(--brand-line);
-  background: var(--brand);
-  color: var(--on-brand);
-}
-.pricing > .pricing-checkout-backdrop {
-  width: auto;
-  margin: 0;
-}
-/* Pix do plano ("Pagar agora"): QR Code, copia e cola e a espera pela confirmação. */
-.pricing-pix {
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-}
-.pricing-pix-qr {
-  justify-self: center;
-  width: 220px;
-  height: 220px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  image-rendering: pixelated;
-}
-.pricing-checkout textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-soft, #f5f3f1);
-  color: inherit;
-  font:
-    12px/1.45 ui-monospace,
-    Consolas,
-    monospace;
-  word-break: break-all;
-  resize: none;
-}
-.pricing-pix-wait {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.pricing-pix-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--brand);
-  box-shadow: 0 0 0 0 var(--brand);
-  animation: pricing-pix-pulse 1.6s ease-out infinite;
-}
-@keyframes pricing-pix-pulse {
-  70% {
-    box-shadow: 0 0 0 8px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pricing-pix-dot {
-    animation: none;
-  }
-}
-.pricing-checkout .pricing-pix-ok {
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: var(--brand);
-  color: var(--on-brand);
-  font-weight: 800;
-}
-.pricing-pay-now {
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid var(--brand-line);
-  border-radius: var(--radius);
-  background: var(--brand);
-  color: var(--on-brand);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
+
 /* Preço cheio riscado ao lado do preço com desconto (tráfego pago). */
 .pricing-off {
   display: inline-flex;
@@ -709,139 +524,36 @@
   font-weight: 800;
 }
 
-/* Pix do Essencial: caixa do Pixel da Meta (adicional) */
-.pricing-pix-addon {
-  display: flex !important;
-  gap: 10px;
-  align-items: flex-start;
-  margin: 4px 0 10px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  cursor: pointer;
+/* Planos ainda sem nomes e valores: a tabela fica vazia, com as colunas dos planos marcadas. */
+.pricing-compare thead th.pricing-vazio {
+  background: repeating-linear-gradient(135deg, var(--paper) 0 8px, var(--surface-soft) 8px 9px);
 }
-.pricing-pix-addon input {
-  width: 20px;
-  height: 20px;
-  margin: 1px 0 0;
-  flex: none;
-  accent-color: var(--success-bright);
+.pricing-check:empty::after {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-soft);
 }
-.pricing-pix-addon span {
-  display: grid;
-  gap: 3px;
-}
-.pricing-checkout .pricing-pix-addon small {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
-}
-.pricing-pix-total {
-  margin: 0 0 4px;
-}
-.pricing-pixel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 18px;
-  padding: 16px 18px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-lg);
-}
-.pricing-pixel h3 {
-  margin: 0 0 4px;
-  font-size: 17px;
-}
-.pricing-pixel p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-.pricing-pixel button {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+.pricing-rodape {
+  margin: 28px 0 0;
+  text-align: center;
 }
 
-/* Pix ou cartão de crédito (cobrança mensal) */
-.pricing-pay-method {
-  display: grid;
-  gap: 8px;
-  margin: 4px 0 10px;
-  padding: 0;
-  border: 0;
-}
-.pricing-pay-method legend {
-  margin-bottom: 6px;
-  padding: 0;
-  font-size: 13px;
-  font-weight: 800;
-}
-.pricing-checkout .pricing-pay-method label {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.pricing-checkout .pricing-pay-method label:has(input:checked) {
-  border-color: var(--success-bright);
-  box-shadow: inset 0 0 0 1px var(--success-bright);
-}
-.pricing-checkout .pricing-pay-method input {
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
-  padding: 0;
-  flex: none;
-  accent-color: var(--success-bright);
-}
-.pricing-pay-method span {
-  display: grid;
-  gap: 2px;
-}
-.pricing-checkout .pricing-pay-method small,
-.pricing-checkout .pricing-card-email small {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
-}
-.pricing-card-email {
-  margin-bottom: 10px;
-}
-/* Cupom de desconto no Pix do plano. */
-.pricing-coupon {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-}
-.pricing-coupon label {
-  display: grid;
-  flex: 1 1 180px;
-  gap: 4px;
-}
-.pricing-coupon small {
-  flex-basis: 100%;
+/* Convite para falar com a equipe enquanto os planos não saem. */
+.pricing-contato {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  margin-top: 18px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #fcbe14;
+  color: #17130e;
   font-weight: 700;
+  text-decoration: none;
 }
-.pricing-coupon small.is-ok {
-  color: var(--brand-text);
-}
-.pricing-coupon small.is-erro {
-  color: var(--danger);
+.pricing-contato:hover {
+  background: #d9a00a;
 }

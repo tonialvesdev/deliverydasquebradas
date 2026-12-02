@@ -70,7 +70,10 @@ export function painelOperacional(pedidos: StorefrontOrder[], dias: number, agor
   const atual = numerosDoPeriodo(pedidos, inicio, fim);
   const anterior = numerosDoPeriodo(pedidos, inicio - dias * DIA, inicio);
   const variacao = Object.fromEntries(
-    (Object.keys(atual) as (keyof NumerosDoPeriodo)[]).map((chave) => [chave, variacaoDe(atual[chave], anterior[chave])])
+    (Object.keys(atual) as (keyof NumerosDoPeriodo)[]).map((chave) => [
+      chave,
+      variacaoDe(atual[chave], anterior[chave])
+    ])
   ) as PainelOperacional['variacao'];
   return { dias, atual, anterior, variacao };
 }

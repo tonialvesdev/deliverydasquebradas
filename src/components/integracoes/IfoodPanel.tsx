@@ -228,8 +228,8 @@ export function IfoodPanel({
                     Gere o <b>código de vínculo</b> aqui.
                   </li>
                   <li>
-                    Abra o <b>Portal do Parceiro</b> do iFood com o usuário da loja e autorize o aplicativo Delivery das Quebradas
-                    com esse código.
+                    Abra o <b>Portal do Parceiro</b> do iFood com o usuário da loja e autorize o aplicativo Delivery das
+                    Quebradas com esse código.
                   </li>
                   <li>
                     O portal mostra um <b>código de autorização</b>: cole aqui para concluir.
@@ -368,8 +368,8 @@ export function IfoodPanel({
             <div className="store-tool-form">
               <strong>Antes de começar</strong>
               <p className="store-tool-hint">
-                O aplicativo do Delivery das Quebradas precisa estar <b>homologado pelo iFood</b> para receber pedidos reais.
-                Enquanto a homologação não termina, só lojas de teste do iFood funcionam.
+                O aplicativo do Delivery das Quebradas precisa estar <b>homologado pelo iFood</b> para receber pedidos
+                reais. Enquanto a homologação não termina, só lojas de teste do iFood funcionam.
               </p>
               {ticket ? (
                 <p className="store-tool-hint">

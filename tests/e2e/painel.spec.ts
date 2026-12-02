@@ -18,17 +18,17 @@ test.describe('painel', () => {
     await page.locator('input[name="password"]').fill(DEMO.password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 
-    // Tela Início: a primeira depois do login.
+    // Depois do login, o painel abre nos pedidos.
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
 
-    // Início → Entregadores
+    // Pedidos → Entregadores
     await abrirModulo(page, 'Entregadores');
     await expect(page.getByRole('heading', { level: 1, name: 'Entregadores' })).toBeVisible();
 
-    // Entregadores → Início → Gestor de pedidos
+    // Entregadores → ‹ Início (volta aos pedidos) → Pedidos
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-    await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     await abrirModulo(page, 'Gestor de pedidos');
     await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     // Cada tela tem o seu endereço e o seu título de aba.
@@ -37,7 +37,7 @@ test.describe('painel', () => {
 
     // O botão Voltar do navegador retorna à tela anterior do painel, em vez de sair dele.
     await page.goBack();
-    await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     await page.goForward();
     await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
 

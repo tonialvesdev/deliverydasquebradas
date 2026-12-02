@@ -96,11 +96,18 @@ export async function pedidosDaLoja(request: APIRequestContext, sessao: Sessao) 
   }[];
 }
 
-/** Abre um módulo pelo cartão da tela Início do painel. */
+/** Nome de cada módulo no trilho do painel (o gestor de pedidos aparece como "Pedidos"). */
+const NO_TRILHO: Record<string, string> = { 'Gestor de pedidos': 'Pedidos' };
+
+/** Abre um módulo pelo trilho de ícones do painel (no celular, abre o trilho antes). */
 export async function abrirModulo(page: Page, nome: string) {
+  // Espera o painel montar: antes disso o botão do menu (só no celular) ainda não existe.
+  await expect(page.locator('.painel-trilho')).toBeAttached();
+  const menu = page.getByRole('button', { name: 'Abrir menu' });
+  if (await menu.isVisible()) await menu.click();
   await page
-    .locator('.home-card-open')
-    .filter({ has: page.locator('strong', { hasText: new RegExp(`^${nome.replace(/[()]/g, '\\$&')}$`) }) })
+    .locator('.trilho-itens')
+    .getByRole('button', { name: NO_TRILHO[nome] ?? nome, exact: true })
     .click();
 }
 

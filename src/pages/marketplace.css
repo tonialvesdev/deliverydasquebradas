@@ -12,7 +12,7 @@
   min-height: 100svh;
   background: var(--mk-bg);
   color: var(--mk-ink);
-  font-family: var(--font, 'Manrope', system-ui, sans-serif);
+  font-family: var(--font, 'Inter', system-ui, sans-serif);
   padding-bottom: 84px;
 }
 :root[data-theme='dark'] .mk {
@@ -370,11 +370,15 @@
   border-radius: 14px;
   background: var(--mk-card);
   box-shadow: inset 0 0 0 1px var(--mk-line);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .mk-card:hover {
   transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px var(--mk-line), 0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    inset 0 0 0 1px var(--mk-line),
+    0 8px 20px rgba(0, 0, 0, 0.08);
 }
 .mk-card.is-loading {
   min-height: 104px;
@@ -598,7 +602,9 @@
   grid-template-columns: repeat(4, 1fr);
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
   background: var(--mk-card);
-  box-shadow: 0 -1px 0 var(--mk-line), 0 -6px 18px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 -1px 0 var(--mk-line),
+    0 -6px 18px rgba(0, 0, 0, 0.06);
 }
 .mk-abas button {
   display: grid;

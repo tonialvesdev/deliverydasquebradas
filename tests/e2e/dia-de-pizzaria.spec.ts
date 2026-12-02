@@ -188,8 +188,9 @@ test.describe('dia de pizzaria', () => {
     // A cozinha vê o pedido em preparo, com as bordas.
     await lojaPagina.goto('/dashboard');
     await abrirModulo(lojaPagina, 'Cozinha');
-    await expect(lojaPagina.getByText(cliente).first()).toBeVisible();
-    await expect(lojaPagina.getByText(/Catupiry/).first()).toBeVisible();
+    const cozinha = lojaPagina.locator('.kitchen-display');
+    await expect(cozinha.getByText(cliente).first()).toBeVisible();
+    await expect(cozinha.getByText(/Catupiry/).first()).toBeVisible();
     await capturar(lojaPagina, `${info.project.name}-dia-6-cozinha`);
 
     // De volta ao gestor: o pedido fica pronto, o entregador é escolhido no pedido aberto ao lado e ele sai.

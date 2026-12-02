@@ -91,6 +91,17 @@ describe('pedidos do PDV sem conexão', () => {
     expect(events).toEqual(['deliverydq:offline-orders', 'deliverydq:offline-orders']);
   });
 
+  it('ignora itens quebrados guardados no navegador (sem o pedido provisório)', () => {
+    fakeWindow();
+    const bom = queueOfflineOrder('b1', payload('Ana'), 41);
+    const guardado = JSON.parse(window.localStorage.getItem('deliverydq_pdv_b1_offline_queue')!);
+    window.localStorage.setItem(
+      'deliverydq_pdv_b1_offline_queue',
+      JSON.stringify([{ pendente: true }, null, ...guardado, { externalId: 'x', payload: {} }])
+    );
+    expect(pendingOfflineOrders('b1').map((item) => item.externalId)).toEqual([bom.id]);
+  });
+
   it('envia na ordem e para no primeiro erro de rede, mantendo o resto na fila', async () => {
     fakeWindow();
     queueOfflineOrder('b1', payload('Ana'), 10);

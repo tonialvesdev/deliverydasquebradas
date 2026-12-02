@@ -33,7 +33,17 @@ export function pendingOfflineOrders(businessId: string): QueuedOrder[] {
   try {
     const value = window.localStorage.getItem(queueKey(businessId));
     const parsed = value ? JSON.parse(value) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    // Só entra o que tem o pedido provisório: um item quebrado (versão antiga, cópia editada) derrubaria o quadro.
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (item): item is QueuedOrder =>
+            Boolean(item) &&
+            typeof item.externalId === 'string' &&
+            Boolean(item.payload) &&
+            typeof item.provisional?.orderNumber === 'number' &&
+            typeof item.provisional?.fulfillment === 'string'
+        )
+      : [];
   } catch {
     return [];
   }

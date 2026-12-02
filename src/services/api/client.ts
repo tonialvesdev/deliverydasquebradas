@@ -92,32 +92,6 @@ import type { NoticeSettings, NoticeStep } from '../../utils/avisos';
 import type { OnlinePaymentProvider, OnlinePaymentStatus } from '../../types';
 import type { IfoodIntegrationStatus } from '../../types';
 
-/** Pix de um plano do sistema ("Pagar agora"). */
-/** Plano no cartão com cobrança mensal automática (Mercado Pago). */
-export type PlanCardSubscription = {
-  id: string;
-  planId: 'essential' | 'crm' | 'crm_ai';
-  withPixel?: boolean;
-  amountCents: number;
-  status: 'pending' | 'authorized' | 'paused' | 'cancelled';
-  initPoint?: string;
-  periodEndsAt?: string;
-};
-
-export type PlanPixCharge = {
-  id: string;
-  planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel';
-  withPixel?: boolean;
-  amountCents: number;
-  qrCode: string;
-  qrCodeBase64: string;
-  expiresAt: string;
-  status: 'pending' | 'paid' | 'expired' | 'failed';
-  periodEndsAt?: string;
-  couponCode?: string;
-  percentOff?: number;
-};
-
 /** Cupom de desconto dos planos (criado no admin). */
 export type AdminPlanCoupon = {
   id: string;
@@ -986,6 +960,13 @@ export const api = {
   saveStorefrontSettings: (settings: Partial<StorefrontSettings>) =>
     request<StorefrontSettings>('/api/storefront/settings', { method: 'PUT', body: JSON.stringify(settings) }),
   storefrontOrders: () => request<StorefrontOrder[]>('/api/storefront/orders'),
+  /** Histórico de pedidos de um período (dias AAAA-MM-DD, horário de Brasília). */
+  historicoDePedidos: (filtro: import('../../utils/historicoPedidos').HistoricoFiltro) =>
+    request<import('../../utils/historicoPedidos').HistoricoResultado>(
+      `/api/storefront/orders/history?${new URLSearchParams(
+        Object.entries(filtro).filter((entry): entry is [string, string] => Boolean(entry[1]))
+      ).toString()}`
+    ),
   createStaffOrder: (payload: StaffOrderPayload) =>
     request<StorefrontOrder>('/api/storefront/orders', { method: 'POST', body: JSON.stringify(payload) }),
   updateStaffOrder: (id: string, payload: StaffOrderPayload) =>
@@ -1451,25 +1432,6 @@ export const api = {
       body: JSON.stringify({ status })
     }),
   cashbackOverview: () => request<CashbackOverview>('/api/retention/cashback'),
-  billingStatus: () => request<{ pix?: boolean; card?: boolean }>('/api/billing/status'),
-  /** Cartão de crédito com cobrança mensal: devolve a página do Mercado Pago para pôr o cartão. */
-  createPlanCard: (planId: 'essential' | 'crm' | 'crm_ai', withPixel: boolean, payerEmail: string) =>
-    request<PlanCardSubscription & { initPoint: string }>('/api/billing/card', {
-      method: 'POST',
-      body: JSON.stringify({ planId, withPixel, payerEmail })
-    }),
-  planCard: (id: string) => request<PlanCardSubscription>(`/api/billing/card/${encodeURIComponent(id)}`),
-  /** Pix do plano; no Essencial, `withPixel` inclui o Pixel da Meta no mesmo Pix. 'meta_pixel' paga só o Pixel. */
-  createPlanPix: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', withPixel = false, couponCode = '') =>
-    request<PlanPixCharge>('/api/billing/pix', {
-      method: 'POST',
-      body: JSON.stringify({ planId, withPixel, ...(couponCode ? { couponCode } : {}) })
-    }),
-  /** Confere o cupom antes de gerar o Pix. */
-  checkPlanCoupon: (planId: 'essential' | 'crm' | 'crm_ai' | 'meta_pixel', code: string) =>
-    request<{ code: string; percentOff: number }>(
-      `/api/billing/coupon?planId=${encodeURIComponent(planId)}&code=${encodeURIComponent(code)}`
-    ),
   adminPlanCoupons: () => request<{ coupons: AdminPlanCoupon[] }>('/api/access/admin/plan-coupons'),
   answerNps: (score: number, comment: string) =>
     request<{ ok: boolean }>('/api/access/nps', { method: 'POST', body: JSON.stringify({ score, comment }) }),
@@ -1494,8 +1456,6 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ active })
     }),
-  planPix: (id: string) => request<PlanPixCharge>(`/api/billing/pix/${encodeURIComponent(id)}`),
-  cancelRenewal: () => request<{ endsAt?: string }>('/api/billing/cancel', { method: 'POST' }),
   cash: () => request<{ current: CashSessionView | null; history: CashSessionView[] }>('/api/cash'),
   openCash: (openingAmount: string) =>
     request<CashSessionView>('/api/cash/open', { method: 'POST', body: JSON.stringify({ openingAmount }) }),

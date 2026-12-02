@@ -13,7 +13,11 @@ releaseDate: '2026-11-21T01:00:00.000Z'
 
 describe('latest.yml do instalador', () => {
   it('lê a versão, o arquivo e o tamanho', () => {
-    expect(lerLatestYml(latest)).toEqual({ versao: '0.4.0', arquivo: 'DeliveryDasQuebradas-Setup-0.4.0.exe', tamanhoMb: 99 });
+    expect(lerLatestYml(latest)).toEqual({
+      versao: '0.4.0',
+      arquivo: 'DeliveryDasQuebradas-Setup-0.4.0.exe',
+      tamanhoMb: 99
+    });
   });
 
   it('aceita o nome entre aspas e sem tamanho', () => {

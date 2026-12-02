@@ -68,13 +68,13 @@ test.describe('pizza', () => {
     await expect(janela).toBeHidden();
 
     const itens = page.getByRole('region', { name: `Itens de ${categoria}` });
-    const calabresa = itens.getByRole('listitem').filter({ hasText: calabresaNome });
-    await expect(calabresa.getByLabel('Preço por tamanho')).toContainText('R$ 50,00');
-    await expect(page.getByRole('status')).toHaveText(/adicionado ao cardápio/, { timeout: 15_000 });
+    const calabresa = itens.getByRole('row').filter({ hasText: calabresaNome });
+    await expect(calabresa.locator('.cardapio-preco-de')).toHaveText('a partir de R$ 30,00');
+    await expect(page.locator('.cardapio-aviso')).toHaveText(/adicionado ao cardápio/, { timeout: 15_000 });
 
     // Duplicar abre a cópia para trocar o nome.
     await itens
-      .getByRole('listitem')
+      .getByRole('row')
       .filter({ hasText: 'Camarão' })
       .getByRole('button', { name: 'Ações de Camarão' })
       .click();
@@ -143,7 +143,7 @@ test.describe('pizza', () => {
     await nova.getByRole('button', { name: 'Criar categoria' }).click();
     await expect(nova).toBeHidden();
 
-    await page.getByRole('button', { name: 'Item', exact: true }).click();
+    await page.getByRole('button', { name: 'Novo item aqui' }).click();
     const item = page.getByRole('dialog', { name: 'Adicionar item' });
     await expect(item.getByRole('note')).toContainText('é uma categoria de itens comuns');
     await capturar(page, `${info.project.name}-pizza-5-transformar`);
@@ -151,7 +151,7 @@ test.describe('pizza', () => {
     const pizza = page.getByRole('dialog', { name: 'Adicionar pizza' });
     await expect(pizza.getByRole('region', { name: 'Tamanhos' })).toBeVisible();
     await expect(pizza.getByRole('radiogroup', { name: 'Esta pizza tem borda?' })).toBeVisible();
-    await expect(page.getByRole('status').first()).toHaveText(`"${categoria}" agora é uma categoria de pizza.`, {
+    await expect(page.locator('.cardapio-aviso')).toHaveText(`"${categoria}" agora é uma categoria de pizza.`, {
       timeout: 15_000
     });
   });

@@ -70,8 +70,8 @@ export function SupportPanel({ onBack }: { onBack: () => void }) {
         <p>Ajuda</p>
         <h1>Suporte</h1>
         <span>
-          Algo não funciona ou ficou com dúvida? Abra um chamado: a equipe Delivery das Quebradas é avisada na hora e a resposta
-          chega aqui e no WhatsApp do responsável pela loja.
+          Algo não funciona ou ficou com dúvida? Abra um chamado: a equipe Delivery das Quebradas é avisada na hora e a
+          resposta chega aqui e no WhatsApp do responsável pela loja.
         </span>
       </header>
 

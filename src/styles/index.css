@@ -38,5 +38,7 @@
 @import './comanda.css';
 @import './operacao-pdv.css';
 @import './gestor-pedidos.css';
+@import './painel-novo.css';
 @import './dark.generated.css';
 @import './comanda-noite.css';
+@import './painel-noite.css';

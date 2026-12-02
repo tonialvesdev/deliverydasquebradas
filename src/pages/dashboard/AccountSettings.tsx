@@ -11,6 +11,7 @@ import { useAppSession } from '../../context/session';
 import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
 import { describePlan } from '../../config/planos';
+import { PLANOS_PUBLICADOS } from '../../config/recursos';
 import { SENHA_TROCADA } from './SenhaProvisoriaBanner';
 
 /** Troca de senha de quem está logado. Ao trocar, as outras sessões abertas deixam de valer. */
@@ -292,7 +293,7 @@ export function AccountSettings({
             </span>{' '}
             Segurança
           </button>
-          {canSeePlan && (
+          {canSeePlan && PLANOS_PUBLICADOS && (
             <button
               type="button"
               className={section === 'billing' ? 'active' : ''}
@@ -501,7 +502,7 @@ export function AccountSettings({
             )}
           </div>
         )}
-        {section === 'billing' && canSeePlan && (
+        {section === 'billing' && canSeePlan && PLANOS_PUBLICADOS && (
           <div className="settings-page">
             <header>
               <h2>Plano e cobrança</h2>

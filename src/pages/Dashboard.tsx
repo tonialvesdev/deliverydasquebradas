@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AppBar, Button } from '../components/ui';
+import { Button } from '../components/ui';
 import { AutoPrintStation } from '../components/pedidos/AutoPrintStation';
 import { OrderNotificationMonitor } from '../components/pedidos/OrderNotificationMonitor';
 import { PanelFallback } from '../components/PanelFallback';
@@ -14,12 +14,12 @@ import { api, ApiError } from '../services/api/client';
 import type { AgentId, Business, DashboardData, SalesPeriodSummary, StorefrontSettings } from '../types';
 import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
-import { DashboardSidebar } from './dashboard/DashboardSidebar';
+import { PainelTrilho } from './dashboard/PainelTrilho';
+import { PainelTopo } from './dashboard/PainelTopo';
 import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisoriaBanner';
 import { SuporteBanner } from './dashboard/SuporteBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
-import { HomeLauncher } from './dashboard/HomeLauncher';
 import { Novidades } from './dashboard/Novidades';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
 import {
@@ -444,7 +444,7 @@ export function Dashboard() {
   const selectedAgent = view.kind === 'agent' ? access.agents.find((agent) => agent.id === view.agent) : undefined;
   const accountView = view.kind === 'account';
   const viewClass = {
-    home: 'home-dashboard',
+    home: 'pdv-dashboard',
     overview: '',
     account: 'account-dashboard',
     whatsapp: 'whatsapp-dashboard',
@@ -459,12 +459,14 @@ export function Dashboard() {
   return (
     <div className="system-desktop">
       <div className="system-window">
-        <AppBar
-          store={business.name}
-          screen={screenName}
-          // Na conta não há menu lateral: o botão só aparece onde ele existe.
-          onMenu={accountView ? undefined : () => setNavOpen((current) => !current)}
-          menuOpen={navOpen}
+        <PainelTopo
+          loja={business.name}
+          tela={view.kind === 'home' ? 'Pedidos' : screenName}
+          podeMudarStatus={allowedArea(access.permissions, 'pdv')}
+          menuAberto={navOpen}
+          onMenu={() => setNavOpen((current) => !current)}
+          onConversas={() => openSearch('?tela=pdv&conversas=1')}
+          onSuporte={() => openSearch('?tela=suporte')}
         >
           <OrderNotificationMonitor
             businessId={business.id}
@@ -472,11 +474,9 @@ export function Dashboard() {
           />
           {/* No acesso de suporte, o computador do administrador não imprime as comandas da loja. */}
           {!user?.support && <AutoPrintStation businessId={business.id} businessName={business.name} />}
-        </AppBar>
+        </PainelTopo>
         <OfflineGuard />
-        <div
-          className={`app-shell ${navOpen ? 'nav-open' : ''} ${accountView ? 'account-mode' : ''} ${navCompact ? 'nav-compact' : ''}`}
-        >
+        <div className={`painel-casca${navOpen ? ' nav-open' : ''}`}>
           <button
             type="button"
             className={`nav-backdrop ${navOpen ? 'is-visible' : ''}`}
@@ -484,45 +484,20 @@ export function Dashboard() {
             tabIndex={navOpen ? 0 : -1}
             onClick={() => setNavOpen(false)}
           />
-          {!accountView && (
-            <DashboardSidebar
-              data={data}
-              initials={initials}
-              hasOrders={Boolean(diagnostic.orders)}
-              activeId={activeEntry?.id ?? null}
-              homeActive={view.kind === 'home'}
-              selectedAgentId={view.kind === 'agent' ? view.agent : null}
-              aiTeamOpen={aiTeamOpen}
-              accountOpen={accountOpen}
-              counters={moduleCounters}
-              compact={navCompact}
-              onToggleCompact={() => toggleNavCompact()}
-              onOpenSearch={() => {
-                setNavOpen(false);
-                setSearchOpen(true);
-              }}
-              // No menu recolhido, a equipe de IA e a conta precisam do menu aberto para aparecer.
-              onToggleAiTeam={() => {
-                if (navCompact) {
-                  toggleNavCompact(false);
-                  setAiTeamOpen(true);
-                } else setAiTeamOpen((current) => !current);
-                setNavOpen(false);
-              }}
-              onToggleAccount={() => {
-                if (navCompact) {
-                  toggleNavCompact(false);
-                  setAccountOpen(true);
-                } else setAccountOpen((current) => !current);
-              }}
-              onOpenAgent={openAgent}
-              onGoHome={goHome}
-              onOpenModuleEntry={openModuleEntry}
-              onOpenPlans={() => navigate('/planos')}
-              onEditFromAccount={editFromAccount}
-              onLeave={leaveAccount}
-            />
-          )}
+          <PainelTrilho
+            data={data}
+            initials={initials}
+            activeSlug={view.kind === 'home' ? 'pdv' : view.kind === 'account' ? 'conta' : (activeEntry?.slug ?? '')}
+            counters={moduleCounters}
+            open={navOpen}
+            onOpen={(entry) => {
+              setNavOpen(false);
+              openModuleEntry(entry);
+            }}
+            onOpenPlans={() => navigate('/planos')}
+            onEditAccount={editFromAccount}
+            onLeave={leaveAccount}
+          />
           <main ref={mainRef} className={`dashboard ${viewClass}`}>
             {/* Avisos da fila de impressão (AutoPrintStation): no topo da tela, sem cobrir botões. */}
             <div id="dashboard-alerts" />
@@ -563,15 +538,8 @@ export function Dashboard() {
                   profilePhoto={data.user.avatarUrl}
                 />
               ) : (
-                <HomeLauncher
-                  userId={data.user.id}
-                  firstName={data.user.name.split(' ')[0]}
-                  access={access}
-                  counters={moduleCounters}
-                  lowStock={lowStock}
-                  onOpen={openModuleEntry}
-                  onNews={() => setNewsOpen(true)}
-                />
+                // Sem tela escolhida, o painel abre nos pedidos: é onde a loja passa o dia.
+                <GestorPedidos businessId={business.id} businessName={business.name} />
               )}
             </Suspense>
           </main>

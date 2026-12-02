@@ -1,19 +1,30 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { OpeningHours, OpeningShift } from '../../types';
-import { DAY_NAMES, DEFAULT_OPENING_HOURS, openingStatus } from '../../utils/horario';
+import { blocosDaSemana, DAY_NAMES, DEFAULT_OPENING_HOURS, horasAbertas, openingStatus } from '../../utils/horario';
 import { LoadingRows } from '../ui';
 
+/** Segunda primeiro, como a semana de quem trabalha. */
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const MAX_SHIFTS = 3;
+const MARCAS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
-/** Horário de funcionamento: fora dele o cardápio digital fecha sozinho e mostra quando abre. */
-export function HoursPanel({ onBack }: { onBack: () => void }) {
+/** "Abrimos hoje às 18:00" no meio da frase vira "abrimos hoje às 18:00". */
+const minuscula = (texto: string) => (texto ? texto[0].toLocaleLowerCase('pt-BR') + texto.slice(1) : texto);
+
+const horasTexto = (horas: number) => (horas ? `Aberto por ${String(horas).replace('.', ',')} h` : 'Fechado');
+
+/**
+ * Horários de funcionamento: a semana numa grade (cada turno é um bloco no dia) e, embaixo, os turnos de cada dia
+ * para editar. Fora dos horários a loja fecha sozinha na vitrine e mostra quando abre.
+ */
+export function HoursPanel({ onBack: _onBack }: { onBack: () => void }) {
   const [hours, setHours] = useState<OpeningHours | null>(null);
   const [manualPause, setManualPause] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [diaAberto, setDiaAberto] = useState<number | null>(null);
 
   useEffect(() => {
     api
@@ -50,8 +61,8 @@ export function HoursPanel({ onBack }: { onBack: () => void }) {
       setHours(saved.openingHours ?? hours);
       setMessage(
         hours.enabled
-          ? 'Horário salvo. O cardápio digital abre e fecha sozinho.'
-          : 'Horário salvo, mas desligado: a loja abre e fecha só pelo botão de pausar.'
+          ? 'Horários salvos. A loja abre e fecha sozinha na vitrine.'
+          : 'Horários salvos, mas desligados: a loja abre e fecha só pela pausa no topo do painel.'
       );
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível salvar.');
@@ -61,64 +72,123 @@ export function HoursPanel({ onBack }: { onBack: () => void }) {
   };
 
   const status = hours ? openingStatus({ ...hours, enabled: true }) : null;
+  const blocos = hours ? blocosDaSemana(hours.week) : [];
 
   return (
-    <section
-      className="operations-module store-tool hours-panel"
-      style={{ '--module-accent': '#fcbe14' } as React.CSSProperties}
-    >
-      <header className="operations-module-header">
-        <button type="button" onClick={onBack}>
-          ‹ Início
-        </button>
-        <p>Configurações</p>
-        <h1>Horário de funcionamento</h1>
-        <span>
-          Fora destes horários o cardápio digital fecha sozinho e mostra ao cliente quando abre. O botão "Pausar
-          pedidos" continua valendo a qualquer hora.
-        </span>
+    <section className="tela horarios">
+      <header className="tela-cabecalho">
+        <div>
+          <h1>Horários</h1>
+          <p>Fora destes horários a loja fecha sozinha na vitrine e mostra ao cliente quando abre.</p>
+        </div>
+        {hours && (
+          <button type="button" className="botao-principal" disabled={saving} onClick={() => void save()}>
+            {saving ? 'Salvando…' : 'Salvar horários'}
+          </button>
+        )}
       </header>
       {error && (
-        <p className="store-tool-error" role="alert">
+        <p className="tela-erro" role="alert">
           {error}
         </p>
       )}
       {!hours && !error && <LoadingRows />}
       {hours && (
-        <div className="store-tool-form">
-          <div className="store-tool-checks">
-            <label>
-              <input
-                type="checkbox"
-                checked={hours.enabled}
-                onChange={(event) => change({ ...hours, enabled: event.target.checked })}
-              />{' '}
-              Abrir e fechar o cardápio digital pelo horário
-            </label>
+        <>
+          <div className="ajustes-grupo">
+            <section className="ajustes-linha">
+              <div>
+                <h2>Abrir e fechar pelo horário</h2>
+                <p>
+                  {status
+                    ? `Pelo horário abaixo, agora: ${status.open ? minuscula(status.text) || 'aberto' : `fechado, ${minuscula(status.text)}`}.`
+                    : ''}
+                  {manualPause ? ' A loja está pausada no topo do painel.' : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                className={`interruptor${hours.enabled ? ' is-on' : ''}`}
+                aria-checked={hours.enabled}
+                aria-label="Abrir e fechar pelo horário"
+                onClick={() => change({ ...hours, enabled: !hours.enabled })}
+              >
+                <i />
+              </button>
+            </section>
           </div>
-          {status && (
-            <p className={`hours-now${status.open ? ' is-open' : ''}`}>
-              Pelo horário abaixo, agora: <b>{status.open ? status.text : `fechado · ${status.text}`}</b>
-              {manualPause && ' · A loja está pausada manualmente.'}
-            </p>
-          )}
-          <div className="hours-week">
+
+          <div className="horarios-grade" role="img" aria-label="Horários da semana">
+            <div className="horarios-reguas" aria-hidden="true">
+              {MARCAS.map((hora) => (
+                <span key={hora} style={{ top: `${(hora / 24) * 100}%` }}>
+                  {String(hora === 24 ? 0 : hora).padStart(2, '0')}:00
+                </span>
+              ))}
+            </div>
+            {ORDER.map((day) => (
+              <button
+                key={day}
+                type="button"
+                className={`horarios-dia${diaAberto === day ? ' is-aberto' : ''}`}
+                onClick={() => setDiaAberto(diaAberto === day ? null : day)}
+                aria-label={`Editar ${DAY_NAMES[day]}`}
+              >
+                <span className="horarios-dia-nome">
+                  <strong>{DAY_NAMES[day]}</strong>
+                  <small>{horasTexto(horasAbertas(blocos[day]))}</small>
+                </span>
+                <span className="horarios-coluna">
+                  {MARCAS.slice(1, -1).map((hora) => (
+                    <i key={hora} style={{ top: `${(hora / 24) * 100}%` }} aria-hidden="true" />
+                  ))}
+                  {blocos[day].map((bloco) => (
+                    <b
+                      key={`${bloco.inicio}-${bloco.fim}`}
+                      className={bloco.continuacao ? 'is-continuacao' : ''}
+                      style={{
+                        top: `${(bloco.inicio / 1440) * 100}%`,
+                        height: `${((bloco.fim - bloco.inicio) / 1440) * 100}%`
+                      }}
+                    >
+                      {!bloco.continuacao && bloco.fim - bloco.inicio >= 90 && <span>{bloco.rotulo}</span>}
+                    </b>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <section className="horarios-edicao" aria-label="Turnos de cada dia">
+            <header>
+              <h2>Turnos</h2>
+              <button
+                type="button"
+                className="botao-secundario"
+                onClick={() =>
+                  change({ ...hours, week: hours.week.map(() => hours.week[1].map((shift) => ({ ...shift }))) })
+                }
+              >
+                Copiar segunda para todos os dias
+              </button>
+            </header>
             {ORDER.map((day) => {
               const shifts = hours.week[day] ?? [];
               return (
-                <div key={day} className={`hours-day${shifts.length ? '' : ' is-closed'}`}>
-                  <label className="hours-day-name">
+                <div key={day} className={`horarios-linha${diaAberto === day ? ' is-destaque' : ''}`}>
+                  <label className="horarios-linha-dia">
                     <input
                       type="checkbox"
                       checked={shifts.length > 0}
                       onChange={(event) => setDay(day, event.target.checked ? [{ start: '18:00', end: '23:00' }] : [])}
-                    />{' '}
+                    />
                     {DAY_NAMES[day]}
                   </label>
-                  <div className="hours-shifts">
-                    {!shifts.length && <span className="hours-closed">Fechado</span>}
+                  <div className="horarios-turnos">
+                    {!shifts.length && <span className="horarios-fechado">Fechado</span>}
                     {shifts.map((shift, index) => (
-                      <span key={index} className="hours-shift">
+                      <span key={index} className="horarios-turno">
                         <input
                           type="time"
                           value={shift.start}
@@ -141,7 +211,7 @@ export function HoursPanel({ onBack }: { onBack: () => void }) {
                               shifts.filter((_, i) => i !== index)
                             )
                           }
-                          aria-label="Remover turno"
+                          aria-label={`Remover este turno de ${DAY_NAMES[day]}`}
                         >
                           ×
                         </button>
@@ -150,7 +220,7 @@ export function HoursPanel({ onBack }: { onBack: () => void }) {
                     {shifts.length > 0 && shifts.length < MAX_SHIFTS && (
                       <button
                         type="button"
-                        className="hours-add"
+                        className="horarios-mais"
                         onClick={() => setDay(day, [...shifts, { start: '18:00', end: '23:00' }])}
                       >
                         + turno
@@ -160,30 +230,17 @@ export function HoursPanel({ onBack }: { onBack: () => void }) {
                 </div>
               );
             })}
-          </div>
-          <div className="store-tool-actions">
-            <button
-              type="button"
-              onClick={() =>
-                change({ ...hours, week: hours.week.map(() => hours.week[1].map((shift) => ({ ...shift }))) })
-              }
-            >
-              Copiar segunda para todos os dias
-            </button>
-            <button type="button" className="store-tool-primary" disabled={saving} onClick={() => void save()}>
-              {saving ? 'Salvando…' : 'Salvar horário'}
-            </button>
-          </div>
+          </section>
           {message && (
-            <p className="store-tool-message" role="status">
+            <p className="tela-nota" role="status">
               {message}
             </p>
           )}
-          <p className="store-tool-hint">
+          <p className="tela-nota">
             Os horários seguem o fuso de Brasília. Um turno que termina antes de começar (ex.: 18:00 às 02:00) vale até
-            o dia seguinte. Pedidos lançados no PDV não são afetados.
+            o dia seguinte.
           </p>
-        </div>
+        </>
       )}
     </section>
   );

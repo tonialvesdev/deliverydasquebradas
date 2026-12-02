@@ -41,10 +41,10 @@ test.describe('gestor de pedidos sem conexão', () => {
 
     // Recarrega uma vez para a página passar a ser controlada pelo service worker, e então corta a rede.
     await page.goto('/dashboard');
-    await expect(page.locator('.home-launcher')).toBeVisible();
+    await expect(page.locator('.painel-trilho')).toBeVisible();
     await context.setOffline(true);
     await page.reload();
-    await expect(page.locator('.home-launcher')).toBeVisible();
+    await expect(page.locator('.painel-trilho')).toBeVisible();
     await abrirModulo(page, 'Gestor de pedidos');
     await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     await expect(page.locator('.gestor-coluna.is-waiting')).toBeVisible();

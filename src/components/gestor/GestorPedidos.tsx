@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api/client';
 import { Icon } from '../Icon';
 import { ChatPanel } from '../chat/ChatPanel';
@@ -26,7 +26,6 @@ import { menuCounts } from './gestor';
 import { GestorAjustes } from './GestorAjustes';
 import { GestorCardapio } from './GestorCardapio';
 import { GestorEmRota } from './GestorEmRota';
-import { GestorLoja } from './GestorLoja';
 import { GestorQuadro } from './GestorQuadro';
 
 type View = 'pedidos' | 'rota' | 'cardapio';
@@ -70,6 +69,15 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
 
   const [view, setView] = useState<View>('pedidos');
   const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(window.location.search).has('pedido'));
+  // O botão de conversas do topo do painel chega aqui com ?conversas=1: abre a lateral e limpa o endereço.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (!params.has('conversas')) return;
+    setChatOpen(true);
+    const proximo = new URLSearchParams(params);
+    proximo.delete('conversas');
+    setParams(proximo, { replace: true });
+  }, [params, setParams]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<BoardFilters>(NO_FILTERS);
@@ -181,7 +189,6 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
       <h1 className="sr-only">Gestor de pedidos</h1>
       <ConfirmarBobina businessId={businessId} />
       <header className="gestor-topo">
-        <GestorLoja loja={businessName || 'Minha loja'} />
         <nav className="gestor-abas" aria-label="Telas do gestor de pedidos">
           {tabs.map((tab) => (
             <button key={tab.id} type="button" aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>

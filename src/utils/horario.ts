@@ -120,3 +120,46 @@ export const DEFAULT_OPENING_HOURS: OpeningHours = {
   enabled: false,
   week: Array.from({ length: 7 }, () => [{ start: '18:00', end: '23:00' }])
 };
+
+export type BlocoDoDia = {
+  /** Minutos desde a meia-noite (0 a 1440). */
+  inicio: number;
+  fim: number;
+  /** "18:00 – 02:00" (o turno inteiro, mesmo quando o bloco é só a parte depois da meia-noite). */
+  rotulo: string;
+  /** Parte de um turno do dia anterior que passou da meia-noite. */
+  continuacao: boolean;
+};
+
+const minutos = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+/**
+ * Os blocos da grade da semana, de domingo (0) a sábado (6). Turno que vira a noite (18:00 às 02:00) aparece até a
+ * meia-noite no dia dele e o resto no começo do dia seguinte. Turno com início igual ao fim é ignorado.
+ */
+export function blocosDaSemana(week: OpeningShift[][]): BlocoDoDia[][] {
+  const blocos: BlocoDoDia[][] = Array.from({ length: 7 }, () => []);
+  week.forEach((turnos, dia) => {
+    for (const turno of turnos ?? []) {
+      const inicio = minutos(turno.start);
+      const fim = minutos(turno.end);
+      if (!turno.start || !turno.end || inicio === fim) continue;
+      const rotulo = `${turno.start} – ${turno.end}`;
+      if (fim > inicio) blocos[dia].push({ inicio, fim, rotulo, continuacao: false });
+      else {
+        blocos[dia].push({ inicio, fim: 1440, rotulo, continuacao: false });
+        if (fim > 0) blocos[(dia + 1) % 7].push({ inicio: 0, fim, rotulo, continuacao: true });
+      }
+    }
+  });
+  return blocos.map((lista) => lista.sort((a, b) => a.inicio - b.inicio));
+}
+
+/** Horas abertas no dia (para o "Aberto por 6 h" no topo de cada coluna), somando os blocos daquele dia. */
+export function horasAbertas(blocos: BlocoDoDia[]) {
+  const total = blocos.reduce((soma, bloco) => soma + (bloco.fim - bloco.inicio), 0) / 60;
+  return Math.round(total * 10) / 10;
+}

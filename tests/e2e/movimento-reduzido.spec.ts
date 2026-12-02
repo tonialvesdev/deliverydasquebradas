@@ -40,7 +40,7 @@ test.describe('movimento reduzido', () => {
   test('painel: navegar entre módulos e abrir o gestor de pedidos', async ({ page }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
-    await expect(page.locator('.home-launcher')).toBeVisible();
+    await expect(page.locator('.painel-trilho')).toBeVisible();
     await abrirModulo(page, 'Entregadores');
     await expect(page.getByRole('heading', { level: 1, name: 'Entregadores' })).toBeVisible();
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');

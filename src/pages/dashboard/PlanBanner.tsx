@@ -20,7 +20,7 @@ export function PlanBanner({ access }: { access: AccessSummary }) {
         <span>{detail}</span>
       </div>
       {dueSoon && access.plan ? (
-        <Link to={`/planos?pagar=${access.plan}`}>Pagar agora</Link>
+        <Link to="/planos">Ver planos</Link>
       ) : (
         <Link to="/planos">{access.plan ? 'Escolher plano' : 'Ver planos'}</Link>
       )}

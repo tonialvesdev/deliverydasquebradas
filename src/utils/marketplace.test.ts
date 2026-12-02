@@ -70,7 +70,10 @@ describe('lista da vitrine', () => {
     expect(arrangeStores(lojas, { category: 'pizza' }).map((item) => item.slug)).toEqual(['pizza']);
     expect(arrangeStores(lojas, { filters: ['gratis'] }).map((item) => item.slug)).toEqual(['rapida']);
     expect(arrangeStores(lojas, { filters: ['cupom'] }).map((item) => item.slug)).toEqual(['pizza']);
-    expect(arrangeStores(lojas, { filters: ['aberto', 'avaliados'] }).map((item) => item.slug)).toEqual(['boa', 'longe']);
+    expect(arrangeStores(lojas, { filters: ['aberto', 'avaliados'] }).map((item) => item.slug)).toEqual([
+      'boa',
+      'longe'
+    ]);
     expect(arrangeStores(lojas, { query: 'vila' }).map((item) => item.slug)).toEqual(['pizza']);
   });
 
@@ -132,7 +135,14 @@ describe('guardado no celular', () => {
 
   it('pedidos: o mais novo primeiro, sem repetir', () => {
     const storage = memoria();
-    const pedido = { token: 't1', slug: 's', storeName: 'S', orderNumber: 1, total: 10, createdAt: '2026-12-01T10:00:00Z' };
+    const pedido = {
+      token: 't1',
+      slug: 's',
+      storeName: 'S',
+      orderNumber: 1,
+      total: 10,
+      createdAt: '2026-12-01T10:00:00Z'
+    };
     rememberOrder(pedido, storage);
     rememberOrder({ ...pedido, token: 't2', orderNumber: 2 }, storage);
     rememberOrder({ ...pedido, total: 12 }, storage);

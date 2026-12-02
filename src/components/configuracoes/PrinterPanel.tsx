@@ -739,8 +739,8 @@ export function PrinterPanel({
                 </label>
               ) : (
                 <small>
-                  A comanda automática sai pelo app Delivery das Quebradas para Windows, instalado no computador da impressora. O
-                  navegador não imprime sem abrir a janela de impressão.
+                  A comanda automática sai pelo app Delivery das Quebradas para Windows, instalado no computador da
+                  impressora. O navegador não imprime sem abrir a janela de impressão.
                 </small>
               )}
               {autoFeedback && <small role="status">{autoFeedback}</small>}
