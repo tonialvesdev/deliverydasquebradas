@@ -24,6 +24,29 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-02-1',
+    date: '2026-12-02',
+    title: 'Gestor de pedidos no lugar do PDV',
+    items: [
+      {
+        title: 'Gestor de pedidos',
+        text: 'Os pedidos que os clientes fazem pela vitrine do app passam por Novos, Em preparo, Prontos, Em rota e Finalizados. Toque no cartão para abrir o pedido ao lado; o botão amarelo leva à próxima etapa.'
+      },
+      {
+        title: 'Em rota, Cardápio rápido e Conversas',
+        text: 'No topo do gestor: as entregas no mapa por entregador, esgotar ou pausar um item com um toque, e as conversas com os clientes com respostas prontas.'
+      },
+      {
+        title: 'Termômetro da operação',
+        text: 'Atrasos e cancelamentos das últimas 2 horas, com a dica do que fazer (ligar o aceite automático, aumentar o tempo de preparo, pausar a loja).'
+      },
+      {
+        title: 'Sistema mais simples',
+        text: 'Saíram o WhatsApp, o CRM, cupons, caixa, estoque, nota fiscal e as ferramentas de IA. Ficam o gestor, o cardápio, a cozinha, os entregadores, as áreas de entrega, os horários e a impressão.'
+      }
+    ]
+  },
+  {
     id: '2026-12-01-3',
     date: '2026-12-01',
     title: 'Status da loja, painel operacional e Financeiro',
