@@ -15,8 +15,10 @@ import { cashbackBalance } from '../../src/utils/cashback';
 import { metaLeadContact, phoneKey } from '../../src/utils/crm';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import type { FiscalInvoice } from './fiscal/nfce';
-import type { StoredAttendant } from './atendente';
 import type { OnlineCharge } from './payments/charges';
+
+/** Registro antigo do atendente de IA (desligado): só a pausa por contato, que pode guardar o telefone do cliente. */
+type StoredAttendant = { id: string; businessId: string; paused?: Record<string, unknown> };
 
 /**
  * LGPD: exportação e anonimização dos dados de um cliente da loja (titular) e

@@ -11,13 +11,7 @@ import type { StorefrontOrder } from '../../types';
 import { cancelReasonLabel } from '../../utils/cancelamento';
 import { scheduleLabel } from '../../utils/agendamento';
 import { whatsappLink } from '../../utils/crm';
-import {
-  canChargeOnPoint,
-  onlinePaymentText,
-  PointChargeButton,
-  RefundPaymentButton,
-  usePaymentGatewayStatus
-} from './OnlinePayment';
+import { onlinePaymentText } from './OnlinePayment';
 import { api } from '../../services/api/client';
 import { phoneDisplay } from '../../utils/avisos';
 import { orderTimeline, preparationTook } from '../../utils/linhaDoTempo';
@@ -64,7 +58,6 @@ export function PdvOrderDetail({
 }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const cancelledNow = useRef(false);
-  const gateway = usePaymentGatewayStatus();
   const online = selectedOrder.onlinePayment;
   const onlineText = online ? onlinePaymentText(online) : null;
   const [ifoodBusy, setIfoodBusy] = useState(false);
@@ -237,12 +230,6 @@ export function PdvOrderDetail({
                 ) : (
                   <small>O cliente não foi avisado automaticamente.</small>
                 )}
-                {online?.status === 'paid' && (
-                  <small className="pdv-refund-hint">
-                    Este pedido foi pago online: estorne para devolver o valor ao cliente.
-                  </small>
-                )}
-                <RefundPaymentButton order={selectedOrder} onDone={(notice) => onNotice?.(notice)} />
               </div>
             </article>
           )}
@@ -397,13 +384,6 @@ export function PdvOrderDetail({
                   'Pagamento registrado no pedido'
                 )}
               </small>
-              {gateway?.pointReady && canChargeOnPoint(selectedOrder) && (
-                <PointChargeButton
-                  order={selectedOrder}
-                  terminalName={gateway.terminalName}
-                  onDone={(notice) => onNotice?.(notice)}
-                />
-              )}
               {selectedOrder.pixStatus &&
                 selectedOrder.storefrontOrderId &&
                 !cancelled &&

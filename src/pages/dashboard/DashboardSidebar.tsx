@@ -13,7 +13,6 @@ import {
   MODULE_GROUPS,
   LISTED_MODULES,
   MODULES,
-  ORDERS_INSIGHTS_ENTRY,
   usePinnedModules,
   type ModuleEntry
 } from './moduleCatalog';
@@ -230,15 +229,9 @@ export function DashboardSidebar(props: Props) {
     );
   };
 
-  /** Módulos do grupo que entram no menu, com o atalho "Seus pedidos" logo depois da Visão geral. */
-  const groupEntries = (groupId: string) => {
-    const entries = LISTED_MODULES.filter((entry) => entry.group === groupId && entry.sidebar !== false);
-    if (groupId === ORDERS_INSIGHTS_ENTRY.group && hasOrders) {
-      const after = entries.findIndex((entry) => entry.id === 'overview');
-      entries.splice(after + 1, 0, ORDERS_INSIGHTS_ENTRY);
-    }
-    return entries.filter(visibleEntry);
-  };
+  /** Módulos do grupo que entram no menu. */
+  const groupEntries = (groupId: string) =>
+    LISTED_MODULES.filter((entry) => entry.group === groupId && entry.sidebar !== false).filter(visibleEntry);
 
   return (
     <aside id="dashboard-nav" className={compact ? 'is-compact' : undefined}>
@@ -400,7 +393,9 @@ export function DashboardSidebar(props: Props) {
                 Sair
               </button>
             </div>
-            {appVersion && <small className="account-version">Delivery das Quebradas para Windows · versão {appVersion}</small>}
+            {appVersion && (
+              <small className="account-version">Delivery das Quebradas para Windows · versão {appVersion}</small>
+            )}
             <button type="button" className="account-switch" onClick={leaveAccount}>
               <span aria-hidden="true">
                 <Icon name="plus" />

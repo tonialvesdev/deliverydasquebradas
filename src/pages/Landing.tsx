@@ -12,12 +12,11 @@ const PASSOS = [
   {
     titulo: 'Escolha a loja',
     texto:
-      'Veja quem está aberto, quanto custa a entrega, o tempo e a nota de quem já pediu. Filtre por categoria, cupom ou entrega grátis.'
+      'Veja quem está aberto, quanto custa a entrega, o tempo e a nota de quem já pediu. Filtre por categoria ou entrega grátis.'
   },
   {
     titulo: 'Monte o pedido',
-    texto:
-      'Adicionais, observação, cupom e forma de pagamento. Quer pra mais tarde? Agende. Prefere buscar? Retire na loja.'
+    texto: 'Adicionais, observação e forma de pagamento. Quer pra mais tarde? Agende. Prefere buscar? Retire na loja.'
   },
   {
     titulo: 'Acompanhe até a porta',
@@ -29,9 +28,9 @@ const PASSOS = [
 const VANTAGENS = [
   { icone: '💸', titulo: 'Paga do seu jeito', texto: 'Pix, cartão ou dinheiro na entrega, com troco.' },
   {
-    icone: '🎟️',
-    titulo: 'Cupom e cashback',
-    texto: 'Desconto no primeiro pedido e crédito de volta nas lojas que oferecem.'
+    icone: '💬',
+    titulo: 'Fale com a loja',
+    texto: 'Chat com a loja durante o pedido, direto na tela de acompanhamento.'
   },
   { icone: '⭐', titulo: 'Nota de verdade', texto: 'Só avalia quem pediu. Você vê a média antes de escolher.' },
   {
@@ -52,15 +51,14 @@ const VANTAGENS = [
 ];
 
 const PARA_LOJAS = [
-  'Sua loja na vitrine do app, com nota, cupom e promoções em destaque',
-  'Cardápio digital próprio com link e QR Code (pedido pelo seu link não paga comissão)',
+  'Sua loja na vitrine do app, com nota e o cardápio completo, de fotos a complementos',
   'Gestor de pedidos: novos, em preparo, prontos, em rota e finalizados, com o pedido aberto ao lado',
   'Entregas no mapa, por entregador, com a posição ao vivo de quem está levando',
   'Esgote ou pause um item do cardápio com um toque, sem sair da tela de pedidos',
   'Termômetro da operação: atrasos e cancelamentos das últimas 2 horas, com a dica do que fazer na hora',
   'Tela da cozinha, impressão automática da comanda e tempo de preparo calculado pelo seu histórico',
   'Chat com o cliente durante o pedido, com respostas prontas, direto no gestor',
-  'Cupons, cashback, clientes e relatórios de vendas'
+  'Pedidos do iFood no mesmo gestor, se você vincular a sua loja de lá'
 ];
 
 const DUVIDAS = [
@@ -86,8 +84,7 @@ const DUVIDAS = [
   },
   {
     pergunta: 'Tenho uma loja. Quanto custa para vender no app?',
-    resposta:
-      'Você paga uma comissão só sobre os pedidos que vierem pela vitrine do app. Pedidos pelo seu próprio link ou QR Code não pagam comissão. Fale com a gente para combinar.'
+    resposta: 'Você paga uma comissão sobre os pedidos que vierem pela vitrine do app. Fale com a gente para combinar.'
   },
   {
     pergunta: 'Meu bairro já tem lojas?',

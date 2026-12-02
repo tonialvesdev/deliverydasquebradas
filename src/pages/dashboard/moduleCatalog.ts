@@ -1,6 +1,4 @@
-import { EQUIPE_IA, WHATSAPP } from '../../config/recursos';
 import { useCallback, useEffect, useState } from 'react';
-import { CASHBACK_PAUSED } from '../../utils/cashback';
 import type { IconName } from '../../components/Icon';
 import type { OperationsModule } from '../../components/OperationsModulePanel';
 import type { AgentId } from '../../types';
@@ -53,14 +51,16 @@ export type ModuleEntry = {
  */
 export const MODULE_GROUPS: { id: ModuleGroupId; title: string }[] = [
   { id: 'operacao', title: 'Operação' },
-  { id: 'vendas', title: 'Cardápio e vendas' },
-  { id: 'clientes', title: 'Clientes' },
-  { id: 'analises', title: EQUIPE_IA ? 'Análises e IA' : 'Análises' },
+  { id: 'vendas', title: 'Cardápio' },
   { id: 'configuracoes', title: 'Configurações' }
 ];
 
 export const groupTitle = (id: ModuleGroupId) => MODULE_GROUPS.find((group) => group.id === id)?.title ?? '';
 
+/**
+ * Módulos do painel da loja. O sistema é o gestor de pedidos da loja: recebe os pedidos que os clientes fazem pela
+ * vitrine do app (e pelo iFood, se vinculado) e leva cada um até a entrega. O resto é o que a operação precisa.
+ */
 export const MODULES: ModuleEntry[] = [
   // Operação: o que fica aberto durante o expediente.
   {
@@ -68,7 +68,7 @@ export const MODULES: ModuleEntry[] = [
     slug: 'pdv',
     label: 'Gestor de pedidos',
     description: 'Os pedidos dos clientes do novo ao entregue, com entregas no mapa, cardápio rápido e conversas.',
-    keywords: 'pdv pedidos gestor central de pedidos em rota entregas mapa esgotar item conversas',
+    keywords: 'pdv pedidos gestor central de pedidos em rota entregas mapa esgotar item conversas chat',
     icon: 'receipt',
     group: 'operacao',
     action: { kind: 'view', view: 'pdv' },
@@ -78,61 +78,19 @@ export const MODULES: ModuleEntry[] = [
     id: 'kds',
     slug: 'cozinha',
     label: 'Cozinha',
-    description: 'A fila de preparo na tela da cozinha.',
-    keywords: 'kds preparo',
+    description: 'Tela da cozinha: os pedidos em preparo por ordem de prazo, com o botão Pronto.',
+    keywords: 'kds tela da cozinha preparo',
     icon: 'flame',
     group: 'operacao',
     action: { kind: 'module', module: 'kds' },
     counter: 'preparing'
   },
   {
-    id: 'cash',
-    slug: 'caixa',
-    label: 'Caixa',
-    description: 'Abertura com troco, sangrias e o fechamento conferido.',
-    keywords: 'controle de caixa fechamento sangria reforço',
-    icon: 'wallet',
-    group: 'operacao',
-    action: { kind: 'module', module: 'cash' }
-  },
-  {
-    id: 'chat',
-    slug: 'chat',
-    label: 'Chat',
-    description: 'Converse com quem está fazendo pedido: o cliente fala pela tela de acompanhamento.',
-    keywords: 'conversas mensagens atendimento cliente pedido chat',
-    icon: 'chat',
-    group: 'operacao',
-    action: { kind: 'module', module: 'chat' }
-  },
-  {
-    id: 'whatsapp',
-    slug: 'whatsapp',
-    label: 'WhatsApp',
-    hidden: !WHATSAPP,
-    description: 'Conversas com os clientes, que podem virar pedido.',
-    keywords: 'conversas mensagens atendimento',
-    icon: 'chat',
-    group: 'operacao',
-    action: { kind: 'view', view: 'whatsapp' }
-  },
-  {
-    id: 'print-queue',
-    slug: 'fila-de-impressao',
-    label: 'Fila de impressão',
-    description: 'Comandas impressas, na fila e com erro, com o botão para imprimir de novo.',
-    keywords: 'fila impressao comanda reimprimir imprimir de novo impressora erro',
-    icon: 'printer',
-    group: 'operacao',
-    action: { kind: 'module', module: 'print-queue' },
-    counter: 'printProblems'
-  },
-  {
     id: 'scheduled',
     slug: 'agendados',
     label: 'Agendados',
-    description: 'Pedidos com dia e horário marcados pelo cliente no cardápio.',
-    keywords: 'pedidos agendados agenda encomenda',
+    description: 'Pedidos marcados para outro horário ou outro dia.',
+    keywords: 'agendamento encomenda',
     icon: 'calendar',
     group: 'operacao',
     action: { kind: 'module', module: 'scheduled' }
@@ -141,196 +99,46 @@ export const MODULES: ModuleEntry[] = [
     id: 'couriers',
     slug: 'entregadores',
     label: 'Entregadores',
-    description: 'Equipe de entrega e o acerto de cada um.',
-    keywords: 'motoboy entregas acerto',
+    description: 'Cadastro dos entregadores, o link de cada um e as entregas feitas.',
+    keywords: 'motoboy entregador link',
     icon: 'scooter',
     group: 'operacao',
     action: { kind: 'module', module: 'couriers' }
   },
+  {
+    id: 'print-queue',
+    slug: 'fila-de-impressao',
+    label: 'Fila de impressão',
+    description: 'Comandas impressas, as que estão na fila e as que deram problema.',
+    keywords: 'impressão comanda fila',
+    icon: 'printer',
+    group: 'operacao',
+    action: { kind: 'module', module: 'print-queue' },
+    counter: 'printProblems'
+  },
+  {
+    id: 'chat',
+    slug: 'chat',
+    label: 'Conversas',
+    description: 'Conversas com os clientes durante o pedido.',
+    keywords: 'chat mensagens cliente',
+    icon: 'chat',
+    group: 'operacao',
+    action: { kind: 'module', module: 'chat' },
+    // Fica dentro do gestor de pedidos (botão Conversas); o endereço continua abrindo a tela.
+    hidden: true
+  },
 
-  // Cardápio e vendas
+  // Cardápio: o que a vitrine do app mostra.
   {
     id: 'menu',
     slug: 'cardapio',
     label: 'Cardápio',
-    description: 'Produtos, preços, fotos e o que está disponível.',
-    keywords: 'gestor de cardápio produtos itens categorias esgotado',
+    description: 'Produtos, categorias, preços, fotos e complementos que aparecem na vitrine do app.',
+    keywords: 'produtos preços categorias complementos fotos',
     icon: 'list',
     group: 'vendas',
     action: { kind: 'module', module: 'menu' }
-  },
-  {
-    id: 'stock',
-    slug: 'estoque',
-    label: 'Estoque',
-    description: 'Insumos, ficha técnica dos produtos, baixa automática nos pedidos, custo (CMV) e margem.',
-    keywords: 'ficha técnica insumos cmv margem receita previsão e compras lista de compras fornecedor',
-    icon: 'inbox',
-    group: 'vendas',
-    action: { kind: 'module', module: 'stock' },
-    counter: 'lowStock'
-  },
-  {
-    id: 'benchmark',
-    slug: 'comparar-com-o-mercado',
-    label: 'Comparar com o mercado',
-    description: 'Seu ticket, pedidos, cancelamentos, nota e recompra ao lado da mediana de lojas parecidas (anônimo).',
-    keywords: 'benchmark mercado concorrência comparação média segmento',
-    icon: 'gauge',
-    group: 'vendas',
-    action: { kind: 'module', module: 'benchmark' },
-    hidden: true
-  },
-  {
-    id: 'subscription-club',
-    slug: 'clube-de-assinatura',
-    label: 'Clube de assinatura',
-    description: 'Planos mensais da sua loja ("4 pizzas por mês"), com cobrança recorrente.',
-    keywords: 'assinatura clube recorrente mensal plano fidelidade',
-    icon: 'repeat',
-    group: 'vendas',
-    soon: true,
-    action: { kind: 'module', module: 'subscription-club' },
-    hidden: true
-  },
-  {
-    id: 'promotions',
-    slug: 'promocoes',
-    label: 'Promoções',
-    description: 'Desconto automático por dia e horário, como a terça da pizza ou o combo do dia.',
-    keywords: 'promoções programadas desconto',
-    icon: 'percent',
-    group: 'vendas',
-    action: { kind: 'module', module: 'promotions' }
-  },
-  {
-    id: 'coupons',
-    slug: 'cupons',
-    label: 'Cupons',
-    description: 'Códigos de desconto para o cardápio digital.',
-    keywords: 'cupom desconto código',
-    icon: 'tag',
-    group: 'vendas',
-    action: { kind: 'module', module: 'coupons' }
-  },
-  {
-    id: 'cashback',
-    slug: 'cashback',
-    label: 'Cashback',
-    description: 'Crédito de volta para o cliente pedir de novo.',
-    icon: 'coins',
-    group: 'vendas',
-    action: { kind: 'module', module: 'cashback' },
-    requires: 'crm',
-    soon: CASHBACK_PAUSED,
-    soonLabel: 'Em pausa',
-    hidden: CASHBACK_PAUSED
-  },
-
-  // Clientes
-  {
-    id: 'crm-customers',
-    slug: 'clientes',
-    label: 'Clientes',
-    description: 'Ficha de cada cliente com histórico, etiquetas e anotações.',
-    keywords: 'crm base de clientes relacionamento recorrente inativo em risco quadro etapas',
-    icon: 'users',
-    group: 'clientes',
-    action: { kind: 'module', module: 'crm-customers' },
-    requires: 'crm',
-    counter: 'atRisk'
-  },
-  {
-    id: 'crm-funnel',
-    slug: 'funil',
-    label: 'Funil de vendas',
-    description: WHATSAPP
-      ? 'Contatos da Meta e do WhatsApp até o primeiro pedido.'
-      : 'Contatos da Meta até o primeiro pedido.',
-    keywords: 'crm leads meta',
-    icon: 'funnel',
-    group: 'clientes',
-    action: { kind: 'module', module: 'crm-funnel' },
-    requires: 'crm'
-  },
-  {
-    id: 'customer-messages',
-    slug: 'mensagens-para-clientes',
-    label: 'Mensagens para clientes',
-    description: 'Automações, campanhas e carrinhos abandonados no WhatsApp, num lugar só.',
-    keywords:
-      'automações automacoes campanhas recuperador de vendas carrinho abandonado checkout cliente sumido segundo pedido crm whatsapp',
-    icon: 'megaphone',
-    group: 'clientes',
-    action: { kind: 'module', module: 'customer-messages' },
-    hidden: !WHATSAPP,
-    requires: 'crm',
-    counter: 'recovery'
-  },
-  {
-    id: 'satisfaction',
-    slug: 'satisfacao',
-    label: 'Avaliações',
-    description: 'Notas e comentários dos pedidos.',
-    keywords: 'avaliação estrelas satisfação',
-    icon: 'star',
-    group: 'clientes',
-    action: { kind: 'module', module: 'satisfaction' }
-  },
-
-  // Análises e IA
-  {
-    id: 'financeiro',
-    slug: 'financeiro',
-    label: 'Financeiro',
-    description: 'Vendas pelo app, a comissão de cada pedido e o que fica com a loja.',
-    keywords: 'repasse comissão extrato dinheiro a receber app marketplace',
-    icon: 'wallet',
-    group: 'analises',
-    action: { kind: 'module', module: 'financeiro' }
-  },
-  {
-    id: 'overview',
-    slug: 'visao-geral',
-    label: 'Visão geral',
-    description: 'Faturamento, ticket médio e a nota do seu delivery.',
-    keywords: 'relatório vendas delivery score',
-    icon: 'gauge',
-    group: 'analises',
-    action: { kind: 'section', id: 'visao-geral' }
-  },
-  {
-    id: 'diagnostic',
-    slug: 'diagnostico',
-    label: 'Diagnóstico',
-    description: 'Onde o delivery pode ganhar mais força.',
-    keywords: 'gargalo recomendações',
-    icon: 'trend',
-    group: 'analises',
-    action: { kind: 'section', id: 'diagnostico' },
-    hidden: true
-  },
-  {
-    id: 'menu-performance',
-    slug: 'desempenho-do-cardapio',
-    label: 'Desempenho do cardápio',
-    description: 'Pratos que vendem e dão margem, e os que muita gente abre e pouca gente pede.',
-    keywords:
-      'engenharia de cardápio relatório do cardápio margem lucro estrela burro de carga visualizações conversão mais vendidos bruno',
-    icon: 'trend',
-    group: 'analises',
-    action: { kind: 'module', module: 'menu-performance' }
-  },
-  {
-    id: 'ai-team',
-    slug: 'equipe-ia',
-    label: 'Equipe de IA',
-    description: 'Bia, Leo e os agentes de fidelização, tráfego, criativos, gestão e financeiro.',
-    keywords: 'agentes inteligência artificial',
-    icon: 'sparkles',
-    group: 'analises',
-    action: { kind: 'agent', agent: 'bia' },
-    hidden: !EQUIPE_IA
   },
 
   // Configurações: o que se ajusta uma vez e raramente muda.
@@ -345,97 +153,14 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'view', view: 'delivery' }
   },
   {
-    id: 'storefront-look',
-    slug: 'seu-cardapio-digital',
-    label: 'Seu cardápio digital',
-    description: 'Logo, capa e o texto do topo do cardápio que o cliente abre, com link e QR Code.',
-    keywords: 'aparência logo capa foto perfil vitrine link qr code',
-    icon: 'store',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'storefront-look' }
-  },
-  {
     id: 'hours',
     slug: 'horarios',
     label: 'Horários',
-    description: 'O cardápio digital abre e fecha sozinho nos seus horários.',
-    keywords: 'horário de funcionamento abertura',
+    description: 'A loja abre e fecha sozinha nos horários de funcionamento.',
+    keywords: 'horário de funcionamento abrir fechar',
     icon: 'clock',
     group: 'configuracoes',
     action: { kind: 'module', module: 'hours' }
-  },
-  {
-    id: 'salon-settings',
-    slug: 'mesas',
-    label: 'Mesas',
-    description: 'Um QR Code por mesa: o cliente pede pelo celular, direto para a cozinha.',
-    keywords: 'qr code salão',
-    icon: 'table',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'salon-settings' }
-  },
-  {
-    id: 'prazo',
-    slug: 'prazo',
-    label: 'Prazo e cozinha cheia',
-    description: 'Prazo de entrega que acompanha a fila da cozinha e pausa automática quando lota (cardápio e iFood).',
-    keywords: 'tempo de entrega previsão atraso pausar fila lotado',
-    icon: 'clock',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'prazo' }
-  },
-  {
-    id: 'payment',
-    slug: 'pagamentos',
-    label: 'Pagamentos',
-    description: 'Pix no cardápio (com confirmação automática por gateway) e maquininha integrada ao PDV.',
-    keywords: 'pix maquininha mercado pago',
-    icon: 'card',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'payment' }
-  },
-  {
-    id: 'invoices',
-    slug: 'notas-fiscais',
-    label: 'Notas fiscais',
-    description: 'Emissão de NFC-e a partir dos pedidos.',
-    keywords: 'nfce nfc-e fiscal',
-    icon: 'doc',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'invoices' }
-  },
-  {
-    id: 'integrations',
-    slug: 'integracoes',
-    label: 'Integrações',
-    description: 'Pixel da Meta e Conversions API para os anúncios, e os pedidos do iFood no PDV.',
-    keywords:
-      'integração ifood marketplace meta pixel facebook instagram anúncios anuncios conversions api capi rastreamento tráfego trafego leads',
-    icon: 'plug',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'integrations' }
-  },
-  {
-    id: 'support',
-    slug: 'suporte',
-    label: 'Suporte',
-    description: 'Abra um chamado para a equipe Delivery das Quebradas e acompanhe a resposta.',
-    keywords: 'suporte ajuda chamado problema duvida erro atendimento deliverydq contato',
-    icon: 'chat',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'support' }
-  },
-  {
-    id: 'whatsapp-robot',
-    slug: 'robo-do-whatsapp',
-    label: 'Robô do WhatsApp',
-    description: 'Respostas automáticas, avisos do pedido e o atendente de IA, num lugar só.',
-    keywords:
-      'respostas automaticas avisos ao cliente avisos de status atendente de ia robô robo whatsapp boas vindas notificação inteligência artificial',
-    icon: 'bot',
-    group: 'configuracoes',
-    action: { kind: 'module', module: 'whatsapp-robot' },
-    hidden: !WHATSAPP
   },
   {
     id: 'printer',
@@ -448,24 +173,24 @@ export const MODULES: ModuleEntry[] = [
     action: { kind: 'view', view: 'printer' }
   },
   {
-    id: 'team',
-    slug: 'equipe',
-    label: 'Equipe',
-    description: 'Funcionários com acesso ao sistema e o que cada um pode fazer.',
-    keywords: 'funcionários permissões convite',
-    icon: 'badge',
+    id: 'integrations',
+    slug: 'integracoes',
+    label: 'iFood',
+    description: 'Vincule a loja do iFood para os pedidos de lá entrarem no gestor.',
+    keywords: 'ifood integração integrações',
+    icon: 'plug',
     group: 'configuracoes',
-    action: { kind: 'module', module: 'team' }
+    action: { kind: 'module', module: 'integrations' }
   },
   {
-    id: 'activity',
-    slug: 'atividades',
-    label: 'Atividades',
-    description: 'Quem cancelou pedidos, mexeu em preços, caixa, equipe e configurações.',
-    keywords: 'registro de atividades auditoria histórico',
-    icon: 'pulse',
+    id: 'support',
+    slug: 'suporte',
+    label: 'Suporte',
+    description: 'Abra um chamado para a equipe do Delivery das Quebradas.',
+    keywords: 'ajuda chamado problema',
+    icon: 'inbox',
     group: 'configuracoes',
-    action: { kind: 'module', module: 'activity' }
+    action: { kind: 'module', module: 'support' }
   },
   {
     id: 'account',
@@ -491,37 +216,13 @@ export const MODULES: ModuleEntry[] = [
   }
 ];
 
-/**
- * Atalho para a análise dos pedidos importados (uma seção da Visão geral).
- * Só aparece no menu lateral, e só para quem já importou pedidos.
- */
-export const ORDERS_INSIGHTS_ENTRY: ModuleEntry = {
-  id: 'orders-insights',
-  slug: 'seus-pedidos',
-  label: 'Seus pedidos',
-  description: 'O que os pedidos importados mostram sobre o seu delivery.',
-  icon: 'bag',
-  group: 'analises',
-  action: { kind: 'section', id: 'pedidos' }
-};
-
-const ENTRY_BY_SLUG = new Map([...MODULES, ORDERS_INSIGHTS_ENTRY].map((entry) => [entry.slug, entry]));
+const ENTRY_BY_SLUG = new Map(MODULES.map((entry) => [entry.slug, entry]));
 
 /**
  * Telas que viraram abas de outras (2026-11-25). O endereço antigo continua valendo: abre a tela nova
  * já na aba certa (favoritos, Primeiros passos, mensagens antigas e o botão Voltar do navegador).
  */
 const SLUG_ALIASES: Record<string, { slug: string; tab: string }> = {
-  relacionamento: { slug: 'clientes', tab: 'quadro' },
-  'respostas-automaticas': { slug: 'robo-do-whatsapp', tab: 'respostas' },
-  avisos: { slug: 'robo-do-whatsapp', tab: 'avisos' },
-  'atendente-ia': { slug: 'robo-do-whatsapp', tab: 'ia' },
-  automacoes: { slug: 'mensagens-para-clientes', tab: 'automaticas' },
-  campanhas: { slug: 'mensagens-para-clientes', tab: 'campanhas' },
-  recuperador: { slug: 'mensagens-para-clientes', tab: 'carrinhos' },
-  'engenharia-de-cardapio': { slug: 'desempenho-do-cardapio', tab: 'vendas' },
-  'relatorio-do-cardapio': { slug: 'desempenho-do-cardapio', tab: 'visualizacoes' },
-  'previsao-e-compras': { slug: 'estoque', tab: 'compras' },
   ifood: { slug: 'integracoes', tab: 'ifood' }
 };
 

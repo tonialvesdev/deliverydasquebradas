@@ -1,4 +1,3 @@
-import { WHATSAPP } from '../config/recursos';
 import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
@@ -33,15 +32,6 @@ function useOnline() {
     };
   }, []);
   return online;
-}
-
-/**
- * WhatsApp Web: no app instalado abre dentro do próprio app (aba WhatsApp, ao lado do sistema).
- * No navegador abre numa aba nova: o WhatsApp não deixa a página dele ser embutida em outro site.
- */
-export function abrirWhatsAppWeb() {
-  if (window.deliverydqDesktop?.abrirWhatsApp) window.deliverydqDesktop.abrirWhatsApp();
-  else window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer');
 }
 
 /**
@@ -86,21 +76,6 @@ export function AppBar({
           </>
         )}
       </div>
-      {WHATSAPP && (
-      <button
-        type="button"
-        className="window-whatsapp"
-        onClick={abrirWhatsAppWeb}
-        title={
-          window.deliverydqDesktop?.abrirWhatsApp
-            ? 'Abrir o WhatsApp Web aqui no app'
-            : 'Abrir o WhatsApp Web numa aba nova'
-        }
-      >
-        <Icon name="chat" />
-        <span>WhatsApp</span>
-      </button>
-      )}
       <div className="window-end">
         {/* aria-live (e não role="status"): as telas já têm o seu próprio aviso de status, e ele é único. */}
         <span className={`window-status${online ? '' : ' is-offline'}`} aria-live="polite">

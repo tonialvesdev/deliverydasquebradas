@@ -1,11 +1,9 @@
-import { EQUIPE_IA } from '../../config/recursos';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { MenuCatalogProduct } from '../../services/menuCatalog';
 import type { ProductPizza } from '../../types';
 import { buildTemplate, PRODUCT_TEMPLATES, SEGMENTS } from '../../utils/modelosCardapio';
-import { squareDataUrl, squareImage, urlToDataUrl } from '../../utils/image';
-import { api } from '../../services/api/client';
+import { squareImage, urlToDataUrl } from '../../utils/image';
 import { parsePriceInput } from '../../utils/money';
 import { hasRequiredChoice } from '../../utils/productOptions';
 import { Icon } from '../Icon';
@@ -73,7 +71,6 @@ export function MenuProductForm({
   const [scheduled, setScheduled] = useState(Boolean(product?.schedule));
   const [schedule, setSchedule] = useState(product?.schedule ?? DEFAULT_SCHEDULE);
   const [message, setMessage] = useState('');
-  const [generating, setGenerating] = useState(false);
   /** Abas da janela, como no portal do iFood: detalhes do item, complementos e quando ele aparece. */
   const [tab, setTab] = useState<Tab>('details');
   // Fechar com Esc, no × ou em Cancelar pergunta antes de jogar fora o que foi mudado.
@@ -98,26 +95,6 @@ export function MenuProductForm({
     };
   }, []);
 
-  /** Lia cria a foto do prato pelo nome e pela descrição (leva alguns segundos). */
-  const generatePhoto = async () => {
-    if (draft.name.trim().length < 2) return setMessage('Escreva o nome do produto antes de pedir a foto para a Lia.');
-    setGenerating(true);
-    setMessage('A Lia está criando a foto. Leva uns 20 a 60 segundos…');
-    try {
-      const result = await api.liaProductPhoto({
-        name: draft.name.trim(),
-        description: draft.description.trim(),
-        category: draft.category.trim()
-      });
-      const image = await squareDataUrl(result.dataUrl, 640);
-      setDraft((current) => ({ ...current, image }));
-      setMessage('Foto criada pela Lia. Gostou? É só salvar. Não gostou? Peça outra.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'A Lia não conseguiu criar a foto agora.');
-    } finally {
-      setGenerating(false);
-    }
-  };
   const applyTemplate = (templateId: string) => {
     const built = buildTemplate(templateId, [], newId);
     if (!built) return;
@@ -320,7 +297,6 @@ export function MenuProductForm({
                   </div>
                 )}
                 <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
-                {generating && <span className="menu-photo-generating">A Lia está criando a foto…</span>}
                 {draft.image && (
                   <button
                     type="button"
@@ -334,17 +310,6 @@ export function MenuProductForm({
                   </button>
                 )}
               </div>
-              {EQUIPE_IA && (
-              <button
-                type="button"
-                className="menu-lia-photo"
-                disabled={generating}
-                onClick={() => void generatePhoto()}
-              >
-                <span className="agent-face agent-face-lia" aria-hidden="true" />
-                {generating ? 'Criando a foto…' : draft.image ? 'Pedir outra foto para a Lia' : 'Gerar foto com a Lia'}
-              </button>
-              )}
             </div>
             <div className="menu-product-fields">
               {looksLikePizza && (

@@ -12,7 +12,6 @@ import type { Business, DashboardData } from '../../types';
 import { Icon } from '../../components/Icon';
 import { describePlan } from '../../config/planos';
 import { SENHA_TROCADA } from './SenhaProvisoriaBanner';
-import { ContatosLoja } from './ContatosLoja';
 
 /** Troca de senha de quem está logado. Ao trocar, as outras sessões abertas deixam de valer. */
 function ChangePasswordRow() {
@@ -457,13 +456,6 @@ export function AccountSettings({
               )}
             </div>
             {canManage && <StoreAddressRow />}
-            <ContatosLoja
-              canManage={canManage}
-              onBusinessChange={(business) => {
-                setWhatsapp(business.whatsapp || '');
-                onBusinessChange?.(business);
-              }}
-            />
             <div className="settings-row">
               <span>Canais conectados</span>
               <div className="settings-value">

@@ -33,8 +33,18 @@ const linkDaLoja = (slug: string) => `/pedido/${encodeURIComponent(slug)}?via=ap
 
 /** Banner da casa enquanto o administrador não cadastra os dele. */
 const BANNERS_PADRAO: MarketplaceBanner[] = [
-  { id: 'casa-1', title: 'A quebrada tem sabor', text: 'Lanche, pizza, açaí e marmita das lojas do seu bairro.', tone: 'amarelo' },
-  { id: 'casa-2', title: 'Cupom de 1º pedido', text: 'Use o filtro "Com cupom" e economize na primeira compra.', tone: 'vermelho' }
+  {
+    id: 'casa-1',
+    title: 'A quebrada tem sabor',
+    text: 'Lanche, pizza, açaí e marmita das lojas do seu bairro.',
+    tone: 'amarelo'
+  },
+  {
+    id: 'casa-2',
+    title: 'Acompanhe até a porta',
+    text: 'Veja cada etapa do pedido e fale com a loja pelo chat.',
+    tone: 'vermelho'
+  }
 ];
 
 function Estrelas({ store }: { store: Pick<MarketplaceStore, 'rating' | 'ratingCount'> }) {
@@ -115,7 +125,15 @@ function CartaoLoja({
 }
 
 /** Janela do endereço: CEP (completa a rua sozinho) e número, ou a localização do celular. */
-function JanelaEndereco({ atual, onSalvar, onFechar }: { atual: SavedAddress | null; onSalvar: (a: SavedAddress) => void; onFechar: () => void }) {
+function JanelaEndereco({
+  atual,
+  onSalvar,
+  onFechar
+}: {
+  atual: SavedAddress | null;
+  onSalvar: (a: SavedAddress) => void;
+  onFechar: () => void;
+}) {
   const [cep, setCep] = useState(atual?.cep ?? '');
   const [rua, setRua] = useState(atual?.street ?? '');
   const [numero, setNumero] = useState(atual?.number ?? '');
@@ -137,7 +155,12 @@ function JanelaEndereco({ atual, onSalvar, onFechar }: { atual: SavedAddress | n
     try {
       const resposta = await fetch(`https://brasilapi.com.br/api/cep/v2/${digitos}`);
       if (!resposta.ok) return setAviso('CEP não encontrado. Confira os números.');
-      const dados = (await resposta.json()) as { street?: string; neighborhood?: string; city?: string; state?: string };
+      const dados = (await resposta.json()) as {
+        street?: string;
+        neighborhood?: string;
+        city?: string;
+        state?: string;
+      };
       setRua(dados.street ?? '');
       setBairro(dados.neighborhood ?? '');
       setCidade(dados.city ?? '');
@@ -354,11 +377,19 @@ export function Marketplace() {
   const buscando = busca.trim().length > 0;
   const semFiltro = !buscando && !categoria && filtros.length === 0;
   const famosas = useMemo(
-    () => arrangeStores((lojas ?? []).filter((loja) => loja.featured), {}).slice(0, 10),
+    () =>
+      arrangeStores(
+        (lojas ?? []).filter((loja) => loja.featured),
+        {}
+      ).slice(0, 10),
     [lojas]
   );
   const minhasFavoritas = useMemo(
-    () => arrangeStores((lojas ?? []).filter((loja) => favoritas.includes(loja.slug)), {}),
+    () =>
+      arrangeStores(
+        (lojas ?? []).filter((loja) => favoritas.includes(loja.slug)),
+        {}
+      ),
     [lojas, favoritas]
   );
   const bannersVisiveis = banners.length ? banners : BANNERS_PADRAO;
@@ -546,7 +577,11 @@ export function Marketplace() {
                 <div className="mk-pratos">
                   {pratos.map((prato) => (
                     <Link key={`${prato.slug}-${prato.productId}`} to={linkDaLoja(prato.slug)} className="mk-prato">
-                      {prato.image ? <img src={prato.image} alt="" loading="lazy" /> : <span aria-hidden="true">🍽️</span>}
+                      {prato.image ? (
+                        <img src={prato.image} alt="" loading="lazy" />
+                      ) : (
+                        <span aria-hidden="true">🍽️</span>
+                      )}
                       <span>
                         <strong>{prato.name}</strong>
                         <small>
@@ -591,11 +626,7 @@ export function Marketplace() {
 
             <section className="mk-secao" aria-labelledby="mk-lojas-titulo">
               <h2 id="mk-lojas-titulo">
-                {buscando
-                  ? `Lojas para "${busca.trim()}"`
-                  : categoria
-                    ? categoryLabel(categoria)
-                    : 'Lojas'}
+                {buscando ? `Lojas para "${busca.trim()}"` : categoria ? categoryLabel(categoria) : 'Lojas'}
                 {lojas && !buscando && !categoria && <small> · {abertas} aberta(s) agora</small>}
               </h2>
               {lojas === null && !erro ? (
@@ -637,9 +668,13 @@ export function Marketplace() {
                   ))}
                 </div>
               )}
-              {buscando && lista.length === 0 && pratos.length === 0 && lojas && lojas.some((loja) => storeMatches(loja, '')) && (
-                <p className="mk-nota-rodape">Dica: busque pelo nome do prato, como "x-bacon" ou "açaí 500".</p>
-              )}
+              {buscando &&
+                lista.length === 0 &&
+                pratos.length === 0 &&
+                lojas &&
+                lojas.some((loja) => storeMatches(loja, '')) && (
+                  <p className="mk-nota-rodape">Dica: busque pelo nome do prato, como "x-bacon" ou "açaí 500".</p>
+                )}
             </section>
           </>
         )}

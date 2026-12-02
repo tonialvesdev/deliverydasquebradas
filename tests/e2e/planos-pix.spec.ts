@@ -103,23 +103,6 @@ test('Essencial: a caixa inclui o Pixel da Meta no mesmo Pix', async ({ page, re
   await expect(janela.getByText(/O plano Essencial e o Pixel da Meta estão liberados até 28\/12\/2026/)).toBeVisible();
 });
 
-test('Integrações: sem o Pixel no plano, mostra como liberar', async ({ page, request }) => {
-  const sessao = await entrarPelaApi(request);
-  await iniciarSessao(page, sessao);
-  await page.route(/\/api\/(access|dashboard)(\?.*)?$/, async (route) => {
-    const resposta = await route.fetch();
-    const corpo = await resposta.json();
-    if (!corpo.access) return route.fulfill({ response: resposta });
-    corpo.access.features = ['operations'];
-    corpo.access.plan = 'essential';
-    corpo.access.planStatus = 'active';
-    return route.fulfill({ response: resposta, json: corpo });
-  });
-  await page.goto('/dashboard?tela=integracoes');
-  await expect(page.getByText('O Pixel da Meta não está no seu plano.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ver planos e o Pixel' })).toHaveAttribute('href', '/planos');
-});
-
 test('cartão de crédito: escolhe, vai ao Mercado Pago e volta com o plano liberado', async ({
   page,
   request

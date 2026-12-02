@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import QRCode from 'qrcode';
+import { WHATSAPP } from '../../config/recursos';
 import { securityApi, type PrivacyRequestView, type TwoFactorStatus } from '../../services/api/security';
 
 const errorText = (reason: unknown, fallback: string) => (reason instanceof Error ? reason.message : fallback);
@@ -246,7 +247,7 @@ export function TwoFactorRow() {
               (enabled ? (
                 <div className="two-factor-actions">
                   <span className="settings-badge verified">Ativa</span>
-                  {!status.whatsapp && (
+                  {WHATSAPP && !status.whatsapp && (
                     <button type="button" onClick={() => openStep({ kind: 'whatsapp-start' })}>
                       Adicionar WhatsApp
                     </button>
@@ -265,9 +266,11 @@ export function TwoFactorRow() {
                 </div>
               ) : (
                 <div className="two-factor-actions">
-                  <button type="button" onClick={() => openStep({ kind: 'whatsapp-start' })}>
-                    Ativar pelo WhatsApp
-                  </button>
+                  {WHATSAPP && (
+                    <button type="button" onClick={() => openStep({ kind: 'whatsapp-start' })}>
+                      Ativar pelo WhatsApp
+                    </button>
+                  )}
                   <button type="button" onClick={() => openStep({ kind: 'password' })}>
                     Ativar pelo aplicativo
                   </button>

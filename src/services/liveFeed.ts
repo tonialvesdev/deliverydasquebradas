@@ -63,7 +63,8 @@ async function refresh(kind: 'orders' | 'messages') {
       refetchAgain[kind] = false;
       try {
         if (kind === 'orders') publish({ orders: await api.storefrontOrders() });
-        else publish({ messages: await api.whatsappMessages() });
+        // Sem WhatsApp no sistema: não há mensagens para buscar.
+        else publish({ messages: [] });
         lastRefreshAt = Date.now();
       } catch {
         // WhatsApp pode não estar configurado e o servidor pode estar fora do ar por instantes:

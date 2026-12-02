@@ -1,26 +1,17 @@
-import { PainelOperacionalCard } from './dashboard/PainelOperacionalCard';
-import { WHATSAPP } from '../config/recursos';
-import { PesquisaSatisfacao } from './dashboard/PesquisaSatisfacao';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { saoPauloDay } from '../utils/orderStatus';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AppBar, Card, Button } from '../components/ui';
-import { CoherenceWarnings, OrdersInsightsPanel } from '../components/pedidos/OrdersInsights';
-import { OrdersImport } from '../components/pedidos/OrdersImport';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AppBar, Button } from '../components/ui';
 import { AutoPrintStation } from '../components/pedidos/AutoPrintStation';
 import { OrderNotificationMonitor } from '../components/pedidos/OrderNotificationMonitor';
 import { PanelFallback } from '../components/PanelFallback';
 import { OfflineGuard } from '../components/OfflineGuard';
 import { LICENSE_MESSAGES } from '../utils/licencaOffline';
 import { lazyNamed } from '../utils/lazyNamed';
-import { AnimatedNumber } from '../components/motion';
 import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { useAppSession } from '../context/session';
 import { api, ApiError } from '../services/api/client';
 import type { AgentId, Business, DashboardData, SalesPeriodSummary, StorefrontSettings } from '../types';
-import { CATEGORY_LABELS } from '../agents/diagnostic/config';
-import { getScoreClassification } from '../agents/diagnostic/scoring';
-import { MilestoneCard } from './dashboard/MilestoneCard';
 import { smoothScrollTo } from '../utils/scroll';
 import { loadMenuCatalog, saveMenuCatalog } from '../services/menuCatalog';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
@@ -28,9 +19,7 @@ import { EmailConfirmBanner } from './dashboard/EmailConfirmBanner';
 import { SENHA_TROCADA, SenhaProvisoriaBanner } from './dashboard/SenhaProvisoriaBanner';
 import { SuporteBanner } from './dashboard/SuporteBanner';
 import { PlanBanner } from './dashboard/PlanBanner';
-import { WhatsAppQuedaBanner } from './dashboard/WhatsAppQuedaBanner';
 import { HomeLauncher } from './dashboard/HomeLauncher';
-import { FirstSteps } from './dashboard/FirstSteps';
 import { Novidades } from './dashboard/Novidades';
 import { allowedArea, entryArea, type ModuleEntry } from './dashboard/moduleCatalog';
 import {
@@ -43,15 +32,12 @@ import {
 import { useModuleCounters } from './dashboard/moduleCounters';
 import { CommandPalette } from './dashboard/CommandPalette';
 import { describePlan } from '../config/planos';
-import { EditForm } from './dashboard/EditForm';
 import { animateViewEntrance } from '../utils/transicoes';
 import { money, percentChange } from './dashboard/format';
 import { StorefrontPreviewDialog } from './dashboard/StorefrontPreviewDialog';
 import { useStorefrontPreview } from './dashboard/useStorefrontPreview';
-import { Icon } from '../components/Icon';
 
 // Cada módulo é baixado só quando aberto (PDV, mapa de entregas, CRM…): o painel abre bem mais leve.
-const WhatsAppPanel = lazyNamed(() => import('../components/integracoes/WhatsAppPanel'), 'WhatsAppPanel');
 const GestorPedidos = lazyNamed(() => import('../components/gestor/GestorPedidos'), 'GestorPedidos');
 const DeliveryAreasPanel = lazyNamed(
   () => import('../components/configuracoes/DeliveryAreasPanel'),
@@ -60,7 +46,6 @@ const DeliveryAreasPanel = lazyNamed(
 const PrinterPanel = lazyNamed(() => import('../components/configuracoes/PrinterPanel'), 'PrinterPanel');
 const OperationsModulePanel = lazyNamed(() => import('../components/OperationsModulePanel'), 'OperationsModulePanel');
 const AccountSettings = lazyNamed(() => import('./dashboard/AccountSettings'), 'AccountSettings');
-const AgentChat = lazyNamed(() => import('./dashboard/AgentChat'), 'AgentChat');
 
 export function Dashboard() {
   const { user, signOut } = useAppSession();
@@ -547,12 +532,6 @@ export function Dashboard() {
               <SenhaProvisoriaBanner onTrocar={editFromAccount} />
             )}
             <PlanBanner access={access} />
-            {WHATSAPP && !user?.support && (
-              <WhatsAppQuedaBanner
-                podeConectar={access.permissions.includes('settings')}
-                naTelaDoWhatsapp={view.kind === 'whatsapp'}
-              />
-            )}
             <Suspense fallback={<PanelFallback />}>
               {accountView ? (
                 <AccountSettings
@@ -566,8 +545,6 @@ export function Dashboard() {
                   onIntegrationsChange={updateIntegrations}
                   onBusinessChange={(business) => setData((current) => (current ? { ...current, business } : current))}
                 />
-              ) : view.kind === 'whatsapp' ? (
-                <WhatsAppPanel />
               ) : view.kind === 'pdv' ? (
                 <GestorPedidos businessId={business.id} businessName={business.name} />
               ) : view.kind === 'delivery' ? (
@@ -585,239 +562,16 @@ export function Dashboard() {
                   onBack={goHome}
                   profilePhoto={data.user.avatarUrl}
                 />
-              ) : selectedAgent ? (
-                <AgentChat key={selectedAgent.id} agent={selectedAgent} businessName={business.name} onBack={goHome} />
-              ) : view.kind !== 'overview' ? (
-                <>
-                  {access.permissions.includes('reports') && (
-                    <MilestoneCard businessId={business.id} businessName={business.name} />
-                  )}
-                  {access.permissions.includes('reports') && (
-                    <PainelOperacionalCard
-                      onAbrirVisaoGeral={() => navigate({ pathname: '/dashboard', search: '?tela=visao-geral' })}
-                    />
-                  )}
-                  {access.permissions.includes('settings') && (
-                    <FirstSteps
-                      businessId={business.id}
-                      storefrontUrl={storefrontUrl}
-                      onOpen={(slug) => navigate({ pathname: '/dashboard', search: `?tela=${slug}` })}
-                    />
-                  )}
-                  {/* Só o dono responde: nem funcionário, nem o suporte do Delivery das Quebradas dentro da conta. */}
-                  {!data.user.teamRole && data.user.role !== 'admin' && !user?.support && (
-                    <PesquisaSatisfacao userId={data.user.id} accountCreatedAt={data.user.createdAt} />
-                  )}
-                  <HomeLauncher
-                    userId={data.user.id}
-                    firstName={data.user.name.split(' ')[0]}
-                    access={access}
-                    counters={moduleCounters}
-                    lowStock={lowStock}
-                    onOpen={openModuleEntry}
-                    onNews={() => setNewsOpen(true)}
-                  />
-                </>
               ) : (
-                <>
-                  <header>
-                    <div>
-                      <h1>Visão geral</h1>
-                      <p>Faturamento, pedidos e onde o seu delivery pode ganhar mais força.</p>
-                    </div>
-                    <div className="header-actions">
-                      {storefrontUrl && (
-                        <>
-                          <button
-                            type="button"
-                            className="button secondary dashboard-storefront-test"
-                            onClick={() => preview.openPreview()}
-                          >
-                            <span aria-hidden="true">
-                              <Icon name="phone" />
-                            </span>{' '}
-                            Teste no celular
-                          </button>
-                          <a
-                            className="button dashboard-storefront-button"
-                            href={storefrontUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <span aria-hidden="true">
-                              <Icon name="external" />
-                            </span>{' '}
-                            Abrir cardápio digital
-                          </a>
-                        </>
-                      )}
-                      <Button secondary onClick={toggleEditing}>
-                        {editing ? 'Cancelar' : 'Atualizar dados'}
-                      </Button>
-                    </div>
-                  </header>
-                  {notice && (
-                    <p className="notice" role="status">
-                      {notice}
-                    </p>
-                  )}
-                  {error && (
-                    <p className="error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  <section className="access-overview card">
-                    <div>
-                      <p className="eyebrow">Seu plano</p>
-                      <h2>{planSituation.title}</h2>
-                      <span>{planSituation.detail}</span>
-                    </div>
-                    <Link className="button secondary" to="/planos">
-                      Ver planos
-                    </Link>
-                  </section>
-                  {editing && (
-                    <EditForm
-                      business={business}
-                      issues={diagnostic.issues}
-                      saving={saving}
-                      onCancel={toggleEditing}
-                      onSubmit={save}
-                    />
-                  )}
-                  <CoherenceWarnings issues={diagnostic.issues} />
-                  <OrdersImport onImport={importOrders} />
-                  <section id="visao-geral" className="overview">
-                    <Card className="score-card">
-                      <p>Delivery Score</p>
-                      <strong>
-                        <AnimatedNumber value={diagnostic.score} />
-                        <small>/100</small>
-                      </strong>
-                      <b>{getScoreClassification(diagnostic.score)}</b>
-                      <div className="score-line">
-                        <i className={barsReady ? 'is-filled' : ''} style={{ width: `${diagnostic.score}%` }} />
-                      </div>
-                      {/* O cartão acompanha a altura dos indicadores: o espaço que sobrava vazio mostra onde agir. */}
-                      <div className="score-focus">
-                        Maior oportunidade agora
-                        <b>{CATEGORY_LABELS[diagnostic.mainProblem]}</b>
-                      </div>
-                    </Card>
-                    <div className="metric-grid">
-                      <form className="sales-period" onSubmit={applySalesPeriod}>
-                        <div className="sales-period-title">
-                          <span aria-hidden="true">
-                            <Icon name="calendar" />
-                          </span>
-                          <div>
-                            <strong>Período das vendas</strong>
-                            <small>Compare com o período anterior equivalente.</small>
-                          </div>
-                        </div>
-                        <label>
-                          <span>Início</span>
-                          <input
-                            type="date"
-                            value={periodFrom}
-                            max={periodTo || undefined}
-                            onChange={(event) => {
-                              setPeriodFrom(event.target.value);
-                              setPeriodError('');
-                            }}
-                          />
-                        </label>
-                        <label>
-                          <span>Final</span>
-                          <input
-                            type="date"
-                            value={periodTo}
-                            min={periodFrom || undefined}
-                            onChange={(event) => {
-                              setPeriodTo(event.target.value);
-                              setPeriodError('');
-                            }}
-                          />
-                        </label>
-                        <button type="submit" disabled={periodLoading}>
-                          {periodLoading ? 'Carregando…' : 'Aplicar período'}
-                        </button>
-                        {periodError && (
-                          <small className="sales-period-error" role="alert">
-                            {periodError}
-                          </small>
-                        )}
-                      </form>
-                      {metrics.map(([label, value, comparison], index) => (
-                        <Card key={label} className={index < 3 ? 'sales-metric' : ''}>
-                          <p>{label}</p>
-                          <strong>{value}</strong>
-                          {salesPeriod && index < 3 && (
-                            <small
-                              className={`metric-comparison ${comparison === null ? 'neutral' : comparison >= 0 ? 'positive' : 'negative'}`}
-                            >
-                              {comparison === null
-                                ? 'Sem base no período anterior'
-                                : `${comparison >= 0 ? '+' : '−'}${Math.abs(comparison).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% vs. período anterior`}
-                            </small>
-                          )}
-                        </Card>
-                      ))}
-                    </div>
-                  </section>
-                  <section id="diagnostico" className="diagnostic">
-                    <div>
-                      <p className="eyebrow">Diagnóstico do delivery</p>
-                      <h2>Onde vale colocar energia agora.</h2>
-                      <Card className="problem">
-                        <span>Seu principal gargalo</span>
-                        <h3>{CATEGORY_LABELS[diagnostic.mainProblem]}</h3>
-                        <p>
-                          {diagnostic.mainProblem === 'loyalty'
-                            ? 'Seu delivery poderia aproveitar melhor quem já comprou. Uma estratégia de recompra aumenta faturamento sem depender apenas de novos clientes.'
-                            : 'Este é o ponto que hoje tem maior potencial para destravar resultados consistentes no seu delivery.'}
-                        </p>
-                      </Card>
-                    </div>
-                    <Card className="categories">
-                      <h3>Notas por área</h3>
-                      {Object.entries(diagnostic.categories).map(([key, value], index) => (
-                        <div className="bar" key={key}>
-                          <span>{CATEGORY_LABELS[key as keyof typeof CATEGORY_LABELS]}</span>
-                          <i>
-                            <b
-                              className={barsReady ? 'is-filled' : ''}
-                              style={
-                                {
-                                  '--bar-width': `${value}%`,
-                                  transitionDelay: `${index * 90}ms`
-                                } as React.CSSProperties
-                              }
-                            />
-                          </i>
-                          <strong>{value}</strong>
-                        </div>
-                      ))}
-                    </Card>
-                  </section>
-                  {diagnostic.orders && <OrdersInsightsPanel orders={diagnostic.orders} />}
-                  <section className="recommendations">
-                    <p className="eyebrow">Próximos passos</p>
-                    <h2>Recomendações para o seu momento.</h2>
-                    <div className="three">
-                      {diagnostic.recommendations.map((item, index) => (
-                        <Card key={item.title}>
-                          <i>0{index + 1}</i>
-                          <h3>{item.title}</h3>
-                          <p>{item.description}</p>
-                        </Card>
-                      ))}
-                    </div>
-                    <Link to="/planos" className="button">
-                      Quero melhorar meu delivery
-                    </Link>
-                  </section>
-                </>
+                <HomeLauncher
+                  userId={data.user.id}
+                  firstName={data.user.name.split(' ')[0]}
+                  access={access}
+                  counters={moduleCounters}
+                  lowStock={lowStock}
+                  onOpen={openModuleEntry}
+                  onNews={() => setNewsOpen(true)}
+                />
               )}
             </Suspense>
           </main>

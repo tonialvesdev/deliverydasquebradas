@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Coupon } from '../types';
 import { defaultNotices, noticesOnByDefault, renderNotice, reviewPhrase, sanitizeNotices } from './avisos';
 import { couponProblem } from './coupons';
-import { looksLikePurchaseInterest } from './crm';
 import { accepts, paymentsSentence, sanitizePaymentMethods } from './formasPagamento';
-import { leadMessage } from './mensagemLead';
 import { itemsOfSector, sanitizeSectors, sectorsInOrder } from './setoresImpressao';
 
 describe('formas de pagamento da loja', () => {
@@ -77,22 +75,6 @@ describe('avisos ao cliente', () => {
     expect(noticesOnByDefault('2026-11-24T10:00:00.000Z')).toBe(true);
     expect(noticesOnByDefault('2026-10-01T10:00:00.000Z')).toBe(false);
     expect(noticesOnByDefault(undefined)).toBe(false);
-  });
-});
-
-describe('funil de vendas', () => {
-  it('reconhece interesse de compra e ignora conversa pessoal', () => {
-    expect(looksLikePurchaseInterest('Qual o valor da marmita?')).toBe(true);
-    expect(looksLikePurchaseInterest('Vocês ENTREGAM no centro?')).toBe(true);
-    expect(looksLikePurchaseInterest('kkkk até amanhã')).toBe(false);
-    expect(looksLikePurchaseInterest('olha esse cardápio https://youtube.com/x')).toBe(false);
-  });
-
-  it('mensagem pronta pela etapa do lead, com o link do cardápio', () => {
-    const texto = leadMessage({ name: 'Ana Souza', status: 'new', store: 'Bella', menuLink: 'https://x/pedido/bella' });
-    expect(texto).toMatch(/^Oi, Ana! Aqui é da Bella\./);
-    expect(texto).toContain('https://x/pedido/bella');
-    expect(leadMessage({ name: 'Contato do WhatsApp', status: 'lost', store: '', menuLink: '' })).toMatch(/^Oi!/);
   });
 });
 

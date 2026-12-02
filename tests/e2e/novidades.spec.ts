@@ -1,11 +1,8 @@
 import type { APIRequestContext } from '@playwright/test';
-import { abrirModulo, entrarPelaApi, iniciarSessao, lojaDemo, type Loja, type Sessao } from './ajudas';
+import { entrarPelaApi, iniciarSessao, lojaDemo, type Loja, type Sessao } from './ajudas';
 import { expect, test } from './fixtures';
 
-/**
- * Recursos novos: prazo pela fila e freio automático, entrega acompanhada no mapa, engenharia de cardápio,
- * previsão e compras, comparação com o mercado, clube (em breve), licença do uso sem internet e saída da conta.
- */
+/** Entrega acompanhada no mapa, licença do uso sem internet, saída da conta e a tabela de planos. */
 
 let sessao: Sessao;
 let loja: Loja;
@@ -38,113 +35,7 @@ async function pedidoDoBalcao(request: APIRequestContext, cliente: string, extra
   return (await resposta.json()) as { id: string; publicToken: string; orderNumber: number };
 }
 
-/** Finaliza os pedidos abertos de testes anteriores: a cozinha começa vazia. */
-async function esvaziarCozinha(request: APIRequestContext) {
-  const pedidos = (await (await request.get('/api/storefront/orders', { headers: cabecalho() })).json()) as {
-    id: string;
-    status: string;
-  }[];
-  for (const pedido of pedidos.filter((item) => item.status === 'waiting' || item.status === 'preparing'))
-    await request.patch(`/api/storefront/orders/${pedido.id}`, { headers: cabecalho(), data: { status: 'finished' } });
-}
-
 test.describe('novidades', () => {
-  test('as telas novas abrem no painel e o que não está pronto fica fora do menu', async ({ page }) => {
-    await iniciarSessao(page, sessao);
-    await page.goto('/dashboard');
-
-    const telas: [string, string][] = [
-      ['Prazo e cozinha cheia', 'Prazo e cozinha cheia'],
-      ['Desempenho do cardápio', 'Desempenho do cardápio'],
-      ['Estoque', 'Ficha técnica e estoque'],
-      ['Satisfação', 'Satisfação dos clientes']
-    ];
-    for (const [cartao, titulo] of telas) {
-      await abrirModulo(page, cartao);
-      await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible();
-      // Nenhuma tela fica presa no "carregando".
-      await expect(page.locator('.loading-rows, [aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
-      await page.screenshot({ path: `test-results/novidades/${cartao}.png`, fullPage: true });
-      await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-    }
-
-    // A análise de reclamações do Leo fica na Satisfação.
-    await abrirModulo(page, 'Satisfação');
-    await expect(page.getByRole('button', { name: 'Pedir análise ao Leo' })).toBeVisible();
-    await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-
-    // Clube (ainda não pronto) e Comparar com o mercado (sem lojas suficientes) saíram do Início,
-    // mas o endereço continua abrindo a tela.
-    await expect(
-      page.locator('.home-card', { has: page.locator('strong', { hasText: /^Clube de assinatura$/ }) })
-    ).toHaveCount(0);
-    await page.goto('/dashboard?tela=clube-de-assinatura');
-    await expect(page.getByRole('heading', { level: 1, name: /Clube de assinatura/ })).toBeVisible();
-    await expect(page.getByText('Em breve')).toBeVisible();
-    await page.goto('/dashboard?tela=comparar-com-o-mercado');
-    await expect(page.getByRole('heading', { level: 1, name: 'Comparar com o mercado' })).toBeVisible();
-  });
-
-  test('cozinha cheia: o freio pausa o cardápio, o cliente vê quando volta e "Voltar a receber agora" reabre', async ({
-    page,
-    request
-  }) => {
-    await esvaziarCozinha(request);
-    // Cozinha para 1 pedido, +30 min por pedido a mais; pausa aos 70 min por 20 min (prazo normal: 50).
-    const salvar = await request.put('/api/storefront/settings', {
-      headers: cabecalho(),
-      data: {
-        estimatedDeliveryMinutes: 50,
-        rush: { enabled: true, kitchenCapacity: 1, minutesPerExtraOrder: 30, pauseAboveMinutes: 70, pauseMinutes: 20 }
-      }
-    });
-    expect(salvar.ok()).toBeTruthy();
-
-    await pedidoDoBalcao(request, 'Fila Um');
-    // Com 1 pedido o prazo ainda é o normal e a loja segue aberta.
-    let situacao = await (await request.get('/api/storefront/settings/rush', { headers: cabecalho() })).json();
-    expect(situacao.estimate.delivery).toBe(50);
-    expect(situacao.pausedUntil).toBeUndefined();
-
-    await pedidoDoBalcao(request, 'Fila Dois');
-    // 2 pedidos: 50 + 30 = 80 min, passou dos 70 → pausa automática.
-    await expect
-      .poll(
-        async () =>
-          (await (await request.get('/api/storefront/settings/rush', { headers: cabecalho() })).json()).pausedUntil
-      )
-      .toBeTruthy();
-
-    // O cliente vê a loja pausada com o horário de volta, e o pedido é recusado com o motivo.
-    await page.goto(`/pedido/${loja.slug}`);
-    await expect(page.locator('.storefront-status')).toContainText('Muitos pedidos agora · voltamos às');
-    await page.screenshot({ path: 'test-results/novidades/cardapio-pausado.png' });
-
-    // No painel, a tela de prazo mostra a pausa e reabre a loja.
-    await iniciarSessao(page, sessao);
-    await page.goto('/dashboard');
-    await abrirModulo(page, 'Prazo e cozinha cheia');
-    await expect(page.getByText(/Loja pausada pela cozinha cheia até/)).toBeVisible();
-    await expect(page.getByText(/2 pedido\(s\) na cozinha/)).toBeVisible();
-    await page.screenshot({ path: 'test-results/novidades/prazo-pausado.png', fullPage: true });
-    await page.getByRole('button', { name: 'Voltar a receber agora' }).click();
-    await expect(page.getByText('A loja voltou a receber pedidos.')).toBeVisible();
-    await expect(page.getByText(/Loja pausada pela cozinha cheia/)).toHaveCount(0);
-
-    // Cardápio aberto de novo, com o prazo pela fila (80 min) no lugar do fixo.
-    await page.goto(`/pedido/${loja.slug}`);
-    await expect(page.locator('.storefront-status')).not.toContainText('Muitos pedidos');
-    // A conta demo só tem retirada no cardápio: 25 min normais + 30 da fila.
-    await expect(page.locator('.storefront-estimates')).toContainText('Retirada em 55 min');
-
-    // Desliga o cálculo para não afetar os outros testes.
-    await request.put('/api/storefront/settings', {
-      headers: cabecalho(),
-      data: { rush: { enabled: false, pauseAboveMinutes: 0 } }
-    });
-    await esvaziarCozinha(request);
-  });
-
   test('entrega acompanhada: o entregador compartilha a posição e o cliente vê no mapa', async ({
     page,
     browser,
@@ -288,142 +179,6 @@ test.describe('novidades', () => {
     });
   });
 
-  test('engenharia de cardápio, previsão e comparação com dados: quadrantes, lista de compras e medianas', async ({
-    page
-  }) => {
-    // A conta demo não tem ficha técnica nem semanas de histórico: as respostas da API vêm com dados de exemplo
-    // para conferir como as telas ficam preenchidas.
-    await page.route('**/api/stock/menu-engineering**', (route) =>
-      route.fulfill({
-        json: {
-          from: '2026-10-17',
-          to: '2026-11-15',
-          popularityCut: 17.5,
-          marginCut: 16.6,
-          withoutRecipe: [{ name: 'Batata frita', quantity: 30 }],
-          rows: [
-            {
-              productId: 'a',
-              name: 'X-Bacon',
-              category: 'Lanches',
-              quantity: 40,
-              unitMargin: 30,
-              totalMargin: 1200,
-              mixPercent: 40,
-              className: 'estrela'
-            },
-            {
-              productId: 'b',
-              name: 'X-Salada',
-              category: 'Lanches',
-              quantity: 50,
-              unitMargin: 5,
-              totalMargin: 250,
-              mixPercent: 50,
-              className: 'burro-de-carga'
-            },
-            {
-              productId: 'c',
-              name: 'Costela',
-              category: 'Especiais',
-              quantity: 5,
-              unitMargin: 40,
-              totalMargin: 200,
-              mixPercent: 5,
-              className: 'quebra-cabeca'
-            },
-            {
-              productId: 'd',
-              name: 'Veggie',
-              category: 'Lanches',
-              quantity: 5,
-              unitMargin: 2,
-              totalMargin: 10,
-              mixPercent: 5,
-              className: 'abacaxi'
-            }
-          ]
-        }
-      })
-    );
-    const dias = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-    await page.route('**/api/stock/forecast', (route) =>
-      route.fulfill({
-        json: {
-          weeks: 4,
-          hasRecipes: true,
-          days: dias.map((weekday, index) => ({
-            day: `2026-11-${16 + index}`,
-            weekday,
-            orders: [18, 15, 20, 24, 41, 52, 37][index],
-            revenue: [900, 750, 1000, 1200, 2050, 2600, 1850][index],
-            basedOnWeeks: 4
-          })),
-          products: [
-            { name: 'X-Bacon', quantity: 96 },
-            { name: 'X-Salada', quantity: 80 }
-          ],
-          shopping: [
-            { ingredientId: 'p', name: 'Pão brioche', unit: 'un', need: 210, stock: 60, minStock: 40, buy: 190 },
-            { ingredientId: 'c', name: 'Carne 150 g', unit: 'kg', need: 31.5, stock: 12, minStock: 5, buy: 24.5 },
-            { ingredientId: 'q', name: 'Queijo prato', unit: 'kg', need: 4.2, stock: 9, minStock: 2, buy: 0 }
-          ]
-        }
-      })
-    );
-    await page.route('**/api/dashboard/benchmark', (route) =>
-      route.fulfill({
-        json: {
-          own: { businessId: 'b', segment: 'Hamburgueria', state: 'RJ', orders: 600, values: {} },
-          comparison: {
-            group: 'Hamburgueria em RJ',
-            peers: 12,
-            metrics: [
-              { id: 'ticket', own: 48.9, median: 55.2, diffPercent: -11, better: false },
-              { id: 'ordersPerDay', own: 21.3, median: 17.4, diffPercent: 22, better: true },
-              { id: 'cancelRate', own: 3.1, median: 4.5, diffPercent: -31, better: true },
-              { id: 'rating', own: 4.6, median: 4.7, diffPercent: -2, better: false },
-              { id: 'repeatRate', own: 34, median: 28, diffPercent: 21, better: true }
-            ]
-          }
-        }
-      })
-    );
-    await iniciarSessao(page, sessao);
-    await page.goto('/dashboard');
-
-    // Engenharia de cardápio é a primeira aba de "Desempenho do cardápio".
-    await abrirModulo(page, 'Desempenho do cardápio');
-    for (const quadrante of ['Estrela', 'Burro de carga', 'Quebra-cabeça', 'Abacaxi'])
-      await expect(page.locator('.menu-engineering-quadrant h2', { hasText: quadrante })).toBeVisible();
-    await expect(page.getByText('Batata frita (30)')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Pedir análise ao Bruno' })).toBeVisible();
-    await page.screenshot({ path: 'test-results/novidades/engenharia-com-dados.png', fullPage: true });
-    await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-
-    // A previsão de compras virou aba do Estoque.
-    await abrirModulo(page, 'Estoque');
-    await page.getByRole('tab', { name: 'Previsão e compras' }).click();
-    await expect(page.locator('.forecast-days article')).toHaveCount(7);
-    await expect(page.locator('.forecast-table tbody tr.is-buy')).toHaveCount(2);
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.getByRole('button', { name: 'Copiar lista para o fornecedor' }).click();
-    await expect(page.getByText('Lista copiada.', { exact: false })).toBeVisible();
-    const lista = await page.evaluate(() => navigator.clipboard.readText());
-    expect(lista).toContain('- Pão brioche: 190 un');
-    expect(lista).toContain('- Carne 150 g: 24,5 kg');
-    expect(lista).not.toContain('Queijo');
-    await page.screenshot({ path: 'test-results/novidades/previsao-com-dados.png', fullPage: true });
-    await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-
-    // Fora do menu até haver lojas suficientes, mas o endereço continua abrindo.
-    await page.goto('/dashboard?tela=comparar-com-o-mercado');
-    await expect(page.getByText('Comparando com 12 lojas: Hamburgueria em RJ.')).toBeVisible();
-    await expect(page.locator('.benchmark-list article.is-worse')).toHaveCount(2);
-    await expect(page.getByText('você está 11% abaixo')).toBeVisible();
-    await page.screenshot({ path: 'test-results/novidades/mercado-com-dados.png', fullPage: true });
-  });
-
   test('a tabela de planos mostra os usos de cada IA por plano, sem o atendente de IA (desligado)', async ({
     page
   }) => {
@@ -438,20 +193,5 @@ test.describe('novidades', () => {
     await expect(leo.getByRole('cell')).toHaveText(['Leo (vendas)', '30/mês', '80/mês', '150/mês']);
     if (process.env.E2E_CAPTURAS)
       await page.screenshot({ path: `${process.env.E2E_CAPTURAS}/planos-limites.png`, fullPage: true });
-  });
-});
-
-test.describe('novidades no celular', () => {
-  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-
-  test('a tela de prazo cabe na largura do celular', async ({ page }) => {
-    await iniciarSessao(page, sessao);
-    await page.goto('/dashboard');
-    await abrirModulo(page, 'Prazo e cozinha cheia');
-    await expect(page.getByRole('heading', { level: 1, name: 'Prazo e cozinha cheia' })).toBeVisible();
-    await page.getByLabel('Calcular o prazo pela fila da cozinha').check();
-    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(sobra, 'rolagem horizontal').toBeLessThanOrEqual(0);
-    await page.screenshot({ path: 'test-results/novidades/prazo-celular.png', fullPage: true });
   });
 });

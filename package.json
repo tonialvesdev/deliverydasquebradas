@@ -75,7 +75,6 @@
       "dist/**/*",
       "desktop/main.cjs",
       "desktop/app-preload.cjs",
-      "desktop/whatsapp-preload.cjs",
       "desktop/titlebar-preload.cjs",
       "desktop/titlebar.html",
       "desktop/conexao.html",

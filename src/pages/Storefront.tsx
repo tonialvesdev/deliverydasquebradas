@@ -57,7 +57,7 @@ import {
   type RepeatItem
 } from '../utils/pedirDeNovo';
 import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
-import { rememberOrder, VIA_APP_KEY } from '../utils/marketplace';
+import { rememberOrder } from '../utils/marketplace';
 import { ChatPedido } from '../components/chat/ChatPedido';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -254,15 +254,11 @@ export function Storefront() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  /** Aberto pela vitrine do app (?via=app): mostra "Voltar às lojas" e o pedido sai marcado como do app. */
-  const [viaApp] = useState(() => {
-    try {
-      if (new URLSearchParams(window.location.search).get('via') === 'app') sessionStorage.setItem(VIA_APP_KEY, slug);
-      return sessionStorage.getItem(VIA_APP_KEY) === slug;
-    } catch {
-      return false;
-    }
-  });
+  /**
+   * A loja só existe dentro da vitrine do app (sem cardápio digital próprio com link e QR Code): sempre mostra
+   * "Voltar às lojas" e todo pedido sai marcado como do app.
+   */
+  const viaApp = true;
   const [store, setStore] = useState<PublicStorefront | null>(null);
   const [cart, setCart] = useState<CartLine[]>(() => storedCart(slug));
   /** Produto com complementos aberto para escolher (ou item do carrinho sendo editado). */

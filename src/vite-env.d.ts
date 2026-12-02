@@ -43,8 +43,6 @@ interface Window {
     recursosImpressao?: string[];
     /** Aviso do Windows de pedido novo; o app só mostra se a janela estiver escondida ou minimizada. */
     avisarPedido?: (titulo: string, texto: string) => void;
-    /** Mostra a aba WhatsApp (WhatsApp Web dentro do app). */
-    abrirWhatsApp?: () => void;
     /** "Verificar atualizações": o app mostra a resposta (versão nova, já atualizado ou erro). */
     verificarAtualizacoes?: () => Promise<{ status: string; version?: string; current?: string }>;
     /** Versão do app desktop instalado. */
@@ -53,15 +51,6 @@ interface Window {
     atualizacao?: {
       estado: () => Promise<import('./components/AtualizacaoDesktop').EstadoAtualizacao | null>;
       aoMudar: (callback: (estado: import('./components/AtualizacaoDesktop').EstadoAtualizacao) => void) => () => void;
-    };
-    /** Painel ao lado do WhatsApp (só na página /painel-whatsapp dentro do app). */
-    painelWhatsApp?: {
-      conversaAtual: () => Promise<string>;
-      estado: () => Promise<{ aberto: boolean }>;
-      alternar: (aberto?: boolean) => Promise<{ aberto: boolean }>;
-      abrirNoSistema: (caminho: string) => void;
-      aoMudarConversa: (callback: (nome: string) => void) => () => void;
-      aoDigitar: (callback: (nome: string) => void) => () => void;
     };
   };
 }

@@ -11,25 +11,7 @@ contextBridge.exposeInMainWorld('deliverydqDesktop', {
   avisarPedido: (titulo, texto) =>
     ipcRenderer.send('sistema:avisar-pedido', { titulo: String(titulo), texto: String(texto) }),
   abrirConexao: () => ipcRenderer.send('sistema:abrir-conexao'),
-  abrirWhatsApp: () => ipcRenderer.send('sistema:abrir-whatsapp'),
   verificarAtualizacoes: () => ipcRenderer.invoke('sistema:verificar-atualizacoes'),
-  // Painel ao lado do WhatsApp: conversa aberta, digitação da equipe e abrir/recolher o painel.
-  painelWhatsApp: {
-    conversaAtual: () => ipcRenderer.invoke('painel:conversa-atual'),
-    estado: () => ipcRenderer.invoke('painel:estado'),
-    alternar: (aberto) => ipcRenderer.invoke('painel:alternar', typeof aberto === 'boolean' ? aberto : undefined),
-    abrirNoSistema: (caminho) => ipcRenderer.send('painel:abrir-sistema', String(caminho ?? '')),
-    aoMudarConversa: (callback) => {
-      const ouvir = (_event, dados) => callback(String(dados?.nome ?? ''));
-      ipcRenderer.on('painel:conversa', ouvir);
-      return () => ipcRenderer.removeListener('painel:conversa', ouvir);
-    },
-    aoDigitar: (callback) => {
-      const ouvir = (_event, dados) => callback(String(dados?.nome ?? ''));
-      ipcRenderer.on('painel:digitando', ouvir);
-      return () => ipcRenderer.removeListener('painel:digitando', ouvir);
-    }
-  },
   versao: () => ipcRenderer.invoke('sistema:versao'),
   // Comanda da atualização: o estado atual (ao abrir a tela) e cada mudança do download e da instalação.
   atualizacao: {

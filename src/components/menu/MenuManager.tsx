@@ -19,8 +19,6 @@ import { ProductArt } from '../ProductArt';
 import { CategoryIcon } from '../pdv/CategoryIcon';
 import { ActionMenu } from './ActionMenu';
 import { MenuCategoryDialog } from './MenuCategoryDialog';
-import { MenuImportDialog } from './MenuImportDialog';
-import { IMPORTAR_CARDAPIO_IA } from '../../config/recursos';
 import { MenuMassEdit } from './MenuMassEdit';
 import { MenuProductForm } from './MenuProductForm';
 import { isOff, MenuSoldOutDialog } from './MenuSoldOutDialog';
@@ -72,7 +70,6 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
   const [form, setForm] = useState<Form>(null);
   const [editingCategory, setEditingCategory] = useState<{ category: EditableCategory; isNew: boolean } | null>(null);
   const [soldOutOpen, setSoldOutOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
   const [examplesOpen, setExamplesOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [storefront, setStorefront] = useState<StorefrontSettings | null>(null);
@@ -378,11 +375,6 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
           >
             Exemplos
           </button>
-          {IMPORTAR_CARDAPIO_IA && (
-            <button className="menu-import-button" type="button" onClick={() => setImportOpen(true)}>
-              Importar com IA
-            </button>
-          )}
           <button
             className="menu-add-button"
             type="button"
@@ -493,16 +485,6 @@ export function MenuManager({ business, onBack }: { business: Business; onBack: 
         <div className="menu-form-message" role="status">
           {message}
         </div>
-      )}
-      {importOpen && (
-        <MenuImportDialog
-          products={products}
-          onClose={() => setImportOpen(false)}
-          onImport={(next, doneMessage) => {
-            setImportOpen(false);
-            persistProducts(next, doneMessage);
-          }}
-        />
       )}
       {editingCategory && (
         <MenuCategoryDialog

@@ -4,7 +4,6 @@ import { api } from '../../services/api/client';
 import type { StorefrontDelivery, StorefrontSettings } from '../../types';
 import { openingStatus } from '../../utils/horario';
 import { Icon } from '../Icon';
-import { CardapioDigitalDialog } from '../pdv/CardapioDigitalDialog';
 import { storeState } from './gestor';
 
 /**
@@ -19,7 +18,6 @@ export function GestorLoja({ loja }: { loja: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [qrOpen, setQrOpen] = useState(false);
   const [, setTick] = useState(0);
   const box = useRef<HTMLDivElement>(null);
 
@@ -138,11 +136,6 @@ export function GestorLoja({ loja }: { loja: string }) {
             </p>
           )}
           <footer>
-            {settings?.slug && (
-              <button type="button" onClick={() => setQrOpen(true)}>
-                Link e QR Code
-              </button>
-            )}
             {settings && (
               <button
                 type="button"
@@ -155,9 +148,6 @@ export function GestorLoja({ loja }: { loja: string }) {
             )}
           </footer>
         </section>
-      )}
-      {qrOpen && settings?.slug && (
-        <CardapioDigitalDialog slug={settings.slug} loja={loja} onClose={() => setQrOpen(false)} />
       )}
     </div>
   );

@@ -170,18 +170,6 @@ describe('categorias do cardápio', () => {
     expect((await agendar('suco')).status).toBe(201);
   });
 
-  it('o registro de atividades conta a pausa da categoria, sem "nova/removida" falsas no cardápio antigo', async () => {
-    const c = await iniciar();
-    // Cardápio antigo: categorias ainda não salvas, só nos produtos. O painel lê e devolve com os mesmos ids.
-    const { categories } = (await c.chamar('GET', '/api/storefront')).corpo as { categories: MenuCategory[] };
-    await c.chamar('PUT', '/api/storefront/menu', {
-      products: [item('pizza', 'Pizzas'), item('suco', 'Bebidas')],
-      categories: categories.map((category) => (category.name === 'Bebidas' ? { ...category, paused: true } : category))
-    });
-    const registros = (await c.chamar('GET', '/api/activity')).corpo.items as { details: string }[];
-    expect(registros.map((registro) => registro.details)).toEqual(['Bebidas: categoria pausada']);
-  });
-
   it('salvar só os produtos (PDV, importação) mantém as categorias e acrescenta as novas no fim', async () => {
     const c = await iniciar();
     await c.chamar('PUT', '/api/storefront/menu', {

@@ -41,8 +41,8 @@ test.describe('movimento reduzido', () => {
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
     await expect(page.locator('.home-launcher')).toBeVisible();
-    await abrirModulo(page, 'Clientes');
-    await expect(page.getByRole('heading', { level: 1, name: 'Clientes' })).toBeVisible();
+    await abrirModulo(page, 'Entregadores');
+    await expect(page.getByRole('heading', { level: 1, name: 'Entregadores' })).toBeVisible();
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
     await abrirModulo(page, 'Gestor de pedidos');
     await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();

@@ -41,10 +41,7 @@ export const categoryLabel = (id: MarketplaceCategoryId) =>
 
 /** Segmento escolhido no cadastro da loja → categoria do app (a loja pode trocar no painel). */
 export function categoryFromSegment(segment: string | undefined): MarketplaceCategoryId {
-  const value = (segment ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  const value = (segment ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   if (/hamburg|lanch|burg/.test(value)) return 'lanches';
   if (/pizz/.test(value)) return 'pizza';
   if (/acai/.test(value)) return 'acai';
@@ -135,10 +132,9 @@ export const DEFAULT_MARKETPLACE_CONFIG: MarketplaceConfig = {
 const cleanText = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const slugList = (value: unknown) =>
   Array.isArray(value)
-    ? [...new Set(value.map((item) => cleanText(item, 80).toLowerCase()).filter((item) => /^[a-z0-9-]+$/.test(item)))].slice(
-        0,
-        60
-      )
+    ? [
+        ...new Set(value.map((item) => cleanText(item, 80).toLowerCase()).filter((item) => /^[a-z0-9-]+$/.test(item)))
+      ].slice(0, 60)
     : [];
 
 /** Confere o que veio do painel do administrador. */
@@ -180,8 +176,6 @@ export type MarketplaceSort = 'relevancia' | 'rapidos' | 'avaliados' | 'taxa' | 
 export const MARKETPLACE_FILTERS: { id: MarketplaceFilter; label: string }[] = [
   { id: 'aberto', label: 'Aberto agora' },
   { id: 'gratis', label: 'Entrega grátis' },
-  { id: 'cupom', label: 'Com cupom' },
-  { id: 'promo', label: 'Promoções' },
   { id: 'avaliados', label: 'Nota 4,5+' },
   { id: 'rapidos', label: 'Até 40 min' },
   { id: 'retirada', label: 'Retirada' }
@@ -195,11 +189,7 @@ export const MARKETPLACE_SORTS: { id: MarketplaceSort; label: string }[] = [
   { id: 'perto', label: 'Mais perto' }
 ];
 
-const semAcento = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const semAcento = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** A loja bate com a busca? (nome, categoria, descrição ou bairro) */
 export function storeMatches(store: MarketplaceStore, query: string) {
@@ -315,7 +305,11 @@ export interface SavedOrder {
   createdAt: string;
 }
 
-const KEYS = { address: 'deliverydq_app_endereco', favorites: 'deliverydq_app_favoritos', orders: 'deliverydq_app_pedidos' };
+const KEYS = {
+  address: 'deliverydq_app_endereco',
+  favorites: 'deliverydq_app_favoritos',
+  orders: 'deliverydq_app_pedidos'
+};
 /** O cardápio foi aberto pelo app: o pedido sai marcado como do app (comissão) e mostra o "Voltar". */
 export const VIA_APP_KEY = 'deliverydq_app_via';
 

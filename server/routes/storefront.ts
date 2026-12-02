@@ -17,7 +17,7 @@ import {
   type PublicImageKind
 } from '../services/imagensPublicas';
 import { emailPending } from '../auth/emailConfirmation';
-import { Router, type Request } from 'express';
+import { Router } from 'express';
 import type {
   AbandonedCheckout,
   OrderFulfillment,
@@ -50,13 +50,11 @@ import {
 } from '../../src/utils/coupons';
 import { saoPauloDay } from '../../src/utils/orderStatus';
 import { customerHistory } from '../../src/utils/clienteFrequente';
-import { phoneKey, whatsappNumber } from '../../src/utils/crm';
+import { phoneKey } from '../../src/utils/crm';
 import { cancelMessage, cancelReasonLabel, isCancelReason } from '../../src/utils/cancelamento';
 import { hasRequiredChoice, itemLabel, resolveSelection, sanitizeOptionGroups } from '../../src/utils/productOptions';
 import { applyOptionLibrary, sanitizeOptionLibrary } from '../../src/utils/optionLibrary';
 import { compilePizzaMenu, sanitizeProductPizza } from '../../src/utils/pizza';
-import { sendOrderToCourier } from '../services/avisoEntregador';
-import { publicOrigin } from '../auth/passwordReset';
 import {
   bestSellers,
   computeMenuReport,
@@ -68,11 +66,9 @@ import { openingStatus, sanitizeOpeningHours } from '../../src/utils/horario';
 import { menuFor, orderBlock, sanitizeSchedule } from '../../src/utils/cardapio';
 import { reachedMilestone } from '../../src/utils/marcos';
 import { menuCategories, saveMenuCategories } from '../services/menuCategories';
-import { attributeOrder, notifyBadReview } from '../services/automations';
 import { reportServerError } from '../services/errorReports';
 import { normalizePixKey, pixPayload } from '../../src/utils/pix';
 import { scheduleConfig, validateSchedule } from '../../src/utils/agendamento';
-import { getConnectionForBusiness, sendWhatsAppText } from '../services/whatsapp';
 import {
   CASHBACK_PAUSED,
   cashbackBalance,
@@ -98,7 +94,6 @@ import { nextTicketNumber, ticketPeriodFor } from '../services/numeroComanda';
 import { AttemptLimiter } from '../auth/attempts';
 import type { Permission } from '../../src/config/equipe';
 import { applyOrderEffects } from '../services/orderEffects';
-import { notifyCourierAssigned } from '../services/orderNotices';
 import { courierLocationFor } from '../services/couriers';
 import { checkRush, endRushPause, estimateFor, withLiveEstimate } from '../services/prazo';
 import { rushPaused, sanitizeRush, DEFAULT_RUSH } from '../../src/utils/prazo';
@@ -113,16 +108,7 @@ import {
 } from '../services/payments/charges';
 import { activePixProvider, gatewaySettingsFor, pixOnlineAtivo } from '../services/payments/settings';
 import { accepts, sanitizePaymentMethods } from '../../src/utils/formasPagamento';
-import { dispatchMetaEvents, publicPixelId, sendMetaPurchaseOnce, startMetaOrderTracking } from '../services/meta';
 import { appendStatusStep } from '../../src/utils/linhaDoTempo';
-import {
-  buildUserData,
-  isRelayedEvent,
-  safeEventId,
-  safeSourceUrl,
-  sanitizeCustomData,
-  type BrowserContext
-} from '../services/metaConversions';
 
 const router = Router();
 /** Quantos pedidos encerrados a lista do painel inclui, além dos que estão em andamento. */
@@ -611,7 +597,6 @@ router.get(
         deliveryEnabled,
         appearance: resolved.settings.appearance ? { ...resolved.settings.appearance, logo: undefined } : undefined
       },
-      metaPixelId: await publicPixelId(resolved.business.id),
       opening: resolved.opening.text ? resolved.opening : undefined,
       orderable: resolved.orderable,
       busyUntil: resolved.busyUntil,
@@ -1137,8 +1122,6 @@ async function completeOrderEffects(business: Business, order: StorefrontOrder) 
   if (order.checkoutId) await markCheckoutConverted(order);
   await recordOrderEffects(order);
   await applyOrderEffects(business, order);
-  // Resultado das automações: pedido até 7 dias depois de uma mensagem para este cliente.
-  await attributeOrder(order).catch((error) => reportServerError(error, `resultado do pedido ${order.orderNumber}`));
   // Cobrança Pix no gateway da loja. Se o provedor falhar, o pedido continua valendo: o
   // acompanhamento mostra o Pix estático (se houver chave) ou a opção de tentar de novo.
   if (order.payment === 'pix' && activePixProvider(await gatewaySettingsFor(order.businessId)))
@@ -1203,62 +1186,7 @@ router.post(
     if (!resolved) return res.status(404).json({ message: 'Cardápio não encontrado.' });
     const result = await createStorefrontOrder(resolved, req.body ?? {});
     if ('error' in result) return res.status(result.status).json({ message: result.error });
-    // Conversions API: AddPaymentInfo agora; a compra (Purchase) só quando o pedido for pago ou concluído.
-    if (result.created) void startMetaOrderTracking(result.order, browserContext(req, req.body?.meta));
     res.status(201).json(result.order);
-  })
-);
-
-/** IP, navegador e cookies do Pixel de quem fez a ação (ajudam a Meta a reconhecer a pessoa). */
-function browserContext(req: Request, raw: unknown): BrowserContext {
-  const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  return {
-    ip: req.ip,
-    userAgent: req.get('user-agent') || undefined,
-    fbp: typeof input.fbp === 'string' ? input.fbp : undefined,
-    fbc: typeof input.fbc === 'string' ? input.fbc : undefined,
-    eventSourceUrl: safeSourceUrl(input.eventSourceUrl)
-  };
-}
-
-/** Limite próprio dos eventos do Pixel: um cliente navegando gera vários por minuto. */
-const metaEventWindows = new Map<string, number[]>();
-function limitMetaEvent(key: string) {
-  const now = Date.now();
-  const recent = (metaEventWindows.get(key) ?? []).filter((time) => now - time < 60_000);
-  if (recent.length >= 60) return false;
-  recent.push(now);
-  metaEventWindows.set(key, recent);
-  if (metaEventWindows.size > 10_000) metaEventWindows.delete(metaEventWindows.keys().next().value!);
-  return true;
-}
-
-/**
- * Eventos do Pixel repassados pelo servidor (Conversions API): visita, item visto, item no carrinho
- * e início do checkout. O cardápio manda o mesmo event_id que usou no Pixel. Sem token, nada sai.
- */
-router.post(
-  '/public/:slug/meta-event',
-  wrap(async (req, res) => {
-    const eventName = req.body?.eventName;
-    const eventId = safeEventId(req.body?.eventId);
-    if (!isRelayedEvent(eventName) || !eventId) return res.status(400).json({ message: 'Evento inválido.' });
-    if (!limitMetaEvent(`${req.ip}:${req.params.slug}`)) return res.status(429).json({ message: 'Muitos eventos.' });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: 'Cardápio não encontrado.' });
-    const browser = browserContext(req, req.body);
-    void dispatchMetaEvents(resolved.business.id, [
-      {
-        event_name: eventName,
-        event_time: Math.floor(Date.now() / 1000),
-        event_id: eventId,
-        action_source: 'website',
-        event_source_url: browser.eventSourceUrl,
-        user_data: buildUserData(undefined, browser),
-        custom_data: sanitizeCustomData(req.body?.customData)
-      }
-    ]).catch(() => undefined);
-    res.status(202).json({ ok: true });
   })
 );
 
@@ -1503,9 +1431,8 @@ router.get(
     // O endereço do cardápio da loja: o "Pedir de novo" leva o cliente de volta para ele.
     const [business] = await readCollectionBy<Business>('businesses', 'id', order.businessId);
     const storeSlug = settings?.slug || (business ? publicSlug(business) : undefined);
-    // "Acompanhar pelo WhatsApp": o número conectado ao sistema (é ele que responde), senão o WhatsApp da loja.
-    const connection = await getConnectionForBusiness(order.businessId);
-    const digits = String(connection?.displayPhoneNumber || business?.whatsapp || '').replace(/\D/g, '');
+    // Telefone da loja para o cliente falar com ela.
+    const digits = String(business?.whatsapp || '').replace(/\D/g, '');
     const storeWhatsapp =
       digits.length === 10 || digits.length === 11 ? `55${digits}` : digits.length >= 12 ? digits : '';
     // Pix automático: reconsulta o provedor (no máximo a cada 20 s) como reserva caso o webhook não chegue.
@@ -1523,8 +1450,6 @@ router.get(
     const staticPix = !pixCharge || pixCharge.status === 'failed' ? pixFor(order, settings) : undefined;
     res.json({
       ...order,
-      // Pixel da loja: o acompanhamento marca a compra quando o pedido é pago ou concluído.
-      metaPixelId: await publicPixelId(order.businessId),
       pix: staticPix,
       pixCharge,
       storeSlug,
@@ -1636,8 +1561,6 @@ router.post(
     if (!outcome) return res.status(500).json({ message: 'Não foi possível salvar a avaliação.' });
     if ('status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
     publishLiveEvent(outcome.order.businessId, 'orders');
-    // Nota 3 ou menor: o dono fica sabendo na hora (se ligou o alerta). Sem esperar: não atrasa o cliente.
-    void notifyBadReview(outcome.order).catch((error) => reportServerError(error, 'alerta de nota ruim'));
     res.status(201).json(outcome.order);
   })
 );
@@ -2349,8 +2272,6 @@ router.post(
       try {
         await recordOrderEffects(outcome.order);
         await applyOrderEffects(business, outcome.order);
-        // O cliente que recebeu a mensagem pode pedir pelo telefone ou no balcão: também conta como resultado.
-        await attributeOrder(outcome.order);
       } catch (error) {
         void reportServerError(error, `etapas do pedido ${outcome.order.orderNumber}`);
       }
@@ -2538,7 +2459,6 @@ router.post(
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const reason = req.body?.reason;
     if (!isCancelReason(reason)) return res.status(400).json({ message: 'Escolha o motivo do cancelamento.' });
-    const notify = req.body?.notify === true;
     let previousStatus: StorefrontOrderStatus = 'waiting';
     const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>(
       'storefront-orders',
@@ -2596,46 +2516,9 @@ router.post(
       cancellationCode: text(req.body?.ifoodCancellationCode, 10) || undefined
     });
 
-    // Aviso ao cliente pelo WhatsApp automático.
-    let notification: 'sent' | 'whatsapp_off' | 'failed' | 'no_phone' | 'skipped' = 'skipped';
-    let notificationError: string | undefined;
-    const to = whatsappNumber(order.customerPhone);
-    if (notify && !to) notification = 'no_phone';
-    else if (notify && !(await getConnectionForBusiness(business.id))) notification = 'whatsapp_off';
-    else if (notify) {
-      try {
-        const providerId = await sendWhatsAppText(business.id, to, order.cancelMessage!);
-        const sentAt = new Date().toISOString();
-        const message: WhatsAppMessage = {
-          id: randomUUID(),
-          businessId: business.id,
-          providerId,
-          direction: 'outgoing',
-          from: 'business',
-          to,
-          text: order.cancelMessage!,
-          status: 'sent',
-          createdAt: sentAt
-        };
-        await mutateCollection<WhatsAppMessage, true>('whatsapp-messages', (items) => ({
-          items: [...items, message],
-          result: true
-        }));
-        order =
-          (await mutateCollection<StorefrontOrder, StorefrontOrder>('storefront-orders', (orders) => {
-            const index = orders.findIndex((item) => item.id === order.id);
-            if (index < 0) return null;
-            const next = [...orders];
-            next[index] = { ...orders[index], cancelNotifiedAt: sentAt };
-            return { items: next, result: next[index] };
-          })) ?? order;
-        notification = 'sent';
-        publishLiveEvent(business.id, 'whatsapp');
-      } catch (error) {
-        notification = 'failed';
-        notificationError = error instanceof Error ? error.message : 'Não foi possível enviar pelo WhatsApp.';
-      }
-    }
+    // Sem WhatsApp no sistema: o cliente vê o cancelamento e o motivo na tela de acompanhamento do pedido.
+    const notification = 'skipped' as const;
+    const notificationError: string | undefined = undefined;
     publishLiveEvent(business.id, 'orders');
     res.json({ order, notification, notificationError });
   })
@@ -2658,8 +2541,6 @@ router.patch(
     });
     if (!updated) return res.status(404).json({ message: 'Pedido não encontrado.' });
     publishLiveEvent(business.id, 'orders');
-    // Pago: a compra vai para a Meta agora (sem esperar a entrega).
-    if (paid) void sendMetaPurchaseOnce(updated);
     // A equipe confirmou o pagamento à mão: vale como se o provedor tivesse avisado.
     res.json((paid && (await releasePaidOrder(updated.id))) || updated);
   })
@@ -2673,9 +2554,6 @@ router.patch(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const courierId = text(req.body?.courierId, 100);
-    // "Mandar de novo" para o mesmo entregador (a primeira mensagem não chegou, ou ele pediu de novo).
-    const resend = req.body?.resend === true;
-    let previousCourierId: string | undefined;
     const courier = courierId
       ? (await readCollectionBy<Courier>('couriers', 'businessId', business.id)).find((item) => item.id === courierId)
       : undefined;
@@ -2687,7 +2565,6 @@ router.patch(
         if (index < 0) return null;
         if (orders[index].fulfillment !== 'delivery')
           return { items: orders, result: { message: 'Só pedidos de entrega têm entregador.' } };
-        previousCourierId = orders[index].courierId;
         const order: StorefrontOrder = {
           ...orders[index],
           courierId: courier?.id,
@@ -2709,15 +2586,8 @@ router.patch(
     if (!outcome) return res.status(404).json({ message: 'Pedido não encontrado.' });
     if ('message' in outcome) return res.status(400).json({ message: outcome.message });
     publishLiveEvent(business.id, 'orders');
-    // Pedido que já saiu sem entregador definido: o cliente fica sabendo quem leva.
-    if (courier)
-      void notifyCourierAssigned(business, outcome).catch((error) => reportServerError(error, 'aviso do entregador'));
-    // O entregador recebe os dados da entrega no WhatsApp dele (ao ser escolhido, ou "mandar de novo").
-    const courierNotice =
-      courier && (resend || previousCourierId !== courier.id)
-        ? await sendOrderToCourier(business, outcome, courier, publicOrigin(req))
-        : undefined;
-    res.json({ ...outcome, courierNotice });
+    // O entregador vê a entrega no link dele (a página atualiza sozinha).
+    res.json(outcome);
   })
 );
 

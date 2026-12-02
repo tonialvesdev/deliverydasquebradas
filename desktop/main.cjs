@@ -8,7 +8,6 @@ const {
   WebContentsView,
   dialog,
   ipcMain,
-  session,
   shell
 } = require('electron');
 const fs = require('node:fs');
@@ -160,7 +159,7 @@ const avisoDeUmaVez = (state) => state?.phase === 'done' || state?.phase === 'er
 
 function sendUpdateState(state) {
   // Só traz a tela do sistema para a frente quando a etapa muda: o progresso do download chega várias vezes por
-  // segundo e não pode tirar a pessoa da aba do WhatsApp a cada vez.
+  // segundo e não pode roubar o foco a cada vez.
   const novaEtapa = state && state.phase !== updateState?.phase;
   const entregue = Boolean(appView && !appView.webContents.isDestroyed());
   if (novaEtapa && showSystemTab) showSystemTab();
@@ -327,7 +326,11 @@ async function checkUpdatesNow() {
     return { status: 'installing', version: updateReady, current: app.getVersion() };
   }
   if (updateDownloading) {
-    await aviso('info', 'A atualização já está sendo baixada.', 'O Delivery das Quebradas reinicia sozinho quando terminar.');
+    await aviso(
+      'info',
+      'A atualização já está sendo baixada.',
+      'O Delivery das Quebradas reinicia sozinho quando terminar.'
+    );
     return { status: 'downloading', version: updateOffered, current: app.getVersion() };
   }
   if (checkingNow) return { status: 'checking', current: app.getVersion() };
@@ -343,7 +346,11 @@ async function checkUpdatesNow() {
       void offerUpdate();
       return { status: 'available', version: updateOffered, current: app.getVersion() };
     }
-    await aviso('info', 'O Delivery das Quebradas está atualizado.', `Você já está na versão mais nova (${app.getVersion()}).`);
+    await aviso(
+      'info',
+      'O Delivery das Quebradas está atualizado.',
+      `Você já está na versão mais nova (${app.getVersion()}).`
+    );
     return { status: 'latest', current: app.getVersion() };
   } catch (error) {
     console.warn('[deliverydq] atualização:', error?.message || error);
@@ -402,7 +409,9 @@ async function checkServer(origin) {
   try {
     const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(8000) });
     const body = await response.json().catch(() => null);
-    return response.ok && body?.app === 'deliverydq' ? '' : 'Esse endereço não parece ser um servidor do Delivery das Quebradas.';
+    return response.ok && body?.app === 'deliverydq'
+      ? ''
+      : 'Esse endereço não parece ser um servidor do Delivery das Quebradas.';
   } catch {
     return 'Não foi possível falar com esse endereço. Confira se está certo e se há internet.';
   }
@@ -541,37 +550,6 @@ async function startLocalApplication(connection) {
  * (titlebar.html), com as cores do tema do sistema, e logo abaixo o sistema. São duas áreas separadas, então o
  * sistema continua com a altura e a rolagem de sempre.
  */
-/**
- * Endereço da conversa no WhatsApp Web para um link de WhatsApp (wa.me, api.whatsapp.com, whatsapp://),
- * mantendo o número e a mensagem. Outros endereços: null.
- */
-function conversaWhatsApp(url) {
-  let endereco;
-  try {
-    endereco = new URL(url);
-  } catch {
-    return null;
-  }
-  const host = endereco.hostname.replace(/^www\./, '');
-  let phone = '';
-  if (endereco.protocol === 'whatsapp:') phone = endereco.searchParams.get('phone') || '';
-  else if (!/^https?:$/.test(endereco.protocol)) return null;
-  else if (host === 'wa.me') phone = endereco.pathname.replace(/\D/g, '');
-  else if (host === 'api.whatsapp.com' || (host === 'web.whatsapp.com' && endereco.pathname.startsWith('/send')))
-    phone = endereco.searchParams.get('phone') || '';
-  else return null;
-  // Montado à mão: com encodeURIComponent os espaços viram %20 (o "+" do URLSearchParams pode chegar literal).
-  const partes = [];
-  phone = phone.replace(/\D/g, '');
-  if (phone) partes.push(`phone=${phone}`);
-  const texto = endereco.searchParams.get('text');
-  if (texto) partes.push(`text=${encodeURIComponent(texto)}`);
-  return `https://web.whatsapp.com/send${partes.length ? `?${partes.join('&')}` : ''}`;
-}
-
-/** Abre um link de WhatsApp na aba do app (definido quando a janela existe). Devolve se era link de WhatsApp. */
-let linkWhatsApp = () => false;
-
 async function createWindow() {
   // Na nuvem, o servidor local nem sobe: os dados vêm do servidor central e a impressão continua por aqui.
   const connection = loadConnection();
@@ -606,27 +584,11 @@ async function createWindow() {
   mainWindow.contentView.addChildView(titleView);
   mainWindow.contentView.addChildView(appView);
 
-  // Aba WhatsApp: o WhatsApp Web dentro do app, numa área do mesmo tamanho do sistema (criada na primeira vez).
-  let whatsappView = null;
-  let abaAtiva = 'sistema';
-  let naoLidas = 0;
-  // Painel ao lado do WhatsApp (robô e PDV compacto): aberto ou recolhido numa faixa estreita.
-  const PAINEL_ABERTO = 380;
-  const PAINEL_FECHADO = 56;
-  const preferenciaPainel = path.join(app.getPath('userData'), 'painel-whatsapp.json');
-  let painelView = null;
-  let painelAberto = readJson(preferenciaPainel, { aberto: true }).aberto !== false;
-  let conversaAberta = '';
   const layout = () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const { width, height } = mainWindow.getContentBounds();
-    const area = { x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) };
     titleView.setBounds({ x: 0, y: 0, width, height: TITLEBAR_HEIGHT });
-    appView.setBounds(area);
-    const painel = painelView && abaAtiva === 'whatsapp' ? (painelAberto ? PAINEL_ABERTO : PAINEL_FECHADO) : 0;
-    if (whatsappView) whatsappView.setBounds({ ...area, width: Math.max(0, width - painel) });
-    if (painelView)
-      painelView.setBounds({ x: Math.max(0, width - painel), y: area.y, width: painel, height: area.height });
+    appView.setBounds({ x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) });
   };
   layout();
   mainWindow.on('resize', layout);
@@ -666,193 +628,16 @@ async function createWindow() {
   });
   const fromApp = (event) => Boolean(appView) && event.sender.id === appView.webContents.id;
 
-  /**
-   * WhatsApp Web dentro do app, como no navegador: sessão própria e guardada (não precisa ler o QR Code
-   * toda vez), avisos do Windows de mensagem nova e links abertos no navegador. O sistema continua
-   * rodando por trás (pedidos, sons e impressão não param quando a aba WhatsApp está à vista).
-   */
-  const WHATSAPP_URL = 'https://web.whatsapp.com/';
-  const marcaWhatsApp = path.join(app.getPath('userData'), 'whatsapp-aba.json');
-  const avisarAba = () => {
-    if (titleView && !titleView.webContents.isDestroyed())
-      titleView.webContents.send('janela:aba-estado', { aba: abaAtiva, naoLidas });
-  };
-  const criarWhatsApp = (urlInicial = WHATSAPP_URL) => {
-    if (whatsappView || !mainWindow || mainWindow.isDestroyed()) return;
-    const sessao = session.fromPartition('persist:whatsapp');
-    // O WhatsApp Web só abre em navegadores que ele conhece: o app se apresenta como o Chrome do qual é feito.
-    sessao.setUserAgent(
-      `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`
-    );
-    // Avisos de mensagem, microfone (áudio) e copiar: o resto (câmera, localização…) fica negado.
-    const permitidas = new Set(['notifications', 'media', 'clipboard-sanitized-write', 'fullscreen']);
-    sessao.setPermissionRequestHandler((_conteudo, permissao, responder, detalhes) =>
-      responder(permitidas.has(permissao) && (permissao !== 'media' || !(detalhes?.mediaTypes || []).includes('video')))
-    );
-    sessao.setPermissionCheckHandler((_conteudo, permissao) => permitidas.has(permissao));
-    whatsappView = new WebContentsView({
-      webPreferences: {
-        session: sessao,
-        contextIsolation: true,
-        nodeIntegration: false,
-        sandbox: true,
-        spellcheck: true,
-        preload: path.join(__dirname, 'whatsapp-preload.cjs')
-      }
-    });
-    whatsappView.setBackgroundColor('#111b21');
-    const conteudo = whatsappView.webContents;
-    const abrirFora = (url) => {
-      if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
-    };
-    conteudo.setWindowOpenHandler(({ url }) => {
-      abrirFora(url);
-      return { action: 'deny' };
-    });
-    conteudo.on('will-navigate', (event, url) => {
-      if (url.startsWith(WHATSAPP_URL)) return;
-      event.preventDefault();
-      abrirFora(url);
-    });
-    // "(3) WhatsApp": o número de conversas não lidas aparece na aba.
-    conteudo.on('page-title-updated', (_event, titulo) => {
-      const contagem = Number(String(titulo).match(/^\((\d+)\)/)?.[1] || 0);
-      if (contagem === naoLidas) return;
-      naoLidas = contagem;
-      avisarAba();
-    });
-    conteudo.on('before-input-event', (event, input) => {
-      // F5 recarrega o WhatsApp; Ctrl+1 volta ao sistema.
-      if (input.type !== 'keyDown') return;
-      if (input.key === 'F5') {
-        event.preventDefault();
-        conteudo.reload();
-      } else if (input.control && input.key === '1') {
-        event.preventDefault();
-        mostrarAba('sistema');
-      }
-    });
-    whatsappView.setVisible(false);
-    mainWindow.contentView.addChildView(whatsappView);
-    layout();
-    void conteudo.loadURL(urlInicial);
-    // Da próxima vez, o WhatsApp já carrega ao abrir o app: chegam os avisos e a contagem de não lidas.
-    try {
-      fs.writeFileSync(marcaWhatsApp, JSON.stringify({ usado: true }));
-    } catch {
-      // sem a marca, o WhatsApp só carrega quando a aba for aberta
-    }
-  };
-  /** Painel ao lado do WhatsApp: o próprio sistema, na rota compacta /painel-whatsapp (mesma sessão, já logado). */
-  const criarPainel = () => {
-    if (painelView || !mainWindow || mainWindow.isDestroyed()) return;
-    painelView = new WebContentsView({
-      webPreferences: {
-        ...secure,
-        backgroundThrottling: false,
-        preload: path.join(__dirname, 'app-preload.cjs'),
-        devTools: !app.isPackaged
-      }
-    });
-    const conteudoPainel = painelView.webContents;
-    conteudoPainel.setWindowOpenHandler(({ url }) => {
-      if (linkWhatsApp(url)) return { action: 'deny' };
-      if (/^https:\/\//i.test(url)) void shell.openExternal(url);
-      return { action: 'deny' };
-    });
-    conteudoPainel.on('will-navigate', (event, url) => {
-      if (!sameOrigin(url, appOrigin)) event.preventDefault();
-    });
-    painelView.setVisible(false);
-    mainWindow.contentView.addChildView(painelView);
-    void conteudoPainel.loadURL(new URL('/painel-whatsapp', appOrigin).toString());
-  };
-  const fromWhatsApp = (event) => Boolean(whatsappView) && event.sender.id === whatsappView.webContents.id;
-  const fromPainel = (event) => Boolean(painelView) && event.sender.id === painelView.webContents.id;
-  ipcMain.on('whatsapp:conversa', (event, dados) => {
-    if (!fromWhatsApp(event)) return;
-    conversaAberta = typeof dados?.nome === 'string' ? dados.nome.slice(0, 120) : '';
-    if (painelView && !painelView.webContents.isDestroyed())
-      painelView.webContents.send('painel:conversa', { nome: conversaAberta });
-  });
-  ipcMain.on('whatsapp:digitando', (event, dados) => {
-    if (!fromWhatsApp(event) || !painelView || painelView.webContents.isDestroyed()) return;
-    painelView.webContents.send('painel:digitando', {
-      nome: typeof dados?.nome === 'string' ? dados.nome.slice(0, 120) : conversaAberta
-    });
-  });
-  ipcMain.handle('painel:conversa-atual', (event) => (fromPainel(event) ? conversaAberta : ''));
-  ipcMain.handle('painel:estado', (event) => (fromPainel(event) ? { aberto: painelAberto } : { aberto: true }));
-  ipcMain.handle('painel:alternar', (event, aberto) => {
-    if (!fromPainel(event)) return { aberto: painelAberto };
-    painelAberto = typeof aberto === 'boolean' ? aberto : !painelAberto;
-    try {
-      fs.writeFileSync(preferenciaPainel, JSON.stringify({ aberto: painelAberto }));
-    } catch {
-      // a escolha vale só até fechar o app
-    }
-    layout();
-    return { aberto: painelAberto };
-  });
-  // O painel pede para ver o pedido no sistema (aba principal).
-  ipcMain.on('painel:abrir-sistema', (event, caminho) => {
-    if (!fromPainel(event)) return;
-    const destino = typeof caminho === 'string' && caminho.startsWith('/') ? caminho : '/dashboard';
-    void appView.webContents.loadURL(new URL(destino, appOrigin).toString());
-    mostrarAba('sistema');
-  });
-
-  const mostrarAba = (aba) => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    if (aba === 'whatsapp') criarWhatsApp();
-    abaAtiva = aba === 'whatsapp' && whatsappView ? 'whatsapp' : 'sistema';
-    if (abaAtiva === 'whatsapp') criarPainel();
-    if (whatsappView) whatsappView.setVisible(abaAtiva === 'whatsapp');
-    if (painelView) painelView.setVisible(abaAtiva === 'whatsapp');
-    layout();
-    appView.setVisible(abaAtiva === 'sistema');
-    (abaAtiva === 'whatsapp' ? whatsappView : appView).webContents.focus();
-    avisarAba();
-  };
-  /**
-   * Links de WhatsApp do sistema ("Chamar no WhatsApp", "Enviar link" do cardápio…) abrem a conversa na aba
-   * WhatsApp do próprio app, com a mensagem já escrita, em vez de irem para o navegador.
-   */
-  const abrirConversa = (endereco) => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    if (!whatsappView) criarWhatsApp(endereco);
-    else void whatsappView.webContents.loadURL(endereco);
-    mostrarAba('whatsapp');
-  };
-  linkWhatsApp = (url) => {
-    const conversa = conversaWhatsApp(url);
-    if (!conversa) return false;
-    abrirConversa(conversa);
-    return true;
-  };
-  ipcMain.on('janela:aba', (event, aba) => {
-    if (fromTitle(event)) mostrarAba(aba);
-  });
-  ipcMain.on('janela:recarregar-whatsapp', (event) => {
-    if (fromTitle(event) && whatsappView) whatsappView.webContents.reload();
-  });
   ipcMain.handle('sistema:verificar-atualizacoes', async (event) => {
     if (!fromApp(event)) return { status: 'error' };
     return checkUpdatesNow();
   });
   ipcMain.handle('sistema:versao', (event) => (fromApp(event) ? app.getVersion() : ''));
   ipcMain.handle('atualizacao:estado', (event) => (fromApp(event) ? takeUpdateState() : null));
-  showSystemTab = () => mostrarAba('sistema');
-  ipcMain.on('sistema:abrir-whatsapp', (event) => {
-    if (fromApp(event)) mostrarAba('whatsapp');
-  });
-  titleView.webContents.on('did-finish-load', avisarAba);
-  appView.webContents.on('before-input-event', (event, input) => {
-    if (input.type === 'keyDown' && input.control && input.key === '2') {
-      event.preventDefault();
-      mostrarAba('whatsapp');
-    }
-  });
+  // Só há a aba do sistema: trazer a janela para a frente basta.
+  showSystemTab = () => {
+    if (mainWindow && !mainWindow.isDestroyed()) appView.webContents.focus();
+  };
 
   // Impressoras instaladas no computador, para escolher onde sai a comanda.
   ipcMain.handle('impressao:listar', async (event) => {
@@ -1040,14 +825,12 @@ async function createWindow() {
 
   const contents = appView.webContents;
   contents.setWindowOpenHandler(({ url }) => {
-    if (linkWhatsApp(url)) return { action: 'deny' };
     if (/^https:\/\//i.test(url) || sameOrigin(url, appOrigin)) void shell.openExternal(url);
     return { action: 'deny' };
   });
   contents.on('will-navigate', (event, url) => {
     if (sameOrigin(url, appOrigin)) return;
     event.preventDefault();
-    linkWhatsApp(url);
   });
   // Nuvem fora do alcance na abertura (e sem a cópia do service worker): tela de sem conexão.
   contents.on('did-fail-load', (_event, code, _description, url, isMainFrame) => {
@@ -1077,10 +860,7 @@ async function createWindow() {
     mainWindow = null;
     titleView = null;
     appView = null;
-    whatsappView = null;
   });
-  // Quem já usou a aba WhatsApp: ela carrega por trás logo depois do sistema (avisos e não lidas).
-  if (fs.existsSync(marcaWhatsApp)) setTimeout(criarWhatsApp, 5_000).unref?.();
 
   checkFinishedUpdate();
   await titleView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
