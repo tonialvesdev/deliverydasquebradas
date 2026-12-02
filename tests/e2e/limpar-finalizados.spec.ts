@@ -1,4 +1,13 @@
-import { abrirPdv, cartaoDoPedido, entrarPelaApi, iniciarSessao, irParaEtapa, lojaDemo, type Sessao } from './ajudas';
+import {
+  abrirGestor,
+  cartaoDoPedido,
+  colunaDaEtapa,
+  entrarPelaApi,
+  iniciarSessao,
+  irParaEtapa,
+  lojaDemo,
+  type Sessao
+} from './ajudas';
 import { expect, test } from './fixtures';
 
 /** "Limpar" a coluna de finalizados: some do quadro, mas o pedido continua gravado (CRM, relatórios, caixa). */
@@ -26,13 +35,14 @@ test('limpar finalizados tira os pedidos do quadro sem apagar', async ({ page, r
   await request.patch(`/api/storefront/orders/${pedido.id}`, { headers: cabecalho, data: { status: 'finished' } });
 
   await iniciarSessao(page, sessao);
-  await abrirPdv(page);
+  await abrirGestor(page);
   await irParaEtapa(page, 'finished');
   await expect(cartaoDoPedido(page, cliente)).toBeVisible();
 
-  const coluna = page.locator('.pdv-column.finished');
-  await coluna.getByRole('button', { name: 'Limpar' }).click();
-  await expect(coluna.locator('.pdv-clear-note')).toContainText('continuam no histórico');
+  const coluna = colunaDaEtapa(page, 'finished');
+  const limpar = coluna.getByRole('button', { name: 'Limpar' });
+  await expect(limpar).toHaveAttribute('title', /continuam no histórico/);
+  await limpar.click();
   await coluna.getByRole('button', { name: 'Confirmar' }).click();
   await expect(cartaoDoPedido(page, cliente)).toHaveCount(0);
 

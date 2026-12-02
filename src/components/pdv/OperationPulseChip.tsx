@@ -58,7 +58,8 @@ export function OperationPulseChip({
     if (action === 'openStock') onOpenStock();
     if (action === 'pauseStore') {
       setOpen(false);
-      document.querySelector('.loja-faixa')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Abre o painel da loja (no topo do gestor), onde fica o botão de pausar.
+      document.querySelector<HTMLButtonElement>('.gestor-loja-selo')?.click();
       return;
     }
     setApplied((current) => [...current, id]);

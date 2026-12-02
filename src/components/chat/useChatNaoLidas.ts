@@ -13,7 +13,9 @@ export function useChatNaoLidas() {
         .conversasDoChat()
         .then(({ conversas }) => {
           if (ativo)
-            setNaoLidas(new Map(conversas.filter((item) => item.naoLidas > 0).map((item) => [item.orderId, item.naoLidas])));
+            setNaoLidas(
+              new Map(conversas.filter((item) => item.naoLidas > 0).map((item) => [item.orderId, item.naoLidas]))
+            );
         })
         .catch(() => undefined);
     };

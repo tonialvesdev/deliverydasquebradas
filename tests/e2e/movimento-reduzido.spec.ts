@@ -37,15 +37,15 @@ test.describe('movimento reduzido', () => {
     expect(await animacoesRodando(page), 'animações finitas ainda rodando').toBe(0);
   });
 
-  test('painel: navegar entre módulos e abrir o PDV', async ({ page }) => {
+  test('painel: navegar entre módulos e abrir o gestor de pedidos', async ({ page }) => {
     await iniciarSessao(page, sessao);
     await page.goto('/dashboard');
     await expect(page.locator('.home-launcher')).toBeVisible();
     await abrirModulo(page, 'Clientes');
     await expect(page.getByRole('heading', { level: 1, name: 'Clientes' })).toBeVisible();
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
-    await abrirModulo(page, 'PDV');
-    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
+    await abrirModulo(page, 'Gestor de pedidos');
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
   });
 });

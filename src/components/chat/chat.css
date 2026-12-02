@@ -273,3 +273,8 @@
 :root[data-theme='dark'] .chat-respostas button {
   border-color: #4a4440;
 }
+:root[data-theme='dark'] .chat-conversas button {
+  border-color: #3c3835;
+  background: #221f1c;
+  color: #ebe4de;
+}

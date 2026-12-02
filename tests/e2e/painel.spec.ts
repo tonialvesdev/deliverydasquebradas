@@ -26,20 +26,20 @@ test.describe('painel', () => {
     await abrirModulo(page, 'Clientes');
     await expect(page.getByRole('heading', { level: 1, name: 'Clientes' })).toBeVisible();
 
-    // Clientes → Início → PDV
+    // Clientes → Início → Gestor de pedidos
     await page.getByRole('button', { name: '‹ Início' }).first().dispatchEvent('click');
     await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
-    await abrirModulo(page, 'PDV');
-    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
+    await abrirModulo(page, 'Gestor de pedidos');
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     // Cada tela tem o seu endereço e o seu título de aba.
     await expect(page).toHaveURL(/\/dashboard\?tela=pdv$/);
-    await expect(page).toHaveTitle('PDV · Delivery das Quebradas');
+    await expect(page).toHaveTitle('Gestor de pedidos · Delivery das Quebradas');
 
     // O botão Voltar do navegador retorna à tela anterior do painel, em vez de sair dele.
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
     await page.goForward();
-    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
 
     // Tema claro → escuro → claro, e o escolhido sobrevive a um recarregamento.
     const tema = () => page.evaluate(() => document.documentElement.dataset.theme);
@@ -48,7 +48,7 @@ test.describe('painel', () => {
     await expect.poll(tema).toBe('dark');
     // Recarregar mantém a tela em que a pessoa estava (antes voltava para o Início).
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'PDV', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
     expect(await tema()).toBe('dark');
     await page.getByRole('button', { name: 'Ativar modo claro' }).first().click();
     await expect.poll(tema).toBe('light');

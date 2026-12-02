@@ -178,7 +178,7 @@ export function KitchenDisplay({ business, onBack }: { business: Business; onBac
                 <button
                   type="button"
                   className="kitchen-ready"
-                  onClick={() => void move(ticket.id, 'delivery', 'Não foi possível marcar como pronto.')}
+                  onClick={() => void move(ticket.id, 'ready', 'Não foi possível marcar como pronto.')}
                 >
                   Pronto
                 </button>

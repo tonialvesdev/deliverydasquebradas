@@ -9,6 +9,7 @@ import {
   matchesOrderSearch,
   moveOrderToStage,
   nextStageOf,
+  stageActionLabel,
   occupiedTables,
   orderFulfillment,
   ordersByPhone,
@@ -61,8 +62,15 @@ const catalog = [
 describe('etapas e prazos', () => {
   it('avança na ordem e termina em finalizado', () => {
     expect(nextStageOf('waiting')).toBe('preparing');
+    expect(nextStageOf('preparing')).toBe('ready');
+    expect(nextStageOf('ready', 'delivery')).toBe('delivery');
     expect(nextStageOf('delivery')).toBe('finished');
     expect(nextStageOf('finished')).toBeUndefined();
+  });
+
+  it('retirada e mesa vão de pronto direto para finalizado', () => {
+    expect(nextStageOf('ready', 'pickup')).toBe('finished');
+    expect(nextStageOf('ready', 'table')).toBe('finished');
   });
 
   it('mostra o tempo que falta e, depois do prazo, o atraso', () => {
@@ -332,5 +340,29 @@ describe('edição de pedido', () => {
       deliveryFee: null,
       deliveryFeedback: ''
     });
+  });
+});
+
+describe('botão de cada etapa', () => {
+  const base = {
+    id: 1,
+    customer: 'Ana',
+    customerOrders: 1,
+    phone: '',
+    address: '',
+    items: [],
+    total: '',
+    payment: '',
+    time: ''
+  };
+  it('o texto do botão acompanha a etapa e o tipo do pedido', () => {
+    expect(stageActionLabel({ ...base, stage: 'waiting' })).toBe('Aceitar pedido');
+    expect(stageActionLabel({ ...base, stage: 'preparing' })).toBe('Pedido pronto');
+    expect(stageActionLabel({ ...base, stage: 'ready', fulfillment: 'delivery' })).toBe('Saiu para entrega');
+    expect(stageActionLabel({ ...base, stage: 'ready', fulfillment: 'pickup' })).toBe('Cliente retirou');
+    expect(stageActionLabel({ ...base, stage: 'ready', fulfillment: 'table', tableNumber: 3 })).toBe('Servido na mesa');
+    expect(stageActionLabel({ ...base, stage: 'delivery' })).toBe('Pedido entregue');
+    expect(stageActionLabel({ ...base, stage: 'finished' })).toBe('');
+    expect(stageActionLabel({ ...base, stage: 'preparing', cancelled: true })).toBe('');
   });
 });

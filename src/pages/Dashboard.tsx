@@ -52,7 +52,7 @@ import { Icon } from '../components/Icon';
 
 // Cada módulo é baixado só quando aberto (PDV, mapa de entregas, CRM…): o painel abre bem mais leve.
 const WhatsAppPanel = lazyNamed(() => import('../components/integracoes/WhatsAppPanel'), 'WhatsAppPanel');
-const PdvPanel = lazyNamed(() => import('../components/pdv/PdvPanel'), 'PdvPanel');
+const GestorPedidos = lazyNamed(() => import('../components/gestor/GestorPedidos'), 'GestorPedidos');
 const DeliveryAreasPanel = lazyNamed(
   () => import('../components/configuracoes/DeliveryAreasPanel'),
   'DeliveryAreasPanel'
@@ -569,7 +569,7 @@ export function Dashboard() {
               ) : view.kind === 'whatsapp' ? (
                 <WhatsAppPanel />
               ) : view.kind === 'pdv' ? (
-                <PdvPanel businessId={business.id} businessName={business.name} />
+                <GestorPedidos businessId={business.id} businessName={business.name} />
               ) : view.kind === 'delivery' ? (
                 <DeliveryAreasPanel
                   businessId={business.id}

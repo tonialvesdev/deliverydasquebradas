@@ -104,33 +104,49 @@ export async function abrirModulo(page: Page, nome: string) {
     .click();
 }
 
-/** Abre o painel já logado e vai para o PDV. */
-export async function abrirPdv(page: Page) {
+/** Abre o painel já logado e vai para o gestor de pedidos. */
+export async function abrirGestor(page: Page) {
   await page.goto('/dashboard');
-  await abrirModulo(page, 'PDV');
-  await expect(page.getByRole('heading', { name: 'PDV', exact: true })).toBeVisible();
+  await abrirModulo(page, 'Gestor de pedidos');
+  await expect(page.getByRole('heading', { level: 1, name: 'Gestor de pedidos', exact: true })).toBeVisible();
 }
 
 /**
- * No PDV, cria um pedido de retirada no balcão com o primeiro item do cardápio.
- * Termina de volta no quadro de pedidos.
+ * Cria um pedido de retirada pela API (o gestor só recebe pedidos: quem pede é o cliente) com o primeiro item
+ * disponível do cardápio. O pedido aparece no quadro sozinho.
  */
-export async function criarPedidoNoBalcao(page: Page, cliente: string) {
-  await page.locator('.pdv-new-order').click();
-  await expect(page.getByRole('heading', { name: 'Novo pedido', exact: true })).toBeVisible();
-  await page.locator('.pdv-product-card').first().click();
-  await page.getByPlaceholder('Ex.: Maria Silva').fill(cliente);
-  await page.locator('.pdv-fulfillment').getByRole('button', { name: 'Retirada' }).click();
-  await page.locator('.pdv-create-order').click();
-  await expect(page.getByRole('heading', { name: 'PDV', exact: true })).toBeVisible();
+export async function criarPedido(
+  request: APIRequestContext,
+  sessao: Sessao,
+  cliente: string,
+  extra: Record<string, unknown> = {}
+) {
+  const loja = await lojaDemo(request, sessao);
+  const resposta = await request.post('/api/storefront/orders', {
+    headers: { 'x-session-token': sessao.token },
+    data: {
+      customerName: cliente,
+      customerPhone: '21988887777',
+      fulfillment: 'pickup',
+      items: [{ productId: loja.produto.id, name: loja.produto.name, quantity: 1, unitPrice: loja.produto.price }],
+      deliveryFee: 0,
+      paymentLabel: 'Dinheiro',
+      ...extra
+    }
+  });
+  expect(resposta.ok(), 'criar o pedido de teste').toBeTruthy();
+  return (await resposta.json()) as { id: string; orderNumber: number };
 }
 
-/** Cartão de um pedido no quadro do PDV, pelo nome do cliente. */
+/** Cartão de um pedido no quadro do gestor, pelo nome do cliente. */
 export const cartaoDoPedido = (page: Page, cliente: string) =>
   page.locator('[data-pdv-order]').filter({ hasText: cliente });
 
-/** No celular o quadro mostra uma etapa por vez: troca pela aba (no desktop as abas nem aparecem). */
-export async function irParaEtapa(page: Page, etapa: 'waiting' | 'preparing' | 'delivery' | 'finished') {
-  const aba = page.locator(`.pdv-tabs button.${etapa}`);
-  if (await aba.isVisible()) await aba.click();
+/** Coluna de uma etapa do quadro. */
+export const colunaDaEtapa = (page: Page, etapa: 'waiting' | 'preparing' | 'ready' | 'delivery' | 'finished') =>
+  page.locator(`.gestor-coluna.is-${etapa}`);
+
+/** No celular as colunas ficam lado a lado com rolagem: traz a coluna da etapa para a tela. */
+export async function irParaEtapa(page: Page, etapa: 'waiting' | 'preparing' | 'ready' | 'delivery' | 'finished') {
+  await colunaDaEtapa(page, etapa).scrollIntoViewIfNeeded();
 }

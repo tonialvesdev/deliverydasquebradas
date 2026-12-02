@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 import {
+  abrirGestor,
   abrirModulo,
-  abrirPdv,
   cartaoDoPedido,
+  colunaDaEtapa,
   definirTema,
   entrarPelaApi,
   iniciarSessao,
@@ -12,7 +13,7 @@ import {
 import { expect, test } from './fixtures';
 
 // Um dia de pizzaria de ponta a ponta: o cliente pede pelo cardápio (2 pizzas, bordas diferentes, entrega),
-// a loja aceita, a cozinha vê, o entregador é escolhido pelo capacete, o pedido sai e é finalizado, e o
+// a loja aceita, a cozinha vê e marca pronto, o entregador é escolhido no pedido, o pedido sai e é finalizado, e o
 // cliente acompanha tudo. No celular a loja usa o modo noite.
 // Capturas para revisar a tela (opcional): E2E_CAPTURAS=pasta npx playwright test dia-de-pizzaria
 const capturar = async (page: Page, nome: string) => {
@@ -148,7 +149,7 @@ test.describe('dia de pizzaria', () => {
 
     await expect(page.getByRole('heading', { name: 'Onde entregamos seu pedido?' })).toBeVisible();
     await page.getByLabel('Nome', { exact: true }).fill(cliente);
-    await page.getByLabel('WhatsApp', { exact: true }).fill(telefone);
+    await page.getByLabel(/^(WhatsApp|Celular)$/).fill(telefone);
     await page.getByRole('button', { name: /^Entrega/ }).click();
     await page.getByPlaceholder('00000-000').fill('22780-580');
     // A rua vem do CEP; o cliente completa o número.
@@ -164,7 +165,7 @@ test.describe('dia de pizzaria', () => {
     await expect(page.getByText(/R\$\s140,00/).first()).toBeVisible();
     await capturar(page, `${info.project.name}-dia-4-acompanhamento`);
 
-    // ---------- Loja, no PDV (outra aba; no celular, modo noite) ----------
+    // ---------- Loja, no gestor de pedidos (outra aba; no celular, modo noite) ----------
     const lojaPagina = await page.context().newPage();
     const errosDaLoja: string[] = [];
     lojaPagina.on('pageerror', (erro) => errosDaLoja.push(erro.message));
@@ -173,12 +174,15 @@ test.describe('dia de pizzaria', () => {
     });
     await iniciarSessao(lojaPagina, sessao);
     if (info.project.name === 'celular') await definirTema(lojaPagina, 'dark');
-    await abrirPdv(lojaPagina);
+    await abrirGestor(lojaPagina);
     await irParaEtapa(lojaPagina, 'waiting');
     const comanda = cartaoDoPedido(lojaPagina, cliente);
     await expect(comanda).toBeVisible({ timeout: 20_000 });
-    await expect(comanda).toContainText(pizzaNome);
-    await capturar(lojaPagina, `${info.project.name}-dia-5-pdv-novo`);
+    // O cartão é compacto: os itens ficam no pedido aberto ao lado.
+    await comanda.click();
+    await expect(lojaPagina.locator('.gestor-detalhe')).toContainText(pizzaNome);
+    await capturar(lojaPagina, `${info.project.name}-dia-5-gestor-novo`);
+    await lojaPagina.getByRole('button', { name: 'Fechar o pedido' }).click();
     await comanda.getByRole('button', { name: /Aceitar pedido/ }).click();
 
     // A cozinha vê o pedido em preparo, com as bordas.
@@ -188,22 +192,26 @@ test.describe('dia de pizzaria', () => {
     await expect(lojaPagina.getByText(/Catupiry/).first()).toBeVisible();
     await capturar(lojaPagina, `${info.project.name}-dia-6-cozinha`);
 
-    // De volta ao PDV: o capacete escolhe o entregador.
-    await abrirPdv(lojaPagina);
+    // De volta ao gestor: o pedido fica pronto, o entregador é escolhido no pedido aberto ao lado e ele sai.
+    await abrirGestor(lojaPagina);
     await irParaEtapa(lojaPagina, 'preparing');
-    await comanda.getByRole('button', { name: 'Escolher o entregador' }).click();
-    const lista = lojaPagina.getByRole('menu', { name: 'Entregador do pedido' });
-    await lista.getByRole('menuitemradio', { name: new RegExp(entregador) }).click();
-    await expect(lista.getByRole('status')).toBeVisible();
-    await lojaPagina.keyboard.press('Escape');
-    await expect(comanda.getByRole('button', { name: new RegExp(`Entregador: ${entregador}`) })).toBeVisible();
-    await capturar(lojaPagina, `${info.project.name}-dia-7-capacete`);
+    await comanda.getByRole('button', { name: /Pedido pronto/ }).click();
+    await irParaEtapa(lojaPagina, 'ready');
+    await expect(colunaDaEtapa(lojaPagina, 'ready').filter({ has: comanda })).toBeVisible();
+    await comanda.click();
+    const seletor = lojaPagina.getByLabel('Entregador do pedido');
+    await seletor.selectOption({ label: entregador });
+    await expect(lojaPagina.locator('.gestor-detalhe').getByRole('status')).toBeVisible();
+    await capturar(lojaPagina, `${info.project.name}-dia-7-entregador`);
+    await lojaPagina.getByRole('button', { name: 'Fechar o pedido' }).click();
 
+    await irParaEtapa(lojaPagina, 'ready');
     await comanda.getByRole('button', { name: /Saiu para entrega/ }).click();
     await irParaEtapa(lojaPagina, 'delivery');
-    await comanda.getByRole('button', { name: /Finalizar pedido/ }).click();
+    await expect(comanda).toContainText(`Com ${entregador.split(' ')[0]}`);
+    await comanda.getByRole('button', { name: /Pedido entregue/ }).click();
     await irParaEtapa(lojaPagina, 'finished');
-    await expect(lojaPagina.locator('.pdv-column.finished').filter({ has: comanda })).toBeVisible();
+    await expect(colunaDaEtapa(lojaPagina, 'finished').filter({ has: comanda })).toBeVisible();
     await capturar(lojaPagina, `${info.project.name}-dia-8-finalizado`);
 
     // O cliente vê o pedido concluído na página de acompanhamento.
@@ -211,13 +219,6 @@ test.describe('dia de pizzaria', () => {
     await expect(page.getByText('Concluído').first()).toBeVisible({ timeout: 20_000 });
     await capturar(page, `${info.project.name}-dia-9-cliente-concluido`);
 
-    // Da próxima vez, o PDV já reconhece a Joana pelo telefone.
-    await lojaPagina.locator('.pdv-new-order').click();
-    await lojaPagina.getByPlaceholder('(11) 99999-9999').fill(telefone);
-    const historico = lojaPagina.getByRole('region', { name: 'Histórico do cliente na loja' });
-    await expect(historico).toContainText(/R\$\s140,00/);
-    await capturar(lojaPagina, `${info.project.name}-dia-10-cliente-volta`);
-
-    expect(errosDaLoja, 'erros de JavaScript/console no PDV').toEqual([]);
+    expect(errosDaLoja, 'erros de JavaScript/console no gestor de pedidos').toEqual([]);
   });
 });

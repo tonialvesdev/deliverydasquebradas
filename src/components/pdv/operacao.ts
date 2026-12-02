@@ -206,7 +206,7 @@ export function operationPulse(orders: PdvOrder[], options: { autoAccept: boolea
       text: 'Pause a loja por alguns minutos para a cozinha respirar.',
       reason: `${lateInKitchen + waitingTooLong} pedidos atrasados agora.`,
       action: 'pauseStore',
-      actionLabel: 'Ver pausa da loja'
+      actionLabel: 'Pausar a loja'
     });
 
   const late = waitingTooLong + lateInKitchen;

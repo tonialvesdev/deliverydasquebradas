@@ -360,7 +360,10 @@ export async function chooseIfoodMerchant(businessId: string, merchantId: unknow
     (item) => item.businessId !== businessId && item.merchantId === merchant.id
   );
   if (taken)
-    return { error: 'Esta loja do iFood já está vinculada a outro estabelecimento no Delivery das Quebradas.', status: 409 };
+    return {
+      error: 'Esta loja do iFood já está vinculada a outro estabelecimento no Delivery das Quebradas.',
+      status: 409
+    };
   await saveConnection(businessId, { status: 'connected', merchantId: merchant.id, merchantName: merchant.name });
   return { ok: true };
 }
@@ -636,6 +639,9 @@ export async function pushStageToIfood(
           await step('startPreparation', 'preparationStartedAt').catch((error) => {
             done.notice = `O iFood não registrou o início do preparo: ${failureText(error)}`;
           });
+        // Pronto: o entregador do iFood (ou o cliente, na retirada) já pode buscar. Na entrega própria, o iFood só
+        // fica sabendo quando o pedido sai (despacho).
+        if (order.status === 'ready' && !ownDelivery) await step('readyToPickup', 'readyAt');
         if (order.status === 'delivery' || order.status === 'finished')
           await (ownDelivery ? step('dispatch', 'dispatchedAt') : step('readyToPickup', 'readyAt'));
       }
@@ -742,10 +748,13 @@ export async function handleIfoodEvent(businessId: string, event: IfoodEvent) {
       return;
     case 'READY_TO_PICKUP':
       await patchIfood(order.id, { status: code, readyAt: info.readyAt ?? at });
+      // Marcado como pronto fora daqui (Gestor do iFood): o quadro acompanha.
+      if (order.status === 'waiting' || order.status === 'preparing') await applyStatusFromIfood(order, 'ready');
       return;
     case 'DISPATCHED':
       await patchIfood(order.id, { status: code, dispatchedAt: info.dispatchedAt ?? at });
-      if (order.status === 'waiting' || order.status === 'preparing') await applyStatusFromIfood(order, 'delivery');
+      if (order.status === 'waiting' || order.status === 'preparing' || order.status === 'ready')
+        await applyStatusFromIfood(order, 'delivery');
       return;
     case 'CONCLUDED':
       await patchIfood(order.id, { status: code });

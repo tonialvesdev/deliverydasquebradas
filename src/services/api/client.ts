@@ -953,6 +953,12 @@ export const api = {
       categories: MenuCategory[];
       optionLibrary?: OptionLibraryGroup[];
     }>('/api/storefront'),
+  /** Esgotar/repor ou pausar/ativar produtos sem regravar o cardápio inteiro (gestor de pedidos). */
+  setProductsAvailability: (ids: string[], changes: { soldOut?: boolean; available?: boolean }) =>
+    request<MenuProduct[]>('/api/storefront/products/availability', {
+      method: 'PATCH',
+      body: JSON.stringify({ ids, ...changes })
+    }),
   saveStorefrontCatalog: (products: Array<Omit<MenuProduct, 'businessId'> | MenuProduct>) =>
     request<MenuProduct[]>('/api/storefront/catalog', { method: 'PUT', body: JSON.stringify({ products }) }),
   /** Produtos e categorias juntos (gestor de cardápio). */
@@ -1023,11 +1029,16 @@ export const api = {
     }),
   /** Gestor da loja: status com pausa rápida, painel operacional e financeiro do app. */
   statusDaLoja: () =>
-    request<{ situacao: 'aberta' | 'pausada' | 'fechada' | 'fora-do-horario' | 'sem-cardapio'; ate?: string; horario?: string }>(
-      '/api/gestor/status'
-    ),
+    request<{
+      situacao: 'aberta' | 'pausada' | 'fechada' | 'fora-do-horario' | 'sem-cardapio';
+      ate?: string;
+      horario?: string;
+    }>('/api/gestor/status'),
   pausarLoja: (minutos: number) =>
-    request<{ situacao: 'pausada'; ate: string }>('/api/gestor/pausa', { method: 'POST', body: JSON.stringify({ minutos }) }),
+    request<{ situacao: 'pausada'; ate: string }>('/api/gestor/pausa', {
+      method: 'POST',
+      body: JSON.stringify({ minutos })
+    }),
   retomarLoja: () => request<{ ok: true }>('/api/gestor/pausa', { method: 'DELETE' }),
   painelOperacional: (dias: number) => request<PainelOperacional>(`/api/gestor/painel?dias=${dias}`),
   financeiroDoApp: (dias: number) =>
@@ -1038,11 +1049,23 @@ export const api = {
       vendas: number;
       comissao: number;
       liquido: number;
-      lista: { id: string; numero: number; cliente: string; data: string; total: number; comissao: number; liquido: number }[];
+      lista: {
+        id: string;
+        numero: number;
+        cliente: string;
+        data: string;
+        total: number;
+        comissao: number;
+        liquido: number;
+      }[];
     }>(`/api/gestor/financeiro?dias=${dias}`),
   /** Chat do pedido: o cliente pela tela de acompanhamento (o link é a senha). */
   chatDoPedido: (token: string) =>
-    request<{ mensagens: MensagemChat[]; aberto: boolean }>(`/api/chat/pedido/${encodeURIComponent(token)}`, undefined, false),
+    request<{ mensagens: MensagemChat[]; aberto: boolean }>(
+      `/api/chat/pedido/${encodeURIComponent(token)}`,
+      undefined,
+      false
+    ),
   enviarChatDoPedido: (token: string, text: string) =>
     request<MensagemChat>(
       `/api/chat/pedido/${encodeURIComponent(token)}`,
@@ -1051,9 +1074,13 @@ export const api = {
     ),
   /** Chat do pedido: a loja pelo painel. */
   conversasDoChat: () => request<{ conversas: ConversaChat[] }>('/api/chat/conversas'),
-  mensagensDoChat: (orderId: string) => request<{ mensagens: MensagemChat[] }>(`/api/chat/${encodeURIComponent(orderId)}`),
+  mensagensDoChat: (orderId: string) =>
+    request<{ mensagens: MensagemChat[] }>(`/api/chat/${encodeURIComponent(orderId)}`),
   responderChat: (orderId: string, text: string) =>
-    request<MensagemChat>(`/api/chat/${encodeURIComponent(orderId)}`, { method: 'POST', body: JSON.stringify({ text }) }),
+    request<MensagemChat>(`/api/chat/${encodeURIComponent(orderId)}`, {
+      method: 'POST',
+      body: JSON.stringify({ text })
+    }),
   marketplaceAdmin: () => request<MarketplaceConfig>('/api/marketplace/admin'),
   saveMarketplaceAdmin: (config: Omit<MarketplaceConfig, 'id' | 'updatedAt'>) =>
     request<MarketplaceConfig>('/api/marketplace/admin', { method: 'PUT', body: JSON.stringify(config) }),
@@ -1163,6 +1190,11 @@ export const api = {
     request<CouponWithUses>(`/api/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteCoupon: (id: string) => requestNoContent(`/api/coupons/${id}`),
   couriers: () => request<Courier[]>('/api/couriers'),
+  /** Entregadores com posição recente (mapa "Em rota" do gestor de pedidos). */
+  courierLocations: () =>
+    request<{ courierId: string; name: string; latitude: number; longitude: number; at: string }[]>(
+      '/api/couriers/locations'
+    ),
   createCourier: (payload: CourierPayload) =>
     request<Courier>('/api/couriers', { method: 'POST', body: JSON.stringify(payload) }),
   updateCourier: (id: string, payload: CourierPayload) =>

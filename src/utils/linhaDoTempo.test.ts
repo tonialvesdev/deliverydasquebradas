@@ -30,6 +30,7 @@ describe('linha do tempo', () => {
       fulfillment: 'delivery',
       statusHistory: [
         { status: 'preparing', at: at('10:02') },
+        { status: 'ready', at: at('10:18') },
         { status: 'delivery', at: at('10:25') },
         { status: 'finished', at: at('10:40') }
       ]
@@ -37,6 +38,7 @@ describe('linha do tempo', () => {
     expect(steps.map((step) => [step.label, step.at, step.done])).toEqual([
       ['Pedido feito', at('10:00'), true],
       ['Aceito e em preparo', at('10:02'), true],
+      ['Pronto', at('10:18'), true],
       ['Saiu para entrega', at('10:25'), true],
       ['Concluído', at('10:40'), true]
     ]);
@@ -68,7 +70,21 @@ describe('linha do tempo', () => {
       ]
     });
     expect(steps[1].at).toBe(at('10:22'));
-    expect(steps[2].done).toBe(false);
+    expect(steps[3]).toMatchObject({ id: 'delivery', done: false });
+  });
+
+  it('retirada e mesa não passam por "saiu para entrega"; as de antes da etapa pronto contam "delivery" como pronto', () => {
+    const steps = orderTimeline({
+      createdAt: at('10:00'),
+      status: 'delivery',
+      fulfillment: 'pickup',
+      statusHistory: [
+        { status: 'preparing', at: at('10:02') },
+        { status: 'delivery', at: at('10:15') }
+      ]
+    });
+    expect(steps.map((step) => step.id)).toEqual(['created', 'preparing', 'ready', 'finished']);
+    expect(steps[2]).toMatchObject({ label: 'Pronto para retirada', at: at('10:15'), current: true });
   });
 
   it('pedido cancelado termina em "Cancelado" depois da última etapa alcançada', () => {
@@ -95,8 +111,8 @@ describe('linha do tempo', () => {
       deliveredAt: at('09:40')
     });
     expect(steps[1].at).toBe(at('09:01'));
-    expect(steps[2].at).toBeUndefined();
-    expect(steps[3].at).toBe(at('09:40'));
+    expect(steps[3].at).toBeUndefined();
+    expect(steps[4].at).toBe(at('09:40'));
   });
 });
 
@@ -104,7 +120,8 @@ describe('tempo do pedido', () => {
   it('na entrega conta do aceite até concluir; no balcão, até ficar pronto', () => {
     const history: StatusStep[] = [
       { status: 'preparing', at: at('10:00') },
-      { status: 'delivery', at: at('10:18') },
+      { status: 'ready', at: at('10:18') },
+      { status: 'delivery', at: at('10:25') },
       { status: 'finished', at: at('10:45') }
     ];
     expect(preparationTook({ status: 'finished', fulfillment: 'delivery', statusHistory: history })).toBe(45);

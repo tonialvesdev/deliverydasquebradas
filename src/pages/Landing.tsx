@@ -54,11 +54,12 @@ const VANTAGENS = [
 const PARA_LOJAS = [
   'Sua loja na vitrine do app, com nota, cupom e promoções em destaque',
   'Cardápio digital próprio com link e QR Code (pedido pelo seu link não paga comissão)',
-  'PDV, tela da cozinha e impressão automática da comanda',
+  'Gestor de pedidos: novos, em preparo, prontos, em rota e finalizados, com o pedido aberto ao lado',
+  'Entregas no mapa, por entregador, com a posição ao vivo de quem está levando',
+  'Esgote ou pause um item do cardápio com um toque, sem sair da tela de pedidos',
   'Termômetro da operação: atrasos e cancelamentos das últimas 2 horas, com a dica do que fazer na hora',
-  'Linha do tempo de cada pedido, filtros no quadro e tempo de preparo calculado pelo seu histórico',
-  'Chat com o cliente durante o pedido, com respostas prontas, direto no painel',
-  'Seus entregadores com rota no celular e acompanhamento no mapa',
+  'Tela da cozinha, impressão automática da comanda e tempo de preparo calculado pelo seu histórico',
+  'Chat com o cliente durante o pedido, com respostas prontas, direto no gestor',
   'Cupons, cashback, clientes e relatórios de vendas'
 ];
 

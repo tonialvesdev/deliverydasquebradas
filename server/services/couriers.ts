@@ -101,3 +101,21 @@ export async function courierLocationFor(order: StorefrontOrder, now = Date.now(
     return undefined;
   return { latitude: location.latitude, longitude: location.longitude, at: location.at };
 }
+
+/** Entregadores da loja com posição recente (mapa "Em rota" do gestor de pedidos). */
+export async function storeCourierLocations(businessId: string, now = Date.now()) {
+  const [locations, couriers] = await Promise.all([
+    readCollectionBy<CourierLocation>(LOCATIONS, 'businessId', businessId),
+    readCollectionBy<Courier>('couriers', 'businessId', businessId)
+  ]);
+  const names = new Map(couriers.map((courier) => [courier.id, courier.name]));
+  return locations
+    .filter((location) => names.has(location.courierId) && now - Date.parse(location.at) <= LOCATION_MAX_AGE_MS)
+    .map((location) => ({
+      courierId: location.courierId,
+      name: names.get(location.courierId)!,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      at: location.at
+    }));
+}

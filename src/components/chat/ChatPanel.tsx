@@ -8,6 +8,7 @@ import './chat.css';
 const STATUS: Record<ConversaChat['status'], string> = {
   waiting: 'Aguardando',
   preparing: 'Em preparo',
+  ready: 'Pronto',
   delivery: 'Saiu para entrega',
   finished: 'Concluído',
   cancelled: 'Cancelado'
@@ -25,7 +26,8 @@ const quando = (iso: string) =>
  * Módulo Chat do painel: as conversas com os clientes dos pedidos. Aparecem os pedidos com mensagem e os em
  * andamento (a loja pode puxar conversa). A lista se atualiza a cada 10 segundos.
  */
-export function ChatPanel({ onBack }: { onBack: () => void }) {
+/** `backLabel`: texto do botão de cima (no gestor de pedidos o chat abre na lateral e o botão fecha). */
+export function ChatPanel({ onBack, backLabel = '‹ Início' }: { onBack: () => void; backLabel?: string }) {
   const [conversas, setConversas] = useState<ConversaChat[] | null>(null);
   // Vindo do cartão do pedido no PDV (?pedido=<id>): a conversa já abre.
   const [aberta, setAberta] = useState<string | null>(() => new URLSearchParams(window.location.search).get('pedido'));
@@ -59,7 +61,7 @@ export function ChatPanel({ onBack }: { onBack: () => void }) {
     <section className="operations-module store-tool chat-painel">
       <header className="operations-module-header">
         <button type="button" onClick={onBack}>
-          ‹ Início
+          {backLabel}
         </button>
         <p>Operação</p>
         <h1>Chat</h1>

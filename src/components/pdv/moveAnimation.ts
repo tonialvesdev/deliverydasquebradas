@@ -26,6 +26,9 @@ export function moveOrderCard(
   const movingCard = source.cloneNode(true) as HTMLElement;
   movingCard.classList.add('pdv-moving-order', `from-${from}`);
   movingCard.setAttribute('aria-hidden', 'true');
+  // A cópia que voa não é o pedido: sem os marcadores, ninguém (nem a busca do destino) confunde as duas.
+  movingCard.removeAttribute('data-pdv-order');
+  movingCard.removeAttribute('data-flip');
   Object.assign(movingCard.style, {
     left: `${sourceRect.left}px`,
     top: `${sourceRect.top}px`,
@@ -45,7 +48,7 @@ export function moveOrderCard(
       setIsAnimating(false);
       return;
     }
-    destination.closest<HTMLElement>('.pdv-order-list')?.scrollTo({ top: 0 });
+    destination.closest<HTMLElement>('.pdv-order-list, .gestor-lista')?.scrollTo({ top: 0 });
     const destinationRect = destination.getBoundingClientRect();
     destination.style.visibility = 'hidden';
     const animation = movingCard.animate(

@@ -8,7 +8,7 @@ import type {
 import type { CancelReasonId } from '../../utils/cancelamento';
 import type { StatusStep } from '../../utils/linhaDoTempo';
 
-export type OrderStage = 'waiting' | 'preparing' | 'delivery' | 'finished';
+export type OrderStage = 'waiting' | 'preparing' | 'ready' | 'delivery' | 'finished';
 export type PdvView = 'board' | 'new-order' | 'order-detail';
 export type PdvFulfillment = 'delivery' | 'pickup' | 'table';
 

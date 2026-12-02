@@ -49,7 +49,7 @@ export interface PrivacyRequest {
 }
 
 const PRIVACY_REQUESTS = 'privacy-requests';
-const ACTIVE_STATUSES = new Set(['waiting', 'preparing', 'delivery']);
+const ACTIVE_STATUSES = new Set(['waiting', 'preparing', 'ready', 'delivery']);
 
 /** Comparador de telefone do titular. Telefones curtos (cadastro importado) só batem quando iguais. */
 function phoneMatcher(phone: string) {

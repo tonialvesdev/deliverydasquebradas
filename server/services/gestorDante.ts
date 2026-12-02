@@ -42,6 +42,7 @@ const SOURCE: Record<string, string> = {
 const STAGE: Record<StorefrontOrderStatus, string> = {
   waiting: 'novo',
   preparing: 'em preparo',
+  ready: 'pronto',
   delivery: 'saiu para entrega',
   finished: 'concluído',
   cancelled: 'cancelado'

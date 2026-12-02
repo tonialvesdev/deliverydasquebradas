@@ -132,7 +132,9 @@ export function CourierPage() {
           <article key={order.id} className={`courier-order is-${order.status}`}>
             <header>
               <strong>Pedido #{order.orderNumber}</strong>
-              <em>{order.status === 'delivery' ? 'Em rota' : 'Na loja'}</em>
+              <em>
+                {order.status === 'delivery' ? 'Em rota' : order.status === 'ready' ? 'Pronto na loja' : 'Na loja'}
+              </em>
             </header>
             <h2>{order.customerName}</h2>
             <p className="courier-address">{addressOf(order)}</p>
@@ -152,7 +154,7 @@ export function CourierPage() {
               {order.itemCount} {order.itemCount === 1 ? 'item' : 'itens'}
               {order.note ? ` · Obs.: ${order.note}` : ''}
             </small>
-            {order.status === 'preparing' ? (
+            {order.status === 'preparing' || order.status === 'ready' ? (
               <button
                 type="button"
                 className="courier-action"

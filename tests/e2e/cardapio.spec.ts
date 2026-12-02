@@ -1,5 +1,5 @@
 import {
-  abrirPdv,
+  abrirGestor,
   cartaoDoPedido,
   entrarPelaApi,
   iniciarSessao,
@@ -18,9 +18,11 @@ test.beforeAll(async ({ request }) => {
 });
 
 test.describe('cardápio digital público', () => {
-  test('adiciona produto, finaliza retirada, acompanha o pedido e ele aparece no PDV', async ({ page }) => {
+  test('adiciona produto, finaliza retirada, acompanha o pedido e ele aparece no gestor de pedidos', async ({
+    page
+  }) => {
     const cliente = `Cliente Site ${Date.now()}`;
-    await iniciarSessao(page, sessao); // só para conferir o PDV no fim; o cardápio é público
+    await iniciarSessao(page, sessao); // só para conferir o gestor de pedidos no fim; o cardápio é público
 
     await page.goto(`/pedido/${loja.slug}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Seu pedido, do seu jeito.' })).toBeVisible();
@@ -42,7 +44,7 @@ test.describe('cardápio digital público', () => {
     // Finalização: retirada no balcão, pagamento em dinheiro.
     await expect(page.getByRole('heading', { name: 'Onde entregamos seu pedido?' })).toBeVisible();
     await page.getByLabel('Nome', { exact: true }).fill(cliente);
-    await page.getByLabel('WhatsApp', { exact: true }).fill('(11) 99999-0001');
+    await page.getByLabel(/^(WhatsApp|Celular)$/).fill('(11) 99999-0001');
     await page.getByRole('button', { name: /^Retirada/ }).click();
     await page.getByRole('radio', { name: 'Dinheiro' }).check();
     await page.getByRole('button', { name: /^Fazer pedido/ }).click();
@@ -53,8 +55,8 @@ test.describe('cardápio digital público', () => {
     await expect(page.getByText('Pedido confirmado')).toBeVisible();
     await expect(page.getByText(loja.produto.name)).toBeVisible();
 
-    // O pedido chegou ao PDV da loja.
-    await abrirPdv(page);
+    // O pedido chegou ao gestor de pedidos da loja.
+    await abrirGestor(page);
     await irParaEtapa(page, 'waiting');
     await expect(cartaoDoPedido(page, cliente)).toBeVisible();
   });

@@ -122,17 +122,21 @@ export function pushMessage(order: StorefrontOrder, storeName: string) {
   const body =
     order.status === 'preparing'
       ? 'Seu pedido foi aceito e já está em produção. 🍳'
-      : order.status === 'delivery'
+      : order.status === 'ready'
         ? order.fulfillment === 'delivery'
-          ? `Saiu para entrega! ${order.courierName ? `Quem está levando: ${order.courierName.split(' ')[0]}.` : ''}`.trim()
+          ? 'Seu pedido está pronto e logo sai para entrega.'
           : 'Está pronto para retirada. Pode vir buscar!'
-        : order.status === 'finished'
+        : order.status === 'delivery'
           ? order.fulfillment === 'delivery'
-            ? 'Pedido entregue! ✅ Obrigado pela preferência.'
-            : 'Retirada feita! ✅ Obrigado pela preferência.'
-          : order.status === 'cancelled'
-            ? 'Seu pedido foi cancelado. Toque para ver os detalhes.'
-            : '';
+            ? `Saiu para entrega! ${order.courierName ? `Quem está levando: ${order.courierName.split(' ')[0]}.` : ''}`.trim()
+            : 'Está pronto para retirada. Pode vir buscar!'
+          : order.status === 'finished'
+            ? order.fulfillment === 'delivery'
+              ? 'Pedido entregue! ✅ Obrigado pela preferência.'
+              : 'Retirada feita! ✅ Obrigado pela preferência.'
+            : order.status === 'cancelled'
+              ? 'Seu pedido foi cancelado. Toque para ver os detalhes.'
+              : '';
   return body ? { title, body } : null;
 }
 
@@ -163,7 +167,9 @@ export async function sendOrderPush(
         vapidDetails: {
           // Contato do remetente exigido pelos serviços de push: o endereço público do sistema.
           subject:
-            process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || 'https://deliverydasquebradas.maispedidoai.tech',
+            process.env.VAPID_SUBJECT?.trim() ||
+            process.env.PUBLIC_APP_URL?.trim() ||
+            'https://deliverydasquebradas.maispedidoai.tech',
           ...keys
         },
         TTL: 6 * 3_600,

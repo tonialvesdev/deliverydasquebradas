@@ -276,7 +276,8 @@ function summaryText(
 const STATUS_LABELS: Record<StorefrontOrder['status'], string> = {
   waiting: 'recebido, aguardando a loja',
   preparing: 'em preparo',
-  delivery: 'saiu para entrega ou está pronto para retirada',
+  ready: 'pronto, aguardando o entregador ou a retirada',
+  delivery: 'saiu para entrega',
   finished: 'concluído',
   cancelled: 'cancelado'
 };

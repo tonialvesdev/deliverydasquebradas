@@ -8,18 +8,58 @@ import type { DraftExtraItem, OrderStage, PdvDraft, PdvFulfillment, PdvOrder, Pr
 
 /** Regras do PDV que não dependem de tela: formatação, conversão de pedidos e rascunhos. */
 
-export const STAGES: { id: OrderStage; label: string; shortLabel: string; action?: string }[] = [
-  { id: 'waiting', label: 'Aceitar pedido', shortLabel: 'Novos', action: 'Aceitar pedido' },
-  { id: 'preparing', label: 'Pedido em preparo', shortLabel: 'Em preparo', action: 'Saiu para entrega' },
-  { id: 'delivery', label: 'Pedido em entrega', shortLabel: 'Em entrega', action: 'Finalizar pedido' },
-  { id: 'finished', label: 'Pedido finalizado', shortLabel: 'Finalizados' }
+/** Colunas do gestor de pedidos, na ordem. Retirada e mesa pulam "Em rota": de pronto vão a finalizado. */
+export const STAGES: { id: OrderStage; label: string; shortLabel: string; action?: string; empty: string }[] = [
+  {
+    id: 'waiting',
+    label: 'Novos pedidos',
+    shortLabel: 'Novos',
+    action: 'Aceitar pedido',
+    empty: 'Os pedidos feitos na sua loja chegam aqui.'
+  },
+  {
+    id: 'preparing',
+    label: 'Em preparo',
+    shortLabel: 'Em preparo',
+    action: 'Pedido pronto',
+    empty: 'Nenhum pedido sendo preparado.'
+  },
+  {
+    id: 'ready',
+    label: 'Prontos',
+    shortLabel: 'Prontos',
+    action: 'Saiu para entrega',
+    empty: 'Aqui ficam os pedidos prontos para sair ou para o cliente retirar.'
+  },
+  {
+    id: 'delivery',
+    label: 'Em rota',
+    shortLabel: 'Em rota',
+    action: 'Pedido entregue',
+    empty: 'Aqui ficam os pedidos a caminho do cliente.'
+  },
+  { id: 'finished', label: 'Finalizados', shortLabel: 'Finalizados', empty: 'Nenhum pedido finalizado ainda.' }
 ];
 
 export const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const comparable = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
 
-export function nextStageOf(stage: OrderStage): OrderStage | undefined {
+/** Próxima etapa do pedido. Sem o tipo (ou na entrega), segue todas as colunas; retirada e mesa pulam "Em rota". */
+export function nextStageOf(stage: OrderStage, fulfillment?: PdvFulfillment): OrderStage | undefined {
+  if (stage === 'ready' && fulfillment && fulfillment !== 'delivery') return 'finished';
   return STAGES[STAGES.findIndex((item) => item.id === stage) + 1]?.id;
+}
+
+/** Texto do botão que leva o pedido à próxima etapa (vazio quando não há próxima). */
+export function stageActionLabel(order: PdvOrder) {
+  if (order.cancelled) return '';
+  if (order.stage === 'ready')
+    return orderFulfillment(order) === 'delivery'
+      ? 'Saiu para entrega'
+      : orderFulfillment(order) === 'table'
+        ? 'Servido na mesa'
+        : 'Cliente retirou';
+  return STAGES.find((item) => item.id === order.stage)?.action ?? '';
 }
 
 export function orderFulfillment(order: PdvOrder): PdvFulfillment {

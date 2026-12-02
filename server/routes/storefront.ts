@@ -129,7 +129,7 @@ const router = Router();
 export const CLOSED_ORDERS_ON_BOARD = 100;
 /** Intervalo do sinal de vida do canal de eventos; o painel reconecta se ficar bem mais que isso sem receber nada. */
 const LIVE_HEARTBEAT_MS = 15_000;
-const orderStatuses: StorefrontOrderStatus[] = ['waiting', 'preparing', 'delivery', 'finished', 'cancelled'];
+const orderStatuses: StorefrontOrderStatus[] = ['waiting', 'preparing', 'ready', 'delivery', 'finished', 'cancelled'];
 const requestWindows = new Map<string, number[]>();
 
 /** Tamanho máximo da foto (data URL) de um produto: ~700 KB de texto, folgado para uma foto de 640 px. */
@@ -1825,6 +1825,57 @@ router.put(
     const saved = await saveCatalog(req, business);
     if ('status' in saved) return res.status(saved.status).json({ message: saved.message });
     res.json(saved.products);
+  })
+);
+
+/** Mudança rápida de disponibilidade (gestor de pedidos): o que vier em `changes` vale para os produtos de `ids`. */
+export function applyAvailability(
+  products: MenuProduct[],
+  businessId: string,
+  ids: unknown,
+  changes: unknown
+): { products: MenuProduct[]; changed: number } | { status: number; message: string } {
+  const wanted = new Set(
+    Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string').slice(0, 500) : []
+  );
+  if (!wanted.size) return { status: 400, message: 'Escolha ao menos um produto.' };
+  const body = (changes && typeof changes === 'object' ? changes : {}) as Record<string, unknown>;
+  const soldOut = typeof body.soldOut === 'boolean' ? body.soldOut : undefined;
+  const available = typeof body.available === 'boolean' ? body.available : undefined;
+  if (soldOut === undefined && available === undefined) return { status: 400, message: 'Nada para mudar.' };
+  let changed = 0;
+  const next = products.map((product) => {
+    if (product.businessId !== businessId || !wanted.has(product.id)) return product;
+    changed++;
+    const updated: MenuProduct = { ...product };
+    if (available !== undefined) updated.available = available;
+    if (soldOut === true) updated.soldOut = true;
+    if (soldOut === false) delete updated.soldOut;
+    return updated;
+  });
+  if (!changed) return { status: 404, message: 'Produto não encontrado.' };
+  return { products: next, changed };
+}
+
+router.patch(
+  '/products/availability',
+  requirePermission('menu', 'orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const before = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
+    const outcome = await mutateCollection<MenuProduct, { status: number; message: string } | { changed: number }>(
+      'menu-products',
+      (items) => {
+        const result = applyAvailability(items, business.id, req.body?.ids, req.body);
+        if ('status' in result) return { items, result };
+        return { items: result.products, result: { changed: result.changed } };
+      }
+    );
+    if (outcome && 'status' in outcome) return res.status(outcome.status).json({ message: outcome.message });
+    const after = await readCollectionBy<MenuProduct>('menu-products', 'businessId', business.id);
+    await recordMenuChange(req, before, after);
+    res.json(after);
   })
 );
 

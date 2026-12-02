@@ -544,7 +544,7 @@ export interface StorefrontDelivery {
   updatedAt: string;
 }
 
-export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'delivery' | 'finished' | 'cancelled';
+export type StorefrontOrderStatus = 'waiting' | 'preparing' | 'ready' | 'delivery' | 'finished' | 'cancelled';
 export interface StorefrontOrderItem {
   productId: string;
   name: string;

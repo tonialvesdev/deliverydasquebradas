@@ -3153,6 +3153,23 @@ svg.icon {
     opacity: 0.35;
   }
 }
+/* gestor-pedidos.css */
+.gestor {
+  --gestor-novo: #df4545;
+  --gestor-preparo: #d59d00;
+  --gestor-pronto: #e8571c;
+  --gestor-rota: #b80c00;
+  --gestor-final: #3ca55c;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Nunca mais largo que a área do painel: o quadro rola por dentro. */
+  min-width: 0;
+  max-width: 100%;
+  min-height: calc(100dvh - 110px);
+  animation: account-page-in 0.28s var(--ease-spring) both;
+}
 /* dark.generated.css */
 :root[data-theme="dark"]{color:#d9d9d9;background:#181614}
 :root[data-theme="dark"] a{color:inherit}
@@ -3373,6 +3390,7 @@ svg.icon {
 :root[data-theme="dark"] .storefront-tracking > section::after{background:linear-gradient(-45deg, #1a1a1a 6px, transparent 0) 0 100% / 14px 10px repeat-x,
     linear-gradient(45deg, #1a1a1a 6px, transparent 0) 0 100% / 14px 10px repeat-x}
 :root[data-theme="dark"] .storefront-tracking-total{border-top:2px dashed #545454;border-bottom:2px dashed #545454;background:transparent}
+:root[data-theme="dark"] .gestor{--gestor-novo:#df4545;--gestor-preparo:#d59d00;--gestor-pronto:#e8571c;--gestor-rota:#b80c00;--gestor-final:#3ca55c}
 :root[data-theme="dark"] .storefront-shell{background:#1a1a1a;color:#cfcfcf}
 :root[data-theme="dark"] .storefront-hero{background:#1b1b1b;border-bottom:1px solid #3f3f3f}
 :root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle, rgba(252,190,20,0.13), rgba(252,190,20,0.04) 55%, transparent 70%)}

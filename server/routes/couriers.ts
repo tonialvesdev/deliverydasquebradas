@@ -3,7 +3,14 @@ import { Router } from 'express';
 import type { Business, Courier, StorefrontOrder } from '../../src/types';
 import { mutateCollection, readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
-import { courierReport, forgetLocation, LOCATIONS, parseCourier, type CourierLocation } from '../services/couriers';
+import {
+  courierReport,
+  forgetLocation,
+  LOCATIONS,
+  parseCourier,
+  storeCourierLocations,
+  type CourierLocation
+} from '../services/couriers';
 import { currentBusiness } from '../services/currentBusiness';
 import { wrap } from '../utils/asyncHandler';
 import { requirePermission } from '../services/team';
@@ -74,7 +81,7 @@ router.get(
       courier: { name: found.courier.name, paymentPerDelivery: found.courier.paymentPerDelivery },
       business: { name: found.business.name, whatsapp: found.business.whatsapp },
       orders: mine
-        .filter((order) => order.status === 'preparing' || order.status === 'delivery')
+        .filter((order) => order.status === 'preparing' || order.status === 'ready' || order.status === 'delivery')
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map(forCourier),
       deliveredToday: deliveredToday.length
@@ -82,7 +89,7 @@ router.get(
   })
 );
 
-/** "Saí para entrega" (preparing → delivery) ou "Entreguei" (delivery → finished). */
+/** "Saí para entrega" (em preparo ou pronto → em rota) ou "Entreguei" (em rota → concluído). */
 router.post(
   '/public/:token/orders/:orderId',
   wrap(async (req, res) => {
@@ -96,8 +103,8 @@ router.post(
     const updated = await changeOrderStatus(found.business, String(req.params.orderId), status, (order) => {
       // Só pedidos deste entregador, na etapa certa.
       if (order.courierId !== found.courier.id || order.fulfillment !== 'delivery') return null;
-      if (action === 'picked' && order.status !== 'preparing') return null;
-      if (action === 'delivered' && order.status !== 'delivery' && order.status !== 'preparing') return null;
+      if (action === 'picked' && order.status !== 'preparing' && order.status !== 'ready') return null;
+      if (action === 'delivered' && !['preparing', 'ready', 'delivery'].includes(order.status)) return null;
       return action === 'delivered' ? { deliveredAt: new Date().toISOString() } : {};
     });
     if (!updated) return res.status(409).json({ message: 'Este pedido mudou na loja. Atualize a página.' });
@@ -184,6 +191,17 @@ router.get(
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const couriers = await readCollectionBy<Courier>('couriers', 'businessId', business.id);
     res.json(couriers.sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)));
+  })
+);
+
+/** Onde estão os entregadores em rota agora (posição dos últimos minutos), para o mapa do gestor de pedidos. */
+router.get(
+  '/locations',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    res.json(await storeCourierLocations(business.id));
   })
 );
 

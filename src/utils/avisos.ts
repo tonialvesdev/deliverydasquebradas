@@ -192,6 +192,8 @@ export function noticeStepFor(order: {
   if (order.fulfillment === 'table') return null;
   if (order.status === 'waiting') return 'received';
   if (order.status === 'preparing') return 'accepted';
+  // Pronto: na retirada o cliente já pode vir buscar; na entrega, o aviso é quando sair (etapa "em rota").
+  if (order.status === 'ready') return order.fulfillment === 'pickup' ? 'ready_for_pickup' : null;
   if (order.status === 'delivery') return order.fulfillment === 'pickup' ? 'ready_for_pickup' : 'out_for_delivery';
   if (order.status === 'finished') return 'finished';
   if (order.status === 'cancelled') return 'cancelled';
@@ -271,6 +273,8 @@ export function orderStatusLabel(
         ? 'agendado'
         : 'aguardando a confirmação da loja';
   if (order.status === 'preparing') return 'em produção';
+  if (order.status === 'ready')
+    return order.fulfillment === 'delivery' ? 'pronto, aguardando o entregador' : 'pronto para retirada';
   if (order.status === 'delivery')
     return order.fulfillment === 'delivery' ? 'saiu para entrega' : 'pronto para retirada';
   if (order.status === 'finished') return 'concluído';

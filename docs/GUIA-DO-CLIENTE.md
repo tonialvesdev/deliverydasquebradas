@@ -22,11 +22,18 @@ Guia para o estabelecimento começar a vender. Leva cerca de 30 minutos.
 2. O cliente escolhe os itens, informa os dados e acompanha o pedido por um link.
    Depois da entrega, ele pode avaliar com estrelas.
 
-## 4. PDV (pedidos)
+## 4. Gestor de pedidos
 
-- Os pedidos do cardápio digital, do balcão e do WhatsApp aparecem no **PDV**, em tempo real.
-- **Aceitar pedidos automaticamente** manda o pedido direto para o preparo.
-- Use **Novo pedido** para lançar pedidos de balcão, telefone ou mesa.
+- Os pedidos que os clientes fazem pela vitrine do app, pelo cardápio digital e pelos canais integrados chegam no
+  **Gestor de pedidos**, em tempo real.
+- Cada pedido passa por **Novos → Em preparo → Prontos → Em rota → Finalizados**. Retirada e mesa vão de
+  **Prontos** direto para **Finalizados**. Toque no cartão para abrir o pedido ao lado; o botão amarelo leva à
+  próxima etapa.
+- Em **Ajustes**: aceite automático (o pedido vai direto para o preparo) e tempo de preparo, com a sugestão
+  calculada pelo histórico da loja.
+- No topo: a situação da loja (pausar e voltar a receber pedidos), o **Termômetro da operação**, as
+  **Conversas** com os clientes (com respostas prontas) e as abas **Em rota** (entregas no mapa, por entregador)
+  e **Cardápio** (esgotar, repor, pausar e ativar itens com um toque).
 - No pedido de entrega, escolha o **Entregador**.
 
 ## 5. Cozinha

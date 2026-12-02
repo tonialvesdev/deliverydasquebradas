@@ -1,7 +1,17 @@
 import { WHATSAPP } from '../config/recursos';
 import { Icon } from '../components/Icon';
 import { instagramUrl } from '../utils/instagram';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties
+} from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type PublicOrder, type PublicPixCharge } from '../services/api/client';
 import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } from '../types';
@@ -1197,7 +1207,15 @@ export function Storefront() {
                 />
               </label>
               <label>
-                <span>{WHATSAPP ? (tableMode ? 'WhatsApp (opcional)' : 'WhatsApp') : tableMode ? 'Celular (opcional)' : 'Celular'}</span>
+                <span>
+                  {WHATSAPP
+                    ? tableMode
+                      ? 'WhatsApp (opcional)'
+                      : 'WhatsApp'
+                    : tableMode
+                      ? 'Celular (opcional)'
+                      : 'Celular'}
+                </span>
                 <input
                   value={customerPhone}
                   onChange={(event) => setCustomerPhone(event.target.value)}
@@ -1642,16 +1660,16 @@ export function Storefront() {
           )}
           {/* Consentimento para ofertas (LGPD): começa desmarcado; sem ele, só as mensagens do próprio pedido. */}
           {WHATSAPP && (
-          <label className="storefront-optin">
-            <input
-              type="checkbox"
-              checked={marketingOptIn}
-              onChange={(event) => setMarketingOptIn(event.target.checked)}
-            />
-            <span>
-              Quero receber ofertas e cupons da {store.business.name} no WhatsApp. Para sair, é só responder “SAIR”.
-            </span>
-          </label>
+            <label className="storefront-optin">
+              <input
+                type="checkbox"
+                checked={marketingOptIn}
+                onChange={(event) => setMarketingOptIn(event.target.checked)}
+              />
+              <span>
+                Quero receber ofertas e cupons da {store.business.name} no WhatsApp. Para sair, é só responder “SAIR”.
+              </span>
+            </label>
           )}
           <p className="storefront-privacy">
             Seu nome, WhatsApp e endereço são usados por {store.business.name} para preparar, entregar e acompanhar este
@@ -1841,12 +1859,17 @@ function MotoIcon() {
   );
 }
 
-const trackingSteps: Array<{ status: StorefrontOrder['status']; label: string }> = [
-  { status: 'waiting', label: 'Pedido recebido' },
-  { status: 'preparing', label: 'Em preparo' },
-  { status: 'delivery', label: 'Saiu para entrega' },
-  { status: 'finished', label: 'Concluído' }
-];
+/** Etapas que o cliente acompanha. Na retirada e na mesa não há "saiu para entrega": de pronto vai a concluído. */
+export function trackingStepsFor(fulfillment: StorefrontOrder['fulfillment']) {
+  const steps: Array<{ status: StorefrontOrder['status']; label: string }> = [
+    { status: 'waiting', label: 'Pedido recebido' },
+    { status: 'preparing', label: 'Em preparo' },
+    { status: 'ready', label: fulfillment === 'pickup' ? 'Pronto para retirada' : 'Pronto' }
+  ];
+  if (fulfillment === 'delivery') steps.push({ status: 'delivery', label: 'Saiu para entrega' });
+  steps.push({ status: 'finished', label: 'Concluído' });
+  return steps;
+}
 
 export function StorefrontOrderTracking() {
   const { token = '' } = useParams();
@@ -1899,7 +1922,12 @@ export function StorefrontOrderTracking() {
         <strong>{error || 'Buscando seu pedido…'}</strong>
       </main>
     );
-  const currentIndex = trackingSteps.findIndex((step) => step.status === order.status);
+  const trackingSteps = trackingStepsFor(order.fulfillment);
+  // Pedido de antes da etapa "pronto" (retirada em "delivery") conta como pronto.
+  const currentIndex = Math.max(
+    trackingSteps.findIndex((step) => step.status === order.status),
+    order.status === 'delivery' ? trackingSteps.findIndex((step) => step.status === 'ready') : -1
+  );
   const canReview = order.status === 'delivery' || order.status === 'finished';
   const stepClass = (index: number) =>
     [index <= currentIndex ? 'active' : '', index === currentIndex && order.status !== 'finished' ? 'is-current' : '']
@@ -1946,14 +1974,7 @@ export function StorefrontOrderTracking() {
           {trackingSteps.map((step, index) => (
             <li key={step.status} className={stepClass(index)} style={{ '--i': index } as CSSProperties}>
               <i>{index < currentIndex || order.status === 'finished' ? '✓' : index + 1}</i>
-              <span>
-                {/* A terceira etapa depende de como o cliente recebe: retirada não "sai para entrega". */}
-                {step.status === 'delivery' && order.fulfillment === 'pickup'
-                  ? 'Pronto para retirada'
-                  : step.status === 'delivery' && order.fulfillment === 'table'
-                    ? 'A caminho da mesa'
-                    : step.label}
-              </span>
+              <span>{step.label}</span>
               {step.status === 'delivery' && order.status === 'delivery' && order.fulfillment === 'delivery' && (
                 <span className="storefront-moto-road" aria-hidden="true">
                   <MotoIcon />

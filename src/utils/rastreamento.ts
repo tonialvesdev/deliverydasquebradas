@@ -52,7 +52,7 @@ export function nearbyDeliveries<T extends Groupable>(order: T, orders: T[], rad
         other.id !== order.id &&
         !other.cancelled &&
         other.fulfillment === 'delivery' &&
-        (other.stage === 'waiting' || other.stage === 'preparing') &&
+        (other.stage === 'waiting' || other.stage === 'preparing' || other.stage === 'ready') &&
         validPoint(other.deliveryAddress)
     )
     .map((other) => ({ order: other, km: distanceKm(origin, other.deliveryAddress as Point) }))

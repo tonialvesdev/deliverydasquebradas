@@ -37,7 +37,7 @@ type Ledger = { id: string; businessId: string; lines: RecipeLine[]; updatedAt: 
  * (antes disso ele ainda pode ser recusado; depois de aceito a cozinha já está usando os ingredientes).
  * Pedidos que pulam direto para entrega/concluído (balcão) também são baixados.
  */
-const CONSUMING: StorefrontOrderStatus[] = ['preparing', 'delivery', 'finished'];
+const CONSUMING: StorefrontOrderStatus[] = ['preparing', 'ready', 'delivery', 'finished'];
 export const consumesStock = (status: StorefrontOrderStatus) => CONSUMING.includes(status);
 
 /** Acrescenta lançamentos e mantém só os mais recentes de cada loja. */

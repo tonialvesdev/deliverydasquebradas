@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { money, orderFulfillment, STAGES } from './orders';
+import { money, orderFulfillment, STAGES, stageActionLabel } from './orders';
 import { printOrderReceipt } from './printReceipt';
 import { showPrintToast } from '../../utils/avisoImpressao';
 import { canPrintDirectly } from '../../utils/thermalPrint';
@@ -32,7 +32,10 @@ type Props = {
   businessId: string;
   businessName: string;
   onBack: () => void;
-  onEdit: (order: PdvOrder) => void;
+  /** Sem `onEdit`, o pedido não pode ser editado (gestor de pedidos: só pedidos feitos pelo cliente). */
+  onEdit?: (order: PdvOrder) => void;
+  /** "panel": aberto ao lado do quadro do gestor, numa coluna só. */
+  layout?: 'page' | 'panel';
   onAdvance: (id: number, stage: OrderStage) => void;
   onCancelled: (order: StorefrontOrder, notice: string) => void;
   onReopen: (order: PdvOrder) => void;
@@ -56,7 +59,8 @@ export function PdvOrderDetail({
   onReopen,
   onPaymentChange,
   onNotice,
-  orders = []
+  orders = [],
+  layout = 'page'
 }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const cancelledNow = useRef(false);
@@ -80,6 +84,7 @@ export function PdvOrderDetail({
   };
   const cancelled = Boolean(selectedOrder.cancelled);
   const stage = STAGES.find((item) => item.id === selectedOrder.stage)!;
+  const action = stageActionLabel(selectedOrder);
   const timelineOrder = {
     createdAt: selectedOrder.createdAt,
     status: pdvStatus(selectedOrder),
@@ -107,15 +112,26 @@ export function PdvOrderDetail({
         ? 'Aguardando aceite do pedido'
         : selectedOrder.stage === 'preparing'
           ? `Prepare em até ${selectedOrder.tableNumber || isPickup ? prepTimes.counterMax : prepTimes.deliveryMax} min`
-          : selectedOrder.stage === 'delivery'
-            ? 'Pedido saiu para entrega'
-            : 'Pedido concluído';
+          : selectedOrder.stage === 'ready'
+            ? isPickup
+              ? 'Pronto: aguardando o cliente retirar'
+              : selectedOrder.tableNumber
+                ? 'Pronto para servir na mesa'
+                : 'Pronto: aguardando o entregador'
+            : selectedOrder.stage === 'delivery'
+              ? 'Pedido saiu para entrega'
+              : 'Pedido concluído';
   return (
-    <section className="pdv-panel pdv-order-detail">
+    <section className={`pdv-panel pdv-order-detail${layout === 'panel' ? ' is-panel' : ''}`}>
       <header className="pdv-detail-topbar">
         <div className="pdv-detail-identity">
-          <button type="button" className="pdv-back" onClick={() => onBack()} aria-label="Voltar ao painel">
-            ‹
+          <button
+            type="button"
+            className="pdv-back"
+            onClick={() => onBack()}
+            aria-label={layout === 'panel' ? 'Fechar o pedido' : 'Voltar ao painel'}
+          >
+            {layout === 'panel' ? '×' : '‹'}
           </button>
           <div>
             <span>Pedido</span>
@@ -166,12 +182,12 @@ export function PdvOrderDetail({
               <button type="button" className="danger" onClick={() => setCancelOpen(true)}>
                 Cancelar
               </button>
-              {!ifood && (
+              {!ifood && onEdit && (
                 <button type="button" onClick={() => onEdit(selectedOrder)}>
                   Editar
                 </button>
               )}
-              {stage.action && (
+              {action && (
                 <button
                   type="button"
                   className="primary"
@@ -180,7 +196,7 @@ export function PdvOrderDetail({
                     onBack();
                   }}
                 >
-                  {stage.action} <span>›</span>
+                  {action} <span>›</span>
                 </button>
               )}
             </>

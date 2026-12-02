@@ -28,7 +28,7 @@ type TimelineOrder = {
 };
 
 export type TimelineStep = {
-  id: 'created' | 'preparing' | 'delivery' | 'finished' | 'cancelled';
+  id: 'created' | 'preparing' | 'ready' | 'delivery' | 'finished' | 'cancelled';
   label: string;
   /** Hora em que a etapa aconteceu (ISO); sem hora quando ainda não aconteceu ou o pedido é antigo. */
   at?: string;
@@ -37,18 +37,21 @@ export type TimelineStep = {
   current: boolean;
 };
 
-const FLOW = ['waiting', 'preparing', 'delivery', 'finished'] as const;
+type FlowStatus = 'waiting' | 'preparing' | 'ready' | 'delivery' | 'finished';
+
+/** Etapas do pedido conforme o tipo: só a entrega passa por "em rota". */
+export function orderFlow(fulfillment?: OrderFulfillment): FlowStatus[] {
+  return fulfillment === 'delivery'
+    ? ['waiting', 'preparing', 'ready', 'delivery', 'finished']
+    : ['waiting', 'preparing', 'ready', 'finished'];
+}
 
 const lastAt = (history: StatusStep[], status: StorefrontOrderStatus) =>
   [...history].reverse().find((step) => step.status === status)?.at;
 
-/** Nome da etapa de saída conforme o tipo do pedido. */
-export function dispatchLabel(fulfillment?: OrderFulfillment) {
-  return fulfillment === 'pickup'
-    ? 'Pronto para retirada'
-    : fulfillment === 'table'
-      ? 'Servido na mesa'
-      : 'Saiu para entrega';
+/** Nome da etapa "pronto" conforme o tipo do pedido. */
+export function readyLabel(fulfillment?: OrderFulfillment) {
+  return fulfillment === 'pickup' ? 'Pronto para retirada' : fulfillment === 'table' ? 'Pronto para servir' : 'Pronto';
 }
 
 /**
@@ -58,59 +61,45 @@ export function dispatchLabel(fulfillment?: OrderFulfillment) {
 export function orderTimeline(order: TimelineOrder): TimelineStep[] {
   const history = order.statusHistory ?? [];
   const cancelled = order.status === 'cancelled';
+  const flow = orderFlow(order.fulfillment);
+  const delivery = order.fulfillment === 'delivery';
+  // Retirada e mesa de antes da etapa "pronto" passavam por "delivery": conta como pronto.
+  const normalize = (status: StorefrontOrderStatus) => (!delivery && status === 'delivery' ? 'ready' : status);
   // Até onde o pedido chegou: a etapa atual ou, se cancelado, a última etapa antes do cancelamento.
-  const reached = cancelled
-    ? ([...history].reverse().find((step) => step.status !== 'cancelled')?.status ?? 'waiting')
-    : order.status;
-  const reachedIndex = Math.max(0, FLOW.indexOf(reached as (typeof FLOW)[number]));
-  const at = {
+  const reached = normalize(
+    cancelled ? ([...history].reverse().find((step) => step.status !== 'cancelled')?.status ?? 'waiting') : order.status
+  );
+  const reachedIndex = Math.max(0, flow.indexOf(reached as FlowStatus));
+  const at: Record<FlowStatus, string | undefined> = {
+    waiting: order.createdAt,
     preparing: lastAt(history, 'preparing') ?? order.acceptedAt,
+    ready: lastAt(history, 'ready') ?? (delivery ? undefined : lastAt(history, 'delivery')),
     delivery: lastAt(history, 'delivery'),
     finished: lastAt(history, 'finished') ?? order.deliveredAt
   };
-  const steps: TimelineStep[] = [
-    {
-      id: 'created',
-      label: 'Pedido feito',
-      at: order.createdAt,
-      done: true,
-      current: !cancelled && reachedIndex === 0
-    },
-    {
-      id: 'preparing',
-      label: 'Aceito e em preparo',
-      at: reachedIndex >= 1 ? at.preparing : undefined,
-      done: reachedIndex >= 1,
-      current: !cancelled && reachedIndex === 1
-    },
-    {
-      id: 'delivery',
-      label: dispatchLabel(order.fulfillment),
-      at: reachedIndex >= 2 ? at.delivery : undefined,
-      done: reachedIndex >= 2,
-      current: !cancelled && reachedIndex === 2
-    }
-  ];
-  if (cancelled) {
-    return [
-      ...steps.filter((step) => step.done),
-      {
-        id: 'cancelled',
-        label: 'Cancelado',
-        at: order.cancelledAt ?? lastAt(history, 'cancelled'),
-        done: true,
-        current: true
-      }
-    ];
-  }
+  const labels: Record<FlowStatus, string> = {
+    waiting: 'Pedido feito',
+    preparing: 'Aceito e em preparo',
+    ready: readyLabel(order.fulfillment),
+    delivery: 'Saiu para entrega',
+    finished: 'Concluído'
+  };
+  const steps: TimelineStep[] = flow.map((status, index) => ({
+    id: status === 'waiting' ? 'created' : status,
+    label: labels[status],
+    at: index <= reachedIndex ? at[status] : undefined,
+    done: index <= reachedIndex,
+    current: !cancelled && index === reachedIndex
+  }));
+  if (!cancelled) return steps;
   return [
-    ...steps,
+    ...steps.filter((step) => step.done && step.id !== 'finished'),
     {
-      id: 'finished',
-      label: 'Concluído',
-      at: reachedIndex >= 3 ? at.finished : undefined,
-      done: reachedIndex >= 3,
-      current: reachedIndex === 3
+      id: 'cancelled',
+      label: 'Cancelado',
+      at: order.cancelledAt ?? lastAt(history, 'cancelled'),
+      done: true,
+      current: true
     }
   ];
 }
@@ -125,7 +114,7 @@ export function preparationTook(order: TimelineOrder) {
   const end = Date.parse(
     (order.fulfillment === 'delivery'
       ? (lastAt(history, 'finished') ?? order.deliveredAt)
-      : lastAt(history, 'delivery')) ?? ''
+      : (lastAt(history, 'ready') ?? lastAt(history, 'delivery'))) ?? ''
   );
   if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
   return Math.round((end - start) / 60_000);

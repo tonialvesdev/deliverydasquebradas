@@ -65,7 +65,7 @@ export function kitchenQueue(orders: StorefrontOrder[], prepTimes: PrepTimes): K
 /** Pedidos que a cozinha marcou como prontos nos últimos 30 minutos, o mais recente primeiro. */
 export function recentlyReady(orders: StorefrontOrder[], now: number): ReadyTicket[] {
   return orders
-    .filter((order) => order.status === 'delivery')
+    .filter((order) => order.status === 'ready' || order.status === 'delivery')
     .map((order) => ({
       id: order.id,
       number: order.orderNumber,

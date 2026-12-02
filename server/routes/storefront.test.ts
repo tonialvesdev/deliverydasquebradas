@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Business, StorefrontDelivery, StorefrontSettings } from '../../src/types';
-import { deliveryQuote, initialStorefrontOrderStatus, pointInsidePolygon, publicSlug, validImage } from './storefront';
+import {
+  applyAvailability,
+  deliveryQuote,
+  initialStorefrontOrderStatus,
+  pointInsidePolygon,
+  publicSlug,
+  validImage
+} from './storefront';
+import type { MenuProduct } from '../../src/types';
+import { noticeStepFor } from '../../src/utils/avisos';
 
 describe('foto do produto', () => {
   const png =
@@ -103,5 +112,44 @@ describe('cardápio público', () => {
   it('inicia o pedido mobile em preparo quando o aceite automático está ativo', () => {
     expect(initialStorefrontOrderStatus({ ...settings, autoAcceptOrders: true })).toBe('preparing');
     expect(initialStorefrontOrderStatus({ ...settings, autoAcceptOrders: false })).toBe('waiting');
+  });
+});
+
+describe('disponibilidade rápida do cardápio', () => {
+  const produto = (id: string, businessId = 'b', extra: Partial<MenuProduct> = {}) =>
+    ({ id, businessId, name: id, description: '', category: 'X', price: 10, available: true, ...extra }) as MenuProduct;
+  const produtos = [produto('a'), produto('b2', 'b', { soldOut: true }), produto('a', 'outra')];
+
+  it('esgota e repõe só os produtos da loja, sem mexer no resto', () => {
+    const esgotar = applyAvailability(produtos, 'b', ['a'], { soldOut: true });
+    if ('status' in esgotar) throw new Error(esgotar.message);
+    expect(esgotar.changed).toBe(1);
+    expect(esgotar.products[0].soldOut).toBe(true);
+    // O produto de mesmo id de outra loja fica como estava.
+    expect(esgotar.products[2].soldOut).toBeUndefined();
+    const repor = applyAvailability(esgotar.products, 'b', ['a', 'b2'], { soldOut: false });
+    if ('status' in repor) throw new Error(repor.message);
+    expect(repor.products.slice(0, 2).every((item) => !('soldOut' in item))).toBe(true);
+  });
+
+  it('pausa e ativa', () => {
+    const pausar = applyAvailability(produtos, 'b', ['a'], { available: false });
+    if ('status' in pausar) throw new Error(pausar.message);
+    expect(pausar.products[0].available).toBe(false);
+  });
+
+  it('recusa pedido sem produto, sem mudança ou de produto de outra loja', () => {
+    expect(applyAvailability(produtos, 'b', [], { soldOut: true })).toMatchObject({ status: 400 });
+    expect(applyAvailability(produtos, 'b', ['a'], { nome: 'x' })).toMatchObject({ status: 400 });
+    expect(applyAvailability(produtos, 'c', ['a'], { soldOut: true })).toMatchObject({ status: 404 });
+  });
+});
+
+describe('aviso ao cliente na etapa pronto', () => {
+  it('retirada avisa que está pronto; entrega espera sair para avisar; mesa não avisa', () => {
+    expect(noticeStepFor({ status: 'ready', fulfillment: 'pickup' })).toBe('ready_for_pickup');
+    expect(noticeStepFor({ status: 'ready', fulfillment: 'delivery' })).toBeNull();
+    expect(noticeStepFor({ status: 'delivery', fulfillment: 'delivery' })).toBe('out_for_delivery');
+    expect(noticeStepFor({ status: 'ready', fulfillment: 'table' })).toBeNull();
   });
 });

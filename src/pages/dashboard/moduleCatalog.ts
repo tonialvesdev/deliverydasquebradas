@@ -66,9 +66,9 @@ export const MODULES: ModuleEntry[] = [
   {
     id: 'pdv',
     slug: 'pdv',
-    label: 'PDV',
-    description: 'Pedidos do balcão, do delivery, das mesas e do cardápio digital num quadro só.',
-    keywords: 'pedidos salão central de pedidos balcão novo pedido',
+    label: 'Gestor de pedidos',
+    description: 'Os pedidos dos clientes do novo ao entregue, com entregas no mapa, cardápio rápido e conversas.',
+    keywords: 'pdv pedidos gestor central de pedidos em rota entregas mapa esgotar item conversas',
     icon: 'receipt',
     group: 'operacao',
     action: { kind: 'view', view: 'pdv' },
@@ -244,7 +244,9 @@ export const MODULES: ModuleEntry[] = [
     id: 'crm-funnel',
     slug: 'funil',
     label: 'Funil de vendas',
-    description: WHATSAPP ? 'Contatos da Meta e do WhatsApp até o primeiro pedido.' : 'Contatos da Meta até o primeiro pedido.',
+    description: WHATSAPP
+      ? 'Contatos da Meta e do WhatsApp até o primeiro pedido.'
+      : 'Contatos da Meta até o primeiro pedido.',
     keywords: 'crm leads meta',
     icon: 'funnel',
     group: 'clientes',

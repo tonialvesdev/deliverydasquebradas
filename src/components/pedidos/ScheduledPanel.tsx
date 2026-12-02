@@ -10,7 +10,8 @@ const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currenc
 const STATUS: Record<StorefrontOrder['status'], string> = {
   waiting: 'Aguardando',
   preparing: 'Em preparo',
-  delivery: 'Saiu / pronto',
+  ready: 'Pronto',
+  delivery: 'Saiu para entrega',
   finished: 'Concluído',
   cancelled: 'Cancelado'
 };
