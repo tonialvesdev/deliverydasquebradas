@@ -42,3 +42,6 @@ downloads/
 desktop/config.json
 .claude/worktrees/
 dist-opus/
+
+# Vídeos de apresentação (grandes; ficam só no computador)
+marca/videos/
