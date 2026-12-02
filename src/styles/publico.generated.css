@@ -3147,6 +3147,12 @@ svg.icon {
   font-variation-settings: 'wdth' 80;
   font-variant-numeric: tabular-nums;
 }
+/* operacao-pdv.css */
+@keyframes pdv-pulse-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
 /* dark.generated.css */
 :root[data-theme="dark"]{color:#d9d9d9;background:#181614}
 :root[data-theme="dark"] a{color:inherit}
