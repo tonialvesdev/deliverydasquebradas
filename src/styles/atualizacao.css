@@ -197,6 +197,12 @@
   display: inline-block;
   animation: update-comanda-stamp 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
+.update-comanda-nota {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
 .update-comanda-total {
   display: flex;
   justify-content: space-between;

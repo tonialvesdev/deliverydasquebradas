@@ -97,7 +97,8 @@ function atualizacoes() {
   } catch {
     return;
   }
-  autoUpdater.setFeedURL({ provider: 'generic', url: canal });
+  // Um pedaço por pedido: baixa só os blocos que mudaram desde a versão instalada.
+  autoUpdater.setFeedURL({ provider: 'generic', url: canal, useMultipleRangeRequest: false });
   // Igual ao app da loja: avisa a versão nova e só baixa se a pessoa aceitar. "Depois" não instala nada ao fechar.
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;

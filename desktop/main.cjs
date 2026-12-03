@@ -207,6 +207,7 @@ function installUpdate() {
  * atualiza (não tem instalador): baixe a nova versão manualmente.
  */
 let updateOffered = null;
+let updateFullSize = 0;
 let updateDownloading = false;
 
 function setupAutoUpdate() {
@@ -224,7 +225,9 @@ function setupAutoUpdate() {
   } catch {
     return;
   }
-  autoUpdater.setFeedURL({ provider: 'generic', url: feed });
+  // Um pedaço do arquivo por pedido: o servidor não atende vários de uma vez, e assim a atualização baixa só os blocos
+  // que mudaram (comparando com o instalador anterior guardado no computador) e o progresso mostra só esse tamanho.
+  autoUpdater.setFeedURL({ provider: 'generic', url: feed, useMultipleRangeRequest: false });
   // Só baixa depois que a loja aceita. Quem escolhe "Depois" não instala nada ao fechar.
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
@@ -256,6 +259,7 @@ function setupAutoUpdate() {
   });
   autoUpdater.on('update-available', (info) => {
     updateOffered = info?.version || 'nova';
+    updateFullSize = Number(info?.files?.[0]?.size) || 0;
     buildTrayMenu();
     void offerUpdate();
   });
@@ -267,7 +271,9 @@ function setupAutoUpdate() {
       current: app.getVersion(),
       percent: progress?.percent || 0,
       transferred: progress?.transferred || 0,
-      total: progress?.total || 0
+      total: progress?.total || 0,
+      // Tamanho do instalador completo: a tela mostra quando está baixando só o que mudou.
+      fullSize: updateFullSize
     });
   });
   autoUpdater.on('update-downloaded', (info) => {

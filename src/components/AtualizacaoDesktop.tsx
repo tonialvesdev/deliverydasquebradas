@@ -11,10 +11,15 @@ export type EstadoAtualizacao = {
   /** Bytes baixados e o total. */
   transferred?: number;
   total?: number;
+  /** Tamanho do instalador completo (quando a atualização baixa só o que mudou, `total` é menor). */
+  fullSize?: number;
   message?: string;
 };
 
 const mb = (bytes = 0) => (bytes / 1024 / 1024).toFixed(1).replace('.', ',');
+/** A atualização está baixando só os blocos novos (bem menos que o instalador completo). */
+const soOQueMudou = (estado: { total?: number; fullSize?: number }) =>
+  Boolean(estado.total && estado.fullSize && estado.total < estado.fullSize * 0.9);
 
 type Etapa = {
   nome: string;
@@ -174,11 +179,16 @@ export function AtualizacaoDesktop() {
             <hr />
             {estado.total ? (
               <div className="update-comanda-total">
-                <span>Baixado</span>
+                <span>{soOQueMudou(estado) ? 'Só o que mudou' : 'Baixado'}</span>
                 <b>
                   {mb(estado.phase === 'downloading' ? estado.transferred : estado.total)} de {mb(estado.total)} MB
                 </b>
               </div>
+            ) : null}
+            {soOQueMudou(estado) ? (
+              <p className="update-comanda-nota">
+                O sistema completo tem {mb(estado.fullSize)} MB; esta atualização baixa só as partes novas.
+              </p>
             ) : null}
             <p className={`update-comanda-status${erro ? ' is-error' : ''}`} id="update-comanda-status" role="status">
               {statusDe(estado)}

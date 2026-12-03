@@ -2598,6 +2598,7 @@
 :root[data-theme="dark"] .update-comanda-value{color:#d9d9d9}
 :root[data-theme="dark"] .update-comanda-steps li.is-aguardando .update-comanda-value{color:#b3b3b3}
 :root[data-theme="dark"] .update-comanda-steps li.is-parou .update-comanda-value{color:#ec786f}
+:root[data-theme="dark"] .update-comanda-nota{color:#b3b3b3}
 :root[data-theme="dark"] .update-comanda-total{color:#b3b3b3}
 :root[data-theme="dark"] .update-comanda-total b{color:#d9d9d9}
 :root[data-theme="dark"] .update-comanda-status{color:#d9d9d9}
