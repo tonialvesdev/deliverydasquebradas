@@ -59,6 +59,8 @@ const lerToken = () => {
   }
 };
 export const temSessao = () => Boolean(lerToken());
+/** Sessão do entregador para o serviço nativo de localização (app Android). */
+export const tokenDaSessao = () => lerToken();
 export function guardarToken(token: string) {
   try {
     window.localStorage.setItem(CHAVE_TOKEN, token);

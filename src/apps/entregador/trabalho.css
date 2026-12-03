@@ -571,3 +571,156 @@
   gap: 10px;
   margin-top: 14px;
 }
+
+/* ---------- início com mapa ---------- */
+.trb-inicio {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.trb-inicio-mapa {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+}
+.trb-mapa {
+  position: absolute;
+  inset: 0;
+  background: #e9e3da;
+}
+.trb-mapa-leaflet {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.trb-mapa.is-apagado .leaflet-tile-pane {
+  filter: grayscale(1) brightness(0.92) contrast(0.9);
+}
+.trb-mapa-credito {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 500;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #6e665c;
+  font-size: 10px;
+}
+.trb-selo-offline {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 500;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--asfalto);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 20px rgba(23, 19, 14, 0.25);
+}
+.trb-pino {
+  display: grid;
+  place-items: center;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(23, 19, 14, 0.3);
+  font: 800 13px/1 Inter, system-ui, sans-serif;
+}
+.trb-pino.is-eu {
+  background: #1f8a4c;
+  animation: trb-eu 2s ease-out infinite;
+}
+@keyframes trb-eu {
+  0% {
+    box-shadow: 0 0 0 0 rgba(31, 138, 76, 0.5), 0 6px 14px rgba(23, 19, 14, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgba(31, 138, 76, 0), 0 6px 14px rgba(23, 19, 14, 0.3);
+  }
+}
+.trb-pino.is-loja {
+  background: var(--amarelo);
+  color: var(--asfalto);
+}
+.trb-pino.is-cliente {
+  background: var(--asfalto);
+  color: #ffffff;
+}
+
+.trb-folha {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  gap: 14px;
+  margin-top: -22px;
+  padding: 10px 18px 18px;
+  border-radius: 24px 24px 0 0;
+  background: var(--branco);
+  box-shadow: 0 -10px 30px rgba(23, 19, 14, 0.12);
+}
+.trb-puxador {
+  justify-self: center;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--linha);
+}
+.trb-folha-status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+}
+.trb-folha-status h2 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+.trb-folha-status p {
+  margin: 4px 0 0;
+  color: var(--apoio);
+  font-size: 14.5px;
+}
+.trb-folha-status small {
+  display: block;
+  margin-top: 6px;
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: 600;
+}
+.trb-folha-status small.is-alerta {
+  color: var(--vermelho);
+}
+.trb-folha.is-online .trb-ponto {
+  background: #3ddc84;
+  animation: trb-pulso 1.8s ease-out infinite;
+}
+.trb-folha .trb-hoje {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--papel);
+}
+.trb-folha .trb-online {
+  margin-top: 0;
+}
+.trb-folha .trb-online.is-online {
+  border: 1px solid var(--linha);
+  background: transparent;
+  color: var(--texto);
+}
+
+/* ---------- mapa da entrega ---------- */
+.trb-entrega-mapa {
+  position: relative;
+  height: 190px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trb-pino.is-eu,
+  .trb-folha.is-online .trb-ponto {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import {
   BOTAO_DA_ETAPA,
@@ -8,8 +8,18 @@ import {
   diaEmSaoPaulo,
   type EtapaEntrega
 } from '../../utils/despachoRede';
-import { api, type Corrida, type EntregaNaTela, type OfertaNaTela, type Situacao, type Trabalho } from './api';
+import {
+  api,
+  tokenDaSessao,
+  type Corrida,
+  type EntregaNaTela,
+  type OfertaNaTela,
+  type Situacao,
+  type Trabalho
+} from './api';
 import './trabalho.css';
+
+const MapaDoEntregador = lazy(() => import('./MapaDoEntregador'));
 
 /**
  * App do entregador aprovado: abas embaixo (Início, Ganhos, Corridas, Conta). No Início ele fica online, recebe a
@@ -84,15 +94,53 @@ const marcarLocalLiberada = () => {
 
 type EstadoDaPosicao = 'desligada' | 'buscando' | 'ok' | 'negada' | 'indisponivel';
 
-/** Envia a posição enquanto `ligado` (no máximo a cada 15 s). Desligado, para de observar o GPS. */
+type PluginDeRastreio = {
+  iniciar: (dados: { url: string; token: string }) => Promise<{ ativo: boolean }>;
+  parar: () => Promise<void>;
+};
+/** Serviço nativo do app Android (localização com o app fechado). No navegador não existe. */
+const rastreioNativo = () => {
+  const capacitor = (
+    window as Window & {
+      Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { Rastreio?: PluginDeRastreio } };
+    }
+  ).Capacitor;
+  return capacitor?.isNativePlatform?.() ? capacitor.Plugins?.Rastreio : undefined;
+};
+/** Desliga o serviço nativo (ficar offline ou sair do app). */
+export const pararRastreioNativo = () =>
+  void rastreioNativo()
+    ?.parar()
+    .catch(() => undefined);
+
+/**
+ * Posição enquanto `ligado` (online ou com entrega). No app Android, quem envia é o serviço nativo, que continua
+ * com o app fechado (aviso fixo "Você está online"); no navegador, a página envia no máximo a cada 15 s. Nos dois,
+ * a página observa o GPS para mostrar o mapa.
+ */
 function usePosicao(ligado: boolean) {
   const [estado, setEstado] = useState<EstadoDaPosicao>('desligada');
+  const [ponto, setPonto] = useState<[number, number] | undefined>();
   const ultimoEnvio = useRef(0);
+  const nativoAtivo = useRef(false);
   useEffect(() => {
+    const nativo = rastreioNativo();
     if (!ligado) {
       setEstado('desligada');
+      if (nativoAtivo.current) pararRastreioNativo();
+      nativoAtivo.current = false;
       return;
     }
+    if (nativo)
+      void nativo
+        .iniciar({ url: `${window.location.origin}/api/rede/trabalho/posicao`, token: tokenDaSessao() })
+        .then(() => {
+          nativoAtivo.current = true;
+        })
+        .catch(() => {
+          // Sem a permissão ainda: a página envia enquanto estiver aberta.
+          nativoAtivo.current = false;
+        });
     if (!('geolocation' in navigator)) {
       setEstado('indisponivel');
       return;
@@ -102,7 +150,8 @@ function usePosicao(ligado: boolean) {
     const id = navigator.geolocation.watchPosition(
       (posicao) => {
         setEstado('ok');
-        if (Date.now() - ultimoEnvio.current < 15_000) return;
+        setPonto([posicao.coords.latitude, posicao.coords.longitude]);
+        if (nativoAtivo.current || Date.now() - ultimoEnvio.current < 15_000) return;
         ultimoEnvio.current = Date.now();
         void api
           .posicao(posicao.coords.latitude, posicao.coords.longitude, posicao.coords.accuracy)
@@ -113,7 +162,7 @@ function usePosicao(ligado: boolean) {
     );
     return () => navigator.geolocation.clearWatch(id);
   }, [ligado]);
-  return estado;
+  return { estado, ponto };
 }
 
 type PluginDePush = {
@@ -294,7 +343,15 @@ function TelaDaOferta({
 
 const ORDEM: EtapaEntrega[] = ['indo_loja', 'na_loja', 'retirado', 'no_cliente', 'entregue'];
 
-function TelaDaEntrega({ entrega, aoMudar }: { entrega: EntregaNaTela; aoMudar: () => Promise<void> }) {
+function TelaDaEntrega({
+  entrega,
+  ponto,
+  aoMudar
+}: {
+  entrega: EntregaNaTela;
+  ponto?: [number, number];
+  aoMudar: () => Promise<void>;
+}) {
   const [codigo, setCodigo] = useState('');
   const [erro, setErro] = useState('');
   const [indo, setIndo] = useState(false);
@@ -325,6 +382,18 @@ function TelaDaEntrega({ entrega, aoMudar }: { entrega: EntregaNaTela; aoMudar: 
   const atual = ORDEM.indexOf(entrega.etapa);
   return (
     <>
+      <div className="trb-entrega-mapa">
+        <Suspense fallback={<div className="trb-mapa" />}>
+          <MapaDoEntregador
+            eu={ponto}
+            destinos={
+              destino.latitude !== undefined && destino.longitude !== undefined
+                ? [{ ponto: [destino.latitude, destino.longitude], tipo: naLoja ? 'loja' : 'cliente' }]
+                : []
+            }
+          />
+        </Suspense>
+      </div>
       <section className="ent-corpo trb-entrega">
         <div className="trb-entrega-cabeca">
           <span>
@@ -443,11 +512,13 @@ function Inicio({
   primeiroNome,
   trabalho,
   posicao,
+  ponto,
   aoMudarOnline
 }: {
   primeiroNome: string;
   trabalho: Trabalho | null;
   posicao: EstadoDaPosicao;
+  ponto?: [number, number];
   aoMudarOnline: (online: boolean) => Promise<void>;
 }) {
   const [indo, setIndo] = useState(false);
@@ -489,20 +560,42 @@ function Inicio({
       { enableHighAccuracy: true, timeout: 15_000 }
     );
   };
+  const noCelular = Boolean(rastreioNativo());
   return (
-    <section className="ent-corpo trb-inicio">
-      <div className={`trb-status ${online ? 'is-online' : ''}`}>
-        <span className="trb-ponto" aria-hidden="true" />
-        <div>
-          <h2>{online ? 'Você está online' : `Olá, ${primeiroNome}`}</h2>
-          <p>
-            {online
-              ? 'Procurando entregas perto de você. Deixe o app aberto para receber a oferta.'
-              : 'Fique online para receber entregas das lojas perto de você.'}
-          </p>
-          {online && posicao !== 'desligada' && (
-            <small className={posicao === 'ok' ? '' : 'is-alerta'}>{TEXTO_POSICAO[posicao]}</small>
-          )}
+    <section className="trb-inicio">
+      <div className="trb-inicio-mapa">
+        <Suspense fallback={<div className="trb-mapa" />}>
+          <MapaDoEntregador eu={online ? ponto : undefined} apagado={!online} />
+        </Suspense>
+        {!online && <span className="trb-selo-offline">Você está offline</span>}
+      </div>
+      <div className={`trb-folha ${online ? 'is-online' : ''}`}>
+        <span className="trb-puxador" aria-hidden="true" />
+        <div className="trb-folha-status">
+          <span className="trb-ponto" aria-hidden="true" />
+          <div>
+            <h2>{online ? 'Você está online' : `Olá, ${primeiroNome}`}</h2>
+            <p>
+              {online
+                ? noCelular
+                  ? 'Procurando entregas perto de você. Pode bloquear a tela: a oferta chega como aviso.'
+                  : 'Procurando entregas perto de você. Deixe esta página aberta para receber a oferta.'
+                : 'Fique online para receber entregas das lojas perto de você.'}
+            </p>
+            {online && posicao !== 'desligada' && (
+              <small className={posicao === 'ok' ? '' : 'is-alerta'}>{TEXTO_POSICAO[posicao]}</small>
+            )}
+          </div>
+        </div>
+        <div className="trb-hoje">
+          <div>
+            <small>Ganhos de hoje</small>
+            <strong>{emReais(trabalho?.ganhos.hoje.centavos ?? 0)}</strong>
+          </div>
+          <span>
+            <b>{trabalho?.ganhos.hoje.entregas ?? 0}</b>
+            {trabalho?.ganhos.hoje.entregas === 1 ? 'entrega' : 'entregas'}
+          </span>
         </div>
         <button
           type="button"
@@ -510,18 +603,8 @@ function Inicio({
           onClick={() => void aoTocar()}
           disabled={indo || !trabalho}
         >
-          {online ? 'Ficar offline' : 'Ficar online'}
+          {indo ? 'Um instante…' : online ? 'Ficar offline' : 'Ficar online'}
         </button>
-      </div>
-      <div className="trb-hoje">
-        <div>
-          <small>Ganhos de hoje</small>
-          <strong>{emReais(trabalho?.ganhos.hoje.centavos ?? 0)}</strong>
-        </div>
-        <span>
-          <b>{trabalho?.ganhos.hoje.entregas ?? 0}</b>
-          {trabalho?.ganhos.hoje.entregas === 1 ? 'entrega' : 'entregas'}
-        </span>
       </div>
       {pedirLocal && (
         <div className="trb-local" role="dialog" aria-labelledby="trb-local-titulo">
@@ -681,7 +764,7 @@ export function AppDeTrabalho({
       document.removeEventListener('visibilitychange', aoVoltar);
     };
   }, [ativo, atualizar]);
-  const posicao = usePosicao(ativo);
+  const { estado: posicao, ponto } = usePosicao(ativo);
   usePushNoCelular();
   const mudarOnline = async (online: boolean) => {
     try {
@@ -717,7 +800,7 @@ export function AppDeTrabalho({
       )}
       {trabalho?.entrega ? (
         // Com entrega em andamento, o app inteiro é a entrega (sem abas).
-        <TelaDaEntrega entrega={trabalho.entrega} aoMudar={atualizar} />
+        <TelaDaEntrega entrega={trabalho.entrega} ponto={ponto} aoMudar={atualizar} />
       ) : (
         <Routes>
           <Route path="/ganhos" element={<Ganhos trabalho={trabalho} />} />

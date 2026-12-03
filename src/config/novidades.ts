@@ -24,6 +24,22 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-03-4',
+    date: '2026-12-03',
+    title: 'App do entregador 1.3.0',
+    audience: 'admin',
+    items: [
+      {
+        title: 'Online com a tela bloqueada',
+        text: 'No app Android, ficar online liga o aviso fixo "Você está online" e a localização continua sendo enviada com o app fechado. Ficar offline desliga.'
+      },
+      {
+        title: 'Início com mapa',
+        text: 'O Início do entregador mostra o mapa com a posição dele; na entrega, o mapa mostra a loja ou o cliente.'
+      }
+    ]
+  },
+  {
     id: '2026-12-03-3',
     date: '2026-12-03',
     title: 'Operação ao vivo na Central',
