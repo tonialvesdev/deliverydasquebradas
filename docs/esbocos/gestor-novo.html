@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Esboço · Gestor de pedidos DDQ (novas funções)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --asfalto: #17130e; --asfalto-2: #211b15; --asfalto-3: #322921; --papel: #f6f3ee; --branco: #fff;
+    --linha: #ebe6de; --texto: #17130e; --apoio: #7a7166; --amarelo: #fcbe14; --laranja: #e8571c;
+    --vermelho: #d4281e; --verde: #1a8f4c; --verde-claro: #e6f5ec; --amarelo-claro: #fff3d1; --vermelho-claro: #fde9e7;
+    --sombra: 0 1px 2px rgba(23,19,14,.06), 0 6px 18px rgba(23,19,14,.06);
+    --titulo: 'Bricolage Grotesque', Inter, sans-serif; --largura: normal;
+  }
+  body.fonte-b { --titulo: 'Archivo', Inter, sans-serif; --largura: 78; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e8e3dc; color: var(--texto); font: 14px/1.45 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .t { font-family: var(--titulo); font-variation-settings: 'wdth' var(--largura); letter-spacing: -0.02em; }
+  .num { font-variant-numeric: tabular-nums; }
+  .folha { max-width: 1680px; margin: 0 auto; padding: 32px 28px 90px; }
+  .capa { display: flex; flex-wrap: wrap; gap: 20px; align-items: end; justify-content: space-between; padding-bottom: 20px; border-bottom: 2px solid var(--asfalto); }
+  .capa h1 { margin: 0; font-size: 44px; line-height: 1; font-weight: 800; }
+  .capa p { margin: 8px 0 0; color: var(--apoio); max-width: 820px; font-size: 15px; }
+  .seletor { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: var(--sombra); }
+  .seletor button { border: 0; padding: 10px 16px; border-radius: 999px; background: transparent; font: 600 13px Inter; cursor: pointer; color: var(--apoio); }
+  .seletor button b { display: block; color: var(--texto); font-size: 16px; }
+  .seletor button.on { background: var(--asfalto); color: #c9bfb2; }
+  .seletor button.on b { color: var(--amarelo); }
+  .seletor button:nth-child(1) b { font: 800 17px 'Bricolage Grotesque'; }
+  .seletor button:nth-child(2) b { font: 800 17px 'Archivo'; font-variation-settings: 'wdth' 78; }
+  .indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .indice a { padding: 8px 14px; border-radius: 999px; background: #fff; box-shadow: var(--sombra); color: var(--texto); text-decoration: none; font-weight: 700; font-size: 13px; }
+  h2.secao { margin: 56px 0 4px; font-size: 30px; font-weight: 800; }
+  .secao + p { margin: 0 0 18px; color: var(--apoio); max-width: 900px; font-size: 15px; }
+  .novo { display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px; background: var(--amarelo); color: var(--asfalto); font: 800 12px Inter; vertical-align: 6px; }
+  .linha-area { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; align-items: start; }
+  .notas { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: var(--sombra); position: sticky; top: 16px; }
+  .notas h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+  .notas ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; }
+  .notas .ref { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--papel); color: var(--apoio); font-size: 12.5px; }
+
+  /* janela do gestor */
+  .janela { border-radius: 16px; overflow: hidden; background: var(--papel); box-shadow: 0 30px 60px rgba(23,19,14,.2); }
+  .win { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--linha); font-size: 12px; color: var(--apoio); }
+  .win i { width: 10px; height: 10px; border-radius: 50%; background: #e2ddd5; }
+  .app { display: grid; grid-template-columns: 74px 1fr; min-height: 700px; }
+  .trilho { background: var(--asfalto); display: grid; align-content: start; justify-items: center; gap: 6px; padding: 14px 0; }
+  .trilho .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--amarelo); display: grid; place-items: center; font: 800 14px Inter; margin-bottom: 10px; }
+  .trilho span { display: grid; justify-items: center; gap: 3px; width: 62px; padding: 8px 0; border-radius: 14px; color: #a99e90; font: 600 10.5px Inter; }
+  .trilho span.on { background: var(--asfalto-3); color: #fff; }
+  .trilho span.on svg { color: var(--amarelo); }
+  .trilho svg { width: 21px; height: 21px; }
+  .area { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+
+  /* farol */
+  .farol { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--linha); }
+  .loja { display: flex; align-items: center; gap: 10px; }
+  .loja .av { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #7a2b10, var(--laranja)); color: #fff; display: grid; place-items: center; font: 800 13px Inter; }
+  .loja b { display: block; font-size: 14px; }
+  .loja small { color: var(--verde); font: 700 12px Inter; }
+  .sinais { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .sinal { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--papel); font: 700 12.5px Inter; }
+  .sinal i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); }
+  .sinal.am { background: var(--amarelo-claro); color: #7a5a00; }
+  .sinal.am i { background: var(--amarelo); }
+  .sinal.verm { background: var(--vermelho); color: #fff; }
+  .sinal.verm i { background: #fff; }
+  .topo-dir { display: flex; align-items: center; gap: 8px; }
+  .ic-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--papel); display: grid; place-items: center; position: relative; font-size: 15px; }
+  .ic-btn em { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--vermelho); color: #fff; font: 800 10px Inter; font-style: normal; display: grid; place-items: center; }
+  .conexao { font: 700 12px Inter; color: var(--verde); }
+
+  .conteudo { padding: 16px 18px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .barra-ped { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .modos { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; box-shadow: var(--sombra); }
+  .modos span { padding: 7px 14px; border-radius: 999px; font: 700 12.5px Inter; color: var(--apoio); }
+  .modos span.on { background: var(--asfalto); color: #fff; }
+  .rapidos { display: flex; gap: 8px; }
+  .chip { padding: 8px 12px; border-radius: 12px; background: #fff; box-shadow: var(--sombra); font: 700 12.5px Inter; }
+  .chip b { color: var(--verde); }
+
+  /* quadro + detalhe */
+  .qd { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 14px; }
+  .quadro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
+  .col { display: grid; align-content: start; gap: 9px; }
+  .col h4 { margin: 0 2px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 800; }
+  .col h4 span { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--asfalto); color: var(--amarelo); display: grid; place-items: center; font: 800 12px Inter; }
+  .ped { padding: 11px 12px 10px; border-radius: 16px; background: #fff; box-shadow: var(--sombra); display: grid; gap: 5px; }
+  .ped .l { display: flex; justify-content: space-between; align-items: baseline; }
+  .ped .l b { font-size: 19px; font-weight: 800; }
+  .ped .tempo { font: 800 14px Inter; }
+  .ped .cli { font-weight: 600; font-size: 13px; }
+  .ped .it { color: var(--apoio); font-size: 12px; }
+  .ped .tb { height: 5px; border-radius: 3px; background: var(--linha); overflow: hidden; }
+  .ped .tb i { display: block; height: 100%; background: var(--verde); }
+  .ped .r { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .ped .total { font-weight: 800; white-space: nowrap; }
+  .ped.sel { box-shadow: 0 0 0 2px var(--asfalto), var(--sombra); }
+  .ped.atraso { box-shadow: 0 0 0 2px var(--vermelho), var(--sombra); }
+  .ped.atraso .tempo { color: var(--vermelho); }
+  .ped.atraso .tb i { background: var(--vermelho); }
+  .ped.at .tempo { color: var(--laranja); }
+  .ped.at .tb i { background: var(--laranja); }
+  .selo { font-style: normal; padding: 3px 8px; border-radius: 8px; font: 700 11px Inter; white-space: nowrap; }
+  .selo.verde { background: var(--verde-claro); color: var(--verde); }
+  .selo.am { background: var(--amarelo-claro); color: #8a6400; }
+  .selo.verm { background: var(--vermelho-claro); color: var(--vermelho); }
+  .selo.esc { background: var(--asfalto); color: var(--amarelo); }
+
+  .detalhe { border-radius: 20px; background: #fff; box-shadow: var(--sombra); overflow: hidden; display: flex; flex-direction: column; }
+  .det-topo { padding: 14px 16px 12px; border-bottom: 1px solid var(--linha); display: grid; gap: 6px; }
+  .det-topo .l1 { display: flex; align-items: center; gap: 8px; }
+  .det-topo .nped { padding: 2px 9px; border-radius: 9px; border: 1.5px solid var(--asfalto); font: 800 17px Inter; }
+  .det-topo h4 { margin: 0; font-size: 20px; font-weight: 800; }
+  .vip { padding: 3px 9px; border-radius: 999px; background: var(--asfalto); color: var(--amarelo); font: 800 11px Inter; }
+  .det-topo small { color: var(--apoio); font-size: 12.5px; }
+  .det-sec { padding: 12px 16px; border-bottom: 1px solid var(--linha); display: grid; gap: 8px; }
+  .det-sec h5 { margin: 0; font: 800 12.5px Inter; color: var(--apoio); }
+  .entregador { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; }
+  .entregador .foto { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #3a3027, #6e665c); color: #fff; display: grid; place-items: center; font: 800 14px Inter; }
+  .entregador b { display: block; font-size: 15px; }
+  .entregador small { color: var(--apoio); font-size: 12px; }
+  .eta { text-align: right; }
+  .eta strong { display: block; font-size: 24px; font-weight: 800; line-height: 1; color: var(--verde); }
+  .eta small { font-size: 11.5px; color: var(--apoio); }
+  .trilha { position: relative; height: 8px; border-radius: 4px; background: var(--linha); }
+  .trilha i { position: absolute; left: 0; top: 0; bottom: 0; width: 68%; border-radius: 4px; background: var(--verde); }
+  .trilha b { position: absolute; left: 68%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); display: grid; place-items: center; font-size: 12px; }
+  .trilha-leg { display: flex; justify-content: space-between; color: var(--apoio); font-size: 11.5px; }
+  .acoes-ent { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .acoes-ent span { padding: 8px 4px; border-radius: 10px; background: var(--papel); text-align: center; font: 700 12px Inter; }
+  .qr { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: var(--amarelo-claro); }
+  .qr svg { width: 96px; height: 96px; background: #fff; border-radius: 10px; padding: 6px; }
+  .qr b { display: block; font-size: 14px; }
+  .qr small { color: #6a5310; font-size: 12px; }
+  .itens div { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+  .itens .ft { width: 36px; height: 36px; border-radius: 9px; }
+  .itens b { font-size: 13px; }
+  .problema { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--papel); font-size: 13px; }
+  .problema a { color: var(--vermelho); font-weight: 800; text-decoration: none; }
+  .det-pe { margin-top: auto; padding: 12px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
+  .btn { height: 42px; border: 0; border-radius: 12px; padding: 0 14px; font: 800 13.5px Inter; }
+  .btn.am { background: var(--amarelo); }
+  .btn.cont { background: #fff; border: 1.5px solid var(--linha); }
+  .btn.verm { background: #fff; border: 1.5px solid #f2c2bd; color: var(--vermelho); }
+
+  /* início */
+  .ini-topo { display: flex; justify-content: space-between; align-items: end; }
+  .ini-topo h3 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1; }
+  .ini-topo small { color: var(--apoio); }
+  .ini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .card { padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: var(--sombra); }
+  .card small { color: var(--apoio); font: 600 12.5px Inter; }
+  .card strong { display: block; font-size: 30px; font-weight: 800; line-height: 1.05; margin-top: 2px; }
+  .var { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; font: 700 11.5px Inter; background: var(--verde-claro); color: var(--verde); }
+  .var.ruim { background: var(--vermelho-claro); color: var(--vermelho); }
+  .ini-meio { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+  .card h4 { margin: 0 0 10px; font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  .card h4 a { font: 700 12.5px Inter; color: var(--vermelho); text-decoration: none; }
+  .barras { display: flex; align-items: end; gap: 8px; height: 140px; }
+  .barras div { flex: 1; display: grid; justify-items: center; gap: 4px; }
+  .barras i { width: 100%; border-radius: 8px 8px 4px 4px; background: #e9e2d6; }
+  .barras i.hoje { background: var(--amarelo); }
+  .barras small { font-size: 11px; }
+  .pausados div { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 13px; }
+  .pausados div:first-child { border-top: 0; }
+  .pausados button { border: 0; padding: 5px 10px; border-radius: 8px; background: var(--verde-claro); color: var(--verde); font: 800 11.5px Inter; }
+  .estrelas { font-size: 38px; font-weight: 800; }
+  .estrelas span { color: var(--amarelo); font-size: 20px; letter-spacing: 2px; }
+  .coment { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--papel); font-size: 13px; }
+  .coment small { display: block; margin-top: 4px; }
+  .horario { display: flex; gap: 8px; margin-top: 4px; }
+  .horario span { padding: 6px 10px; border-radius: 10px; background: var(--papel); font: 700 12.5px Inter; }
+
+  /* monitor */
+  .monitor { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mon-col h4 { margin: 0 0 10px; font-size: 18px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+  .mon-col h4 span { padding: 2px 9px; border-radius: 999px; background: var(--asfalto); color: var(--amarelo); font: 800 12px Inter; }
+  .mon { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: #fff; box-shadow: var(--sombra); margin-bottom: 10px; }
+  .mon .foto { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 15px Inter; }
+  .mon b { display: block; font-size: 15px; }
+  .mon small { color: var(--apoio); font-size: 12.5px; }
+  .mon .grande { text-align: right; }
+  .mon .grande strong { display: block; font-size: 30px; font-weight: 800; line-height: 1; }
+  .mon .grande small { font-size: 11.5px; }
+  .mon.chegou { box-shadow: 0 0 0 2px var(--verde), var(--sombra); }
+
+  /* ajustes */
+  .ajustes { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+  .menu-aj { display: grid; align-content: start; gap: 4px; }
+  .menu-aj small { margin: 10px 8px 4px; color: var(--apoio); font: 700 11px Inter; }
+  .menu-aj span { padding: 9px 12px; border-radius: 12px; font-weight: 600; font-size: 13.5px; }
+  .menu-aj span.on { background: #fff; box-shadow: var(--sombra); font-weight: 800; }
+  .painel-aj { display: grid; gap: 12px; align-content: start; }
+  .grupo { border-radius: 18px; background: #fff; box-shadow: var(--sombra); overflow: hidden; }
+  .grupo h4 { margin: 0; padding: 12px 16px; font: 800 12.5px Inter; color: var(--apoio); border-bottom: 1px solid var(--linha); }
+  .op { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--linha); }
+  .op:last-child { border-bottom: 0; }
+  .op b { display: block; font-size: 14px; }
+  .op small { color: var(--apoio); font-size: 12.5px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 42px; height: 24px; border-radius: 999px; background: var(--verde); position: relative; }
+  .sw::after { content: ''; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .sw.off { background: #d8d1c6; }
+  .sw.off::after { right: auto; left: 3px; }
+  .ouvir { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--asfalto); color: var(--amarelo); font-size: 12px; cursor: pointer; }
+  .sel { padding: 7px 12px; border-radius: 10px; border: 1.5px solid var(--linha); font: 700 12.5px Inter; }
+  .vol { width: 170px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--asfalto) 70%, var(--linha) 70%); position: relative; }
+  .vol::after { content: ''; position: absolute; left: 70%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--amarelo); border: 2px solid var(--asfalto); }
+  .segm { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--papel); }
+  .segm span { padding: 6px 12px; border-radius: 9px; font: 700 12.5px Inter; color: var(--apoio); }
+  .segm span.on { background: #fff; color: var(--texto); box-shadow: var(--sombra); }
+  .sugestao { margin: 0 16px 14px; padding: 12px 14px; border-radius: 14px; background: var(--amarelo-claro); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+  .sugestao strong { font-size: 24px; font-weight: 800; }
+
+  /* celular (check-in) */
+  .cel { width: 300px; height: 620px; padding: 10px; border-radius: 42px; background: #0c0a08; box-shadow: 0 30px 60px rgba(23,19,14,.25); }
+  .tela { position: relative; height: 100%; border-radius: 32px; overflow: hidden; background: #0d0b09; color: #fff; display: flex; flex-direction: column; }
+  .camera { position: relative; flex: 1; background: radial-gradient(circle at 50% 45%, #3a3027, #0d0b09 70%); display: grid; place-items: center; }
+  .mira { width: 190px; height: 190px; border-radius: 22px; position: relative; }
+  .mira::before, .mira::after { content: ''; position: absolute; inset: 0; border-radius: 22px; border: 4px solid var(--amarelo); clip-path: polygon(0 0, 30% 0, 30% 4px, 4px 4px, 4px 30%, 0 30%, 0 0, 70% 0, 100% 0, 100% 30%, calc(100% - 4px) 30%, calc(100% - 4px) 4px, 70% 4px, 70% 0, 100% 70%, 100% 100%, 70% 100%, 70% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 70%, 100% 70%, 0 70%, 4px 70%, 4px calc(100% - 4px), 30% calc(100% - 4px), 30% 100%, 0 100%); }
+  .mira svg { position: absolute; inset: 22px; width: auto; height: auto; opacity: .85; }
+  .linha-scan { position: absolute; left: 14px; right: 14px; height: 3px; background: var(--amarelo); box-shadow: 0 0 14px var(--amarelo); top: 50%; animation: scan 2s ease-in-out infinite alternate; }
+  @keyframes scan { from { top: 18%; } to { top: 82%; } }
+  .cel-topo { position: absolute; top: 40px; left: 16px; right: 16px; }
+  .cel-topo b { display: block; font-size: 20px; font-weight: 800; }
+  .cel-topo small { color: #c9bfb2; }
+  .cel-pe { padding: 16px; display: grid; gap: 10px; background: #17130e; }
+  .cel-pe small { color: #a99e90; text-align: center; font-size: 12px; }
+  .ok-scan { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: rgba(43,209,111,.14); color: #8be8b4; font-weight: 700; font-size: 13px; }
+  .duplo { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  @media (max-width: 1200px) { .linha-area { grid-template-columns: 1fr; } .notas { position: static; } .qd { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="folha">
+  <header class="capa">
+    <div>
+      <h1 class="t">Gestor de pedidos · novas funções</h1>
+      <p>O que vimos no gestor do iFood e falta no nosso, desenhado no novo visual do DDQ. É só um esboço: nada no sistema mudou. Troque a fonte dos títulos para comparar.</p>
+    </div>
+    <div class="seletor"><button class="on" data-fonte="a"><b>Bricolage</b>Opção A</button><button data-fonte="b"><b>Archivo Cond.</b>Opção B</button></div>
+  </header>
+  <nav class="indice"><a href="#pedidos">1 · Pedidos com farol e entregador</a><a href="#inicio">2 · Início do dia</a><a href="#monitor">3 · Monitor de entregadores</a><a href="#checkin">4 · Check-in por QR</a><a href="#ajustes">5 · Sons e tempo de preparo</a></nav>
+
+  <!-- 1. PEDIDOS -->
+  <h2 class="secao t" id="pedidos">1 · Pedidos: farol no topo e entregador no pedido <span class="novo">novo</span></h2>
+  <p>O farol fica sempre visível no topo, em qualquer tela. Ao abrir um pedido, o entregador aparece com foto, veículo, "chega em X min", a trilha até a loja, o QR do check-in e o atalho para o suporte.</p>
+  <div class="linha-area">
+    <div class="janela"><div class="win"><i></i><i></i><i></i>&nbsp;Delivery das Quebradas · Gestor de pedidos</div>
+      <div class="app">
+        <nav class="trilho"><span class="logo">DDQ</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5V20h-6v-6H9v6H3z"/></svg>Início</span>
+          <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Pedidos</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cardápio</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-4 3-6 5-9z"/></svg>Cozinha</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><path d="M8 17h8M14 7h3l3 6v4"/></svg>Entregas</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Ajustes</span>
+        </nav>
+        <div class="area">
+          <div class="farol">
+            <div class="loja"><span class="av">BZ</span><div><b>Burguer do Zé</b><small>● Aberta até 23h</small></div></div>
+            <div class="sinais">
+              <span class="sinal verm"><i></i>2 atrasados</span>
+              <span class="sinal am"><i></i>1 sem entregador há 4 min</span>
+              <span class="sinal"><i></i>0 cancelados nas últimas 2h</span>
+              <span class="sinal"><i></i>Tempo de preparo: 22 min</span>
+            </div>
+            <div class="topo-dir"><span class="conexao">● Conectado</span><span class="ic-btn">🔔<em>3</em></span><span class="ic-btn">💬<em>1</em></span><span class="ic-btn">🎧</span></div>
+          </div>
+          <div class="conteudo">
+            <div class="barra-ped">
+              <div class="modos"><span class="on">Quadro</span><span>Expedição</span><span>Monitor de entregadores</span></div>
+              <div class="rapidos"><span class="chip">Aceite automático: <b>ligado</b></span><span class="chip">Rede: <b>chama sozinho</b></span><span class="chip">🔍 Buscar pedido</span></div>
+            </div>
+            <div class="qd">
+              <div class="quadro">
+                <div class="col"><h4 class="t">Em preparo <span>3</span></h4>
+                  <div class="ped atraso"><div class="l"><b class="t">#138</b><span class="tempo num">34 min</span></div><span class="cli">Ana Paula</span><span class="it">Pizza G calabresa + refri</span><div class="tb"><i style="width:100%"></i></div><div class="r"><span class="total num">R$ 64,90</span><em class="selo verm">Atrasado</em></div></div>
+                  <div class="ped at"><div class="l"><b class="t">#140</b><span class="tempo num">18 min</span></div><span class="cli">Caio Lima</span><span class="it">3× Marmita do dia</span><div class="tb"><i style="width:70%"></i></div><div class="r"><span class="total num">R$ 51,00</span><em class="selo am">🛵 procurando · 4 min</em></div></div>
+                  <div class="ped"><div class="l"><b class="t">#143</b><span class="tempo num">6 min</span></div><span class="cli">João Pedro</span><span class="it">1× Açaí 500 ml</span><div class="tb"><i style="width:25%"></i></div><div class="r"><span class="total num">R$ 22,00</span><em class="selo esc">Leo · chega em 3 min</em></div></div>
+                </div>
+                <div class="col"><h4 class="t">Prontos <span>2</span></h4>
+                  <div class="ped sel"><div class="l"><b class="t">#142</b><span class="tempo num">21 min</span></div><span class="cli">Maria Souza ⭐</span><span class="it">2× X-Tudo · 1× Coca 2L</span><div class="tb"><i style="width:80%"></i></div><div class="r"><span class="total num">R$ 59,00</span><em class="selo esc">Dani · chega em 4 min</em></div></div>
+                  <div class="ped"><div class="l"><b class="t">#137</b><span class="tempo num">24 min</span></div><span class="cli">Bia Costa</span><span class="it">Lanche + batata</span><div class="tb"><i style="width:85%"></i></div><div class="r"><span class="total num">R$ 38,50</span><em class="selo verde">Entregador na loja</em></div></div>
+                </div>
+                <div class="col"><h4 class="t">Em rota <span>4</span></h4>
+                  <div class="ped"><div class="l"><b class="t">#133</b><span class="tempo num">31 min</span></div><span class="cli">Rafa Souza</span><span class="it">Com Caio (rede) · 1,2 km</span><div class="tb"><i style="width:90%"></i></div><div class="r"><span class="total num">R$ 44,00</span><em class="selo verde">chega em 5 min</em></div></div>
+                </div>
+              </div>
+              <aside class="detalhe">
+                <div class="det-topo">
+                  <div class="l1"><span class="nped num">#142</span><h4 class="t">Maria Souza</h4><span class="vip">⭐ Cliente fiel · 23 pedidos</span></div>
+                  <small>Feito às 18:47 · pelo app DDQ · entrega prevista 19:20 · (21) •••••-4521</small>
+                </div>
+                <div class="det-sec">
+                  <h5>ENTREGADOR</h5>
+                  <div class="entregador"><span class="foto">DR</span><div><b>Dani Rocha</b><small>Moto · placa ABC1D23 · ★ 4,9</small></div><div class="eta"><strong class="num">4 min</strong><small>até a loja</small></div></div>
+                  <div class="trilha"><i></i><b>🛵</b></div>
+                  <div class="trilha-leg"><span>aceitou 18:58</span><span>1,1 km até a loja</span></div>
+                  <div class="acoes-ent"><span>🗺️ Ver no mapa</span><span>💬 Conversar</span><span>📞 Ligar</span></div>
+                </div>
+                <div class="det-sec">
+                  <div class="qr">
+                    <svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#17130e" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2zM9 0h2v2H9zM13 1h2v3h-2zM9 4h3v2H9zM16 3h3v2h-3zM10 8h2v2h-2zM14 7h3v2h-3zM19 8h2v3h-2zM8 11h3v2H8zM0 9h3v2H0zM4 10h2v3H4zM12 12h4v2h-4zM17 13h2v2h-2zM22 9h3v2h-3zM26 11h3v2h-3zM21 14h3v2h-3zM9 15h2v3H9zM13 16h3v2h-3zM0 15h2v2H0zM3 16h3v2H3zM18 17h4v2h-4zM24 17h2v3h-2zM27 15h2v4h-2zM9 20h3v2H9zM14 19h2v3h-2zM9 24h2v3H9zM12 23h3v2h-3zM16 25h3v4h-3zM20 21h2v2h-2zM23 22h3v2h-3zM21 25h2v2h-2zM24 26h5v3h-5zM12 27h2v2h-2z"/></svg>
+                    <div><b>Check-in do entregador</b><small>Quando o Dani chegar, ele escaneia este código no app. Assim "chegou na loja" e "retirou" ficam confirmados de verdade.</small></div>
+                  </div>
+                </div>
+                <div class="det-sec itens">
+                  <h5>ITENS</h5>
+                  <div><i class="ft" style="background:linear-gradient(135deg,#7a2b10,#e8571c)"></i><span><b>2× X-Tudo da Quebrada</b><br><small style="color:var(--apoio)">sem cebola · + bacon</small></span><b class="num">R$ 55,80</b></div>
+                  <div><i class="ft" style="background:linear-gradient(135deg,#3a0d0a,#c8201a)"></i><span><b>1× Coca-Cola 2 L</b></span><b class="num">R$ 12,00</b></div>
+                  <div style="border-top:1px solid var(--linha);padding-top:8px"><span></span><span>Pago no app (Pix) · frete R$ 6,00</span><b class="num">R$ 59,00</b></div>
+                </div>
+                <div class="problema"><span>Problemas com este pedido?</span><a href="#">Falar com o suporte DDQ →</a></div>
+                <div class="det-pe"><button class="btn cont">🖨️</button><button class="btn am">Saiu para entrega</button><button class="btn verm">Cancelar</button></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas"><h3 class="t">O que entra aqui</h3><ul><li><b>Farol no topo</b>: atrasados, sem entregador, cancelados em 2h e tempo de preparo, com cor</li><li>Conexão, avisos, conversas e suporte no canto</li><li>Cartão do pedido mostra o entregador e "chega em X min"</li><li>No detalhe: foto, veículo, nota, ETA e trilha até a loja</li><li>Atalhos: ver no mapa, conversar, ligar</li><li><b>QR do check-in</b> no pedido</li><li>Itens com foto</li><li>"Falar com o suporte DDQ" no próprio pedido</li><li>Cliente fiel com o total de pedidos (já temos o contador)</li></ul><div class="ref">Inspirado em: Farol da Operação, "Entregador a caminho", Super Cliente e "Fale com o iFood".</div></aside>
+  </div>
+
+  <!-- 2. INÍCIO -->
+  <h2 class="secao t" id="inicio">2 · Início do dia <span class="novo">novo</span></h2>
+  <p>A tela que a loja vê ao abrir: o dia comparado com o mesmo dia da semana passada, o mês contra o mês anterior, itens pausados com "reativar" em um toque, horário de hoje e amanhã, e as avaliações.</p>
+  <div class="linha-area">
+    <div class="janela"><div class="win"><i></i><i></i><i></i>&nbsp;Gestor de pedidos · Início</div>
+      <div class="app" style="min-height:620px">
+        <nav class="trilho"><span class="logo">DDQ</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5V20h-6v-6H9v6H3z"/></svg>Início</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>Pedidos</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cardápio</span></nav>
+        <div class="conteudo">
+          <div class="ini-topo"><div><small>Quinta, 3 de dezembro</small><h3 class="t">Boa noite, Zé 👋</h3></div><div class="horario"><span>Hoje 11h–23h</span><span>Amanhã 11h–23h</span><span style="background:var(--amarelo)">Editar horário</span></div></div>
+          <div class="ini-grid">
+            <div class="card"><small>Vendas de hoje</small><strong class="num t">R$ 1.942</strong><span class="var">↑ 12% vs. quinta passada</span></div>
+            <div class="card"><small>Pedidos de hoje</small><strong class="num t">38</strong><span class="var">↑ 6</span></div>
+            <div class="card"><small>Pedidos do mês</small><strong class="num t">612</strong><span class="var ruim">↓ 4% vs. mesmo período de nov.</span></div>
+            <div class="card"><small>Tempo médio de preparo</small><strong class="num t">22 min</strong><span class="var">↓ 3 min</span></div>
+          </div>
+          <div class="ini-meio">
+            <div class="card"><h4 class="t">Pedidos por dia <a href="#">Relatórios →</a></h4>
+              <div class="barras"><div><i style="height:60%"></i><small>sex</small></div><div><i style="height:85%"></i><small>sáb</small></div><div><i style="height:92%"></i><small>dom</small></div><div><i style="height:40%"></i><small>seg</small></div><div><i style="height:48%"></i><small>ter</small></div><div><i style="height:55%"></i><small>qua</small></div><div><i class="hoje" style="height:70%"></i><small><b>hoje</b></small></div></div></div>
+            <div class="card pausados"><h4 class="t">Itens pausados <a href="#">Cardápio →</a></h4>
+              <div><span>X-Salada Duplo</span><button>Reativar</button></div><div><span>Batata grande</span><button>Reativar</button></div><div><span>Milkshake Oreo</span><button>Reativar</button></div><div><span style="color:var(--apoio)">+ 2 itens</span></div></div>
+            <div class="card"><h4 class="t">Avaliações <a href="#">Ver todas →</a></h4>
+              <div class="estrelas num t">4,8 <span>★★★★★</span></div><small>126 avaliações nos últimos 30 dias</small>
+              <div class="coment">"Chegou rápido e quentinho, o entregador foi muito educado."<small>Maria S. · hoje · ★★★★★</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas"><h3 class="t">O que entra aqui</h3><ul><li>Hoje contra a mesma quinta da semana passada</li><li>Mês contra o mesmo período do mês anterior</li><li>Itens pausados com "Reativar" em um toque</li><li>Horário de hoje e amanhã, com atalho para editar</li><li>Nota e último comentário</li></ul><div class="ref">Inspirado na tela "Início" do gestor do iFood, com mais números úteis.</div></aside>
+  </div>
+
+  <!-- 3. MONITOR -->
+  <h2 class="secao t" id="monitor">3 · Modo "Monitor de entregadores" <span class="novo">novo</span></h2>
+  <p>Uma terceira forma de ver o quadro, pensada para a hora do pico: quem está chegando para retirar (com contagem regressiva) e quem está na rua levando pedidos.</p>
+  <div class="linha-area">
+    <div class="janela"><div class="win"><i></i><i></i><i></i>&nbsp;Gestor de pedidos · Monitor de entregadores</div>
+      <div class="app" style="min-height:400px">
+        <nav class="trilho"><span class="logo">DDQ</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>Pedidos</span></nav>
+        <div class="conteudo">
+          <div class="barra-ped"><div class="modos"><span>Quadro</span><span>Expedição</span><span class="on">Monitor de entregadores</span></div><span class="chip">Atualiza sozinho</span></div>
+          <div class="monitor">
+            <div class="mon-col"><h4 class="t">Chegando para retirar <span>3</span></h4>
+              <div class="mon chegou"><span class="foto" style="background:#1a8f4c">BC</span><div><b>Bia Costa · pedido #137</b><small>Moto · escaneou o QR às 19:02</small></div><div class="grande"><strong class="num t" style="color:var(--verde)">Na loja</strong><small>pedido pronto ✓</small></div></div>
+              <div class="mon"><span class="foto" style="background:#6e665c">LM</span><div><b>Leo Martins · pedido #143</b><small>Bicicleta · 0,6 km</small></div><div class="grande"><strong class="num t">3 min</strong><small>ainda em preparo</small></div></div>
+              <div class="mon"><span class="foto" style="background:#6e665c">DR</span><div><b>Dani Rocha · pedido #142</b><small>Moto · 1,1 km</small></div><div class="grande"><strong class="num t">4 min</strong><small>pedido pronto ✓</small></div></div>
+            </div>
+            <div class="mon-col"><h4 class="t">Na rua <span>4</span></h4>
+              <div class="mon"><span class="foto" style="background:#e8571c">CR</span><div><b>Caio Ribeiro · pedido #133</b><small>Levando a Rafa Souza · 1,2 km</small></div><div class="grande"><strong class="num t">5 min</strong><small>para entregar</small></div></div>
+              <div class="mon"><span class="foto" style="background:#e8571c">ZÉ</span><div><b>Zé (motoboy próprio) · #131</b><small>Levando a Pedro H.</small></div><div class="grande"><strong class="num t">9 min</strong><small>para entregar</small></div></div>
+              <div class="mon" style="box-shadow:0 0 0 2px var(--vermelho),var(--sombra)"><span class="foto" style="background:#d4281e">MA</span><div><b>Marcos · pedido #129</b><small>Parado no mesmo lugar há 12 min</small></div><div class="grande"><strong class="num t" style="color:var(--vermelho)">Atenção</strong><small>ligar para ele</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas"><h3 class="t">O que entra aqui</h3><ul><li>Terceiro modo, ao lado de Quadro e Expedição</li><li>Quem está chegando, com contagem regressiva</li><li>Confirmação pelo QR do check-in</li><li>Na rua: tempo para entregar</li><li>Alerta de entregador parado</li><li>Vale para a rede e para os motoboys próprios</li></ul></aside>
+  </div>
+
+  <!-- 4. CHECK-IN -->
+  <h2 class="secao t" id="checkin">4 · Check-in por QR Code (app do entregador) <span class="novo">novo</span></h2>
+  <p>Ao chegar na loja, o entregador toca em "Cheguei na loja" e o app abre a câmera. Ele escaneia o QR do pedido (na tela do gestor ou impresso na comanda) e a retirada fica confirmada de verdade.</p>
+  <div class="linha-area">
+    <div class="duplo">
+      <div class="cel"><div class="tela">
+        <div class="camera"><div class="mira"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2zM9 0h2v2H9zM13 1h2v3h-2zM9 4h3v2H9zM16 3h3v2h-3zM10 8h2v2h-2zM14 7h3v2h-3zM19 8h2v3h-2zM8 11h3v2H8zM12 12h4v2h-4zM17 13h2v2h-2zM9 15h2v3H9zM13 16h3v2h-3zM18 17h4v2h-4zM9 20h3v2H9zM14 19h2v3h-2zM16 25h3v4h-3zM24 26h5v3h-5z"/></svg><span class="linha-scan"></span></div></div>
+        <div class="cel-topo"><b class="t">Escaneie o QR do pedido</b><small>Burguer do Zé · pedido #142</small></div>
+        <div class="cel-pe"><small>O QR está na tela do gestor e na comanda impressa.</small><button class="btn" style="background:#2a231b;color:#fff;height:46px">Sem QR? Pedir à loja para confirmar</button></div>
+      </div></div>
+      <div class="cel"><div class="tela" style="background:var(--papel);color:var(--texto)">
+        <div style="padding:46px 18px 18px;display:grid;gap:14px">
+          <div class="ok-scan" style="background:var(--verde-claro);color:var(--verde)">✓ Check-in confirmado às 19:06</div>
+          <b class="t" style="font-size:26px;font-weight:800">Pedido #142 retirado</b>
+          <span style="color:var(--apoio)">Agora é com você: leve até Maria Souza, Rua das Flores, 42.</span>
+          <button class="btn am" style="height:52px;font-size:16px">Abrir rota</button>
+        </div>
+      </div></div>
+    </div>
+    <aside class="notas"><h3 class="t">Como funciona</h3><ul><li>O gestor mostra um QR por pedido (e na comanda)</li><li>O entregador escaneia ao chegar e ao retirar</li><li>Evita marcar "retirei" sem estar na loja</li><li>Plano B: sem câmera ou sem QR, a loja confirma num toque</li><li>Precisa de .apk novo (câmera para ler QR)</li></ul><div class="ref">Inspirado em "Confirmação da chegada via QR Code" do iFood.</div></aside>
+  </div>
+
+  <!-- 5. AJUSTES -->
+  <h2 class="secao t" id="ajustes">5 · Sons e tempo de preparo <span class="novo">novo</span></h2>
+  <p>Ajustes com tudo o que o iFood oferece para som (escolher, volume, ouvir antes) e o tempo de preparo inteligente, calculado pelo histórico da loja.</p>
+  <div class="linha-area">
+    <div class="janela"><div class="win"><i></i><i></i><i></i>&nbsp;Gestor de pedidos · Ajustes</div>
+      <div class="app" style="min-height:640px">
+        <nav class="trilho"><span class="logo">DDQ</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Ajustes</span></nav>
+        <div class="conteudo">
+          <div class="ajustes">
+            <div class="menu-aj"><small>OPERAÇÃO</small><span>Aceite e preparo</span><span class="on">Sons e avisos</span><span>Entregas e rede</span><span>Impressora e comanda</span><small>LOJA</small><span>Áreas de entrega</span><span>Horários</span><span>iFood</span></div>
+            <div class="painel-aj">
+              <div class="grupo"><h4>PEDIDOS</h4>
+                <div class="op"><div><b>Pedido novo</b><small>Toca quando chega um pedido</small></div><div class="ctrl"><span class="sel">Campainha DDQ ▾</span><button class="ouvir" data-som="novo">▶</button><span class="sw"></span></div></div>
+                <div class="op"><div><b>Pedido aceito sozinho</b><small>Toca mesmo com o aceite automático</small></div><div class="ctrl"><button class="ouvir" data-som="aceito">▶</button><span class="sw"></span></div></div>
+                <div class="op"><div><b>Volume</b><small>Vale para todos os sons do gestor</small></div><div class="ctrl"><span class="vol"></span></div></div>
+              </div>
+              <div class="grupo"><h4>SITUAÇÕES QUE PEDEM ATENÇÃO</h4>
+                <div class="op"><div><b>Pedido atrasado ou parado</b><small>Toca de novo a cada 2 min até alguém olhar</small></div><div class="ctrl"><button class="ouvir" data-som="alerta">▶</button><span class="sw"></span></div></div>
+                <div class="op"><div><b>Sem entregador da rede</b><small>Ninguém aceitou a chamada</small></div><div class="ctrl"><button class="ouvir" data-som="alerta">▶</button><span class="sw"></span></div></div>
+                <div class="op"><div><b>Mensagem nova</b><small>Cliente, entregador ou suporte</small></div><div class="ctrl"><button class="ouvir" data-som="msg">▶</button><span class="sw"></span></div></div>
+              </div>
+              <div class="grupo"><h4>TEMPO DE PREPARO</h4>
+                <div class="op"><div><b>Como calcular</b><small>Aparece para o cliente e decide quando chamar o entregador</small></div><div class="ctrl"><div class="segm"><span class="on">Inteligente</span><span>Manual</span></div></div></div>
+                <div class="sugestao"><div>Pelo histórico das últimas 4 semanas, a sua loja prepara em média em<br><small style="color:#6a5310">mais rápido de manhã · mais lento sexta e sábado à noite</small></div><strong class="num t">22 min</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas"><h3 class="t">O que entra aqui</h3><ul><li>Escolher o som do pedido e ouvir antes</li><li>Volume único</li><li>Sons de atenção: atrasado, sem entregador, mensagem</li><li>Tempo de preparo inteligente pelo histórico (ou manual)</li><li>Menu de ajustes agrupado: Operação e Loja</li></ul><div class="ref">Inspirado em "Alertas de som" e "Gestão logística" do iFood.</div></aside>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.seletor button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.seletor button').forEach((x) => x.classList.toggle('on', x === b));
+    document.body.classList.toggle('fonte-b', b.dataset.fonte === 'b');
+  }));
+  // Sons de amostra (gerados aqui, só para o esboço).
+  let ctx;
+  const nota = (f, i, d, tipo = 'sine', v = 0.2) => { ctx ??= new AudioContext(); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(0.0001, ctx.currentTime + i); g.gain.exponentialRampToValueAtTime(v, ctx.currentTime + i + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i + d); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + i); o.stop(ctx.currentTime + i + d + 0.02); };
+  const sons = {
+    novo: () => { nota(988, 0, 0.25, 'triangle'); nota(1319, 0.18, 0.35, 'triangle'); nota(988, 0.6, 0.25, 'triangle'); nota(1319, 0.78, 0.35, 'triangle'); },
+    aceito: () => { nota(784, 0, 0.15); nota(1047, 0.14, 0.3); },
+    alerta: () => { for (let k = 0; k < 3; k++) { nota(880, k * 0.32, 0.14, 'square', 0.12); nota(660, k * 0.32 + 0.15, 0.14, 'square', 0.12); } },
+    msg: () => { nota(988, 0, 0.12); nota(1319, 0.12, 0.22); }
+  };
+  document.querySelectorAll('.ouvir').forEach((b) => b.addEventListener('click', () => sons[b.dataset.som]?.()));
+</script>
+</body>
+</html>
