@@ -1,4 +1,4 @@
-import { EQUIPE_IA } from '../config/recursos';
+import { EQUIPE_IA, PLANOS_PUBLICADOS } from '../config/recursos';
 import { MarketplaceAdminPanel } from '../components/admin/MarketplaceAdminPanel';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -10,7 +10,6 @@ import { useAppSession } from '../context/session';
 import { TwoFactorRow } from './dashboard/SecuritySettings';
 import { Logo } from '../components/ui';
 import { Icon, type IconName } from '../components/Icon';
-import { AdminInicio } from '../components/admin/AdminInicio';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ErrorReportsPanel } from '../components/admin/ErrorReportsPanel';
 import { ChamadosPanel } from '../components/admin/ChamadosPanel';
@@ -18,6 +17,7 @@ import { CustoIAPanel } from '../components/admin/CustoIAPanel';
 import { AssinaturasPanel } from '../components/admin/AssinaturasPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { CoberturaRedePanel, RedeEntregadoresPanel } from '../components/admin/RedeEntregadoresPanel';
+import { LojasPanel, VisaoGeralPanel } from '../components/admin/MarketplacePaineis';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -88,6 +88,7 @@ function in30Days() {
 }
 
 type View =
+  | 'stores'
   | 'couriers'
   | 'coverage'
   | 'overview'
@@ -100,11 +101,12 @@ type View =
   | 'database'
   | 'staff';
 const VIEW_TITLE: Record<View, string> = {
+  stores: 'Lojas',
   couriers: 'Verificação de entregadores',
   coverage: 'Cadastros por bairro',
-  overview: 'Início',
+  overview: 'Visão geral',
   clients: 'Clientes e planos',
-  marketplace: 'App e comissões',
+  marketplace: 'App e comissão',
   subscriptions: 'Assinaturas',
   'ai-costs': 'Custo de IA',
   support: 'Chamados',
@@ -113,6 +115,7 @@ const VIEW_TITLE: Record<View, string> = {
   staff: 'Equipe'
 };
 const VIEW_ICON: Record<View, IconName> = {
+  stores: 'store',
   couriers: 'scooter',
   coverage: 'pin',
   overview: 'home',
@@ -128,8 +131,8 @@ const VIEW_ICON: Record<View, IconName> = {
 /** Grupos do menu lateral; cada função só vê as abas dela, e grupo vazio some. */
 const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
+  { titulo: 'Marketplace', views: ['stores', 'marketplace', 'subscriptions'] },
   { titulo: 'Rede de entregadores', views: ['couriers', 'coverage'] },
-  { titulo: 'Negócio', views: ['clients', 'marketplace', 'subscriptions', 'ai-costs'] },
   { titulo: 'Atendimento', views: ['support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
 ];
@@ -161,12 +164,14 @@ const iniciais = (nome: string) =>
 
 /** Abas que cada função vê (ver src/config/equipeInterna.ts). O Início é de quem cuida dos planos. */
 function viewsFor(areas: StaffArea[]): View[] {
+  // Modelo de comissão: planos, assinaturas e custo de IA (herdados de quem vende assinatura) não aparecem.
+  const lojas = areas.includes('plans') || areas.includes('stores');
   return [
-    ...(areas.includes('plans') ? (['overview'] as const) : []),
+    ...(lojas ? (['overview', 'stores'] as const) : []),
+    ...(areas.includes('plans') ? (['marketplace'] as const) : []),
+    // Volta quando os planos forem publicados (hoje o modelo é só comissão).
+    ...(areas.includes('plans') && PLANOS_PUBLICADOS ? (['subscriptions'] as const) : []),
     ...(areas.includes('couriers') ? (['couriers', 'coverage'] as const) : []),
-    ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
-    ...(areas.includes('plans') ? (['marketplace', 'subscriptions'] as const) : []),
-    ...(areas.includes('plans') && EQUIPE_IA ? (['ai-costs'] as const) : []),
     ...(areas.includes('support') ? (['support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
@@ -474,14 +479,14 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
 
       <div className="adm-conteudo">
         <header className="adm-topo">
-          {views.includes('clients') ? (
+          {views.includes('stores') ? (
             <label className="adm-busca">
               <Icon name="search" />
               <input
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
-                  setView('clients');
+                  setView('stores');
                 }}
                 placeholder="Buscar loja por nome ou e-mail"
                 aria-label="Buscar cliente"
@@ -512,7 +517,7 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
                   {saudacao()}
                   {primeiroNome ? `, ${primeiroNome}` : ''}
                 </h1>
-                <p>{hojePorExtenso()}. Veja o que pede atenção hoje.</p>
+                <p>{hojePorExtenso()}. O marketplace hoje: comissão, lojas e a rede de entregadores.</p>
               </>
             ) : (
               <h1>{view ? tituloDa(view) : 'Administração'}</h1>
@@ -561,12 +566,9 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             <p className="admin-empty ui-loading">Carregando…</p>
           )
         ) : view === 'overview' ? (
-          <AdminInicio
-            verPlanos={canPlans}
-            chamadosAbertos={chamadosAbertos}
-            errosRecentes={errosRecentes}
-            onIr={setView}
-          />
+          <VisaoGeralPanel chamadosAbertos={chamadosAbertos} onIr={setView} />
+        ) : view === 'stores' ? (
+          <LojasPanel busca={search} />
         ) : view === 'couriers' ? (
           <RedeEntregadoresPanel aoContar={setRedeEmAnalise} />
         ) : view === 'coverage' ? (

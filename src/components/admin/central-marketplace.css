@@ -1,0 +1,336 @@
+/* Central DDQ · marketplace (comissão): visão geral e lojas. Variáveis do sistema (tema claro e escuro). */
+.mkt {
+  display: grid;
+  gap: 18px;
+}
+.mkt-periodos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.mkt-periodo {
+  display: grid;
+  gap: 2px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.mkt-periodo h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mkt-periodo strong {
+  font-size: 30px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-periodo > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.mkt-periodo.is-destaque {
+  border-color: #17130e;
+  background: #17130e;
+  color: #ffffff;
+}
+.mkt-periodo.is-destaque h3,
+.mkt-periodo.is-destaque > span,
+.mkt-periodo.is-destaque dt {
+  color: #c9bfb2;
+}
+.mkt-periodo.is-destaque strong {
+  color: #fcbe14;
+}
+.mkt-periodo dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.mkt-periodo.is-destaque dl {
+  border-top-color: #3a3027;
+}
+.mkt-periodo dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mkt-periodo dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mkt-nota button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.mkt-grafico,
+.mkt-bloco {
+  padding: 18px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.mkt-grafico header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.mkt-grafico h3,
+.mkt-bloco h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.mkt-grafico header span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.mkt-grafico ol {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 150px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mkt-grafico li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  height: 100%;
+}
+.mkt-grafico i {
+  align-self: end;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--surface-muted);
+}
+.mkt-grafico i.is-hoje {
+  background: #fcbe14;
+}
+.mkt-grafico li span {
+  min-height: 14px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+.mkt-colunas {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 14px;
+}
+.mkt-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 12px 0 0;
+}
+.mkt-numeros dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.mkt-numeros dd {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-pendencias {
+  display: grid;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mkt-pendencias li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.mkt-pendencias li:first-child {
+  border-top: 0;
+}
+.mkt-pendencias button,
+.mkt-acoes button,
+.mkt-acoes a {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mkt-acoes button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.mkt-vazio {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.mkt-vazio.is-curto {
+  padding: 10px 0 0;
+  text-align: left;
+}
+.mkt-erro {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+/* ---------- lojas ---------- */
+.mkt-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mkt-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mkt-filtros button {
+  padding: 6px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mkt-filtros button.is-ativo {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--paper);
+}
+.mkt-tabela-rolagem {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.mkt-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mkt-tabela th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.mkt-tabela td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+.mkt-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+.mkt-tabela td > strong {
+  display: block;
+}
+.mkt-tabela td > small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.mkt-tabela .is-numero {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.mkt-situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mkt-situacao::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.mkt-situacao.is-aberta::before {
+  background: var(--success);
+}
+.mkt-situacao.is-fechada::before {
+  background: #fcbe14;
+}
+.mkt-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.mkt-link {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.mkt-link input {
+  width: 100%;
+  min-width: 260px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+.mkt-link small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .mkt-periodos,
+  .mkt-colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

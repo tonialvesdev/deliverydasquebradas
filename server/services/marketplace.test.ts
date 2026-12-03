@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Business, MenuProduct, StorefrontDelivery, StorefrontOrder, StorefrontSettings, User } from '../../src/types';
+import type {
+  Business,
+  MenuProduct,
+  StorefrontDelivery,
+  StorefrontOrder,
+  StorefrontSettings,
+  User
+} from '../../src/types';
 
 const ambienteOriginal = { ...process.env };
 let pasta: string;
@@ -42,7 +49,15 @@ const area = (businessId: string, fee: number): StorefrontDelivery =>
     zones: [{ id: 'z1', name: 'Perto', active: true, fee, radiusKm: 3, center: [-23.55, -46.63], minimumOrder: 0 }]
   }) as unknown as StorefrontDelivery;
 const produto = (businessId: string, name: string): MenuProduct =>
-  ({ id: `${businessId}-${name}`, businessId, name, description: '', category: 'X', price: 30, available: true }) as MenuProduct;
+  ({
+    id: `${businessId}-${name}`,
+    businessId,
+    name,
+    description: '',
+    category: 'X',
+    price: 30,
+    available: true
+  }) as MenuProduct;
 const pedido = (businessId: string, extra: Partial<StorefrontOrder>): StorefrontOrder =>
   ({
     id: `${businessId}-${Math.random()}`,
@@ -79,7 +94,10 @@ async function iniciar() {
     ajustes('c', { marketplace: { listed: false } })
   ]);
   await repositorio.writeCollection<StorefrontDelivery>('storefront-delivery', [area('a', 0), area('b', 7)]);
-  await repositorio.writeCollection<MenuProduct>('menu-products', [produto('a', 'X-Bacon'), produto('b', 'Pizza calabresa')]);
+  await repositorio.writeCollection<MenuProduct>('menu-products', [
+    produto('a', 'X-Bacon'),
+    produto('b', 'Pizza calabresa')
+  ]);
   const agora = new Date().toISOString();
   await repositorio.writeCollection<StorefrontOrder>('storefront-orders', [
     pedido('a', { review: { rating: 5, createdAt: agora }, marketplace: true }),
@@ -141,7 +159,9 @@ describe('vitrine do app', () => {
   it('busca pratos em todas as lojas', async () => {
     const { servico } = await iniciar();
     const pratos = await servico.marketplaceDishes('bacon');
-    expect(pratos).toEqual([expect.objectContaining({ slug: 'loja-a', name: 'X-Bacon', storeName: 'Burguer do Zé', price: 30 })]);
+    expect(pratos).toEqual([
+      expect.objectContaining({ slug: 'loja-a', name: 'X-Bacon', storeName: 'Burguer do Zé', price: 30 })
+    ]);
     expect(await servico.marketplaceDishes('a')).toEqual([]);
   });
 
@@ -154,6 +174,34 @@ describe('vitrine do app', () => {
     expect(relatorio.stores).toEqual([
       expect.objectContaining({ businessId: 'a', name: 'Burguer do Zé', orders: 2, commission: 21.6 })
     ]);
+  });
+
+  it('Central: visão geral da comissão, lojas no app e fila da rede', async () => {
+    const { servico } = await iniciar();
+    const visao = await servico.visaoGeralDoMarketplace([{ situacao: 'em_analise' }, { situacao: 'aprovado' }]);
+    // Loja A: dois pedidos do app (um com R$ 20 de desconto) e um cancelado, que não conta. Comissão de 12%.
+    expect(visao.hoje).toEqual({ pedidos: 2, vendas: 210, comissao: 21.6 });
+    expect(visao.mes).toEqual(visao.hoje);
+    expect(visao.serie).toHaveLength(14);
+    expect(visao.serie.at(-1)).toMatchObject({ pedidos: 2, comissao: 21.6 });
+    // A e B aparecem no app (C saiu); só A está aberta; B não teve pedido do app na semana.
+    expect(visao.lojas).toEqual({ cadastradas: 3, noApp: 2, abertasAgora: 1, semPedidoNaSemana: 1 });
+    expect(visao.rede).toEqual({ emAnalise: 1, aprovados: 1 });
+  });
+
+  it('Central: lojas com o dono e o que venderam pelo app', async () => {
+    const { servico } = await iniciar();
+    const { lojas, comissaoPercentual } = await servico.lojasDaCentral();
+    expect(comissaoPercentual).toBe(12);
+    expect(lojas.map((item) => item.nome)).toEqual(['Burguer do Zé', 'Loja Escondida', 'Pizza da Vila']);
+    expect(lojas[0]).toMatchObject({
+      donoEmail: 'dono-a@x.com',
+      noApp: true,
+      aberta: true,
+      ultimos30: { pedidos: 2, vendas: 210, comissao: 21.6 }
+    });
+    expect(lojas.find((item) => item.nome === 'Loja Escondida')).toMatchObject({ noApp: false });
+    expect(lojas.find((item) => item.nome === 'Pizza da Vila')).toMatchObject({ noApp: true, aberta: false });
   });
 });
 

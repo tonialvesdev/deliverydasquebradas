@@ -1,4 +1,4 @@
-import type { Business, Coupon, StorefrontDelivery, StorefrontOrder, StorefrontSettings } from '../../src/types';
+import type { Business, Coupon, StorefrontDelivery, StorefrontOrder, StorefrontSettings, User } from '../../src/types';
 import {
   categoryFromSegment,
   commissionFor,
@@ -224,5 +224,130 @@ export async function marketplaceReport(days: number, now = new Date()) {
     sales: Math.round(stores.reduce((sum, row) => sum + row.sales, 0) * 100) / 100,
     commission: Math.round(stores.reduce((sum, row) => sum + row.commission, 0) * 100) / 100,
     stores
+  };
+}
+
+/* ---------- Central DDQ: o marketplace em números (modelo de comissão) ---------- */
+
+const DIA_MS = 86_400_000;
+const centavos = (valor: number) => Math.round(valor * 100) / 100;
+
+type NumerosDoApp = { pedidos: number; vendas: number; comissao: number };
+const somar = (lista: StorefrontOrder[], percentual: number): NumerosDoApp => ({
+  pedidos: lista.length,
+  vendas: centavos(lista.reduce((soma, pedido) => soma + pedido.total, 0)),
+  comissao: centavos(
+    lista.reduce((soma, pedido) => soma + commissionFor(pedido.subtotal, pedido.discount, percentual), 0)
+  )
+});
+
+/** Pedidos que vieram pelo app (contam para a comissão), sem os cancelados. */
+async function pedidosDoApp() {
+  return (await readCollection<StorefrontOrder>('storefront-orders')).filter(
+    (pedido) => pedido.marketplace && pedido.status !== 'cancelled'
+  );
+}
+
+/** Lojas com o cardápio salvo, se aparecem no app e se estão recebendo pedidos agora. */
+async function lojasComAjustes() {
+  const [negocios, ajustes, usuarios] = await Promise.all([
+    readCollection<Business>('businesses'),
+    readCollection<StorefrontSettings>('storefront-settings'),
+    readCollection<User>('users')
+  ]);
+  const porLoja = new Map(ajustes.map((item) => [item.businessId, item]));
+  const porUsuario = new Map(usuarios.map((item) => [item.id, item]));
+  return negocios.map((negocio) => {
+    const ajuste = porLoja.get(negocio.id);
+    const dono = porUsuario.get(negocio.userId);
+    return {
+      negocio,
+      dono,
+      slug: ajuste?.slug,
+      noApp: Boolean(ajuste?.enabled) && ajuste?.marketplace?.listed !== false,
+      aberta: Boolean(ajuste?.enabled && ajuste.acceptingOrders)
+    };
+  });
+}
+
+/** Visão geral da Central: pedidos e comissão do app, lojas e a fila da rede de entregadores. */
+export async function visaoGeralDoMarketplace(entregadores: { situacao: string }[], agora = new Date()) {
+  const [config, pedidos, lojas] = await Promise.all([marketplaceConfig(), pedidosDoApp(), lojasComAjustes()]);
+  const percentual = config.commissionPercent;
+  const hoje = saoPauloDay(agora);
+  const desde = (dias: number) =>
+    pedidos.filter((pedido) => agora.getTime() - Date.parse(pedido.createdAt) < dias * DIA_MS);
+  const ultimos7 = desde(7);
+  const comPedidoNaSemana = new Set(ultimos7.map((pedido) => pedido.businessId));
+  const serie = Array.from({ length: 14 }, (_, indice) => {
+    const dia = saoPauloDay(new Date(agora.getTime() - (13 - indice) * DIA_MS));
+    const doDia = pedidos.filter((pedido) => saoPauloDay(pedido.createdAt) === dia);
+    return { dia, ...somar(doDia, percentual) };
+  });
+  const noApp = lojas.filter((loja) => loja.noApp);
+  return {
+    comissaoPercentual: percentual,
+    hoje: somar(
+      pedidos.filter((pedido) => saoPauloDay(pedido.createdAt) === hoje),
+      percentual
+    ),
+    semana: somar(ultimos7, percentual),
+    mes: somar(desde(30), percentual),
+    serie,
+    lojas: {
+      cadastradas: lojas.length,
+      noApp: noApp.length,
+      abertasAgora: noApp.filter((loja) => loja.aberta).length,
+      semPedidoNaSemana: noApp.filter((loja) => !comPedidoNaSemana.has(loja.negocio.id)).length
+    },
+    rede: {
+      emAnalise: entregadores.filter((item) => item.situacao === 'em_analise').length,
+      aprovados: entregadores.filter((item) => item.situacao === 'aprovado').length
+    }
+  };
+}
+
+export type LojaDaCentral = {
+  id: string;
+  nome: string;
+  cidade: string;
+  slug?: string;
+  donoId?: string;
+  donoNome?: string;
+  donoEmail?: string;
+  criadaEm?: string;
+  noApp: boolean;
+  aberta: boolean;
+  ultimos30: NumerosDoApp;
+  ultimoPedidoEm?: string;
+};
+
+/** Lojas para a Central: quem é o dono, se aparece no app e o que vendeu pelo app nos últimos 30 dias. */
+export async function lojasDaCentral(
+  agora = new Date()
+): Promise<{ comissaoPercentual: number; lojas: LojaDaCentral[] }> {
+  const [config, pedidos, lojas] = await Promise.all([marketplaceConfig(), pedidosDoApp(), lojasComAjustes()]);
+  const lista = lojas.map(({ negocio, dono, slug, noApp, aberta }) => {
+    const daLoja = pedidos.filter((pedido) => pedido.businessId === negocio.id);
+    const recentes = daLoja.filter((pedido) => agora.getTime() - Date.parse(pedido.createdAt) < 30 * DIA_MS);
+    const ultimo = daLoja.reduce<string | undefined>(
+      (maior, pedido) => (!maior || pedido.createdAt > maior ? pedido.createdAt : maior),
+      undefined
+    );
+    return {
+      id: negocio.id,
+      nome: negocio.name,
+      cidade: [negocio.city, negocio.state].filter(Boolean).join('/'),
+      ...(slug ? { slug } : {}),
+      ...(dono ? { donoId: dono.id, donoNome: dono.name, donoEmail: dono.email, criadaEm: dono.createdAt } : {}),
+      noApp,
+      aberta,
+      ultimos30: somar(recentes, config.commissionPercent),
+      ...(ultimo ? { ultimoPedidoEm: ultimo } : {})
+    };
+  });
+  return {
+    comissaoPercentual: config.commissionPercent,
+    lojas: lista.sort((a, b) => b.ultimos30.vendas - a.ultimos30.vendas || a.nome.localeCompare(b.nome, 'pt-BR'))
   };
 }

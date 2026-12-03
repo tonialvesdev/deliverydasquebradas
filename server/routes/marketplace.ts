@@ -12,9 +12,12 @@ import {
   marketplaceConfig,
   marketplaceDishes,
   marketplaceReport,
-  marketplaceStores
+  marketplaceStores,
+  lojasDaCentral,
+  visaoGeralDoMarketplace
 } from '../services/marketplace';
 import { hasPermission } from '../services/team';
+import { todosEntregadores } from '../services/redeEntregadores';
 import { wrap } from '../utils/asyncHandler';
 
 /**
@@ -77,7 +80,8 @@ router.post(
       : address.cep.length === 8
         ? await pointFromCep(address.cep).catch(() => null)
         : null;
-    if (!point) return res.status(404).json({ message: 'Não achamos esse endereço no mapa. Confira o CEP e o número.' });
+    if (!point)
+      return res.status(404).json({ message: 'Não achamos esse endereço no mapa. Confira o CEP e o número.' });
     res.json({ latitude: point[0], longitude: point[1] });
   })
 );
@@ -107,7 +111,9 @@ router.put(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     if (!(await hasPermission(req.userId!, 'settings')))
-      return res.status(403).json({ message: 'Seu usuário não pode mudar os ajustes da loja.', code: 'permission_required' });
+      return res
+        .status(403)
+        .json({ message: 'Seu usuário não pode mudar os ajustes da loja.', code: 'permission_required' });
     const body = (req.body ?? {}) as Record<string, unknown>;
     const marketplace: NonNullable<StorefrontSettings['marketplace']> = {
       listed: body.listed !== false,
@@ -148,7 +154,11 @@ router.put(
     const config = sanitizeMarketplaceConfig(req.body);
     await writeCollection(MARKETPLACE_CONFIG_COLLECTION, [config]);
     clearMarketplaceCache();
-    await audit(res.locals.staff?.user, 'marketplace.config', `comissão ${config.commissionPercent}%, ${config.featured.length} destaque(s)`);
+    await audit(
+      res.locals.staff?.user,
+      'marketplace.config',
+      `comissão ${config.commissionPercent}%, ${config.featured.length} destaque(s)`
+    );
     res.json(config);
   })
 );
@@ -160,6 +170,26 @@ router.get(
   wrap(async (req, res) => {
     const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
     res.json(await marketplaceReport(days));
+  })
+);
+
+/** Central: visão geral do marketplace (comissão, lojas, fila da rede de entregadores). */
+router.get(
+  '/admin/visao-geral',
+  requireAuth,
+  wrap(requireStaffArea('plans', 'stores')),
+  wrap(async (_req, res) => {
+    res.json(await visaoGeralDoMarketplace(await todosEntregadores()));
+  })
+);
+
+/** Central: as lojas, o dono e o que cada uma vendeu pelo app. */
+router.get(
+  '/admin/lojas',
+  requireAuth,
+  wrap(requireStaffArea('plans', 'stores')),
+  wrap(async (_req, res) => {
+    res.json(await lojasDaCentral());
   })
 );
 

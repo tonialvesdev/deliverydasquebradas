@@ -386,6 +386,32 @@ export type CouponPayload = Pick<
   maxUses?: number | null;
   expiresOn?: string;
 };
+/** Pedidos, vendas e comissão do app num período. */
+export type NumerosDoApp = { pedidos: number; vendas: number; comissao: number };
+export type CentralVisaoGeral = {
+  comissaoPercentual: number;
+  hoje: NumerosDoApp;
+  semana: NumerosDoApp;
+  mes: NumerosDoApp;
+  serie: (NumerosDoApp & { dia: string })[];
+  lojas: { cadastradas: number; noApp: number; abertasAgora: number; semPedidoNaSemana: number };
+  rede: { emAnalise: number; aprovados: number };
+};
+export type CentralLoja = {
+  id: string;
+  nome: string;
+  cidade: string;
+  slug?: string;
+  donoId?: string;
+  donoNome?: string;
+  donoEmail?: string;
+  criadaEm?: string;
+  noApp: boolean;
+  aberta: boolean;
+  ultimos30: NumerosDoApp;
+  ultimoPedidoEm?: string;
+};
+
 /** Cadastro na fila de verificação da Central (resumo). */
 export type RedeItemDaFila = {
   id: string;
@@ -755,6 +781,9 @@ export const api = {
   seenSupportTicket: (id: string) =>
     request<{ ok: boolean }>(`/api/support/${encodeURIComponent(id)}/seen`, { method: 'POST' }),
   /** Chamados de todas as lojas (painel de administração). */
+  /* ---------- Central: marketplace (comissão) ---------- */
+  centralVisaoGeral: () => request<CentralVisaoGeral>('/api/marketplace/admin/visao-geral'),
+  centralLojas: () => request<{ comissaoPercentual: number; lojas: CentralLoja[] }>('/api/marketplace/admin/lojas'),
   /* ---------- Central: rede de entregadores ---------- */
   redeFila: (situacao: import('../../utils/redeEntregadores').SituacaoRede) =>
     request<{ contagem: Record<string, number>; lista: RedeItemDaFila[] }>(

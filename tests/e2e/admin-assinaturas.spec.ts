@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { entrarPelaApi, iniciarSessao } from './ajudas';
 import { expect, test } from './fixtures';
+import { PLANOS_PUBLICADOS } from '../../src/config/recursos';
 
 /**
  * Administração → Assinaturas (filtros, pizza, LEDs e resultado do mês) e Equipe (tornar administrador com um
@@ -154,6 +155,7 @@ for (const tema of ['light', 'dark'] as const) {
     page,
     request
   }, info) => {
+    test.skip(!PLANOS_PUBLICADOS, 'Assinaturas ficam fora da Central enquanto o modelo é só comissão.');
     const sessao = await entrarPelaApi(request);
     await iniciarSessao(page, sessao, tema);
     let custosSalvos: unknown = null;
