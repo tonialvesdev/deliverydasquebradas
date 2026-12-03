@@ -38,6 +38,8 @@ dependencies {
     implementation project(':capacitor-android')
     // GPS econômico do Google (o mesmo do Maps) para a localização com o app fechado.
     implementation "com.google.android.gms:play-services-location:21.3.0"
+    // A mesma versão do plugin de notificações: o aviso da oferta é montado pelo próprio app.
+    implementation "com.google.firebase:firebase-messaging:24.1.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

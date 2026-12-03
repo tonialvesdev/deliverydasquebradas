@@ -97,19 +97,15 @@ export async function avisarOfertaPorPush(
     body: JSON.stringify({
       message: {
         token: guardado.token,
-        notification: { title: `Nova entrega: ${valor}`, body: `${oferta.loja} · toque para ver e aceitar` },
-        data: { tipo: 'oferta', pedido: oferta.pedido },
-        android: {
-          priority: 'HIGH',
-          ttl: `${oferta.segundos}s`,
-          notification: {
-            channel_id: 'ofertas',
-            sound: 'default',
-            default_vibrate_timings: true,
-            visibility: 'PUBLIC',
-            tag: `oferta-${oferta.pedido}`
-          }
-        }
+        // Só dados: o app 1.4+ monta o aviso que repete o som da oferta até o entregador tocar (20 s).
+        data: {
+          tipo: 'oferta',
+          pedido: oferta.pedido,
+          titulo: `Nova entrega: ${valor}`,
+          texto: `${oferta.loja} · toque para ver e aceitar`,
+          segundos: String(oferta.segundos)
+        },
+        android: { priority: 'HIGH', ttl: `${oferta.segundos}s` }
       }
     }),
     signal: AbortSignal.timeout(8000)

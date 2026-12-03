@@ -67,11 +67,13 @@ describe('notificação da oferta (Firebase)', () => {
     const corpo = JSON.parse(String(opcoes.body));
     expect(corpo.message).toMatchObject({
       token: 'token-do-celular',
-      data: { tipo: 'oferta', pedido: 'p1' },
-      android: { priority: 'HIGH', ttl: '20s', notification: { channel_id: 'ofertas' } }
+      data: { tipo: 'oferta', pedido: 'p1', segundos: '20' },
+      android: { priority: 'HIGH', ttl: '20s' }
     });
+    // Só dados: quem monta o aviso (com o som repetindo) é o app.
+    expect(corpo.message).not.toHaveProperty('notification');
     // O valor vem formatado em reais (com o espaço fixo do formato brasileiro).
-    expect(corpo.message.notification.title).toMatch(/^Nova entrega: R\$\s7,50$/);
+    expect(corpo.message.data.titulo).toMatch(/^Nova entrega: R\$\s7,50$/);
   });
 
   it('celular desinstalou o app: o endereço é esquecido', async () => {

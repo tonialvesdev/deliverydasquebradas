@@ -18,6 +18,7 @@ import {
   type Trabalho
 } from './api';
 import './trabalho.css';
+import { falar, lerPreferencias, ofertaEmRepeticao, salvarPreferencias, tocar } from './sons';
 
 const MapaDoEntregador = lazy(() => import('./MapaDoEntregador'));
 
@@ -40,32 +41,6 @@ const linkDoMapa = (destino: { latitude?: number; longitude?: number; endereco?:
     : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino.endereco ?? '')}`;
 const linkDoWhatsapp = (telefone: string) =>
   `https://wa.me/55${telefone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')}`;
-
-/** Toque e vibração da oferta nova (o navegador só toca som depois de algum toque na tela). */
-function avisarOferta() {
-  try {
-    navigator.vibrate?.([300, 120, 300, 120, 300]);
-    const contexto = new AudioContext();
-    for (const [inicio, frequencia] of [
-      [0, 880],
-      [0.18, 1175],
-      [0.36, 880],
-      [0.54, 1175]
-    ]) {
-      const oscilador = contexto.createOscillator();
-      const volume = contexto.createGain();
-      oscilador.frequency.value = frequencia;
-      volume.gain.setValueAtTime(0.25, contexto.currentTime + inicio);
-      volume.gain.exponentialRampToValueAtTime(0.001, contexto.currentTime + inicio + 0.16);
-      oscilador.connect(volume).connect(contexto.destination);
-      oscilador.start(contexto.currentTime + inicio);
-      oscilador.stop(contexto.currentTime + inicio + 0.17);
-    }
-    window.setTimeout(() => void contexto.close(), 1200);
-  } catch {
-    /* sem som neste aparelho: a tela da oferta continua aparecendo */
-  }
-}
 
 /** Situação da permissão de localização sem abrir a pergunta (onde o navegador permite consultar). */
 async function permissaoDeLocal(): Promise<PermissionState | 'desconhecida'> {
@@ -289,9 +264,8 @@ function TelaDaOferta({
   const fim = Date.parse(oferta.expiraEm);
   const [restante, setRestante] = useState(() => Math.max(0, fim - (Date.now() + desvio.current)));
   const [indo, setIndo] = useState<'aceitar' | 'recusar' | null>(null);
-  useEffect(() => {
-    avisarOferta();
-  }, [oferta.pedido]);
+  // Som em repetição pelos 20 s da oferta; para ao responder ou quando a tela fecha.
+  useEffect(() => ofertaEmRepeticao(fim - desvio.current), [fim]);
   useEffect(() => {
     const id = window.setInterval(() => setRestante(Math.max(0, fim - (Date.now() + desvio.current))), 200);
     return () => window.clearInterval(id);
@@ -372,11 +346,14 @@ const ORDEM: EtapaEntrega[] = ['indo_loja', 'na_loja', 'retirado', 'no_cliente',
 function TelaDaEntrega({
   entrega,
   ponto,
-  aoMudar
+  aoMudar,
+  aoConcluir
 }: {
   entrega: EntregaNaTela;
   ponto?: [number, number];
   aoMudar: () => Promise<void>;
+  /** Última etapa feita: a tela de "Entrega concluída" com as moedas. */
+  aoConcluir: (centavos: number) => Promise<void>;
 }) {
   const [codigo, setCodigo] = useState('');
   const [erro, setErro] = useState('');
@@ -396,9 +373,10 @@ function TelaDaEntrega({
     setErro('');
     setIndo(true);
     try {
-      await api.avancar(pedeCodigo ? codigo : undefined);
+      const resposta = await api.avancar(pedeCodigo ? codigo : undefined);
       setCodigo('');
-      await aoMudar();
+      if (!resposta.entrega) await aoConcluir(entrega.repasseCentavos);
+      else await aoMudar();
     } catch (falha) {
       setErro(mensagem(falha));
     } finally {
@@ -775,6 +753,84 @@ function Corridas() {
   );
 }
 
+/* ---------- entrega concluída e preferências ---------- */
+
+function EntregaConcluida({
+  centavos,
+  hojeCentavos,
+  hojeEntregas,
+  aoFechar
+}: {
+  centavos: number;
+  hojeCentavos: number;
+  hojeEntregas: number;
+  aoFechar: () => void;
+}) {
+  const moedas = useRef(
+    Array.from({ length: 18 }, (_, indice) => ({
+      id: indice,
+      esquerda: Math.random() * 92,
+      atraso: Math.random() * 0.6
+    }))
+  );
+  return (
+    <div className="trb-concluida" role="dialog" aria-labelledby="trb-concluida-titulo">
+      {moedas.current.map((moeda) => (
+        <span
+          key={moeda.id}
+          className="trb-moeda"
+          style={{ left: `${moeda.esquerda}%`, animationDelay: `${moeda.atraso}s` }}
+          aria-hidden="true"
+        />
+      ))}
+      <div className="trb-concluida-miolo">
+        <span className="trb-concluida-check" aria-hidden="true">
+          ✓
+        </span>
+        <h2 id="trb-concluida-titulo">Entrega concluída!</h2>
+        <strong>+ {emReais(centavos)}</strong>
+        <p>
+          Hoje: {emReais(hojeCentavos)} em {plural(hojeEntregas)}
+        </p>
+      </div>
+      <button type="button" className="ent-botao" onClick={aoFechar}>
+        Voltar ao início
+      </button>
+    </div>
+  );
+}
+
+function PreferenciasDeSom() {
+  const [preferencias, setPreferencias] = useState(lerPreferencias);
+  const mudar = (campo: 'voz' | 'sons') => {
+    const novas = { ...preferencias, [campo]: !preferencias[campo] };
+    setPreferencias(novas);
+    salvarPreferencias(novas);
+    if (campo === 'voz' && novas.voz) void falar('Voz ligada');
+    if (campo === 'sons' && novas.sons) tocar('mensagem');
+  };
+  return (
+    <section className="ent-corpo trb-preferencias" aria-label="Sons e voz">
+      <label>
+        <input type="checkbox" checked={preferencias.voz} onChange={() => mudar('voz')} />
+        <span>
+          Voz ao ficar online e offline
+          <small>
+            Se a voz soar estranha, escolha o Google em Configurações → Acessibilidade → Saída de texto para fala.
+          </small>
+        </span>
+      </label>
+      <label>
+        <input type="checkbox" checked={preferencias.sons} onChange={() => mudar('sons')} />
+        <span>
+          Sons do app
+          <small>Toque da oferta, moedas da entrega concluída e mensagem nova.</small>
+        </span>
+      </label>
+    </section>
+  );
+}
+
 /* ---------- app do aprovado ---------- */
 
 export function AppDeTrabalho({
@@ -813,9 +869,14 @@ export function AppDeTrabalho({
   }, [ativo, atualizar]);
   const { estado: posicao, ponto } = usePosicao(ativo);
   usePushNoCelular();
+  const [concluida, setConcluida] = useState<{ centavos: number; hojeCentavos: number; hojeEntregas: number } | null>(
+    null
+  );
   const mudarOnline = async (online: boolean) => {
     try {
       await api.ficarOnline(online);
+      tocar(online ? 'online' : 'offline');
+      window.setTimeout(() => void falar(online ? 'Você está online' : 'Você está offline'), 350);
       await atualizar();
     } catch (falha) {
       setErro(mensagem(falha));
@@ -847,21 +908,46 @@ export function AppDeTrabalho({
       )}
       {trabalho?.entrega ? (
         // Com entrega em andamento, o app inteiro é a entrega (sem abas).
-        <TelaDaEntrega entrega={trabalho.entrega} ponto={ponto} aoMudar={atualizar} />
+        <TelaDaEntrega
+          entrega={trabalho.entrega}
+          ponto={ponto}
+          aoMudar={atualizar}
+          aoConcluir={async (centavos) => {
+            tocar('moedas');
+            await atualizar();
+            const hoje = (await api.trabalho().catch(() => null))?.ganhos.hoje;
+            setConcluida({ centavos, hojeCentavos: hoje?.centavos ?? centavos, hojeEntregas: hoje?.entregas ?? 1 });
+          }}
+        />
       ) : (
         <Routes>
           <Route path="/ganhos" element={<Ganhos trabalho={trabalho} />} />
           <Route path="/corridas" element={<Corridas />} />
-          <Route path="/conta" element={conta} />
+          <Route
+            path="/conta"
+            element={
+              <>
+                <PreferenciasDeSom />
+                {conta}
+              </>
+            }
+          />
           <Route
             path="*"
             element={
-              <Inicio primeiroNome={primeiroNome} trabalho={trabalho} posicao={posicao} aoMudarOnline={mudarOnline} />
+              <Inicio
+                primeiroNome={primeiroNome}
+                trabalho={trabalho}
+                posicao={posicao}
+                ponto={ponto}
+                aoMudarOnline={mudarOnline}
+              />
             }
           />
         </Routes>
       )}
       {!trabalho?.entrega && <Abas />}
+      {concluida && <EntregaConcluida {...concluida} aoFechar={() => setConcluida(null)} />}
       {trabalho?.oferta && !trabalho.entrega && (
         <TelaDaOferta key={trabalho.oferta.pedido} oferta={trabalho.oferta} aoResponder={responder} />
       )}

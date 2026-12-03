@@ -724,3 +724,105 @@
     animation: none;
   }
 }
+
+/* ---------- entrega concluída (moedas) ---------- */
+.trb-concluida {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 35%, #2a2118, var(--asfalto) 70%);
+  color: #ffffff;
+  overflow: hidden;
+}
+.trb-concluida-miolo {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.trb-concluida-check {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--verde);
+  font-size: 38px;
+  animation: trb-pula 0.5s ease-out;
+}
+@keyframes trb-pula {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.trb-concluida h2 {
+  margin: 10px 0 0;
+  font-size: 24px;
+}
+.trb-concluida strong {
+  color: var(--amarelo);
+  font-size: 58px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.trb-concluida p {
+  margin: 0;
+  color: #c9bfb2;
+}
+.trb-moeda {
+  position: absolute;
+  top: -40px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #fcbe14 45%, #b8860b);
+  box-shadow: inset 0 0 0 2px #e0a800;
+  animation: trb-cair 1.6s ease-in forwards;
+}
+@keyframes trb-cair {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+
+/* ---------- preferências de som e voz ---------- */
+.trb-preferencias {
+  padding-bottom: 0;
+}
+.trb-preferencias label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--branco);
+  font-weight: 700;
+}
+.trb-preferencias input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--asfalto);
+}
+.trb-preferencias small {
+  display: block;
+  margin-top: 2px;
+  color: var(--apoio);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trb-moeda {
+    display: none;
+  }
+}
