@@ -574,11 +574,12 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             chamadosAbertos={chamadosAbertos}
             onIr={setView}
             podeMudarComissao={Boolean(me?.areas.includes('plans'))}
+            areas={me?.areas ?? []}
           />
         ) : view === 'closing' ? (
           <FechamentoPanel />
         ) : view === 'stores' ? (
-          <LojasPanel busca={search} />
+          <LojasPanel busca={search} ehAdmin={me?.role === 'admin'} meuId={sessionUser?.id} />
         ) : view === 'couriers' ? (
           <>
             <p className="rede-ver-app">

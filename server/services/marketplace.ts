@@ -321,6 +321,8 @@ export type LojaDaCentral = {
   cidade: string;
   slug?: string;
   donoId?: string;
+  /** Quem da equipe cadastrou o dono (o atendente só reenvia o acesso das lojas que cadastrou). */
+  donoCriadoPor?: string;
   donoNome?: string;
   donoEmail?: string;
   criadaEm?: string;
@@ -356,7 +358,15 @@ export async function lojasDaCentral(
       nome: negocio.name,
       cidade: [negocio.city, negocio.state].filter(Boolean).join('/'),
       ...(slug ? { slug } : {}),
-      ...(dono ? { donoId: dono.id, donoNome: dono.name, donoEmail: dono.email, criadaEm: dono.createdAt } : {}),
+      ...(dono
+        ? {
+            donoId: dono.id,
+            donoNome: dono.name,
+            donoEmail: dono.email,
+            criadaEm: dono.createdAt,
+            donoCriadoPor: dono.createdBy
+          }
+        : {}),
       noApp,
       aberta,
       ultimos30: somar(recentes, config.commissionPercent, regras),

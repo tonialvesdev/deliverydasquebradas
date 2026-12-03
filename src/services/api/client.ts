@@ -417,6 +417,7 @@ export type CentralLoja = {
   donoId?: string;
   donoNome?: string;
   donoEmail?: string;
+  donoCriadoPor?: string;
   criadaEm?: string;
   noApp: boolean;
   aberta: boolean;

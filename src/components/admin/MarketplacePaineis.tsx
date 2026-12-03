@@ -61,9 +61,12 @@ function Periodo({ titulo, numeros, destaque }: { titulo: string; numeros: Numer
 export function VisaoGeralPanel({
   chamadosAbertos,
   onIr,
-  podeMudarComissao
+  podeMudarComissao,
+  areas
 }: {
   chamadosAbertos: number | null;
+  /** Áreas de quem está vendo: o aviso só aparece para quem pode agir nele. */
+  areas: string[];
   onIr: (area: 'stores' | 'couriers' | 'support' | 'marketplace') => void;
   /** Administrador: o percentual padrão fica em "App e comissão". */
   podeMudarComissao: boolean;
@@ -102,7 +105,9 @@ export function VisaoGeralPanel({
       area: 'stores' as const,
       acao: 'Ver lojas'
     }
-  ].filter((item): item is { texto: string; area: 'couriers' | 'support' | 'stores'; acao: string } => Boolean(item));
+  ]
+    .filter((item): item is { texto: string; area: 'couriers' | 'support' | 'stores'; acao: string } => Boolean(item))
+    .filter((item) => areas.includes(item.area));
   return (
     <div className="mkt">
       {comDinheiro && (
@@ -198,7 +203,16 @@ export function VisaoGeralPanel({
 
 type Filtro = 'todas' | 'no-app' | 'paradas' | 'fora';
 
-export function LojasPanel({ busca }: { busca: string }) {
+export function LojasPanel({
+  busca,
+  ehAdmin = false,
+  meuId
+}: {
+  busca: string;
+  /** Acesso de suporte e link de senha de qualquer loja: só o administrador. */
+  ehAdmin?: boolean;
+  meuId?: string;
+}) {
   const [dados, setDados] = useState<{ veDinheiro: boolean; comissaoPercentual?: number; lojas: CentralLoja[] } | null>(
     null
   );
@@ -435,15 +449,16 @@ export function LojasPanel({ busca }: { busca: string }) {
                           Ver no app
                         </a>
                       )}
-                      {loja.donoId && (
-                        <>
-                          <button type="button" disabled={Boolean(ocupado)} onClick={() => void gerarLink(loja)}>
-                            Link de senha
-                          </button>
-                          <button type="button" disabled={Boolean(ocupado)} onClick={() => void entrar(loja)}>
-                            Acesso de suporte
-                          </button>
-                        </>
+                      {/* Só o que a pessoa pode fazer: o servidor recusaria o resto. */}
+                      {loja.donoId && (ehAdmin || loja.donoCriadoPor === meuId) && (
+                        <button type="button" disabled={Boolean(ocupado)} onClick={() => void gerarLink(loja)}>
+                          Link de senha
+                        </button>
+                      )}
+                      {loja.donoId && ehAdmin && (
+                        <button type="button" disabled={Boolean(ocupado)} onClick={() => void entrar(loja)}>
+                          Acesso de suporte
+                        </button>
                       )}
                     </span>
                   </td>

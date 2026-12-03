@@ -202,6 +202,10 @@ function Detalhe({ id, aoMudarFila }: { id: string; aoMudarFila: () => void }) {
   };
   const anos = idade(entregador.nascimento, new Date().toISOString().slice(0, 10));
   const acoes = ACOES_POR_SITUACAO[entregador.situacao] ?? [];
+  // Aprovar só depois de cada documento exigido estar aprovado (o servidor confere o mesmo).
+  const docsPendentes = documentosExigidos(entregador.veiculo).filter(
+    (tipo) => documentoAtual(entregador, tipo)?.situacao !== 'aprovado'
+  );
   const exigidos = documentosExigidos(entregador.veiculo);
   return (
     <section className="rede-detalhe" aria-label={`Cadastro de ${entregador.nome}`}>
@@ -229,11 +233,23 @@ function Detalhe({ id, aoMudarFila }: { id: string; aoMudarFila: () => void }) {
                       : ''
                 }
                 onClick={() => void executar(item)}
+                disabled={item === 'aprovar' && docsPendentes.length > 0}
+                title={
+                  item === 'aprovar' && docsPendentes.length
+                    ? `Confira e aprove antes: ${docsPendentes.map((tipo) => NOME_DOCUMENTO[tipo]).join(', ')}`
+                    : undefined
+                }
               >
                 {NOME_ACAO[item]}
               </button>
             ))}
           </div>
+        )}
+        {acoes.includes('aprovar') && docsPendentes.length > 0 && (
+          <p className="rede-nota rede-aprovar-dica">
+            Para aprovar, confira e aprove cada documento abaixo
+            {entregador.documentos.length === 0 ? ' (o entregador ainda não enviou as fotos)' : ''}.
+          </p>
         )}
       </header>
       {acao && (

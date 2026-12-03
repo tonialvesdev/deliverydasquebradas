@@ -64,7 +64,7 @@ function BoasVindas() {
     <main className="ent-tela ent-boas-vindas">
       <Topo>
         <h1>Entregue com o Delivery das Quebradas</h1>
-        <p>Faça entregas para as lojas do seu bairro, no seu horário, e receba toda semana no Pix.</p>
+        <p>Faça entregas para as lojas do seu bairro, no seu horário, e receba o repasse no Pix.</p>
       </Topo>
       <section className="ent-corpo">
         <ol className="ent-como">
@@ -723,7 +723,7 @@ function Cadastro({ situacao, aoMudar }: { situacao: Situacao; aoMudar: (situaca
           </button>
         ) : (
           <Link className="ent-botao is-secundario is-curto" to="/">
-            Sair
+            Voltar
           </Link>
         )}
         <button type="button" className="ent-botao" onClick={() => void continuar()} disabled={salvando}>
