@@ -962,3 +962,138 @@
   flex: 1;
   min-height: 0;
 }
+
+/* ---------- aparência ---------- */
+.trb-tema {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--branco);
+}
+.trb-tema > span {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+.trb-tema button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.trb-tema button.is-ativo {
+  border-color: var(--amarelo);
+  background: var(--amarelo);
+  color: var(--asfalto);
+}
+.trb-tema small {
+  flex-basis: 100%;
+  color: var(--apoio);
+  font-size: 12.5px;
+}
+
+/* ---------- mapa: noite e tempo ---------- */
+.trb-mapa.is-noite {
+  background: #0f1420;
+}
+/* Noite: inverte as cores do mapa e devolve os tons (ruas claras sobre fundo azul-escuro). */
+.trb-mapa.is-noite .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+.trb-mapa.is-noite.is-apagado .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(0.65) grayscale(1);
+}
+.trb-tempo-nuvens,
+.trb-tempo-chuva,
+.trb-tempo-sol {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.trb-tempo-nuvens {
+  background: radial-gradient(160px 90px at 20% 30%, rgba(70, 70, 70, 0.22), transparent 70%),
+    radial-gradient(200px 110px at 78% 62%, rgba(70, 70, 70, 0.2), transparent 70%);
+  animation: trb-vento 10s ease-in-out infinite alternate;
+}
+.trb-tempo-chuva {
+  inset: -40px;
+  background-image: repeating-linear-gradient(
+    105deg,
+    transparent 0 14px,
+    rgba(210, 225, 240, 0.55) 14px 15px,
+    transparent 15px 28px
+  );
+  animation: trb-chover 0.5s linear infinite;
+}
+.trb-tempo-sol {
+  inset: -80px -80px auto auto;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 90, 0.45), transparent 65%);
+}
+.trb-mapa.is-nublado .trb-tempo-nuvens,
+.trb-mapa.is-neblina .trb-tempo-nuvens,
+.trb-mapa.is-chuva .trb-tempo-nuvens,
+.trb-mapa.is-tempestade .trb-tempo-nuvens,
+.trb-mapa.is-chuva .trb-tempo-chuva,
+.trb-mapa.is-tempestade .trb-tempo-chuva {
+  opacity: 1;
+}
+.trb-mapa.is-sol:not(.is-noite) .trb-tempo-sol {
+  opacity: 1;
+}
+.trb-mapa.is-neblina .leaflet-tile-pane {
+  filter: contrast(0.75) brightness(1.05);
+}
+.trb-mapa.is-chuva:not(.is-noite) .leaflet-tile-pane,
+.trb-mapa.is-tempestade:not(.is-noite) .leaflet-tile-pane {
+  filter: saturate(0.7) brightness(0.92);
+}
+.trb-mapa.is-tempestade .trb-tempo-chuva {
+  animation-duration: 0.3s;
+}
+.trb-selo-clima {
+  position: absolute;
+  left: 12px;
+  bottom: 34px;
+  z-index: 500;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(23, 19, 14, 0.86);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.trb-mapa.is-chuva .trb-selo-clima,
+.trb-mapa.is-tempestade .trb-selo-clima {
+  background: #1e4d7a;
+}
+@keyframes trb-vento {
+  to {
+    transform: translateX(30px);
+  }
+}
+@keyframes trb-chover {
+  to {
+    transform: translate(-10px, 40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trb-tempo-nuvens,
+  .trb-tempo-chuva {
+    animation: none;
+  }
+}

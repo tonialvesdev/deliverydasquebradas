@@ -24,6 +24,37 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-03-5',
+    date: '2026-12-03',
+    title: 'Conversa com o entregador da rede',
+    items: [
+      {
+        title: 'Chat com o entregador',
+        text: 'No pedido com entregador da rede, "Conversar com" abre a conversa com ele, para avisar que o pedido está pronto ou combinar a retirada.'
+      },
+      {
+        title: 'Cliente ausente',
+        text: 'Se o cliente não atender, o entregador espera 10 minutos no endereço e registra uma foto. O pedido volta para a loja como cancelado, com o motivo.'
+      }
+    ]
+  },
+  {
+    id: '2026-12-03-6',
+    date: '2026-12-03',
+    title: 'App do entregador 1.4.0 e conversas na Central',
+    audience: 'admin',
+    items: [
+      {
+        title: 'Conversas da rede',
+        text: 'Nova aba em Atendimento: entregadores pedindo ajuda e clientes contestando um "cliente ausente" (com a foto do local).'
+      },
+      {
+        title: 'App 1.4.0',
+        text: 'Voz ao ficar online e offline, som da oferta repetindo por 20 s (também com o app fechado), moedas ao concluir, chat, cliente ausente e modo noite com o tempo no mapa.'
+      }
+    ]
+  },
+  {
     id: '2026-12-03-4',
     date: '2026-12-03',
     title: 'App do entregador 1.3.0',

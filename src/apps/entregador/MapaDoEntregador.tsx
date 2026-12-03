@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import { divIcon, latLngBounds, type LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { rotuloDoClima, type Clima } from '../../utils/climaDoEntregador';
 
 /**
  * Mapa do app do entregador: a posição dele (ponto pulsando) e, na entrega, a loja e o cliente. Carregado só
@@ -30,18 +31,28 @@ function Enquadrar({ pontos, seguir }: { pontos: LatLngTuple[]; seguir: boolean 
   return null;
 }
 
+/** OpenStreetMap; à noite o mesmo mapa é escurecido no próprio app (sem serviço pago nem chave). */
+const MAPA = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
 export default function MapaDoEntregador({
   eu,
   destinos = [],
-  apagado = false
+  apagado = false,
+  noite = false,
+  clima
 }: {
   eu?: LatLngTuple;
   destinos?: PontoNoMapa[];
   apagado?: boolean;
+  noite?: boolean;
+  /** Tempo agora: chuva, nuvens ou sol por cima do mapa, e o selo com o aviso. */
+  clima?: Clima | null;
 }) {
   const pontos = [...(eu ? [eu] : []), ...destinos.map((item) => item.ponto)];
   return (
-    <div className={`trb-mapa ${apagado ? 'is-apagado' : ''}`}>
+    <div
+      className={`trb-mapa ${apagado ? 'is-apagado' : ''} ${noite ? 'is-noite' : ''} ${clima ? `is-${clima.tipo}` : ''}`}
+    >
       <MapContainer
         center={pontos[0] ?? SAO_PAULO}
         zoom={pontos.length ? 15 : 11}
@@ -49,13 +60,18 @@ export default function MapaDoEntregador({
         attributionControl={false}
         className="trb-mapa-leaflet"
       >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer url={MAPA} />
         <Enquadrar pontos={pontos} seguir={!destinos.length} />
         {eu && <Marker position={eu} icon={EU} />}
         {destinos.map((item) => (
           <Marker key={item.tipo} position={item.ponto} icon={item.tipo === 'loja' ? LOJA : CLIENTE} />
         ))}
       </MapContainer>
+      {/* Camadas do tempo (só enfeite; não atrapalham o toque no mapa). */}
+      <span className="trb-tempo-nuvens" aria-hidden="true" />
+      <span className="trb-tempo-chuva" aria-hidden="true" />
+      <span className="trb-tempo-sol" aria-hidden="true" />
+      {clima && !apagado && <span className="trb-selo-clima">{rotuloDoClima(clima)}</span>}
       <span className="trb-mapa-credito">© OpenStreetMap</span>
     </div>
   );

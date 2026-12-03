@@ -3627,6 +3627,14 @@ svg.icon {
 :root[data-theme="dark"] .storefront-app-back:hover{background:#000000}
 :root[data-theme="dark"] .storefront-codigo-entrega{background:#1d1808;color:#e6e3df}
 :root[data-theme="dark"] .storefront-codigo-entrega small{color:#b3b3b3}
+:root[data-theme="dark"] .sf-rede-falar,:root[data-theme="dark"] .sf-rede-contestar{border:0;background:#17130e;color:#ffffff}
+:root[data-theme="dark"] .sf-rede-falar em{background:#c8201a}
+:root[data-theme="dark"] .sf-rede-ausente{background:#24140a;color:#dfbfb2}
+:root[data-theme="dark"] .sf-rede-ausente img{background:#484137}
+:root[data-theme="dark"] .sf-rede-ausente small{color:#d2a488}
+:root[data-theme="dark"] .sf-rede-conversa{border:1px solid #49443c}
+:root[data-theme="dark"] .sf-rede-conversa-topo{background:#17130e;color:#ffffff}
+:root[data-theme="dark"] .sf-rede-conversa-topo button{border:1px solid #5a4d40;background:transparent;color:#ffffff}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9d9d9}
 :root[data-theme="dark"] .courier-header small{color:#fcbe14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

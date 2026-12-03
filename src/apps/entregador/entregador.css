@@ -22,6 +22,16 @@
   color-scheme: light;
 }
 
+:root[data-tema='noite'] {
+  /* Noite: o app escurece (o topo e o asfalto já são escuros). */
+  --papel: #14110d;
+  --branco: #1d1915;
+  --linha: #3a3027;
+  --texto: #f4eee6;
+  --apoio: #a99e90;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -115,7 +125,7 @@ select {
   background: var(--amarelo);
 }
 .ent-passos .is-agora {
-  background: #ffffff;
+  background: var(--branco);
 }
 
 /* ---------- corpo e rodapé ---------- */

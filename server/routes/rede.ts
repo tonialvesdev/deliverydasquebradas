@@ -62,6 +62,7 @@ import { POSICAO_VALIDA_MS, resumoDeGanhos } from '../../src/utils/despachoRede'
 import { guardarTokenPush, pushLigado } from '../services/pushEntregador';
 import { findByToken } from './storefront';
 import { naoLidasDoPedido } from '../services/chatRede';
+import { climaAgora } from '../services/clima';
 import { validPoint } from '../../src/utils/rastreamento';
 import { wrap } from '../utils/asyncHandler';
 
@@ -609,6 +610,16 @@ trabalho.get(
         repasseCentavos: item.repasseCentavos
       }))
     });
+  })
+);
+
+/** Tempo atual onde o entregador está (o mapa muda com chuva, nuvens, sol, dia e noite). */
+trabalho.get(
+  '/clima',
+  wrap(async (req: ComEntregador, res) => {
+    const ponto = { latitude: Number(req.query.lat), longitude: Number(req.query.lng) };
+    if (!validPoint(ponto)) return res.status(400).json({ message: 'Posição inválida.' });
+    res.json({ clima: await climaAgora(ponto.latitude, ponto.longitude) });
   })
 );
 

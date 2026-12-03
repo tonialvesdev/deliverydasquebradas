@@ -190,5 +190,10 @@ export const api = {
     ),
   enviarMensagem: (pedido: string, canal: string, texto: string) =>
     chamar<ConversaCarregada>('POST', `-chat/entregador/${encodeURIComponent(pedido)}/${canal}`, { texto }),
+  clima: (lat: number, lng: number) =>
+    chamar<{ clima: import('../../utils/climaDoEntregador').Clima | null }>(
+      'GET',
+      `/trabalho/clima?lat=${lat.toFixed(3)}&lng=${lng.toFixed(3)}`
+    ),
   registrarPush: (token: string) => chamar<{ ligado: boolean }>('POST', '/trabalho/push', { token })
 };

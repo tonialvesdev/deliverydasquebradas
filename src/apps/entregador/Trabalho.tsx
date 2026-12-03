@@ -20,6 +20,7 @@ import {
 } from './api';
 import './trabalho.css';
 import { fotoParaEnvio } from './foto';
+import { eNoite, type Clima, type PreferenciaDeTema } from '../../utils/climaDoEntregador';
 import { ConversasDaEntrega } from './Conversas';
 import { falar, lerPreferencias, ofertaEmRepeticao, salvarPreferencias, tocar } from './sons';
 
@@ -350,10 +351,14 @@ function TelaDaEntrega({
   entrega,
   ponto,
   naoLidas = 0,
+  noite = false,
+  clima = null,
   aoMudar,
   aoConcluir
 }: {
   entrega: EntregaNaTela;
+  noite?: boolean;
+  clima?: Clima | null;
   /** Mensagens novas nas conversas desta entrega. */
   naoLidas?: number;
   ponto?: [number, number];
@@ -406,6 +411,8 @@ function TelaDaEntrega({
         <Suspense fallback={<div className="trb-mapa" />}>
           <MapaDoEntregador
             eu={ponto}
+            noite={noite}
+            clima={clima}
             destinos={
               destino.latitude !== undefined && destino.longitude !== undefined
                 ? [{ ponto: [destino.latitude, destino.longitude], tipo: naLoja ? 'loja' : 'cliente' }]
@@ -648,12 +655,16 @@ function Inicio({
   trabalho,
   posicao,
   ponto,
+  noite,
+  clima,
   aoMudarOnline
 }: {
   primeiroNome: string;
   trabalho: Trabalho | null;
   posicao: EstadoDaPosicao;
   ponto?: [number, number];
+  noite: boolean;
+  clima: Clima | null;
   aoMudarOnline: (online: boolean) => Promise<void>;
 }) {
   const [indo, setIndo] = useState(false);
@@ -721,7 +732,7 @@ function Inicio({
     <section className="trb-inicio">
       <div className="trb-inicio-mapa">
         <Suspense fallback={<div className="trb-mapa" />}>
-          <MapaDoEntregador eu={online ? ponto : undefined} apagado={!online} />
+          <MapaDoEntregador eu={online ? ponto : undefined} apagado={!online} noite={noite} clima={clima} />
         </Suspense>
         {!online && <span className="trb-selo-offline">Você está offline</span>}
       </div>
@@ -884,6 +895,56 @@ function Corridas() {
   );
 }
 
+/* ---------- dia, noite e tempo ---------- */
+
+const CHAVE_TEMA = 'ddq_tema';
+const lerTema = (): PreferenciaDeTema => {
+  try {
+    const valor = window.localStorage.getItem(CHAVE_TEMA);
+    return valor === 'dia' || valor === 'noite' ? valor : 'auto';
+  } catch {
+    return 'auto';
+  }
+};
+
+/** Tempo onde o entregador está (a cada 15 min) e o tema do app: automático pelo sol, ou a escolha dele. */
+function useTemaEClima(ponto?: [number, number]) {
+  const [preferencia, setPreferencia] = useState<PreferenciaDeTema>(lerTema);
+  const [clima, setClima] = useState<Clima | null>(null);
+  const [agora, setAgora] = useState(() => new Date());
+  // Região com 2 casas (~1 km): mexer uns metros não consulta de novo.
+  const regiao = ponto ? `${ponto[0].toFixed(2)},${ponto[1].toFixed(2)}` : '';
+  useEffect(() => {
+    if (!regiao) return;
+    const [lat, lng] = regiao.split(',').map(Number);
+    const buscar = () =>
+      void api
+        .clima(lat!, lng!)
+        .then((resposta) => setClima(resposta.clima))
+        .catch(() => undefined);
+    buscar();
+    const id = window.setInterval(buscar, 15 * 60_000);
+    return () => window.clearInterval(id);
+  }, [regiao]);
+  useEffect(() => {
+    const id = window.setInterval(() => setAgora(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const noite = eNoite(preferencia, clima, agora);
+  useEffect(() => {
+    document.documentElement.dataset.tema = noite ? 'noite' : 'dia';
+  }, [noite]);
+  const mudarPreferencia = (nova: PreferenciaDeTema) => {
+    setPreferencia(nova);
+    try {
+      window.localStorage.setItem(CHAVE_TEMA, nova);
+    } catch {
+      /* vale só nesta abertura */
+    }
+  };
+  return { noite, clima, preferencia, mudarPreferencia };
+}
+
 /* ---------- entrega concluída e preferências ---------- */
 
 function EntregaConcluida({
@@ -933,7 +994,13 @@ function EntregaConcluida({
   );
 }
 
-function PreferenciasDeSom() {
+function PreferenciasDeSom({
+  tema,
+  aoMudarTema
+}: {
+  tema: PreferenciaDeTema;
+  aoMudarTema: (tema: PreferenciaDeTema) => void;
+}) {
   const [preferencias, setPreferencias] = useState(lerPreferencias);
   const mudar = (campo: 'voz' | 'sons') => {
     const novas = { ...preferencias, [campo]: !preferencias[campo] };
@@ -943,7 +1010,29 @@ function PreferenciasDeSom() {
     if (campo === 'sons' && novas.sons) tocar('mensagem');
   };
   return (
-    <section className="ent-corpo trb-preferencias" aria-label="Sons e voz">
+    <section className="ent-corpo trb-preferencias" aria-label="Aparência, sons e voz">
+      <div className="trb-tema" role="radiogroup" aria-label="Aparência">
+        <span>Aparência</span>
+        {(
+          [
+            ['auto', 'Automática'],
+            ['dia', 'Dia'],
+            ['noite', 'Noite']
+          ] as const
+        ).map(([valor, nome]) => (
+          <button
+            key={valor}
+            type="button"
+            role="radio"
+            aria-checked={tema === valor}
+            className={tema === valor ? 'is-ativo' : ''}
+            onClick={() => aoMudarTema(valor)}
+          >
+            {nome}
+          </button>
+        ))}
+        <small>Automática: muda sozinha com o nascer e o pôr do sol de onde você está.</small>
+      </div>
       <label>
         <input type="checkbox" checked={preferencias.voz} onChange={() => mudar('voz')} />
         <span>
@@ -1001,6 +1090,7 @@ export function AppDeTrabalho({
     };
   }, [ativo, atualizar]);
   const { estado: posicao, ponto } = usePosicao(ativo);
+  const tema = useTemaEClima(ponto);
   // Mensagem nova numa conversa da entrega: aviso curto.
   const naoLidasAntes = useRef(0);
   useEffect(() => {
@@ -1055,6 +1145,8 @@ export function AppDeTrabalho({
           entrega={trabalho.entrega}
           ponto={ponto}
           naoLidas={trabalho.mensagensNaoLidas}
+          noite={tema.noite}
+          clima={tema.clima}
           aoMudar={atualizar}
           aoConcluir={async (centavos, tituloDaTela) => {
             tocar('moedas');
@@ -1076,7 +1168,7 @@ export function AppDeTrabalho({
             path="/conta"
             element={
               <>
-                <PreferenciasDeSom />
+                <PreferenciasDeSom tema={tema.preferencia} aoMudarTema={tema.mudarPreferencia} />
                 {conta}
               </>
             }
@@ -1089,6 +1181,8 @@ export function AppDeTrabalho({
                 trabalho={trabalho}
                 posicao={posicao}
                 ponto={ponto}
+                noite={tema.noite}
+                clima={tema.clima}
                 aoMudarOnline={mudarOnline}
               />
             }
