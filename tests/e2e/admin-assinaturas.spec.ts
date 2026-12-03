@@ -284,6 +284,24 @@ test('equipe: o administrador torna outra pessoa administradora com um clique (e
     createdAt: '2026-11-01T00:00:00.000Z',
     senhaProvisoria: false
   };
+  // A Central abre na Visão geral e conta a fila da rede: dados simulados, como o resto do painel neste teste.
+  const zero = { pedidos: 0, vendas: 0, comissao: 0 };
+  await page.route('**/api/marketplace/admin/visao-geral', (route) =>
+    route.fulfill({
+      json: {
+        comissaoPercentual: 12,
+        hoje: zero,
+        semana: zero,
+        mes: zero,
+        serie: [],
+        lojas: { cadastradas: 0, noApp: 0, abertasAgora: 0, semPedidoNaSemana: 0 },
+        rede: { emAnalise: 0, aprovados: 0 }
+      }
+    })
+  );
+  await page.route('**/api/admin/rede/entregadores**', (route) =>
+    route.fulfill({ json: { contagem: { em_analise: 0 }, lista: [] } })
+  );
   await page.route('**/api/admin/staff', (route) => route.fulfill({ json: { staff: [principal, carla] } }));
   await page.route('**/api/admin/staff/carla/admin', async (route) => {
     carla =
