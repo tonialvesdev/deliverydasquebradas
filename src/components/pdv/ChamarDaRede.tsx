@@ -7,6 +7,32 @@ import { ConversaRede, useConversa } from '../chat/ConversaRede';
  * Entregador da rede do Delivery das Quebradas para um pedido de entrega. Antes de chamar, mostra quantos estão
  * disponíveis; sem ninguém, diz isso com todas as letras (nada é prometido) e oferece tentar de novo ou aguardar.
  */
+/** "Chamar sozinho": o pedido de entrega chama a rede ao entrar em preparo. Vale para a loja toda. */
+function ChamarSozinho() {
+  const [ligado, setLigado] = useState<boolean | null>(null);
+  useEffect(() => {
+    api
+      .redeAutomatica()
+      .then((resposta) => setLigado(resposta.automatico))
+      .catch(() => undefined);
+  }, []);
+  if (ligado === null) return null;
+  return (
+    <label className="pdv-rede-auto">
+      <input
+        type="checkbox"
+        checked={ligado}
+        onChange={(evento) => {
+          const novo = evento.target.checked;
+          setLigado(novo);
+          void api.mudarRedeAutomatica(novo).catch(() => setLigado(!novo));
+        }}
+      />
+      Chamar sozinho quando o pedido entrar em preparo
+    </label>
+  );
+}
+
 /** Conversa da loja com o entregador da rede deste pedido. */
 function ConversaComEntregador({ pedido, nome }: { pedido: string; nome: string }) {
   const [aberta, setAberta] = useState(false);
@@ -180,6 +206,7 @@ export function ChamarDaRede({ order }: { order: PdvOrder }) {
             </button>
           </>
         ))}
+      <ChamarSozinho />
       {erro && (
         <small className="pdv-rede-erro" role="alert">
           {erro}

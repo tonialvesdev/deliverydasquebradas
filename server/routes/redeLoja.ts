@@ -6,8 +6,11 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { currentBusiness } from '../services/currentBusiness';
 import {
   cancelarChamada,
+  chamadaAutomaticaLigada,
   chamadaDoPedido,
   chamarEntregador,
+  chamarSozinho,
+  mudarChamadaAutomatica,
   processarPrazos,
   quantosDisponiveis,
   type Chamada
@@ -62,6 +65,27 @@ router.get(
       }
     }
     res.json(resposta);
+  })
+);
+
+/** Chamar sozinho quando o pedido entra em preparo: ligado ou desligado para a loja. */
+router.get(
+  '/automatico',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    res.json({ automatico: await chamadaAutomaticaLigada(business.id) });
+  })
+);
+router.put(
+  '/automatico',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const automatico = req.body?.automatico === true;
+    await mudarChamadaAutomatica(business.id, automatico);
+    if (automatico) void chamarSozinho(business.id).catch(() => undefined);
+    res.json({ automatico });
   })
 );
 

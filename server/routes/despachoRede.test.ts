@@ -343,6 +343,24 @@ describe('entregas da rede', () => {
     expect((await chat('GET', '/suporte', undefined, { 'x-session-token': sessaoLoja })).status).toBe(403);
   });
 
+  it('chamada automática: pedido de entrega em preparo chama sozinho, uma vez; a loja pode desligar', async () => {
+    const { loja, como } = await iniciar();
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    const servico = await import('../services/despachoRede');
+    expect((await loja('GET', '/automatico')).corpo).toEqual({ automatico: true });
+    // Os pedidos do teste são de 03/12 12h: "agora" logo depois, dentro das 3 horas.
+    const pouco = Date.parse('2026-12-03T12:30:00Z');
+    expect(await servico.chamarSozinho('b1', pouco)).toBe(2);
+    // Já chamados: não chama de novo.
+    expect(await servico.chamarSozinho('b1', pouco)).toBe(0);
+    expect((await loja('GET', '/pedidos/p1')).corpo.situacao).not.toBe('nenhuma');
+    await loja('PUT', '/automatico', { automatico: false });
+    expect((await loja('GET', '/automatico')).corpo).toEqual({ automatico: false });
+    expect(await servico.chamarSozinho('b1', pouco)).toBe(0);
+  });
+
   it('prazo de 20 s vencido passa a oferta para o próximo', async () => {
     const { loja, como } = await iniciar();
     const ana = como(A);

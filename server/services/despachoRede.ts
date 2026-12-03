@@ -18,7 +18,7 @@ import { distanciaKm } from '../../src/utils/coberturaEntrega';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
-import { publishLiveEvent } from './liveEvents';
+import { onAnyLiveEvent, publishLiveEvent } from './liveEvents';
 import { guardarDocumento, lerDocumento, todosEntregadores } from './redeEntregadores';
 import { kmDaRota, minutosAteLoja } from './rotas';
 import { avisarOfertaPorPush, pushLigado } from './pushEntregador';
@@ -749,4 +749,68 @@ export async function fotoDoClienteAusente(orderId: string) {
   const chamada = await chamadaDoPedido(orderId);
   if (!chamada?.entregadorId || !chamada.ausente?.fotoArquivo) return null;
   return lerDocumento(chamada.entregadorId, chamada.ausente.fotoArquivo);
+}
+
+/* ---------- chamada automática ---------- */
+
+export const COLECAO_LOJAS_REDE = 'rede-lojas';
+type LojaNaRede = { id: string; automatico: boolean; atualizadoEm: string };
+/** Pedidos mais antigos que isso não são chamados sozinhos (evita chamar pedido esquecido de ontem). */
+const AUTOMATICO_ATE_MS = 3 * 3_600_000;
+
+/** A loja chama a rede sozinha? Começa ligado; a loja desliga no pedido. */
+export async function chamadaAutomaticaLigada(businessId: string) {
+  return (await findOne<LojaNaRede>(COLECAO_LOJAS_REDE, businessId))?.automatico ?? true;
+}
+
+export async function mudarChamadaAutomatica(businessId: string, automatico: boolean) {
+  await mutateCollection<LojaNaRede, true>(COLECAO_LOJAS_REDE, (itens) => ({
+    items: [
+      ...itens.filter((item) => item.id !== businessId),
+      { id: businessId, automatico, atualizadoEm: new Date().toISOString() }
+    ],
+    result: true
+  }));
+}
+
+/**
+ * Pedido de entrega que entrou em preparo (ou ficou pronto) sem entregador: chama a rede uma vez, sozinho. Se não
+ * houver ninguém, a loja vê "Nenhum entregador disponível" e decide (tentar de novo, aguardar ou motoboy próprio).
+ */
+export async function chamarSozinho(businessId: string, agora = Date.now()) {
+  if (!(await chamadaAutomaticaLigada(businessId))) return 0;
+  const business = await findOne<Business>('businesses', businessId);
+  if (!business) return 0;
+  const pedidos = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', businessId);
+  let chamados = 0;
+  for (const pedido of pedidos) {
+    if (pedido.fulfillment !== 'delivery' || pedido.courierId) continue;
+    if (pedido.status !== 'preparing' && pedido.status !== 'ready') continue;
+    if (agora - Date.parse(pedido.createdAt) > AUTOMATICO_ATE_MS) continue;
+    if (await chamadaDoPedido(pedido.id)) continue;
+    const resultado = await chamarEntregador(business, pedido.id, agora);
+    if ('chamada' in resultado) chamados += 1;
+  }
+  return chamados;
+}
+
+let automaticoLigado = false;
+const pendentes = new Map<string, ReturnType<typeof setTimeout>>();
+/** Liga a chamada automática: a cada mudança nos pedidos de uma loja, confere (agrupando avisos seguidos). */
+export function iniciarChamadaAutomatica() {
+  // Nos testes, a chamada automática é testada direto (chamarSozinho): sem relógio disparando no meio dos outros.
+  if (automaticoLigado || process.env.VITEST) return;
+  automaticoLigado = true;
+  onAnyLiveEvent((businessId, evento) => {
+    if (evento !== 'orders') return;
+    clearTimeout(pendentes.get(businessId));
+    const id = setTimeout(() => {
+      pendentes.delete(businessId);
+      void chamarSozinho(businessId).catch((erro) =>
+        console.warn('[rede] chamada automática falhou:', erro instanceof Error ? erro.message : erro)
+      );
+    }, 1500);
+    id.unref?.();
+    pendentes.set(businessId, id);
+  });
 }

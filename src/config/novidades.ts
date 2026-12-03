@@ -24,6 +24,17 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-03-7',
+    date: '2026-12-03',
+    title: 'Entregador da rede chamado sozinho',
+    items: [
+      {
+        title: 'Chamada automática',
+        text: 'O pedido de entrega chama um entregador da rede sozinho assim que entra em preparo. Para desligar, desmarque "Chamar sozinho" no pedido. O botão "Chamar entregador da rede" continua para chamar à mão.'
+      }
+    ]
+  },
+  {
     id: '2026-12-03-5',
     date: '2026-12-03',
     title: 'Conversa com o entregador da rede',

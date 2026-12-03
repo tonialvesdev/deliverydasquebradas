@@ -1391,6 +1391,12 @@ export const api = {
     }),
   /** Entregador da rede para um pedido: situação da chamada, chamar e desistir. */
   redeDoPedido: (orderId: string) => request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}`),
+  redeAutomatica: () => request<{ automatico: boolean }>('/api/rede-loja/automatico'),
+  mudarRedeAutomatica: (automatico: boolean) =>
+    request<{ automatico: boolean }>('/api/rede-loja/automatico', {
+      method: 'PUT',
+      body: JSON.stringify({ automatico })
+    }),
   chamarRede: (orderId: string) =>
     request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}/chamar`, { method: 'POST' }),
   cancelarRede: (orderId: string) =>

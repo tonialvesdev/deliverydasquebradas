@@ -784,6 +784,14 @@
   flex: 1;
   min-height: 0;
 }
+.pdv-rede-auto {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
 .pdv-rede-erro {
   color: var(--danger);
 }

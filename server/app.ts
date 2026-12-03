@@ -39,6 +39,7 @@ import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
 import redeRoutes from './routes/rede';
 import redeLojaRoutes from './routes/redeLoja';
+import { iniciarChamadaAutomatica } from './services/despachoRede';
 import redeChatRoutes from './routes/redeChat';
 import redeAdminRoutes, { documentoPeloLink } from './routes/redeAdmin';
 
@@ -144,6 +145,8 @@ export function createApp() {
   app.use('/api/errors', errorRoutes);
   app.use('/api/rede', redeRoutes);
   app.use('/api/rede-loja', redeLojaRoutes);
+  // Pedido de entrega em preparo chama o entregador da rede sozinho (a loja pode desligar).
+  iniciarChamadaAutomatica();
   app.use('/api/rede-chat', redeChatRoutes);
   app.use('/api/rede-docs', documentoPeloLink);
   app.use('/api/admin/rede', redeAdminRoutes);
