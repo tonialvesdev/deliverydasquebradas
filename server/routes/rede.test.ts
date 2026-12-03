@@ -275,7 +275,7 @@ describe('entregador da rede', () => {
     expect(dono.status).toBe(403);
     const ana = await chamar('POST', '/api/rede/entrar-com-gestor', {}, { 'x-session-token': sessaoDe('ana') });
     expect(ana.status).toBe(200);
-    expect(ana.corpo.entregador).toMatchObject({ nome: 'Ana Atendimento', contaGestor: 'ana', situacao: 'rascunho' });
+    expect(ana.corpo.entregador).toMatchObject({ nome: 'Ana Atendimento', contaGestor: 'ana', situacao: 'aprovado' });
     expect(ana.corpo.falta[0]).toEqual({ etapa: 'dados', texto: 'Informe o celular com DDD.' });
     // Entrar de novo usa o mesmo cadastro.
     const outraVez = await chamar('POST', '/api/rede/entrar-com-gestor', {}, { 'x-session-token': sessaoDe('ana') });

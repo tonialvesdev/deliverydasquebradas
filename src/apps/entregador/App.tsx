@@ -302,7 +302,7 @@ function EtapaDados({ entregador, registrar }: PropsEtapa & { registrar: (salvar
     cidade: entregador.cidade ?? '',
     uf: entregador.uf ?? 'RJ'
   });
-  // Cadastro de teste (conta do gestor) começa sem celular, CPF e nascimento: pede aqui.
+  // Conta da equipe (sem cadastro) começa sem celular, CPF e nascimento: pede aqui.
   const completar = !entregador.telefone || !entregador.cpf || !entregador.nascimento;
   registrar(async () => {
     const enviar: Record<string, unknown> = { email: dados.email, cidade: dados.cidade, uf: dados.uf };
@@ -777,7 +777,7 @@ function Painel({ situacao, aoSair }: { situacao: Situacao; aoSair: () => void }
     <main className="ent-tela">
       <Topo>
         <h1>Olá, {primeiroNome}</h1>
-        {entregador.contaGestor && <small className="ent-teste">Cadastro de teste (conta do gestor)</small>}
+        {entregador.contaGestor && <small className="ent-teste">Conta da equipe (sem cadastro)</small>}
       </Topo>
       <section className="ent-corpo">
         <div className={`ent-situacao is-${entregador.situacao}`}>

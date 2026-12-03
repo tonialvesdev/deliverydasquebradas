@@ -160,8 +160,22 @@ router.post(
         .json({ message: 'Por enquanto, só a equipe do Delivery das Quebradas entra com a conta do gestor.' });
     const agora = new Date().toISOString();
     const entregador = await mutateCollection<EntregadorGuardado, EntregadorGuardado>(COLECAO_REDE, (itens) => {
+      // A equipe entra direto, já aprovada: é para conhecer o app, não para passar pelo cadastro.
       const existente = itens.find((item) => item.contaGestor === usuario.id);
-      if (existente) return { items: itens, result: existente };
+      if (existente?.situacao === 'aprovado') return { items: itens, result: existente };
+      if (existente) {
+        const aprovado: EntregadorGuardado = {
+          ...existente,
+          situacao: 'aprovado',
+          aprovadoEm: agora,
+          atualizadoEm: agora,
+          historico: [
+            ...existente.historico,
+            { em: agora, por: 'entregador', acao: 'Conta da equipe: entrou sem cadastro' }
+          ]
+        };
+        return { items: itens.map((item) => (item.id === existente.id ? aprovado : item)), result: aprovado };
+      }
       const novo: EntregadorGuardado = {
         id: randomUUID(),
         nome: usuario.name,
@@ -173,8 +187,9 @@ router.post(
         dias: [],
         turnos: [],
         documentos: [],
-        situacao: 'rascunho',
-        historico: [{ em: agora, por: 'entregador', acao: 'Criou o cadastro de teste com a conta do gestor' }],
+        situacao: 'aprovado',
+        aprovadoEm: agora,
+        historico: [{ em: agora, por: 'entregador', acao: 'Conta da equipe: entrou sem cadastro' }],
         criadoEm: agora,
         atualizadoEm: agora,
         senha: '',
