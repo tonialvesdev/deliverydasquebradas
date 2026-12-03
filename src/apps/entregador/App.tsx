@@ -95,43 +95,6 @@ function BoasVindas() {
   );
 }
 
-function AtalhoDoGestor({ aoEntrar }: { aoEntrar: (situacao: Situacao) => void }) {
-  const [erro, setErro] = useState('');
-  const [indo, setIndo] = useState(false);
-  if (!ENTRAR_COM_CONTA_DO_GESTOR) return null;
-  const temGestor = Boolean(tokenDoGestor());
-  const entrar = async () => {
-    setIndo(true);
-    setErro('');
-    try {
-      aoEntrar(await api.entrarComGestor());
-    } catch (falha) {
-      setErro(mensagem(falha));
-    } finally {
-      setIndo(false);
-    }
-  };
-  return (
-    <div className="ent-atalho">
-      <span>Fase de testes</span>
-      {temGestor ? (
-        <button type="button" className="ent-botao is-secundario" onClick={() => void entrar()} disabled={indo}>
-          {indo ? 'Entrando…' : 'Entrar com a conta do gestor'}
-        </button>
-      ) : (
-        <a className="ent-botao is-secundario" href="/login?voltar=/entregador">
-          Entrar com a conta do gestor
-        </a>
-      )}
-      {erro && (
-        <p className="ent-erro" role="alert">
-          {erro}
-        </p>
-      )}
-    </div>
-  );
-}
-
 function Entrar({ aoEntrar }: { aoEntrar: (situacao: Situacao) => void }) {
   const [telefone, setTelefone] = useState('');
   const [senha, setSenha] = useState('');
@@ -181,7 +144,6 @@ function Entrar({ aoEntrar }: { aoEntrar: (situacao: Situacao) => void }) {
             {erro}
           </p>
         )}
-        <AtalhoDoGestor aoEntrar={aoEntrar} />
       </form>
       <footer className="ent-pe">
         <Link className="ent-botao is-secundario is-curto" to="/">
@@ -267,7 +229,6 @@ function CriarConta({ aoEntrar }: { aoEntrar: (situacao: Situacao) => void }) {
             {erro}
           </p>
         )}
-        <AtalhoDoGestor aoEntrar={aoEntrar} />
       </form>
       <footer className="ent-pe">
         <Link className="ent-botao is-secundario is-curto" to="/">
@@ -932,6 +893,18 @@ export function App() {
   const [erroGeral, setErroGeral] = useState('');
 
   useEffect(() => {
+    // Equipe: a Central abre /entregador?equipe=1 e a sessão dela vira uma conta de teste, sem cadastro.
+    // No app público não existe botão para isso.
+    if (ENTRAR_COM_CONTA_DO_GESTOR && new URLSearchParams(window.location.search).has('equipe') && tokenDoGestor()) {
+      setCarregando(true);
+      window.history.replaceState(null, '', window.location.pathname);
+      api
+        .entrarComGestor()
+        .then(setSituacao)
+        .catch((falha) => setErroGeral(mensagem(falha)))
+        .finally(() => setCarregando(false));
+      return;
+    }
     if (!temSessao()) return;
     api
       .eu()

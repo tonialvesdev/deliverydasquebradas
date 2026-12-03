@@ -580,7 +580,15 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
         ) : view === 'stores' ? (
           <LojasPanel busca={search} />
         ) : view === 'couriers' ? (
-          <RedeEntregadoresPanel aoContar={setRedeEmAnalise} />
+          <>
+            <p className="rede-ver-app">
+              {/* A conta da equipe entra no app do entregador sem cadastro; o app público não tem esse botão. */}
+              <a href="/entregador?equipe=1" target="_blank" rel="noopener">
+                Ver o app do entregador com a minha conta
+              </a>
+            </p>
+            <RedeEntregadoresPanel aoContar={setRedeEmAnalise} />
+          </>
         ) : view === 'coverage' ? (
           <CoberturaRedePanel />
         ) : view === 'marketplace' ? (

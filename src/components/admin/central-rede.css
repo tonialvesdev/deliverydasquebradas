@@ -1,4 +1,10 @@
 /* Central DDQ · rede de entregadores. Usa as variáveis do sistema: funciona no tema claro e no escuro. */
+.rede-ver-app {
+  margin: 0 0 12px;
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 600;
+}
 .rede-painel {
   display: grid;
   grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
