@@ -45,8 +45,9 @@ test.describe('apps separados', () => {
     await expect(page).toHaveURL(/\/central$/);
     await expect(page.getByRole('link', { name: /Central DDQ/ })).toBeVisible();
     expect(await page.locator('script[src*="/assets/central-"]').count()).toBe(1);
-    // Volta ao gestor pelo link da Central.
-    await expect(page.getByRole('link', { name: 'Voltar ao gestor' })).toHaveAttribute('href', '/dashboard');
+    // A Central é da equipe da plataforma: não leva ao gestor de uma loja.
+    await expect(page.getByRole('button', { name: 'Senha e segurança' })).toBeVisible();
+    await expect(page.locator('a[href="/dashboard"]')).toHaveCount(0);
   });
 });
 

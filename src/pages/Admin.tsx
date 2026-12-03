@@ -453,30 +453,22 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             })}
           </nav>
         )}
+        {/* A Central é da equipe da plataforma: não leva ao gestor de uma loja. Senha e saída para todos. */}
         <div className="adm-lateral-rodape">
-          {sessionUser?.staffRole ? (
-            <>
-              <button type="button" onClick={() => setSenhaAberta((open) => !open)}>
-                <Icon name="shield" />
-                Minha senha
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  signOut();
-                  window.location.assign('/login');
-                }}
-              >
-                <Icon name="logout" />
-                Sair
-              </button>
-            </>
-          ) : (
-            <a href="/dashboard">
-              <Icon name="panel" />
-              Voltar ao gestor
-            </a>
-          )}
+          <button type="button" onClick={() => setSenhaAberta((open) => !open)}>
+            <Icon name="shield" />
+            Senha e segurança
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              signOut();
+              window.location.assign('/central');
+            }}
+          >
+            <Icon name="logout" />
+            Sair
+          </button>
         </div>
       </aside>
 
@@ -528,14 +520,18 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
           </div>
         </header>
 
-        {sessionUser?.staffRole && (senhaAberta || sessionUser.senhaProvisoria) && (
+        {(senhaAberta || sessionUser?.senhaProvisoria) && (
           <section className="admin-senha-provisoria">
-            {sessionUser.senhaProvisoria && (
+            {sessionUser?.senhaProvisoria && (
               <p className="admin-security-alert" role="alert">
                 <strong>Você está com a senha provisória.</strong> Troque pela sua agora.
               </p>
             )}
             <MinhaSenha onClose={() => setSenhaAberta(false)} />
+            {/* Verificação em duas etapas da própria conta: fica aqui, já que a Central não abre o gestor. */}
+            <div className="settings-list">
+              <TwoFactorRow />
+            </div>
           </section>
         )}
 
@@ -603,7 +599,7 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             {isAdmin && ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && (
               <p className="admin-security-alert" role="alert">
                 <strong>Sua conta de administrador está sem verificação em duas etapas.</strong> Ela dá acesso a todas
-                as contas: ative em <a href="/dashboard">Conta → Segurança</a>.
+                as contas: ative em “Senha e segurança”, no menu ao lado.
               </p>
             )}
             <NovaContaCliente onCriada={() => void load()} />
