@@ -88,7 +88,7 @@ RUN mkdir -p /data /downloads/desktop && chown -R node:node /data /downloads
 
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/dist-server/index.cjs /app/dist-server/migrar-postgres.cjs /app/dist-server/criar-conta.cjs ./dist-server/
+COPY --from=build --chown=node:node /app/dist-server/index.cjs /app/dist-server/migrar-postgres.cjs /app/dist-server/criar-conta.cjs /app/dist-server/link-senha.cjs ./dist-server/
 # Só o arquivo da conta de demonstração (sem dados de cliente). Ela só é criada com HABILITAR_DEMO=1.
 COPY --from=build --chown=node:node /app/data/demo-account.json ./data/demo-account.json
 
