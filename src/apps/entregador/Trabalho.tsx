@@ -1,0 +1,615 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { NavLink, Route, Routes } from 'react-router-dom';
+import {
+  BOTAO_DA_ETAPA,
+  emReais,
+  NOME_ETAPA,
+  OFERTA_SEGUNDOS,
+  diaEmSaoPaulo,
+  type EtapaEntrega
+} from '../../utils/despachoRede';
+import { api, type Corrida, type EntregaNaTela, type OfertaNaTela, type Situacao, type Trabalho } from './api';
+import './trabalho.css';
+
+/**
+ * App do entregador aprovado: abas embaixo (Início, Ganhos, Corridas, Conta). No Início ele fica online, recebe a
+ * oferta (20 s para responder) e faz a entrega passo a passo. A posição só é enviada online ou com entrega.
+ */
+
+const mensagem = (erro: unknown) => (erro instanceof Error ? erro.message : 'Algo deu errado. Tente de novo.');
+const km = (valor: number) => `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`;
+const hora = (iso: string) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+const plural = (entregas: number) => `${entregas} ${entregas === 1 ? 'entrega' : 'entregas'}`;
+const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Rota no app de mapas do celular (Google Maps ou Waze, o que o entregador escolher). */
+const linkDoMapa = (destino: { latitude?: number; longitude?: number; endereco?: string }) =>
+  destino.latitude !== undefined && destino.longitude !== undefined
+    ? `https://www.google.com/maps/dir/?api=1&destination=${destino.latitude},${destino.longitude}&travelmode=driving`
+    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino.endereco ?? '')}`;
+const linkDoWhatsapp = (telefone: string) =>
+  `https://wa.me/55${telefone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')}`;
+
+/** Toque e vibração da oferta nova (o navegador só toca som depois de algum toque na tela). */
+function avisarOferta() {
+  try {
+    navigator.vibrate?.([300, 120, 300, 120, 300]);
+    const contexto = new AudioContext();
+    for (const [inicio, frequencia] of [
+      [0, 880],
+      [0.18, 1175],
+      [0.36, 880],
+      [0.54, 1175]
+    ]) {
+      const oscilador = contexto.createOscillator();
+      const volume = contexto.createGain();
+      oscilador.frequency.value = frequencia;
+      volume.gain.setValueAtTime(0.25, contexto.currentTime + inicio);
+      volume.gain.exponentialRampToValueAtTime(0.001, contexto.currentTime + inicio + 0.16);
+      oscilador.connect(volume).connect(contexto.destination);
+      oscilador.start(contexto.currentTime + inicio);
+      oscilador.stop(contexto.currentTime + inicio + 0.17);
+    }
+    window.setTimeout(() => void contexto.close(), 1200);
+  } catch {
+    /* sem som neste aparelho: a tela da oferta continua aparecendo */
+  }
+}
+
+type EstadoDaPosicao = 'desligada' | 'buscando' | 'ok' | 'negada' | 'indisponivel';
+
+/** Envia a posição enquanto `ligado` (no máximo a cada 15 s). Desligado, para de observar o GPS. */
+function usePosicao(ligado: boolean) {
+  const [estado, setEstado] = useState<EstadoDaPosicao>('desligada');
+  const ultimoEnvio = useRef(0);
+  useEffect(() => {
+    if (!ligado) {
+      setEstado('desligada');
+      return;
+    }
+    if (!('geolocation' in navigator)) {
+      setEstado('indisponivel');
+      return;
+    }
+    setEstado('buscando');
+    ultimoEnvio.current = 0;
+    const id = navigator.geolocation.watchPosition(
+      (posicao) => {
+        setEstado('ok');
+        if (Date.now() - ultimoEnvio.current < 15_000) return;
+        ultimoEnvio.current = Date.now();
+        void api
+          .posicao(posicao.coords.latitude, posicao.coords.longitude, posicao.coords.accuracy)
+          .catch(() => undefined);
+      },
+      (erro) => setEstado(erro.code === erro.PERMISSION_DENIED ? 'negada' : 'indisponivel'),
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 }
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [ligado]);
+  return estado;
+}
+
+function Icone({ nome }: { nome: 'inicio' | 'ganhos' | 'corridas' | 'conta' }) {
+  const caminhos = {
+    inicio: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+    ganhos: 'M4 7h16v12H4zM4 7l2-3h12l2 3M12 10.5v5M9.5 13h5',
+    corridas: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h8M14 7h3l3 6v4M4 17V9h9v8',
+    conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'
+  };
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d={caminhos[nome]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Abas() {
+  const abas = [
+    { para: '/', nome: 'Início', icone: 'inicio' },
+    { para: '/ganhos', nome: 'Ganhos', icone: 'ganhos' },
+    { para: '/corridas', nome: 'Corridas', icone: 'corridas' },
+    { para: '/conta', nome: 'Conta', icone: 'conta' }
+  ] as const;
+  return (
+    <nav className="trb-abas" aria-label="Seções do app">
+      {abas.map((aba) => (
+        <NavLink key={aba.para} to={aba.para} end className={({ isActive }) => (isActive ? 'is-ativa' : '')}>
+          <Icone nome={aba.icone} />
+          <span>{aba.nome}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+/* ---------- oferta ---------- */
+
+function TelaDaOferta({
+  oferta,
+  aoResponder
+}: {
+  oferta: OfertaNaTela;
+  aoResponder: (aceitou: boolean) => Promise<void>;
+}) {
+  // Prazo pelo relógio do servidor: diferença entre a hora dele e a do celular.
+  const desvio = useRef(Date.parse(oferta.agora) - Date.now());
+  const fim = Date.parse(oferta.expiraEm);
+  const [restante, setRestante] = useState(() => Math.max(0, fim - (Date.now() + desvio.current)));
+  const [indo, setIndo] = useState<'aceitar' | 'recusar' | null>(null);
+  useEffect(() => {
+    avisarOferta();
+  }, [oferta.pedido]);
+  useEffect(() => {
+    const id = window.setInterval(() => setRestante(Math.max(0, fim - (Date.now() + desvio.current))), 200);
+    return () => window.clearInterval(id);
+  }, [fim]);
+  const segundos = Math.ceil(restante / 1000);
+  const fracao = Math.min(1, restante / (OFERTA_SEGUNDOS * 1000));
+  const raio = 30;
+  const volta = 2 * Math.PI * raio;
+  const responder = async (aceitou: boolean) => {
+    setIndo(aceitou ? 'aceitar' : 'recusar');
+    try {
+      await aoResponder(aceitou);
+    } finally {
+      setIndo(null);
+    }
+  };
+  const [inteiro, centavos] = (oferta.repasseCentavos / 100).toFixed(2).split('.');
+  return (
+    <div
+      className="trb-oferta"
+      role="alertdialog"
+      aria-labelledby="trb-oferta-titulo"
+      aria-describedby="trb-oferta-valor"
+    >
+      <div className="trb-oferta-topo">
+        <div>
+          <p id="trb-oferta-titulo">Nova entrega</p>
+          <strong>{oferta.loja}</strong>
+        </div>
+        <div className="trb-anel" aria-label={`${segundos} segundos para responder`}>
+          <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+            <circle cx="36" cy="36" r={raio} className="trb-anel-fundo" />
+            <circle
+              cx="36"
+              cy="36"
+              r={raio}
+              className={`trb-anel-tempo${segundos <= 5 ? ' is-fim' : ''}`}
+              strokeDasharray={volta}
+              strokeDashoffset={volta * (1 - fracao)}
+            />
+          </svg>
+          <span>{segundos}</span>
+        </div>
+      </div>
+      <p className="trb-oferta-valor" id="trb-oferta-valor">
+        <small>R$</small>
+        {inteiro}
+        <small>,{centavos}</small>
+      </p>
+      <p className="trb-oferta-sub">Você recebe por esta entrega</p>
+      <ol className="trb-percurso">
+        <li>
+          <span>Até a loja</span>
+          <b>{km(oferta.kmAteLoja)}</b>
+        </li>
+        <li>
+          <span>Entrega em {oferta.bairroCliente || 'endereço do cliente'}</span>
+          <b>{km(oferta.kmEntrega)}</b>
+        </li>
+      </ol>
+      <p className="trb-oferta-nota">O endereço completo aparece depois que você aceitar.</p>
+      <div className="trb-oferta-botoes">
+        <button type="button" className="trb-recusar" onClick={() => void responder(false)} disabled={Boolean(indo)}>
+          {indo === 'recusar' ? 'Recusando…' : 'Recusar'}
+        </button>
+        <button type="button" className="trb-aceitar" onClick={() => void responder(true)} disabled={Boolean(indo)}>
+          {indo === 'aceitar' ? 'Aceitando…' : 'Aceitar'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- entrega em andamento ---------- */
+
+const ORDEM: EtapaEntrega[] = ['indo_loja', 'na_loja', 'retirado', 'no_cliente', 'entregue'];
+
+function TelaDaEntrega({ entrega, aoMudar }: { entrega: EntregaNaTela; aoMudar: () => Promise<void> }) {
+  const [codigo, setCodigo] = useState('');
+  const [erro, setErro] = useState('');
+  const [indo, setIndo] = useState(false);
+  const naLoja = entrega.etapa === 'indo_loja' || entrega.etapa === 'na_loja';
+  const pedeCodigo = entrega.etapa === 'no_cliente' && entrega.exigeCodigo;
+  const destino = naLoja
+    ? { ...entrega.loja, titulo: entrega.loja.nome }
+    : {
+        titulo: entrega.cliente?.nome ?? 'Cliente',
+        endereco: entrega.cliente?.endereco ?? '',
+        telefone: entrega.cliente?.telefone ?? '',
+        latitude: entrega.cliente?.latitude,
+        longitude: entrega.cliente?.longitude
+      };
+  const avancar = async () => {
+    setErro('');
+    setIndo(true);
+    try {
+      await api.avancar(pedeCodigo ? codigo : undefined);
+      setCodigo('');
+      await aoMudar();
+    } catch (falha) {
+      setErro(mensagem(falha));
+    } finally {
+      setIndo(false);
+    }
+  };
+  const atual = ORDEM.indexOf(entrega.etapa);
+  return (
+    <>
+      <section className="ent-corpo trb-entrega">
+        <div className="trb-entrega-cabeca">
+          <span>
+            Pedido {entrega.numero ? `#${entrega.numero}` : ''} · {emReais(entrega.repasseCentavos)}
+          </span>
+          <h2>{NOME_ETAPA[entrega.etapa]}</h2>
+        </div>
+        <ol className="trb-etapas" aria-label="Etapas da entrega">
+          {['Retirar na loja', 'Levar ao cliente', 'Entregar'].map((nome, posicao) => {
+            // Retirar termina em "retirado" (2), levar em "no_cliente" (3), entregar em "entregue" (4).
+            const feito = atual >= posicao + 2;
+            const agora = !feito && atual >= posicao + 1 - (posicao === 0 ? 1 : 0);
+            return (
+              <li key={nome} className={feito ? 'is-feito' : agora ? 'is-agora' : ''}>
+                {nome}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="trb-destino">
+          <small>{naLoja ? 'Retirar em' : 'Entregar para'}</small>
+          <strong>{destino.titulo}</strong>
+          <p>{destino.endereco || 'Endereço não informado: fale com a loja.'}</p>
+          <div className="trb-destino-acoes">
+            <a className="ent-botao is-secundario" href={linkDoMapa(destino)} target="_blank" rel="noopener">
+              Abrir no mapa
+            </a>
+            {destino.telefone && (
+              <a
+                className="ent-botao is-secundario"
+                href={linkDoWhatsapp(destino.telefone)}
+                target="_blank"
+                rel="noopener"
+              >
+                WhatsApp
+              </a>
+            )}
+            {destino.telefone && (
+              <a className="ent-botao is-secundario is-curto" href={`tel:${destino.telefone.replace(/\D/g, '')}`}>
+                Ligar
+              </a>
+            )}
+          </div>
+        </div>
+        <dl className="trb-detalhes">
+          <div>
+            <dt>Itens</dt>
+            <dd>{entrega.itens}</dd>
+          </div>
+          <div>
+            <dt>Pagamento</dt>
+            <dd>
+              {entrega.cobranca.pago ? (
+                'Já pago pelo app: não cobre nada'
+              ) : (
+                <>
+                  <b>
+                    Cobrar {reais(entrega.cobranca.valor)} · {entrega.cobranca.forma}
+                  </b>
+                  {entrega.cobranca.trocoPara ? ` (troco para ${reais(entrega.cobranca.trocoPara)})` : ''}
+                </>
+              )}
+            </dd>
+          </div>
+          {entrega.observacao && (
+            <div>
+              <dt>Observação</dt>
+              <dd>{entrega.observacao}</dd>
+            </div>
+          )}
+        </dl>
+        {pedeCodigo && (
+          <label className="ent-campo trb-codigo">
+            <span>Código de entrega (o cliente vê no acompanhamento do pedido)</span>
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={4}
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              placeholder="0000"
+            />
+          </label>
+        )}
+        {erro && (
+          <p className="ent-erro" role="alert">
+            {erro}
+          </p>
+        )}
+      </section>
+      <footer className="ent-pe trb-pe">
+        <button
+          type="button"
+          className="ent-botao"
+          onClick={() => void avancar()}
+          disabled={indo || (pedeCodigo && codigo.length !== 4)}
+        >
+          {indo ? 'Enviando…' : BOTAO_DA_ETAPA[entrega.etapa as Exclude<EtapaEntrega, 'entregue'>]}
+        </button>
+      </footer>
+    </>
+  );
+}
+
+/* ---------- início ---------- */
+
+const TEXTO_POSICAO: Record<EstadoDaPosicao, string> = {
+  desligada: '',
+  buscando: 'Procurando sua localização…',
+  ok: 'Localização ativa',
+  negada: 'Permita a localização para receber entregas (configurações do app ou do navegador).',
+  indisponivel: 'Não foi possível ler a localização. Confira se o GPS está ligado.'
+};
+
+function Inicio({
+  primeiroNome,
+  trabalho,
+  posicao,
+  aoMudarOnline
+}: {
+  primeiroNome: string;
+  trabalho: Trabalho | null;
+  posicao: EstadoDaPosicao;
+  aoMudarOnline: (online: boolean) => Promise<void>;
+}) {
+  const [indo, setIndo] = useState(false);
+  const online = Boolean(trabalho?.online);
+  const mudar = async () => {
+    setIndo(true);
+    try {
+      await aoMudarOnline(!online);
+    } finally {
+      setIndo(false);
+    }
+  };
+  return (
+    <section className="ent-corpo trb-inicio">
+      <div className={`trb-status ${online ? 'is-online' : ''}`}>
+        <span className="trb-ponto" aria-hidden="true" />
+        <div>
+          <h2>{online ? 'Você está online' : `Olá, ${primeiroNome}`}</h2>
+          <p>
+            {online
+              ? 'Procurando entregas perto de você. Deixe o app aberto para receber a oferta.'
+              : 'Fique online para receber entregas das lojas perto de você.'}
+          </p>
+          {online && posicao !== 'desligada' && (
+            <small className={posicao === 'ok' ? '' : 'is-alerta'}>{TEXTO_POSICAO[posicao]}</small>
+          )}
+        </div>
+        <button
+          type="button"
+          className={`trb-online ${online ? 'is-online' : ''}`}
+          onClick={() => void mudar()}
+          disabled={indo || !trabalho}
+        >
+          {online ? 'Ficar offline' : 'Ficar online'}
+        </button>
+      </div>
+      <div className="trb-hoje">
+        <div>
+          <small>Ganhos de hoje</small>
+          <strong>{emReais(trabalho?.ganhos.hoje.centavos ?? 0)}</strong>
+        </div>
+        <span>
+          <b>{trabalho?.ganhos.hoje.entregas ?? 0}</b>
+          {trabalho?.ganhos.hoje.entregas === 1 ? 'entrega' : 'entregas'}
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- ganhos e corridas ---------- */
+
+function useCorridas() {
+  const [corridas, setCorridas] = useState<Corrida[] | null>(null);
+  const [erro, setErro] = useState('');
+  useEffect(() => {
+    api
+      .corridas()
+      .then((resposta) => setCorridas(resposta.corridas))
+      .catch((falha) => setErro(mensagem(falha)));
+  }, []);
+  return { corridas, erro };
+}
+
+function Ganhos({ trabalho }: { trabalho: Trabalho | null }) {
+  const { corridas, erro } = useCorridas();
+  const porDia = new Map<string, { entregas: number; centavos: number }>();
+  for (const corrida of corridas ?? []) {
+    const dia = diaEmSaoPaulo(corrida.entregueEm);
+    const atual = porDia.get(dia) ?? { entregas: 0, centavos: 0 };
+    porDia.set(dia, { entregas: atual.entregas + 1, centavos: atual.centavos + corrida.repasseCentavos });
+  }
+  return (
+    <section className="ent-corpo">
+      <div className="trb-placar">
+        <div>
+          <small>Hoje</small>
+          <strong>{emReais(trabalho?.ganhos.hoje.centavos ?? 0)}</strong>
+          <span>{plural(trabalho?.ganhos.hoje.entregas ?? 0)}</span>
+        </div>
+        <div>
+          <small>Últimos 7 dias</small>
+          <strong>{emReais(trabalho?.ganhos.semana.centavos ?? 0)}</strong>
+          <span>{plural(trabalho?.ganhos.semana.entregas ?? 0)}</span>
+        </div>
+      </div>
+      <p className="trb-nota">O repasse vai para a chave Pix do seu cadastro. As datas de pagamento aparecem aqui.</p>
+      {erro && <p className="ent-erro">{erro}</p>}
+      {corridas && !corridas.length && <p className="trb-vazio">Suas entregas concluídas aparecem aqui.</p>}
+      {porDia.size > 0 && (
+        <ul className="trb-lista">
+          {[...porDia].map(([dia, total]) => (
+            <li key={dia}>
+              <span>
+                {new Date(`${dia}T12:00:00Z`).toLocaleDateString('pt-BR', {
+                  weekday: 'short',
+                  day: '2-digit',
+                  month: '2-digit'
+                })}
+                <small>
+                  {total.entregas} {total.entregas === 1 ? 'entrega' : 'entregas'}
+                </small>
+              </span>
+              <b>{emReais(total.centavos)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Corridas() {
+  const { corridas, erro } = useCorridas();
+  return (
+    <section className="ent-corpo">
+      {erro && <p className="ent-erro">{erro}</p>}
+      {corridas && !corridas.length && <p className="trb-vazio">Nenhuma entrega concluída ainda.</p>}
+      {corridas && corridas.length > 0 && (
+        <ul className="trb-lista">
+          {corridas.map((corrida) => (
+            <li key={corrida.pedido}>
+              <span>
+                {corrida.loja}
+                <small>
+                  {new Date(corrida.entregueEm).toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    timeZone: 'America/Sao_Paulo'
+                  })}{' '}
+                  às {hora(corrida.entregueEm)} · {km(corrida.kmEntrega)}
+                </small>
+              </span>
+              <b>{emReais(corrida.repasseCentavos)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ---------- app do aprovado ---------- */
+
+export function AppDeTrabalho({
+  situacao,
+  topo,
+  conta
+}: {
+  situacao: Situacao;
+  topo: (titulo: ReactNode) => ReactNode;
+  conta: ReactNode;
+}) {
+  const [trabalho, setTrabalho] = useState<Trabalho | null>(null);
+  const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
+  const atualizar = useCallback(async () => {
+    try {
+      const novo = await api.trabalho();
+      setTrabalho(novo);
+      if (novo.aviso) setAviso(novo.aviso);
+      setErro('');
+    } catch (falha) {
+      setErro(mensagem(falha));
+    }
+  }, []);
+  // Online ou com entrega: consulta a cada 3 s (a oferta tem 20 s). Offline: a cada 30 s, só para os ganhos.
+  const ativo = Boolean(trabalho?.online || trabalho?.entrega);
+  useEffect(() => {
+    void atualizar();
+    const id = window.setInterval(() => void atualizar(), ativo ? 3000 : 30_000);
+    const aoVoltar = () => document.visibilityState === 'visible' && void atualizar();
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', aoVoltar);
+    };
+  }, [ativo, atualizar]);
+  const posicao = usePosicao(ativo);
+  const mudarOnline = async (online: boolean) => {
+    try {
+      await api.ficarOnline(online);
+      await atualizar();
+    } catch (falha) {
+      setErro(mensagem(falha));
+    }
+  };
+  const responder = async (aceitou: boolean) => {
+    if (!trabalho?.oferta) return;
+    try {
+      if (aceitou) await api.aceitar(trabalho.oferta.pedido);
+      else await api.recusar(trabalho.oferta.pedido);
+    } catch (falha) {
+      setAviso(mensagem(falha));
+    }
+    await atualizar();
+  };
+  const primeiroNome = situacao.entregador.nome.split(' ')[0];
+  const titulo = trabalho?.entrega ? 'Entrega em andamento' : undefined;
+  return (
+    <main className="ent-tela trb-tela">
+      {topo(titulo)}
+      {erro && <p className="ent-erro is-faixa">{erro}</p>}
+      {aviso && (
+        <div className="trb-aviso" role="status">
+          <p>{aviso}</p>
+          <button type="button" onClick={() => setAviso('')}>
+            Ok
+          </button>
+        </div>
+      )}
+      {trabalho?.entrega ? (
+        // Com entrega em andamento, o app inteiro é a entrega (sem abas).
+        <TelaDaEntrega entrega={trabalho.entrega} aoMudar={atualizar} />
+      ) : (
+        <Routes>
+          <Route path="/ganhos" element={<Ganhos trabalho={trabalho} />} />
+          <Route path="/corridas" element={<Corridas />} />
+          <Route path="/conta" element={conta} />
+          <Route
+            path="*"
+            element={
+              <Inicio primeiroNome={primeiroNome} trabalho={trabalho} posicao={posicao} aoMudarOnline={mudarOnline} />
+            }
+          />
+        </Routes>
+      )}
+      {!trabalho?.entrega && <Abas />}
+      {trabalho?.oferta && !trabalho.entrega && (
+        <TelaDaOferta key={trabalho.oferta.pedido} oferta={trabalho.oferta} aoResponder={responder} />
+      )}
+    </main>
+  );
+}

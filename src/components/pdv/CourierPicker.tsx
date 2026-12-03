@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../services/api/client';
 import type { Courier } from '../../types';
 import { Icon } from '../Icon';
+import { ChamarDaRede } from './ChamarDaRede';
 import type { PdvOrder } from './types';
 import { orderFulfillment } from './orders';
 import { kmLabel, nearbyDeliveries } from '../../utils/rastreamento';
@@ -105,6 +106,7 @@ export function CourierPicker({ order, orders = [] }: { order: PdvOrder; orders?
           </small>
         )}
         {feedback && <small role="status">{feedback}</small>}
+        <ChamarDaRede order={order} />
         {nearby.length > 0 && (
           <small className="pdv-courier-nearby">
             Perto deste:{' '}

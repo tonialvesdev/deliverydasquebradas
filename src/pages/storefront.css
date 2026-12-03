@@ -2220,3 +2220,24 @@
     padding: 22px 16px;
   }
 }
+
+/* Acompanhamento: código de entrega (entregador da rede, pedido pago pelo app). */
+.storefront-codigo-entrega {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff6d6;
+  color: #17130e;
+  font-size: 15px;
+}
+.storefront-codigo-entrega b {
+  font-size: 26px;
+  letter-spacing: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+.storefront-codigo-entrega small {
+  color: #6e665c;
+  font-size: 13px;
+}

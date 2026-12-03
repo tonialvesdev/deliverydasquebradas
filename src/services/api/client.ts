@@ -120,6 +120,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Chamada de um entregador da rede, como o gestor de pedidos vê. */
+export type ChamadaDaRede = {
+  situacao: 'nenhuma' | 'procurando' | 'aceita' | 'sem_entregador' | 'cancelada' | 'entregue';
+  tentativas?: number;
+  expiraEm?: string;
+  entregador?: { nome: string; etapa: string };
+  repasse?: number;
+  motivo?: string;
+  disponiveis?: number;
+};
+
 async function request<T>(url: string, options?: RequestInit, handlesSessionExpiration = true): Promise<T> {
   const token = getStoredToken();
   // Leituras do painel guardam a última resposta boa: sem conexão, a tela abre com ela (ver offlineCache.ts).
@@ -1296,6 +1307,12 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ courierId, ...(resend ? { resend: true } : {}) })
     }),
+  /** Entregador da rede para um pedido: situação da chamada, chamar e desistir. */
+  redeDoPedido: (orderId: string) => request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}`),
+  chamarRede: (orderId: string) =>
+    request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}/chamar`, { method: 'POST' }),
+  cancelarRede: (orderId: string) =>
+    request<{ ok: true }>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}`, { method: 'DELETE' }),
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) =>
     request<StorefrontOrder>(
       `/api/storefront/public/${encodeURIComponent(slug)}/orders`,

@@ -3625,6 +3625,8 @@ svg.icon {
 :root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
 :root[data-theme="dark"] .storefront-app-back{background:#111111;color:#ffffff;box-shadow:0 4px 14px rgba(0,0,0,0.425)}
 :root[data-theme="dark"] .storefront-app-back:hover{background:#000000}
+:root[data-theme="dark"] .storefront-codigo-entrega{background:#1d1808;color:#e6e3df}
+:root[data-theme="dark"] .storefront-codigo-entrega small{color:#b3b3b3}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9d9d9}
 :root[data-theme="dark"] .courier-header small{color:#fcbe14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

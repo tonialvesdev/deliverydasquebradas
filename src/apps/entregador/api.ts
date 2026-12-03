@@ -1,3 +1,4 @@
+import type { EtapaEntrega } from '../../utils/despachoRede';
 import type { EntregadorRede, Etapa, TipoDocumento } from '../../utils/redeEntregadores';
 
 /** Acesso do app do entregador ao servidor, com a sessão própria dele (nunca a da loja). */
@@ -6,6 +7,40 @@ const CHAVE_TOKEN = 'ddq_rede_token';
 const CHAVE_SESSAO_GESTOR = 'deliverydq_session';
 
 export type Situacao = { entregador: EntregadorRede; falta: { etapa: Etapa; texto: string }[] };
+
+export type OfertaNaTela = {
+  pedido: string;
+  loja: string;
+  bairroCliente: string;
+  kmAteLoja: number;
+  kmEntrega: number;
+  repasseCentavos: number;
+  expiraEm: string;
+  /** Hora do servidor na resposta: o relógio do celular pode estar adiantado ou atrasado. */
+  agora: string;
+};
+export type EntregaNaTela = {
+  pedido: string;
+  numero?: number;
+  etapa: EtapaEntrega;
+  repasseCentavos: number;
+  kmEntrega: number;
+  exigeCodigo: boolean;
+  loja: { nome: string; telefone: string; endereco: string; latitude: number; longitude: number };
+  cliente?: { nome: string; telefone: string; endereco: string; latitude?: number; longitude?: number };
+  itens: number;
+  observacao?: string;
+  cobranca: { pago: true } | { pago: false; valor: number; forma: string; trocoPara?: number };
+};
+export type Trabalho = {
+  online: boolean;
+  posicaoRecente: boolean;
+  oferta?: OfertaNaTela;
+  entrega?: EntregaNaTela;
+  ganhos: { hoje: { entregas: number; centavos: number }; semana: { entregas: number; centavos: number } };
+  aviso?: string;
+};
+export type Corrida = { pedido: string; loja: string; entregueEm: string; kmEntrega: number; repasseCentavos: number };
 
 export class ErroApi extends Error {
   constructor(
@@ -85,5 +120,14 @@ export const api = {
   enviarDocumento: (tipo: TipoDocumento, imagem: string) =>
     chamar<Situacao>('POST', '/eu/documentos', { tipo, imagem }),
   enviarParaAnalise: () => chamar<Situacao>('POST', '/eu/enviar'),
-  excluirConta: (senha: string) => chamar<void>('DELETE', '/eu', { senha })
+  excluirConta: (senha: string) => chamar<void>('DELETE', '/eu', { senha }),
+  trabalho: () => chamar<Trabalho>('GET', '/trabalho'),
+  ficarOnline: (online: boolean) => chamar<{ online: boolean }>('POST', '/trabalho/online', { online }),
+  posicao: (latitude: number, longitude: number, precisao?: number) =>
+    chamar<{ guardada: boolean }>('POST', '/trabalho/posicao', { latitude, longitude, precisao }),
+  aceitar: (pedido: string) =>
+    chamar<{ entrega: EntregaNaTela }>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/aceitar`),
+  recusar: (pedido: string) => chamar<void>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/recusar`),
+  avancar: (codigo?: string) => chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo }),
+  corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas')
 };

@@ -694,6 +694,8 @@ export interface StorefrontOrder {
   /** WhatsApp do entregador na hora da escolha: vai nos avisos para o cliente falar com ele. */
   courierPhone?: string;
   courierAssignedAt?: string;
+  /** Entrega pela rede paga pelo app: código de 4 dígitos que o cliente vê no acompanhamento e diz ao entregador. */
+  deliveryCode?: string;
   /** Avaliação deixada pelo cliente na página de acompanhamento. */
   review?: OrderReview;
   /** O cliente marcou "quero receber ofertas no WhatsApp" neste pedido (consentimento para as automações de oferta). */

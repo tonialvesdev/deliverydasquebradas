@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
-import type { User } from '../../src/types';
+import type { Business, StorefrontDelivery, StorefrontOrder, User } from '../../src/types';
 import { ENTRAR_COM_CONTA_DO_GESTOR } from '../../src/config/recursos';
 import { staffAreas } from '../../src/config/equipeInterna';
 import {
@@ -24,7 +24,7 @@ import {
 import { AttemptLimiter } from '../auth/attempts';
 import { hashPassword, verifyPassword } from '../auth/password';
 import { getSession } from '../auth/session';
-import { findOne, mutateCollection } from '../database/repository';
+import { findOne, mutateCollection, readCollectionBy } from '../database/repository';
 import {
   apagarDocumento,
   apagarTodosDocumentos,
@@ -40,6 +40,23 @@ import {
   todosEntregadores,
   type EntregadorGuardado
 } from '../services/redeEntregadores';
+import {
+  aceitarOferta,
+  avancarEtapa,
+  avisoPara,
+  conferirCancelamento,
+  entregaAtiva,
+  entregasConcluidas,
+  guardarPosicao,
+  mudarPresenca,
+  ofertaPara,
+  presencaDe,
+  processarPrazos,
+  recusarOferta,
+  type Chamada
+} from '../services/despachoRede';
+import { POSICAO_VALIDA_MS, resumoDeGanhos } from '../../src/utils/despachoRede';
+import { validPoint } from '../../src/utils/rastreamento';
 import { wrap } from '../utils/asyncHandler';
 
 /** App do entregador da rede: conta, cadastro em etapas, documentos e envio para a análise da Central. */
@@ -393,5 +410,191 @@ router.delete(
     res.status(204).end();
   })
 );
+
+/* ---------- trabalho (fase 3): online, ofertas, entrega em andamento e ganhos ---------- */
+
+/** Só o entregador aprovado trabalha; os outros continuam no cadastro. */
+async function exigirAprovado(req: ComEntregador, res: Response, next: NextFunction) {
+  const entregador = await entregadorPorId(req.entregadorId!);
+  if (!entregador) return res.status(401).json({ message: 'Cadastro não encontrado. Entre novamente.' });
+  if (entregador.situacao !== 'aprovado')
+    return res.status(403).json({ message: 'Seu cadastro ainda não foi aprovado.' });
+  next();
+}
+const trabalho = Router();
+trabalho.use(exigirEntregador, wrap(exigirAprovado));
+
+const enderecoDoPedido = (pedido: StorefrontOrder) =>
+  pedido.address
+    ? `${pedido.address.street}, ${pedido.address.number}${pedido.address.complement ? ` (${pedido.address.complement})` : ''} · ${pedido.address.neighborhood}`
+    : (pedido.addressText ?? '');
+
+/** O que cobrar na porta: nada se já foi pago pelo app. */
+function cobrancaNaPorta(pedido: StorefrontOrder) {
+  if (pedido.pixOnline || pedido.onlinePayment || pedido.paidAt) return { pago: true as const };
+  return {
+    pago: false as const,
+    valor: pedido.total,
+    forma:
+      pedido.paymentLabel ?? (pedido.payment === 'cash' ? 'Dinheiro' : pedido.payment === 'card' ? 'Cartão' : 'Pix'),
+    trocoPara: pedido.changeFor
+  };
+}
+
+async function entregaParaTela(chamada: Chamada) {
+  const [pedido, loja, delivery] = await Promise.all([
+    findOne<StorefrontOrder>('storefront-orders', chamada.id),
+    findOne<Business>('businesses', chamada.businessId),
+    readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', chamada.businessId)
+  ]);
+  const enderecoLoja = delivery[0]?.address;
+  return {
+    pedido: chamada.id,
+    numero: pedido?.ticketNumber ?? pedido?.orderNumber,
+    etapa: chamada.etapa,
+    repasseCentavos: chamada.repasseCentavos,
+    kmEntrega: chamada.kmEntrega,
+    exigeCodigo: chamada.exigeCodigo,
+    loja: {
+      nome: loja?.name ?? 'Loja',
+      telefone: loja?.whatsapp ?? '',
+      endereco: enderecoLoja ? `${enderecoLoja.street}, ${enderecoLoja.number} · ${enderecoLoja.neighborhood}` : '',
+      ...chamada.loja
+    },
+    // O endereço completo do cliente só aparece depois do aceite (aqui a entrega já foi aceita).
+    cliente: pedido
+      ? {
+          nome: pedido.customerName,
+          telefone: pedido.customerPhone,
+          endereco: enderecoDoPedido(pedido),
+          latitude: chamada.cliente?.latitude,
+          longitude: chamada.cliente?.longitude
+        }
+      : undefined,
+    itens: pedido?.items.reduce((soma, item) => soma + item.quantity, 0) ?? 0,
+    observacao: pedido?.note,
+    cobranca: pedido ? cobrancaNaPorta(pedido) : { pago: true as const }
+  };
+}
+
+trabalho.get(
+  '/',
+  wrap(async (req: ComEntregador, res) => {
+    const id = req.entregadorId!;
+    await processarPrazos();
+    const [presenca, concluidas] = await Promise.all([presencaDe(id), entregasConcluidas(id)]);
+    let ativa = await entregaAtiva(id);
+    if (ativa && (await conferirCancelamento(ativa)).situacao === 'cancelada') ativa = undefined;
+    const aviso = (await avisoPara(id)) ?? undefined;
+    const aberta = ativa ? undefined : await ofertaPara(id);
+    let oferta;
+    if (aberta) {
+      const [pedido, loja] = await Promise.all([
+        findOne<StorefrontOrder>('storefront-orders', aberta.chamada.id),
+        findOne<Business>('businesses', aberta.chamada.businessId)
+      ]);
+      oferta = {
+        pedido: aberta.chamada.id,
+        loja: loja?.name ?? 'Loja',
+        // Antes do aceite, só o bairro do cliente.
+        bairroCliente: pedido?.address?.neighborhood ?? '',
+        kmAteLoja: aberta.oferta.kmAteLoja,
+        kmEntrega: aberta.chamada.kmEntrega,
+        repasseCentavos: aberta.chamada.repasseCentavos,
+        expiraEm: aberta.oferta.expiraEm,
+        agora: new Date().toISOString()
+      };
+    }
+    res.json({
+      online: Boolean(presenca?.online),
+      posicaoRecente: Boolean(presenca?.em && Date.now() - Date.parse(presenca.em) < POSICAO_VALIDA_MS),
+      oferta,
+      entrega: ativa ? await entregaParaTela(ativa) : undefined,
+      ganhos: resumoDeGanhos(
+        concluidas.map((item) => ({ entregueEm: item.entregueEm, repasseCentavos: item.repasseCentavos })),
+        new Date()
+      ),
+      aviso
+    });
+  })
+);
+
+trabalho.post(
+  '/online',
+  wrap(async (req: ComEntregador, res) => {
+    await mudarPresenca(req.entregadorId!, req.body?.online === true);
+    res.json({ online: req.body?.online === true });
+  })
+);
+
+trabalho.post(
+  '/posicao',
+  wrap(async (req: ComEntregador, res) => {
+    const ponto = { latitude: Number(req.body?.latitude), longitude: Number(req.body?.longitude) };
+    if (!validPoint(ponto)) return res.status(400).json({ message: 'Posição inválida.' });
+    const precisao = Number(req.body?.precisao);
+    const guardada = await guardarPosicao(
+      req.entregadorId!,
+      ponto,
+      Number.isFinite(precisao) && precisao > 0 ? Math.round(precisao) : undefined
+    );
+    res.json({ guardada });
+  })
+);
+
+trabalho.post(
+  '/ofertas/:pedido/aceitar',
+  wrap(async (req: ComEntregador, res) => {
+    const entregador = await entregadorPorId(req.entregadorId!);
+    if (!entregador) return res.status(401).json({ message: 'Cadastro não encontrado.' });
+    if (await entregaAtiva(entregador.id))
+      return res.status(409).json({ message: 'Termine a entrega em andamento antes de aceitar outra.' });
+    const resultado = await aceitarOferta(entregador, String(req.params.pedido));
+    if ('erro' in resultado) return res.status(409).json({ message: resultado.erro });
+    res.json({ entrega: await entregaParaTela(resultado.chamada) });
+  })
+);
+
+trabalho.post(
+  '/ofertas/:pedido/recusar',
+  wrap(async (req: ComEntregador, res) => {
+    await recusarOferta(req.entregadorId!, String(req.params.pedido));
+    res.status(204).end();
+  })
+);
+
+trabalho.post(
+  '/entrega/avancar',
+  wrap(async (req: ComEntregador, res) => {
+    const codigo = typeof req.body?.codigo === 'string' ? req.body.codigo.slice(0, 8) : undefined;
+    const resultado = await avancarEtapa(req.entregadorId!, codigo);
+    if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({
+      entrega: resultado.chamada.etapa === 'entregue' ? undefined : await entregaParaTela(resultado.chamada)
+    });
+  })
+);
+
+trabalho.get(
+  '/corridas',
+  wrap(async (req: ComEntregador, res) => {
+    const concluidas = (await entregasConcluidas(req.entregadorId!)).slice(0, 100);
+    const nomes = new Map<string, string>();
+    for (const item of concluidas)
+      if (!nomes.has(item.businessId))
+        nomes.set(item.businessId, (await findOne<Business>('businesses', item.businessId))?.name ?? 'Loja');
+    res.json({
+      corridas: concluidas.map((item) => ({
+        pedido: item.id,
+        loja: nomes.get(item.businessId),
+        entregueEm: item.entregueEm,
+        kmEntrega: item.kmEntrega,
+        repasseCentavos: item.repasseCentavos
+      }))
+    });
+  })
+);
+
+router.use('/trabalho', trabalho);
 
 export default router;

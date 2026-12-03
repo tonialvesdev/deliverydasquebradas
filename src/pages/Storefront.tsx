@@ -1979,6 +1979,13 @@ export function StorefrontOrderTracking() {
             </li>
           ))}
         </ol>
+        {order.deliveryCode && ['preparing', 'ready', 'delivery'].includes(order.status) && (
+          // Entrega pela rede, paga pelo app: o cliente diz este código ao entregador na porta.
+          <p className="storefront-codigo-entrega">
+            Código de entrega: <b>{order.deliveryCode}</b>
+            <small>Diga ao entregador quando ele chegar.</small>
+          </p>
+        )}
         {order.status === 'delivery' && order.courierLocation && (
           <Suspense fallback={null}>
             <CourierMap location={order.courierLocation} destination={order.address} />

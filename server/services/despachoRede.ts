@@ -1,0 +1,491 @@
+import type { Business, StorefrontDelivery, StorefrontOrder } from '../../src/types';
+import {
+  elegiveis,
+  exigeCodigo,
+  gerarCodigo,
+  kmPelasRuas,
+  OFERTA_SEGUNDOS,
+  PROXIMA_ETAPA,
+  repasseCentavos,
+  type EtapaEntrega,
+  type Ponto,
+  type PresencaRede
+} from '../../src/utils/despachoRede';
+import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import { changeOrderStatus } from '../routes/storefront';
+import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
+import { publishLiveEvent } from './liveEvents';
+import { todosEntregadores } from './redeEntregadores';
+
+/**
+ * Entregas da rede (fase 3): a loja chama, o sistema oferece a um entregador por vez (20 s para responder), o
+ * primeiro que aceita leva. Cada pedido tem uma "chamada" com todas as ofertas (auditoria) e as etapas da entrega.
+ */
+
+export const COLECAO_PRESENCA = 'rede-presenca';
+export const COLECAO_CHAMADAS = 'rede-chamadas';
+/** Sem as coordenadas do cliente, a entrega é estimada nesta distância (só para veículo e repasse). */
+const KM_SEM_ENDERECO = 3;
+const TENTATIVAS_DE_CODIGO = 5;
+
+export type OfertaGuardada = {
+  entregadorId: string;
+  enviadaEm: string;
+  expiraEm: string;
+  kmAteLoja: number;
+  resposta?: 'aceita' | 'recusada' | 'expirada' | 'cancelada';
+  respondidaEm?: string;
+};
+
+export type Chamada = {
+  /** = id do pedido */
+  id: string;
+  businessId: string;
+  situacao: 'procurando' | 'aceita' | 'sem_entregador' | 'cancelada' | 'entregue';
+  loja: Ponto;
+  cliente?: Ponto;
+  kmEntrega: number;
+  repasseCentavos: number;
+  exigeCodigo: boolean;
+  codigo?: string;
+  errosDeCodigo?: number;
+  ofertas: OfertaGuardada[];
+  entregadorId?: string;
+  etapa?: EtapaEntrega;
+  etapas: { etapa: EtapaEntrega; em: string }[];
+  aceitaEm?: string;
+  entregueEm?: string;
+  motivo?: string;
+  /** Entrega tirada do entregador (loja cancelou ou trocou): ele vê o motivo uma vez no app. */
+  avisoPendente?: boolean;
+  criadaEm: string;
+  atualizadaEm: string;
+};
+
+const reais = (centavos: number) => Math.round(centavos) / 100;
+const ofertaAtual = (chamada: Chamada) => {
+  const ultima = chamada.ofertas[chamada.ofertas.length - 1];
+  return chamada.situacao === 'procurando' && ultima && !ultima.resposta ? ultima : undefined;
+};
+export const chamadaDoPedido = (orderId: string) => findOne<Chamada>(COLECAO_CHAMADAS, orderId);
+
+async function entregadoresOcupados() {
+  const chamadas = await readCollection<Chamada>(COLECAO_CHAMADAS);
+  return new Set(
+    chamadas.filter((item) => item.situacao === 'aceita' && item.entregadorId).map((item) => item.entregadorId!)
+  );
+}
+
+/** Próximo entregador da fila (ou ninguém), sem repetir quem já recebeu esta oferta. */
+async function proximoElegivel(chamada: Pick<Chamada, 'loja' | 'kmEntrega' | 'ofertas'>, agora: number) {
+  const [entregadores, presencas, ocupados] = await Promise.all([
+    todosEntregadores(),
+    readCollection<PresencaRede>(COLECAO_PRESENCA),
+    entregadoresOcupados()
+  ]);
+  const tentados = new Set(chamada.ofertas.map((oferta) => oferta.entregadorId));
+  // Quem tem oferta aberta em outro pedido também está ocupado: uma oferta por vez para cada entregador.
+  for (const outra of await readCollection<Chamada>(COLECAO_CHAMADAS)) {
+    const aberta = ofertaAtual(outra);
+    if (aberta) ocupados.add(aberta.entregadorId);
+  }
+  return elegiveis(entregadores, presencas, ocupados, chamada.loja, chamada.kmEntrega, agora, tentados);
+}
+
+const novaOferta = (entregadorId: string, kmAteLoja: number, agora: number): OfertaGuardada => ({
+  entregadorId,
+  kmAteLoja,
+  enviadaEm: new Date(agora).toISOString(),
+  expiraEm: new Date(agora + OFERTA_SEGUNDOS * 1000).toISOString()
+});
+
+export type ResultadoChamada = { chamada: Chamada } | { erro: string; status: number };
+
+/** A loja chama um entregador da rede para o pedido. Sem ninguém elegível, nada é prometido. */
+export async function chamarEntregador(
+  business: Business,
+  orderId: string,
+  agora = Date.now()
+): Promise<ResultadoChamada> {
+  const pedido = await findOne<StorefrontOrder>('storefront-orders', orderId);
+  if (!pedido || pedido.businessId !== business.id) return { erro: 'Pedido não encontrado.', status: 404 };
+  if (pedido.fulfillment !== 'delivery') return { erro: 'Só pedidos de entrega usam a rede.', status: 400 };
+  if (pedido.status === 'finished' || pedido.status === 'cancelled' || pedido.status === 'waiting')
+    return { erro: 'Aceite o pedido antes de chamar um entregador.', status: 400 };
+  if (pedido.courierId) return { erro: 'Este pedido já tem entregador.', status: 409 };
+  const existente = await chamadaDoPedido(orderId);
+  if (existente && (existente.situacao === 'procurando' || existente.situacao === 'aceita'))
+    return { chamada: existente };
+  const delivery = (await readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', business.id))[0];
+  const centro = delivery?.address?.center;
+  if (!centro) return { erro: 'Cadastre o endereço da loja em Ajustes → Áreas de entrega.', status: 400 };
+  const loja = { latitude: centro[0], longitude: centro[1] };
+  const cliente =
+    pedido.address?.latitude !== undefined && pedido.address?.longitude !== undefined
+      ? { latitude: pedido.address.latitude, longitude: pedido.address.longitude }
+      : undefined;
+  const kmEntrega = cliente ? Math.round(kmPelasRuas(loja, cliente) * 10) / 10 : KM_SEM_ENDERECO;
+  const base = { loja, kmEntrega, ofertas: existente?.ofertas ?? [] };
+  const fila = await proximoElegivel({ ...base, ofertas: [] }, agora);
+  const quando = new Date(agora).toISOString();
+  const chamada: Chamada = {
+    id: orderId,
+    businessId: business.id,
+    situacao: fila.length ? 'procurando' : 'sem_entregador',
+    loja,
+    cliente,
+    kmEntrega,
+    repasseCentavos: repasseCentavos(kmEntrega),
+    exigeCodigo: exigeCodigo(pedido),
+    ofertas: fila.length ? [...base.ofertas, novaOferta(fila[0].id, fila[0].kmAteLoja, agora)] : base.ofertas,
+    etapas: [],
+    criadaEm: existente?.criadaEm ?? quando,
+    atualizadaEm: quando
+  };
+  await mutateCollection<Chamada, true>(COLECAO_CHAMADAS, (itens) => ({
+    items: [...itens.filter((item) => item.id !== orderId), chamada],
+    result: true
+  }));
+  iniciarRelogio();
+  return { chamada };
+}
+
+/** Recusa ou prazo vencido: passa ao próximo da fila; acabou a fila, a loja é avisada. */
+async function passarAdiante(
+  orderId: string,
+  resposta: 'recusada' | 'expirada',
+  entregadorId: string | null,
+  agora: number
+) {
+  const chamada = await chamadaDoPedido(orderId);
+  const aberta = chamada && ofertaAtual(chamada);
+  if (!chamada || !aberta) return false;
+  if (entregadorId && aberta.entregadorId !== entregadorId) return false;
+  if (resposta === 'expirada' && Date.parse(aberta.expiraEm) > agora) return false;
+  const fila = await proximoElegivel(chamada, agora);
+  const quando = new Date(agora).toISOString();
+  const mudou = await mutateCollection<Chamada, boolean>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === orderId);
+    const atual = indice >= 0 ? itens[indice] : undefined;
+    const ultima = atual && ofertaAtual(atual);
+    // Alguém mexeu antes (aceitou, cancelou, outra recusa): nada a fazer.
+    if (!atual || !ultima || ultima.entregadorId !== aberta.entregadorId || ultima.enviadaEm !== aberta.enviadaEm)
+      return { items: itens, result: false };
+    const ofertas = [...atual.ofertas.slice(0, -1), { ...ultima, resposta, respondidaEm: quando }];
+    if (fila.length) ofertas.push(novaOferta(fila[0].id, fila[0].kmAteLoja, agora));
+    const proxima: Chamada = {
+      ...atual,
+      ofertas,
+      situacao: fila.length ? 'procurando' : 'sem_entregador',
+      atualizadaEm: quando
+    };
+    const copia = [...itens];
+    copia[indice] = proxima;
+    return { items: copia, result: true };
+  });
+  if (mudou) publishLiveEvent(chamada.businessId, 'orders');
+  return Boolean(mudou);
+}
+
+export const recusarOferta = (entregadorId: string, orderId: string, agora = Date.now()) =>
+  passarAdiante(orderId, 'recusada', entregadorId, agora);
+
+/** Vence as ofertas sem resposta (chamado a cada poucos segundos e a cada consulta). */
+export async function processarPrazos(agora = Date.now()) {
+  const chamadas = await readCollection<Chamada>(COLECAO_CHAMADAS);
+  for (const chamada of chamadas) {
+    const aberta = ofertaAtual(chamada);
+    if (aberta && Date.parse(aberta.expiraEm) <= agora) await passarAdiante(chamada.id, 'expirada', null, agora);
+  }
+}
+
+let relogio: ReturnType<typeof setInterval> | undefined;
+function iniciarRelogio() {
+  if (relogio) return;
+  relogio = setInterval(() => void processarPrazos().catch(() => undefined), 3000);
+  relogio.unref?.();
+}
+
+/**
+ * Aceite: a oferta precisa estar aberta, no prazo e ser deste entregador; o pedido só recebe o entregador se ainda
+ * não tiver um. Dois aceites ao mesmo tempo: só o primeiro vence.
+ */
+export async function aceitarOferta(
+  entregador: { id: string; nome: string; telefone: string },
+  orderId: string,
+  agora = Date.now()
+): Promise<{ chamada: Chamada } | { erro: string }> {
+  const quando = new Date(agora).toISOString();
+  const aceita = await mutateCollection<Chamada, Chamada | { erro: string }>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === orderId);
+    const atual = indice >= 0 ? itens[indice] : undefined;
+    const aberta = atual && ofertaAtual(atual);
+    if (!atual || !aberta || aberta.entregadorId !== entregador.id)
+      return { items: itens, result: { erro: 'Esta entrega já foi aceita ou não está mais disponível.' } };
+    if (Date.parse(aberta.expiraEm) <= agora) return { items: itens, result: { erro: 'O tempo para aceitar acabou.' } };
+    const proxima: Chamada = {
+      ...atual,
+      situacao: 'aceita',
+      entregadorId: entregador.id,
+      etapa: 'indo_loja',
+      etapas: [{ etapa: 'indo_loja', em: quando }],
+      aceitaEm: quando,
+      codigo: atual.exigeCodigo ? gerarCodigo() : undefined,
+      errosDeCodigo: 0,
+      ofertas: [...atual.ofertas.slice(0, -1), { ...aberta, resposta: 'aceita', respondidaEm: quando }],
+      atualizadaEm: quando
+    };
+    const copia = [...itens];
+    copia[indice] = proxima;
+    return { items: copia, result: proxima };
+  });
+  if (!aceita) return { erro: 'Esta entrega não está mais disponível.' };
+  if ('erro' in aceita) return aceita;
+  const pedido = await mutateCollection<StorefrontOrder, StorefrontOrder | null>('storefront-orders', (pedidos) => {
+    const indice = pedidos.findIndex((item) => item.id === orderId);
+    const atual = indice >= 0 ? pedidos[indice] : undefined;
+    if (!atual || atual.courierId || atual.status === 'cancelled' || atual.status === 'finished')
+      return { items: pedidos, result: null };
+    const repasse = reais(aceita.repasseCentavos);
+    const copia = [...pedidos];
+    copia[indice] = {
+      ...atual,
+      deliveryMode: 'network',
+      courierId: entregador.id,
+      courierName: entregador.nome,
+      courierPhone: entregador.telefone || undefined,
+      courierAssignedAt: quando,
+      courierPayout: repasse,
+      platformMargin: Math.round((atual.deliveryFee - repasse) * 100) / 100,
+      deliveryCode: aceita.codigo
+    };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!pedido) {
+    // A loja pôs outro entregador (ou cancelou) no meio do caminho: o aceite não vale.
+    await mutateCollection<Chamada, true>(COLECAO_CHAMADAS, (itens) => ({
+      items: itens.map((item) =>
+        item.id === orderId && item.entregadorId === entregador.id
+          ? { ...item, situacao: 'cancelada' as const, motivo: 'A loja já resolveu a entrega.', atualizadaEm: quando }
+          : item
+      ),
+      result: true
+    }));
+    return { erro: 'Esta entrega já foi aceita ou não está mais disponível.' };
+  }
+  publishLiveEvent(aceita.businessId, 'orders');
+  return { chamada: aceita };
+}
+
+/** Motivo de uma entrega tirada deste entregador, mostrado uma única vez. */
+export async function avisoPara(entregadorId: string) {
+  return mutateCollection<Chamada, string>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.avisoPendente && item.entregadorId === entregadorId);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], avisoPendente: false };
+    return { items: copia, result: itens[indice].motivo ?? 'A entrega foi cancelada.' };
+  });
+}
+
+/** Entrega em andamento deste entregador (no máximo uma). */
+export async function entregaAtiva(entregadorId: string) {
+  const chamadas = await readCollection<Chamada>(COLECAO_CHAMADAS);
+  return chamadas.find((item) => item.situacao === 'aceita' && item.entregadorId === entregadorId);
+}
+
+export async function ofertaPara(entregadorId: string) {
+  const chamadas = await readCollection<Chamada>(COLECAO_CHAMADAS);
+  for (const chamada of chamadas) {
+    const aberta = ofertaAtual(chamada);
+    if (aberta?.entregadorId === entregadorId) return { chamada, oferta: aberta };
+  }
+  return undefined;
+}
+
+/** O entregador avança uma etapa. Retirar põe o pedido "em rota"; entregar conclui (com o código, se exigido). */
+export async function avancarEtapa(
+  entregadorId: string,
+  codigo: string | undefined,
+  agora = Date.now()
+): Promise<{ chamada: Chamada } | { erro: string; status: number }> {
+  const chamada = await entregaAtiva(entregadorId);
+  if (!chamada?.etapa || chamada.etapa === 'entregue') return { erro: 'Nenhuma entrega em andamento.', status: 404 };
+  const proxima = PROXIMA_ETAPA[chamada.etapa];
+  const business = await findOne<Business>('businesses', chamada.businessId);
+  if (!business) return { erro: 'Loja não encontrada.', status: 404 };
+  if (proxima === 'entregue' && chamada.exigeCodigo) {
+    if ((chamada.errosDeCodigo ?? 0) >= TENTATIVAS_DE_CODIGO)
+      return { erro: 'Muitos códigos errados. Fale com a Central pelo botão de ajuda.', status: 429 };
+    if ((codigo ?? '').trim() !== chamada.codigo) {
+      await mutateCollection<Chamada, true>(COLECAO_CHAMADAS, (itens) => ({
+        items: itens.map((item) =>
+          item.id === chamada.id ? { ...item, errosDeCodigo: (item.errosDeCodigo ?? 0) + 1 } : item
+        ),
+        result: true
+      }));
+      return { erro: 'Código errado. Peça de novo ao cliente: são 4 números.', status: 400 };
+    }
+  }
+  const quando = new Date(agora).toISOString();
+  if (proxima === 'retirado' || proxima === 'entregue') {
+    const status = proxima === 'retirado' ? 'delivery' : 'finished';
+    const mudou = await changeOrderStatus(business, chamada.id, status, (pedido) => {
+      if (pedido.courierId !== entregadorId || pedido.status === 'cancelled' || pedido.status === 'finished')
+        return null;
+      return proxima === 'entregue' ? { deliveredAt: quando } : {};
+    });
+    if (!mudou) return { erro: 'Este pedido mudou na loja. Atualize a tela.', status: 409 };
+  }
+  const atualizada = await mutateCollection<Chamada, Chamada>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === chamada.id);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = {
+      ...itens[indice],
+      etapa: proxima,
+      etapas: [...itens[indice].etapas, { etapa: proxima, em: quando }],
+      situacao: proxima === 'entregue' ? 'entregue' : 'aceita',
+      entregueEm: proxima === 'entregue' ? quando : undefined,
+      atualizadaEm: quando
+    };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!atualizada) return { erro: 'Entrega não encontrada.', status: 404 };
+  if (proxima === 'entregue') await forgetLocation(entregadorId);
+  publishLiveEvent(chamada.businessId, 'orders');
+  return { chamada: atualizada };
+}
+
+/** Pedido cancelado pela loja enquanto o entregador estava a caminho: a entrega dele acaba aqui. */
+export async function conferirCancelamento(chamada: Chamada) {
+  const pedido = await findOne<StorefrontOrder>('storefront-orders', chamada.id);
+  if (pedido && pedido.status !== 'cancelled' && pedido.courierId === chamada.entregadorId) return chamada;
+  const quando = new Date().toISOString();
+  const motivo = pedido?.status === 'cancelled' ? 'A loja cancelou o pedido.' : 'A loja mudou o entregador.';
+  await mutateCollection<Chamada, true>(COLECAO_CHAMADAS, (itens) => ({
+    items: itens.map((item) =>
+      item.id === chamada.id
+        ? { ...item, situacao: 'cancelada' as const, motivo, avisoPendente: true, atualizadaEm: quando }
+        : item
+    ),
+    result: true
+  }));
+  if (chamada.entregadorId) await forgetLocation(chamada.entregadorId);
+  return { ...chamada, situacao: 'cancelada' as const, motivo };
+}
+
+/** A loja desiste da chamada: enquanto procura, ou com o entregador ainda sem o pedido na mão. */
+export async function cancelarChamada(
+  businessId: string,
+  orderId: string
+): Promise<{ ok: true } | { erro: string; status: number }> {
+  const chamada = await chamadaDoPedido(orderId);
+  if (!chamada || chamada.businessId !== businessId) return { erro: 'Nenhuma chamada para este pedido.', status: 404 };
+  if (chamada.situacao === 'aceita' && chamada.etapa !== 'indo_loja' && chamada.etapa !== 'na_loja')
+    return { erro: 'O entregador já saiu com o pedido.', status: 409 };
+  const quando = new Date().toISOString();
+  await mutateCollection<Chamada, true>(COLECAO_CHAMADAS, (itens) => ({
+    items: itens.map((item) =>
+      item.id === orderId
+        ? {
+            ...item,
+            situacao: 'cancelada' as const,
+            motivo: 'A loja cancelou a chamada.',
+            avisoPendente: item.situacao === 'aceita',
+            ofertas: item.ofertas.map((oferta) =>
+              oferta.resposta ? oferta : { ...oferta, resposta: 'cancelada' as const, respondidaEm: quando }
+            ),
+            atualizadaEm: quando
+          }
+        : item
+    ),
+    result: true
+  }));
+  if (chamada.situacao === 'aceita') {
+    await mutateCollection<StorefrontOrder, true>('storefront-orders', (pedidos) => ({
+      items: pedidos.map((pedido) =>
+        pedido.id === orderId && pedido.courierId === chamada.entregadorId
+          ? {
+              ...pedido,
+              courierId: undefined,
+              courierName: undefined,
+              courierPhone: undefined,
+              courierAssignedAt: undefined,
+              courierPayout: undefined,
+              platformMargin: 0,
+              deliveryMode: 'own' as const,
+              deliveryCode: undefined
+            }
+          : pedido
+      ),
+      result: true
+    }));
+    if (chamada.entregadorId) await forgetLocation(chamada.entregadorId);
+  }
+  publishLiveEvent(businessId, 'orders');
+  return { ok: true };
+}
+
+/** Ficar online/offline. Offline apaga a posição (o envio para). */
+export async function mudarPresenca(entregadorId: string, online: boolean) {
+  await mutateCollection<PresencaRede, true>(COLECAO_PRESENCA, (itens) => ({
+    items: [...itens.filter((item) => item.id !== entregadorId), { id: entregadorId, online }],
+    result: true
+  }));
+}
+
+/**
+ * Posição do entregador: guardada só se ele estiver online ou com entrega em andamento. Com o pedido na mão, vai
+ * também para o mapa do cliente (o mesmo do motoboy da loja).
+ */
+export async function guardarPosicao(
+  entregadorId: string,
+  ponto: Ponto,
+  precisao: number | undefined,
+  agora = Date.now()
+) {
+  const presenca = await findOne<PresencaRede>(COLECAO_PRESENCA, entregadorId);
+  const ativa = await entregaAtiva(entregadorId);
+  if (!presenca?.online && !ativa) return false;
+  const em = new Date(agora).toISOString();
+  await mutateCollection<PresencaRede, true>(COLECAO_PRESENCA, (itens) => ({
+    items: [
+      ...itens.filter((item) => item.id !== entregadorId),
+      { id: entregadorId, online: Boolean(presenca?.online), ...ponto, precisao, em }
+    ],
+    result: true
+  }));
+  if (ativa && (ativa.etapa === 'retirado' || ativa.etapa === 'no_cliente')) {
+    const local: CourierLocation = {
+      id: entregadorId,
+      businessId: ativa.businessId,
+      courierId: entregadorId,
+      ...ponto,
+      accuracy: precisao,
+      at: em
+    };
+    await mutateCollection<CourierLocation, true>(LOCATIONS, (itens) => ({
+      items: [...itens.filter((item) => item.id !== entregadorId), local],
+      result: true
+    }));
+  }
+  return true;
+}
+
+export async function presencaDe(entregadorId: string) {
+  return findOne<PresencaRede>(COLECAO_PRESENCA, entregadorId);
+}
+
+/** Entregas concluídas do entregador, da mais recente para a mais antiga. */
+export async function entregasConcluidas(entregadorId: string) {
+  const chamadas = await readCollection<Chamada>(COLECAO_CHAMADAS);
+  return chamadas
+    .filter((item) => item.situacao === 'entregue' && item.entregadorId === entregadorId)
+    .sort((a, b) => (b.entregueEm ?? '').localeCompare(a.entregueEm ?? ''));
+}
+
+/** Quantos entregadores poderiam receber a oferta agora (para a loja saber antes de chamar). */
+export async function quantosDisponiveis(loja: Ponto, kmEntrega: number, agora = Date.now()) {
+  return (await proximoElegivel({ loja, kmEntrega, ofertas: [] }, agora)).length;
+}

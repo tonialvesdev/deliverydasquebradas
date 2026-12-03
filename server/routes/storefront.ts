@@ -2583,6 +2583,15 @@ router.patch(
       ? (await readCollectionBy<Courier>('couriers', 'businessId', business.id)).find((item) => item.id === courierId)
       : undefined;
     if (courierId && !courier) return res.status(404).json({ message: 'Entregador não encontrado.' });
+    // Entregador da rede: enquanto procura, escolher o motoboy próprio desiste da chamada; com alguém a caminho, não.
+    const { chamadaDoPedido, cancelarChamada } = await import('../services/despachoRede');
+    const chamada = await chamadaDoPedido(String(req.params.id));
+    if (chamada?.businessId === business.id && chamada.situacao === 'aceita')
+      return res
+        .status(409)
+        .json({ message: 'Um entregador da rede já aceitou esta entrega. Cancele a chamada antes de trocar.' });
+    if (chamada?.businessId === business.id && chamada.situacao === 'procurando')
+      await cancelarChamada(business.id, chamada.id);
     const outcome = await mutateCollection<StorefrontOrder, StorefrontOrder | { message: string }>(
       'storefront-orders',
       (orders) => {

@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, type ChamadaDaRede } from '../../services/api/client';
+import type { PdvOrder } from './types';
+
+/**
+ * Entregador da rede do Delivery das Quebradas para um pedido de entrega. Antes de chamar, mostra quantos estão
+ * disponíveis; sem ninguém, diz isso com todas as letras (nada é prometido) e oferece tentar de novo ou aguardar.
+ */
+export function ChamarDaRede({ order }: { order: PdvOrder }) {
+  const id = order.storefrontOrderId!;
+  const [chamada, setChamada] = useState<ChamadaDaRede | null>(null);
+  const [indo, setIndo] = useState(false);
+  const [erro, setErro] = useState('');
+  const [aguardando, setAguardando] = useState(false);
+  const montado = useRef(true);
+
+  const carregar = useCallback(async () => {
+    try {
+      const nova = await api.redeDoPedido(id);
+      if (montado.current) setChamada(nova);
+    } catch {
+      /* sem rede no momento: tenta na próxima */
+    }
+  }, [id]);
+
+  useEffect(() => {
+    montado.current = true;
+    void carregar();
+    return () => {
+      montado.current = false;
+    };
+  }, [carregar, order.courierId, order.stage]);
+
+  // Enquanto procura ou o entregador está a caminho, acompanha a cada 3 s.
+  const acompanhando = chamada?.situacao === 'procurando' || chamada?.situacao === 'aceita';
+  useEffect(() => {
+    if (!acompanhando) return;
+    const intervalo = window.setInterval(() => void carregar(), 3000);
+    return () => window.clearInterval(intervalo);
+  }, [acompanhando, carregar]);
+
+  const chamar = useCallback(async () => {
+    setIndo(true);
+    setErro('');
+    try {
+      setChamada(await api.chamarRede(id));
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não foi possível chamar.');
+    } finally {
+      setIndo(false);
+    }
+  }, [id]);
+
+  // "Aguardar": tenta de novo a cada 20 s até achar alguém (ou a loja desistir).
+  useEffect(() => {
+    if (!aguardando || chamada?.situacao !== 'sem_entregador') return;
+    const intervalo = window.setInterval(() => void chamar(), 20_000);
+    return () => window.clearInterval(intervalo);
+  }, [aguardando, chamada?.situacao, chamar]);
+  useEffect(() => {
+    if (chamada?.situacao === 'procurando' || chamada?.situacao === 'aceita') setAguardando(false);
+  }, [chamada?.situacao]);
+
+  const cancelar = async () => {
+    setIndo(true);
+    setErro('');
+    try {
+      await api.cancelarRede(id);
+      setAguardando(false);
+      await carregar();
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não foi possível cancelar.');
+    } finally {
+      setIndo(false);
+    }
+  };
+
+  if (!chamada) return null;
+  const temMotoboyProprio =
+    Boolean(order.courierId) && chamada.situacao !== 'aceita' && chamada.situacao !== 'entregue';
+  const situacao = chamada.situacao;
+  return (
+    <div className="pdv-rede" aria-live="polite">
+      <strong>Entregador da rede</strong>
+      {situacao === 'entregue' && <p>Entregue por {chamada.entregador?.nome}.</p>}
+      {situacao === 'aceita' && (
+        <>
+          <p>
+            <b>{chamada.entregador?.nome}</b> aceitou · {chamada.entregador?.etapa}
+          </p>
+          <button type="button" className="pdv-rede-link" onClick={() => void cancelar()} disabled={indo}>
+            Cancelar chamada
+          </button>
+        </>
+      )}
+      {situacao === 'procurando' && (
+        <>
+          <p>
+            Procurando entregador… <small>(tentativa {chamada.tentativas})</small>
+          </p>
+          <button type="button" className="pdv-rede-link" onClick={() => void cancelar()} disabled={indo}>
+            Cancelar
+          </button>
+        </>
+      )}
+      {situacao === 'sem_entregador' && (
+        <>
+          <p className="pdv-rede-sem">
+            Nenhum entregador disponível agora.
+            {aguardando && ' Tentando de novo a cada 20 segundos…'}
+          </p>
+          <div className="pdv-rede-acoes">
+            <button type="button" onClick={() => void chamar()} disabled={indo}>
+              Tentar de novo
+            </button>
+            {!aguardando && (
+              <button type="button" onClick={() => setAguardando(true)} disabled={indo}>
+                Aguardar
+              </button>
+            )}
+          </div>
+          <small>Ou escolha um motoboy próprio acima.</small>
+        </>
+      )}
+      {(situacao === 'nenhuma' || situacao === 'cancelada') &&
+        (temMotoboyProprio ? (
+          <small>Este pedido já está com um motoboy próprio.</small>
+        ) : (
+          <>
+            <small>
+              {chamada.disponiveis === undefined
+                ? ''
+                : chamada.disponiveis === 0
+                  ? 'Nenhum disponível perto da loja agora.'
+                  : chamada.disponiveis === 1
+                    ? '1 disponível perto da loja agora.'
+                    : `${chamada.disponiveis} disponíveis perto da loja agora.`}
+            </small>
+            <button type="button" className="pdv-rede-chamar" onClick={() => void chamar()} disabled={indo}>
+              {indo ? 'Chamando…' : 'Chamar entregador da rede'}
+            </button>
+          </>
+        ))}
+      {erro && (
+        <small className="pdv-rede-erro" role="alert">
+          {erro}
+        </small>
+      )}
+    </div>
+  );
+}

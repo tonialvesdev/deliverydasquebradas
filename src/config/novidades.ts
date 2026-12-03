@@ -24,6 +24,25 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-03-2',
+    date: '2026-12-03',
+    title: 'Entregador da rede',
+    items: [
+      {
+        title: 'Chamar entregador da rede',
+        text: 'No pedido de entrega, embaixo da escolha do entregador, o botão "Chamar entregador da rede" procura um entregador do Delivery das Quebradas perto da loja. Você vê quem aceitou e em que etapa ele está.'
+      },
+      {
+        title: 'Sem entregador por perto',
+        text: 'Se ninguém estiver disponível, o pedido mostra "Nenhum entregador disponível agora", com as opções de tentar de novo, aguardar ou mandar com o seu motoboy.'
+      },
+      {
+        title: 'Código de entrega',
+        text: 'Em pedido pago pelo app, o cliente vê um código de 4 números no acompanhamento e diz ao entregador na porta.'
+      }
+    ]
+  },
+  {
     id: '2026-12-03-1',
     date: '2026-12-03',
     title: 'Central DDQ e rede de entregadores',

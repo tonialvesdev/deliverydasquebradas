@@ -38,6 +38,7 @@ import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
 import redeRoutes from './routes/rede';
+import redeLojaRoutes from './routes/redeLoja';
 import redeAdminRoutes, { documentoPeloLink } from './routes/redeAdmin';
 
 /** Link pessoal do motoboy de uma loja (/entregador/código): fica no app principal, não no app da rede. */
@@ -139,6 +140,7 @@ export function createApp() {
   app.use('/api/billing', billingRoutes);
   app.use('/api/errors', errorRoutes);
   app.use('/api/rede', redeRoutes);
+  app.use('/api/rede-loja', redeLojaRoutes);
   app.use('/api/rede-docs', documentoPeloLink);
   app.use('/api/admin/rede', redeAdminRoutes);
   app.use('/api/admin', staffRoutes);

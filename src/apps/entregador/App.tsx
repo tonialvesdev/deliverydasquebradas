@@ -22,6 +22,7 @@ import { api, sair, temSessao, tokenDoGestor, type Situacao } from './api';
 import { fotoParaEnvio } from './foto';
 import { TermoDoEntregador } from './Termo';
 import { InstalarApp } from './Instalar';
+import { AppDeTrabalho } from './Trabalho';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const mensagem = (erro: unknown) => (erro instanceof Error ? erro.message : 'Algo deu errado. Tente de novo.');
@@ -814,7 +815,16 @@ function Painel({ situacao, aoSair }: { situacao: Situacao; aoSair: () => void }
   );
 }
 
-function MinhaConta({ situacao, aoSair }: { situacao: Situacao; aoSair: () => void }) {
+function MinhaConta({
+  situacao,
+  aoSair,
+  nasAbas = false
+}: {
+  situacao: Situacao;
+  aoSair: () => void;
+  /** Dentro das abas do entregador aprovado: sem topo e sem o botão Voltar (as abas fazem isso). */
+  nasAbas?: boolean;
+}) {
   const [confirmar, setConfirmar] = useState(false);
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -828,53 +838,71 @@ function MinhaConta({ situacao, aoSair }: { situacao: Situacao; aoSair: () => vo
       setErro(mensagem(falha));
     }
   };
+  const corpo = (
+    <section className="ent-corpo">
+      <dl className="ent-resumo">
+        <div>
+          <dt>Nome</dt>
+          <dd>{entregador.nome}</dd>
+        </div>
+        <div>
+          <dt>Celular</dt>
+          <dd>{entregador.telefone || '—'}</dd>
+        </div>
+        <div>
+          <dt>Cidade</dt>
+          <dd>{entregador.cidade ? `${entregador.cidade}/${entregador.uf}` : '—'}</dd>
+        </div>
+        {entregador.veiculo && (
+          <div>
+            <dt>Veículo</dt>
+            <dd>
+              {NOME_VEICULO[entregador.veiculo]}
+              {entregador.placa ? ` · ${entregador.placa}` : ''}
+            </dd>
+          </div>
+        )}
+      </dl>
+      {nasAbas && (
+        <button type="button" className="ent-botao is-secundario trb-sair" onClick={aoSair}>
+          Sair do app
+        </button>
+      )}
+      <div className="ent-perigo">
+        <h2>Excluir minha conta</h2>
+        <p>Apaga o cadastro e as fotos dos documentos. Não dá para desfazer.</p>
+        {!confirmar ? (
+          <button type="button" className="ent-botao is-perigo" onClick={() => setConfirmar(true)}>
+            Excluir minha conta
+          </button>
+        ) : (
+          <>
+            {!entregador.contaGestor && (
+              <label className="ent-campo">
+                <span>Digite sua senha para confirmar</span>
+                <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+              </label>
+            )}
+            <button type="button" className="ent-botao is-perigo" onClick={() => void excluir()}>
+              Confirmar exclusão
+            </button>
+          </>
+        )}
+        {erro && (
+          <p className="ent-erro" role="alert">
+            {erro}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+  if (nasAbas) return corpo;
   return (
     <main className="ent-tela">
       <Topo>
         <h1>Minha conta</h1>
       </Topo>
-      <section className="ent-corpo">
-        <dl className="ent-resumo">
-          <div>
-            <dt>Nome</dt>
-            <dd>{entregador.nome}</dd>
-          </div>
-          <div>
-            <dt>Celular</dt>
-            <dd>{entregador.telefone || '—'}</dd>
-          </div>
-          <div>
-            <dt>Cidade</dt>
-            <dd>{entregador.cidade ? `${entregador.cidade}/${entregador.uf}` : '—'}</dd>
-          </div>
-        </dl>
-        <div className="ent-perigo">
-          <h2>Excluir minha conta</h2>
-          <p>Apaga o cadastro e as fotos dos documentos. Não dá para desfazer.</p>
-          {!confirmar ? (
-            <button type="button" className="ent-botao is-perigo" onClick={() => setConfirmar(true)}>
-              Excluir minha conta
-            </button>
-          ) : (
-            <>
-              {!entregador.contaGestor && (
-                <label className="ent-campo">
-                  <span>Digite sua senha para confirmar</span>
-                  <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} />
-                </label>
-              )}
-              <button type="button" className="ent-botao is-perigo" onClick={() => void excluir()}>
-                Confirmar exclusão
-              </button>
-            </>
-          )}
-          {erro && (
-            <p className="ent-erro" role="alert">
-              {erro}
-            </p>
-          )}
-        </div>
-      </section>
+      {corpo}
       <footer className="ent-pe">
         <Link className="ent-botao is-secundario" to="/">
           Voltar
@@ -940,6 +968,20 @@ export function App() {
           <Route path="*" element={<BoasVindas />} />
         </Routes>
       </>
+    );
+  // Aprovado: o app de trabalho, com as abas (Início, Ganhos, Corridas, Conta).
+  if (situacao.entregador.situacao === 'aprovado')
+    return (
+      <AppDeTrabalho
+        situacao={situacao}
+        topo={(titulo) => (
+          <Topo>
+            {titulo && <h1>{titulo}</h1>}
+            {situacao.entregador.contaGestor && <small className="ent-teste">Conta da equipe (sem cadastro)</small>}
+          </Topo>
+        )}
+        conta={<MinhaConta situacao={situacao} aoSair={aoSair} nasAbas />}
+      />
     );
   return (
     <Routes>

@@ -1287,6 +1287,12 @@
 :root[data-theme="dark"] .satisfaction-comments p{color:#bcbcbc}
 :root[data-theme="dark"] .satisfaction-comments p.is-empty{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-courier-picker select{border:1px solid #494949;background:#1b1b1b;color:#d9d9d9}
+:root[data-theme="dark"] .pdv-rede{border:1px dashed #494949}
+:root[data-theme="dark"] .pdv-rede-sem{color:#e4777c}
+:root[data-theme="dark"] .pdv-rede-acoes button,:root[data-theme="dark"] .pdv-rede-chamar{border:1px solid #494949;background:#1b1b1b;color:#d9d9d9}
+:root[data-theme="dark"] .pdv-rede-chamar{border-color:#fcbe14;background:#fcbe14;color:#17130e}
+:root[data-theme="dark"] .pdv-rede-link{border:0;background:none;color:#e4777c}
+:root[data-theme="dark"] .pdv-rede-erro{color:#e4777c}
 :root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount,:root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount b{color:#9cc9af}
 :root[data-theme="dark"] .recovery-coupon span{color:#b3b3b3}
 :root[data-theme="dark"] .recovery-coupon select{border:1px solid #494949;background:#1b1b1b;color:inherit}
@@ -3206,6 +3212,8 @@
 :root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
 :root[data-theme="dark"] .storefront-app-back{background:#111111;color:#ffffff;box-shadow:0 4px 14px rgba(0,0,0,0.425)}
 :root[data-theme="dark"] .storefront-app-back:hover{background:#000000}
+:root[data-theme="dark"] .storefront-codigo-entrega{background:#1d1808;color:#e6e3df}
+:root[data-theme="dark"] .storefront-codigo-entrega small{color:#b3b3b3}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9d9d9}
 :root[data-theme="dark"] .courier-header small{color:#fcbe14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}
