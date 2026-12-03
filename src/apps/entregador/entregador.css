@@ -686,7 +686,11 @@ select {
   padding-left: 18px;
   font-size: 13.5px;
 }
-.ent-instalar button {
+.ent-instalar button,
+.ent-instalar > a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   min-height: 40px;
   padding: 0 16px;
   border: 0;

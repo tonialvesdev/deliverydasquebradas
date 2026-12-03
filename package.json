@@ -25,7 +25,8 @@
     "desktop:central": "node scripts/instalador-central.mjs",
     "build:server": "node scripts/build-server.mjs",
     "start:prod": "node dist-server/index.cjs",
-    "db:migrar-postgres": "tsx server/database/migrateToPostgres.ts"
+    "db:migrar-postgres": "tsx server/database/migrateToPostgres.ts",
+    "apk:entregador": "node scripts/apk-entregador.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",
@@ -44,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@bubblewrap/core": "^1.24.1",
     "@electric-sql/pglite": "^0.5.13",
     "@playwright/test": "^1.64.1",
     "@types/cors": "^2.8.17",

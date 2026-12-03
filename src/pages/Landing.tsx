@@ -269,13 +269,18 @@ export function Landing() {
               </h2>
               <p>
                 Cadastre-se no app do entregador: as lojas chamam entregadores da região e a corrida chega no seu
-                celular, com o endereço, a rota no mapa e o valor a receber. Instale direto pelo celular, sem loja de
-                apps.
+                celular, com o endereço, a rota no mapa e o valor a receber. No Android, baixe o app aqui mesmo; no
+                iPhone, abra pelo Safari e adicione à tela de início.
               </p>
             </div>
-            <a className="lp-btn la-btn-grande" href="/entregador">
-              Baixar o app do entregador
-            </a>
+            <div className="la-entregadores-acoes">
+              <a className="lp-btn la-btn-grande" href="/downloads/entregador/entregador-ddq.apk" download>
+                Baixar o app (Android)
+              </a>
+              <a className="la-link-iphone" href="/entregador">
+                iPhone ou navegador: abrir o app
+              </a>
+            </div>
           </div>
         </section>
 

@@ -160,11 +160,29 @@ export function createApp() {
         index: false,
         maxAge: '1h',
         setHeaders: (res, file) => {
-          if (file.endsWith('.yml')) res.setHeader('Cache-Control', 'no-cache');
+          // O .apk do entregador tem nome fixo (o botão de baixar sempre aponta para ele).
+          if (file.endsWith('.yml') || file.endsWith('.apk')) res.setHeader('Cache-Control', 'no-cache');
         }
       })
     );
   }
+
+  // O Android confere este arquivo para abrir o app do entregador (.apk) em tela cheia, sem barra de endereço.
+  // A impressão é da chave pública que assina o .apk (scripts/apk-entregador.mjs).
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    res.json([
+      {
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: {
+          namespace: 'android_app',
+          package_name: 'br.com.deliverydasquebradas.entregador',
+          sha256_cert_fingerprints: [
+            '16:F5:72:6F:D5:CF:31:0A:C9:42:00:D6:18:1B:87:70:F3:5F:D9:90:61:93:FA:00:F9:57:00:3E:B0:FA:60:B2'
+          ]
+        }
+      }
+    ]);
+  });
 
   if (hasWeb) {
     // Cardápio público: o mesmo index.html, mas com a prévia do link (WhatsApp, redes) da loja.

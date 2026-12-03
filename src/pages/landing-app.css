@@ -73,6 +73,16 @@
   padding: 0 26px;
   font-size: 17px;
 }
+.la-entregadores-acoes {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.la-link-iphone {
+  color: inherit;
+  font-size: 14px;
+  opacity: 0.8;
+}
 .la-categorias {
   display: flex;
   flex-wrap: wrap;

@@ -45,3 +45,7 @@ dist-opus/
 
 # Vídeos de apresentação (grandes; ficam só no computador)
 marca/videos/
+
+# App Android do entregador (gerado por scripts/apk-entregador.mjs)
+android-entregador/
+release-apk/

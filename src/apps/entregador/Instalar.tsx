@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 /**
- * "Instalar o app": o app do entregador vai para a tela inicial do celular, com o ícone próprio, e abre em tela cheia.
- * No Android (Chrome, Samsung, Edge) o navegador oferece a instalação e um toque resolve; no iPhone não existe esse
- * botão, então aparece o passo a passo do Safari. Já instalado (aberto pela tela inicial), o convite some.
+ * "Instalar o app": no Android, o .apk do entregador (baixado do próprio site); no iPhone, o passo a passo do Safari
+ * para pôr na tela de início; no computador, a instalação que o navegador oferecer. Já instalado (aberto pelo app ou
+ * pela tela inicial), o convite some.
  */
 type EventoDeInstalacao = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -11,6 +11,8 @@ const jaInstalado = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const ehAndroid = () => /android/i.test(navigator.userAgent);
+const APK = '/downloads/entregador/entregador-ddq.apk';
 
 export function InstalarApp() {
   const [evento, setEvento] = useState<EventoDeInstalacao | null>(null);
@@ -30,6 +32,21 @@ export function InstalarApp() {
     };
   }, []);
   if (instalado) return null;
+  if (ehAndroid())
+    return (
+      <div className="ent-instalar">
+        <img src="/entregador-96.png" alt="" width={44} height={44} />
+        <div>
+          <strong>Baixe o app no celular</strong>
+          <span>
+            Abre em tela cheia, com o ícone na tela inicial. Se o Android pedir, permita instalar pelo navegador.
+          </span>
+        </div>
+        <a href={APK} download>
+          Baixar
+        </a>
+      </div>
+    );
   const instalar = async () => {
     if (evento) {
       await evento.prompt();
