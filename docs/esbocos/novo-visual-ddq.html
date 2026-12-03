@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Esboço · Novo visual DDQ (entregador, gestor e Central)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Cores do DDQ (as mesmas de hoje) */
+    --asfalto: #17130e; --asfalto-2: #211b15; --asfalto-3: #322921; --papel: #f6f3ee; --branco: #fff;
+    --linha: #ebe6de; --texto: #17130e; --apoio: #7a7166; --amarelo: #fcbe14; --amarelo-2: #ffd34d;
+    --laranja: #e8571c; --vermelho: #d4281e; --verde: #1a8f4c; --verde-claro: #e6f5ec;
+    --sombra: 0 1px 2px rgba(23,19,14,.06), 0 6px 18px rgba(23,19,14,.06);
+    --titulo: 'Bricolage Grotesque', Inter, sans-serif;
+    --titulo-largura: normal;
+  }
+  body.fonte-b { --titulo: 'Archivo', Inter, sans-serif; --titulo-largura: 78; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e8e3dc; color: var(--texto); font: 14px/1.45 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .t { font-family: var(--titulo); font-variation-settings: 'wdth' var(--titulo-largura); letter-spacing: -0.02em; }
+  body.fonte-b .t { letter-spacing: -0.005em; text-transform: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .folha { max-width: 1560px; margin: 0 auto; padding: 32px 28px 80px; }
+
+  /* cabeçalho do esboço */
+  .capa { display: flex; flex-wrap: wrap; gap: 20px; align-items: end; justify-content: space-between; padding-bottom: 20px; border-bottom: 2px solid var(--asfalto); }
+  .capa h1 { margin: 0; font-size: 44px; line-height: 1; font-weight: 800; }
+  .capa p { margin: 8px 0 0; color: var(--apoio); max-width: 760px; font-size: 15px; }
+  .seletor { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--branco); box-shadow: var(--sombra); }
+  .seletor button { border: 0; padding: 10px 16px; border-radius: 999px; background: transparent; font: 600 14px Inter; cursor: pointer; color: var(--apoio); }
+  .seletor button b { display: block; color: var(--texto); font-size: 16px; }
+  .seletor button.on { background: var(--asfalto); color: #c9bfb2; }
+  .seletor button.on b { color: var(--amarelo); }
+  .seletor button:nth-child(1) b { font: 800 18px 'Bricolage Grotesque'; }
+  .seletor button:nth-child(2) b { font: 800 18px 'Archivo'; font-variation-settings: 'wdth' 78; }
+  .regras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 8px; }
+  .regras div { background: var(--branco); border-radius: 16px; padding: 14px 16px; box-shadow: var(--sombra); }
+  .regras b { display: block; font-size: 15px; }
+  .regras span { color: var(--apoio); font-size: 13px; }
+  .escala { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+  .escala span { color: var(--apoio); font-size: 12px; }
+
+  h2.secao { margin: 54px 0 4px; font-size: 32px; font-weight: 800; }
+  .secao + p { margin: 0 0 20px; color: var(--apoio); max-width: 860px; font-size: 15px; }
+  .linha-area { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 24px; align-items: start; }
+  .notas { background: var(--branco); border-radius: 18px; padding: 18px; box-shadow: var(--sombra); position: sticky; top: 16px; }
+  .notas h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+  .notas ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; }
+  .notas .antes { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--papel); color: var(--apoio); font-size: 12.5px; }
+
+  /* =================== ENTREGADOR =================== */
+  .celulares { display: flex; flex-wrap: wrap; gap: 26px; }
+  .cel { width: 320px; height: 680px; padding: 10px; border-radius: 44px; background: #0c0a08; box-shadow: 0 30px 60px rgba(23,19,14,.25); }
+  .cel figcaption, figure figcaption { margin-top: 10px; color: var(--apoio); font-size: 12.5px; max-width: 320px; }
+  figure { margin: 0; }
+  figure figcaption b { display: block; color: var(--texto); font-size: 14px; }
+  .tela { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: var(--papel); display: flex; flex-direction: column; }
+  .status-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 9; display: flex; justify-content: space-between; padding: 12px 22px 0; font: 700 12px Inter; color: var(--asfalto); }
+  .status-bar.claro { color: #fff; }
+
+  /* mapa ilustrado com cara de app */
+  .mapa { position: absolute; inset: 0; background: #efe9df; }
+  .mapa svg { width: 100%; height: 100%; display: block; }
+  .topo-mapa { position: absolute; top: 40px; left: 14px; right: 14px; z-index: 5; display: flex; justify-content: space-between; align-items: center; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--asfalto); color: var(--amarelo); display: grid; place-items: center; font: 800 15px Inter; box-shadow: 0 6px 16px rgba(0,0,0,.18); border: 2px solid #fff; }
+  .clima { padding: 8px 12px; border-radius: 999px; background: #fff; font: 700 12.5px Inter; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+  .eu { position: absolute; z-index: 4; width: 22px; height: 22px; border-radius: 50%; background: var(--verde); border: 3px solid #fff; box-shadow: 0 0 0 12px rgba(26,143,76,.16), 0 4px 10px rgba(0,0,0,.2); }
+  .pin { position: absolute; z-index: 4; width: 38px; height: 38px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.25); display: grid; place-items: center; }
+  .pin i { transform: rotate(45deg); font: 800 13px Inter; font-style: normal; }
+  .pin.loja { background: var(--amarelo); color: var(--asfalto); }
+  .pin.cli { background: var(--asfalto); color: var(--amarelo); }
+  .rota { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+  .zona { position: absolute; z-index: 2; border-radius: 50%; background: radial-gradient(circle, rgba(232,87,28,.28), rgba(232,87,28,0) 70%); }
+
+  .folha-b { position: absolute; left: 0; right: 0; bottom: 74px; z-index: 6; margin: 0 10px; padding: 14px 16px 16px; border-radius: 26px; background: #fff; box-shadow: 0 -4px 30px rgba(23,19,14,.14); display: grid; gap: 12px; }
+  .estado { display: flex; align-items: center; justify-content: space-between; }
+  .estado h3 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.05; }
+  .estado small { display: block; color: var(--apoio); font-size: 12.5px; margin-top: 2px; }
+  .vivo { width: 12px; height: 12px; border-radius: 50%; background: #2bd16f; box-shadow: 0 0 0 6px rgba(43,209,111,.2); }
+  .ganhos { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 10px; padding: 12px 14px; border-radius: 18px; background: var(--asfalto); color: #fff; }
+  .ganhos small { color: #a99e90; font-size: 12px; }
+  .ganhos strong { font-size: 30px; font-weight: 800; color: var(--amarelo); line-height: 1; }
+  .ganhos .lado { text-align: right; color: #c9bfb2; font-size: 12px; }
+  .ganhos .lado b { display: block; color: #fff; font-size: 18px; }
+  .ganhos .barra { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: #3a3027; overflow: hidden; }
+  .ganhos .barra i { display: block; height: 100%; width: 62%; border-radius: 4px; background: linear-gradient(90deg, var(--amarelo), var(--laranja)); }
+  .ganhos .meta { grid-column: 1 / -1; display: flex; justify-content: space-between; color: #a99e90; font-size: 11.5px; }
+  .botao { height: 54px; border: 0; border-radius: 16px; font: 800 16px Inter; width: 100%; }
+  .botao.am { background: var(--amarelo); color: var(--asfalto); }
+  .botao.contorno { background: #fff; border: 1.5px solid var(--linha); color: var(--texto); }
+  .botao.escuro { background: var(--asfalto); color: #fff; }
+  /* barra flutuante em cápsula */
+  .capsula { position: absolute; left: 22px; right: 22px; bottom: 14px; z-index: 8; height: 58px; border-radius: 999px; background: var(--asfalto); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; box-shadow: 0 12px 28px rgba(23,19,14,.35); }
+  .capsula span { display: grid; justify-items: center; gap: 1px; color: #a99e90; font: 700 10.5px Inter; }
+  .capsula span svg { width: 20px; height: 20px; }
+  .capsula span.on { color: var(--asfalto); }
+  .capsula span.on .bola { display: grid; place-items: center; width: 46px; height: 46px; margin-top: -26px; border-radius: 50%; background: var(--amarelo); border: 4px solid var(--papel); box-shadow: 0 6px 14px rgba(0,0,0,.25); color: var(--asfalto); }
+  .capsula span.on em { font-style: normal; color: #fff; }
+
+  /* oferta */
+  .oferta { position: absolute; inset: 0; z-index: 10; background: var(--asfalto); color: #fff; display: flex; flex-direction: column; padding: 46px 20px 20px; }
+  .oferta .faixa-of { display: flex; justify-content: space-between; align-items: center; }
+  .oferta .tag { padding: 6px 11px; border-radius: 999px; background: rgba(252,190,20,.14); color: var(--amarelo); font: 800 12px Inter; }
+  .anel { position: relative; width: 64px; height: 64px; }
+  .anel svg { transform: rotate(-90deg); }
+  .anel b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 22px Inter; }
+  .oferta .loja-of { display: flex; gap: 12px; align-items: center; margin-top: 22px; }
+  .oferta .logo { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #7a2b10, var(--laranja)); display: grid; place-items: center; font: 800 15px Inter; }
+  .oferta .loja-of b { display: block; font-size: 17px; }
+  .oferta .loja-of small { color: #a99e90; font-size: 12.5px; }
+  .valor { margin: 26px 0 0; font-weight: 800; line-height: .9; color: var(--amarelo); font-size: 86px; letter-spacing: -0.04em; }
+  .valor small { font-size: 30px; vertical-align: 40px; margin-right: 4px; }
+  .valor sup { font-size: 34px; vertical-align: 38px; }
+  .oferta .sub { color: #c9bfb2; font-size: 13.5px; margin-top: 6px; }
+  .percurso { margin: 24px 0 0; display: grid; gap: 0; padding: 14px 14px; border-radius: 18px; background: var(--asfalto-2); }
+  .percurso div { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; font-size: 14.5px; }
+  .percurso i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--amarelo); }
+  .percurso div:last-child i { background: #fff; border-color: #fff; }
+  .percurso b { font-variant-numeric: tabular-nums; }
+  .percurso small { color: #a99e90; display: block; font-size: 12px; }
+  .selos-of { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .selos-of em { font-style: normal; padding: 5px 10px; border-radius: 999px; font: 700 12px Inter; background: var(--asfalto-3); color: #e8e0d5; }
+  .selos-of em.verde { background: rgba(43,209,111,.15); color: #6ee3a0; }
+  .oferta .acoes { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+  .oferta .recusar { background: transparent; border: 1.5px solid #4a3e33; color: #fff; }
+  .oferta .arrastar { position: relative; background: var(--amarelo); color: var(--asfalto); overflow: hidden; }
+
+  /* entrega em andamento */
+  .entrega-top { position: absolute; left: 0; right: 0; top: 0; height: 290px; }
+  .entrega-folha { position: absolute; left: 0; right: 0; bottom: 0; top: 262px; z-index: 6; border-radius: 26px 26px 0 0; background: var(--papel); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .passos span { height: 5px; border-radius: 3px; background: var(--linha); }
+  .passos span.ok { background: var(--verde); }
+  .passos span.agora { background: var(--amarelo); }
+  .etapa-nome { display: flex; justify-content: space-between; align-items: end; }
+  .etapa-nome h3 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1; }
+  .etapa-nome small { color: var(--apoio); font-size: 12px; }
+  .etapa-nome b { font-size: 18px; color: var(--verde); }
+  .destino { padding: 14px; border-radius: 20px; background: #fff; box-shadow: var(--sombra); display: grid; gap: 4px; }
+  .destino small { color: var(--apoio); font-size: 12px; }
+  .destino b { font-size: 17px; }
+  .destino p { margin: 0; color: var(--apoio); font-size: 13px; }
+  .atalhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .atalhos span { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; background: var(--papel); font: 700 11.5px Inter; }
+  .atalhos span i { font-style: normal; font-size: 18px; }
+  .cobrar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 16px; background: #fff3d1; }
+  .cobrar b { font-size: 18px; }
+  .cobrar small { display: block; color: #7a5a00; font-size: 12px; }
+
+  /* =================== GESTOR =================== */
+  .janela { border-radius: 16px; overflow: hidden; background: var(--papel); box-shadow: 0 30px 60px rgba(23,19,14,.2); }
+  .win { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--linha); font-size: 12px; color: var(--apoio); }
+  .win i { width: 10px; height: 10px; border-radius: 50%; background: #e2ddd5; }
+  .gestor { display: grid; grid-template-columns: 76px 1fr; height: 640px; }
+  .trilho { background: var(--asfalto); display: grid; align-content: start; justify-items: center; gap: 8px; padding: 14px 0; }
+  .trilho .logo-t { width: 44px; height: 44px; border-radius: 12px; background: var(--amarelo); color: var(--asfalto); display: grid; place-items: center; font: 800 15px Inter; margin-bottom: 8px; }
+  .trilho span { display: grid; justify-items: center; gap: 3px; width: 62px; padding: 8px 0; border-radius: 14px; color: #a99e90; font: 600 10.5px Inter; }
+  .trilho span.on { background: var(--asfalto-3); color: #fff; }
+  .trilho span.on .ic { color: var(--amarelo); }
+  .trilho .ic { width: 22px; height: 22px; }
+  .gestor main { padding: 18px 20px; display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-width: 0; }
+  .g-topo { display: flex; justify-content: space-between; align-items: center; }
+  .g-topo h3 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1; }
+  .g-topo small { color: var(--apoio); font-size: 13px; }
+  .pilulas { display: flex; gap: 8px; }
+  .pilula { display: flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; background: #fff; box-shadow: var(--sombra); font: 700 12.5px Inter; }
+  .pilula .p { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); }
+  .pilula.alerta { background: var(--vermelho); color: #fff; }
+  .pilula.alerta .p { background: #fff; }
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .numeros div { padding: 12px 16px; border-radius: 16px; background: #fff; box-shadow: var(--sombra); }
+  .numeros small { color: var(--apoio); font-size: 12px; font-weight: 600; }
+  .numeros strong { display: block; font-size: 28px; font-weight: 800; line-height: 1.05; }
+  .numeros em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--verde); }
+  .numeros em.ruim { color: var(--vermelho); }
+  .quadro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+  .col { display: grid; align-content: start; gap: 10px; }
+  .col h4 { margin: 0 2px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 800; }
+  .col h4 span { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; background: var(--asfalto); color: var(--amarelo); display: grid; place-items: center; font: 800 12.5px Inter; }
+  .ped { position: relative; padding: 12px 12px 10px; border-radius: 16px; background: #fff; box-shadow: var(--sombra); display: grid; gap: 6px; }
+  .ped .lin { display: flex; justify-content: space-between; align-items: baseline; }
+  .ped .lin b { font-size: 18px; font-weight: 800; }
+  .ped .tempo { font: 800 15px Inter; }
+  .ped .cli { font-weight: 600; font-size: 13.5px; }
+  .ped .itens { color: var(--apoio); font-size: 12.5px; }
+  .ped .rodape { display: flex; justify-content: space-between; align-items: center; }
+  .ped .total { font-weight: 800; font-size: 15px; }
+  .ped .tb { height: 5px; border-radius: 3px; background: var(--linha); overflow: hidden; }
+  .ped .tb i { display: block; height: 100%; border-radius: 3px; background: var(--verde); }
+  .selo { font-style: normal; padding: 3px 8px; border-radius: 8px; font: 700 11px Inter; }
+  .selo.verde { background: var(--verde-claro); color: var(--verde); }
+  .selo.am { background: #fff3d1; color: #8a6400; }
+  .selo.verm { background: #fde9e7; color: var(--vermelho); }
+  .selo.esc { background: var(--asfalto); color: var(--amarelo); }
+  .ped.atencao .tb i { background: var(--laranja); }
+  .ped.atencao .tempo { color: var(--laranja); }
+  .ped.atraso { box-shadow: 0 0 0 2px var(--vermelho), var(--sombra); }
+  .ped.atraso .tb i { background: var(--vermelho); }
+  .ped.atraso .tempo { color: var(--vermelho); }
+  .ped .acao { margin-top: 2px; height: 36px; border: 0; border-radius: 11px; background: var(--amarelo); font: 800 13px Inter; }
+
+  /* =================== CENTRAL =================== */
+  .central { display: grid; grid-template-columns: 220px 1fr; height: 640px; background: #110e0b; color: #f4eee6; }
+  .menu-c { background: #17130f; padding: 18px 12px; display: grid; align-content: start; gap: 4px; }
+  .menu-c .marca { display: flex; align-items: center; gap: 10px; margin: 0 6px 18px; }
+  .menu-c .marca i { width: 34px; height: 34px; border-radius: 10px; background: var(--amarelo); color: var(--asfalto); display: grid; place-items: center; font: 800 13px Inter; font-style: normal; }
+  .menu-c .marca b { font-size: 18px; font-weight: 800; }
+  .menu-c small { margin: 12px 10px 4px; color: #6f6458; font: 700 11px Inter; }
+  .menu-c span { display: flex; justify-content: space-between; padding: 9px 12px; border-radius: 12px; color: #c9bfb2; font-size: 13.5px; font-weight: 600; }
+  .menu-c span.on { background: #262019; color: #fff; box-shadow: inset 3px 0 0 var(--amarelo); }
+  .menu-c span em { font-style: normal; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--vermelho); color: #fff; font-size: 11px; text-align: center; }
+  .central main { padding: 22px 24px; display: grid; gap: 16px; align-content: start; overflow: hidden; }
+  .c-topo { display: flex; justify-content: space-between; align-items: end; }
+  .c-topo h3 { margin: 0; font-size: 34px; font-weight: 800; line-height: 1; }
+  .c-topo small { color: #a99e90; font-size: 13px; }
+  .periodo { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #1c1712; }
+  .periodo span { padding: 7px 14px; border-radius: 999px; color: #a99e90; font: 700 12.5px Inter; }
+  .periodo span.on { background: #f4eee6; color: var(--asfalto); }
+  .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 12px; }
+  .kpis > div { padding: 14px 16px; border-radius: 18px; background: #1c1712; }
+  .kpis small { color: #a99e90; font-size: 12.5px; font-weight: 600; }
+  .kpis strong { display: block; margin-top: 2px; font-size: 30px; font-weight: 800; line-height: 1; }
+  .kpis .var { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; font: 700 11.5px Inter; background: rgba(43,209,111,.13); color: #6ee3a0; }
+  .kpis .var.ruim { background: rgba(212,40,30,.18); color: #ff8a7a; }
+  .kpis > div.destaque { background: var(--amarelo); color: var(--asfalto); }
+  .kpis > div.destaque small { color: #6a5310; }
+  .kpis > div.destaque strong { font-size: 40px; }
+  .kpis > div.destaque .var { background: rgba(23,19,14,.12); color: var(--asfalto); }
+  .meio { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  .cartao-c { padding: 14px 16px; border-radius: 18px; background: #1c1712; }
+  .cartao-c h4 { margin: 0 0 8px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; }
+  .cartao-c h4 small { color: #a99e90; font: 600 12px Inter; }
+  .cartao-c svg { width: 100%; height: 170px; display: block; }
+  .fila { display: grid; gap: 8px; }
+  .fila div { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: #241e18; }
+  .fila .pri { width: 8px; height: 34px; border-radius: 4px; }
+  .fila b { display: block; font-size: 13.5px; }
+  .fila small { color: #a99e90; font-size: 12px; }
+  .fila button { border: 0; padding: 7px 12px; border-radius: 10px; background: #f4eee6; color: var(--asfalto); font: 800 12px Inter; }
+  .mini-mapa { position: relative; height: 170px; border-radius: 14px; overflow: hidden; background: #1a2230; }
+  .mini-mapa svg { width: 100%; height: 100%; display: block; }
+  .mini-mapa .ponto { position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+
+  @media (max-width: 1200px) { .linha-area { grid-template-columns: 1fr; } .notas { position: static; } .regras { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="folha">
+  <header class="capa">
+    <div>
+      <h1 class="t">Novo visual DDQ</h1>
+      <p>App do entregador, gestor de pedidos e Central, com as mesmas cores de hoje. Troque a fonte dos títulos no seletor ao lado para comparar. O marketplace do cliente fica para depois, com a referência do iFood e do 99.</p>
+    </div>
+    <div class="seletor" role="group" aria-label="Fonte dos títulos">
+      <button class="on" data-fonte="a"><b>Bricolage</b>Opção A · forte e arredondada</button>
+      <button data-fonte="b"><b>Archivo Condensada</b>Opção B · estreita, de cartaz</button>
+    </div>
+  </header>
+
+  <div class="regras">
+    <div><b>1. Contraste de tamanho</b><span>Título grande e pesado; apoio pequeno e cinza. É o que mais muda a cara.</span></div>
+    <div><b>2. Cor com função</b><span>Amarelo = ação principal. Vermelho = urgente/atraso. Verde = pago/ok. Laranja = atenção.</span></div>
+    <div><b>3. Menos borda, mais sombra leve</b><span>Cartões brancos com sombra quase invisível e mais respiro.</span></div>
+    <div><b>4. O número que importa em destaque</b><span>Valor, tempo e contagem sempre no maior peso da tela.</span></div>
+  </div>
+  <div class="escala">
+    <span class="t" style="font-size:34px;font-weight:800;color:var(--texto)">Título 34</span>
+    <span class="t" style="font-size:22px;font-weight:800;color:var(--texto)">Seção 22</span>
+    <span style="font-size:15px;font-weight:600;color:var(--texto)">Texto 15 · Inter</span>
+    <span>Apoio 12,5 · cinza</span>
+  </div>
+
+  <!-- ====================== ENTREGADOR ====================== -->
+  <h2 class="secao t">App do entregador</h2>
+  <p>Operar em movimento, com uma mão: mapa com cara de app, barra flutuante em cápsula, valor da oferta enorme e a entrega com atalhos grandes.</p>
+  <div class="linha-area">
+    <div class="celulares">
+      <figure>
+        <div class="cel"><div class="tela">
+          <div class="status-bar"><span>18:42</span><span>● ▲ ▮ 68%</span></div>
+          <div class="mapa">
+            <svg viewBox="0 0 300 660" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="660" fill="#efe9df"/>
+              <g fill="#e5ddd0"><rect x="14" y="40" width="96" height="90" rx="10"/><rect x="128" y="40" width="74" height="90" rx="10"/><rect x="14" y="150" width="96" height="140" rx="10"/><rect x="128" y="150" width="74" height="60" rx="10"/><rect x="220" y="150" width="70" height="140" rx="10"/><rect x="14" y="310" width="150" height="110" rx="10"/><rect x="182" y="310" width="108" height="110" rx="10"/><rect x="14" y="440" width="276" height="120" rx="10"/></g>
+              <rect x="220" y="40" width="70" height="90" rx="10" fill="#d6e8c9"/><rect x="128" y="228" width="74" height="62" rx="10" fill="#d6e8c9"/>
+              <path d="M0 140H300M118 0V660M0 300H300M210 0V660M0 430H300" stroke="#fff" stroke-width="12" fill="none"/>
+              <path d="M0 140H300M118 0V660" stroke="#ffe08a" stroke-width="14" fill="none" opacity=".85"/>
+              <text x="125" y="370" font-family="Inter" font-size="9" font-weight="600" fill="#a99e90" transform="rotate(-90 125 370)">Estr. dos Bandeirantes</text>
+            </svg>
+          </div>
+          <span class="zona" style="left:140px;top:120px;width:170px;height:170px"></span>
+          <div class="topo-mapa"><span class="avatar">AN</span><span class="clima">☀️ 28° · sol</span></div>
+          <span class="eu" style="left:150px;top:270px"></span>
+          <div class="folha-b">
+            <div class="estado"><div><h3 class="t">Você está online</h3><small>Procurando entregas perto de você</small></div><span class="vivo"></span></div>
+            <div class="ganhos"><div><small>Ganhos de hoje</small><br><strong class="num t">R$ 49,50</strong></div><div class="lado"><b class="num">6</b>entregas</div><div class="barra"><i></i></div><div class="meta"><span>Meta do dia: R$ 80</span><span>faltam R$ 30,50</span></div></div>
+            <button class="botao contorno">Ficar offline</button>
+          </div>
+          <nav class="capsula">
+            <span class="on"><span class="bola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11.5 12 4l9 7.5V20h-6v-6H9v6H3z"/></svg></span><em>Início</em></span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M12 10v5M9.5 12.5h5"/></svg>Ganhos</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><path d="M8 17h8M4 17V9h9v8M14 7h3l3 6v4"/></svg>Corridas</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Conta</span>
+          </nav>
+        </div></div>
+        <figcaption><b>Início</b>Mapa com estilo próprio (sem os ícones de cruz), área de demanda em laranja, ganhos com meta do dia e barra flutuante.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="cel"><div class="tela">
+          <div class="oferta">
+            <div class="faixa-of"><span class="tag">NOVA ENTREGA</span>
+              <div class="anel"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="#322921" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#fcbe14" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="50"/></svg><b>14</b></div></div>
+            <div class="loja-of"><span class="logo">BZ</span><div><b>Burguer do Zé</b><small>Rua Dom Maurício, 95 · Curicica</small></div></div>
+            <p class="valor t num"><small>R$</small>8<sup>,50</sup></p>
+            <p class="sub">Você recebe por esta entrega</p>
+            <div class="percurso">
+              <div><i></i><span>Até a loja<small>3 min de moto</small></span><b>0,8 km</b></div>
+              <div><i></i><span>Entrega em Vila Nova<small>endereço completo depois de aceitar</small></span><b>3,2 km</b></div>
+            </div>
+            <div class="selos-of"><em class="verde">Pago no app</em><em>2 itens</em><em>🌧️ chuva leve</em></div>
+            <div class="acoes"><button class="botao recusar">Recusar</button><button class="botao arrastar">Aceitar →</button></div>
+          </div>
+        </div></div>
+        <figcaption><b>Oferta (20 s)</b>Valor gigante na fonte de título, logo da loja, percurso num bloco e selos com o que importa (pago, itens, tempo).</figcaption>
+      </figure>
+
+      <figure>
+        <div class="cel"><div class="tela">
+          <div class="status-bar"><span>18:51</span><span>● ▲ ▮ 66%</span></div>
+          <div class="entrega-top">
+            <div class="mapa">
+              <svg viewBox="0 0 300 290" preserveAspectRatio="xMidYMid slice"><rect width="300" height="290" fill="#efe9df"/><g fill="#e5ddd0"><rect x="10" y="10" width="90" height="80" rx="10"/><rect x="118" y="10" width="80" height="80" rx="10"/><rect x="216" y="10" width="74" height="120" rx="10"/><rect x="10" y="108" width="90" height="100" rx="10"/><rect x="118" y="108" width="80" height="100" rx="10"/><rect x="10" y="226" width="280" height="60" rx="10"/></g><path d="M0 99H300M109 0V290M207 0V290M0 217H300" stroke="#fff" stroke-width="12" fill="none"/></svg>
+            </div>
+            <svg class="rota" viewBox="0 0 320 290" preserveAspectRatio="none"><path d="M118 200 L118 108 L212 108 L212 60" stroke="#17130e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 9"/></svg>
+            <span class="eu" style="left:106px;top:190px"></span>
+            <span class="pin cli" style="left:196px;top:30px"><i>C</i></span>
+          </div>
+          <div class="entrega-folha">
+            <div class="passos"><span class="ok"></span><span class="agora"></span><span></span></div>
+            <div class="etapa-nome"><div><small>Pedido #142 · levando ao cliente</small><h3 class="t">Indo ao cliente</h3></div><div style="text-align:right"><small>você recebe</small><br><b class="num">R$ 8,50</b></div></div>
+            <div class="destino"><small>Entregar para</small><b>Maria Souza</b><p>Rua das Flores, 42 · casa 2 · Vila Nova</p>
+              <div class="atalhos"><span><i>🧭</i>Rota</span><span><i>💬</i>Conversar</span><span><i>📞</i>Ligar</span></div></div>
+            <div class="cobrar"><div><small>Cobrar na entrega</small><b class="num">R$ 59,00 · dinheiro</b></div><small style="text-align:right">troco para<br><b>R$ 100</b></small></div>
+            <button class="botao am" style="margin-top:auto">Cheguei no cliente</button>
+          </div>
+        </div></div>
+        <figcaption><b>Entrega em andamento</b>Mapa com a rota no topo, etapa em letras grandes, atalhos (rota, conversar, ligar) e o que cobrar em destaque.</figcaption>
+      </figure>
+    </div>
+    <aside class="notas"><h3 class="t">O que muda no entregador</h3><ul><li>Fonte de título com personalidade nos números e nomes de tela</li><li>Mapa com estilo próprio nas cores do DDQ</li><li>Barra de navegação flutuante (cápsula preta, botão amarelo)</li><li>Meta do dia com barra de progresso</li><li>Oferta: logo da loja e selos (pago, itens, chuva)</li><li>Entrega: atalhos grandes e o "cobrar" em amarelo-claro</li></ul><div class="antes">Hoje: textos do mesmo tamanho, mapa padrão do OpenStreetMap, abas comuns e botões com borda.</div><div class="antes">Só telas (React/CSS): não precisa de .apk novo. O mapa próprio usa um estilo de mapa diferente (decido o provedor antes de fazer).</div></aside>
+  </div>
+
+  <!-- ====================== GESTOR ====================== -->
+  <h2 class="secao t">Gestor de pedidos</h2>
+  <p>O painel que a loja usa o dia todo: a primeira coisa que salta é o que está atrasado; cada pedido mostra tempo, pagamento e entregador de um jeito que dá para ler de longe.</p>
+  <div class="linha-area">
+    <div class="janela">
+      <div class="win"><i></i><i></i><i></i>&nbsp;Delivery das Quebradas · Gestor de pedidos</div>
+      <div class="gestor">
+        <nav class="trilho">
+          <span class="logo-t">DDQ</span>
+          <span class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Pedidos</span>
+          <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cardápio</span>
+          <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-4 3-6 5-9z"/></svg>Cozinha</span>
+          <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><path d="M8 17h8M14 7h3l3 6v4"/></svg>Entregas</span>
+          <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Ajustes</span>
+        </nav>
+        <main>
+          <div class="g-topo"><div><h3 class="t">Pedidos de hoje</h3><small>Quinta, 3 de dezembro · aceite automático ligado</small></div>
+            <div class="pilulas"><span class="pilula"><span class="p"></span>Loja aberta</span><span class="pilula alerta"><span class="p"></span>2 atrasados</span><span class="pilula">🛵 Rede: automático</span></div></div>
+          <div class="numeros">
+            <div><small>Pedidos</small><strong class="num t">38</strong><em>↑ 6 vs. quinta passada</em></div>
+            <div><small>Vendas</small><strong class="num t">R$ 1.942</strong><em>↑ 12%</em></div>
+            <div><small>Tempo médio</small><strong class="num t">27 min</strong><em class="ruim">↑ 4 min</em></div>
+            <div><small>Na rua agora</small><strong class="num t">4</strong><em>2 da rede · 2 próprios</em></div>
+          </div>
+          <div class="quadro">
+            <div class="col"><h4 class="t">Novos <span>2</span></h4>
+              <div class="ped atencao"><div class="lin"><b class="t">#142</b><span class="tempo num">3 min</span></div><span class="cli">Maria Souza</span><span class="itens">2× X-Tudo · 1× Coca 2L</span><div class="tb"><i style="width:35%"></i></div><div class="rodape"><span class="total num">R$ 59,00</span><em class="selo verde">Pix pago</em></div><button class="acao">Aceitar pedido</button></div>
+              <div class="ped"><div class="lin"><b class="t">#143</b><span class="tempo num">1 min</span></div><span class="cli">João Pedro</span><span class="itens">1× Açaí 500 ml</span><div class="tb"><i style="width:10%"></i></div><div class="rodape"><span class="total num">R$ 22,00</span><em class="selo am">Dinheiro</em></div></div>
+            </div>
+            <div class="col"><h4 class="t">Em preparo <span>3</span></h4>
+              <div class="ped atraso"><div class="lin"><b class="t">#138</b><span class="tempo num">34 min</span></div><span class="cli">Ana Paula</span><span class="itens">Pizza G calabresa + refri</span><div class="tb"><i style="width:100%"></i></div><div class="rodape"><span class="total num">R$ 64,90</span><em class="selo verm">Atrasado</em></div></div>
+              <div class="ped"><div class="lin"><b class="t">#140</b><span class="tempo num">12 min</span></div><span class="cli">Caio Lima</span><span class="itens">3× Marmita do dia</span><div class="tb"><i style="width:45%"></i></div><div class="rodape"><span class="total num">R$ 51,00</span><em class="selo am">🛵 procurando…</em></div></div>
+            </div>
+            <div class="col"><h4 class="t">Prontos <span>1</span></h4>
+              <div class="ped"><div class="lin"><b class="t">#137</b><span class="tempo num">22 min</span></div><span class="cli">Bia Costa</span><span class="itens">Lanche + batata</span><div class="tb"><i style="width:75%"></i></div><div class="rodape"><span class="total num">R$ 38,50</span><em class="selo esc">Leo chega em 2 min</em></div></div>
+            </div>
+            <div class="col"><h4 class="t">Em rota <span>4</span></h4>
+              <div class="ped"><div class="lin"><b class="t">#133</b><span class="tempo num">31 min</span></div><span class="cli">Rafa Souza</span><span class="itens">Com Dani (rede) · 1,2 km</span><div class="tb"><i style="width:90%"></i></div><div class="rodape"><span class="total num">R$ 44,00</span><em class="selo verde">a caminho</em></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <aside class="notas"><h3 class="t">O que muda no gestor</h3><ul><li>Faixa no topo: "2 atrasados" em vermelho, sem procurar</li><li>Número do pedido grande, tempo colorido (verde → laranja → vermelho)</li><li>Barra de tempo em cada cartão</li><li>Selos de pagamento e do entregador da rede</li><li>Resumo do dia com comparação</li><li>Trilho lateral escuro com o item ativo em destaque</li></ul><div class="antes">Hoje: colunas iguais, contadores pequenos e o pedido atrasado parece igual aos outros.</div></aside>
+  </div>
+
+  <!-- ====================== CENTRAL ====================== -->
+  <h2 class="secao t">Central DDQ</h2>
+  <p>Sala de controle no tema escuro: o número do dia em amarelo, tudo com comparação, gráfico de hoje contra a média e uma fila do que precisa de alguém.</p>
+  <div class="linha-area">
+    <div class="janela">
+      <div class="win"><i></i><i></i><i></i>&nbsp;Central DDQ</div>
+      <div class="central">
+        <nav class="menu-c">
+          <div class="marca"><i>DDQ</i><b class="t">Central</b></div>
+          <span class="on">Visão geral</span>
+          <small>Marketplace</small><span>Lojas</span><span>Comissão do mês</span>
+          <small>Rede de entregadores</small><span>Operação ao vivo <em>3</em></span><span>Verificação <em>2</em></span><span>Cadastros por bairro</span>
+          <small>Atendimento</small><span>Conversas da rede <em>1</em></span><span>Chamados</span>
+        </nav>
+        <main>
+          <div class="c-topo"><div><small>Quinta, 3 de dezembro</small><h3 class="t">Boa noite, Ana</h3></div><div class="periodo"><span class="on">Hoje</span><span>7 dias</span><span>30 dias</span></div></div>
+          <div class="kpis">
+            <div class="destaque"><small>Comissão de hoje</small><strong class="num t">R$ 214,60</strong><span class="var">↑ 12% vs. quinta passada</span></div>
+            <div><small>Pedidos pelo app</small><strong class="num t">186</strong><span class="var">↑ 8%</span></div>
+            <div><small>Entregadores online</small><strong class="num t">23</strong><span class="var">↑ 5 desde 18h</span></div>
+            <div><small>Sem entregador</small><strong class="num t">3</strong><span class="var ruim">↑ 2 na última hora</span></div>
+          </div>
+          <div class="meio">
+            <div class="cartao-c"><h4 class="t">Pedidos por hora <small>hoje × média das quintas</small></h4>
+              <svg viewBox="0 0 600 170" preserveAspectRatio="none">
+                <g stroke="#2a231c" stroke-width="1"><path d="M0 40H600M0 85H600M0 130H600"/></g>
+                <path d="M0 150 C60 146 100 140 150 128 C200 116 240 104 300 92 C360 78 400 64 450 56 C500 50 550 58 600 70" fill="none" stroke="#5a4d40" stroke-width="2" stroke-dasharray="6 6"/>
+                <path d="M0 152 C60 140 100 132 150 116 C200 100 240 86 300 70 C360 50 400 34 450 22 L450 170 L0 170 Z" fill="rgba(252,190,20,.12)"/>
+                <path d="M0 152 C60 140 100 132 150 116 C200 100 240 86 300 70 C360 50 400 34 450 22" fill="none" stroke="#fcbe14" stroke-width="3.5"/>
+                <circle cx="450" cy="22" r="6" fill="#fcbe14"/><text x="462" y="27" fill="#fcbe14" font-family="Inter" font-size="14" font-weight="800">41/h agora</text>
+              </svg></div>
+            <div class="cartao-c"><h4 class="t">Ao vivo <small>23 online</small></h4>
+              <div class="mini-mapa"><svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#1a2230"/><path d="M0 60H300M0 120H300M80 0V170M190 0V170" stroke="#26324a" stroke-width="9"/><path d="M0 60H300M80 0V170" stroke="#3a3a2a" stroke-width="10"/></svg>
+                <span class="ponto" style="left:60px;top:40px;background:#2bd16f"></span><span class="ponto" style="left:120px;top:90px;background:#fcbe14"></span><span class="ponto" style="left:200px;top:50px;background:#2bd16f"></span><span class="ponto" style="left:240px;top:120px;background:#2bd16f"></span><span class="ponto" style="left:150px;top:130px;background:#fcbe14"></span><span class="ponto" style="left:30px;top:110px;background:#2bd16f"></span></div></div>
+          </div>
+          <div class="cartao-c"><h4 class="t">Precisa de você <small>por prioridade</small></h4>
+            <div class="fila">
+              <div><span class="pri" style="background:#d4281e"></span><span><b>Pizzaria Quebrada · pedido #118 sem entregador</b><small>há 6 min · 3 ofertas recusadas</small></span><button>Ver ao vivo</button></div>
+              <div><span class="pri" style="background:#e8571c"></span><span><b>Contestação de cliente ausente · pedido #96</b><small>cliente pediu reembolso · foto disponível</small></span><button>Responder</button></div>
+              <div><span class="pri" style="background:#fcbe14"></span><span><b>2 cadastros de entregador esperando</b><small>o mais antigo há 1 dia</small></span><button>Verificar</button></div>
+            </div></div>
+        </main>
+      </div>
+    </div>
+    <aside class="notas"><h3 class="t">O que muda na Central</h3><ul><li>Número do dia em amarelo, maior que o resto</li><li>Toda métrica com comparação e cor (verde sobe bem, vermelho preocupa)</li><li>Gráfico de hoje contra a média</li><li>Mapa ao vivo na própria visão geral</li><li>"Precisa de você" com faixa de prioridade (vermelho, laranja, amarelo)</li><li>Menu com o item ativo marcado e contadores</li></ul><div class="antes">Hoje: cartões do mesmo peso, gráfico sem valores e lista de pendências sem prioridade.</div></aside>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.seletor button').forEach((botao) =>
+    botao.addEventListener('click', () => {
+      document.querySelectorAll('.seletor button').forEach((b) => b.classList.toggle('on', b === botao));
+      document.body.classList.toggle('fonte-b', botao.dataset.fonte === 'b');
+    })
+  );
+</script>
+</body>
+</html>
