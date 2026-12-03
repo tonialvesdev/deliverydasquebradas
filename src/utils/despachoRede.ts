@@ -96,6 +96,11 @@ export const exigeCodigo = (pedido: { pixOnline?: boolean; onlinePayment?: unkno
 export const gerarCodigo = (aleatorio: () => number = Math.random) =>
   String(Math.floor(aleatorio() * 10_000)).padStart(4, '0');
 
+/** Cliente não atende: o entregador espera este tempo no endereço antes de poder tirar a foto e encerrar. */
+export const ESPERA_CLIENTE_AUSENTE_MS = 10 * 60_000;
+/** A foto do cliente ausente só vale perto do endereço (o GPS do celular erra algumas dezenas de metros). */
+export const DISTANCIA_MAXIMA_AUSENTE_M = 300;
+
 /** Etapas da entrega, na ordem em que o entregador avança. */
 export type EtapaEntrega = 'indo_loja' | 'na_loja' | 'retirado' | 'no_cliente' | 'entregue';
 export const PROXIMA_ETAPA: Record<Exclude<EtapaEntrega, 'entregue'>, EtapaEntrega> = {

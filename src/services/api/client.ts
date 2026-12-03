@@ -466,6 +466,20 @@ export type RedeAoVivo = {
     atualizadaEm: string;
   }[];
 };
+/** Conversa do suporte da rede na Central. */
+export type ConversaDoSuporte = {
+  id: string;
+  pedido: string;
+  numero?: number;
+  canal: 'suporte' | 'contestacao';
+  quem: string;
+  ultimaMensagem: string;
+  ultimaEm: string;
+  aguardando: boolean;
+  resolvida: boolean;
+  clienteAusente: boolean;
+  publicToken?: string;
+};
 export type FichaDoEntregador = {
   online: boolean;
   vistoEm?: string;
@@ -874,9 +888,20 @@ export const api = {
       body: JSON.stringify({ situacao })
     }),
   /* ---------- Central: rede de entregadores ---------- */
+  conversasDoSuporte: () => request<{ conversas: ConversaDoSuporte[] }>('/api/rede-chat/suporte'),
+  conversaDoSuporte: (id: string) =>
+    request<import('../../components/chat/ConversaRede').ConversaCarregada>(
+      `/api/rede-chat/suporte/${encodeURIComponent(id)}`
+    ),
+  responderConversa: (id: string, texto: string) =>
+    request<unknown>(`/api/rede-chat/suporte/${encodeURIComponent(id)}`, {
+      method: 'POST',
+      body: JSON.stringify({ texto })
+    }),
+  resolverConversa: (id: string) =>
+    request<unknown>(`/api/rede-chat/suporte/${encodeURIComponent(id)}/resolver`, { method: 'POST' }),
   redeAoVivo: () => request<RedeAoVivo>('/api/admin/rede/ao-vivo'),
-  redeFicha: (id: string) =>
-    request<FichaDoEntregador>(`/api/admin/rede/entregadores/${encodeURIComponent(id)}/ficha`),
+  redeFicha: (id: string) => request<FichaDoEntregador>(`/api/admin/rede/entregadores/${encodeURIComponent(id)}/ficha`),
   redeFila: (situacao: import('../../utils/redeEntregadores').SituacaoRede) =>
     request<{ contagem: Record<string, number>; lista: RedeItemDaFila[] }>(
       `/api/admin/rede/entregadores?situacao=${encodeURIComponent(situacao)}`
@@ -1370,6 +1395,15 @@ export const api = {
     request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}/chamar`, { method: 'POST' }),
   cancelarRede: (orderId: string) =>
     request<{ ok: true }>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}`, { method: 'DELETE' }),
+  conversaDaLoja: (orderId: string, ler = false) =>
+    request<import('../../components/chat/ConversaRede').ConversaCarregada>(
+      `/api/rede-chat/loja/${encodeURIComponent(orderId)}${ler ? '?ler=1' : ''}`
+    ),
+  enviarMensagemDaLoja: (orderId: string, texto: string) =>
+    request<import('../../components/chat/ConversaRede').ConversaCarregada>(
+      `/api/rede-chat/loja/${encodeURIComponent(orderId)}`,
+      { method: 'POST', body: JSON.stringify({ texto }) }
+    ),
   createStorefrontOrder: (slug: string, payload: Record<string, unknown>) =>
     request<StorefrontOrder>(
       `/api/storefront/public/${encodeURIComponent(slug)}/orders`,

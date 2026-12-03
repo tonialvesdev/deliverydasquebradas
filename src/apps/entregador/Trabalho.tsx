@@ -6,6 +6,7 @@ import {
   NOME_ETAPA,
   OFERTA_SEGUNDOS,
   diaEmSaoPaulo,
+  ESPERA_CLIENTE_AUSENTE_MS,
   type EtapaEntrega
 } from '../../utils/despachoRede';
 import {
@@ -18,6 +19,8 @@ import {
   type Trabalho
 } from './api';
 import './trabalho.css';
+import { fotoParaEnvio } from './foto';
+import { ConversasDaEntrega } from './Conversas';
 import { falar, lerPreferencias, ofertaEmRepeticao, salvarPreferencias, tocar } from './sons';
 
 const MapaDoEntregador = lazy(() => import('./MapaDoEntregador'));
@@ -346,16 +349,20 @@ const ORDEM: EtapaEntrega[] = ['indo_loja', 'na_loja', 'retirado', 'no_cliente',
 function TelaDaEntrega({
   entrega,
   ponto,
+  naoLidas = 0,
   aoMudar,
   aoConcluir
 }: {
   entrega: EntregaNaTela;
+  /** Mensagens novas nas conversas desta entrega. */
+  naoLidas?: number;
   ponto?: [number, number];
   aoMudar: () => Promise<void>;
   /** Última etapa feita: a tela de "Entrega concluída" com as moedas. */
-  aoConcluir: (centavos: number) => Promise<void>;
+  aoConcluir: (centavos: number, titulo?: string) => Promise<void>;
 }) {
   const [codigo, setCodigo] = useState('');
+  const [conversas, setConversas] = useState(false);
   const [erro, setErro] = useState('');
   const [indo, setIndo] = useState(false);
   const naLoja = entrega.etapa === 'indo_loja' || entrega.etapa === 'na_loja';
@@ -384,6 +391,15 @@ function TelaDaEntrega({
     }
   };
   const atual = ORDEM.indexOf(entrega.etapa);
+  if (conversas)
+    return (
+      <ConversasDaEntrega
+        pedido={entrega.pedido}
+        nomeDoCliente={entrega.cliente?.nome.split(' ')[0]}
+        nomeDaLoja={entrega.loja.nome}
+        aoFechar={() => setConversas(false)}
+      />
+    );
   return (
     <>
       <div className="trb-entrega-mapa">
@@ -399,6 +415,10 @@ function TelaDaEntrega({
         </Suspense>
       </div>
       <section className="ent-corpo trb-entrega">
+        <button type="button" className="trb-abrir-conversas" onClick={() => setConversas(true)}>
+          Conversas
+          {naoLidas > 0 && <em>{naoLidas}</em>}
+        </button>
         <div className="trb-entrega-cabeca">
           <span>
             Pedido {entrega.numero ? `#${entrega.numero}` : ''} · {emReais(entrega.repasseCentavos)}
@@ -469,7 +489,10 @@ function TelaDaEntrega({
             </div>
           )}
         </dl>
-        {pedeCodigo && (
+        {entrega.etapa === 'no_cliente' && (
+          <ClienteAusente entrega={entrega} aoMudar={aoMudar} aoConcluir={aoConcluir} />
+        )}
+        {pedeCodigo && !entrega.ausente && (
           <label className="ent-campo trb-codigo">
             <span>Código de entrega (o cliente vê no acompanhamento do pedido)</span>
             <input
@@ -499,6 +522,114 @@ function TelaDaEntrega({
         </button>
       </footer>
     </>
+  );
+}
+
+/* ---------- cliente ausente ---------- */
+
+/** Posição na hora da foto: pelo app Android (GPS nativo) ou pelo navegador. */
+async function posicaoAgora(): Promise<{ latitude: number; longitude: number } | undefined> {
+  const nativo = rastreioNativo();
+  if (nativo) return nativo.posicao().catch(() => undefined);
+  if (!('geolocation' in navigator)) return undefined;
+  return new Promise((resolver) =>
+    navigator.geolocation.getCurrentPosition(
+      (local) => resolver({ latitude: local.coords.latitude, longitude: local.coords.longitude }),
+      () => resolver(undefined),
+      { enableHighAccuracy: true, timeout: 15_000 }
+    )
+  );
+}
+
+function ClienteAusente({
+  entrega,
+  aoMudar,
+  aoConcluir
+}: {
+  entrega: EntregaNaTela;
+  aoMudar: () => Promise<void>;
+  aoConcluir: (centavos: number, titulo?: string) => Promise<void>;
+}) {
+  const [erro, setErro] = useState('');
+  const [indo, setIndo] = useState(false);
+  const desvio = useRef(Date.parse(entrega.agora) - Date.now());
+  const fim = entrega.ausente ? Date.parse(entrega.ausente.iniciadoEm) + ESPERA_CLIENTE_AUSENTE_MS : 0;
+  const [resta, setResta] = useState(() => Math.max(0, fim - (Date.now() + desvio.current)));
+  useEffect(() => {
+    if (!fim) return;
+    const id = window.setInterval(() => setResta(Math.max(0, fim - (Date.now() + desvio.current))), 1000);
+    return () => window.clearInterval(id);
+  }, [fim]);
+  const comecar = async () => {
+    setErro('');
+    setIndo(true);
+    try {
+      await api.clienteNaoAtende();
+      await aoMudar();
+    } catch (falha) {
+      setErro(mensagem(falha));
+    } finally {
+      setIndo(false);
+    }
+  };
+  const enviarFoto = async (arquivo: File | undefined) => {
+    if (!arquivo) return;
+    setErro('');
+    setIndo(true);
+    try {
+      const [imagem, local] = await Promise.all([fotoParaEnvio(arquivo), posicaoAgora()]);
+      const resposta = await api.fotoDoClienteAusente(imagem, local?.latitude, local?.longitude);
+      await aoConcluir(resposta.repasseCentavos, 'Cliente ausente registrado');
+    } catch (falha) {
+      setErro(mensagem(falha));
+    } finally {
+      setIndo(false);
+    }
+  };
+  if (!entrega.ausente)
+    return (
+      <div className="trb-ausente">
+        <button type="button" className="ent-botao is-secundario" onClick={() => void comecar()} disabled={indo}>
+          Cliente não atende
+        </button>
+        {erro && <p className="ent-erro">{erro}</p>}
+      </div>
+    );
+  const minutos = Math.floor(resta / 60_000);
+  const segundos = Math.floor((resta % 60_000) / 1000);
+  return (
+    <div className="trb-ausente is-esperando">
+      <div className="trb-relogio">
+        <small>{resta > 0 ? 'Aguarde no endereço' : 'Tempo de espera cumprido'}</small>
+        <b>
+          {String(minutos).padStart(2, '0')}:{String(segundos).padStart(2, '0')}
+        </b>
+        <small>
+          {resta > 0
+            ? 'Enquanto isso, ligue e mande mensagem ao cliente.'
+            : 'Tire a foto do local para encerrar. Você recebe a viagem.'}
+        </small>
+      </div>
+      <label className={`ent-botao trb-foto ${resta > 0 || indo ? 'is-travado' : ''}`}>
+        {indo ? 'Enviando a foto…' : 'Tirar foto do local e encerrar'}
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          disabled={resta > 0 || indo}
+          onChange={(evento) => void enviarFoto(evento.target.files?.[0])}
+        />
+      </label>
+      <p className="trb-nota">
+        A foto é tirada na hora, com a sua localização perto do endereço. O cliente vê a foto e pode contestar com um
+        atendente.
+      </p>
+      {erro && (
+        <p className="ent-erro" role="alert">
+          {erro}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -757,11 +888,13 @@ function Corridas() {
 
 function EntregaConcluida({
   centavos,
+  titulo = 'Entrega concluída!',
   hojeCentavos,
   hojeEntregas,
   aoFechar
 }: {
   centavos: number;
+  titulo?: string;
   hojeCentavos: number;
   hojeEntregas: number;
   aoFechar: () => void;
@@ -787,7 +920,7 @@ function EntregaConcluida({
         <span className="trb-concluida-check" aria-hidden="true">
           ✓
         </span>
-        <h2 id="trb-concluida-titulo">Entrega concluída!</h2>
+        <h2 id="trb-concluida-titulo">{titulo}</h2>
         <strong>+ {emReais(centavos)}</strong>
         <p>
           Hoje: {emReais(hojeCentavos)} em {plural(hojeEntregas)}
@@ -868,10 +1001,20 @@ export function AppDeTrabalho({
     };
   }, [ativo, atualizar]);
   const { estado: posicao, ponto } = usePosicao(ativo);
+  // Mensagem nova numa conversa da entrega: aviso curto.
+  const naoLidasAntes = useRef(0);
+  useEffect(() => {
+    const agora = trabalho?.mensagensNaoLidas ?? 0;
+    if (agora > naoLidasAntes.current) tocar('mensagem');
+    naoLidasAntes.current = agora;
+  }, [trabalho?.mensagensNaoLidas]);
   usePushNoCelular();
-  const [concluida, setConcluida] = useState<{ centavos: number; hojeCentavos: number; hojeEntregas: number } | null>(
-    null
-  );
+  const [concluida, setConcluida] = useState<{
+    centavos: number;
+    titulo?: string;
+    hojeCentavos: number;
+    hojeEntregas: number;
+  } | null>(null);
   const mudarOnline = async (online: boolean) => {
     try {
       await api.ficarOnline(online);
@@ -911,12 +1054,18 @@ export function AppDeTrabalho({
         <TelaDaEntrega
           entrega={trabalho.entrega}
           ponto={ponto}
+          naoLidas={trabalho.mensagensNaoLidas}
           aoMudar={atualizar}
-          aoConcluir={async (centavos) => {
+          aoConcluir={async (centavos, tituloDaTela) => {
             tocar('moedas');
             await atualizar();
             const hoje = (await api.trabalho().catch(() => null))?.ganhos.hoje;
-            setConcluida({ centavos, hojeCentavos: hoje?.centavos ?? centavos, hojeEntregas: hoje?.entregas ?? 1 });
+            setConcluida({
+              centavos,
+              titulo: tituloDaTela,
+              hojeCentavos: hoje?.centavos ?? centavos,
+              hojeEntregas: hoje?.entregas ?? 1
+            });
           }}
         />
       ) : (

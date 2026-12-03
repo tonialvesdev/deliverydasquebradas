@@ -1,0 +1,126 @@
+/* Conversa da entrega da rede: a mesma peça no app do entregador, no acompanhamento, no gestor e na Central.
+   As cores vêm de variáveis com reserva, para combinar com cada tela (tema claro e escuro). */
+.cvr {
+  --cvr-fundo: var(--cvr-fundo-tela, #f7f5f2);
+  --cvr-balao: var(--cvr-balao-tela, #ffffff);
+  --cvr-minha: var(--cvr-minha-tela, #fcbe14);
+  --cvr-minha-texto: var(--cvr-minha-texto-tela, #17130e);
+  --cvr-texto: var(--cvr-texto-tela, #17130e);
+  --cvr-apoio: var(--cvr-apoio-tela, #6e665c);
+  --cvr-linha: var(--cvr-linha-tela, #e6e1da);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--cvr-fundo);
+  color: var(--cvr-texto);
+}
+.cvr-mensagens {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 160px;
+  padding: 14px 12px;
+  overflow-y: auto;
+}
+.cvr-aviso {
+  margin: auto;
+  color: var(--cvr-apoio);
+  font-size: 14px;
+  text-align: center;
+}
+.cvr-msg {
+  display: grid;
+  gap: 1px;
+  max-width: 80%;
+  padding: 8px 12px;
+  border: 1px solid var(--cvr-linha);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--cvr-balao);
+  font-size: 14.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cvr-msg b {
+  color: var(--cvr-apoio);
+  font-size: 12px;
+}
+.cvr-msg small {
+  justify-self: end;
+  color: var(--cvr-apoio);
+  font-size: 11px;
+}
+.cvr-msg.is-minha {
+  align-self: flex-end;
+  border-color: transparent;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--cvr-minha);
+  color: var(--cvr-minha-texto);
+}
+.cvr-msg.is-minha small {
+  color: inherit;
+  opacity: 0.7;
+}
+.cvr-rapidas {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 8px;
+  overflow-x: auto;
+}
+.cvr-rapidas button {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--cvr-linha);
+  border-radius: 999px;
+  background: var(--cvr-balao);
+  color: var(--cvr-texto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cvr-digitar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cvr-linha);
+  background: var(--cvr-balao);
+}
+.cvr-digitar input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cvr-linha);
+  border-radius: 22px;
+  background: var(--cvr-fundo);
+  color: var(--cvr-texto);
+  font: inherit;
+  font-size: 15px;
+}
+.cvr-digitar button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #17130e;
+  color: #fcbe14;
+  font-size: 18px;
+  cursor: pointer;
+}
+.cvr-digitar button:disabled {
+  opacity: 0.45;
+}
+.cvr-fechada,
+.cvr-erro {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--cvr-apoio);
+  font-size: 13px;
+  text-align: center;
+}
+.cvr-erro {
+  color: #c8201a;
+}

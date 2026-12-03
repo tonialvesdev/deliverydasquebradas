@@ -1,3 +1,4 @@
+import type { ConversaCarregada } from '../../components/chat/ConversaRede';
 import type { EtapaEntrega } from '../../utils/despachoRede';
 import type { EntregadorRede, Etapa, TipoDocumento } from '../../utils/redeEntregadores';
 
@@ -30,6 +31,10 @@ export type EntregaNaTela = {
   cliente?: { nome: string; telefone: string; endereco: string; latitude?: number; longitude?: number };
   itens: number;
   observacao?: string;
+  /** Cliente não atende: quando começou a espera (hora do servidor). */
+  ausente?: { iniciadoEm: string };
+  /** Hora do servidor na resposta (o relógio do celular pode estar errado). */
+  agora: string;
   cobranca: { pago: true } | { pago: false; valor: number; forma: string; trocoPara?: number };
 };
 export type Trabalho = {
@@ -39,6 +44,8 @@ export type Trabalho = {
   entrega?: EntregaNaTela;
   ganhos: { hoje: { entregas: number; centavos: number }; semana: { entregas: number; centavos: number } };
   aviso?: string;
+  /** Mensagens novas nas conversas da entrega em andamento. */
+  mensagensNaoLidas?: number;
 };
 export type Corrida = { pedido: string; loja: string; entregueEm: string; kmEntrega: number; repasseCentavos: number };
 
@@ -172,5 +179,16 @@ export const api = {
   recusar: (pedido: string) => chamar<void>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/recusar`),
   avancar: (codigo?: string) => chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo }),
   corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas'),
+  clienteNaoAtende: () => chamar<{ entrega: EntregaNaTela }>('POST', '/trabalho/entrega/ausente'),
+  fotoDoClienteAusente: (imagem: string, latitude?: number, longitude?: number) =>
+    chamar<{ repasseCentavos: number }>('POST', '/trabalho/entrega/ausente/foto', { imagem, latitude, longitude }),
+  // Conversas ficam em /api/rede-chat (o prefixo "/api/rede" + "-chat").
+  conversas: (pedido: string, canal: string) =>
+    chamar<{ conversas: ConversaCarregada[] }>(
+      'GET',
+      `-chat/entregador/${encodeURIComponent(pedido)}?canal=${encodeURIComponent(canal)}`
+    ),
+  enviarMensagem: (pedido: string, canal: string, texto: string) =>
+    chamar<ConversaCarregada>('POST', `-chat/entregador/${encodeURIComponent(pedido)}/${canal}`, { texto }),
   registrarPush: (token: string) => chamar<{ ligado: boolean }>('POST', '/trabalho/push', { token })
 };

@@ -43,6 +43,9 @@ import {
 import {
   aceitarOferta,
   avancarEtapa,
+  comecarEsperaDoCliente,
+  encerrarClienteAusente,
+  fotoDoClienteAusente,
   avisoPara,
   conferirCancelamento,
   entregaAtiva,
@@ -57,6 +60,8 @@ import {
 } from '../services/despachoRede';
 import { POSICAO_VALIDA_MS, resumoDeGanhos } from '../../src/utils/despachoRede';
 import { guardarTokenPush, pushLigado } from '../services/pushEntregador';
+import { findByToken } from './storefront';
+import { naoLidasDoPedido } from '../services/chatRede';
 import { validPoint } from '../../src/utils/rastreamento';
 import { wrap } from '../utils/asyncHandler';
 
@@ -481,6 +486,9 @@ async function entregaParaTela(chamada: Chamada) {
       : undefined,
     itens: pedido?.items.reduce((soma, item) => soma + item.quantity, 0) ?? 0,
     observacao: pedido?.note,
+    // Cliente não atende: a espera de 10 min conta pela hora do servidor.
+    ausente: chamada.ausente ? { iniciadoEm: chamada.ausente.iniciadoEm } : undefined,
+    agora: new Date().toISOString(),
     cobranca: pedido ? cobrancaNaPorta(pedido) : { pago: true as const }
   };
 }
@@ -518,6 +526,7 @@ trabalho.get(
       posicaoRecente: Boolean(presenca?.em && Date.now() - Date.parse(presenca.em) < POSICAO_VALIDA_MS),
       oferta,
       entrega: ativa ? await entregaParaTela(ativa) : undefined,
+      mensagensNaoLidas: ativa ? await naoLidasDoPedido(ativa.id, 'entregador') : 0,
       ganhos: resumoDeGanhos(
         concluidas.map((item) => ({ entregueEm: item.entregueEm, repasseCentavos: item.repasseCentavos })),
         new Date()
@@ -603,6 +612,29 @@ trabalho.get(
   })
 );
 
+/** "Cliente não atende": começa a espera de 10 minutos no endereço. */
+trabalho.post(
+  '/entrega/ausente',
+  wrap(async (req: ComEntregador, res) => {
+    const resultado = await comecarEsperaDoCliente(req.entregadorId!);
+    if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({ entrega: await entregaParaTela(resultado.chamada) });
+  })
+);
+
+/** Depois da espera: a foto do local encerra a entrega como cliente ausente (o entregador recebe a viagem). */
+trabalho.post(
+  '/entrega/ausente/foto',
+  wrap(async (req: ComEntregador, res) => {
+    const foto = imagemDoEnvio(req.body?.imagem);
+    if ('erro' in foto) return res.status(400).json({ message: foto.erro });
+    const ponto = { latitude: Number(req.body?.latitude), longitude: Number(req.body?.longitude) };
+    const resultado = await encerrarClienteAusente(req.entregadorId!, foto, validPoint(ponto) ? ponto : undefined);
+    if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({ repasseCentavos: resultado.chamada.repasseCentavos });
+  })
+);
+
 /** O app Android manda o endereço de notificação do celular (Firebase) para a oferta chegar com o app fechado. */
 trabalho.post(
   '/push',
@@ -615,5 +647,19 @@ trabalho.post(
 );
 
 router.use('/trabalho', trabalho);
+
+/** Foto do cliente ausente, para o próprio cliente (pelo link do acompanhamento) e para a loja. */
+router.get(
+  '/ausencia/:token/foto',
+  wrap(async (req: Request, res) => {
+    const pedido = await findByToken(String(req.params.token));
+    if (!pedido?.clienteAusente) return res.status(404).json({ message: 'Foto não encontrada.' });
+    const foto = await fotoDoClienteAusente(pedido.id);
+    if (!foto) return res.status(404).json({ message: 'Foto não encontrada.' });
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.send(foto);
+  })
+);
 
 export default router;

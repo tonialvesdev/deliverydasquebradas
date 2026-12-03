@@ -13,6 +13,8 @@ let pasta: string;
 let servidor: Server | undefined;
 let fechar: (() => void) | undefined;
 
+const A = '00000000-0000-4000-8000-00000000000a';
+const B = '00000000-0000-4000-8000-00000000000b';
 const LOJA: [number, number] = [-23.55, -46.63];
 const entregador = (id: string, nome: string) => ({
   id,
@@ -91,7 +93,7 @@ async function iniciar() {
       updatedAt: ''
     }
   ]);
-  await repositorio.writeCollection('rede-entregadores', [entregador('a', 'Ana'), entregador('b', 'Beto')]);
+  await repositorio.writeCollection('rede-entregadores', [entregador(A, 'Ana'), entregador(B, 'Beto')]);
   await repositorio.writeCollection<StorefrontOrder>('storefront-orders', [
     pedido('p1', { pixOnline: true }),
     pedido('p2', { orderNumber: 11, payment: 'cash' })
@@ -112,11 +114,25 @@ async function iniciar() {
   };
   const loja = (metodo: string, caminho: string, corpo?: unknown) =>
     chamar(metodo, `/api/rede-loja${caminho}`, corpo, { 'x-session-token': createSession('dono') });
-  const como = (id: string) => (metodo: string, caminho: string, corpo?: unknown) =>
-    chamar(metodo, `/api/rede/trabalho${caminho}`, corpo, { 'x-rede-token': criarSessaoRede(id) });
+  const como = (id: string) => {
+    const token = criarSessaoRede(id);
+    return Object.assign(
+      (metodo: string, caminho: string, corpo?: unknown) =>
+        chamar(metodo, `/api/rede/trabalho${caminho}`, corpo, { 'x-rede-token': token }),
+      { token }
+    );
+  };
   const central = (caminho: string) =>
     chamar('GET', `/api/admin/rede${caminho}`, undefined, { 'x-session-token': createSession('ana') });
-  return { loja, como, repositorio, central };
+  return {
+    loja,
+    como,
+    repositorio,
+    central,
+    base,
+    sessaoLoja: createSession('dono'),
+    sessaoAna: createSession('ana')
+  };
 }
 
 beforeEach(() => {
@@ -145,8 +161,8 @@ describe('entregas da rede', () => {
 
   it('loja chama → A recusa → B aceita → retira → entrega com o código', async () => {
     const { loja, como, repositorio } = await iniciar();
-    const ana = como('a');
-    const beto = como('b');
+    const ana = como(A);
+    const beto = como(B);
     for (const [quem, dLat] of [
       [ana, 0.002],
       [beto, 0.004]
@@ -180,7 +196,7 @@ describe('entregas da rede', () => {
       cobranca: { pago: true }
     });
     const comEntregador = await repositorio.findOne<StorefrontOrder>('storefront-orders', 'p1');
-    expect(comEntregador).toMatchObject({ deliveryMode: 'network', courierId: 'b', courierName: 'Beto' });
+    expect(comEntregador).toMatchObject({ deliveryMode: 'network', courierId: B, courierName: 'Beto' });
     expect(comEntregador!.deliveryCode).toMatch(/^\d{4}$/);
     expect(comEntregador!.platformMargin).toBe(Math.round((8 - comEntregador!.courierPayout!) * 100) / 100);
     expect((await loja('GET', '/pedidos/p1')).corpo).toMatchObject({
@@ -210,13 +226,13 @@ describe('entregas da rede', () => {
 
   it('dois aceites ao mesmo tempo: só um vence; a loja desiste e o entregador é avisado', async () => {
     const { loja, como, repositorio } = await iniciar();
-    const ana = como('a');
+    const ana = como(A);
     await ana('POST', '/online', { online: true });
     await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
     await loja('POST', '/pedidos/p2/chamar');
     const [um, dois] = await Promise.all([ana('POST', '/ofertas/p2/aceitar'), ana('POST', '/ofertas/p2/aceitar')]);
     expect([um.status, dois.status].sort()).toEqual([200, 409]);
-    expect((await repositorio.findOne<StorefrontOrder>('storefront-orders', 'p2'))!.courierId).toBe('a');
+    expect((await repositorio.findOne<StorefrontOrder>('storefront-orders', 'p2'))!.courierId).toBe(A);
     // Pago na entrega: sem código, e o app mostra quanto cobrar.
     const entrega = (await ana('GET', '/')).corpo.entrega;
     expect(entrega).toMatchObject({ exigeCodigo: false, cobranca: { pago: false, valor: 48, forma: 'Dinheiro' } });
@@ -232,8 +248,8 @@ describe('entregas da rede', () => {
 
   it('Central: operação ao vivo e ficha do entregador', async () => {
     const { loja, como, central } = await iniciar();
-    const ana = como('a');
-    const beto = como('b');
+    const ana = como(A);
+    const beto = como(B);
     await ana('POST', '/online', { online: true });
     await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
     await beto('POST', '/online', { online: true });
@@ -242,19 +258,95 @@ describe('entregas da rede', () => {
     expect(aoVivo.status).toBe(200);
     expect(aoVivo.corpo.resumo).toMatchObject({ online: 2, procurando: 1, emEntrega: 0 });
     // Beto está online mas sem posição: aparece sem ponto no mapa.
-    expect(aoVivo.corpo.online.find((item: { id: string }) => item.id === 'b').latitude).toBeUndefined();
+    expect(aoVivo.corpo.online.find((item: { id: string }) => item.id === B).latitude).toBeUndefined();
     expect(aoVivo.corpo.chamadas[0]).toMatchObject({ pedido: 'p1', loja: 'Burguer do Zé', situacao: 'procurando' });
     await ana('POST', '/ofertas/p1/recusar');
-    const ficha = await central('/entregadores/a/ficha');
+    const ficha = await central(`/entregadores/${A}/ficha`);
     expect(ficha.corpo).toMatchObject({ online: true, ultimos30: { ofertas: 1, recusadas: 1, taxaDeAceite: 0 } });
     // Quem cuida da loja não vê a operação da rede.
     expect((await loja('GET', '/pedidos/p1')).status).toBe(200);
   });
 
+  it('cliente ausente: espera de 10 min, foto perto do endereço e o entregador recebe a viagem', async () => {
+    const { loja, como, repositorio, base } = await iniciar();
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    await loja('POST', '/pedidos/p2/chamar');
+    await ana('POST', '/ofertas/p2/aceitar');
+    // Antes de chegar no cliente, não dá.
+    expect((await ana('POST', '/entrega/ausente')).status).toBe(409);
+    for (let i = 0; i < 3; i++) await ana('POST', '/entrega/avancar');
+    const espera = await ana('POST', '/entrega/ausente');
+    expect(espera.corpo.entrega.ausente.iniciadoEm).toBeTruthy();
+    const servico = await import('../services/despachoRede');
+    const foto = Buffer.alloc(3000, 7);
+    const perto = { latitude: LOJA[0] + 0.01, longitude: LOJA[1] };
+    // Cedo demais e longe do endereço: recusa.
+    expect(await servico.encerrarClienteAusente(A, foto, perto)).toMatchObject({ status: 409 });
+    const depois = Date.now() + 11 * 60_000;
+    expect(
+      await servico.encerrarClienteAusente(A, foto, { latitude: LOJA[0], longitude: LOJA[1] }, depois)
+    ).toMatchObject({ status: 409 });
+    const fim = await servico.encerrarClienteAusente(A, foto, perto, depois);
+    expect(fim).toMatchObject({ chamada: { resultado: 'cliente_ausente', situacao: 'entregue' } });
+    const pedido = await repositorio.findOne<StorefrontOrder>('storefront-orders', 'p2');
+    expect(pedido).toMatchObject({ status: 'cancelled', clienteAusente: { fotoEm: expect.any(String) } });
+    // Recebe a viagem: conta nos ganhos.
+    expect((await ana('GET', '/')).corpo.ganhos.hoje.entregas).toBe(1);
+    // O cliente vê a foto pelo link do acompanhamento.
+    const resposta = await fetch(`${base}/api/rede/ausencia/t-p2/foto`);
+    expect(resposta.status).toBe(200);
+    expect(resposta.headers.get('content-type')).toBe('image/jpeg');
+    expect((await fetch(`${base}/api/rede/ausencia/t-p1/foto`)).status).toBe(404);
+  });
+
+  it('chat: entregador com cliente, loja e suporte; contestação só com cliente ausente', async () => {
+    const { loja, como, base, sessaoLoja, sessaoAna } = await iniciar();
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    await loja('POST', '/pedidos/p1/chamar');
+    await ana('POST', '/ofertas/p1/aceitar');
+    const chat = async (metodo: string, caminho: string, corpo?: unknown, cabecalhos: Record<string, string> = {}) => {
+      const resposta = await fetch(`${base}/api/rede-chat${caminho}`, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json', ...cabecalhos },
+        body: corpo === undefined ? undefined : JSON.stringify(corpo)
+      });
+      return { status: resposta.status, corpo: await resposta.json().catch(() => null) };
+    };
+    const doEntregador = { 'x-rede-token': ana.token };
+    expect((await chat('POST', '/entregador/p1/cliente', { texto: 'Cheguei' }, doEntregador)).status).toBe(200);
+    // O cliente vê pelo link do acompanhamento e responde.
+    const visto = await chat('GET', '/cliente/t-p1');
+    expect(visto.corpo).toMatchObject({ disponivel: true, entregadorNome: 'Ana' });
+    expect(visto.corpo.entregador.mensagens[0]).toMatchObject({ autor: 'entregador', texto: 'Cheguei' });
+    expect(visto.corpo.contestacao).toBeUndefined();
+    await chat('POST', '/cliente/t-p1/cliente', { texto: 'Já desço' });
+    // Contestação só existe com cliente ausente.
+    expect((await chat('POST', '/cliente/t-p1/contestacao', { texto: 'Oi' })).status).toBe(400);
+    // Loja e entregador.
+    await chat('POST', '/loja/p1', { texto: 'O pedido está no balcão' }, { 'x-session-token': sessaoLoja });
+    const doApp = await chat('GET', '/entregador/p1?canal=loja', undefined, doEntregador);
+    const porCanal = Object.fromEntries(doApp.corpo.conversas.map((item: { canal: string }) => [item.canal, item]));
+    expect(porCanal.loja.mensagens[0].texto).toBe('O pedido está no balcão');
+    expect(porCanal.cliente.naoLidas).toBe(1);
+    // Suporte: o atendente vê e responde.
+    await chat('POST', '/entregador/p1/suporte', { texto: 'O cliente não atende' }, doEntregador);
+    const lista = await chat('GET', '/suporte', undefined, { 'x-session-token': sessaoAna });
+    expect(lista.corpo.conversas[0]).toMatchObject({ id: 'p1:suporte', aguardando: true });
+    await chat('POST', '/suporte/p1:suporte', { texto: 'Aguarde 10 min' }, { 'x-session-token': sessaoAna });
+    expect((await chat('POST', '/suporte/p1:suporte/resolver', {}, { 'x-session-token': sessaoAna })).status).toBe(200);
+    // Quem não é da entrega não entra; o lojista não acessa o suporte.
+    expect((await chat('GET', '/entregador/p1', undefined, { 'x-rede-token': como(B).token })).status).toBe(404);
+    expect((await chat('GET', '/suporte', undefined, { 'x-session-token': sessaoLoja })).status).toBe(403);
+  });
+
   it('prazo de 20 s vencido passa a oferta para o próximo', async () => {
     const { loja, como } = await iniciar();
-    const ana = como('a');
-    const beto = como('b');
+    const ana = como(A);
+    const beto = como(B);
     await ana('POST', '/online', { online: true });
     await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
     await beto('POST', '/online', { online: true });

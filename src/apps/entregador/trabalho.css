@@ -628,7 +628,10 @@
   border: 3px solid #ffffff;
   border-radius: 50%;
   box-shadow: 0 6px 14px rgba(23, 19, 14, 0.3);
-  font: 800 13px/1 Inter, system-ui, sans-serif;
+  font:
+    800 13px/1 Inter,
+    system-ui,
+    sans-serif;
 }
 .trb-pino.is-eu {
   background: #1f8a4c;
@@ -636,10 +639,14 @@
 }
 @keyframes trb-eu {
   0% {
-    box-shadow: 0 0 0 0 rgba(31, 138, 76, 0.5), 0 6px 14px rgba(23, 19, 14, 0.3);
+    box-shadow:
+      0 0 0 0 rgba(31, 138, 76, 0.5),
+      0 6px 14px rgba(23, 19, 14, 0.3);
   }
   100% {
-    box-shadow: 0 0 0 22px rgba(31, 138, 76, 0), 0 6px 14px rgba(23, 19, 14, 0.3);
+    box-shadow:
+      0 0 0 22px rgba(31, 138, 76, 0),
+      0 6px 14px rgba(23, 19, 14, 0.3);
   }
 }
 .trb-pino.is-loja {
@@ -825,4 +832,133 @@
   .trb-moeda {
     display: none;
   }
+}
+
+/* ---------- cliente ausente ---------- */
+.trb-ausente {
+  display: grid;
+  gap: 10px;
+}
+.trb-relogio {
+  display: grid;
+  gap: 2px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--asfalto);
+  color: #ffffff;
+  text-align: center;
+}
+.trb-relogio b {
+  color: var(--amarelo);
+  font-size: 48px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.trb-relogio small {
+  color: #c9bfb2;
+  font-size: 13px;
+}
+.trb-foto {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.trb-foto input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.trb-foto.is-travado {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---------- conversas ---------- */
+.trb-abrir-conversas {
+  position: relative;
+  justify-self: end;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--branco);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+}
+.trb-abrir-conversas em,
+.trb-conversas-abas em {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--vermelho);
+  color: #ffffff;
+  font-size: 12px;
+  font-style: normal;
+}
+.trb-entrega {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trb-conversas {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--papel);
+}
+.trb-conversas-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top)) 14px 14px;
+  background: var(--asfalto);
+  color: #ffffff;
+  font-size: 17px;
+}
+.trb-conversas-topo button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 20px;
+}
+.trb-conversas-abas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--branco);
+  border-bottom: 1px solid var(--linha);
+}
+.trb-conversas-abas button {
+  min-height: 40px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.trb-conversas-abas button.is-ativa {
+  border-color: var(--asfalto);
+  background: var(--asfalto);
+  color: #ffffff;
+}
+.trb-conversas-com {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--apoio);
+  font-size: 13px;
+}
+.trb-conversas .cvr {
+  flex: 1;
+  min-height: 0;
 }

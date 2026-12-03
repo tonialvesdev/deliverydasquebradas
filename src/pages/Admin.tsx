@@ -19,6 +19,7 @@ import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { CoberturaRedePanel, RedeEntregadoresPanel } from '../components/admin/RedeEntregadoresPanel';
 import { FechamentoPanel, LojasPanel, VisaoGeralPanel } from '../components/admin/MarketplacePaineis';
 import { OperacaoAoVivoPanel } from '../components/admin/OperacaoAoVivoPanel';
+import { ConversasDaRedePanel } from '../components/admin/ConversasDaRedePanel';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -89,6 +90,7 @@ function in30Days() {
 }
 
 type View =
+  | 'conversas'
   | 'live'
   | 'closing'
   | 'stores'
@@ -104,6 +106,7 @@ type View =
   | 'database'
   | 'staff';
 const VIEW_TITLE: Record<View, string> = {
+  conversas: 'Conversas da rede',
   live: 'Operação ao vivo',
   closing: 'Comissão do mês',
   stores: 'Lojas',
@@ -120,6 +123,7 @@ const VIEW_TITLE: Record<View, string> = {
   staff: 'Equipe'
 };
 const VIEW_ICON: Record<View, IconName> = {
+  conversas: 'chat',
   live: 'gauge',
   closing: 'wallet',
   stores: 'store',
@@ -140,7 +144,7 @@ const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
   { titulo: 'Marketplace', views: ['stores', 'closing', 'marketplace', 'subscriptions'] },
   { titulo: 'Rede de entregadores', views: ['live', 'couriers', 'coverage'] },
-  { titulo: 'Atendimento', views: ['support'] },
+  { titulo: 'Atendimento', views: ['conversas', 'support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
 ];
 const DIA = 86_400_000;
@@ -180,7 +184,7 @@ function viewsFor(areas: StaffArea[]): View[] {
     // Volta quando os planos forem publicados (hoje o modelo é só comissão).
     ...(areas.includes('plans') && PLANOS_PUBLICADOS ? (['subscriptions'] as const) : []),
     ...(areas.includes('couriers') ? (['live', 'couriers', 'coverage'] as const) : []),
-    ...(areas.includes('support') ? (['support'] as const) : []),
+    ...(areas.includes('support') ? (['conversas', 'support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
     ...(areas.includes('staff') ? (['staff'] as const) : [])
@@ -272,6 +276,15 @@ export function Admin() {
   // Números do menu lateral: chamados esperando resposta e erros das últimas 24 horas.
   const [chamadosAbertos, setChamadosAbertos] = useState<number | null>(null);
   const [errosRecentes, setErrosRecentes] = useState<number | null>(null);
+  // Conversas da rede esperando resposta do atendimento (número no menu).
+  const [conversasAguardando, setConversasAguardando] = useState<number | null>(null);
+  useEffect(() => {
+    if (!me?.areas.includes('support') || me.needsTwoFactor) return;
+    api
+      .conversasDoSuporte()
+      .then(({ conversas }) => setConversasAguardando(conversas.filter((item) => item.aguardando).length))
+      .catch(() => undefined);
+  }, [me]);
   // Cadastros de entregadores esperando a verificação (número no menu).
   const [redeEmAnalise, setRedeEmAnalise] = useState<number | null>(null);
   useEffect(() => {
@@ -297,6 +310,7 @@ export function Admin() {
         .catch(() => undefined);
   }, [me]);
   const contagem: Partial<Record<View, number | null>> = {
+    conversas: conversasAguardando,
     support: chamadosAbertos,
     errors: errosRecentes,
     couriers: redeEmAnalise
@@ -584,6 +598,8 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
           <FechamentoPanel />
         ) : view === 'stores' ? (
           <LojasPanel busca={search} ehAdmin={me?.role === 'admin'} meuId={sessionUser?.id} />
+        ) : view === 'conversas' ? (
+          <ConversasDaRedePanel aoContar={setConversasAguardando} />
         ) : view === 'live' ? (
           <OperacaoAoVivoPanel />
         ) : view === 'couriers' ? (

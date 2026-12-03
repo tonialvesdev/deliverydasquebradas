@@ -39,6 +39,7 @@ import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
 import redeRoutes from './routes/rede';
 import redeLojaRoutes from './routes/redeLoja';
+import redeChatRoutes from './routes/redeChat';
 import redeAdminRoutes, { documentoPeloLink } from './routes/redeAdmin';
 
 /** Link pessoal do motoboy de uma loja (/entregador/código): fica no app principal, não no app da rede. */
@@ -113,6 +114,8 @@ export function createApp() {
   app.use('/api/storefront/menu', express.json({ limit: '25mb' }));
   // Fotos dos documentos do entregador da rede (uma por vez, já reduzidas no celular).
   app.use('/api/rede/eu/documentos', express.json({ limit: '8mb' }));
+  // Foto do local quando o cliente não atende (mesmo tamanho das fotos de documento).
+  app.use('/api/rede/trabalho/entrega/ausente/foto', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '2mb' }));
   // Saúde do servidor: o app desktop confere o endereço da nuvem por aqui, e serve para monitor de disponibilidade.
   app.get('/api/health', (_req, res) => {
@@ -141,6 +144,7 @@ export function createApp() {
   app.use('/api/errors', errorRoutes);
   app.use('/api/rede', redeRoutes);
   app.use('/api/rede-loja', redeLojaRoutes);
+  app.use('/api/rede-chat', redeChatRoutes);
   app.use('/api/rede-docs', documentoPeloLink);
   app.use('/api/admin/rede', redeAdminRoutes);
   app.use('/api/admin', staffRoutes);

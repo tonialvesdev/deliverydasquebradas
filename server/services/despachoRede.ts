@@ -4,6 +4,8 @@ import {
   exigeCodigo,
   gerarCodigo,
   kmPelasRuas,
+  DISTANCIA_MAXIMA_AUSENTE_M,
+  ESPERA_CLIENTE_AUSENTE_MS,
   OFERTA_SEGUNDOS,
   POSICAO_VALIDA_MS,
   PROXIMA_ETAPA,
@@ -12,11 +14,12 @@ import {
   type Ponto,
   type PresencaRede
 } from '../../src/utils/despachoRede';
+import { distanciaKm } from '../../src/utils/coberturaEntrega';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
 import { publishLiveEvent } from './liveEvents';
-import { todosEntregadores } from './redeEntregadores';
+import { guardarDocumento, lerDocumento, todosEntregadores } from './redeEntregadores';
 import { kmDaRota, minutosAteLoja } from './rotas';
 import { avisarOfertaPorPush, pushLigado } from './pushEntregador';
 
@@ -59,6 +62,10 @@ export type Chamada = {
   aceitaEm?: string;
   entregueEm?: string;
   motivo?: string;
+  /** Cliente não atende: quando o entregador começou a esperar e a foto que tirou no fim. */
+  ausente?: { iniciadoEm: string; fotoArquivo?: string; fotoEm?: string; distanciaM?: number };
+  /** Como a entrega terminou (o entregador recebe nos dois casos). */
+  resultado?: 'entregue' | 'cliente_ausente';
   /** Entrega tirada do entregador (loja cancelou ou trocou): ele vê o motivo uma vez no app. */
   avisoPendente?: boolean;
   criadaEm: string;
@@ -652,4 +659,94 @@ export async function fichaDoEntregador(entregadorId: string, agora = Date.now()
       repasseCentavos: item.repasseCentavos
     }))
   };
+}
+
+/* ---------- cliente ausente ---------- */
+
+/** "Cliente não atende": começa a contar os 10 minutos (no servidor, para valer igual para todos). */
+export async function comecarEsperaDoCliente(
+  entregadorId: string,
+  agora = Date.now()
+): Promise<{ chamada: Chamada } | { erro: string; status: number }> {
+  const chamada = await entregaAtiva(entregadorId);
+  if (!chamada || chamada.etapa !== 'no_cliente') return { erro: 'Marque "Cheguei no cliente" antes.', status: 409 };
+  if (chamada.ausente) return { chamada };
+  const quando = new Date(agora).toISOString();
+  const atualizada = await mutateCollection<Chamada, Chamada>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === chamada.id);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], ausente: { iniciadoEm: quando }, atualizadaEm: quando };
+    return { items: copia, result: copia[indice] };
+  });
+  return atualizada ? { chamada: atualizada } : { erro: 'Entrega não encontrada.', status: 404 };
+}
+
+/**
+ * Depois dos 10 minutos, a foto do local encerra a entrega como "cliente ausente": o entregador recebe a viagem e o
+ * pedido volta para a loja (cancelado, com o motivo). A foto fica guardada com criptografia, como os documentos.
+ */
+export async function encerrarClienteAusente(
+  entregadorId: string,
+  foto: Buffer,
+  ponto: Ponto | undefined,
+  agora = Date.now()
+): Promise<{ chamada: Chamada } | { erro: string; status: number }> {
+  const chamada = await entregaAtiva(entregadorId);
+  if (!chamada?.ausente || chamada.etapa !== 'no_cliente')
+    return { erro: 'Toque em "Cliente não atende" e aguarde no endereço.', status: 409 };
+  const falta = Date.parse(chamada.ausente.iniciadoEm) + ESPERA_CLIENTE_AUSENTE_MS - agora;
+  if (falta > 0)
+    return { erro: `Aguarde mais ${Math.ceil(falta / 60_000)} min no endereço antes da foto.`, status: 409 };
+  let distanciaM: number | undefined;
+  if (chamada.cliente) {
+    if (!ponto) return { erro: 'Ligue a localização para a foto valer.', status: 400 };
+    distanciaM = Math.round(
+      distanciaKm([ponto.latitude, ponto.longitude], [chamada.cliente.latitude, chamada.cliente.longitude]) * 1000
+    );
+    if (distanciaM > DISTANCIA_MAXIMA_AUSENTE_M)
+      return { erro: `Você está a ${distanciaM} m do endereço. Tire a foto no local da entrega.`, status: 409 };
+  }
+  const business = await findOne<Business>('businesses', chamada.businessId);
+  if (!business) return { erro: 'Loja não encontrada.', status: 404 };
+  const fotoArquivo = await guardarDocumento(entregadorId, foto);
+  const quando = new Date(agora).toISOString();
+  const chegouEm = chamada.etapas.find((etapa) => etapa.etapa === 'no_cliente')?.em;
+  const mudou = await changeOrderStatus(business, chamada.id, 'cancelled', (pedido) => {
+    if (pedido.courierId !== entregadorId || pedido.status === 'cancelled' || pedido.status === 'finished') return null;
+    return {
+      cancelReason: 'other',
+      cancelMessage: 'Cliente ausente: o entregador esteve no endereço, esperou 10 minutos e registrou uma foto.',
+      clienteAusente: { chegouEm, esperouDesde: chamada.ausente!.iniciadoEm, fotoEm: quando }
+    };
+  });
+  if (!mudou) return { erro: 'Este pedido mudou na loja. Atualize a tela.', status: 409 };
+  const atualizada = await mutateCollection<Chamada, Chamada>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === chamada.id);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = {
+      ...itens[indice],
+      ausente: { ...itens[indice].ausente!, fotoArquivo, fotoEm: quando, distanciaM },
+      resultado: 'cliente_ausente',
+      // Conta como entrega feita: o entregador recebe a viagem.
+      situacao: 'entregue',
+      etapa: 'entregue',
+      etapas: [...itens[indice].etapas, { etapa: 'entregue', em: quando }],
+      entregueEm: quando,
+      atualizadaEm: quando
+    };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!atualizada) return { erro: 'Entrega não encontrada.', status: 404 };
+  await forgetLocation(entregadorId);
+  publishLiveEvent(chamada.businessId, 'orders');
+  return { chamada: atualizada };
+}
+
+/** Foto do cliente ausente (para o cliente no acompanhamento, a loja e a Central). */
+export async function fotoDoClienteAusente(orderId: string) {
+  const chamada = await chamadaDoPedido(orderId);
+  if (!chamada?.entregadorId || !chamada.ausente?.fotoArquivo) return null;
+  return lerDocumento(chamada.entregadorId, chamada.ausente.fotoArquivo);
 }

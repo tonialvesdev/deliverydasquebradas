@@ -18,6 +18,7 @@ import type { MenuProduct, PublicCoupon, PublicStorefront, StorefrontOrder } fro
 import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
+import { ConversaDoPedido } from '../components/storefront/ConversaDoPedido';
 import './cardapio-landing.css';
 import { ProductArt } from '../components/ProductArt';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -1985,6 +1986,9 @@ export function StorefrontOrderTracking() {
             Código de entrega: <b>{order.deliveryCode}</b>
             <small>Diga ao entregador quando ele chegar.</small>
           </p>
+        )}
+        {(order.deliveryMode === 'network' || order.clienteAusente) && (
+          <ConversaDoPedido token={order.publicToken} ausencia={order.clienteAusente} />
         )}
         {order.status === 'delivery' && order.courierLocation && (
           <Suspense fallback={null}>

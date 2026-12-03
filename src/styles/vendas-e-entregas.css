@@ -744,6 +744,46 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.pdv-rede-conversar em {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  text-decoration: none;
+}
+.pdv-rede-conversa {
+  display: flex;
+  flex-direction: column;
+  height: 340px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  --cvr-fundo-tela: var(--paper, #f7f5f2);
+  --cvr-texto-tela: var(--ink);
+  --cvr-linha-tela: var(--line);
+}
+.pdv-rede-conversa-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.pdv-rede-conversa-topo button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.pdv-rede-conversa .cvr {
+  flex: 1;
+  min-height: 0;
+}
 .pdv-rede-erro {
   color: var(--danger);
 }

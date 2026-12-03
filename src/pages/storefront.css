@@ -2241,3 +2241,88 @@
   color: #6e665c;
   font-size: 13px;
 }
+
+/* Acompanhamento: conversa com o entregador da rede e cliente ausente (com a contestação). */
+.sf-rede {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.sf-rede-falar,
+.sf-rede-contestar {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #17130e;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sf-rede-falar em {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #c8201a;
+  font-style: normal;
+  font-size: 12px;
+}
+.sf-rede-ausente {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff3ec;
+  color: #5a2008;
+}
+.sf-rede-ausente strong {
+  font-size: 17px;
+}
+.sf-rede-ausente p,
+.sf-rede-ausente ul {
+  margin: 0;
+}
+.sf-rede-ausente ul {
+  padding-left: 18px;
+  font-size: 14px;
+}
+.sf-rede-ausente img {
+  width: 100%;
+  max-height: 260px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #e9e3da;
+}
+.sf-rede-ausente small {
+  color: #7a4a2e;
+}
+.sf-rede-conversa {
+  display: flex;
+  flex-direction: column;
+  height: 420px;
+  border: 1px solid #e6e1da;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sf-rede-conversa-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #17130e;
+  color: #ffffff;
+}
+.sf-rede-conversa-topo button {
+  padding: 6px 10px;
+  border: 1px solid #5a4d40;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+}
+.sf-rede-conversa .cvr {
+  flex: 1;
+  min-height: 0;
+}

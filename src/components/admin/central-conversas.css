@@ -1,0 +1,160 @@
+/* Central · Conversas da rede (suporte ao entregador e contestações). */
+.cnv {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  min-height: 560px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--text);
+  overflow: hidden;
+  --cvr-fundo-tela: var(--surface-soft);
+  --cvr-balao-tela: var(--paper);
+  --cvr-texto-tela: var(--text);
+  --cvr-apoio-tela: var(--muted);
+  --cvr-linha-tela: var(--line-soft);
+}
+.cnv-lista {
+  border-right: 1px solid var(--line-soft);
+  background: var(--surface-soft);
+  overflow-y: auto;
+}
+.cnv-lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cnv-lista li button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cnv-lista li button.is-ativa {
+  background: var(--paper);
+  box-shadow: inset 3px 0 0 #fcbe14;
+}
+.cnv-lista li button.is-aguardando strong::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #d4381e;
+  vertical-align: 1px;
+}
+.cnv-lista small,
+.cnv-ultima {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.cnv-ultima {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cnv-lista em {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #d4381e 14%, var(--paper));
+  color: #d4381e;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.cnv-lista em.is-ok {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.cnv-tipo {
+  justify-self: start;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: none;
+  color: var(--muted);
+}
+.cnv-tipo.is-contestacao {
+  color: #b26b00;
+}
+.cnv-detalhe {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cnv-detalhe .cvr {
+  flex: 1;
+  min-height: 0;
+}
+.cnv-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.cnv-topo strong {
+  display: block;
+  font-size: 16px;
+}
+.cnv-topo small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.cnv-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.cnv-acoes a,
+.cnv-acoes button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 32px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cnv-vazio {
+  margin: auto;
+  padding: 28px 18px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .cnv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cnv-lista {
+    max-height: 260px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+}
+:root[data-theme='dark'] .cnv {
+  --paper: #1d1915;
+  --text: #f4eee6;
+  --muted: #a99e90;
+  --line-soft: #3a3027;
+  --surface-soft: #26201a;
+  --cvr-minha-tela: #fcbe14;
+}

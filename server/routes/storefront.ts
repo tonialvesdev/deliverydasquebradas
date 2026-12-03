@@ -1362,7 +1362,7 @@ function rememberOrderToken(order: Pick<StorefrontOrder, 'id' | 'publicToken'>) 
   orderIdByToken.set(order.publicToken, order.id);
 }
 
-const findByToken = async (token: string) => {
+export const findByToken = async (token: string) => {
   const knownId = orderIdByToken.get(token);
   if (knownId) {
     const order = await findOne<StorefrontOrder>('storefront-orders', knownId);
