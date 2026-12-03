@@ -334,3 +334,137 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- comissão de cada loja e fechamento do mês ---------- */
+.mkt-percentual {
+  display: grid;
+  gap: 1px;
+  padding: 4px 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mkt-percentual b {
+  font-variant-numeric: tabular-nums;
+}
+.mkt-percentual small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.mkt-comissao-edicao {
+  display: grid;
+  gap: 6px;
+  min-width: 190px;
+}
+.mkt-comissao-edicao label {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.mkt-comissao-edicao input {
+  padding: 5px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.mkt-comissao-edicao > span {
+  display: flex;
+  gap: 6px;
+}
+.mkt-comissao-edicao button {
+  padding: 5px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mkt-comissao-edicao .is-principal {
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+}
+.mkt-mes {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.mkt-mes strong {
+  min-width: 180px;
+  font-size: 16px;
+  text-align: center;
+}
+.mkt-mes button,
+.mkt-botao {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mkt-mes button:disabled,
+.mkt-botao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mkt-aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  font-size: 13.5px;
+}
+.mkt-cobranca {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mkt-cobranca::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.mkt-cobranca.is-a_cobrar::before {
+  background: #fcbe14;
+}
+.mkt-cobranca.is-pago::before {
+  background: var(--success);
+}
+
+/* Tema escuro: as variáveis do sistema não mudam nesta parte da Central; aqui elas ganham os tons da noite. */
+:root[data-theme='dark'] .mkt,
+:root[data-theme='dark'] .rede-painel,
+:root[data-theme='dark'] .rede-cobertura {
+  --paper: #1d1915;
+  --text: #f4eee6;
+  --muted: #a99e90;
+  --line: #4a3e33;
+  --line-soft: #3a3027;
+  --surface-soft: #26201a;
+  --surface-muted: #3a3027;
+  --success-soft: #16301f;
+  --danger-soft: #3a1714;
+  color: var(--text);
+}

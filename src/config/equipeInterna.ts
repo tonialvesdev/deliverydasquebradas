@@ -5,7 +5,7 @@
  * da sua função no painel de administração.
  */
 
-export type StaffRole = 'attendant' | 'frontend' | 'backend';
+export type StaffRole = 'attendant' | 'finance' | 'frontend' | 'backend';
 
 /** Áreas do painel de administração. */
 export type StaffArea =
@@ -24,7 +24,9 @@ export type StaffArea =
   /** Chamados de suporte abertos pelas lojas. */
   | 'support'
   /** Verificação dos entregadores da rede (cadastros, documentos, aprovação). */
-  | 'couriers';
+  | 'couriers'
+  /** Dinheiro do marketplace: comissão das lojas (percentual de cada uma) e o fechamento mensal. */
+  | 'finance';
 
 export const STAFF_ROLES: { id: StaffRole; label: string; description: string }[] = [
   {
@@ -32,6 +34,12 @@ export const STAFF_ROLES: { id: StaffRole; label: string; description: string }[
     label: 'Atendente',
     description:
       'Cadastra lojas novas, reenvia o acesso das que cadastrou, responde os chamados das lojas e verifica os entregadores da rede.'
+  },
+  {
+    id: 'finance',
+    label: 'Financeiro',
+    description:
+      'Vê as vendas e a comissão das lojas, ajusta a comissão de cada loja e cuida do fechamento mensal e da cobrança.'
   },
   {
     id: 'frontend',
@@ -49,6 +57,7 @@ export const staffRoleLabel = (role?: StaffRole) => STAFF_ROLES.find((item) => i
 
 const AREAS_BY_ROLE: Record<StaffRole, StaffArea[]> = {
   attendant: ['stores', 'support', 'couriers'],
+  finance: ['stores', 'finance'],
   frontend: ['errors-front'],
   backend: ['errors-back', 'database']
 };
@@ -57,6 +66,7 @@ const ALL_AREAS: StaffArea[] = [
   'stores',
   'support',
   'couriers',
+  'finance',
   'errors-front',
   'errors-back',
   'database',
@@ -64,7 +74,10 @@ const ALL_AREAS: StaffArea[] = [
 ];
 
 export const isStaffRole = (value: unknown): value is StaffRole =>
-  value === 'attendant' || value === 'frontend' || value === 'backend';
+  value === 'attendant' || value === 'finance' || value === 'frontend' || value === 'backend';
+
+/** Quem vê dinheiro (vendas e comissão): administrador e financeiro. O atendimento vê só o operacional. */
+export const veDinheiro = (areas: StaffArea[]) => areas.includes('plans') || areas.includes('finance');
 
 /** Áreas que a pessoa pode abrir: tudo para o administrador; a da função para o funcionário; nada para o resto. */
 export function staffAreas(user: { role?: string; staffRole?: StaffRole } | null | undefined): StaffArea[] {

@@ -10,6 +10,8 @@ import {
   type MarketplaceStore
 } from '../../src/utils/marketplace';
 import { saoPauloDay } from '../../src/utils/orderStatus';
+import { comissaoDoPedido, percentualDaLoja, type RegraDeComissao } from '../../src/utils/comissao';
+import { regrasDeComissao } from './comissao';
 import { describeCoupon } from '../../src/utils/coupons';
 import { readCollection, readCollectionBy } from '../database/repository';
 import { coverageConfig, liveCatalog, resolvePublicStore } from '../routes/storefront';
@@ -185,7 +187,7 @@ export async function marketplaceDishes(query: string): Promise<MarketplaceDish[
 
 /** Pedidos que vieram pelo app no período, por loja, com a comissão de cada uma. */
 export async function marketplaceReport(days: number, now = new Date()) {
-  const config = await marketplaceConfig();
+  const [config, regras] = await Promise.all([marketplaceConfig(), regrasDeComissao()]);
   const since = now.getTime() - days * 86_400_000;
   const [orders, businesses] = await Promise.all([
     readCollection<StorefrontOrder>('storefront-orders'),
@@ -207,7 +209,7 @@ export async function marketplaceReport(days: number, now = new Date()) {
     };
     row.orders += 1;
     row.sales += order.total;
-    row.commission += commissionFor(order.subtotal, order.discount, config.commissionPercent);
+    row.commission += comissaoDoPedido(order, config.commissionPercent, regras.get(order.businessId));
     rows.set(order.businessId, row);
   }
   const stores = [...rows.values()]
@@ -233,11 +235,11 @@ const DIA_MS = 86_400_000;
 const centavos = (valor: number) => Math.round(valor * 100) / 100;
 
 type NumerosDoApp = { pedidos: number; vendas: number; comissao: number };
-const somar = (lista: StorefrontOrder[], percentual: number): NumerosDoApp => ({
+const somar = (lista: StorefrontOrder[], percentual: number, regras: Map<string, RegraDeComissao>): NumerosDoApp => ({
   pedidos: lista.length,
   vendas: centavos(lista.reduce((soma, pedido) => soma + pedido.total, 0)),
   comissao: centavos(
-    lista.reduce((soma, pedido) => soma + commissionFor(pedido.subtotal, pedido.discount, percentual), 0)
+    lista.reduce((soma, pedido) => soma + comissaoDoPedido(pedido, percentual, regras.get(pedido.businessId)), 0)
   )
 });
 
@@ -272,7 +274,12 @@ async function lojasComAjustes() {
 
 /** Visão geral da Central: pedidos e comissão do app, lojas e a fila da rede de entregadores. */
 export async function visaoGeralDoMarketplace(entregadores: { situacao: string }[], agora = new Date()) {
-  const [config, pedidos, lojas] = await Promise.all([marketplaceConfig(), pedidosDoApp(), lojasComAjustes()]);
+  const [config, pedidos, lojas, regras] = await Promise.all([
+    marketplaceConfig(),
+    pedidosDoApp(),
+    lojasComAjustes(),
+    regrasDeComissao()
+  ]);
   const percentual = config.commissionPercent;
   const hoje = saoPauloDay(agora);
   const desde = (dias: number) =>
@@ -282,17 +289,18 @@ export async function visaoGeralDoMarketplace(entregadores: { situacao: string }
   const serie = Array.from({ length: 14 }, (_, indice) => {
     const dia = saoPauloDay(new Date(agora.getTime() - (13 - indice) * DIA_MS));
     const doDia = pedidos.filter((pedido) => saoPauloDay(pedido.createdAt) === dia);
-    return { dia, ...somar(doDia, percentual) };
+    return { dia, ...somar(doDia, percentual, regras) };
   });
   const noApp = lojas.filter((loja) => loja.noApp);
   return {
     comissaoPercentual: percentual,
     hoje: somar(
       pedidos.filter((pedido) => saoPauloDay(pedido.createdAt) === hoje),
-      percentual
+      percentual,
+      regras
     ),
-    semana: somar(ultimos7, percentual),
-    mes: somar(desde(30), percentual),
+    semana: somar(ultimos7, percentual, regras),
+    mes: somar(desde(30), percentual, regras),
     serie,
     lojas: {
       cadastradas: lojas.length,
@@ -320,13 +328,22 @@ export type LojaDaCentral = {
   aberta: boolean;
   ultimos30: NumerosDoApp;
   ultimoPedidoEm?: string;
+  /** Percentual que vale hoje para a loja, e a regra própria dela (se houver). */
+  percentualHoje: number;
+  percentualProprio?: number;
+  isentoAte?: string;
 };
 
 /** Lojas para a Central: quem é o dono, se aparece no app e o que vendeu pelo app nos últimos 30 dias. */
 export async function lojasDaCentral(
   agora = new Date()
 ): Promise<{ comissaoPercentual: number; lojas: LojaDaCentral[] }> {
-  const [config, pedidos, lojas] = await Promise.all([marketplaceConfig(), pedidosDoApp(), lojasComAjustes()]);
+  const [config, pedidos, lojas, regras] = await Promise.all([
+    marketplaceConfig(),
+    pedidosDoApp(),
+    lojasComAjustes(),
+    regrasDeComissao()
+  ]);
   const lista = lojas.map(({ negocio, dono, slug, noApp, aberta }) => {
     const daLoja = pedidos.filter((pedido) => pedido.businessId === negocio.id);
     const recentes = daLoja.filter((pedido) => agora.getTime() - Date.parse(pedido.createdAt) < 30 * DIA_MS);
@@ -342,7 +359,12 @@ export async function lojasDaCentral(
       ...(dono ? { donoId: dono.id, donoNome: dono.name, donoEmail: dono.email, criadaEm: dono.createdAt } : {}),
       noApp,
       aberta,
-      ultimos30: somar(recentes, config.commissionPercent),
+      ultimos30: somar(recentes, config.commissionPercent, regras),
+      percentualHoje: percentualDaLoja(config.commissionPercent, regras.get(negocio.id), saoPauloDay(agora)),
+      ...(regras.get(negocio.id)?.percentual !== undefined
+        ? { percentualProprio: regras.get(negocio.id)!.percentual }
+        : {}),
+      ...(regras.get(negocio.id)?.isentoAte ? { isentoAte: regras.get(negocio.id)!.isentoAte } : {}),
       ...(ultimo ? { ultimoPedidoEm: ultimo } : {})
     };
   });

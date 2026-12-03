@@ -17,7 +17,7 @@ import { CustoIAPanel } from '../components/admin/CustoIAPanel';
 import { AssinaturasPanel } from '../components/admin/AssinaturasPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { CoberturaRedePanel, RedeEntregadoresPanel } from '../components/admin/RedeEntregadoresPanel';
-import { LojasPanel, VisaoGeralPanel } from '../components/admin/MarketplacePaineis';
+import { FechamentoPanel, LojasPanel, VisaoGeralPanel } from '../components/admin/MarketplacePaineis';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -88,6 +88,7 @@ function in30Days() {
 }
 
 type View =
+  | 'closing'
   | 'stores'
   | 'couriers'
   | 'coverage'
@@ -101,6 +102,7 @@ type View =
   | 'database'
   | 'staff';
 const VIEW_TITLE: Record<View, string> = {
+  closing: 'Comissão do mês',
   stores: 'Lojas',
   couriers: 'Verificação de entregadores',
   coverage: 'Cadastros por bairro',
@@ -115,6 +117,7 @@ const VIEW_TITLE: Record<View, string> = {
   staff: 'Equipe'
 };
 const VIEW_ICON: Record<View, IconName> = {
+  closing: 'wallet',
   stores: 'store',
   couriers: 'scooter',
   coverage: 'pin',
@@ -131,7 +134,7 @@ const VIEW_ICON: Record<View, IconName> = {
 /** Grupos do menu lateral; cada função só vê as abas dela, e grupo vazio some. */
 const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
-  { titulo: 'Marketplace', views: ['stores', 'marketplace', 'subscriptions'] },
+  { titulo: 'Marketplace', views: ['stores', 'closing', 'marketplace', 'subscriptions'] },
   { titulo: 'Rede de entregadores', views: ['couriers', 'coverage'] },
   { titulo: 'Atendimento', views: ['support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
@@ -165,9 +168,10 @@ const iniciais = (nome: string) =>
 /** Abas que cada função vê (ver src/config/equipeInterna.ts). O Início é de quem cuida dos planos. */
 function viewsFor(areas: StaffArea[]): View[] {
   // Modelo de comissão: planos, assinaturas e custo de IA (herdados de quem vende assinatura) não aparecem.
-  const lojas = areas.includes('plans') || areas.includes('stores');
+  const lojas = areas.includes('plans') || areas.includes('stores') || areas.includes('finance');
   return [
     ...(lojas ? (['overview', 'stores'] as const) : []),
+    ...(areas.includes('plans') || areas.includes('finance') ? (['closing'] as const) : []),
     ...(areas.includes('plans') ? (['marketplace'] as const) : []),
     // Volta quando os planos forem publicados (hoje o modelo é só comissão).
     ...(areas.includes('plans') && PLANOS_PUBLICADOS ? (['subscriptions'] as const) : []),
@@ -566,7 +570,13 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             <p className="admin-empty ui-loading">Carregando…</p>
           )
         ) : view === 'overview' ? (
-          <VisaoGeralPanel chamadosAbertos={chamadosAbertos} onIr={setView} />
+          <VisaoGeralPanel
+            chamadosAbertos={chamadosAbertos}
+            onIr={setView}
+            podeMudarComissao={Boolean(me?.areas.includes('plans'))}
+          />
+        ) : view === 'closing' ? (
+          <FechamentoPanel />
         ) : view === 'stores' ? (
           <LojasPanel busca={search} />
         ) : view === 'couriers' ? (

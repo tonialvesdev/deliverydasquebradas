@@ -1,5 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
-import { api, type CentralLoja, type CentralVisaoGeral, type NumerosDoApp } from '../../services/api/client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  api,
+  type CentralFechamento,
+  type CentralLoja,
+  type CentralVisaoGeral,
+  type NumerosDoApp
+} from '../../services/api/client';
+import {
+  fechamentoEmCsv,
+  mesDoPedido,
+  mesPorExtenso,
+  mesVizinho,
+  NOME_SITUACAO_FECHAMENTO,
+  type LinhaDoFechamento,
+  type SituacaoDoFechamento
+} from '../../utils/comissao';
 import { enterSupportSession } from '../../services/session/store';
 import { NovaContaCliente } from './NovaContaCliente';
 import './central-marketplace.css';
@@ -45,10 +60,13 @@ function Periodo({ titulo, numeros, destaque }: { titulo: string; numeros: Numer
 
 export function VisaoGeralPanel({
   chamadosAbertos,
-  onIr
+  onIr,
+  podeMudarComissao
 }: {
   chamadosAbertos: number | null;
   onIr: (area: 'stores' | 'couriers' | 'support' | 'marketplace') => void;
+  /** Administrador: o percentual padrão fica em "App e comissão". */
+  podeMudarComissao: boolean;
 }) {
   const [dados, setDados] = useState<CentralVisaoGeral | null>(null);
   const [erro, setErro] = useState('');
@@ -66,6 +84,8 @@ export function VisaoGeralPanel({
     );
   if (!dados) return <p className="mkt-vazio">Carregando…</p>;
   const maior = Math.max(1, ...dados.serie.map((dia) => dia.comissao));
+  const comDinheiro =
+    dados.hoje && dados.semana && dados.mes ? { hoje: dados.hoje, semana: dados.semana, mes: dados.mes } : null;
   const pendencias = [
     dados.rede.emAnalise > 0 && {
       texto: `${dados.rede.emAnalise} ${dados.rede.emAnalise === 1 ? 'cadastro de entregador espera' : 'cadastros de entregador esperam'} a verificação`,
@@ -85,36 +105,42 @@ export function VisaoGeralPanel({
   ].filter((item): item is { texto: string; area: 'couriers' | 'support' | 'stores'; acao: string } => Boolean(item));
   return (
     <div className="mkt">
-      <section className="mkt-periodos" aria-label="Comissão do app">
-        <Periodo titulo="Hoje" numeros={dados.hoje} destaque />
-        <Periodo titulo="Últimos 7 dias" numeros={dados.semana} />
-        <Periodo titulo="Últimos 30 dias" numeros={dados.mes} />
-      </section>
-      <p className="mkt-nota">
-        Comissão de {String(dados.comissaoPercentual).replace('.', ',')}% sobre os produtos dos pedidos feitos pelo app
-        (sem a taxa de entrega e sem os cancelados).{' '}
-        <button type="button" onClick={() => onIr('marketplace')}>
-          Mudar a comissão
-        </button>
-      </p>
+      {comDinheiro && (
+        <>
+          <section className="mkt-periodos" aria-label="Comissão do app">
+            <Periodo titulo="Hoje" numeros={comDinheiro.hoje} destaque />
+            <Periodo titulo="Últimos 7 dias" numeros={comDinheiro.semana} />
+            <Periodo titulo="Últimos 30 dias" numeros={comDinheiro.mes} />
+          </section>
+          <p className="mkt-nota">
+            Comissão padrão de {String(dados.comissaoPercentual).replace('.', ',')}% sobre os produtos dos pedidos
+            feitos pelo app (sem a taxa de entrega e sem os cancelados); cada loja pode ter a sua.{' '}
+            {podeMudarComissao && (
+              <button type="button" onClick={() => onIr('marketplace')}>
+                Mudar o padrão
+              </button>
+            )}
+          </p>
 
-      <section className="mkt-grafico" aria-label="Comissão por dia nos últimos 14 dias">
-        <header>
-          <h3>Comissão por dia</h3>
-          <span>últimos 14 dias</span>
-        </header>
-        <ol>
-          {dados.serie.map((dia, posicao) => (
-            <li key={dia.dia} title={`${diaCurto(dia.dia)}: ${reais(dia.comissao)} em ${dia.pedidos} pedidos`}>
-              <i
-                className={posicao === dados.serie.length - 1 ? 'is-hoje' : ''}
-                style={{ height: `${Math.max(dia.comissao > 0 ? 4 : 1, (dia.comissao / maior) * 100)}%` }}
-              />
-              <span>{posicao % 2 === 1 || posicao === dados.serie.length - 1 ? diaCurto(dia.dia) : ''}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+          <section className="mkt-grafico" aria-label="Comissão por dia nos últimos 14 dias">
+            <header>
+              <h3>Comissão por dia</h3>
+              <span>últimos 14 dias</span>
+            </header>
+            <ol>
+              {dados.serie.map((dia, posicao) => (
+                <li key={dia.dia} title={`${diaCurto(dia.dia)}: ${reais(dia.comissao)} em ${dia.pedidos} pedidos`}>
+                  <i
+                    className={posicao === dados.serie.length - 1 ? 'is-hoje' : ''}
+                    style={{ height: `${Math.max(dia.comissao > 0 ? 4 : 1, (dia.comissao / maior) * 100)}%` }}
+                  />
+                  <span>{posicao % 2 === 1 || posicao === dados.serie.length - 1 ? diaCurto(dia.dia) : ''}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
 
       <div className="mkt-colunas">
         <section className="mkt-bloco" aria-label="Lojas">
@@ -173,7 +199,26 @@ export function VisaoGeralPanel({
 type Filtro = 'todas' | 'no-app' | 'paradas' | 'fora';
 
 export function LojasPanel({ busca }: { busca: string }) {
-  const [dados, setDados] = useState<{ comissaoPercentual: number; lojas: CentralLoja[] } | null>(null);
+  const [dados, setDados] = useState<{ veDinheiro: boolean; comissaoPercentual?: number; lojas: CentralLoja[] } | null>(
+    null
+  );
+  const [editando, setEditando] = useState<{ id: string; percentual: string; isentoAte: string } | null>(null);
+  const salvarComissao = async () => {
+    if (!editando) return;
+    setOcupado(`comissao:${editando.id}`);
+    setErro('');
+    try {
+      const percentual = editando.percentual.trim() === '' ? null : Number(editando.percentual.replace(',', '.'));
+      if (percentual !== null && !Number.isFinite(percentual)) throw new Error('Percentual inválido.');
+      await api.centralComissaoLoja(editando.id, { percentual, isentoAte: editando.isentoAte || null });
+      setEditando(null);
+      await carregar();
+    } catch (falha) {
+      setErro(mensagem(falha));
+    } finally {
+      setOcupado('');
+    }
+  };
   const [erro, setErro] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -271,12 +316,17 @@ export function LojasPanel({ busca }: { busca: string }) {
                 <th scope="col" className="is-numero">
                   Pedidos (30 dias)
                 </th>
-                <th scope="col" className="is-numero">
-                  Vendas pelo app
-                </th>
-                <th scope="col" className="is-numero">
-                  Comissão
-                </th>
+                {dados.veDinheiro && (
+                  <>
+                    <th scope="col" className="is-numero">
+                      Vendas pelo app
+                    </th>
+                    <th scope="col" className="is-numero">
+                      Comissão
+                    </th>
+                    <th scope="col">Percentual</th>
+                  </>
+                )}
                 <th scope="col">Último pedido</th>
                 <th scope="col">
                   <span className="sr-only">Ações</span>
@@ -307,10 +357,76 @@ export function LojasPanel({ busca }: { busca: string }) {
                     </span>
                   </td>
                   <td className="is-numero">{loja.ultimos30.pedidos}</td>
-                  <td className="is-numero">{reais(loja.ultimos30.vendas)}</td>
-                  <td className="is-numero">
-                    <strong>{reais(loja.ultimos30.comissao)}</strong>
-                  </td>
+                  {dados.veDinheiro && (
+                    <>
+                      <td className="is-numero">{reais(loja.ultimos30.vendas ?? 0)}</td>
+                      <td className="is-numero">
+                        <strong>{reais(loja.ultimos30.comissao ?? 0)}</strong>
+                      </td>
+                      <td>
+                        {editando?.id === loja.id ? (
+                          <span className="mkt-comissao-edicao">
+                            <label>
+                              <span>%</span>
+                              <input
+                                inputMode="decimal"
+                                value={editando.percentual}
+                                placeholder={String(dados.comissaoPercentual ?? '')}
+                                onChange={(e) => setEditando({ ...editando, percentual: e.target.value })}
+                                aria-label={`Percentual de ${loja.nome} (vazio = padrão)`}
+                              />
+                            </label>
+                            <label>
+                              <span>Sem comissão até</span>
+                              <input
+                                type="date"
+                                value={editando.isentoAte}
+                                onChange={(e) => setEditando({ ...editando, isentoAte: e.target.value })}
+                              />
+                            </label>
+                            <span>
+                              <button type="button" onClick={() => setEditando(null)}>
+                                Cancelar
+                              </button>
+                              <button
+                                type="button"
+                                className="is-principal"
+                                disabled={Boolean(ocupado)}
+                                onClick={() => void salvarComissao()}
+                              >
+                                Salvar
+                              </button>
+                            </span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="mkt-percentual"
+                            onClick={() =>
+                              setEditando({
+                                id: loja.id,
+                                percentual:
+                                  loja.percentualProprio !== undefined
+                                    ? String(loja.percentualProprio).replace('.', ',')
+                                    : '',
+                                isentoAte: loja.isentoAte ?? ''
+                              })
+                            }
+                            aria-label={`Ajustar a comissão de ${loja.nome}`}
+                          >
+                            <b>{String(loja.percentualHoje ?? 0).replace('.', ',')}%</b>
+                            <small>
+                              {loja.isentoAte && (loja.percentualHoje ?? 0) === 0
+                                ? `isenta até ${loja.isentoAte.split('-').reverse().join('/')}`
+                                : loja.percentualProprio !== undefined
+                                  ? 'próprio'
+                                  : 'padrão'}
+                            </small>
+                          </button>
+                        )}
+                      </td>
+                    </>
+                  )}
                   <td>{haQuanto(loja.ultimoPedidoEm)}</td>
                   <td>
                     <span className="mkt-acoes">
@@ -337,11 +453,198 @@ export function LojasPanel({ busca }: { busca: string }) {
           </table>
         </div>
       )}
-      {dados && (
+      {dados?.veDinheiro && (
         <p className="mkt-nota">
-          Comissão de {String(dados.comissaoPercentual).replace('.', ',')}% sobre os produtos dos pedidos feitos pelo
-          app, nos últimos 30 dias.
+          Comissão sobre os produtos dos pedidos feitos pelo app, nos últimos 30 dias. Clique no percentual para dar um
+          percentual próprio à loja ou deixá-la sem comissão até uma data (loja nova ou parceira). Mudar o percentual
+          vale para os pedidos novos; os já feitos guardam o percentual da hora.
         </p>
+      )}
+    </div>
+  );
+}
+
+/** Comissão do mês: o que cada loja deve, a cobrança e o pagamento (administrador e financeiro). */
+export function FechamentoPanel() {
+  const [mes, setMes] = useState(() => mesVizinho(mesDoPedido(new Date().toISOString()), -1));
+  const [dados, setDados] = useState<CentralFechamento | null>(null);
+  const [erro, setErro] = useState('');
+  const [ocupado, setOcupado] = useState('');
+  const atual = mesDoPedido(new Date().toISOString());
+  const carregar = useCallback(() => {
+    setErro('');
+    api
+      .centralFechamento(mes)
+      .then(setDados)
+      .catch((falha) => setErro(mensagem(falha)));
+  }, [mes]);
+  useEffect(() => {
+    setDados(null);
+    carregar();
+  }, [carregar]);
+
+  const marcar = async (linha: LinhaDoFechamento, situacao: SituacaoDoFechamento) => {
+    setOcupado(linha.businessId);
+    setErro('');
+    try {
+      await api.centralMarcarFechamento(linha.businessId, mes, situacao);
+      carregar();
+    } catch (falha) {
+      setErro(mensagem(falha));
+    } finally {
+      setOcupado('');
+    }
+  };
+  const baixar = () => {
+    if (!dados) return;
+    const arquivo = new Blob([fechamentoEmCsv(mes, dados.linhas)], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(arquivo);
+    link.download = `comissao-${mes}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  return (
+    <div className="mkt">
+      <div className="mkt-barra">
+        <div className="mkt-mes" role="group" aria-label="Mês">
+          <button type="button" onClick={() => setMes(mesVizinho(mes, -1))} aria-label="Mês anterior">
+            ‹
+          </button>
+          <strong>{mesPorExtenso(mes)}</strong>
+          <button
+            type="button"
+            onClick={() => setMes(mesVizinho(mes, 1))}
+            disabled={mes >= atual}
+            aria-label="Próximo mês"
+          >
+            ›
+          </button>
+        </div>
+        <button type="button" className="mkt-botao" onClick={baixar} disabled={!dados?.linhas.length}>
+          Baixar planilha
+        </button>
+      </div>
+      {erro && (
+        <p className="mkt-erro" role="alert">
+          {erro}
+        </p>
+      )}
+      {!dados && !erro && <p className="mkt-vazio">Carregando…</p>}
+      {dados && (
+        <>
+          {!dados.fechado && (
+            <p className="mkt-aviso">
+              {mesPorExtenso(mes)} ainda não terminou: os números são parciais e a cobrança abre no dia 1º do mês
+              seguinte.
+            </p>
+          )}
+          <section className="mkt-periodos is-fechamento" aria-label="Totais do mês">
+            <article className="mkt-periodo is-destaque">
+              <h3>Comissão do mês</h3>
+              <strong>{reais(dados.total.comissao)}</strong>
+              <span>
+                {dados.total.pedidos} pedidos pelo app, {reais(dados.total.vendas)} em vendas
+              </span>
+            </article>
+            <article className="mkt-periodo">
+              <h3>Recebido</h3>
+              <strong>{reais(dados.total.recebido)}</strong>
+              <span>lojas que já pagaram</span>
+            </article>
+            <article className="mkt-periodo">
+              <h3>A receber</h3>
+              <strong>{reais(dados.total.aReceber)}</strong>
+              <span>em aberto ou cobrado</span>
+            </article>
+          </section>
+          {!dados.linhas.length ? (
+            <p className="mkt-vazio">Nenhum pedido pelo app em {mesPorExtenso(mes)}.</p>
+          ) : (
+            <div className="mkt-tabela-rolagem">
+              <table className="mkt-tabela">
+                <thead>
+                  <tr>
+                    <th scope="col">Loja</th>
+                    <th scope="col" className="is-numero">
+                      Pedidos
+                    </th>
+                    <th scope="col" className="is-numero">
+                      Vendas pelo app
+                    </th>
+                    <th scope="col" className="is-numero">
+                      Comissão
+                    </th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">
+                      <span className="sr-only">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dados.linhas.map((linha) => (
+                    <tr key={linha.businessId}>
+                      <td>
+                        <strong>{linha.nome}</strong>
+                      </td>
+                      <td className="is-numero">{linha.pedidos}</td>
+                      <td className="is-numero">{reais(linha.vendas)}</td>
+                      <td className="is-numero">
+                        <strong>{reais(linha.comissao)}</strong>
+                      </td>
+                      <td>
+                        <span className={`mkt-cobranca is-${linha.situacao}`}>
+                          {NOME_SITUACAO_FECHAMENTO[linha.situacao]}
+                          {linha.situacao === 'pago' && linha.pagoEm
+                            ? ` em ${new Date(linha.pagoEm).toLocaleDateString('pt-BR')}`
+                            : ''}
+                        </span>
+                      </td>
+                      <td>
+                        {dados.fechado && linha.comissao > 0 && (
+                          <span className="mkt-acoes">
+                            {linha.situacao === 'aberto' && (
+                              <button
+                                type="button"
+                                disabled={Boolean(ocupado)}
+                                onClick={() => void marcar(linha, 'a_cobrar')}
+                              >
+                                Marcar como cobrado
+                              </button>
+                            )}
+                            {linha.situacao !== 'pago' && (
+                              <button
+                                type="button"
+                                disabled={Boolean(ocupado)}
+                                onClick={() => void marcar(linha, 'pago')}
+                              >
+                                Marcar como pago
+                              </button>
+                            )}
+                            {linha.situacao !== 'aberto' && (
+                              <button
+                                type="button"
+                                disabled={Boolean(ocupado)}
+                                onClick={() => void marcar(linha, 'aberto')}
+                              >
+                                Reabrir
+                              </button>
+                            )}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="mkt-nota">
+            A cobrança é feita fora do sistema (Pix ou boleto para a loja). Aqui fica o registro de quem já foi cobrado
+            e quem já pagou. Lojas isentas aparecem com comissão zero.
+          </p>
+        </>
       )}
     </div>
   );

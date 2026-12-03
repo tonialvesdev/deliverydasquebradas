@@ -49,6 +49,7 @@ import {
   describeCoupon
 } from '../../src/utils/coupons';
 import { saoPauloDay } from '../../src/utils/orderStatus';
+import { percentualParaPedidoNovo } from '../services/comissao';
 import {
   SEM_COBERTURA,
   coberturaDoPonto,
@@ -988,6 +989,9 @@ export async function createStorefrontOrder(
   const now = new Date();
   // Número da comanda (quando a loja recomeça a numeração todo dia): lido antes de gravar o pedido.
   const ticketSince = await ticketPeriodFor(businessId);
+  // Pedido pela vitrine do app: o percentual de comissão de agora fica gravado nele (o histórico não muda depois).
+  const doApp = source === 'site' && input.via === 'marketplace';
+  const percentualDoApp = doApp ? await percentualParaPedidoNovo(businessId) : undefined;
   const outcome = await mutateCollection<
     StorefrontOrder,
     { order: StorefrontOrder; created: boolean } | { error: string }
@@ -1044,7 +1048,7 @@ export async function createStorefrontOrder(
       ...(customerOrderCount ? { customerOrderCount } : {}),
       source,
       externalId,
-      ...(source === 'site' && input.via === 'marketplace' ? { marketplace: true } : {}),
+      ...(doApp ? { marketplace: true, commissionPercent: percentualDoApp } : {}),
       customerName,
       customerPhone,
       fulfillment,

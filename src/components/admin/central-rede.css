@@ -413,3 +413,19 @@
     border-left: 0;
   }
 }
+
+/* Tema escuro: as variáveis do sistema não mudam nesta parte da Central; aqui elas ganham os tons da noite. */
+:root[data-theme='dark'] .mkt,
+:root[data-theme='dark'] .rede-painel,
+:root[data-theme='dark'] .rede-cobertura {
+  --paper: #1d1915;
+  --text: #f4eee6;
+  --muted: #a99e90;
+  --line: #4a3e33;
+  --line-soft: #3a3027;
+  --surface-soft: #26201a;
+  --surface-muted: #3a3027;
+  --success-soft: #16301f;
+  --danger-soft: #3a1714;
+  color: var(--text);
+}

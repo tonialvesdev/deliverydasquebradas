@@ -624,6 +624,8 @@ export interface PrintSettings {
 export interface StorefrontOrder {
   /** Pedido feito pela vitrine do app Delivery das Quebradas: entra no relatório de comissão. */
   marketplace?: boolean;
+  /** Percentual de comissão da plataforma na hora do pedido (só pedidos do app): mudar a regra não muda o histórico. */
+  commissionPercent?: number;
   /** Quantos pedidos o cliente (pelo telefone) já fez na loja, contando este: 1 é o primeiro. Sai na comanda. */
   customerOrderCount?: number;
   id: string;

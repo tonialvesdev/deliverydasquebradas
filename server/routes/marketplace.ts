@@ -18,6 +18,8 @@ import {
 } from '../services/marketplace';
 import { hasPermission } from '../services/team';
 import { todosEntregadores } from '../services/redeEntregadores';
+import { fechamento, marcarFechamento, mesAtual, salvarRegra } from '../services/comissao';
+import { veDinheiro } from '../../src/config/equipeInterna';
 import { wrap } from '../utils/asyncHandler';
 
 /**
@@ -177,9 +179,12 @@ router.get(
 router.get(
   '/admin/visao-geral',
   requireAuth,
-  wrap(requireStaffArea('plans', 'stores')),
+  wrap(requireStaffArea('plans', 'stores', 'finance')),
   wrap(async (_req, res) => {
-    res.json(await visaoGeralDoMarketplace(await todosEntregadores()));
+    const visao = await visaoGeralDoMarketplace(await todosEntregadores());
+    // Atendimento vê só o operacional (lojas, fila da rede); vendas e comissão ficam com administrador e financeiro.
+    if (veDinheiro(res.locals.staff.areas)) return res.json(visao);
+    res.json({ ...visao, hoje: null, semana: null, mes: null, serie: [] });
   })
 );
 
@@ -187,9 +192,68 @@ router.get(
 router.get(
   '/admin/lojas',
   requireAuth,
-  wrap(requireStaffArea('plans', 'stores')),
+  wrap(requireStaffArea('plans', 'stores', 'finance')),
   wrap(async (_req, res) => {
-    res.json(await lojasDaCentral());
+    const resultado = await lojasDaCentral();
+    if (veDinheiro(res.locals.staff.areas)) return res.json({ ...resultado, veDinheiro: true });
+    res.json({
+      veDinheiro: false,
+      lojas: resultado.lojas.map(
+        ({ ultimos30: _numeros, percentualHoje: _hoje, percentualProprio: _proprio, isentoAte: _isento, ...loja }) => ({
+          ...loja,
+          ultimos30: { pedidos: _numeros.pedidos }
+        })
+      )
+    });
+  })
+);
+
+/** Central: comissão própria de uma loja (percentual e isenção até uma data). */
+router.put(
+  '/admin/lojas/:id/comissao',
+  requireAuth,
+  wrap(requireStaffArea('plans', 'finance')),
+  wrap(async (req, res) => {
+    const usuario = res.locals.staff?.user;
+    const resultado = await salvarRegra(String(req.params.id), req.body ?? {}, usuario?.email ?? '');
+    if (resultado && 'erro' in resultado) return res.status(400).json({ message: resultado.erro });
+    await audit(usuario, 'comissao.loja', `${req.params.id} ${JSON.stringify(req.body ?? {}).slice(0, 120)}`);
+    res.json({ regra: resultado });
+  })
+);
+
+/** Central: fechamento da comissão de um mês, por loja. */
+router.get(
+  '/admin/fechamento',
+  requireAuth,
+  wrap(requireStaffArea('plans', 'finance')),
+  wrap(async (req, res) => {
+    const config = await marketplaceConfig();
+    const resultado = await fechamento(String(req.query.mes ?? mesAtual()), config.commissionPercent);
+    if ('erro' in resultado) return res.status(400).json({ message: resultado.erro });
+    res.json(resultado);
+  })
+);
+
+/** Central: marca o mês de uma loja como em aberto, cobrado ou pago. */
+router.patch(
+  '/admin/fechamento/:businessId/:mes',
+  requireAuth,
+  wrap(requireStaffArea('plans', 'finance')),
+  wrap(async (req, res) => {
+    const situacao = req.body?.situacao;
+    if (situacao !== 'aberto' && situacao !== 'a_cobrar' && situacao !== 'pago')
+      return res.status(400).json({ message: 'Situação inválida.' });
+    const usuario = res.locals.staff?.user;
+    const resultado = await marcarFechamento(
+      String(req.params.businessId),
+      String(req.params.mes),
+      situacao,
+      usuario?.email ?? ''
+    );
+    if (resultado && 'erro' in resultado) return res.status(400).json({ message: resultado.erro });
+    await audit(usuario, `comissao.${situacao}`, `${req.params.businessId} ${req.params.mes}`);
+    res.json(resultado);
   })
 );
 

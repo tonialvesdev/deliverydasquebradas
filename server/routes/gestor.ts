@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import type { StorefrontOrder, StorefrontSettings } from '../../src/types';
-import { commissionFor } from '../../src/utils/marketplace';
+import { comissaoDoPedido, percentualDaLoja } from '../../src/utils/comissao';
+import { saoPauloDay } from '../../src/utils/orderStatus';
+import { regrasDeComissao } from '../services/comissao';
 import { painelOperacional } from '../../src/utils/painelOperacional';
 import { readCollectionBy } from '../database/repository';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
@@ -51,7 +53,8 @@ router.post(
     if (!(await hasPermission(req.userId!, 'orders')))
       return res.status(403).json({ message: 'Seu usuário não pode pausar a loja.', code: 'permission_required' });
     const minutos = Math.floor(Number(req.body?.minutos));
-    if (![15, 30, 60, 120].includes(minutos)) return res.status(400).json({ message: 'Escolha 15, 30, 60 ou 120 minutos.' });
+    if (![15, 30, 60, 120].includes(minutos))
+      return res.status(400).json({ message: 'Escolha 15, 30, 60 ou 120 minutos.' });
     const ate = await pausarLoja(business.id, minutos);
     if (!ate) return res.status(409).json({ message: 'Salve antes os ajustes do cardápio digital.' });
     res.json({ situacao: 'pausada', ate });
@@ -93,15 +96,17 @@ router.get(
       return res.status(403).json({ message: 'Seu usuário não vê os relatórios.', code: 'permission_required' });
     const periodo = dias(req.query.dias, 30);
     const desde = Date.now() - periodo * 86_400_000;
-    const [pedidos, config] = await Promise.all([
+    const [pedidos, config, regras] = await Promise.all([
       readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id),
-      marketplaceConfig()
+      marketplaceConfig(),
+      regrasDeComissao()
     ]);
+    const regra = regras.get(business.id);
     const doApp = pedidos
       .filter((pedido) => pedido.marketplace && pedido.status !== 'cancelled' && Date.parse(pedido.createdAt) >= desde)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .map((pedido) => {
-        const comissao = commissionFor(pedido.subtotal, pedido.discount, config.commissionPercent);
+        const comissao = comissaoDoPedido(pedido, config.commissionPercent, regra);
         return {
           id: pedido.id,
           numero: pedido.orderNumber,
@@ -116,7 +121,8 @@ router.get(
       Math.round(doApp.reduce((total, pedido) => total + pedido[campo], 0) * 100) / 100;
     res.json({
       dias: periodo,
-      comissaoPercentual: config.commissionPercent,
+      // O percentual que vale hoje para a loja (com a regra própria dela, se houver).
+      comissaoPercentual: percentualDaLoja(config.commissionPercent, regra, saoPauloDay(new Date())),
       pedidos: doApp.length,
       vendas: soma('total'),
       comissao: soma('comissao'),
