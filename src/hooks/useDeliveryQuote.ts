@@ -84,18 +84,51 @@ export function useDeliveryQuote({
 
 export type CepResult = { cep: string; street: string; neighborhood: string; city: string; state: string };
 
-/** Endereço do CEP (BrasilAPI). Lança erro com mensagem para o usuário. */
+/**
+ * Endereço do CEP. Tenta a BrasilAPI e, se ela falhar ou não achar, o ViaCEP (um dos dois costuma estar fora do ar
+ * em algum momento). Lança erro com mensagem para o usuário.
+ */
 export async function lookupCep(cep: string): Promise<CepResult> {
   const digits = cep.replace(/\D/g, '');
-  const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${digits}`);
-  if (!response.ok) throw new Error('CEP não encontrado. Confira os números ou preencha o endereço.');
-  const result = (await response.json()) as Partial<CepResult>;
+  const vazio = (valor?: string) => valor || '';
+  try {
+    const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${digits}`);
+    if (response.ok) {
+      const result = (await response.json()) as Partial<CepResult>;
+      if (result.city)
+        return {
+          cep: result.cep || digits,
+          street: vazio(result.street),
+          neighborhood: vazio(result.neighborhood),
+          city: vazio(result.city),
+          state: vazio(result.state)
+        };
+    }
+  } catch {
+    /* tenta o ViaCEP */
+  }
+  let viaCep: Response;
+  try {
+    viaCep = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+  } catch {
+    throw new Error('Não foi possível consultar o CEP agora. Preencha o endereço.');
+  }
+  const result = (await viaCep.json().catch(() => ({ erro: true }))) as {
+    erro?: boolean | string;
+    cep?: string;
+    logradouro?: string;
+    bairro?: string;
+    localidade?: string;
+    uf?: string;
+  };
+  if (!viaCep.ok || result.erro || !result.localidade)
+    throw new Error('CEP não encontrado. Confira os números ou preencha o endereço.');
   return {
-    cep: result.cep || digits,
-    street: result.street || '',
-    neighborhood: result.neighborhood || '',
-    city: result.city || '',
-    state: result.state || ''
+    cep: (result.cep || digits).replace(/\D/g, ''),
+    street: vazio(result.logradouro),
+    neighborhood: vazio(result.bairro),
+    city: vazio(result.localidade),
+    state: vazio(result.uf)
   };
 }
 

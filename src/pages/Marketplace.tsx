@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { lookupCep } from '../hooks/useDeliveryQuote';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api/client';
 import { LogoSimbolo } from '../components/LogoSimbolo';
@@ -153,21 +154,14 @@ function JanelaEndereco({
     const digitos = valor.replace(/\D/g, '');
     if (digitos.length !== 8) return;
     try {
-      const resposta = await fetch(`https://brasilapi.com.br/api/cep/v2/${digitos}`);
-      if (!resposta.ok) return setAviso('CEP não encontrado. Confira os números.');
-      const dados = (await resposta.json()) as {
-        street?: string;
-        neighborhood?: string;
-        city?: string;
-        state?: string;
-      };
-      setRua(dados.street ?? '');
-      setBairro(dados.neighborhood ?? '');
-      setCidade(dados.city ?? '');
-      setUf(dados.state ?? '');
+      const dados = await lookupCep(digitos);
+      setRua(dados.street);
+      setBairro(dados.neighborhood);
+      setCidade(dados.city);
+      setUf(dados.state);
       setAviso('');
-    } catch {
-      setAviso('Sem conexão para buscar o CEP. Preencha a rua e a cidade.');
+    } catch (erro) {
+      setAviso(erro instanceof Error ? erro.message : 'Não foi possível consultar o CEP. Preencha a rua e a cidade.');
     }
   };
 

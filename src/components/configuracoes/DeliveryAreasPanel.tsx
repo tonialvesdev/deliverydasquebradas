@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { lookupCep } from '../../hooks/useDeliveryQuote';
 import {
   Circle,
   CircleMarker,
@@ -325,11 +326,8 @@ export function DeliveryAreasPanel({ businessId, location }: { businessId: strin
     setAddressLoading(true);
     setAddressMessage('Localizando endereço...');
     try {
-      const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${normalizedCep}`);
-      if (!response.ok)
-        throw new Error(response.status === 404 ? 'CEP não encontrado.' : 'Não foi possível consultar o CEP.');
-      const result = (await response.json()) as CepResponse;
-      setCep(result.cep);
+      const result = await lookupCep(normalizedCep);
+      setCep(result.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2'));
       // CEP de cidade pequena pode vir sem rua: mantém o que a pessoa já digitou.
       if (result.street) setStreet(result.street);
       if (result.neighborhood) setNeighborhood(result.neighborhood);
