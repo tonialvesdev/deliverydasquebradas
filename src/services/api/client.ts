@@ -428,6 +428,59 @@ export type CentralLoja = {
   percentualProprio?: number;
   isentoAte?: string;
 };
+/** Operação ao vivo da rede de entregadores (Central). */
+export type RedeAoVivo = {
+  resumo: {
+    online: number;
+    emEntrega: number;
+    procurando: number;
+    semEntregador: number;
+    paradas: number;
+    entreguesHoje: number;
+  };
+  online: {
+    id: string;
+    nome: string;
+    veiculo?: string;
+    teste: boolean;
+    latitude?: number;
+    longitude?: number;
+    em?: string;
+    ocupado: boolean;
+    etapa?: string;
+  }[];
+  chamadas: {
+    pedido: string;
+    loja: string;
+    situacao: 'procurando' | 'aceita' | 'sem_entregador' | 'cancelada' | 'entregue';
+    tentativas: number;
+    recusas: number;
+    expiraEm?: string;
+    entregador?: string;
+    etapa?: string;
+    kmEntrega: number;
+    repasseCentavos: number;
+    parada: boolean;
+    motivo?: string;
+    criadaEm: string;
+    atualizadaEm: string;
+  }[];
+};
+export type FichaDoEntregador = {
+  online: boolean;
+  vistoEm?: string;
+  ultimos30: {
+    entregas: number;
+    ganhosCentavos: number;
+    ofertas: number;
+    aceitas: number;
+    recusadas: number;
+    expiradas: number;
+    taxaDeAceite: number | null;
+  };
+  totalDeEntregas: number;
+  ultimas: { pedido: string; loja: string; entregueEm?: string; kmEntrega: number; repasseCentavos: number }[];
+};
 export type CentralFechamento = {
   mes: string;
   fechado: boolean;
@@ -821,6 +874,9 @@ export const api = {
       body: JSON.stringify({ situacao })
     }),
   /* ---------- Central: rede de entregadores ---------- */
+  redeAoVivo: () => request<RedeAoVivo>('/api/admin/rede/ao-vivo'),
+  redeFicha: (id: string) =>
+    request<FichaDoEntregador>(`/api/admin/rede/entregadores/${encodeURIComponent(id)}/ficha`),
   redeFila: (situacao: import('../../utils/redeEntregadores').SituacaoRede) =>
     request<{ contagem: Record<string, number>; lista: RedeItemDaFila[] }>(
       `/api/admin/rede/entregadores?situacao=${encodeURIComponent(situacao)}`

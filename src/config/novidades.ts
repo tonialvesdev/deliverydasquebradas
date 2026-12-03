@@ -24,6 +24,22 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-03-3',
+    date: '2026-12-03',
+    title: 'Operação ao vivo na Central',
+    audience: 'admin',
+    items: [
+      {
+        title: 'Operação ao vivo',
+        text: 'Mapa com os entregadores online (verde livre, amarelo em entrega), chamadas procurando, pedidos sem entregador e entregas paradas há mais de 20 minutos. Atualiza sozinha.'
+      },
+      {
+        title: 'Ficha do entregador',
+        text: 'Na verificação, o entregador aprovado mostra entregas e repasses dos últimos 30 dias, a taxa de aceite das ofertas e se está online.'
+      }
+    ]
+  },
+  {
     id: '2026-12-03-2',
     date: '2026-12-03',
     title: 'Entregador da rede',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, type RedeItemDaFila } from '../../services/api/client';
+import { api, type FichaDoEntregador, type RedeItemDaFila } from '../../services/api/client';
 import {
   documentoAtual,
   documentosExigidos,
@@ -291,6 +291,9 @@ function Detalhe({ id, aoMudarFila }: { id: string; aoMudarFila: () => void }) {
           <b>Mensagem ao entregador:</b> {entregador.motivo}
         </p>
       )}
+      {(entregador.situacao === 'aprovado' || entregador.situacao === 'suspenso') && (
+        <FichaDeTrabalho id={entregador.id} />
+      )}
       <dl className="rede-ficha">
         <div>
           <dt>Veículo</dt>
@@ -349,6 +352,63 @@ function Detalhe({ id, aoMudarFila }: { id: string; aoMudarFila: () => void }) {
 }
 
 /** Central DDQ · verificação dos entregadores da rede: fila por situação e o cadastro aberto ao lado. */
+const emReais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Entregador aprovado: como ele está trabalhando nos últimos 30 dias. */
+function FichaDeTrabalho({ id }: { id: string }) {
+  const [ficha, setFicha] = useState<FichaDoEntregador | null>(null);
+  const [erro, setErro] = useState('');
+  useEffect(() => {
+    setFicha(null);
+    api
+      .redeFicha(id)
+      .then(setFicha)
+      .catch((falha) => setErro(falha instanceof Error ? falha.message : 'Não foi possível carregar.'));
+  }, [id]);
+  if (erro) return <p className="rede-erro">{erro}</p>;
+  if (!ficha) return <p className="rede-nota">Carregando o trabalho…</p>;
+  const { ultimos30 } = ficha;
+  return (
+    <section className="rede-trabalho" aria-label="Trabalho nos últimos 30 dias">
+      <div className="rede-trabalho-numeros">
+        <div>
+          <strong>{ultimos30.entregas}</strong>
+          <span>entregas (30 dias)</span>
+        </div>
+        <div>
+          <strong>{emReais(ultimos30.ganhosCentavos)}</strong>
+          <span>repasses (30 dias)</span>
+        </div>
+        <div>
+          <strong>{ultimos30.taxaDeAceite === null ? '—' : `${ultimos30.taxaDeAceite}%`}</strong>
+          <span>
+            aceite · {ultimos30.ofertas} ofertas, {ultimos30.recusadas} recusadas, {ultimos30.expiradas} sem resposta
+          </span>
+        </div>
+        <div>
+          <strong className={ficha.online ? 'is-online' : ''}>{ficha.online ? 'Online' : 'Offline'}</strong>
+          <span>{ficha.vistoEm ? `localização ${dataHora(ficha.vistoEm)}` : 'sem localização ainda'}</span>
+        </div>
+      </div>
+      {ficha.ultimas.length > 0 && (
+        <ol className="rede-trabalho-ultimas">
+          {ficha.ultimas.map((item) => (
+            <li key={item.pedido}>
+              <span>
+                {item.loja} · {item.entregueEm ? dataHora(item.entregueEm) : ''}
+              </span>
+              <b>
+                {item.kmEntrega.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km ·{' '}
+                {emReais(item.repasseCentavos)}
+              </b>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
 export function RedeEntregadoresPanel({ aoContar }: { aoContar?: (emAnalise: number) => void }) {
   const [fila, setFila] = useState<SituacaoRede>('em_analise');
   const [dados, setDados] = useState<{ contagem: Record<string, number>; lista: RedeItemDaFila[] } | null>(null);

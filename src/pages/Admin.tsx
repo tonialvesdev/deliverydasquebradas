@@ -18,6 +18,7 @@ import { AssinaturasPanel } from '../components/admin/AssinaturasPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
 import { CoberturaRedePanel, RedeEntregadoresPanel } from '../components/admin/RedeEntregadoresPanel';
 import { FechamentoPanel, LojasPanel, VisaoGeralPanel } from '../components/admin/MarketplacePaineis';
+import { OperacaoAoVivoPanel } from '../components/admin/OperacaoAoVivoPanel';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -88,6 +89,7 @@ function in30Days() {
 }
 
 type View =
+  | 'live'
   | 'closing'
   | 'stores'
   | 'couriers'
@@ -102,6 +104,7 @@ type View =
   | 'database'
   | 'staff';
 const VIEW_TITLE: Record<View, string> = {
+  live: 'Operação ao vivo',
   closing: 'Comissão do mês',
   stores: 'Lojas',
   couriers: 'Verificação de entregadores',
@@ -117,6 +120,7 @@ const VIEW_TITLE: Record<View, string> = {
   staff: 'Equipe'
 };
 const VIEW_ICON: Record<View, IconName> = {
+  live: 'gauge',
   closing: 'wallet',
   stores: 'store',
   couriers: 'scooter',
@@ -135,7 +139,7 @@ const VIEW_ICON: Record<View, IconName> = {
 const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
   { titulo: 'Marketplace', views: ['stores', 'closing', 'marketplace', 'subscriptions'] },
-  { titulo: 'Rede de entregadores', views: ['couriers', 'coverage'] },
+  { titulo: 'Rede de entregadores', views: ['live', 'couriers', 'coverage'] },
   { titulo: 'Atendimento', views: ['support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
 ];
@@ -175,7 +179,7 @@ function viewsFor(areas: StaffArea[]): View[] {
     ...(areas.includes('plans') ? (['marketplace'] as const) : []),
     // Volta quando os planos forem publicados (hoje o modelo é só comissão).
     ...(areas.includes('plans') && PLANOS_PUBLICADOS ? (['subscriptions'] as const) : []),
-    ...(areas.includes('couriers') ? (['couriers', 'coverage'] as const) : []),
+    ...(areas.includes('couriers') ? (['live', 'couriers', 'coverage'] as const) : []),
     ...(areas.includes('support') ? (['support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
@@ -580,6 +584,8 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
           <FechamentoPanel />
         ) : view === 'stores' ? (
           <LojasPanel busca={search} ehAdmin={me?.role === 'admin'} meuId={sessionUser?.id} />
+        ) : view === 'live' ? (
+          <OperacaoAoVivoPanel />
         ) : view === 'couriers' ? (
           <>
             <p className="rede-ver-app">

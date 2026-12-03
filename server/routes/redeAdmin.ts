@@ -23,6 +23,7 @@ import {
 } from '../services/redeEntregadores';
 import type { User } from '../../src/types';
 import { wrap } from '../utils/asyncHandler';
+import { fichaDoEntregador, operacaoAoVivo } from '../services/despachoRede';
 
 /** Central DDQ: verificação dos entregadores da rede. */
 const router = Router();
@@ -61,6 +62,24 @@ router.get(
         teste: Boolean(item.contaGestor)
       }));
     res.json({ contagem, lista });
+  })
+);
+
+/** Operação ao vivo: entregadores online (com a posição recente), chamadas abertas e as de hoje. */
+router.get(
+  '/ao-vivo',
+  wrap(async (_req: AuthenticatedRequest, res) => {
+    res.json(await operacaoAoVivo());
+  })
+);
+
+/** Ficha do entregador aprovado: entregas, ganhos e aceite das ofertas nos últimos 30 dias. */
+router.get(
+  '/entregadores/:id/ficha',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    if (!(await entregadorPorId(String(req.params.id))))
+      return res.status(404).json({ message: 'Entregador não encontrado.' });
+    res.json(await fichaDoEntregador(String(req.params.id)));
   })
 );
 

@@ -231,6 +231,59 @@
   font-size: 14px;
   text-align: center;
 }
+.rede-trabalho {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.rede-trabalho-numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rede-trabalho-numeros div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+}
+.rede-trabalho-numeros div + div {
+  border-left: 1px solid var(--line-soft);
+}
+.rede-trabalho-numeros strong {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.rede-trabalho-numeros strong.is-online {
+  color: var(--success);
+}
+.rede-trabalho-numeros span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rede-trabalho-ultimas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.rede-trabalho-ultimas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+}
+.rede-trabalho-ultimas li + li {
+  border-top: 1px solid var(--line-soft);
+}
+.rede-trabalho-ultimas b {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
+  .rede-trabalho-numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .rede-ficha {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -431,7 +484,8 @@
 /* Tema escuro: as variáveis do sistema não mudam nesta parte da Central; aqui elas ganham os tons da noite. */
 :root[data-theme='dark'] .mkt,
 :root[data-theme='dark'] .rede-painel,
-:root[data-theme='dark'] .rede-cobertura {
+:root[data-theme='dark'] .rede-cobertura,
+:root[data-theme='dark'] .aov {
   --paper: #1d1915;
   --text: #f4eee6;
   --muted: #a99e90;

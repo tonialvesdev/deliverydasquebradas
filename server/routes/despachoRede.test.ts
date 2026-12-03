@@ -67,7 +67,8 @@ async function iniciar() {
   const repositorio = await import('../database/repository');
   fechar = repositorio.closeDatabases;
   await repositorio.writeCollection<User>('users', [
-    { id: 'dono', name: 'Dono', email: 'dono@loja.test', businessId: 'b1' } as User
+    { id: 'dono', name: 'Dono', email: 'dono@loja.test', businessId: 'b1' } as User,
+    { id: 'ana', name: 'Ana', email: 'ana@ddq.test', staffRole: 'attendant' } as User
   ]);
   await repositorio.writeCollection<Business>('businesses', [
     { id: 'b1', userId: 'dono', name: 'Burguer do Zé', whatsapp: '11911112222' } as Business
@@ -113,7 +114,9 @@ async function iniciar() {
     chamar(metodo, `/api/rede-loja${caminho}`, corpo, { 'x-session-token': createSession('dono') });
   const como = (id: string) => (metodo: string, caminho: string, corpo?: unknown) =>
     chamar(metodo, `/api/rede/trabalho${caminho}`, corpo, { 'x-rede-token': criarSessaoRede(id) });
-  return { loja, como, repositorio };
+  const central = (caminho: string) =>
+    chamar('GET', `/api/admin/rede${caminho}`, undefined, { 'x-session-token': createSession('ana') });
+  return { loja, como, repositorio, central };
 }
 
 beforeEach(() => {
@@ -225,6 +228,27 @@ describe('entregas da rede', () => {
     const depois = (await ana('GET', '/')).corpo;
     expect(depois).not.toHaveProperty('entrega');
     expect(depois).not.toHaveProperty('aviso');
+  });
+
+  it('Central: operação ao vivo e ficha do entregador', async () => {
+    const { loja, como, central } = await iniciar();
+    const ana = como('a');
+    const beto = como('b');
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    await beto('POST', '/online', { online: true });
+    await loja('POST', '/pedidos/p1/chamar');
+    const aoVivo = await central('/ao-vivo');
+    expect(aoVivo.status).toBe(200);
+    expect(aoVivo.corpo.resumo).toMatchObject({ online: 2, procurando: 1, emEntrega: 0 });
+    // Beto está online mas sem posição: aparece sem ponto no mapa.
+    expect(aoVivo.corpo.online.find((item: { id: string }) => item.id === 'b').latitude).toBeUndefined();
+    expect(aoVivo.corpo.chamadas[0]).toMatchObject({ pedido: 'p1', loja: 'Burguer do Zé', situacao: 'procurando' });
+    await ana('POST', '/ofertas/p1/recusar');
+    const ficha = await central('/entregadores/a/ficha');
+    expect(ficha.corpo).toMatchObject({ online: true, ultimos30: { ofertas: 1, recusadas: 1, taxaDeAceite: 0 } });
+    // Quem cuida da loja não vê a operação da rede.
+    expect((await loja('GET', '/pedidos/p1')).status).toBe(200);
   });
 
   it('prazo de 20 s vencido passa a oferta para o próximo', async () => {

@@ -5,6 +5,7 @@ import {
   gerarCodigo,
   kmPelasRuas,
   OFERTA_SEGUNDOS,
+  POSICAO_VALIDA_MS,
   PROXIMA_ETAPA,
   repasseCentavos,
   type EtapaEntrega,
@@ -531,4 +532,124 @@ export async function entregasConcluidas(entregadorId: string) {
 /** Quantos entregadores poderiam receber a oferta agora (para a loja saber antes de chamar). */
 export async function quantosDisponiveis(loja: Ponto, kmEntrega: number, agora = Date.now()) {
   return (await proximoElegivel({ loja, kmEntrega, ofertas: [] }, agora, false)).length;
+}
+
+/* ---------- Central: operação ao vivo e ficha do entregador ---------- */
+
+/** Entrega aceita sem avançar de etapa há este tempo: a Central vê como parada. */
+export const PARADA_MS = 20 * 60_000;
+
+/** O que está acontecendo na rede agora: quem está online, as chamadas abertas e as de hoje. */
+export async function operacaoAoVivo(agora = Date.now()) {
+  await processarPrazos(agora);
+  const [chamadas, presencas, entregadores] = await Promise.all([
+    readCollection<Chamada>(COLECAO_CHAMADAS),
+    readCollection<PresencaRede>(COLECAO_PRESENCA),
+    todosEntregadores()
+  ]);
+  const porId = new Map(entregadores.map((item) => [item.id, item]));
+  const hoje = new Date(agora - 3 * 3_600_000).toISOString().slice(0, 10);
+  const deHoje = (iso: string) => new Date(Date.parse(iso) - 3 * 3_600_000).toISOString().slice(0, 10) === hoje;
+  const ativas = chamadas.filter((item) => item.situacao === 'procurando' || item.situacao === 'aceita');
+  const ocupados = new Map(ativas.filter((item) => item.entregadorId).map((item) => [item.entregadorId!, item]));
+  const online = presencas
+    .filter((item) => item.online || ocupados.has(item.id))
+    .map((item) => {
+      const entregador = porId.get(item.id);
+      const recente = Boolean(item.em && agora - Date.parse(item.em) < POSICAO_VALIDA_MS);
+      return {
+        id: item.id,
+        nome: entregador?.nome ?? 'Entregador',
+        veiculo: entregador?.veiculo,
+        teste: Boolean(entregador?.contaGestor),
+        latitude: recente ? item.latitude : undefined,
+        longitude: recente ? item.longitude : undefined,
+        em: item.em,
+        ocupado: ocupados.has(item.id),
+        etapa: ocupados.get(item.id)?.etapa
+      };
+    });
+  const lojas = new Map<string, string>();
+  for (const chamada of chamadas)
+    if (!lojas.has(chamada.businessId))
+      lojas.set(chamada.businessId, (await findOne<Business>('businesses', chamada.businessId))?.name ?? 'Loja');
+  const lista = chamadas
+    .filter((item) => ativas.includes(item) || deHoje(item.atualizadaEm))
+    .sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm))
+    .map((item) => {
+      const ultima = item.ofertas[item.ofertas.length - 1];
+      const ultimaEtapa = item.etapas[item.etapas.length - 1]?.em ?? item.aceitaEm ?? item.atualizadaEm;
+      return {
+        pedido: item.id,
+        loja: lojas.get(item.businessId) ?? 'Loja',
+        situacao: item.situacao,
+        tentativas: item.ofertas.length,
+        recusas: item.ofertas.filter((oferta) => oferta.resposta === 'recusada').length,
+        expiraEm: item.situacao === 'procurando' ? ultima?.expiraEm : undefined,
+        entregador: item.entregadorId ? porId.get(item.entregadorId)?.nome : undefined,
+        etapa: item.etapa,
+        kmEntrega: item.kmEntrega,
+        repasseCentavos: item.repasseCentavos,
+        parada: item.situacao === 'aceita' && agora - Date.parse(ultimaEtapa) > PARADA_MS,
+        motivo: item.motivo,
+        criadaEm: item.criadaEm,
+        atualizadaEm: item.atualizadaEm
+      };
+    });
+  return {
+    resumo: {
+      online: online.filter((item) => !item.ocupado).length,
+      emEntrega: online.filter((item) => item.ocupado).length,
+      procurando: lista.filter((item) => item.situacao === 'procurando').length,
+      semEntregador: lista.filter((item) => item.situacao === 'sem_entregador').length,
+      paradas: lista.filter((item) => item.parada).length,
+      entreguesHoje: lista.filter((item) => item.situacao === 'entregue').length
+    },
+    online,
+    chamadas: lista
+  };
+}
+
+/** Números do entregador para a Central: entregas, ganhos, aceite das ofertas e última vez online. */
+export async function fichaDoEntregador(entregadorId: string, agora = Date.now()) {
+  const [chamadas, presenca] = await Promise.all([
+    readCollection<Chamada>(COLECAO_CHAMADAS),
+    findOne<PresencaRede>(COLECAO_PRESENCA, entregadorId)
+  ]);
+  const desde = agora - 30 * 86_400_000;
+  const ofertas = chamadas.flatMap((item) =>
+    item.ofertas.filter((oferta) => oferta.entregadorId === entregadorId && Date.parse(oferta.enviadaEm) >= desde)
+  );
+  const entregas = chamadas
+    .filter((item) => item.entregadorId === entregadorId && item.situacao === 'entregue')
+    .sort((a, b) => (b.entregueEm ?? '').localeCompare(a.entregueEm ?? ''));
+  const do30 = entregas.filter((item) => Date.parse(item.entregueEm ?? '') >= desde);
+  const respondidas = ofertas.filter((oferta) => oferta.resposta && oferta.resposta !== 'cancelada');
+  const lojas = new Map<string, string>();
+  for (const item of entregas.slice(0, 10))
+    if (!lojas.has(item.businessId))
+      lojas.set(item.businessId, (await findOne<Business>('businesses', item.businessId))?.name ?? 'Loja');
+  return {
+    online: Boolean(presenca?.online),
+    vistoEm: presenca?.em,
+    ultimos30: {
+      entregas: do30.length,
+      ganhosCentavos: do30.reduce((soma, item) => soma + item.repasseCentavos, 0),
+      ofertas: ofertas.length,
+      aceitas: ofertas.filter((oferta) => oferta.resposta === 'aceita').length,
+      recusadas: ofertas.filter((oferta) => oferta.resposta === 'recusada').length,
+      expiradas: ofertas.filter((oferta) => oferta.resposta === 'expirada').length,
+      taxaDeAceite: respondidas.length
+        ? Math.round((respondidas.filter((oferta) => oferta.resposta === 'aceita').length / respondidas.length) * 100)
+        : null
+    },
+    totalDeEntregas: entregas.length,
+    ultimas: entregas.slice(0, 10).map((item) => ({
+      pedido: item.id,
+      loja: lojas.get(item.businessId) ?? 'Loja',
+      entregueEm: item.entregueEm,
+      kmEntrega: item.kmEntrega,
+      repasseCentavos: item.repasseCentavos
+    }))
+  };
 }

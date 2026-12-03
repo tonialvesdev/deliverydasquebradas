@@ -4,7 +4,8 @@ import {
   type CentralFechamento,
   type CentralLoja,
   type CentralVisaoGeral,
-  type NumerosDoApp
+  type NumerosDoApp,
+  type RedeAoVivo
 } from '../../services/api/client';
 import {
   fechamentoEmCsv,
@@ -67,18 +68,25 @@ export function VisaoGeralPanel({
   chamadosAbertos: number | null;
   /** Áreas de quem está vendo: o aviso só aparece para quem pode agir nele. */
   areas: string[];
-  onIr: (area: 'stores' | 'couriers' | 'support' | 'marketplace') => void;
+  onIr: (area: 'live' | 'stores' | 'couriers' | 'support' | 'marketplace') => void;
   /** Administrador: o percentual padrão fica em "App e comissão". */
   podeMudarComissao: boolean;
 }) {
   const [dados, setDados] = useState<CentralVisaoGeral | null>(null);
   const [erro, setErro] = useState('');
+  const [aoVivo, setAoVivo] = useState<RedeAoVivo['resumo'] | null>(null);
+  const veRede = areas.includes('couriers');
   useEffect(() => {
     api
       .centralVisaoGeral()
       .then(setDados)
       .catch((falha) => setErro(mensagem(falha)));
-  }, []);
+    if (veRede)
+      api
+        .redeAoVivo()
+        .then((resposta) => setAoVivo(resposta.resumo))
+        .catch(() => undefined);
+  }, [veRede]);
   if (erro)
     return (
       <p className="mkt-erro" role="alert">
@@ -90,6 +98,16 @@ export function VisaoGeralPanel({
   const comDinheiro =
     dados.hoje && dados.semana && dados.mes ? { hoje: dados.hoje, semana: dados.semana, mes: dados.mes } : null;
   const pendencias = [
+    Boolean(aoVivo?.semEntregador) && {
+      texto: `${aoVivo!.semEntregador} ${aoVivo!.semEntregador === 1 ? 'pedido ficou' : 'pedidos ficaram'} sem entregador da rede`,
+      area: 'live' as const,
+      acao: 'Ver ao vivo'
+    },
+    Boolean(aoVivo?.paradas) && {
+      texto: `${aoVivo!.paradas} ${aoVivo!.paradas === 1 ? 'entrega parada' : 'entregas paradas'} há mais de 20 minutos`,
+      area: 'live' as const,
+      acao: 'Ver ao vivo'
+    },
     dados.rede.emAnalise > 0 && {
       texto: `${dados.rede.emAnalise} ${dados.rede.emAnalise === 1 ? 'cadastro de entregador espera' : 'cadastros de entregador esperam'} a verificação`,
       area: 'couriers' as const,
@@ -106,8 +124,10 @@ export function VisaoGeralPanel({
       acao: 'Ver lojas'
     }
   ]
-    .filter((item): item is { texto: string; area: 'couriers' | 'support' | 'stores'; acao: string } => Boolean(item))
-    .filter((item) => areas.includes(item.area));
+    .filter((item): item is { texto: string; area: 'live' | 'couriers' | 'support' | 'stores'; acao: string } =>
+      Boolean(item)
+    )
+    .filter((item) => areas.includes(item.area === 'live' ? 'couriers' : item.area));
   return (
     <div className="mkt">
       {comDinheiro && (
