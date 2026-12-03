@@ -7,11 +7,12 @@
  *
  * Precisa do Android SDK (ANDROID_HOME, padrão "D:\Android Studio") e do JDK do Android Studio. A chave de assinatura
  * fica FORA do repositório (DDQ_CHAVES, padrão "D:\DeliveryDasQuebradas-chaves"): sem ela não sai versão nova que
- * instale por cima da antiga. Na primeira vez a chave é criada e a senha guardada ao lado dela.
+ * instale por cima da antiga. Na primeira vez a chave é criada e a senha guardada ao lado dela. Na mesma pasta,
+ * entregador-google-services.json (do Firebase) liga a notificação com o app fechado.
  */
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SDK = process.env.ANDROID_HOME || 'D:\\Android Studio';
@@ -55,6 +56,17 @@ if (!existsSync(keystore)) {
 const senha = readFileSync(arquivoSenha, 'utf8').trim();
 const codigo = (existsSync(arquivoVersao) ? Number(readFileSync(arquivoVersao, 'utf8')) : 0) + 1;
 const versao = process.argv[2] || `1.0.${codigo - 1}`;
+
+// Firebase (notificação com o app fechado): o arquivo do projeto fica junto da chave, fora do repositório.
+const googleServices = join(CHAVES, 'entregador-google-services.json');
+const googleServicesNoApp = join(ANDROID, 'app', 'google-services.json');
+if (existsSync(googleServices)) copyFileSync(googleServices, googleServicesNoApp);
+else {
+  rmSync(googleServicesNoApp, { force: true });
+  console.warn(`
+Sem ${googleServices}: este .apk NÃO recebe notificação com o app fechado.
+`);
+}
 
 if (!existsSync(join(APP, 'node_modules'))) execFileSync('npm', ['ci'], { cwd: APP, stdio: 'inherit', shell: true });
 execFileSync('npx', ['cap', 'sync', 'android'], { cwd: APP, stdio: 'inherit', shell: true });

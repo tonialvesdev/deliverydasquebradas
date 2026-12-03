@@ -91,6 +91,50 @@ function usePosicao(ligado: boolean) {
   return estado;
 }
 
+type PluginDePush = {
+  createChannel: (canal: Record<string, unknown>) => Promise<void>;
+  requestPermissions: () => Promise<{ receive: string }>;
+  register: () => Promise<void>;
+  addListener: (evento: string, aoReceber: (dados: { value?: string }) => void) => Promise<{ remove: () => void }>;
+};
+
+/**
+ * No app Android (Capacitor), registra o celular para receber a oferta com o app fechado (Firebase). No navegador,
+ * não faz nada: lá a oferta só chega com a página aberta.
+ */
+function usePushNoCelular() {
+  useEffect(() => {
+    const capacitor = (
+      window as Window & {
+        Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { PushNotifications?: PluginDePush } };
+      }
+    ).Capacitor;
+    const push = capacitor?.isNativePlatform?.() ? capacitor.Plugins?.PushNotifications : undefined;
+    if (!push) return;
+    let ouvinte: { remove: () => void } | undefined;
+    void (async () => {
+      try {
+        // Canal das ofertas: som e vibração, aparece por cima de tudo.
+        await push.createChannel({
+          id: 'ofertas',
+          name: 'Ofertas de entrega',
+          description: 'Avisa quando chega uma entrega para você aceitar.',
+          importance: 5,
+          visibility: 1,
+          vibration: true
+        });
+        ouvinte = await push.addListener('registration', (dados) => {
+          if (dados.value) void api.registrarPush(dados.value).catch(() => undefined);
+        });
+        if ((await push.requestPermissions()).receive === 'granted') await push.register();
+      } catch {
+        /* sem Firebase neste app: segue só com o app aberto */
+      }
+    })();
+    return () => ouvinte?.remove();
+  }, []);
+}
+
 function Icone({ nome }: { nome: 'inicio' | 'ganhos' | 'corridas' | 'conta' }) {
   const caminhos = {
     inicio: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
@@ -558,6 +602,7 @@ export function AppDeTrabalho({
     };
   }, [ativo, atualizar]);
   const posicao = usePosicao(ativo);
+  usePushNoCelular();
   const mudarOnline = async (online: boolean) => {
     try {
       await api.ficarOnline(online);

@@ -56,6 +56,7 @@ import {
   type Chamada
 } from '../services/despachoRede';
 import { POSICAO_VALIDA_MS, resumoDeGanhos } from '../../src/utils/despachoRede';
+import { guardarTokenPush, pushLigado } from '../services/pushEntregador';
 import { validPoint } from '../../src/utils/rastreamento';
 import { wrap } from '../utils/asyncHandler';
 
@@ -592,6 +593,17 @@ trabalho.get(
         repasseCentavos: item.repasseCentavos
       }))
     });
+  })
+);
+
+/** O app Android manda o endereço de notificação do celular (Firebase) para a oferta chegar com o app fechado. */
+trabalho.post(
+  '/push',
+  wrap(async (req: ComEntregador, res) => {
+    const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+    if (!token || token.length > 4096) return res.status(400).json({ message: 'Endereço de notificação inválido.' });
+    await guardarTokenPush(req.entregadorId!, token);
+    res.json({ ligado: pushLigado() });
   })
 );
 

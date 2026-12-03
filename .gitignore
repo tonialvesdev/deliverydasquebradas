@@ -52,4 +52,5 @@ app-entregador/android/app/build/
 app-entregador/android/build/
 app-entregador/android/.gradle/
 app-entregador/android/local.properties
+app-entregador/android/app/google-services.json
 release-apk/

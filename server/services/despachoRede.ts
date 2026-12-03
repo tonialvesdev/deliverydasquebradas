@@ -16,6 +16,8 @@ import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
 import { publishLiveEvent } from './liveEvents';
 import { todosEntregadores } from './redeEntregadores';
+import { kmDaRota, minutosAteLoja } from './rotas';
+import { avisarOfertaPorPush, pushLigado } from './pushEntregador';
 
 /**
  * Entregas da rede (fase 3): a loja chama, o sistema oferece a um entregador por vez (20 s para responder), o
@@ -77,7 +79,11 @@ async function entregadoresOcupados() {
 }
 
 /** Próximo entregador da fila (ou ninguém), sem repetir quem já recebeu esta oferta. */
-async function proximoElegivel(chamada: Pick<Chamada, 'loja' | 'kmEntrega' | 'ofertas'>, agora: number) {
+async function proximoElegivel(
+  chamada: Pick<Chamada, 'loja' | 'kmEntrega' | 'ofertas'>,
+  agora: number,
+  pelaRota = true
+) {
   const [entregadores, presencas, ocupados] = await Promise.all([
     todosEntregadores(),
     readCollection<PresencaRede>(COLECAO_PRESENCA),
@@ -89,7 +95,22 @@ async function proximoElegivel(chamada: Pick<Chamada, 'loja' | 'kmEntrega' | 'of
     const aberta = ofertaAtual(outra);
     if (aberta) ocupados.add(aberta.entregadorId);
   }
-  return elegiveis(entregadores, presencas, ocupados, chamada.loja, chamada.kmEntrega, agora, tentados);
+  const lista = elegiveis(entregadores, presencas, ocupados, chamada.loja, chamada.kmEntrega, agora, tentados);
+  if (!pelaRota || lista.length < 2) return lista;
+  // Com a rota real ligada, a ordem passa a ser pelo tempo de verdade até a loja (moto e carro; bike e a pé ficam
+  // com a estimativa, porque o caminho deles é outro).
+  const porId = new Map(presencas.map((presenca) => [presenca.id, presenca]));
+  const veiculo = new Map(entregadores.map((entregador) => [entregador.id, entregador.veiculo]));
+  const motorizados = lista.filter((item) => ['moto', 'carro'].includes(veiculo.get(item.id) ?? ''));
+  const minutos = await minutosAteLoja(
+    motorizados.map((item) => ({ latitude: porId.get(item.id)!.latitude!, longitude: porId.get(item.id)!.longitude! })),
+    chamada.loja
+  );
+  if (!minutos) return lista;
+  motorizados.forEach((item, indice) => {
+    if (minutos[indice] !== null) item.minutosAteLoja = minutos[indice]!;
+  });
+  return lista.sort((a, b) => a.minutosAteLoja - b.minutosAteLoja || a.kmAteLoja - b.kmAteLoja);
 }
 
 const novaOferta = (entregadorId: string, kmAteLoja: number, agora: number): OfertaGuardada => ({
@@ -124,7 +145,7 @@ export async function chamarEntregador(
     pedido.address?.latitude !== undefined && pedido.address?.longitude !== undefined
       ? { latitude: pedido.address.latitude, longitude: pedido.address.longitude }
       : undefined;
-  const kmEntrega = cliente ? Math.round(kmPelasRuas(loja, cliente) * 10) / 10 : KM_SEM_ENDERECO;
+  const kmEntrega = cliente ? await kmDaRota(loja, cliente) : KM_SEM_ENDERECO;
   const base = { loja, kmEntrega, ofertas: existente?.ofertas ?? [] };
   const fila = await proximoElegivel({ ...base, ofertas: [] }, agora);
   const quando = new Date(agora).toISOString();
@@ -147,6 +168,7 @@ export async function chamarEntregador(
     result: true
   }));
   iniciarRelogio();
+  if (chamada.situacao === 'procurando') avisarPorPush(chamada);
   return { chamada };
 }
 
@@ -183,8 +205,29 @@ async function passarAdiante(
     copia[indice] = proxima;
     return { items: copia, result: true };
   });
-  if (mudou) publishLiveEvent(chamada.businessId, 'orders');
+  if (mudou) {
+    publishLiveEvent(chamada.businessId, 'orders');
+    const atualizada = await chamadaDoPedido(orderId);
+    if (atualizada?.situacao === 'procurando') avisarPorPush(atualizada);
+  }
   return Boolean(mudou);
+}
+
+/** Notificação da oferta nova no celular (com o app fechado). Falhar aqui não atrapalha a distribuição. */
+function avisarPorPush(chamada: Chamada) {
+  const aberta = ofertaAtual(chamada);
+  if (!aberta || !pushLigado()) return;
+  void (async () => {
+    const loja = await findOne<Business>('businesses', chamada.businessId);
+    await avisarOfertaPorPush(aberta.entregadorId, {
+      pedido: chamada.id,
+      loja: loja?.name ?? 'Loja',
+      repasseCentavos: chamada.repasseCentavos,
+      segundos: OFERTA_SEGUNDOS
+    });
+  })().catch((erro) =>
+    console.warn('[rede] notificação da oferta não saiu:', erro instanceof Error ? erro.message : erro)
+  );
 }
 
 export const recusarOferta = (entregadorId: string, orderId: string, agora = Date.now()) =>
@@ -487,5 +530,5 @@ export async function entregasConcluidas(entregadorId: string) {
 
 /** Quantos entregadores poderiam receber a oferta agora (para a loja saber antes de chamar). */
 export async function quantosDisponiveis(loja: Ponto, kmEntrega: number, agora = Date.now()) {
-  return (await proximoElegivel({ loja, kmEntrega, ofertas: [] }, agora)).length;
+  return (await proximoElegivel({ loja, kmEntrega, ofertas: [] }, agora, false)).length;
 }

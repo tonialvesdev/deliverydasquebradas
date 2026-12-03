@@ -129,5 +129,6 @@ export const api = {
     chamar<{ entrega: EntregaNaTela }>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/aceitar`),
   recusar: (pedido: string) => chamar<void>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/recusar`),
   avancar: (codigo?: string) => chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo }),
-  corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas')
+  corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas'),
+  registrarPush: (token: string) => chamar<{ ligado: boolean }>('POST', '/trabalho/push', { token })
 };
