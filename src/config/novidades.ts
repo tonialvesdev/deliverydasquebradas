@@ -24,6 +24,22 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-03-1',
+    date: '2026-12-03',
+    title: 'Central DDQ e rede de entregadores',
+    audience: 'admin',
+    items: [
+      {
+        title: 'Central DDQ',
+        text: 'A administração saiu do gestor e virou a Central DDQ, em /central e no launcher próprio. O botão "Central" fica no trilho do gestor.'
+      },
+      {
+        title: 'Verificação de entregadores',
+        text: 'Os entregadores se cadastram em /entregador. Na Central, a equipe confere cada documento e aprova, pede correção ou recusa.'
+      }
+    ]
+  },
+  {
     id: '2026-12-02-3',
     date: '2026-12-02',
     title: 'Entregas: raio da loja, prioridade das regiões e folga dos entregadores',

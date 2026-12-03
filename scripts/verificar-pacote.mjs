@@ -87,7 +87,9 @@ export function verifyPackage(outputDir) {
       for (const [name, pattern] of Object.entries(PATTERNS))
         if (pattern.test(text)) problems.push(`${name} em ${relative(file)}`);
     }
-    const config = JSON.parse(readFileSync(path.join(extracted, 'desktop', 'config.json'), 'utf8'));
+    // O launcher da Central não tem o config.json do app da loja (tem o central.json).
+    const arquivoConfig = path.join(extracted, 'desktop', 'config.json');
+    const config = existsSync(arquivoConfig) ? JSON.parse(readFileSync(arquivoConfig, 'utf8')) : {};
     return { files: files.length, secretsChecked: secrets.size, problems: [...new Set(problems)], config };
   } finally {
     rmSync(extracted, { recursive: true, force: true });

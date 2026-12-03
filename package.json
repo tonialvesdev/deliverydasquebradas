@@ -1,6 +1,6 @@
 {
   "name": "deliverydasquebradas",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
@@ -22,6 +22,7 @@
     "desktop:prepare": "node scripts/build-desktop.mjs",
     "desktop:package": "node scripts/package-desktop.mjs",
     "desktop:clientes": "node scripts/instalador-clientes.mjs",
+    "desktop:central": "node scripts/instalador-central.mjs",
     "build:server": "node scripts/build-server.mjs",
     "start:prod": "node dist-server/index.cjs",
     "db:migrar-postgres": "tsx server/database/migrateToPostgres.ts"
