@@ -1,5 +1,6 @@
 /* App do entregador aprovado: abas embaixo, online, oferta (o momento forte), entrega passo a passo e ganhos. */
 .trb-tela {
+  overflow-x: hidden;
   padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 .trb-tela .ent-topo h1 {
@@ -587,6 +588,10 @@
 .trb-mapa {
   position: absolute;
   inset: 0;
+  /* Corta a chuva e as nuvens na borda do mapa e mantém as camadas dele abaixo das outras telas. */
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
   background: #e9e3da;
 }
 .trb-mapa-leaflet {
@@ -795,9 +800,18 @@
   animation: trb-cair 1.6s ease-in forwards;
 }
 @keyframes trb-cair {
+  80% {
+    opacity: 1;
+  }
   to {
     transform: translateY(110vh) rotate(540deg);
+    opacity: 0;
   }
+}
+.trb-concluida .ent-botao {
+  flex: none;
+  position: relative;
+  z-index: 1;
 }
 
 /* ---------- preferências de som e voz ---------- */

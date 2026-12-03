@@ -38,6 +38,8 @@
 html,
 body {
   margin: 0;
+  /* Nada pode empurrar a tela para o lado no celular. */
+  overflow-x: hidden;
   background: var(--asfalto);
 }
 body {

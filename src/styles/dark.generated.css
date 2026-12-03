@@ -1296,6 +1296,7 @@
 :root[data-theme="dark"] .pdv-rede-conversa{border:1px solid #494949;--cvr-fundo-tela:#1b1b1b;--cvr-texto-tela:#d9d9d9;--cvr-linha-tela:#484848}
 :root[data-theme="dark"] .pdv-rede-conversa-topo{border-bottom:1px solid #494949}
 :root[data-theme="dark"] .pdv-rede-conversa-topo button{border:0;background:none;color:#b3b3b3}
+:root[data-theme="dark"] .pdv-rede-auto{color:#b3b3b3}
 :root[data-theme="dark"] .pdv-rede-erro{color:#e4777c}
 :root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount,:root[data-theme="dark"] .pdv-detail-totals .pdv-detail-discount b{color:#9cc9af}
 :root[data-theme="dark"] .recovery-coupon span{color:#b3b3b3}
