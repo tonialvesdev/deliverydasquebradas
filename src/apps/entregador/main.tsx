@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
+import { AvisoDeAtualizacao } from './Atualizacao';
 import './entregador.css';
 
 /**
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter basename="/entregador">
       <App />
+      <AvisoDeAtualizacao />
     </BrowserRouter>
   </React.StrictMode>
 );

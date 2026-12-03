@@ -98,24 +98,56 @@ function atualizacoes() {
     return;
   }
   autoUpdater.setFeedURL({ provider: 'generic', url: canal });
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('error', (erro) => console.warn('[central] atualização:', erro?.message || erro));
-  autoUpdater.on('update-downloaded', async (info) => {
-    if (!janela || janela.isDestroyed()) return;
+  // Igual ao app da loja: avisa a versão nova e só baixa se a pessoa aceitar. "Depois" não instala nada ao fechar.
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.disableWebInstaller = true;
+  let oferecida = '';
+  let baixando = false;
+  const progresso = (valor) => {
+    if (janela && !janela.isDestroyed()) janela.setProgressBar(valor);
+  };
+  autoUpdater.on('error', (erro) => {
+    console.warn('[central] atualização:', erro?.message || erro);
+    if (!baixando) return;
+    baixando = false;
+    progresso(-1);
+    if (janela && !janela.isDestroyed())
+      void dialog.showMessageBox(janela, {
+        type: 'warning',
+        title: 'Atualização',
+        message: 'Não foi possível baixar a atualização.',
+        detail: 'Confira a internet. A Central avisa de novo na próxima vez que abrir.',
+        buttons: ['OK']
+      });
+  });
+  autoUpdater.on('update-available', async (info) => {
+    if (baixando || oferecida === info.version || !janela || janela.isDestroyed()) return;
+    oferecida = info.version;
     const { response } = await dialog.showMessageBox(janela, {
       type: 'info',
-      title: 'Atualização pronta',
-      message: `A versão ${info.version} da Central DDQ está pronta.`,
-      detail: 'Ela é instalada quando você fechar a Central. Prefere reiniciar agora?',
-      buttons: ['Reiniciar agora', 'Depois'],
+      title: 'Atualização disponível',
+      message: `Nova versão da Central DDQ: ${info.version}`,
+      detail: `Você está na versão ${app.getVersion()}. Ao atualizar, a Central baixa a versão nova e reinicia sozinha em cerca de um minuto. Nada do que está no servidor muda.`,
+      buttons: ['Atualizar agora', 'Depois'],
       defaultId: 0,
       cancelId: 1
     });
-    if (response === 0) autoUpdater.quitAndInstall(true, true);
+    if (response !== 0) return;
+    baixando = true;
+    progresso(2);
+    autoUpdater.downloadUpdate().catch(() => undefined);
   });
-  const conferir = () => autoUpdater.checkForUpdates().catch(() => undefined);
+  autoUpdater.on('download-progress', (estado) => progresso(Math.max(0.01, (estado.percent || 0) / 100)));
+  autoUpdater.on('update-downloaded', () => {
+    progresso(-1);
+    autoUpdater.quitAndInstall(true, true);
+  });
+  const conferir = () => {
+    if (!baixando) autoUpdater.checkForUpdates().catch(() => undefined);
+  };
   conferir();
+  // Aberta o dia todo: confere a cada 6 horas (a pergunta de uma versão já recusada só volta ao reabrir).
   setInterval(conferir, 6 * 60 * 60 * 1000);
 }
 
