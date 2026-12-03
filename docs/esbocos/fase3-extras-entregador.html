@@ -154,7 +154,7 @@
       <tr><td>Modo dia e modo noite</td><td class="ok">Sim</td><td>Automático pelo nascer e pôr do sol do lugar onde ele está (ou manual em Conta). O app inteiro e o mapa mudam.</td></tr>
       <tr><td>Mapa conforme o tempo (chuva, sol, nublado)</td><td class="ok">Sim</td><td>Tempo atual de graça e sem chave (Open-Meteo), conferido a cada 15 min. O mapa ganha chuva, nuvens ou sol, e a chuva aparece num aviso ("Chuva agora: vá com cuidado").</td></tr>
       <tr><td>Cliente ausente: esperar 10 min e foto</td><td class="ok">Sim</td><td>O relógio de 10 min corre no servidor (não dá para burlar). Durante a espera: ligar, WhatsApp e chat. Depois: foto do local, tirada pela câmera na hora (não da galeria), com a localização conferida perto do endereço. A loja e a Central são avisadas.</td></tr>
-      <tr><td>O que paga a entrega com cliente ausente</td><td class="meio">Decisão sua</td><td>Proposta: com a foto válida, o entregador recebe o repasse normal e o pedido volta para a loja. Diga se prefere outra regra.</td></tr>
+      <tr><td>O que paga a entrega com cliente ausente</td><td class="ok">Decidido</td><td>Com a foto válida, o entregador recebe a viagem. O pedido volta para a loja, o cliente segue a política de reembolso e pode contestar com um atendente (tela 6).</td></tr>
     </table>
   </header>
 
@@ -257,7 +257,30 @@
         </div>
       </div></div>
       <figcaption><b>5 · Cliente ausente: 10 minutos e foto</b>
-        "Cliente não atende" aparece na etapa "No endereço do cliente". O relógio corre no servidor; a foto só libera no fim, pela câmera e perto do endereço. A loja e a Central recebem o aviso com a foto.
+        "Cliente não atende" aparece na etapa "No endereço do cliente". O relógio corre no servidor; a foto só libera no fim, pela câmera e perto do endereço. Com a foto válida, o entregador recebe a viagem normalmente.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="topo" style="background:#fff;color:var(--texto);border-bottom:1px solid var(--linha)">Pedido #104 · Burguer do Zé</div>
+        <div class="ausente">
+          <div style="padding:14px 16px;border-radius:16px;background:#fff3ec;color:#7a2d0b">
+            <b style="display:block;font-size:17px;color:#5a2008">O entregador esteve no seu endereço</b>
+            Ele esperou 10 minutos e tentou falar com você por ligação e mensagem. O pedido voltou para a loja.
+          </div>
+          <div class="foto" style="height:170px;border-style:solid;background:linear-gradient(160deg,#cfc6b8,#a99e90)">📷 Foto do local<br /><small>Hoje, 20:14 · Rua das Flores, 42</small></div>
+          <ol class="passos-ausente">
+            <li class="feito"><i>✓</i>Chegou às 20:03</li>
+            <li class="feito"><i>✓</i>2 ligações e 1 mensagem sem resposta</li>
+            <li class="feito"><i>✓</i>Aguardou até 20:13</li>
+          </ol>
+          <p style="margin:0;color:var(--apoio);font-size:13px">Pela política de reembolso, pedidos não recebidos por ausência não são reembolsados automaticamente.</p>
+          <button class="botao escuro" type="button">Contestar com um atendente</button>
+        </div>
+      </div></div>
+      <figcaption><b>6 · Lado do cliente: aviso, foto e "Contestar"</b>
+        Na página de acompanhamento, o cliente vê o que aconteceu e a foto. O botão abre uma conversa direto com um atendente da Central, que analisa o caso.
       </figcaption>
     </figure>
 
