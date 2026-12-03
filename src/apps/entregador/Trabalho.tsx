@@ -95,6 +95,8 @@ const marcarLocalLiberada = () => {
 type EstadoDaPosicao = 'desligada' | 'buscando' | 'ok' | 'negada' | 'indisponivel';
 
 type PluginDeRastreio = {
+  pedirPermissao: () => Promise<{ permitido: boolean; estado: string }>;
+  posicao: () => Promise<{ latitude: number; longitude: number; precisao: number }>;
   iniciar: (dados: { url: string; token: string }) => Promise<{ ativo: boolean }>;
   parar: () => Promise<void>;
 };
@@ -105,7 +107,9 @@ const rastreioNativo = () => {
       Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { Rastreio?: PluginDeRastreio } };
     }
   ).Capacitor;
-  return capacitor?.isNativePlatform?.() ? capacitor.Plugins?.Rastreio : undefined;
+  const plugin = capacitor?.isNativePlatform?.() ? capacitor.Plugins?.Rastreio : undefined;
+  // O app 1.3.0 tinha só iniciar/parar; sem o pedido nativo de permissão, segue pelo caminho do navegador.
+  return typeof plugin?.pedirPermissao === 'function' ? plugin : undefined;
 };
 /** Desliga o serviço nativo (ficar offline ou sair do app). */
 export const pararRastreioNativo = () =>
@@ -141,6 +145,28 @@ function usePosicao(ligado: boolean) {
           // Sem a permissão ainda: a página envia enquanto estiver aberta.
           nativoAtivo.current = false;
         });
+    // App Android: o GPS é lido pelo próprio app (a página não recebe a permissão de forma confiável).
+    if (nativo) {
+      setEstado('buscando');
+      let ativo = true;
+      const ler = () =>
+        nativo
+          .posicao()
+          .then((local) => {
+            if (!ativo) return;
+            setEstado('ok');
+            setPonto([local.latitude, local.longitude]);
+          })
+          .catch(
+            (erro: { code?: string }) => ativo && setEstado(erro?.code === 'sem-permissao' ? 'negada' : 'indisponivel')
+          );
+      void ler();
+      const id = window.setInterval(ler, 10_000);
+      return () => {
+        ativo = false;
+        window.clearInterval(id);
+      };
+    }
     if (!('geolocation' in navigator)) {
       setEstado('indisponivel');
       return;
@@ -536,12 +562,33 @@ function Inicio({
   // Antes de ficar online: se a localização ainda não foi liberada, explica por que precisa e pede.
   const aoTocar = async () => {
     if (online) return mudar(false);
+    const nativo = rastreioNativo();
+    if (nativo) {
+      // App Android: quem pergunta é o próprio Android (o pedido nativo de localização e de avisos).
+      const resposta = await nativo.pedirPermissao().catch(() => ({ permitido: false, estado: 'denied' }));
+      if (resposta.permitido) return mudar(true);
+      setLocalNegada(true);
+      setPedirLocal(true);
+      return;
+    }
     const permissao = await permissaoDeLocal();
     if (permissao === 'granted' || (permissao === 'desconhecida' && localJaLiberada())) return mudar(true);
     setLocalNegada(false);
     setPedirLocal(true);
   };
   const permitir = () => {
+    const nativo = rastreioNativo();
+    if (nativo) {
+      void nativo
+        .pedirPermissao()
+        .then((resposta) => {
+          if (!resposta.permitido) return setLocalNegada(true);
+          setPedirLocal(false);
+          void mudar(true);
+        })
+        .catch(() => setLocalNegada(true));
+      return;
+    }
     if (!('geolocation' in navigator)) return setLocalNegada(true);
     navigator.geolocation.getCurrentPosition(
       () => {
