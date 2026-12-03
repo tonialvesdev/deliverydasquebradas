@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Esboço · Entregador: chat, voz, sons, dia e noite, cliente ausente</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('../../src/assets/fonts/inter-latin.woff2') format('woff2'); font-weight: 100 900; }
+  :root {
+    --asfalto: #17130e; --asfalto-2: #241e17; --asfalto-3: #3a3027; --papel: #f7f5f2; --branco: #fff; --linha: #e6e1da;
+    --texto: #17130e; --apoio: #6e665c; --amarelo: #fcbe14; --laranja: #e8571c; --vermelho: #c8201a; --verde: #1f8a4c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e5df; color: var(--texto); font: 15px/1.45 Inter, system-ui, sans-serif; }
+  .folha { max-width: 1800px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  .intro { max-width: 860px; color: var(--apoio); margin: 6px 0 0; }
+  .viavel { margin: 22px 0 0; border-collapse: collapse; width: 100%; max-width: 1180px; background: var(--branco); border-radius: 14px; overflow: hidden; font-size: 14px; }
+  .viavel th, .viavel td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  .viavel th { background: var(--asfalto); color: #fff; font-size: 13px; }
+  .ok { color: var(--verde); font-weight: 800; white-space: nowrap; }
+  .meio { color: #b26b00; font-weight: 800; white-space: nowrap; }
+  .telas { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 30px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { margin-top: 12px; max-width: 360px; color: var(--apoio); font-size: 13px; }
+  figcaption b { display: block; color: var(--texto); font-size: 14.5px; }
+  .ouvir { display: inline-flex; align-items: center; gap: 6px; margin: 8px 6px 0 0; padding: 7px 12px; border: 0; border-radius: 999px; background: var(--asfalto); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .ouvir.amarelo { background: var(--amarelo); color: var(--asfalto); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .celular { width: 360px; height: 760px; padding: 11px; border-radius: 42px; background: #0c0a08; box-shadow: 0 30px 60px rgba(23,19,14,.25); }
+  .tela { position: relative; height: 100%; border-radius: 32px; overflow: hidden; background: var(--papel); display: flex; flex-direction: column; }
+  .topo { padding: 16px 18px 14px; background: var(--asfalto); color: #fff; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
+  .topo i { width: 26px; height: 26px; border-radius: 7px; background: var(--amarelo); }
+  .topo em { color: var(--amarelo); font-style: normal; }
+
+  /* mapa ilustrado (temas: dia, noite, chuva, nublado, sol) */
+  .mapa { position: relative; flex: 1; overflow: hidden; transition: background .4s; }
+  .mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mapa .quadra { fill: var(--m-quadra); transition: fill .4s; }
+  .mapa .rua { stroke: var(--m-rua); stroke-width: 9; fill: none; transition: stroke .4s; }
+  .mapa .av { stroke: var(--m-av); stroke-width: 15; fill: none; transition: stroke .4s; }
+  .mapa .verde { fill: var(--m-verde); transition: fill .4s; }
+  .mapa.dia { background: #efe9df; --m-quadra: #e3dccf; --m-rua: #fff; --m-av: #f8d27a; --m-verde: #cfe6bf; }
+  .mapa.noite { background: #121826; --m-quadra: #1b2333; --m-rua: #2b3548; --m-av: #6b5520; --m-verde: #17302a; }
+  .mapa.nublado { background: #dcdcda; --m-quadra: #cfcfcc; --m-rua: #f2f2f0; --m-av: #d9c48f; --m-verde: #bccab4; }
+  .mapa.chuva { background: #b9c3cc; --m-quadra: #a9b4be; --m-rua: #dfe5ea; --m-av: #c7b37e; --m-verde: #9fb4a3; }
+  .mapa.sol { background: #f6ecd8; --m-quadra: #ecdfc6; --m-rua: #fffaf0; --m-av: #ffc94d; --m-verde: #c8e2a8; }
+  .chuvisco { position: absolute; inset: -40px; opacity: 0; transition: opacity .4s; background-image: repeating-linear-gradient(105deg, transparent 0 14px, rgba(255,255,255,.55) 14px 15px, transparent 15px 28px); animation: chover .5s linear infinite; pointer-events: none; }
+  .mapa.chuva .chuvisco { opacity: 1; }
+  @keyframes chover { to { transform: translate(-10px, 40px); } }
+  .nuvens { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; background: radial-gradient(120px 70px at 20% 30%, rgba(80,80,80,.22), transparent 70%), radial-gradient(160px 90px at 75% 60%, rgba(80,80,80,.2), transparent 70%); animation: vento 9s ease-in-out infinite alternate; pointer-events: none; }
+  .mapa.nublado .nuvens, .mapa.chuva .nuvens { opacity: 1; }
+  @keyframes vento { to { transform: translateX(30px); } }
+  .solzinho { position: absolute; top: -60px; right: -60px; width: 220px; height: 220px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(255,214,90,.55), transparent 65%); transition: opacity .4s; pointer-events: none; }
+  .mapa.sol .solzinho { opacity: 1; }
+  .clima { position: absolute; top: 12px; left: 12px; z-index: 3; display: flex; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(23,19,14,.85); color: #fff; font-size: 12px; font-weight: 700; }
+  .eu { position: absolute; z-index: 2; left: 48%; top: 46%; width: 22px; height: 22px; border: 3px solid #fff; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 0 rgba(31,138,76,.5); animation: pulso 2s ease-out infinite; }
+  @keyframes pulso { to { box-shadow: 0 0 0 22px rgba(31,138,76,0); } }
+  .temas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .temas button { padding: 6px 10px; border: 1px solid #cfc7bb; border-radius: 999px; background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .temas button.ativo { background: var(--asfalto); color: #fff; border-color: var(--asfalto); }
+
+  .folha-baixo { position: relative; z-index: 4; margin-top: -20px; padding: 10px 16px 16px; border-radius: 22px 22px 0 0; background: var(--branco); box-shadow: 0 -10px 30px rgba(23,19,14,.12); display: grid; gap: 12px; transition: background .4s, color .4s; }
+  .tela.escura .folha-baixo { background: #1d1915; color: #f4eee6; }
+  .tela.escura .folha-baixo p { color: #a99e90; }
+  .puxador { justify-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--linha); }
+  .status { display: flex; gap: 10px; align-items: flex-start; }
+  .status h2 { margin: 0; font-size: 19px; }
+  .status p { margin: 2px 0 0; color: var(--apoio); font-size: 13.5px; }
+  .bolinha { width: 11px; height: 11px; margin-top: 7px; border-radius: 50%; background: #b9b0a4; flex: none; }
+  .online .bolinha { background: #3ddc84; animation: pulso 1.8s ease-out infinite; }
+  .botao { height: 52px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .botao.amarelo { background: var(--amarelo); color: var(--asfalto); }
+  .botao.contorno { background: transparent; border: 1px solid var(--linha); color: inherit; }
+  .botao.escuro { background: var(--asfalto); color: #fff; }
+  .botao.verde { background: var(--verde); color: #fff; }
+  .fala { position: absolute; z-index: 6; top: 70px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: var(--asfalto); color: #fff; font-weight: 800; font-size: 14px; display: flex; gap: 8px; align-items: center; box-shadow: 0 10px 24px rgba(23,19,14,.3); white-space: nowrap; }
+  .fala span { display: inline-flex; gap: 2px; align-items: end; height: 14px; }
+  .fala span i { width: 3px; background: var(--amarelo); border-radius: 2px; animation: onda .6s ease-in-out infinite alternate; }
+  .fala span i:nth-child(2) { animation-delay: .15s; } .fala span i:nth-child(3) { animation-delay: .3s; }
+  @keyframes onda { from { height: 3px; } to { height: 14px; } }
+
+  /* oferta */
+  .oferta { background: var(--asfalto); color: #fff; padding: 24px 20px 20px; height: 100%; display: flex; flex-direction: column; }
+  .oferta .linha1 { display: flex; justify-content: space-between; }
+  .oferta small { color: #c9bfb2; }
+  .anel { position: relative; width: 70px; height: 70px; }
+  .anel svg { transform: rotate(-90deg); }
+  .anel b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; }
+  .valor { margin: 26px 0 0; color: var(--amarelo); font-size: 72px; font-weight: 800; line-height: .95; letter-spacing: -.045em; }
+  .valor small { color: var(--amarelo); font-size: 28px; }
+  .som-tocando { margin-top: 16px; display: flex; align-items: center; gap: 8px; color: #d9cfc2; font-size: 13px; }
+  .barras { display: flex; gap: 3px; align-items: end; height: 18px; }
+  .barras i { width: 4px; background: var(--amarelo); border-radius: 2px; animation: onda .5s ease-in-out infinite alternate; }
+  .barras i:nth-child(2n) { animation-delay: .2s; }
+  .oferta .rota { margin-top: 22px; display: grid; gap: 12px; font-size: 15px; }
+  .oferta .rota div { display: flex; justify-content: space-between; }
+  .oferta .botoes { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+  .oferta .recusar { background: transparent; border: 1px solid #5a4d40; color: #fff; }
+
+  /* entregue + moedas */
+  .entregue { flex: 1; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 35%, #2a2118, var(--asfalto) 70%); color: #fff; position: relative; overflow: hidden; }
+  .entregue h2 { margin: 10px 0 4px; font-size: 22px; }
+  .entregue .ganho { color: var(--amarelo); font-size: 54px; font-weight: 800; letter-spacing: -.04em; }
+  .entregue p { color: #c9bfb2; margin: 6px 0 0; font-size: 14px; }
+  .moeda { position: absolute; top: -40px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #fcbe14 45%, #b8860b); box-shadow: inset 0 0 0 2px #e0a800; animation: cair 1.6s ease-in forwards; }
+  @keyframes cair { to { transform: translateY(820px) rotate(540deg); } }
+  .check { width: 64px; height: 64px; border-radius: 50%; background: var(--verde); display: grid; place-items: center; margin: 0 auto; font-size: 34px; }
+
+  /* chat */
+  .abas-chat { display: flex; gap: 6px; padding: 10px 12px; background: var(--branco); border-bottom: 1px solid var(--linha); }
+  .abas-chat button { flex: 1; padding: 8px 4px; border: 1px solid var(--linha); border-radius: 12px; background: var(--papel); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; position: relative; }
+  .abas-chat button.ativo { background: var(--asfalto); color: #fff; border-color: var(--asfalto); }
+  .abas-chat button em { position: absolute; top: -5px; right: -4px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--vermelho); color: #fff; font-size: 11px; font-style: normal; }
+  .conversa { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .msg { max-width: 78%; padding: 8px 12px; border-radius: 16px; font-size: 14px; }
+  .msg small { display: block; color: var(--apoio); font-size: 11px; margin-top: 2px; }
+  .msg.dele { background: var(--branco); border: 1px solid var(--linha); border-bottom-left-radius: 4px; }
+  .msg.meu { align-self: flex-end; background: var(--amarelo); border-bottom-right-radius: 4px; }
+  .msg.sistema { align-self: center; max-width: 90%; background: transparent; color: var(--apoio); font-size: 12px; text-align: center; }
+  .rapidas { display: flex; gap: 6px; overflow: hidden; padding: 0 12px 8px; }
+  .rapidas span { flex: none; padding: 7px 11px; border: 1px solid var(--linha); border-radius: 999px; background: var(--branco); font-size: 12.5px; font-weight: 600; }
+  .digitar { display: flex; gap: 8px; padding: 10px 12px 14px; background: var(--branco); border-top: 1px solid var(--linha); }
+  .digitar div { flex: 1; height: 44px; border: 1px solid var(--linha); border-radius: 22px; padding: 11px 14px; color: #a99e90; font-size: 14px; }
+  .digitar b { width: 44px; height: 44px; border-radius: 50%; background: var(--asfalto); color: var(--amarelo); display: grid; place-items: center; }
+  .cab-chat { padding: 10px 14px; background: var(--branco); border-bottom: 1px solid var(--linha); font-size: 13px; color: var(--apoio); }
+  .cab-chat b { color: var(--texto); font-size: 15px; display: block; }
+
+  /* cliente ausente */
+  .ausente { flex: 1; padding: 18px 16px; display: grid; align-content: start; gap: 14px; }
+  .relogio { text-align: center; padding: 18px; border-radius: 20px; background: var(--asfalto); color: #fff; }
+  .relogio b { display: block; font-size: 52px; letter-spacing: -.03em; color: var(--amarelo); }
+  .relogio small { color: #c9bfb2; }
+  .passos-ausente { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+  .passos-ausente li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--branco); border: 1px solid var(--linha); }
+  .passos-ausente li i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: var(--linha); }
+  .passos-ausente li.feito i { background: var(--verde); color: #fff; }
+  .foto { height: 150px; border-radius: 16px; border: 2px dashed #cfc7bb; display: grid; place-items: center; color: var(--apoio); font-size: 13px; text-align: center; background: repeating-linear-gradient(135deg, #f1ece4 0 10px, #ebe5db 10px 11px); }
+  .travado { opacity: .5; }
+</style>
+</head>
+<body>
+<div class="folha">
+  <header>
+    <h1>Esboço · Entregador: chat, voz, sons, dia/noite e cliente ausente</h1>
+    <p class="intro">Toque nos botões pretos e amarelos para ouvir. Os sons são criados por nós (sem música ou efeito de terceiros), então não há problema de direitos. A voz deste esboço usa a voz do seu navegador; no app, usa a voz do próprio Android em português.</p>
+    <table class="viavel">
+      <tr><th>Pedido</th><th>Dá para fazer?</th><th>Como</th></tr>
+      <tr><td>Chat com cliente, loja e suporte</td><td class="ok">Sim</td><td>Três conversas por entrega. O cliente fala pela página de acompanhamento, a loja pelo gestor de pedidos e o suporte pela Central (Chamados). Abre quando ele aceita e fecha 1 hora depois da entrega. Mensagens rápidas ("Cheguei", "Estou no portão").</td></tr>
+      <tr><td>Voz "Você está online" / "Você está offline"</td><td class="ok">Sim</td><td>Voz feminina em português do Android (a mesma do Google). Dá para desligar em Conta.</td></tr>
+      <tr><td>Som em loop por 20 s na oferta</td><td class="ok">Sim</td><td>Com o app aberto: toca até aceitar, recusar ou o tempo acabar. Com o app fechado: a notificação toca repetindo até ser tocada ou sumir em 20 s (precisa de ajuste nativo e de um .apk novo).</td></tr>
+      <tr><td>Som de moedas ao finalizar</td><td class="ok">Sim</td><td>Tela "Entrega concluída" com as moedas caindo e o valor ganho.</td></tr>
+      <tr><td>Modo dia e modo noite</td><td class="ok">Sim</td><td>Automático pelo nascer e pôr do sol do lugar onde ele está (ou manual em Conta). O app inteiro e o mapa mudam.</td></tr>
+      <tr><td>Mapa conforme o tempo (chuva, sol, nublado)</td><td class="ok">Sim</td><td>Tempo atual de graça e sem chave (Open-Meteo), conferido a cada 15 min. O mapa ganha chuva, nuvens ou sol, e a chuva aparece num aviso ("Chuva agora: vá com cuidado").</td></tr>
+      <tr><td>Cliente ausente: esperar 10 min e foto</td><td class="ok">Sim</td><td>O relógio de 10 min corre no servidor (não dá para burlar). Durante a espera: ligar, WhatsApp e chat. Depois: foto do local, tirada pela câmera na hora (não da galeria), com a localização conferida perto do endereço. A loja e a Central são avisadas.</td></tr>
+      <tr><td>O que paga a entrega com cliente ausente</td><td class="meio">Decisão sua</td><td>Proposta: com a foto válida, o entregador recebe o repasse normal e o pedido volta para a loja. Diga se prefere outra regra.</td></tr>
+    </table>
+  </header>
+
+  <div class="telas">
+
+    <figure>
+      <div class="celular"><div class="tela" id="tela-online">
+        <div class="topo"><i></i>Entregador <em>DDQ</em></div>
+        <div class="mapa dia" id="mapa1">
+          <svg viewBox="0 0 340 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect class="quadra" x="10" y="10" width="90" height="70" rx="6"/><rect class="quadra" x="120" y="10" width="110" height="70" rx="6"/><rect class="verde" x="250" y="10" width="80" height="70" rx="6"/>
+            <rect class="quadra" x="10" y="100" width="90" height="110" rx="6"/><rect class="quadra" x="120" y="100" width="110" height="50" rx="6"/><rect class="quadra" x="250" y="100" width="80" height="110" rx="6"/>
+            <rect class="verde" x="120" y="165" width="110" height="45" rx="6"/><rect class="quadra" x="10" y="230" width="150" height="90" rx="6"/><rect class="quadra" x="180" y="230" width="150" height="90" rx="6"/>
+            <rect class="quadra" x="10" y="340" width="90" height="110" rx="6"/><rect class="quadra" x="120" y="340" width="210" height="110" rx="6"/>
+            <path class="av" d="M0 90 H340"/><path class="av" d="M110 0 V460"/><path class="rua" d="M0 220 H340"/><path class="rua" d="M240 0 V460"/><path class="rua" d="M0 330 H340"/><path class="rua" d="M170 220 V330"/>
+          </svg>
+          <div class="nuvens"></div><div class="chuvisco"></div><div class="solzinho"></div>
+          <div class="clima" id="clima1">☀️ Dia · 28°</div>
+          <div class="eu"></div>
+          <div class="fala" id="fala" hidden><span><i></i><i></i><i></i></span><b id="fala-texto">Você está online</b></div>
+        </div>
+        <div class="folha-baixo" id="folha1">
+          <span class="puxador"></span>
+          <div class="status" id="status1"><span class="bolinha"></span><div><h2 id="titulo1">Olá, Caio</h2><p id="texto1">Fique online para receber entregas perto de você.</p></div></div>
+          <button class="botao amarelo" id="botao1" type="button">Ficar online</button>
+        </div>
+      </div></div>
+      <figcaption><b>1 · Online com voz, e o mapa de dia, de noite e com o tempo</b>
+        Ao tocar em "Ficar online", uma voz feminina diz "Você está online". Ao sair, "Você está offline".
+        <div><button class="ouvir amarelo" id="ouvir-online" type="button">▶ Ouvir "Você está online"</button><button class="ouvir" id="ouvir-offline" type="button">▶ Ouvir "Você está offline"</button></div>
+        <div class="temas" id="temas"><button class="ativo" data-tema="dia">Dia</button><button data-tema="sol">Sol forte</button><button data-tema="nublado">Nublado</button><button data-tema="chuva">Chuva</button><button data-tema="noite">Noite</button></div>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="oferta">
+          <div class="linha1"><div><small>Nova entrega</small><div style="font-size:20px;font-weight:700">Burguer do Zé</div></div>
+            <div class="anel"><svg viewBox="0 0 70 70" width="70" height="70"><circle cx="35" cy="35" r="29" fill="none" stroke="#3a3027" stroke-width="6"/><circle id="anel" cx="35" cy="35" r="29" fill="none" stroke="#fcbe14" stroke-width="6" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="0"/></svg><b class="num" id="segundos">20</b></div></div>
+          <p class="valor num"><small>R$</small>8<small>,50</small></p>
+          <small>Você recebe por esta entrega</small>
+          <div class="som-tocando" id="tocando" hidden><span class="barras"><i></i><i></i><i></i><i></i><i></i></span>Som da oferta tocando até você responder</div>
+          <div class="rota"><div><span>Até a loja</span><b class="num">0,8 km</b></div><div><span>Entrega em Vila Nova</span><b class="num">3,2 km</b></div></div>
+          <div class="botoes"><button class="botao recusar" id="recusar" type="button">Recusar</button><button class="botao amarelo" id="aceitar" type="button">Aceitar</button></div>
+        </div>
+      </div></div>
+      <figcaption><b>2 · Oferta: som em loop pelos 20 segundos</b>
+        O som repete até ele aceitar, recusar ou o tempo acabar. Nos últimos 5 s ele fica mais rápido.
+        <div><button class="ouvir amarelo" id="ouvir-oferta" type="button">▶ Tocar a oferta (20 s)</button><button class="ouvir" id="parar-oferta" type="button">■ Parar</button></div>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="topo"><i></i>Entregador <em>DDQ</em></div>
+        <div class="entregue" id="entregue">
+          <div><div class="check">✓</div><h2>Entrega concluída!</h2><div class="ganho num">+ R$ 8,50</div><p>Hoje: R$ 46,00 em 6 entregas</p></div>
+        </div>
+        <div class="folha-baixo"><button class="botao amarelo" type="button">Voltar ao início</button></div>
+      </div></div>
+      <figcaption><b>3 · Entrega concluída: som de moedas</b>
+        Moedas caindo na tela e o valor ganho, somado ao dia.
+        <div><button class="ouvir amarelo" id="ouvir-moedas" type="button">▶ Ouvir as moedas</button></div>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="topo"><i></i>Conversas · Pedido #104</div>
+        <div class="abas-chat"><button class="ativo" type="button">Cliente <em>1</em></button><button type="button">Loja</button><button type="button">Suporte</button></div>
+        <div class="cab-chat"><b>Maria Souza</b>Rua das Flores, 42 · casa 2</div>
+        <div class="conversa">
+          <div class="msg sistema">Você aceitou a entrega às 19:42. A conversa fecha 1 h depois da entrega.</div>
+          <div class="msg meu">Estou saindo da loja com o seu pedido 🛵<small>19:51</small></div>
+          <div class="msg dele">Ok! O interfone não funciona, me chama no portão<small>19:52</small></div>
+          <div class="msg meu">Cheguei, estou no portão<small>20:03</small></div>
+        </div>
+        <div class="rapidas"><span>Cheguei</span><span>Estou no portão</span><span>5 min</span><span>Não acho o número</span></div>
+        <div class="digitar"><div>Escreva uma mensagem</div><b>➤</b></div>
+      </div></div>
+      <figcaption><b>4 · Chat com cliente, loja e suporte</b>
+        Três abas na entrega. O número do cliente não aparece no chat; mensagem nova toca um aviso curto.
+        <div><button class="ouvir" id="ouvir-msg" type="button">▶ Ouvir aviso de mensagem</button></div>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="topo"><i></i>Cliente não atende</div>
+        <div class="ausente">
+          <div class="relogio"><small>Aguarde no local</small><b class="num" id="relogio">09:42</b><small>Depois disso, a foto libera a entrega</small></div>
+          <ol class="passos-ausente">
+            <li class="feito"><i>✓</i>Ligou para o cliente (2 vezes)</li>
+            <li class="feito"><i>✓</i>Mandou mensagem no chat</li>
+            <li><i>3</i>Esperar os 10 minutos no endereço</li>
+            <li><i>4</i>Tirar a foto do local</li>
+          </ol>
+          <div class="foto travado">📷<br />A câmera libera quando o tempo acabar.<br />A foto é tirada na hora, com a localização.</div>
+          <button class="botao escuro travado" type="button">Tirar foto e encerrar</button>
+        </div>
+      </div></div>
+      <figcaption><b>5 · Cliente ausente: 10 minutos e foto</b>
+        "Cliente não atende" aparece na etapa "No endereço do cliente". O relógio corre no servidor; a foto só libera no fim, pela câmera e perto do endereço. A loja e a Central recebem o aviso com a foto.
+      </figcaption>
+    </figure>
+
+  </div>
+</div>
+
+<script>
+  // ---------- sons próprios (gerados aqui, sem arquivos de terceiros) ----------
+  let ctx;
+  const audio = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
+  function nota(freq, inicio, dur, tipo = 'sine', volume = 0.22, destino) {
+    const c = audio(), o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, c.currentTime + inicio);
+    g.gain.exponentialRampToValueAtTime(volume, c.currentTime + inicio + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + inicio + dur);
+    o.connect(g).connect(destino || c.destination);
+    o.start(c.currentTime + inicio); o.stop(c.currentTime + inicio + dur + 0.02);
+  }
+  // Oferta: buzina de duas notas + "plim", repetindo; mais rápida nos últimos 5 s.
+  function frasesDaOferta(rapida) {
+    const p = rapida ? 0.7 : 1;
+    nota(660, 0, 0.16 * p, 'square', 0.12); nota(880, 0.17 * p, 0.16 * p, 'square', 0.12);
+    nota(660, 0.36 * p, 0.16 * p, 'square', 0.12); nota(880, 0.53 * p, 0.16 * p, 'square', 0.12);
+    nota(1320, 0.74 * p, 0.35, 'triangle', 0.18);
+  }
+  let laco, contagem;
+  function pararOferta() {
+    clearTimeout(laco); clearInterval(contagem); laco = undefined;
+    document.getElementById('tocando').hidden = true;
+  }
+  function tocarOferta() {
+    pararOferta();
+    const fim = Date.now() + 20000;
+    document.getElementById('tocando').hidden = false;
+    const passo = () => {
+      const resta = fim - Date.now();
+      if (resta <= 0) return pararOferta();
+      const rapida = resta < 5000;
+      frasesDaOferta(rapida);
+      laco = setTimeout(passo, rapida ? 900 : 1400);
+    };
+    passo();
+    const anel = document.getElementById('anel'), seg = document.getElementById('segundos');
+    contagem = setInterval(() => {
+      const resta = Math.max(0, fim - Date.now());
+      seg.textContent = Math.ceil(resta / 1000);
+      anel.style.strokeDashoffset = 182.2 * (1 - resta / 20000);
+      anel.style.stroke = resta < 5000 ? '#e8571c' : '#fcbe14';
+    }, 100);
+  }
+  // Moedas: pingos metálicos em cascata (duas parciais desafinadas dão o brilho de metal).
+  function tocarMoedas() {
+    const c = audio();
+    for (let i = 0; i < 9; i++) {
+      const t = i * 0.085 + Math.random() * 0.03, f = 1900 + Math.random() * 900;
+      nota(f, t, 0.28, 'triangle', 0.16); nota(f * 1.51, t, 0.18, 'sine', 0.08);
+    }
+    nota(2637, 0.85, 0.6, 'triangle', 0.14); nota(3520, 0.92, 0.7, 'sine', 0.1);
+    const tela = document.getElementById('entregue');
+    for (let i = 0; i < 18; i++) {
+      const m = document.createElement('span'); m.className = 'moeda';
+      m.style.left = Math.random() * 92 + '%'; m.style.animationDelay = Math.random() * 0.6 + 's';
+      tela.appendChild(m); setTimeout(() => m.remove(), 2400);
+    }
+  }
+  const tocarMensagem = () => { nota(988, 0, 0.12, 'sine', 0.2); nota(1319, 0.12, 0.22, 'sine', 0.2); };
+  const somOnline = () => { nota(523, 0, 0.12); nota(784, 0.12, 0.2); };
+  const somOffline = () => { nota(784, 0, 0.12); nota(523, 0.12, 0.2); };
+
+  // ---------- voz feminina em português ----------
+  function vozFeminina() {
+    const vozes = speechSynthesis.getVoices().filter((v) => /pt[-_]BR/i.test(v.lang));
+    return vozes.find((v) => /francisca|maria|luciana|thalita|vit[oó]ria|female|feminin|google português/i.test(v.name)) || vozes[0];
+  }
+  function falar(texto) {
+    const balao = document.getElementById('fala');
+    document.getElementById('fala-texto').textContent = texto;
+    balao.hidden = false; setTimeout(() => (balao.hidden = true), 2200);
+    if (!('speechSynthesis' in window)) return;
+    const f = new SpeechSynthesisUtterance(texto);
+    f.lang = 'pt-BR'; f.rate = 1; f.pitch = 1.1; const v = vozFeminina(); if (v) f.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(f);
+  }
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+  // ---------- tela 1: online/offline e temas do mapa ----------
+  let online = false;
+  function mudarOnline() {
+    online = !online;
+    document.getElementById('status1').classList.toggle('online', online);
+    document.getElementById('titulo1').textContent = online ? 'Você está online' : 'Olá, Caio';
+    document.getElementById('texto1').textContent = online ? 'Procurando entregas perto de você. Pode bloquear a tela.' : 'Fique online para receber entregas perto de você.';
+    const b = document.getElementById('botao1'); b.textContent = online ? 'Ficar offline' : 'Ficar online'; b.className = 'botao ' + (online ? 'contorno' : 'amarelo');
+    (online ? somOnline : somOffline)(); setTimeout(() => falar(online ? 'Você está online' : 'Você está offline'), 350);
+  }
+  const climas = { dia: '☀️ Dia · 28°', sol: '🔆 Sol forte · 33°', nublado: '☁️ Nublado · 22°', chuva: '🌧️ Chuva agora · vá com cuidado', noite: '🌙 Noite · 19°' };
+  document.getElementById('temas').addEventListener('click', (e) => {
+    const t = e.target.dataset?.tema; if (!t) return;
+    document.querySelectorAll('#temas button').forEach((b) => b.classList.toggle('ativo', b.dataset.tema === t));
+    document.getElementById('mapa1').className = 'mapa ' + t;
+    document.getElementById('clima1').textContent = climas[t];
+    document.getElementById('tela-online').classList.toggle('escura', t === 'noite');
+  });
+  document.getElementById('botao1').onclick = mudarOnline;
+  document.getElementById('ouvir-online').onclick = () => { somOnline(); setTimeout(() => falar('Você está online'), 350); };
+  document.getElementById('ouvir-offline').onclick = () => { somOffline(); setTimeout(() => falar('Você está offline'), 350); };
+  document.getElementById('ouvir-oferta').onclick = tocarOferta;
+  document.getElementById('parar-oferta').onclick = pararOferta;
+  document.getElementById('aceitar').onclick = pararOferta;
+  document.getElementById('recusar').onclick = pararOferta;
+  document.getElementById('ouvir-moedas').onclick = tocarMoedas;
+  document.getElementById('ouvir-msg').onclick = tocarMensagem;
+
+  // relógio do cliente ausente (só para o esboço)
+  let resta = 582;
+  setInterval(() => { resta = resta > 0 ? resta - 1 : 600; document.getElementById('relogio').textContent = String(Math.floor(resta / 60)).padStart(2, '0') + ':' + String(resta % 60).padStart(2, '0'); }, 1000);
+</script>
+</body>
+</html>
