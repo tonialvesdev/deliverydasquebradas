@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Esboço · Entregador online</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('../../src/assets/fonts/inter-latin.woff2') format('woff2'); font-weight: 100 900; }
+  :root {
+    --asfalto: #17130e; --asfalto-2: #241e17; --asfalto-3: #3a3027; --papel: #f7f5f2; --branco: #fff; --linha: #e6e1da;
+    --texto: #17130e; --apoio: #6e665c; --amarelo: #fcbe14; --amarelo-escuro: #e0a800; --laranja: #e8571c;
+    --vermelho: #c8201a; --verde: #1f8a4c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e5df; color: var(--texto); font: 15px/1.45 Inter, system-ui, sans-serif; }
+  .folha { max-width: 1760px; margin: 0 auto; padding: 32px 24px 56px; }
+  .folha > header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  .folha > header p { margin: 6px 0 0; color: var(--apoio); max-width: 820px; }
+  .telas { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { margin-top: 12px; max-width: 390px; color: var(--apoio); font-size: 13px; }
+  figcaption b { display: block; color: var(--texto); font-size: 14px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .celular { width: 390px; height: 820px; padding: 12px; border-radius: 44px; background: #0c0a08; box-shadow: 0 30px 60px rgba(23,19,14,.25); }
+  .tela { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: var(--papel); display: flex; flex-direction: column; }
+
+  /* 1. online com mapa */
+  .mapa { position: absolute; inset: 0; background: #ede8e0; }
+  .mapa svg { width: 100%; height: 100%; display: block; }
+  .barra-online { position: absolute; top: 18px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--asfalto); color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 8px 20px rgba(23,19,14,.2); }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 4px rgba(61,220,132,.25); }
+  .chip.claro { background: var(--branco); color: var(--texto); }
+  .folha-baixo { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 18px 22px; border-radius: 26px 26px 0 0; background: var(--branco); box-shadow: 0 -10px 30px rgba(23,19,14,.12); }
+  .puxador { width: 40px; height: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--linha); }
+  .hoje { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 12px; }
+  .hoje small { color: var(--apoio); font-size: 13px; }
+  .hoje strong { font-size: 34px; line-height: 1; letter-spacing: -0.03em; }
+  .hoje span { text-align: right; color: var(--apoio); font-size: 13px; line-height: 1.35; }
+  .hoje span b { display: block; color: var(--texto); font-size: 18px; }
+  .demanda { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: #fff3ec; color: #7a2d0b; font-size: 13.5px; }
+  .demanda::before { content: ''; flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--laranja); box-shadow: 0 0 0 4px rgba(232,87,28,.2); }
+  .linha-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .botao { height: 52px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 800; }
+  .botao.amarelo { background: var(--amarelo); color: var(--asfalto); }
+  .botao.contorno { background: transparent; border: 1px solid var(--linha); color: var(--texto); }
+  .botao.escuro { background: var(--asfalto); color: #fff; }
+
+  /* 2. oferta (o momento forte) */
+  .oferta { background: var(--asfalto); color: #fff; padding: 26px 22px 24px; display: flex; flex-direction: column; height: 100%; }
+  .oferta .de { color: #c9bfb2; font-size: 14px; }
+  .oferta .loja { margin-top: 2px; font-size: 20px; font-weight: 700; }
+  .valor { margin: 22px 0 2px; font-size: 76px; line-height: .95; font-weight: 800; letter-spacing: -0.045em; color: var(--amarelo); }
+  .valor small { font-size: 30px; letter-spacing: -0.02em; vertical-align: 26px; margin-right: 4px; }
+  .oferta .sub { color: #d9cfc2; font-size: 14px; }
+  .percurso { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 0; }
+  .percurso li { position: relative; display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; padding-bottom: 18px; }
+  .percurso li::before { content: ''; width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; border: 3px solid var(--amarelo); background: var(--asfalto); }
+  .percurso li:last-child::before { border-color: #fff; background: #fff; }
+  .percurso li:first-child::after { content: ''; position: absolute; left: 7px; top: 22px; bottom: 2px; border-left: 2px dashed #5a4d40; }
+  .percurso strong { display: block; font-size: 15px; }
+  .percurso small { color: #a99e90; font-size: 13px; }
+  .percurso em { font-style: normal; color: #d9cfc2; font-size: 14px; font-weight: 600; }
+  .extras { display: flex; gap: 8px; flex-wrap: wrap; }
+  .extras span { padding: 5px 10px; border-radius: 999px; background: var(--asfalto-2); color: #e8e0d5; font-size: 12.5px; font-weight: 600; }
+  .extras span.quente { background: rgba(232,87,28,.2); color: #ffb38f; }
+  .aceitar { margin-top: auto; display: grid; justify-items: center; gap: 14px; }
+  .anel { position: relative; width: 196px; height: 196px; }
+  .anel svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .anel button { position: absolute; inset: 14px; border: 0; border-radius: 50%; background: var(--amarelo); color: var(--asfalto); font: inherit; font-size: 22px; font-weight: 800; display: grid; place-content: center; gap: 2px; }
+  .anel button small { font-size: 13px; font-weight: 700; color: #5c4a1c; }
+  .recusar { background: none; border: 0; color: #c9bfb2; font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* 3. entrega em andamento */
+  .topo { padding: 22px 20px 18px; background: var(--asfalto); color: #fff; }
+  .topo small { color: #c9bfb2; font-size: 13px; }
+  .topo h2 { margin: 2px 0 0; font-size: 22px; letter-spacing: -0.02em; }
+  .passos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+  .passos span { height: 5px; border-radius: 3px; background: #4a4036; }
+  .passos span.feito { background: var(--amarelo); }
+  .passos span.agora { background: #fff; }
+  .corpo { flex: 1; padding: 16px 18px; display: grid; gap: 12px; align-content: start; }
+  .destino { padding: 14px 16px; border-radius: 16px; background: var(--branco); border: 1px solid var(--linha); }
+  .destino b { display: block; font-size: 16px; }
+  .destino span { color: var(--apoio); font-size: 13.5px; }
+  .navegar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .navegar span { display: grid; place-items: center; height: 42px; border-radius: 12px; border: 1px solid var(--linha); font-weight: 700; font-size: 14px; }
+  .cobrar { padding: 14px 16px; border-radius: 16px; background: #fff8e6; border: 1px solid #f6dd94; }
+  .cobrar b { display: block; font-size: 22px; letter-spacing: -0.02em; }
+  .cobrar span { color: #5c4a1c; font-size: 13.5px; }
+  .codigo { padding: 14px 16px; border-radius: 16px; background: var(--branco); border: 1px solid var(--linha); }
+  .codigo label { display: block; color: var(--apoio); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .casas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .casas span { display: grid; place-items: center; height: 56px; border-radius: 12px; border: 1px solid var(--linha); font-size: 24px; font-weight: 800; }
+  .casas span.vazio { border-color: var(--amarelo-escuro); box-shadow: 0 0 0 2px rgba(252,190,20,.35); }
+  .problema { justify-self: center; color: var(--vermelho); font-size: 14px; font-weight: 600; }
+  .pe { padding: 12px 18px 22px; border-top: 1px solid var(--linha); background: var(--papel); }
+
+  /* 4. ganhos */
+  .abas { display: inline-grid; grid-template-columns: 1fr 1fr 1fr; padding: 4px; margin-top: 14px; border-radius: 12px; background: var(--asfalto-2); }
+  .abas span { padding: 6px 14px; border-radius: 9px; color: #c9bfb2; font-size: 13px; font-weight: 700; text-align: center; }
+  .abas span.ativa { background: #fff; color: var(--asfalto); }
+  .total { margin-top: 16px; }
+  .total strong { display: block; font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+  .total span { color: #c9bfb2; font-size: 13.5px; }
+  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border-top: 1px solid var(--asfalto-3); }
+  .numeros div { padding: 12px 0 0; }
+  .numeros div + div { padding-left: 12px; border-left: 1px solid var(--asfalto-3); }
+  .numeros b { display: block; font-size: 18px; }
+  .numeros small { color: #a99e90; font-size: 12px; }
+  .grafico { padding: 14px 16px 10px; border-radius: 16px; background: var(--branco); border: 1px solid var(--linha); }
+  .grafico header { display: flex; justify-content: space-between; font-size: 13px; color: var(--apoio); }
+  .grafico header b { color: var(--texto); }
+  .barras { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 120px; margin-top: 10px; }
+  .barras div { display: grid; gap: 6px; align-items: end; height: 100%; }
+  .barras i { display: block; border-radius: 6px 6px 3px 3px; background: #d8d1c7; }
+  .barras div.hoje i { background: var(--amarelo); }
+  .barras span { color: var(--apoio); font-size: 11.5px; text-align: center; }
+  .pagamento { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 16px; background: #e7f4ec; color: #0f5130; font-size: 13.5px; }
+  .pagamento b { display: block; font-size: 17px; color: var(--verde); }
+  .extrato { border-radius: 16px; background: var(--branco); border: 1px solid var(--linha); }
+  .extrato div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 14px; }
+  .extrato div + div { border-top: 1px solid var(--linha); }
+  .extrato strong { font-size: 14px; }
+  .extrato small { color: var(--apoio); font-size: 12.5px; }
+  .extrato b { grid-row: span 2; align-self: center; font-size: 15px; }
+  .extrato em { font-style: normal; color: var(--laranja); font-weight: 700; }
+
+  .notas { margin-top: 36px; padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--linha); font-size: 14px; max-width: 900px; }
+  .notas h2 { margin: 0 0 8px; font-size: 16px; }
+  .notas ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<main class="folha">
+  <header>
+    <h1>Fase 3 · Entregador aprovado</h1>
+    <p>Esboço das telas depois da aprovação: ficar online, receber a oferta, fazer a entrega e acompanhar os ganhos. Dados de exemplo, num dia de semana à noite em Curicica.</p>
+  </header>
+
+  <div class="telas">
+    <!-- 1. Online -->
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="mapa" aria-hidden="true">
+          <svg viewBox="0 0 366 796">
+            <rect width="366" height="796" fill="#ede8e0"/>
+            <path d="M-20 210 L400 150" stroke="#fff" stroke-width="18"/>
+            <path d="M-20 210 L400 150" stroke="#f5d77a" stroke-width="10"/>
+            <path d="M60 -10 L130 520 L110 820" stroke="#fff" stroke-width="12" fill="none"/>
+            <path d="M250 -10 L230 300 L300 820" stroke="#fff" stroke-width="12" fill="none"/>
+            <path d="M-10 380 L380 420" stroke="#fff" stroke-width="10"/>
+            <path d="M-10 300 C120 320 200 260 380 290" stroke="#fff" stroke-width="7" fill="none"/>
+            <path d="M0 470 L370 500" stroke="#fff" stroke-width="7"/>
+            <rect x="150" y="320" width="60" height="40" rx="6" fill="#dfe8d4"/>
+            <rect x="20" y="90" width="80" height="60" rx="6" fill="#dfe8d4"/>
+            <text x="150" y="236" font-size="12" fill="#8a7f72" font-family="Inter, system-ui, sans-serif">Estrada dos Bandeirantes</text>
+            <text x="148" y="290" font-size="13" font-weight="700" fill="#5e554b" font-family="Inter, system-ui, sans-serif">Curicica</text>
+            <text x="270" y="112" font-size="13" font-weight="700" fill="#5e554b" font-family="Inter, system-ui, sans-serif">Taquara</text>
+            <circle cx="268" cy="150" r="70" fill="rgba(232,87,28,.14)"/>
+            <circle cx="268" cy="150" r="38" fill="rgba(232,87,28,.18)"/>
+            <g><circle cx="90" cy="360" r="15" fill="#17130e"/><text x="84" y="365" font-size="13" fill="#fcbe14" font-family="Inter, system-ui, sans-serif" font-weight="800">L</text></g>
+            <g><circle cx="220" cy="400" r="15" fill="#17130e"/><text x="214" y="405" font-size="13" fill="#fcbe14" font-family="Inter, system-ui, sans-serif" font-weight="800">L</text></g>
+            <circle cx="170" cy="250" r="26" fill="rgba(252,190,20,.3)"/>
+            <circle cx="170" cy="250" r="11" fill="#fcbe14" stroke="#17130e" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="barra-online">
+          <span class="chip"><i></i>Online há 1h20</span>
+          <span class="chip claro">Pausar 15 min</span>
+        </div>
+        <div class="folha-baixo">
+          <div class="puxador"></div>
+          <div class="hoje">
+            <small>Ganhos de hoje</small><span></span>
+            <strong class="num">R$ 86,50</strong>
+            <span><b class="num">7</b>entregas</span>
+          </div>
+          <p class="demanda">Movimento alto na Taquara agora. Ficar por lá aumenta a chance de receber pedidos.</p>
+          <div class="linha-botoes">
+            <button class="botao contorno">Ver ganhos</button>
+            <button class="botao escuro">Ficar offline</button>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>1. Online</b>A sua posição (amarelo), as lojas parceiras e a mancha laranja de onde há mais pedidos agora. A localização só é enviada enquanto estiver online. "Pausar" segura as ofertas sem sair.</figcaption>
+    </figure>
+
+    <!-- 2. Oferta -->
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="oferta">
+          <span class="de">Nova entrega</span>
+          <span class="loja">Burger da Praça</span>
+          <div class="valor num"><small>R$</small>9,50</div>
+          <span class="sub">Você recebe por esta entrega</span>
+          <ol class="percurso">
+            <li><span><strong>Retirar na loja</strong><small>Curicica</small></span><em class="num">0,8 km</em></li>
+            <li><span><strong>Entregar</strong><small>Taquara, o endereço aparece ao aceitar</small></span><em class="num">2,9 km</em></li>
+          </ol>
+          <div class="extras"><span class="num">3,7 km no total</span><span class="num">uns 18 min</span><span class="quente">+R$ 1,50 de pico</span></div>
+          <div class="aceitar">
+            <div class="anel">
+              <svg viewBox="0 0 196 196"><circle cx="98" cy="98" r="91" fill="none" stroke="#3a3027" stroke-width="8"/><circle cx="98" cy="98" r="91" fill="none" stroke="#fcbe14" stroke-width="8" stroke-linecap="round" stroke-dasharray="571.8" stroke-dashoffset="171.5"/></svg>
+              <button>Aceitar<small class="num">21 s</small></button>
+            </div>
+            <button class="recusar">Recusar</button>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>2. A oferta chegando</b>Som e vibração. O valor vem primeiro e em destaque, depois o caminho e o tempo. O anel em volta de "Aceitar" mostra o tempo que resta. Recusar não pune.</figcaption>
+    </figure>
+
+    <!-- 3. Em andamento -->
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="topo">
+          <small>Pedido #2047 de Burger da Praça</small>
+          <h2>A caminho do cliente</h2>
+          <div class="passos"><span class="feito"></span><span class="feito"></span><span class="agora"></span><span></span></div>
+        </div>
+        <div class="corpo">
+          <div class="destino">
+            <b>Marina Souza</b>
+            <span>Rua Pedro Teles, 140, casa 2. Taquara. Portão azul.</span>
+            <div class="navegar"><span>Google Maps</span><span>Waze</span></div>
+          </div>
+          <div class="cobrar">
+            <span>Cobrar na entrega, em dinheiro</span>
+            <b class="num">R$ 48,00</b>
+            <span>Levar troco para R$ 50,00</span>
+          </div>
+          <div class="codigo">
+            <label>Código que o cliente recebeu</label>
+            <div class="casas num"><span>4</span><span>7</span><span class="vazio"></span><span></span></div>
+          </div>
+          <span class="problema">Tive um problema nesta entrega</span>
+        </div>
+        <div class="pe"><button class="botao amarelo" style="width:100%">Entreguei</button></div>
+      </div></div>
+      <figcaption><b>3. Entrega em andamento</b>Quatro passos: até a loja, retirei, até o cliente, entreguei. O endereço completo só aparece depois de aceitar. O código do cliente confirma a entrega e protege o entregador numa disputa.</figcaption>
+    </figure>
+
+    <!-- 4. Ganhos -->
+    <figure>
+      <div class="celular"><div class="tela">
+        <div class="topo">
+          <small>Seus ganhos</small>
+          <div class="abas"><span>Hoje</span><span class="ativa">Semana</span><span>Mês</span></div>
+          <div class="total"><strong class="num">R$ 612,40</strong><span>de segunda a hoje</span></div>
+          <div class="numeros">
+            <div><b class="num">54</b><small>entregas</small></div>
+            <div><b class="num">168 km</b><small>rodados</small></div>
+            <div><b class="num">22 h</b><small>online</small></div>
+          </div>
+        </div>
+        <div class="corpo">
+          <div class="grafico">
+            <header><span>Por dia</span><b class="num">melhor: sex, R$ 148,20</b></header>
+            <div class="barras">
+              <div><i style="height:52%"></i><span>Seg</span></div>
+              <div><i style="height:38%"></i><span>Ter</span></div>
+              <div><i style="height:61%"></i><span>Qua</span></div>
+              <div><i style="height:47%"></i><span>Qui</span></div>
+              <div><i style="height:100%"></i><span>Sex</span></div>
+              <div class="hoje"><i style="height:58%"></i><span>Sáb</span></div>
+              <div><i style="height:0%"></i><span>Dom</span></div>
+            </div>
+          </div>
+          <div class="pagamento"><span>Próximo pagamento, segunda-feira, no Pix<b class="num">R$ 612,40</b></span><span>Detalhes</span></div>
+          <div class="extrato">
+            <div><strong>Burger da Praça</strong><b class="num">R$ 9,50</b><small class="num">21:42, 3,7 km, <em>pico +R$ 1,50</em></small></div>
+            <div><strong>Açaí do Canal</strong><b class="num">R$ 8,00</b><small class="num">21:05, 2,1 km, gorjeta R$ 2,00</small></div>
+            <div><strong>Pizzaria Bandeirantes</strong><b class="num">R$ 11,20</b><small class="num">20:31, 5,4 km</small></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>4. Placar de ganhos</b>Hoje, semana e mês. O total em destaque, depois entregas, km e horas online, o gráfico por dia e o extrato de cada corrida, com adicionais e gorjeta. O pagamento da semana aparece com a data.</figcaption>
+    </figure>
+  </div>
+
+  <section class="notas">
+    <h2>Para você avaliar</h2>
+    <ul>
+      <li>Na oferta: o valor primeiro e grande, e o anel de tempo no botão. Ou prefere uma barra de tempo no topo?</li>
+      <li>O código de 4 dígitos na entrega: obrigatório para todas as lojas ou a loja escolhe?</li>
+      <li>A mancha de "movimento alto" no mapa e o adicional de pico: entram já na fase 3 ou depois?</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
