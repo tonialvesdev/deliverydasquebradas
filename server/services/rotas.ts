@@ -5,7 +5,8 @@ import { kmPelasRuas, type Ponto } from '../../src/utils/despachoRede';
  * demorar ou falhar, volta para a estimativa em linha reta × fator de trânsito. Nunca trava a distribuição.
  */
 
-const BASE = 'https://api.openrouteservice.org/v2';
+// O endereço antigo (api.openrouteservice.org) foi desligado pela HeiGIT em 2026-04-28.
+const BASE = 'https://api.heigit.org/openrouteservice/v2';
 const ESPERA_MS = 4000;
 const VALIDADE_MS = 24 * 3_600_000;
 const cache = new Map<string, { km: number; em: number }>();
