@@ -261,26 +261,20 @@ export function Landing() {
 
         <section className="la-secao la-entregadores" id="entregadores" aria-labelledby="la-entregadores-titulo">
           <div className="la-cartao lp-reveal">
-            <span className="la-cartao-icone" aria-hidden="true">
-              🛵
-            </span>
+            <img className="la-cartao-icone is-app" src="/entregador-192.png" alt="" width={72} height={72} />
             <div>
               <p className="la-k">Para entregadores</p>
               <h2 id="la-entregadores-titulo" data-titulo="">
                 Tem moto e conhece a quebrada?
               </h2>
               <p>
-                As lojas recebem os pedidos aqui e chamam entregadores da região. A corrida chega no seu celular, com o
-                endereço, a rota no mapa e o valor a cobrar. Sem app para instalar.
+                Cadastre-se no app do entregador: as lojas chamam entregadores da região e a corrida chega no seu
+                celular, com o endereço, a rota no mapa e o valor a receber. Instale direto pelo celular, sem loja de
+                apps.
               </p>
             </div>
-            <a
-              className="lp-btn la-btn-grande"
-              href={linkConsultor('Olá! Sou entregador e quero fazer entregas pelo Delivery das Quebradas.')}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Quero entregar
+            <a className="lp-btn la-btn-grande" href="/entregador">
+              Baixar o app do entregador
             </a>
           </div>
         </section>

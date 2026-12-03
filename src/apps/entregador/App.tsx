@@ -21,6 +21,7 @@ import {
 import { api, sair, temSessao, tokenDoGestor, type Situacao } from './api';
 import { fotoParaEnvio } from './foto';
 import { TermoDoEntregador } from './Termo';
+import { InstalarApp } from './Instalar';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const mensagem = (erro: unknown) => (erro instanceof Error ? erro.message : 'Algo deu errado. Tente de novo.');
@@ -80,6 +81,7 @@ function BoasVindas() {
           </li>
         </ol>
         <p className="ent-requisito">É preciso ter 18 anos ou mais.</p>
+        <InstalarApp />
       </section>
       <footer className="ent-pe">
         <Link className="ent-botao is-secundario" to="/entrar">

@@ -386,3 +386,10 @@
 :root[data-theme='dark'] .la .la-cartao .la-k {
   color: #7a1510;
 }
+/* Ícone do app do entregador no cartão "Para entregadores". */
+.la-cartao-icone.is-app {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  font-size: 0;
+}

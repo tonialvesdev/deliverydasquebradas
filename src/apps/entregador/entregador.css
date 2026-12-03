@@ -658,3 +658,40 @@ select {
     transition: none !important;
   }
 }
+
+/* ---------- instalar o app ---------- */
+.ent-instalar {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--branco);
+}
+.ent-instalar img {
+  border-radius: 10px;
+}
+.ent-instalar strong {
+  display: block;
+  font-size: 15px;
+}
+.ent-instalar span {
+  color: var(--apoio);
+  font-size: 13px;
+}
+.ent-instalar ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+}
+.ent-instalar button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--asfalto);
+  color: #ffffff;
+  font-weight: 700;
+}
