@@ -2,8 +2,11 @@
  * Launcher da Central DDQ (equipe da plataforma). Pacote separado do app da loja (desktop/main.cjs): outro nome,
  * outro atalho, outra pasta de dados e outro canal de atualização (/downloads/central). Só abre a Central do
  * servidor na nuvem (/central); não tem servidor local, impressão nem modo sem internet.
+ *
+ * Como o app da loja, fica na bandeja do Windows (perto do relógio): fechar a janela só a esconde, e o menu do
+ * ícone abre a Central, confere atualizações e encerra.
  */
-const { app, BrowserWindow, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, dialog, shell, Menu, Tray } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -28,6 +31,50 @@ const origem = (() => {
 const enderecoDaCentral = () => new URL('/central', origem).toString();
 
 let janela = null;
+let bandeja = null;
+let saindo = false;
+let avisoDaBandeja = false;
+/** Conferir atualizações pelo menu da bandeja (definido quando o atualizador está ativo). */
+let conferirAgora = null;
+const caminhoDoIcone = () => path.join(__dirname, '..', 'launcher', 'central.ico');
+
+function mostrarJanela() {
+  if (!janela || janela.isDestroyed()) return criarJanela();
+  if (janela.isMinimized()) janela.restore();
+  janela.show();
+  janela.focus();
+}
+
+function montarBandeja() {
+  bandeja = new Tray(caminhoDoIcone());
+  bandeja.setToolTip(NOME);
+  bandeja.on('click', mostrarJanela);
+  bandeja.on('balloon-click', mostrarJanela);
+  atualizarMenuDaBandeja();
+}
+
+function atualizarMenuDaBandeja() {
+  if (!bandeja) return;
+  bandeja.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Abrir Central DDQ', click: mostrarJanela },
+      {
+        label: 'Verificar atualizações…',
+        enabled: Boolean(conferirAgora),
+        click: () => conferirAgora?.()
+      },
+      { label: `Versão ${app.getVersion()}`, enabled: false },
+      { type: 'separator' },
+      {
+        label: 'Sair',
+        click: () => {
+          saindo = true;
+          app.quit();
+        }
+      }
+    ])
+  );
+}
 
 /** Mesma origem fica na janela (Central, login do gestor para entrar); o resto abre no navegador. */
 function daCentral(url) {
@@ -55,9 +102,23 @@ function criarJanela() {
     minHeight: 640,
     title: NOME,
     backgroundColor: '#17130e',
-    icon: path.join(__dirname, '..', 'launcher', 'central.ico'),
+    icon: caminhoDoIcone(),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true }
+  });
+  // Fechar só esconde: a Central continua na bandeja (encerrar é pelo menu do ícone).
+  janela.on('close', (evento) => {
+    if (saindo || !bandeja) return;
+    evento.preventDefault();
+    janela.hide();
+    if (!avisoDaBandeja) {
+      avisoDaBandeja = true;
+      bandeja.displayBalloon({
+        title: 'A Central DDQ continua aberta',
+        content: 'Ela fica aqui, perto do relógio. Para encerrar, clique com o botão direito no ícone e escolha Sair.',
+        iconType: 'info'
+      });
+    }
   });
   janela.on('page-title-updated', (evento) => {
     evento.preventDefault();
@@ -147,6 +208,25 @@ function atualizacoes() {
   const conferir = () => {
     if (!baixando) autoUpdater.checkForUpdates().catch(() => undefined);
   };
+  // Pelo menu da bandeja: avisa também quando já está na versão mais nova.
+  conferirAgora = async () => {
+    if (baixando) return;
+    // Pedido pela pessoa: mostra a janela e pergunta de novo mesmo uma versão já recusada.
+    mostrarJanela();
+    oferecida = '';
+    const resultado = await autoUpdater.checkForUpdates().catch(() => null);
+    const nova = resultado?.updateInfo?.version;
+    if (!nova || nova === app.getVersion()) {
+      void dialog.showMessageBox(janela, {
+        type: 'info',
+        title: 'Atualizações',
+        message: 'A Central DDQ está atualizada.',
+        detail: `Você já está na versão mais nova (${app.getVersion()}).`,
+        buttons: ['OK']
+      });
+    }
+  };
+  atualizarMenuDaBandeja();
   conferir();
   // Aberta o dia todo: confere a cada 6 horas (a pergunta de uma versão já recusada só volta ao reabrir).
   setInterval(conferir, 6 * 60 * 60 * 1000);
@@ -154,16 +234,19 @@ function atualizacoes() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => {
-    if (!janela) return;
-    if (janela.isMinimized()) janela.restore();
-    janela.focus();
-  });
+  app.on('second-instance', mostrarJanela);
   app.whenReady().then(() => {
     if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
     Menu.setApplicationMenu(null);
     criarJanela();
+    montarBandeja();
     atualizacoes();
   });
-  app.on('window-all-closed', () => app.quit());
+  app.on('before-quit', () => {
+    saindo = true;
+  });
+  // Com a bandeja, fechar a janela não encerra a Central.
+  app.on('window-all-closed', () => {
+    if (!bandeja) app.quit();
+  });
 }
