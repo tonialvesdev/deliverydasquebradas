@@ -1,8 +1,7 @@
-import { EQUIPE_IA } from '../config/recursos';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT } from '../config/conta';
-import { IllustrativeTag, Button, Field, Logo, WindowChrome } from '../components/ui';
+import { Button, Field, Logo } from '../components/ui';
 import { api } from '../services/api/client';
 import { useAppSession } from '../context/session';
 import {
@@ -11,13 +10,14 @@ import {
   clearSessionExpired,
   wasSessionExpired
 } from '../services/session/store';
-import { Icon } from '../components/Icon';
 import { removeStoredValue, saveStoredValue } from '../components/pdv/storage';
 import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
 import { isTwoFactorChallenge, type TwoFactorChallenge } from '../services/api/security';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { linkConsultor } from '../config/empresa';
 import { returnPath, voltarParaOutroApp } from '../utils/returnPath';
+import { VitrineDaCentral, VitrineDoGestor } from './entrada/Vitrines';
+import './entrada/entrada.css';
 
 type OpcoesLogin = { cadastroAberto: boolean; googleClientId: string | null };
 
@@ -39,365 +39,41 @@ function readRememberedLogin(): RememberedLogin | null {
   }
 }
 
-const demoScenes = [
-  { id: 'funnel', label: 'CRM · Funil' },
-  { id: 'report', label: 'Relatórios · CRM' },
-  ...(EQUIPE_IA
-    ? ([
-        { id: 'team', label: 'Equipe de IA' },
-        { id: 'assistant', label: 'Leo · Vendas' }
-      ] as const)
-    : []),
-  { id: 'diagnostic', label: 'Diagnóstico' },
-  { id: 'orders', label: 'Pedidos' }
-] as const;
-
-type DemoScene = (typeof demoScenes)[number]['id'];
-const previewAgents = [
-  { id: 'bia', name: 'Bia', role: 'Marketing', live: false },
-  { id: 'leo', name: 'Leo', role: 'Vendas', live: true },
-  { id: 'nina', name: 'Nina', role: 'Fidelização', live: true },
-  { id: 'max', name: 'Max', role: 'Tráfego', live: false },
-  { id: 'lia', name: 'Lia', role: 'Criativos', live: true },
-  { id: 'dante', name: 'Dante', role: 'Gestão', live: false },
-  { id: 'bruno', name: 'Bruno', role: 'Financeiro', live: true }
-] as const;
-
-function AuthProductPreview() {
-  const [scene, setScene] = useState<DemoScene>('funnel');
-  const [playing, setPlaying] = useState(true);
-
-  useEffect(() => {
-    if (!playing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => {
-      setScene((current) => {
-        const index = demoScenes.findIndex((item) => item.id === current);
-        return demoScenes[(index + 1) % demoScenes.length].id;
-      });
-    }, 5600);
-    return () => window.clearInterval(timer);
-  }, [playing]);
-
-  const selectScene = (next: DemoScene) => {
-    setScene(next);
-    setPlaying(false);
-  };
-
-  return (
-    <section className="auth-preview" aria-label="Demonstração do Delivery das Quebradas">
-      <div className="demo-heading">
-        <p>Bem-vindo,</p>
-        <h2>Delivery do Futuro</h2>
-        <span>Inteligência prática para vender mais todos os dias.</span>
-        <IllustrativeTag />
-      </div>
-      <div className="demo-player">
-        <WindowChrome title="Delivery das Quebradas" context={demoScenes.find((item) => item.id === scene)?.label} />
-        <div className="demo-screen" key={scene}>
-          {scene === 'funnel' && (
-            <div className="demo-funnel">
-              <header>
-                <strong>Funil · Pré-venda</strong>
-                <span>
-                  <Icon name="search" /> Buscar lead
-                </span>
-              </header>
-              <main>
-                {[
-                  ['Entrada', '13'],
-                  ['Contato iniciado', '6'],
-                  ['Agendado', '6']
-                ].map(([label, count]) => (
-                  <section key={label}>
-                    <header>
-                      <strong>{label}</strong>
-                      <b>{count}</b>
-                    </header>
-                    <div className="demo-funnel-drop" />
-                    {[0, 1, 2].map((item) => (
-                      <div className="demo-funnel-skeleton" key={item}>
-                        <i />
-                        <i />
-                      </div>
-                    ))}
-                  </section>
-                ))}
-                <article className="demo-moving-lead">
-                  <strong>Mariana Costa</strong>
-                  <span>Pizzaria Toscana</span>
-                  <b>Instagram</b>
-                </article>
-              </main>
-              <footer>
-                <i /> Lead avançando automaticamente no funil
-              </footer>
-            </div>
-          )}
-          {scene === 'report' && (
-            <div className="demo-report">
-              <header>
-                <div>
-                  <strong>Relatório do CRM</strong>
-                  <span>Últimos 30 dias</span>
-                </div>
-                <small>
-                  <i /> Dados atualizados
-                </small>
-              </header>
-              <div className="demo-report-metrics">
-                <article>
-                  <span>Novos leads</span>
-                  <strong>142</strong>
-                  <small>+18% no período</small>
-                </article>
-                <article>
-                  <span>Agendamentos</span>
-                  <strong>51</strong>
-                  <small>36% de conversão</small>
-                </article>
-                <article>
-                  <span>Vendas atribuídas</span>
-                  <strong>R$ 54.320</strong>
-                  <small>31 pedidos</small>
-                </article>
-              </div>
-              <section className="demo-report-chart">
-                <header>
-                  <strong>Evolução dos leads</strong>
-                  <span>média de 4,7 por dia</span>
-                </header>
-                <svg
-                  viewBox="0 0 600 100"
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label="Crescimento de leads durante os últimos 30 dias"
-                >
-                  <path
-                    className="report-area"
-                    d="M0 88 L24 80 L48 62 L72 70 L96 49 L120 76 L144 84 L168 57 L192 40 L216 48 L240 30 L264 56 L288 65 L312 38 L336 22 L360 30 L384 12 L408 50 L432 58 L456 28 L480 44 L504 35 L528 60 L552 66 L576 31 L600 18 L600 100 L0 100 Z"
-                  />
-                  <path
-                    className="report-line"
-                    d="M0 88 L24 80 L48 62 L72 70 L96 49 L120 76 L144 84 L168 57 L192 40 L216 48 L240 30 L264 56 L288 65 L312 38 L336 22 L360 30 L384 12 L408 50 L432 58 L456 28 L480 44 L504 35 L528 60 L552 66 L576 31 L600 18"
-                  />
-                </svg>
-              </section>
-              <section className="demo-report-sources">
-                <strong>Vendas por canal</strong>
-                {[
-                  ['WhatsApp', 'R$ 27.460', 82],
-                  ['Instagram', 'R$ 18.230', 54],
-                  ['Indicação', 'R$ 8.630', 26]
-                ].map(([label, value, width]) => (
-                  <div key={label}>
-                    <span>
-                      <b>{label}</b>
-                      <strong>{value}</strong>
-                    </span>
-                    <i>
-                      <b style={{ width: `${width}%` }} />
-                    </i>
-                  </div>
-                ))}
-              </section>
-            </div>
-          )}
-          {scene === 'team' && (
-            <div className="demo-ai-team">
-              <header>
-                <div>
-                  <strong>Sua equipe de IA</strong>
-                  <span>Especialistas para cada área do delivery</span>
-                </div>
-                <b>
-                  <i /> 3 agentes prontos
-                </b>
-              </header>
-              <main>
-                {previewAgents.map((agent, index) => (
-                  <article key={agent.id} style={{ '--agent-delay': `${index * 70}ms` } as React.CSSProperties}>
-                    <span className={`agent-face agent-face-${agent.id}`} aria-hidden="true" />
-                    <div>
-                      <strong>{agent.name}</strong>
-                      <span>{agent.role}</span>
-                      {/* Abaixo do nome: ao lado, o selo tomava a largura e cortava o nome do agente. */}
-                      {!agent.live && <em className="demo-agent-soon">Em desenvolvimento</em>}
-                    </div>
-                    {agent.live && <i aria-label="Disponível" />}
-                  </article>
-                ))}
-              </main>
-              <footer>
-                <span className="agent-face agent-face-leo" aria-hidden="true" />
-                <div>
-                  <strong>Leo encontrou uma oportunidade</strong>
-                  <span>126 clientes têm alta chance de recompra.</span>
-                </div>
-                <b>Ver sugestão</b>
-              </footer>
-            </div>
-          )}
-          {scene === 'assistant' && (
-            <div className="demo-conversation">
-              <header>
-                <span className="agent-face agent-face-leo" aria-hidden="true" />
-                <div>
-                  <strong>Leo</strong>
-                  <span>Fidelização · online</span>
-                </div>
-                <b>IA de recompra</b>
-              </header>
-              <main>
-                <div className="demo-chat-track">
-                  <div className="demo-chat-row customer">
-                    <span className="demo-client-face" aria-hidden="true" />
-                    <p className="message customer">
-                      <b>Camila</b>Oi! Faz um tempo que não peço. Tem alguma oferta hoje?<small>14:02</small>
-                    </p>
-                  </div>
-                  <div className="demo-chat-row ai">
-                    <span className="agent-face agent-face-nina" aria-hidden="true" />
-                    <p className="message ai">
-                      <b>Leo · IA</b>Oi, Camila! Separei uma oferta de recompra: 15% de desconto no seu combo favorito.
-                      <small>14:02</small>
-                    </p>
-                  </div>
-                  <div className="demo-chat-row customer short">
-                    <span className="demo-client-face" aria-hidden="true" />
-                    <p className="message customer">
-                      <b>Camila</b>Adorei! Pode me enviar o cupom?<small>14:03</small>
-                    </p>
-                  </div>
-                  <div className="demo-chat-row ai final">
-                    <span className="agent-face agent-face-nina" aria-hidden="true" />
-                    <p className="message ai">
-                      <b>Leo · IA</b>Claro! Use VOLTEI15 no próximo pedido. O cupom vale até domingo.
-                      <small>14:03</small>
-                    </p>
-                  </div>
-                </div>
-              </main>
-              <footer>✓ Cliente recuperada com oferta personalizada</footer>
-            </div>
-          )}
-          {scene === 'diagnostic' && (
-            <div className="demo-diagnostic">
-              <header>
-                <div>
-                  <span>Diagnóstico do delivery</span>
-                  <strong>Onde agir primeiro</strong>
-                </div>
-                <b>
-                  78<small>/100</small>
-                </b>
-              </header>
-              <main>
-                {[
-                  ['Vendas', 82],
-                  ['Ticket médio', 68],
-                  ['Fidelização', 46],
-                  ['Oferta', 76]
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <span>{label}</span>
-                    <i>
-                      <b style={{ width: `${value}%` }} />
-                    </i>
-                    <strong>{value}</strong>
-                  </div>
-                ))}
-              </main>
-              <footer>
-                <span>Principal oportunidade</span>
-                <strong>Trazer clientes antigos de volta</strong>
-              </footer>
-            </div>
-          )}
-          {scene === 'orders' && (
-            <div className="demo-orders">
-              <header>
-                <div>
-                  <span>Pedidos de hoje</span>
-                  <strong>24 pedidos</strong>
-                </div>
-                <b>R$ 1.842</b>
-              </header>
-              <main>
-                <div>
-                  <i className="ready" />
-                  <span>
-                    <b>#1842</b> 2 × Smash da casa
-                  </span>
-                  <strong>R$ 74</strong>
-                  <small>Pronto</small>
-                </div>
-                <div>
-                  <i />
-                  <span>
-                    <b>#1841</b> Combo família
-                  </span>
-                  <strong>R$ 112</strong>
-                  <small>Preparando</small>
-                </div>
-                <div>
-                  <i className="waiting" />
-                  <span>
-                    <b>#1840</b> Pizza grande
-                  </span>
-                  <strong>R$ 89</strong>
-                  <small>Novo</small>
-                </div>
-              </main>
-              <footer>
-                <span>Horário mais forte</span>
-                <strong>19h–21h</strong>
-                <span>Ticket médio</span>
-                <strong>R$ 76</strong>
-              </footer>
-            </div>
-          )}
-        </div>
-        <div className="demo-timeline">
-          <button
-            type="button"
-            className="demo-play"
-            onClick={() => setPlaying((current) => !current)}
-            aria-label={playing ? 'Pausar demonstração' : 'Reproduzir demonstração'}
-          >
-            {playing ? 'Ⅱ' : '▶'}
-          </button>
-          {demoScenes.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className={scene === item.id ? 'active' : ''}
-              onClick={() => selectScene(item.id)}
-            >
-              <i />
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className={`demo-progress ${playing ? 'is-playing' : ''}`} key={`${scene}-${playing}`}>
-          <i />
-        </div>
-      </div>
-      <div className="demo-dots" aria-hidden="true">
-        {[...Array(18)].map((_, index) => (
-          <i key={index} />
-        ))}
-      </div>
-    </section>
+/** Link interno: no gestor é uma rota do app; na Central (outro pacote) é um endereço comum. */
+function Rota({
+  para,
+  central,
+  className,
+  children
+}: {
+  para: string;
+  central: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return central ? (
+    <a className={className} href={para}>
+      {children}
+    </a>
+  ) : (
+    <Link className={className} to={para}>
+      {children}
+    </Link>
   );
 }
 
-export function Auth({ mode }: { mode: 'login' | 'register' }) {
+/**
+ * Tela de entrada. O gestor (lojista) e a Central DDQ (equipe) usam a mesma lógica de entrar (senha, verificação em
+ * duas etapas, lembrar o e-mail), cada um com a sua cara: `variante` escolhe qual.
+ */
+export function Auth({ mode, variante = 'gestor' }: { mode: 'login' | 'register'; variante?: 'gestor' | 'central' }) {
+  const central = variante === 'central';
   const navigate = useNavigate();
   const location = useLocation();
   const { signIn } = useAppSession();
   /** Depois de entrar: a tela que a pessoa tentou abrir (ex.: o link do lembrete do plano) ou o painel. */
-  const [afterLogin] = useState(
-    () => returnPath(location.state) ?? voltarParaOutroApp(location.search) ?? '/dashboard'
+  const [afterLogin] = useState(() =>
+    central ? '/' : (returnPath(location.state) ?? voltarParaOutroApp(location.search) ?? '/dashboard')
   );
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -425,7 +101,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   }, []);
   const cadastroFechado = opcoes?.cadastroAberto === false;
   // No app desktop o Google recusa o login dentro da janela do aplicativo: lá o botão não aparece.
-  const googleClientId = !register && !window.deliverydqDesktop ? opcoes?.googleClientId : null;
+  const googleClientId = !register && !central && !window.deliverydqDesktop ? opcoes?.googleClientId : null;
 
   async function entrarComGoogle(credential: string) {
     setLoading(true);
@@ -496,11 +172,23 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
         : (passedNotice ?? '');
 
   return (
-    <main className="auth auth-split">
-      <section className="auth-side">
-        <Link className="auth-home" to="/">
-          <Logo />
-        </Link>
+    <main className={`entrada entrada-${variante}`}>
+      <section className="entrada-lado">
+        {central ? (
+          <span className="entrada-marca">
+            <img src="/central-48.png" alt="" width={40} height={40} />
+            <span>
+              <strong>
+                Central <b>DDQ</b>
+              </strong>
+              <small>Equipe do Delivery das Quebradas</small>
+            </span>
+          </span>
+        ) : (
+          <Link className="entrada-marca" to="/">
+            <Logo />
+          </Link>
+        )}
         {challenge ? (
           <TwoFactorLoginStep
             challenge={challenge}
@@ -533,8 +221,16 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
           </div>
         ) : (
           <form className="auth-box" onSubmit={submit}>
-            <p className="eyebrow">{register ? 'Comece sem custo' : 'Bem-vindo de volta'}</p>
-            <h1>{register ? 'Seu diagnóstico começa aqui.' : 'Entre na sua conta.'}</h1>
+            <h1>
+              {register ? 'Crie a conta da sua loja.' : central ? 'Entrar na Central' : 'Entrar no gestor de pedidos'}
+            </h1>
+            {!register && (
+              <p className="entrada-sub">
+                {central
+                  ? 'Use a sua conta da equipe. Quem é administrador confirma com o código do celular.'
+                  : 'Use o e-mail e a senha da sua loja.'}
+              </p>
+            )}
             {!register && noticeText && (
               <p className="notice" role="status">
                 {noticeText}
@@ -546,7 +242,7 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
               type="email"
               autoComplete="email"
               required
-              placeholder="voce@negocio.com"
+              placeholder={central ? 'voce@deliverydasquebradas.com.br' : 'voce@sualoja.com.br'}
               defaultValue={rememberedLogin?.email}
             />
             {register && (
@@ -571,9 +267,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
               placeholder={PASSWORD_HINT}
             />
             {!register && (
-              <Link className="auth-forgot" to="/esqueci-senha">
+              <Rota central={central} className="auth-forgot" para="/esqueci-senha">
                 Esqueci minha senha
-              </Link>
+              </Rota>
             )}
             {!register && (
               <label className="auth-remember">
@@ -598,12 +294,13 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
               </p>
             )}
             <Button type="submit" disabled={loading}>
-              {loading ? 'Aguarde...' : register ? 'Continuar para diagnóstico' : 'Entrar'}
+              {loading ? 'Entrando…' : register ? 'Criar conta' : central ? 'Entrar na Central' : 'Entrar'}
             </Button>
             {googleClientId && (
               <GoogleLoginButton clientId={googleClientId} onCredential={entrarComGoogle} disabled={loading} />
             )}
             {opcoes &&
+              !central &&
               (register ? (
                 <p className="auth-switch">
                   Já possui conta? <Link to="/login">Entrar</Link>
@@ -623,11 +320,18 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
           </form>
         )}
         <p className="auth-legal">
-          Ao continuar, você concorda com os <Link to="/termos">Termos de uso</Link> e a{' '}
-          <Link to="/privacidade">Política de privacidade</Link>.
+          Ao continuar, você concorda com os{' '}
+          <Rota central={central} para="/termos">
+            Termos de uso
+          </Rota>{' '}
+          e a{' '}
+          <Rota central={central} para="/privacidade">
+            Política de privacidade
+          </Rota>
+          .
         </p>
       </section>
-      <AuthProductPreview />
+      {central ? <VitrineDaCentral /> : <VitrineDoGestor />}
     </main>
   );
 }

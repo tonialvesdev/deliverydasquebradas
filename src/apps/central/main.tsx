@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { SessionProvider, useAppSession } from '../../context/session';
 import { THEME_KEY } from '../../hooks/useTheme';
 import { Admin } from '../../pages/Admin';
+import { Auth } from '../../pages/Auth';
 import '../../styles/index.css';
 
 /**
@@ -27,13 +28,10 @@ try {
   /* sem armazenamento: fica o tema claro */
 }
 
-/** Sem sessão, entra pelo login do gestor e volta para cá. */
+/** Sem sessão, a Central mostra a própria tela de entrada (a mesma conta do gestor). */
 function Central() {
   const { user } = useAppSession();
-  useEffect(() => {
-    if (!user) window.location.replace('/login?voltar=/central');
-  }, [user]);
-  if (!user) return null;
+  if (!user) return <Auth mode="login" variante="central" />;
   return (
     <Routes>
       <Route path="*" element={<Admin />} />

@@ -13,7 +13,7 @@ test.describe('painel', () => {
     });
 
     await page.goto('/login');
-    await expect(page.getByRole('heading', { name: 'Entre na sua conta.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Entrar no gestor de pedidos' })).toBeVisible();
     await page.getByLabel('Email').fill(DEMO.email);
     await page.locator('input[name="password"]').fill(DEMO.password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();

@@ -1,0 +1,559 @@
+/*
+ * Telas de entrada do Delivery das Quebradas. Duas caras, a mesma estrutura (formulário à esquerda, imagem à direita):
+ * - .entrada-gestor: o balcão da loja. Papel branco, campo amarelo da marca, a comanda impressa.
+ * - .entrada-central: a sala de controle da equipe. Asfalto, vermelho da Central, o mapa da rede.
+ */
+.entrada {
+  --e-asfalto: #17130e;
+  --e-amarelo: #fcbe14;
+  --e-laranja: #e8571c;
+  --e-vermelho: #c8201a;
+  display: grid;
+  grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+  min-height: 100dvh;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* ---------- formulário (comum) ---------- */
+.entrada-lado {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 40px 48px 32px;
+  background: var(--e-papel);
+  color: var(--e-texto);
+}
+.entrada-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  color: inherit;
+  text-decoration: none;
+}
+.entrada .auth-box {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 360px;
+  margin: auto 0;
+}
+.entrada h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.entrada-sub {
+  margin: -6px 0 4px;
+  color: var(--e-apoio);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.entrada .field {
+  display: grid;
+  gap: 6px;
+}
+.entrada .field > span:first-child {
+  color: var(--e-apoio);
+  font-size: 13px;
+  font-weight: 600;
+}
+.entrada .field-control {
+  position: relative;
+  display: flex;
+}
+.entrada .field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--e-linha);
+  border-radius: 12px;
+  background: var(--e-campo);
+  color: var(--e-texto);
+  font: inherit;
+  font-size: 15px;
+}
+.entrada .field-control.has-toggle input {
+  padding-right: 84px;
+}
+.entrada .field input:focus {
+  border-color: var(--e-foco);
+  outline: 2px solid var(--e-foco);
+  outline-offset: 0;
+}
+.entrada .field-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--e-apoio);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.entrada .auth-forgot {
+  justify-self: end;
+  margin-top: -6px;
+  color: var(--e-apoio);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.entrada .auth-remember {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  cursor: pointer;
+}
+.entrada .auth-remember input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--e-foco);
+}
+.entrada .auth-remember strong {
+  display: block;
+  font-weight: 600;
+}
+.entrada .auth-remember small {
+  color: var(--e-apoio);
+  font-size: 13px;
+}
+.entrada .button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--e-botao);
+  color: var(--e-botao-texto);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.entrada .button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+.entrada .button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.entrada .notice,
+.entrada .error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.entrada .notice {
+  background: var(--e-aviso);
+  color: var(--e-texto);
+}
+.entrada .error {
+  background: rgba(200, 32, 26, 0.12);
+  color: var(--e-erro);
+}
+.entrada .auth-switch,
+.entrada .auth-legal {
+  margin: 0;
+  color: var(--e-apoio);
+  font-size: 13.5px;
+}
+.entrada .auth-switch a,
+.entrada .auth-legal a {
+  color: var(--e-texto);
+  font-weight: 700;
+}
+.entrada .auth-legal {
+  max-width: 360px;
+}
+
+/* ---------- vitrine (comum) ---------- */
+.entrada-vitrine {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 32px;
+  padding: 64px clamp(32px, 6vw, 96px) 48px;
+  overflow: hidden;
+}
+.entrada-vitrine-texto {
+  max-width: 560px;
+}
+.entrada-vitrine h2 {
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 58px);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.entrada-vitrine-texto p {
+  margin: 16px 0 0;
+  max-width: 460px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* ---------- gestor: o balcão ---------- */
+.entrada-gestor {
+  --e-papel: #ffffff;
+  --e-texto: #17130e;
+  --e-apoio: #6e665c;
+  --e-linha: #e3ddd4;
+  --e-campo: #fbfaf8;
+  --e-foco: #e0a800;
+  --e-botao: #17130e;
+  --e-botao-texto: #ffffff;
+  --e-aviso: #fff3cf;
+  --e-erro: #a5170f;
+}
+:root[data-theme='dark'] .entrada-gestor {
+  --e-papel: #191510;
+  --e-texto: #f4eee6;
+  --e-apoio: #b3a797;
+  --e-linha: #3a3027;
+  --e-campo: #221c16;
+  --e-botao: #fcbe14;
+  --e-botao-texto: #17130e;
+  --e-aviso: #3a2f12;
+  --e-erro: #ff8a80;
+}
+.entrada-gestor .entrada-vitrine {
+  background: var(--e-amarelo);
+  color: var(--e-asfalto);
+}
+.entrada-gestor .entrada-vitrine-texto p {
+  color: #4a3a08;
+}
+.entrada-balcao {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 28px;
+}
+.entrada-comanda {
+  width: min(340px, 100%);
+  padding: 22px 22px 30px;
+  background: #fffdf8;
+  color: var(--e-asfalto);
+  box-shadow:
+    0 1px 0 rgba(23, 19, 14, 0.08),
+    0 24px 48px rgba(74, 58, 8, 0.28);
+  rotate: -2.5deg;
+  /* Picote da impressora térmica no pé da comanda. */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 100%;
+  padding-bottom: 38px;
+}
+.entrada-comanda header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #d9cfbf;
+}
+.entrada-comanda header span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.entrada-comanda header strong {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.entrada-comanda-cliente {
+  margin: 12px 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.entrada-comanda-cliente small {
+  display: block;
+  color: #6e665c;
+  font-size: 13px;
+  font-weight: 500;
+}
+.entrada-comanda ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid #ece5d9;
+  border-bottom: 2px dashed #d9cfbf;
+  list-style: none;
+  font-size: 14px;
+}
+.entrada-comanda li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.entrada-comanda li b {
+  font-variant-numeric: tabular-nums;
+}
+.entrada-comanda li.is-taxa {
+  color: #6e665c;
+}
+.entrada-comanda footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding-top: 12px;
+}
+.entrada-comanda footer span {
+  font-weight: 700;
+}
+.entrada-comanda footer strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.entrada-comanda footer small {
+  grid-column: 1 / -1;
+  color: #1f8a4c;
+  font-size: 13px;
+  font-weight: 700;
+}
+.entrada-caminho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etapa;
+}
+.entrada-caminho li {
+  counter-increment: etapa;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  background: rgba(23, 19, 14, 0.08);
+  color: #4a3a08;
+  font-size: 14px;
+  font-weight: 700;
+}
+.entrada-caminho li::before {
+  content: counter(etapa);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(23, 19, 14, 0.12);
+  font-size: 12px;
+}
+.entrada-caminho li.is-feito::before {
+  content: '✓';
+  background: var(--e-asfalto);
+  color: var(--e-amarelo);
+}
+.entrada-caminho li.is-agora {
+  background: var(--e-asfalto);
+  color: #ffffff;
+}
+.entrada-caminho li.is-agora::before {
+  background: var(--e-amarelo);
+  color: var(--e-asfalto);
+}
+
+/* ---------- Central: a sala de controle ---------- */
+.entrada-central {
+  --e-papel: #120f0b;
+  --e-texto: #f4eee6;
+  --e-apoio: #a99e90;
+  --e-linha: #33291f;
+  --e-campo: #1b1611;
+  --e-foco: #e8571c;
+  --e-botao: #c8201a;
+  --e-botao-texto: #ffffff;
+  --e-aviso: #2a1f14;
+  --e-erro: #ff8a80;
+  background: var(--e-asfalto);
+  color-scheme: dark;
+}
+.entrada-central .entrada-lado {
+  border-right: 1px solid #2a231c;
+  box-shadow: inset 4px 0 0 var(--e-vermelho);
+}
+.entrada-central .entrada-marca img {
+  border-radius: 10px;
+}
+.entrada-central .entrada-marca > span {
+  line-height: 1.15;
+}
+.entrada-central .entrada-marca b {
+  color: var(--e-amarelo);
+}
+.entrada-central .entrada-marca small {
+  color: var(--e-apoio);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.entrada-central .entrada-vitrine {
+  color: #f4eee6;
+}
+.entrada-central .entrada-vitrine-texto p {
+  color: #c9bfb2;
+}
+.entrada-mapa {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+}
+.entrada-mapa svg {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  border: 1px solid #2a231c;
+  border-radius: 18px;
+  background: #15110d;
+}
+.entrada-mapa-bairros text {
+  fill: #8c8174;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+}
+.entrada-mapa-calor {
+  fill: rgba(232, 87, 28, 0.16);
+  stroke: rgba(232, 87, 28, 0.45);
+  stroke-dasharray: 4 6;
+}
+.entrada-mapa-loja {
+  fill: var(--e-vermelho);
+  stroke: #15110d;
+  stroke-width: 3;
+}
+.entrada-mapa-entregador {
+  fill: var(--e-amarelo);
+  stroke: #15110d;
+  stroke-width: 3;
+  animation: entrada-pulso 3.2s ease-in-out infinite;
+}
+@keyframes entrada-pulso {
+  50% {
+    opacity: 0.55;
+  }
+}
+.entrada-mapa figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: #a99e90;
+  font-size: 13px;
+}
+.entrada-mapa figcaption span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.entrada-mapa figcaption span::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+}
+.entrada-mapa figcaption .is-loja::before {
+  border-radius: 3px;
+  background: var(--e-vermelho);
+}
+.entrada-mapa figcaption .is-entregador::before {
+  border-radius: 50%;
+  background: var(--e-amarelo);
+}
+.entrada-mapa figcaption .is-calor::before {
+  border: 1px dashed rgba(232, 87, 28, 0.8);
+  border-radius: 50%;
+  background: rgba(232, 87, 28, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrada-mapa-entregador {
+    animation: none;
+  }
+}
+
+/* ---------- celular e janelas estreitas: só o formulário, com o título da vitrine em cima ---------- */
+@media (max-width: 900px) {
+  .entrada {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entrada-lado {
+    padding: 28px 20px 24px;
+  }
+  .entrada .auth-box {
+    margin: 8px 0;
+  }
+  .entrada-vitrine {
+    display: none;
+  }
+}
+
+/*
+ * O CSS antigo do login (e o tema escuro gerado a partir dele) ainda vale para .auth-box, .field e .button. Estas
+ * regras, mais específicas, garantem a cara nova: sem cartão em volta do formulário e com as cores de cada app.
+ */
+/* O tema escuro gerado põe moldura e fundo em .auth-box com seletores longos: aqui sai de vez. */
+.entrada .entrada-lado .auth-box {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.entrada .entrada-lado .auth-box h1 {
+  color: var(--e-texto);
+}
+.entrada .entrada-lado .auth-box .field input {
+  border-color: var(--e-linha);
+  background: var(--e-campo);
+  color: var(--e-texto);
+}
+.entrada .entrada-lado .auth-box .field input::placeholder {
+  color: var(--e-apoio);
+  opacity: 0.75;
+}
+.entrada .entrada-lado .auth-box button.button {
+  border: 0;
+  background: var(--e-botao);
+  color: var(--e-botao-texto);
+  box-shadow: none;
+}
+.entrada .entrada-lado .auth-box .field-toggle,
+.entrada .entrada-lado .auth-forgot {
+  color: var(--e-apoio);
+}
+.entrada.entrada-gestor .entrada-vitrine h2 {
+  color: var(--e-asfalto);
+}
+.entrada.entrada-central .entrada-vitrine h2 {
+  color: #f4eee6;
+}
+.entrada .entrada-lado .auth-switch a,
+.entrada .entrada-lado .auth-legal a {
+  color: var(--e-texto);
+}
+.entrada.entrada-central .entrada-mapa svg {
+  max-height: 52vh;
+}
+.entrada-central .entrada-marca > span {
+  display: grid;
+  gap: 2px;
+}
+.entrada-central .entrada-marca strong {
+  font-size: 18px;
+  font-weight: 800;
+}
