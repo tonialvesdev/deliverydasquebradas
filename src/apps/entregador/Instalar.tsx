@@ -40,9 +40,7 @@ export function InstalarApp() {
         <img src="/entregador-96.png" alt="" width={44} height={44} />
         <div>
           <strong>Baixe o app no celular</strong>
-          <span>
-            Abre em tela cheia, com o ícone na tela inicial. Se o Android pedir, permita instalar pelo navegador.
-          </span>
+          <span>App próprio para Android, com aviso de entrega nova.</span>
         </div>
         <a href={APK} download>
           Baixar
