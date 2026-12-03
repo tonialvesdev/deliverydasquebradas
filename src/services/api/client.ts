@@ -386,6 +386,19 @@ export type CouponPayload = Pick<
   maxUses?: number | null;
   expiresOn?: string;
 };
+/** Cadastro na fila de verificação da Central (resumo). */
+export type RedeItemDaFila = {
+  id: string;
+  nome: string;
+  veiculo?: import('../../utils/redeEntregadores').VeiculoRede;
+  bairros: string[];
+  cidade?: string;
+  situacao: import('../../utils/redeEntregadores').SituacaoRede;
+  enviadoEm?: string;
+  atualizadoEm: string;
+  /** Cadastro de teste aberto com a conta do gestor. */
+  teste: boolean;
+};
 export type CourierPayload = Pick<Courier, 'name' | 'phone' | 'vehicle' | 'paymentPerDelivery' | 'active'>;
 export type CourierReport = {
   rows: {
@@ -742,6 +755,34 @@ export const api = {
   seenSupportTicket: (id: string) =>
     request<{ ok: boolean }>(`/api/support/${encodeURIComponent(id)}/seen`, { method: 'POST' }),
   /** Chamados de todas as lojas (painel de administração). */
+  /* ---------- Central: rede de entregadores ---------- */
+  redeFila: (situacao: import('../../utils/redeEntregadores').SituacaoRede) =>
+    request<{ contagem: Record<string, number>; lista: RedeItemDaFila[] }>(
+      `/api/admin/rede/entregadores?situacao=${encodeURIComponent(situacao)}`
+    ),
+  redeEntregador: (id: string) =>
+    request<import('../../utils/redeEntregadores').EntregadorRede>(
+      `/api/admin/rede/entregadores/${encodeURIComponent(id)}`
+    ),
+  redeLinkDocumento: (id: string, arquivo: string) =>
+    request<{ url: string }>(
+      `/api/admin/rede/entregadores/${encodeURIComponent(id)}/documentos/${encodeURIComponent(arquivo)}/link`,
+      { method: 'POST', body: '{}' }
+    ),
+  redeConferirDocumento: (id: string, arquivo: string, situacao: 'aprovado' | 'reprovado', motivo = '') =>
+    request<{ ok: true }>(
+      `/api/admin/rede/entregadores/${encodeURIComponent(id)}/documentos/${encodeURIComponent(arquivo)}`,
+      { method: 'PATCH', body: JSON.stringify({ situacao, motivo }) }
+    ),
+  redeAcao: (id: string, acao: import('../../utils/redeEntregadores').AcaoCentral, motivo = '') =>
+    request<{ situacao: import('../../utils/redeEntregadores').SituacaoRede }>(
+      `/api/admin/rede/entregadores/${encodeURIComponent(id)}/acao`,
+      { method: 'POST', body: JSON.stringify({ acao, motivo }) }
+    ),
+  redeCobertura: () =>
+    request<{ bairros: { cidade: string; bairro: string; aprovados: number; emAnalise: number }[] }>(
+      '/api/admin/rede/cobertura'
+    ),
   adminTickets: () => request<{ tickets: import('../../utils/chamados').SupportTicket[] }>('/api/admin/support'),
   adminReplyTicket: (id: string, text: string) =>
     request<{ ticket: import('../../utils/chamados').SupportTicket }>(

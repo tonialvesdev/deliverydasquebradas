@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { OutroApp } from './OutroApp';
 import { useAppSession } from '../context/session';
 import { getAfterSignIn, wasSessionExpired } from '../services/session/store';
+import { voltarParaOutroApp } from '../utils/returnPath';
 
 /**
  * Protege as rotas privadas.
@@ -26,8 +28,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
       />
     );
   }
-  // Funcionário da equipe Delivery das Quebradas não tem loja: só usa o painel de administração.
-  if (user.staffRole && location.pathname !== '/admin') return <Navigate to="/admin" replace />;
+  // Funcionário da equipe Delivery das Quebradas não tem loja: só usa a Central DDQ (outro pacote).
+  if (user.staffRole) return <OutroApp destino="/central" />;
 
   return <>{children}</>;
 }
@@ -38,6 +40,12 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
  */
 export function RedirectIfAuthenticated({ children }: { children: React.ReactNode }) {
   const { user } = useAppSession();
-  if (user) return <Navigate to={user.staffRole ? '/admin' : getAfterSignIn()} replace />;
-  return <>{children}</>;
+  const location = useLocation();
+  if (!user) return <>{children}</>;
+  // Veio de um dos outros apps (?voltar=/central ou /entregador): volta para ele. Equipe interna vai para a Central.
+  const outroApp =
+    voltarParaOutroApp(location.search) ?? (/^\/(central|entregador)/.test(getAfterSignIn()) ? getAfterSignIn() : null);
+  if (outroApp) return <OutroApp destino={outroApp} />;
+  if (user.staffRole) return <OutroApp destino="/central" />;
+  return <Navigate to={getAfterSignIn()} replace />;
 }

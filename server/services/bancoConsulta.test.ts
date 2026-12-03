@@ -60,7 +60,7 @@ describe('consulta ao banco: máscara', () => {
 describe('funções da equipe interna', () => {
   it('administrador tem tudo; cada função só a sua parte', () => {
     expect(staffAreas({ role: 'admin' })).toContain('staff');
-    expect(staffAreas({ staffRole: 'attendant' })).toEqual(['stores', 'support']);
+    expect(staffAreas({ staffRole: 'attendant' })).toEqual(['stores', 'support', 'couriers']);
     expect(errorSourcesFor(staffAreas({ staffRole: 'frontend' }))).toEqual(['client', 'desktop']);
     expect(errorSourcesFor(staffAreas({ staffRole: 'backend' }))).toEqual(['server']);
     expect(staffAreas({ role: 'user' })).toEqual([]);

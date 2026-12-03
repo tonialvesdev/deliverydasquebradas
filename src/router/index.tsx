@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { lazyNamed } from '../utils/lazyNamed';
 import { RedirectIfAuthenticated, RequireAuth } from './RequireAuth';
+import { EntregadorOuMotoboy, OutroApp } from './OutroApp';
 import { PageTransition } from './PageTransition';
 import { RouteFallback } from './RouteFallback';
 
@@ -63,14 +64,9 @@ const ConfirmEmail = lazyNamed(
 );
 const TermsOfUse = lazyNamed(() => import('../pages/Legal'), 'TermsOfUse');
 const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy');
-const CourierPage = lazyNamed(() => import('../pages/CourierPage'), 'CourierPage');
-const Admin = lazyNamed(
-  doSistema(() => import('../pages/Admin')),
-  'Admin'
-);
 
 // Landing, download e painel já têm o botão de tema no próprio cabeçalho.
-const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/pedir', '/download', '/dashboard', '/admin']);
+const ROUTES_WITH_OWN_THEME_TOGGLE = new Set(['/', '/pedir', '/download', '/dashboard']);
 /** Cardápio digital: o botão de tema fica no rodapé (flutuando, ele cobria os botões "Escolher" no celular). */
 const isStorefrontMenu = (pathname: string) =>
   pathname.startsWith('/pedido/') && !pathname.startsWith('/pedido/status/');
@@ -94,7 +90,11 @@ export function AppRouter() {
           <Route path="/pedir" element={<Marketplace />} />
           <Route path="/pedido/status/:token" element={<StorefrontOrderTracking />} />
           <Route path="/pedido/:slug" element={<Storefront />} />
-          <Route path="/entregador/:token" element={<CourierPage />} />
+          <Route path="/entregador/:token" element={<EntregadorOuMotoboy />} />
+          {/* Apps separados (outros pacotes): Central DDQ e app do entregador da rede. */}
+          <Route path="/entregador/*" element={<OutroApp />} />
+          <Route path="/entregador" element={<OutroApp />} />
+          <Route path="/central/*" element={<OutroApp />} />
           <Route path="/termos" element={<TermsOfUse />} />
           <Route path="/privacidade" element={<PrivacyPolicy />} />
           <Route
@@ -107,14 +107,7 @@ export function AppRouter() {
           />
           <Route path="/redefinir-senha/:token" element={<ResetPassword />} />
           <Route path="/confirmar-email/:token" element={<ConfirmEmail />} />
-          <Route
-            path="/admin"
-            element={
-              <RequireAuth>
-                <Admin />
-              </RequireAuth>
-            }
-          />
+          <Route path="/admin" element={<OutroApp destino="/central" />} />
           <Route
             path="/cadastro"
             element={

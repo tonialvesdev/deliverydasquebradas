@@ -99,7 +99,8 @@ describe('equipe interna', () => {
 
     expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo.areas).toEqual([
       'stores',
-      'support'
+      'support',
+      'couriers'
     ]);
     expect((await chamar('GET', '/api/admin/me', undefined, front.token)).corpo.areas).toEqual(['errors-front']);
     expect((await chamar('GET', '/api/admin/me', undefined, back.token)).corpo.areas).toEqual([
@@ -190,7 +191,8 @@ describe('equipe interna', () => {
     expect(tirado.corpo.staff).toMatchObject({ role: 'attendant' });
     expect((await chamar('GET', '/api/admin/me', undefined, atendente.token)).corpo.areas).toEqual([
       'stores',
-      'support'
+      'support',
+      'couriers'
     ]);
     const registro = (await chamar('GET', '/api/admin/audit', undefined, admin)).corpo.entries as {
       action: string;
@@ -264,7 +266,13 @@ describe('equipe interna', () => {
     expect(custo.status).toBe(200);
     expect(custo.corpo).toMatchObject({ usdBrl: 5.5, totalCostBrl: 5.5 });
     expect(custo.corpo.stores).toEqual([
-      expect.objectContaining({ userId: eu, name: 'Delivery das Quebradas', totalUses: 2, uses: { leo: 2 }, costBrl: 5.5 })
+      expect.objectContaining({
+        userId: eu,
+        name: 'Delivery das Quebradas',
+        totalUses: 2,
+        uses: { leo: 2 },
+        costBrl: 5.5
+      })
     ]);
     // Mês sem uso: lista vazia.
     expect((await chamar('GET', '/api/access/admin/ai-costs?mes=2020-01', undefined, admin)).corpo.stores).toEqual([]);

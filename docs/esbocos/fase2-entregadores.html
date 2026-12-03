@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Esboço fase 2 · Entregadores</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('../../src/assets/fonts/inter-latin.woff2') format('woff2'); font-weight: 100 900; }
+  :root {
+    --asfalto: #17130e; --asfalto-2: #241e17; --papel: #f7f5f2; --branco: #fff; --linha: #e6e1da;
+    --texto: #17130e; --apoio: #6e665c; --amarelo: #fcbe14; --amarelo-escuro: #e0a800; --laranja: #e8571c;
+    --vermelho: #c8201a; --verde: #1f8a4c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e5df; color: var(--texto); font: 15px/1.45 Inter, system-ui, sans-serif; }
+  .folha { max-width: 1440px; margin: 0 auto; padding: 32px 24px 64px; }
+  .folha > header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  .folha > header p { margin: 6px 0 0; color: var(--apoio); max-width: 760px; }
+  .linha-telas { display: flex; gap: 32px; align-items: flex-start; margin-top: 28px; flex-wrap: wrap; }
+  figure { margin: 0; }
+  figcaption { margin-top: 12px; font-size: 13px; color: var(--apoio); max-width: 390px; }
+  figcaption b { display: block; color: var(--texto); font-size: 14px; }
+
+  /* ---------- celular ---------- */
+  .celular { width: 390px; height: 800px; border-radius: 44px; background: #0c0a08; padding: 12px; box-shadow: 0 30px 60px rgba(23,19,14,.25); }
+  .tela-cel { height: 100%; border-radius: 34px; overflow: hidden; background: var(--papel); display: flex; flex-direction: column; }
+  .topo-cel { background: var(--asfalto); color: #fff; padding: 18px 20px 16px; }
+  .topo-cel .marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+  .topo-cel .marca i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--vermelho), var(--laranja) 55%, var(--amarelo)); }
+  .topo-cel .marca span em { font-style: normal; color: var(--amarelo); }
+  .passos { display: flex; gap: 5px; margin-top: 16px; }
+  .passos span { flex: 1; height: 4px; border-radius: 2px; background: #4a4036; }
+  .passos span.feito { background: var(--amarelo); }
+  .passos span.agora { background: #fff; }
+  .topo-cel small { display: block; margin-top: 10px; color: #c9bfb2; font-size: 12px; }
+  .topo-cel h2 { margin: 2px 0 0; font-size: 22px; letter-spacing: -0.02em; }
+  .corpo-cel { flex: 1; padding: 18px 18px 0; overflow: hidden; display: grid; gap: 12px; align-content: start; }
+  .doc { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--branco); border: 1px solid var(--linha); }
+  .doc .foto { width: 64px; height: 64px; border-radius: 12px; background: repeating-linear-gradient(135deg, #efebe5 0 6px, #e4dfd7 6px 7px); display: grid; place-items: center; font-size: 22px; }
+  .doc .foto.ok { background: #e3f3e9; }
+  .doc strong { display: block; font-size: 14px; }
+  .doc small { color: var(--apoio); font-size: 12.5px; }
+  .doc .acao { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 10px; background: var(--asfalto); color: #fff; font-size: 13px; font-weight: 700; }
+  .doc .acao.leve { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
+  .selo { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .selo.ok { background: #e3f3e9; color: var(--verde); }
+  .selo.pend { background: #fff1d6; color: #8a5a00; }
+  .selo.erro { background: #fdecea; color: var(--vermelho); }
+  .dica { padding: 12px 14px; border-radius: 14px; background: #fff8e6; border: 1px solid #f6dd94; font-size: 12.5px; color: #5c4a1c; }
+  .pe-cel { padding: 14px 18px 22px; background: var(--papel); border-top: 1px solid var(--linha); display: flex; gap: 10px; }
+  .pe-cel button { flex: 1; height: 50px; border-radius: 14px; border: 0; font: inherit; font-weight: 800; font-size: 15px; }
+  .pe-cel .principal { background: var(--amarelo); color: var(--asfalto); }
+  .pe-cel .voltar { flex: 0 0 96px; background: transparent; border: 1px solid var(--linha); color: var(--texto); }
+
+  .situacao { padding: 20px 18px; border-radius: 20px; background: var(--asfalto); color: #fff; }
+  .situacao .estado { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--amarelo); }
+  .situacao .estado::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--amarelo); box-shadow: 0 0 0 4px rgba(252,190,20,.2); }
+  .situacao h3 { margin: 8px 0 4px; font-size: 21px; letter-spacing: -0.02em; }
+  .situacao p { margin: 0; color: #d9cfc2; font-size: 13.5px; }
+  .trilha { display: grid; gap: 0; padding: 4px 4px 0; }
+  .trilha div { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding-bottom: 14px; position: relative; font-size: 13.5px; }
+  .trilha div::before { content: ''; width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; background: var(--linha); border: 3px solid var(--papel); box-shadow: 0 0 0 1px var(--linha); }
+  .trilha div.feito::before { background: var(--verde); box-shadow: 0 0 0 1px var(--verde); }
+  .trilha div.agora::before { background: var(--amarelo); box-shadow: 0 0 0 1px var(--amarelo-escuro); }
+  .trilha div:not(:last-child)::after { content: ''; position: absolute; left: 9px; top: 20px; bottom: 0; width: 2px; background: var(--linha); }
+  .trilha small { display: block; color: var(--apoio); font-size: 12px; }
+  .correcao { padding: 14px; border-radius: 16px; background: var(--branco); border: 1px solid #f3c7c3; }
+  .correcao h4 { margin: 0 0 4px; font-size: 14px; color: var(--vermelho); }
+  .correcao p { margin: 0 0 10px; font-size: 13px; color: var(--texto); }
+
+  /* ---------- Central ---------- */
+  .navegador { flex: 1; min-width: 880px; border-radius: 14px; overflow: hidden; background: var(--branco); box-shadow: 0 30px 60px rgba(23,19,14,.2); }
+  .barra-nav { height: 38px; background: #ece8e2; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .barra-nav i { width: 11px; height: 11px; border-radius: 50%; background: #d3cdc5; }
+  .barra-nav span { margin-left: 12px; padding: 4px 14px; border-radius: 8px; background: #fff; font-size: 12px; color: var(--apoio); }
+  .central { display: grid; grid-template-columns: 220px 1fr; height: 760px; }
+  .lado { background: var(--asfalto); color: #fff; padding: 18px 12px; display: grid; align-content: start; gap: 2px; }
+  .lado .marca { display: flex; gap: 10px; align-items: center; padding: 0 8px 18px; font-weight: 800; }
+  .lado .marca i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--vermelho), var(--laranja) 55%, var(--amarelo)); }
+  .lado .marca small { display: block; color: #a99e90; font-weight: 600; font-size: 11.5px; }
+  .lado .grupo { margin: 12px 8px 4px; color: #8c8174; font-size: 11.5px; font-weight: 700; }
+  .lado a { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 10px; color: #e8e0d5; font-size: 13.5px; text-decoration: none; }
+  .lado a.ativo { background: var(--asfalto-2); color: #fff; box-shadow: inset 3px 0 0 var(--amarelo); }
+  .lado a b { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--vermelho); color: #fff; font-size: 11px; text-align: center; }
+  .principal-c { display: grid; grid-template-columns: 340px 1fr; min-width: 0; }
+  .fila { border-right: 1px solid var(--linha); background: var(--papel); display: flex; flex-direction: column; min-width: 0; }
+  .fila header { padding: 18px 16px 10px; }
+  .fila h2 { margin: 0; font-size: 18px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .chips span { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; font-size: 12px; font-weight: 600; }
+  .chips span.ativo { background: var(--asfalto); color: #fff; border-color: var(--asfalto); }
+  .item { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--linha); font-size: 13px; }
+  .item.ativo { background: #fff; box-shadow: inset 3px 0 0 var(--amarelo); }
+  .item .av { width: 38px; height: 38px; border-radius: 50%; background: var(--asfalto); color: var(--amarelo); display: grid; place-items: center; font-weight: 800; }
+  .item strong { display: block; font-size: 13.5px; }
+  .item small { color: var(--apoio); font-size: 12px; }
+  .detalhe { padding: 22px 26px; overflow: hidden; display: grid; gap: 16px; align-content: start; }
+  .det-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .det-topo h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .det-topo p { margin: 2px 0 0; color: var(--apoio); font-size: 13px; }
+  .acoes { display: flex; gap: 8px; }
+  .acoes span { height: 38px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; border: 1px solid var(--linha); }
+  .acoes .aprovar { background: var(--amarelo); border-color: var(--amarelo); }
+  .acoes .recusar { color: var(--vermelho); }
+  .ficha { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--linha); border-radius: 12px; }
+  .ficha div { padding: 12px 14px; font-size: 13px; }
+  .ficha div + div { border-left: 1px solid var(--linha); }
+  .ficha dt { color: var(--apoio); font-size: 11.5px; font-weight: 600; }
+  .ficha dd { margin: 2px 0 0; font-weight: 600; }
+  .docs-c { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .doc-c { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+  .doc-c .imagem { height: 190px; background: repeating-linear-gradient(135deg, #efebe5 0 8px, #e6e1d9 8px 9px); display: grid; place-items: center; color: var(--apoio); font-size: 12.5px; text-align: center; }
+  .doc-c .rodape { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+  .doc-c .rodape span { display: inline-flex; gap: 6px; }
+  .doc-c .rodape em { font-style: normal; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--linha); font-size: 12px; font-weight: 700; }
+  .doc-c .rodape em.sim { background: #e3f3e9; border-color: #bfe3cc; color: var(--verde); }
+  .aviso-link { font-size: 12px; color: var(--apoio); }
+  .historico { font-size: 12.5px; color: var(--apoio); display: grid; gap: 4px; }
+  .historico b { color: var(--texto); font-weight: 600; }
+  .notas { margin-top: 40px; padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--linha); font-size: 14px; }
+  .notas h2 { margin: 0 0 8px; font-size: 16px; }
+  .notas ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<main class="folha">
+  <header>
+    <h1>Fase 2 · Esboço das telas</h1>
+    <p>Rascunho para avaliar o caminho e o visual. Os dados são de exemplo. O app do entregador fica em <b>/entregador</b> e a Central em <b>/central</b>, separados do gestor da loja.</p>
+  </header>
+
+  <div class="linha-telas">
+    <figure>
+      <div class="celular"><div class="tela-cel">
+        <div class="topo-cel">
+          <div class="marca"><i></i><span>Entregador <em>DDQ</em></span></div>
+          <div class="passos"><span class="feito"></span><span class="feito"></span><span class="feito"></span><span class="agora"></span><span></span><span></span></div>
+          <small>Etapa 4 de 6</small>
+          <h2>Seus documentos</h2>
+        </div>
+        <div class="corpo-cel">
+          <div class="dica">Para moto pedimos a CNH com a observação <b>EAR</b> e uma selfie segurando o documento. As fotos ficam guardadas com segurança e só a equipe de verificação vê.</div>
+          <div class="doc">
+            <div class="foto ok">✓</div>
+            <div><strong>CNH (carteira de motorista)</strong><small>Enviada agora há pouco</small><br /><span class="acao leve">Trocar foto</span></div>
+          </div>
+          <div class="doc">
+            <div class="foto">📷</div>
+            <div><strong>Selfie segurando o documento</strong><small>Rosto e documento bem visíveis, sem óculos escuros.</small><br /><span class="acao">Tirar foto</span></div>
+          </div>
+        </div>
+        <div class="pe-cel"><button class="voltar">Voltar</button><button class="principal">Continuar</button></div>
+      </div></div>
+      <figcaption><b>1. App do entregador · Cadastro</b>Seis etapas curtas (dados, veículo, onde e quando, documentos, Pix, termo). Dá para parar e continuar depois. Os documentos pedidos mudam conforme o veículo.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="celular"><div class="tela-cel">
+        <div class="topo-cel">
+          <div class="marca"><i></i><span>Entregador <em>DDQ</em></span></div>
+          <h2 style="margin-top:14px">Olá, Caio</h2>
+        </div>
+        <div class="corpo-cel">
+          <div class="situacao">
+            <span class="estado">Correção pedida</span>
+            <h3>Falta só uma foto</h3>
+            <p>A equipe conferiu seu cadastro e precisa de uma foto nova antes de aprovar.</p>
+          </div>
+          <div class="correcao">
+            <h4>Selfie segurando o documento</h4>
+            <p>“A foto ficou escura e não dá para ver o documento. Tire de novo perto de uma janela.”</p>
+            <span class="acao" style="display:inline-flex;height:36px;padding:0 14px;border-radius:10px;background:var(--asfalto);color:#fff;font-size:13px;font-weight:700;align-items:center">Enviar nova selfie</span>
+          </div>
+          <div class="trilha">
+            <div class="feito"><span>Cadastro enviado<small>02/12 às 14:20</small></span></div>
+            <div class="agora"><span>Correção pedida<small>02/12 às 16:05</small></span></div>
+            <div><span>Aprovação<small>Normalmente em até 2 dias úteis</small></span></div>
+            <div><span>Primeiras entregas<small>Assim que a rede abrir na sua região</small></span></div>
+          </div>
+        </div>
+        <div class="pe-cel"><button class="voltar" style="flex:1">Meus dados</button><button class="voltar" style="flex:1">Sair</button></div>
+      </div></div>
+      <figcaption><b>2. App do entregador · Situação</b>Mostra em que pé está o cadastro. Se a Central pedir correção, aparece só o item com problema e o motivo, para reenviar sem refazer tudo.</figcaption>
+    </figure>
+  </div>
+
+  <div class="linha-telas">
+    <figure style="flex:1">
+      <div class="navegador">
+        <div class="barra-nav"><i></i><i></i><i></i><span>deliverydasquebradas.maispedidoai.tech/central</span></div>
+        <div class="central">
+          <nav class="lado">
+            <div class="marca"><i></i><span>Central DDQ<small>Equipe da plataforma</small></span></div>
+            <span class="grupo">Rede de entregadores</span>
+            <a class="ativo" href="#">Verificação <b>7</b></a>
+            <a href="#">Cadastros por bairro</a>
+            <span class="grupo">Lojas</span>
+            <a href="#">Clientes e planos</a>
+            <a href="#">App e comissões</a>
+            <span class="grupo">Atendimento</span>
+            <a href="#">Chamados</a>
+            <span class="grupo">Sistema</span>
+            <a href="#">Erros do sistema</a>
+            <a href="#">Equipe</a>
+          </nav>
+          <div class="principal-c">
+            <section class="fila">
+              <header>
+                <h2>Verificação</h2>
+                <div class="chips"><span class="ativo">Em análise 7</span><span>Correção 3</span><span>Aprovados 41</span><span>Recusados 5</span></div>
+              </header>
+              <div class="item ativo"><span class="av">C</span><span><strong>Caio Ribeiro</strong><small>Moto · Curicica, Taquara</small></span><small>há 2 h</small></div>
+              <div class="item"><span class="av">L</span><span><strong>Larissa Gomes</strong><small>Moto · Freguesia</small></span><small>há 5 h</small></div>
+              <div class="item"><span class="av">D</span><span><strong>Diego Nunes</strong><small>Bicicleta · Pechincha</small></span><small>ontem</small></div>
+              <div class="item"><span class="av">M</span><span><strong>Marcos Lima</strong><small>Carro · Tanque</small></span><small>ontem</small></div>
+            </section>
+            <section class="detalhe">
+              <div class="det-topo">
+                <div><h2>Caio Ribeiro</h2><p>Enviado hoje às 14:20 · CPF ***.982.247-** · (21) 98888-7777</p></div>
+                <div class="acoes"><span class="recusar">Recusar</span><span>Pedir correção</span><span class="aprovar">Aprovar</span></div>
+              </div>
+              <dl class="ficha">
+                <div><dt>Veículo</dt><dd>Moto · ABC1D23</dd></div>
+                <div><dt>Onde quer rodar</dt><dd>Curicica, Taquara</dd></div>
+                <div><dt>Quando</dt><dd>Seg a Sex · Noite</dd></div>
+                <div><dt>Idade</dt><dd>31 anos</dd></div>
+              </dl>
+              <div class="docs-c">
+                <div class="doc-c"><div class="imagem">Foto da CNH<br />(abre por link que vale 5 minutos)</div><div class="rodape"><b>CNH · EAR declarada</b><span><em class="sim">✓ Confere</em><em>Reprovar</em></span></div></div>
+                <div class="doc-c"><div class="imagem">Selfie com o documento</div><div class="rodape"><b>Selfie</b><span><em>✓ Confere</em><em>Reprovar</em></span></div></div>
+              </div>
+              <p class="aviso-link">Cada vez que alguém abre um documento, fica registrado quem viu e quando.</p>
+              <div class="historico"><span><b>14:20</b> Caio enviou o cadastro</span><span><b>14:31</b> Ana (atendimento) abriu a CNH</span></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <figcaption style="max-width:none"><b>3. Central DDQ · Verificação de entregadores</b>Fila por situação à esquerda e o cadastro aberto à direita. Cada documento é conferido um a um. "Aprovar" só libera com todos conferidos, e recusar ou pedir correção exige escrever o motivo. O painel de administração que hoje fica dentro do gestor também passa para cá.</figcaption>
+    </figure>
+  </div>
+
+  <section class="notas">
+    <h2>Para você avaliar</h2>
+    <ul>
+      <li>O caminho do cadastro (6 etapas) e o que pedimos em cada uma.</li>
+      <li>O visual do app do entregador: escuro no topo, com as cores da marca.</li>
+      <li>Na Central: a fila à esquerda com o cadastro aberto ao lado. Ou prefere uma lista e o cadastro numa página própria?</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

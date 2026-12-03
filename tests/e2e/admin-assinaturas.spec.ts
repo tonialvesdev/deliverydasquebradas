@@ -48,25 +48,25 @@ const assinaturas = {
       pixel: true,
       monthlyBrl: 129.9,
       billing: 'card',
-      endsAt: '2026-12-20T00:00:00.000Z'
+      endsAt: daqui(30)
     }),
-    conta('bia', 'active', { planId: 'crm', monthlyBrl: 169.9, billing: 'manual', endsAt: '2026-12-10T00:00:00.000Z' }),
+    conta('bia', 'active', { planId: 'crm', monthlyBrl: 169.9, billing: 'manual', endsAt: daqui(20) }),
     conta('caio', 'active', {
       planId: 'crm',
       traffic: true,
       monthlyBrl: 919.9,
       billing: 'card',
-      endsAt: '2026-12-02T00:00:00.000Z'
+      endsAt: daqui(12)
     }),
     conta('dani', 'active', {
       planId: 'crm_ai',
       monthlyBrl: 299.9,
       billing: 'card_cancelled',
-      endsAt: '2026-12-15T00:00:00.000Z'
+      endsAt: daqui(25)
     }),
     // Teste acabando em 2 dias e sem nenhum pedido: aparece em "a cobrar" e em "lojas paradas".
     conta('edu', 'trial', { trialEndsAt: daqui(2), phone: '5521999990000', lastOrderAt: undefined }),
-    conta('fabi', 'trial', { trialEndsAt: '2026-12-08T00:00:00.000Z' }),
+    conta('fabi', 'trial', { trialEndsAt: daqui(18) }),
     conta('gil', 'inactive', { reason: 'trial_ended', trialEndsAt: '2026-10-01T15:00:00.000Z' }),
     conta('hel', 'inactive', { reason: 'expired', planId: 'essential', endsAt: '2026-11-10T00:00:00.000Z' })
   ],
@@ -146,7 +146,7 @@ async function abrirAdministracao(page: Page) {
     })
   );
   await page.route('**/api/errors', (route) => route.fulfill({ json: [] }));
-  await page.goto('/admin');
+  await page.goto('/central');
 }
 
 for (const tema of ['light', 'dark'] as const) {

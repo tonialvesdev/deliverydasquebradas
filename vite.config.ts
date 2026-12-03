@@ -32,13 +32,40 @@ function offlineServiceWorker(): Plugin {
   };
 }
 
+/**
+ * No `npm run dev`, os apps separados abrem pelos mesmos endereços do servidor: /central e /entregador entregam a
+ * página de cada um (o link do motoboy de loja, /entregador/<código longo>, continua no app principal).
+ */
+function appsSeparados(): Plugin {
+  return {
+    name: 'deliverydq-apps-separados',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const caminho = (req.url ?? '').split('?')[0];
+        if (/^\/central(\/|$)/.test(caminho)) req.url = '/central.html';
+        else if (/^\/entregador(\/|$)/.test(caminho) && !/^\/entregador\/[A-Za-z0-9_-]{20,64}\/?$/.test(caminho))
+          req.url = '/entregador.html';
+        next();
+      });
+    }
+  };
+}
+
 // xfwd: a API sabe o endereço real de quem acessa pelo Vite (ex.: celular na rede), e não só "localhost".
 // __APP_VERSION__: versão que acompanha os registros de erro, para saber em qual versão o problema apareceu.
 export default defineConfig({
-  plugins: [react(), offlineServiceWorker()],
+  plugins: [react(), offlineServiceWorker(), appsSeparados()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   build: {
     rolldownOptions: {
+      // Três pacotes: o sistema da loja (index), a Central DDQ (equipe) e o app do entregador da rede.
+      // Cada página baixa só o que é dela.
+      input: {
+        main: 'index.html',
+        central: 'central.html',
+        entregador: 'entregador.html'
+      },
       output: {
         // Bibliotecas de terceiros em arquivos próprios: mudam raramente (o navegador reaproveita a cópia entre
         // versões do sistema) e o mapa e o QR Code só são baixados por quem abre uma tela que os usa.

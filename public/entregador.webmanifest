@@ -1,0 +1,17 @@
+{
+  "name": "Entregador · Delivery das Quebradas",
+  "short_name": "Entregador DDQ",
+  "description": "Cadastro e entregas da rede do Delivery das Quebradas.",
+  "id": "/entregador",
+  "start_url": "/entregador",
+  "scope": "/entregador",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17130e",
+  "theme_color": "#17130e",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

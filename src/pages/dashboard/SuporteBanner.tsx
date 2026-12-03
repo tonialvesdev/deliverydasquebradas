@@ -9,7 +9,7 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: 
 export function SuporteBanner({ storeName, expiresAt }: { storeName: string; expiresAt: string }) {
   const sair = () => {
     leaveSupportSession();
-    window.location.assign('/admin');
+    window.location.assign('/central');
   };
   return (
     <div className="plan-banner is-support" role="status">

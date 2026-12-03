@@ -492,12 +492,12 @@ export function AccountSettings({
               <div className="settings-row">
                 <span>Administração</span>
                 <div className="settings-value">
-                  <strong>Clientes e planos</strong>
-                  <small>Ative planos, veja as contas e gere links de redefinição de senha.</small>
+                  <strong>Central DDQ</strong>
+                  <small>Entregadores da rede, clientes e planos, chamados e equipe.</small>
                 </div>
-                <Link className="settings-link" to="/admin">
+                <a className="settings-link" href="/central">
                   Abrir
-                </Link>
+                </a>
               </div>
             )}
           </div>

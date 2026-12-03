@@ -37,6 +37,11 @@ import { startPlanReminderWorker } from './services/lembretesPlano';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
+import redeRoutes from './routes/rede';
+import redeAdminRoutes, { documentoPeloLink } from './routes/redeAdmin';
+
+/** Link pessoal do motoboy de uma loja (/entregador/código): fica no app principal, não no app da rede. */
+const LINK_DO_MOTOBOY = /^\/entregador\/[A-Za-z0-9_-]{20,64}\/?$/;
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
@@ -105,6 +110,8 @@ export function createApp() {
   app.use('/api/storefront/catalog', express.json({ limit: '25mb' }));
   // O gestor de cardápio salva produtos (com as fotos) e categorias juntos: mesmo limite do /catalog.
   app.use('/api/storefront/menu', express.json({ limit: '25mb' }));
+  // Fotos dos documentos do entregador da rede (uma por vez, já reduzidas no celular).
+  app.use('/api/rede/eu/documentos', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '2mb' }));
   // Saúde do servidor: o app desktop confere o endereço da nuvem por aqui, e serve para monitor de disponibilidade.
   app.get('/api/health', (_req, res) => {
@@ -131,6 +138,9 @@ export function createApp() {
   app.use('/api/team', teamRoutes);
   app.use('/api/billing', billingRoutes);
   app.use('/api/errors', errorRoutes);
+  app.use('/api/rede', redeRoutes);
+  app.use('/api/rede-docs', documentoPeloLink);
+  app.use('/api/admin/rede', redeAdminRoutes);
   app.use('/api/admin', staffRoutes);
   app.use('/api/support', supportRoutes);
   app.use('/api/ifood', ifoodRoutes);
@@ -163,6 +173,19 @@ export function createApp() {
     // sw.js e HTML sempre conferidos com o servidor (é por eles que o navegador descobre a versão nova);
     // /assets tem hash no nome e fica em cache por um ano.
     app.use(express.static(webDirectory, { index: false, maxAge: '1d', setHeaders: webCacheHeaders }));
+    // Apps separados do gestor, cada um com o seu pacote: a Central DDQ (equipe) e o app do entregador da rede.
+    // O antigo /admin virou a Central. /entregador/<código longo> continua sendo o link do motoboy de cada loja.
+    const outroApp = (arquivo: string) => (_req: express.Request, res: express.Response) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(webDirectory, arquivo));
+    };
+    app.get('/admin', (_req, res) => res.redirect(301, '/central'));
+    if (existsSync(path.join(webDirectory, 'central.html')))
+      app.get(['/central', '/central/*'], outroApp('central.html'));
+    if (existsSync(path.join(webDirectory, 'entregador.html')))
+      app.get(['/entregador', '/entregador/*'], (req, res, next) =>
+        LINK_DO_MOTOBOY.test(req.path) ? next() : outroApp('entregador.html')(req, res)
+      );
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       res.setHeader('Cache-Control', 'no-cache');

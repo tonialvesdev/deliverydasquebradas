@@ -40,6 +40,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
 
+  // A Central e o app do entregador são outros pacotes (outro HTML): o service worker do gestor não guarda nem
+  // substitui essas páginas, senão sem internet abriria o gestor no lugar delas.
+  const outroApp =
+    /^\/(central|admin)(\/|$)/.test(url.pathname) ||
+    (/^\/entregador(\/|$)/.test(url.pathname) && !/^\/entregador\/[A-Za-z0-9_-]{20,64}\/?$/.test(url.pathname));
+  if (request.mode === 'navigate' && outroApp) return;
+
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {

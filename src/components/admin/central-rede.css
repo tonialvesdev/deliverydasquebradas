@@ -1,0 +1,415 @@
+/* Central DDQ · rede de entregadores. Usa as variáveis do sistema: funciona no tema claro e no escuro. */
+.rede-painel {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 0;
+  min-height: 560px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  overflow: hidden;
+}
+.rede-fila {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--line-soft);
+  background: var(--surface-soft);
+}
+.rede-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px;
+}
+.rede-chips button {
+  padding: 5px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rede-chips button.is-ativo {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--paper);
+}
+.rede-fila ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rede-fila li button {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rede-fila li button.is-ativo {
+  background: var(--paper);
+  box-shadow: inset 3px 0 0 #fcbe14;
+}
+.rede-fila strong {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rede-fila strong em {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 11px;
+  font-style: normal;
+}
+.rede-fila small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rede-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #17130e;
+  color: #fcbe14;
+  font-weight: 800;
+}
+
+.rede-detalhe {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px 24px;
+}
+.rede-detalhe-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rede-detalhe-topo h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.rede-detalhe-topo p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rede-teste {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rede-acoes,
+.rede-motivo > div,
+.rede-doc-motivo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rede-acoes button,
+.rede-motivo button,
+.rede-doc-motivo button,
+.rede-doc-acoes button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rede-acoes .is-principal,
+.rede-motivo .is-principal {
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+}
+.rede-acoes .is-perigo,
+.rede-motivo .is-perigo,
+.rede-doc-motivo .is-perigo {
+  color: var(--danger);
+}
+.rede-motivo {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+.rede-motivo label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rede-motivo textarea,
+.rede-doc-motivo input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.rede-motivo > div {
+  justify-content: flex-end;
+}
+.rede-motivo-atual,
+.rede-aviso,
+.rede-erro,
+.rede-nota {
+  margin: 0;
+  font-size: 13.5px;
+}
+.rede-motivo-atual {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+.rede-aviso {
+  color: var(--success);
+}
+.rede-erro {
+  color: var(--danger);
+}
+.rede-nota {
+  color: var(--muted);
+}
+.rede-vazio {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.rede-ficha {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+.rede-ficha div {
+  padding: 12px 14px;
+}
+.rede-ficha div + div {
+  border-left: 1px solid var(--line-soft);
+}
+.rede-ficha dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rede-ficha dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.rede-docs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.rede-doc {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.rede-doc.is-aprovado {
+  border-color: var(--success-soft);
+}
+.rede-doc.is-reprovado {
+  border-color: var(--danger-soft);
+}
+.rede-doc-imagem {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  background: repeating-linear-gradient(135deg, var(--surface-soft) 0 8px, var(--surface-muted) 8px 9px);
+  color: var(--muted);
+  font-size: 13px;
+}
+.rede-doc-imagem img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+.rede-doc-imagem button {
+  display: grid;
+  gap: 4px;
+  padding: 12px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rede-doc-imagem button small {
+  max-width: 200px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.rede-doc > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.rede-doc > footer > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.rede-doc > footer b {
+  font-size: 13.5px;
+}
+.rede-doc > footer small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rede-doc small.is-ok {
+  color: var(--success);
+}
+.rede-doc small.is-erro {
+  color: var(--danger);
+}
+.rede-doc-acoes {
+  display: flex;
+  gap: 6px;
+}
+.rede-doc-acoes .is-sim {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+.rede-doc-motivo {
+  padding: 0 12px 12px;
+}
+.rede-doc-motivo input {
+  flex: 1 1 200px;
+}
+.rede-doc > .rede-erro {
+  padding: 0 12px 12px;
+}
+.rede-historico h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.rede-historico ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.rede-historico b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rede-cobertura {
+  display: grid;
+  gap: 12px;
+}
+.rede-cobertura table {
+  width: 100%;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--paper);
+  font-size: 14px;
+}
+.rede-cobertura th,
+.rede-cobertura td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+.rede-cobertura th {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rede-cobertura tr:last-child td {
+  border-bottom: 0;
+}
+.rede-cobertura .is-numero {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.rede-barra-celula {
+  width: 34%;
+}
+.rede-barra {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+.rede-barra i {
+  background: var(--success);
+}
+.rede-barra i.is-analise {
+  background: #fcbe14;
+}
+
+@media (max-width: 900px) {
+  .rede-painel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rede-fila {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .rede-ficha,
+  .rede-docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rede-ficha div + div {
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
+  }
+}

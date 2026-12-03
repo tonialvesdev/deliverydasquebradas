@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { Icon, type IconName } from '../../components/Icon';
 import type { DashboardData } from '../../types';
 import { StoreSwitcher } from '../../components/lojas/StoreSwitcher';
@@ -44,7 +44,6 @@ export function PainelTrilho({
   onEditAccount: () => void;
   onLeave: () => void;
 }) {
-  const navigate = useNavigate();
   const { access } = data;
   const [contaAberta, setContaAberta] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -108,12 +107,12 @@ export function PainelTrilho({
       </nav>
       <div className="trilho-rodape">
         {access.isAdmin && (
-          <button type="button" className="trilho-item" title="Clientes e planos" onClick={() => navigate('/admin')}>
+          <a className="trilho-item" title="Central DDQ: entregadores, lojas e planos" href="/central">
             <span className="trilho-icone" aria-hidden="true">
               <Icon name="shield" />
             </span>
-            <span className="trilho-nome">Admin</span>
-          </button>
+            <span className="trilho-nome">Central</span>
+          </a>
         )}
         {allowedArea(access.permissions, 'plans') && (
           <button type="button" className="trilho-planos" title="Conheça os planos" onClick={onOpenPlans}>

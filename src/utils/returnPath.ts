@@ -7,3 +7,12 @@ export function returnPath(state: unknown): string | null {
   if (typeof from !== 'string' || !/^\/(?![/\\])/.test(from)) return null;
   return /^\/(login|cadastro|esqueci-senha|redefinir-senha)(?=$|[/?#])/.test(from) ? null : from;
 }
+
+/**
+ * Volta para um dos outros apps depois de entrar (?voltar=/central ou ?voltar=/entregador): só esses dois endereços,
+ * nunca outro site.
+ */
+export function voltarParaOutroApp(search: string): string | null {
+  const voltar = new URLSearchParams(search).get('voltar') ?? '';
+  return /^\/(central|entregador)(\/[A-Za-z0-9/_-]*)?$/.test(voltar) ? voltar : null;
+}

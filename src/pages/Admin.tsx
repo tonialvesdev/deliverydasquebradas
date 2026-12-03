@@ -1,7 +1,7 @@
 import { EQUIPE_IA } from '../config/recursos';
 import { MarketplaceAdminPanel } from '../components/admin/MarketplaceAdminPanel';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { BancoDeDadosPanel } from '../components/admin/BancoDeDadosPanel';
 import { EquipeInternaPanel } from '../components/admin/EquipeInternaPanel';
 import { MIN_PASSWORD_LENGTH } from '../config/conta';
@@ -17,6 +17,7 @@ import { ChamadosPanel } from '../components/admin/ChamadosPanel';
 import { CustoIAPanel } from '../components/admin/CustoIAPanel';
 import { AssinaturasPanel } from '../components/admin/AssinaturasPanel';
 import { NovaContaCliente } from '../components/admin/NovaContaCliente';
+import { CoberturaRedePanel, RedeEntregadoresPanel } from '../components/admin/RedeEntregadoresPanel';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -87,6 +88,8 @@ function in30Days() {
 }
 
 type View =
+  | 'couriers'
+  | 'coverage'
   | 'overview'
   | 'clients'
   | 'marketplace'
@@ -97,6 +100,8 @@ type View =
   | 'database'
   | 'staff';
 const VIEW_TITLE: Record<View, string> = {
+  couriers: 'Verificação de entregadores',
+  coverage: 'Cadastros por bairro',
   overview: 'Início',
   clients: 'Clientes e planos',
   marketplace: 'App e comissões',
@@ -108,6 +113,8 @@ const VIEW_TITLE: Record<View, string> = {
   staff: 'Equipe'
 };
 const VIEW_ICON: Record<View, IconName> = {
+  couriers: 'scooter',
+  coverage: 'pin',
   overview: 'home',
   clients: 'store',
   marketplace: 'bag',
@@ -121,6 +128,7 @@ const VIEW_ICON: Record<View, IconName> = {
 /** Grupos do menu lateral; cada função só vê as abas dela, e grupo vazio some. */
 const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
+  { titulo: 'Rede de entregadores', views: ['couriers', 'coverage'] },
   { titulo: 'Negócio', views: ['clients', 'marketplace', 'subscriptions', 'ai-costs'] },
   { titulo: 'Atendimento', views: ['support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
@@ -155,6 +163,7 @@ const iniciais = (nome: string) =>
 function viewsFor(areas: StaffArea[]): View[] {
   return [
     ...(areas.includes('plans') ? (['overview'] as const) : []),
+    ...(areas.includes('couriers') ? (['couriers', 'coverage'] as const) : []),
     ...(areas.includes('plans') || areas.includes('stores') ? (['clients'] as const) : []),
     ...(areas.includes('plans') ? (['marketplace', 'subscriptions'] as const) : []),
     ...(areas.includes('plans') && EQUIPE_IA ? (['ai-costs'] as const) : []),
@@ -227,7 +236,6 @@ function MinhaSenha({ onClose }: { onClose: () => void }) {
  */
 export function Admin() {
   const { user: sessionUser, signOut } = useAppSession();
-  const navigate = useNavigate();
   const [me, setMe] = useState<{
     name: string;
     role: 'admin' | StaffRole;
@@ -251,6 +259,15 @@ export function Admin() {
   // Números do menu lateral: chamados esperando resposta e erros das últimas 24 horas.
   const [chamadosAbertos, setChamadosAbertos] = useState<number | null>(null);
   const [errosRecentes, setErrosRecentes] = useState<number | null>(null);
+  // Cadastros de entregadores esperando a verificação (número no menu).
+  const [redeEmAnalise, setRedeEmAnalise] = useState<number | null>(null);
+  useEffect(() => {
+    if (!me?.areas.includes('couriers') || me.needsTwoFactor) return;
+    api
+      .redeFila('em_analise')
+      .then(({ contagem: total }) => setRedeEmAnalise(total.em_analise ?? 0))
+      .catch(() => undefined);
+  }, [me]);
   useEffect(() => {
     if (!me || me.needsTwoFactor) return;
     if (me.areas.includes('support'))
@@ -266,7 +283,11 @@ export function Admin() {
         )
         .catch(() => undefined);
   }, [me]);
-  const contagem: Partial<Record<View, number | null>> = { support: chamadosAbertos, errors: errosRecentes };
+  const contagem: Partial<Record<View, number | null>> = {
+    support: chamadosAbertos,
+    errors: errosRecentes,
+    couriers: redeEmAnalise
+  };
   const tituloDa = (item: View) => (item === 'clients' && !canPlans ? 'Lojas cadastradas' : VIEW_TITLE[item]);
   const loadMe = () =>
     api
@@ -408,9 +429,9 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
   return (
     <main className="admin-page adm-casca">
       <aside className="adm-lateral">
-        <Link to={sessionUser?.staffRole ? '/admin' : '/dashboard'} className="adm-marca">
+        <Link to="/" className="adm-marca">
           <Logo />
-          <small>Administração</small>
+          <small>Central DDQ</small>
         </Link>
         {!forbidden && views.length > 0 && (
           <nav className="adm-menu" aria-label="Seções da administração">
@@ -443,7 +464,7 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
                 type="button"
                 onClick={() => {
                   signOut();
-                  navigate('/login');
+                  window.location.assign('/login');
                 }}
               >
                 <Icon name="logout" />
@@ -451,10 +472,10 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
               </button>
             </>
           ) : (
-            <Link to="/dashboard">
+            <a href="/dashboard">
               <Icon name="panel" />
-              Voltar ao painel
-            </Link>
+              Voltar ao gestor
+            </a>
           )}
         </div>
       </aside>
@@ -550,6 +571,10 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             errosRecentes={errosRecentes}
             onIr={setView}
           />
+        ) : view === 'couriers' ? (
+          <RedeEntregadoresPanel aoContar={setRedeEmAnalise} />
+        ) : view === 'coverage' ? (
+          <CoberturaRedePanel />
         ) : view === 'marketplace' ? (
           <MarketplaceAdminPanel />
         ) : view === 'subscriptions' ? (
@@ -578,7 +603,7 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
             {isAdmin && ownTwoFactor && !ownTwoFactor.enabled && !ownTwoFactor.demo && (
               <p className="admin-security-alert" role="alert">
                 <strong>Sua conta de administrador está sem verificação em duas etapas.</strong> Ela dá acesso a todas
-                as contas: ative em <Link to="/dashboard">Conta → Segurança</Link>.
+                as contas: ative em <a href="/dashboard">Conta → Segurança</a>.
               </p>
             )}
             <NovaContaCliente onCriada={() => void load()} />

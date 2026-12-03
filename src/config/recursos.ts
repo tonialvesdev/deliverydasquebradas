@@ -32,3 +32,10 @@ export const WHATSAPP = false;
  * definidos: o botão "Conheça os planos" continua, e a página só convida a falar com a equipe.
  */
 export const PLANOS_PUBLICADOS = false;
+
+/**
+ * PROVISÓRIO (fase de testes): o app do entregador aceita entrar com a conta do gestor (só administradores e equipe
+ * interna), sem criar outra senha. Desligar (false) quando o sistema estiver pronto; o cadastro próprio do entregador
+ * (telefone e senha) continua funcionando.
+ */
+export const ENTRAR_COM_CONTA_DO_GESTOR = true;

@@ -17,7 +17,7 @@ import { TwoFactorLoginStep } from '../components/auth/TwoFactorLoginStep';
 import { isTwoFactorChallenge, type TwoFactorChallenge } from '../services/api/security';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { linkConsultor } from '../config/empresa';
-import { returnPath } from '../utils/returnPath';
+import { returnPath, voltarParaOutroApp } from '../utils/returnPath';
 
 type OpcoesLogin = { cadastroAberto: boolean; googleClientId: string | null };
 
@@ -396,7 +396,9 @@ export function Auth({ mode }: { mode: 'login' | 'register' }) {
   const location = useLocation();
   const { signIn } = useAppSession();
   /** Depois de entrar: a tela que a pessoa tentou abrir (ex.: o link do lembrete do plano) ou o painel. */
-  const [afterLogin] = useState(() => returnPath(location.state) ?? '/dashboard');
+  const [afterLogin] = useState(
+    () => returnPath(location.state) ?? voltarParaOutroApp(location.search) ?? '/dashboard'
+  );
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const register = mode === 'register';
