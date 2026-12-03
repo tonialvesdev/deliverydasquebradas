@@ -101,12 +101,22 @@ function Entrar({ aoEntrar }: { aoEntrar: (situacao: Situacao) => void }) {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [indo, setIndo] = useState(false);
+  // Equipe: 5 toques no título trocam o celular pelo e-mail da conta do gestor. Não há botão para o público.
+  const [toques, setToques] = useState(0);
+  const equipe = toques >= 5;
+  const [desafio, setDesafio] = useState<{ desafio: string; aviso?: string } | null>(null);
+  const [codigo, setCodigo] = useState('');
   const enviar = async (evento: FormEvent) => {
     evento.preventDefault();
     setIndo(true);
     setErro('');
     try {
-      aoEntrar(await api.entrar(telefone, senha));
+      if (desafio) aoEntrar(await api.confirmarCodigoDaEquipe(desafio.desafio, codigo));
+      else if (equipe) {
+        const resultado = await api.entrarComEquipe(telefone.trim(), senha);
+        if ('desafio' in resultado) setDesafio(resultado);
+        else aoEntrar(resultado);
+      } else aoEntrar(await api.entrar(telefone, senha));
     } catch (falha) {
       setErro(mensagem(falha));
     } finally {
@@ -116,30 +126,47 @@ function Entrar({ aoEntrar }: { aoEntrar: (situacao: Situacao) => void }) {
   return (
     <main className="ent-tela">
       <Topo>
-        <h1>Entrar</h1>
+        <h1 onClick={() => setToques((atual) => atual + 1)}>{equipe ? 'Entrar (equipe)' : 'Entrar'}</h1>
       </Topo>
       <form className="ent-corpo ent-form" onSubmit={enviar} id="form-entrar">
-        <label className="ent-campo">
-          <span>Celular com DDD</span>
-          <input
-            value={telefone}
-            onChange={(e) => setTelefone(e.target.value)}
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="(21) 98888-7777"
-            required
-          />
-        </label>
-        <label className="ent-campo">
-          <span>Senha</span>
-          <input
-            type="password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
+        {desafio ? (
+          <label className="ent-campo">
+            <span>Código da verificação em duas etapas</span>
+            <input
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value.replace(/\s/g, ''))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+            />
+            {desafio.aviso && <small>{desafio.aviso}</small>}
+          </label>
+        ) : (
+          <>
+            <label className="ent-campo">
+              <span>{equipe ? 'E-mail da conta do gestor' : 'Celular com DDD'}</span>
+              <input
+                value={telefone}
+                onChange={(e) => setTelefone(e.target.value)}
+                inputMode={equipe ? 'email' : 'tel'}
+                type={equipe ? 'email' : 'text'}
+                autoComplete={equipe ? 'username' : 'tel'}
+                placeholder={equipe ? 'voce@email.com' : '(21) 98888-7777'}
+                required
+              />
+            </label>
+            <label className="ent-campo">
+              <span>Senha</span>
+              <input
+                type="password"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </label>
+          </>
+        )}
         {erro && (
           <p className="ent-erro" role="alert">
             {erro}

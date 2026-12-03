@@ -531,3 +531,43 @@
     animation: none;
   }
 }
+
+/* ---------- pedido de localização ---------- */
+.trb-local {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(23, 19, 14, 0.6);
+}
+.trb-local > div {
+  width: 100%;
+  max-width: 520px;
+  padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--branco);
+}
+.trb-local h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+.trb-local p {
+  margin: 0 0 10px;
+  color: var(--apoio);
+  font-size: 15px;
+}
+.trb-local p b {
+  color: var(--texto);
+}
+.trb-local .trb-local-negada {
+  color: var(--vermelho);
+  font-weight: 600;
+}
+.trb-local-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 14px;
+}

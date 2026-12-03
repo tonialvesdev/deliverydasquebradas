@@ -180,10 +180,16 @@ router.post(
     const entregador = await mutateCollection<EntregadorGuardado, EntregadorGuardado>(COLECAO_REDE, (itens) => {
       // A equipe entra direto, já aprovada: é para conhecer o app, não para passar pelo cadastro.
       const existente = itens.find((item) => item.contaGestor === usuario.id);
-      if (existente?.situacao === 'aprovado') return { items: itens, result: existente };
+      // Sem veículo ninguém entra na fila das ofertas: a conta da equipe testa como moto.
+      if (existente?.situacao === 'aprovado' && existente.veiculo) return { items: itens, result: existente };
+      if (existente?.situacao === 'aprovado') {
+        const comVeiculo: EntregadorGuardado = { ...existente, veiculo: 'moto', atualizadoEm: agora };
+        return { items: itens.map((item) => (item.id === existente.id ? comVeiculo : item)), result: comVeiculo };
+      }
       if (existente) {
         const aprovado: EntregadorGuardado = {
           ...existente,
+          veiculo: existente.veiculo ?? 'moto',
           situacao: 'aprovado',
           aprovadoEm: agora,
           atualizadoEm: agora,
@@ -205,6 +211,7 @@ router.post(
         dias: [],
         turnos: [],
         documentos: [],
+        veiculo: 'moto',
         situacao: 'aprovado',
         aprovadoEm: agora,
         historico: [{ em: agora, por: 'entregador', acao: 'Conta da equipe: entrou sem cadastro' }],

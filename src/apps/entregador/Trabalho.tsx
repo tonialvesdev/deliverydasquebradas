@@ -57,6 +57,31 @@ function avisarOferta() {
   }
 }
 
+/** Situação da permissão de localização sem abrir a pergunta (onde o navegador permite consultar). */
+async function permissaoDeLocal(): Promise<PermissionState | 'desconhecida'> {
+  try {
+    return (await navigator.permissions.query({ name: 'geolocation' })).state;
+  } catch {
+    return 'desconhecida';
+  }
+}
+
+/** No app Android a consulta acima pode não existir: lembra que a pessoa já liberou neste aparelho. */
+const localJaLiberada = () => {
+  try {
+    return window.localStorage.getItem('ddq_local_liberada') === '1';
+  } catch {
+    return false;
+  }
+};
+const marcarLocalLiberada = () => {
+  try {
+    window.localStorage.setItem('ddq_local_liberada', '1');
+  } catch {
+    /* sem armazenamento: pergunta de novo na próxima vez */
+  }
+};
+
 type EstadoDaPosicao = 'desligada' | 'buscando' | 'ok' | 'negada' | 'indisponivel';
 
 /** Envia a posição enquanto `ligado` (no máximo a cada 15 s). Desligado, para de observar o GPS. */
@@ -426,14 +451,43 @@ function Inicio({
   aoMudarOnline: (online: boolean) => Promise<void>;
 }) {
   const [indo, setIndo] = useState(false);
+  const [pedirLocal, setPedirLocal] = useState(false);
+  const [localNegada, setLocalNegada] = useState(false);
   const online = Boolean(trabalho?.online);
-  const mudar = async () => {
+  const mudar = async (online: boolean) => {
     setIndo(true);
     try {
-      await aoMudarOnline(!online);
+      await aoMudarOnline(online);
     } finally {
       setIndo(false);
     }
+  };
+  // Antes de ficar online: se a localização ainda não foi liberada, explica por que precisa e pede.
+  const aoTocar = async () => {
+    if (online) return mudar(false);
+    const permissao = await permissaoDeLocal();
+    if (permissao === 'granted' || (permissao === 'desconhecida' && localJaLiberada())) return mudar(true);
+    setLocalNegada(false);
+    setPedirLocal(true);
+  };
+  const permitir = () => {
+    if (!('geolocation' in navigator)) return setLocalNegada(true);
+    navigator.geolocation.getCurrentPosition(
+      () => {
+        marcarLocalLiberada();
+        setPedirLocal(false);
+        void mudar(true);
+      },
+      (erro) => {
+        if (erro.code === erro.PERMISSION_DENIED) setLocalNegada(true);
+        else {
+          // GPS demorando: a permissão foi dada, o envio continua tentando depois de online.
+          setPedirLocal(false);
+          void mudar(true);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15_000 }
+    );
   };
   return (
     <section className="ent-corpo trb-inicio">
@@ -453,7 +507,7 @@ function Inicio({
         <button
           type="button"
           className={`trb-online ${online ? 'is-online' : ''}`}
-          onClick={() => void mudar()}
+          onClick={() => void aoTocar()}
           disabled={indo || !trabalho}
         >
           {online ? 'Ficar offline' : 'Ficar online'}
@@ -469,6 +523,32 @@ function Inicio({
           {trabalho?.ganhos.hoje.entregas === 1 ? 'entrega' : 'entregas'}
         </span>
       </div>
+      {pedirLocal && (
+        <div className="trb-local" role="dialog" aria-labelledby="trb-local-titulo">
+          <div>
+            <h2 id="trb-local-titulo">Ligar a localização?</h2>
+            <p>
+              Para receber entregas, o app precisa saber onde você está enquanto estiver <b>online</b>: é assim que as
+              ofertas chegam para quem está mais perto da loja, e o cliente acompanha a entrega no mapa.
+            </p>
+            <p>Quando você fica offline, a localização para de ser enviada.</p>
+            {localNegada && (
+              <p className="trb-local-negada">
+                A localização está bloqueada. Libere em Configurações do celular → Apps → Entregador DDQ → Permissões →
+                Localização, e toque em Permitir de novo.
+              </p>
+            )}
+            <div className="trb-local-botoes">
+              <button type="button" className="ent-botao is-secundario" onClick={() => setPedirLocal(false)}>
+                Agora não
+              </button>
+              <button type="button" className="ent-botao" onClick={permitir}>
+                Permitir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

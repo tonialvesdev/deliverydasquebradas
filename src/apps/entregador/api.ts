@@ -104,6 +104,23 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: unknown, cabec
   return dados;
 }
 
+/** Login da conta do gestor (só para a equipe entrar no app). A sessão do gestor não fica guardada aqui. */
+async function chamarAuth<T>(caminho: string, corpo: unknown) {
+  let resposta: Response;
+  try {
+    resposta = await fetch(`/api/auth${caminho}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo)
+    });
+  } catch {
+    throw new ErroApi('Sem conexão. Confira a internet e tente de novo.', 0);
+  }
+  const dados = (await resposta.json().catch(() => ({}))) as T & { message?: string };
+  if (!resposta.ok) throw new ErroApi(dados.message ?? 'Não foi possível entrar.', resposta.status);
+  return dados;
+}
+
 const comToken = async (promessa: Promise<Situacao & { token: string }>) => {
   const { token, ...resto } = await promessa;
   guardarToken(token);
@@ -114,7 +131,30 @@ export const api = {
   criarConta: (dados: { nome: string; telefone: string; cpf: string; nascimento: string; senha: string }) =>
     comToken(chamar('POST', '/cadastro', dados)),
   entrar: (telefone: string, senha: string) => comToken(chamar('POST', '/entrar', { telefone, senha })),
-  entrarComGestor: () => comToken(chamar('POST', '/entrar-com-gestor', {}, { 'x-session-token': tokenDoGestor() })),
+  entrarComGestor: (sessao = tokenDoGestor()) =>
+    comToken(chamar('POST', '/entrar-com-gestor', {}, { 'x-session-token': sessao })),
+  /**
+   * Equipe no app (sem botão público): e-mail e senha da conta do gestor. Com as duas etapas ligadas, devolve o
+   * desafio para o código; senão, já entra.
+   */
+  entrarComEquipe: async (email: string, senha: string): Promise<Situacao | { desafio: string; aviso?: string }> => {
+    const dados = await chamarAuth<{
+      token?: string;
+      twoFactorRequired?: boolean;
+      challenge?: string;
+      whatsappSent?: string;
+    }>('/login', { email, password: senha });
+    if (dados.twoFactorRequired && dados.challenge)
+      return {
+        desafio: dados.challenge,
+        aviso: dados.whatsappSent ? `Mandamos o código para o WhatsApp ${dados.whatsappSent}.` : undefined
+      };
+    return api.entrarComGestor(dados.token ?? '');
+  },
+  confirmarCodigoDaEquipe: async (desafio: string, codigo: string) => {
+    const dados = await chamarAuth<{ token: string }>('/login/two-factor', { challenge: desafio, code: codigo });
+    return api.entrarComGestor(dados.token);
+  },
   eu: () => chamar<Situacao>('GET', '/eu'),
   salvar: (dados: Record<string, unknown>) => chamar<Situacao>('PATCH', '/eu', dados),
   enviarDocumento: (tipo: TipoDocumento, imagem: string) =>
