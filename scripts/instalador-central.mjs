@@ -58,12 +58,12 @@ const configuracao = {
   files: [
     'desktop/central-main.cjs',
     'desktop/central.json',
-    'launcher/deliverydq.ico',
+    'launcher/central.ico',
     'package.json',
     ...SEM.map((pacote) => `!**/node_modules/${pacote}/**`)
   ],
   asar: true,
-  win: { icon: 'launcher/deliverydq.ico', target: ['nsis'] },
+  win: { icon: 'launcher/central.ico', target: ['nsis'] },
   nsis: {
     oneClick: false,
     allowToChangeInstallationDirectory: true,

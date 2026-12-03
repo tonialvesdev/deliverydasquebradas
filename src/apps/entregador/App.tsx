@@ -38,7 +38,7 @@ const quando = (iso?: string) =>
 function Marca() {
   return (
     <div className="ent-marca">
-      <img src="/logo-icone.png" alt="" width={30} height={30} />
+      <img src="/entregador-96.png" alt="" width={30} height={30} />
       <span>
         Entregador <em>DDQ</em>
       </span>

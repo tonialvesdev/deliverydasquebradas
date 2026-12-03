@@ -55,7 +55,7 @@ function criarJanela() {
     minHeight: 640,
     title: NOME,
     backgroundColor: '#17130e',
-    icon: path.join(__dirname, '..', 'launcher', 'deliverydq.ico'),
+    icon: path.join(__dirname, '..', 'launcher', 'central.ico'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true }
   });
