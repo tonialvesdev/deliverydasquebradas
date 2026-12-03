@@ -1,0 +1,15 @@
+{
+  "name": "app-entregador-ddq",
+  "private": true,
+  "description": "App Android do entregador: abre /entregador do Delivery das Quebradas num WebView próprio (Capacitor).",
+  "scripts": {
+    "apk": "node ../scripts/apk-entregador.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  }
+}

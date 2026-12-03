@@ -45,7 +45,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@bubblewrap/core": "^1.24.1",
     "@electric-sql/pglite": "^0.5.13",
     "@playwright/test": "^1.64.1",
     "@types/cors": "^2.8.17",

@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react';
 type EventoDeInstalacao = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 const jaInstalado = () =>
+  // Dentro do app Android (Capacitor) o convite não aparece.
+  Boolean((window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) ||
   window.matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent);

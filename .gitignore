@@ -47,5 +47,9 @@ dist-opus/
 marca/videos/
 
 # App Android do entregador (gerado por scripts/apk-entregador.mjs)
-android-entregador/
+app-entregador/node_modules/
+app-entregador/android/app/build/
+app-entregador/android/build/
+app-entregador/android/.gradle/
+app-entregador/android/local.properties
 release-apk/

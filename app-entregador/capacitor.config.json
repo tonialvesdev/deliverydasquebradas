@@ -1,0 +1,11 @@
+{
+  "appId": "br.com.deliverydasquebradas.entregador",
+  "appName": "Entregador DDQ",
+  "webDir": "www",
+  "backgroundColor": "#17130e",
+  "server": {
+    "url": "https://deliverydasquebradas.maispedidoai.tech/entregador",
+    "allowNavigation": ["deliverydasquebradas.maispedidoai.tech"]
+  },
+  "android": { "allowMixedContent": false }
+}
