@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AVISO_DO_PREDIO } from '../config/entregaNaPorta';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
 import { contatoSuporte, EMPRESA, identificacaoEmpresa } from '../config/empresa';
@@ -100,20 +101,55 @@ export function TermsOfUse() {
         anteriores ao fato.
       </p>
 
-      <h2>7. Propriedade intelectual</h2>
+      <h2>7. Pedidos pelo app e entrega pela rede de entregadores</h2>
+      <p>
+        Estas regras valem para quem pede pelo app do Delivery das Quebradas e para as entregas feitas pela rede de
+        entregadores da plataforma:
+      </p>
+      <ul>
+        <li>
+          <strong>Prédios e apartamentos:</strong> {AVISO_DO_PREDIO} A entrega é feita na portaria ou no portão.
+        </li>
+        <li>
+          <strong>Cliente que não atende:</strong> o entregador espera 10 minutos no endereço, com aviso no
+          acompanhamento do pedido, e registra uma foto do local com a localização. O pedido volta para a loja.
+        </li>
+        <li>
+          <strong>Pedido recusado na porta:</strong> o entregador registra a foto do local e o pedido volta para a loja.
+        </li>
+        <li>
+          <strong>Reembolso:</strong> com as provas da entrega (horário, foto e localização no endereço), o pedido não
+          recebido por ausência ou recusa não é reembolsado. O cliente pode contestar com um atendente pelo
+          acompanhamento do pedido. Sem provas, o Delivery das Quebradas reembolsa; por erro do entregador, reembolsa e
+          o valor vira débito do entregador.
+        </li>
+        <li>
+          <strong>Recusas repetidas:</strong> na segunda recusa ou ausência em 60 dias, o cliente recebe um aviso; a partir
+          da terceira, a entrega só sai com o pagamento antecipado.
+        </li>
+        <li>
+          <strong>Código de entrega:</strong> pedidos pagos pelo app e pedidos de R$ 100 ou mais pedem um código de 4
+          números, mostrado no acompanhamento, que o cliente informa ao entregador.
+        </li>
+        <li>
+          <strong>Avaliações:</strong> o cliente e a loja podem avaliar o entregador depois da entrega.
+        </li>
+      </ul>
+
+      <h2>8. Propriedade intelectual</h2>
       <p>
         O Sistema, sua marca e seu código pertencem à Empresa. O Cliente recebe uma licença de uso não exclusiva e
         intransferível enquanto durar a contratação. Os dados cadastrados pelo Cliente (cardápio, pedidos, clientes)
         continuam sendo do Cliente.
       </p>
 
-      <h2>8. Alterações destes termos</h2>
+      <h2>9. Alterações destes termos</h2>
       <p>
         Estes termos podem ser atualizados. Mudanças importantes serão avisadas com antecedência pelo Sistema ou pelos
         contatos cadastrados. Continuar usando o Sistema depois da mudança significa concordar com a nova versão.
       </p>
 
-      <h2>9. Foro</h2>
+      <h2>10. Foro</h2>
       <p>
         Fica eleito o foro da comarca {EMPRESA.cidade ? `de ${EMPRESA.cidade}` : 'da sede da Empresa'} para resolver
         questões sobre estes termos, salvo quando a lei garantir outro foro ao Cliente.
@@ -244,6 +280,13 @@ export function PrivacyPolicy() {
           <strong>Checkouts abandonados no cardápio:</strong> 90 dias.
         </li>
       </ul>
+      <p>
+        <strong>Entregadores da rede:</strong> o cadastro e as fotos dos documentos ficam guardados enquanto o entregador
+        estiver ativo; cadastro recusado ou não terminado é apagado em 90 dias. Quando o entregador exclui a conta, as
+        fotos dos documentos ficam por 6 meses e o nome, o CPF e a chave Pix por 5 anos (pagamentos e obrigações
+        fiscais), e depois são apagados. Só a equipe de verificação vê os documentos, com registro de quem abriu. Fotos
+        de prova de entrega (cliente ausente ou recusa) ficam junto da entrega, para uma eventual contestação.
+      </p>
       <p>
         Pedidos, cobranças e notas fiscais são registros financeiros e fiscais: ficam guardados enquanto a conta do
         estabelecimento estiver ativa e, depois do cancelamento, pelo prazo exigido por lei ou para exercício de

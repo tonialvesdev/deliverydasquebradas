@@ -14,7 +14,7 @@ export const EMPRESA = {
   emailSuporte: value('VITE_SUPORTE_EMAIL'),
   whatsappSuporte: value('VITE_SUPORTE_WHATSAPP'),
   /** Data da versão atual dos termos e da política (AAAA-MM-DD). */
-  versaoDocumentos: value('VITE_DOCUMENTOS_VERSAO') || '2026-11-05'
+  versaoDocumentos: value('VITE_DOCUMENTOS_VERSAO') || '2026-12-04'
 };
 
 /** Como falar com o suporte, com o que estiver configurado. */
