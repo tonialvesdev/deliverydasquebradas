@@ -8,6 +8,7 @@ import {
   canPrintDirectly,
   canPrintToPort,
   printHtml,
+  supportsCompatibilityMode,
   LOOKS_THERMAL,
   MODEL_BY_BRAND,
   modelFromName,
@@ -389,6 +390,31 @@ export function PrinterPanel({
 
   const ports = found?.ports ?? [];
   const networkPrinters = found?.networkPrinters ?? [];
+  // A mesma impressora instalada várias vezes no Windows (cada programa cria a sua fila): outro programa pode estar
+  // imprimindo por outra fila, e a escolha da fila certa confunde. Só portas físicas (USB, COM, LPT, IP).
+  const queueInUse =
+    settings.connection === 'port' && settings.port.startsWith('printer:')
+      ? settings.port.slice(8)
+      : settings.connection === 'windows'
+        ? settings.deviceName
+        : '';
+  const portOfQueue = (found?.printers ?? []).find((printer) => printer.name === queueInUse)?.portName ?? '';
+  const sameDeviceQueues =
+    portOfQueue && /^(USB\d|COM\d|LPT\d|IP_|\d{1,3}\.)/i.test(portOfQueue)
+      ? (found?.printers ?? []).filter((printer) => printer.portName === portOfQueue)
+      : [];
+  const duplicateWarning =
+    sameDeviceQueues.length > 1 ? (
+      <p className="printer-duplicate" role="status">
+        <b>
+          Esta impressora está instalada {sameDeviceQueues.length} vezes no Windows ({portOfQueue}):{' '}
+          {sameDeviceQueues.map((printer) => printer.displayName).join(', ')}.
+        </b>{' '}
+        Costuma ser um programa diferente em cada uma (iFood, 99 Food…). Se sair folha com letras estranhas, confira se
+        ela não vem de outro programa. Para deixar uma só, apague as outras em Configurações do Windows › Impressoras e
+        scanners, depois de conferir que nenhum outro programa usa.
+      </p>
+    ) : null;
 
   return (
     <section className="printer-panel">
@@ -515,6 +541,7 @@ export function PrinterPanel({
                   </select>
                 </label>
               )}
+              {settings.connection === 'port' && portPrinting && duplicateWarning}
               {settings.connection === 'port' && portPrinting && (
                 <div className="printer-network">
                   <label>
@@ -567,6 +594,7 @@ export function PrinterPanel({
                       ))}
                     </select>
                   </label>
+                  {duplicateWarning}
                   <label className="printer-check">
                     <input
                       type="checkbox"
@@ -821,6 +849,22 @@ export function PrinterPanel({
                   ))}
                 </div>
               </fieldset>
+              {settings.connection === 'port' && supportsCompatibilityMode() && (
+                <label>
+                  <span>Modo da imagem</span>
+                  <select
+                    value={settings.rasterMode === 'esc-star' ? 'esc-star' : 'gs-v-0'}
+                    onChange={(event) => update('rasterMode', event.target.value as 'gs-v-0' | 'esc-star')}
+                  >
+                    <option value="gs-v-0">Padrão</option>
+                    <option value="esc-star">Compatibilidade (térmicas mais simples)</option>
+                  </select>
+                  <small>
+                    Se a comanda sai com símbolos ou letras estranhas, use Compatibilidade: é um pouco mais lento, mas
+                    as térmicas mais simples entendem.
+                  </small>
+                </label>
+              )}
               {settings.connection === 'windows' && (
                 <p className="printer-driver-note">
                   Na impressora do Windows, o corte e a gaveta seguem as preferências do driver da impressora.

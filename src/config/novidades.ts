@@ -24,6 +24,29 @@ export const novidadesPara = (isAdmin: boolean, all = NOVIDADES) =>
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-04-1',
+    date: '2026-12-04',
+    title: 'Impressão mais estável e quadro de pedidos novo',
+    items: [
+      {
+        title: 'Comanda sem letras estranhas',
+        text: 'O programa envia a comanda para a impressora no ritmo do papel e limpa a impressora antes de começar. Isso resolve as folhas que saíam com letras estranhas quando vários pedidos chegavam juntos.'
+      },
+      {
+        title: 'Teste com folhas seguidas',
+        text: 'Em Configurações → Impressora, o teste agora imprime 3 folhas seguidas. Se alguma sair com letras estranhas, o sistema muda sozinho para o modo de compatibilidade e testa de novo.'
+      },
+      {
+        title: 'Impressora instalada duas vezes',
+        text: 'Quando a mesma impressora aparece instalada mais de uma vez no Windows, o sistema avisa na tela da impressora.'
+      },
+      {
+        title: 'Quadro de pedidos de cara nova',
+        text: 'No topo, o que pede atenção: atrasados, prontos sem entregador e cancelados. Cada pedido mostra o tempo, a barra do prazo e a situação; o botão da etapa aparece ao passar o mouse.'
+      }
+    ]
+  },
+  {
     id: '2026-12-03-7',
     date: '2026-12-03',
     title: 'Entregador da rede chamado sozinho',

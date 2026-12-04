@@ -700,7 +700,8 @@ async function createWindow() {
       printers: printers.map((printer) => ({
         name: printer.name,
         displayName: printer.displayName || printer.name,
-        paper: (dispositivos.bobinas || {})[printer.name] ?? null
+        paper: (dispositivos.bobinas || {})[printer.name] ?? null,
+        portName: (dispositivos.portasDasFilas || {})[printer.name] ?? null
       })),
       ports: dispositivos.ports,
       usbWithoutPort: dispositivos.usbWithoutPort,
@@ -751,7 +752,7 @@ async function createWindow() {
         gaveta: ['pin2', 'pin5'].includes(pedido.drawer) ? pedido.drawer : 'disabled',
         linhasExtras: Math.max(0, Math.min(10, Number(pedido.extraLines) || 0)),
         modo: pedido.modo === 'esc-star' ? 'esc-star' : 'gs-v-0',
-        limpeza: !rede && !filaWindows
+        limpeza: !rede
       });
       // Quando o papel termina cada pedaço da comanda, numa térmica lenta.
       const prazos = prazosDoEnvio(dados);
@@ -761,13 +762,15 @@ async function createWindow() {
       const comeco = Date.now();
       let portaUsada = porta;
       if (rede) await escreverNaRede(rede, dados);
-      else if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados);
-      // Na porta, a comanda sai no tempo do papel.
+      // Na porta e na fila do Windows, a comanda sai no tempo do papel.
+      else if (filaWindows) await escreverNaFilaDoWindows(filaWindows, dados, prazos);
       else portaUsada = await escreverNaPortaComRecuperacao(porta, dados, prazos);
-      // A próxima folha espera esta sair do papel. Na porta, o envio acompanhou o papel e falta só o fim
-      // (os últimos pedaços); na fila do Windows e na rede, o envio termina bem antes da impressão.
+      // A próxima folha espera esta sair do papel. Na porta e na fila, o envio acompanhou o papel e falta só o fim
+      // (os últimos pedaços); na rede, o envio termina bem antes da impressão.
       const total = prazos[prazos.length - 1] ?? 0;
-      const falta = rede || filaWindows ? comeco + total - Date.now() : total - (prazos[prazos.length - 4] ?? 0);
+      const falta = rede
+        ? comeco + total - Date.now()
+        : Math.max(comeco + total - Date.now(), total - (prazos[prazos.length - 4] ?? 0));
       impressoraOcupadaAte.set(chave, Date.now() + Math.max(0, falta) + 300);
       if (process.env.DELIVERYDQ_DEBUG_IMPRESSAO)
         console.log(
@@ -938,7 +941,7 @@ const marcaUsb = (id) => {
  */
 function dispositivosDeImpressao() {
   if (process.platform !== 'win32')
-    return Promise.resolve({ ports: [], usbWithoutPort: [], usbPrinterPorts: [], bobinas: {} });
+    return Promise.resolve({ ports: [], usbWithoutPort: [], usbPrinterPorts: [], bobinas: {}, portasDasFilas: {} });
   const script =
     "$ErrorActionPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
     "$d=@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' -or $_.PNPDeviceID -like 'USBPRINT*' -or ($_.PNPDeviceID -like 'USB\\VID_*' -and ($_.PNPClass -eq 'Printer' -or $_.ConfigManagerErrorCode -eq 28)) } | " +
@@ -946,7 +949,8 @@ function dispositivosDeImpressao() {
     '$filas=@(Get-Printer | Select-Object -ExpandProperty PortName);' +
     "$u=@(Get-PrinterPort | Where-Object { $_.Name -like 'USB*' } | ForEach-Object { [pscustomobject]@{Port=$_.Name;Description=$_.Description;Used=($filas -contains $_.Name)} });" +
     // Tamanhos de papel que o driver de cada impressora aceita ("58mm x 3276mm", "80(72.1) x 297 mm"): dizem a bobina.
-    '$p=@(Get-CimInstance Win32_Printer | ForEach-Object { [pscustomobject]@{Name=$_.Name;Papers=@($_.PrinterPaperNames)} });' +
+    // A porta de cada fila mostra quando a mesma impressora foi instalada mais de uma vez (cada programa com a sua).
+    '$p=@(Get-CimInstance Win32_Printer | ForEach-Object { [pscustomobject]@{Name=$_.Name;Port=$_.PortName;Papers=@($_.PrinterPaperNames)} });' +
     '[pscustomobject]@{Devices=$d;UsbPorts=$u;Papers=$p} | ConvertTo-Json -Compress -Depth 4';
   return new Promise((resolve) => {
     require('node:child_process').execFile(
@@ -970,7 +974,12 @@ function dispositivosDeImpressao() {
         }
         // Bobina de cada fila do Windows, pelo papel do driver (58 ou 80 mm; null quando não dá para saber).
         const bobinas = {};
-        for (const item of papeis) if (item && item.Name) bobinas[String(item.Name)] = bobinaDoDriver(item.Papers);
+        const portasDasFilas = {};
+        for (const item of papeis) {
+          if (!item || !item.Name) continue;
+          bobinas[String(item.Name)] = bobinaDoDriver(item.Papers);
+          if (item.Port) portasDasFilas[String(item.Name)] = String(item.Port);
+        }
         const ports = [];
         const usbWithoutPort = [];
         for (const item of lista) {
@@ -1001,7 +1010,7 @@ function dispositivosDeImpressao() {
             description: String(item.Description || ''),
             used: Boolean(item.Used)
           }));
-        resolve({ ports, usbWithoutPort, usbPrinterPorts, bobinas });
+        resolve({ ports, usbWithoutPort, usbPrinterPorts, bobinas, portasDasFilas });
       }
     );
   });
@@ -1437,8 +1446,13 @@ async function rodarPowerShell(conteudo, parametros, tempoLimite = 90_000) {
   }
 }
 
-/** Envia os bytes (ESC/POS) para uma fila do Windows em modo RAW: o driver não mexe na comanda. */
-const SCRIPT_RAW = `param([string]$Fila, [string]$Arquivo)
+/**
+ * Envia os bytes (ESC/POS) para uma fila do Windows em modo RAW: o driver não mexe na comanda. Vai em pedaços de
+ * 512 bytes, cada um num trabalho curto da fila, no ritmo do papel ($Prazos, como na porta COM): o spooler entrega
+ * o trabalho inteiro de uma vez e as térmicas simples de 58 mm perdiam bytes no meio da imagem. A impressora ficava
+ * esperando o resto e a comanda seguinte saía com letras estranhas (uma folha certa, a outra não).
+ */
+const SCRIPT_RAW = `param([string]$Fila, [string]$Arquivo, [string]$Prazos = '')
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @"
 using System;
@@ -1453,31 +1467,59 @@ public static class DeliveryDasQuebradasRaw {
   [DllImport("winspool.drv", SetLastError = true)] static extern bool StartPagePrinter(IntPtr h);
   [DllImport("winspool.drv", SetLastError = true)] static extern bool EndPagePrinter(IntPtr h);
   [DllImport("winspool.drv", SetLastError = true)] static extern bool WritePrinter(IntPtr h, byte[] b, int n, out int escritos);
-  public static string Enviar(string nome, byte[] dados) {
+  static string Trabalho(IntPtr h, byte[] dados, int inicio, int tamanho) {
+    DOCINFO di = new DOCINFO(); di.pDocName = "Comanda Delivery das Quebradas"; di.pDataType = "RAW";
+    if (StartDocPrinter(h, 1, di) == 0) return "DOC";
+    StartPagePrinter(h);
+    byte[] pedaco = new byte[tamanho];
+    Array.Copy(dados, inicio, pedaco, 0, tamanho);
+    int escritos;
+    bool ok = WritePrinter(h, pedaco, tamanho, out escritos);
+    EndPagePrinter(h);
+    EndDocPrinter(h);
+    return ok && escritos == tamanho ? "OK" : "ESCREVER";
+  }
+  public static string Enviar(string nome, byte[] dados, double[] prazos) {
     IntPtr h;
     if (!OpenPrinter(nome, out h, IntPtr.Zero)) return "ABRIR";
     try {
-      DOCINFO di = new DOCINFO(); di.pDocName = "Comanda Delivery das Quebradas"; di.pDataType = "RAW";
-      if (StartDocPrinter(h, 1, di) == 0) return "DOC";
-      StartPagePrinter(h);
-      int escritos;
-      bool ok = WritePrinter(h, dados, dados.Length, out escritos);
-      EndPagePrinter(h);
-      EndDocPrinter(h);
-      return ok && escritos == dados.Length ? "OK" : "ESCREVER";
+      if (prazos.Length == 0) return Trabalho(h, dados, 0, dados.Length);
+      // Um pedaço novo só vai quando o papel já terminou o de 2 pedaços atrás (no máximo ~1 KB à frente).
+      var relogio = System.Diagnostics.Stopwatch.StartNew();
+      var fins = new System.Collections.Generic.List<double>();
+      double fim = 0;
+      for (int i = 0, k = 0; i < dados.Length; i += 512, k++) {
+        if (k >= 2) {
+          double espera = fins[k - 2] - relogio.ElapsedMilliseconds;
+          if (espera > 5) System.Threading.Thread.Sleep((int)espera);
+        }
+        string r = Trabalho(h, dados, i, Math.Min(512, dados.Length - i));
+        if (r != "OK") return r;
+        double duracao = k < prazos.Length ? prazos[k] - (k > 0 ? prazos[k - 1] : 0) : 0;
+        fim = Math.Max(fim, relogio.ElapsedMilliseconds) + duracao;
+        fins.Add(fim);
+      }
+      return "OK";
     } finally { ClosePrinter(h); }
   }
 }
 "@
-Write-Output ([DeliveryDasQuebradasRaw]::Enviar($Fila, [IO.File]::ReadAllBytes($Arquivo)))
+$p = @(); if ($Prazos) { $p = @($Prazos.Split(',') | ForEach-Object { [double]$_ }) }
+Write-Output ([DeliveryDasQuebradasRaw]::Enviar($Fila, [IO.File]::ReadAllBytes($Arquivo), [double[]]$p))
 `;
 
-async function escreverNaFilaDoWindows(fila, dados) {
+async function escreverNaFilaDoWindows(fila, dados, prazos = []) {
   const os = require('node:os');
   const temporario = path.join(os.tmpdir(), `deliverydq-comanda-${process.pid}-${Date.now()}.bin`);
   await fs.promises.writeFile(temporario, dados);
   try {
-    const { saida, morto } = await rodarPowerShell(SCRIPT_RAW, ['-Fila', fila, '-Arquivo', temporario]);
+    const { saida, morto } = await rodarPowerShell(SCRIPT_RAW, [
+      '-Fila',
+      fila,
+      '-Arquivo',
+      temporario,
+      ...(prazos.length ? ['-Prazos', prazos.join(',')] : [])
+    ]);
     if (/(^|\n)OK\s*$/.test(saida)) return;
     if (morto) throw Object.assign(new Error('tempo'), { code: 'ETIMEDOUT' });
     if (/ABRIR/.test(saida)) throw Object.assign(new Error('fila'), { code: 'ENOENT' });

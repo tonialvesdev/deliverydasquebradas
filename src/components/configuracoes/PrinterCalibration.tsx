@@ -32,7 +32,10 @@ export function calibrationHtml(widthDots: number, attempt: string) {
 </body></html>`;
 }
 
-type Step = 'legible' | 'mode-help' | 'nothing' | 'width' | 'wide' | 'cut' | 'done';
+type Step = 'legible' | 'mode-help' | 'nothing' | 'width' | 'wide' | 'cut' | 'sequence' | 'sequence-help' | 'done';
+
+/** Folhas do teste em sequência: o defeito das térmicas simples aparecia na segunda folha, nunca na primeira. */
+const SEQUENCE_SHEETS = 3;
 
 /**
  * Assistente do "Verificar impressora": imprime a folha de teste e, pelas respostas, ajusta sozinho a largura da
@@ -53,6 +56,9 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
   const [note, setNote] = useState('');
   /** Já tentou a bobina de 80 mm e ela saiu cortada: não pergunta de novo se sobrou espaço. */
   const [wideFailed, setWideFailed] = useState(false);
+  /** Resumo das etapas já respondidas, mostrado quando as folhas seguidas também saem certas. */
+  const [summary, setSummary] = useState('');
+  const [sequencePrinted, setSequencePrinted] = useState(false);
   const started = useRef(false);
   const direct = current.connection === 'port' && Boolean(current.port);
   const widthDots = current.characters === 32 ? 384 : 576;
@@ -111,9 +117,22 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
     else finish('Impressora configurada. O corte do papel segue as preferências do driver no Windows.');
   };
 
-  const finish = (summary: string) => {
+  /** Texto, largura e corte certos: falta conferir várias folhas seguidas, como numa hora de movimento. */
+  const finish = (text: string) => {
+    setSummary(text);
+    setSequencePrinted(false);
+    setNote('');
+    setStep('sequence');
+  };
+  const done = (text: string) => {
     setStep('done');
-    onFinish(summary);
+    onFinish(text);
+  };
+  const printSequence = async (next: S) => {
+    setSequencePrinted(false);
+    for (let sheet = 1; sheet <= SEQUENCE_SHEETS; sheet++)
+      if (!(await print(next, `Folha ${sheet} de ${SEQUENCE_SHEETS} em sequência`))) return;
+    setSequencePrinted(true);
   };
 
   const answer = (label: string, onClick: () => void, primary = false) => (
@@ -268,6 +287,69 @@ export function PrinterCalibration<S extends DirectPrintSettings>({
               });
               finish('Sem corte: a comanda sai com um espaço no fim para destacar na serrilha.');
             })}
+          </div>
+        </>
+      )}
+      {step === 'sequence' && (
+        <>
+          <strong>4. Agora {SEQUENCE_SHEETS} folhas seguidas, como numa hora de movimento</strong>
+          <small>
+            Algumas térmicas simples imprimem a primeira folha certa e as seguintes com letras estranhas. Este teste
+            pega isso antes do primeiro pedido.
+          </small>
+          {!sequencePrinted ? (
+            <div>
+              {answer(`Imprimir ${SEQUENCE_SHEETS} folhas`, () => void printSequence(current), true)}
+              {answer('Pular este teste', () => done(summary))}
+            </div>
+          ) : (
+            <>
+              <strong>As {SEQUENCE_SHEETS} folhas saíram certas?</strong>
+              <div>
+                {answer('Sim, todas certas', () => done(`${summary} Folhas seguidas conferidas.`), true)}
+                {answer('Alguma saiu com letras estranhas', () => {
+                  // As térmicas que se perdem no comando de imagem padrão costumam entender o modo de compatibilidade.
+                  if (direct && current.rasterMode !== 'esc-star' && supportsCompatibilityMode()) {
+                    const next = { ...current, rasterMode: 'esc-star' as const };
+                    save(next);
+                    setNote('Trocamos para o modo de compatibilidade e imprimimos de novo.');
+                    void printSequence(next);
+                    return;
+                  }
+                  setStep('sequence-help');
+                })}
+              </div>
+            </>
+          )}
+        </>
+      )}
+      {step === 'sequence-help' && (
+        <>
+          <strong>Ainda sai folha com letras estranhas</strong>
+          <ol>
+            {!direct && (
+              <li>
+                Em "Como a impressora está ligada", escolha "Envio direto para a térmica" e faça o teste de novo: é o
+                jeito que mais funciona nas térmicas simples.
+              </li>
+            )}
+            <li>
+              Se outro programa (iFood, 99 Food, Anota AI…) também imprime nesta impressora, confira se a folha estranha
+              não é a dele. Nesses programas, use a impressão gráfica.
+            </li>
+            <li>Ligue o cabo USB direto no computador, sem extensão ou hub, e desligue e ligue a impressora.</li>
+            <li>Se continuar, fale com o suporte do Delivery das Quebradas.</li>
+          </ol>
+          <div>
+            {answer(
+              'Testar de novo',
+              () => {
+                setSequencePrinted(false);
+                setStep('sequence');
+              },
+              true
+            )}
+            {answer('Terminar assim', () => done(summary))}
           </div>
         </>
       )}

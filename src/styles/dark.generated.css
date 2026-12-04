@@ -2054,6 +2054,8 @@
 :root[data-theme="dark"] .receipt-preview > header{border-bottom:1px solid #434343;background:#1a1a1a}
 :root[data-theme="dark"] .receipt-preview > header span,:root[data-theme="dark"] .receipt-preview > header small{color:#b3b3b3}
 :root[data-theme="dark"] .receipt-stage{background:#181614}
+:root[data-theme="dark"] .printer-duplicate{border:1px solid #685631;background:#231b0a;color:#cec5ae}
+:root[data-theme="dark"] .printer-duplicate b{color:#f7c464}
 :root[data-theme="dark"] .printer-driver-note{background:#181614;color:#b3b3b3}
 :root[data-theme="dark"] .printer-auto{border:1px solid #3f3f3f}
 :root[data-theme="dark"] .print-alert{border:1px solid #494949;border-left:3px solid #b8252c;background:#1b1b1b;color:#c6c6c6;box-shadow:0 1px 0 rgba(42,37,32,0.119), 0 2px 8px rgba(42,37,32,0.085)}

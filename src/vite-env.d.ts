@@ -17,8 +17,11 @@ interface Window {
     imprimir?: (html: string, deviceName?: string) => Promise<{ ok: boolean; message?: string }>;
     /** "Verificar impressora": impressoras do Windows, portas COM (com a marca) e térmicas USB sem driver. */
     verificarImpressora?: () => Promise<{
-      /** paper: bobina pelo papel do driver do Windows (58 ou 80 mm); null/ausente quando não dá para saber (app até 0.4.20). */
-      printers: { name: string; displayName: string; paper?: 58 | 80 | null }[];
+      /**
+       * paper: bobina pelo papel do driver do Windows (58 ou 80 mm); null/ausente quando não dá para saber (app até 0.4.20).
+       * portName: porta da fila no Windows (USB001, COM3…); ausente até o app 0.4.24.
+       */
+      printers: { name: string; displayName: string; paper?: 58 | 80 | null; portName?: string | null }[];
       ports: { port: string; name: string; usb: boolean; brand: string; broken?: boolean }[];
       usbWithoutPort: { name: string; brand: string; missingDriver: boolean }[];
       /** Portas USB de impressora (USB001…) e se já têm fila no Windows. */

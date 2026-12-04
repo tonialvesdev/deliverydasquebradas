@@ -309,6 +309,20 @@
 .receipt-stage {
   background: var(--surface-muted);
 }
+/* A mesma impressora em várias filas do Windows. */
+.printer-duplicate {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid #f0d9a8;
+  border-radius: var(--radius-sm);
+  background: #fff8e8;
+  color: #5c4a1f;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.printer-duplicate b {
+  color: #9a6500;
+}
 .printer-driver-note {
   margin: 0 0 6px;
   padding: 9px 11px;

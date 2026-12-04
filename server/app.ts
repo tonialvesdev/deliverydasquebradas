@@ -46,6 +46,7 @@ import redeAdminRoutes, { documentoPeloLink } from './routes/redeAdmin';
 /** Link pessoal do motoboy de uma loja (/entregador/código): fica no app principal, não no app da rede. */
 const LINK_DO_MOTOBOY = /^\/entregador\/[A-Za-z0-9_-]{20,64}\/?$/;
 import { installProcessErrorHandlers, reportServerError } from './services/errorReports';
+import { multiRangeFiles } from './services/multiRange';
 
 const DAILY_BACKUP_CHECK_MS = 60 * 60 * 1000;
 let dailyBackupTimer: NodeJS.Timeout | undefined;
@@ -163,6 +164,8 @@ export function createApp() {
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.
   const downloadsDirectory = path.resolve(process.env.DELIVERYDQ_DOWNLOADS_DIR?.trim() || 'downloads');
   if (existsSync(downloadsDirectory)) {
+    // Vários pedaços numa resposta: o atualizador baixa só o que mudou do instalador.
+    app.use('/downloads', multiRangeFiles(downloadsDirectory));
     app.use(
       '/downloads',
       express.static(downloadsDirectory, {
