@@ -7,220 +7,293 @@
 <style>
   @font-face { font-family: 'Inter'; src: url('../../src/assets/fonts/inter-latin.woff2') format('woff2'); font-weight: 100 900; }
   :root {
-    --preto: #17130e; --amarelo: #fcbe14; --laranja: #e8571c; --vermelho: #e5392d;
-    --papel: #f7f5f2; --branco: #fff; --borda: #efe9e1; --apoio: #6e665c;
-    --verde: #1a7a42; --verde-f: #def3e6; --amarelo-f: #fff1c7; --vermelho-f: #fde9e7;
+    --texto: #1f1f1f; --apoio: #717171; --leve: #a6a6a6; --linha: #ebebeb; --fundo: #f7f7f7; --branco: #fff;
+    --marca: #17130e; --amarelo: #fcbe14; --vermelho: #d6332a; --verde: #1b8a4a; --verde-f: #e8f5ed;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #ece7df; color: var(--preto); font: 15px/1.4 Inter, system-ui, sans-serif; }
-  header.topo { max-width: 1180px; margin: 0 auto; padding: 32px 20px 8px; }
-  header.topo h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
-  header.topo p { margin: 8px 0 0; max-width: 70ch; color: var(--apoio); }
-  .pilulas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .pilula { padding: 6px 12px; border-radius: 999px; background: var(--amarelo-f); color: #7a4e00; font-size: 13px; font-weight: 700; }
-  main { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+  body { margin: 0; background: #e9e9e9; color: var(--texto); font: 400 14px/1.4 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .topo { max-width: 1180px; margin: 0 auto; padding: 32px 20px 4px; }
+  .topo h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .topo p { margin: 6px 0 0; max-width: 78ch; color: var(--apoio); }
+  main { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; max-width: 1180px; margin: 0 auto; padding: 22px 20px 50px; }
   figure { margin: 0; display: grid; gap: 10px; justify-items: center; }
-  figcaption { max-width: 340px; font-size: 13.5px; color: var(--apoio); text-align: left; }
-  figcaption b { display: block; color: var(--preto); font-size: 15px; }
-  .cel { position: relative; width: 340px; height: 700px; overflow: hidden; border: 10px solid #111; border-radius: 40px; background: var(--papel); box-shadow: 0 30px 60px rgba(0,0,0,.2); }
-  .tela { height: 100%; overflow-y: auto; padding-bottom: 96px; scrollbar-width: none; }
-  .barra-status { display: flex; justify-content: space-between; padding: 8px 18px 4px; font-size: 11px; font-weight: 700; }
-  .end { display: flex; align-items: center; gap: 6px; padding: 4px 16px 0; font-size: 13px; color: var(--apoio); }
-  .end b { color: var(--preto); font-size: 15px; font-weight: 800; }
-  .busca { display: flex; align-items: center; gap: 8px; margin: 12px 16px 4px; padding: 0 14px; height: 44px; border-radius: 999px; background: var(--branco); border: 1px solid var(--borda); color: var(--apoio); font-size: 14px; }
-  .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; padding: 14px 16px 4px; }
-  .cat { display: grid; justify-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; }
-  .cat i { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; background: var(--branco); border: 1px solid var(--borda); font-size: 28px; font-style: normal; }
-  .banner { position: relative; margin: 14px 16px; padding: 18px; border-radius: 22px; background: var(--preto); color: #fff; overflow: hidden; }
-  .banner small { color: var(--amarelo); font-weight: 800; }
-  .banner b { display: block; margin-top: 4px; font-size: 24px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
-  .banner span { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: var(--amarelo); color: var(--preto); font-size: 12px; font-weight: 800; }
-  .banner::after { content: ''; position: absolute; right: -40px; bottom: -40px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, var(--laranja), var(--vermelho)); opacity: .9; }
-  .sec { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 16px 8px; }
-  .sec h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-  .sec a { color: var(--vermelho); font-size: 13px; font-weight: 700; text-decoration: none; }
-  .carrossel { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; }
-  .mini { flex: none; width: 110px; padding: 10px; border-radius: 16px; background: var(--branco); border: 1px solid var(--borda); text-align: center; font-size: 12px; font-weight: 700; }
-  .logo { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 6px; border-radius: 50%; background: var(--preto); color: var(--amarelo); font-weight: 800; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 8px; scrollbar-width: none; }
-  .chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--borda); background: var(--branco); font-size: 13px; font-weight: 700; }
-  .chip.on { background: var(--preto); border-color: var(--preto); color: #fff; }
-  .loja { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; margin: 0 16px 10px; padding: 12px; border-radius: 18px; background: var(--branco); border: 1px solid var(--borda); }
-  .loja .logo { margin: 0; }
-  .loja b { font-size: 15px; font-weight: 800; }
-  .loja small { display: block; color: var(--apoio); font-size: 12.5px; }
-  .selo { display: inline-block; margin-top: 4px; margin-right: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
-  .s-verde { background: var(--verde-f); color: var(--verde); } .s-verm { background: var(--vermelho); color: #fff; } .s-amar { background: var(--amarelo-f); color: #7a4e00; } .s-preto { background: var(--preto); color: var(--amarelo); }
-  .nav { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4,1fr); padding: 6px; border-radius: 26px; background: var(--branco); border: 1px solid var(--borda); box-shadow: 0 12px 30px rgba(23,19,14,.15); }
-  .nav span { display: grid; justify-items: center; padding: 6px 0; border-radius: 20px; font-size: 11px; font-weight: 700; }
-  .nav span i { font-style: normal; font-size: 18px; }
-  .nav .on { background: var(--preto); color: #fff; }
-  .capa { height: 150px; background: linear-gradient(135deg, var(--vermelho), var(--laranja) 60%, var(--amarelo)); }
-  .cabeca { margin: -40px 16px 0; padding: 14px 16px; border-radius: 22px; background: var(--branco); border: 1px solid var(--borda); box-shadow: 0 10px 24px rgba(23,19,14,.08); }
-  .cabeca h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-  .cabeca p { margin: 4px 0 0; color: var(--apoio); font-size: 13px; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 999px; background: var(--papel); }
-  .seg span { padding: 7px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 800; }
-  .seg .on { background: var(--preto); color: #fff; }
-  .cupons { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 0; scrollbar-width: none; }
-  .cupom { flex: none; padding: 8px 12px; border: 1.5px dashed #d9cbb3; border-radius: 14px; background: var(--branco); font-size: 12px; }
-  .cupom b { display: block; font-size: 15px; font-weight: 800; }
-  .grade { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; padding: 0 16px; }
-  .prod { position: relative; border-radius: 16px; background: var(--branco); border: 1px solid var(--borda); overflow: hidden; }
-  .foto { height: 96px; background: linear-gradient(160deg, #3b1d2f, #7b2f45); display: grid; place-items: center; font-size: 40px; }
-  .prod div { padding: 8px 10px 10px; font-size: 12.5px; }
-  .preco { font-size: 16px; font-weight: 800; }
-  .riscado { color: var(--apoio); text-decoration: line-through; font-size: 11.5px; margin-left: 4px; }
-  .mais { position: absolute; right: 8px; top: 74px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--amarelo); font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
-  .lista-item { display: grid; grid-template-columns: 1fr 76px; gap: 10px; margin: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--borda); font-size: 13px; }
-  .lista-item b { font-size: 14.5px; font-weight: 800; }
-  .lista-item .foto { height: 76px; border-radius: 12px; font-size: 30px; }
-  .carrinho { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 18px; background: var(--amarelo); font-weight: 800; box-shadow: 0 10px 24px rgba(252,190,20,.45); }
-  .carrinho em { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--preto); color: var(--amarelo); font-style: normal; font-size: 13px; }
-  .grupo { margin: 10px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--branco); border: 1px solid var(--borda); }
-  .grupo header { display: flex; justify-content: space-between; align-items: center; }
-  .grupo header b { font-size: 14px; font-weight: 800; } .grupo header small { color: var(--apoio); }
-  .opcao { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--borda); font-size: 13.5px; }
-  .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #cfc6b9; }
-  .radio.on { border: 6px solid var(--preto); }
-  .acao { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
-  .qtd { display: flex; justify-content: space-around; align-items: center; border-radius: 16px; background: var(--branco); border: 1.5px solid var(--borda); font-weight: 800; }
-  .add { padding: 14px; border-radius: 16px; background: var(--amarelo); text-align: center; font-weight: 800; box-shadow: 0 8px 20px rgba(252,190,20,.4); }
-  .bloco { margin: 10px 16px 0; padding: 14px; border-radius: 16px; background: var(--branco); border: 1px solid var(--borda); font-size: 13.5px; }
-  .bloco h4 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
-  .aviso { margin: 10px 16px 0; padding: 10px 12px; border-radius: 12px; background: var(--amarelo-f); color: #5c4a1c; font-size: 12.5px; font-weight: 600; }
-  .linha { display: flex; justify-content: space-between; padding: 4px 0; }
-  .total { font-size: 18px; font-weight: 800; }
-  .etapas { display: grid; gap: 0; margin: 12px 16px 0; }
-  .etapa { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding-bottom: 14px; font-size: 13.5px; }
-  .etapa i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--verde-f); color: var(--verde); font-style: normal; font-weight: 800; font-size: 12px; }
-  .etapa.agora i { background: var(--preto); color: var(--amarelo); } .etapa.depois i { background: var(--papel); color: var(--apoio); }
-  .mapa { height: 190px; margin: 0 16px; border-radius: 18px; background: repeating-linear-gradient(35deg, #1b2232 0 22px, #212a3d 22px 24px), #121826; position: relative; }
-  .mapa::after { content: '🛵'; position: absolute; left: 45%; top: 40%; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--amarelo); font-size: 20px; box-shadow: 0 0 0 10px rgba(252,190,20,.25); }
-  .codigo { margin: 10px 16px 0; padding: 14px; border-radius: 16px; background: var(--preto); color: #fff; text-align: center; }
-  .codigo b { display: block; color: var(--amarelo); font-size: 30px; letter-spacing: .3em; font-weight: 800; }
-  .estrelas { color: #f2a900; letter-spacing: 2px; }
-  .notas { max-width: 1180px; margin: 0 auto; padding: 0 20px 60px; }
-  .notas div { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .notas article { padding: 16px; border-radius: 16px; background: var(--branco); border: 1px solid var(--borda); font-size: 14px; }
-  .notas h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  figcaption { max-width: 330px; font-size: 13px; color: var(--apoio); }
+  figcaption b { display: block; color: var(--texto); font-size: 14px; font-weight: 600; }
+  .cel { position: relative; width: 330px; height: 690px; overflow: hidden; border: 9px solid #111; border-radius: 38px; background: var(--branco); box-shadow: 0 24px 50px rgba(0,0,0,.18); }
+  .tela { height: 100%; overflow-y: auto; padding-bottom: 80px; scrollbar-width: none; }
+  .st { display: flex; justify-content: space-between; padding: 8px 18px 2px; font-size: 11px; font-weight: 600; color: var(--texto); }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+  /* início */
+  .ola { padding: 6px 16px 0; font-size: 12px; color: var(--apoio); }
+  .end { display: flex; align-items: center; gap: 4px; padding: 0 16px; font-size: 14px; font-weight: 600; }
+  .icones-topo { position: absolute; right: 14px; top: 34px; display: flex; gap: 14px; color: var(--texto); }
+  .busca { display: flex; align-items: center; gap: 8px; margin: 12px 16px 0; padding: 0 12px; height: 40px; border-radius: 8px; background: var(--fundo); color: var(--leve); font-size: 13px; }
+  .cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 4px; padding: 16px 12px 0; }
+  .cat { display: grid; justify-items: center; gap: 5px; font-size: 11px; color: var(--texto); }
+  .cat i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 12px; background: var(--fundo); color: var(--marca); }
+  .cat i svg { width: 24px; height: 24px; stroke-width: 1.5; }
+  .banner { margin: 16px 16px 0; height: 120px; border-radius: 12px; background: linear-gradient(120deg, #1d1a16 0%, #2c2620 55%, #3a3128 100%); color: #fff; padding: 16px; display: grid; align-content: center; gap: 4px; position: relative; overflow: hidden; }
+  .banner small { color: var(--amarelo); font-size: 11px; font-weight: 600; text-transform: none; }
+  .banner b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .banner span { font-size: 12px; color: #cfc8bf; }
+  .dots { display: flex; gap: 4px; justify-content: center; padding-top: 8px; }
+  .dots i { width: 14px; height: 3px; border-radius: 2px; background: var(--linha); }
+  .dots i.on { background: var(--texto); }
+  .sec { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 16px 10px; }
+  .sec h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .sec a { color: var(--vermelho); font-size: 12px; font-weight: 500; text-decoration: none; }
+  .carro { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .ult { flex: none; width: 92px; font-size: 11.5px; color: var(--texto); }
+  .ult .logo { width: 92px; height: 92px; border-radius: 10px; margin-bottom: 6px; }
+  .ult small { display: block; color: var(--verde); font-size: 11px; font-weight: 500; }
+  .logo { display: grid; place-items: center; border: 1px solid var(--linha); background: var(--branco); font-weight: 600; color: var(--marca); }
+  .logo.c { width: 52px; height: 52px; border-radius: 50%; font-size: 13px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 6px; scrollbar-width: none; }
+  .chip { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--linha); font-size: 12px; font-weight: 500; color: var(--texto); }
+  .chip.on { border-color: var(--texto); }
+  .loja { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; padding: 10px 16px; }
+  .loja b { display: block; font-size: 14px; font-weight: 500; }
+  .meta { color: var(--apoio); font-size: 12px; }
+  .meta .estrela { color: #e7a500; }
+  .gratis { color: var(--verde); font-size: 12px; font-weight: 500; }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4,1fr); padding: 8px 0 14px; background: var(--branco); border-top: 1px solid var(--linha); }
+  .nav span { display: grid; justify-items: center; gap: 2px; font-size: 10.5px; color: var(--apoio); }
+  .nav span.on { color: var(--texto); font-weight: 600; }
+  /* loja */
+  .capa { height: 140px; background: linear-gradient(160deg, #3c2b24, #6d4a35 60%, #a06a45); position: relative; }
+  .capa .voltar, .capa .acoes span { position: absolute; top: 34px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--texto); }
+  .capa .voltar { left: 12px; }
+  .capa .acoes span:nth-child(1) { right: 52px; } .capa .acoes span:nth-child(2) { right: 12px; }
+  .card-loja { margin: -28px 12px 0; padding: 14px; border-radius: 12px; background: var(--branco); box-shadow: 0 2px 12px rgba(0,0,0,.08); position: relative; }
+  .card-loja h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .card-loja .meta { margin-top: 4px; }
+  .linha-info { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0; margin-top: 10px; border-top: 1px solid var(--linha); font-size: 12.5px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 12px 0; border-bottom: 1px solid var(--linha); }
+  .seg span { padding: 10px 0; text-align: center; font-size: 13px; color: var(--apoio); }
+  .seg .on { color: var(--texto); font-weight: 600; box-shadow: inset 0 -2px 0 var(--texto); }
+  .beneficios { display: flex; gap: 8px; overflow-x: auto; padding: 12px 12px 0; scrollbar-width: none; }
+  .ben { flex: none; display: grid; grid-template-columns: 22px 1fr; gap: 0 8px; align-items: center; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--linha); font-size: 11px; color: var(--apoio); }
+  .ben b { color: var(--texto); font-size: 13px; font-weight: 600; }
+  .ben svg { grid-row: span 2; color: var(--verde); }
+  .grade { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 0 12px; }
+  .foto { border-radius: 10px; background: linear-gradient(150deg, #d9cfc4, #b7a693); position: relative; }
+  .foto::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(60% 50% at 50% 45%, rgba(255,255,255,.35), transparent 70%); }
+  .prod .foto { height: 96px; }
+  .prod p { margin: 6px 0 0; font-size: 12px; }
+  .preco { font-weight: 600; font-size: 13px; }
+  .antigo { color: var(--leve); text-decoration: line-through; font-size: 11px; }
+  .desc { display: inline-block; padding: 1px 5px; border-radius: 4px; background: var(--verde); color: #fff; font-size: 10px; font-weight: 600; }
+  .item { display: grid; grid-template-columns: 1fr 84px; gap: 12px; padding: 14px 12px; border-bottom: 1px solid var(--linha); }
+  .item b { font-size: 14px; font-weight: 500; }
+  .item p { margin: 4px 0; color: var(--apoio); font-size: 12px; }
+  .item .foto { height: 84px; }
+  .sacola { position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 10px; background: var(--marca); color: #fff; font-size: 13px; font-weight: 500; }
+  .sacola b { font-weight: 600; }
+  /* produto */
+  .fprod { height: 230px; border-radius: 0; }
+  .prod-info { padding: 16px; }
+  .prod-info h3 { margin: 0; font-size: 18px; font-weight: 600; }
+  .prod-info p { margin: 6px 0; color: var(--apoio); font-size: 13px; }
+  .grupo-cab { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--fundo); }
+  .grupo-cab b { display: block; font-size: 13px; font-weight: 600; }
+  .grupo-cab small { color: var(--apoio); font-size: 11.5px; }
+  .obrig { padding: 3px 8px; border-radius: 4px; background: var(--texto); color: #fff; font-size: 10.5px; font-weight: 600; }
+  .op { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--linha); font-size: 13px; }
+  .op small { display: block; color: var(--apoio); }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #c9c9c9; flex: none; }
+  .radio.on { border: 5px solid var(--marca); }
+  .barra-add { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 104px 1fr; gap: 10px; padding: 10px 12px 16px; background: var(--branco); border-top: 1px solid var(--linha); }
+  .qtd { display: flex; justify-content: space-around; align-items: center; border: 1px solid var(--linha); border-radius: 8px; font-weight: 600; }
+  .qtd span:first-child, .qtd span:last-child { color: var(--vermelho); font-size: 18px; }
+  .btn { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 8px; background: var(--amarelo); color: var(--marca); font-size: 13px; font-weight: 600; }
+  /* sacola */
+  .cab { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 12px; border-bottom: 1px solid var(--linha); }
+  .cab b { font-size: 15px; font-weight: 600; }
+  .cab a { color: var(--vermelho); font-size: 12px; font-weight: 500; text-decoration: none; }
+  .bloco { padding: 14px 16px; border-bottom: 8px solid var(--fundo); }
+  .bloco h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  .lin { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; color: var(--apoio); }
+  .lin.total { color: var(--texto); font-weight: 600; font-size: 14px; padding-top: 8px; }
+  .aviso { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fff8e1; color: #6b5413; font-size: 12px; }
+  .pag { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  /* acompanhamento */
+  .mapa { height: 220px; background: #eef0ec; position: relative; overflow: hidden; }
+  .mapa::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(32deg, transparent 0 26px, #fff 26px 30px), repeating-linear-gradient(-58deg, transparent 0 40px, #fff 40px 44px); }
+  .mapa i { position: absolute; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .mapa .e { left: 46%; top: 44%; background: var(--marca); color: var(--amarelo); }
+  .mapa .c { left: 72%; top: 22%; background: var(--vermelho); }
+  .previsao { padding: 14px 16px; border-bottom: 1px solid var(--linha); }
+  .previsao small { color: var(--apoio); font-size: 12px; }
+  .previsao b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .barra { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-top: 10px; }
+  .barra i { height: 4px; border-radius: 2px; background: var(--linha); }
+  .barra i.on { background: var(--verde); }
+  .entregador { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--linha); }
+  .avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fundo); font-weight: 600; font-size: 13px; }
+  .btn-l { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--linha); font-size: 12px; font-weight: 500; }
+  .codigo { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--linha); }
+  .codigo b { font-size: 22px; font-weight: 600; letter-spacing: .25em; }
+  /* pedidos */
+  .ped { padding: 14px 16px; border-bottom: 8px solid var(--fundo); }
+  .ped header { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; }
+  .ped .logo.c { width: 40px; height: 40px; font-size: 12px; }
+  .status { font-size: 12px; color: var(--apoio); }
+  .status .ok { color: var(--verde); }
+  .ped .itens { margin: 10px 0; font-size: 12.5px; color: var(--apoio); }
+  .ped footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ped footer span { padding: 9px; border-radius: 8px; text-align: center; font-size: 12.5px; font-weight: 500; border: 1px solid var(--linha); }
+  .ped footer span.pri { border-color: var(--marca); color: var(--marca); }
+  .notas { max-width: 1180px; margin: 0 auto; padding: 0 20px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .notas article { padding: 16px; border-radius: 12px; background: var(--branco); font-size: 13.5px; }
+  .notas h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
   .notas ul { margin: 0; padding-left: 18px; color: var(--apoio); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="sino" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol>
+  <symbol id="recibo" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="seta" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="baixo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="moto" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l3-6h-4l-2-4H9M14 7h3"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="hamb" viewBox="0 0 24 24"><path d="M4 10a8 5 0 0 1 16 0zM4 14h16M5 17h14a0 0 0 0 1 0 0 2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="pizza" viewBox="0 0 24 24"><path d="M12 21 3 6a14 14 0 0 1 18 0z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="13" r="1"/></symbol>
+  <symbol id="copo" viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9zM5 7h14M12 7l2-4"/></symbol>
+  <symbol id="marmita" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M3 12h18M8 8V5h8v3"/></symbol>
+  <symbol id="loja" viewBox="0 0 24 24"><path d="M4 9 5 4h14l1 5M4 9v11h16V9M4 9h16"/></symbol>
+  <symbol id="mais" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+
 <header class="topo">
-  <h1>Marketplace do cliente · esboço</h1>
-  <p>Seis telas do app onde o cliente pede, no mesmo visual do gestor, do entregador e da Central: preto, amarelo, laranja e vermelho do Delivery das Quebradas, Inter 800. Referências: iFood (início, loja e produto) e 99 Food (barra em cápsula, loja com abas Entrega/Retirada). É só um esboço: nada no sistema mudou.</p>
-  <div class="pilulas"><span class="pilula">Usa o que já existe: lojas, cardápio, cupons, campanhas, gorjeta, código de entrega</span><span class="pilula">Nada de números inventados nas telas reais</span></div>
+  <h1>Marketplace do cliente · esboço 2</h1>
+  <p>Organização das telas e tipografia sóbria como no iFood e no 99 Food (textos menores, pesos 500–600, cinzas neutros, linhas finas, ícones de linha, espaço para foto real), com a marca do Delivery das Quebradas: preto e amarelo nos botões e o vermelho só em links. Sem logo, cor ou ilustração deles. Nada no sistema mudou.</p>
 </header>
 <main>
   <figure>
     <div class="cel"><div class="tela">
-      <div class="barra-status"><span>19:30</span><span>📶 🔋</span></div>
-      <div class="end">📍 Entregar em <b>Rua da Reverência, 15 ▾</b></div>
-      <div class="busca">🔍 Buscar loja ou prato</div>
+      <div class="st"><span>19:30</span><span>5G ▮</span></div>
+      <div class="ola">Boa noite, Antonio</div>
+      <div class="end">Rua da Reverência, 15 <svg class="i"><use href="#baixo"/></svg></div>
+      <div class="icones-topo"><svg class="i"><use href="#sino"/></svg></div>
+      <div class="busca"><svg class="i"><use href="#lupa"/></svg>Buscar loja ou prato</div>
       <div class="cats">
-        <span class="cat"><i>🍔</i>Lanches</span><span class="cat"><i>🍕</i>Pizza</span><span class="cat"><i>🍇</i>Açaí</span><span class="cat"><i>🍱</i>Marmita</span>
-        <span class="cat"><i>🌭</i>Hot dog</span><span class="cat"><i>🥟</i>Pastel</span><span class="cat"><i>🍰</i>Doces</span><span class="cat"><i>🥤</i>Bebidas</span>
+        <span class="cat"><i><svg class="i"><use href="#hamb"/></svg></i>Lanches</span>
+        <span class="cat"><i><svg class="i"><use href="#pizza"/></svg></i>Pizza</span>
+        <span class="cat"><i><svg class="i"><use href="#copo"/></svg></i>Açaí</span>
+        <span class="cat"><i><svg class="i"><use href="#marmita"/></svg></i>Marmita</span>
+        <span class="cat"><i><svg class="i"><use href="#mais"/></svg></i>Ver mais</span>
       </div>
-      <div class="banner"><small>Campanha da Central</small><b>Frete grátis<br>no bairro hoje</b><span>Ver lojas</span></div>
-      <div class="sec"><h2>Peça de novo</h2><a href="#">Ver pedidos</a></div>
-      <div class="carrossel"><div class="mini"><div class="logo">BZ</div>Burguer do Zé</div><div class="mini"><div class="logo">AV</div>Açaí da Vila</div><div class="mini"><div class="logo">PQ</div>Pizzaria Quebrada</div></div>
-      <div class="sec"><h2>Perto de você</h2></div>
-      <div class="chips"><span class="chip on">Todas</span><span class="chip">Abertas agora</span><span class="chip">Frete grátis</span><span class="chip">Mais bem avaliadas</span></div>
-      <div class="loja"><div class="logo">BZ</div><div><b>Burguer do Zé</b><small>Lanches · 25–35 min · ★ 4,8</small><span class="selo s-verde">Frete grátis</span><span class="selo s-amar">Cupom R$ 5</span></div></div>
-      <div class="loja"><div class="logo">AV</div><div><b>Açaí da Vila</b><small>Açaí · 20–30 min · R$ 6,00</small><span class="selo s-preto">Mais pedido</span></div></div>
-      <div class="loja"><div class="logo">PQ</div><div><b>Pizzaria Quebrada</b><small>Pizza · 40–50 min · R$ 7,00</small></div></div>
+      <div class="banner"><small>Delivery das Quebradas</small><b>Frete grátis nas lojas do bairro</b><span>Hoje, em pedidos a partir de R$ 30</span></div>
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+      <div class="sec"><h2>Últimas lojas</h2><a href="#">Ver mais</a></div>
+      <div class="carro">
+        <div class="ult"><div class="logo">BZ</div>Burguer do Zé<small>Grátis</small></div>
+        <div class="ult"><div class="logo">AV</div>Açaí da Vila<small>Grátis</small></div>
+        <div class="ult"><div class="logo">PQ</div>Pizzaria Quebrada</div>
+      </div>
+      <div class="sec"><h2>Lojas perto de você</h2></div>
+      <div class="chips"><span class="chip on">Ordenar ▾</span><span class="chip">Abertas agora</span><span class="chip">Frete grátis</span><span class="chip">Retirada</span></div>
+      <div class="loja"><div class="logo c">BZ</div><div><b>Burguer do Zé</b><span class="meta"><span class="estrela">★</span> 4,8 · Lanches · 1,2 km</span><br><span class="meta">25–35 min · </span><span class="gratis">Grátis</span></div></div>
+      <div class="loja"><div class="logo c">AV</div><div><b>Açaí da Vila</b><span class="meta"><span class="estrela">★</span> 4,9 · Açaí · 0,8 km</span><br><span class="meta">20–30 min · R$ 6,00</span></div></div>
+      <div class="loja"><div class="logo c">PQ</div><div><b>Pizzaria Quebrada</b><span class="meta"><span class="estrela">★</span> 4,6 · Pizza · 2,4 km</span><br><span class="meta">40–50 min · R$ 7,00</span></div></div>
     </div>
-    <nav class="nav"><span class="on"><i>⌂</i>Início</span><span><i>🔍</i>Busca</span><span><i>🧾</i>Pedidos</span><span><i>👤</i>Conta</span></nav></div>
-    <figcaption><b>1 · Início (vitrine)</b>Endereço no topo, busca, categorias em quadrados claros, a campanha de frete da Central como banner, "Peça de novo" e lojas perto com tempo, nota e selos que já existem (frete grátis, cupom).</figcaption>
+    <nav class="nav"><span class="on"><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#lupa"/></svg>Busca</span><span><svg class="i"><use href="#recibo"/></svg>Pedidos</span><span><svg class="i"><use href="#user"/></svg>Perfil</span></nav></div>
+    <figcaption><b>1 · Início</b>Saudação e endereço no topo, busca discreta, categorias com ícone de linha, banner da campanha de frete, "Últimas lojas" e a lista com nota, distância, tempo e frete (verde quando grátis).</figcaption>
   </figure>
 
   <figure>
     <div class="cel"><div class="tela">
-      <div class="capa"></div>
-      <div class="cabeca"><h3>Burguer do Zé</h3><p>★ 4,8 (126) · Lanches · aberta até 23h</p>
-        <div class="seg"><span class="on">Entrega · 25–35 min</span><span>Retirada · 15 min</span></div>
-        <p>Entrega <s>R$ 6,00</s> <b style="color:var(--verde)">Grátis</b> · pedido mínimo R$ 20</p></div>
-      <div class="cupons"><div class="cupom"><b>R$ 5 off</b>acima de R$ 40</div><div class="cupom"><b>10% off</b>1º pedido</div></div>
-      <div class="sec"><h2>Mais pedidos</h2></div>
+      <div class="capa"><span class="voltar"><svg class="i"><use href="#seta"/></svg></span><span class="acoes"><span><svg class="i"><use href="#cor"/></svg></span><span><svg class="i"><use href="#lupa"/></svg></span></span></div>
+      <div class="card-loja"><h3>Burguer do Zé</h3><div class="meta"><span class="estrela">★</span> 4,8 (126 avaliações) · Lanches · 1,2 km</div>
+        <div class="linha-info"><span>Padrão · 25–35 min · <span class="antigo">R$ 6,00</span> <span class="gratis">Grátis</span></span><svg class="i"><use href="#baixo"/></svg></div></div>
+      <div class="seg"><span class="on">Entrega</span><span>Retirada</span></div>
+      <div class="beneficios">
+        <div class="ben"><svg class="i"><use href="#moto"/></svg><span>Entrega</span><b>Grátis</b></div>
+        <div class="ben"><svg class="i"><use href="#tag"/></svg><span>Cupom</span><b>R$ 5</b></div>
+        <div class="ben"><svg class="i"><use href="#tag"/></svg><span>1º pedido</span><b>10%</b></div>
+      </div>
+      <div class="sec"><h2>Destaques</h2></div>
       <div class="grade">
-        <div class="prod"><div class="foto">🍔</div><span class="mais">+</span><div><span class="selo s-verm">-20%</span><br><span class="preco">R$ 27,90</span><span class="riscado">R$ 34,90</span><br>X-Tudo da Quebrada</div></div>
-        <div class="prod"><div class="foto">🍟</div><span class="mais">+</span><div><span class="preco">R$ 14,00</span><br>Batata grande</div></div>
+        <div class="prod"><div class="foto"></div><p><span class="preco">R$ 27,90</span><br><span class="antigo">R$ 34,90</span> <span class="desc">-20%</span><br>X-Tudo da Quebrada</p></div>
+        <div class="prod"><div class="foto"></div><p><span class="preco">R$ 14,00</span><br>Batata grande</p></div>
+        <div class="prod"><div class="foto"></div><p><span class="preco">R$ 8,00</span><br>Refrigerante</p></div>
       </div>
       <div class="sec"><h2>Lanches</h2></div>
-      <div class="lista-item"><div><b>X-Salada</b><br><span style="color:var(--apoio)">Pão, carne, queijo, alface e tomate.</span><br><b>R$ 19,90</b></div><div class="foto">🍔</div></div>
-      <div class="lista-item"><div><b>X-Bacon duplo</b><br><span style="color:var(--apoio)">2 carnes, bacon e cheddar.</span><br><b>R$ 29,90</b></div><div class="foto">🥓</div></div>
+      <div class="item"><div><b>X-Salada</b><p>Pão, carne 150 g, queijo, alface e tomate.</p><span class="preco">R$ 19,90</span></div><div class="foto"></div></div>
+      <div class="item"><div><b>X-Bacon duplo</b><p>Duas carnes, bacon e cheddar.</p><span class="preco">R$ 29,90</span></div><div class="foto"></div></div>
     </div>
-    <div class="carrinho"><span><em>2</em></span><span>Ver sacola</span><span>R$ 47,80</span></div></div>
-    <figcaption><b>2 · Loja</b>Capa, nota e abas Entrega/Retirada (99). Frete riscado quando há campanha. Cupons em fita. "Mais pedidos" com foto, preço forte, preço antigo e selo de desconto. Sacola amarela fixa embaixo.</figcaption>
+    <div class="sacola"><span>Ver sacola</span><b>2 itens · R$ 47,80</b></div></div>
+    <figcaption><b>2 · Loja</b>Capa com foto, cartão com nome, nota e a linha de entrega (frete riscado na campanha), abas Entrega/Retirada, benefícios (frete, cupons), "Destaques" em grade de 3 e o cardápio em lista com foto à direita.</figcaption>
   </figure>
 
   <figure>
     <div class="cel"><div class="tela">
-      <div class="capa" style="height:200px;background:linear-gradient(160deg,#3b1d2f,#7b2f45);display:grid;place-items:center;font-size:80px">🍔</div>
-      <div class="bloco" style="margin-top:-24px"><h4 style="font-size:20px">X-Tudo da Quebrada</h4><span style="color:var(--apoio)">Pão brioche, 2 carnes, queijo, bacon, ovo e salada.</span><p style="margin:8px 0 0"><span class="preco">R$ 27,90</span><span class="riscado">R$ 34,90</span> <span class="selo s-verm">-20%</span></p></div>
-      <div class="grupo"><header><div><b>Ponto da carne</b><br><small>Escolha 1</small></div><span class="selo s-preto">Obrigatório</span></header>
-        <div class="opcao">Ao ponto <span class="radio on"></span></div><div class="opcao">Bem passado <span class="radio"></span></div></div>
-      <div class="grupo"><header><div><b>Adicionais</b><br><small>Escolha até 3</small></div><small>0/3</small></header>
-        <div class="opcao">Bacon extra <b>+ R$ 4,00</b></div><div class="opcao">Cheddar <b>+ R$ 3,00</b></div></div>
-      <div class="bloco"><h4>Alguma observação?</h4><span style="color:var(--apoio)">Ex.: sem cebola</span></div>
+      <div class="foto fprod"></div>
+      <div class="prod-info"><h3>X-Tudo da Quebrada</h3><p>Pão brioche, 2 carnes, queijo, bacon, ovo e salada. Serve 1 pessoa.</p><span class="preco" style="font-size:15px">R$ 27,90</span> <span class="antigo">R$ 34,90</span></div>
+      <div class="grupo-cab"><div><b>Ponto da carne</b><small>Escolha 1 opção</small></div><span class="obrig">Obrigatório</span></div>
+      <div class="op">Ao ponto<span class="radio on"></span></div>
+      <div class="op">Bem passado<span class="radio"></span></div>
+      <div class="grupo-cab"><div><b>Adicionais</b><small>Escolha até 3 opções</small></div><small>0/3</small></div>
+      <div class="op"><span>Bacon extra<small>+ R$ 4,00</small></span><span class="radio"></span></div>
+      <div class="op"><span>Cheddar<small>+ R$ 3,00</small></span><span class="radio"></span></div>
     </div>
-    <div class="acao"><div class="qtd"><span>−</span><span>1</span><span>+</span></div><div class="add">Adicionar · R$ 27,90</div></div></div>
-    <figcaption><b>3 · Produto</b>Foto grande, preço com desconto, grupos de complementos com "Obrigatório" e contador (iFood). Barra fixa com quantidade e "Adicionar · valor". Usa os complementos do cardápio que a loja já cadastra.</figcaption>
+    <div class="barra-add"><div class="qtd"><span>−</span><span>1</span><span>+</span></div><div class="btn"><span>Adicionar</span><span>R$ 27,90</span></div></div></div>
+    <figcaption><b>3 · Produto</b>Foto grande, descrição em cinza, grupos de complementos com faixa cinza e "Obrigatório", opções em linhas, barra fixa com quantidade e "Adicionar · valor".</figcaption>
   </figure>
 
   <figure>
     <div class="cel"><div class="tela">
-      <div class="barra-status"><span>19:31</span><span>📶 🔋</span></div>
-      <div class="sec"><h2 style="font-size:22px">Sacola</h2><a href="#">Limpar</a></div>
-      <div class="bloco"><h4>Entregar em</h4>Rua da Reverência, 15 · Curicica<br><span class="selo s-verde">Frete grátis · campanha do bairro</span></div>
-      <div class="aviso">Caso a entrega seja em apartamento ou prédios. O entregador não tem obrigação de subir em apartamentos ou prédios.</div>
-      <div class="bloco"><h4>Gorjeta para o entregador</h4><div class="chips" style="padding:4px 0 0"><span class="chip">Sem</span><span class="chip on">R$ 2</span><span class="chip">R$ 5</span><span class="chip">R$ 10</span></div><small style="color:var(--apoio)">Vai 100% para quem entrega.</small></div>
-      <div class="bloco"><h4>Pagamento</h4><div class="chips" style="padding:4px 0 0"><span class="chip on">Pix</span><span class="chip">Cartão na entrega</span><span class="chip">Dinheiro</span></div></div>
-      <div class="bloco"><div class="linha"><span>Subtotal</span><b>R$ 47,80</b></div><div class="linha"><span>Entrega</span><b style="color:var(--verde)">Grátis</b></div><div class="linha"><span>Gorjeta</span><b>R$ 2,00</b></div><div class="linha total"><span>Total</span><span>R$ 49,80</span></div></div>
+      <div class="st"><span>19:31</span><span>5G ▮</span></div>
+      <div class="cab"><svg class="i"><use href="#seta"/></svg><b>Sacola</b><a href="#">Limpar</a></div>
+      <div class="bloco"><h4>Burguer do Zé</h4><div class="lin"><span>1× X-Tudo da Quebrada</span><span>R$ 27,90</span></div><div class="lin"><span>1× Batata grande</span><span>R$ 14,00</span></div></div>
+      <div class="bloco"><h4>Entrega</h4><div class="pag"><span><svg class="i"><use href="#pin"/></svg> Rua da Reverência, 15</span><a style="color:var(--vermelho);font-size:12px">Trocar</a></div>
+        <p class="aviso" style="margin-top:10px">Caso a entrega seja em apartamento ou prédios. O entregador não tem obrigação de subir em apartamentos ou prédios.</p></div>
+      <div class="bloco"><h4>Gorjeta para o entregador</h4><div class="chips" style="padding:0"><span class="chip">Sem</span><span class="chip on">R$ 2</span><span class="chip">R$ 5</span><span class="chip">R$ 10</span></div></div>
+      <div class="bloco"><h4>Pagamento</h4><div class="pag"><span>Pix</span><a style="color:var(--vermelho);font-size:12px">Trocar</a></div></div>
+      <div class="bloco" style="border:0"><div class="lin"><span>Subtotal</span><span>R$ 41,90</span></div><div class="lin"><span>Taxa de entrega</span><span class="gratis">Grátis</span></div><div class="lin"><span>Gorjeta</span><span>R$ 2,00</span></div><div class="lin total"><span>Total</span><span>R$ 43,90</span></div></div>
     </div>
-    <div class="carrinho" style="justify-content:center">Fazer pedido · R$ 49,80</div></div>
-    <figcaption><b>4 · Sacola e pagamento</b>O que já funciona hoje no cardápio digital, reorganizado: endereço com a campanha, o aviso do prédio, a gorjeta (quando a Central liga), formas de pagamento e o resumo com o total em destaque.</figcaption>
+    <div class="sacola" style="justify-content:center;background:var(--amarelo);color:var(--marca)"><b>Fazer pedido · R$ 43,90</b></div></div>
+    <figcaption><b>4 · Sacola</b>Itens, endereço com o aviso do prédio, gorjeta, pagamento e resumo em linhas, com blocos separados por faixas cinza. Botão principal amarelo da marca.</figcaption>
   </figure>
 
   <figure>
     <div class="cel"><div class="tela">
-      <div class="barra-status"><span>19:52</span><span>📶 🔋</span></div>
-      <div class="sec"><h2 style="font-size:22px">Pedido #142</h2><span class="selo s-verde">Saiu para entrega</span></div>
-      <div class="mapa"></div>
-      <div class="bloco"><b>Caio está levando seu pedido</b><br><span style="color:var(--apoio)">Moto · chega em cerca de 8 min</span><div class="chips" style="padding:8px 0 0"><span class="chip">💬 Falar com o Caio</span><span class="chip">Falar com a loja</span></div></div>
-      <div class="codigo">Código de entrega<b>4821</b><small>Diga ao entregador quando ele chegar.</small></div>
-      <div class="etapas">
-        <div class="etapa"><i>✓</i><span><b>Pedido feito</b> · 19:31</span></div>
-        <div class="etapa"><i>✓</i><span><b>Em preparo</b> · 19:33</span></div>
-        <div class="etapa agora"><i>3</i><span><b>Saiu para entrega</b> · 19:48</span></div>
-        <div class="etapa depois"><i>4</i><span>Entregue</span></div>
-      </div>
-      <div class="aviso">O entregador não sobe em prédios: a entrega é na portaria ou no portão.</div>
+      <div class="mapa"><i class="c"></i><i class="e"><svg class="i" style="width:14px;height:14px"><use href="#moto"/></svg></i></div>
+      <div class="previsao"><small>Previsão de entrega</small><b>20:05 – 20:15</b><div class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><small>Saiu para entrega às 19:48</small></div>
+      <div class="entregador"><div class="avatar">CR</div><div><b style="font-weight:500">Caio está a caminho</b><div class="meta">Moto · placa ABC1D23</div></div><span class="btn-l"><svg class="i"><use href="#chat"/></svg></span></div>
+      <div class="codigo"><div><small class="meta">Código de entrega</small><br><span class="meta">Diga ao entregador na porta</span></div><b>4821</b></div>
+      <div class="bloco" style="border:0"><h4>Pedido #142 · Burguer do Zé</h4><div class="lin"><span>2 itens</span><span>R$ 43,90</span></div><p class="aviso" style="margin-top:8px">A entrega é na portaria ou no portão.</p></div>
     </div></div>
-    <figcaption><b>5 · Acompanhamento</b>Mapa com o entregador (já existe), nome e veículo, conversa, o código de entrega em destaque (pedidos pagos no app ou de R$ 100+), as etapas com horário e o aviso do prédio.</figcaption>
+    <figcaption><b>5 · Acompanhamento</b>Mapa ocupando o topo, previsão de horário com barra de etapas, entregador com veículo e placa e botão de conversa, o código de entrega e o resumo do pedido.</figcaption>
   </figure>
 
   <figure>
     <div class="cel"><div class="tela">
-      <div class="barra-status"><span>20:30</span><span>📶 🔋</span></div>
-      <div class="sec"><h2 style="font-size:22px">Pedidos</h2></div>
-      <div class="loja"><div class="logo">BZ</div><div><b>Burguer do Zé</b><small>Hoje · 2 itens · R$ 49,80</small><span class="selo s-verde">Entregue</span><div class="chips" style="padding:8px 0 0"><span class="chip on">Pedir de novo</span><span class="chip">Avaliar</span></div></div></div>
-      <div class="bloco"><h4>Como foi o pedido?</h4><span class="estrelas">★★★★★</span><h4 style="margin-top:10px">E o entregador?</h4><span class="estrelas">★★★★☆</span></div>
-      <div class="loja"><div class="logo">AV</div><div><b>Açaí da Vila</b><small>Sábado · 1 item · R$ 22,00</small><span class="selo s-verde">Entregue</span> <span class="estrelas" style="font-size:12px">★★★★★</span></div></div>
-      <div class="loja"><div class="logo">PQ</div><div><b>Pizzaria Quebrada</b><small>12/11 · 1 item · R$ 54,90</small><span class="selo s-verm">Cancelado</span></div></div>
+      <div class="st"><span>20:30</span><span>5G ▮</span></div>
+      <div class="cab" style="justify-content:center"><b>Pedidos</b></div>
+      <div class="ped"><header><div class="logo c">BZ</div><div><b style="font-weight:500">Burguer do Zé</b><div class="status"><span class="ok">Pedido concluído</span> · Nº 142</div></div><svg class="i"><use href="#baixo"/></svg></header>
+        <div class="itens">1× X-Tudo da Quebrada · 1× Batata grande</div>
+        <footer><span>Avaliar</span><span class="pri">Pedir de novo</span></footer></div>
+      <div class="ped"><header><div class="logo c">AV</div><div><b style="font-weight:500">Açaí da Vila</b><div class="status"><span class="ok">Pedido concluído</span> · sábado</div></div><span class="meta"><span class="estrela">★</span> 5</span></header>
+        <div class="itens">1× Açaí 500 ml</div>
+        <footer><span>Ajuda</span><span class="pri">Pedir de novo</span></footer></div>
+      <div class="ped"><header><div class="logo c">PQ</div><div><b style="font-weight:500">Pizzaria Quebrada</b><div class="status">Pedido cancelado · 12/11</div></div></header></div>
     </div>
-    <nav class="nav"><span><i>⌂</i>Início</span><span><i>🔍</i>Busca</span><span class="on"><i>🧾</i>Pedidos</span><span><i>👤</i>Conta</span></nav></div>
-    <figcaption><b>6 · Pedidos e conta</b>Histórico com "Pedir de novo" e a avaliação do pedido e do entregador (já existe). Na Conta: endereços salvos, favoritos e os dados do cliente.</figcaption>
+    <nav class="nav"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#lupa"/></svg>Busca</span><span class="on"><svg class="i"><use href="#recibo"/></svg>Pedidos</span><span><svg class="i"><use href="#user"/></svg>Perfil</span></nav></div>
+    <figcaption><b>6 · Pedidos</b>Histórico em cartões com loja, situação, itens e as ações "Avaliar" e "Pedir de novo". No Perfil: endereços, favoritos e dados do cliente.</figcaption>
   </figure>
 </main>
 <section class="notas">
-  <div>
-    <article><h3>O que já existe e só ganha a cara nova</h3><ul><li>Vitrine em /pedir, cardápio, sacola e pagamento</li><li>Campanhas de frete, gorjeta, cupons e cashback</li><li>Acompanhamento com mapa, conversa e código</li><li>Avaliação do pedido e do entregador</li></ul></article>
-    <article><h3>O que é novo (precisa construir)</h3><ul><li>Conta do cliente com login pelo celular</li><li>Endereços salvos e favoritos</li><li>"Peça de novo" e histórico de todas as lojas</li><li>Filtros (abertas agora, frete grátis, nota)</li><li>Ilustrações próprias das categorias (no lugar dos emojis do esboço)</li></ul></article>
-    <article><h3>Ordem sugerida</h3><ul><li>1. Início e loja (visual novo no que já existe)</li><li>2. Produto, sacola e acompanhamento</li><li>3. Conta do cliente: pedidos, endereços, favoritos</li></ul></article>
-  </div>
+  <article><h3>O que mudou do esboço 1</h3><ul><li>Títulos em 600 (antes 800), textos 12–14 px e cinzas neutros</li><li>Sem emojis: ícones de linha e espaço para foto real</li><li>Botões e chips retos (raio 8) e linhas finas no lugar de cartões grossos</li><li>Cor da marca só no botão principal e em detalhes</li></ul></article>
+  <article><h3>O que já existe e só ganha esta cara</h3><ul><li>Vitrine, loja, cardápio, sacola e pagamento</li><li>Campanhas de frete, gorjeta, cupons</li><li>Acompanhamento com mapa, conversa e código</li><li>Avaliação do pedido e do entregador</li></ul></article>
+  <article><h3>O que é novo</h3><ul><li>Conta do cliente pelo celular</li><li>Endereços salvos, favoritos e "Pedir de novo"</li><li>Previsão de horário na entrega pela rede</li><li>Filtros da lista de lojas</li></ul></article>
 </section>
 </body>
 </html>
