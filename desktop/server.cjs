@@ -14101,11 +14101,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path7) {
-      if (!path7 || typeof path7 !== "string") {
+    function lookup(path8) {
+      if (!path8 || typeof path8 !== "string") {
         return false;
       }
-      var extension2 = extname("x." + path7).toLowerCase().substr(1);
+      var extension2 = extname("x." + path8).toLowerCase().substr(1);
       if (!extension2) {
         return false;
       }
@@ -18737,7 +18737,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports2, module2) {
     module2.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-    function pathToRegexp(path7, keys2, options) {
+    function pathToRegexp(path8, keys2, options) {
       options = options || {};
       keys2 = keys2 || [];
       var strict = options.strict;
@@ -18751,8 +18751,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-      if (path7 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path7.source)) {
+      if (path8 instanceof RegExp) {
+        while (m = MATCHING_GROUP_REGEXP.exec(path8.source)) {
           if (m[0][0] === "\\") continue;
           keys2.push({
             name: m[1] || name++,
@@ -18760,18 +18760,18 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-        return path7;
+        return path8;
       }
-      if (Array.isArray(path7)) {
-        path7 = path7.map(function(value) {
+      if (Array.isArray(path8)) {
+        path8 = path8.map(function(value) {
           return pathToRegexp(value, keys2, options).source;
         });
-        return new RegExp(path7.join("|"), flags);
+        return new RegExp(path8.join("|"), flags);
       }
-      if (typeof path7 !== "string") {
+      if (typeof path8 !== "string") {
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
-      path7 = path7.replace(
+      path8 = path8.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key5, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -18788,7 +18788,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-            backtrack += path7.slice(pos, offset);
+            backtrack += path8.slice(pos, offset);
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -18818,7 +18818,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-      while (m = MATCHING_GROUP_REGEXP.exec(path7)) {
+      while (m = MATCHING_GROUP_REGEXP.exec(path8)) {
         if (m[0][0] === "\\") continue;
         if (keysOffset + i === keys2.length || keys2[keysOffset + i].offset > m.index) {
           keys2.splice(keysOffset + i, 0, {
@@ -18830,13 +18830,13 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-      path7 += strict ? "" : path7[path7.length - 1] === "/" ? "?" : "/?";
+      path8 += strict ? "" : path8[path8.length - 1] === "/" ? "?" : "/?";
       if (end) {
-        path7 += "$";
-      } else if (path7[path7.length - 1] !== "/") {
-        path7 += lookahead ? "(?=/|$)" : "(?:/|$)";
+        path8 += "$";
+      } else if (path8[path8.length - 1] !== "/") {
+        path8 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
-      return new RegExp("^" + path7, flags);
+      return new RegExp("^" + path8, flags);
     }
   }
 });
@@ -18849,19 +18849,19 @@ var require_layer = __commonJS({
     var debug = require_src3()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module2.exports = Layer;
-    function Layer(path7, options, fn) {
+    function Layer(path8, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path7, options, fn);
+        return new Layer(path8, options, fn);
       }
-      debug("new %o", path7);
+      debug("new %o", path8);
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.regexp = pathRegexp(path7, this.keys = [], opts);
-      this.regexp.fast_star = path7 === "*";
-      this.regexp.fast_slash = path7 === "/" && opts.end === false;
+      this.regexp = pathRegexp(path8, this.keys = [], opts);
+      this.regexp.fast_star = path8 === "*";
+      this.regexp.fast_slash = path8 === "/" && opts.end === false;
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -18885,20 +18885,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path7) {
+    Layer.prototype.match = function match(path8) {
       var match2;
-      if (path7 != null) {
+      if (path8 != null) {
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-          this.params = { "0": decode_param(path7) };
-          this.path = path7;
+          this.params = { "0": decode_param(path8) };
+          this.path = path8;
           return true;
         }
-        match2 = this.regexp.exec(path7);
+        match2 = this.regexp.exec(path8);
       }
       if (!match2) {
         this.params = void 0;
@@ -18991,10 +18991,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module2.exports = Route;
-    function Route(path7) {
-      this.path = path7;
+    function Route(path8) {
+      this.path = path8;
       this.stack = [];
-      debug("new %o", path7);
+      debug("new %o", path8);
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -19124,17 +19124,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router27(req, res, next) {
-        router27.handle(req, res, next);
+      function router29(req, res, next) {
+        router29.handle(req, res, next);
       }
-      setPrototypeOf(router27, proto);
-      router27.params = {};
-      router27._params = [];
-      router27.caseSensitive = opts.caseSensitive;
-      router27.mergeParams = opts.mergeParams;
-      router27.strict = opts.strict;
-      router27.stack = [];
-      return router27;
+      setPrototypeOf(router29, proto);
+      router29.params = {};
+      router29._params = [];
+      router29.caseSensitive = opts.caseSensitive;
+      router29.mergeParams = opts.mergeParams;
+      router29.strict = opts.strict;
+      router29.stack = [];
+      return router29;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -19206,8 +19206,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        var path7 = getPathname(req);
-        if (path7 == null) {
+        var path8 = getPathname(req);
+        if (path8 == null) {
           return done(layerError);
         }
         var layer;
@@ -19215,7 +19215,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path7);
+          match = matchLayer(layer, path8);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -19253,18 +19253,18 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-            trim_prefix(layer, layerError, layerPath, path7);
+            trim_prefix(layer, layerError, layerPath, path8);
           }
           sync = 0;
         });
       }
-      function trim_prefix(layer, layerError, layerPath, path7) {
+      function trim_prefix(layer, layerError, layerPath, path8) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path7.slice(0, layerPath.length)) {
+          if (layerPath !== path8.slice(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          var c = path7[layerPath.length];
+          var c = path8[layerPath.length];
           if (c && c !== "/" && c !== ".") return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
           removed = layerPath;
@@ -19342,7 +19342,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-      var path7 = "/";
+      var path8 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -19350,7 +19350,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path7 = fn;
+          path8 = fn;
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -19362,8 +19362,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-        debug("use %o %s", path7, fn.name || "<anonymous>");
-        var layer = new Layer(path7, {
+        debug("use %o %s", path8, fn.name || "<anonymous>");
+        var layer = new Layer(path8, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -19373,9 +19373,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    proto.route = function route(path7) {
-      var route2 = new Route(path7);
-      var layer = new Layer(path7, {
+    proto.route = function route(path8) {
+      var route2 = new Route(path8);
+      var layer = new Layer(path8, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -19385,8 +19385,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      proto[method] = function(path7) {
-        var route = this.route(path7);
+      proto[method] = function(path8) {
+        var route = this.route(path8);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -19422,9 +19422,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-    function matchLayer(layer, path7) {
+    function matchLayer(layer, path8) {
       try {
-        return layer.match(path7);
+        return layer.match(path8);
       } catch (err) {
         return err;
       }
@@ -19542,13 +19542,13 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports2, module2) {
     "use strict";
     var debug = require_src3()("express:view");
-    var path7 = require("path");
+    var path8 = require("path");
     var fs = require("fs");
-    var dirname = path7.dirname;
-    var basename = path7.basename;
-    var extname = path7.extname;
-    var join = path7.join;
-    var resolve = path7.resolve;
+    var dirname = path8.dirname;
+    var basename = path8.basename;
+    var extname = path8.extname;
+    var join = path8.join;
+    var resolve = path8.resolve;
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -19577,17 +19577,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-      var path8;
+      var path9;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path8; i++) {
+      for (var i = 0; i < roots.length && !path9; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-        path8 = this.resolve(dir, file);
+        path9 = this.resolve(dir, file);
       }
-      return path8;
+      return path9;
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -19595,21 +19595,21 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-      var path8 = join(dir, file);
-      var stat = tryStat(path8);
+      var path9 = join(dir, file);
+      var stat = tryStat(path9);
       if (stat && stat.isFile()) {
-        return path8;
+        return path9;
       }
-      path8 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path8);
+      path9 = join(dir, basename(file, ext), "index" + ext);
+      stat = tryStat(path9);
       if (stat && stat.isFile()) {
-        return path8;
+        return path9;
       }
     };
-    function tryStat(path8) {
-      debug('stat "%s"', path8);
+    function tryStat(path9) {
+      debug('stat "%s"', path9);
       try {
-        return fs.statSync(path8);
+        return fs.statSync(path9);
       } catch (e) {
         return void 0;
       }
@@ -20387,7 +20387,7 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
-    var path7 = require("path");
+    var path8 = require("path");
     var fs = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
@@ -20417,8 +20417,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-    Mime.prototype.lookup = function(path8, fallback) {
-      var ext = path8.replace(/^.*[\.\/\\]/, "").toLowerCase();
+    Mime.prototype.lookup = function(path9, fallback) {
+      var ext = path9.replace(/^.*[\.\/\\]/, "").toLowerCase();
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -20651,29 +20651,29 @@ var require_send = __commonJS({
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
-    var parseRange = require_range_parser();
-    var path7 = require("path");
+    var parseRange2 = require_range_parser();
+    var path8 = require("path");
     var statuses2 = require_statuses();
     var Stream = require("stream");
     var util = require("util");
-    var extname = path7.extname;
-    var join = path7.join;
-    var normalize2 = path7.normalize;
-    var resolve = path7.resolve;
-    var sep = path7.sep;
+    var extname = path8.extname;
+    var join = path8.join;
+    var normalize2 = path8.normalize;
+    var resolve = path8.resolve;
+    var sep = path8.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module2.exports = send;
     module2.exports.mime = mime;
-    function send(req, path8, options) {
-      return new SendStream(req, path8, options);
+    function send(req, path9, options) {
+      return new SendStream(req, path9, options);
     }
-    function SendStream(req, path8, options) {
+    function SendStream(req, path9, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path8;
+      this.path = path9;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -20719,8 +20719,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-    SendStream.prototype.root = function root(path8) {
-      this._root = resolve(String(path8));
+    SendStream.prototype.root = function root(path9) {
+      this._root = resolve(String(path9));
       debug("root %s", this._root);
       return this;
     };
@@ -20833,10 +20833,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path8) {
+    SendStream.prototype.redirect = function redirect(path9) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path8);
+        this.emit("directory", res, path9);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -20856,42 +20856,42 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-      var path8 = decode2(this.path);
-      if (path8 === -1) {
+      var path9 = decode2(this.path);
+      if (path9 === -1) {
         this.error(400);
         return res;
       }
-      if (~path8.indexOf("\0")) {
+      if (~path9.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path8) {
-          path8 = normalize2("." + sep + path8);
+        if (path9) {
+          path9 = normalize2("." + sep + path9);
         }
-        if (UP_PATH_REGEXP.test(path8)) {
-          debug('malicious path "%s"', path8);
+        if (UP_PATH_REGEXP.test(path9)) {
+          debug('malicious path "%s"', path9);
           this.error(403);
           return res;
         }
-        parts = path8.split(sep);
-        path8 = normalize2(join(root, path8));
+        parts = path9.split(sep);
+        path9 = normalize2(join(root, path9));
       } else {
-        if (UP_PATH_REGEXP.test(path8)) {
-          debug('malicious path "%s"', path8);
+        if (UP_PATH_REGEXP.test(path9)) {
+          debug('malicious path "%s"', path9);
           this.error(403);
           return res;
         }
-        parts = normalize2(path8).split(sep);
-        path8 = resolve(path8);
+        parts = normalize2(path9).split(sep);
+        path9 = resolve(path9);
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-        debug('%s dotfile "%s"', access, path8);
+        debug('%s dotfile "%s"', access, path9);
         switch (access) {
           case "allow":
             break;
@@ -20905,13 +20905,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path8);
+        this.sendIndex(path9);
         return res;
       }
-      this.sendFile(path8);
+      this.sendFile(path9);
       return res;
     };
-    SendStream.prototype.send = function send2(path8, stat) {
+    SendStream.prototype.send = function send2(path9, stat) {
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -20923,9 +20923,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug('pipe "%s"', path8);
-      this.setHeader(path8, stat);
-      this.type(path8);
+      debug('pipe "%s"', path9);
+      this.setHeader(path9, stat);
+      this.type(path9);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -20942,7 +20942,7 @@ var require_send = __commonJS({
         if (len > bytes) len = bytes;
       }
       if (this._acceptRanges && BYTES_RANGE_REGEXP.test(ranges)) {
-        ranges = parseRange(len, ranges, {
+        ranges = parseRange2(len, ranges, {
           combine: true
         });
         if (!this.isRangeFresh()) {
@@ -20974,26 +20974,26 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path8, opts);
+      this.stream(path9, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path8) {
+    SendStream.prototype.sendFile = function sendFile(path9) {
       var i = 0;
       var self = this;
-      debug('stat "%s"', path8);
-      fs.stat(path8, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path8) && path8[path8.length - 1] !== sep) {
+      debug('stat "%s"', path9);
+      fs.stat(path9, function onstat(err, stat) {
+        if (err && err.code === "ENOENT" && !extname(path9) && path9[path9.length - 1] !== sep) {
           return next(err);
         }
         if (err) return self.onStatError(err);
-        if (stat.isDirectory()) return self.redirect(path8);
-        self.emit("file", path8, stat);
-        self.send(path8, stat);
+        if (stat.isDirectory()) return self.redirect(path9);
+        self.emit("file", path9, stat);
+        self.send(path9, stat);
       });
       function next(err) {
         if (self._extensions.length <= i) {
           return err ? self.onStatError(err) : self.error(404);
         }
-        var p = path8 + "." + self._extensions[i++];
+        var p = path9 + "." + self._extensions[i++];
         debug('stat "%s"', p);
         fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
@@ -21003,7 +21003,7 @@ var require_send = __commonJS({
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path8) {
+    SendStream.prototype.sendIndex = function sendIndex(path9) {
       var i = -1;
       var self = this;
       function next(err) {
@@ -21011,7 +21011,7 @@ var require_send = __commonJS({
           if (err) return self.onStatError(err);
           return self.error(404);
         }
-        var p = join(path8, self._index[i]);
+        var p = join(path9, self._index[i]);
         debug('stat "%s"', p);
         fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
@@ -21022,10 +21022,10 @@ var require_send = __commonJS({
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path8, options) {
+    SendStream.prototype.stream = function stream(path9, options) {
       var self = this;
       var res = this.res;
-      var stream2 = fs.createReadStream(path8, options);
+      var stream2 = fs.createReadStream(path9, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -21040,10 +21040,10 @@ var require_send = __commonJS({
         self.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path8) {
+    SendStream.prototype.type = function type(path9) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
-      var type2 = mime.lookup(path8);
+      var type2 = mime.lookup(path9);
       if (!type2) {
         debug("no content-type");
         return;
@@ -21052,9 +21052,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-    SendStream.prototype.setHeader = function setHeader(path8, stat) {
+    SendStream.prototype.setHeader = function setHeader(path9, stat) {
       var res = this.res;
-      this.emit("headers", res, path8, stat);
+      this.emit("headers", res, path9, stat);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -21113,9 +21113,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode2(path8) {
+    function decode2(path9) {
       try {
-        return decodeURIComponent(path8);
+        return decodeURIComponent(path9);
       } catch (err) {
         return -1;
       }
@@ -22040,10 +22040,10 @@ var require_utils2 = __commonJS({
     var querystring = require("querystring");
     exports2.etag = createETagGenerator({ weak: false });
     exports2.wetag = createETagGenerator({ weak: true });
-    exports2.isAbsolute = function(path7) {
-      if ("/" === path7[0]) return true;
-      if (":" === path7[1] && ("\\" === path7[2] || "/" === path7[2])) return true;
-      if ("\\\\" === path7.substring(0, 2)) return true;
+    exports2.isAbsolute = function(path8) {
+      if ("/" === path8[0]) return true;
+      if (":" === path8[1] && ("\\" === path8[2] || "/" === path8[2])) return true;
+      if ("\\\\" === path8.substring(0, 2)) return true;
     };
     exports2.flatten = deprecate.function(
       flatten,
@@ -22167,7 +22167,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router27 = require_router();
+    var Router29 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22232,7 +22232,7 @@ var require_application = __commonJS({
     };
     app.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router27({
+        this._router = new Router29({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22241,21 +22241,21 @@ var require_application = __commonJS({
       }
     };
     app.handle = function handle2(req, res, callback) {
-      var router27 = this._router;
+      var router29 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router27) {
+      if (!router29) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router27.handle(req, res, done);
+      router29.handle(req, res, done);
     };
     app.use = function use(fn) {
       var offset = 0;
-      var path7 = "/";
+      var path8 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -22263,7 +22263,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path7 = fn;
+          path8 = fn;
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -22271,15 +22271,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router27 = this._router;
+      var router29 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router27.use(path7, fn2);
+          return router29.use(path8, fn2);
         }
-        debug(".use app under %s", path7);
-        fn2.mountpath = path7;
+        debug(".use app under %s", path8);
+        fn2.mountpath = path8;
         fn2.parent = this;
-        router27.use(path7, function mounted_app(req, res, next) {
+        router29.use(path8, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -22291,9 +22291,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app.route = function route(path7) {
+    app.route = function route(path8) {
       this.lazyrouter();
-      return this._router.route(path7);
+      return this._router.route(path8);
     };
     app.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -22344,7 +22344,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app.path = function path7() {
+    app.path = function path8() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app.enabled = function enabled(setting) {
@@ -22360,19 +22360,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app[method] = function(path7) {
+      app[method] = function(path8) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path7);
+          return this.set(path8);
         }
         this.lazyrouter();
-        var route = this._router.route(path7);
+        var route = this._router.route(path8);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app.all = function all(path7) {
+    app.all = function all(path8) {
       this.lazyrouter();
-      var route = this._router.route(path7);
+      var route = this._router.route(path8);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -22381,7 +22381,7 @@ var require_application = __commonJS({
     };
     app.del = deprecate.function(app.delete, "app.del: Use app.delete instead");
     app.render = function render(name, options, callback) {
-      var cache6 = this.cache;
+      var cache8 = this.cache;
       var done = callback;
       var engines = this.engines;
       var opts = options;
@@ -22400,7 +22400,7 @@ var require_application = __commonJS({
         renderOptions.cache = this.enabled("view cache");
       }
       if (renderOptions.cache) {
-        view = cache6[name];
+        view = cache8[name];
       }
       if (!view) {
         var View2 = this.get("view");
@@ -22416,7 +22416,7 @@ var require_application = __commonJS({
           return done(err);
         }
         if (renderOptions.cache) {
-          cache6[name] = view;
+          cache8[name] = view;
         }
       }
       tryRender(view, renderOptions, done);
@@ -23026,7 +23026,7 @@ var require_request = __commonJS({
     var typeis = require_type_is();
     var http = require("http");
     var fresh = require_fresh();
-    var parseRange = require_range_parser();
+    var parseRange2 = require_range_parser();
     var parse = require_parseurl();
     var proxyaddr = require_proxy_addr();
     var req = Object.create(http.IncomingMessage.prototype);
@@ -23078,7 +23078,7 @@ var require_request = __commonJS({
     req.range = function range(size, options) {
       var range2 = this.get("Range");
       if (!range2) return;
-      return parseRange(size, range2, options);
+      return parseRange2(size, range2, options);
     };
     req.param = function param(name, defaultValue) {
       var params = this.params || {};
@@ -23131,7 +23131,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path7() {
+    defineGetter(req, "path", function path8() {
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -23453,7 +23453,7 @@ var require_response = __commonJS({
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path7 = require("path");
+    var path8 = require("path");
     var statuses2 = require_statuses();
     var merge = require_utils_merge();
     var sign3 = require_cookie_signature().sign;
@@ -23462,9 +23462,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path7.extname;
+    var extname = path8.extname;
     var mime = send.mime;
-    var resolve = path7.resolve;
+    var resolve = path8.resolve;
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module2.exports = res;
@@ -23641,26 +23641,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path8, options, callback) {
+    res.sendFile = function sendFile(path9, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path8) {
+      if (!path9) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path8 !== "string") {
+      if (typeof path9 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !isAbsolute(path8)) {
+      if (!opts.root && !isAbsolute(path9)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path8);
+      var pathname = encodeURI(path9);
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
@@ -23670,7 +23670,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.sendfile = function(path8, options, callback) {
+    res.sendfile = function(path9, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -23680,7 +23680,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-      var file = send(req, path8, opts);
+      var file = send(req, path9, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
         if (err && err.code === "EISDIR") return next();
@@ -23693,7 +23693,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-    res.download = function download(path8, filename, options, callback) {
+    res.download = function download(path9, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -23710,7 +23710,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path8)
+        "Content-Disposition": contentDisposition(name || path9)
       };
       if (opts && opts.headers) {
         var keys2 = Object.keys(opts.headers);
@@ -23723,7 +23723,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path8) : path8;
+      var fullPath = !opts.root ? resolve(path9) : path9;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -24024,11 +24024,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path7 = parseUrl(req).pathname;
-        if (path7 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path7 = "";
+        var path8 = parseUrl(req).pathname;
+        if (path8 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path8 = "";
         }
-        var stream = send(req, path7, opts);
+        var stream = send(req, path8, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -24096,7 +24096,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router27 = require_router();
+    var Router29 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -24119,7 +24119,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router27;
+    exports2.Router = Router29;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -25289,6 +25289,136 @@ var init_repository = __esm({
   }
 });
 
+// server/auth/session.ts
+function ttlSeconds() {
+  const days = Number(process.env.SESSION_TTL_DAYS);
+  const effective = Number.isFinite(days) && days > 0 ? days : DEFAULT_TTL_DAYS;
+  return Math.round(effective * 24 * 60 * 60);
+}
+function getSecret() {
+  if (cachedSecret) return cachedSecret;
+  const fromEnv = process.env.SESSION_SECRET?.trim();
+  if (fromEnv && fromEnv.length >= 16) {
+    cachedSecret = Buffer.from(fromEnv, "utf8");
+    return cachedSecret;
+  }
+  if (fromEnv) {
+    cachedWarning = 'SESSION_SECRET tem menos de 16 caracteres e foi ignorado. Gere um valor longo, como "openssl rand -hex 32".';
+  }
+  try {
+    if ((0, import_node_fs4.existsSync)(secretFile)) {
+      const saved = (0, import_node_fs4.readFileSync)(secretFile, "utf8").trim();
+      if (saved.length >= 16) {
+        cachedSecret = Buffer.from(saved, "utf8");
+        return cachedSecret;
+      }
+    }
+    const generated = (0, import_node_crypto.randomBytes)(32).toString("hex");
+    (0, import_node_fs4.mkdirSync)(import_node_path2.default.dirname(secretFile), { recursive: true });
+    (0, import_node_fs4.writeFileSync)(secretFile, `${generated}
+`, { encoding: "utf8", mode: 384 });
+    cachedWarning ??= "SESSION_SECRET n\xE3o definido: segredo local guardado em .session-secret. Defina a vari\xE1vel antes de publicar.";
+    cachedSecret = Buffer.from(generated, "utf8");
+  } catch (error) {
+    cachedWarning = `n\xE3o foi poss\xEDvel usar .session-secret (${error.message}); as sess\xF5es caem ao reiniciar.`;
+    cachedSecret = (0, import_node_crypto.randomBytes)(32);
+  }
+  return cachedSecret;
+}
+function deriveSecretKey(purpose) {
+  return (0, import_node_crypto.createHmac)("sha256", getSecret()).update(`key:${purpose}`).digest();
+}
+function createSession(userId) {
+  const now2 = Date.now();
+  const payload = encode(JSON.stringify({ sub: userId, iat: now2, exp: Math.floor(now2 / 1e3) + ttlSeconds() }));
+  return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
+}
+function createSupportSession(userId, supportBy) {
+  const now2 = Date.now();
+  const payload = encode(
+    JSON.stringify({
+      sub: userId,
+      iat: now2,
+      exp: Math.floor(now2 / 1e3) + SUPPORT_SESSION_MINUTES * 60,
+      sup: supportBy
+    })
+  );
+  return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
+}
+function getSession(token3) {
+  if (!token3) return null;
+  const parts = token3.split(".");
+  if (parts.length !== 3) return null;
+  const [version, payload, signature] = parts;
+  if (version !== TOKEN_VERSION) return null;
+  const expected = Buffer.from(sign(payload), "utf8");
+  const received = Buffer.from(signature, "utf8");
+  if (expected.length !== received.length || !(0, import_node_crypto.timingSafeEqual)(expected, received)) return null;
+  try {
+    const data = JSON.parse(decode(payload));
+    if (typeof data.sub !== "string" || !data.sub) return null;
+    if (typeof data.exp !== "number" || data.exp * 1e3 < Date.now()) return null;
+    return {
+      userId: data.sub,
+      issuedAt: typeof data.iat === "number" ? data.iat : 0,
+      ...typeof data.sup === "string" && data.sup ? { supportBy: data.sup } : {}
+    };
+  } catch {
+    return null;
+  }
+}
+var import_node_crypto, import_node_fs4, import_node_path2, DEFAULT_TTL_DAYS, TOKEN_VERSION, secretFile, cachedSecret, cachedWarning, sign, encode, decode, SUPPORT_SESSION_MINUTES;
+var init_session = __esm({
+  "server/auth/session.ts"() {
+    "use strict";
+    import_node_crypto = require("node:crypto");
+    import_node_fs4 = require("node:fs");
+    import_node_path2 = __toESM(require("node:path"), 1);
+    DEFAULT_TTL_DAYS = 30;
+    TOKEN_VERSION = "v1";
+    secretFile = import_node_path2.default.resolve(
+      process.env.DELIVERYDQ_SESSION_SECRET_FILE || import_node_path2.default.join(process.cwd(), ".session-secret")
+    );
+    cachedSecret = null;
+    cachedWarning = null;
+    sign = (payload) => (0, import_node_crypto.createHmac)("sha256", getSecret()).update(payload).digest("base64url");
+    encode = (value) => Buffer.from(value, "utf8").toString("base64url");
+    decode = (value) => Buffer.from(value, "base64url").toString("utf8");
+    SUPPORT_SESSION_MINUTES = 120;
+  }
+});
+
+// server/auth/password.ts
+function hashPassword(password) {
+  const salt = (0, import_node_crypto2.randomBytes)(16).toString("hex");
+  const digest = (0, import_node_crypto2.scryptSync)(password, salt, KEY_LENGTH).toString("hex");
+  return `${PREFIX}$${salt}$${digest}`;
+}
+function verifyPassword(password, stored) {
+  if (!stored) return false;
+  const [prefix, salt, digest] = stored.split("$");
+  if (prefix !== PREFIX || !salt || !digest) return stored === password;
+  try {
+    const expected = Buffer.from(digest, "hex");
+    const received = (0, import_node_crypto2.scryptSync)(password, salt, expected.length);
+    return expected.length === received.length && (0, import_node_crypto2.timingSafeEqual)(expected, received);
+  } catch {
+    return false;
+  }
+}
+function passwordNeedsUpgrade(stored) {
+  return Boolean(stored && !stored.startsWith(`${PREFIX}$`));
+}
+var import_node_crypto2, PREFIX, KEY_LENGTH;
+var init_password = __esm({
+  "server/auth/password.ts"() {
+    "use strict";
+    import_node_crypto2 = require("node:crypto");
+    PREFIX = "scrypt";
+    KEY_LENGTH = 64;
+  }
+});
+
 // src/config/planos.ts
 var SOFTWARE_PLANS, PLAN_FEATURES, PIXEL_ADDON, TRIAL_DAYS, TRIAL_PLAN, PLAN_NAMES, FEATURE_PLAN, PLAN_CATALOG, TRAFFIC_PLAN;
 var init_planos = __esm({
@@ -25767,6 +25897,122 @@ var init_access = __esm({
   }
 });
 
+// server/auth/attempts.ts
+var AttemptLimiter, minutesText;
+var init_attempts = __esm({
+  "server/auth/attempts.ts"() {
+    "use strict";
+    AttemptLimiter = class {
+      constructor(max, windowMs) {
+        this.max = max;
+        this.windowMs = windowMs;
+      }
+      max;
+      windowMs;
+      attempts = /* @__PURE__ */ new Map();
+      recent(key5, now2) {
+        const list = (this.attempts.get(key5) ?? []).filter((time2) => now2 - time2 < this.windowMs);
+        if (list.length) this.attempts.set(key5, list);
+        else this.attempts.delete(key5);
+        return list;
+      }
+      /** Milissegundos até poder tentar de novo, ou 0 se está liberado. */
+      blockedFor(key5, now2 = Date.now()) {
+        const list = this.recent(key5, now2);
+        return list.length >= this.max ? this.windowMs - (now2 - list[0]) : 0;
+      }
+      record(key5, now2 = Date.now()) {
+        const list = this.recent(key5, now2);
+        list.push(now2);
+        this.attempts.set(key5, list);
+        if (this.attempts.size > 1e4) this.attempts.delete(this.attempts.keys().next().value);
+      }
+      reset(key5) {
+        this.attempts.delete(key5);
+      }
+    };
+    minutesText = (ms) => {
+      const minutes4 = Math.max(1, Math.ceil(ms / 6e4));
+      return `${minutes4} ${minutes4 === 1 ? "minuto" : "minutos"}`;
+    };
+  }
+});
+
+// src/config/conta.ts
+var MIN_PASSWORD_LENGTH, PASSWORD_HINT;
+var init_conta = __esm({
+  "src/config/conta.ts"() {
+    "use strict";
+    MIN_PASSWORD_LENGTH = 8;
+    PASSWORD_HINT = `M\xEDnimo ${MIN_PASSWORD_LENGTH} caracteres`;
+  }
+});
+
+// server/auth/passwordReset.ts
+async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date(), ttlMs = RESET_TTL_MS) {
+  const token3 = (0, import_node_crypto5.randomBytes)(32).toString("base64url");
+  const reset = {
+    id: (0, import_node_crypto5.randomUUID)(),
+    userId,
+    tokenHash: hashToken(token3),
+    expiresAt: new Date(now2.getTime() + ttlMs).toISOString(),
+    createdAt: now2.toISOString()
+  };
+  await mutateCollection2("password-resets", (items) => ({
+    // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
+    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), reset],
+    result: void 0
+  }));
+  return token3;
+}
+async function redeemPasswordReset(token3, newPassword, now2 = /* @__PURE__ */ new Date()) {
+  if (newPassword.length < MIN_PASSWORD_LENGTH)
+    return { error: `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` };
+  const tokenHash = hashToken(token3);
+  const reset = await mutateCollection2("password-resets", (items) => {
+    const found = items.find((item) => item.tokenHash === tokenHash);
+    if (!found || new Date(found.expiresAt) <= now2)
+      return { items: items.filter((item) => new Date(item.expiresAt) > now2), result: "invalid" };
+    return { items: items.filter((item) => item.userId !== found.userId), result: found };
+  });
+  if (!reset || reset === "invalid")
+    return { error: "Este link de redefini\xE7\xE3o \xE9 inv\xE1lido ou j\xE1 venceu. Pe\xE7a um link novo." };
+  const user = await setPassword(reset.userId, newPassword, now2, { emailProven: true });
+  return user ? { user } : { error: "Conta n\xE3o encontrada." };
+}
+async function setPassword(userId, newPassword, now2 = /* @__PURE__ */ new Date(), { emailProven = false } = {}) {
+  return mutateCollection2("users", (users) => {
+    const index = users.findIndex((item) => item.id === userId);
+    if (index < 0) return null;
+    const user = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now2.toISOString() };
+    delete user.senhaProvisoria;
+    if (emailProven) user.emailPendingSince = void 0;
+    const next = [...users];
+    next[index] = user;
+    return { items: next, result: user };
+  });
+}
+function publicOrigin(req) {
+  const configured = process.env.PUBLIC_APP_URL?.trim() || process.env.VITE_PUBLIC_APP_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  const origin = req.header("origin");
+  if (origin && /^https?:\/\/[^/]+$/.test(origin)) return origin;
+  return `${req.protocol}://${req.get("host")}`;
+}
+var import_node_crypto5, RESET_TTL_MS, hashToken, resetLink;
+var init_passwordReset = __esm({
+  "server/auth/passwordReset.ts"() {
+    "use strict";
+    import_node_crypto5 = require("node:crypto");
+    init_conta();
+    init_repository();
+    init_password();
+    RESET_TTL_MS = 60 * 60 * 1e3;
+    hashToken = (token3) => (0, import_node_crypto5.createHash)("sha256").update(token3).digest("hex");
+    resetLink = (req, token3) => `${publicOrigin(req)}/redefinir-senha/${token3}`;
+  }
+});
+
 // server/services/email.ts
 async function sendEmail(message) {
   if (!emailConfigured()) throw new Error("Envio de e-mail n\xE3o configurado.");
@@ -25822,6 +26068,118 @@ var init_email = __esm({
       /[&<>"']/g,
       (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character]
     );
+  }
+});
+
+// server/auth/emailConfirmation.ts
+async function createEmailConfirmation(userId, now2 = /* @__PURE__ */ new Date()) {
+  const token3 = (0, import_node_crypto6.randomBytes)(32).toString("base64url");
+  const confirmation = {
+    id: (0, import_node_crypto6.randomUUID)(),
+    userId,
+    tokenHash: hashToken2(token3),
+    expiresAt: new Date(now2.getTime() + CONFIRMATION_TTL_MS).toISOString()
+  };
+  await mutateCollection2(COLLECTION, (items) => ({
+    // Um link novo invalida os anteriores da mesma conta; os vencidos de todos saem junto.
+    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), confirmation],
+    result: void 0
+  }));
+  return token3;
+}
+function clearEmailPending(userId) {
+  return mutateCollection2("users", (users) => {
+    const index = users.findIndex((item) => item.id === userId);
+    if (index < 0) return null;
+    const next = [...users];
+    next[index] = { ...users[index], emailPendingSince: void 0 };
+    return { items: next, result: next[index] };
+  });
+}
+async function redeemEmailConfirmation(token3, now2 = /* @__PURE__ */ new Date()) {
+  const tokenHash = hashToken2(token3);
+  const found = await mutateCollection2(COLLECTION, (items) => {
+    const match = items.find((item) => item.tokenHash === tokenHash && new Date(item.expiresAt) > now2);
+    return { items: items.filter((item) => item !== match && new Date(item.expiresAt) > now2), result: match ?? null };
+  });
+  return found ? clearEmailPending(found.userId) : null;
+}
+async function sendConfirmationEmail(req, user) {
+  const token3 = await createEmailConfirmation(user.id);
+  await sendEmail({
+    to: user.email,
+    ...emailConfirmationEmail(user.name, `${publicOrigin(req)}/confirmar-email/${token3}`)
+  });
+}
+var import_node_crypto6, COLLECTION, CONFIRMATION_TTL_MS, hashToken2, emailPending;
+var init_emailConfirmation = __esm({
+  "server/auth/emailConfirmation.ts"() {
+    "use strict";
+    import_node_crypto6 = require("node:crypto");
+    init_repository();
+    init_email();
+    init_passwordReset();
+    COLLECTION = "email-confirmations";
+    CONFIRMATION_TTL_MS = 7 * 24 * 36e5;
+    hashToken2 = (token3) => (0, import_node_crypto6.createHash)("sha256").update(token3).digest("hex");
+    emailPending = (user) => Boolean(user?.emailPendingSince && emailConfigured());
+  }
+});
+
+// server/middleware/requireAuth.ts
+function requireAuth(req, res, next) {
+  const session = getSession(req.header("x-session-token"));
+  if (!session) return expired(res);
+  findOne2("users", session.userId).then((user) => {
+    if (!user) return expired(res);
+    if (user.passwordChangedAt && session.issuedAt < Date.parse(user.passwordChangedAt)) return expired(res);
+    if (session.supportBy) return checkSupport(req, res, session.supportBy, session.issuedAt, user, next);
+    req.userId = session.userId;
+    return continueWithStore(req, user, next);
+  }).catch(next);
+}
+function checkSupport(req, res, adminId, issuedAt, user, next) {
+  return findOne2("users", adminId).then((admin) => {
+    if (!admin || admin.role !== "admin") return expired(res);
+    if (admin.passwordChangedAt && issuedAt < Date.parse(admin.passwordChangedAt)) return expired(res);
+    if (blockedInSupport(req.originalUrl.split("?")[0]))
+      return res.status(403).json({ message: "No acesso de suporte isso fica s\xF3 com o dono da conta.", code: "support_blocked" });
+    req.userId = user.id;
+    req.supportBy = { id: admin.id, name: admin.name?.trim() || "Suporte" };
+    return continueWithStore(req, user, next);
+  });
+}
+function continueWithStore(req, user, next) {
+  const storeId = req.header("x-store-id")?.trim().slice(0, 80);
+  if (!storeId || storeId === user.businessId) return next();
+  return findOne2("businesses", storeId).then(
+    (business) => canOpenStore(user, business) ? runWithActiveStore({ userId: user.id, businessId: storeId }, () => next()) : next()
+  );
+}
+var SUPPORT_BLOCKED, blockedInSupport, expired;
+var init_requireAuth = __esm({
+  "server/middleware/requireAuth.ts"() {
+    "use strict";
+    init_session();
+    init_repository();
+    init_lojaAtiva();
+    SUPPORT_BLOCKED = /^\/api\/(security|privacy|backup|admin|access\/admin|auth\/(password|email)|billing\/(checkout|cancel))(\/|$)/;
+    blockedInSupport = (path8) => SUPPORT_BLOCKED.test(path8);
+    expired = (res) => res.status(401).json({ message: "Sua sess\xE3o expirou. Entre novamente." });
+  }
+});
+
+// server/services/currentBusiness.ts
+async function currentBusiness(userId) {
+  const user = await findOne2("users", userId);
+  if (!user?.businessId) return null;
+  return await findOne2("businesses", activeBusinessId(user)) ?? null;
+}
+var init_currentBusiness = __esm({
+  "server/services/currentBusiness.ts"() {
+    "use strict";
+    init_repository();
+    init_lojaAtiva();
   }
 });
 
@@ -25931,6 +26289,241 @@ var init_numerosConfirmados = __esm({
     "use strict";
     init_crm();
     NO_SENDER_MESSAGE = "O envio de c\xF3digo por mensagem n\xE3o est\xE1 dispon\xEDvel. Use o aplicativo autenticador.";
+  }
+});
+
+// server/utils/asyncHandler.ts
+function wrap(handler) {
+  return (req, res, next) => {
+    handler(req, res, next).catch(next);
+  };
+}
+var init_asyncHandler = __esm({
+  "server/utils/asyncHandler.ts"() {
+    "use strict";
+  }
+});
+
+// src/utils/atividades.ts
+function businessChangeSummary(before, after) {
+  const changed = Object.keys(BUSINESS_LABELS).filter((key5) => JSON.stringify(before[key5]) !== JSON.stringify(after[key5])).map((key5) => BUSINESS_LABELS[key5]);
+  return changed.length ? `Alterou: ${changed.join(", ")}` : "";
+}
+function menuChangeSummary(before, after) {
+  const previous = new Map(before.map((product) => [product.id, product]));
+  const current = new Set(after.map((product) => product.id));
+  const lines = [];
+  for (const product of after) {
+    const old = previous.get(product.id);
+    if (!old) {
+      lines.push(`novo: ${product.name} (${brl(product.price)})`);
+      continue;
+    }
+    if (old.price !== product.price) lines.push(`${product.name}: pre\xE7o ${brl(old.price)} \u2192 ${brl(product.price)}`);
+    if (old.available !== product.available)
+      lines.push(`${product.name}: ${product.available ? "dispon\xEDvel" : "indispon\xEDvel"}`);
+    else if (Boolean(old.soldOut) !== Boolean(product.soldOut))
+      lines.push(`${product.name}: ${product.soldOut ? "esgotado" : "\xE0 venda de novo"}`);
+    else if (old.price === product.price && JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? [], old.schedule, old.image]) !== JSON.stringify([
+      product.name,
+      product.description,
+      product.category,
+      product.optionGroups ?? [],
+      product.schedule,
+      product.image
+    ]))
+      lines.push(`${product.name}: editado`);
+  }
+  for (const product of before) if (!current.has(product.id)) lines.push(`removido: ${product.name}`);
+  return lines.length > 4 ? `${lines.slice(0, 4).join(" \xB7 ")} \xB7 e mais ${lines.length - 4}`.slice(0, 300) : lines.join(" \xB7 ").slice(0, 300);
+}
+function categoryChangeSummary(before, after) {
+  const previous = new Map(before.map((category) => [category.id, category]));
+  const current = new Set(after.map((category) => category.id));
+  const lines = [];
+  for (const category of after) {
+    const old = previous.get(category.id);
+    if (!old) {
+      lines.push(`categoria nova: ${category.name}`);
+      continue;
+    }
+    if (old.name !== category.name) lines.push(`categoria ${old.name} \u2192 ${category.name}`);
+    if (Boolean(old.paused) !== Boolean(category.paused))
+      lines.push(`${category.name}: ${category.paused ? "categoria pausada" : "categoria liberada"}`);
+    if (JSON.stringify([old.schedule, old.channels]) !== JSON.stringify([category.schedule, category.channels]))
+      lines.push(`${category.name}: hor\xE1rio ou canais alterados`);
+  }
+  for (const category of before) if (!current.has(category.id)) lines.push(`categoria removida: ${category.name}`);
+  const kept = (list) => list.filter((item) => previous.has(item.id) && current.has(item.id)).map((item) => item.id);
+  if (!lines.length && kept(before).join() !== kept(after).join()) lines.push("ordem das categorias alterada");
+  return lines.length > 4 ? `${lines.slice(0, 4).join(" \xB7 ")} \xB7 e mais ${lines.length - 4}`.slice(0, 300) : lines.join(" \xB7 ").slice(0, 300);
+}
+function settingsChangeSummary(before, after) {
+  const changes = [];
+  for (const key5 of Object.keys(SETTING_LABELS)) {
+    const old = before[key5] ?? (typeof after[key5] === "boolean" ? false : void 0);
+    if (JSON.stringify(old) === JSON.stringify(after[key5] ?? (typeof old === "boolean" ? false : void 0))) continue;
+    const to = shown(after[key5]);
+    changes.push(
+      typeof after[key5] === "object" ? SETTING_LABELS[key5] : `${SETTING_LABELS[key5]}: ${shown(old) ? `${shown(old)} \u2192 ` : ""}${to}`
+    );
+  }
+  const pixChanged = JSON.stringify(before.pix ?? null) !== JSON.stringify(after.pix ?? null);
+  const pix = pixChanged ? (before.pix?.enabled ?? false) !== (after.pix?.enabled ?? false) ? `Pix ${after.pix?.enabled ? "ativado" : "desativado"}` : "dados do Pix alterados" : "";
+  return { store: changes.join(" \xB7 ").slice(0, 300), pix };
+}
+var ACTIVITY_ACTIONS, ACTIVITY_RETENTION_DAYS, ACTIVITY_MAX_PER_BUSINESS, brl, BUSINESS_LABELS, SETTING_LABELS, shown;
+var init_atividades = __esm({
+  "src/utils/atividades.ts"() {
+    "use strict";
+    ACTIVITY_ACTIONS = {
+      "order.cancel": { label: "Cancelou um pedido", category: "pedidos" },
+      "coupon.create": { label: "Criou um cupom", category: "promocoes" },
+      "coupon.update": { label: "Alterou um cupom", category: "promocoes" },
+      "coupon.delete": { label: "Excluiu um cupom", category: "promocoes" },
+      "promotion.create": { label: "Criou uma promo\xE7\xE3o", category: "promocoes" },
+      "promotion.update": { label: "Alterou uma promo\xE7\xE3o", category: "promocoes" },
+      "promotion.delete": { label: "Excluiu uma promo\xE7\xE3o", category: "promocoes" },
+      "cash.open": { label: "Abriu o caixa", category: "caixa" },
+      "cash.withdrawal": { label: "Fez uma sangria", category: "caixa" },
+      "cash.deposit": { label: "Fez um refor\xE7o de caixa", category: "caixa" },
+      "cash.close": { label: "Fechou o caixa", category: "caixa" },
+      "menu.update": { label: "Alterou o card\xE1pio", category: "cardapio" },
+      "team.invite": { label: "Cadastrou um funcion\xE1rio", category: "equipe" },
+      "team.role": { label: "Mudou o papel de um funcion\xE1rio", category: "equipe" },
+      "team.link": { label: "Gerou um link de acesso", category: "equipe" },
+      "team.remove": { label: "Removeu um funcion\xE1rio", category: "equipe" },
+      "settings.store": { label: "Alterou as configura\xE7\xF5es da loja", category: "configuracoes" },
+      "settings.rushResume": { label: "Encerrou a pausa autom\xE1tica da cozinha", category: "configuracoes" },
+      "settings.delivery": { label: "Alterou as \xE1reas de entrega", category: "configuracoes" },
+      "settings.business": { label: "Alterou os dados do estabelecimento", category: "configuracoes" },
+      "settings.payment": { label: "Alterou o pagamento (Pix)", category: "configuracoes" },
+      "settings.whatsapp": { label: "Conectou o WhatsApp", category: "configuracoes" },
+      "settings.notices": { label: "Alterou os avisos de status no WhatsApp", category: "configuracoes" },
+      "settings.automations": { label: "Alterou as automa\xE7\xF5es do CRM", category: "configuracoes" },
+      "fiscal.settings": { label: "Alterou a configura\xE7\xE3o fiscal", category: "fiscal" },
+      "fiscal.issue": { label: "Emitiu uma NFC-e", category: "fiscal" },
+      "fiscal.cancel": { label: "Cancelou uma NFC-e", category: "fiscal" },
+      "stock.movement": { label: "Lan\xE7ou movimenta\xE7\xE3o de estoque", category: "estoque" },
+      "stock.recipe": { label: "Alterou uma ficha t\xE9cnica", category: "estoque" },
+      "stock.ingredient": { label: "Alterou um insumo", category: "estoque" },
+      "payment.gateway": { label: "Alterou o gateway de pagamento (Pix autom\xE1tico/maquininha)", category: "pagamentos" },
+      "payment.point": { label: "Cobrou um pedido na maquininha", category: "pagamentos" },
+      "payment.refund": { label: "Estornou um pagamento online", category: "pagamentos" },
+      "ifood.link": { label: "Vinculou a loja ao iFood", category: "configuracoes" },
+      "ifood.unlink": { label: "Desvinculou a loja do iFood", category: "configuracoes" },
+      "ifood.dispute": { label: "Respondeu a um pedido de cancelamento do iFood", category: "pedidos" },
+      "security.2fa.enable": { label: "Ativou a verifica\xE7\xE3o em duas etapas", category: "seguranca" },
+      "security.2fa.disable": { label: "Desativou a verifica\xE7\xE3o em duas etapas", category: "seguranca" },
+      "privacy.anonymize": { label: "Excluiu os dados de um cliente (LGPD)", category: "seguranca" },
+      "privacy.retention": { label: "Mudou o tempo de guarda das conversas (LGPD)", category: "seguranca" },
+      "support.access": { label: "Suporte Delivery das Quebradas entrou na conta", category: "seguranca" }
+    };
+    ACTIVITY_RETENTION_DAYS = 180;
+    ACTIVITY_MAX_PER_BUSINESS = 2e3;
+    brl = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    BUSINESS_LABELS = {
+      name: "nome",
+      segment: "segmento",
+      city: "cidade",
+      state: "estado",
+      description: "descri\xE7\xE3o",
+      averageTicket: "ticket m\xE9dio",
+      monthlyRevenue: "faturamento mensal",
+      monthlyOrders: "pedidos por m\xEAs",
+      monthlyAdsInvestment: "investimento em an\xFAncios",
+      mainSalesChannel: "canal principal",
+      secondarySalesChannels: "outros canais",
+      instagram: "Instagram",
+      whatsapp: "WhatsApp",
+      website: "site",
+      goal: "meta"
+    };
+    SETTING_LABELS = {
+      slug: "endere\xE7o do card\xE1pio",
+      enabled: "card\xE1pio publicado",
+      acceptingOrders: "receber pedidos",
+      autoAcceptOrders: "aceite autom\xE1tico",
+      prepTimes: "tempo de preparo do PDV",
+      deliveryEnabled: "entrega",
+      pickupEnabled: "retirada",
+      defaultDeliveryFee: "taxa de entrega",
+      minimumOrder: "pedido m\xEDnimo",
+      estimatedDeliveryMinutes: "prazo de entrega (min)",
+      estimatedPickupMinutes: "prazo de retirada (min)",
+      cashbackEnabled: "cashback",
+      cashbackPercent: "cashback (%)",
+      cashbackMinimumOrder: "cashback: pedido m\xEDnimo",
+      cashbackValidityDays: "cashback: validade (dias)",
+      openingHours: "hor\xE1rio de funcionamento",
+      tableOrdering: "pedido na mesa",
+      scheduling: "agendamento",
+      rush: "prazo pela fila da cozinha"
+    };
+    shown = (value) => typeof value === "boolean" ? value ? "ligado" : "desligado" : typeof value === "number" || typeof value === "string" ? String(value) : "";
+  }
+});
+
+// server/services/activity.ts
+async function recordActivity(req, action, details = "") {
+  try {
+    const [user] = req.userId ? await readCollectionBy2("users", "id", req.userId) : [];
+    if (!user) return;
+    const context2 = await teamContext(user);
+    if (!context2.business) return;
+    const businessId = context2.business.id;
+    const now2 = /* @__PURE__ */ new Date();
+    const record = {
+      id: (0, import_node_crypto12.randomUUID)(),
+      businessId,
+      userId: user.id,
+      // Feito pelo suporte (acesso do administrador): a loja vê quem foi, não o nome do dono.
+      userName: req.supportBy ? `Suporte Delivery das Quebradas (${req.supportBy.name})` : user.name?.trim() || "Equipe",
+      userRole: context2.role,
+      action,
+      category: ACTIVITY_ACTIONS[action].category,
+      details: details.trim().slice(0, 300),
+      at: now2.toISOString()
+    };
+    const limit = now2.getTime() - ACTIVITY_RETENTION_DAYS * 864e5;
+    await mutateCollection2(ACTIVITY_COLLECTION, (items) => {
+      let next = [...items.filter((item) => Date.parse(item.at) >= limit), record];
+      const own = next.filter((item) => item.businessId === businessId).length;
+      if (own > ACTIVITY_MAX_PER_BUSINESS) {
+        let excess = own - ACTIVITY_MAX_PER_BUSINESS;
+        next = next.filter((item) => item.businessId !== businessId || excess-- <= 0);
+      }
+      return { items: next, result: true };
+    });
+  } catch (error) {
+    console.warn(
+      "[deliverydq] n\xE3o foi poss\xEDvel registrar a atividade:",
+      error instanceof Error ? error.message : error
+    );
+  }
+}
+async function recordMenuChange(req, before, after) {
+  const summary = menuChangeSummary(before, after);
+  if (summary) await recordActivity(req, "menu.update", summary);
+}
+async function recordCategoryChange(req, before, after) {
+  const summary = categoryChangeSummary(before, after);
+  if (summary) await recordActivity(req, "menu.update", summary);
+}
+async function recordSettingsChange(req, before, after) {
+  const { store, pix } = settingsChangeSummary(before, after);
+  if (store) await recordActivity(req, "settings.store", store);
+  if (pix) await recordActivity(req, "settings.payment", pix);
+}
+var import_node_crypto12, ACTIVITY_COLLECTION;
+var init_activity = __esm({
+  "server/services/activity.ts"() {
+    "use strict";
+    import_node_crypto12 = require("node:crypto");
+    init_atividades();
+    init_repository();
+    init_team();
+    ACTIVITY_COLLECTION = "activity-log";
   }
 });
 
@@ -28793,7 +29386,7 @@ var require_reporter = __commonJS({
       if (state.obj !== null)
         state.obj[key5] = value;
     };
-    Reporter.prototype.path = function path7() {
+    Reporter.prototype.path = function path8() {
       return this._reporterState.path.join("/");
     };
     Reporter.prototype.enterObject = function enterObject() {
@@ -28834,8 +29427,8 @@ var require_reporter = __commonJS({
         errors: state.errors
       };
     };
-    function ReporterError(path7, msg) {
-      this.path = path7;
+    function ReporterError(path8, msg) {
+      this.path = path8;
       this.rethrow(msg);
     }
     inherits(ReporterError, Error);
@@ -30585,15 +31178,15 @@ var require_jwa = __commonJS({
     function fromBase64(base64) {
       return base64.replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
-    function toBase64(base64url2) {
-      base64url2 = base64url2.toString();
-      var padding = 4 - base64url2.length % 4;
+    function toBase64(base64url3) {
+      base64url3 = base64url3.toString();
+      var padding = 4 - base64url3.length % 4;
       if (padding !== 4) {
         for (var i = 0; i < padding; ++i) {
-          base64url2 += "=";
+          base64url3 += "=";
         }
       }
-      return base64url2.replace(/\-/g, "+").replace(/_/g, "/");
+      return base64url3.replace(/\-/g, "+").replace(/_/g, "/");
     }
     function typeError(template) {
       var args = [].slice.call(arguments, 1);
@@ -30758,13 +31351,13 @@ var require_sign_stream = __commonJS({
     var Stream = require("stream");
     var toString = require_tostring();
     var util = require("util");
-    function base64url2(string, encoding) {
+    function base64url3(string, encoding) {
       return Buffer2.from(string, encoding).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
     function jwsSecuredInput(header, payload, encoding) {
       encoding = encoding || "utf8";
-      var encodedHeader = base64url2(toString(header), "binary");
-      var encodedPayload = base64url2(toString(payload), encoding);
+      var encodedHeader = base64url3(toString(header), "binary");
+      var encodedPayload = base64url3(toString(payload), encoding);
       return util.format("%s.%s", encodedHeader, encodedPayload);
     }
     function jwsSign(opts) {
@@ -30963,7 +31556,7 @@ var require_jws = __commonJS({
     exports2.verify = VerifyStream.verify;
     exports2.decode = VerifyStream.decode;
     exports2.isValid = VerifyStream.isValid;
-    exports2.createSign = function createSign(opts) {
+    exports2.createSign = function createSign2(opts) {
       return new SignStream(opts);
     };
     exports2.createVerify = function createVerify(opts) {
@@ -33167,6 +33760,15 @@ var require_src6 = __commonJS({
   }
 });
 
+// src/utils/avisos.ts
+var customerOrderNumber;
+var init_avisos = __esm({
+  "src/utils/avisos.ts"() {
+    "use strict";
+    customerOrderNumber = (order) => order.ticketNumber ?? order.orderNumber;
+  }
+});
+
 // server/services/admins.ts
 function canTouchAccount(actor, target) {
   if (target.role !== "admin" || actor.id === target.id) return true;
@@ -33421,11 +34023,4055 @@ var init_errorReports = __esm({
   }
 });
 
+// server/services/payments/secrets.ts
+function encryptSecret2(plain2) {
+  if (!plain2) return void 0;
+  const iv = (0, import_node_crypto14.randomBytes)(12);
+  const cipher = (0, import_node_crypto14.createCipheriv)("aes-256-gcm", key(), iv);
+  const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
+  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
+    "."
+  );
+}
+function decryptSecret2(value) {
+  if (!value) return "";
+  try {
+    const [iv, tag, encrypted] = value.split(".");
+    const decipher = (0, import_node_crypto14.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+var import_node_crypto14, key;
+var init_secrets = __esm({
+  "server/services/payments/secrets.ts"() {
+    "use strict";
+    import_node_crypto14 = require("node:crypto");
+    init_session();
+    key = () => deriveSecretKey("payment-gateway");
+  }
+});
+
+// server/services/pushPedido.ts
+async function vapidKeys() {
+  if (cached) return cached;
+  const envPublic = process.env.VAPID_PUBLIC_KEY?.trim();
+  const envPrivate = process.env.VAPID_PRIVATE_KEY?.trim();
+  if (envPublic && envPrivate) return cached = { publicKey: envPublic, privateKey: envPrivate };
+  const saved = await findOne2(KEYS, "vapid");
+  const savedPrivate = decryptSecret2(saved?.privateKeyEncrypted);
+  if (saved && savedPrivate) return cached = { publicKey: saved.publicKey, privateKey: savedPrivate };
+  const generated = import_web_push.default.generateVAPIDKeys();
+  const stored = await mutateCollection2(KEYS, (items) => {
+    const existing = items.find((item) => item.id === "vapid" && decryptSecret2(item.privateKeyEncrypted));
+    if (existing) return { items, result: existing };
+    const record = {
+      id: "vapid",
+      publicKey: generated.publicKey,
+      privateKeyEncrypted: encryptSecret2(generated.privateKey),
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return { items: [...items.filter((item) => item.id !== "vapid"), record], result: record };
+  });
+  return cached = { publicKey: stored.publicKey, privateKey: decryptSecret2(stored.privateKeyEncrypted) };
+}
+function validSubscription(value) {
+  const input = value && typeof value === "object" ? value : {};
+  if (typeof input.endpoint !== "string" || input.endpoint.length > 1e3) return null;
+  let url;
+  try {
+    url = new URL(input.endpoint);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !PUSH_HOSTS.some((host) => host.test(url.hostname))) return null;
+  const p256dh = input.keys?.p256dh;
+  const auth = input.keys?.auth;
+  if (typeof p256dh !== "string" || typeof auth !== "string" || p256dh.length > 200 || auth.length > 100) return null;
+  return { endpoint: input.endpoint, keys: { p256dh, auth } };
+}
+async function subscribeOrder(order, subscription) {
+  return mutateCollection2(SUBSCRIPTIONS, (items) => {
+    const others = items.filter((item) => !(item.orderId === order.id && item.endpoint === subscription.endpoint));
+    if (others.filter((item) => item.orderId === order.id).length >= MAX_PER_ORDER) return { items, result: false };
+    return {
+      items: [
+        ...others,
+        {
+          id: (0, import_node_crypto15.randomUUID)(),
+          orderId: order.id,
+          businessId: order.businessId,
+          ...subscription,
+          createdAt: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      ],
+      result: true
+    };
+  });
+}
+async function unsubscribeOrder(order, endpoint) {
+  await mutateCollection2(SUBSCRIPTIONS, (items) => {
+    const next = items.filter((item) => !(item.orderId === order.id && item.endpoint === endpoint));
+    return next.length === items.length ? null : { items: next, result: true };
+  });
+}
+function pushMessage(order, storeName) {
+  const number = customerOrderNumber(order);
+  const title = `Pedido #${number} \xB7 ${storeName}`;
+  const body = order.status === "preparing" ? "Seu pedido foi aceito e j\xE1 est\xE1 em produ\xE7\xE3o. \u{1F373}" : order.status === "ready" ? order.fulfillment === "delivery" ? "Seu pedido est\xE1 pronto e logo sai para entrega." : "Est\xE1 pronto para retirada. Pode vir buscar!" : order.status === "delivery" ? order.fulfillment === "delivery" ? `Saiu para entrega! ${order.courierName ? `Quem est\xE1 levando: ${order.courierName.split(" ")[0]}.` : ""}`.trim() : "Est\xE1 pronto para retirada. Pode vir buscar!" : order.status === "finished" ? order.fulfillment === "delivery" ? "Pedido entregue! \u2705 Obrigado pela prefer\xEAncia." : "Retirada feita! \u2705 Obrigado pela prefer\xEAncia." : order.status === "cancelled" ? "Seu pedido foi cancelado. Toque para ver os detalhes." : "";
+  return body ? { title, body } : null;
+}
+async function sendOrderPush(order, previousStatus, storeName) {
+  if (!previousStatus || previousStatus === order.status) return 0;
+  const message = pushMessage(order, storeName);
+  const subscriptions = (await readCollectionBy2(SUBSCRIPTIONS, "businessId", order.businessId)).filter((item) => item.orderId === order.id);
+  if (!message || !subscriptions.length) return 0;
+  const keys2 = await vapidKeys();
+  const payload = JSON.stringify({
+    ...message,
+    // Caminho do próprio site: o aviso abre a página de acompanhamento no mesmo endereço em que foi ligado.
+    url: `/pedido/status/${order.publicToken}`,
+    tag: `pedido-${order.id}`
+  });
+  const gone = [];
+  let sent = 0;
+  for (const subscription of subscriptions) {
+    try {
+      await import_web_push.default.sendNotification({ endpoint: subscription.endpoint, keys: subscription.keys }, payload, {
+        vapidDetails: {
+          // Contato do remetente exigido pelos serviços de push: o endereço público do sistema.
+          subject: process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || "https://deliverydasquebradas.maispedidoai.tech",
+          ...keys2
+        },
+        TTL: 6 * 3600,
+        urgency: "high",
+        timeout: 1e4
+      });
+      sent += 1;
+    } catch (error) {
+      const status = error.statusCode;
+      if (status === 404 || status === 410) gone.push(subscription.id);
+      else void reportServerError(error, `aviso no celular do pedido ${order.orderNumber}`);
+    }
+  }
+  const finished = order.status === "finished" || order.status === "cancelled";
+  if (gone.length || finished)
+    await mutateCollection2(SUBSCRIPTIONS, (items) => ({
+      items: items.filter((item) => !gone.includes(item.id) && !(finished && item.orderId === order.id)),
+      result: true
+    }));
+  return sent;
+}
+var import_node_crypto15, import_web_push, KEYS, SUBSCRIPTIONS, MAX_PER_ORDER, cached, PUSH_HOSTS;
+var init_pushPedido = __esm({
+  "server/services/pushPedido.ts"() {
+    "use strict";
+    import_node_crypto15 = require("node:crypto");
+    import_web_push = __toESM(require_src6(), 1);
+    init_avisos();
+    init_repository();
+    init_errorReports();
+    init_secrets();
+    KEYS = "push-keys";
+    SUBSCRIPTIONS = "push-subscriptions";
+    MAX_PER_ORDER = 5;
+    cached = null;
+    PUSH_HOSTS = [
+      /\.googleapis\.com$/,
+      /\.push\.apple\.com$/,
+      /\.notify\.windows\.com$/,
+      /\.push\.services\.mozilla\.com$/,
+      /^updates\.push\.services\.mozilla\.com$/
+    ];
+  }
+});
+
+// server/services/cashbackCodigo.ts
+function normalize(raw) {
+  const phone = whatsappNumber(typeof raw === "string" ? raw : "");
+  return phone.length >= 12 && phone.length <= 13 ? phone : "";
+}
+async function cashbackCodeAvailable(businessId) {
+  return Boolean(await codeSender(businessId));
+}
+async function requestCashbackCode(business, rawPhone, now2 = Date.now()) {
+  const phone = normalize(rawPhone);
+  if (!phone) throw new CashbackCodeError("Informe o seu WhatsApp com DDD.");
+  const send = await codeSender(business.id);
+  if (!send)
+    throw new CashbackCodeError(
+      "Esta loja ainda n\xE3o confirma o cashback pelo WhatsApp. Use o seu saldo pedindo direto na loja.",
+      409
+    );
+  const id = `${business.id}:${phoneKey(phone)}`;
+  const previous = await findOne2(COLLECTION4, id);
+  const recent = (previous?.sends ?? []).filter((sent) => now2 - Date.parse(sent) < 36e5);
+  if (previous && now2 - Date.parse(previous.sentAt) < CASHBACK_RESEND_AFTER_MS) {
+    const wait = Math.ceil((CASHBACK_RESEND_AFTER_MS - (now2 - Date.parse(previous.sentAt))) / 1e3);
+    throw new CashbackCodeError(`Aguarde ${wait} segundos para pedir outro c\xF3digo.`, 429);
+  }
+  if (recent.length >= MAX_SENDS_PER_HOUR)
+    throw new CashbackCodeError("Muitos c\xF3digos pedidos. Tente de novo daqui a uma hora.", 429);
+  const code = String((0, import_node_crypto16.randomInt)(0, 1e6)).padStart(6, "0");
+  const sentAt = new Date(now2).toISOString();
+  await send(
+    phone,
+    `*${code}* \xE9 o seu c\xF3digo para usar o cashback na ${business.name}. Vale por 10 minutos. N\xE3o passe este c\xF3digo para ningu\xE9m.`
+  );
+  const record = {
+    id,
+    businessId: business.id,
+    phone,
+    codeHash: hashCode(id, code),
+    expiresAt: new Date(now2 + CASHBACK_CODE_TTL_MS).toISOString(),
+    attempts: 0,
+    sentAt,
+    sends: [...recent, sentAt]
+  };
+  await mutateCollection2(COLLECTION4, (items) => ({
+    items: [...items.filter((item) => item.id !== id && Date.parse(item.expiresAt) > now2 - 36e5), record],
+    result: true
+  }));
+  return { resendAfterMs: CASHBACK_RESEND_AFTER_MS };
+}
+async function confirmCashbackCode(businessId, rawPhone, rawCode, now2 = Date.now()) {
+  const phone = normalize(rawPhone);
+  const code = typeof rawCode === "string" ? rawCode.replace(/\D/g, "") : "";
+  if (!phone) throw new CashbackCodeError("Informe o seu WhatsApp com DDD.");
+  const id = `${businessId}:${phoneKey(phone)}`;
+  const checked = await mutateCollection2(
+    COLLECTION4,
+    (items) => {
+      const found = items.find((item) => item.id === id);
+      if (!found) return { items, result: "none" };
+      if (Date.parse(found.expiresAt) <= now2) return { items, result: "expired" };
+      if (found.attempts >= MAX_ATTEMPTS) return { items, result: "blocked" };
+      const next = { ...found, attempts: found.attempts + 1 };
+      return { items: items.map((item) => item.id === id ? next : item), result: next };
+    }
+  );
+  if (!checked || checked === "none") throw new CashbackCodeError("Pe\xE7a um c\xF3digo primeiro.", 404);
+  if (checked === "expired") throw new CashbackCodeError("O c\xF3digo venceu. Pe\xE7a outro.", 410);
+  if (checked === "blocked") throw new CashbackCodeError("Tentativas demais. Pe\xE7a outro c\xF3digo.", 429);
+  const expected = Buffer.from(checked.codeHash, "hex");
+  const received = Buffer.from(hashCode(id, code), "hex");
+  if (code.length !== 6 || !(0, import_node_crypto16.timingSafeEqual)(expected, received)) {
+    const left = MAX_ATTEMPTS - checked.attempts;
+    throw new CashbackCodeError(
+      left > 0 ? `C\xF3digo errado. ${left === 1 ? "Resta 1 tentativa" : `Restam ${left} tentativas`}.` : "C\xF3digo errado. Pe\xE7a outro c\xF3digo."
+    );
+  }
+  await mutateCollection2(COLLECTION4, (items) => ({
+    items: items.filter((item) => item.id !== id),
+    result: true
+  }));
+  const expires = now2 + CASHBACK_PASS_TTL_MS;
+  return { pass: `${expires}.${signPass(businessId, phone, expires)}`, expiresAt: new Date(expires).toISOString() };
+}
+function cashbackPassValid(businessId, rawPhone, pass, now2 = Date.now()) {
+  const phone = typeof rawPhone === "string" ? rawPhone : "";
+  if (typeof pass !== "string" || !phoneKey(phone)) return false;
+  const [expiresText, signature] = pass.split(".");
+  const expires = Number(expiresText);
+  if (!Number.isFinite(expires) || expires <= now2 || !signature) return false;
+  const expected = Buffer.from(signPass(businessId, phone, expires));
+  const received = Buffer.from(signature);
+  return expected.length === received.length && (0, import_node_crypto16.timingSafeEqual)(expected, received);
+}
+var import_node_crypto16, COLLECTION4, CASHBACK_CODE_TTL_MS, CASHBACK_RESEND_AFTER_MS, CASHBACK_PASS_TTL_MS, MAX_SENDS_PER_HOUR, MAX_ATTEMPTS, CashbackCodeError, key2, hashCode, signPass;
+var init_cashbackCodigo = __esm({
+  "server/services/cashbackCodigo.ts"() {
+    "use strict";
+    import_node_crypto16 = require("node:crypto");
+    init_crm();
+    init_session();
+    init_repository();
+    init_numerosConfirmados();
+    COLLECTION4 = "cashback-codes";
+    CASHBACK_CODE_TTL_MS = 10 * 6e4;
+    CASHBACK_RESEND_AFTER_MS = 6e4;
+    CASHBACK_PASS_TTL_MS = 2 * 36e5;
+    MAX_SENDS_PER_HOUR = 5;
+    MAX_ATTEMPTS = 5;
+    CashbackCodeError = class extends Error {
+      constructor(message, status = 400) {
+        super(message);
+        this.status = status;
+      }
+      status;
+    };
+    key2 = () => deriveSecretKey("cashback-passe");
+    hashCode = (id, code) => (0, import_node_crypto16.createHash)("sha256").update(key2()).update(`${id}:${code}`).digest("hex");
+    signPass = (businessId, phone, expires) => (0, import_node_crypto16.createHmac)("sha256", key2()).update(`${businessId}:${phoneKey(phone)}:${expires}`).digest("base64url");
+  }
+});
+
+// server/services/imagensPublicas.ts
+function imageVersion(data) {
+  const key5 = `${data.length}:${data.slice(-96)}`;
+  const cached3 = versions.get(key5);
+  if (cached3) return cached3;
+  const version = (0, import_node_crypto17.createHash)("sha1").update(data).digest("hex").slice(0, 12);
+  if (versions.size >= MAX_VERSIONS) versions.clear();
+  versions.set(key5, version);
+  return version;
+}
+function publicImageUrl(slug, kind, id, data) {
+  if (!data || !DATA_IMAGE.test(data)) return data;
+  return `/api/storefront/public/${encodeURIComponent(slug)}/imagem/${kind}/${encodeURIComponent(id)}?v=${imageVersion(data)}`;
+}
+function guardarFotosDaLoja(businessId, produtos, agora = Date.now()) {
+  const fotos = /* @__PURE__ */ new Map();
+  let bytes = 0;
+  for (const produto of produtos) {
+    const image = decodeDataImage(produto.image);
+    if (!image || !produto.image) continue;
+    fotos.set(produto.id, { ...image, version: imageVersion(produto.image) });
+    bytes += image.body.length;
+  }
+  const anterior = fotosPorLoja.get(businessId);
+  if (anterior) bytesGuardados -= anterior.bytes;
+  if (bytesGuardados + bytes > LIMITE_BYTES) {
+    fotosPorLoja.clear();
+    bytesGuardados = 0;
+  }
+  fotosPorLoja.set(businessId, { ate: agora + VALIDADE_MS, bytes, fotos });
+  bytesGuardados += bytes;
+  return fotos;
+}
+function fotosGuardadas(businessId, agora = Date.now()) {
+  const guardadas = fotosPorLoja.get(businessId);
+  return guardadas && guardadas.ate > agora ? guardadas.fotos : null;
+}
+function decodeDataImage(data) {
+  const match = data ? DATA_IMAGE.exec(data) : null;
+  if (!match) return null;
+  return { type: match[1].toLowerCase(), body: Buffer.from(match[2], "base64") };
+}
+var import_node_crypto17, DATA_IMAGE, versions, MAX_VERSIONS, VALIDADE_MS, LIMITE_BYTES, fotosPorLoja, bytesGuardados;
+var init_imagensPublicas = __esm({
+  "server/services/imagensPublicas.ts"() {
+    "use strict";
+    import_node_crypto17 = require("node:crypto");
+    DATA_IMAGE = /^data:(image\/(?:png|jpe?g|webp|gif|avif));base64,([a-z0-9+/=\s]+)$/i;
+    versions = /* @__PURE__ */ new Map();
+    MAX_VERSIONS = 5e3;
+    VALIDADE_MS = 5 * 6e4;
+    LIMITE_BYTES = 96 * 1024 * 1024;
+    fotosPorLoja = /* @__PURE__ */ new Map();
+    bytesGuardados = 0;
+  }
+});
+
+// src/utils/coupons.ts
+function describeCoupon(coupon) {
+  const benefit = coupon.kind === "free_delivery" ? "Entrega gr\xE1tis" : coupon.kind === "percent" ? `${coupon.value}% de desconto` : `${brl2(coupon.value)} de desconto`;
+  return coupon.minimumOrder > 0 ? `${benefit} em pedidos a partir de ${brl2(coupon.minimumOrder)}` : benefit;
+}
+function couponDiscount(coupon, subtotal, deliveryFee) {
+  if (coupon.kind === "free_delivery") return cents(deliveryFee);
+  if (coupon.kind === "percent") return cents(Math.min(subtotal, subtotal * Math.min(100, coupon.value) / 100));
+  return cents(Math.min(subtotal, coupon.value));
+}
+function couponProblem(coupon, context2) {
+  if (!coupon.active) return "Este cupom n\xE3o est\xE1 mais ativo.";
+  if (coupon.expiresOn && saoPauloDay(context2.now) > coupon.expiresOn) return "Este cupom expirou.";
+  if (coupon.maxUses !== void 0 && context2.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
+  if (coupon.onePerCustomer && context2.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
+  if (coupon.firstOrderOnly && (context2.customerOrders ?? 0) > 0)
+    return "Este cupom vale s\xF3 para a primeira compra na loja.";
+  if (context2.subtotal < coupon.minimumOrder)
+    return `Este cupom vale para pedidos a partir de ${brl2(coupon.minimumOrder)}.`;
+  if (coupon.kind === "free_delivery" && context2.fulfillment !== "delivery")
+    return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
+  return null;
+}
+var cents, brl2, normalizeCouponCode, publicCoupon;
+var init_coupons = __esm({
+  "src/utils/coupons.ts"() {
+    "use strict";
+    init_orderStatus();
+    cents = (value) => Math.round(value * 100) / 100;
+    brl2 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    normalizeCouponCode = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+    publicCoupon = (coupon) => ({
+      code: coupon.code,
+      kind: coupon.kind,
+      value: coupon.value,
+      minimumOrder: coupon.minimumOrder,
+      description: describeCoupon(coupon)
+    });
+  }
+});
+
+// src/utils/marketplace.ts
+function categoryFromSegment(segment) {
+  const value = (segment ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  if (/hamburg|lanch|burg/.test(value)) return "lanches";
+  if (/pizz/.test(value)) return "pizza";
+  if (/acai/.test(value)) return "acai";
+  if (/hot ?dog|cachorro/.test(value)) return "hotdog";
+  if (/pastel/.test(value)) return "pastel";
+  if (/doce|confeit|sorvet|bolo/.test(value)) return "doces";
+  if (/sushi|japon|temaki/.test(value)) return "japonesa";
+  if (/marmit|restaurante|comida caseira|self/.test(value)) return "marmita";
+  if (/bebida|adega|distribuidora/.test(value)) return "bebidas";
+  if (/saudav|fit|salada|natural/.test(value)) return "saudavel";
+  if (/padar|cafe/.test(value)) return "padaria";
+  return "outros";
+}
+function sanitizeMarketplaceConfig(input, now2 = /* @__PURE__ */ new Date()) {
+  const value = input && typeof input === "object" ? input : {};
+  const percent = Number(value.commissionPercent);
+  const banners = Array.isArray(value.banners) ? value.banners : [];
+  return {
+    id: "config",
+    commissionPercent: Number.isFinite(percent) ? Math.min(50, Math.max(0, Math.round(percent * 10) / 10)) : 12,
+    featured: slugList(value.featured),
+    hidden: slugList(value.hidden),
+    banners: banners.map((item, index) => {
+      const banner = item && typeof item === "object" ? item : {};
+      const title = cleanText(banner.title, 60);
+      if (!title) return null;
+      const slug = cleanText(banner.slug, 80).toLowerCase();
+      const tone = banner.tone === "vermelho" || banner.tone === "preto" ? banner.tone : "amarelo";
+      return {
+        id: cleanText(banner.id, 40) || `banner-${index + 1}`,
+        title,
+        text: cleanText(banner.text, 120),
+        .../^[a-z0-9-]+$/.test(slug) ? { slug } : {},
+        tone
+      };
+    }).filter((banner) => banner !== null).slice(0, 6),
+    updatedAt: now2.toISOString()
+  };
+}
+function dishMatches(name, query) {
+  const words = semAcento(query).split(/\s+/).filter(Boolean);
+  const haystack = semAcento(name);
+  return words.length > 0 && words.every((word) => haystack.includes(word));
+}
+function commissionFor(subtotal, discount, percent) {
+  const base = Math.max(0, subtotal - (discount ?? 0));
+  return Math.round(base * percent) / 100;
+}
+var MARKETPLACE_CATEGORIES, isMarketplaceCategory, DEFAULT_MARKETPLACE_CONFIG, cleanText, slugList, semAcento;
+var init_marketplace = __esm({
+  "src/utils/marketplace.ts"() {
+    "use strict";
+    MARKETPLACE_CATEGORIES = [
+      { id: "lanches", label: "Lanches", emoji: "\u{1F354}" },
+      { id: "pizza", label: "Pizza", emoji: "\u{1F355}" },
+      { id: "acai", label: "A\xE7a\xED", emoji: "\u{1F347}" },
+      { id: "marmita", label: "Marmita", emoji: "\u{1F35B}" },
+      { id: "japonesa", label: "Japonesa", emoji: "\u{1F363}" },
+      { id: "hotdog", label: "Hot dog", emoji: "\u{1F32D}" },
+      { id: "pastel", label: "Pastel", emoji: "\u{1F95F}" },
+      { id: "doces", label: "Doces", emoji: "\u{1F370}" },
+      { id: "bebidas", label: "Bebidas", emoji: "\u{1F964}" },
+      { id: "saudavel", label: "Saud\xE1vel", emoji: "\u{1F957}" },
+      { id: "padaria", label: "Padaria", emoji: "\u{1F956}" },
+      { id: "outros", label: "Outros", emoji: "\u{1F6CD}\uFE0F" }
+    ];
+    isMarketplaceCategory = (value) => MARKETPLACE_CATEGORIES.some((category) => category.id === value);
+    DEFAULT_MARKETPLACE_CONFIG = {
+      id: "config",
+      commissionPercent: 12,
+      featured: [],
+      hidden: [],
+      banners: [],
+      updatedAt: ""
+    };
+    cleanText = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    slugList = (value) => Array.isArray(value) ? [
+      ...new Set(value.map((item) => cleanText(item, 80).toLowerCase()).filter((item) => /^[a-z0-9-]+$/.test(item)))
+    ].slice(0, 60) : [];
+    semAcento = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  }
+});
+
+// src/utils/comissao.ts
+function percentualDaLoja(padrao, regra, dia) {
+  if (regra?.isentoAte && dia <= regra.isentoAte) return 0;
+  return regra?.percentual ?? padrao;
+}
+function comissaoDoPedido(pedido, padrao, regra) {
+  const percentual = pedido.commissionPercent ?? percentualDaLoja(padrao, regra, saoPauloDay(pedido.createdAt));
+  return commissionFor(pedido.subtotal, pedido.discount, percentual);
+}
+function fechamentoDoMes(mes, pedidos, nomes, padrao, regras, guardados) {
+  const linhas = /* @__PURE__ */ new Map();
+  for (const pedido of pedidos) {
+    if (!pedido.marketplace || pedido.status === "cancelled" || mesDoPedido(pedido.createdAt) !== mes) continue;
+    const linha = linhas.get(pedido.businessId) ?? {
+      businessId: pedido.businessId,
+      nome: nomes.get(pedido.businessId) ?? "Loja removida",
+      pedidos: 0,
+      vendas: 0,
+      comissao: 0,
+      situacao: "aberto"
+    };
+    linha.pedidos += 1;
+    linha.vendas = centavos(linha.vendas + pedido.total);
+    linha.comissao = centavos(linha.comissao + comissaoDoPedido(pedido, padrao, regras.get(pedido.businessId)));
+    linhas.set(pedido.businessId, linha);
+  }
+  for (const guardado of guardados) {
+    const linha = linhas.get(guardado.businessId);
+    if (!linha || guardado.mes !== mes) continue;
+    linha.situacao = guardado.situacao;
+    if (guardado.cobradoEm) linha.cobradoEm = guardado.cobradoEm;
+    if (guardado.pagoEm) linha.pagoEm = guardado.pagoEm;
+  }
+  return [...linhas.values()].sort((a, b) => b.comissao - a.comissao || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+var mesDoPedido, centavos;
+var init_comissao = __esm({
+  "src/utils/comissao.ts"() {
+    "use strict";
+    init_marketplace();
+    init_orderStatus();
+    mesDoPedido = (iso) => saoPauloDay(iso).slice(0, 7);
+    centavos = (valor) => Math.round(valor * 100) / 100;
+  }
+});
+
+// server/services/comissao.ts
+async function regrasDeComissao() {
+  const lista = await readCollection2(REGRAS);
+  return new Map(lista.map((regra) => [regra.businessId, regra]));
+}
+async function percentualPadrao() {
+  const [config] = await readCollection2("marketplace-config");
+  return config?.commissionPercent ?? DEFAULT_MARKETPLACE_CONFIG.commissionPercent;
+}
+async function percentualParaPedidoNovo(businessId, agora = /* @__PURE__ */ new Date()) {
+  const [padrao, regras] = await Promise.all([percentualPadrao(), regrasDeComissao()]);
+  const regra = regras.get(businessId);
+  return percentualDaLoja(padrao, regra, saoPauloDay(agora));
+}
+async function salvarRegra(businessId, dados, por) {
+  const percentual = dados.percentual === void 0 || dados.percentual === null || dados.percentual === "" ? void 0 : Number(dados.percentual);
+  if (percentual !== void 0 && (!Number.isFinite(percentual) || percentual < 0 || percentual > 50))
+    return { erro: "O percentual vai de 0 a 50." };
+  const isentoAte = typeof dados.isentoAte === "string" && dados.isentoAte ? dados.isentoAte : void 0;
+  if (isentoAte && !DIA.test(isentoAte)) return { erro: "Data de isen\xE7\xE3o inv\xE1lida." };
+  const regra = {
+    id: businessId,
+    businessId,
+    ...percentual !== void 0 ? { percentual: Math.round(percentual * 10) / 10 } : {},
+    ...isentoAte ? { isentoAte } : {},
+    atualizadoEm: (/* @__PURE__ */ new Date()).toISOString(),
+    por
+  };
+  const vazia = regra.percentual === void 0 && !regra.isentoAte;
+  await mutateCollection2(REGRAS, (itens) => ({
+    items: [...itens.filter((item) => item.businessId !== businessId), ...vazia ? [] : [regra]],
+    result: true
+  }));
+  return vazia ? null : regra;
+}
+async function fechamento(mes, padrao, agora = /* @__PURE__ */ new Date()) {
+  if (!MES.test(mes)) return { erro: "M\xEAs inv\xE1lido." };
+  const [pedidos, negocios, regras, guardados] = await Promise.all([
+    readCollection2("storefront-orders"),
+    readCollection2("businesses"),
+    regrasDeComissao(),
+    readCollection2(FECHAMENTOS)
+  ]);
+  const doMes = pedidos.filter((pedido) => pedido.marketplace && mesDoPedido(pedido.createdAt) === mes);
+  const linhas = fechamentoDoMes(
+    mes,
+    doMes,
+    new Map(negocios.map((negocio) => [negocio.id, negocio.name])),
+    padrao,
+    regras,
+    guardados.filter((item) => item.mes === mes)
+  );
+  const soma = (campo) => Math.round(linhas.reduce((total, linha) => total + linha[campo], 0) * 100) / 100;
+  const pago = linhas.filter((linha) => linha.situacao === "pago").reduce((total, linha) => total + linha.comissao, 0);
+  return {
+    mes,
+    fechado: mes < mesAtual(agora),
+    linhas,
+    total: {
+      pedidos: soma("pedidos"),
+      vendas: soma("vendas"),
+      comissao: soma("comissao"),
+      recebido: Math.round(pago * 100) / 100,
+      aReceber: Math.round((soma("comissao") - pago) * 100) / 100
+    }
+  };
+}
+async function marcarFechamento(businessId, mes, situacao, por, agora = /* @__PURE__ */ new Date()) {
+  if (!MES.test(mes)) return { erro: "M\xEAs inv\xE1lido." };
+  if (mes >= mesAtual(agora))
+    return { erro: "O m\xEAs ainda n\xE3o terminou: a comiss\xE3o s\xF3 \xE9 cobrada depois do fechamento." };
+  const momento = agora.toISOString();
+  return mutateCollection2(FECHAMENTOS, (itens) => {
+    const id = `${businessId}:${mes}`;
+    const anterior = itens.find((item) => item.id === id);
+    const proximo = {
+      id,
+      businessId,
+      mes,
+      situacao,
+      ...situacao !== "aberto" ? { cobradoEm: anterior?.cobradoEm ?? momento } : {},
+      ...situacao === "pago" ? { pagoEm: momento } : {},
+      por
+    };
+    return { items: [...itens.filter((item) => item.id !== id), proximo], result: proximo };
+  });
+}
+var REGRAS, FECHAMENTOS, DIA, MES, mesAtual;
+var init_comissao2 = __esm({
+  "server/services/comissao.ts"() {
+    "use strict";
+    init_comissao();
+    init_orderStatus();
+    init_marketplace();
+    init_repository();
+    REGRAS = "comissao-lojas";
+    FECHAMENTOS = "comissao-fechamentos";
+    DIA = /^\d{4}-\d{2}-\d{2}$/;
+    MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+    mesAtual = (agora = /* @__PURE__ */ new Date()) => saoPauloDay(agora).slice(0, 7);
+  }
+});
+
+// src/utils/coberturaEntrega.ts
+function distanciaKm(a, b) {
+  const rad = (valor) => valor * Math.PI / 180;
+  const dLat = rad(b[0] - a[0]);
+  const dLng = rad(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+function pontoNoPoligono(ponto, poligono) {
+  const [lat, lng] = ponto;
+  let dentro = false;
+  for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
+    const [yi, xi] = poligono[i];
+    const [yj, xj] = poligono[j];
+    if (yi > lat !== yj > lat && lng < (xj - xi) * (lat - yi) / (yj - yi || Number.EPSILON) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+function areaKm2(zona) {
+  if (!desenhada(zona)) return Math.PI * Math.max(0, zona.radiusKm) ** 2;
+  const pontos = zona.points;
+  const latMedia = pontos.reduce((soma, [lat]) => soma + lat, 0) / pontos.length * (Math.PI / 180);
+  const kmLat = 111.32;
+  const kmLng = 111.32 * Math.cos(latMedia);
+  let dobro = 0;
+  for (let i = 0, j = pontos.length - 1; i < pontos.length; j = i++)
+    dobro += pontos[j][1] * kmLng * (pontos[i][0] * kmLat) - pontos[i][1] * kmLng * (pontos[j][0] * kmLat);
+  return Math.abs(dobro) / 2;
+}
+function regiaoDoPonto(zonas, ponto) {
+  if (!ponto) return void 0;
+  return zonas.filter((zona) => zona.active && contem(zona, ponto)).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || areaKm2(a) - areaKm2(b))[0];
+}
+function coberturaDoPonto(config, ponto) {
+  if (!ponto || !temCobertura(config)) return { atende: false, motivo: SEM_COBERTURA };
+  const distancia = config.loja ? Math.round(distanciaKm(config.loja, ponto) * 10) / 10 : void 0;
+  const zona = regiaoDoPonto(config.zonas, ponto);
+  if (zona)
+    return {
+      atende: true,
+      taxa: zona.fee,
+      minimo: Math.max(config.minimoLoja, zona.minimumOrder ?? 0),
+      zona,
+      distanciaKm: distancia
+    };
+  const raio = config.raioKm ?? 0;
+  if (raio > 0 && distancia !== void 0 && distancia <= raio)
+    return { atende: true, taxa: config.taxaPadrao, minimo: config.minimoLoja, distanciaKm: distancia };
+  return {
+    atende: false,
+    motivo: raio > 0 && distancia !== void 0 ? `Este endere\xE7o fica a ${km(distancia)} da loja, e ela entrega at\xE9 ${km(raio)}.` : SEM_COBERTURA,
+    distanciaKm: distancia
+  };
+}
+function faltaParaMinimo(subtotal, minimo) {
+  const falta = Math.round((minimo - subtotal) * 100) / 100;
+  if (minimo <= 0 || falta <= 0) return "";
+  return `Faltam ${reais(falta)} para o pedido m\xEDnimo de ${reais(minimo)} neste endere\xE7o.`;
+}
+var SEM_COBERTURA, desenhada, contem, temCobertura, km, reais;
+var init_coberturaEntrega = __esm({
+  "src/utils/coberturaEntrega.ts"() {
+    "use strict";
+    SEM_COBERTURA = "Sinto muito, n\xE3o entregamos na sua regi\xE3o";
+    desenhada = (zona) => Boolean(zona.points && zona.points.length >= 3);
+    contem = (zona, ponto) => desenhada(zona) ? pontoNoPoligono(ponto, zona.points) : zona.radiusKm > 0 && distanciaKm(ponto, zona.center) <= zona.radiusKm;
+    temCobertura = (config) => config.zonas.some((zona) => zona.active) || Boolean(config.loja && (config.raioKm ?? 0) > 0);
+    km = (valor) => `${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`;
+    reais = (valor) => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+});
+
+// src/utils/clienteFrequente.ts
+function customerHistory(orders) {
+  const valid2 = orders.filter((order) => order.status !== "cancelled").sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const counted2 = valid2.filter((order) => !order.totalPending);
+  const spent = Math.round(counted2.reduce((sum, order) => sum + (Number(order.total) || 0), 0) * 100) / 100;
+  const seen = /* @__PURE__ */ new Set();
+  const addresses = [];
+  for (const order of valid2) {
+    if (!order.address?.street?.trim()) continue;
+    const key5 = addressIdentity(order.address);
+    if (seen.has(key5)) continue;
+    seen.add(key5);
+    addresses.push(order.address);
+    if (addresses.length >= MAX_SAVED_ADDRESSES) break;
+  }
+  return {
+    orders: valid2.length,
+    spent,
+    average: counted2.length ? Math.round(spent / counted2.length * 100) / 100 : 0,
+    lastOrderAt: valid2[0]?.createdAt,
+    addresses,
+    lastItems: (valid2[0]?.items ?? []).map((item) => ({
+      productId: item.productId,
+      name: item.name,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      total: item.total,
+      options: item.options,
+      note: item.note
+    }))
+  };
+}
+var MAX_SAVED_ADDRESSES, clean2, addressIdentity;
+var init_clienteFrequente = __esm({
+  "src/utils/clienteFrequente.ts"() {
+    "use strict";
+    MAX_SAVED_ADDRESSES = 4;
+    clean2 = (value) => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    addressIdentity = (address) => [
+      String(address.cep ?? "").replace(/\D/g, ""),
+      clean2(address.street),
+      clean2(address.number),
+      clean2(address.complement)
+    ].join("|");
+  }
+});
+
+// src/utils/cancelamento.ts
+function cancelMessage(id, values) {
+  const template = CANCEL_REASONS.find((reason) => reason.id === id)?.template ?? CANCEL_REASONS[CANCEL_REASONS.length - 1].template;
+  const firstName = values.customer.trim().split(/\s+/)[0] || "";
+  return template.replace("Ol\xE1, {cliente}!", firstName ? `Ol\xE1, ${firstName}!` : "Ol\xE1!").replaceAll("{cliente}", firstName).replaceAll("{pedido}", String(values.orderNumber)).replaceAll("{loja}", values.store.trim() || "Equipe");
+}
+var CANCEL_REASONS, isCancelReason, cancelReasonLabel;
+var init_cancelamento = __esm({
+  "src/utils/cancelamento.ts"() {
+    "use strict";
+    CANCEL_REASONS = [
+      {
+        id: "customer_gave_up",
+        label: "Cliente desistiu",
+        template: "Ol\xE1, {cliente}! Seu pedido #{pedido} foi cancelado, como voc\xEA pediu. Quando quiser, \xE9 s\xF3 pedir de novo. At\xE9 a pr\xF3xima! \u2014 {loja}"
+      },
+      {
+        id: "out_of_stock",
+        label: "Produto em falta",
+        template: "Ol\xE1, {cliente}! Infelizmente um dos itens do seu pedido #{pedido} acabou e precisamos cancelar o pedido. Pedimos desculpas! Se quiser, responda esta mensagem que passamos outras op\xE7\xF5es. \u2014 {loja}"
+      },
+      {
+        id: "out_of_area",
+        label: "Endere\xE7o fora da \xE1rea de entrega",
+        template: "Ol\xE1, {cliente}! Infelizmente ainda n\xE3o entregamos no seu endere\xE7o, por isso o pedido #{pedido} foi cancelado. Se puder retirar no balc\xE3o, \xE9 s\xF3 nos chamar por aqui. \u2014 {loja}"
+      },
+      {
+        id: "store_busy",
+        label: "Loja sem condi\xE7\xF5es de atender agora",
+        template: "Ol\xE1, {cliente}! No momento n\xE3o conseguimos preparar o seu pedido #{pedido} e precisamos cancel\xE1-lo. Pedimos desculpas pelo transtorno e esperamos te atender em breve. \u2014 {loja}"
+      },
+      {
+        id: "payment_not_confirmed",
+        label: "Pagamento n\xE3o confirmado",
+        template: "Ol\xE1, {cliente}! N\xE3o conseguimos confirmar o pagamento do pedido #{pedido}, por isso ele foi cancelado. Se voc\xEA j\xE1 pagou, responda esta mensagem com o comprovante que resolvemos na hora. \u2014 {loja}"
+      },
+      {
+        id: "duplicate",
+        label: "Pedido duplicado",
+        template: "Ol\xE1, {cliente}! Recebemos o seu pedido duas vezes, ent\xE3o cancelamos a c\xF3pia #{pedido}. O outro pedido segue normalmente. \u2014 {loja}"
+      },
+      {
+        id: "other",
+        label: "Outro motivo",
+        template: "Ol\xE1, {cliente}! Precisamos cancelar o seu pedido #{pedido}. Pedimos desculpas pelo transtorno. \u2014 {loja}"
+      }
+    ];
+    isCancelReason = (value) => CANCEL_REASONS.some((reason) => reason.id === value);
+    cancelReasonLabel = (id) => CANCEL_REASONS.find((reason) => reason.id === id)?.label ?? "Cancelado";
+  }
+});
+
+// src/utils/productOptions.ts
+function sanitizeOptionGroups(value, newId) {
+  if (!Array.isArray(value)) return void 0;
+  const groups = value.slice(0, MAX_OPTION_GROUPS).flatMap((raw) => {
+    const input = raw && typeof raw === "object" ? raw : {};
+    const name = text(input.name, 60);
+    const options = (Array.isArray(input.options) ? input.options : []).slice(0, MAX_OPTIONS_PER_GROUP).flatMap((rawOption) => {
+      const option = rawOption && typeof rawOption === "object" ? rawOption : {};
+      const optionName = text(option.name, 80);
+      return optionName ? [
+        {
+          id: text(option.id, 100) || newId(),
+          name: optionName,
+          price: amount(option.price),
+          ...option.available === false ? { available: false } : {}
+        }
+      ] : [];
+    });
+    if (!name || !options.length) return [];
+    const repeat = input.repeat === true;
+    const max = integer(input.max, 1, repeat ? MAX_REPEAT_UNITS : options.length);
+    const min = integer(input.min, 0, max);
+    const pricing = input.pricing === "highest" || input.pricing === "average" ? input.pricing : "sum";
+    const group = { id: text(input.id, 100) || newId(), name, min, max, pricing, options };
+    const section = text(input.section, 40);
+    if (section) group.section = section;
+    if (repeat) {
+      group.repeat = true;
+      const maxEach = integer(input.maxEach, 0, max);
+      if (maxEach > 0 && maxEach < max) group.maxEach = maxEach;
+    }
+    if (pricing === "sum") {
+      const freeCount = integer(input.freeCount, 0, max);
+      if (freeCount > 0) group.freeCount = freeCount;
+      const extraPrice = amount(input.extraPrice);
+      if (extraPrice > 0) group.extraPrice = extraPrice;
+    }
+    if (pricing !== "sum" && input.anchor !== void 0 && input.anchor !== null) group.anchor = amount(input.anchor);
+    if (input.ask === true) group.ask = true;
+    if (input.perUnit === true) group.perUnit = true;
+    const libraryId = text(input.libraryId, 100);
+    if (libraryId) {
+      group.libraryId = libraryId;
+      const librarySize = text(input.librarySize, 40);
+      if (librarySize) group.librarySize = librarySize;
+    }
+    const showIf = input.showIf && typeof input.showIf === "object" ? input.showIf : null;
+    if (showIf) {
+      const optionIds = (Array.isArray(showIf.optionIds) ? showIf.optionIds : []).map((id) => text(id, 100)).filter(Boolean).slice(0, 20);
+      const groupId = text(showIf.groupId, 100);
+      if (groupId && optionIds.length) group.showIf = { groupId, optionIds };
+    }
+    return [group];
+  });
+  groups.forEach((group, index) => {
+    if (!group.showIf) return;
+    const target = groups.slice(0, index).find((candidate) => candidate.id === group.showIf.groupId);
+    const optionIds = group.showIf.optionIds.filter((id) => target?.options.some((option) => option.id === id));
+    if (!target || !optionIds.length) delete group.showIf;
+    else group.showIf = { groupId: target.id, optionIds };
+  });
+  return groups.length ? groups : void 0;
+}
+function groupPrice(group, prices) {
+  if (!prices.length) return 0;
+  if (group.anchor !== void 0 && group.pricing !== "sum") {
+    const all = [group.anchor, ...prices];
+    const total = group.pricing === "highest" ? Math.max(...all) : all.reduce((sum, price) => sum + price, 0) / all.length;
+    return cents2(total - group.anchor);
+  }
+  if (group.pricing === "highest") return Math.max(...prices);
+  if (group.pricing === "average") return cents2(prices.reduce((sum, price) => sum + price, 0) / prices.length);
+  if (group.freeCount || group.extraPrice) {
+    const sorted = [...prices].sort((a, b) => a - b);
+    return cents2(
+      sorted.slice(group.freeCount ?? 0).reduce((sum, price) => sum + Math.max(price, group.extraPrice ?? 0), 0)
+    );
+  }
+  return cents2(prices.reduce((sum, price) => sum + price, 0));
+}
+function groupVisible(group, selection) {
+  if (!group.showIf) return true;
+  const picked = selection.find((item) => item && item.groupId === group.showIf.groupId)?.optionIds ?? [];
+  return picked.some((id) => group.showIf.optionIds.includes(id));
+}
+function resolveSelection(product, selection) {
+  const chosen = Array.isArray(selection) ? selection : [];
+  const options = [];
+  let unitPrice = product.price;
+  for (const group of product.optionGroups ?? []) {
+    if (!groupVisible(group, chosen)) continue;
+    const picked = chosen.find((item) => item && item.groupId === group.id);
+    const raw = Array.isArray(picked?.optionIds) ? picked.optionIds.filter((id) => typeof id === "string") : [];
+    const ids = group.repeat ? raw : [...new Set(raw)];
+    const found = ids.map((id) => group.options.find((option) => option.id === id));
+    if (found.some((option) => !option || option.available === false))
+      return { error: `Uma op\xE7\xE3o de "${group.name}" em ${product.name} n\xE3o est\xE1 mais dispon\xEDvel.` };
+    if (found.length < group.min)
+      return {
+        error: `${product.name}: ${group.min === 1 ? "escolha uma op\xE7\xE3o" : `escolha ${group.min} op\xE7\xF5es`} em "${group.name}".`
+      };
+    if (found.length > group.max)
+      return { error: `${product.name}: escolha no m\xE1ximo ${group.max} em "${group.name}".` };
+    const valid2 = found;
+    const counts = /* @__PURE__ */ new Map();
+    valid2.forEach((option) => counts.set(option.id, (counts.get(option.id) ?? 0) + 1));
+    const maxEach = group.repeat ? group.maxEach ?? group.max : 1;
+    const over = valid2.find((option) => (counts.get(option.id) ?? 0) > maxEach);
+    if (over) return { error: `${product.name}: no m\xE1ximo ${maxEach} de "${over.name}" em "${group.name}".` };
+    unitPrice += groupPrice(
+      group,
+      valid2.map((option) => option.price)
+    );
+    for (const [optionId, quantity] of counts) {
+      const option = valid2.find((item) => item.id === optionId);
+      options.push({
+        groupId: group.id,
+        group: group.name,
+        optionId: option.id,
+        name: option.name,
+        price: option.price,
+        ...quantity > 1 ? { quantity } : {}
+      });
+    }
+  }
+  if (chosen.some(
+    (item) => item && item.groupId && item.optionIds?.length && !(product.optionGroups ?? []).some((group) => group.id === item.groupId)
+  )) {
+    return { error: `As op\xE7\xF5es de ${product.name} mudaram. Escolha de novo.` };
+  }
+  return { options, unitPrice: discounted(Math.max(0, unitPrice), product.discountPercent) };
+}
+function itemDetails(item) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const option of item.options ?? [])
+    groups.set(option.group, [...groups.get(option.group) ?? [], optionText(option)]);
+  const parts = [...groups].map(
+    ([group, names]) => `${group}: ${names.join(names.length === 2 && /sabor/i.test(group) ? " / " : ", ")}`
+  );
+  if (item.note) parts.push(`Obs.: ${item.note}`);
+  return parts.join(" \xB7 ");
+}
+function startingPrice(product) {
+  let total = product.price;
+  for (const group of product.optionGroups ?? []) {
+    if (group.min < 1 || group.showIf) continue;
+    const prices = group.options.filter((option) => option.available !== false).map((option) => option.price).sort((a, b) => a - b);
+    const cheapest = group.repeat ? prices.length ? Array.from(
+      { length: group.min },
+      (_, index) => prices[Math.min(Math.floor(index / (group.maxEach ?? group.max)), prices.length - 1)]
+    ) : [] : prices.slice(0, group.min);
+    total += groupPrice(group, cheapest);
+  }
+  return discounted(total, product.discountPercent);
+}
+var MAX_OPTION_GROUPS, MAX_OPTIONS_PER_GROUP, MAX_REPEAT_UNITS, cents2, text, amount, integer, discounted, optionText, itemLabel, hasRequiredChoice;
+var init_productOptions = __esm({
+  "src/utils/productOptions.ts"() {
+    "use strict";
+    MAX_OPTION_GROUPS = 20;
+    MAX_OPTIONS_PER_GROUP = 100;
+    MAX_REPEAT_UNITS = 200;
+    cents2 = (value) => Math.round(value * 100) / 100;
+    text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    amount = (value) => {
+      const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
+      return Number.isFinite(parsed) && parsed >= 0 ? cents2(Math.min(parsed, 1e5)) : 0;
+    };
+    integer = (value, min, max) => {
+      const parsed = Math.floor(Number(value));
+      return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : min;
+    };
+    discounted = (value, percent) => cents2(percent ? value * (1 - Math.min(Math.max(percent, 0), 90) / 100) : value);
+    optionText = (option) => (option.quantity ?? 1) > 1 ? `${option.quantity}x ${option.name}` : option.name;
+    itemLabel = (item) => {
+      const details = itemDetails(item);
+      return details ? `${item.name} (${details})` : item.name;
+    };
+    hasRequiredChoice = (product) => (product.optionGroups ?? []).some((group) => group.min >= 1 && !group.showIf);
+  }
+});
+
+// src/utils/optionLibrary.ts
+function sanitizeOptionLibrary(value, newId) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_LIBRARY_GROUPS).flatMap((raw) => {
+    const input = raw && typeof raw === "object" ? raw : {};
+    const name = text2(input.name, 60);
+    const sizes = [
+      ...new Set((Array.isArray(input.sizes) ? input.sizes : []).map((size) => text2(size, 30)).filter(Boolean))
+    ].slice(0, MAX_LIBRARY_SIZES);
+    const options = (Array.isArray(input.options) ? input.options : []).slice(0, MAX_OPTIONS_PER_GROUP).flatMap((rawOption) => {
+      const option = rawOption && typeof rawOption === "object" ? rawOption : {};
+      const optionName = text2(option.name, 80);
+      if (!optionName) return [];
+      const rawPrices = option.prices && typeof option.prices === "object" ? option.prices : {};
+      const prices = Object.fromEntries(
+        sizes.filter((size) => rawPrices[size] !== void 0).map((size) => [size, amount2(rawPrices[size])])
+      );
+      return [
+        {
+          id: text2(option.id, 100) || newId(),
+          name: optionName,
+          price: amount2(option.price),
+          ...Object.keys(prices).length ? { prices } : {},
+          ...option.available === false ? { available: false } : {}
+        }
+      ];
+    });
+    if (!name || !options.length) return [];
+    return [{ id: text2(input.id, 100) || newId(), name, ...sizes.length ? { sizes } : {}, options }];
+  });
+}
+function libraryOptions(library2, size) {
+  return library2.options.map((option) => ({
+    id: option.id,
+    name: option.name,
+    price: libraryPrice(option, size),
+    ...option.available === false ? { available: false } : {}
+  }));
+}
+function applyOptionLibrary(products, library2) {
+  return products.map((product) => {
+    if (!product.optionGroups?.some((group) => group.libraryId)) return product;
+    const optionGroups = product.optionGroups.map((group) => {
+      if (!group.libraryId) return { ...group };
+      const source = library2.find((item) => item.id === group.libraryId);
+      if (!source) {
+        const { libraryId: _libraryId, librarySize: _librarySize, ...rest } = group;
+        return rest;
+      }
+      const size = group.librarySize && source.sizes?.includes(group.librarySize) ? group.librarySize : void 0;
+      const options = libraryOptions(source, size);
+      const linked = { ...group, options, libraryId: source.id };
+      if (size) linked.librarySize = size;
+      else delete linked.librarySize;
+      if (!linked.repeat) {
+        linked.max = Math.max(1, Math.min(linked.max, options.length));
+        linked.min = Math.min(linked.min, linked.max);
+      }
+      return linked;
+    });
+    for (const group of optionGroups) {
+      if (!group.showIf) continue;
+      const target = optionGroups.find((candidate) => candidate.id === group.showIf.groupId);
+      const optionIds = group.showIf.optionIds.filter((id) => target?.options.some((option) => option.id === id));
+      if (!optionIds.length) delete group.showIf;
+      else group.showIf = { ...group.showIf, optionIds };
+    }
+    return { ...product, optionGroups };
+  });
+}
+var MAX_LIBRARY_GROUPS, MAX_LIBRARY_SIZES, cents3, text2, amount2, libraryPrice;
+var init_optionLibrary = __esm({
+  "src/utils/optionLibrary.ts"() {
+    "use strict";
+    init_productOptions();
+    MAX_LIBRARY_GROUPS = 50;
+    MAX_LIBRARY_SIZES = 8;
+    cents3 = (value) => Math.round(value * 100) / 100;
+    text2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    amount2 = (value) => {
+      const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
+      return Number.isFinite(parsed) && parsed >= 0 ? cents3(Math.min(parsed, 1e5)) : 0;
+    };
+    libraryPrice = (option, size) => size && option.prices?.[size] !== void 0 ? option.prices[size] : option.price;
+  }
+});
+
+// src/utils/pizza.ts
+function sanitizeList(value, newId) {
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const items = (Array.isArray(input.items) ? input.items : []).slice(0, MAX_ITEMS).flatMap((raw) => {
+    const item = raw && typeof raw === "object" ? raw : {};
+    const name = text3(item.name, 80);
+    const price = amount3(item.price);
+    if (!name || price === null) return [];
+    return [{ id: text3(item.id, 100) || newId(), name, price, ...item.soldOut === true ? { soldOut: true } : {} }];
+  });
+  if (!items.length) return void 0;
+  const max = integer2(input.max, 1, items.length, 1);
+  return { min: integer2(input.min, 0, max, 0), max, items };
+}
+function sanitizeCrusts(value, newId) {
+  const list = sanitizeList(value, newId);
+  const optional = Boolean(value && typeof value === "object" && value.min === 0);
+  return list ? { min: optional ? 0 : 1, max: 1, items: list.items } : void 0;
+}
+function sanitizeProductPizza(value, newId) {
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const seen = /* @__PURE__ */ new Set();
+  const sizes = (Array.isArray(input.sizes) ? input.sizes : []).flatMap((raw) => {
+    const size = raw && typeof raw === "object" ? raw : {};
+    const name = text3(size.name, 40);
+    const price = amount3(size.price);
+    if (!name || !price || seen.has(key3(name)) || seen.size >= MAX_PIZZA_SIZES) return [];
+    seen.add(key3(name));
+    return [
+      {
+        id: text3(size.id, 100) || newId(),
+        name,
+        price,
+        maxFlavors: integer2(size.maxFlavors, 1, 4, 1),
+        ...size.soldOut === true ? { soldOut: true } : {}
+      }
+    ];
+  });
+  if (!sizes.length) return void 0;
+  const pizza = { sizes };
+  for (const list of PIZZA_LISTS) {
+    const clean3 = list.key === "crusts" ? sanitizeCrusts(input[list.key], newId) : sanitizeList(input[list.key], newId);
+    if (clean3) pizza[list.key] = clean3;
+  }
+  return pizza;
+}
+function pizzaGroups(product, others) {
+  const pizza = product.pizza;
+  if (!pizza?.sizes.length) return [];
+  const sizeGroupId = "pz-tamanho";
+  const groups = [
+    {
+      id: sizeGroupId,
+      name: "Tamanho",
+      min: 1,
+      max: 1,
+      pricing: "sum",
+      options: pizza.sizes.map((size) => ({
+        id: `pz-${size.id}`,
+        name: size.name,
+        price: size.price,
+        ...size.soldOut ? { available: false } : {}
+      }))
+    }
+  ];
+  for (const size of pizza.sizes) {
+    if (size.maxFlavors < 2) continue;
+    const options = others.flatMap((other) => {
+      if (other.id === product.id || other.available === false || !same(other.category, product.category)) return [];
+      const match = other.pizza?.sizes.find((item) => same(item.name, size.name));
+      if (!match) return [];
+      return [
+        {
+          id: other.id,
+          name: other.name,
+          price: match.price,
+          ...other.soldOut || match.soldOut ? { available: false } : {}
+        }
+      ];
+    });
+    if (!options.length) continue;
+    groups.push({
+      id: `pz-sabores-${size.id}`,
+      name: size.maxFlavors === 2 ? "Meio a meio com" : "Outros sabores",
+      min: 0,
+      max: Math.min(size.maxFlavors - 1, options.length),
+      pricing: "highest",
+      anchor: size.price,
+      options,
+      showIf: { groupId: sizeGroupId, optionIds: [`pz-${size.id}`] }
+    });
+  }
+  const crustRequired = (pizza.crusts?.min ?? 1) > 0;
+  if (pizza.crusts?.items.length)
+    groups.push({
+      id: "pz-borda",
+      name: "Borda",
+      min: crustRequired ? 1 : 0,
+      max: 1,
+      pricing: "sum",
+      ...crustRequired ? { ask: true } : {},
+      perUnit: true,
+      options: [
+        ...crustRequired ? [{ id: "pz-sem-borda", name: "Sem borda", price: 0 }] : [],
+        ...pizza.crusts.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          ...item.soldOut ? { available: false } : {}
+        }))
+      ]
+    });
+  for (const list of PIZZA_LISTS) {
+    if (list.key === "crusts") continue;
+    const choices = pizza[list.key];
+    if (!choices?.items.length) continue;
+    const max = Math.max(1, Math.min(choices.max, choices.items.length));
+    groups.push({
+      id: list.id,
+      name: list.name,
+      min: Math.min(choices.min, max),
+      max,
+      pricing: "sum",
+      options: choices.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        ...item.soldOut ? { available: false } : {}
+      }))
+    });
+  }
+  return groups;
+}
+function compilePizzaMenu(products) {
+  const pizzas = products.filter((product) => product.pizza?.sizes.length);
+  if (!pizzas.length) return products;
+  return products.map(
+    (product) => product.pizza?.sizes.length ? { ...product, price: 0, optionGroups: pizzaGroups(product, pizzas) } : product
+  );
+}
+var MAX_PIZZA_SIZES, MAX_ITEMS, cents4, text3, amount3, integer2, key3, same, PIZZA_LISTS;
+var init_pizza = __esm({
+  "src/utils/pizza.ts"() {
+    "use strict";
+    MAX_PIZZA_SIZES = 6;
+    MAX_ITEMS = 40;
+    cents4 = (value) => Math.round(value * 100) / 100;
+    text3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    amount3 = (value) => {
+      const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
+      return Number.isFinite(parsed) && parsed >= 0 ? cents4(Math.min(parsed, 1e5)) : null;
+    };
+    integer2 = (value, min, max, fallback) => {
+      const parsed = Math.floor(Number(value));
+      return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
+    };
+    key3 = (value) => value.trim().toLocaleLowerCase("pt-BR");
+    same = (a, b) => key3(a) === key3(b);
+    PIZZA_LISTS = [
+      { key: "crusts", id: "pz-borda", name: "Borda", item: "borda", plural: "Bordas", example: "Ex.: Catupiry" },
+      {
+        key: "complements",
+        id: "pz-complementos",
+        name: "Complementos",
+        item: "complemento",
+        plural: "Complementos",
+        example: "Ex.: Massa integral"
+      },
+      {
+        key: "extras",
+        id: "pz-adicionais",
+        name: "Adicionais",
+        item: "adicional",
+        plural: "Adicionais",
+        example: "Ex.: Bacon"
+      }
+    ];
+  }
+});
+
+// src/utils/relatorioCardapio.ts
+function computeMenuReport(products, stats, orders) {
+  const rows = new Map(
+    products.map((product) => [
+      product.id,
+      {
+        productId: product.id,
+        name: product.name,
+        category: product.category,
+        views: 0,
+        adds: 0,
+        orders: 0,
+        quantity: 0,
+        revenue: 0
+      }
+    ])
+  );
+  for (const day2 of stats) {
+    for (const [id, count] of Object.entries(day2.views ?? {})) {
+      const row = rows.get(id);
+      if (row) row.views += count;
+    }
+    for (const [id, count] of Object.entries(day2.adds ?? {})) {
+      const row = rows.get(id);
+      if (row) row.adds += count;
+    }
+  }
+  for (const order of orders) {
+    if (!counted(order)) continue;
+    const seen = /* @__PURE__ */ new Set();
+    for (const item of order.items) {
+      const row = rows.get(item.productId);
+      if (!row) continue;
+      row.quantity += item.quantity;
+      row.revenue = Math.round((row.revenue + item.total) * 100) / 100;
+      if (!seen.has(item.productId)) {
+        row.orders += 1;
+        seen.add(item.productId);
+      }
+    }
+  }
+  const list = [...rows.values()];
+  const totalViews = list.reduce((sum, row) => sum + row.views, 0);
+  const topRevenue = [...list].sort((a, b) => b.revenue - a.revenue).slice(0, 3);
+  for (const row of list) {
+    if (row.views > 0) row.conversion = Math.min(1, row.orders / row.views);
+    if (!totalViews && !row.orders) row.tag = "sem-dados";
+    else if (row.revenue > 0 && topRevenue.includes(row)) row.tag = "campeao";
+    else if (row.views >= 10 && (row.conversion ?? 0) < 0.1) row.tag = "abre-e-nao-pede";
+    else if (totalViews >= 30 && row.views === 0) row.tag = "ninguem-abre";
+  }
+  return list.sort((a, b) => b.revenue - a.revenue || b.views - a.views || a.name.localeCompare(b.name, "pt-BR"));
+}
+function bestSellers(orders, availableIds, limit = 6) {
+  const quantity = /* @__PURE__ */ new Map();
+  for (const order of orders) {
+    if (!counted(order)) continue;
+    for (const item of order.items)
+      if (availableIds.includes(item.productId))
+        quantity.set(item.productId, (quantity.get(item.productId) ?? 0) + item.quantity);
+  }
+  const ranked = [...quantity.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  return ranked.length >= 3 ? ranked.slice(0, limit) : [];
+}
+var saoPauloDay2, counted;
+var init_relatorioCardapio = __esm({
+  "src/utils/relatorioCardapio.ts"() {
+    "use strict";
+    saoPauloDay2 = (date = /* @__PURE__ */ new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(date);
+    counted = (order) => order.status !== "cancelled" && !order.totalPending;
+  }
+});
+
+// src/utils/horario.ts
+function weekMinute(now2) {
+  const parts = Object.fromEntries(zone.formatToParts(now2).map((part) => [part.type, part.value]));
+  return WEEKDAYS[parts.weekday] * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
+}
+function sanitizeOpeningHours(value, previous) {
+  if (value === void 0) return previous;
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const rawWeek = Array.isArray(input.week) ? input.week : [];
+  const week = Array.from(
+    { length: 7 },
+    (_, day2) => (Array.isArray(rawWeek[day2]) ? rawWeek[day2] : []).slice(0, 3).flatMap((raw) => {
+      const shift = raw && typeof raw === "object" ? raw : {};
+      return valid(shift.start) && valid(shift.end) && shift.start !== shift.end ? [{ start: shift.start, end: shift.end }] : [];
+    })
+  );
+  return { enabled: input.enabled === true, week };
+}
+function intervals(hours) {
+  return hours.week.flatMap(
+    (shifts, day2) => shifts.map((shift) => {
+      const start = day2 * 1440 + minutes(shift.start);
+      let end = day2 * 1440 + minutes(shift.end);
+      if (end <= start) end += 1440;
+      return { start, end };
+    })
+  );
+}
+function openingStatus(hours, now2 = /* @__PURE__ */ new Date()) {
+  if (!hours?.enabled) return { open: true, text: "" };
+  const list = intervals(hours);
+  if (!list.length) return { open: false, text: "Sem hor\xE1rio de funcionamento cadastrado." };
+  const current = weekMinute(now2);
+  for (const { start, end } of list) {
+    for (const shift of [0, -WEEK_MINUTES]) {
+      if (current >= start + shift && current < end + shift) return { open: true, text: `Aberto at\xE9 ${clock(end)}` };
+    }
+  }
+  const next = list.map(({ start }) => (start - current + WEEK_MINUTES) % WEEK_MINUTES).sort((a, b) => a - b)[0];
+  const opensAt = current + next;
+  const daysAhead = Math.floor(opensAt / 1440) - Math.floor(current / 1440);
+  const day2 = Math.floor(opensAt / 1440) % 7;
+  const nome = DAY_NAMES[day2].toLowerCase();
+  const when = daysAhead === 0 ? "hoje" : daysAhead === 1 ? "amanh\xE3" : daysAhead >= 7 ? `${day2 === 0 || day2 === 6 ? "no pr\xF3ximo" : "na pr\xF3xima"} ${nome}` : nome;
+  return { open: false, text: `Abrimos ${when} \xE0s ${clock(opensAt)}` };
+}
+var DAY_NAMES, WEEK_MINUTES, zone, WEEKDAYS, valid, minutes, clock, DEFAULT_OPENING_HOURS;
+var init_horario = __esm({
+  "src/utils/horario.ts"() {
+    "use strict";
+    DAY_NAMES = ["Domingo", "Segunda", "Ter\xE7a", "Quarta", "Quinta", "Sexta", "S\xE1bado"];
+    WEEK_MINUTES = 7 * 24 * 60;
+    zone = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    });
+    WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    valid = (time2) => typeof time2 === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time2);
+    minutes = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
+    clock = (minute) => `${String(Math.floor(minute % 1440 / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+    DEFAULT_OPENING_HOURS = {
+      enabled: false,
+      week: Array.from({ length: 7 }, () => [{ start: "18:00", end: "23:00" }])
+    };
+  }
+});
+
+// src/utils/promocoes.ts
+function promotionActive(promotion, now2 = /* @__PURE__ */ new Date()) {
+  if (!promotion.active) return false;
+  const current = weekMinute(now2);
+  return promotion.days.some((day2) => {
+    const start = day2 * 1440 + minutes2(promotion.start);
+    let end = day2 * 1440 + minutes2(promotion.end);
+    if (end <= start) end += 1440;
+    return current >= start && current < end || current + 7 * 1440 >= start && current + 7 * 1440 < end;
+  });
+}
+function applyPromotions(products, promotions, now2 = /* @__PURE__ */ new Date()) {
+  const live = promotions.filter((promotion) => promotionActive(promotion, now2));
+  if (!live.length) return products;
+  return products.map((product) => {
+    let best = null;
+    const original = startingPrice(product);
+    for (const promotion of live) {
+      if (!promotion.productIds.includes(product.id)) continue;
+      const candidate = promotion.kind === "percent" ? { ...product, discountPercent: promotion.value } : { ...product, price: Math.min(product.price, promotion.value), discountPercent: void 0 };
+      if (startingPrice(candidate) >= original && !(promotion.kind === "percent" && original === 0)) continue;
+      if (!best || startingPrice(candidate) < startingPrice(best))
+        best = { ...candidate, promotion: { name: promotion.name, originalPrice: original, until: promotion.end } };
+    }
+    return best ?? product;
+  });
+}
+var minutes2;
+var init_promocoes = __esm({
+  "src/utils/promocoes.ts"() {
+    "use strict";
+    init_horario();
+    init_productOptions();
+    minutes2 = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
+  }
+});
+
+// src/utils/cardapio.ts
+function sanitizeSchedule(value) {
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const days = Array.isArray(input.days) ? [...new Set(input.days.filter((day2) => Number.isInteger(day2) && day2 >= 0 && day2 <= 6))].sort() : [];
+  const { start, end } = input;
+  if (!days.length || typeof start !== "string" || typeof end !== "string") return void 0;
+  if (!TIME.test(start) || !TIME.test(end) || start === end) return void 0;
+  return { days, start, end };
+}
+function scheduleOpen(schedule, now2 = /* @__PURE__ */ new Date()) {
+  if (!schedule) return true;
+  const current = weekMinute(now2);
+  const day2 = Math.floor(current / 1440);
+  const minute = current % 1440;
+  const start = minutes3(schedule.start);
+  const end = minutes3(schedule.end);
+  if (start < end) return schedule.days.includes(day2) && minute >= start && minute < end;
+  return schedule.days.includes(day2) && minute >= start || schedule.days.includes((day2 + 6) % 7) && minute < end;
+}
+function completeCategories(saved, products, businessId, makeId) {
+  const list = [...saved];
+  const known = new Set(list.map((category) => key4(category.name)));
+  for (const product of products) {
+    const name = product.category.trim();
+    if (!name || known.has(key4(name))) continue;
+    known.add(key4(name));
+    list.push({ id: makeId(name), businessId, name });
+  }
+  return list;
+}
+function sanitizeCategories(value, businessId, makeId) {
+  if (!Array.isArray(value)) return [];
+  const seen = /* @__PURE__ */ new Set();
+  const list = [];
+  for (const raw of value.slice(0, MAX_CATEGORIES)) {
+    const input = raw && typeof raw === "object" ? raw : {};
+    const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
+    if (!name || seen.has(key4(name))) continue;
+    seen.add(key4(name));
+    const channels = input.channels && typeof input.channels === "object" ? input.channels : null;
+    const schedule = sanitizeSchedule(input.schedule);
+    list.push({
+      id: typeof input.id === "string" && input.id.trim() ? input.id.trim().slice(0, 100) : makeId(),
+      businessId,
+      name,
+      ...input.paused === true ? { paused: true } : {},
+      ...schedule ? { schedule } : {},
+      // Só guarda os canais quando algum está desligado (o normal é aparecer em todos).
+      ...channels && (channels.storefront === false || channels.pdv === false) ? { channels: { storefront: channels.storefront !== false, pdv: channels.pdv !== false } } : {},
+      ...input.pizza ? { pizza: true } : {}
+    });
+  }
+  return list;
+}
+function categoryVisible(category, channel, now2 = /* @__PURE__ */ new Date()) {
+  if (!category) return true;
+  if (category.paused || category.channels?.[channel] === false) return false;
+  return scheduleOpen(category.schedule, now2);
+}
+function productVisible(product, categories, channel, now2 = /* @__PURE__ */ new Date()) {
+  return product.available !== false && scheduleOpen(product.schedule, now2) && categoryVisible(findCategory(categories, product.category), channel, now2);
+}
+function sortByCategory(products, categories) {
+  const position = new Map(categories.map((category, index) => [key4(category.name), index]));
+  return products.map((product, index) => ({ product, index, at: position.get(key4(product.category)) ?? categories.length })).sort((a, b) => a.at - b.at || a.index - b.index).map(({ product }) => product);
+}
+function menuFor(products, categories, channel, now2 = /* @__PURE__ */ new Date()) {
+  return sortByCategory(
+    products.filter((product) => productVisible(product, categories, channel, now2)),
+    categories
+  );
+}
+function orderBlock(product, categories, channel, now2 = /* @__PURE__ */ new Date()) {
+  if (!product || !productVisible(product, categories, channel, now2)) return "n\xE3o est\xE1 dispon\xEDvel agora";
+  if (product.soldOut) return "esgotou";
+  return null;
+}
+var MAX_CATEGORIES, TIME, minutes3, key4, findCategory;
+var init_cardapio = __esm({
+  "src/utils/cardapio.ts"() {
+    "use strict";
+    init_horario();
+    MAX_CATEGORIES = 80;
+    TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+    minutes3 = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
+    key4 = (name) => name.trim().toLocaleLowerCase("pt-BR");
+    findCategory = (categories, name) => categories.find((category) => key4(category.name) === key4(name));
+  }
+});
+
+// src/utils/marcos.ts
+function reachedMilestone(orders) {
+  return ORDER_MILESTONES.filter((milestone) => orders >= milestone).at(-1) ?? null;
+}
+var ORDER_MILESTONES;
+var init_marcos = __esm({
+  "src/utils/marcos.ts"() {
+    "use strict";
+    ORDER_MILESTONES = [100, 500, 1e3, 2500, 5e3, 1e4, 25e3, 5e4, 1e5];
+  }
+});
+
+// server/services/menuCategories.ts
+async function menuCategories(businessId, products) {
+  const [saved] = await readCollectionBy2(MENU_CATEGORIES, "businessId", businessId);
+  return completeCategories(saved?.categories ?? [], products, businessId, derivedId);
+}
+async function saveMenuCategories(businessId, raw, products) {
+  const categories = completeCategories(
+    sanitizeCategories(raw, businessId, import_node_crypto18.randomUUID),
+    products,
+    businessId,
+    derivedId
+  );
+  const record = { id: businessId, businessId, categories, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  await mutateCollection2(MENU_CATEGORIES, (items) => ({
+    items: [...items.filter((item) => item.businessId !== businessId), record],
+    result: void 0
+  }));
+  return categories;
+}
+var import_node_crypto18, MENU_CATEGORIES, derivedId;
+var init_menuCategories = __esm({
+  "server/services/menuCategories.ts"() {
+    "use strict";
+    import_node_crypto18 = require("node:crypto");
+    init_cardapio();
+    init_repository();
+    MENU_CATEGORIES = "menu-categories";
+    derivedId = (name) => `categoria:${name.trim().toLocaleLowerCase("pt-BR")}`.slice(0, 100);
+  }
+});
+
+// src/utils/pix.ts
+function normalizePixKey(raw) {
+  const value = raw.trim();
+  if (!value) return null;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))
+    return { key: value.toLowerCase(), type: "random" };
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    return value.length <= 77 ? { key: value.toLowerCase(), type: "email" } : null;
+  const only = digits(value);
+  if (/^\+/.test(value) || /[()\s-]/.test(value) && only.length >= 10 && only.length <= 13 && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(value)) {
+    const phone = only.length <= 11 ? `55${only}` : only;
+    return phone.length >= 12 && phone.length <= 13 ? { key: `+${phone}`, type: "phone" } : null;
+  }
+  if (only.length === 11) return { key: only, type: "cpf" };
+  if (only.length === 14) return { key: only, type: "cnpj" };
+  return null;
+}
+function crc16(payload) {
+  let crc = 65535;
+  for (const char of new TextEncoder().encode(payload)) {
+    crc ^= char << 8;
+    for (let bit = 0; bit < 8; bit++) crc = crc & 32768 ? (crc << 1 ^ 4129) & 65535 : crc << 1 & 65535;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function pixPayload(input) {
+  const account = field("00", "br.gov.bcb.pix") + field("01", input.key) + (input.description ? field("02", input.description.slice(0, 40)) : "");
+  const txid = (input.txid ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
+  const body = field("00", "01") + field("26", account) + field("52", "0000") + field("53", "986") + (input.amount && input.amount > 0 ? field("54", input.amount.toFixed(2)) : "") + field("58", "BR") + field("59", plain(input.name, 25) || "LOJA") + field("60", plain(input.city, 15) || "BRASIL") + field("62", field("05", txid)) + "6304";
+  return body + crc16(body);
+}
+var digits, plain, field;
+var init_pix = __esm({
+  "src/utils/pix.ts"() {
+    "use strict";
+    digits = (value) => value.replace(/\D/g, "");
+    plain = (value, max) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 .\-]/g, "").trim().toUpperCase().slice(0, max);
+    field = (id, value) => `${id}${String(value.length).padStart(2, "0")}${value}`;
+  }
+});
+
+// src/utils/agendamento.ts
+function scheduleConfig(settings) {
+  const saved = settings?.scheduling;
+  return {
+    enabled: Boolean(saved?.enabled),
+    minLeadMinutes: Math.min(
+      24 * 60,
+      Math.max(15, Math.round(saved?.minLeadMinutes ?? DEFAULT_SCHEDULE.minLeadMinutes))
+    ),
+    maxDays: Math.min(30, Math.max(1, Math.round(saved?.maxDays ?? DEFAULT_SCHEDULE.maxDays)))
+  };
+}
+function openAt(settings, date) {
+  if (settings.openingHours?.enabled) return openingStatus(settings.openingHours, date).open;
+  const { time: time2 } = spParts(date);
+  return time2 >= "10:00" && time2 <= "22:30";
+}
+function scheduleSlots(settings, now2 = /* @__PURE__ */ new Date()) {
+  const config = scheduleConfig(settings);
+  if (!config.enabled) return [];
+  const earliest = now2.getTime() + config.minLeadMinutes * 6e4;
+  const today = spParts(now2).day;
+  const days = [];
+  for (let offset = 0; offset <= config.maxDays; offset++) {
+    const day2 = new Date(atSp(today, "12:00").getTime() + offset * 864e5).toISOString().slice(0, 10);
+    const slots = [];
+    for (let minute = 0; minute < 1440; minute += STEP) {
+      const time2 = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+      const date = atSp(day2, time2);
+      if (date.getTime() < earliest || !openAt(settings, date)) continue;
+      slots.push({ value: date.toISOString(), time: time2 });
+    }
+    if (slots.length) days.push({ day: day2, label: dayLabel(day2, today), slots });
+  }
+  return days;
+}
+function dayLabel(day2, today) {
+  const diff = Math.round((Date.parse(`${day2}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
+  if (diff === 0) return "Hoje";
+  if (diff === 1) return "Amanh\xE3";
+  const [, month, date] = day2.split("-");
+  return `${WEEKDAY[(/* @__PURE__ */ new Date(`${day2}T12:00:00Z`)).getUTCDay()]} ${date}/${month}`;
+}
+function validateSchedule(settings, value, now2 = /* @__PURE__ */ new Date()) {
+  const config = scheduleConfig(settings);
+  if (!config.enabled) return { error: "Esta loja n\xE3o aceita pedidos agendados." };
+  const date = typeof value === "string" ? new Date(value) : /* @__PURE__ */ new Date(NaN);
+  if (Number.isNaN(date.getTime())) return { error: "Escolha o dia e o hor\xE1rio do agendamento." };
+  const iso = date.toISOString();
+  const valid2 = scheduleSlots(settings, now2).some((day2) => day2.slots.some((slot) => slot.value === iso));
+  return valid2 ? { scheduledFor: iso } : { error: "Esse hor\xE1rio n\xE3o est\xE1 mais dispon\xEDvel. Escolha outro." };
+}
+var DEFAULT_SCHEDULE, STEP, OFFSET, SP_MS, spParts, atSp, WEEKDAY;
+var init_agendamento = __esm({
+  "src/utils/agendamento.ts"() {
+    "use strict";
+    init_horario();
+    DEFAULT_SCHEDULE = { enabled: false, minLeadMinutes: 60, maxDays: 7 };
+    STEP = 30;
+    OFFSET = "-03:00";
+    SP_MS = 3 * 36e5;
+    spParts = (date) => {
+      const shifted = new Date(date.getTime() - SP_MS).toISOString();
+      return { day: shifted.slice(0, 10), time: shifted.slice(11, 16) };
+    };
+    atSp = (day2, time2) => /* @__PURE__ */ new Date(`${day2}T${time2}:00${OFFSET}`);
+    WEEKDAY = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "s\xE1b."];
+  }
+});
+
+// src/utils/cashback.ts
+function cashbackConfig(settings) {
+  return {
+    enabled: Boolean(settings?.cashbackEnabled),
+    percent: settings?.cashbackPercent ?? DEFAULT_CASHBACK.percent,
+    minimumOrder: settings?.cashbackMinimumOrder ?? DEFAULT_CASHBACK.minimumOrder,
+    validityDays: settings?.cashbackValidityDays ?? DEFAULT_CASHBACK.validityDays
+  };
+}
+function cashbackEarning(order, config, now2 = /* @__PURE__ */ new Date()) {
+  if (!config.enabled || order.totalPending || config.percent <= 0) return null;
+  const base = cashbackBase(order);
+  if (base <= 0 || base < config.minimumOrder) return null;
+  const amount5 = cents5(base * config.percent / 100);
+  if (amount5 < 0.01) return null;
+  return {
+    amount: amount5,
+    earnedAt: now2.toISOString(),
+    expiresAt: new Date(now2.getTime() + config.validityDays * DAY2).toISOString()
+  };
+}
+function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
+  const events = [];
+  for (const order of orders) {
+    if (order.status === "finished" && order.cashbackEarned && order.cashbackEarnedAt && order.cashbackExpiresAt) {
+      events.push({
+        kind: "earn",
+        at: Date.parse(order.cashbackEarnedAt),
+        amount: order.cashbackEarned,
+        expiresAt: Date.parse(order.cashbackExpiresAt)
+      });
+    }
+    if (order.status !== "cancelled" && order.cashbackUsed)
+      events.push({ kind: "use", at: Date.parse(order.createdAt), amount: order.cashbackUsed });
+  }
+  events.sort((a, b) => a.at - b.at || (a.kind === "earn" ? -1 : 1));
+  const lots = [];
+  for (const event of events) {
+    if (event.kind === "earn") {
+      lots.push({ remaining: event.amount, expiresAt: event.expiresAt });
+      continue;
+    }
+    let toUse = event.amount;
+    for (const lot of [...lots].sort((a, b) => a.expiresAt - b.expiresAt)) {
+      if (toUse <= 0) break;
+      if (lot.expiresAt <= event.at || lot.remaining <= 0) continue;
+      const taken = Math.min(lot.remaining, toUse);
+      lot.remaining = cents5(lot.remaining - taken);
+      toUse = cents5(toUse - taken);
+    }
+  }
+  const valid2 = lots.filter((lot) => lot.remaining > 0 && lot.expiresAt > now2.getTime()).sort((a, b) => a.expiresAt - b.expiresAt);
+  const balance = cents5(valid2.reduce((sum, lot) => sum + lot.remaining, 0));
+  const first = valid2[0];
+  return {
+    balance,
+    nextExpiry: first ? { amount: first.remaining, expiresAt: new Date(first.expiresAt).toISOString() } : null
+  };
+}
+var CASHBACK_PAUSED, DEFAULT_CASHBACK, cents5, DAY2, productDiscount, cashbackBase, cashbackToUse;
+var init_cashback = __esm({
+  "src/utils/cashback.ts"() {
+    "use strict";
+    CASHBACK_PAUSED = true;
+    DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
+    cents5 = (value) => Math.round(value * 100) / 100;
+    DAY2 = 864e5;
+    productDiscount = (order) => order.discountKind === "free_delivery" ? 0 : Math.min(order.discount ?? 0, order.subtotal);
+    cashbackBase = (order) => Math.max(0, cents5(order.subtotal - productDiscount(order) - (order.cashbackUsed ?? 0)));
+    cashbackToUse = (balance, order) => cents5(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
+  }
+});
+
+// server/services/geocoding.ts
+function searchNominatim(parameters) {
+  const turn = nominatimQueue.then(() => requestNominatim(parameters));
+  nominatimQueue = turn.catch(() => void 0).then(() => new Promise((done) => setTimeout(done, NOMINATIM_INTERVAL_MS)));
+  return turn;
+}
+async function requestNominatim(parameters) {
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
+    headers: {
+      "User-Agent": "DeliveryDasQuebradas/0.1 (delivery-address-geocoding)",
+      "Accept-Language": "pt-BR,pt;q=0.9"
+    },
+    signal: AbortSignal.timeout(8e3)
+  });
+  if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
+  return await response.json();
+}
+function isGeocodeCached(address) {
+  const saved = cache3.get(cacheKey(address));
+  return Boolean(saved && saved.expiresAt > Date.now());
+}
+function geocodeAddress(address) {
+  const key5 = cacheKey(address);
+  const now2 = Date.now();
+  const saved = cache3.get(key5);
+  if (saved && saved.expiresAt > now2) return saved.result;
+  const result = lookupAddress(address);
+  cache3.set(key5, { expiresAt: now2 + CACHE_TTL_MS, result });
+  result.catch(() => {
+    if (cache3.get(key5)?.result === result) cache3.delete(key5);
+  });
+  if (cache3.size > CACHE_MAX_ENTRIES) cache3.delete(cache3.keys().next().value);
+  return result;
+}
+async function lookupAddress(address) {
+  const postalcode = address.cep.replace(/\D/g, "");
+  const common = { format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "br" };
+  let results = await searchNominatim(
+    new URLSearchParams({
+      ...common,
+      street: `${address.number} ${address.street}`,
+      city: address.city,
+      state: address.state,
+      country: "Brasil",
+      ...postalcode ? { postalcode } : {}
+    })
+  );
+  if (!results.length) {
+    results = await searchNominatim(
+      new URLSearchParams({
+        ...common,
+        q: [address.street, address.number, address.neighborhood, address.city, address.state, postalcode, "Brasil"].filter(Boolean).join(", ")
+      })
+    );
+  }
+  if (!results.length) return null;
+  const expectedNumber = normalizeNumber(address.number);
+  const exact = results.find((item) => normalizeNumber(item.address?.house_number || "") === expectedNumber);
+  const selected = exact || results[0];
+  const latitude = Number(selected.lat);
+  const longitude = Number(selected.lon);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return {
+    latitude,
+    longitude,
+    precision: exact ? "house" : "street",
+    displayName: selected.display_name
+  };
+}
+function pointFromCep(cep) {
+  const digits4 = cep.replace(/\D/g, "");
+  if (digits4.length !== 8) return Promise.resolve(null);
+  const now2 = Date.now();
+  const saved = cepCache.get(digits4);
+  if (saved && saved.expiresAt > now2) return saved.result;
+  const result = lookupCep(digits4);
+  cepCache.set(digits4, { expiresAt: now2 + CACHE_TTL_MS, result });
+  result.catch(() => {
+    if (cepCache.get(digits4)?.result === result) cepCache.delete(digits4);
+  });
+  if (cepCache.size > CACHE_MAX_ENTRIES) cepCache.delete(cepCache.keys().next().value);
+  return result;
+}
+async function lookupCep(cep) {
+  const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, { signal: AbortSignal.timeout(8e3) });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!response.ok) throw new Error(`BrasilAPI respondeu ${response.status}`);
+  const data = await response.json();
+  if (!data.city || !data.state) return null;
+  const place = { cep, number: "", neighborhood: data.neighborhood || "", city: data.city, state: data.state };
+  const found = (data.street ? await geocodeAddress({ ...place, street: data.street }) : null) ?? (data.neighborhood ? await geocodeAddress({ ...place, cep: "", street: data.neighborhood }) : null);
+  return found ? [found.latitude, found.longitude] : null;
+}
+var normalizeNumber, NOMINATIM_INTERVAL_MS, nominatimQueue, CACHE_TTL_MS, CACHE_MAX_ENTRIES, cache3, cacheKey, cepCache;
+var init_geocoding = __esm({
+  "server/services/geocoding.ts"() {
+    "use strict";
+    normalizeNumber = (value) => value.toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]/g, "");
+    NOMINATIM_INTERVAL_MS = process.env.VITEST ? 0 : 1100;
+    nominatimQueue = Promise.resolve();
+    CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
+    CACHE_MAX_ENTRIES = 1e3;
+    cache3 = /* @__PURE__ */ new Map();
+    cacheKey = (address) => [address.cep.replace(/\D/g, ""), address.street, address.number, address.city, address.state].map((part) => part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim()).join("|");
+    cepCache = /* @__PURE__ */ new Map();
+  }
+});
+
+// server/services/couponUsage.ts
+function couponUsage(orders, businessId, code, customerPhone = "") {
+  const phone = digits2(customerPhone);
+  const used = orders.filter(
+    (order) => order.businessId === businessId && order.couponCode === code && order.status !== "cancelled"
+  );
+  const known = phone.length >= 10;
+  return {
+    uses: used.length,
+    customerUses: known ? used.filter((order) => digits2(order.customerPhone) === phone).length : 0,
+    // Cupom de primeira compra: conta qualquer pedido deste telefone (sem o telefone, fica para o fechamento).
+    customerOrders: known ? orders.filter(
+      (order) => order.businessId === businessId && order.status !== "cancelled" && digits2(order.customerPhone) === phone
+    ).length : 0
+  };
+}
+var digits2;
+var init_couponUsage = __esm({
+  "server/services/couponUsage.ts"() {
+    "use strict";
+    init_crm();
+    digits2 = phoneKey;
+  }
+});
+
+// server/services/satisfaction.ts
+function summarizeReviews(orders, since, recentLimit = 50) {
+  const reviewed = orders.filter((order) => order.review && new Date(order.review.createdAt) >= since).sort((a, b) => b.review.createdAt.localeCompare(a.review.createdAt));
+  const distribution = [0, 0, 0, 0, 0];
+  reviewed.forEach((order) => {
+    distribution[order.review.rating - 1] += 1;
+  });
+  const total = reviewed.reduce((sum, order) => sum + order.review.rating, 0);
+  return {
+    count: reviewed.length,
+    average: reviewed.length ? Math.round(total / reviewed.length * 10) / 10 : null,
+    distribution,
+    recent: reviewed.slice(0, recentLimit).map((order) => ({
+      orderNumber: order.orderNumber,
+      customerName: order.customerName,
+      rating: order.review.rating,
+      comment: order.review.comment,
+      createdAt: order.review.createdAt
+    }))
+  };
+}
+function parseReview(body) {
+  const input = body && typeof body === "object" ? body : {};
+  const rating = input.rating;
+  if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5)
+    return { error: "Escolha de 1 a 5 estrelas." };
+  const comment = typeof input.comment === "string" ? input.comment.trim().slice(0, 500) : "";
+  return { rating, comment: comment || void 0 };
+}
+var init_satisfaction = __esm({
+  "server/services/satisfaction.ts"() {
+    "use strict";
+  }
+});
+
+// server/validation/staffOrders.ts
+function paymentKind(label) {
+  if (/dinheiro/i.test(label)) return "cash";
+  if (/cart[aã]o/i.test(label)) return "card";
+  return "pix";
+}
+function parseAddress(value) {
+  const input = value && typeof value === "object" ? value : {};
+  const address = {
+    cep: text4(input.cep, 9).replace(/\D/g, ""),
+    street: text4(input.street, 160),
+    number: text4(input.number, 20),
+    complement: text4(input.complement, 80),
+    neighborhood: text4(input.neighborhood, 80),
+    city: text4(input.city, 80),
+    state: text4(input.state, 2).toUpperCase()
+  };
+  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
+}
+function parseOptions(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 100).flatMap((raw) => {
+    const input = raw && typeof raw === "object" ? raw : {};
+    const name = text4(input.name, 80);
+    const price = finite(input.price);
+    const quantity = Math.floor(finite(input.quantity));
+    return name ? [
+      {
+        groupId: text4(input.groupId, 100),
+        group: text4(input.group, 60),
+        optionId: text4(input.optionId, 100),
+        name,
+        price: price >= 0 && price <= 1e5 ? money(price) : 0,
+        ...quantity > 1 && quantity <= 200 ? { quantity } : {}
+      }
+    ] : [];
+  });
+}
+function parseItems(value, catalog) {
+  if (!Array.isArray(value) || !value.length) return { error: "Adicione pelo menos um item ao pedido." };
+  if (value.length > 60) return { error: "O pedido pode ter no m\xE1ximo 60 itens." };
+  const items = [];
+  for (const raw of value) {
+    const input = raw && typeof raw === "object" ? raw : {};
+    const name = text4(input.name, 120);
+    const quantity = finite(input.quantity);
+    const unitPrice = finite(input.unitPrice);
+    if (!name) return { error: "Todos os itens precisam de nome." };
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)
+      return { error: `Quantidade inv\xE1lida em "${name}".` };
+    if (!(unitPrice >= 0) || unitPrice > 1e5) return { error: `Pre\xE7o inv\xE1lido em "${name}".` };
+    const productId = text4(input.productId, 100);
+    const known = productId && catalog.some((product) => product.id === productId) ? productId : "";
+    const options = parseOptions(input.options);
+    const note = text4(input.note, 140);
+    items.push({
+      productId: known,
+      name,
+      quantity,
+      unitPrice: money(unitPrice),
+      total: money(unitPrice * quantity),
+      ...options.length ? { options } : {},
+      ...note ? { note } : {}
+    });
+  }
+  return { value: items };
+}
+function parseStaffOrder(body, catalog, options = {}) {
+  const input = body && typeof body === "object" ? body : {};
+  const customerName = text4(input.customerName, 80);
+  if (!customerName) return { error: "Informe o nome do cliente." };
+  const customerPhone = text4(input.customerPhone, 24);
+  const fulfillment = input.fulfillment === "pickup" || input.fulfillment === "table" ? input.fulfillment : "delivery";
+  const tableNumber = fulfillment === "table" ? finite(input.tableNumber) : void 0;
+  if (fulfillment === "table" && (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 200))
+    return { error: "Escolha uma mesa v\xE1lida." };
+  const address = fulfillment === "delivery" ? parseAddress(input.address) : void 0;
+  const addressText = fulfillment === "delivery" && !address ? text4(input.addressText, 240) : void 0;
+  if (fulfillment === "delivery" && !address && !addressText)
+    return { error: "Informe CEP, rua, n\xFAmero, cidade e UF." };
+  const items = parseItems(input.items, catalog);
+  if ("error" in items) return items;
+  const fee = fulfillment === "delivery" ? finite(input.deliveryFee ?? 0) : 0;
+  if (!(fee >= 0) || fee > 1e3) return { error: "Taxa de entrega inv\xE1lida." };
+  const subtotal = money(items.value.reduce((sum, item) => sum + item.total, 0));
+  const totalPending = Boolean(options.allowPendingTotal && input.totalPending === true && subtotal === 0);
+  if (subtotal <= 0 && !totalPending) return { error: "O pedido precisa ter valor maior que zero." };
+  const requestedLabel = text4(input.paymentLabel, 60);
+  const paymentLabel = PAYMENT_LABELS.includes(requestedLabel) ? requestedLabel : "Pagamento a confirmar";
+  return {
+    value: {
+      customerName,
+      customerPhone,
+      fulfillment,
+      tableNumber,
+      address,
+      addressText: addressText || void 0,
+      items: items.value,
+      subtotal,
+      deliveryFee: money(fee),
+      total: money(subtotal + fee),
+      payment: paymentKind(paymentLabel),
+      paymentLabel,
+      note: text4(input.note, 500) || void 0,
+      totalPending: totalPending || void 0
+    }
+  };
+}
+var text4, finite, money, PAYMENT_LABELS;
+var init_staffOrders = __esm({
+  "server/validation/staffOrders.ts"() {
+    "use strict";
+    text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    finite = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
+    money = (value) => Math.round(value * 100) / 100;
+    PAYMENT_LABELS = ["Pix", "Dinheiro", "Cart\xE3o", "Cart\xE3o na entrega", "Cart\xE3o online", "Pagamento a confirmar"];
+  }
+});
+
+// src/utils/canalDeVenda.ts
+var isSocialNetwork;
+var init_canalDeVenda = __esm({
+  "src/utils/canalDeVenda.ts"() {
+    "use strict";
+    isSocialNetwork = (value) => value === "instagram" || value === "facebook";
+  }
+});
+
+// server/services/fiscal/nfce.ts
+function validCpf(value) {
+  const cpf = digits3(value);
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  const check = (length) => {
+    const sum = [...cpf.slice(0, length)].reduce(
+      (total, digit, index) => total + Number(digit) * (length + 1 - index),
+      0
+    );
+    return sum * 10 % 11 % 10;
+  };
+  return check(9) === Number(cpf[9]) && check(10) === Number(cpf[10]);
+}
+function validCnpj(value) {
+  const cnpj = digits3(value);
+  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  const check = (length) => {
+    const weights = length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const rest = [...cnpj.slice(0, length)].reduce((total, digit, index) => total + Number(digit) * weights[index], 0) % 11;
+    return rest < 2 ? 0 : 11 - rest;
+  };
+  return check(12) === Number(cnpj[12]) && check(13) === Number(cnpj[13]);
+}
+function paymentCodeOf(order, cardCode) {
+  if (order.payment === "pix") return "17";
+  if (order.payment === "card")
+    return /d[ée]bito/i.test(order.paymentLabel ?? "") ? "04" : /cr[ée]dito/i.test(order.paymentLabel ?? "") ? "03" : cardCode;
+  if (/a confirmar/i.test(order.paymentLabel ?? "")) return "99";
+  return "01";
+}
+function spread(total, weights) {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (!total || !sum) return weights.map(() => 0);
+  const parts = weights.map((weight) => Math.floor(total * weight / sum));
+  parts[parts.length - 1] += total - parts.reduce((a, b) => a + b, 0);
+  return parts;
+}
+function buildNfcePayload(order, settings, options = {}) {
+  const items = order.items.filter((item) => item.quantity > 0 && item.total > 0);
+  if (!items.length) throw new Error("O pedido n\xE3o tem itens com valor para a nota.");
+  const gross = items.map((item) => cents6(item.total));
+  const discounts = spread(cents6((order.discount ?? 0) + (order.cashbackUsed ?? 0)), gross);
+  const extras = spread(order.fulfillment === "delivery" ? cents6(order.deliveryFee) : 0, gross);
+  const total = gross.reduce((a, b) => a + b, 0) - discounts.reduce((a, b) => a + b, 0) + extras.reduce((a, b) => a + b, 0);
+  if (total <= 0) throw new Error("O total da nota precisa ser maior que zero.");
+  const cpf = digits3(options.cpf);
+  const paymentCode = options.paymentCode ?? paymentCodeOf(order, settings.cardCode);
+  const delivery = order.fulfillment === "delivery" && order.address;
+  const payload = {
+    natureza_operacao: "VENDA AO CONSUMIDOR",
+    data_emissao: (options.now ?? /* @__PURE__ */ new Date()).toISOString(),
+    cnpj_emitente: digits3(settings.cnpj),
+    // 1: venda presencial (balcão, mesa, retirada); 4: entrega em domicílio.
+    presenca_comprador: delivery ? 4 : 1,
+    modalidade_frete: 9,
+    local_destino: 1,
+    indicador_inscricao_estadual_destinatario: 9,
+    ...cpf ? { cpf_destinatario: cpf } : {},
+    ...cpf || delivery ? { nome_destinatario: order.customerName.slice(0, 60) } : {},
+    ...delivery ? {
+      logradouro_destinatario: order.address.street.slice(0, 60),
+      numero_destinatario: order.address.number.slice(0, 60) || "S/N",
+      bairro_destinatario: order.address.neighborhood.slice(0, 60),
+      municipio_destinatario: order.address.city.slice(0, 60),
+      uf_destinatario: order.address.state.toUpperCase(),
+      cep_destinatario: digits3(order.address.cep)
+    } : {},
+    items: items.map((item, index) => {
+      const ncm = digits3(settings.productNcm[item.productId] || settings.defaultNcm);
+      const unit = Number((gross[index] / item.quantity / 100).toFixed(10));
+      return {
+        numero_item: index + 1,
+        codigo_produto: (item.productId || `item-${index + 1}`).slice(0, 60),
+        descricao: item.name.slice(0, 120),
+        codigo_ncm: ncm,
+        cfop: digits3(settings.cfop),
+        unidade_comercial: "UN",
+        unidade_tributavel: "UN",
+        quantidade_comercial: item.quantity,
+        quantidade_tributavel: item.quantity,
+        valor_unitario_comercial: unit,
+        valor_unitario_tributavel: unit,
+        valor_bruto: reais2(gross[index]),
+        ...discounts[index] ? { valor_desconto: reais2(discounts[index]) } : {},
+        ...extras[index] ? { valor_outras_despesas: reais2(extras[index]) } : {},
+        icms_origem: 0,
+        icms_situacao_tributaria: settings.icmsSituation
+      };
+    }),
+    formas_pagamento: [
+      {
+        forma_pagamento: paymentCode,
+        valor_pagamento: reais2(
+          total + (paymentCode === "01" && order.changeFor && cents6(order.changeFor) > total ? cents6(order.changeFor) - total : 0)
+        ),
+        // Cartão sem maquininha integrada ao PDV: "não integrado" (2).
+        ...paymentCode === "03" || paymentCode === "04" ? { tipo_integracao: 2 } : {},
+        ...paymentCode === "99" ? { descricao_pagamento: "A combinar" } : {}
+      }
+    ],
+    ...paymentCode === "01" && order.changeFor && cents6(order.changeFor) > total ? { valor_troco: reais2(cents6(order.changeFor) - total) } : {}
+  };
+  return { payload, total: reais2(total) };
+}
+function readFocusResponse(httpStatus, body, environment) {
+  const base = FOCUS_BASE[environment];
+  const errors = body?.erros?.map((error) => [error.campo, error.mensagem].filter(Boolean).join(": ")).filter(Boolean).join("; ");
+  const message = [body?.mensagem_sefaz || body?.mensagem, errors].filter(Boolean).join(" \u2014 ") || void 0;
+  const status = body?.status;
+  const fields = {
+    number: body?.numero !== void 0 ? String(body.numero) : void 0,
+    series: body?.serie !== void 0 ? String(body.serie) : void 0,
+    accessKey: body?.chave_nfe?.replace(/^NFe/, ""),
+    danfeUrl: absolute(base, body?.caminho_danfe),
+    xmlUrl: absolute(base, body?.caminho_xml_nota_fiscal),
+    consultUrl: body?.url_consulta_nf || body?.qrcode_url,
+    message
+  };
+  if (status === "autorizado") return { status: "authorized", ...fields };
+  if (status === "cancelado") return { status: "cancelled", ...fields };
+  if (status === "processando_autorizacao") return { status: "processing", ...fields };
+  if (status === "erro_autorizacao" || status === "denegado") return { status: "rejected", ...fields };
+  if (httpStatus === 404) return { status: "error", message: "A nota n\xE3o chegou \xE0 Focus NFe. Pode emitir de novo." };
+  if (httpStatus === 401 || httpStatus === 403)
+    return {
+      status: "error",
+      message: "Token da Focus NFe recusado. Confira o token e o ambiente (homologa\xE7\xE3o ou produ\xE7\xE3o)."
+    };
+  return { status: "error", message: message || `A Focus NFe respondeu com erro (${httpStatus}).` };
+}
+async function focus(settings, method, path8, body) {
+  try {
+    const response = await fetch(`${FOCUS_BASE[settings.environment]}${path8}`, {
+      method,
+      headers: { Authorization: authHeader(settings.token), "Content-Type": "application/json" },
+      body: body === void 0 ? void 0 : JSON.stringify(body),
+      signal: AbortSignal.timeout(6e4)
+    });
+    const parsed = await response.json().catch(() => null);
+    return readFocusResponse(response.status, parsed, settings.environment);
+  } catch {
+    return {
+      status: "error",
+      message: "Sem resposta da Focus NFe. Confira a internet e toque em Atualizar.",
+      unreachable: true
+    };
+  }
+}
+var FOCUS_BASE, DEFAULT_FISCAL, digits3, cents6, reais2, absolute, authHeader, issueNfce;
+var init_nfce = __esm({
+  "server/services/fiscal/nfce.ts"() {
+    "use strict";
+    FOCUS_BASE = {
+      homologacao: "https://homologacao.focusnfe.com.br",
+      producao: "https://api.focusnfe.com.br"
+    };
+    DEFAULT_FISCAL = {
+      environment: "homologacao",
+      token: "",
+      cnpj: "",
+      defaultNcm: "21069090",
+      productNcm: {},
+      cfop: "5102",
+      icmsSituation: "102",
+      cardCode: "03",
+      autoIssue: false
+    };
+    digits3 = (value) => String(value ?? "").replace(/\D/g, "");
+    cents6 = (value) => Math.round(value * 100);
+    reais2 = (value) => Number((value / 100).toFixed(2));
+    absolute = (base, value) => !value ? void 0 : /^https?:\/\//.test(value) ? value : `${base}${value.startsWith("/") ? "" : "/"}${value}`;
+    authHeader = (token3) => `Basic ${Buffer.from(`${token3}:`).toString("base64")}`;
+    issueNfce = (settings, ref, payload) => focus(settings, "POST", `/v2/nfce?ref=${encodeURIComponent(ref)}`, payload);
+  }
+});
+
+// server/services/fiscal/invoices.ts
+function decryptToken(value) {
+  if (!value) return "";
+  try {
+    const [iv, tag, encrypted] = value.split(".");
+    const decipher = (0, import_node_crypto19.createDecipheriv)("aes-256-gcm", tokenKey(), Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+async function fiscalSettingsFor(businessId) {
+  const [saved] = await readCollectionBy2(SETTINGS, "businessId", businessId);
+  const { tokenEncrypted, ...rest } = saved ?? {};
+  return {
+    ...DEFAULT_FISCAL,
+    ...rest,
+    token: decryptToken(tokenEncrypted),
+    id: saved?.id ?? businessId,
+    businessId,
+    updatedAt: saved?.updatedAt ?? "",
+    productNcm: { ...saved?.productNcm ?? {} }
+  };
+}
+async function updateInvoice(id, changes) {
+  return mutateCollection2(INVOICES, (items) => {
+    const index = items.findIndex((item) => item.id === id);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = { ...items[index], ...changes, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    return { items: next, result: next[index] };
+  });
+}
+async function issueInvoiceForOrder(businessId, orderId, options = {}) {
+  const settings = await fiscalSettingsFor(businessId);
+  if (!fiscalConfigured(settings))
+    return { error: "Configure o CNPJ e o token da Focus NFe antes de emitir.", status: 400 };
+  const order = await findOne2("storefront-orders", orderId);
+  if (!order || order.businessId !== businessId) return { error: "Pedido n\xE3o encontrado.", status: 404 };
+  if (order.status === "cancelled") return { error: "Pedido cancelado n\xE3o tem nota.", status: 400 };
+  if (order.totalPending) return { error: "O valor do pedido ainda est\xE1 a confirmar.", status: 400 };
+  if (options.cpf && !validCpf(options.cpf))
+    return { error: "CPF inv\xE1lido. Confira os n\xFAmeros ou deixe em branco.", status: 400 };
+  let built;
+  try {
+    built = buildNfcePayload(order, settings, options);
+  } catch (error) {
+    return { error: error.message, status: 400 };
+  }
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const reserved = await mutateCollection2(INVOICES, (items) => {
+    if (items.some((item) => item.orderId === orderId && (item.status === "authorized" || item.status === "processing")))
+      return { items, result: "exists" };
+    const invoice2 = {
+      id: (0, import_node_crypto19.randomUUID)(),
+      businessId,
+      orderId,
+      orderNumber: order.orderNumber,
+      ref: `mp${order.orderNumber}-${(0, import_node_crypto19.randomUUID)().slice(0, 8)}`,
+      environment: settings.environment,
+      status: "processing",
+      total: built.total,
+      createdAt: now2,
+      updatedAt: now2
+    };
+    return { items: [...items, invoice2], result: invoice2 };
+  });
+  if (!reserved) return { error: "N\xE3o foi poss\xEDvel registrar a nota.", status: 500 };
+  if (reserved === "exists")
+    return { error: `O pedido #${order.orderNumber} j\xE1 tem nota emitida (ou em emiss\xE3o).`, status: 409 };
+  const { unreachable, ...outcome } = await issueNfce(settings, reserved.ref, built.payload);
+  const changes = unreachable ? { status: "processing", message: outcome.message } : outcome;
+  const invoice = await updateInvoice(reserved.id, changes);
+  return { invoice: invoice ?? { ...reserved, ...changes } };
+}
+async function autoIssueOnFinish(order) {
+  try {
+    const settings = await fiscalSettingsFor(order.businessId);
+    if (!settings.autoIssue || !fiscalConfigured(settings) || order.totalPending) return;
+    await issueInvoiceForOrder(order.businessId, order.id);
+  } catch (error) {
+    console.warn("[deliverydq] emiss\xE3o autom\xE1tica da NFC-e:", error.message);
+  }
+}
+var import_node_crypto19, SETTINGS, tokenKey, INVOICES, fiscalConfigured;
+var init_invoices = __esm({
+  "server/services/fiscal/invoices.ts"() {
+    "use strict";
+    import_node_crypto19 = require("node:crypto");
+    init_session();
+    init_repository();
+    init_nfce();
+    SETTINGS = "fiscal-settings";
+    tokenKey = () => {
+      const fromEnv = process.env.FISCAL_TOKEN_ENCRYPTION_KEY?.trim();
+      return fromEnv ? (0, import_node_crypto19.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("fiscal-token");
+    };
+    INVOICES = "fiscal-invoices";
+    fiscalConfigured = (settings) => Boolean(settings.token && validCnpj(settings.cnpj));
+  }
+});
+
+// server/services/liveEvents.ts
+function onAnyLiveEvent(listener) {
+  bus.on(QUALQUER_LOJA, listener);
+  return () => {
+    bus.off(QUALQUER_LOJA, listener);
+  };
+}
+function publishLiveEvent(businessId, event) {
+  if (!businessId) return;
+  try {
+    bus.emit(businessId, event);
+    bus.emit(QUALQUER_LOJA, businessId, event);
+  } catch {
+  }
+}
+function subscribeLiveEvents(businessId, listener) {
+  bus.on(businessId, listener);
+  return () => {
+    bus.off(businessId, listener);
+  };
+}
+var import_node_events2, bus, QUALQUER_LOJA;
+var init_liveEvents = __esm({
+  "server/services/liveEvents.ts"() {
+    "use strict";
+    import_node_events2 = require("node:events");
+    bus = new import_node_events2.EventEmitter();
+    bus.setMaxListeners(0);
+    QUALQUER_LOJA = /* @__PURE__ */ Symbol("qualquer-loja");
+  }
+});
+
+// server/services/orderHooks.ts
+function onOrderChange(listener) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+function notifyOrderChange(change) {
+  for (const listener of listeners) {
+    try {
+      void Promise.resolve(listener(change)).catch(
+        (error) => console.warn("[deliverydq] integra\xE7\xE3o de pedidos falhou:", error?.message)
+      );
+    } catch (error) {
+      console.warn("[deliverydq] integra\xE7\xE3o de pedidos falhou:", error?.message);
+    }
+  }
+}
+function onOrderPaid(listener) {
+  paidListeners.add(listener);
+  return () => {
+    paidListeners.delete(listener);
+  };
+}
+function notifyOrderPaid(order) {
+  for (const listener of paidListeners)
+    void Promise.resolve().then(() => listener(order)).catch((error) => console.warn("[deliverydq] pagamento confirmado:", error?.message));
+}
+var listeners, paidListeners;
+var init_orderHooks = __esm({
+  "server/services/orderHooks.ts"() {
+    "use strict";
+    listeners = /* @__PURE__ */ new Set();
+    paidListeners = /* @__PURE__ */ new Set();
+  }
+});
+
+// server/services/numeroComanda.ts
+function startOfSaoPauloDay(now2) {
+  const day2 = now2.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  return (/* @__PURE__ */ new Date(`${day2}T00:00:00-03:00`)).toISOString();
+}
+function ticketPeriodStart(settings, openCash, now2 = /* @__PURE__ */ new Date()) {
+  if (settings?.ticketNumbering !== "daily") return null;
+  return openCash ? openCash.openedAt : startOfSaoPauloDay(now2);
+}
+async function ticketPeriodFor(businessId, now2 = /* @__PURE__ */ new Date()) {
+  const [settings] = await readCollectionBy2("storefront-settings", "businessId", businessId);
+  if (settings?.ticketNumbering !== "daily") return null;
+  const open = (await readCollectionBy2("cash-sessions", "businessId", businessId)).find(
+    (session) => !session.closedAt
+  );
+  return ticketPeriodStart(settings, open, now2);
+}
+function nextTicketNumber(orders, businessId, since) {
+  if (!since) return void 0;
+  let last = 0;
+  for (const order of orders)
+    if (order.businessId === businessId && order.ticketNumber && order.createdAt >= since)
+      last = Math.max(last, order.ticketNumber);
+  return last + 1;
+}
+var init_numeroComanda = __esm({
+  "server/services/numeroComanda.ts"() {
+    "use strict";
+    init_repository();
+  }
+});
+
+// src/utils/setoresImpressao.ts
+function sanitizeSectors(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = /* @__PURE__ */ new Set();
+  const sectors = [];
+  for (const raw of value.slice(0, MAX_SECTORS)) {
+    if (!raw || typeof raw !== "object") continue;
+    const input = raw;
+    const name = clip2(input.name, 30);
+    if (!name) continue;
+    let id = clip2(input.id, 40).replace(/[^a-z0-9-]/gi, "") || name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    while (seen.has(id)) id = `${id}-2`;
+    seen.add(id);
+    const categories = Array.isArray(input.categories) ? [...new Set(input.categories.map((item) => clip2(item, 80)).filter(Boolean))].slice(0, 100) : [];
+    sectors.push({ id, name, categories });
+  }
+  return sectors;
+}
+function sectorOfItem(item, sectors, categoryOf) {
+  const category = categoryOf.get(item.productId);
+  return sectors.find((sector) => category && sector.categories.includes(category)) ?? sectors[0];
+}
+function sectorsInOrder(items, sectors, categoryOf) {
+  const used = new Set(items.map((item) => sectorOfItem(item, sectors, categoryOf)?.id));
+  return sectors.filter((sector) => used.has(sector.id));
+}
+function itemsOfSector(items, sectorId, sectors, categoryOf) {
+  return items.filter((item) => sectorOfItem(item, sectors, categoryOf)?.id === sectorId);
+}
+var MAX_SECTORS, clip2, categoryMap;
+var init_setoresImpressao = __esm({
+  "src/utils/setoresImpressao.ts"() {
+    "use strict";
+    MAX_SECTORS = 6;
+    clip2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    categoryMap = (products) => new Map(products.map((product) => [product.id, product.category]));
+  }
+});
+
+// server/services/printQueue.ts
+async function printSettingsFor(businessId) {
+  const [saved] = await readCollectionBy2(SETTINGS2, "businessId", businessId);
+  return saved ?? { ...DEFAULT_PRINT_SETTINGS, id: businessId, businessId, updatedAt: "" };
+}
+function sanitizeReceiptLogo(value) {
+  if (value === "" || value === null) return "";
+  if (typeof value !== "string" || value.length > MAX_LOGO_CHARS) return null;
+  return /^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : null;
+}
+async function savePrintSettings(businessId, value) {
+  const input = value && typeof value === "object" ? value : {};
+  const chosen = input.sources;
+  const sources = Array.isArray(chosen) ? ALL_SOURCES.filter((source) => chosen.includes(source)) : DEFAULT_PRINT_SETTINGS.sources;
+  const current = await printSettingsFor(businessId);
+  const logo = input.logo === void 0 ? current.logo ?? "" : sanitizeReceiptLogo(input.logo);
+  if (logo === null) return null;
+  const sectors = input.sectors === void 0 ? current.sectors ?? [] : sanitizeSectors(input.sectors);
+  const mode = input.mode === void 0 ? current.mode ?? "single" : input.mode === "sectors" ? "sectors" : "single";
+  const saved = {
+    id: businessId,
+    businessId,
+    enabled: input.enabled === true,
+    sources,
+    ...logo ? { logo } : {},
+    mode: mode === "sectors" && sectors.length ? "sectors" : "single",
+    sectors,
+    fullCopy: input.fullCopy === void 0 ? current.fullCopy ?? true : input.fullCopy === true,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  await mutateCollection2(SETTINGS2, (items) => ({
+    items: [...items.filter((item) => item.businessId !== businessId), saved],
+    result: true
+  }));
+  return saved;
+}
+async function enqueueOrderPrint(order, now2 = Date.now()) {
+  if (order.status !== "preparing" || order.printedAt) return false;
+  const settings = await printSettingsFor(order.businessId);
+  if (!settings.enabled || !settings.sources.includes(order.source ?? "site")) return false;
+  const base = {
+    // O id sai do pedido: reabrir, repetir o aviso ou voltar para o preparo nunca cria uma segunda comanda.
+    id: `${order.id}:auto`,
+    businessId: order.businessId,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    ...order.ticketNumber ? { ticketNumber: order.ticketNumber } : {},
+    status: "pending",
+    attempts: 0,
+    reprint: false,
+    createdAt: new Date(now2).toISOString()
+  };
+  let toAdd = [base];
+  if (settings.mode === "sectors" && settings.sectors?.length) {
+    const products = await readCollectionBy2("menu-products", "businessId", order.businessId);
+    const sectors = sectorsInOrder(order.items, settings.sectors, categoryMap(products));
+    toAdd = [
+      ...sectors.map((sector) => ({
+        ...base,
+        id: `${order.id}:auto:${sector.id}`,
+        sectorId: sector.id,
+        sectorName: sector.name
+      })),
+      ...settings.fullCopy !== false || !sectors.length ? [base] : []
+    ];
+  }
+  const added = await mutateCollection2(JOBS, (jobs) => {
+    if (jobs.some((item) => item.orderId === order.id && item.id.startsWith(`${order.id}:auto`))) return null;
+    const limit = now2 - KEEP_DAYS * 864e5;
+    return { items: [...jobs.filter((item) => Date.parse(item.createdAt) >= limit), ...toAdd], result: true };
+  });
+  if (added) publishLiveEvent(order.businessId, "orders");
+  return Boolean(added);
+}
+async function reserveNext(businessId, stationId, now2) {
+  return mutateCollection2(JOBS, (jobs) => {
+    const candidates = jobs.filter((job2) => job2.businessId === businessId && isClaimable(job2, now2)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const job = candidates[0];
+    if (!job) return null;
+    const lost = job.status === "printing";
+    const reserved = {
+      ...job,
+      status: lost && job.attempts >= MAX_ATTEMPTS2 ? "failed" : "printing",
+      error: lost && job.attempts >= MAX_ATTEMPTS2 ? "O computador de impress\xE3o n\xE3o respondeu." : job.error,
+      reprint: job.reprint || lost,
+      attempts: job.attempts + (lost && job.attempts >= MAX_ATTEMPTS2 ? 0 : 1),
+      claimedBy: stationId,
+      claimedUntil: now2 + CLAIM_MS,
+      nextAttemptAt: void 0
+    };
+    return { items: jobs.map((item) => item === job ? reserved : item), result: reserved };
+  });
+}
+async function claimNextPrint(businessId, stationId, now2 = Date.now()) {
+  for (let skipped = 0; skipped < MAX_SKIPS; skipped++) {
+    const job = await reserveNext(businessId, stationId, now2);
+    if (!job) return null;
+    if (job.status === "failed") continue;
+    const [order] = (await readCollectionBy2("storefront-orders", "businessId", businessId)).filter(
+      (item) => item.id === job.orderId
+    );
+    if (!order || order.status === "cancelled" || order.printedAt && !job.reprint && !job.sectorId) {
+      await changeJob(businessId, job.id, (current) => ({ ...current, status: "skipped", claimedUntil: void 0 }));
+      continue;
+    }
+    if (job.sectorId) {
+      const settings = await printSettingsFor(businessId);
+      const products = await readCollectionBy2("menu-products", "businessId", businessId);
+      const items = itemsOfSector(order.items, job.sectorId, settings.sectors ?? [], categoryMap(products));
+      if (items.length) return { job, order: { ...order, items } };
+    }
+    return { job, order };
+  }
+  return null;
+}
+async function reportPrintResult(businessId, id, stationId, problem, now2 = Date.now()) {
+  const updated = await changeJob(businessId, id, (job) => {
+    if (job.status !== "printing" || job.claimedBy !== stationId) return null;
+    if (!problem)
+      return {
+        ...job,
+        status: "sent",
+        error: void 0,
+        claimedUntil: void 0,
+        sentAt: new Date(now2).toISOString()
+      };
+    const exhausted = job.attempts >= MAX_ATTEMPTS2;
+    return {
+      ...job,
+      status: exhausted ? "failed" : "pending",
+      error: problem.slice(0, 300),
+      claimedUntil: void 0,
+      nextAttemptAt: exhausted ? void 0 : now2 + Math.min(RETRY_MAX_MS, RETRY_BASE_MS * job.attempts)
+    };
+  });
+  if (!updated) return null;
+  if (updated.status === "sent") await markOrderPrinted(businessId, updated.orderId, now2);
+  publishLiveEvent(businessId, "orders");
+  return updated;
+}
+async function retryPrint(businessId, id) {
+  const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
+  const updated = await changeJob(businessId, id, (job) => {
+    if (job.status === "pending" || job.status === "printing") return null;
+    const target = orders.find((item) => item.id === job.orderId);
+    return {
+      ...job,
+      status: "pending",
+      cancelledAt: void 0,
+      attempts: 0,
+      error: void 0,
+      nextAttemptAt: void 0,
+      claimedUntil: void 0,
+      reprint: job.reprint || job.status === "sent" || Boolean(target?.printedAt)
+    };
+  });
+  if (updated) publishLiveEvent(businessId, "orders");
+  return updated;
+}
+async function cancelPrint(businessId, id, now2 = Date.now()) {
+  const updated = await changeJob(businessId, id, (job) => {
+    const parada = job.status === "printing" && (job.claimedUntil ?? 0) <= now2;
+    if (job.status !== "pending" && !parada) return null;
+    return {
+      ...job,
+      status: job.sentAt ? "sent" : "skipped",
+      error: void 0,
+      nextAttemptAt: void 0,
+      claimedUntil: void 0,
+      cancelledAt: new Date(now2).toISOString()
+    };
+  });
+  if (updated) publishLiveEvent(businessId, "orders");
+  return updated;
+}
+async function recentPrintJobs(businessId, limit = 30) {
+  return (await readCollectionBy2(JOBS, "businessId", businessId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+}
+var JOBS, SETTINGS2, CLAIM_MS, MAX_ATTEMPTS2, RETRY_BASE_MS, RETRY_MAX_MS, KEEP_DAYS, MAX_SKIPS, DEFAULT_PRINT_SETTINGS, ALL_SOURCES, MAX_LOGO_CHARS, isClaimable, changeJob, markOrderPrinted;
+var init_printQueue = __esm({
+  "server/services/printQueue.ts"() {
+    "use strict";
+    init_setoresImpressao();
+    init_repository();
+    init_liveEvents();
+    JOBS = "print-jobs";
+    SETTINGS2 = "print-settings";
+    CLAIM_MS = 2 * 6e4;
+    MAX_ATTEMPTS2 = 30;
+    RETRY_BASE_MS = 15e3;
+    RETRY_MAX_MS = 6e4;
+    KEEP_DAYS = 7;
+    MAX_SKIPS = 20;
+    DEFAULT_PRINT_SETTINGS = {
+      // Padrão ligado: pedido do cardápio digital, do PDV, do WhatsApp e do iFood imprime sozinho ao entrar em preparo.
+      enabled: true,
+      sources: ["whatsapp", "site", "ifood", "pdv"]
+    };
+    ALL_SOURCES = ["whatsapp", "site", "ifood", "pdv"];
+    MAX_LOGO_CHARS = 4e5;
+    isClaimable = (job, now2) => job.status === "pending" && (job.nextAttemptAt ?? 0) <= now2 || job.status === "printing" && (job.claimedUntil ?? 0) <= now2;
+    changeJob = (businessId, id, change) => mutateCollection2(JOBS, (jobs) => {
+      const index = jobs.findIndex((item) => item.id === id && item.businessId === businessId);
+      if (index < 0) return null;
+      const updated = change(jobs[index]);
+      if (!updated) return null;
+      const next = [...jobs];
+      next[index] = updated;
+      return { items: next, result: updated };
+    });
+    markOrderPrinted = (businessId, orderId, now2 = Date.now()) => mutateCollection2("storefront-orders", (orders) => {
+      const index = orders.findIndex((item) => item.id === orderId && item.businessId === businessId);
+      if (index < 0) return null;
+      const next = [...orders];
+      next[index] = { ...orders[index], printedAt: orders[index].printedAt ?? new Date(now2).toISOString() };
+      return { items: next, result: next[index] };
+    });
+  }
+});
+
+// server/services/orderEffects.ts
+async function applyOrderEffects(business, order, options = {}) {
+  if (options.previousStatus !== order.status)
+    await enqueueOrderPrint(order).catch((error) => {
+      void reportServerError(error, `comanda do pedido ${order.orderNumber}`);
+    });
+  if (options.previousStatus && options.previousStatus !== order.status) {
+    const push = sendOrderPush(order, options.previousStatus, business.name).then(
+      () => void 0,
+      (error) => {
+        void reportServerError(error, `aviso no celular do pedido ${order.orderNumber}`);
+      }
+    ).finally(() => pending.delete(push));
+    pending.add(push);
+  }
+}
+var pending;
+var init_orderEffects = __esm({
+  "server/services/orderEffects.ts"() {
+    "use strict";
+    init_errorReports();
+    init_pushPedido();
+    init_printQueue();
+    pending = /* @__PURE__ */ new Set();
+  }
+});
+
+// src/utils/rastreamento.ts
+var validPoint, LOCATION_STALE_MS, LOCATION_MAX_AGE_MS;
+var init_rastreamento = __esm({
+  "src/utils/rastreamento.ts"() {
+    "use strict";
+    validPoint = (value) => {
+      const point = value;
+      return typeof point?.latitude === "number" && typeof point.longitude === "number" && Number.isFinite(point.latitude) && Number.isFinite(point.longitude) && Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180 && !(point.latitude === 0 && point.longitude === 0);
+    };
+    LOCATION_STALE_MS = 3 * 6e4;
+    LOCATION_MAX_AGE_MS = 20 * 6e4;
+  }
+});
+
+// server/services/couriers.ts
+function parseCourier(body) {
+  const input = body && typeof body === "object" ? body : {};
+  const name = text5(input.name, 80);
+  if (name.length < 2) return { error: "Informe o nome do entregador." };
+  const phone = text5(input.phone, 24);
+  const phoneDigits2 = phone.replace(/\D/g, "");
+  if (phone && (phoneDigits2.length < 10 || phoneDigits2.length > 15))
+    return { error: "Informe um telefone v\xE1lido com DDD." };
+  const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
+  const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
+  if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
+  return { value: { name, phone, vehicle, paymentPerDelivery: cents7(payment), active: input.active !== false } };
+}
+function deliveryMinutes(order) {
+  const steps = order.statusHistory ?? [];
+  const out = [...steps].reverse().find((step) => step.status === "delivery")?.at;
+  const done = order.deliveredAt ?? [...steps].reverse().find((step) => step.status === "finished")?.at;
+  if (!out || !done) return null;
+  const minutes4 = (Date.parse(done) - Date.parse(out)) / 6e4;
+  return Number.isFinite(minutes4) && minutes4 >= 0 && minutes4 < 24 * 60 ? minutes4 : null;
+}
+function courierReport(orders, couriers, from, to) {
+  const inPeriod = orders.filter((order) => {
+    const created = new Date(order.createdAt);
+    return order.fulfillment === "delivery" && order.status !== "cancelled" && created >= from && created < to;
+  });
+  const rows = /* @__PURE__ */ new Map();
+  const times = /* @__PURE__ */ new Map();
+  for (const order of inPeriod) {
+    if (!order.courierId) continue;
+    const courier = couriers.find((item) => item.id === order.courierId);
+    const row = rows.get(order.courierId) ?? {
+      courierId: order.courierId,
+      name: courier?.name ?? order.courierName ?? "Entregador removido",
+      deliveries: 0,
+      averageMinutes: null,
+      deliveryFees: 0,
+      ordersTotal: 0,
+      payout: 0
+    };
+    row.deliveries += 1;
+    row.deliveryFees = cents7(row.deliveryFees + order.deliveryFee);
+    row.ordersTotal = cents7(row.ordersTotal + order.total);
+    row.payout = cents7(row.payout + (order.courierPayout ?? courier?.paymentPerDelivery ?? 0));
+    const minutes4 = deliveryMinutes(order);
+    if (minutes4 !== null) times.set(order.courierId, [...times.get(order.courierId) ?? [], minutes4]);
+    rows.set(order.courierId, row);
+  }
+  for (const [id, list] of times) {
+    const row = rows.get(id);
+    if (row) row.averageMinutes = Math.round(list.reduce((sum, value) => sum + value, 0) / list.length);
+  }
+  return {
+    rows: [...rows.values()].sort((a, b) => b.deliveries - a.deliveries || a.name.localeCompare(b.name)),
+    unassigned: inPeriod.filter((order) => !order.courierId).length
+  };
+}
+async function courierLocationFor(order, now2 = Date.now()) {
+  if (order.status !== "delivery" || order.fulfillment !== "delivery" || !order.courierId) return void 0;
+  const [location] = await readCollectionBy2(LOCATIONS, "id", order.courierId);
+  if (!location || location.businessId !== order.businessId || now2 - Date.parse(location.at) > LOCATION_MAX_AGE_MS)
+    return void 0;
+  return { latitude: location.latitude, longitude: location.longitude, at: location.at };
+}
+async function storeCourierLocations(businessId, now2 = Date.now()) {
+  const [locations, couriers] = await Promise.all([
+    readCollectionBy2(LOCATIONS, "businessId", businessId),
+    readCollectionBy2("couriers", "businessId", businessId)
+  ]);
+  const names = new Map(couriers.map((courier) => [courier.id, courier.name]));
+  return locations.filter((location) => names.has(location.courierId) && now2 - Date.parse(location.at) <= LOCATION_MAX_AGE_MS).map((location) => ({
+    courierId: location.courierId,
+    name: names.get(location.courierId),
+    latitude: location.latitude,
+    longitude: location.longitude,
+    at: location.at
+  }));
+}
+var VEHICLES, text5, cents7, isDayOff, LOCATIONS, forgetLocation;
+var init_couriers = __esm({
+  "server/services/couriers.ts"() {
+    "use strict";
+    init_rastreamento();
+    init_repository();
+    VEHICLES = ["moto", "bike", "carro", "outro"];
+    text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    cents7 = (value) => Math.round(value * 100) / 100;
+    isDayOff = (courier, day2) => courier.dayOff === day2;
+    LOCATIONS = "courier-locations";
+    forgetLocation = (courierId) => mutateCollection2(
+      LOCATIONS,
+      (items) => items.some((item) => item.id === courierId) ? { items: items.filter((item) => item.id !== courierId), result: true } : null
+    );
+  }
+});
+
+// src/utils/prazo.ts
+function sanitizeRush(value, previous = DEFAULT_RUSH) {
+  const input = value && typeof value === "object" ? value : {};
+  return {
+    enabled: typeof input.enabled === "boolean" ? input.enabled : previous.enabled,
+    kitchenCapacity: whole(input.kitchenCapacity, 1, 100, previous.kitchenCapacity),
+    minutesPerExtraOrder: whole(input.minutesPerExtraOrder, 1, 60, previous.minutesPerExtraOrder),
+    pauseAboveMinutes: whole(input.pauseAboveMinutes, 0, 600, previous.pauseAboveMinutes),
+    pauseMinutes: whole(input.pauseMinutes, 5, 240, previous.pauseMinutes)
+  };
+}
+function kitchenLoad(orders, now2 = Date.now()) {
+  return orders.filter((order) => {
+    if (order.status !== "waiting" && order.status !== "preparing") return false;
+    if (order.awaitingPayment) return false;
+    if (order.scheduledFor && Date.parse(order.scheduledFor) - now2 > SCHEDULED_LOAD_WINDOW_MS) return false;
+    return true;
+  }).length;
+}
+function liveEstimate(settings, activeOrders) {
+  const rush = settings.rush;
+  const extra = rush?.enabled && activeOrders > rush.kitchenCapacity ? roundUp5((activeOrders - rush.kitchenCapacity) * rush.minutesPerExtraOrder) : 0;
+  return {
+    delivery: settings.estimatedDeliveryMinutes + extra,
+    pickup: settings.estimatedPickupMinutes + extra,
+    extraMinutes: extra,
+    activeOrders
+  };
+}
+function shouldPauseForRush(settings, estimate) {
+  const rush = settings.rush;
+  return Boolean(rush?.enabled && rush.pauseAboveMinutes > 0 && estimate.delivery >= rush.pauseAboveMinutes);
+}
+var DEFAULT_RUSH, whole, SCHEDULED_LOAD_WINDOW_MS, roundUp5, rushPaused;
+var init_prazo = __esm({
+  "src/utils/prazo.ts"() {
+    "use strict";
+    DEFAULT_RUSH = {
+      enabled: false,
+      kitchenCapacity: 4,
+      minutesPerExtraOrder: 5,
+      pauseAboveMinutes: 0,
+      pauseMinutes: 20
+    };
+    whole = (value, min, max, fallback) => {
+      const number = Math.round(Number(value));
+      return Number.isFinite(number) && number >= min && number <= max ? number : fallback;
+    };
+    SCHEDULED_LOAD_WINDOW_MS = 60 * 6e4;
+    roundUp5 = (minutes4) => Math.ceil(minutes4 / 5) * 5;
+    rushPaused = (settings, now2 = Date.now()) => Boolean(settings.rushPause && Date.parse(settings.rushPause.until) > now2);
+  }
+});
+
+// server/services/ifood/api.ts
+async function call(path8, init = {}) {
+  const { token: token3, headers, ...rest } = init;
+  try {
+    return await fetch(`${ifoodBaseUrl()}${path8}`, {
+      ...rest,
+      headers: {
+        Accept: "application/json",
+        ...token3 ? { Authorization: `Bearer ${token3}` } : {},
+        ...headers
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+  } catch (error) {
+    throw new IfoodApiError(
+      `Sem resposta do iFood (${error?.name === "TimeoutError" ? "tempo esgotado" : "falha de conex\xE3o"}).`,
+      0
+    );
+  }
+}
+async function readBody(response) {
+  const text11 = await response.text().catch(() => "");
+  if (!text11) return void 0;
+  try {
+    return JSON.parse(text11);
+  } catch {
+    return text11;
+  }
+}
+function errorMessage(status, body) {
+  const data = body && typeof body === "object" ? body : {};
+  const nested = data.error && typeof data.error === "object" ? data.error : {};
+  const detail = [nested.message, data.message, data.details, typeof body === "string" ? body : void 0].find(
+    (value) => typeof value === "string" && value.trim()
+  );
+  if (status === 401) return "O iFood recusou o acesso (token inv\xE1lido ou expirado).";
+  if (status === 403) return "O aplicativo n\xE3o tem permiss\xE3o para esta loja no iFood.";
+  if (status === 429) return "Muitas requisi\xE7\xF5es ao iFood; tentando de novo em instantes.";
+  return detail ? `iFood: ${detail.slice(0, 200)}` : `O iFood respondeu com erro ${status}.`;
+}
+async function json(response) {
+  const body = await readBody(response);
+  if (!response.ok) throw new IfoodApiError(errorMessage(response.status, body), response.status, body);
+  return body;
+}
+async function accepted(response) {
+  if (response.ok) return;
+  const body = await readBody(response);
+  throw new IfoodApiError(errorMessage(response.status, body), response.status, body);
+}
+async function requestUserCode() {
+  return json(await call("/authentication/v1.0/oauth/userCode", form({ clientId: ifoodClientId() })));
+}
+async function exchangeAuthorizationCode(authorizationCode, authorizationCodeVerifier) {
+  return json(
+    await call(
+      "/authentication/v1.0/oauth/token",
+      form({
+        grantType: "authorization_code",
+        clientId: ifoodClientId(),
+        clientSecret: clientSecret(),
+        authorizationCode,
+        authorizationCodeVerifier
+      })
+    )
+  );
+}
+async function refreshAccessToken(refreshToken) {
+  return json(
+    await call(
+      "/authentication/v1.0/oauth/token",
+      form({
+        grantType: "refresh_token",
+        clientId: ifoodClientId(),
+        clientSecret: clientSecret(),
+        refreshToken
+      })
+    )
+  );
+}
+async function listMerchants(token3) {
+  return json(
+    await call("/merchant/v1.0/merchants", { token: token3 })
+  );
+}
+async function pollEvents(token3, merchantId) {
+  const response = await call("/events/v1.0/events:polling", { token: token3, headers: { "x-polling-merchants": merchantId } });
+  if (response.status === 204) return [];
+  const events = await json(response);
+  return Array.isArray(events) ? events : [];
+}
+async function acknowledgeEvents(token3, ids) {
+  for (let start = 0; start < ids.length; start += 1e3) {
+    const batch = ids.slice(start, start + 1e3).map((id) => ({ id }));
+    await accepted(
+      await call("/events/v1.0/events/acknowledgment", {
+        token: token3,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(batch)
+      })
+    );
+  }
+}
+async function orderDetails(token3, orderId) {
+  return json(await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}`, { token: token3 }));
+}
+async function orderAction(token3, orderId, action) {
+  await accepted(await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/${action}`, { token: token3, method: "POST" }));
+}
+async function cancellationReasons(token3, orderId) {
+  const response = await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/cancellationReasons`, { token: token3 });
+  if (response.status === 204) return [];
+  const reasons = await json(response);
+  return Array.isArray(reasons) ? reasons : [];
+}
+async function requestCancellation(token3, orderId, cancellationCode, reason) {
+  await accepted(
+    await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/requestCancellation`, {
+      token: token3,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason, cancellationCode })
+    })
+  );
+}
+async function answerDispute(token3, disputeId, accept, reason) {
+  await accepted(
+    await call(`/order/v1.0/disputes/${encodeURIComponent(disputeId)}/${accept ? "accept" : "reject"}`, {
+      token: token3,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason })
+    })
+  );
+}
+async function createInterruption(token3, merchantId, input) {
+  await accepted(
+    await call(`/merchant/v1.0/merchants/${encodeURIComponent(merchantId)}/interruptions`, {
+      token: token3,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input)
+    })
+  );
+}
+async function deleteInterruption(token3, merchantId, interruptionId) {
+  await accepted(
+    await call(
+      `/merchant/v1.0/merchants/${encodeURIComponent(merchantId)}/interruptions/${encodeURIComponent(interruptionId)}`,
+      { token: token3, method: "DELETE" }
+    )
+  );
+}
+var DEFAULT_BASE_URL, REQUEST_TIMEOUT_MS, ifoodBaseUrl, ifoodClientId, clientSecret, ifoodConfigured, IfoodApiError, form;
+var init_api = __esm({
+  "server/services/ifood/api.ts"() {
+    "use strict";
+    DEFAULT_BASE_URL = "https://merchant-api.ifood.com.br";
+    REQUEST_TIMEOUT_MS = 15e3;
+    ifoodBaseUrl = () => (process.env.IFOOD_API_URL?.trim() || DEFAULT_BASE_URL).replace(/\/$/, "");
+    ifoodClientId = () => process.env.IFOOD_CLIENT_ID?.trim() ?? "";
+    clientSecret = () => process.env.IFOOD_CLIENT_SECRET?.trim() ?? "";
+    ifoodConfigured = () => Boolean(ifoodClientId() && clientSecret());
+    IfoodApiError = class extends Error {
+      constructor(message, status, body) {
+        super(message);
+        this.status = status;
+        this.body = body;
+        this.name = "IfoodApiError";
+      }
+      status;
+      body;
+    };
+    form = (values) => ({
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(values).toString()
+    });
+  }
+});
+
+// server/services/ifood/mapping.ts
+function methodLabel(method) {
+  const base = METHOD_LABELS[method.method] ?? "Pagamento";
+  const brand = method.card?.brand?.trim();
+  const wallet = method.wallet?.name?.trim();
+  return [base, brand && !/^(unknown|outro)/i.test(brand) ? brand : "", wallet].filter(Boolean).join(" ");
+}
+function ifoodPayment(details) {
+  const methods = details.payments?.methods ?? [];
+  const pending2 = cents8(
+    details.payments?.pending ?? methods.filter((method) => !isOnline(method)).reduce((sum, method) => sum + method.value, 0)
+  );
+  const offline = methods.filter((method) => !isOnline(method));
+  const online = methods.filter(isOnline);
+  const main = offline[0] ?? online[0];
+  const payment = main?.method === "CASH" ? "cash" : main?.method === "PIX" ? "pix" : "card";
+  const changeFor = offline.find((method) => method.method === "CASH")?.cash?.changeFor;
+  if (pending2 <= 0) {
+    const names = [...new Set(online.map(methodLabel))].join(" + ");
+    return {
+      payment,
+      paymentLabel: `Pago online no iFood${names ? ` (${names})` : ""}`,
+      prepaid: true,
+      paidAt: details.createdAt
+    };
+  }
+  const due = offline.map(
+    (method) => method.method === "CASH" && method.cash?.changeFor && method.cash.changeFor > method.value ? `Dinheiro \xB7 troco para ${money2(cents8(method.cash.changeFor))}` : methodLabel(method)
+  );
+  const partial = online.length ? ` (parte paga online: ${money2(cents8(details.payments?.prepaid ?? 0))})` : "";
+  return {
+    payment,
+    prepaid: false,
+    paymentLabel: `A receber na entrega: ${[...new Set(due)].join(" + ") || "confirmar com o cliente"}${partial}`,
+    ...changeFor && changeFor > 0 ? { changeFor: cents8(changeFor) } : {}
+  };
+}
+function ifoodAddress(address) {
+  if (!address) return { addressText: "Endere\xE7o n\xE3o informado pelo iFood" };
+  const complement = [clip3(address.complement, 60), address.reference ? `Ref.: ${clip3(address.reference, 60)}` : ""].filter(Boolean).join(" \xB7 ").slice(0, 120);
+  const structured = {
+    cep: clip3(address.postalCode, 12).replace(/\D/g, "").slice(0, 8),
+    street: clip3(address.streetName, 160),
+    number: clip3(address.streetNumber, 20) || "S/N",
+    complement,
+    neighborhood: clip3(address.neighborhood, 80),
+    city: clip3(address.city, 80),
+    state: clip3(address.state, 2).toUpperCase(),
+    ...Number.isFinite(address.coordinates?.latitude) && Number.isFinite(address.coordinates?.longitude) ? { latitude: address.coordinates.latitude, longitude: address.coordinates.longitude } : {}
+  };
+  if (structured.street && structured.city) return { address: structured };
+  return {
+    addressText: [clip3(address.formattedAddress, 200), complement].filter(Boolean).join(" \xB7 ") || "Endere\xE7o n\xE3o informado pelo iFood"
+  };
+}
+function ifoodItems(items, catalog) {
+  const byId = new Map(catalog.map((product) => [product.id, product]));
+  const byName = new Map(catalog.map((product) => [comparable(product.name), product]));
+  return items.slice(0, 60).map((item) => {
+    const quantity = Math.max(1, Math.round(Number(item.quantity) || 1));
+    const total = cents8(item.totalPrice ?? (item.unitPrice || 0) * quantity + (item.optionsPrice || 0));
+    const product = item.externalCode && byId.get(item.externalCode) || byName.get(comparable(item.name || ""));
+    const options = (item.options ?? []).slice(0, 40).map((option, index) => {
+      const perUnit = Math.max(1, Math.round((Number(option.quantity) || 1) / quantity));
+      const name = clip3(option.name, 70) || "Complemento";
+      return {
+        groupId: "ifood",
+        group: "Complementos",
+        optionId: clip3(option.id, 100) || `ifood-${index}`,
+        name: perUnit > 1 ? `${perUnit}x ${name}` : name,
+        price: cents8((option.price ?? option.unitPrice * option.quantity) / quantity)
+      };
+    });
+    const note = clip3(item.observations, 140);
+    return {
+      productId: product?.id ?? "",
+      name: clip3(item.name, 120) || "Item do iFood",
+      quantity,
+      unitPrice: cents8(total / quantity),
+      total,
+      ...options.length ? { options } : {},
+      ...note ? { note } : {}
+    };
+  });
+}
+function mapIfoodOrder(details, catalog) {
+  const tableNumber = Number.parseInt(details.indoor?.table ?? "", 10);
+  let fulfillment = FULFILLMENT[details.orderType] ?? "delivery";
+  if (fulfillment === "table" && !(tableNumber > 0)) fulfillment = "pickup";
+  const { prepaid, ...payment } = ifoodPayment(details);
+  const delivery = fulfillment === "delivery" ? ifoodAddress(details.delivery?.deliveryAddress) : {};
+  const additionalFees = cents8(
+    details.total.additionalFees ?? (details.additionalFees ?? []).reduce((sum, fee) => sum + (fee.value ?? 0), 0)
+  );
+  const discount = cents8(details.total.benefits ?? 0);
+  const scheduled = details.orderTiming === "SCHEDULED" ? details.schedule?.deliveryDateTimeStart || details.takeout?.takeoutDateTime || details.delivery?.deliveryDateTime : void 0;
+  const phone = clip3(details.customer?.phone?.number, 30);
+  const localizer = clip3(details.customer?.phone?.localizer, 20);
+  const notes = [clip3(details.delivery?.observations, 300), clip3(details.extraInfo, 300)].filter(Boolean).join(" \xB7 ");
+  return {
+    source: "ifood",
+    externalId: `ifood:${details.id}`,
+    customerName: clip3(details.customer?.name, 80) || "Cliente iFood",
+    // O telefone do iFood é um 0800 com localizador, igual para todos: não identifica o cliente no CRM.
+    customerPhone: "",
+    fulfillment,
+    ...fulfillment === "table" ? { tableNumber } : {},
+    ...delivery,
+    items: ifoodItems(details.items ?? [], catalog),
+    subtotal: cents8(details.total.subTotal),
+    deliveryFee: cents8(details.total.deliveryFee ?? 0),
+    total: cents8(details.total.orderAmount),
+    ...payment,
+    ...discount > 0 ? { discount } : {},
+    ...notes ? { note: notes.slice(0, 500) } : {},
+    ...scheduled ? { scheduledFor: new Date(scheduled).toISOString() } : {},
+    ifood: {
+      orderId: details.id,
+      merchantId: details.merchant?.id ?? "",
+      displayId: clip3(details.displayId, 20) || details.id.slice(0, 8),
+      orderType: details.orderType,
+      deliveredBy: details.delivery?.deliveredBy,
+      prepaid,
+      ...phone ? { phone } : {},
+      ...localizer ? { phoneLocalizer: localizer } : {},
+      ...details.delivery?.pickupCode ? { pickupCode: clip3(details.delivery.pickupCode, 20) } : {},
+      ...additionalFees > 0 ? { additionalFees } : {},
+      status: "PLACED"
+    }
+  };
+}
+var cents8, clip3, comparable, money2, METHOD_LABELS, isOnline, FULFILLMENT;
+var init_mapping = __esm({
+  "server/services/ifood/mapping.ts"() {
+    "use strict";
+    cents8 = (value) => Math.round((Number(value) || 0) * 100) / 100;
+    clip3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    comparable = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim();
+    money2 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    METHOD_LABELS = {
+      CREDIT: "Cart\xE3o de cr\xE9dito",
+      DEBIT: "Cart\xE3o de d\xE9bito",
+      MEAL_VOUCHER: "Vale-refei\xE7\xE3o",
+      FOOD_VOUCHER: "Vale-alimenta\xE7\xE3o",
+      PIX: "Pix",
+      CASH: "Dinheiro",
+      DIGITAL_WALLET: "Carteira digital",
+      GIFT_CARD: "Cart\xE3o-presente",
+      BANK_PAY: "Pagamento banc\xE1rio",
+      OTHER: "Outra forma",
+      CREDIT_DEBIT: "Cart\xE3o"
+    };
+    isOnline = (method) => method.type === "ONLINE" || method.prepaid === true;
+    FULFILLMENT = {
+      DELIVERY: "delivery",
+      TAKEOUT: "pickup",
+      DINE_IN: "table",
+      INDOOR: "table"
+    };
+  }
+});
+
+// server/services/ifood/service.ts
+function encrypt(plain2) {
+  if (!plain2) return void 0;
+  const iv = (0, import_node_crypto20.randomBytes)(12);
+  const cipher = (0, import_node_crypto20.createCipheriv)("aes-256-gcm", secretKey2(), iv);
+  const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
+  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
+    "."
+  );
+}
+function decrypt(value) {
+  if (!value) return "";
+  try {
+    const [iv, tag, encrypted] = value.split(".");
+    const decipher = (0, import_node_crypto20.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+async function connectionFor(businessId) {
+  return (await readCollectionBy2(CONNECTIONS, "businessId", businessId))[0];
+}
+async function saveConnection(businessId, changes, replace = false) {
+  return mutateCollection2(CONNECTIONS, (items) => {
+    const current = items.find((item) => item.businessId === businessId);
+    const next = {
+      ...replace ? {} : current,
+      id: current?.id ?? (0, import_node_crypto20.randomUUID)(),
+      businessId,
+      status: current?.status ?? "disconnected",
+      ...changes,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return { items: [...items.filter((item) => item.businessId !== businessId), next], result: next };
+  });
+}
+async function recordIfoodSale(businessId, ifoodOrderId, code) {
+  const externalId = externalIdOf(ifoodOrderId);
+  const existing = (await readCollectionBy2(SALES, "businessId", businessId)).find(
+    (sale) => sale.externalId === externalId
+  );
+  if (code === "CANCELLED") {
+    if (existing && existing.status !== "cancelled")
+      await mutateCollection2(SALES, (items) => ({
+        items: items.map((item) => item.id === existing.id ? { ...item, status: "cancelled" } : item),
+        result: true
+      }));
+    return;
+  }
+  if (existing || code === "CONCLUDED") return;
+  const details = await withToken(businessId, (token3) => orderDetails(token3, ifoodOrderId));
+  const soldAt = Date.parse(details.createdAt ?? "");
+  const created = await mutateCollection2(SALES, (items) => {
+    if (items.some((item) => item.businessId === businessId && item.externalId === externalId))
+      return { items, result: false };
+    const sale = {
+      id: (0, import_node_crypto20.randomUUID)(),
+      businessId,
+      platform: "ifood",
+      externalId,
+      orders: 1,
+      total: cents8(details.total?.orderAmount ?? 0),
+      soldAt: Number.isFinite(soldAt) ? new Date(soldAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString(),
+      status: "ok",
+      from: "integration",
+      ...details.customer?.name ? { customerName: String(details.customer.name).slice(0, 80) } : {},
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return { items: [...items, sale], result: true };
+  });
+  if (created)
+    await mutateCollection2(CONNECTIONS, (items) => ({
+      items: items.map(
+        (item) => item.businessId === businessId ? { ...item, ordersImported: (item.ordersImported ?? 0) + 1 } : item
+      ),
+      result: true
+    }));
+}
+async function autoAcceptFor(businessId) {
+  const [settings] = await readCollectionBy2("storefront-settings", "businessId", businessId);
+  return settings?.autoAcceptOrders === true;
+}
+async function ifoodStatus(businessId) {
+  const connection2 = await connectionFor(businessId);
+  const codeValid = connection2?.userCodeExpiresAt && Date.parse(connection2.userCodeExpiresAt) > Date.now();
+  const status = connection2?.status === "pending_code" && !codeValid ? "disconnected" : connection2?.status ?? "disconnected";
+  return {
+    serverReady: ifoodConfigured(),
+    pollingEnabled: ifoodPollingEnabled(),
+    status,
+    merchantId: connection2?.merchantId,
+    merchantName: connection2?.merchantName,
+    merchants: status === "choose_merchant" ? connection2?.merchants : void 0,
+    ...status === "pending_code" ? {
+      userCode: connection2?.userCode,
+      verificationUrl: connection2?.verificationUrl,
+      verificationUrlComplete: connection2?.verificationUrlComplete,
+      userCodeExpiresAt: connection2?.userCodeExpiresAt
+    } : {},
+    linkedAt: connection2?.linkedAt,
+    lastPollAt: connection2?.lastPollAt,
+    lastPollOk: connection2?.lastPollOk,
+    lastEventAt: connection2?.lastEventAt,
+    lastError: connection2?.lastError,
+    ordersImported: connection2?.ordersImported ?? 0,
+    autoAccept: await autoAcceptFor(businessId),
+    ticketMode: ifoodAsTicket()
+  };
+}
+async function startIfoodLink(businessId) {
+  if (!ifoodConfigured())
+    return { error: "O servidor ainda n\xE3o tem as credenciais do aplicativo iFood. Fale com o suporte.", status: 503 };
+  const current = await connectionFor(businessId);
+  if (current?.status === "connected")
+    return { error: "Esta loja j\xE1 est\xE1 vinculada ao iFood. Desvincule antes de vincular outra.", status: 409 };
+  try {
+    const code = await requestUserCode();
+    await saveConnection(businessId, {
+      status: "pending_code",
+      userCode: code.userCode,
+      verificationUrl: code.verificationUrl,
+      verificationUrlComplete: code.verificationUrlComplete,
+      userCodeExpiresAt: new Date(Date.now() + (code.expiresIn || 600) * 1e3).toISOString(),
+      verifierEncrypted: encrypt(code.authorizationCodeVerifier),
+      lastError: void 0
+    });
+    return { ok: true };
+  } catch (error) {
+    return {
+      error: error instanceof IfoodApiError ? error.message : "N\xE3o foi poss\xEDvel falar com o iFood.",
+      status: 502
+    };
+  }
+}
+function tokenFields(token3, previousRefresh) {
+  return {
+    accessTokenEncrypted: encrypt(token3.accessToken),
+    // Se o iFood não mandar um refresh token novo, o anterior continua valendo.
+    refreshTokenEncrypted: token3.refreshToken ? encrypt(token3.refreshToken) : previousRefresh,
+    accessTokenExpiresAt: new Date(Date.now() + (token3.expiresIn || 3 * 3600) * 1e3).toISOString()
+  };
+}
+async function resolveMerchants(businessId, token3) {
+  const merchants = (await listMerchants(token3)).map((merchant) => ({
+    id: merchant.id,
+    name: merchant.name || merchant.corporateName || "Loja iFood"
+  }));
+  if (!merchants.length)
+    return { status: "waiting_permission", merchants: [], merchantId: void 0, merchantName: void 0 };
+  const takenElsewhere = new Set(
+    (await readCollection2(CONNECTIONS)).filter((item) => item.businessId !== businessId && item.merchantId).map((item) => item.merchantId)
+  );
+  const available = merchants.filter((merchant) => !takenElsewhere.has(merchant.id));
+  if (!available.length)
+    return { error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no Delivery das Quebradas." };
+  if (available.length === 1)
+    return { status: "connected", merchants: available, merchantId: available[0].id, merchantName: available[0].name };
+  return { status: "choose_merchant", merchants: available, merchantId: void 0, merchantName: void 0 };
+}
+async function finishIfoodLink(businessId, rawCode) {
+  const authorizationCode = typeof rawCode === "string" ? rawCode.trim().slice(0, 64) : "";
+  if (!authorizationCode)
+    return { error: "Cole o c\xF3digo de autoriza\xE7\xE3o que o Portal do Parceiro mostrou.", status: 400 };
+  const current = await connectionFor(businessId);
+  const verifier = decrypt(current?.verifierEncrypted);
+  if (current?.status !== "pending_code" || !verifier || !current.userCodeExpiresAt || Date.parse(current.userCodeExpiresAt) < Date.now() - 5 * 6e4) {
+    return {
+      error: "O c\xF3digo de v\xEDnculo expirou. Gere um novo e repita a autoriza\xE7\xE3o no Portal do Parceiro.",
+      status: 400
+    };
+  }
+  try {
+    const token3 = await exchangeAuthorizationCode(authorizationCode, verifier);
+    const merchants = await resolveMerchants(businessId, token3.accessToken);
+    if ("error" in merchants) return { error: merchants.error, status: 409 };
+    await saveConnection(businessId, {
+      ...tokenFields(token3),
+      ...merchants,
+      verifierEncrypted: void 0,
+      userCode: void 0,
+      verificationUrl: void 0,
+      verificationUrlComplete: void 0,
+      userCodeExpiresAt: void 0,
+      linkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      failures: 0,
+      nextPollAt: void 0,
+      lastError: void 0,
+      lastPollOk: void 0
+    });
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof IfoodApiError && (error.status === 400 || error.status === 401))
+      return {
+        error: "O iFood n\xE3o aceitou o c\xF3digo. Confira se copiou o c\xF3digo de autoriza\xE7\xE3o inteiro (ele vale 5 minutos).",
+        status: 400
+      };
+    return {
+      error: error instanceof IfoodApiError ? error.message : "N\xE3o foi poss\xEDvel concluir o v\xEDnculo com o iFood.",
+      status: 502
+    };
+  }
+}
+async function chooseIfoodMerchant(businessId, merchantId) {
+  const current = await connectionFor(businessId);
+  const merchant = current?.merchants?.find((item) => item.id === merchantId);
+  if (!current || current.status !== "choose_merchant" || !merchant)
+    return { error: "Escolha uma das lojas listadas.", status: 400 };
+  const taken = (await readCollection2(CONNECTIONS)).some(
+    (item) => item.businessId !== businessId && item.merchantId === merchant.id
+  );
+  if (taken)
+    return {
+      error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no Delivery das Quebradas.",
+      status: 409
+    };
+  await saveConnection(businessId, { status: "connected", merchantId: merchant.id, merchantName: merchant.name });
+  return { ok: true };
+}
+async function unlinkIfood(businessId) {
+  await mutateCollection2(CONNECTIONS, (items) => ({
+    items: items.filter((item) => item.businessId !== businessId),
+    result: true
+  }));
+}
+async function accessToken(businessId, force = false) {
+  const connection2 = await connectionFor(businessId);
+  if (!connection2) throw new IfoodApiError("A loja n\xE3o est\xE1 vinculada ao iFood.", 0);
+  const current = decrypt(connection2.accessTokenEncrypted);
+  const expiresAt = Date.parse(connection2.accessTokenExpiresAt ?? "");
+  if (!force && current && expiresAt - Date.now() > TOKEN_MARGIN_MS) return current;
+  const pending2 = refreshing.get(businessId);
+  if (pending2) return pending2;
+  const work = (async () => {
+    const refreshToken = decrypt(connection2.refreshTokenEncrypted);
+    if (!refreshToken) {
+      await saveConnection(businessId, {
+        status: "reauth",
+        lastError: "O v\xEDnculo com o iFood precisa ser refeito.",
+        lastErrorAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      throw new IfoodApiError("O v\xEDnculo com o iFood precisa ser refeito.", 401);
+    }
+    try {
+      const token3 = await refreshAccessToken(refreshToken);
+      await saveConnection(businessId, tokenFields(token3, connection2.refreshTokenEncrypted));
+      return token3.accessToken;
+    } catch (error) {
+      if (error instanceof IfoodApiError && (error.status === 400 || error.status === 401 || error.status === 403)) {
+        await saveConnection(businessId, {
+          status: "reauth",
+          lastError: "A autoriza\xE7\xE3o do iFood expirou ou foi revogada. Vincule a loja de novo.",
+          lastErrorAt: (/* @__PURE__ */ new Date()).toISOString()
+        });
+      }
+      throw error;
+    }
+  })();
+  refreshing.set(businessId, work);
+  try {
+    return await work;
+  } finally {
+    refreshing.delete(businessId);
+  }
+}
+async function withToken(businessId, call3) {
+  try {
+    return await call3(await accessToken(businessId));
+  } catch (error) {
+    if (!(error instanceof IfoodApiError) || error.status !== 401) throw error;
+    return call3(await accessToken(businessId, true));
+  }
+}
+async function localOrder(businessId, ifoodOrderId) {
+  return (await readCollectionBy2(ORDERS, "businessId", businessId)).find(
+    (order) => order.externalId === externalIdOf(ifoodOrderId)
+  );
+}
+async function patchIfood(orderId, changes, extra = {}) {
+  const updated = await mutateCollection2(ORDERS, (orders) => {
+    const index = orders.findIndex((item) => item.id === orderId);
+    if (index < 0 || !orders[index].ifood) return null;
+    const next = [...orders];
+    next[index] = { ...orders[index], ...extra, ifood: { ...orders[index].ifood, ...changes } };
+    return { items: next, result: next[index] };
+  });
+  if (updated) publishLiveEvent(updated.businessId, "orders");
+  return updated;
+}
+async function applyStatusFromIfood(order, status, extra = () => ({})) {
+  const business = await findOne2("businesses", order.businessId);
+  if (!business) return null;
+  changingFromIfood.add(order.id);
+  try {
+    return await changeOrderStatus(business, order.id, status, extra);
+  } finally {
+    changingFromIfood.delete(order.id);
+  }
+}
+function placedAt(value) {
+  const time2 = Date.parse(value ?? "");
+  return Number.isFinite(time2) && time2 <= Date.now() + 6e4 && Date.now() - time2 < 48 * 36e5 ? new Date(time2).toISOString() : (/* @__PURE__ */ new Date()).toISOString();
+}
+async function importIfoodOrder(businessId, ifoodOrderId) {
+  const existing = await localOrder(businessId, ifoodOrderId);
+  if (existing) return existing;
+  const details = await withToken(businessId, (token3) => orderDetails(token3, ifoodOrderId));
+  const catalog = await readCollectionBy2("menu-products", "businessId", businessId);
+  const autoAccept = await autoAcceptFor(businessId);
+  const mapped = mapIfoodOrder(details, catalog);
+  const scheduledLater = Boolean(mapped.scheduledFor && Date.parse(mapped.scheduledFor) > Date.now() + 60 * 6e4);
+  const status = autoAccept && !scheduledLater ? "preparing" : "waiting";
+  const createdAt = placedAt(details.createdAt);
+  const now2 = (/* @__PURE__ */ new Date()).toISOString();
+  const ticketSince = await ticketPeriodFor(businessId);
+  const outcome = await mutateCollection2(
+    ORDERS,
+    (orders) => {
+      const already = orders.find((item) => item.businessId === businessId && item.externalId === mapped.externalId);
+      if (already) return { items: orders, result: { order: already, created: false } };
+      const order = {
+        ...mapped,
+        id: (0, import_node_crypto20.randomUUID)(),
+        publicToken: (0, import_node_crypto20.randomUUID)().replace(/-/g, ""),
+        businessId,
+        orderNumber: nextOrderNumber(orders, businessId),
+        ...(() => {
+          const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
+          return ticketNumber ? { ticketNumber } : {};
+        })(),
+        status,
+        acceptedAt: status === "preparing" ? now2 : void 0,
+        createdAt,
+        updatedAt: now2
+      };
+      return { items: [...orders, order], result: { order, created: true } };
+    }
+  );
+  if (!outcome) throw new Error("N\xE3o foi poss\xEDvel gravar o pedido do iFood.");
+  if (!outcome.created) return outcome.order;
+  await recordOrderEffects(outcome.order);
+  if (status === "preparing") {
+    const business = await findOne2("businesses", businessId);
+    if (business) await applyOrderEffects(business, outcome.order, { notify: false });
+  }
+  await mutateCollection2(CONNECTIONS, (items) => ({
+    items: items.map(
+      (item) => item.businessId === businessId ? { ...item, ordersImported: (item.ordersImported ?? 0) + 1 } : item
+    ),
+    result: true
+  }));
+  publishLiveEvent(businessId, "orders");
+  if (autoAccept)
+    return await pushStageToIfood(outcome.order, { confirmOnly: status === "waiting" }) ?? outcome.order;
+  return outcome.order;
+}
+async function ifoodCancellationReasons(businessId, orderId) {
+  const order = await findOne2(ORDERS, orderId);
+  if (!order || order.businessId !== businessId || !order.ifood)
+    return { error: "Pedido do iFood n\xE3o encontrado.", status: 404 };
+  try {
+    const reasons = await withToken(businessId, (token3) => cancellationReasons(token3, order.ifood.orderId));
+    if (reasons.length) return { reasons, fallback: false };
+  } catch {
+  }
+  return { reasons: FALLBACK_CANCELLATION_REASONS, fallback: true };
+}
+async function pushStageToIfood(order, options = {}) {
+  const info = order.ifood;
+  if (!info) return null;
+  const done = {};
+  const step = async (action, field2) => {
+    if (info[field2] || done[field2]) return;
+    await withToken(order.businessId, (token3) => orderAction(token3, info.orderId, action));
+    done[field2] = (/* @__PURE__ */ new Date()).toISOString();
+  };
+  try {
+    if (info.status === "CANCELLED" || info.status === "CONCLUDED") return order;
+    const ownDelivery = info.orderType === "DELIVERY" && info.deliveredBy === "MERCHANT";
+    if (order.status === "cancelled") {
+      if (info.cancelledByIfood || info.cancelRequestedAt) return order;
+      const available = await ifoodCancellationReasons(order.businessId, order.id);
+      const reasons = "reasons" in available ? available.reasons : FALLBACK_CANCELLATION_REASONS;
+      const wanted = options.cancellationCode || (order.cancelReason ? CANCEL_CODE_FOR[order.cancelReason] : void 0);
+      const reason = reasons.find((item) => item.cancelCodeId === wanted) ?? reasons.find((item) => item.cancelCodeId === "509") ?? reasons[0];
+      await withToken(
+        order.businessId,
+        (token3) => requestCancellation(token3, info.orderId, reason.cancelCodeId, reason.description)
+      );
+      Object.assign(done, { cancelRequestedAt: (/* @__PURE__ */ new Date()).toISOString(), cancellationCode: reason.cancelCodeId });
+    } else if (order.status !== "waiting" || options.confirmOnly) {
+      await step("confirm", "confirmedAt");
+      if (!options.confirmOnly && order.status !== "waiting") {
+        if (order.status === "preparing")
+          await step("startPreparation", "preparationStartedAt").catch((error) => {
+            done.notice = `O iFood n\xE3o registrou o in\xEDcio do preparo: ${failureText(error)}`;
+          });
+        if (order.status === "ready" && !ownDelivery) await step("readyToPickup", "readyAt");
+        if (order.status === "delivery" || order.status === "finished")
+          await (ownDelivery ? step("dispatch", "dispatchedAt") : step("readyToPickup", "readyAt"));
+      }
+    }
+    return await patchIfood(order.id, { ...done, syncError: void 0, syncErrorAt: void 0 });
+  } catch (error) {
+    if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:sincronizar-etapa");
+    console.warn(`[deliverydq] iFood: pedido #${order.orderNumber} n\xE3o sincronizou:`, failureText(error));
+    const what = order.status === "cancelled" ? "O cancelamento n\xE3o chegou ao iFood" : "A etapa n\xE3o chegou ao iFood";
+    return patchIfood(order.id, {
+      ...done,
+      syncError: `${what}: ${failureText(error)} Tente de novo ou use o Gestor de Pedidos do iFood.`,
+      syncErrorAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  }
+}
+async function retryIfoodSync(businessId, orderId) {
+  const order = await findOne2(ORDERS, orderId);
+  if (!order || order.businessId !== businessId || !order.ifood) return null;
+  return pushStageToIfood(order, { cancellationCode: order.ifood.cancellationCode });
+}
+async function answerIfoodDispute(businessId, orderId, accept) {
+  const order = await findOne2(ORDERS, orderId);
+  const dispute = order?.ifood?.dispute;
+  if (!order || order.businessId !== businessId || !dispute)
+    return { error: "N\xE3o h\xE1 solicita\xE7\xE3o do cliente aberta para este pedido.", status: 404 };
+  try {
+    await withToken(
+      businessId,
+      (token3) => answerDispute(
+        token3,
+        dispute.id,
+        accept,
+        accept ? "Solicita\xE7\xE3o aceita pela loja" : "Pedido j\xE1 em preparo ou entregue"
+      )
+    );
+  } catch (error) {
+    return { error: `N\xE3o foi poss\xEDvel responder ao iFood: ${failureText(error)}`, status: 502 };
+  }
+  return await patchIfood(order.id, {
+    dispute: void 0,
+    notice: accept ? "Voc\xEA aceitou a solicita\xE7\xE3o do cliente. O iFood confirma o cancelamento em instantes." : "Voc\xEA recusou a solicita\xE7\xE3o do cliente no iFood."
+  }) ?? order;
+}
+async function handleIfoodEvent(businessId, event) {
+  const code = fullCode(event);
+  if (!event.orderId || code === "KEEPALIVE") return;
+  if (!ifoodAsTicket() && !await localOrder(businessId, event.orderId))
+    return recordIfoodSale(businessId, event.orderId, code);
+  if ((code === "CANCELLED" || code === "CONCLUDED") && !await localOrder(businessId, event.orderId)) return;
+  const order = await importIfoodOrder(businessId, event.orderId);
+  const info = order.ifood;
+  const at = event.createdAt || (/* @__PURE__ */ new Date()).toISOString();
+  switch (code) {
+    case "PLACED":
+      return;
+    case "CONFIRMED":
+      await patchIfood(order.id, { status: code, confirmedAt: info.confirmedAt ?? at });
+      if (order.status === "waiting" && !order.scheduledFor) await applyStatusFromIfood(order, "preparing");
+      return;
+    case "READY_TO_PICKUP":
+      await patchIfood(order.id, { status: code, readyAt: info.readyAt ?? at });
+      if (order.status === "waiting" || order.status === "preparing") await applyStatusFromIfood(order, "ready");
+      return;
+    case "DISPATCHED":
+      await patchIfood(order.id, { status: code, dispatchedAt: info.dispatchedAt ?? at });
+      if (order.status === "waiting" || order.status === "preparing" || order.status === "ready")
+        await applyStatusFromIfood(order, "delivery");
+      return;
+    case "CONCLUDED":
+      await patchIfood(order.id, { status: code });
+      if (order.status !== "finished" && order.status !== "cancelled") await applyStatusFromIfood(order, "finished");
+      return;
+    case "CANCELLATION_REQUESTED":
+      return;
+    case "CANCELLED": {
+      const requestedHere = Boolean(info.cancelRequestedAt);
+      const reason = meta(event, "CANCEL_REASON", "reason", "cancelReason", "REASON", "description");
+      const origin = meta(event, "CANCEL_ORIGIN", "origin", "CANCELLATION_ORIGIN");
+      const notice = requestedHere ? "O iFood confirmou o cancelamento." : `Pedido cancelado ${origin === "CONSUMER" ? "pelo cliente no iFood" : "pelo iFood"}${reason ? `: ${reason}` : "."}`;
+      await patchIfood(order.id, {
+        status: code,
+        cancelledByIfood: !requestedHere,
+        notice,
+        dispute: void 0,
+        syncError: void 0
+      });
+      if (order.status !== "cancelled") {
+        await applyStatusFromIfood(order, "cancelled", () => ({
+          cancelReason: "other",
+          cancelMessage: notice,
+          cancelledAt: at
+        }));
+      }
+      return;
+    }
+    case "CANCELLATION_REQUEST_FAILED": {
+      const reason = meta(event, "CANCEL_REASON", "reason", "message", "description");
+      const back = info.cancelPreviousStatus ?? "preparing";
+      await patchIfood(order.id, {
+        status: code,
+        cancelRequestedAt: void 0,
+        notice: `O iFood recusou o cancelamento${reason ? `: ${reason}` : ""}. O pedido voltou para o quadro.`
+      });
+      if (order.status === "cancelled") await applyStatusFromIfood(order, back);
+      return;
+    }
+    case "HANDSHAKE_DISPUTE": {
+      const id = meta(event, "disputeId", "id") ?? event.id;
+      await patchIfood(order.id, {
+        dispute: {
+          id,
+          action: meta(event, "action", "handshakeType"),
+          message: meta(event, "message"),
+          expiresAt: meta(event, "expiresAt"),
+          timeoutAction: meta(event, "timeoutAction"),
+          createdAt: at
+        },
+        notice: "O cliente pediu o cancelamento pelo iFood. Responda antes do prazo."
+      });
+      return;
+    }
+    case "HANDSHAKE_SETTLEMENT":
+      await patchIfood(order.id, {
+        dispute: void 0,
+        notice: `Solicita\xE7\xE3o do cliente encerrada no iFood${meta(event, "status", "result") ? ` (${meta(event, "status", "result")})` : ""}.`
+      });
+      return;
+    default:
+      return;
+  }
+}
+async function pollIfoodConnection(businessId) {
+  let connection2 = await connectionFor(businessId);
+  if (!connection2) return 0;
+  const now2 = /* @__PURE__ */ new Date();
+  if (connection2.status === "waiting_permission") {
+    if (connection2.lastPollAt && now2.getTime() - Date.parse(connection2.lastPollAt) < PERMISSION_RETRY_MS) return 0;
+    const token3 = await accessToken(businessId, true);
+    const merchants = await resolveMerchants(businessId, token3);
+    await saveConnection(
+      businessId,
+      "error" in merchants ? { lastPollAt: now2.toISOString(), lastError: merchants.error } : { ...merchants, lastPollAt: now2.toISOString() }
+    );
+    connection2 = await connectionFor(businessId);
+    if (connection2?.status !== "connected") return 0;
+  }
+  if (connection2.status !== "connected" || !connection2.merchantId) return 0;
+  const merchantId = connection2.merchantId;
+  const events = ordered(await withToken(businessId, (token3) => pollEvents(token3, merchantId)));
+  const handled = [];
+  let lastError;
+  for (const event of events) {
+    try {
+      if (!event.merchantId || event.merchantId === merchantId) await handleIfoodEvent(businessId, event);
+      handled.push(event.id);
+    } catch (error) {
+      lastError = `Pedido do iFood n\xE3o importado: ${failureText(error)}`;
+      if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:evento");
+    }
+  }
+  if (handled.length) await withToken(businessId, (token3) => acknowledgeEvents(token3, handled));
+  await saveConnection(businessId, {
+    lastPollAt: now2.toISOString(),
+    lastPollOk: !lastError,
+    lastError,
+    lastErrorAt: lastError ? now2.toISOString() : connection2.lastErrorAt,
+    failures: 0,
+    nextPollAt: void 0,
+    ...events.length ? { lastEventAt: now2.toISOString() } : {}
+  });
+  return handled.length;
+}
+async function runIfoodPollingCycle(now2 = Date.now()) {
+  const due = (await readCollection2(CONNECTIONS)).filter(
+    (item) => (item.status === "connected" || item.status === "waiting_permission") && (!item.nextPollAt || Date.parse(item.nextPollAt) <= now2)
+  );
+  let failed = 0;
+  const queue = [...due];
+  await Promise.all(
+    Array.from({ length: Math.min(POLL_CONCURRENCY, queue.length) }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const businessId = next.businessId;
+        try {
+          await pollIfoodConnection(businessId);
+        } catch (error) {
+          failed++;
+          const failures = (next.failures ?? 0) + 1;
+          const wait = Math.min(MAX_BACKOFF_MS, POLL_INTERVAL_MS * 2 ** (failures - 1));
+          const status = error instanceof IfoodApiError && error.status === 429 ? "Limite de requisi\xE7\xF5es do iFood" : failureText(error);
+          await saveConnection(businessId, {
+            lastPollAt: new Date(now2).toISOString(),
+            lastPollOk: false,
+            lastError: status,
+            lastErrorAt: new Date(now2).toISOString(),
+            failures,
+            nextPollAt: failures > 1 ? new Date(now2 + wait).toISOString() : void 0
+          }).catch(() => void 0);
+          if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:polling");
+        }
+      }
+    })
+  );
+  return { polled: due.length, failed };
+}
+function startIfoodWorker(intervalMs = POLL_INTERVAL_MS) {
+  if (!ifoodPollingEnabled() || pollTimer) return Boolean(pollTimer);
+  const tick = async () => {
+    const started = Date.now();
+    try {
+      await runIfoodPollingCycle(started);
+    } catch (error) {
+      console.warn("[deliverydq] iFood: rodada de polling falhou:", error?.message);
+    }
+    pollTimer = setTimeout(tick, Math.max(1e3, intervalMs - (Date.now() - started)));
+    pollTimer.unref();
+  };
+  pollTimer = setTimeout(tick, 5e3);
+  pollTimer.unref();
+  return true;
+}
+async function pauseIfoodUntil(businessId, until, description) {
+  const connection2 = await connectionFor(businessId);
+  if (!ifoodConfigured() || !connection2?.merchantId) return null;
+  const id = (0, import_node_crypto20.randomUUID)();
+  const merchantId = connection2.merchantId;
+  await withToken(
+    businessId,
+    (token3) => createInterruption(token3, merchantId, {
+      id,
+      description: description.slice(0, 100),
+      start: (/* @__PURE__ */ new Date()).toISOString(),
+      end: until.toISOString()
+    })
+  );
+  return id;
+}
+async function resumeIfood(businessId, interruptionId) {
+  const connection2 = await connectionFor(businessId);
+  if (!ifoodConfigured() || !connection2?.merchantId) return;
+  const merchantId = connection2.merchantId;
+  await withToken(businessId, (token3) => deleteInterruption(token3, merchantId, interruptionId));
+}
+var import_node_crypto20, CONNECTIONS, ORDERS, POLL_INTERVAL_MS, POLL_CONCURRENCY, TOKEN_MARGIN_MS, PERMISSION_RETRY_MS, MAX_BACKOFF_MS, secretKey2, ifoodPollingEnabled, ifoodAsTicket, SALES, refreshing, externalIdOf, changingFromIfood, CANCEL_CODE_FOR, FALLBACK_CANCELLATION_REASONS, failureText, FULL_CODES, fullCode, meta, ordered, pollTimer;
+var init_service = __esm({
+  "server/services/ifood/service.ts"() {
+    "use strict";
+    import_node_crypto20 = require("node:crypto");
+    init_session();
+    init_repository();
+    init_storefront();
+    init_numeroComanda();
+    init_errorReports();
+    init_liveEvents();
+    init_orderHooks();
+    init_api();
+    init_mapping();
+    init_orderEffects();
+    CONNECTIONS = "ifood-connections";
+    ORDERS = "storefront-orders";
+    POLL_INTERVAL_MS = 3e4;
+    POLL_CONCURRENCY = 8;
+    TOKEN_MARGIN_MS = 5 * 6e4;
+    PERMISSION_RETRY_MS = 2 * 6e4;
+    MAX_BACKOFF_MS = 5 * 6e4;
+    secretKey2 = () => {
+      const fromEnv = process.env.IFOOD_TOKEN_ENCRYPTION_KEY?.trim();
+      return fromEnv ? (0, import_node_crypto20.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
+    };
+    ifoodPollingEnabled = () => ifoodConfigured() && process.env.IFOOD_POLLING?.trim() !== "0";
+    ifoodAsTicket = () => /^(1|true|sim)$/i.test(process.env.IFOOD_COMANDA?.trim() ?? "");
+    SALES = "platform-sales";
+    refreshing = /* @__PURE__ */ new Map();
+    externalIdOf = (ifoodOrderId) => `ifood:${ifoodOrderId}`;
+    changingFromIfood = /* @__PURE__ */ new Set();
+    CANCEL_CODE_FOR = {
+      out_of_stock: "503",
+      out_of_area: "506",
+      store_busy: "509",
+      duplicate: "502",
+      payment_not_confirmed: "501"
+    };
+    FALLBACK_CANCELLATION_REASONS = [
+      { cancelCodeId: "501", description: "Problemas de sistema" },
+      { cancelCodeId: "502", description: "Pedido em duplicidade" },
+      { cancelCodeId: "503", description: "Item indispon\xEDvel" },
+      { cancelCodeId: "504", description: "Restaurante sem motoboy" },
+      { cancelCodeId: "505", description: "Card\xE1pio desatualizado" },
+      { cancelCodeId: "506", description: "Pedido fora da \xE1rea de entrega" },
+      { cancelCodeId: "507", description: "Cliente golpista / trote" },
+      { cancelCodeId: "508", description: "Fora do hor\xE1rio do delivery" },
+      { cancelCodeId: "509", description: "Dificuldades internas do restaurante" },
+      { cancelCodeId: "511", description: "\xC1rea de risco" },
+      { cancelCodeId: "512", description: "Restaurante abrir\xE1 mais tarde" },
+      { cancelCodeId: "513", description: "Restaurante fechou mais cedo" }
+    ];
+    failureText = (error) => error instanceof IfoodApiError ? error.message : "Falha inesperada ao falar com o iFood.";
+    FULL_CODES = {
+      PLC: "PLACED",
+      CFM: "CONFIRMED",
+      RTP: "READY_TO_PICKUP",
+      DSP: "DISPATCHED",
+      CON: "CONCLUDED",
+      CAN: "CANCELLED",
+      CAR: "CANCELLATION_REQUESTED",
+      CARF: "CANCELLATION_REQUEST_FAILED",
+      HSD: "HANDSHAKE_DISPUTE",
+      HSS: "HANDSHAKE_SETTLEMENT"
+    };
+    fullCode = (event) => event.fullCode?.toUpperCase() || FULL_CODES[event.code?.toUpperCase()] || event.code?.toUpperCase() || "";
+    meta = (event, ...keys2) => {
+      for (const key5 of keys2) {
+        const value = event.metadata?.[key5];
+        if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
+      }
+      return void 0;
+    };
+    ordered = (events) => [...new Map(events.filter((event) => event?.id).map((event) => [event.id, event])).values()].sort(
+      (a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? "")
+    );
+    onOrderChange(async ({ order, previousStatus, cancellationCode }) => {
+      if (order.source !== "ifood" || !order.ifood || changingFromIfood.has(order.id)) return;
+      let current = order;
+      if (order.status === "cancelled" && previousStatus !== "cancelled")
+        current = await patchIfood(order.id, { cancelPreviousStatus: previousStatus }) ?? order;
+      await pushStageToIfood(current, { cancellationCode });
+    });
+  }
+});
+
+// server/services/prazo.ts
+async function estimateFor(businessId, settings, now2 = Date.now()) {
+  if (!settings.rush?.enabled) return liveEstimate(settings, 0);
+  const orders = await readCollectionBy2(ORDERS2, "businessId", businessId);
+  return liveEstimate(settings, kitchenLoad(orders, now2));
+}
+async function withLiveEstimate(businessId, settings) {
+  if (!settings.rush?.enabled) return settings;
+  const estimate = await estimateFor(businessId, settings);
+  return {
+    ...settings,
+    estimatedDeliveryMinutes: estimate.delivery,
+    estimatedPickupMinutes: estimate.pickup
+  };
+}
+async function checkRush(businessId, now2 = Date.now()) {
+  const [settings] = await readCollectionBy2(SETTINGS3, "businessId", businessId);
+  if (!settings?.rush?.enabled || !settings.rush.pauseAboveMinutes || rushPaused(settings, now2)) return false;
+  const estimate = await estimateFor(businessId, settings, now2);
+  if (!shouldPauseForRush(settings, estimate)) return false;
+  const until = new Date(now2 + settings.rush.pauseMinutes * 6e4);
+  const paused = await saveRushPause(
+    businessId,
+    (current) => rushPaused(current, now2) ? null : { ...current, rushPause: { until: until.toISOString(), startedAt: new Date(now2).toISOString() } }
+  );
+  if (!paused) return false;
+  publishLiveEvent(businessId, "orders");
+  try {
+    const interruptionId = await pauseIfoodUntil(
+      businessId,
+      until,
+      `Muitos pedidos agora: pausa autom\xE1tica de ${settings.rush.pauseMinutes} min`
+    );
+    if (interruptionId)
+      await saveRushPause(
+        businessId,
+        (current) => current.rushPause ? { ...current, rushPause: { ...current.rushPause, ifoodInterruptionId: interruptionId } } : null
+      );
+  } catch (error) {
+    await reportServerError(error, "ifood:pausa-automatica");
+  }
+  return true;
+}
+async function pausarLoja(businessId, minutos, now2 = Date.now()) {
+  const until = new Date(now2 + minutos * 6e4).toISOString();
+  const pausada = await saveRushPause(businessId, (current) => ({
+    ...current,
+    rushPause: { until, startedAt: new Date(now2).toISOString() }
+  }));
+  if (pausada) publishLiveEvent(businessId, "orders");
+  return pausada ? until : null;
+}
+async function endRushPause(businessId) {
+  let interruptionId;
+  const updated = await saveRushPause(businessId, (current) => {
+    if (!current.rushPause) return null;
+    interruptionId = current.rushPause.ifoodInterruptionId;
+    const { rushPause: _ended, ...rest } = current;
+    return rest;
+  });
+  if (interruptionId)
+    await resumeIfood(businessId, interruptionId).catch((error) => reportServerError(error, "ifood:retomar-pausa"));
+  if (updated) publishLiveEvent(businessId, "orders");
+  return Boolean(updated);
+}
+var SETTINGS3, ORDERS2, saveRushPause;
+var init_prazo2 = __esm({
+  "server/services/prazo.ts"() {
+    "use strict";
+    init_prazo();
+    init_repository();
+    init_errorReports();
+    init_service();
+    init_liveEvents();
+    init_orderHooks();
+    SETTINGS3 = "storefront-settings";
+    ORDERS2 = "storefront-orders";
+    saveRushPause = (businessId, change) => mutateCollection2(SETTINGS3, (items) => {
+      const index = items.findIndex((item) => item.businessId === businessId);
+      if (index < 0) return null;
+      const next = change(items[index]);
+      if (!next) return null;
+      const list = [...items];
+      list[index] = { ...next, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+      return { items: list, result: list[index] };
+    });
+    onOrderChange(({ order }) => checkRush(order.businessId).then(() => void 0));
+  }
+});
+
+// src/utils/instagram.ts
+function instagramHandle(raw) {
+  if (typeof raw !== "string") return "";
+  let value = raw.trim();
+  const link = value.match(/instagram\.com\/([^/?#\s]+)/i);
+  if (link) value = link[1];
+  value = value.replace(/^@+/, "").replace(/\/+$/, "");
+  return /^[A-Za-z0-9._]{1,30}$/.test(value) ? value.toLowerCase() : "";
+}
+var init_instagram = __esm({
+  "src/utils/instagram.ts"() {
+    "use strict";
+  }
+});
+
 // server/services/payments/mercadoPago.ts
-async function call2(token3, method, path7, options = {}) {
+async function call2(token3, method, path8, options = {}) {
   let response;
   try {
-    response = await fetch(`${API}${path7}`, {
+    response = await fetch(`${API}${path8}`, {
       method,
       headers: {
         Authorization: `Bearer ${token3}`,
@@ -33582,6 +38228,3507 @@ var init_mercadoPago = __esm({
   }
 });
 
+// server/services/payments/settings.ts
+function fromStored(saved, businessId) {
+  return {
+    id: saved?.id ?? businessId,
+    businessId,
+    // Loja que tinha escolhido o Asaas (que saiu do sistema) volta para "sem Pix automático".
+    pixProvider: saved?.pixProvider === "mercadopago" ? "mercadopago" : "none",
+    webhookKey: saved?.webhookKey ?? "",
+    mercadoPago: {
+      accessToken: decryptSecret2(saved?.mercadoPago?.accessTokenEncrypted),
+      webhookSecret: decryptSecret2(saved?.mercadoPago?.webhookSecretEncrypted),
+      terminalId: saved?.mercadoPago?.terminalId ?? "",
+      terminalName: saved?.mercadoPago?.terminalName
+    },
+    updatedAt: saved?.updatedAt ?? ""
+  };
+}
+async function gatewaySettingsFor(businessId) {
+  const [saved] = await readCollectionBy2(SETTINGS4, "businessId", businessId);
+  return fromStored(saved, businessId);
+}
+function activePixProvider(settings) {
+  if (!pixOnlineAtivo()) return null;
+  return settings.pixProvider === "mercadopago" && mercadoPagoConnected(settings) ? "mercadopago" : null;
+}
+var SETTINGS4, mercadoPagoConnected, pixOnlineAtivo;
+var init_settings = __esm({
+  "server/services/payments/settings.ts"() {
+    "use strict";
+    init_repository();
+    init_secrets();
+    SETTINGS4 = "payment-gateway-settings";
+    mercadoPagoConnected = (settings) => Boolean(settings.mercadoPago.accessToken);
+    pixOnlineAtivo = () => process.env.PIX_ONLINE_ATIVO?.trim() === "1";
+  }
+});
+
+// server/services/payments/charges.ts
+function report(provider, what, error) {
+  const stack = error instanceof GatewayError ? void 0 : error?.stack;
+  void reportError({
+    source: "server",
+    message: `Pagamento online (${provider}) \xB7 ${what}: ${errorMessage2(error)}`,
+    stack,
+    url: "pagamentos"
+  });
+}
+function effectiveStatus2(charge, now2 = Date.now()) {
+  if ((charge.status === "pending" || charge.status === "creating") && charge.expiresAt && Date.parse(charge.expiresAt) <= now2)
+    return "expired";
+  return charge.status;
+}
+async function chargesForOrder(businessId, orderId, kind) {
+  return (await readCollectionBy2(CHARGES, "businessId", businessId)).filter((item) => item.orderId === orderId && (!kind || item.kind === kind)).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.attempt - b.attempt);
+}
+async function updateCharge(id, changes) {
+  return mutateCollection2(CHARGES, (items) => {
+    const index = items.findIndex((item) => item.id === id);
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = { ...items[index], ...changes, updatedAt: nowIso() };
+    return { items: next, result: next[index] };
+  });
+}
+async function syncOrder(charge) {
+  const updated = await mutateCollection2("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === charge.orderId && item.businessId === charge.businessId);
+    if (index < 0) return null;
+    const order = orders[index];
+    const refundStatus = charge.status === "refunded" || charge.status === "refund_pending";
+    if (order.onlinePayment?.status === "paid" && charge.status !== "paid" && !refundStatus) return null;
+    const next = { ...order, onlinePayment: summaryOf(charge) };
+    if (charge.status === "paid" && (charge.paidCents ?? charge.amountCents) >= toCents(order.total))
+      next.paidAt = order.paidAt ?? charge.paidAt ?? nowIso();
+    else if (charge.status === "paid")
+      next.onlinePayment = {
+        ...next.onlinePayment,
+        message: `Pago ${((charge.paidCents ?? 0) / 100).toFixed(2).replace(".", ",")}, diferente do total do pedido: confira antes de confirmar.`
+      };
+    if (charge.status === "refunded") next.paidAt = void 0;
+    const list = [...orders];
+    list[index] = next;
+    return { items: list, result: next };
+  });
+  if (updated) publishLiveEvent(charge.businessId, "orders");
+  if (updated?.awaitingPayment && updated.paidAt) notifyOrderPaid(updated);
+  return updated;
+}
+async function applyStatus(charge, status, details = {}) {
+  const changed = status !== charge.status;
+  const changes = {
+    status,
+    providerStatus: details.providerStatus ?? charge.providerStatus,
+    lastCheckedAt: nowIso()
+  };
+  if (status === "paid")
+    Object.assign(changes, {
+      paidAt: charge.paidAt ?? details.paidAt ?? nowIso(),
+      paidCents: details.paidCents ?? charge.paidCents ?? charge.amountCents,
+      message: void 0
+    });
+  if (status === "refunded") changes.refundedAt = charge.refundedAt ?? nowIso();
+  if (details.message !== void 0) changes.message = details.message;
+  const saved = await updateCharge(charge.id, changes) ?? { ...charge, ...changes };
+  if (changed || details.message !== void 0) await syncOrder(saved);
+  return saved;
+}
+async function queryProvider(settings, charge) {
+  if (!charge.providerId) throw new GatewayError("Cobran\xE7a sem identificador no provedor.");
+  if (charge.kind === "pix") {
+    const payment = await mpGetPayment(settings.mercadoPago.accessToken, charge.providerId);
+    return {
+      status: mpPaymentStatus(payment.status),
+      providerStatus: payment.status,
+      paidCents: typeof payment.transaction_amount === "number" ? toCents(payment.transaction_amount) : void 0,
+      paidAt: payment.date_approved
+    };
+  }
+  const order = await mpGetOrder(settings.mercadoPago.accessToken, charge.providerId);
+  const paid = order.transactions?.payments?.[0]?.amount;
+  return {
+    status: mpOrderStatus(order.status),
+    providerStatus: order.status_detail ? `${order.status}/${order.status_detail}` : order.status,
+    paidCents: paid ? toCents(Number(paid)) : void 0
+  };
+}
+async function refreshCharge(charge, options = {}) {
+  if (!charge.providerId || ["refunded", "cancelled", "failed"].includes(charge.status)) return charge;
+  const interval = options.minIntervalMs ?? (charge.kind === "point" ? POINT_CHECK_INTERVAL_MS : PIX_CHECK_INTERVAL_MS);
+  const claimed = await mutateCollection2(CHARGES, (items) => {
+    const index = items.findIndex((item) => item.id === charge.id);
+    if (index < 0) return null;
+    const last = items[index].lastCheckedAt ? Date.parse(items[index].lastCheckedAt) : 0;
+    if (!options.force && Date.now() - last < interval) return null;
+    const next = [...items];
+    next[index] = { ...items[index], lastCheckedAt: nowIso() };
+    return { items: next, result: next[index] };
+  });
+  if (!claimed) return charge;
+  const settings = await gatewaySettingsFor(charge.businessId);
+  try {
+    const view = await queryProvider(settings, claimed);
+    if (view.status === "pending" && claimed.status !== "pending") return claimed;
+    return await applyStatus(claimed, view.status, view);
+  } catch (error) {
+    if (options.force) throw error;
+    return claimed;
+  }
+}
+function payerEmail(order) {
+  let host = "deliverydq.ai";
+  try {
+    host = new URL(process.env.PUBLIC_APP_URL?.trim() || "https://deliverydq.ai").hostname.replace(/^www\./, "") || host;
+  } catch {
+  }
+  if (!host.includes(".") || /^[\d.]+$/.test(host)) host = "deliverydq.ai";
+  return `pedido${order.orderNumber}.${order.id.slice(0, 8)}@${host}`;
+}
+function notificationUrl(settings) {
+  const base = process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, "");
+  return base?.startsWith("https://") && settings.webhookKey ? `${base}/api/payments/webhooks/mercadopago/${settings.webhookKey}?source_news=webhooks` : void 0;
+}
+async function retirePix(settings, charge) {
+  if (charge.providerId && charge.status === "pending") {
+    const checked = await refreshCharge(charge, { force: true }).catch(() => charge);
+    if (checked.status === "paid") return checked;
+    try {
+      await mpCancelPayment(settings.mercadoPago.accessToken, charge.providerId);
+    } catch {
+    }
+  }
+  if (charge.status === "pending" || charge.status === "creating") return applyStatus(charge, "expired");
+  return charge;
+}
+async function ensurePixCharge(given, options = {}) {
+  const order = await findOne2("storefront-orders", given.id);
+  if (!order || order.businessId !== given.businessId)
+    return { error: "Pedido n\xE3o encontrado.", code: "not_chargeable" };
+  const settings = await gatewaySettingsFor(order.businessId);
+  const provider = activePixProvider(settings);
+  if (!provider) return { error: "A loja n\xE3o conectou um gateway de Pix.", code: "not_configured" };
+  if (!chargeable(order)) return { error: "Este pedido n\xE3o tem Pix a pagar.", code: "not_chargeable" };
+  const amountCents = toCents(order.total);
+  const before = latestOf(await chargesForOrder(order.businessId, order.id, "pix"));
+  if (before && before.status === "paid") return { charge: before };
+  if (before && before.status === "pending" && (before.amountCents !== amountCents || before.provider !== provider || options.renew && effectiveStatus2(before) === "expired")) {
+    const retired = await retirePix(settings, before);
+    if (retired.status === "paid") return { charge: retired };
+  }
+  const now2 = Date.now();
+  const reservation = await mutateCollection2(
+    CHARGES,
+    (items) => {
+      const mine = items.filter((item) => item.orderId === order.id && item.kind === "pix").sort((a, b) => a.attempt - b.attempt);
+      const latest = latestOf(mine);
+      const sameTerms = latest && latest.amountCents === amountCents && latest.provider === provider;
+      if (latest && ["paid", "refund_pending", "refunded"].includes(latest.status))
+        return { items, result: { charge: latest, create: false } };
+      if (latest && sameTerms && latest.status === "pending" && effectiveStatus2(latest, now2) === "pending")
+        return { items, result: { charge: latest, create: false } };
+      if (latest && sameTerms && latest.status === "creating" && now2 - Date.parse(latest.updatedAt) < CREATING_STALE_MS)
+        return { items, result: { charge: latest, create: false } };
+      if (latest && sameTerms && (latest.status === "failed" || latest.status === "creating") && !latest.providerId) {
+        const retry = { ...latest, status: "creating", message: void 0, updatedAt: nowIso() };
+        return {
+          items: items.map((item) => item.id === retry.id ? retry : item),
+          result: { charge: retry, create: true }
+        };
+      }
+      if (latest && sameTerms && effectiveStatus2(latest, now2) === "expired" && !options.renew)
+        return { items, result: { charge: latest, create: false } };
+      const attempt = (latest?.attempt ?? 0) + 1;
+      const charge = {
+        id: (0, import_node_crypto22.randomUUID)(),
+        businessId: order.businessId,
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        provider,
+        kind: "pix",
+        attempt,
+        idempotencyKey: `${order.id}-pix-${attempt}`,
+        externalReference: `${order.id}:${attempt}`,
+        amountCents,
+        status: "creating",
+        createdAt: nowIso(),
+        updatedAt: nowIso()
+      };
+      return { items: [...items, charge], result: { charge, create: true } };
+    }
+  );
+  if (!reservation) return { error: "N\xE3o foi poss\xEDvel registrar a cobran\xE7a.", code: "provider_failed" };
+  if (!reservation.create) return { charge: reservation.charge };
+  const reserved = reservation.charge;
+  const description = `Pedido #${customerOrderNumber(order)}${options.storeName ? ` \xB7 ${options.storeName}` : ""}`;
+  const expiresAt = new Date(Date.now() + PIX_TTL_MS);
+  try {
+    const payment = await mpCreatePix(settings.mercadoPago.accessToken, {
+      amountCents,
+      description,
+      externalReference: reserved.externalReference,
+      expiresAt,
+      payerEmail: payerEmail(order),
+      payerName: order.customerName,
+      notificationUrl: notificationUrl(settings),
+      idempotencyKey: reserved.idempotencyKey
+    });
+    const code = payment.point_of_interaction?.transaction_data?.qr_code;
+    if (!code)
+      throw new GatewayError("O Mercado Pago n\xE3o devolveu o c\xF3digo Pix. Confira se a conta tem chave Pix cadastrada.");
+    const saved = await updateCharge(reserved.id, {
+      providerId: String(payment.id),
+      code,
+      expiresAt: expiresAt.toISOString(),
+      status: "pending",
+      providerStatus: payment.status,
+      lastCheckedAt: nowIso()
+    });
+    const charge = saved ?? reserved;
+    await syncOrder(charge);
+    return { charge };
+  } catch (error) {
+    report(provider, "criar Pix", error);
+    const failed = await updateCharge(reserved.id, { status: "failed", message: errorMessage2(error) });
+    if (failed) await syncOrder(failed);
+    return { error: errorMessage2(error), code: "provider_failed" };
+  }
+}
+async function retireOpenPix(businessId, orderId) {
+  let provider = "mercadopago";
+  try {
+    const latest = latestOf(await chargesForOrder(businessId, orderId, "pix"));
+    if (!latest || latest.status !== "pending") return;
+    provider = latest.provider;
+    await retirePix(await gatewaySettingsFor(businessId), latest);
+  } catch (error) {
+    report(provider, "cancelar Pix de pedido cancelado", error);
+  }
+}
+function publicPixCharge(charge) {
+  const status = effectiveStatus2(charge);
+  return {
+    provider: charge.provider,
+    status,
+    amount: charge.amountCents / 100,
+    code: status === "pending" ? charge.code : void 0,
+    expiresAt: charge.expiresAt,
+    message: status === "failed" ? "N\xE3o foi poss\xEDvel gerar o Pix agora." : void 0
+  };
+}
+async function pixChargeForOrder(order) {
+  const latest = latestOf(await chargesForOrder(order.businessId, order.id, "pix"));
+  if (!latest) return void 0;
+  const fresh = latest.status === "pending" ? await refreshCharge(latest) : latest;
+  return fresh;
+}
+async function refundOrderPayment(businessId, orderId, kind) {
+  const order = await findOne2("storefront-orders", orderId);
+  if (!order || order.businessId !== businessId) return { error: "Pedido n\xE3o encontrado.", status: 404 };
+  if (order.status !== "cancelled") return { error: "Cancele o pedido antes de estornar o pagamento.", status: 409 };
+  const reserved = await mutateCollection2(CHARGES, (items) => {
+    const paid = items.filter(
+      (item) => item.orderId === orderId && item.businessId === businessId && (!kind || item.kind === kind) && (item.status === "paid" || item.status === "refund_pending")
+    );
+    const target = paid.find((item) => item.status === "paid");
+    if (!target) return { items, result: paid.length ? "busy" : "none" };
+    const next = { ...target, status: "refund_pending", message: void 0, updatedAt: nowIso() };
+    return { items: items.map((item) => item.id === target.id ? next : item), result: next };
+  });
+  if (!reserved || reserved === "none")
+    return { error: "Este pedido n\xE3o tem pagamento online para estornar.", status: 404 };
+  if (reserved === "busy")
+    return { error: "O estorno deste pedido j\xE1 foi pedido. Aguarde a confirma\xE7\xE3o do provedor.", status: 409 };
+  const settings = await gatewaySettingsFor(businessId);
+  const key5 = `${reserved.id}-refund`;
+  try {
+    let status = "refund_pending";
+    let providerStatus;
+    if (reserved.kind === "pix") {
+      const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId, key5);
+      providerStatus = `refund/${refund.status}`;
+      if (refund.status === "approved") status = "refunded";
+    } else {
+      const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId, key5);
+      providerStatus = refunded.status;
+      if (refunded.status === "refunded") status = "refunded";
+    }
+    const message = status === "refunded" ? "Estorno feito." : "Estorno pedido ao provedor; a confirma\xE7\xE3o chega em instantes.";
+    const saved = await updateCharge(reserved.id, {
+      status,
+      providerStatus,
+      message,
+      ...status === "refunded" ? { refundedAt: nowIso() } : {}
+    }) ?? reserved;
+    await syncOrder(saved);
+    return { charge: saved };
+  } catch (error) {
+    report(reserved.provider, "estorno", error);
+    const reverted = await updateCharge(reserved.id, {
+      status: "paid",
+      message: `Estorno n\xE3o feito: ${errorMessage2(error)}`
+    });
+    if (reverted) await syncOrder(reverted);
+    return { error: errorMessage2(error), status: 502 };
+  }
+}
+async function settleCancelledOrderPayment(businessId, orderId) {
+  await retireOpenPix(businessId, orderId);
+  try {
+    const paid = (await chargesForOrder(businessId, orderId, "pix")).some((charge) => charge.status === "paid");
+    if (paid) await refundOrderPayment(businessId, orderId, "pix");
+  } catch (error) {
+    void reportError({
+      source: "server",
+      message: `Estorno autom\xE1tico do Pix: ${errorMessage2(error)}`,
+      url: "pagamentos"
+    });
+  }
+}
+var import_node_crypto22, CHARGES, PIX_TTL_MS, POINT_TTL_MS, CREATING_STALE_MS, PIX_CHECK_INTERVAL_MS, POINT_CHECK_INTERVAL_MS, toCents, nowIso, errorMessage2, latestOf, summaryOf, chargeable, AUTO_REFUND_WINDOW_MS, AUTO_REFUND_RETRY_MS;
+var init_charges = __esm({
+  "server/services/payments/charges.ts"() {
+    "use strict";
+    init_avisos();
+    import_node_crypto22 = require("node:crypto");
+    init_repository();
+    init_orderHooks();
+    init_liveEvents();
+    init_errorReports();
+    init_mercadoPago();
+    init_settings();
+    CHARGES = "online-payments";
+    PIX_TTL_MS = 5 * 6e4;
+    POINT_TTL_MS = 10 * 6e4;
+    CREATING_STALE_MS = 2 * 6e4;
+    PIX_CHECK_INTERVAL_MS = 2e4;
+    POINT_CHECK_INTERVAL_MS = 3e3;
+    toCents = (value) => Math.round(value * 100);
+    nowIso = () => (/* @__PURE__ */ new Date()).toISOString();
+    errorMessage2 = (error) => error instanceof Error ? error.message : "Falha inesperada no provedor de pagamento.";
+    latestOf = (charges) => charges[charges.length - 1];
+    summaryOf = (charge) => ({
+      provider: charge.provider,
+      kind: charge.kind,
+      status: charge.status,
+      amount: charge.amountCents / 100,
+      expiresAt: charge.expiresAt,
+      paidAt: charge.paidAt,
+      refundedAt: charge.refundedAt,
+      method: charge.method,
+      message: charge.message
+    });
+    chargeable = (order) => order.payment === "pix" && !order.paidAt && order.status !== "cancelled" && !order.totalPending && order.total > 0;
+    AUTO_REFUND_WINDOW_MS = 24 * 60 * 6e4;
+    AUTO_REFUND_RETRY_MS = 10 * 6e4;
+  }
+});
+
+// src/utils/formasPagamento.ts
+function acceptedPayments(settings) {
+  const saved = settings?.paymentMethods;
+  return saved ? { ...DEFAULT_PAYMENT_METHODS, ...saved } : DEFAULT_PAYMENT_METHODS;
+}
+function sanitizePaymentMethods(value, previous) {
+  const before = previous ?? DEFAULT_PAYMENT_METHODS;
+  if (!value || typeof value !== "object") return before;
+  const input = value;
+  const flag2 = (key5) => typeof input[key5] === "boolean" ? input[key5] : before[key5];
+  const next = {
+    pix: flag2("pix"),
+    card: flag2("card"),
+    cash: flag2("cash"),
+    note: typeof input.note === "string" ? input.note.replace(/\s+/g, " ").trim().slice(0, 160) : before.note
+  };
+  if (!next.pix && !next.card && !next.cash) return { ...next, pix: true, card: true, cash: true };
+  return next;
+}
+var DEFAULT_PAYMENT_METHODS, accepts;
+var init_formasPagamento = __esm({
+  "src/utils/formasPagamento.ts"() {
+    "use strict";
+    DEFAULT_PAYMENT_METHODS = { pix: true, card: true, cash: true, note: "" };
+    accepts = (settings, method) => acceptedPayments(settings)[method];
+  }
+});
+
+// src/utils/linhaDoTempo.ts
+function appendStatusStep(history, status, at) {
+  const current = history ?? [];
+  if (current[current.length - 1]?.status === status) return current;
+  return [...current, { status, at }].slice(-MAX_STEPS);
+}
+var MAX_STEPS;
+var init_linhaDoTempo = __esm({
+  "src/utils/linhaDoTempo.ts"() {
+    "use strict";
+    MAX_STEPS = 30;
+  }
+});
+
+// src/utils/historicoPedidos.ts
+function periodoDoHistorico(de, ate) {
+  if (!DIA2.test(de) || !DIA2.test(ate) || de > ate) return { erro: "Escolha um per\xEDodo v\xE1lido." };
+  const inicio = Date.parse(`${de}T00:00:00-03:00`);
+  const fim = Date.parse(`${ate}T00:00:00-03:00`) + 864e5;
+  if (!Number.isFinite(inicio) || !Number.isFinite(fim)) return { erro: "Escolha um per\xEDodo v\xE1lido." };
+  if ((fim - inicio) / 864e5 > HISTORICO_MAX_DIAS)
+    return { erro: `Escolha um per\xEDodo de at\xE9 ${HISTORICO_MAX_DIAS} dias.` };
+  return { inicio, fim };
+}
+function bate(pedido, busca) {
+  const termo = semAcento2(busca.trim()).replace(/^#/, "");
+  if (!termo) return true;
+  const digitos = termo.replace(/\D/g, "");
+  return String(pedido.orderNumber).includes(termo) || pedido.ticketNumber !== void 0 && String(pedido.ticketNumber) === termo || semAcento2(pedido.customerName).includes(termo) || digitos.length >= 4 && pedido.customerPhone.replace(/\D/g, "").includes(digitos) || Boolean(pedido.ifood && semAcento2(pedido.ifood.displayId).includes(termo));
+}
+function historicoDePedidos(pedidos, filtro) {
+  const periodo = periodoDoHistorico(filtro.de, filtro.ate);
+  if ("erro" in periodo) return periodo;
+  const situacao = filtro.situacao ?? "todos";
+  const tipo = filtro.tipo ?? "todos";
+  const doPeriodo = pedidos.filter((pedido) => {
+    const quando = Date.parse(pedido.createdAt);
+    return quando >= periodo.inicio && quando < periodo.fim;
+  });
+  const filtrados = doPeriodo.filter((pedido) => naSituacao(pedido, situacao)).filter((pedido) => tipo === "todos" || pedido.fulfillment === tipo).filter((pedido) => bate(pedido, filtro.busca ?? "")).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.orderNumber - a.orderNumber);
+  const vendidos = filtrados.filter((pedido) => pedido.status !== "cancelled");
+  const vendas = Math.round(vendidos.reduce((soma, pedido) => soma + pedido.total, 0) * 100) / 100;
+  return {
+    pedidos: filtrados.slice(0, HISTORICO_LIMITE),
+    cortado: filtrados.length > HISTORICO_LIMITE,
+    total: {
+      pedidos: vendidos.length,
+      vendas,
+      cancelados: filtrados.length - vendidos.length,
+      ticketMedio: vendidos.length ? Math.round(vendas / vendidos.length * 100) / 100 : 0
+    }
+  };
+}
+var HISTORICO_LIMITE, DIA2, HISTORICO_MAX_DIAS, semAcento2, naSituacao;
+var init_historicoPedidos = __esm({
+  "src/utils/historicoPedidos.ts"() {
+    "use strict";
+    HISTORICO_LIMITE = 500;
+    DIA2 = /^\d{4}-\d{2}-\d{2}$/;
+    HISTORICO_MAX_DIAS = 92;
+    semAcento2 = (valor) => valor.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR");
+    naSituacao = (pedido, situacao) => situacao === "todos" || situacao === "concluidos" && pedido.status === "finished" || situacao === "cancelados" && pedido.status === "cancelled" || situacao === "andamento" && pedido.status !== "finished" && pedido.status !== "cancelled";
+  }
+});
+
+// src/utils/despachoRede.ts
+function elegiveis(entregadores, presencas, ocupados, loja2, kmDaEntrega, agora, jaTentados = /* @__PURE__ */ new Set()) {
+  const porId = new Map(presencas.map((presenca) => [presenca.id, presenca]));
+  const lista = [];
+  for (const entregador of entregadores) {
+    if (entregador.situacao !== "aprovado" || !entregador.veiculo) continue;
+    if (ocupados.has(entregador.id) || jaTentados.has(entregador.id)) continue;
+    const presenca = porId.get(entregador.id);
+    if (!presenca?.online || presenca.latitude === void 0 || presenca.longitude === void 0 || !presenca.em)
+      continue;
+    if (agora - Date.parse(presenca.em) > POSICAO_VALIDA_MS) continue;
+    if (kmDaEntrega > LIMITE_KM_VEICULO[entregador.veiculo]) continue;
+    const ate = distanciaKm([presenca.latitude, presenca.longitude], [loja2.latitude, loja2.longitude]);
+    if (ate > MAX_KM_ATE_LOJA) continue;
+    const minutos = ate * FATOR_TRANSITO / VELOCIDADE_KMH[entregador.veiculo] * 60;
+    lista.push({
+      id: entregador.id,
+      kmAteLoja: Math.round(ate * 10) / 10,
+      minutosAteLoja: Math.max(1, Math.round(minutos))
+    });
+  }
+  return lista.sort(
+    (a, b) => a.minutosAteLoja - b.minutosAteLoja || a.kmAteLoja - b.kmAteLoja || a.id.localeCompare(b.id)
+  );
+}
+function repasseCentavos(kmDaEntrega) {
+  const acima = Math.max(0, kmDaEntrega - REPASSE_KM_INCLUIDO);
+  const bruto = REPASSE_BASE_CENTAVOS + acima * REPASSE_POR_KM_CENTAVOS;
+  return Math.ceil(bruto / 50) * 50;
+}
+function resumoDeGanhos(entregas, agora) {
+  const hoje2 = diaEmSaoPaulo(agora.toISOString());
+  const seteDias = diaEmSaoPaulo(new Date(agora.getTime() - 6 * 864e5).toISOString());
+  const resumo = { hoje: { entregas: 0, centavos: 0 }, semana: { entregas: 0, centavos: 0 } };
+  for (const entrega of entregas) {
+    if (!entrega.entregueEm) continue;
+    const dia = diaEmSaoPaulo(entrega.entregueEm);
+    if (dia >= seteDias && dia <= hoje2) {
+      resumo.semana.entregas += 1;
+      resumo.semana.centavos += entrega.repasseCentavos;
+    }
+    if (dia === hoje2) {
+      resumo.hoje.entregas += 1;
+      resumo.hoje.centavos += entrega.repasseCentavos;
+    }
+  }
+  return resumo;
+}
+var OFERTA_SEGUNDOS, POSICAO_VALIDA_MS, MAX_KM_ATE_LOJA, FATOR_TRANSITO, LIMITE_KM_VEICULO, VELOCIDADE_KMH, REPASSE_BASE_CENTAVOS, REPASSE_KM_INCLUIDO, REPASSE_POR_KM_CENTAVOS, kmPelasRuas, exigeCodigo, gerarCodigo, ESPERA_CLIENTE_AUSENTE_MS, DISTANCIA_MAXIMA_AUSENTE_M, PROXIMA_ETAPA, NOME_ETAPA, diaEmSaoPaulo;
+var init_despachoRede = __esm({
+  "src/utils/despachoRede.ts"() {
+    "use strict";
+    init_coberturaEntrega();
+    OFERTA_SEGUNDOS = 20;
+    POSICAO_VALIDA_MS = 2 * 6e4;
+    MAX_KM_ATE_LOJA = 5;
+    FATOR_TRANSITO = 1.3;
+    LIMITE_KM_VEICULO = { pe: 2, bike: 4, moto: 15, carro: 20 };
+    VELOCIDADE_KMH = { pe: 5, bike: 14, moto: 25, carro: 22 };
+    REPASSE_BASE_CENTAVOS = 600;
+    REPASSE_KM_INCLUIDO = 2;
+    REPASSE_POR_KM_CENTAVOS = 150;
+    kmPelasRuas = (a, b) => distanciaKm([a.latitude, a.longitude], [b.latitude, b.longitude]) * FATOR_TRANSITO;
+    exigeCodigo = (pedido) => Boolean(pedido.pixOnline || pedido.onlinePayment);
+    gerarCodigo = (aleatorio = Math.random) => String(Math.floor(aleatorio() * 1e4)).padStart(4, "0");
+    ESPERA_CLIENTE_AUSENTE_MS = 10 * 6e4;
+    DISTANCIA_MAXIMA_AUSENTE_M = 300;
+    PROXIMA_ETAPA = {
+      indo_loja: "na_loja",
+      na_loja: "retirado",
+      retirado: "no_cliente",
+      no_cliente: "entregue"
+    };
+    NOME_ETAPA = {
+      indo_loja: "Indo at\xE9 a loja",
+      na_loja: "Na loja",
+      retirado: "Levando ao cliente",
+      no_cliente: "No endere\xE7o do cliente",
+      entregue: "Entregue"
+    };
+    diaEmSaoPaulo = (iso) => new Date(Date.parse(iso) - 3 * 36e5).toISOString().slice(0, 10);
+  }
+});
+
+// server/services/redeEntregadores.ts
+async function todosEntregadores() {
+  return readCollection2(COLECAO_REDE);
+}
+async function entregadorPorId(id) {
+  return (await todosEntregadores()).find((item) => item.id === id);
+}
+async function mudarEntregador(id, mudar) {
+  return mutateCollection2(COLECAO_REDE, (itens) => {
+    const indice = itens.findIndex((item) => item.id === id);
+    if (indice < 0) return null;
+    const resultado = mudar(itens[indice]);
+    if ("erro" in resultado) return { items: itens, result: resultado };
+    const proximo = [...itens];
+    proximo[indice] = { ...resultado, atualizadoEm: (/* @__PURE__ */ new Date()).toISOString() };
+    return { items: proximo, result: proximo[indice] };
+  });
+}
+function criarSessaoRede(entregadorId) {
+  const carga = Buffer.from(
+    JSON.stringify({ sub: entregadorId, exp: Math.floor(Date.now() / 1e3) + DIAS_DA_SESSAO * 86400 })
+  ).toString("base64url");
+  return `rede1.${carga}.${assinar(carga)}`;
+}
+function entregadorDaSessao(token3) {
+  const partes = (token3 ?? "").split(".");
+  if (partes.length !== 3 || partes[0] !== "rede1") return null;
+  const esperado = Buffer.from(assinar(partes[1]));
+  const recebido = Buffer.from(partes[2]);
+  if (esperado.length !== recebido.length || !(0, import_node_crypto23.timingSafeEqual)(esperado, recebido)) return null;
+  try {
+    const dados = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
+    if (typeof dados.sub !== "string" || typeof dados.exp !== "number" || dados.exp * 1e3 < Date.now()) return null;
+    return dados.sub;
+  } catch {
+    return null;
+  }
+}
+function jpegSemMetadados(entrada) {
+  if (entrada.length < 4 || entrada[0] !== 255 || entrada[1] !== 216) return null;
+  const partes = [entrada.subarray(0, 2)];
+  let posicao = 2;
+  while (posicao + 4 <= entrada.length) {
+    if (entrada[posicao] !== 255) return null;
+    const marcador = entrada[posicao + 1];
+    if (marcador === 218) {
+      partes.push(entrada.subarray(posicao));
+      return Buffer.concat(partes);
+    }
+    const tamanho = entrada.readUInt16BE(posicao + 2);
+    if (tamanho < 2 || posicao + 2 + tamanho > entrada.length) return null;
+    const segmento = entrada.subarray(posicao, posicao + 2 + tamanho);
+    const metadado = marcador >= 225 && marcador <= 239 || marcador === 254;
+    if (!metadado) partes.push(segmento);
+    posicao += 2 + tamanho;
+  }
+  return null;
+}
+function imagemDoEnvio(dataUrl) {
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/jpeg;base64,"))
+    return { erro: "Envie a foto em JPEG." };
+  const bruto = Buffer.from(dataUrl.slice("data:image/jpeg;base64,".length), "base64");
+  if (bruto.length > TAMANHO_MAXIMO_DOCUMENTO)
+    return { erro: "A foto ficou grande demais. Tire de novo, um pouco mais longe." };
+  if (bruto.length < 2e3) return { erro: "A foto ficou pequena demais para conferir. Tire de novo." };
+  const limpo = jpegSemMetadados(bruto);
+  return limpo ?? { erro: "N\xE3o foi poss\xEDvel ler a foto. Tire de novo." };
+}
+async function guardarDocumento(entregadorId, imagem) {
+  const arquivo = (0, import_node_crypto23.randomUUID)();
+  const pasta = pastaDoEntregador(entregadorId);
+  await (0, import_promises2.mkdir)(pasta, { recursive: true });
+  const iv = (0, import_node_crypto23.randomBytes)(12);
+  const cifra = (0, import_node_crypto23.createCipheriv)("aes-256-gcm", chaveDocumentos(), iv);
+  const conteudo = Buffer.concat([cifra.update(imagem), cifra.final()]);
+  await (0, import_promises2.writeFile)(import_node_path4.default.join(pasta, arquivo), Buffer.concat([iv, cifra.getAuthTag(), conteudo]), { mode: 384 });
+  return arquivo;
+}
+async function lerDocumento(entregadorId, arquivo) {
+  if (!arquivoValido(arquivo)) return null;
+  const caminho = import_node_path4.default.join(pastaDoEntregador(entregadorId), arquivo);
+  if (!(0, import_node_fs6.existsSync)(caminho)) return null;
+  const dados = await (0, import_promises2.readFile)(caminho);
+  const decifra = (0, import_node_crypto23.createDecipheriv)("aes-256-gcm", chaveDocumentos(), dados.subarray(0, 12));
+  decifra.setAuthTag(dados.subarray(12, 28));
+  return Buffer.concat([decifra.update(dados.subarray(28)), decifra.final()]);
+}
+async function apagarDocumento(entregadorId, arquivo) {
+  if (!arquivoValido(arquivo)) return;
+  await (0, import_promises2.rm)(import_node_path4.default.join(pastaDoEntregador(entregadorId), arquivo), { force: true });
+}
+async function apagarTodosDocumentos(entregadorId) {
+  await (0, import_promises2.rm)(pastaDoEntregador(entregadorId), { recursive: true, force: true });
+}
+function linkDoDocumento(entregadorId, arquivo, quemViu, agora = Date.now()) {
+  const carga = Buffer.from(
+    JSON.stringify({ e: entregadorId, a: arquivo, q: quemViu, exp: agora + MINUTOS_DO_LINK * 6e4 })
+  ).toString("base64url");
+  const assinatura = (0, import_node_crypto23.createHmac)("sha256", chaveLink()).update(carga).digest("base64url");
+  return `${carga}.${assinatura}`;
+}
+function lerLinkDoDocumento(token3, agora = Date.now()) {
+  const [carga, assinatura] = token3.split(".");
+  if (!carga || !assinatura) return null;
+  const esperado = Buffer.from((0, import_node_crypto23.createHmac)("sha256", chaveLink()).update(carga).digest("base64url"));
+  const recebido = Buffer.from(assinatura);
+  if (esperado.length !== recebido.length || !(0, import_node_crypto23.timingSafeEqual)(esperado, recebido)) return null;
+  try {
+    const dados = JSON.parse(Buffer.from(carga, "base64url").toString("utf8"));
+    return dados.exp > agora ? { entregadorId: dados.e, arquivo: dados.a, quemViu: dados.q } : null;
+  } catch {
+    return null;
+  }
+}
+async function avisarEntregador(entregador, assunto, texto4) {
+  if (!entregador.email || !emailConfigured()) return;
+  const html = `<p>Ol\xE1, ${entregador.nome.split(" ")[0]}!</p><p>${texto4.replace(/</g, "&lt;")}</p><p>Delivery das Quebradas</p>`;
+  await sendEmail({ to: entregador.email, subject: assunto, text: texto4, html }).catch(() => void 0);
+}
+var import_node_crypto23, import_node_fs6, import_promises2, import_node_path4, COLECAO_REDE, publico, comEvento, DIAS_DA_SESSAO, chaveSessao, assinar, TAMANHO_MAXIMO_DOCUMENTO, pastaDocumentos, arquivoValido, pastaDoEntregador, chaveDocumentos, MINUTOS_DO_LINK, chaveLink;
+var init_redeEntregadores = __esm({
+  "server/services/redeEntregadores.ts"() {
+    "use strict";
+    import_node_crypto23 = require("node:crypto");
+    import_node_fs6 = require("node:fs");
+    import_promises2 = require("node:fs/promises");
+    import_node_path4 = __toESM(require("node:path"), 1);
+    init_session();
+    init_repository();
+    init_email();
+    COLECAO_REDE = "rede-entregadores";
+    publico = ({ senha: _senha, ...resto }) => resto;
+    comEvento = (entregador, evento) => ({
+      ...entregador,
+      historico: [...entregador.historico, { em: (/* @__PURE__ */ new Date()).toISOString(), ...evento }].slice(-200)
+    });
+    DIAS_DA_SESSAO = 30;
+    chaveSessao = () => deriveSecretKey("rede-entregador-sessao");
+    assinar = (texto4) => (0, import_node_crypto23.createHmac)("sha256", chaveSessao()).update(texto4).digest("base64url");
+    TAMANHO_MAXIMO_DOCUMENTO = 4 * 1024 * 1024;
+    pastaDocumentos = () => import_node_path4.default.join(dataDirectoryPath(), "privado", "rede-documentos");
+    arquivoValido = (nome) => /^[0-9a-f-]{36}$/.test(nome);
+    pastaDoEntregador = (entregadorId) => {
+      if (!arquivoValido(entregadorId)) throw new Error("Entregador inv\xE1lido.");
+      return import_node_path4.default.join(pastaDocumentos(), entregadorId);
+    };
+    chaveDocumentos = () => {
+      const daVariavel = process.env.REDE_DOCUMENTOS_CHAVE?.trim();
+      return daVariavel && /^[0-9a-f]{64}$/i.test(daVariavel) ? Buffer.from(daVariavel, "hex") : deriveSecretKey("rede-documentos");
+    };
+    MINUTOS_DO_LINK = 5;
+    chaveLink = () => deriveSecretKey("rede-documentos-link");
+  }
+});
+
+// server/services/rotas.ts
+async function chamarOrs(caminho, corpo) {
+  try {
+    const resposta2 = await fetch(`${BASE}${caminho}`, {
+      method: "POST",
+      headers: { Authorization: chave(), "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(ESPERA_MS)
+    });
+    if (!resposta2.ok) return null;
+    return await resposta2.json();
+  } catch {
+    return null;
+  }
+}
+async function kmDaRota(de, para) {
+  const estimado = Math.round(kmPelasRuas(de, para) * 10) / 10;
+  if (!rotasLigadas()) return estimado;
+  const id = `${arredondar2(de)}>${arredondar2(para)}`;
+  const guardado = cache4.get(id);
+  if (guardado && Date.now() - guardado.em < VALIDADE_MS2) return guardado.km;
+  const dados = await chamarOrs("/directions/driving-car", {
+    coordinates: [lngLat(de), lngLat(para)]
+  });
+  const metros = dados?.routes?.[0]?.summary?.distance;
+  if (typeof metros !== "number" || !Number.isFinite(metros)) return estimado;
+  const km2 = Math.round(metros / 1e3 * 10) / 10;
+  if (cache4.size > 2e3) cache4.clear();
+  cache4.set(id, { km: km2, em: Date.now() });
+  return km2;
+}
+async function minutosAteLoja(origens, loja2) {
+  if (!rotasLigadas() || !origens.length) return null;
+  const dados = await chamarOrs("/matrix/driving-car", {
+    locations: [...origens.map(lngLat), lngLat(loja2)],
+    sources: origens.map((_, indice) => indice),
+    destinations: [origens.length],
+    metrics: ["duration"]
+  });
+  if (!dados?.durations) return null;
+  return dados.durations.map(
+    (linha) => typeof linha?.[0] === "number" ? Math.max(1, Math.round(linha[0] / 60)) : null
+  );
+}
+var BASE, ESPERA_MS, VALIDADE_MS2, cache4, chave, rotasLigadas, arredondar2, lngLat;
+var init_rotas = __esm({
+  "server/services/rotas.ts"() {
+    "use strict";
+    init_despachoRede();
+    BASE = "https://api.heigit.org/openrouteservice/v2";
+    ESPERA_MS = 4e3;
+    VALIDADE_MS2 = 24 * 36e5;
+    cache4 = /* @__PURE__ */ new Map();
+    chave = () => process.env.ORS_API_KEY?.trim() || "";
+    rotasLigadas = () => Boolean(chave());
+    arredondar2 = (ponto) => `${ponto.latitude.toFixed(4)},${ponto.longitude.toFixed(4)}`;
+    lngLat = (ponto) => [ponto.longitude, ponto.latitude];
+  }
+});
+
+// server/services/pushEntregador.ts
+function contaDeServico() {
+  if (conta !== void 0) return conta;
+  const bruto = process.env.FCM_CONTA_SERVICO?.trim();
+  if (!bruto) return conta = null;
+  try {
+    const json2 = JSON.parse(bruto.startsWith("{") ? bruto : Buffer.from(bruto, "base64").toString("utf8"));
+    conta = json2.project_id && json2.client_email && json2.private_key ? json2 : null;
+  } catch {
+    conta = null;
+  }
+  return conta ?? null;
+}
+async function tokenDeAcesso(servico) {
+  if (acesso && acesso.expira - 6e4 > Date.now()) return acesso.token;
+  const agora = Math.floor(Date.now() / 1e3);
+  const cabecalho = base64url2(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const corpo = base64url2(
+    JSON.stringify({
+      iss: servico.client_email,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: agora,
+      exp: agora + 3600
+    })
+  );
+  const assinatura = (0, import_node_crypto24.createSign)("RSA-SHA256").update(`${cabecalho}.${corpo}`).sign(servico.private_key);
+  const resposta2 = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: `${cabecalho}.${corpo}.${base64url2(assinatura)}`
+    }),
+    signal: AbortSignal.timeout(8e3)
+  });
+  if (!resposta2.ok) throw new Error(`Firebase recusou a conta de servi\xE7o (${resposta2.status}).`);
+  const dados = await resposta2.json();
+  acesso = { token: dados.access_token, expira: Date.now() + dados.expires_in * 1e3 };
+  return acesso.token;
+}
+async function guardarTokenPush(entregadorId, token3) {
+  await mutateCollection2(COLECAO_PUSH, (itens) => ({
+    items: [
+      ...itens.filter((item) => item.id !== entregadorId),
+      { id: entregadorId, token: token3, atualizadoEm: (/* @__PURE__ */ new Date()).toISOString() }
+    ],
+    result: true
+  }));
+}
+async function avisarOfertaPorPush(entregadorId, oferta) {
+  const servico = contaDeServico();
+  if (!servico) return false;
+  const guardado = await findOne2(COLECAO_PUSH, entregadorId);
+  if (!guardado) return false;
+  const valor = (oferta.repasseCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const resposta2 = await fetch(`https://fcm.googleapis.com/v1/projects/${servico.project_id}/messages:send`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await tokenDeAcesso(servico)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: {
+        token: guardado.token,
+        // Só dados: o app 1.4+ monta o aviso que repete o som da oferta até o entregador tocar (20 s).
+        data: {
+          tipo: "oferta",
+          pedido: oferta.pedido,
+          titulo: `Nova entrega: ${valor}`,
+          texto: `${oferta.loja} \xB7 toque para ver e aceitar`,
+          segundos: String(oferta.segundos)
+        },
+        android: { priority: "HIGH", ttl: `${oferta.segundos}s` }
+      }
+    }),
+    signal: AbortSignal.timeout(8e3)
+  });
+  if (resposta2.status === 404 || resposta2.status === 400) {
+    const texto4 = await resposta2.text().catch(() => "");
+    if (texto4.includes("UNREGISTERED") || texto4.includes("INVALID_ARGUMENT")) await esquecer(entregadorId);
+    return false;
+  }
+  return resposta2.ok;
+}
+var import_node_crypto24, COLECAO_PUSH, conta, pushLigado, base64url2, acesso, esquecer;
+var init_pushEntregador = __esm({
+  "server/services/pushEntregador.ts"() {
+    "use strict";
+    import_node_crypto24 = require("node:crypto");
+    init_repository();
+    COLECAO_PUSH = "rede-push";
+    pushLigado = () => Boolean(contaDeServico());
+    base64url2 = (dados) => Buffer.from(dados).toString("base64url");
+    esquecer = (entregadorId) => mutateCollection2(
+      COLECAO_PUSH,
+      (itens) => itens.some((item) => item.id === entregadorId) ? { items: itens.filter((item) => item.id !== entregadorId), result: true } : null
+    );
+  }
+});
+
+// server/services/despachoRede.ts
+var despachoRede_exports = {};
+__export(despachoRede_exports, {
+  COLECAO_CHAMADAS: () => COLECAO_CHAMADAS,
+  COLECAO_LOJAS_REDE: () => COLECAO_LOJAS_REDE,
+  COLECAO_PRESENCA: () => COLECAO_PRESENCA,
+  PARADA_MS: () => PARADA_MS,
+  aceitarOferta: () => aceitarOferta,
+  avancarEtapa: () => avancarEtapa,
+  avisoPara: () => avisoPara,
+  cancelarChamada: () => cancelarChamada,
+  chamadaAutomaticaLigada: () => chamadaAutomaticaLigada,
+  chamadaDoPedido: () => chamadaDoPedido,
+  chamarEntregador: () => chamarEntregador,
+  chamarSozinho: () => chamarSozinho,
+  comecarEsperaDoCliente: () => comecarEsperaDoCliente,
+  conferirCancelamento: () => conferirCancelamento,
+  encerrarClienteAusente: () => encerrarClienteAusente,
+  entregaAtiva: () => entregaAtiva,
+  entregasConcluidas: () => entregasConcluidas,
+  fichaDoEntregador: () => fichaDoEntregador,
+  fotoDoClienteAusente: () => fotoDoClienteAusente,
+  guardarPosicao: () => guardarPosicao,
+  iniciarChamadaAutomatica: () => iniciarChamadaAutomatica,
+  mudarChamadaAutomatica: () => mudarChamadaAutomatica,
+  mudarPresenca: () => mudarPresenca,
+  ofertaPara: () => ofertaPara,
+  operacaoAoVivo: () => operacaoAoVivo,
+  presencaDe: () => presencaDe,
+  processarPrazos: () => processarPrazos,
+  quantosDisponiveis: () => quantosDisponiveis,
+  recusarOferta: () => recusarOferta
+});
+async function entregadoresOcupados() {
+  const chamadas = await readCollection2(COLECAO_CHAMADAS);
+  return new Set(
+    chamadas.filter((item) => item.situacao === "aceita" && item.entregadorId).map((item) => item.entregadorId)
+  );
+}
+async function proximoElegivel(chamada, agora, pelaRota = true) {
+  const [entregadores, presencas, ocupados] = await Promise.all([
+    todosEntregadores(),
+    readCollection2(COLECAO_PRESENCA),
+    entregadoresOcupados()
+  ]);
+  const tentados = new Set(chamada.ofertas.map((oferta) => oferta.entregadorId));
+  for (const outra of await readCollection2(COLECAO_CHAMADAS)) {
+    const aberta = ofertaAtual(outra);
+    if (aberta) ocupados.add(aberta.entregadorId);
+  }
+  const lista = elegiveis(entregadores, presencas, ocupados, chamada.loja, chamada.kmEntrega, agora, tentados);
+  if (!pelaRota || lista.length < 2) return lista;
+  const porId = new Map(presencas.map((presenca) => [presenca.id, presenca]));
+  const veiculo = new Map(entregadores.map((entregador) => [entregador.id, entregador.veiculo]));
+  const motorizados = lista.filter((item) => ["moto", "carro"].includes(veiculo.get(item.id) ?? ""));
+  const minutos = await minutosAteLoja(
+    motorizados.map((item) => ({ latitude: porId.get(item.id).latitude, longitude: porId.get(item.id).longitude })),
+    chamada.loja
+  );
+  if (!minutos) return lista;
+  motorizados.forEach((item, indice) => {
+    if (minutos[indice] !== null) item.minutosAteLoja = minutos[indice];
+  });
+  return lista.sort((a, b) => a.minutosAteLoja - b.minutosAteLoja || a.kmAteLoja - b.kmAteLoja);
+}
+async function chamarEntregador(business, orderId, agora = Date.now()) {
+  const pedido = await findOne2("storefront-orders", orderId);
+  if (!pedido || pedido.businessId !== business.id) return { erro: "Pedido n\xE3o encontrado.", status: 404 };
+  if (pedido.fulfillment !== "delivery") return { erro: "S\xF3 pedidos de entrega usam a rede.", status: 400 };
+  if (pedido.status === "finished" || pedido.status === "cancelled" || pedido.status === "waiting")
+    return { erro: "Aceite o pedido antes de chamar um entregador.", status: 400 };
+  if (pedido.courierId) return { erro: "Este pedido j\xE1 tem entregador.", status: 409 };
+  const existente = await chamadaDoPedido(orderId);
+  if (existente && (existente.situacao === "procurando" || existente.situacao === "aceita"))
+    return { chamada: existente };
+  const delivery = (await readCollectionBy2("storefront-delivery", "businessId", business.id))[0];
+  const centro = delivery?.address?.center;
+  if (!centro) return { erro: "Cadastre o endere\xE7o da loja em Ajustes \u2192 \xC1reas de entrega.", status: 400 };
+  const loja2 = { latitude: centro[0], longitude: centro[1] };
+  const cliente = pedido.address?.latitude !== void 0 && pedido.address?.longitude !== void 0 ? { latitude: pedido.address.latitude, longitude: pedido.address.longitude } : void 0;
+  const kmEntrega = cliente ? await kmDaRota(loja2, cliente) : KM_SEM_ENDERECO;
+  const base = { loja: loja2, kmEntrega, ofertas: existente?.ofertas ?? [] };
+  const fila = await proximoElegivel({ ...base, ofertas: [] }, agora);
+  const quando = new Date(agora).toISOString();
+  const chamada = {
+    id: orderId,
+    businessId: business.id,
+    situacao: fila.length ? "procurando" : "sem_entregador",
+    loja: loja2,
+    cliente,
+    kmEntrega,
+    repasseCentavos: repasseCentavos(kmEntrega),
+    exigeCodigo: exigeCodigo(pedido),
+    ofertas: fila.length ? [...base.ofertas, novaOferta(fila[0].id, fila[0].kmAteLoja, agora)] : base.ofertas,
+    etapas: [],
+    criadaEm: existente?.criadaEm ?? quando,
+    atualizadaEm: quando
+  };
+  await mutateCollection2(COLECAO_CHAMADAS, (itens) => ({
+    items: [...itens.filter((item) => item.id !== orderId), chamada],
+    result: true
+  }));
+  iniciarRelogio();
+  if (chamada.situacao === "procurando") avisarPorPush(chamada);
+  return { chamada };
+}
+async function passarAdiante(orderId, resposta2, entregadorId, agora) {
+  const chamada = await chamadaDoPedido(orderId);
+  const aberta = chamada && ofertaAtual(chamada);
+  if (!chamada || !aberta) return false;
+  if (entregadorId && aberta.entregadorId !== entregadorId) return false;
+  if (resposta2 === "expirada" && Date.parse(aberta.expiraEm) > agora) return false;
+  const fila = await proximoElegivel(chamada, agora);
+  const quando = new Date(agora).toISOString();
+  const mudou = await mutateCollection2(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === orderId);
+    const atual = indice >= 0 ? itens[indice] : void 0;
+    const ultima = atual && ofertaAtual(atual);
+    if (!atual || !ultima || ultima.entregadorId !== aberta.entregadorId || ultima.enviadaEm !== aberta.enviadaEm)
+      return { items: itens, result: false };
+    const ofertas = [...atual.ofertas.slice(0, -1), { ...ultima, resposta: resposta2, respondidaEm: quando }];
+    if (fila.length) ofertas.push(novaOferta(fila[0].id, fila[0].kmAteLoja, agora));
+    const proxima = {
+      ...atual,
+      ofertas,
+      situacao: fila.length ? "procurando" : "sem_entregador",
+      atualizadaEm: quando
+    };
+    const copia = [...itens];
+    copia[indice] = proxima;
+    return { items: copia, result: true };
+  });
+  if (mudou) {
+    publishLiveEvent(chamada.businessId, "orders");
+    const atualizada = await chamadaDoPedido(orderId);
+    if (atualizada?.situacao === "procurando") avisarPorPush(atualizada);
+  }
+  return Boolean(mudou);
+}
+function avisarPorPush(chamada) {
+  const aberta = ofertaAtual(chamada);
+  if (!aberta || !pushLigado()) return;
+  void (async () => {
+    const loja2 = await findOne2("businesses", chamada.businessId);
+    await avisarOfertaPorPush(aberta.entregadorId, {
+      pedido: chamada.id,
+      loja: loja2?.name ?? "Loja",
+      repasseCentavos: chamada.repasseCentavos,
+      segundos: OFERTA_SEGUNDOS
+    });
+  })().catch(
+    (erro) => console.warn("[rede] notifica\xE7\xE3o da oferta n\xE3o saiu:", erro instanceof Error ? erro.message : erro)
+  );
+}
+async function processarPrazos(agora = Date.now()) {
+  const chamadas = await readCollection2(COLECAO_CHAMADAS);
+  for (const chamada of chamadas) {
+    const aberta = ofertaAtual(chamada);
+    if (aberta && Date.parse(aberta.expiraEm) <= agora) await passarAdiante(chamada.id, "expirada", null, agora);
+  }
+}
+function iniciarRelogio() {
+  if (relogio) return;
+  relogio = setInterval(() => void processarPrazos().catch(() => void 0), 3e3);
+  relogio.unref?.();
+}
+async function aceitarOferta(entregador, orderId, agora = Date.now()) {
+  const quando = new Date(agora).toISOString();
+  const aceita = await mutateCollection2(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === orderId);
+    const atual = indice >= 0 ? itens[indice] : void 0;
+    const aberta = atual && ofertaAtual(atual);
+    if (!atual || !aberta || aberta.entregadorId !== entregador.id)
+      return { items: itens, result: { erro: "Esta entrega j\xE1 foi aceita ou n\xE3o est\xE1 mais dispon\xEDvel." } };
+    if (Date.parse(aberta.expiraEm) <= agora) return { items: itens, result: { erro: "O tempo para aceitar acabou." } };
+    const proxima = {
+      ...atual,
+      situacao: "aceita",
+      entregadorId: entregador.id,
+      etapa: "indo_loja",
+      etapas: [{ etapa: "indo_loja", em: quando }],
+      aceitaEm: quando,
+      codigo: atual.exigeCodigo ? gerarCodigo() : void 0,
+      errosDeCodigo: 0,
+      ofertas: [...atual.ofertas.slice(0, -1), { ...aberta, resposta: "aceita", respondidaEm: quando }],
+      atualizadaEm: quando
+    };
+    const copia = [...itens];
+    copia[indice] = proxima;
+    return { items: copia, result: proxima };
+  });
+  if (!aceita) return { erro: "Esta entrega n\xE3o est\xE1 mais dispon\xEDvel." };
+  if ("erro" in aceita) return aceita;
+  const pedido = await mutateCollection2("storefront-orders", (pedidos) => {
+    const indice = pedidos.findIndex((item) => item.id === orderId);
+    const atual = indice >= 0 ? pedidos[indice] : void 0;
+    if (!atual || atual.courierId || atual.status === "cancelled" || atual.status === "finished")
+      return { items: pedidos, result: null };
+    const repasse = reais4(aceita.repasseCentavos);
+    const copia = [...pedidos];
+    copia[indice] = {
+      ...atual,
+      deliveryMode: "network",
+      courierId: entregador.id,
+      courierName: entregador.nome,
+      courierPhone: entregador.telefone || void 0,
+      courierAssignedAt: quando,
+      courierPayout: repasse,
+      platformMargin: Math.round((atual.deliveryFee - repasse) * 100) / 100,
+      deliveryCode: aceita.codigo
+    };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!pedido) {
+    await mutateCollection2(COLECAO_CHAMADAS, (itens) => ({
+      items: itens.map(
+        (item) => item.id === orderId && item.entregadorId === entregador.id ? { ...item, situacao: "cancelada", motivo: "A loja j\xE1 resolveu a entrega.", atualizadaEm: quando } : item
+      ),
+      result: true
+    }));
+    return { erro: "Esta entrega j\xE1 foi aceita ou n\xE3o est\xE1 mais dispon\xEDvel." };
+  }
+  publishLiveEvent(aceita.businessId, "orders");
+  return { chamada: aceita };
+}
+async function avisoPara(entregadorId) {
+  return mutateCollection2(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.avisoPendente && item.entregadorId === entregadorId);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], avisoPendente: false };
+    return { items: copia, result: itens[indice].motivo ?? "A entrega foi cancelada." };
+  });
+}
+async function entregaAtiva(entregadorId) {
+  const chamadas = await readCollection2(COLECAO_CHAMADAS);
+  return chamadas.find((item) => item.situacao === "aceita" && item.entregadorId === entregadorId);
+}
+async function ofertaPara(entregadorId) {
+  const chamadas = await readCollection2(COLECAO_CHAMADAS);
+  for (const chamada of chamadas) {
+    const aberta = ofertaAtual(chamada);
+    if (aberta?.entregadorId === entregadorId) return { chamada, oferta: aberta };
+  }
+  return void 0;
+}
+async function avancarEtapa(entregadorId, codigo, agora = Date.now()) {
+  const chamada = await entregaAtiva(entregadorId);
+  if (!chamada?.etapa || chamada.etapa === "entregue") return { erro: "Nenhuma entrega em andamento.", status: 404 };
+  const proxima = PROXIMA_ETAPA[chamada.etapa];
+  const business = await findOne2("businesses", chamada.businessId);
+  if (!business) return { erro: "Loja n\xE3o encontrada.", status: 404 };
+  if (proxima === "entregue" && chamada.exigeCodigo) {
+    if ((chamada.errosDeCodigo ?? 0) >= TENTATIVAS_DE_CODIGO)
+      return { erro: "Muitos c\xF3digos errados. Fale com a Central pelo bot\xE3o de ajuda.", status: 429 };
+    if ((codigo ?? "").trim() !== chamada.codigo) {
+      await mutateCollection2(COLECAO_CHAMADAS, (itens) => ({
+        items: itens.map(
+          (item) => item.id === chamada.id ? { ...item, errosDeCodigo: (item.errosDeCodigo ?? 0) + 1 } : item
+        ),
+        result: true
+      }));
+      return { erro: "C\xF3digo errado. Pe\xE7a de novo ao cliente: s\xE3o 4 n\xFAmeros.", status: 400 };
+    }
+  }
+  const quando = new Date(agora).toISOString();
+  if (proxima === "retirado" || proxima === "entregue") {
+    const status = proxima === "retirado" ? "delivery" : "finished";
+    const mudou = await changeOrderStatus(business, chamada.id, status, (pedido) => {
+      if (pedido.courierId !== entregadorId || pedido.status === "cancelled" || pedido.status === "finished")
+        return null;
+      return proxima === "entregue" ? { deliveredAt: quando } : {};
+    });
+    if (!mudou) return { erro: "Este pedido mudou na loja. Atualize a tela.", status: 409 };
+  }
+  const atualizada = await mutateCollection2(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === chamada.id);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = {
+      ...itens[indice],
+      etapa: proxima,
+      etapas: [...itens[indice].etapas, { etapa: proxima, em: quando }],
+      situacao: proxima === "entregue" ? "entregue" : "aceita",
+      entregueEm: proxima === "entregue" ? quando : void 0,
+      atualizadaEm: quando
+    };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!atualizada) return { erro: "Entrega n\xE3o encontrada.", status: 404 };
+  if (proxima === "entregue") await forgetLocation(entregadorId);
+  publishLiveEvent(chamada.businessId, "orders");
+  return { chamada: atualizada };
+}
+async function conferirCancelamento(chamada) {
+  const pedido = await findOne2("storefront-orders", chamada.id);
+  if (pedido && pedido.status !== "cancelled" && pedido.courierId === chamada.entregadorId) return chamada;
+  const quando = (/* @__PURE__ */ new Date()).toISOString();
+  const motivo = pedido?.status === "cancelled" ? "A loja cancelou o pedido." : "A loja mudou o entregador.";
+  await mutateCollection2(COLECAO_CHAMADAS, (itens) => ({
+    items: itens.map(
+      (item) => item.id === chamada.id ? { ...item, situacao: "cancelada", motivo, avisoPendente: true, atualizadaEm: quando } : item
+    ),
+    result: true
+  }));
+  if (chamada.entregadorId) await forgetLocation(chamada.entregadorId);
+  return { ...chamada, situacao: "cancelada", motivo };
+}
+async function cancelarChamada(businessId, orderId) {
+  const chamada = await chamadaDoPedido(orderId);
+  if (!chamada || chamada.businessId !== businessId) return { erro: "Nenhuma chamada para este pedido.", status: 404 };
+  if (chamada.situacao === "aceita" && chamada.etapa !== "indo_loja" && chamada.etapa !== "na_loja")
+    return { erro: "O entregador j\xE1 saiu com o pedido.", status: 409 };
+  const quando = (/* @__PURE__ */ new Date()).toISOString();
+  await mutateCollection2(COLECAO_CHAMADAS, (itens) => ({
+    items: itens.map(
+      (item) => item.id === orderId ? {
+        ...item,
+        situacao: "cancelada",
+        motivo: "A loja cancelou a chamada.",
+        avisoPendente: item.situacao === "aceita",
+        ofertas: item.ofertas.map(
+          (oferta) => oferta.resposta ? oferta : { ...oferta, resposta: "cancelada", respondidaEm: quando }
+        ),
+        atualizadaEm: quando
+      } : item
+    ),
+    result: true
+  }));
+  if (chamada.situacao === "aceita") {
+    await mutateCollection2("storefront-orders", (pedidos) => ({
+      items: pedidos.map(
+        (pedido) => pedido.id === orderId && pedido.courierId === chamada.entregadorId ? {
+          ...pedido,
+          courierId: void 0,
+          courierName: void 0,
+          courierPhone: void 0,
+          courierAssignedAt: void 0,
+          courierPayout: void 0,
+          platformMargin: 0,
+          deliveryMode: "own",
+          deliveryCode: void 0
+        } : pedido
+      ),
+      result: true
+    }));
+    if (chamada.entregadorId) await forgetLocation(chamada.entregadorId);
+  }
+  publishLiveEvent(businessId, "orders");
+  return { ok: true };
+}
+async function mudarPresenca(entregadorId, online) {
+  await mutateCollection2(COLECAO_PRESENCA, (itens) => ({
+    items: [...itens.filter((item) => item.id !== entregadorId), { id: entregadorId, online }],
+    result: true
+  }));
+}
+async function guardarPosicao(entregadorId, ponto, precisao, agora = Date.now()) {
+  const presenca = await findOne2(COLECAO_PRESENCA, entregadorId);
+  const ativa = await entregaAtiva(entregadorId);
+  if (!presenca?.online && !ativa) return false;
+  const em = new Date(agora).toISOString();
+  await mutateCollection2(COLECAO_PRESENCA, (itens) => ({
+    items: [
+      ...itens.filter((item) => item.id !== entregadorId),
+      { id: entregadorId, online: Boolean(presenca?.online), ...ponto, precisao, em }
+    ],
+    result: true
+  }));
+  if (ativa && (ativa.etapa === "retirado" || ativa.etapa === "no_cliente")) {
+    const local = {
+      id: entregadorId,
+      businessId: ativa.businessId,
+      courierId: entregadorId,
+      ...ponto,
+      accuracy: precisao,
+      at: em
+    };
+    await mutateCollection2(LOCATIONS, (itens) => ({
+      items: [...itens.filter((item) => item.id !== entregadorId), local],
+      result: true
+    }));
+  }
+  return true;
+}
+async function presencaDe(entregadorId) {
+  return findOne2(COLECAO_PRESENCA, entregadorId);
+}
+async function entregasConcluidas(entregadorId) {
+  const chamadas = await readCollection2(COLECAO_CHAMADAS);
+  return chamadas.filter((item) => item.situacao === "entregue" && item.entregadorId === entregadorId).sort((a, b) => (b.entregueEm ?? "").localeCompare(a.entregueEm ?? ""));
+}
+async function quantosDisponiveis(loja2, kmEntrega, agora = Date.now()) {
+  return (await proximoElegivel({ loja: loja2, kmEntrega, ofertas: [] }, agora, false)).length;
+}
+async function operacaoAoVivo(agora = Date.now()) {
+  await processarPrazos(agora);
+  const [chamadas, presencas, entregadores] = await Promise.all([
+    readCollection2(COLECAO_CHAMADAS),
+    readCollection2(COLECAO_PRESENCA),
+    todosEntregadores()
+  ]);
+  const porId = new Map(entregadores.map((item) => [item.id, item]));
+  const hoje2 = new Date(agora - 3 * 36e5).toISOString().slice(0, 10);
+  const deHoje = (iso) => new Date(Date.parse(iso) - 3 * 36e5).toISOString().slice(0, 10) === hoje2;
+  const ativas = chamadas.filter((item) => item.situacao === "procurando" || item.situacao === "aceita");
+  const ocupados = new Map(ativas.filter((item) => item.entregadorId).map((item) => [item.entregadorId, item]));
+  const online = presencas.filter((item) => item.online || ocupados.has(item.id)).map((item) => {
+    const entregador = porId.get(item.id);
+    const recente = Boolean(item.em && agora - Date.parse(item.em) < POSICAO_VALIDA_MS);
+    return {
+      id: item.id,
+      nome: entregador?.nome ?? "Entregador",
+      veiculo: entregador?.veiculo,
+      teste: Boolean(entregador?.contaGestor),
+      latitude: recente ? item.latitude : void 0,
+      longitude: recente ? item.longitude : void 0,
+      em: item.em,
+      ocupado: ocupados.has(item.id),
+      etapa: ocupados.get(item.id)?.etapa
+    };
+  });
+  const lojas = /* @__PURE__ */ new Map();
+  for (const chamada of chamadas)
+    if (!lojas.has(chamada.businessId))
+      lojas.set(chamada.businessId, (await findOne2("businesses", chamada.businessId))?.name ?? "Loja");
+  const lista = chamadas.filter((item) => ativas.includes(item) || deHoje(item.atualizadaEm)).sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm)).map((item) => {
+    const ultima = item.ofertas[item.ofertas.length - 1];
+    const ultimaEtapa = item.etapas[item.etapas.length - 1]?.em ?? item.aceitaEm ?? item.atualizadaEm;
+    return {
+      pedido: item.id,
+      loja: lojas.get(item.businessId) ?? "Loja",
+      situacao: item.situacao,
+      tentativas: item.ofertas.length,
+      recusas: item.ofertas.filter((oferta) => oferta.resposta === "recusada").length,
+      expiraEm: item.situacao === "procurando" ? ultima?.expiraEm : void 0,
+      entregador: item.entregadorId ? porId.get(item.entregadorId)?.nome : void 0,
+      etapa: item.etapa,
+      kmEntrega: item.kmEntrega,
+      repasseCentavos: item.repasseCentavos,
+      parada: item.situacao === "aceita" && agora - Date.parse(ultimaEtapa) > PARADA_MS,
+      motivo: item.motivo,
+      criadaEm: item.criadaEm,
+      atualizadaEm: item.atualizadaEm
+    };
+  });
+  return {
+    resumo: {
+      online: online.filter((item) => !item.ocupado).length,
+      emEntrega: online.filter((item) => item.ocupado).length,
+      procurando: lista.filter((item) => item.situacao === "procurando").length,
+      semEntregador: lista.filter((item) => item.situacao === "sem_entregador").length,
+      paradas: lista.filter((item) => item.parada).length,
+      entreguesHoje: lista.filter((item) => item.situacao === "entregue").length
+    },
+    online,
+    chamadas: lista
+  };
+}
+async function fichaDoEntregador(entregadorId, agora = Date.now()) {
+  const [chamadas, presenca] = await Promise.all([
+    readCollection2(COLECAO_CHAMADAS),
+    findOne2(COLECAO_PRESENCA, entregadorId)
+  ]);
+  const desde = agora - 30 * 864e5;
+  const ofertas = chamadas.flatMap(
+    (item) => item.ofertas.filter((oferta) => oferta.entregadorId === entregadorId && Date.parse(oferta.enviadaEm) >= desde)
+  );
+  const entregas = chamadas.filter((item) => item.entregadorId === entregadorId && item.situacao === "entregue").sort((a, b) => (b.entregueEm ?? "").localeCompare(a.entregueEm ?? ""));
+  const do30 = entregas.filter((item) => Date.parse(item.entregueEm ?? "") >= desde);
+  const respondidas = ofertas.filter((oferta) => oferta.resposta && oferta.resposta !== "cancelada");
+  const lojas = /* @__PURE__ */ new Map();
+  for (const item of entregas.slice(0, 10))
+    if (!lojas.has(item.businessId))
+      lojas.set(item.businessId, (await findOne2("businesses", item.businessId))?.name ?? "Loja");
+  return {
+    online: Boolean(presenca?.online),
+    vistoEm: presenca?.em,
+    ultimos30: {
+      entregas: do30.length,
+      ganhosCentavos: do30.reduce((soma, item) => soma + item.repasseCentavos, 0),
+      ofertas: ofertas.length,
+      aceitas: ofertas.filter((oferta) => oferta.resposta === "aceita").length,
+      recusadas: ofertas.filter((oferta) => oferta.resposta === "recusada").length,
+      expiradas: ofertas.filter((oferta) => oferta.resposta === "expirada").length,
+      taxaDeAceite: respondidas.length ? Math.round(respondidas.filter((oferta) => oferta.resposta === "aceita").length / respondidas.length * 100) : null
+    },
+    totalDeEntregas: entregas.length,
+    ultimas: entregas.slice(0, 10).map((item) => ({
+      pedido: item.id,
+      loja: lojas.get(item.businessId) ?? "Loja",
+      entregueEm: item.entregueEm,
+      kmEntrega: item.kmEntrega,
+      repasseCentavos: item.repasseCentavos
+    }))
+  };
+}
+async function comecarEsperaDoCliente(entregadorId, agora = Date.now()) {
+  const chamada = await entregaAtiva(entregadorId);
+  if (!chamada || chamada.etapa !== "no_cliente") return { erro: 'Marque "Cheguei no cliente" antes.', status: 409 };
+  if (chamada.ausente) return { chamada };
+  const quando = new Date(agora).toISOString();
+  const atualizada = await mutateCollection2(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === chamada.id);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], ausente: { iniciadoEm: quando }, atualizadaEm: quando };
+    return { items: copia, result: copia[indice] };
+  });
+  return atualizada ? { chamada: atualizada } : { erro: "Entrega n\xE3o encontrada.", status: 404 };
+}
+async function encerrarClienteAusente(entregadorId, foto, ponto, agora = Date.now()) {
+  const chamada = await entregaAtiva(entregadorId);
+  if (!chamada?.ausente || chamada.etapa !== "no_cliente")
+    return { erro: 'Toque em "Cliente n\xE3o atende" e aguarde no endere\xE7o.', status: 409 };
+  const falta = Date.parse(chamada.ausente.iniciadoEm) + ESPERA_CLIENTE_AUSENTE_MS - agora;
+  if (falta > 0)
+    return { erro: `Aguarde mais ${Math.ceil(falta / 6e4)} min no endere\xE7o antes da foto.`, status: 409 };
+  let distanciaM;
+  if (chamada.cliente) {
+    if (!ponto) return { erro: "Ligue a localiza\xE7\xE3o para a foto valer.", status: 400 };
+    distanciaM = Math.round(
+      distanciaKm([ponto.latitude, ponto.longitude], [chamada.cliente.latitude, chamada.cliente.longitude]) * 1e3
+    );
+    if (distanciaM > DISTANCIA_MAXIMA_AUSENTE_M)
+      return { erro: `Voc\xEA est\xE1 a ${distanciaM} m do endere\xE7o. Tire a foto no local da entrega.`, status: 409 };
+  }
+  const business = await findOne2("businesses", chamada.businessId);
+  if (!business) return { erro: "Loja n\xE3o encontrada.", status: 404 };
+  const fotoArquivo = await guardarDocumento(entregadorId, foto);
+  const quando = new Date(agora).toISOString();
+  const chegouEm = chamada.etapas.find((etapa) => etapa.etapa === "no_cliente")?.em;
+  const mudou = await changeOrderStatus(business, chamada.id, "cancelled", (pedido) => {
+    if (pedido.courierId !== entregadorId || pedido.status === "cancelled" || pedido.status === "finished") return null;
+    return {
+      cancelReason: "other",
+      cancelMessage: "Cliente ausente: o entregador esteve no endere\xE7o, esperou 10 minutos e registrou uma foto.",
+      clienteAusente: { chegouEm, esperouDesde: chamada.ausente.iniciadoEm, fotoEm: quando }
+    };
+  });
+  if (!mudou) return { erro: "Este pedido mudou na loja. Atualize a tela.", status: 409 };
+  const atualizada = await mutateCollection2(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === chamada.id);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = {
+      ...itens[indice],
+      ausente: { ...itens[indice].ausente, fotoArquivo, fotoEm: quando, distanciaM },
+      resultado: "cliente_ausente",
+      // Conta como entrega feita: o entregador recebe a viagem.
+      situacao: "entregue",
+      etapa: "entregue",
+      etapas: [...itens[indice].etapas, { etapa: "entregue", em: quando }],
+      entregueEm: quando,
+      atualizadaEm: quando
+    };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!atualizada) return { erro: "Entrega n\xE3o encontrada.", status: 404 };
+  await forgetLocation(entregadorId);
+  publishLiveEvent(chamada.businessId, "orders");
+  return { chamada: atualizada };
+}
+async function fotoDoClienteAusente(orderId) {
+  const chamada = await chamadaDoPedido(orderId);
+  if (!chamada?.entregadorId || !chamada.ausente?.fotoArquivo) return null;
+  return lerDocumento(chamada.entregadorId, chamada.ausente.fotoArquivo);
+}
+async function chamadaAutomaticaLigada(businessId) {
+  return (await findOne2(COLECAO_LOJAS_REDE, businessId))?.automatico ?? true;
+}
+async function mudarChamadaAutomatica(businessId, automatico) {
+  await mutateCollection2(COLECAO_LOJAS_REDE, (itens) => ({
+    items: [
+      ...itens.filter((item) => item.id !== businessId),
+      { id: businessId, automatico, atualizadoEm: (/* @__PURE__ */ new Date()).toISOString() }
+    ],
+    result: true
+  }));
+}
+async function chamarSozinho(businessId, agora = Date.now()) {
+  if (!await chamadaAutomaticaLigada(businessId)) return 0;
+  const business = await findOne2("businesses", businessId);
+  if (!business) return 0;
+  const pedidos = await readCollectionBy2("storefront-orders", "businessId", businessId);
+  let chamados = 0;
+  for (const pedido of pedidos) {
+    if (pedido.fulfillment !== "delivery" || pedido.courierId) continue;
+    if (pedido.status !== "preparing" && pedido.status !== "ready") continue;
+    if (agora - Date.parse(pedido.createdAt) > AUTOMATICO_ATE_MS) continue;
+    if (await chamadaDoPedido(pedido.id)) continue;
+    const resultado = await chamarEntregador(business, pedido.id, agora);
+    if ("chamada" in resultado) chamados += 1;
+  }
+  return chamados;
+}
+function iniciarChamadaAutomatica() {
+  if (automaticoLigado || process.env.VITEST) return;
+  automaticoLigado = true;
+  onAnyLiveEvent((businessId, evento) => {
+    if (evento !== "orders") return;
+    clearTimeout(pendentes.get(businessId));
+    const id = setTimeout(() => {
+      pendentes.delete(businessId);
+      void chamarSozinho(businessId).catch(
+        (erro) => console.warn("[rede] chamada autom\xE1tica falhou:", erro instanceof Error ? erro.message : erro)
+      );
+    }, 1500);
+    id.unref?.();
+    pendentes.set(businessId, id);
+  });
+}
+var COLECAO_PRESENCA, COLECAO_CHAMADAS, KM_SEM_ENDERECO, TENTATIVAS_DE_CODIGO, reais4, ofertaAtual, chamadaDoPedido, novaOferta, recusarOferta, relogio, PARADA_MS, COLECAO_LOJAS_REDE, AUTOMATICO_ATE_MS, automaticoLigado, pendentes;
+var init_despachoRede2 = __esm({
+  "server/services/despachoRede.ts"() {
+    "use strict";
+    init_despachoRede();
+    init_coberturaEntrega();
+    init_repository();
+    init_storefront();
+    init_couriers();
+    init_liveEvents();
+    init_redeEntregadores();
+    init_rotas();
+    init_pushEntregador();
+    COLECAO_PRESENCA = "rede-presenca";
+    COLECAO_CHAMADAS = "rede-chamadas";
+    KM_SEM_ENDERECO = 3;
+    TENTATIVAS_DE_CODIGO = 5;
+    reais4 = (centavos4) => Math.round(centavos4) / 100;
+    ofertaAtual = (chamada) => {
+      const ultima = chamada.ofertas[chamada.ofertas.length - 1];
+      return chamada.situacao === "procurando" && ultima && !ultima.resposta ? ultima : void 0;
+    };
+    chamadaDoPedido = (orderId) => findOne2(COLECAO_CHAMADAS, orderId);
+    novaOferta = (entregadorId, kmAteLoja, agora) => ({
+      entregadorId,
+      kmAteLoja,
+      enviadaEm: new Date(agora).toISOString(),
+      expiraEm: new Date(agora + OFERTA_SEGUNDOS * 1e3).toISOString()
+    });
+    recusarOferta = (entregadorId, orderId, agora = Date.now()) => passarAdiante(orderId, "recusada", entregadorId, agora);
+    PARADA_MS = 20 * 6e4;
+    COLECAO_LOJAS_REDE = "rede-lojas";
+    AUTOMATICO_ATE_MS = 3 * 36e5;
+    automaticoLigado = false;
+    pendentes = /* @__PURE__ */ new Map();
+  }
+});
+
+// server/routes/storefront.ts
+function sanitizeAppearance(value, previous) {
+  if (value === void 0) return previous;
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  const image = (raw, max) => typeof raw === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(raw) && raw.length <= max ? raw : void 0;
+  const appearance = {};
+  const logo = image(input.logo, MAX_PRODUCT_IMAGE_LENGTH);
+  const cover = image(input.cover, MAX_COVER_LENGTH);
+  const headline = text6(input.headline, 60);
+  const tagline = text6(input.tagline, 160);
+  const instagram = instagramHandle(input.instagram);
+  if (logo) appearance.logo = logo;
+  if (cover) appearance.cover = cover;
+  if (headline) appearance.headline = headline;
+  if (tagline) appearance.tagline = tagline;
+  if (instagram) appearance.instagram = instagram;
+  return Object.keys(appearance).length ? appearance : void 0;
+}
+async function recentOrders(businessId, days) {
+  const since = Date.now() - days * 864e5;
+  return (await readCollectionBy2("storefront-orders", "businessId", businessId)).filter(
+    (order) => Date.parse(order.createdAt) >= since
+  );
+}
+function sanitizeHighlights(value, previous) {
+  if (value === void 0) return previous;
+  if (!value || typeof value !== "object") return void 0;
+  const input = value;
+  if (input.mode !== "auto" && input.mode !== "manual") return void 0;
+  const title = text6(input.title, 40);
+  return { mode: input.mode, productIds: productIdList(input.productIds, 12), ...title ? { title } : {} };
+}
+function sanitizeUpsell(value, previous) {
+  if (value === void 0) return previous;
+  const productIds = productIdList(value?.productIds, 8);
+  return productIds.length ? { productIds } : void 0;
+}
+async function ownerAvatar(businessId) {
+  const users = await readCollectionBy2("users", "businessId", businessId);
+  return users.find((user) => !user.teamRole && user.avatarUrl)?.avatarUrl;
+}
+function defaultSettings(business) {
+  return {
+    id: business.id,
+    businessId: business.id,
+    slug: publicSlug(business),
+    enabled: true,
+    acceptingOrders: true,
+    autoAcceptOrders: false,
+    deliveryEnabled: true,
+    pickupEnabled: true,
+    defaultDeliveryFee: 6,
+    minimumOrder: 0,
+    estimatedDeliveryMinutes: 50,
+    estimatedPickupMinutes: 25,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function withPreviousSlug(settings, nextSlug) {
+  const list = [settings.slug, ...settings.previousSlugs ?? []].filter((item) => item && item !== nextSlug);
+  const unique = Array.from(new Set(list)).slice(0, 10);
+  return unique.length ? unique : void 0;
+}
+async function syncStoreSlug(before, after) {
+  const slug = publicSlug(after);
+  if (slug === publicSlug(before)) return;
+  await mutateCollection2("storefront-settings", (items) => {
+    const index = items.findIndex((item) => item.businessId === after.id);
+    const current = index >= 0 ? items[index] : defaultSettings(before);
+    if (current.slug === slug || !isAutomaticSlug(current.slug, after)) return null;
+    const updated = {
+      ...current,
+      slug,
+      previousSlugs: withPreviousSlug(current, slug),
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return {
+      items: index >= 0 ? items.map((item, i) => i === index ? updated : item) : [...items, updated],
+      result: true
+    };
+  });
+  businessIdBySlug.clear();
+}
+async function settingsFor(business, persist = false) {
+  const existing = (await readCollection2("storefront-settings")).find(
+    (item) => item.businessId === business.id
+  );
+  if (existing) return existing;
+  const created = defaultSettings(business);
+  if (persist)
+    await mutateCollection2("storefront-settings", (items) => ({
+      items: [...items, created],
+      result: created
+    }));
+  return created;
+}
+async function liveCatalog(businessId) {
+  const [products, promotions] = await Promise.all([
+    readCollectionBy2("menu-products", "businessId", businessId),
+    readCollectionBy2("promotions", "businessId", businessId)
+  ]);
+  return applyPromotions(products, promotions);
+}
+async function findStoreBySlug(slug) {
+  const knownId = businessIdBySlug.get(slug);
+  if (knownId) {
+    const [[saved2], business2] = await Promise.all([
+      readCollectionBy2("storefront-settings", "businessId", knownId),
+      findOne2("businesses", knownId)
+    ]);
+    if ((saved2?.slug === slug || saved2?.previousSlugs?.includes(slug)) && business2) return { business: business2, saved: saved2 };
+    businessIdBySlug.delete(slug);
+  }
+  const businesses = await readCollection2("businesses");
+  const allSettings = await readCollection2("storefront-settings");
+  const saved = allSettings.find((item) => item.slug === slug) ?? allSettings.find((item) => item.previousSlugs?.includes(slug));
+  const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
+  if (saved && business) {
+    if (businessIdBySlug.size >= 1e4) businessIdBySlug.clear();
+    businessIdBySlug.set(slug, business.id);
+  }
+  return { business, saved };
+}
+async function resolvePublicStore(slug) {
+  const { business, saved } = await findStoreBySlug(slug);
+  if (!business) return null;
+  const features = await businessFeatures(business.id);
+  const base = saved ?? defaultSettings(business);
+  const opening = openingStatus(base.openingHours);
+  const [owner] = business.userId ? await readCollectionBy2("users", "id", business.userId) : [];
+  const published = !emailPending(owner);
+  const busy = rushPaused(base);
+  const settings = {
+    ...await withLiveEstimate(business.id, base),
+    enabled: base.enabled && published,
+    acceptingOrders: base.acceptingOrders && !busy && features.includes("operations") && opening.open && published,
+    cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes("crm"),
+    // Pix online desligado no sistema: o cardápio não oferece o QR Code (só o Pix na entrega ou na retirada).
+    pix: base.pix && !pixOnlineAtivo() ? { ...base.pix, enabled: false } : base.pix
+  };
+  const orderable = base.acceptingOrders && !busy && features.includes("operations") && published;
+  return { business, settings, features, opening, orderable, busyUntil: busy ? base.rushPause.until : void 0 };
+}
+function validPoint2(value) {
+  return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+}
+function publicDeliveryAddress(value) {
+  const input = value && typeof value === "object" ? value : {};
+  const address = {
+    cep: text6(input.cep, 9).replace(/\D/g, ""),
+    street: text6(input.street),
+    number: text6(input.number, 20),
+    complement: text6(input.complement, 80),
+    neighborhood: text6(input.neighborhood, 80),
+    city: text6(input.city, 80),
+    state: text6(input.state, 2).toUpperCase()
+  };
+  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
+}
+async function addressPoint(address) {
+  const result = await geocodeAddress(address);
+  return result ? [result.latitude, result.longitude] : void 0;
+}
+function deliveryQuote(settings, delivery, fulfillment, subtotal, point) {
+  if (fulfillment === "pickup") {
+    if (!settings.pickupEnabled) return { error: "A retirada n\xE3o est\xE1 dispon\xEDvel no momento." };
+    return { fee: 0, minimumOrder: settings.minimumOrder, zoneId: void 0 };
+  }
+  if (!settings.deliveryEnabled) return { error: "A entrega n\xE3o est\xE1 dispon\xEDvel no momento." };
+  const cobertura = coberturaDoPonto(coverageConfig(settings, delivery), point);
+  if (!cobertura.atende) return { error: cobertura.motivo };
+  const falta = faltaParaMinimo(subtotal, cobertura.minimo);
+  if (falta) return { error: falta };
+  return { fee: cobertura.taxa, minimumOrder: cobertura.minimo, zoneId: cobertura.zona?.id };
+}
+function initialStorefrontOrderStatus(settings) {
+  return settings.autoAcceptOrders ? "preparing" : "waiting";
+}
+function customerOrderCountFor(orders, businessId, phone) {
+  const digits4 = digitsOf(phone ?? "");
+  if (digits4.length < 10) return void 0;
+  return orders.filter(
+    (item) => item.businessId === businessId && item.status !== "cancelled" && digitsOf(item.customerPhone) === digits4
+  ).length + 1;
+}
+function nextOrderNumber(orders, businessId) {
+  return Math.max(2e3, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
+}
+async function refreshCustomer(order) {
+  const phoneDigits2 = digitsOf(order.customerPhone);
+  if (phoneDigits2.length < 10) return "";
+  const customerId = customerIdFor(order.businessId, phoneDigits2);
+  const counted2 = (await readCollectionBy2("storefront-orders", "businessId", order.businessId)).filter((item) => digitsOf(item.customerPhone) === phoneDigits2 && item.status !== "cancelled" && !item.totalPending).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  await mutateCollection2("customers", (customers) => {
+    let index = customers.findIndex((item) => item.id === customerId);
+    if (index < 0)
+      index = customers.findIndex(
+        (item) => item.businessId === order.businessId && item.id.startsWith("site-") && digitsOf(item.phone) === phoneDigits2
+      );
+    if (index < 0 && !counted2.length) return null;
+    const before = index >= 0 ? customers[index] : void 0;
+    const totalSpent = Math.round(counted2.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+    const latest = counted2[counted2.length - 1];
+    const customer = {
+      id: customerId,
+      businessId: order.businessId,
+      name: latest?.customerName ?? order.customerName,
+      phone: latest?.customerPhone ?? order.customerPhone,
+      totalOrders: counted2.length,
+      totalSpent,
+      averageTicket: counted2.length ? Math.round(totalSpent / counted2.length * 100) / 100 : 0,
+      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? "",
+      createdAt: before?.createdAt ?? counted2[0]?.createdAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+      // Etiquetas e anotações são do CRM: o recálculo dos números não as apaga.
+      tags: before?.tags,
+      notes: before?.notes
+    };
+    const next = [...customers];
+    if (index >= 0) next[index] = customer;
+    else next.push(customer);
+    return { items: next, result: void 0 };
+  });
+  return customerId;
+}
+async function recordOrderEffects(order, previous) {
+  const customerId = await refreshCustomer(order);
+  if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
+  const analytics = {
+    id: order.id,
+    businessId: order.businessId,
+    customerId,
+    total: order.total,
+    items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`),
+    channel: ORDER_CHANNELS[order.source ?? "site"],
+    status: order.status,
+    createdAt: order.createdAt
+  };
+  await mutateCollection2("orders", (orders) => {
+    const rest = orders.filter((item) => item.id !== order.id);
+    return { items: order.totalPending ? rest : [...rest, analytics], result: void 0 };
+  });
+}
+function limitPublicRequest(key5) {
+  const now2 = Date.now();
+  const recent = (requestWindows.get(key5) ?? []).filter((time2) => now2 - time2 < 6e4);
+  if (recent.length >= 12) return false;
+  recent.push(now2);
+  requestWindows.set(key5, recent);
+  if (requestWindows.size > 1e4) requestWindows.delete(requestWindows.keys().next().value);
+  return true;
+}
+async function findCoupon(businessId, rawCode) {
+  const code = normalizeCouponCode(text6(rawCode, 40));
+  if (!code) return null;
+  return (await readCollectionBy2("coupons", "businessId", businessId)).find((coupon) => coupon.code === code) ?? null;
+}
+async function prepareNewOrder(resolved, input, knownPoint) {
+  const businessId = resolved.business.id;
+  if (!resolved.settings.enabled) return { status: 404, error: "Card\xE1pio n\xE3o encontrado." };
+  const schedule = input.scheduledFor ? validateSchedule(resolved.settings, input.scheduledFor) : null;
+  if (schedule && "error" in schedule) return { status: 400, error: schedule.error };
+  const scheduledFor = schedule?.scheduledFor;
+  if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders)
+    return {
+      status: 409,
+      error: resolved.busyUntil ? `Estamos com muitos pedidos agora e voltamos a aceitar \xE0s ${busyTime(resolved.busyUntil)}.` : resolved.opening.open || !resolved.orderable ? "A loja n\xE3o est\xE1 aceitando pedidos agora." : `Estamos fechados agora. ${resolved.opening.text}. Voc\xEA pode agendar o pedido.`
+    };
+  const tableOrdering = resolved.settings.tableOrdering;
+  const tableNumber = input.fulfillment === "table" ? Math.floor(Number(input.tableNumber)) : void 0;
+  if (tableNumber !== void 0 && (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables)))
+    return { status: 400, error: "Esta mesa n\xE3o est\xE1 dispon\xEDvel para pedidos pelo QR Code. Chame o atendente." };
+  if (tableNumber !== void 0 && scheduledFor) return { status: 400, error: "Pedido na mesa n\xE3o pode ser agendado." };
+  const customerName = text6(input.customerName, 80);
+  const customerPhone = text6(input.customerPhone, 24);
+  const phoneDigits2 = customerPhone.replace(/\D/g, "");
+  const phoneOk = phoneDigits2.length >= 10 && phoneDigits2.length <= 15;
+  if (customerName.length < 2 || (tableNumber === void 0 ? !phoneOk : phoneDigits2.length > 0 && !phoneOk))
+    return {
+      status: 400,
+      error: tableNumber === void 0 ? "Informe nome e WhatsApp v\xE1lidos." : "Informe seu nome (e um WhatsApp v\xE1lido, se quiser informar)."
+    };
+  const requested = Array.isArray(input.items) ? input.items.slice(0, 60) : [];
+  const catalog = await liveCatalog(businessId);
+  const categories = await menuCategories(businessId, catalog);
+  const items = [];
+  for (const requestedItem of requested) {
+    const product = catalog.find((item) => item.id === requestedItem.productId);
+    const blocked = orderBlock(product, categories, "storefront") ?? (scheduledFor && orderBlock(product, categories, "storefront", new Date(scheduledFor)) ? "n\xE3o est\xE1 dispon\xEDvel no hor\xE1rio agendado" : null);
+    if (product && blocked)
+      return { status: 400, error: `${product.name} ${blocked}. Tire do carrinho para continuar.` };
+    const quantity = Math.floor(amount4(requestedItem.quantity));
+    if (!product || quantity < 1 || quantity > 50) return { status: 400, error: "Revise os itens do carrinho." };
+    const chosen = resolveSelection(product, requestedItem.options);
+    if ("error" in chosen) return { status: 400, error: chosen.error };
+    const note = text6(requestedItem.note, 140);
+    items.push({
+      productId: product.id,
+      name: product.name,
+      quantity,
+      unitPrice: chosen.unitPrice,
+      total: Math.round(chosen.unitPrice * quantity * 100) / 100,
+      ...chosen.options.length ? { options: chosen.options } : {},
+      ...note ? { note } : {}
+    });
+  }
+  if (!items.length) return { status: 400, error: "Revise os itens do carrinho." };
+  const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+  const fulfillment = tableNumber !== void 0 ? "table" : input.fulfillment === "pickup" ? "pickup" : "delivery";
+  let address = fulfillment === "delivery" ? publicDeliveryAddress(input.address) : void 0;
+  if (fulfillment === "delivery" && !address)
+    return { status: 400, error: "Preencha o endere\xE7o completo para entrega." };
+  const delivery = (await readCollectionBy2("storefront-delivery", "businessId", businessId))[0];
+  if (fulfillment === "delivery" && !temCobertura(coverageConfig(resolved.settings, delivery)))
+    return { status: 422, error: SEM_COBERTURA };
+  let point;
+  try {
+    point = knownPoint ?? (address ? await addressPoint(address) : void 0);
+  } catch {
+    return { status: 503, error: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." };
+  }
+  if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
+  const quote = fulfillment === "table" ? { fee: 0, minimumOrder: 0, zoneId: void 0 } : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+  if ("error" in quote) return { status: 422, error: quote.error };
+  const payment = input.payment === "cash" || input.payment === "card" ? input.payment : "pix";
+  if (!accepts(resolved.settings, payment))
+    return { status: 400, error: "Esta forma de pagamento n\xE3o \xE9 aceita pela loja. Escolha outra." };
+  const pixProvider = payment === "pix" ? activePixProvider(await gatewaySettingsFor(businessId)) : null;
+  return {
+    scheduledFor,
+    tableNumber,
+    customerName,
+    customerPhone,
+    items,
+    subtotal,
+    fulfillment,
+    address,
+    quote,
+    payment,
+    pixProvider
+  };
+}
+async function socialOriginOf(businessId, raw) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  if (!isSocialNetwork(input.network)) return void 0;
+  const features = await businessFeatures(businessId).catch(() => []);
+  if (!features.includes("pixel")) return void 0;
+  return { network: input.network, ad: input.ad === true };
+}
+async function createStorefrontOrder(resolved, input, { source = "site", externalId, point } = {}) {
+  const businessId = resolved.business.id;
+  const sameOperation = (order) => order.businessId === businessId && order.externalId === externalId;
+  if (externalId) {
+    const existing = (await readCollectionBy2("storefront-orders", "businessId", businessId)).find(
+      sameOperation
+    );
+    if (existing) return { order: existing, created: false };
+  }
+  const prepared = await prepareNewOrder(resolved, input, point);
+  if ("error" in prepared) return prepared;
+  const {
+    scheduledFor,
+    tableNumber,
+    customerName,
+    customerPhone,
+    items,
+    subtotal,
+    fulfillment,
+    address,
+    quote,
+    payment,
+    pixProvider
+  } = prepared;
+  const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
+  const social = source === "site" ? await socialOriginOf(businessId, input.origin) : void 0;
+  if (input.couponCode && !coupon)
+    return { status: 422, error: "Cupom n\xE3o encontrado. Remova o cupom para continuar." };
+  const now2 = /* @__PURE__ */ new Date();
+  const ticketSince = await ticketPeriodFor(businessId);
+  const doApp = source === "site" && input.via === "marketplace";
+  const percentualDoApp = doApp ? await percentualParaPedidoNovo(businessId) : void 0;
+  const outcome = await mutateCollection2("storefront-orders", (orders) => {
+    const existing = externalId ? orders.find(sameOperation) : void 0;
+    if (existing) return { items: orders, result: { order: existing, created: false } };
+    const problem = coupon ? couponProblem(coupon, {
+      subtotal,
+      fulfillment,
+      now: now2,
+      ...couponUsage(orders, businessId, coupon.code, customerPhone)
+    }) : null;
+    if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
+    const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
+    const ownsPhone = source !== "site" || cashbackPassValid(businessId, customerPhone, input.cashbackPass, now2.getTime());
+    const cashbackUsed = input.useCashback === true && cashbackConfig(resolved.settings).enabled && ownsPhone ? cashbackToUse(cashbackBalance(customerOrders(orders, businessId, customerPhone), now2).balance, {
+      subtotal,
+      discount,
+      discountKind: coupon?.kind
+    }) : 0;
+    const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
+    const changeFor = payment === "cash" ? amount4(input.changeFor) || void 0 : void 0;
+    if (changeFor !== void 0 && changeFor < total)
+      return {
+        items: orders,
+        result: {
+          error: `O troco precisa ser para um valor igual ou maior que o total (${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).`
+        }
+      };
+    const orderNumber = nextOrderNumber(orders, businessId);
+    const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
+    const customerOrderCount = customerOrderCountFor(orders, businessId, customerPhone);
+    const awaitingPayment = Boolean(pixProvider && payment === "pix" && fulfillment !== "table" && total > 0);
+    const status = scheduledFor || awaitingPayment ? "waiting" : initialStorefrontOrderStatus(resolved.settings);
+    const order = {
+      id: (0, import_node_crypto25.randomUUID)(),
+      publicToken: (0, import_node_crypto25.randomUUID)().replace(/-/g, ""),
+      businessId,
+      orderNumber,
+      ...ticketNumber ? { ticketNumber } : {},
+      ...customerOrderCount ? { customerOrderCount } : {},
+      source,
+      externalId,
+      ...doApp ? { marketplace: true, commissionPercent: percentualDoApp } : {},
+      customerName,
+      customerPhone,
+      fulfillment,
+      tableNumber,
+      address,
+      zoneId: quote.zoneId,
+      // Por enquanto toda entrega é da própria loja (a rede de entregadores entra na fase 3).
+      ...fulfillment === "delivery" ? { deliveryMode: "own", platformMargin: 0 } : {},
+      items,
+      subtotal,
+      deliveryFee: quote.fee,
+      total,
+      couponCode: coupon?.code,
+      discount: discount || void 0,
+      discountKind: coupon?.kind,
+      cashbackUsed: cashbackUsed || void 0,
+      checkoutId: text6(input.checkoutId, 64) || void 0,
+      scheduledFor,
+      payment,
+      pixOnline: payment === "pix" && (resolved.settings.pix?.enabled || pixProvider) ? true : void 0,
+      awaitingPayment: awaitingPayment || void 0,
+      changeFor,
+      note: text6(input.note, 500) || void 0,
+      // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
+      marketingOptIn: input.marketingOptIn === true ? true : void 0,
+      ...social ? { socialOrigin: social.network, ...social.ad ? { socialAd: true } : {} } : {},
+      status,
+      acceptedAt: status === "preparing" ? now2.toISOString() : void 0,
+      createdAt: now2.toISOString(),
+      updatedAt: now2.toISOString(),
+      // Gravado junto com o pedido: se o servidor cair antes de terminar as etapas seguintes, a marca fica.
+      effectsPending: true
+    };
+    return { items: [...orders, order], result: { order, created: true } };
+  });
+  if (!outcome) return { status: 500, error: "N\xE3o foi poss\xEDvel criar o pedido." };
+  if ("error" in outcome) return { status: 422, error: outcome.error };
+  if (!outcome.created) return outcome;
+  const created = outcome.order;
+  rememberOrderToken(created);
+  try {
+    await completeOrderEffects(resolved.business, created);
+  } catch (error) {
+    void reportServerError(error, `etapas do pedido ${created.orderNumber}`);
+  }
+  publishLiveEvent(businessId, "orders");
+  void checkRush(businessId).catch((error) => reportServerError(error, "freio autom\xE1tico da cozinha"));
+  return { order: { ...created, effectsPending: void 0 }, created: true };
+}
+async function completeOrderEffects(business, order) {
+  if (order.checkoutId) await markCheckoutConverted(order);
+  await recordOrderEffects(order);
+  await applyOrderEffects(business, order);
+  if (order.payment === "pix" && activePixProvider(await gatewaySettingsFor(order.businessId)))
+    await ensurePixCharge(order, { storeName: business.name }).catch(() => void 0);
+  await clearOrderEffects(order.id);
+}
+async function retryPendingOrderEffects(now2 = Date.now()) {
+  const pending2 = (await readCollection2("storefront-orders")).filter(
+    (order) => order.effectsPending && now2 - Date.parse(order.createdAt) >= EFFECTS_RETRY_AFTER_MS
+  );
+  if (!pending2.length) return;
+  const businesses = await readCollection2("businesses");
+  for (const order of pending2) {
+    const business = businesses.find((item) => item.id === order.businessId);
+    try {
+      if (!business || now2 - Date.parse(order.createdAt) >= EFFECTS_GIVE_UP_AFTER_MS) {
+        await clearOrderEffects(order.id);
+        void reportServerError(
+          new Error("As etapas seguintes do pedido n\xE3o terminaram em 24 horas."),
+          `etapas do pedido ${order.orderNumber}`
+        );
+        continue;
+      }
+      await completeOrderEffects(business, order);
+      publishLiveEvent(order.businessId, "orders");
+    } catch (error) {
+      void reportServerError(error, `etapas do pedido ${order.orderNumber}`);
+    }
+  }
+}
+function startOrderEffectsWorker() {
+  if (orderEffectsTimer) return;
+  orderEffectsTimer = setInterval(() => {
+    if (orderEffectsRunning) return;
+    orderEffectsRunning = true;
+    retryPendingOrderEffects().catch((error) => void reportServerError(error, "etapas pendentes dos pedidos")).finally(() => {
+      orderEffectsRunning = false;
+    });
+  }, 6e4);
+  orderEffectsTimer.unref();
+}
+function customerOrders(orders, businessId, phone) {
+  const key5 = phoneKey(phone);
+  if (key5.length < 10) return [];
+  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key5);
+}
+async function markCheckoutConverted(order) {
+  await mutateCollection2("abandoned-checkouts", (items) => {
+    const index = items.findIndex(
+      (item) => item.businessId === order.businessId && item.checkoutId === order.checkoutId
+    );
+    if (index < 0) return null;
+    const next = [...items];
+    next[index] = {
+      ...items[index],
+      status: "converted",
+      convertedOrderNumber: order.orderNumber,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return { items: next, result: void 0 };
+  });
+}
+function rememberOrderToken(order) {
+  if (!order.publicToken) return;
+  if (orderIdByToken.size >= ORDER_TOKENS_KEPT) orderIdByToken.clear();
+  orderIdByToken.set(order.publicToken, order.id);
+}
+function pixFor(order, settings) {
+  const pix = settings?.pix;
+  if (!pixOnlineAtivo() || !pix?.enabled || !pix.key || order.payment !== "pix" || order.paidAt || order.status === "cancelled" || order.totalPending || order.total <= 0)
+    return void 0;
+  return {
+    code: pixPayload({
+      key: pix.key,
+      name: pix.receiverName,
+      city: pix.city,
+      amount: order.total,
+      txid: `PEDIDO${order.orderNumber}`
+    }),
+    receiver: pix.receiverName,
+    key: pix.key,
+    amount: order.total
+  };
+}
+async function optionLibraryFor(businessId) {
+  return (await readCollectionBy2("option-library", "businessId", businessId)).map(
+    ({ businessId: _businessId, ...group }) => group
+  );
+}
+async function saveOptionLibrary(businessId, library2) {
+  await mutateCollection2("option-library", (items) => ({
+    items: [
+      ...items.filter((item) => item.businessId !== businessId),
+      ...library2.map((group) => ({ ...group, businessId }))
+    ],
+    result: void 0
+  }));
+}
+async function saveCatalog(req, business, library2) {
+  if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
+    return { status: 400, message: "Cat\xE1logo inv\xE1lido." };
+  const parsed = req.body.products.map((item) => {
+    const schedule = sanitizeSchedule(item.schedule);
+    const pizza = sanitizeProductPizza(item.pizza, import_node_crypto25.randomUUID);
+    return {
+      id: text6(item.id, 100) || (0, import_node_crypto25.randomUUID)(),
+      businessId: business.id,
+      name: text6(item.name, 100),
+      description: text6(item.description, 500),
+      category: text6(item.category, 80),
+      price: amount4(item.price),
+      available: item.available !== false,
+      ...item.soldOut === true ? { soldOut: true } : {},
+      ...schedule ? { schedule } : {},
+      image: validImage(item.image),
+      optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto25.randomUUID),
+      ...pizza ? { pizza } : {}
+    };
+  });
+  const products = compilePizzaMenu(applyOptionLibrary(parsed, library2 ?? await optionLibraryFor(business.id)));
+  if (products.some((item) => !item.name || !item.category || item.price <= 0 && !hasRequiredChoice(item)))
+    return { status: 400, message: "Preencha nome, categoria e pre\xE7o de todos os produtos." };
+  if (req.body.products.some(
+    (item) => typeof item.image === "string" && item.image.length > MAX_PRODUCT_IMAGE_LENGTH
+  ))
+    return {
+      status: 413,
+      message: "Uma das fotos \xE9 grande demais. Envie a foto de novo pelo gestor de card\xE1pio para ela ser reduzida."
+    };
+  const previousProducts = await readCollectionBy2("menu-products", "businessId", business.id);
+  await mutateCollection2("menu-products", (items) => ({
+    items: [...items.filter((item) => item.businessId !== business.id), ...products],
+    result: void 0
+  }));
+  await recordMenuChange(req, previousProducts, products);
+  return { products };
+}
+function applyAvailability(products, businessId, ids, changes) {
+  const wanted = new Set(
+    Array.isArray(ids) ? ids.filter((id) => typeof id === "string").slice(0, 500) : []
+  );
+  if (!wanted.size) return { status: 400, message: "Escolha ao menos um produto." };
+  const body = changes && typeof changes === "object" ? changes : {};
+  const soldOut = typeof body.soldOut === "boolean" ? body.soldOut : void 0;
+  const available = typeof body.available === "boolean" ? body.available : void 0;
+  if (soldOut === void 0 && available === void 0) return { status: 400, message: "Nada para mudar." };
+  let changed = 0;
+  const next = products.map((product) => {
+    if (product.businessId !== businessId || !wanted.has(product.id)) return product;
+    changed++;
+    const updated = { ...product };
+    if (available !== void 0) updated.available = available;
+    if (soldOut === true) updated.soldOut = true;
+    if (soldOut === false) delete updated.soldOut;
+    return updated;
+  });
+  if (!changed) return { status: 404, message: "Produto n\xE3o encontrado." };
+  return { products: next, changed };
+}
+function cashbackSettings(body, previous) {
+  const input = body ?? {};
+  const percent = typeof input.cashbackPercent === "number" && Number.isFinite(input.cashbackPercent) ? Math.min(50, Math.max(0.5, Math.round(input.cashbackPercent * 10) / 10)) : previous.cashbackPercent;
+  const days = typeof input.cashbackValidityDays === "number" && Number.isFinite(input.cashbackValidityDays) ? Math.min(365, Math.max(7, Math.round(input.cashbackValidityDays))) : previous.cashbackValidityDays;
+  return {
+    cashbackEnabled: typeof input.cashbackEnabled === "boolean" ? input.cashbackEnabled : previous.cashbackEnabled,
+    cashbackPercent: percent,
+    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount4(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
+    cashbackValidityDays: days
+  };
+}
+function parsePixSettings(value, previous) {
+  if (value === void 0) return { value: previous };
+  const input = value && typeof value === "object" ? value : {};
+  const enabled = input.enabled === true;
+  const key5 = normalizePixKey(text6(input.key, 120));
+  const receiverName = text6(input.receiverName, 25);
+  const city = text6(input.city, 15);
+  if (enabled && !key5) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
+  if (enabled && (receiverName.length < 2 || city.length < 2))
+    return { error: "Informe o nome de quem recebe e a cidade, como aparecem no app do banco." };
+  return { value: { enabled, key: key5?.key ?? "", keyType: key5?.type ?? "random", receiverName, city } };
+}
+function sanitizePrepTimes(value) {
+  const input = value && typeof value === "object" ? value : {};
+  const minutes4 = (key5, fallback) => {
+    const parsed = Math.round(Number(input[key5]));
+    return Number.isFinite(parsed) ? Math.min(180, Math.max(5, parsed)) : fallback;
+  };
+  const counterMin = minutes4("counterMin", 20);
+  const deliveryMin = minutes4("deliveryMin", 30);
+  return {
+    counterMin,
+    counterMax: Math.max(counterMin, minutes4("counterMax", 40)),
+    deliveryMin,
+    deliveryMax: Math.max(deliveryMin, minutes4("deliveryMax", 90))
+  };
+}
+async function businessCatalog(businessId) {
+  const products = await readCollectionBy2("menu-products", "businessId", businessId);
+  return products;
+}
+async function releasePaidOrder(orderId) {
+  const released = await mutateCollection2("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === orderId);
+    if (index < 0 || !orders[index].awaitingPayment || !orders[index].paidAt) return null;
+    const next = [...orders];
+    next[index] = { ...orders[index], awaitingPayment: void 0, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    return { items: next, result: next[index] };
+  });
+  if (!released) return null;
+  const business = (await readCollectionBy2("businesses", "id", released.businessId))[0];
+  if (!business) return released;
+  publishLiveEvent(business.id, "orders");
+  const settings = await settingsFor(business);
+  if (settings.autoAcceptOrders && released.status === "waiting" && !released.scheduledFor)
+    return await changeOrderStatus(business, released.id, "preparing") ?? released;
+  return released;
+}
+async function changeOrderStatus(business, orderId, status, extra = () => ({})) {
+  const features = await businessFeatures(business.id);
+  const cashback = cashbackConfig(!CASHBACK_PAUSED && features.includes("crm") ? await settingsFor(business) : null);
+  let previousStatus;
+  const updated = await mutateCollection2("storefront-orders", (orders) => {
+    const index = orders.findIndex((item) => item.id === orderId && item.businessId === business.id);
+    if (index < 0) return null;
+    previousStatus = orders[index].status;
+    const additions = extra(orders[index]);
+    if (!additions) return null;
+    const now2 = (/* @__PURE__ */ new Date()).toISOString();
+    const acceptedAt = orders[index].acceptedAt ?? (status === "preparing" ? now2 : void 0);
+    const order = {
+      ...orders[index],
+      ...additions,
+      status,
+      acceptedAt,
+      statusHistory: appendStatusStep(orders[index].statusHistory, status, now2),
+      updatedAt: now2
+    };
+    if (status !== "waiting") order.awaitingPayment = void 0;
+    if (status === "cancelled") order.cancelledAt ??= now2;
+    if (status !== "finished" && status !== "cancelled") order.boardClearedAt = void 0;
+    if (status !== "cancelled")
+      Object.assign(order, {
+        cancelReason: void 0,
+        cancelMessage: void 0,
+        cancelledAt: void 0,
+        cancelNotifiedAt: void 0
+      });
+    if (status === "finished" && !order.cashbackEarned && order.source !== "ifood") {
+      const earning = cashbackEarning(order, cashback);
+      if (earning)
+        Object.assign(order, {
+          cashbackEarned: earning.amount,
+          cashbackEarnedAt: earning.earnedAt,
+          cashbackExpiresAt: earning.expiresAt
+        });
+    } else if (status !== "finished" && order.cashbackEarned) {
+      Object.assign(order, { cashbackEarned: void 0, cashbackEarnedAt: void 0, cashbackExpiresAt: void 0 });
+    }
+    const next = [...orders];
+    next[index] = order;
+    return { items: next, result: order };
+  });
+  if (!updated) return null;
+  await mutateCollection2("orders", (orders) => ({
+    items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item),
+    result: void 0
+  }));
+  await refreshCustomer(updated);
+  if (status === "cancelled" && previousStatus !== "cancelled")
+    void settleCancelledOrderPayment(business.id, updated.id);
+  publishLiveEvent(business.id, "orders");
+  if (status === "finished") void autoIssueOnFinish(updated);
+  await applyOrderEffects(business, updated, { previousStatus });
+  if (previousStatus && previousStatus !== status) notifyOrderChange({ order: updated, previousStatus });
+  return updated;
+}
+var import_node_crypto25, import_express3, router3, CLOSED_ORDERS_ON_BOARD, LIVE_HEARTBEAT_MS, orderStatuses, requestWindows, MAX_PRODUCT_IMAGE_LENGTH, validImage, MAX_COVER_LENGTH, productIdList, busyTime, text6, amount4, slugify, isAutomaticSlug, publicSlug, businessIdBySlug, coverageConfig, ORDER_CHANNELS, customerIdFor, digitsOf, clearOrderEffects, EFFECTS_RETRY_AFTER_MS, EFFECTS_GIVE_UP_AFTER_MS, orderEffectsTimer, orderEffectsRunning, orderIdByToken, ORDER_TOKENS_KEPT, findByToken, menuEventsByIp, MENU_STATS_DAYS, flag, storefront_default;
+var init_storefront = __esm({
+  "server/routes/storefront.ts"() {
+    "use strict";
+    init_pushPedido();
+    init_cashbackCodigo();
+    import_node_crypto25 = require("node:crypto");
+    init_imagensPublicas();
+    init_emailConfirmation();
+    import_express3 = __toESM(require_express2(), 1);
+    init_coupons();
+    init_orderStatus();
+    init_comissao2();
+    init_coberturaEntrega();
+    init_clienteFrequente();
+    init_crm();
+    init_cancelamento();
+    init_productOptions();
+    init_optionLibrary();
+    init_pizza();
+    init_relatorioCardapio();
+    init_promocoes();
+    init_horario();
+    init_cardapio();
+    init_marcos();
+    init_menuCategories();
+    init_errorReports();
+    init_pix();
+    init_agendamento();
+    init_cashback();
+    init_repository();
+    init_requireAuth();
+    init_asyncHandler();
+    init_currentBusiness();
+    init_access();
+    init_geocoding();
+    init_couponUsage();
+    init_satisfaction();
+    init_staffOrders();
+    init_canalDeVenda();
+    init_invoices();
+    init_liveEvents();
+    init_orderHooks();
+    init_team();
+    init_numeroComanda();
+    init_attempts();
+    init_orderEffects();
+    init_couriers();
+    init_prazo2();
+    init_prazo();
+    init_instagram();
+    init_activity();
+    init_charges();
+    init_settings();
+    init_formasPagamento();
+    init_linhaDoTempo();
+    init_historicoPedidos();
+    router3 = (0, import_express3.Router)();
+    CLOSED_ORDERS_ON_BOARD = 100;
+    LIVE_HEARTBEAT_MS = 15e3;
+    orderStatuses = ["waiting", "preparing", "ready", "delivery", "finished", "cancelled"];
+    requestWindows = /* @__PURE__ */ new Map();
+    MAX_PRODUCT_IMAGE_LENGTH = 7e5;
+    validImage = (value) => typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_PRODUCT_IMAGE_LENGTH ? value : void 0;
+    MAX_COVER_LENGTH = 9e5;
+    productIdList = (value, max) => Array.isArray(value) ? [...new Set(value.map((id) => text6(id, 100)).filter(Boolean))].slice(0, max) : [];
+    busyTime = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+    text6 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    amount4 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
+    slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
+    isAutomaticSlug = (slug, business) => slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`);
+    publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
+    businessIdBySlug = /* @__PURE__ */ new Map();
+    coverageConfig = (settings, delivery) => ({
+      zonas: delivery?.zones ?? [],
+      loja: delivery?.address?.center,
+      raioKm: delivery?.maxRadiusKm ?? 0,
+      taxaPadrao: delivery?.radiusFee ?? settings.defaultDeliveryFee ?? 0,
+      minimoLoja: settings.minimumOrder ?? 0
+    });
+    ORDER_CHANNELS = {
+      site: "Card\xE1pio digital",
+      pdv: "PDV",
+      whatsapp: "WhatsApp",
+      ifood: "iFood"
+    };
+    customerIdFor = (businessId, phoneDigits2) => `site-${businessId}-${phoneDigits2}`;
+    digitsOf = phoneKey;
+    router3.get(
+      "/public/:slug",
+      wrap(async (req, res) => {
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const savedProducts = await liveCatalog(resolved.business.id);
+        const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
+        const storeDelivery = (await readCollectionBy2("storefront-delivery", "businessId", resolved.business.id))[0];
+        const deliveryEnabled = resolved.settings.deliveryEnabled && temCobertura(coverageConfig(resolved.settings, storeDelivery));
+        const liveCoupons = (await readCollectionBy2("coupons", "businessId", resolved.business.id)).filter(
+          (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= saoPauloDay(/* @__PURE__ */ new Date()))
+        );
+        const welcome = liveCoupons.find((coupon) => coupon.firstOrderOnly && coupon.maxUses === void 0);
+        const response = {
+          business: {
+            name: resolved.business.name,
+            description: resolved.business.description,
+            city: resolved.business.city,
+            state: resolved.business.state,
+            whatsapp: resolved.business.whatsapp,
+            instagram: resolved.business.instagram,
+            logo: resolved.settings.appearance?.logo || await ownerAvatar(resolved.business.id)
+          },
+          // O logo já vai em business.logo: não manda a mesma foto duas vezes.
+          settings: {
+            ...resolved.settings,
+            deliveryEnabled,
+            appearance: resolved.settings.appearance ? { ...resolved.settings.appearance, logo: void 0 } : void 0
+          },
+          opening: resolved.opening.text ? resolved.opening : void 0,
+          orderable: resolved.orderable,
+          busyUntil: resolved.busyUntil,
+          // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
+          products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), "storefront"),
+          couponsAvailable: liveCoupons.length > 0,
+          welcomeCoupon: welcome ? { code: welcome.code, description: describeCoupon(welcome) } : void 0,
+          // Pix automático pelo gateway da loja.
+          pixAutomatic: pixProvider ? { provider: pixProvider } : void 0
+        };
+        const orderable = response.products.filter((product) => !product.soldOut).map((product) => product.id);
+        const highlightSettings = resolved.settings.highlights;
+        if (highlightSettings) {
+          const productIds = highlightSettings.mode === "manual" ? highlightSettings.productIds.filter((id) => orderable.includes(id)) : bestSellers(await recentOrders(resolved.business.id, 30), orderable);
+          if (productIds.length)
+            response.highlights = {
+              title: highlightSettings.title || (highlightSettings.mode === "auto" ? "Mais pedidos" : "Destaques"),
+              productIds
+            };
+        }
+        const upsellIds = resolved.settings.upsell?.productIds.filter((id) => orderable.includes(id)) ?? [];
+        if (upsellIds.length) response.upsellIds = upsellIds;
+        response.settings = { ...response.settings, highlights: void 0, upsell: void 0, previousSlugs: void 0 };
+        const slug = String(req.params.slug);
+        response.products = response.products.map(
+          (product) => product.image ? { ...product, image: publicImageUrl(slug, "produto", product.id, product.image) } : product
+        );
+        response.business.logo = publicImageUrl(slug, "logo", "loja", response.business.logo);
+        if (response.settings.appearance?.cover)
+          response.settings.appearance = {
+            ...response.settings.appearance,
+            cover: publicImageUrl(slug, "capa", "loja", response.settings.appearance.cover)
+          };
+        res.json(response);
+      })
+    );
+    router3.get(
+      "/public/:slug/imagem/:kind/:id",
+      wrap(async (req, res) => {
+        const kind = String(req.params.kind);
+        if (!["produto", "logo", "capa"].includes(kind)) return res.status(404).end();
+        const { business, saved } = await findStoreBySlug(String(req.params.slug));
+        const settings = business ? saved ?? defaultSettings(business) : null;
+        if (!business || !settings?.enabled) return res.status(404).end();
+        const pedida = typeof req.query.v === "string" ? req.query.v : "";
+        let foto = null;
+        if (kind === "produto") {
+          const id = String(req.params.id);
+          let fotos = fotosGuardadas(business.id);
+          if (!fotos || pedida && fotos.get(id)?.version !== pedida)
+            fotos = guardarFotosDaLoja(business.id, await liveCatalog(business.id));
+          foto = fotos.get(id) ?? null;
+        } else {
+          const data = kind === "logo" ? settings.appearance?.logo || await ownerAvatar(business.id) : settings.appearance?.cover;
+          const image = decodeDataImage(data);
+          if (image && data) foto = { ...image, version: imageVersion(data) };
+        }
+        if (!foto) return res.status(404).end();
+        res.setHeader("Content-Type", foto.type);
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader(
+          "Cache-Control",
+          pedida === foto.version ? "public, max-age=31536000, immutable" : "public, max-age=300"
+        );
+        res.send(foto.body);
+      })
+    );
+    router3.post(
+      "/public/:slug/coupon",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`cupom:${req.ip}:${req.params.slug}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const coupon = await findCoupon(resolved.business.id, req.body?.code);
+        if (!coupon) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
+        const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
+        const problem = couponProblem(coupon, {
+          subtotal: amount4(req.body?.subtotal),
+          fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
+          now: /* @__PURE__ */ new Date(),
+          ...couponUsage(orders, resolved.business.id, coupon.code, text6(req.body?.customerPhone, 24))
+        });
+        if (problem) return res.status(422).json({ message: problem });
+        res.json(publicCoupon(coupon));
+      })
+    );
+    router3.post(
+      "/public/:slug/quote",
+      wrap(async (req, res) => {
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
+        const subtotal = amount4(req.body?.subtotal);
+        const delivery = (await readCollectionBy2("storefront-delivery", "businessId", resolved.business.id))[0];
+        const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
+        if (fulfillment === "delivery" && !address)
+          return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
+        if (fulfillment === "delivery" && !temCobertura(coverageConfig(resolved.settings, delivery)))
+          return res.status(422).json({ message: SEM_COBERTURA });
+        if (address && !isGeocodeCached(address) && !limitPublicRequest(`mapa:${req.ip}`))
+          return res.status(429).json({ message: "Muitas consultas de endere\xE7o. Aguarde um minuto e tente novamente." });
+        let point;
+        try {
+          point = address ? await addressPoint(address) : void 0;
+        } catch {
+          return res.status(503).json({ message: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." });
+        }
+        const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+        if ("error" in quote) return res.status(422).json({ message: quote.error });
+        let discount = 0;
+        let couponError;
+        if (req.body?.couponCode) {
+          const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
+          const orders = coupon ? await readCollectionBy2("storefront-orders", "businessId", resolved.business.id) : [];
+          couponError = !coupon ? "Cupom n\xE3o encontrado." : couponProblem(coupon, {
+            subtotal,
+            fulfillment,
+            now: /* @__PURE__ */ new Date(),
+            ...couponUsage(orders, resolved.business.id, coupon.code, text6(req.body?.customerPhone, 24))
+          }) ?? void 0;
+          if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
+        }
+        res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
+      })
+    );
+    clearOrderEffects = (orderId) => mutateCollection2("storefront-orders", (orders) => {
+      const index = orders.findIndex((item) => item.id === orderId);
+      if (index < 0 || !orders[index].effectsPending) return null;
+      const next = [...orders];
+      next[index] = { ...orders[index], effectsPending: void 0 };
+      return { items: next, result: true };
+    });
+    EFFECTS_RETRY_AFTER_MS = 2 * 6e4;
+    EFFECTS_GIVE_UP_AFTER_MS = 24 * 36e5;
+    orderEffectsRunning = false;
+    router3.post(
+      "/public/:slug/orders",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`${req.ip}:${req.params.slug}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const result = await createStorefrontOrder(resolved, req.body ?? {});
+        if ("error" in result) return res.status(result.status).json({ message: result.error });
+        res.status(201).json(result.order);
+      })
+    );
+    router3.post(
+      "/public/:slug/cashback",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`cashback:${req.ip}:${req.params.slug}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const config = cashbackConfig(resolved.settings);
+        if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
+        const phone = text6(req.body?.customerPhone, 24);
+        if (!cashbackPassValid(resolved.business.id, phone, req.body?.pass))
+          return res.json({
+            enabled: true,
+            verified: false,
+            canVerify: await cashbackCodeAvailable(resolved.business.id),
+            balance: 0,
+            nextExpiry: null
+          });
+        const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
+        res.json({
+          enabled: true,
+          verified: true,
+          ...cashbackBalance(customerOrders(orders, resolved.business.id, phone))
+        });
+      })
+    );
+    router3.post(
+      "/public/:slug/cashback/code",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`cashback-codigo:${req.ip}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        if (!cashbackConfig(resolved.settings).enabled)
+          return res.status(409).json({ message: "Esta loja n\xE3o usa cashback." });
+        try {
+          res.json(await requestCashbackCode(resolved.business, text6(req.body?.customerPhone, 24)));
+        } catch (error) {
+          if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
+          throw error;
+        }
+      })
+    );
+    router3.post(
+      "/public/:slug/cashback/confirm",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`cashback-confirma:${req.ip}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const phone = text6(req.body?.customerPhone, 24);
+        try {
+          const { pass, expiresAt } = await confirmCashbackCode(resolved.business.id, phone, req.body?.code);
+          const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
+          res.json({
+            pass,
+            expiresAt,
+            enabled: true,
+            verified: true,
+            ...cashbackBalance(customerOrders(orders, resolved.business.id, phone))
+          });
+        } catch (error) {
+          if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
+          throw error;
+        }
+      })
+    );
+    router3.post(
+      "/public/:slug/checkouts",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`))
+          return res.status(429).json({ message: "Muitas tentativas." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const checkoutId = text6(req.body?.checkoutId, 64);
+        const customerName = text6(req.body?.customerName, 80);
+        const customerPhone = text6(req.body?.customerPhone, 24);
+        if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10)
+          return res.status(400).json({ message: "Checkout incompleto." });
+        if (!resolved.features.includes("crm")) return res.status(204).end();
+        const catalog = await liveCatalog(resolved.business.id);
+        const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
+        const items = requested.flatMap((requestedItem) => {
+          const product = catalog.find((item) => item.id === requestedItem.productId);
+          const quantity = Math.floor(amount4(requestedItem.quantity));
+          if (!product || quantity < 1 || quantity > 50) return [];
+          const chosen = resolveSelection(product, requestedItem.options);
+          return [
+            {
+              productId: product.id,
+              name: product.name,
+              quantity,
+              unitPrice: "error" in chosen ? product.price : chosen.unitPrice
+            }
+          ];
+        });
+        if (!items.length) return res.status(400).json({ message: "Carrinho vazio." });
+        const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
+        const now2 = (/* @__PURE__ */ new Date()).toISOString();
+        await mutateCollection2("abandoned-checkouts", (all) => {
+          const index = all.findIndex((item) => item.businessId === resolved.business.id && item.checkoutId === checkoutId);
+          if (index >= 0 && all[index].status === "converted") return null;
+          const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 864e5);
+          const before = index >= 0 ? all[index] : void 0;
+          const checkout = {
+            id: before?.id ?? (0, import_node_crypto25.randomUUID)(),
+            businessId: resolved.business.id,
+            checkoutId,
+            customerName,
+            customerPhone,
+            items,
+            subtotal,
+            fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
+            status: before?.status ?? "open",
+            contactedAt: before?.contactedAt,
+            createdAt: before?.createdAt ?? now2,
+            updatedAt: now2
+          };
+          return { items: [...recent.filter((item) => item.id !== checkout.id), checkout], result: void 0 };
+        });
+        res.status(204).end();
+      })
+    );
+    orderIdByToken = /* @__PURE__ */ new Map();
+    ORDER_TOKENS_KEPT = 5e4;
+    findByToken = async (token3) => {
+      const knownId = orderIdByToken.get(token3);
+      if (knownId) {
+        const order2 = await findOne2("storefront-orders", knownId);
+        if (order2?.publicToken === token3) return order2;
+        orderIdByToken.delete(token3);
+      }
+      const order = (await readCollection2("storefront-orders")).find((item) => item.publicToken === token3);
+      if (order) rememberOrderToken(order);
+      return order;
+    };
+    router3.get(
+      "/push/key",
+      wrap(async (_req, res) => {
+        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.json({ publicKey: (await vapidKeys()).publicKey });
+      })
+    );
+    router3.post(
+      "/public/orders/:token/push",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`push:${req.ip}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const order = await findByToken(String(req.params.token));
+        if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        if (order.status === "finished" || order.status === "cancelled")
+          return res.status(409).json({ message: "Este pedido j\xE1 terminou." });
+        const subscription = validSubscription(req.body?.subscription);
+        if (!subscription) return res.status(400).json({ message: "Este navegador n\xE3o aceitou o aviso." });
+        if (!await subscribeOrder(order, subscription))
+          return res.status(429).json({ message: "Aparelhos demais avisados neste pedido." });
+        res.status(201).json({ ok: true });
+      })
+    );
+    router3.delete(
+      "/public/orders/:token/push",
+      wrap(async (req, res) => {
+        const order = await findByToken(String(req.params.token));
+        if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        if (typeof req.body?.endpoint === "string") await unsubscribeOrder(order, req.body.endpoint);
+        res.json({ ok: true });
+      })
+    );
+    router3.get(
+      "/public/orders/:token",
+      wrap(async (req, res) => {
+        let order = await findByToken(String(req.params.token));
+        if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        const [settings] = await readCollectionBy2(
+          "storefront-settings",
+          "businessId",
+          order.businessId
+        );
+        const [business] = await readCollectionBy2("businesses", "id", order.businessId);
+        const storeSlug = settings?.slug || (business ? publicSlug(business) : void 0);
+        const digits4 = String(business?.whatsapp || "").replace(/\D/g, "");
+        const storeWhatsapp = digits4.length === 10 || digits4.length === 11 ? `55${digits4}` : digits4.length >= 12 ? digits4 : "";
+        const charge = order.payment === "pix" ? await pixChargeForOrder(order).catch(() => void 0) : void 0;
+        if (charge?.status === "paid" && !order.paidAt) order = await findByToken(String(req.params.token)) ?? order;
+        const pixCharge = charge && !order.paidAt && order.status !== "cancelled" ? publicPixCharge(charge) : void 0;
+        if (pixCharge && pixCharge.status === "pending" && toCents(pixCharge.amount) !== toCents(order.total))
+          Object.assign(pixCharge, { status: "expired", code: void 0 });
+        const pixAutomatic = order.payment === "pix" && !order.paidAt && order.status !== "cancelled" && !order.totalPending && order.total > 0 ? activePixProvider(await gatewaySettingsFor(order.businessId)) : null;
+        const staticPix = !pixCharge || pixCharge.status === "failed" ? pixFor(order, settings) : void 0;
+        res.json({
+          ...order,
+          pix: staticPix,
+          pixCharge,
+          storeSlug,
+          storeWhatsapp: storeWhatsapp || void 0,
+          // Entregador em rota com a página aberta: o cliente vê onde ele está.
+          courierLocation: await courierLocationFor(order),
+          pixAutomatic: pixAutomatic ? { provider: pixAutomatic } : void 0
+        });
+      })
+    );
+    router3.post(
+      "/public/orders/:token/pix-charge",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`pixcharge:${req.ip}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto." });
+        const order = await findByToken(String(req.params.token));
+        if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        const business = (await readCollection2("businesses")).find((item) => item.id === order.businessId);
+        const outcome = await ensurePixCharge(order, { renew: true, storeName: business?.name });
+        if ("error" in outcome)
+          return res.status(outcome.code === "provider_failed" ? 502 : 409).json({
+            message: outcome.code === "provider_failed" ? "N\xE3o foi poss\xEDvel gerar o Pix agora. Tente de novo em instantes ou fale com a loja." : outcome.error,
+            code: outcome.code
+          });
+        res.json(publicPixCharge(outcome.charge));
+      })
+    );
+    router3.post(
+      "/public/orders/:token/pix-paid",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`pix:${req.ip}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto." });
+        const updated = await mutateCollection2("storefront-orders", (orders) => {
+          const index = orders.findIndex((item) => item.publicToken === req.params.token);
+          if (index < 0 || orders[index].payment !== "pix" || orders[index].paidAt || orders[index].status === "cancelled")
+            return null;
+          const next = [...orders];
+          next[index] = { ...orders[index], pixClaimedAt: orders[index].pixClaimedAt ?? (/* @__PURE__ */ new Date()).toISOString() };
+          return { items: next, result: next[index] };
+        });
+        if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado, j\xE1 pago ou cancelado." });
+        publishLiveEvent(updated.businessId, "orders");
+        res.json({ ok: true });
+      })
+    );
+    router3.post(
+      "/public/orders/:token/review",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`avaliacao:${req.ip}`))
+          return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
+        const parsed = parseReview(req.body);
+        if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+        const outcome = await mutateCollection2("storefront-orders", (orders) => {
+          const index = orders.findIndex((item) => item.publicToken === req.params.token);
+          if (index < 0) return { items: orders, result: { status: 404, message: "Pedido n\xE3o encontrado." } };
+          const order = orders[index];
+          if (order.review)
+            return { items: orders, result: { status: 409, message: "Este pedido j\xE1 foi avaliado. Obrigado!" } };
+          if (order.status !== "delivery" && order.status !== "finished")
+            return {
+              items: orders,
+              result: { status: 409, message: "Voc\xEA poder\xE1 avaliar assim que o pedido sair para entrega ou for conclu\xEDdo." }
+            };
+          const reviewed = { ...order, review: { ...parsed, createdAt: (/* @__PURE__ */ new Date()).toISOString() } };
+          const next = [...orders];
+          next[index] = reviewed;
+          return { items: next, result: { order: reviewed } };
+        });
+        if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel salvar a avalia\xE7\xE3o." });
+        if ("status" in outcome) return res.status(outcome.status).json({ message: outcome.message });
+        publishLiveEvent(outcome.order.businessId, "orders");
+        res.status(201).json(outcome.order);
+      })
+    );
+    router3.get(
+      "/public/:slug/checkouts/:checkoutId",
+      wrap(async (req, res) => {
+        if (!limitPublicRequest(`carrinho:${req.ip}`)) return res.status(429).json({ message: "Muitas tentativas." });
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
+        const checkout = (await readCollectionBy2("abandoned-checkouts", "businessId", resolved.business.id)).find((item) => item.checkoutId === String(req.params.checkoutId) && item.status !== "converted");
+        if (!checkout) return res.status(404).json({ message: "Esse carrinho n\xE3o est\xE1 mais guardado." });
+        res.json({ items: checkout.items.map((item) => ({ productId: item.productId, quantity: item.quantity })) });
+      })
+    );
+    menuEventsByIp = new AttemptLimiter(300, 15 * 6e4);
+    MENU_STATS_DAYS = 120;
+    router3.post(
+      "/public/:slug/events",
+      wrap(async (req, res) => {
+        const ipKey = req.ip ?? "";
+        if (menuEventsByIp.blockedFor(ipKey)) return res.status(204).end();
+        menuEventsByIp.record(ipKey);
+        const resolved = await resolvePublicStore(String(req.params.slug));
+        if (!resolved) return res.status(204).end();
+        const catalog = new Set((await liveCatalog(resolved.business.id)).map((product) => product.id));
+        const rawEvents = Array.isArray(req.body?.events) ? req.body.events.slice(0, 50) : [];
+        const events = rawEvents.flatMap(
+          (raw) => {
+            const productId = text6(raw?.productId, 100);
+            const type = raw?.type === "add" ? "adds" : raw?.type === "view" ? "views" : null;
+            return type && catalog.has(productId) ? [{ productId, type }] : [];
+          }
+        );
+        if (!events.length) return res.status(204).end();
+        const businessId = resolved.business.id;
+        const day2 = saoPauloDay2(/* @__PURE__ */ new Date());
+        const oldest = saoPauloDay2(new Date(Date.now() - MENU_STATS_DAYS * 864e5));
+        await mutateCollection2("menu-stats", (items) => {
+          const id = `${businessId}:${day2}`;
+          const current = items.find((item) => item.id === id) ?? { id, businessId, day: day2, views: {}, adds: {} };
+          const next = { ...current, views: { ...current.views }, adds: { ...current.adds } };
+          for (const event of events) next[event.type][event.productId] = (next[event.type][event.productId] ?? 0) + 1;
+          return {
+            items: [
+              ...items.filter((item) => item.id !== id && !(item.businessId === businessId && item.day < oldest)),
+              next
+            ],
+            result: void 0
+          };
+        });
+        res.status(204).end();
+      })
+    );
+    router3.use(requireAuth);
+    router3.get(
+      "/menu-report",
+      requirePermission("reports"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+        const firstDay = saoPauloDay2(new Date(Date.now() - (days - 1) * 864e5));
+        const stats = (await readCollectionBy2("menu-stats", "businessId", business.id)).filter(
+          (item) => item.day >= firstDay
+        );
+        const products = await readCollectionBy2("menu-products", "businessId", business.id);
+        res.json({
+          days,
+          tracked: stats.length > 0,
+          rows: computeMenuReport(products, stats, await recentOrders(business.id, days))
+        });
+      })
+    );
+    router3.get(
+      "/",
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const settings = await settingsFor(business, true);
+        const products = await readCollectionBy2("menu-products", "businessId", business.id);
+        const delivery = (await readCollectionBy2("storefront-delivery", "businessId", business.id))[0] ?? null;
+        res.json({
+          settings,
+          products,
+          delivery,
+          categories: await menuCategories(business.id, products),
+          optionLibrary: await optionLibraryFor(business.id)
+        });
+      })
+    );
+    router3.put(
+      "/catalog",
+      requirePermission("menu"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const saved = await saveCatalog(req, business);
+        if ("status" in saved) return res.status(saved.status).json({ message: saved.message });
+        res.json(saved.products);
+      })
+    );
+    router3.patch(
+      "/products/availability",
+      requirePermission("menu", "orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const before = await readCollectionBy2("menu-products", "businessId", business.id);
+        const outcome = await mutateCollection2(
+          "menu-products",
+          (items) => {
+            const result = applyAvailability(items, business.id, req.body?.ids, req.body);
+            if ("status" in result) return { items, result };
+            return { items: result.products, result: { changed: result.changed } };
+          }
+        );
+        if (outcome && "status" in outcome) return res.status(outcome.status).json({ message: outcome.message });
+        const after = await readCollectionBy2("menu-products", "businessId", business.id);
+        await recordMenuChange(req, before, after);
+        res.json(after);
+      })
+    );
+    router3.put(
+      "/menu",
+      requirePermission("menu"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        if (!Array.isArray(req.body?.categories)) return res.status(400).json({ message: "Categorias inv\xE1lidas." });
+        const previousCategories = await menuCategories(
+          business.id,
+          await readCollectionBy2("menu-products", "businessId", business.id)
+        );
+        const library2 = Array.isArray(req.body?.optionLibrary) ? sanitizeOptionLibrary(req.body.optionLibrary, import_node_crypto25.randomUUID) : void 0;
+        const saved = await saveCatalog(req, business, library2);
+        if ("status" in saved) return res.status(saved.status).json({ message: saved.message });
+        if (library2) await saveOptionLibrary(business.id, library2);
+        const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);
+        await recordCategoryChange(req, previousCategories, categories);
+        res.json({
+          products: saved.products,
+          categories,
+          optionLibrary: library2 ?? await optionLibraryFor(business.id)
+        });
+      })
+    );
+    router3.get(
+      "/delivery",
+      requirePermission("settings"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const [delivery] = await readCollectionBy2("storefront-delivery", "businessId", business.id);
+        res.json({ address: delivery?.address ?? null });
+      })
+    );
+    router3.put(
+      "/delivery",
+      requirePermission("settings"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
+        const zones = rawZones.map((zone2, index) => ({
+          id: text6(zone2.id, 100) || (0, import_node_crypto25.randomUUID)(),
+          name: text6(zone2.name, 80) || `\xC1rea ${index + 1}`,
+          center: validPoint2(zone2.center) ? zone2.center : [0, 0],
+          radiusKm: amount4(zone2.radiusKm),
+          fee: amount4(zone2.fee),
+          minimumOrder: amount4(zone2.minimumOrder),
+          active: zone2.active !== false,
+          color: text6(zone2.color, 20) || "#b80c00",
+          points: Array.isArray(zone2.points) ? zone2.points.filter(validPoint2).slice(0, 200) : void 0,
+          priority: Math.min(99, Math.max(0, Math.round(Number(zone2.priority) || 0)))
+        }));
+        const address = req.body?.address && validPoint2(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
+        const [previous] = await readCollectionBy2("storefront-delivery", "businessId", business.id);
+        const delivery = {
+          id: business.id,
+          businessId: business.id,
+          address,
+          zones,
+          // Raio geral: até 50 km; a taxa dele vale para quem está no raio e fora das regiões.
+          // Quem salva só as regiões não manda o raio: continua o que estava.
+          maxRadiusKm: Math.min(50, Math.round(amount4(req.body?.maxRadiusKm, previous?.maxRadiusKm ?? 0) * 10) / 10),
+          radiusFee: amount4(req.body?.radiusFee, previous?.radiusFee ?? 0),
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        await mutateCollection2("storefront-delivery", (items) => ({
+          items: [...items.filter((item) => item.businessId !== business.id), delivery],
+          result: void 0
+        }));
+        await recordActivity(
+          req,
+          "settings.delivery",
+          `${zones.filter((zone2) => zone2.active).length} de ${zones.length} \xE1reas de entrega ativas`
+        );
+        res.json(delivery);
+      })
+    );
+    flag = (value, previous) => typeof value === "boolean" ? value : previous;
+    router3.get(
+      "/settings/rush",
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const settings = await settingsFor(business);
+        const rush = settings.rush ?? DEFAULT_RUSH;
+        const estimate = await estimateFor(business.id, { ...settings, rush: { ...rush, enabled: true } });
+        res.json({
+          rush,
+          base: { delivery: settings.estimatedDeliveryMinutes, pickup: settings.estimatedPickupMinutes },
+          estimate,
+          pausedUntil: rushPaused(settings) ? settings.rushPause.until : void 0
+        });
+      })
+    );
+    router3.post(
+      "/settings/rush/resume",
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        if (!await hasPermission(req.userId, "orders", "settings"))
+          return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode reabrir a loja.", code: "permission_required" });
+        const ended = await endRushPause(business.id);
+        if (ended) await recordActivity(req, "settings.rushResume");
+        res.json({ ended });
+      })
+    );
+    router3.put(
+      "/settings",
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const keys2 = Object.keys(req.body ?? {});
+        const groups = [];
+        const operation = ["acceptingOrders", "autoAcceptOrders", "prepTimes"];
+        if (keys2.some((key5) => operation.includes(key5))) groups.push(["orders", "settings"]);
+        if (keys2.some((key5) => key5.startsWith("cashback"))) groups.push(["settings"]);
+        if (keys2.some((key5) => !operation.includes(key5) && !key5.startsWith("cashback"))) groups.push(["settings"]);
+        for (const needed of groups)
+          if (!await hasPermission(req.userId, ...needed))
+            return res.status(403).json({
+              message: "Seu usu\xE1rio n\xE3o tem acesso a esta configura\xE7\xE3o. Pe\xE7a ao dono do estabelecimento.",
+              code: "permission_required"
+            });
+        const previous = await settingsFor(business);
+        const requested = text6(req.body?.slug, 80) ? slugify(text6(req.body.slug, 80)) : previous.slug;
+        const slug = previous.previousSlugs?.includes(requested) && isAutomaticSlug(previous.slug, business) ? previous.slug : requested;
+        const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
+        if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
+        const duplicate = (await readCollection2("storefront-settings")).some(
+          (item) => (item.slug === slug || item.previousSlugs?.includes(slug)) && item.businessId !== business.id
+        );
+        if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
+        const settings = {
+          ...previous,
+          slug,
+          previousSlugs: slug === previous.slug ? previous.previousSlugs : withPreviousSlug(previous, slug),
+          enabled: flag(req.body?.enabled, previous.enabled),
+          acceptingOrders: flag(req.body?.acceptingOrders, previous.acceptingOrders),
+          autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false,
+          ticketNumbering: req.body?.ticketNumbering === "daily" || req.body?.ticketNumbering === "continuous" ? req.body.ticketNumbering : previous.ticketNumbering,
+          deliveryEnabled: flag(req.body?.deliveryEnabled, previous.deliveryEnabled),
+          pickupEnabled: flag(req.body?.pickupEnabled, previous.pickupEnabled),
+          defaultDeliveryFee: amount4(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
+          minimumOrder: amount4(req.body?.minimumOrder, previous.minimumOrder),
+          estimatedDeliveryMinutes: amount4(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
+          estimatedPickupMinutes: amount4(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes),
+          rush: req.body?.rush === void 0 ? previous.rush : sanitizeRush(req.body.rush, previous.rush ?? DEFAULT_RUSH),
+          ...cashbackSettings(req.body, previous),
+          openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
+          appearance: sanitizeAppearance(req.body?.appearance, previous.appearance),
+          highlights: sanitizeHighlights(req.body?.highlights, previous.highlights),
+          upsell: sanitizeUpsell(req.body?.upsell, previous.upsell),
+          pix: pixSettings.value,
+          paymentMethods: req.body?.paymentMethods === void 0 ? previous.paymentMethods : sanitizePaymentMethods(req.body.paymentMethods, previous.paymentMethods),
+          prepTimes: req.body?.prepTimes === void 0 ? previous.prepTimes : sanitizePrepTimes(req.body.prepTimes),
+          tableOrdering: req.body?.tableOrdering === void 0 ? previous.tableOrdering : {
+            enabled: req.body.tableOrdering?.enabled === true,
+            tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10)))
+          },
+          scheduling: req.body?.scheduling === void 0 ? previous.scheduling : scheduleConfig({
+            scheduling: {
+              enabled: req.body.scheduling?.enabled === true,
+              minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60,
+              maxDays: Number(req.body.scheduling?.maxDays) || 7
+            }
+          }),
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        await mutateCollection2("storefront-settings", (items) => ({
+          items: [...items.filter((item) => item.businessId !== business.id), settings],
+          result: void 0
+        }));
+        await recordSettingsChange(req, previous, settings);
+        res.json(settings);
+      })
+    );
+    router3.get(
+      "/events",
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        res.status(200).set({
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+          // Evita que um proxy (nginx) segure os avisos em buffer.
+          "X-Accel-Buffering": "no"
+        });
+        res.flushHeaders();
+        res.write("retry: 3000\n: conectado\n\n");
+        const unsubscribe = subscribeLiveEvents(business.id, (event) => res.write(`event: ${event}
+data: {}
+
+`));
+        const heartbeat = setInterval(() => res.write(": ping\n\n"), LIVE_HEARTBEAT_MS);
+        req.on("close", () => {
+          clearInterval(heartbeat);
+          unsubscribe();
+        });
+      })
+    );
+    router3.get(
+      "/customer-lookup",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const digits4 = String(req.query.phone ?? "").replace(/\D/g, "");
+        if (digits4.length < 10) return res.json({});
+        const tail = digits4.slice(-8);
+        const area = digits4.replace(/^55/, "").slice(0, 2);
+        const same2 = (other) => {
+          const value = String(other ?? "").replace(/\D/g, "");
+          return value.length >= 10 && value.slice(-8) === tail && value.replace(/^55/, "").slice(0, 2) === area;
+        };
+        const [messages, orders] = await Promise.all([
+          readCollectionBy2("whatsapp-messages", "businessId", business.id),
+          readCollectionBy2("storefront-orders", "businessId", business.id)
+        ]);
+        const fromWhatsApp = messages.filter((message) => message.direction === "incoming" && message.contactName && same2(message.from)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        const lastOrder = orders.filter((order) => same2(order.customerPhone)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        const history = customerHistory(lastOrder);
+        res.json({
+          name: fromWhatsApp?.contactName?.trim() || lastOrder[0]?.customerName || void 0,
+          source: fromWhatsApp?.contactName ? "whatsapp" : lastOrder[0] ? "order" : void 0,
+          orders: history.orders,
+          address: history.addresses[0],
+          history: history.orders ? history : void 0
+        });
+      })
+    );
+    router3.get(
+      "/orders",
+      requirePermission("orders", "kitchen"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const all = (await readCollectionBy2("storefront-orders", "businessId", business.id)).sort(
+          (a, b) => b.createdAt.localeCompare(a.createdAt)
+        );
+        let closed = 0;
+        res.json(
+          all.filter(
+            (order) => order.status === "finished" || order.status === "cancelled" ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
+          )
+        );
+      })
+    );
+    router3.get(
+      "/orders/history",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const situacoes = ["todos", "concluidos", "cancelados", "andamento"];
+        const tipos = ["todos", "delivery", "pickup", "table"];
+        const situacao = situacoes.find((item) => item === req.query.situacao) ?? "todos";
+        const tipo = tipos.find((item) => item === req.query.tipo) ?? "todos";
+        const resultado = historicoDePedidos(
+          await readCollectionBy2("storefront-orders", "businessId", business.id),
+          {
+            de: String(req.query.de ?? ""),
+            ate: String(req.query.ate ?? ""),
+            busca: String(req.query.busca ?? "").slice(0, 80),
+            situacao,
+            tipo
+          }
+        );
+        if ("erro" in resultado) return res.status(400).json({ message: resultado.erro });
+        res.json(resultado);
+      })
+    );
+    router3.get(
+      "/milestone",
+      requirePermission("reports"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const orders = (await readCollectionBy2("storefront-orders", "businessId", business.id)).filter(
+          (order) => order.status !== "cancelled" && !order.totalPending
+        ).length;
+        res.json({ orders, milestone: reachedMilestone(orders) });
+      })
+    );
+    router3.post(
+      "/orders/clear-finished",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const now2 = (/* @__PURE__ */ new Date()).toISOString();
+        const cleared = await mutateCollection2("storefront-orders", (orders) => {
+          let count = 0;
+          const next = orders.map((order) => {
+            if (order.businessId !== business.id || order.boardClearedAt || order.status !== "finished" && order.status !== "cancelled")
+              return order;
+            count++;
+            return { ...order, boardClearedAt: now2 };
+          });
+          return count ? { items: next, result: count } : null;
+        });
+        if (cleared) publishLiveEvent(business.id, "orders");
+        res.json({ cleared: cleared ?? 0 });
+      })
+    );
+    router3.post(
+      "/orders",
+      requirePermission("orders"),
+      requireFeature("operations"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const source = req.body?.source === "whatsapp" ? "whatsapp" : "pdv";
+        const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), {
+          allowPendingTotal: source === "whatsapp"
+        });
+        if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+        const externalId = text6(req.body?.externalId, 120) || void 0;
+        const status = req.body?.status === "preparing" ? "preparing" : "waiting";
+        const now2 = (/* @__PURE__ */ new Date()).toISOString();
+        const offlineAt = source === "pdv" && externalId?.startsWith("offline:") ? Date.parse(String(req.body?.createdAt ?? "")) : NaN;
+        const createdAt = Number.isFinite(offlineAt) && offlineAt <= Date.now() + 6e4 && Date.now() - offlineAt < 48 * 36e5 ? new Date(offlineAt).toISOString() : now2;
+        const ticketSince = await ticketPeriodFor(business.id);
+        const outcome = await mutateCollection2(
+          "storefront-orders",
+          (orders) => {
+            const existing = externalId ? orders.find((item) => item.businessId === business.id && item.externalId === externalId) : void 0;
+            if (existing) return { items: orders, result: { order: existing, created: false } };
+            const order = {
+              ...parsed.value,
+              id: (0, import_node_crypto25.randomUUID)(),
+              publicToken: (0, import_node_crypto25.randomUUID)().replace(/-/g, ""),
+              businessId: business.id,
+              orderNumber: nextOrderNumber(orders, business.id),
+              ...(() => {
+                const ticketNumber = nextTicketNumber(orders, business.id, ticketSince);
+                return ticketNumber ? { ticketNumber } : {};
+              })(),
+              ...(() => {
+                const customerOrderCount = customerOrderCountFor(orders, business.id, parsed.value.customerPhone);
+                return customerOrderCount ? { customerOrderCount } : {};
+              })(),
+              source,
+              externalId,
+              status,
+              acceptedAt: status === "preparing" ? createdAt : void 0,
+              createdAt,
+              updatedAt: now2
+            };
+            return { items: [...orders, order], result: { order, created: true } };
+          }
+        );
+        if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel registrar o pedido." });
+        if (outcome.created) {
+          try {
+            await recordOrderEffects(outcome.order);
+            await applyOrderEffects(business, outcome.order);
+          } catch (error) {
+            void reportServerError(error, `etapas do pedido ${outcome.order.orderNumber}`);
+          }
+          publishLiveEvent(business.id, "orders");
+          void checkRush(business.id).catch((error) => reportServerError(error, "freio autom\xE1tico da cozinha"));
+        }
+        res.status(outcome.created ? 201 : 200).json(outcome.order);
+      })
+    );
+    router3.put(
+      "/orders/:id",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
+        if ("error" in parsed) return res.status(400).json({ message: parsed.error });
+        const outcome = await mutateCollection2(
+          "storefront-orders",
+          (orders) => {
+            const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+            if (index < 0) return null;
+            const previous = orders[index];
+            const order = {
+              ...previous,
+              address: void 0,
+              addressText: void 0,
+              tableNumber: void 0,
+              zoneId: void 0,
+              totalPending: void 0,
+              changeFor: void 0,
+              ...parsed.value,
+              updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+            };
+            const alreadyPaid = (previous.discount ?? 0) + (previous.cashbackUsed ?? 0);
+            if (alreadyPaid) order.total = Math.max(0, Math.round((order.total - alreadyPaid) * 100) / 100);
+            const next = [...orders];
+            next[index] = order;
+            return { items: next, result: { order, previous } };
+          }
+        );
+        if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        await recordOrderEffects(outcome.order, outcome.previous);
+        await applyOrderEffects(business, outcome.order, { previousStatus: outcome.order.status, notify: false });
+        publishLiveEvent(business.id, "orders");
+        res.json(outcome.order);
+      })
+    );
+    router3.patch(
+      "/orders/:id",
+      requirePermission("orders", "kitchen"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        const status = req.body?.status;
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        if (!orderStatuses.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o do pedido inv\xE1lida." });
+        const updated = await changeOrderStatus(business, String(req.params.id), status);
+        if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        res.json(updated);
+      })
+    );
+    onOrderPaid((order) => releasePaidOrder(order.id).then(() => void 0));
+    router3.post(
+      "/orders/:id/cancel",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const reason = req.body?.reason;
+        if (!isCancelReason(reason)) return res.status(400).json({ message: "Escolha o motivo do cancelamento." });
+        let previousStatus = "waiting";
+        const outcome = await mutateCollection2(
+          "storefront-orders",
+          (orders) => {
+            const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+            if (index < 0) return null;
+            if (orders[index].status === "cancelled")
+              return { items: orders, result: { message: "Este pedido j\xE1 est\xE1 cancelado." } };
+            previousStatus = orders[index].status;
+            const now2 = (/* @__PURE__ */ new Date()).toISOString();
+            const message = text6(req.body?.message, 1e3) || cancelMessage(reason, {
+              customer: orders[index].customerName,
+              orderNumber: orders[index].orderNumber,
+              store: business.name
+            });
+            const order2 = {
+              ...orders[index],
+              status: "cancelled",
+              awaitingPayment: void 0,
+              cancelReason: reason,
+              cancelMessage: message,
+              cancelledAt: now2,
+              statusHistory: appendStatusStep(orders[index].statusHistory, "cancelled", now2),
+              cancelNotifiedAt: void 0,
+              cashbackEarned: void 0,
+              cashbackEarnedAt: void 0,
+              cashbackExpiresAt: void 0,
+              updatedAt: now2
+            };
+            const next = [...orders];
+            next[index] = order2;
+            return { items: next, result: order2 };
+          }
+        );
+        if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        if ("message" in outcome) return res.status(409).json({ message: outcome.message });
+        let order = outcome;
+        await mutateCollection2("orders", (orders) => ({
+          items: orders.map((item) => item.id === order.id ? { ...item, status: "cancelled" } : item),
+          result: void 0
+        }));
+        await refreshCustomer(order);
+        void settleCancelledOrderPayment(business.id, order.id);
+        await applyOrderEffects(business, order, { notify: false });
+        await recordActivity(req, "order.cancel", `Pedido #${order.orderNumber} \xB7 ${cancelReasonLabel(reason)}`);
+        notifyOrderChange({
+          order,
+          previousStatus,
+          cancellationCode: text6(req.body?.ifoodCancellationCode, 10) || void 0
+        });
+        const notification = "skipped";
+        const notificationError = void 0;
+        publishLiveEvent(business.id, "orders");
+        res.json({ order, notification, notificationError });
+      })
+    );
+    router3.patch(
+      "/orders/:id/payment",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const paid = req.body?.paid === true;
+        const updated = await mutateCollection2("storefront-orders", (orders) => {
+          const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+          if (index < 0) return null;
+          const next = [...orders];
+          next[index] = { ...orders[index], paidAt: paid ? orders[index].paidAt ?? (/* @__PURE__ */ new Date()).toISOString() : void 0 };
+          return { items: next, result: next[index] };
+        });
+        if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        publishLiveEvent(business.id, "orders");
+        res.json(paid && await releasePaidOrder(updated.id) || updated);
+      })
+    );
+    router3.patch(
+      "/orders/:id/courier",
+      requirePermission("orders"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const courierId = text6(req.body?.courierId, 100);
+        const courier = courierId ? (await readCollectionBy2("couriers", "businessId", business.id)).find((item) => item.id === courierId) : void 0;
+        if (courierId && !courier) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
+        const { chamadaDoPedido: chamadaDoPedido2, cancelarChamada: cancelarChamada2 } = await Promise.resolve().then(() => (init_despachoRede2(), despachoRede_exports));
+        const chamada = await chamadaDoPedido2(String(req.params.id));
+        if (chamada?.businessId === business.id && chamada.situacao === "aceita")
+          return res.status(409).json({ message: "Um entregador da rede j\xE1 aceitou esta entrega. Cancele a chamada antes de trocar." });
+        if (chamada?.businessId === business.id && chamada.situacao === "procurando")
+          await cancelarChamada2(business.id, chamada.id);
+        const outcome = await mutateCollection2(
+          "storefront-orders",
+          (orders) => {
+            const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
+            if (index < 0) return null;
+            if (orders[index].fulfillment !== "delivery")
+              return { items: orders, result: { message: "S\xF3 pedidos de entrega t\xEAm entregador." } };
+            const order = {
+              ...orders[index],
+              deliveryMode: orders[index].deliveryMode ?? "own",
+              courierPayout: courier ? orders[index].courierId === courier.id && orders[index].courierPayout !== void 0 ? orders[index].courierPayout : courier.paymentPerDelivery : void 0,
+              platformMargin: 0,
+              courierId: courier?.id,
+              courierName: courier?.name,
+              courierPhone: courier?.phone || void 0,
+              // Mesmo entregador ("mandar de novo"): a escolha continua a mesma, com o mesmo horário.
+              courierAssignedAt: courier ? orders[index].courierId === courier.id ? orders[index].courierAssignedAt ?? (/* @__PURE__ */ new Date()).toISOString() : (/* @__PURE__ */ new Date()).toISOString() : void 0,
+              updatedAt: orders[index].updatedAt
+            };
+            const next = [...orders];
+            next[index] = order;
+            return { items: next, result: order };
+          }
+        );
+        if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+        if ("message" in outcome) return res.status(400).json({ message: outcome.message });
+        publishLiveEvent(business.id, "orders");
+        res.json(outcome);
+      })
+    );
+    router3.get(
+      "/reviews",
+      requirePermission("reports"),
+      wrap(async (req, res) => {
+        const business = await currentBusiness(req.userId);
+        if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+        const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
+        const since = new Date(Date.now() - days * 24 * 60 * 60 * 1e3);
+        res.json(
+          summarizeReviews(await readCollectionBy2("storefront-orders", "businessId", business.id), since)
+        );
+      })
+    );
+    storefront_default = router3;
+  }
+});
+
 // server/services/cuponsPlano.ts
 function parsePlanCoupon(raw, newId, now2 = /* @__PURE__ */ new Date()) {
   const input = raw && typeof raw === "object" ? raw : {};
@@ -33731,7 +41878,7 @@ async function openTicket(user, business, input, context2, now2 = /* @__PURE__ *
     );
     if (recent.length >= MAX_PER_HOUR) return { items, result: "limit" };
     const ticket = {
-      id: (0, import_node_crypto30.randomUUID)(),
+      id: (0, import_node_crypto32.randomUUID)(),
       number: items.reduce((max, item) => Math.max(max, item.number), 0) + 1,
       businessId: business.id,
       businessName: business.name,
@@ -33740,7 +41887,7 @@ async function openTicket(user, business, input, context2, now2 = /* @__PURE__ *
       category: input.category,
       subject: input.subject,
       status: "open",
-      messages: [{ id: (0, import_node_crypto30.randomUUID)(), from: "store", authorName: user.name, text: input.message, at }],
+      messages: [{ id: (0, import_node_crypto32.randomUUID)(), from: "store", authorName: user.name, text: input.message, at }],
       context: context2,
       createdAt: at,
       updatedAt: at
@@ -33762,7 +41909,7 @@ async function addTicketMessage(ticketId, from, author, text11, businessId, now2
       messages: [
         ...current.messages,
         {
-          id: (0, import_node_crypto30.randomUUID)(),
+          id: (0, import_node_crypto32.randomUUID)(),
           from,
           authorName: from === "team" ? `${author.name.split(" ")[0]} (Delivery das Quebradas)` : author.name,
           text: text11,
@@ -33802,11 +41949,11 @@ async function markTicketSeen(ticketId, businessId) {
     return { items: list, result: true };
   });
 }
-var import_node_crypto30, COLLECTION5, MAX_PER_HOUR, listTickets, ticketsOf, TicketError, categoryLabel, panelUrl;
+var import_node_crypto32, COLLECTION5, MAX_PER_HOUR, listTickets, ticketsOf, TicketError, categoryLabel, panelUrl;
 var init_chamados2 = __esm({
   "server/services/chamados.ts"() {
     "use strict";
-    import_node_crypto30 = require("node:crypto");
+    import_node_crypto32 = require("node:crypto");
     init_chamados();
     init_crm();
     init_repository();
@@ -33887,7 +42034,7 @@ async function createPlanCard(owner, planId, payerEmail2, withPixel = false, now
   const base = appUrl();
   if (!base) throw new PlanPixError("O endere\xE7o do sistema (PUBLIC_APP_URL) n\xE3o est\xE1 configurado no servidor.");
   const item = chargeItem(planId, withPixel);
-  const id = (0, import_node_crypto32.randomUUID)();
+  const id = (0, import_node_crypto34.randomUUID)();
   const preapproval = await mpCreatePreapproval(token(), {
     amountCents: item.amountCents,
     reason: item.description.replace(" (1 m\xEAs)", " (mensal)"),
@@ -34060,11 +42207,11 @@ async function handleCardWebhook(type, dataId) {
   }
   return false;
 }
-var import_node_crypto32, planCardEnabled, token, COLLECTION7, CARD_REFERENCE2, publicCardSubscription, validEmail, approved;
+var import_node_crypto34, planCardEnabled, token, COLLECTION7, CARD_REFERENCE2, publicCardSubscription, validEmail, approved;
 var init_planosCartao = __esm({
   "server/services/planosCartao.ts"() {
     "use strict";
-    import_node_crypto32 = require("node:crypto");
+    import_node_crypto34 = require("node:crypto");
     init_repository();
     init_mercadoPago();
     init_planosPix();
@@ -34103,7 +42250,7 @@ function applyPlanPayment(subscriptions, userId, planId, now2 = /* @__PURE__ */ 
   const base = same2?.currentPeriodEndsAt ? new Date(Math.max(Date.parse(same2.currentPeriodEndsAt), now2.getTime())) : now2;
   const endsAt = fixedEnd ? new Date(Math.max(Date.parse(fixedEnd), Date.parse(same2?.currentPeriodEndsAt ?? fixedEnd))).toISOString() : addOneMonth(base).toISOString();
   const updated = same2 ? { ...same2, currentPeriodEndsAt: endsAt, renewalCancelled: void 0, cancelledAt: void 0, updatedAt: at } : {
-    id: (0, import_node_crypto33.randomUUID)(),
+    id: (0, import_node_crypto35.randomUUID)(),
     userId,
     planId,
     status: "active",
@@ -34157,7 +42304,7 @@ async function createPlanPix(owner, planId, now2 = /* @__PURE__ */ new Date(), w
     (charge2) => charge2.status === "pending" && charge2.planId === planId && Boolean(charge2.withPixel) === item.withPixel && charge2.amountCents === amountCents && (charge2.couponCode ?? "") === (coupon?.code ?? "") && Date.parse(charge2.expiresAt) - now2.getTime() > 5 * 6e4
   );
   if (reusable) return reusable;
-  const id = (0, import_node_crypto33.randomUUID)();
+  const id = (0, import_node_crypto35.randomUUID)();
   const expiresAt = new Date(now2.getTime() + PIX_MINUTES * 6e4);
   const payment = await mpCreatePix(token2(), {
     amountCents,
@@ -34277,11 +42424,11 @@ async function handlePlanWebhook({ query, body, signature, requestId }) {
     return 500;
   }
 }
-var import_node_crypto33, planPixEnabled, token2, COLLECTION8, PIX_MINUTES, PlanPixError, publicPlanCharge, text10;
+var import_node_crypto35, planPixEnabled, token2, COLLECTION8, PIX_MINUTES, PlanPixError, publicPlanCharge, text10;
 var init_planosPix = __esm({
   "server/services/planosPix.ts"() {
     "use strict";
-    import_node_crypto33 = require("node:crypto");
+    import_node_crypto35 = require("node:crypto");
     init_planos();
     init_repository();
     init_mercadoPago();
@@ -34317,132 +42464,16 @@ __export(app_exports, {
   initializeApplication: () => initializeApplication
 });
 module.exports = __toCommonJS(app_exports);
-var import_express27 = __toESM(require_express2(), 1);
+var import_express29 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
-var import_node_path6 = __toESM(require("node:path"), 1);
-var import_node_fs11 = require("node:fs");
+var import_node_path7 = __toESM(require("node:path"), 1);
+var import_node_fs12 = require("node:fs");
 
 // server/routes/auth.ts
 var import_express = __toESM(require_express2(), 1);
 init_repository();
-
-// server/auth/session.ts
-var import_node_crypto = require("node:crypto");
-var import_node_fs4 = require("node:fs");
-var import_node_path2 = __toESM(require("node:path"), 1);
-var DEFAULT_TTL_DAYS = 30;
-var TOKEN_VERSION = "v1";
-var secretFile = import_node_path2.default.resolve(
-  process.env.DELIVERYDQ_SESSION_SECRET_FILE || import_node_path2.default.join(process.cwd(), ".session-secret")
-);
-var cachedSecret = null;
-var cachedWarning = null;
-function ttlSeconds() {
-  const days = Number(process.env.SESSION_TTL_DAYS);
-  const effective = Number.isFinite(days) && days > 0 ? days : DEFAULT_TTL_DAYS;
-  return Math.round(effective * 24 * 60 * 60);
-}
-function getSecret() {
-  if (cachedSecret) return cachedSecret;
-  const fromEnv = process.env.SESSION_SECRET?.trim();
-  if (fromEnv && fromEnv.length >= 16) {
-    cachedSecret = Buffer.from(fromEnv, "utf8");
-    return cachedSecret;
-  }
-  if (fromEnv) {
-    cachedWarning = 'SESSION_SECRET tem menos de 16 caracteres e foi ignorado. Gere um valor longo, como "openssl rand -hex 32".';
-  }
-  try {
-    if ((0, import_node_fs4.existsSync)(secretFile)) {
-      const saved = (0, import_node_fs4.readFileSync)(secretFile, "utf8").trim();
-      if (saved.length >= 16) {
-        cachedSecret = Buffer.from(saved, "utf8");
-        return cachedSecret;
-      }
-    }
-    const generated = (0, import_node_crypto.randomBytes)(32).toString("hex");
-    (0, import_node_fs4.mkdirSync)(import_node_path2.default.dirname(secretFile), { recursive: true });
-    (0, import_node_fs4.writeFileSync)(secretFile, `${generated}
-`, { encoding: "utf8", mode: 384 });
-    cachedWarning ??= "SESSION_SECRET n\xE3o definido: segredo local guardado em .session-secret. Defina a vari\xE1vel antes de publicar.";
-    cachedSecret = Buffer.from(generated, "utf8");
-  } catch (error) {
-    cachedWarning = `n\xE3o foi poss\xEDvel usar .session-secret (${error.message}); as sess\xF5es caem ao reiniciar.`;
-    cachedSecret = (0, import_node_crypto.randomBytes)(32);
-  }
-  return cachedSecret;
-}
-function deriveSecretKey(purpose) {
-  return (0, import_node_crypto.createHmac)("sha256", getSecret()).update(`key:${purpose}`).digest();
-}
-var sign = (payload) => (0, import_node_crypto.createHmac)("sha256", getSecret()).update(payload).digest("base64url");
-var encode = (value) => Buffer.from(value, "utf8").toString("base64url");
-var decode = (value) => Buffer.from(value, "base64url").toString("utf8");
-function createSession(userId) {
-  const now2 = Date.now();
-  const payload = encode(JSON.stringify({ sub: userId, iat: now2, exp: Math.floor(now2 / 1e3) + ttlSeconds() }));
-  return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
-}
-var SUPPORT_SESSION_MINUTES = 120;
-function createSupportSession(userId, supportBy) {
-  const now2 = Date.now();
-  const payload = encode(
-    JSON.stringify({
-      sub: userId,
-      iat: now2,
-      exp: Math.floor(now2 / 1e3) + SUPPORT_SESSION_MINUTES * 60,
-      sup: supportBy
-    })
-  );
-  return `${TOKEN_VERSION}.${payload}.${sign(payload)}`;
-}
-function getSession(token3) {
-  if (!token3) return null;
-  const parts = token3.split(".");
-  if (parts.length !== 3) return null;
-  const [version, payload, signature] = parts;
-  if (version !== TOKEN_VERSION) return null;
-  const expected = Buffer.from(sign(payload), "utf8");
-  const received = Buffer.from(signature, "utf8");
-  if (expected.length !== received.length || !(0, import_node_crypto.timingSafeEqual)(expected, received)) return null;
-  try {
-    const data = JSON.parse(decode(payload));
-    if (typeof data.sub !== "string" || !data.sub) return null;
-    if (typeof data.exp !== "number" || data.exp * 1e3 < Date.now()) return null;
-    return {
-      userId: data.sub,
-      issuedAt: typeof data.iat === "number" ? data.iat : 0,
-      ...typeof data.sup === "string" && data.sup ? { supportBy: data.sup } : {}
-    };
-  } catch {
-    return null;
-  }
-}
-
-// server/auth/password.ts
-var import_node_crypto2 = require("node:crypto");
-var PREFIX = "scrypt";
-var KEY_LENGTH = 64;
-function hashPassword(password) {
-  const salt = (0, import_node_crypto2.randomBytes)(16).toString("hex");
-  const digest = (0, import_node_crypto2.scryptSync)(password, salt, KEY_LENGTH).toString("hex");
-  return `${PREFIX}$${salt}$${digest}`;
-}
-function verifyPassword(password, stored) {
-  if (!stored) return false;
-  const [prefix, salt, digest] = stored.split("$");
-  if (prefix !== PREFIX || !salt || !digest) return stored === password;
-  try {
-    const expected = Buffer.from(digest, "hex");
-    const received = (0, import_node_crypto2.scryptSync)(password, salt, expected.length);
-    return expected.length === received.length && (0, import_node_crypto2.timingSafeEqual)(expected, received);
-  } catch {
-    return false;
-  }
-}
-function passwordNeedsUpgrade(stored) {
-  return Boolean(stored && !stored.startsWith(`${PREFIX}$`));
-}
+init_session();
+init_password();
 
 // server/auth/google.ts
 var import_node_crypto3 = require("node:crypto");
@@ -34460,7 +42491,7 @@ async function chavesDoGoogle(buscar, agora, forcar = false) {
   cache = { chaves: corpo.keys ?? [], ate: agora + maxAge * 1e3 };
   return cache.chaves;
 }
-var base64url = (texto3) => Buffer.from(texto3, "base64url");
+var base64url = (texto4) => Buffer.from(texto4, "base64url");
 async function verificarTokenGoogle(token3, { clientId = googleClientId(), buscar = fetch, agora = Date.now() } = {}) {
   if (!clientId) return { erro: "O login com o Google n\xE3o est\xE1 ativo neste servidor." };
   const partes = token3.split(".");
@@ -34474,13 +42505,13 @@ async function verificarTokenGoogle(token3, { clientId = googleClientId(), busca
     return { erro: "Resposta do Google inv\xE1lida." };
   }
   if (cabecalho.alg !== "RS256" || !cabecalho.kid) return { erro: "Resposta do Google inv\xE1lida." };
-  let chave = (await chavesDoGoogle(buscar, agora)).find((item) => item.kid === cabecalho.kid);
-  if (!chave) chave = (await chavesDoGoogle(buscar, agora, true)).find((item) => item.kid === cabecalho.kid);
-  if (!chave) return { erro: "N\xE3o foi poss\xEDvel conferir a resposta do Google." };
+  let chave2 = (await chavesDoGoogle(buscar, agora)).find((item) => item.kid === cabecalho.kid);
+  if (!chave2) chave2 = (await chavesDoGoogle(buscar, agora, true)).find((item) => item.kid === cabecalho.kid);
+  if (!chave2) return { erro: "N\xE3o foi poss\xEDvel conferir a resposta do Google." };
   const assinaturaOk = (0, import_node_crypto3.verify)(
     "RSA-SHA256",
     Buffer.from(`${partes[0]}.${partes[1]}`),
-    (0, import_node_crypto3.createPublicKey)({ key: chave, format: "jwk" }),
+    (0, import_node_crypto3.createPublicKey)({ key: chave2, format: "jwk" }),
     base64url(partes[2])
   );
   if (!assinaturaOk) return { erro: "N\xE3o foi poss\xEDvel conferir a resposta do Google." };
@@ -34504,6 +42535,7 @@ async function verificarTokenGoogle(token3, { clientId = googleClientId(), busca
 // server/services/novaConta.ts
 var import_node_crypto4 = require("node:crypto");
 init_repository();
+init_password();
 var cadastroAberto = () => process.env.CADASTRO_ABERTO?.trim() !== "0";
 var ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 function gerarSenhaProvisoria() {
@@ -34559,190 +42591,10 @@ async function criarConta(dados) {
 
 // server/routes/auth.ts
 init_access();
-
-// server/auth/attempts.ts
-var AttemptLimiter = class {
-  constructor(max, windowMs) {
-    this.max = max;
-    this.windowMs = windowMs;
-  }
-  max;
-  windowMs;
-  attempts = /* @__PURE__ */ new Map();
-  recent(key5, now2) {
-    const list = (this.attempts.get(key5) ?? []).filter((time2) => now2 - time2 < this.windowMs);
-    if (list.length) this.attempts.set(key5, list);
-    else this.attempts.delete(key5);
-    return list;
-  }
-  /** Milissegundos até poder tentar de novo, ou 0 se está liberado. */
-  blockedFor(key5, now2 = Date.now()) {
-    const list = this.recent(key5, now2);
-    return list.length >= this.max ? this.windowMs - (now2 - list[0]) : 0;
-  }
-  record(key5, now2 = Date.now()) {
-    const list = this.recent(key5, now2);
-    list.push(now2);
-    this.attempts.set(key5, list);
-    if (this.attempts.size > 1e4) this.attempts.delete(this.attempts.keys().next().value);
-  }
-  reset(key5) {
-    this.attempts.delete(key5);
-  }
-};
-var minutesText = (ms) => {
-  const minutes4 = Math.max(1, Math.ceil(ms / 6e4));
-  return `${minutes4} ${minutes4 === 1 ? "minuto" : "minutos"}`;
-};
-
-// server/auth/passwordReset.ts
-var import_node_crypto5 = require("node:crypto");
-
-// src/config/conta.ts
-var MIN_PASSWORD_LENGTH = 8;
-var PASSWORD_HINT = `M\xEDnimo ${MIN_PASSWORD_LENGTH} caracteres`;
-
-// server/auth/passwordReset.ts
-init_repository();
-var RESET_TTL_MS = 60 * 60 * 1e3;
-var hashToken = (token3) => (0, import_node_crypto5.createHash)("sha256").update(token3).digest("hex");
-async function createPasswordReset(userId, now2 = /* @__PURE__ */ new Date(), ttlMs = RESET_TTL_MS) {
-  const token3 = (0, import_node_crypto5.randomBytes)(32).toString("base64url");
-  const reset = {
-    id: (0, import_node_crypto5.randomUUID)(),
-    userId,
-    tokenHash: hashToken(token3),
-    expiresAt: new Date(now2.getTime() + ttlMs).toISOString(),
-    createdAt: now2.toISOString()
-  };
-  await mutateCollection2("password-resets", (items) => ({
-    // Um código novo invalida os anteriores do mesmo usuário; os vencidos de todos saem junto.
-    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), reset],
-    result: void 0
-  }));
-  return token3;
-}
-async function redeemPasswordReset(token3, newPassword, now2 = /* @__PURE__ */ new Date()) {
-  if (newPassword.length < MIN_PASSWORD_LENGTH)
-    return { error: `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` };
-  const tokenHash = hashToken(token3);
-  const reset = await mutateCollection2("password-resets", (items) => {
-    const found = items.find((item) => item.tokenHash === tokenHash);
-    if (!found || new Date(found.expiresAt) <= now2)
-      return { items: items.filter((item) => new Date(item.expiresAt) > now2), result: "invalid" };
-    return { items: items.filter((item) => item.userId !== found.userId), result: found };
-  });
-  if (!reset || reset === "invalid")
-    return { error: "Este link de redefini\xE7\xE3o \xE9 inv\xE1lido ou j\xE1 venceu. Pe\xE7a um link novo." };
-  const user = await setPassword(reset.userId, newPassword, now2, { emailProven: true });
-  return user ? { user } : { error: "Conta n\xE3o encontrada." };
-}
-async function setPassword(userId, newPassword, now2 = /* @__PURE__ */ new Date(), { emailProven = false } = {}) {
-  return mutateCollection2("users", (users) => {
-    const index = users.findIndex((item) => item.id === userId);
-    if (index < 0) return null;
-    const user = { ...users[index], password: hashPassword(newPassword), passwordChangedAt: now2.toISOString() };
-    delete user.senhaProvisoria;
-    if (emailProven) user.emailPendingSince = void 0;
-    const next = [...users];
-    next[index] = user;
-    return { items: next, result: user };
-  });
-}
-function publicOrigin(req) {
-  const configured = process.env.PUBLIC_APP_URL?.trim() || process.env.VITE_PUBLIC_APP_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  const origin = req.header("origin");
-  if (origin && /^https?:\/\/[^/]+$/.test(origin)) return origin;
-  return `${req.protocol}://${req.get("host")}`;
-}
-var resetLink = (req, token3) => `${publicOrigin(req)}/redefinir-senha/${token3}`;
-
-// server/auth/emailConfirmation.ts
-var import_node_crypto6 = require("node:crypto");
-init_repository();
-init_email();
-var COLLECTION = "email-confirmations";
-var CONFIRMATION_TTL_MS = 7 * 24 * 36e5;
-var hashToken2 = (token3) => (0, import_node_crypto6.createHash)("sha256").update(token3).digest("hex");
-var emailPending = (user) => Boolean(user?.emailPendingSince && emailConfigured());
-async function createEmailConfirmation(userId, now2 = /* @__PURE__ */ new Date()) {
-  const token3 = (0, import_node_crypto6.randomBytes)(32).toString("base64url");
-  const confirmation = {
-    id: (0, import_node_crypto6.randomUUID)(),
-    userId,
-    tokenHash: hashToken2(token3),
-    expiresAt: new Date(now2.getTime() + CONFIRMATION_TTL_MS).toISOString()
-  };
-  await mutateCollection2(COLLECTION, (items) => ({
-    // Um link novo invalida os anteriores da mesma conta; os vencidos de todos saem junto.
-    items: [...items.filter((item) => item.userId !== userId && new Date(item.expiresAt) > now2), confirmation],
-    result: void 0
-  }));
-  return token3;
-}
-function clearEmailPending(userId) {
-  return mutateCollection2("users", (users) => {
-    const index = users.findIndex((item) => item.id === userId);
-    if (index < 0) return null;
-    const next = [...users];
-    next[index] = { ...users[index], emailPendingSince: void 0 };
-    return { items: next, result: next[index] };
-  });
-}
-async function redeemEmailConfirmation(token3, now2 = /* @__PURE__ */ new Date()) {
-  const tokenHash = hashToken2(token3);
-  const found = await mutateCollection2(COLLECTION, (items) => {
-    const match = items.find((item) => item.tokenHash === tokenHash && new Date(item.expiresAt) > now2);
-    return { items: items.filter((item) => item !== match && new Date(item.expiresAt) > now2), result: match ?? null };
-  });
-  return found ? clearEmailPending(found.userId) : null;
-}
-async function sendConfirmationEmail(req, user) {
-  const token3 = await createEmailConfirmation(user.id);
-  await sendEmail({
-    to: user.email,
-    ...emailConfirmationEmail(user.name, `${publicOrigin(req)}/confirmar-email/${token3}`)
-  });
-}
-
-// server/middleware/requireAuth.ts
-init_repository();
-init_lojaAtiva();
-var SUPPORT_BLOCKED = /^\/api\/(security|privacy|backup|admin|access\/admin|auth\/(password|email)|billing\/(checkout|cancel))(\/|$)/;
-var blockedInSupport = (path7) => SUPPORT_BLOCKED.test(path7);
-var expired = (res) => res.status(401).json({ message: "Sua sess\xE3o expirou. Entre novamente." });
-function requireAuth(req, res, next) {
-  const session = getSession(req.header("x-session-token"));
-  if (!session) return expired(res);
-  findOne2("users", session.userId).then((user) => {
-    if (!user) return expired(res);
-    if (user.passwordChangedAt && session.issuedAt < Date.parse(user.passwordChangedAt)) return expired(res);
-    if (session.supportBy) return checkSupport(req, res, session.supportBy, session.issuedAt, user, next);
-    req.userId = session.userId;
-    return continueWithStore(req, user, next);
-  }).catch(next);
-}
-function checkSupport(req, res, adminId, issuedAt, user, next) {
-  return findOne2("users", adminId).then((admin) => {
-    if (!admin || admin.role !== "admin") return expired(res);
-    if (admin.passwordChangedAt && issuedAt < Date.parse(admin.passwordChangedAt)) return expired(res);
-    if (blockedInSupport(req.originalUrl.split("?")[0]))
-      return res.status(403).json({ message: "No acesso de suporte isso fica s\xF3 com o dono da conta.", code: "support_blocked" });
-    req.userId = user.id;
-    req.supportBy = { id: admin.id, name: admin.name?.trim() || "Suporte" };
-    return continueWithStore(req, user, next);
-  });
-}
-function continueWithStore(req, user, next) {
-  const storeId = req.header("x-store-id")?.trim().slice(0, 80);
-  if (!storeId || storeId === user.businessId) return next();
-  return findOne2("businesses", storeId).then(
-    (business) => canOpenStore(user, business) ? runWithActiveStore({ userId: user.id, businessId: storeId }, () => next()) : next()
-  );
-}
-
-// server/routes/auth.ts
+init_attempts();
+init_passwordReset();
+init_emailConfirmation();
+init_requireAuth();
 init_email();
 
 // server/services/demoAccount.ts
@@ -34750,6 +42602,7 @@ var import_node_crypto7 = require("node:crypto");
 var import_node_fs5 = require("node:fs");
 var import_node_path3 = __toESM(require("node:path"), 1);
 init_repository();
+init_password();
 function demoEnabled() {
   if (process.env.DESATIVAR_DEMO === "1") return false;
   if (false) return true;
@@ -34921,6 +42774,8 @@ async function ensureDemoAccount() {
 // server/auth/twoFactor.ts
 var import_node_crypto9 = require("node:crypto");
 init_repository();
+init_session();
+init_password();
 
 // server/auth/totp.ts
 var import_node_crypto8 = require("node:crypto");
@@ -35372,27 +43227,11 @@ async function confirmWhatsappSetup(userId, code, now2 = /* @__PURE__ */ new Dat
   return { recoveryCodes: keepCodes ? [] : codes.plain };
 }
 
-// server/services/currentBusiness.ts
-init_repository();
-init_lojaAtiva();
-async function currentBusiness(userId) {
-  const user = await findOne2("users", userId);
-  if (!user?.businessId) return null;
-  return await findOne2("businesses", activeBusinessId(user)) ?? null;
-}
-
 // server/routes/auth.ts
+init_currentBusiness();
 init_numerosConfirmados();
 init_repository();
-
-// server/utils/asyncHandler.ts
-function wrap(handler) {
-  return (req, res, next) => {
-    handler(req, res, next).catch(next);
-  };
-}
-
-// server/routes/auth.ts
+init_asyncHandler();
 var router = (0, import_express.Router)();
 var now = () => (/* @__PURE__ */ new Date()).toISOString();
 var clean = (value) => typeof value === "string" ? value.trim() : "";
@@ -35685,6 +43524,7 @@ var auth_default = router;
 
 // server/routes/dashboard.ts
 var import_express2 = __toESM(require_express2(), 1);
+init_emailConfirmation();
 init_repository();
 
 // server/services/diagnosticService.ts
@@ -36112,6 +43952,8 @@ async function runDiagnostic(business) {
 
 // server/routes/dashboard.ts
 init_access();
+init_requireAuth();
+init_asyncHandler();
 
 // src/utils/benchmark.ts
 init_crm();
@@ -36216,6 +44058,7 @@ async function benchmarkFor(business, ownOrders, now2 = Date.now()) {
 }
 
 // server/routes/dashboard.ts
+init_currentBusiness();
 init_team();
 var router2 = (0, import_express2.Router)();
 router2.get(
@@ -36261,6 +44104,7 @@ var dashboard_default = router2;
 // server/routes/businesses.ts
 var import_express4 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
 
 // server/validation/business.ts
 var textFields = [
@@ -36413,6 +44257,7 @@ function validateOrdersCsv(csv, businessId) {
 }
 
 // server/routes/businesses.ts
+init_asyncHandler();
 init_access();
 init_team();
 
@@ -36447,6146 +44292,12 @@ function getSalesPeriodSummary(orders, from, to) {
 }
 
 // server/routes/businesses.ts
+init_currentBusiness();
 init_team();
-
-// server/services/activity.ts
-var import_node_crypto12 = require("node:crypto");
-
-// src/utils/atividades.ts
-var ACTIVITY_ACTIONS = {
-  "order.cancel": { label: "Cancelou um pedido", category: "pedidos" },
-  "coupon.create": { label: "Criou um cupom", category: "promocoes" },
-  "coupon.update": { label: "Alterou um cupom", category: "promocoes" },
-  "coupon.delete": { label: "Excluiu um cupom", category: "promocoes" },
-  "promotion.create": { label: "Criou uma promo\xE7\xE3o", category: "promocoes" },
-  "promotion.update": { label: "Alterou uma promo\xE7\xE3o", category: "promocoes" },
-  "promotion.delete": { label: "Excluiu uma promo\xE7\xE3o", category: "promocoes" },
-  "cash.open": { label: "Abriu o caixa", category: "caixa" },
-  "cash.withdrawal": { label: "Fez uma sangria", category: "caixa" },
-  "cash.deposit": { label: "Fez um refor\xE7o de caixa", category: "caixa" },
-  "cash.close": { label: "Fechou o caixa", category: "caixa" },
-  "menu.update": { label: "Alterou o card\xE1pio", category: "cardapio" },
-  "team.invite": { label: "Cadastrou um funcion\xE1rio", category: "equipe" },
-  "team.role": { label: "Mudou o papel de um funcion\xE1rio", category: "equipe" },
-  "team.link": { label: "Gerou um link de acesso", category: "equipe" },
-  "team.remove": { label: "Removeu um funcion\xE1rio", category: "equipe" },
-  "settings.store": { label: "Alterou as configura\xE7\xF5es da loja", category: "configuracoes" },
-  "settings.rushResume": { label: "Encerrou a pausa autom\xE1tica da cozinha", category: "configuracoes" },
-  "settings.delivery": { label: "Alterou as \xE1reas de entrega", category: "configuracoes" },
-  "settings.business": { label: "Alterou os dados do estabelecimento", category: "configuracoes" },
-  "settings.payment": { label: "Alterou o pagamento (Pix)", category: "configuracoes" },
-  "settings.whatsapp": { label: "Conectou o WhatsApp", category: "configuracoes" },
-  "settings.notices": { label: "Alterou os avisos de status no WhatsApp", category: "configuracoes" },
-  "settings.automations": { label: "Alterou as automa\xE7\xF5es do CRM", category: "configuracoes" },
-  "fiscal.settings": { label: "Alterou a configura\xE7\xE3o fiscal", category: "fiscal" },
-  "fiscal.issue": { label: "Emitiu uma NFC-e", category: "fiscal" },
-  "fiscal.cancel": { label: "Cancelou uma NFC-e", category: "fiscal" },
-  "stock.movement": { label: "Lan\xE7ou movimenta\xE7\xE3o de estoque", category: "estoque" },
-  "stock.recipe": { label: "Alterou uma ficha t\xE9cnica", category: "estoque" },
-  "stock.ingredient": { label: "Alterou um insumo", category: "estoque" },
-  "payment.gateway": { label: "Alterou o gateway de pagamento (Pix autom\xE1tico/maquininha)", category: "pagamentos" },
-  "payment.point": { label: "Cobrou um pedido na maquininha", category: "pagamentos" },
-  "payment.refund": { label: "Estornou um pagamento online", category: "pagamentos" },
-  "ifood.link": { label: "Vinculou a loja ao iFood", category: "configuracoes" },
-  "ifood.unlink": { label: "Desvinculou a loja do iFood", category: "configuracoes" },
-  "ifood.dispute": { label: "Respondeu a um pedido de cancelamento do iFood", category: "pedidos" },
-  "security.2fa.enable": { label: "Ativou a verifica\xE7\xE3o em duas etapas", category: "seguranca" },
-  "security.2fa.disable": { label: "Desativou a verifica\xE7\xE3o em duas etapas", category: "seguranca" },
-  "privacy.anonymize": { label: "Excluiu os dados de um cliente (LGPD)", category: "seguranca" },
-  "privacy.retention": { label: "Mudou o tempo de guarda das conversas (LGPD)", category: "seguranca" },
-  "support.access": { label: "Suporte Delivery das Quebradas entrou na conta", category: "seguranca" }
-};
-var ACTIVITY_RETENTION_DAYS = 180;
-var ACTIVITY_MAX_PER_BUSINESS = 2e3;
-var brl = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-var BUSINESS_LABELS = {
-  name: "nome",
-  segment: "segmento",
-  city: "cidade",
-  state: "estado",
-  description: "descri\xE7\xE3o",
-  averageTicket: "ticket m\xE9dio",
-  monthlyRevenue: "faturamento mensal",
-  monthlyOrders: "pedidos por m\xEAs",
-  monthlyAdsInvestment: "investimento em an\xFAncios",
-  mainSalesChannel: "canal principal",
-  secondarySalesChannels: "outros canais",
-  instagram: "Instagram",
-  whatsapp: "WhatsApp",
-  website: "site",
-  goal: "meta"
-};
-function businessChangeSummary(before, after) {
-  const changed = Object.keys(BUSINESS_LABELS).filter((key5) => JSON.stringify(before[key5]) !== JSON.stringify(after[key5])).map((key5) => BUSINESS_LABELS[key5]);
-  return changed.length ? `Alterou: ${changed.join(", ")}` : "";
-}
-function menuChangeSummary(before, after) {
-  const previous = new Map(before.map((product) => [product.id, product]));
-  const current = new Set(after.map((product) => product.id));
-  const lines = [];
-  for (const product of after) {
-    const old = previous.get(product.id);
-    if (!old) {
-      lines.push(`novo: ${product.name} (${brl(product.price)})`);
-      continue;
-    }
-    if (old.price !== product.price) lines.push(`${product.name}: pre\xE7o ${brl(old.price)} \u2192 ${brl(product.price)}`);
-    if (old.available !== product.available)
-      lines.push(`${product.name}: ${product.available ? "dispon\xEDvel" : "indispon\xEDvel"}`);
-    else if (Boolean(old.soldOut) !== Boolean(product.soldOut))
-      lines.push(`${product.name}: ${product.soldOut ? "esgotado" : "\xE0 venda de novo"}`);
-    else if (old.price === product.price && JSON.stringify([old.name, old.description, old.category, old.optionGroups ?? [], old.schedule, old.image]) !== JSON.stringify([
-      product.name,
-      product.description,
-      product.category,
-      product.optionGroups ?? [],
-      product.schedule,
-      product.image
-    ]))
-      lines.push(`${product.name}: editado`);
-  }
-  for (const product of before) if (!current.has(product.id)) lines.push(`removido: ${product.name}`);
-  return lines.length > 4 ? `${lines.slice(0, 4).join(" \xB7 ")} \xB7 e mais ${lines.length - 4}`.slice(0, 300) : lines.join(" \xB7 ").slice(0, 300);
-}
-function categoryChangeSummary(before, after) {
-  const previous = new Map(before.map((category) => [category.id, category]));
-  const current = new Set(after.map((category) => category.id));
-  const lines = [];
-  for (const category of after) {
-    const old = previous.get(category.id);
-    if (!old) {
-      lines.push(`categoria nova: ${category.name}`);
-      continue;
-    }
-    if (old.name !== category.name) lines.push(`categoria ${old.name} \u2192 ${category.name}`);
-    if (Boolean(old.paused) !== Boolean(category.paused))
-      lines.push(`${category.name}: ${category.paused ? "categoria pausada" : "categoria liberada"}`);
-    if (JSON.stringify([old.schedule, old.channels]) !== JSON.stringify([category.schedule, category.channels]))
-      lines.push(`${category.name}: hor\xE1rio ou canais alterados`);
-  }
-  for (const category of before) if (!current.has(category.id)) lines.push(`categoria removida: ${category.name}`);
-  const kept = (list) => list.filter((item) => previous.has(item.id) && current.has(item.id)).map((item) => item.id);
-  if (!lines.length && kept(before).join() !== kept(after).join()) lines.push("ordem das categorias alterada");
-  return lines.length > 4 ? `${lines.slice(0, 4).join(" \xB7 ")} \xB7 e mais ${lines.length - 4}`.slice(0, 300) : lines.join(" \xB7 ").slice(0, 300);
-}
-var SETTING_LABELS = {
-  slug: "endere\xE7o do card\xE1pio",
-  enabled: "card\xE1pio publicado",
-  acceptingOrders: "receber pedidos",
-  autoAcceptOrders: "aceite autom\xE1tico",
-  prepTimes: "tempo de preparo do PDV",
-  deliveryEnabled: "entrega",
-  pickupEnabled: "retirada",
-  defaultDeliveryFee: "taxa de entrega",
-  minimumOrder: "pedido m\xEDnimo",
-  estimatedDeliveryMinutes: "prazo de entrega (min)",
-  estimatedPickupMinutes: "prazo de retirada (min)",
-  cashbackEnabled: "cashback",
-  cashbackPercent: "cashback (%)",
-  cashbackMinimumOrder: "cashback: pedido m\xEDnimo",
-  cashbackValidityDays: "cashback: validade (dias)",
-  openingHours: "hor\xE1rio de funcionamento",
-  tableOrdering: "pedido na mesa",
-  scheduling: "agendamento",
-  rush: "prazo pela fila da cozinha"
-};
-var shown = (value) => typeof value === "boolean" ? value ? "ligado" : "desligado" : typeof value === "number" || typeof value === "string" ? String(value) : "";
-function settingsChangeSummary(before, after) {
-  const changes = [];
-  for (const key5 of Object.keys(SETTING_LABELS)) {
-    const old = before[key5] ?? (typeof after[key5] === "boolean" ? false : void 0);
-    if (JSON.stringify(old) === JSON.stringify(after[key5] ?? (typeof old === "boolean" ? false : void 0))) continue;
-    const to = shown(after[key5]);
-    changes.push(
-      typeof after[key5] === "object" ? SETTING_LABELS[key5] : `${SETTING_LABELS[key5]}: ${shown(old) ? `${shown(old)} \u2192 ` : ""}${to}`
-    );
-  }
-  const pixChanged = JSON.stringify(before.pix ?? null) !== JSON.stringify(after.pix ?? null);
-  const pix = pixChanged ? (before.pix?.enabled ?? false) !== (after.pix?.enabled ?? false) ? `Pix ${after.pix?.enabled ? "ativado" : "desativado"}` : "dados do Pix alterados" : "";
-  return { store: changes.join(" \xB7 ").slice(0, 300), pix };
-}
-
-// server/services/activity.ts
-init_repository();
-init_team();
-var ACTIVITY_COLLECTION = "activity-log";
-async function recordActivity(req, action, details = "") {
-  try {
-    const [user] = req.userId ? await readCollectionBy2("users", "id", req.userId) : [];
-    if (!user) return;
-    const context2 = await teamContext(user);
-    if (!context2.business) return;
-    const businessId = context2.business.id;
-    const now2 = /* @__PURE__ */ new Date();
-    const record = {
-      id: (0, import_node_crypto12.randomUUID)(),
-      businessId,
-      userId: user.id,
-      // Feito pelo suporte (acesso do administrador): a loja vê quem foi, não o nome do dono.
-      userName: req.supportBy ? `Suporte Delivery das Quebradas (${req.supportBy.name})` : user.name?.trim() || "Equipe",
-      userRole: context2.role,
-      action,
-      category: ACTIVITY_ACTIONS[action].category,
-      details: details.trim().slice(0, 300),
-      at: now2.toISOString()
-    };
-    const limit = now2.getTime() - ACTIVITY_RETENTION_DAYS * 864e5;
-    await mutateCollection2(ACTIVITY_COLLECTION, (items) => {
-      let next = [...items.filter((item) => Date.parse(item.at) >= limit), record];
-      const own = next.filter((item) => item.businessId === businessId).length;
-      if (own > ACTIVITY_MAX_PER_BUSINESS) {
-        let excess = own - ACTIVITY_MAX_PER_BUSINESS;
-        next = next.filter((item) => item.businessId !== businessId || excess-- <= 0);
-      }
-      return { items: next, result: true };
-    });
-  } catch (error) {
-    console.warn(
-      "[deliverydq] n\xE3o foi poss\xEDvel registrar a atividade:",
-      error instanceof Error ? error.message : error
-    );
-  }
-}
-async function recordMenuChange(req, before, after) {
-  const summary = menuChangeSummary(before, after);
-  if (summary) await recordActivity(req, "menu.update", summary);
-}
-async function recordCategoryChange(req, before, after) {
-  const summary = categoryChangeSummary(before, after);
-  if (summary) await recordActivity(req, "menu.update", summary);
-}
-async function recordSettingsChange(req, before, after) {
-  const { store, pix } = settingsChangeSummary(before, after);
-  if (store) await recordActivity(req, "settings.store", store);
-  if (pix) await recordActivity(req, "settings.payment", pix);
-}
-
-// server/routes/businesses.ts
+init_activity();
+init_atividades();
 init_numerosConfirmados();
-
-// server/services/pushPedido.ts
-var import_node_crypto15 = require("node:crypto");
-var import_web_push = __toESM(require_src6(), 1);
-
-// src/utils/avisos.ts
-var customerOrderNumber = (order) => order.ticketNumber ?? order.orderNumber;
-
-// server/services/pushPedido.ts
-init_repository();
-init_errorReports();
-
-// server/services/payments/secrets.ts
-var import_node_crypto14 = require("node:crypto");
-var key = () => deriveSecretKey("payment-gateway");
-function encryptSecret2(plain2) {
-  if (!plain2) return void 0;
-  const iv = (0, import_node_crypto14.randomBytes)(12);
-  const cipher = (0, import_node_crypto14.createCipheriv)("aes-256-gcm", key(), iv);
-  const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
-  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
-    "."
-  );
-}
-function decryptSecret2(value) {
-  if (!value) return "";
-  try {
-    const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto14.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
-    decipher.setAuthTag(Buffer.from(tag, "base64url"));
-    return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
-  } catch {
-    return "";
-  }
-}
-
-// server/services/pushPedido.ts
-var KEYS = "push-keys";
-var SUBSCRIPTIONS = "push-subscriptions";
-var MAX_PER_ORDER = 5;
-var cached = null;
-async function vapidKeys() {
-  if (cached) return cached;
-  const envPublic = process.env.VAPID_PUBLIC_KEY?.trim();
-  const envPrivate = process.env.VAPID_PRIVATE_KEY?.trim();
-  if (envPublic && envPrivate) return cached = { publicKey: envPublic, privateKey: envPrivate };
-  const saved = await findOne2(KEYS, "vapid");
-  const savedPrivate = decryptSecret2(saved?.privateKeyEncrypted);
-  if (saved && savedPrivate) return cached = { publicKey: saved.publicKey, privateKey: savedPrivate };
-  const generated = import_web_push.default.generateVAPIDKeys();
-  const stored = await mutateCollection2(KEYS, (items) => {
-    const existing = items.find((item) => item.id === "vapid" && decryptSecret2(item.privateKeyEncrypted));
-    if (existing) return { items, result: existing };
-    const record = {
-      id: "vapid",
-      publicKey: generated.publicKey,
-      privateKeyEncrypted: encryptSecret2(generated.privateKey),
-      createdAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    return { items: [...items.filter((item) => item.id !== "vapid"), record], result: record };
-  });
-  return cached = { publicKey: stored.publicKey, privateKey: decryptSecret2(stored.privateKeyEncrypted) };
-}
-var PUSH_HOSTS = [
-  /\.googleapis\.com$/,
-  /\.push\.apple\.com$/,
-  /\.notify\.windows\.com$/,
-  /\.push\.services\.mozilla\.com$/,
-  /^updates\.push\.services\.mozilla\.com$/
-];
-function validSubscription(value) {
-  const input = value && typeof value === "object" ? value : {};
-  if (typeof input.endpoint !== "string" || input.endpoint.length > 1e3) return null;
-  let url;
-  try {
-    url = new URL(input.endpoint);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== "https:" || !PUSH_HOSTS.some((host) => host.test(url.hostname))) return null;
-  const p256dh = input.keys?.p256dh;
-  const auth = input.keys?.auth;
-  if (typeof p256dh !== "string" || typeof auth !== "string" || p256dh.length > 200 || auth.length > 100) return null;
-  return { endpoint: input.endpoint, keys: { p256dh, auth } };
-}
-async function subscribeOrder(order, subscription) {
-  return mutateCollection2(SUBSCRIPTIONS, (items) => {
-    const others = items.filter((item) => !(item.orderId === order.id && item.endpoint === subscription.endpoint));
-    if (others.filter((item) => item.orderId === order.id).length >= MAX_PER_ORDER) return { items, result: false };
-    return {
-      items: [
-        ...others,
-        {
-          id: (0, import_node_crypto15.randomUUID)(),
-          orderId: order.id,
-          businessId: order.businessId,
-          ...subscription,
-          createdAt: (/* @__PURE__ */ new Date()).toISOString()
-        }
-      ],
-      result: true
-    };
-  });
-}
-async function unsubscribeOrder(order, endpoint) {
-  await mutateCollection2(SUBSCRIPTIONS, (items) => {
-    const next = items.filter((item) => !(item.orderId === order.id && item.endpoint === endpoint));
-    return next.length === items.length ? null : { items: next, result: true };
-  });
-}
-function pushMessage(order, storeName) {
-  const number = customerOrderNumber(order);
-  const title = `Pedido #${number} \xB7 ${storeName}`;
-  const body = order.status === "preparing" ? "Seu pedido foi aceito e j\xE1 est\xE1 em produ\xE7\xE3o. \u{1F373}" : order.status === "ready" ? order.fulfillment === "delivery" ? "Seu pedido est\xE1 pronto e logo sai para entrega." : "Est\xE1 pronto para retirada. Pode vir buscar!" : order.status === "delivery" ? order.fulfillment === "delivery" ? `Saiu para entrega! ${order.courierName ? `Quem est\xE1 levando: ${order.courierName.split(" ")[0]}.` : ""}`.trim() : "Est\xE1 pronto para retirada. Pode vir buscar!" : order.status === "finished" ? order.fulfillment === "delivery" ? "Pedido entregue! \u2705 Obrigado pela prefer\xEAncia." : "Retirada feita! \u2705 Obrigado pela prefer\xEAncia." : order.status === "cancelled" ? "Seu pedido foi cancelado. Toque para ver os detalhes." : "";
-  return body ? { title, body } : null;
-}
-async function sendOrderPush(order, previousStatus, storeName) {
-  if (!previousStatus || previousStatus === order.status) return 0;
-  const message = pushMessage(order, storeName);
-  const subscriptions = (await readCollectionBy2(SUBSCRIPTIONS, "businessId", order.businessId)).filter((item) => item.orderId === order.id);
-  if (!message || !subscriptions.length) return 0;
-  const keys2 = await vapidKeys();
-  const payload = JSON.stringify({
-    ...message,
-    // Caminho do próprio site: o aviso abre a página de acompanhamento no mesmo endereço em que foi ligado.
-    url: `/pedido/status/${order.publicToken}`,
-    tag: `pedido-${order.id}`
-  });
-  const gone = [];
-  let sent = 0;
-  for (const subscription of subscriptions) {
-    try {
-      await import_web_push.default.sendNotification({ endpoint: subscription.endpoint, keys: subscription.keys }, payload, {
-        vapidDetails: {
-          // Contato do remetente exigido pelos serviços de push: o endereço público do sistema.
-          subject: process.env.VAPID_SUBJECT?.trim() || process.env.PUBLIC_APP_URL?.trim() || "https://deliverydasquebradas.maispedidoai.tech",
-          ...keys2
-        },
-        TTL: 6 * 3600,
-        urgency: "high",
-        timeout: 1e4
-      });
-      sent += 1;
-    } catch (error) {
-      const status = error.statusCode;
-      if (status === 404 || status === 410) gone.push(subscription.id);
-      else void reportServerError(error, `aviso no celular do pedido ${order.orderNumber}`);
-    }
-  }
-  const finished = order.status === "finished" || order.status === "cancelled";
-  if (gone.length || finished)
-    await mutateCollection2(SUBSCRIPTIONS, (items) => ({
-      items: items.filter((item) => !gone.includes(item.id) && !(finished && item.orderId === order.id)),
-      result: true
-    }));
-  return sent;
-}
-
-// server/services/cashbackCodigo.ts
-var import_node_crypto16 = require("node:crypto");
-init_crm();
-init_repository();
-init_numerosConfirmados();
-var COLLECTION4 = "cashback-codes";
-var CASHBACK_CODE_TTL_MS = 10 * 6e4;
-var CASHBACK_RESEND_AFTER_MS = 6e4;
-var CASHBACK_PASS_TTL_MS = 2 * 36e5;
-var MAX_SENDS_PER_HOUR = 5;
-var MAX_ATTEMPTS = 5;
-var CashbackCodeError = class extends Error {
-  constructor(message, status = 400) {
-    super(message);
-    this.status = status;
-  }
-  status;
-};
-var key2 = () => deriveSecretKey("cashback-passe");
-var hashCode = (id, code) => (0, import_node_crypto16.createHash)("sha256").update(key2()).update(`${id}:${code}`).digest("hex");
-var signPass = (businessId, phone, expires) => (0, import_node_crypto16.createHmac)("sha256", key2()).update(`${businessId}:${phoneKey(phone)}:${expires}`).digest("base64url");
-function normalize(raw) {
-  const phone = whatsappNumber(typeof raw === "string" ? raw : "");
-  return phone.length >= 12 && phone.length <= 13 ? phone : "";
-}
-async function cashbackCodeAvailable(businessId) {
-  return Boolean(await codeSender(businessId));
-}
-async function requestCashbackCode(business, rawPhone, now2 = Date.now()) {
-  const phone = normalize(rawPhone);
-  if (!phone) throw new CashbackCodeError("Informe o seu WhatsApp com DDD.");
-  const send = await codeSender(business.id);
-  if (!send)
-    throw new CashbackCodeError(
-      "Esta loja ainda n\xE3o confirma o cashback pelo WhatsApp. Use o seu saldo pedindo direto na loja.",
-      409
-    );
-  const id = `${business.id}:${phoneKey(phone)}`;
-  const previous = await findOne2(COLLECTION4, id);
-  const recent = (previous?.sends ?? []).filter((sent) => now2 - Date.parse(sent) < 36e5);
-  if (previous && now2 - Date.parse(previous.sentAt) < CASHBACK_RESEND_AFTER_MS) {
-    const wait = Math.ceil((CASHBACK_RESEND_AFTER_MS - (now2 - Date.parse(previous.sentAt))) / 1e3);
-    throw new CashbackCodeError(`Aguarde ${wait} segundos para pedir outro c\xF3digo.`, 429);
-  }
-  if (recent.length >= MAX_SENDS_PER_HOUR)
-    throw new CashbackCodeError("Muitos c\xF3digos pedidos. Tente de novo daqui a uma hora.", 429);
-  const code = String((0, import_node_crypto16.randomInt)(0, 1e6)).padStart(6, "0");
-  const sentAt = new Date(now2).toISOString();
-  await send(
-    phone,
-    `*${code}* \xE9 o seu c\xF3digo para usar o cashback na ${business.name}. Vale por 10 minutos. N\xE3o passe este c\xF3digo para ningu\xE9m.`
-  );
-  const record = {
-    id,
-    businessId: business.id,
-    phone,
-    codeHash: hashCode(id, code),
-    expiresAt: new Date(now2 + CASHBACK_CODE_TTL_MS).toISOString(),
-    attempts: 0,
-    sentAt,
-    sends: [...recent, sentAt]
-  };
-  await mutateCollection2(COLLECTION4, (items) => ({
-    items: [...items.filter((item) => item.id !== id && Date.parse(item.expiresAt) > now2 - 36e5), record],
-    result: true
-  }));
-  return { resendAfterMs: CASHBACK_RESEND_AFTER_MS };
-}
-async function confirmCashbackCode(businessId, rawPhone, rawCode, now2 = Date.now()) {
-  const phone = normalize(rawPhone);
-  const code = typeof rawCode === "string" ? rawCode.replace(/\D/g, "") : "";
-  if (!phone) throw new CashbackCodeError("Informe o seu WhatsApp com DDD.");
-  const id = `${businessId}:${phoneKey(phone)}`;
-  const checked = await mutateCollection2(
-    COLLECTION4,
-    (items) => {
-      const found = items.find((item) => item.id === id);
-      if (!found) return { items, result: "none" };
-      if (Date.parse(found.expiresAt) <= now2) return { items, result: "expired" };
-      if (found.attempts >= MAX_ATTEMPTS) return { items, result: "blocked" };
-      const next = { ...found, attempts: found.attempts + 1 };
-      return { items: items.map((item) => item.id === id ? next : item), result: next };
-    }
-  );
-  if (!checked || checked === "none") throw new CashbackCodeError("Pe\xE7a um c\xF3digo primeiro.", 404);
-  if (checked === "expired") throw new CashbackCodeError("O c\xF3digo venceu. Pe\xE7a outro.", 410);
-  if (checked === "blocked") throw new CashbackCodeError("Tentativas demais. Pe\xE7a outro c\xF3digo.", 429);
-  const expected = Buffer.from(checked.codeHash, "hex");
-  const received = Buffer.from(hashCode(id, code), "hex");
-  if (code.length !== 6 || !(0, import_node_crypto16.timingSafeEqual)(expected, received)) {
-    const left = MAX_ATTEMPTS - checked.attempts;
-    throw new CashbackCodeError(
-      left > 0 ? `C\xF3digo errado. ${left === 1 ? "Resta 1 tentativa" : `Restam ${left} tentativas`}.` : "C\xF3digo errado. Pe\xE7a outro c\xF3digo."
-    );
-  }
-  await mutateCollection2(COLLECTION4, (items) => ({
-    items: items.filter((item) => item.id !== id),
-    result: true
-  }));
-  const expires = now2 + CASHBACK_PASS_TTL_MS;
-  return { pass: `${expires}.${signPass(businessId, phone, expires)}`, expiresAt: new Date(expires).toISOString() };
-}
-function cashbackPassValid(businessId, rawPhone, pass, now2 = Date.now()) {
-  const phone = typeof rawPhone === "string" ? rawPhone : "";
-  if (typeof pass !== "string" || !phoneKey(phone)) return false;
-  const [expiresText, signature] = pass.split(".");
-  const expires = Number(expiresText);
-  if (!Number.isFinite(expires) || expires <= now2 || !signature) return false;
-  const expected = Buffer.from(signPass(businessId, phone, expires));
-  const received = Buffer.from(signature);
-  return expected.length === received.length && (0, import_node_crypto16.timingSafeEqual)(expected, received);
-}
-
-// server/routes/storefront.ts
-var import_node_crypto23 = require("node:crypto");
-
-// server/services/imagensPublicas.ts
-var import_node_crypto17 = require("node:crypto");
-var DATA_IMAGE = /^data:(image\/(?:png|jpe?g|webp|gif|avif));base64,([a-z0-9+/=\s]+)$/i;
-var versions = /* @__PURE__ */ new Map();
-var MAX_VERSIONS = 5e3;
-function imageVersion(data) {
-  const key5 = `${data.length}:${data.slice(-96)}`;
-  const cached3 = versions.get(key5);
-  if (cached3) return cached3;
-  const version = (0, import_node_crypto17.createHash)("sha1").update(data).digest("hex").slice(0, 12);
-  if (versions.size >= MAX_VERSIONS) versions.clear();
-  versions.set(key5, version);
-  return version;
-}
-function publicImageUrl(slug, kind, id, data) {
-  if (!data || !DATA_IMAGE.test(data)) return data;
-  return `/api/storefront/public/${encodeURIComponent(slug)}/imagem/${kind}/${encodeURIComponent(id)}?v=${imageVersion(data)}`;
-}
-var VALIDADE_MS = 5 * 6e4;
-var LIMITE_BYTES = 96 * 1024 * 1024;
-var fotosPorLoja = /* @__PURE__ */ new Map();
-var bytesGuardados = 0;
-function guardarFotosDaLoja(businessId, produtos, agora = Date.now()) {
-  const fotos = /* @__PURE__ */ new Map();
-  let bytes = 0;
-  for (const produto of produtos) {
-    const image = decodeDataImage(produto.image);
-    if (!image || !produto.image) continue;
-    fotos.set(produto.id, { ...image, version: imageVersion(produto.image) });
-    bytes += image.body.length;
-  }
-  const anterior = fotosPorLoja.get(businessId);
-  if (anterior) bytesGuardados -= anterior.bytes;
-  if (bytesGuardados + bytes > LIMITE_BYTES) {
-    fotosPorLoja.clear();
-    bytesGuardados = 0;
-  }
-  fotosPorLoja.set(businessId, { ate: agora + VALIDADE_MS, bytes, fotos });
-  bytesGuardados += bytes;
-  return fotos;
-}
-function fotosGuardadas(businessId, agora = Date.now()) {
-  const guardadas = fotosPorLoja.get(businessId);
-  return guardadas && guardadas.ate > agora ? guardadas.fotos : null;
-}
-function decodeDataImage(data) {
-  const match = data ? DATA_IMAGE.exec(data) : null;
-  if (!match) return null;
-  return { type: match[1].toLowerCase(), body: Buffer.from(match[2], "base64") };
-}
-
-// server/routes/storefront.ts
-var import_express3 = __toESM(require_express2(), 1);
-
-// src/utils/coupons.ts
-init_orderStatus();
-var cents = (value) => Math.round(value * 100) / 100;
-var brl2 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-var normalizeCouponCode = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
-function describeCoupon(coupon) {
-  const benefit = coupon.kind === "free_delivery" ? "Entrega gr\xE1tis" : coupon.kind === "percent" ? `${coupon.value}% de desconto` : `${brl2(coupon.value)} de desconto`;
-  return coupon.minimumOrder > 0 ? `${benefit} em pedidos a partir de ${brl2(coupon.minimumOrder)}` : benefit;
-}
-var publicCoupon = (coupon) => ({
-  code: coupon.code,
-  kind: coupon.kind,
-  value: coupon.value,
-  minimumOrder: coupon.minimumOrder,
-  description: describeCoupon(coupon)
-});
-function couponDiscount(coupon, subtotal, deliveryFee) {
-  if (coupon.kind === "free_delivery") return cents(deliveryFee);
-  if (coupon.kind === "percent") return cents(Math.min(subtotal, subtotal * Math.min(100, coupon.value) / 100));
-  return cents(Math.min(subtotal, coupon.value));
-}
-function couponProblem(coupon, context2) {
-  if (!coupon.active) return "Este cupom n\xE3o est\xE1 mais ativo.";
-  if (coupon.expiresOn && saoPauloDay(context2.now) > coupon.expiresOn) return "Este cupom expirou.";
-  if (coupon.maxUses !== void 0 && context2.uses >= coupon.maxUses) return "Este cupom j\xE1 atingiu o limite de usos.";
-  if (coupon.onePerCustomer && context2.customerUses > 0) return "Voc\xEA j\xE1 usou este cupom.";
-  if (coupon.firstOrderOnly && (context2.customerOrders ?? 0) > 0)
-    return "Este cupom vale s\xF3 para a primeira compra na loja.";
-  if (context2.subtotal < coupon.minimumOrder)
-    return `Este cupom vale para pedidos a partir de ${brl2(coupon.minimumOrder)}.`;
-  if (coupon.kind === "free_delivery" && context2.fulfillment !== "delivery")
-    return "Este cupom \xE9 de entrega gr\xE1tis e vale s\xF3 para entrega.";
-  return null;
-}
-
-// server/routes/storefront.ts
-init_orderStatus();
-
-// src/utils/coberturaEntrega.ts
-var SEM_COBERTURA = "Sinto muito, n\xE3o entregamos na sua regi\xE3o";
-function distanciaKm(a, b) {
-  const rad = (valor) => valor * Math.PI / 180;
-  const dLat = rad(b[0] - a[0]);
-  const dLng = rad(b[1] - a[1]);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-}
-function pontoNoPoligono(ponto, poligono) {
-  const [lat, lng] = ponto;
-  let dentro = false;
-  for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
-    const [yi, xi] = poligono[i];
-    const [yj, xj] = poligono[j];
-    if (yi > lat !== yj > lat && lng < (xj - xi) * (lat - yi) / (yj - yi || Number.EPSILON) + xi) dentro = !dentro;
-  }
-  return dentro;
-}
-var desenhada = (zona) => Boolean(zona.points && zona.points.length >= 3);
-function areaKm2(zona) {
-  if (!desenhada(zona)) return Math.PI * Math.max(0, zona.radiusKm) ** 2;
-  const pontos = zona.points;
-  const latMedia = pontos.reduce((soma, [lat]) => soma + lat, 0) / pontos.length * (Math.PI / 180);
-  const kmLat = 111.32;
-  const kmLng = 111.32 * Math.cos(latMedia);
-  let dobro = 0;
-  for (let i = 0, j = pontos.length - 1; i < pontos.length; j = i++)
-    dobro += pontos[j][1] * kmLng * (pontos[i][0] * kmLat) - pontos[i][1] * kmLng * (pontos[j][0] * kmLat);
-  return Math.abs(dobro) / 2;
-}
-var contem = (zona, ponto) => desenhada(zona) ? pontoNoPoligono(ponto, zona.points) : zona.radiusKm > 0 && distanciaKm(ponto, zona.center) <= zona.radiusKm;
-function regiaoDoPonto(zonas, ponto) {
-  if (!ponto) return void 0;
-  return zonas.filter((zona) => zona.active && contem(zona, ponto)).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || areaKm2(a) - areaKm2(b))[0];
-}
-var temCobertura = (config) => config.zonas.some((zona) => zona.active) || Boolean(config.loja && (config.raioKm ?? 0) > 0);
-var km = (valor) => `${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`;
-function coberturaDoPonto(config, ponto) {
-  if (!ponto || !temCobertura(config)) return { atende: false, motivo: SEM_COBERTURA };
-  const distancia = config.loja ? Math.round(distanciaKm(config.loja, ponto) * 10) / 10 : void 0;
-  const zona = regiaoDoPonto(config.zonas, ponto);
-  if (zona)
-    return {
-      atende: true,
-      taxa: zona.fee,
-      minimo: Math.max(config.minimoLoja, zona.minimumOrder ?? 0),
-      zona,
-      distanciaKm: distancia
-    };
-  const raio = config.raioKm ?? 0;
-  if (raio > 0 && distancia !== void 0 && distancia <= raio)
-    return { atende: true, taxa: config.taxaPadrao, minimo: config.minimoLoja, distanciaKm: distancia };
-  return {
-    atende: false,
-    motivo: raio > 0 && distancia !== void 0 ? `Este endere\xE7o fica a ${km(distancia)} da loja, e ela entrega at\xE9 ${km(raio)}.` : SEM_COBERTURA,
-    distanciaKm: distancia
-  };
-}
-var reais = (valor) => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-function faltaParaMinimo(subtotal, minimo) {
-  const falta = Math.round((minimo - subtotal) * 100) / 100;
-  if (minimo <= 0 || falta <= 0) return "";
-  return `Faltam ${reais(falta)} para o pedido m\xEDnimo de ${reais(minimo)} neste endere\xE7o.`;
-}
-
-// src/utils/clienteFrequente.ts
-var MAX_SAVED_ADDRESSES = 4;
-var clean2 = (value) => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-var addressIdentity = (address) => [
-  String(address.cep ?? "").replace(/\D/g, ""),
-  clean2(address.street),
-  clean2(address.number),
-  clean2(address.complement)
-].join("|");
-function customerHistory(orders) {
-  const valid2 = orders.filter((order) => order.status !== "cancelled").sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const counted2 = valid2.filter((order) => !order.totalPending);
-  const spent = Math.round(counted2.reduce((sum, order) => sum + (Number(order.total) || 0), 0) * 100) / 100;
-  const seen = /* @__PURE__ */ new Set();
-  const addresses = [];
-  for (const order of valid2) {
-    if (!order.address?.street?.trim()) continue;
-    const key5 = addressIdentity(order.address);
-    if (seen.has(key5)) continue;
-    seen.add(key5);
-    addresses.push(order.address);
-    if (addresses.length >= MAX_SAVED_ADDRESSES) break;
-  }
-  return {
-    orders: valid2.length,
-    spent,
-    average: counted2.length ? Math.round(spent / counted2.length * 100) / 100 : 0,
-    lastOrderAt: valid2[0]?.createdAt,
-    addresses,
-    lastItems: (valid2[0]?.items ?? []).map((item) => ({
-      productId: item.productId,
-      name: item.name,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      total: item.total,
-      options: item.options,
-      note: item.note
-    }))
-  };
-}
-
-// server/routes/storefront.ts
-init_crm();
-
-// src/utils/cancelamento.ts
-var CANCEL_REASONS = [
-  {
-    id: "customer_gave_up",
-    label: "Cliente desistiu",
-    template: "Ol\xE1, {cliente}! Seu pedido #{pedido} foi cancelado, como voc\xEA pediu. Quando quiser, \xE9 s\xF3 pedir de novo. At\xE9 a pr\xF3xima! \u2014 {loja}"
-  },
-  {
-    id: "out_of_stock",
-    label: "Produto em falta",
-    template: "Ol\xE1, {cliente}! Infelizmente um dos itens do seu pedido #{pedido} acabou e precisamos cancelar o pedido. Pedimos desculpas! Se quiser, responda esta mensagem que passamos outras op\xE7\xF5es. \u2014 {loja}"
-  },
-  {
-    id: "out_of_area",
-    label: "Endere\xE7o fora da \xE1rea de entrega",
-    template: "Ol\xE1, {cliente}! Infelizmente ainda n\xE3o entregamos no seu endere\xE7o, por isso o pedido #{pedido} foi cancelado. Se puder retirar no balc\xE3o, \xE9 s\xF3 nos chamar por aqui. \u2014 {loja}"
-  },
-  {
-    id: "store_busy",
-    label: "Loja sem condi\xE7\xF5es de atender agora",
-    template: "Ol\xE1, {cliente}! No momento n\xE3o conseguimos preparar o seu pedido #{pedido} e precisamos cancel\xE1-lo. Pedimos desculpas pelo transtorno e esperamos te atender em breve. \u2014 {loja}"
-  },
-  {
-    id: "payment_not_confirmed",
-    label: "Pagamento n\xE3o confirmado",
-    template: "Ol\xE1, {cliente}! N\xE3o conseguimos confirmar o pagamento do pedido #{pedido}, por isso ele foi cancelado. Se voc\xEA j\xE1 pagou, responda esta mensagem com o comprovante que resolvemos na hora. \u2014 {loja}"
-  },
-  {
-    id: "duplicate",
-    label: "Pedido duplicado",
-    template: "Ol\xE1, {cliente}! Recebemos o seu pedido duas vezes, ent\xE3o cancelamos a c\xF3pia #{pedido}. O outro pedido segue normalmente. \u2014 {loja}"
-  },
-  {
-    id: "other",
-    label: "Outro motivo",
-    template: "Ol\xE1, {cliente}! Precisamos cancelar o seu pedido #{pedido}. Pedimos desculpas pelo transtorno. \u2014 {loja}"
-  }
-];
-var isCancelReason = (value) => CANCEL_REASONS.some((reason) => reason.id === value);
-var cancelReasonLabel = (id) => CANCEL_REASONS.find((reason) => reason.id === id)?.label ?? "Cancelado";
-function cancelMessage(id, values) {
-  const template = CANCEL_REASONS.find((reason) => reason.id === id)?.template ?? CANCEL_REASONS[CANCEL_REASONS.length - 1].template;
-  const firstName = values.customer.trim().split(/\s+/)[0] || "";
-  return template.replace("Ol\xE1, {cliente}!", firstName ? `Ol\xE1, ${firstName}!` : "Ol\xE1!").replaceAll("{cliente}", firstName).replaceAll("{pedido}", String(values.orderNumber)).replaceAll("{loja}", values.store.trim() || "Equipe");
-}
-
-// src/utils/productOptions.ts
-var MAX_OPTION_GROUPS = 20;
-var MAX_OPTIONS_PER_GROUP = 100;
-var MAX_REPEAT_UNITS = 200;
-var cents2 = (value) => Math.round(value * 100) / 100;
-var text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var amount = (value) => {
-  const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
-  return Number.isFinite(parsed) && parsed >= 0 ? cents2(Math.min(parsed, 1e5)) : 0;
-};
-var integer = (value, min, max) => {
-  const parsed = Math.floor(Number(value));
-  return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : min;
-};
-function sanitizeOptionGroups(value, newId) {
-  if (!Array.isArray(value)) return void 0;
-  const groups = value.slice(0, MAX_OPTION_GROUPS).flatMap((raw) => {
-    const input = raw && typeof raw === "object" ? raw : {};
-    const name = text(input.name, 60);
-    const options = (Array.isArray(input.options) ? input.options : []).slice(0, MAX_OPTIONS_PER_GROUP).flatMap((rawOption) => {
-      const option = rawOption && typeof rawOption === "object" ? rawOption : {};
-      const optionName = text(option.name, 80);
-      return optionName ? [
-        {
-          id: text(option.id, 100) || newId(),
-          name: optionName,
-          price: amount(option.price),
-          ...option.available === false ? { available: false } : {}
-        }
-      ] : [];
-    });
-    if (!name || !options.length) return [];
-    const repeat = input.repeat === true;
-    const max = integer(input.max, 1, repeat ? MAX_REPEAT_UNITS : options.length);
-    const min = integer(input.min, 0, max);
-    const pricing = input.pricing === "highest" || input.pricing === "average" ? input.pricing : "sum";
-    const group = { id: text(input.id, 100) || newId(), name, min, max, pricing, options };
-    const section = text(input.section, 40);
-    if (section) group.section = section;
-    if (repeat) {
-      group.repeat = true;
-      const maxEach = integer(input.maxEach, 0, max);
-      if (maxEach > 0 && maxEach < max) group.maxEach = maxEach;
-    }
-    if (pricing === "sum") {
-      const freeCount = integer(input.freeCount, 0, max);
-      if (freeCount > 0) group.freeCount = freeCount;
-      const extraPrice = amount(input.extraPrice);
-      if (extraPrice > 0) group.extraPrice = extraPrice;
-    }
-    if (pricing !== "sum" && input.anchor !== void 0 && input.anchor !== null) group.anchor = amount(input.anchor);
-    if (input.ask === true) group.ask = true;
-    if (input.perUnit === true) group.perUnit = true;
-    const libraryId = text(input.libraryId, 100);
-    if (libraryId) {
-      group.libraryId = libraryId;
-      const librarySize = text(input.librarySize, 40);
-      if (librarySize) group.librarySize = librarySize;
-    }
-    const showIf = input.showIf && typeof input.showIf === "object" ? input.showIf : null;
-    if (showIf) {
-      const optionIds = (Array.isArray(showIf.optionIds) ? showIf.optionIds : []).map((id) => text(id, 100)).filter(Boolean).slice(0, 20);
-      const groupId = text(showIf.groupId, 100);
-      if (groupId && optionIds.length) group.showIf = { groupId, optionIds };
-    }
-    return [group];
-  });
-  groups.forEach((group, index) => {
-    if (!group.showIf) return;
-    const target = groups.slice(0, index).find((candidate) => candidate.id === group.showIf.groupId);
-    const optionIds = group.showIf.optionIds.filter((id) => target?.options.some((option) => option.id === id));
-    if (!target || !optionIds.length) delete group.showIf;
-    else group.showIf = { groupId: target.id, optionIds };
-  });
-  return groups.length ? groups : void 0;
-}
-function groupPrice(group, prices) {
-  if (!prices.length) return 0;
-  if (group.anchor !== void 0 && group.pricing !== "sum") {
-    const all = [group.anchor, ...prices];
-    const total = group.pricing === "highest" ? Math.max(...all) : all.reduce((sum, price) => sum + price, 0) / all.length;
-    return cents2(total - group.anchor);
-  }
-  if (group.pricing === "highest") return Math.max(...prices);
-  if (group.pricing === "average") return cents2(prices.reduce((sum, price) => sum + price, 0) / prices.length);
-  if (group.freeCount || group.extraPrice) {
-    const sorted = [...prices].sort((a, b) => a - b);
-    return cents2(
-      sorted.slice(group.freeCount ?? 0).reduce((sum, price) => sum + Math.max(price, group.extraPrice ?? 0), 0)
-    );
-  }
-  return cents2(prices.reduce((sum, price) => sum + price, 0));
-}
-function groupVisible(group, selection) {
-  if (!group.showIf) return true;
-  const picked = selection.find((item) => item && item.groupId === group.showIf.groupId)?.optionIds ?? [];
-  return picked.some((id) => group.showIf.optionIds.includes(id));
-}
-var discounted = (value, percent) => cents2(percent ? value * (1 - Math.min(Math.max(percent, 0), 90) / 100) : value);
-function resolveSelection(product, selection) {
-  const chosen = Array.isArray(selection) ? selection : [];
-  const options = [];
-  let unitPrice = product.price;
-  for (const group of product.optionGroups ?? []) {
-    if (!groupVisible(group, chosen)) continue;
-    const picked = chosen.find((item) => item && item.groupId === group.id);
-    const raw = Array.isArray(picked?.optionIds) ? picked.optionIds.filter((id) => typeof id === "string") : [];
-    const ids = group.repeat ? raw : [...new Set(raw)];
-    const found = ids.map((id) => group.options.find((option) => option.id === id));
-    if (found.some((option) => !option || option.available === false))
-      return { error: `Uma op\xE7\xE3o de "${group.name}" em ${product.name} n\xE3o est\xE1 mais dispon\xEDvel.` };
-    if (found.length < group.min)
-      return {
-        error: `${product.name}: ${group.min === 1 ? "escolha uma op\xE7\xE3o" : `escolha ${group.min} op\xE7\xF5es`} em "${group.name}".`
-      };
-    if (found.length > group.max)
-      return { error: `${product.name}: escolha no m\xE1ximo ${group.max} em "${group.name}".` };
-    const valid2 = found;
-    const counts = /* @__PURE__ */ new Map();
-    valid2.forEach((option) => counts.set(option.id, (counts.get(option.id) ?? 0) + 1));
-    const maxEach = group.repeat ? group.maxEach ?? group.max : 1;
-    const over = valid2.find((option) => (counts.get(option.id) ?? 0) > maxEach);
-    if (over) return { error: `${product.name}: no m\xE1ximo ${maxEach} de "${over.name}" em "${group.name}".` };
-    unitPrice += groupPrice(
-      group,
-      valid2.map((option) => option.price)
-    );
-    for (const [optionId, quantity] of counts) {
-      const option = valid2.find((item) => item.id === optionId);
-      options.push({
-        groupId: group.id,
-        group: group.name,
-        optionId: option.id,
-        name: option.name,
-        price: option.price,
-        ...quantity > 1 ? { quantity } : {}
-      });
-    }
-  }
-  if (chosen.some(
-    (item) => item && item.groupId && item.optionIds?.length && !(product.optionGroups ?? []).some((group) => group.id === item.groupId)
-  )) {
-    return { error: `As op\xE7\xF5es de ${product.name} mudaram. Escolha de novo.` };
-  }
-  return { options, unitPrice: discounted(Math.max(0, unitPrice), product.discountPercent) };
-}
-var optionText = (option) => (option.quantity ?? 1) > 1 ? `${option.quantity}x ${option.name}` : option.name;
-function itemDetails(item) {
-  const groups = /* @__PURE__ */ new Map();
-  for (const option of item.options ?? [])
-    groups.set(option.group, [...groups.get(option.group) ?? [], optionText(option)]);
-  const parts = [...groups].map(
-    ([group, names]) => `${group}: ${names.join(names.length === 2 && /sabor/i.test(group) ? " / " : ", ")}`
-  );
-  if (item.note) parts.push(`Obs.: ${item.note}`);
-  return parts.join(" \xB7 ");
-}
-var itemLabel = (item) => {
-  const details = itemDetails(item);
-  return details ? `${item.name} (${details})` : item.name;
-};
-function startingPrice(product) {
-  let total = product.price;
-  for (const group of product.optionGroups ?? []) {
-    if (group.min < 1 || group.showIf) continue;
-    const prices = group.options.filter((option) => option.available !== false).map((option) => option.price).sort((a, b) => a - b);
-    const cheapest = group.repeat ? prices.length ? Array.from(
-      { length: group.min },
-      (_, index) => prices[Math.min(Math.floor(index / (group.maxEach ?? group.max)), prices.length - 1)]
-    ) : [] : prices.slice(0, group.min);
-    total += groupPrice(group, cheapest);
-  }
-  return discounted(total, product.discountPercent);
-}
-var hasRequiredChoice = (product) => (product.optionGroups ?? []).some((group) => group.min >= 1 && !group.showIf);
-
-// src/utils/optionLibrary.ts
-var MAX_LIBRARY_GROUPS = 50;
-var MAX_LIBRARY_SIZES = 8;
-var cents3 = (value) => Math.round(value * 100) / 100;
-var text2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var amount2 = (value) => {
-  const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
-  return Number.isFinite(parsed) && parsed >= 0 ? cents3(Math.min(parsed, 1e5)) : 0;
-};
-function sanitizeOptionLibrary(value, newId) {
-  if (!Array.isArray(value)) return [];
-  return value.slice(0, MAX_LIBRARY_GROUPS).flatMap((raw) => {
-    const input = raw && typeof raw === "object" ? raw : {};
-    const name = text2(input.name, 60);
-    const sizes = [
-      ...new Set((Array.isArray(input.sizes) ? input.sizes : []).map((size) => text2(size, 30)).filter(Boolean))
-    ].slice(0, MAX_LIBRARY_SIZES);
-    const options = (Array.isArray(input.options) ? input.options : []).slice(0, MAX_OPTIONS_PER_GROUP).flatMap((rawOption) => {
-      const option = rawOption && typeof rawOption === "object" ? rawOption : {};
-      const optionName = text2(option.name, 80);
-      if (!optionName) return [];
-      const rawPrices = option.prices && typeof option.prices === "object" ? option.prices : {};
-      const prices = Object.fromEntries(
-        sizes.filter((size) => rawPrices[size] !== void 0).map((size) => [size, amount2(rawPrices[size])])
-      );
-      return [
-        {
-          id: text2(option.id, 100) || newId(),
-          name: optionName,
-          price: amount2(option.price),
-          ...Object.keys(prices).length ? { prices } : {},
-          ...option.available === false ? { available: false } : {}
-        }
-      ];
-    });
-    if (!name || !options.length) return [];
-    return [{ id: text2(input.id, 100) || newId(), name, ...sizes.length ? { sizes } : {}, options }];
-  });
-}
-var libraryPrice = (option, size) => size && option.prices?.[size] !== void 0 ? option.prices[size] : option.price;
-function libraryOptions(library2, size) {
-  return library2.options.map((option) => ({
-    id: option.id,
-    name: option.name,
-    price: libraryPrice(option, size),
-    ...option.available === false ? { available: false } : {}
-  }));
-}
-function applyOptionLibrary(products, library2) {
-  return products.map((product) => {
-    if (!product.optionGroups?.some((group) => group.libraryId)) return product;
-    const optionGroups = product.optionGroups.map((group) => {
-      if (!group.libraryId) return { ...group };
-      const source = library2.find((item) => item.id === group.libraryId);
-      if (!source) {
-        const { libraryId: _libraryId, librarySize: _librarySize, ...rest } = group;
-        return rest;
-      }
-      const size = group.librarySize && source.sizes?.includes(group.librarySize) ? group.librarySize : void 0;
-      const options = libraryOptions(source, size);
-      const linked = { ...group, options, libraryId: source.id };
-      if (size) linked.librarySize = size;
-      else delete linked.librarySize;
-      if (!linked.repeat) {
-        linked.max = Math.max(1, Math.min(linked.max, options.length));
-        linked.min = Math.min(linked.min, linked.max);
-      }
-      return linked;
-    });
-    for (const group of optionGroups) {
-      if (!group.showIf) continue;
-      const target = optionGroups.find((candidate) => candidate.id === group.showIf.groupId);
-      const optionIds = group.showIf.optionIds.filter((id) => target?.options.some((option) => option.id === id));
-      if (!optionIds.length) delete group.showIf;
-      else group.showIf = { ...group.showIf, optionIds };
-    }
-    return { ...product, optionGroups };
-  });
-}
-
-// src/utils/pizza.ts
-var MAX_PIZZA_SIZES = 6;
-var MAX_ITEMS = 40;
-var cents4 = (value) => Math.round(value * 100) / 100;
-var text3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var amount3 = (value) => {
-  const parsed = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
-  return Number.isFinite(parsed) && parsed >= 0 ? cents4(Math.min(parsed, 1e5)) : null;
-};
-var integer2 = (value, min, max, fallback) => {
-  const parsed = Math.floor(Number(value));
-  return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
-};
-var key3 = (value) => value.trim().toLocaleLowerCase("pt-BR");
-var same = (a, b) => key3(a) === key3(b);
-var PIZZA_LISTS = [
-  { key: "crusts", id: "pz-borda", name: "Borda", item: "borda", plural: "Bordas", example: "Ex.: Catupiry" },
-  {
-    key: "complements",
-    id: "pz-complementos",
-    name: "Complementos",
-    item: "complemento",
-    plural: "Complementos",
-    example: "Ex.: Massa integral"
-  },
-  {
-    key: "extras",
-    id: "pz-adicionais",
-    name: "Adicionais",
-    item: "adicional",
-    plural: "Adicionais",
-    example: "Ex.: Bacon"
-  }
-];
-function sanitizeList(value, newId) {
-  if (!value || typeof value !== "object") return void 0;
-  const input = value;
-  const items = (Array.isArray(input.items) ? input.items : []).slice(0, MAX_ITEMS).flatMap((raw) => {
-    const item = raw && typeof raw === "object" ? raw : {};
-    const name = text3(item.name, 80);
-    const price = amount3(item.price);
-    if (!name || price === null) return [];
-    return [{ id: text3(item.id, 100) || newId(), name, price, ...item.soldOut === true ? { soldOut: true } : {} }];
-  });
-  if (!items.length) return void 0;
-  const max = integer2(input.max, 1, items.length, 1);
-  return { min: integer2(input.min, 0, max, 0), max, items };
-}
-function sanitizeCrusts(value, newId) {
-  const list = sanitizeList(value, newId);
-  const optional = Boolean(value && typeof value === "object" && value.min === 0);
-  return list ? { min: optional ? 0 : 1, max: 1, items: list.items } : void 0;
-}
-function sanitizeProductPizza(value, newId) {
-  if (!value || typeof value !== "object") return void 0;
-  const input = value;
-  const seen = /* @__PURE__ */ new Set();
-  const sizes = (Array.isArray(input.sizes) ? input.sizes : []).flatMap((raw) => {
-    const size = raw && typeof raw === "object" ? raw : {};
-    const name = text3(size.name, 40);
-    const price = amount3(size.price);
-    if (!name || !price || seen.has(key3(name)) || seen.size >= MAX_PIZZA_SIZES) return [];
-    seen.add(key3(name));
-    return [
-      {
-        id: text3(size.id, 100) || newId(),
-        name,
-        price,
-        maxFlavors: integer2(size.maxFlavors, 1, 4, 1),
-        ...size.soldOut === true ? { soldOut: true } : {}
-      }
-    ];
-  });
-  if (!sizes.length) return void 0;
-  const pizza = { sizes };
-  for (const list of PIZZA_LISTS) {
-    const clean3 = list.key === "crusts" ? sanitizeCrusts(input[list.key], newId) : sanitizeList(input[list.key], newId);
-    if (clean3) pizza[list.key] = clean3;
-  }
-  return pizza;
-}
-function pizzaGroups(product, others) {
-  const pizza = product.pizza;
-  if (!pizza?.sizes.length) return [];
-  const sizeGroupId = "pz-tamanho";
-  const groups = [
-    {
-      id: sizeGroupId,
-      name: "Tamanho",
-      min: 1,
-      max: 1,
-      pricing: "sum",
-      options: pizza.sizes.map((size) => ({
-        id: `pz-${size.id}`,
-        name: size.name,
-        price: size.price,
-        ...size.soldOut ? { available: false } : {}
-      }))
-    }
-  ];
-  for (const size of pizza.sizes) {
-    if (size.maxFlavors < 2) continue;
-    const options = others.flatMap((other) => {
-      if (other.id === product.id || other.available === false || !same(other.category, product.category)) return [];
-      const match = other.pizza?.sizes.find((item) => same(item.name, size.name));
-      if (!match) return [];
-      return [
-        {
-          id: other.id,
-          name: other.name,
-          price: match.price,
-          ...other.soldOut || match.soldOut ? { available: false } : {}
-        }
-      ];
-    });
-    if (!options.length) continue;
-    groups.push({
-      id: `pz-sabores-${size.id}`,
-      name: size.maxFlavors === 2 ? "Meio a meio com" : "Outros sabores",
-      min: 0,
-      max: Math.min(size.maxFlavors - 1, options.length),
-      pricing: "highest",
-      anchor: size.price,
-      options,
-      showIf: { groupId: sizeGroupId, optionIds: [`pz-${size.id}`] }
-    });
-  }
-  const crustRequired = (pizza.crusts?.min ?? 1) > 0;
-  if (pizza.crusts?.items.length)
-    groups.push({
-      id: "pz-borda",
-      name: "Borda",
-      min: crustRequired ? 1 : 0,
-      max: 1,
-      pricing: "sum",
-      ...crustRequired ? { ask: true } : {},
-      perUnit: true,
-      options: [
-        ...crustRequired ? [{ id: "pz-sem-borda", name: "Sem borda", price: 0 }] : [],
-        ...pizza.crusts.items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          ...item.soldOut ? { available: false } : {}
-        }))
-      ]
-    });
-  for (const list of PIZZA_LISTS) {
-    if (list.key === "crusts") continue;
-    const choices = pizza[list.key];
-    if (!choices?.items.length) continue;
-    const max = Math.max(1, Math.min(choices.max, choices.items.length));
-    groups.push({
-      id: list.id,
-      name: list.name,
-      min: Math.min(choices.min, max),
-      max,
-      pricing: "sum",
-      options: choices.items.map((item) => ({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        ...item.soldOut ? { available: false } : {}
-      }))
-    });
-  }
-  return groups;
-}
-function compilePizzaMenu(products) {
-  const pizzas = products.filter((product) => product.pizza?.sizes.length);
-  if (!pizzas.length) return products;
-  return products.map(
-    (product) => product.pizza?.sizes.length ? { ...product, price: 0, optionGroups: pizzaGroups(product, pizzas) } : product
-  );
-}
-
-// src/utils/relatorioCardapio.ts
-var saoPauloDay2 = (date = /* @__PURE__ */ new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(date);
-var counted = (order) => order.status !== "cancelled" && !order.totalPending;
-function computeMenuReport(products, stats, orders) {
-  const rows = new Map(
-    products.map((product) => [
-      product.id,
-      {
-        productId: product.id,
-        name: product.name,
-        category: product.category,
-        views: 0,
-        adds: 0,
-        orders: 0,
-        quantity: 0,
-        revenue: 0
-      }
-    ])
-  );
-  for (const day2 of stats) {
-    for (const [id, count] of Object.entries(day2.views ?? {})) {
-      const row = rows.get(id);
-      if (row) row.views += count;
-    }
-    for (const [id, count] of Object.entries(day2.adds ?? {})) {
-      const row = rows.get(id);
-      if (row) row.adds += count;
-    }
-  }
-  for (const order of orders) {
-    if (!counted(order)) continue;
-    const seen = /* @__PURE__ */ new Set();
-    for (const item of order.items) {
-      const row = rows.get(item.productId);
-      if (!row) continue;
-      row.quantity += item.quantity;
-      row.revenue = Math.round((row.revenue + item.total) * 100) / 100;
-      if (!seen.has(item.productId)) {
-        row.orders += 1;
-        seen.add(item.productId);
-      }
-    }
-  }
-  const list = [...rows.values()];
-  const totalViews = list.reduce((sum, row) => sum + row.views, 0);
-  const topRevenue = [...list].sort((a, b) => b.revenue - a.revenue).slice(0, 3);
-  for (const row of list) {
-    if (row.views > 0) row.conversion = Math.min(1, row.orders / row.views);
-    if (!totalViews && !row.orders) row.tag = "sem-dados";
-    else if (row.revenue > 0 && topRevenue.includes(row)) row.tag = "campeao";
-    else if (row.views >= 10 && (row.conversion ?? 0) < 0.1) row.tag = "abre-e-nao-pede";
-    else if (totalViews >= 30 && row.views === 0) row.tag = "ninguem-abre";
-  }
-  return list.sort((a, b) => b.revenue - a.revenue || b.views - a.views || a.name.localeCompare(b.name, "pt-BR"));
-}
-function bestSellers(orders, availableIds, limit = 6) {
-  const quantity = /* @__PURE__ */ new Map();
-  for (const order of orders) {
-    if (!counted(order)) continue;
-    for (const item of order.items)
-      if (availableIds.includes(item.productId))
-        quantity.set(item.productId, (quantity.get(item.productId) ?? 0) + item.quantity);
-  }
-  const ranked = [...quantity.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-  return ranked.length >= 3 ? ranked.slice(0, limit) : [];
-}
-
-// src/utils/horario.ts
-var DAY_NAMES = ["Domingo", "Segunda", "Ter\xE7a", "Quarta", "Quinta", "Sexta", "S\xE1bado"];
-var WEEK_MINUTES = 7 * 24 * 60;
-var zone = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Sao_Paulo",
-  weekday: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23"
-});
-var WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-function weekMinute(now2) {
-  const parts = Object.fromEntries(zone.formatToParts(now2).map((part) => [part.type, part.value]));
-  return WEEKDAYS[parts.weekday] * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
-}
-var valid = (time2) => typeof time2 === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time2);
-var minutes = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
-function sanitizeOpeningHours(value, previous) {
-  if (value === void 0) return previous;
-  if (!value || typeof value !== "object") return void 0;
-  const input = value;
-  const rawWeek = Array.isArray(input.week) ? input.week : [];
-  const week = Array.from(
-    { length: 7 },
-    (_, day2) => (Array.isArray(rawWeek[day2]) ? rawWeek[day2] : []).slice(0, 3).flatMap((raw) => {
-      const shift = raw && typeof raw === "object" ? raw : {};
-      return valid(shift.start) && valid(shift.end) && shift.start !== shift.end ? [{ start: shift.start, end: shift.end }] : [];
-    })
-  );
-  return { enabled: input.enabled === true, week };
-}
-function intervals(hours) {
-  return hours.week.flatMap(
-    (shifts, day2) => shifts.map((shift) => {
-      const start = day2 * 1440 + minutes(shift.start);
-      let end = day2 * 1440 + minutes(shift.end);
-      if (end <= start) end += 1440;
-      return { start, end };
-    })
-  );
-}
-var clock = (minute) => `${String(Math.floor(minute % 1440 / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
-function openingStatus(hours, now2 = /* @__PURE__ */ new Date()) {
-  if (!hours?.enabled) return { open: true, text: "" };
-  const list = intervals(hours);
-  if (!list.length) return { open: false, text: "Sem hor\xE1rio de funcionamento cadastrado." };
-  const current = weekMinute(now2);
-  for (const { start, end } of list) {
-    for (const shift of [0, -WEEK_MINUTES]) {
-      if (current >= start + shift && current < end + shift) return { open: true, text: `Aberto at\xE9 ${clock(end)}` };
-    }
-  }
-  const next = list.map(({ start }) => (start - current + WEEK_MINUTES) % WEEK_MINUTES).sort((a, b) => a - b)[0];
-  const opensAt = current + next;
-  const daysAhead = Math.floor(opensAt / 1440) - Math.floor(current / 1440);
-  const day2 = Math.floor(opensAt / 1440) % 7;
-  const nome = DAY_NAMES[day2].toLowerCase();
-  const when = daysAhead === 0 ? "hoje" : daysAhead === 1 ? "amanh\xE3" : daysAhead >= 7 ? `${day2 === 0 || day2 === 6 ? "no pr\xF3ximo" : "na pr\xF3xima"} ${nome}` : nome;
-  return { open: false, text: `Abrimos ${when} \xE0s ${clock(opensAt)}` };
-}
-var DEFAULT_OPENING_HOURS = {
-  enabled: false,
-  week: Array.from({ length: 7 }, () => [{ start: "18:00", end: "23:00" }])
-};
-
-// src/utils/promocoes.ts
-var minutes2 = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
-function promotionActive(promotion, now2 = /* @__PURE__ */ new Date()) {
-  if (!promotion.active) return false;
-  const current = weekMinute(now2);
-  return promotion.days.some((day2) => {
-    const start = day2 * 1440 + minutes2(promotion.start);
-    let end = day2 * 1440 + minutes2(promotion.end);
-    if (end <= start) end += 1440;
-    return current >= start && current < end || current + 7 * 1440 >= start && current + 7 * 1440 < end;
-  });
-}
-function applyPromotions(products, promotions, now2 = /* @__PURE__ */ new Date()) {
-  const live = promotions.filter((promotion) => promotionActive(promotion, now2));
-  if (!live.length) return products;
-  return products.map((product) => {
-    let best = null;
-    const original = startingPrice(product);
-    for (const promotion of live) {
-      if (!promotion.productIds.includes(product.id)) continue;
-      const candidate = promotion.kind === "percent" ? { ...product, discountPercent: promotion.value } : { ...product, price: Math.min(product.price, promotion.value), discountPercent: void 0 };
-      if (startingPrice(candidate) >= original && !(promotion.kind === "percent" && original === 0)) continue;
-      if (!best || startingPrice(candidate) < startingPrice(best))
-        best = { ...candidate, promotion: { name: promotion.name, originalPrice: original, until: promotion.end } };
-    }
-    return best ?? product;
-  });
-}
-
-// src/utils/cardapio.ts
-var MAX_CATEGORIES = 80;
-var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-var minutes3 = (time2) => Number(time2.slice(0, 2)) * 60 + Number(time2.slice(3, 5));
-function sanitizeSchedule(value) {
-  if (!value || typeof value !== "object") return void 0;
-  const input = value;
-  const days = Array.isArray(input.days) ? [...new Set(input.days.filter((day2) => Number.isInteger(day2) && day2 >= 0 && day2 <= 6))].sort() : [];
-  const { start, end } = input;
-  if (!days.length || typeof start !== "string" || typeof end !== "string") return void 0;
-  if (!TIME.test(start) || !TIME.test(end) || start === end) return void 0;
-  return { days, start, end };
-}
-function scheduleOpen(schedule, now2 = /* @__PURE__ */ new Date()) {
-  if (!schedule) return true;
-  const current = weekMinute(now2);
-  const day2 = Math.floor(current / 1440);
-  const minute = current % 1440;
-  const start = minutes3(schedule.start);
-  const end = minutes3(schedule.end);
-  if (start < end) return schedule.days.includes(day2) && minute >= start && minute < end;
-  return schedule.days.includes(day2) && minute >= start || schedule.days.includes((day2 + 6) % 7) && minute < end;
-}
-var key4 = (name) => name.trim().toLocaleLowerCase("pt-BR");
-function completeCategories(saved, products, businessId, makeId) {
-  const list = [...saved];
-  const known = new Set(list.map((category) => key4(category.name)));
-  for (const product of products) {
-    const name = product.category.trim();
-    if (!name || known.has(key4(name))) continue;
-    known.add(key4(name));
-    list.push({ id: makeId(name), businessId, name });
-  }
-  return list;
-}
-function sanitizeCategories(value, businessId, makeId) {
-  if (!Array.isArray(value)) return [];
-  const seen = /* @__PURE__ */ new Set();
-  const list = [];
-  for (const raw of value.slice(0, MAX_CATEGORIES)) {
-    const input = raw && typeof raw === "object" ? raw : {};
-    const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
-    if (!name || seen.has(key4(name))) continue;
-    seen.add(key4(name));
-    const channels = input.channels && typeof input.channels === "object" ? input.channels : null;
-    const schedule = sanitizeSchedule(input.schedule);
-    list.push({
-      id: typeof input.id === "string" && input.id.trim() ? input.id.trim().slice(0, 100) : makeId(),
-      businessId,
-      name,
-      ...input.paused === true ? { paused: true } : {},
-      ...schedule ? { schedule } : {},
-      // Só guarda os canais quando algum está desligado (o normal é aparecer em todos).
-      ...channels && (channels.storefront === false || channels.pdv === false) ? { channels: { storefront: channels.storefront !== false, pdv: channels.pdv !== false } } : {},
-      ...input.pizza ? { pizza: true } : {}
-    });
-  }
-  return list;
-}
-var findCategory = (categories, name) => categories.find((category) => key4(category.name) === key4(name));
-function categoryVisible(category, channel, now2 = /* @__PURE__ */ new Date()) {
-  if (!category) return true;
-  if (category.paused || category.channels?.[channel] === false) return false;
-  return scheduleOpen(category.schedule, now2);
-}
-function productVisible(product, categories, channel, now2 = /* @__PURE__ */ new Date()) {
-  return product.available !== false && scheduleOpen(product.schedule, now2) && categoryVisible(findCategory(categories, product.category), channel, now2);
-}
-function sortByCategory(products, categories) {
-  const position = new Map(categories.map((category, index) => [key4(category.name), index]));
-  return products.map((product, index) => ({ product, index, at: position.get(key4(product.category)) ?? categories.length })).sort((a, b) => a.at - b.at || a.index - b.index).map(({ product }) => product);
-}
-function menuFor(products, categories, channel, now2 = /* @__PURE__ */ new Date()) {
-  return sortByCategory(
-    products.filter((product) => productVisible(product, categories, channel, now2)),
-    categories
-  );
-}
-function orderBlock(product, categories, channel, now2 = /* @__PURE__ */ new Date()) {
-  if (!product || !productVisible(product, categories, channel, now2)) return "n\xE3o est\xE1 dispon\xEDvel agora";
-  if (product.soldOut) return "esgotou";
-  return null;
-}
-
-// src/utils/marcos.ts
-var ORDER_MILESTONES = [100, 500, 1e3, 2500, 5e3, 1e4, 25e3, 5e4, 1e5];
-function reachedMilestone(orders) {
-  return ORDER_MILESTONES.filter((milestone) => orders >= milestone).at(-1) ?? null;
-}
-
-// server/services/menuCategories.ts
-var import_node_crypto18 = require("node:crypto");
-init_repository();
-var MENU_CATEGORIES = "menu-categories";
-var derivedId = (name) => `categoria:${name.trim().toLocaleLowerCase("pt-BR")}`.slice(0, 100);
-async function menuCategories(businessId, products) {
-  const [saved] = await readCollectionBy2(MENU_CATEGORIES, "businessId", businessId);
-  return completeCategories(saved?.categories ?? [], products, businessId, derivedId);
-}
-async function saveMenuCategories(businessId, raw, products) {
-  const categories = completeCategories(
-    sanitizeCategories(raw, businessId, import_node_crypto18.randomUUID),
-    products,
-    businessId,
-    derivedId
-  );
-  const record = { id: businessId, businessId, categories, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-  await mutateCollection2(MENU_CATEGORIES, (items) => ({
-    items: [...items.filter((item) => item.businessId !== businessId), record],
-    result: void 0
-  }));
-  return categories;
-}
-
-// server/routes/storefront.ts
-init_errorReports();
-
-// src/utils/pix.ts
-var digits = (value) => value.replace(/\D/g, "");
-function normalizePixKey(raw) {
-  const value = raw.trim();
-  if (!value) return null;
-  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))
-    return { key: value.toLowerCase(), type: "random" };
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-    return value.length <= 77 ? { key: value.toLowerCase(), type: "email" } : null;
-  const only = digits(value);
-  if (/^\+/.test(value) || /[()\s-]/.test(value) && only.length >= 10 && only.length <= 13 && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(value)) {
-    const phone = only.length <= 11 ? `55${only}` : only;
-    return phone.length >= 12 && phone.length <= 13 ? { key: `+${phone}`, type: "phone" } : null;
-  }
-  if (only.length === 11) return { key: only, type: "cpf" };
-  if (only.length === 14) return { key: only, type: "cnpj" };
-  return null;
-}
-var plain = (value, max) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 .\-]/g, "").trim().toUpperCase().slice(0, max);
-var field = (id, value) => `${id}${String(value.length).padStart(2, "0")}${value}`;
-function crc16(payload) {
-  let crc = 65535;
-  for (const char of new TextEncoder().encode(payload)) {
-    crc ^= char << 8;
-    for (let bit = 0; bit < 8; bit++) crc = crc & 32768 ? (crc << 1 ^ 4129) & 65535 : crc << 1 & 65535;
-  }
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-function pixPayload(input) {
-  const account = field("00", "br.gov.bcb.pix") + field("01", input.key) + (input.description ? field("02", input.description.slice(0, 40)) : "");
-  const txid = (input.txid ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
-  const body = field("00", "01") + field("26", account) + field("52", "0000") + field("53", "986") + (input.amount && input.amount > 0 ? field("54", input.amount.toFixed(2)) : "") + field("58", "BR") + field("59", plain(input.name, 25) || "LOJA") + field("60", plain(input.city, 15) || "BRASIL") + field("62", field("05", txid)) + "6304";
-  return body + crc16(body);
-}
-
-// src/utils/agendamento.ts
-var DEFAULT_SCHEDULE = { enabled: false, minLeadMinutes: 60, maxDays: 7 };
-var STEP = 30;
-var OFFSET = "-03:00";
-var SP_MS = 3 * 36e5;
-function scheduleConfig(settings) {
-  const saved = settings?.scheduling;
-  return {
-    enabled: Boolean(saved?.enabled),
-    minLeadMinutes: Math.min(
-      24 * 60,
-      Math.max(15, Math.round(saved?.minLeadMinutes ?? DEFAULT_SCHEDULE.minLeadMinutes))
-    ),
-    maxDays: Math.min(30, Math.max(1, Math.round(saved?.maxDays ?? DEFAULT_SCHEDULE.maxDays)))
-  };
-}
-var spParts = (date) => {
-  const shifted = new Date(date.getTime() - SP_MS).toISOString();
-  return { day: shifted.slice(0, 10), time: shifted.slice(11, 16) };
-};
-var atSp = (day2, time2) => /* @__PURE__ */ new Date(`${day2}T${time2}:00${OFFSET}`);
-function openAt(settings, date) {
-  if (settings.openingHours?.enabled) return openingStatus(settings.openingHours, date).open;
-  const { time: time2 } = spParts(date);
-  return time2 >= "10:00" && time2 <= "22:30";
-}
-function scheduleSlots(settings, now2 = /* @__PURE__ */ new Date()) {
-  const config = scheduleConfig(settings);
-  if (!config.enabled) return [];
-  const earliest = now2.getTime() + config.minLeadMinutes * 6e4;
-  const today = spParts(now2).day;
-  const days = [];
-  for (let offset = 0; offset <= config.maxDays; offset++) {
-    const day2 = new Date(atSp(today, "12:00").getTime() + offset * 864e5).toISOString().slice(0, 10);
-    const slots = [];
-    for (let minute = 0; minute < 1440; minute += STEP) {
-      const time2 = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
-      const date = atSp(day2, time2);
-      if (date.getTime() < earliest || !openAt(settings, date)) continue;
-      slots.push({ value: date.toISOString(), time: time2 });
-    }
-    if (slots.length) days.push({ day: day2, label: dayLabel(day2, today), slots });
-  }
-  return days;
-}
-var WEEKDAY = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "s\xE1b."];
-function dayLabel(day2, today) {
-  const diff = Math.round((Date.parse(`${day2}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
-  if (diff === 0) return "Hoje";
-  if (diff === 1) return "Amanh\xE3";
-  const [, month, date] = day2.split("-");
-  return `${WEEKDAY[(/* @__PURE__ */ new Date(`${day2}T12:00:00Z`)).getUTCDay()]} ${date}/${month}`;
-}
-function validateSchedule(settings, value, now2 = /* @__PURE__ */ new Date()) {
-  const config = scheduleConfig(settings);
-  if (!config.enabled) return { error: "Esta loja n\xE3o aceita pedidos agendados." };
-  const date = typeof value === "string" ? new Date(value) : /* @__PURE__ */ new Date(NaN);
-  if (Number.isNaN(date.getTime())) return { error: "Escolha o dia e o hor\xE1rio do agendamento." };
-  const iso = date.toISOString();
-  const valid2 = scheduleSlots(settings, now2).some((day2) => day2.slots.some((slot) => slot.value === iso));
-  return valid2 ? { scheduledFor: iso } : { error: "Esse hor\xE1rio n\xE3o est\xE1 mais dispon\xEDvel. Escolha outro." };
-}
-
-// src/utils/cashback.ts
-var CASHBACK_PAUSED = true;
-var DEFAULT_CASHBACK = { enabled: false, percent: 5, minimumOrder: 0, validityDays: 60 };
-var cents5 = (value) => Math.round(value * 100) / 100;
-var DAY2 = 864e5;
-function cashbackConfig(settings) {
-  return {
-    enabled: Boolean(settings?.cashbackEnabled),
-    percent: settings?.cashbackPercent ?? DEFAULT_CASHBACK.percent,
-    minimumOrder: settings?.cashbackMinimumOrder ?? DEFAULT_CASHBACK.minimumOrder,
-    validityDays: settings?.cashbackValidityDays ?? DEFAULT_CASHBACK.validityDays
-  };
-}
-var productDiscount = (order) => order.discountKind === "free_delivery" ? 0 : Math.min(order.discount ?? 0, order.subtotal);
-var cashbackBase = (order) => Math.max(0, cents5(order.subtotal - productDiscount(order) - (order.cashbackUsed ?? 0)));
-function cashbackEarning(order, config, now2 = /* @__PURE__ */ new Date()) {
-  if (!config.enabled || order.totalPending || config.percent <= 0) return null;
-  const base = cashbackBase(order);
-  if (base <= 0 || base < config.minimumOrder) return null;
-  const amount5 = cents5(base * config.percent / 100);
-  if (amount5 < 0.01) return null;
-  return {
-    amount: amount5,
-    earnedAt: now2.toISOString(),
-    expiresAt: new Date(now2.getTime() + config.validityDays * DAY2).toISOString()
-  };
-}
-function cashbackBalance(orders, now2 = /* @__PURE__ */ new Date()) {
-  const events = [];
-  for (const order of orders) {
-    if (order.status === "finished" && order.cashbackEarned && order.cashbackEarnedAt && order.cashbackExpiresAt) {
-      events.push({
-        kind: "earn",
-        at: Date.parse(order.cashbackEarnedAt),
-        amount: order.cashbackEarned,
-        expiresAt: Date.parse(order.cashbackExpiresAt)
-      });
-    }
-    if (order.status !== "cancelled" && order.cashbackUsed)
-      events.push({ kind: "use", at: Date.parse(order.createdAt), amount: order.cashbackUsed });
-  }
-  events.sort((a, b) => a.at - b.at || (a.kind === "earn" ? -1 : 1));
-  const lots = [];
-  for (const event of events) {
-    if (event.kind === "earn") {
-      lots.push({ remaining: event.amount, expiresAt: event.expiresAt });
-      continue;
-    }
-    let toUse = event.amount;
-    for (const lot of [...lots].sort((a, b) => a.expiresAt - b.expiresAt)) {
-      if (toUse <= 0) break;
-      if (lot.expiresAt <= event.at || lot.remaining <= 0) continue;
-      const taken = Math.min(lot.remaining, toUse);
-      lot.remaining = cents5(lot.remaining - taken);
-      toUse = cents5(toUse - taken);
-    }
-  }
-  const valid2 = lots.filter((lot) => lot.remaining > 0 && lot.expiresAt > now2.getTime()).sort((a, b) => a.expiresAt - b.expiresAt);
-  const balance = cents5(valid2.reduce((sum, lot) => sum + lot.remaining, 0));
-  const first = valid2[0];
-  return {
-    balance,
-    nextExpiry: first ? { amount: first.remaining, expiresAt: new Date(first.expiresAt).toISOString() } : null
-  };
-}
-var cashbackToUse = (balance, order) => cents5(Math.max(0, Math.min(balance, order.subtotal - productDiscount(order))));
-
-// server/routes/storefront.ts
-init_repository();
-init_access();
-
-// server/services/geocoding.ts
-var normalizeNumber = (value) => value.toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]/g, "");
-var NOMINATIM_INTERVAL_MS = process.env.VITEST ? 0 : 1100;
-var nominatimQueue = Promise.resolve();
-function searchNominatim(parameters) {
-  const turn = nominatimQueue.then(() => requestNominatim(parameters));
-  nominatimQueue = turn.catch(() => void 0).then(() => new Promise((done) => setTimeout(done, NOMINATIM_INTERVAL_MS)));
-  return turn;
-}
-async function requestNominatim(parameters) {
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
-    headers: {
-      "User-Agent": "DeliveryDasQuebradas/0.1 (delivery-address-geocoding)",
-      "Accept-Language": "pt-BR,pt;q=0.9"
-    },
-    signal: AbortSignal.timeout(8e3)
-  });
-  if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
-  return await response.json();
-}
-var CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
-var CACHE_MAX_ENTRIES = 1e3;
-var cache3 = /* @__PURE__ */ new Map();
-var cacheKey = (address) => [address.cep.replace(/\D/g, ""), address.street, address.number, address.city, address.state].map((part) => part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim()).join("|");
-function isGeocodeCached(address) {
-  const saved = cache3.get(cacheKey(address));
-  return Boolean(saved && saved.expiresAt > Date.now());
-}
-function geocodeAddress(address) {
-  const key5 = cacheKey(address);
-  const now2 = Date.now();
-  const saved = cache3.get(key5);
-  if (saved && saved.expiresAt > now2) return saved.result;
-  const result = lookupAddress(address);
-  cache3.set(key5, { expiresAt: now2 + CACHE_TTL_MS, result });
-  result.catch(() => {
-    if (cache3.get(key5)?.result === result) cache3.delete(key5);
-  });
-  if (cache3.size > CACHE_MAX_ENTRIES) cache3.delete(cache3.keys().next().value);
-  return result;
-}
-async function lookupAddress(address) {
-  const postalcode = address.cep.replace(/\D/g, "");
-  const common = { format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "br" };
-  let results = await searchNominatim(
-    new URLSearchParams({
-      ...common,
-      street: `${address.number} ${address.street}`,
-      city: address.city,
-      state: address.state,
-      country: "Brasil",
-      ...postalcode ? { postalcode } : {}
-    })
-  );
-  if (!results.length) {
-    results = await searchNominatim(
-      new URLSearchParams({
-        ...common,
-        q: [address.street, address.number, address.neighborhood, address.city, address.state, postalcode, "Brasil"].filter(Boolean).join(", ")
-      })
-    );
-  }
-  if (!results.length) return null;
-  const expectedNumber = normalizeNumber(address.number);
-  const exact = results.find((item) => normalizeNumber(item.address?.house_number || "") === expectedNumber);
-  const selected = exact || results[0];
-  const latitude = Number(selected.lat);
-  const longitude = Number(selected.lon);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  return {
-    latitude,
-    longitude,
-    precision: exact ? "house" : "street",
-    displayName: selected.display_name
-  };
-}
-var cepCache = /* @__PURE__ */ new Map();
-function pointFromCep(cep) {
-  const digits4 = cep.replace(/\D/g, "");
-  if (digits4.length !== 8) return Promise.resolve(null);
-  const now2 = Date.now();
-  const saved = cepCache.get(digits4);
-  if (saved && saved.expiresAt > now2) return saved.result;
-  const result = lookupCep(digits4);
-  cepCache.set(digits4, { expiresAt: now2 + CACHE_TTL_MS, result });
-  result.catch(() => {
-    if (cepCache.get(digits4)?.result === result) cepCache.delete(digits4);
-  });
-  if (cepCache.size > CACHE_MAX_ENTRIES) cepCache.delete(cepCache.keys().next().value);
-  return result;
-}
-async function lookupCep(cep) {
-  const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, { signal: AbortSignal.timeout(8e3) });
-  if (response.status === 404 || response.status === 400) return null;
-  if (!response.ok) throw new Error(`BrasilAPI respondeu ${response.status}`);
-  const data = await response.json();
-  if (!data.city || !data.state) return null;
-  const place = { cep, number: "", neighborhood: data.neighborhood || "", city: data.city, state: data.state };
-  const found = (data.street ? await geocodeAddress({ ...place, street: data.street }) : null) ?? (data.neighborhood ? await geocodeAddress({ ...place, cep: "", street: data.neighborhood }) : null);
-  return found ? [found.latitude, found.longitude] : null;
-}
-
-// server/services/couponUsage.ts
-init_crm();
-var digits2 = phoneKey;
-function couponUsage(orders, businessId, code, customerPhone = "") {
-  const phone = digits2(customerPhone);
-  const used = orders.filter(
-    (order) => order.businessId === businessId && order.couponCode === code && order.status !== "cancelled"
-  );
-  const known = phone.length >= 10;
-  return {
-    uses: used.length,
-    customerUses: known ? used.filter((order) => digits2(order.customerPhone) === phone).length : 0,
-    // Cupom de primeira compra: conta qualquer pedido deste telefone (sem o telefone, fica para o fechamento).
-    customerOrders: known ? orders.filter(
-      (order) => order.businessId === businessId && order.status !== "cancelled" && digits2(order.customerPhone) === phone
-    ).length : 0
-  };
-}
-
-// server/services/satisfaction.ts
-function summarizeReviews(orders, since, recentLimit = 50) {
-  const reviewed = orders.filter((order) => order.review && new Date(order.review.createdAt) >= since).sort((a, b) => b.review.createdAt.localeCompare(a.review.createdAt));
-  const distribution = [0, 0, 0, 0, 0];
-  reviewed.forEach((order) => {
-    distribution[order.review.rating - 1] += 1;
-  });
-  const total = reviewed.reduce((sum, order) => sum + order.review.rating, 0);
-  return {
-    count: reviewed.length,
-    average: reviewed.length ? Math.round(total / reviewed.length * 10) / 10 : null,
-    distribution,
-    recent: reviewed.slice(0, recentLimit).map((order) => ({
-      orderNumber: order.orderNumber,
-      customerName: order.customerName,
-      rating: order.review.rating,
-      comment: order.review.comment,
-      createdAt: order.review.createdAt
-    }))
-  };
-}
-function parseReview(body) {
-  const input = body && typeof body === "object" ? body : {};
-  const rating = input.rating;
-  if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5)
-    return { error: "Escolha de 1 a 5 estrelas." };
-  const comment = typeof input.comment === "string" ? input.comment.trim().slice(0, 500) : "";
-  return { rating, comment: comment || void 0 };
-}
-
-// server/validation/staffOrders.ts
-var text4 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var finite = (value) => typeof value === "number" && Number.isFinite(value) ? value : NaN;
-var money = (value) => Math.round(value * 100) / 100;
-var PAYMENT_LABELS = ["Pix", "Dinheiro", "Cart\xE3o", "Cart\xE3o na entrega", "Cart\xE3o online", "Pagamento a confirmar"];
-function paymentKind(label) {
-  if (/dinheiro/i.test(label)) return "cash";
-  if (/cart[aã]o/i.test(label)) return "card";
-  return "pix";
-}
-function parseAddress(value) {
-  const input = value && typeof value === "object" ? value : {};
-  const address = {
-    cep: text4(input.cep, 9).replace(/\D/g, ""),
-    street: text4(input.street, 160),
-    number: text4(input.number, 20),
-    complement: text4(input.complement, 80),
-    neighborhood: text4(input.neighborhood, 80),
-    city: text4(input.city, 80),
-    state: text4(input.state, 2).toUpperCase()
-  };
-  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
-}
-function parseOptions(value) {
-  if (!Array.isArray(value)) return [];
-  return value.slice(0, 100).flatMap((raw) => {
-    const input = raw && typeof raw === "object" ? raw : {};
-    const name = text4(input.name, 80);
-    const price = finite(input.price);
-    const quantity = Math.floor(finite(input.quantity));
-    return name ? [
-      {
-        groupId: text4(input.groupId, 100),
-        group: text4(input.group, 60),
-        optionId: text4(input.optionId, 100),
-        name,
-        price: price >= 0 && price <= 1e5 ? money(price) : 0,
-        ...quantity > 1 && quantity <= 200 ? { quantity } : {}
-      }
-    ] : [];
-  });
-}
-function parseItems(value, catalog) {
-  if (!Array.isArray(value) || !value.length) return { error: "Adicione pelo menos um item ao pedido." };
-  if (value.length > 60) return { error: "O pedido pode ter no m\xE1ximo 60 itens." };
-  const items = [];
-  for (const raw of value) {
-    const input = raw && typeof raw === "object" ? raw : {};
-    const name = text4(input.name, 120);
-    const quantity = finite(input.quantity);
-    const unitPrice = finite(input.unitPrice);
-    if (!name) return { error: "Todos os itens precisam de nome." };
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)
-      return { error: `Quantidade inv\xE1lida em "${name}".` };
-    if (!(unitPrice >= 0) || unitPrice > 1e5) return { error: `Pre\xE7o inv\xE1lido em "${name}".` };
-    const productId = text4(input.productId, 100);
-    const known = productId && catalog.some((product) => product.id === productId) ? productId : "";
-    const options = parseOptions(input.options);
-    const note = text4(input.note, 140);
-    items.push({
-      productId: known,
-      name,
-      quantity,
-      unitPrice: money(unitPrice),
-      total: money(unitPrice * quantity),
-      ...options.length ? { options } : {},
-      ...note ? { note } : {}
-    });
-  }
-  return { value: items };
-}
-function parseStaffOrder(body, catalog, options = {}) {
-  const input = body && typeof body === "object" ? body : {};
-  const customerName = text4(input.customerName, 80);
-  if (!customerName) return { error: "Informe o nome do cliente." };
-  const customerPhone = text4(input.customerPhone, 24);
-  const fulfillment = input.fulfillment === "pickup" || input.fulfillment === "table" ? input.fulfillment : "delivery";
-  const tableNumber = fulfillment === "table" ? finite(input.tableNumber) : void 0;
-  if (fulfillment === "table" && (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 200))
-    return { error: "Escolha uma mesa v\xE1lida." };
-  const address = fulfillment === "delivery" ? parseAddress(input.address) : void 0;
-  const addressText = fulfillment === "delivery" && !address ? text4(input.addressText, 240) : void 0;
-  if (fulfillment === "delivery" && !address && !addressText)
-    return { error: "Informe CEP, rua, n\xFAmero, cidade e UF." };
-  const items = parseItems(input.items, catalog);
-  if ("error" in items) return items;
-  const fee = fulfillment === "delivery" ? finite(input.deliveryFee ?? 0) : 0;
-  if (!(fee >= 0) || fee > 1e3) return { error: "Taxa de entrega inv\xE1lida." };
-  const subtotal = money(items.value.reduce((sum, item) => sum + item.total, 0));
-  const totalPending = Boolean(options.allowPendingTotal && input.totalPending === true && subtotal === 0);
-  if (subtotal <= 0 && !totalPending) return { error: "O pedido precisa ter valor maior que zero." };
-  const requestedLabel = text4(input.paymentLabel, 60);
-  const paymentLabel = PAYMENT_LABELS.includes(requestedLabel) ? requestedLabel : "Pagamento a confirmar";
-  return {
-    value: {
-      customerName,
-      customerPhone,
-      fulfillment,
-      tableNumber,
-      address,
-      addressText: addressText || void 0,
-      items: items.value,
-      subtotal,
-      deliveryFee: money(fee),
-      total: money(subtotal + fee),
-      payment: paymentKind(paymentLabel),
-      paymentLabel,
-      note: text4(input.note, 500) || void 0,
-      totalPending: totalPending || void 0
-    }
-  };
-}
-
-// src/utils/canalDeVenda.ts
-var isSocialNetwork = (value) => value === "instagram" || value === "facebook";
-
-// server/services/fiscal/invoices.ts
-var import_node_crypto19 = require("node:crypto");
-init_repository();
-
-// server/services/fiscal/nfce.ts
-var FOCUS_BASE = {
-  homologacao: "https://homologacao.focusnfe.com.br",
-  producao: "https://api.focusnfe.com.br"
-};
-var DEFAULT_FISCAL = {
-  environment: "homologacao",
-  token: "",
-  cnpj: "",
-  defaultNcm: "21069090",
-  productNcm: {},
-  cfop: "5102",
-  icmsSituation: "102",
-  cardCode: "03",
-  autoIssue: false
-};
-var digits3 = (value) => String(value ?? "").replace(/\D/g, "");
-var cents6 = (value) => Math.round(value * 100);
-var reais2 = (value) => Number((value / 100).toFixed(2));
-function validCpf(value) {
-  const cpf = digits3(value);
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-  const check = (length) => {
-    const sum = [...cpf.slice(0, length)].reduce(
-      (total, digit, index) => total + Number(digit) * (length + 1 - index),
-      0
-    );
-    return sum * 10 % 11 % 10;
-  };
-  return check(9) === Number(cpf[9]) && check(10) === Number(cpf[10]);
-}
-function validCnpj(value) {
-  const cnpj = digits3(value);
-  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
-  const check = (length) => {
-    const weights = length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-    const rest = [...cnpj.slice(0, length)].reduce((total, digit, index) => total + Number(digit) * weights[index], 0) % 11;
-    return rest < 2 ? 0 : 11 - rest;
-  };
-  return check(12) === Number(cnpj[12]) && check(13) === Number(cnpj[13]);
-}
-function paymentCodeOf(order, cardCode) {
-  if (order.payment === "pix") return "17";
-  if (order.payment === "card")
-    return /d[ée]bito/i.test(order.paymentLabel ?? "") ? "04" : /cr[ée]dito/i.test(order.paymentLabel ?? "") ? "03" : cardCode;
-  if (/a confirmar/i.test(order.paymentLabel ?? "")) return "99";
-  return "01";
-}
-function spread(total, weights) {
-  const sum = weights.reduce((a, b) => a + b, 0);
-  if (!total || !sum) return weights.map(() => 0);
-  const parts = weights.map((weight) => Math.floor(total * weight / sum));
-  parts[parts.length - 1] += total - parts.reduce((a, b) => a + b, 0);
-  return parts;
-}
-function buildNfcePayload(order, settings, options = {}) {
-  const items = order.items.filter((item) => item.quantity > 0 && item.total > 0);
-  if (!items.length) throw new Error("O pedido n\xE3o tem itens com valor para a nota.");
-  const gross = items.map((item) => cents6(item.total));
-  const discounts = spread(cents6((order.discount ?? 0) + (order.cashbackUsed ?? 0)), gross);
-  const extras = spread(order.fulfillment === "delivery" ? cents6(order.deliveryFee) : 0, gross);
-  const total = gross.reduce((a, b) => a + b, 0) - discounts.reduce((a, b) => a + b, 0) + extras.reduce((a, b) => a + b, 0);
-  if (total <= 0) throw new Error("O total da nota precisa ser maior que zero.");
-  const cpf = digits3(options.cpf);
-  const paymentCode = options.paymentCode ?? paymentCodeOf(order, settings.cardCode);
-  const delivery = order.fulfillment === "delivery" && order.address;
-  const payload = {
-    natureza_operacao: "VENDA AO CONSUMIDOR",
-    data_emissao: (options.now ?? /* @__PURE__ */ new Date()).toISOString(),
-    cnpj_emitente: digits3(settings.cnpj),
-    // 1: venda presencial (balcão, mesa, retirada); 4: entrega em domicílio.
-    presenca_comprador: delivery ? 4 : 1,
-    modalidade_frete: 9,
-    local_destino: 1,
-    indicador_inscricao_estadual_destinatario: 9,
-    ...cpf ? { cpf_destinatario: cpf } : {},
-    ...cpf || delivery ? { nome_destinatario: order.customerName.slice(0, 60) } : {},
-    ...delivery ? {
-      logradouro_destinatario: order.address.street.slice(0, 60),
-      numero_destinatario: order.address.number.slice(0, 60) || "S/N",
-      bairro_destinatario: order.address.neighborhood.slice(0, 60),
-      municipio_destinatario: order.address.city.slice(0, 60),
-      uf_destinatario: order.address.state.toUpperCase(),
-      cep_destinatario: digits3(order.address.cep)
-    } : {},
-    items: items.map((item, index) => {
-      const ncm = digits3(settings.productNcm[item.productId] || settings.defaultNcm);
-      const unit = Number((gross[index] / item.quantity / 100).toFixed(10));
-      return {
-        numero_item: index + 1,
-        codigo_produto: (item.productId || `item-${index + 1}`).slice(0, 60),
-        descricao: item.name.slice(0, 120),
-        codigo_ncm: ncm,
-        cfop: digits3(settings.cfop),
-        unidade_comercial: "UN",
-        unidade_tributavel: "UN",
-        quantidade_comercial: item.quantity,
-        quantidade_tributavel: item.quantity,
-        valor_unitario_comercial: unit,
-        valor_unitario_tributavel: unit,
-        valor_bruto: reais2(gross[index]),
-        ...discounts[index] ? { valor_desconto: reais2(discounts[index]) } : {},
-        ...extras[index] ? { valor_outras_despesas: reais2(extras[index]) } : {},
-        icms_origem: 0,
-        icms_situacao_tributaria: settings.icmsSituation
-      };
-    }),
-    formas_pagamento: [
-      {
-        forma_pagamento: paymentCode,
-        valor_pagamento: reais2(
-          total + (paymentCode === "01" && order.changeFor && cents6(order.changeFor) > total ? cents6(order.changeFor) - total : 0)
-        ),
-        // Cartão sem maquininha integrada ao PDV: "não integrado" (2).
-        ...paymentCode === "03" || paymentCode === "04" ? { tipo_integracao: 2 } : {},
-        ...paymentCode === "99" ? { descricao_pagamento: "A combinar" } : {}
-      }
-    ],
-    ...paymentCode === "01" && order.changeFor && cents6(order.changeFor) > total ? { valor_troco: reais2(cents6(order.changeFor) - total) } : {}
-  };
-  return { payload, total: reais2(total) };
-}
-var absolute = (base, value) => !value ? void 0 : /^https?:\/\//.test(value) ? value : `${base}${value.startsWith("/") ? "" : "/"}${value}`;
-function readFocusResponse(httpStatus, body, environment) {
-  const base = FOCUS_BASE[environment];
-  const errors = body?.erros?.map((error) => [error.campo, error.mensagem].filter(Boolean).join(": ")).filter(Boolean).join("; ");
-  const message = [body?.mensagem_sefaz || body?.mensagem, errors].filter(Boolean).join(" \u2014 ") || void 0;
-  const status = body?.status;
-  const fields = {
-    number: body?.numero !== void 0 ? String(body.numero) : void 0,
-    series: body?.serie !== void 0 ? String(body.serie) : void 0,
-    accessKey: body?.chave_nfe?.replace(/^NFe/, ""),
-    danfeUrl: absolute(base, body?.caminho_danfe),
-    xmlUrl: absolute(base, body?.caminho_xml_nota_fiscal),
-    consultUrl: body?.url_consulta_nf || body?.qrcode_url,
-    message
-  };
-  if (status === "autorizado") return { status: "authorized", ...fields };
-  if (status === "cancelado") return { status: "cancelled", ...fields };
-  if (status === "processando_autorizacao") return { status: "processing", ...fields };
-  if (status === "erro_autorizacao" || status === "denegado") return { status: "rejected", ...fields };
-  if (httpStatus === 404) return { status: "error", message: "A nota n\xE3o chegou \xE0 Focus NFe. Pode emitir de novo." };
-  if (httpStatus === 401 || httpStatus === 403)
-    return {
-      status: "error",
-      message: "Token da Focus NFe recusado. Confira o token e o ambiente (homologa\xE7\xE3o ou produ\xE7\xE3o)."
-    };
-  return { status: "error", message: message || `A Focus NFe respondeu com erro (${httpStatus}).` };
-}
-var authHeader = (token3) => `Basic ${Buffer.from(`${token3}:`).toString("base64")}`;
-async function focus(settings, method, path7, body) {
-  try {
-    const response = await fetch(`${FOCUS_BASE[settings.environment]}${path7}`, {
-      method,
-      headers: { Authorization: authHeader(settings.token), "Content-Type": "application/json" },
-      body: body === void 0 ? void 0 : JSON.stringify(body),
-      signal: AbortSignal.timeout(6e4)
-    });
-    const parsed = await response.json().catch(() => null);
-    return readFocusResponse(response.status, parsed, settings.environment);
-  } catch {
-    return {
-      status: "error",
-      message: "Sem resposta da Focus NFe. Confira a internet e toque em Atualizar.",
-      unreachable: true
-    };
-  }
-}
-var issueNfce = (settings, ref, payload) => focus(settings, "POST", `/v2/nfce?ref=${encodeURIComponent(ref)}`, payload);
-
-// server/services/fiscal/invoices.ts
-var SETTINGS = "fiscal-settings";
-var tokenKey = () => {
-  const fromEnv = process.env.FISCAL_TOKEN_ENCRYPTION_KEY?.trim();
-  return fromEnv ? (0, import_node_crypto19.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("fiscal-token");
-};
-function decryptToken(value) {
-  if (!value) return "";
-  try {
-    const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto19.createDecipheriv)("aes-256-gcm", tokenKey(), Buffer.from(iv, "base64url"));
-    decipher.setAuthTag(Buffer.from(tag, "base64url"));
-    return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
-  } catch {
-    return "";
-  }
-}
-var INVOICES = "fiscal-invoices";
-async function fiscalSettingsFor(businessId) {
-  const [saved] = await readCollectionBy2(SETTINGS, "businessId", businessId);
-  const { tokenEncrypted, ...rest } = saved ?? {};
-  return {
-    ...DEFAULT_FISCAL,
-    ...rest,
-    token: decryptToken(tokenEncrypted),
-    id: saved?.id ?? businessId,
-    businessId,
-    updatedAt: saved?.updatedAt ?? "",
-    productNcm: { ...saved?.productNcm ?? {} }
-  };
-}
-var fiscalConfigured = (settings) => Boolean(settings.token && validCnpj(settings.cnpj));
-async function updateInvoice(id, changes) {
-  return mutateCollection2(INVOICES, (items) => {
-    const index = items.findIndex((item) => item.id === id);
-    if (index < 0) return null;
-    const next = [...items];
-    next[index] = { ...items[index], ...changes, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-    return { items: next, result: next[index] };
-  });
-}
-async function issueInvoiceForOrder(businessId, orderId, options = {}) {
-  const settings = await fiscalSettingsFor(businessId);
-  if (!fiscalConfigured(settings))
-    return { error: "Configure o CNPJ e o token da Focus NFe antes de emitir.", status: 400 };
-  const order = await findOne2("storefront-orders", orderId);
-  if (!order || order.businessId !== businessId) return { error: "Pedido n\xE3o encontrado.", status: 404 };
-  if (order.status === "cancelled") return { error: "Pedido cancelado n\xE3o tem nota.", status: 400 };
-  if (order.totalPending) return { error: "O valor do pedido ainda est\xE1 a confirmar.", status: 400 };
-  if (options.cpf && !validCpf(options.cpf))
-    return { error: "CPF inv\xE1lido. Confira os n\xFAmeros ou deixe em branco.", status: 400 };
-  let built;
-  try {
-    built = buildNfcePayload(order, settings, options);
-  } catch (error) {
-    return { error: error.message, status: 400 };
-  }
-  const now2 = (/* @__PURE__ */ new Date()).toISOString();
-  const reserved = await mutateCollection2(INVOICES, (items) => {
-    if (items.some((item) => item.orderId === orderId && (item.status === "authorized" || item.status === "processing")))
-      return { items, result: "exists" };
-    const invoice2 = {
-      id: (0, import_node_crypto19.randomUUID)(),
-      businessId,
-      orderId,
-      orderNumber: order.orderNumber,
-      ref: `mp${order.orderNumber}-${(0, import_node_crypto19.randomUUID)().slice(0, 8)}`,
-      environment: settings.environment,
-      status: "processing",
-      total: built.total,
-      createdAt: now2,
-      updatedAt: now2
-    };
-    return { items: [...items, invoice2], result: invoice2 };
-  });
-  if (!reserved) return { error: "N\xE3o foi poss\xEDvel registrar a nota.", status: 500 };
-  if (reserved === "exists")
-    return { error: `O pedido #${order.orderNumber} j\xE1 tem nota emitida (ou em emiss\xE3o).`, status: 409 };
-  const { unreachable, ...outcome } = await issueNfce(settings, reserved.ref, built.payload);
-  const changes = unreachable ? { status: "processing", message: outcome.message } : outcome;
-  const invoice = await updateInvoice(reserved.id, changes);
-  return { invoice: invoice ?? { ...reserved, ...changes } };
-}
-async function autoIssueOnFinish(order) {
-  try {
-    const settings = await fiscalSettingsFor(order.businessId);
-    if (!settings.autoIssue || !fiscalConfigured(settings) || order.totalPending) return;
-    await issueInvoiceForOrder(order.businessId, order.id);
-  } catch (error) {
-    console.warn("[deliverydq] emiss\xE3o autom\xE1tica da NFC-e:", error.message);
-  }
-}
-
-// server/services/liveEvents.ts
-var import_node_events2 = require("node:events");
-var bus = new import_node_events2.EventEmitter();
-bus.setMaxListeners(0);
-function publishLiveEvent(businessId, event) {
-  if (!businessId) return;
-  try {
-    bus.emit(businessId, event);
-  } catch {
-  }
-}
-function subscribeLiveEvents(businessId, listener) {
-  bus.on(businessId, listener);
-  return () => {
-    bus.off(businessId, listener);
-  };
-}
-
-// server/services/orderHooks.ts
-var listeners = /* @__PURE__ */ new Set();
-function onOrderChange(listener) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-function notifyOrderChange(change) {
-  for (const listener of listeners) {
-    try {
-      void Promise.resolve(listener(change)).catch(
-        (error) => console.warn("[deliverydq] integra\xE7\xE3o de pedidos falhou:", error?.message)
-      );
-    } catch (error) {
-      console.warn("[deliverydq] integra\xE7\xE3o de pedidos falhou:", error?.message);
-    }
-  }
-}
-var paidListeners = /* @__PURE__ */ new Set();
-function onOrderPaid(listener) {
-  paidListeners.add(listener);
-  return () => {
-    paidListeners.delete(listener);
-  };
-}
-function notifyOrderPaid(order) {
-  for (const listener of paidListeners)
-    void Promise.resolve().then(() => listener(order)).catch((error) => console.warn("[deliverydq] pagamento confirmado:", error?.message));
-}
-
-// server/routes/storefront.ts
-init_team();
-
-// server/services/numeroComanda.ts
-init_repository();
-function startOfSaoPauloDay(now2) {
-  const day2 = now2.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-  return (/* @__PURE__ */ new Date(`${day2}T00:00:00-03:00`)).toISOString();
-}
-function ticketPeriodStart(settings, openCash, now2 = /* @__PURE__ */ new Date()) {
-  if (settings?.ticketNumbering !== "daily") return null;
-  return openCash ? openCash.openedAt : startOfSaoPauloDay(now2);
-}
-async function ticketPeriodFor(businessId, now2 = /* @__PURE__ */ new Date()) {
-  const [settings] = await readCollectionBy2("storefront-settings", "businessId", businessId);
-  if (settings?.ticketNumbering !== "daily") return null;
-  const open = (await readCollectionBy2("cash-sessions", "businessId", businessId)).find(
-    (session) => !session.closedAt
-  );
-  return ticketPeriodStart(settings, open, now2);
-}
-function nextTicketNumber(orders, businessId, since) {
-  if (!since) return void 0;
-  let last = 0;
-  for (const order of orders)
-    if (order.businessId === businessId && order.ticketNumber && order.createdAt >= since)
-      last = Math.max(last, order.ticketNumber);
-  return last + 1;
-}
-
-// server/services/orderEffects.ts
-init_errorReports();
-
-// src/utils/setoresImpressao.ts
-var MAX_SECTORS = 6;
-var clip2 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-function sanitizeSectors(value) {
-  if (!Array.isArray(value)) return [];
-  const seen = /* @__PURE__ */ new Set();
-  const sectors = [];
-  for (const raw of value.slice(0, MAX_SECTORS)) {
-    if (!raw || typeof raw !== "object") continue;
-    const input = raw;
-    const name = clip2(input.name, 30);
-    if (!name) continue;
-    let id = clip2(input.id, 40).replace(/[^a-z0-9-]/gi, "") || name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    while (seen.has(id)) id = `${id}-2`;
-    seen.add(id);
-    const categories = Array.isArray(input.categories) ? [...new Set(input.categories.map((item) => clip2(item, 80)).filter(Boolean))].slice(0, 100) : [];
-    sectors.push({ id, name, categories });
-  }
-  return sectors;
-}
-function sectorOfItem(item, sectors, categoryOf) {
-  const category = categoryOf.get(item.productId);
-  return sectors.find((sector) => category && sector.categories.includes(category)) ?? sectors[0];
-}
-var categoryMap = (products) => new Map(products.map((product) => [product.id, product.category]));
-function sectorsInOrder(items, sectors, categoryOf) {
-  const used = new Set(items.map((item) => sectorOfItem(item, sectors, categoryOf)?.id));
-  return sectors.filter((sector) => used.has(sector.id));
-}
-function itemsOfSector(items, sectorId, sectors, categoryOf) {
-  return items.filter((item) => sectorOfItem(item, sectors, categoryOf)?.id === sectorId);
-}
-
-// server/services/printQueue.ts
-init_repository();
-var JOBS = "print-jobs";
-var SETTINGS2 = "print-settings";
-var CLAIM_MS = 2 * 6e4;
-var MAX_ATTEMPTS2 = 30;
-var RETRY_BASE_MS = 15e3;
-var RETRY_MAX_MS = 6e4;
-var KEEP_DAYS = 7;
-var MAX_SKIPS = 20;
-var DEFAULT_PRINT_SETTINGS = {
-  // Padrão ligado: pedido do cardápio digital, do PDV, do WhatsApp e do iFood imprime sozinho ao entrar em preparo.
-  enabled: true,
-  sources: ["whatsapp", "site", "ifood", "pdv"]
-};
-var ALL_SOURCES = ["whatsapp", "site", "ifood", "pdv"];
-async function printSettingsFor(businessId) {
-  const [saved] = await readCollectionBy2(SETTINGS2, "businessId", businessId);
-  return saved ?? { ...DEFAULT_PRINT_SETTINGS, id: businessId, businessId, updatedAt: "" };
-}
-var MAX_LOGO_CHARS = 4e5;
-function sanitizeReceiptLogo(value) {
-  if (value === "" || value === null) return "";
-  if (typeof value !== "string" || value.length > MAX_LOGO_CHARS) return null;
-  return /^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : null;
-}
-async function savePrintSettings(businessId, value) {
-  const input = value && typeof value === "object" ? value : {};
-  const chosen = input.sources;
-  const sources = Array.isArray(chosen) ? ALL_SOURCES.filter((source) => chosen.includes(source)) : DEFAULT_PRINT_SETTINGS.sources;
-  const current = await printSettingsFor(businessId);
-  const logo = input.logo === void 0 ? current.logo ?? "" : sanitizeReceiptLogo(input.logo);
-  if (logo === null) return null;
-  const sectors = input.sectors === void 0 ? current.sectors ?? [] : sanitizeSectors(input.sectors);
-  const mode = input.mode === void 0 ? current.mode ?? "single" : input.mode === "sectors" ? "sectors" : "single";
-  const saved = {
-    id: businessId,
-    businessId,
-    enabled: input.enabled === true,
-    sources,
-    ...logo ? { logo } : {},
-    mode: mode === "sectors" && sectors.length ? "sectors" : "single",
-    sectors,
-    fullCopy: input.fullCopy === void 0 ? current.fullCopy ?? true : input.fullCopy === true,
-    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-  };
-  await mutateCollection2(SETTINGS2, (items) => ({
-    items: [...items.filter((item) => item.businessId !== businessId), saved],
-    result: true
-  }));
-  return saved;
-}
-async function enqueueOrderPrint(order, now2 = Date.now()) {
-  if (order.status !== "preparing" || order.printedAt) return false;
-  const settings = await printSettingsFor(order.businessId);
-  if (!settings.enabled || !settings.sources.includes(order.source ?? "site")) return false;
-  const base = {
-    // O id sai do pedido: reabrir, repetir o aviso ou voltar para o preparo nunca cria uma segunda comanda.
-    id: `${order.id}:auto`,
-    businessId: order.businessId,
-    orderId: order.id,
-    orderNumber: order.orderNumber,
-    ...order.ticketNumber ? { ticketNumber: order.ticketNumber } : {},
-    status: "pending",
-    attempts: 0,
-    reprint: false,
-    createdAt: new Date(now2).toISOString()
-  };
-  let toAdd = [base];
-  if (settings.mode === "sectors" && settings.sectors?.length) {
-    const products = await readCollectionBy2("menu-products", "businessId", order.businessId);
-    const sectors = sectorsInOrder(order.items, settings.sectors, categoryMap(products));
-    toAdd = [
-      ...sectors.map((sector) => ({
-        ...base,
-        id: `${order.id}:auto:${sector.id}`,
-        sectorId: sector.id,
-        sectorName: sector.name
-      })),
-      ...settings.fullCopy !== false || !sectors.length ? [base] : []
-    ];
-  }
-  const added = await mutateCollection2(JOBS, (jobs) => {
-    if (jobs.some((item) => item.orderId === order.id && item.id.startsWith(`${order.id}:auto`))) return null;
-    const limit = now2 - KEEP_DAYS * 864e5;
-    return { items: [...jobs.filter((item) => Date.parse(item.createdAt) >= limit), ...toAdd], result: true };
-  });
-  if (added) publishLiveEvent(order.businessId, "orders");
-  return Boolean(added);
-}
-var isClaimable = (job, now2) => job.status === "pending" && (job.nextAttemptAt ?? 0) <= now2 || job.status === "printing" && (job.claimedUntil ?? 0) <= now2;
-var changeJob = (businessId, id, change) => mutateCollection2(JOBS, (jobs) => {
-  const index = jobs.findIndex((item) => item.id === id && item.businessId === businessId);
-  if (index < 0) return null;
-  const updated = change(jobs[index]);
-  if (!updated) return null;
-  const next = [...jobs];
-  next[index] = updated;
-  return { items: next, result: updated };
-});
-async function reserveNext(businessId, stationId, now2) {
-  return mutateCollection2(JOBS, (jobs) => {
-    const candidates = jobs.filter((job2) => job2.businessId === businessId && isClaimable(job2, now2)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    const job = candidates[0];
-    if (!job) return null;
-    const lost = job.status === "printing";
-    const reserved = {
-      ...job,
-      status: lost && job.attempts >= MAX_ATTEMPTS2 ? "failed" : "printing",
-      error: lost && job.attempts >= MAX_ATTEMPTS2 ? "O computador de impress\xE3o n\xE3o respondeu." : job.error,
-      reprint: job.reprint || lost,
-      attempts: job.attempts + (lost && job.attempts >= MAX_ATTEMPTS2 ? 0 : 1),
-      claimedBy: stationId,
-      claimedUntil: now2 + CLAIM_MS,
-      nextAttemptAt: void 0
-    };
-    return { items: jobs.map((item) => item === job ? reserved : item), result: reserved };
-  });
-}
-async function claimNextPrint(businessId, stationId, now2 = Date.now()) {
-  for (let skipped = 0; skipped < MAX_SKIPS; skipped++) {
-    const job = await reserveNext(businessId, stationId, now2);
-    if (!job) return null;
-    if (job.status === "failed") continue;
-    const [order] = (await readCollectionBy2("storefront-orders", "businessId", businessId)).filter(
-      (item) => item.id === job.orderId
-    );
-    if (!order || order.status === "cancelled" || order.printedAt && !job.reprint && !job.sectorId) {
-      await changeJob(businessId, job.id, (current) => ({ ...current, status: "skipped", claimedUntil: void 0 }));
-      continue;
-    }
-    if (job.sectorId) {
-      const settings = await printSettingsFor(businessId);
-      const products = await readCollectionBy2("menu-products", "businessId", businessId);
-      const items = itemsOfSector(order.items, job.sectorId, settings.sectors ?? [], categoryMap(products));
-      if (items.length) return { job, order: { ...order, items } };
-    }
-    return { job, order };
-  }
-  return null;
-}
-var markOrderPrinted = (businessId, orderId, now2 = Date.now()) => mutateCollection2("storefront-orders", (orders) => {
-  const index = orders.findIndex((item) => item.id === orderId && item.businessId === businessId);
-  if (index < 0) return null;
-  const next = [...orders];
-  next[index] = { ...orders[index], printedAt: orders[index].printedAt ?? new Date(now2).toISOString() };
-  return { items: next, result: next[index] };
-});
-async function reportPrintResult(businessId, id, stationId, problem, now2 = Date.now()) {
-  const updated = await changeJob(businessId, id, (job) => {
-    if (job.status !== "printing" || job.claimedBy !== stationId) return null;
-    if (!problem)
-      return {
-        ...job,
-        status: "sent",
-        error: void 0,
-        claimedUntil: void 0,
-        sentAt: new Date(now2).toISOString()
-      };
-    const exhausted = job.attempts >= MAX_ATTEMPTS2;
-    return {
-      ...job,
-      status: exhausted ? "failed" : "pending",
-      error: problem.slice(0, 300),
-      claimedUntil: void 0,
-      nextAttemptAt: exhausted ? void 0 : now2 + Math.min(RETRY_MAX_MS, RETRY_BASE_MS * job.attempts)
-    };
-  });
-  if (!updated) return null;
-  if (updated.status === "sent") await markOrderPrinted(businessId, updated.orderId, now2);
-  publishLiveEvent(businessId, "orders");
-  return updated;
-}
-async function retryPrint(businessId, id) {
-  const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
-  const updated = await changeJob(businessId, id, (job) => {
-    if (job.status === "pending" || job.status === "printing") return null;
-    const target = orders.find((item) => item.id === job.orderId);
-    return {
-      ...job,
-      status: "pending",
-      cancelledAt: void 0,
-      attempts: 0,
-      error: void 0,
-      nextAttemptAt: void 0,
-      claimedUntil: void 0,
-      reprint: job.reprint || job.status === "sent" || Boolean(target?.printedAt)
-    };
-  });
-  if (updated) publishLiveEvent(businessId, "orders");
-  return updated;
-}
-async function cancelPrint(businessId, id, now2 = Date.now()) {
-  const updated = await changeJob(businessId, id, (job) => {
-    const parada = job.status === "printing" && (job.claimedUntil ?? 0) <= now2;
-    if (job.status !== "pending" && !parada) return null;
-    return {
-      ...job,
-      status: job.sentAt ? "sent" : "skipped",
-      error: void 0,
-      nextAttemptAt: void 0,
-      claimedUntil: void 0,
-      cancelledAt: new Date(now2).toISOString()
-    };
-  });
-  if (updated) publishLiveEvent(businessId, "orders");
-  return updated;
-}
-async function recentPrintJobs(businessId, limit = 30) {
-  return (await readCollectionBy2(JOBS, "businessId", businessId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
-}
-
-// server/services/orderEffects.ts
-var pending = /* @__PURE__ */ new Set();
-async function applyOrderEffects(business, order, options = {}) {
-  if (options.previousStatus !== order.status)
-    await enqueueOrderPrint(order).catch((error) => {
-      void reportServerError(error, `comanda do pedido ${order.orderNumber}`);
-    });
-  if (options.previousStatus && options.previousStatus !== order.status) {
-    const push = sendOrderPush(order, options.previousStatus, business.name).then(
-      () => void 0,
-      (error) => {
-        void reportServerError(error, `aviso no celular do pedido ${order.orderNumber}`);
-      }
-    ).finally(() => pending.delete(push));
-    pending.add(push);
-  }
-}
-
-// src/utils/rastreamento.ts
-var validPoint = (value) => {
-  const point = value;
-  return typeof point?.latitude === "number" && typeof point.longitude === "number" && Number.isFinite(point.latitude) && Number.isFinite(point.longitude) && Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180 && !(point.latitude === 0 && point.longitude === 0);
-};
-var LOCATION_STALE_MS = 3 * 6e4;
-var LOCATION_MAX_AGE_MS = 20 * 6e4;
-
-// server/services/couriers.ts
-init_repository();
-var VEHICLES = ["moto", "bike", "carro", "outro"];
-var text5 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var cents7 = (value) => Math.round(value * 100) / 100;
-function parseCourier(body) {
-  const input = body && typeof body === "object" ? body : {};
-  const name = text5(input.name, 80);
-  if (name.length < 2) return { error: "Informe o nome do entregador." };
-  const phone = text5(input.phone, 24);
-  const phoneDigits2 = phone.replace(/\D/g, "");
-  if (phone && (phoneDigits2.length < 10 || phoneDigits2.length > 15))
-    return { error: "Informe um telefone v\xE1lido com DDD." };
-  const vehicle = VEHICLES.includes(input.vehicle) ? input.vehicle : "moto";
-  const payment = typeof input.paymentPerDelivery === "number" && Number.isFinite(input.paymentPerDelivery) ? input.paymentPerDelivery : 0;
-  if (payment < 0 || payment > 1e3) return { error: "Valor por entrega inv\xE1lido." };
-  return { value: { name, phone, vehicle, paymentPerDelivery: cents7(payment), active: input.active !== false } };
-}
-var isDayOff = (courier, day2) => courier.dayOff === day2;
-function deliveryMinutes(order) {
-  const steps = order.statusHistory ?? [];
-  const out = [...steps].reverse().find((step) => step.status === "delivery")?.at;
-  const done = order.deliveredAt ?? [...steps].reverse().find((step) => step.status === "finished")?.at;
-  if (!out || !done) return null;
-  const minutes4 = (Date.parse(done) - Date.parse(out)) / 6e4;
-  return Number.isFinite(minutes4) && minutes4 >= 0 && minutes4 < 24 * 60 ? minutes4 : null;
-}
-function courierReport(orders, couriers, from, to) {
-  const inPeriod = orders.filter((order) => {
-    const created = new Date(order.createdAt);
-    return order.fulfillment === "delivery" && order.status !== "cancelled" && created >= from && created < to;
-  });
-  const rows = /* @__PURE__ */ new Map();
-  const times = /* @__PURE__ */ new Map();
-  for (const order of inPeriod) {
-    if (!order.courierId) continue;
-    const courier = couriers.find((item) => item.id === order.courierId);
-    const row = rows.get(order.courierId) ?? {
-      courierId: order.courierId,
-      name: courier?.name ?? order.courierName ?? "Entregador removido",
-      deliveries: 0,
-      averageMinutes: null,
-      deliveryFees: 0,
-      ordersTotal: 0,
-      payout: 0
-    };
-    row.deliveries += 1;
-    row.deliveryFees = cents7(row.deliveryFees + order.deliveryFee);
-    row.ordersTotal = cents7(row.ordersTotal + order.total);
-    row.payout = cents7(row.payout + (order.courierPayout ?? courier?.paymentPerDelivery ?? 0));
-    const minutes4 = deliveryMinutes(order);
-    if (minutes4 !== null) times.set(order.courierId, [...times.get(order.courierId) ?? [], minutes4]);
-    rows.set(order.courierId, row);
-  }
-  for (const [id, list] of times) {
-    const row = rows.get(id);
-    if (row) row.averageMinutes = Math.round(list.reduce((sum, value) => sum + value, 0) / list.length);
-  }
-  return {
-    rows: [...rows.values()].sort((a, b) => b.deliveries - a.deliveries || a.name.localeCompare(b.name)),
-    unassigned: inPeriod.filter((order) => !order.courierId).length
-  };
-}
-var LOCATIONS = "courier-locations";
-var forgetLocation = (courierId) => mutateCollection2(
-  LOCATIONS,
-  (items) => items.some((item) => item.id === courierId) ? { items: items.filter((item) => item.id !== courierId), result: true } : null
-);
-async function courierLocationFor(order, now2 = Date.now()) {
-  if (order.status !== "delivery" || order.fulfillment !== "delivery" || !order.courierId) return void 0;
-  const [location] = await readCollectionBy2(LOCATIONS, "id", order.courierId);
-  if (!location || location.businessId !== order.businessId || now2 - Date.parse(location.at) > LOCATION_MAX_AGE_MS)
-    return void 0;
-  return { latitude: location.latitude, longitude: location.longitude, at: location.at };
-}
-async function storeCourierLocations(businessId, now2 = Date.now()) {
-  const [locations, couriers] = await Promise.all([
-    readCollectionBy2(LOCATIONS, "businessId", businessId),
-    readCollectionBy2("couriers", "businessId", businessId)
-  ]);
-  const names = new Map(couriers.map((courier) => [courier.id, courier.name]));
-  return locations.filter((location) => names.has(location.courierId) && now2 - Date.parse(location.at) <= LOCATION_MAX_AGE_MS).map((location) => ({
-    courierId: location.courierId,
-    name: names.get(location.courierId),
-    latitude: location.latitude,
-    longitude: location.longitude,
-    at: location.at
-  }));
-}
-
-// src/utils/prazo.ts
-var DEFAULT_RUSH = {
-  enabled: false,
-  kitchenCapacity: 4,
-  minutesPerExtraOrder: 5,
-  pauseAboveMinutes: 0,
-  pauseMinutes: 20
-};
-var whole = (value, min, max, fallback) => {
-  const number = Math.round(Number(value));
-  return Number.isFinite(number) && number >= min && number <= max ? number : fallback;
-};
-function sanitizeRush(value, previous = DEFAULT_RUSH) {
-  const input = value && typeof value === "object" ? value : {};
-  return {
-    enabled: typeof input.enabled === "boolean" ? input.enabled : previous.enabled,
-    kitchenCapacity: whole(input.kitchenCapacity, 1, 100, previous.kitchenCapacity),
-    minutesPerExtraOrder: whole(input.minutesPerExtraOrder, 1, 60, previous.minutesPerExtraOrder),
-    pauseAboveMinutes: whole(input.pauseAboveMinutes, 0, 600, previous.pauseAboveMinutes),
-    pauseMinutes: whole(input.pauseMinutes, 5, 240, previous.pauseMinutes)
-  };
-}
-var SCHEDULED_LOAD_WINDOW_MS = 60 * 6e4;
-function kitchenLoad(orders, now2 = Date.now()) {
-  return orders.filter((order) => {
-    if (order.status !== "waiting" && order.status !== "preparing") return false;
-    if (order.awaitingPayment) return false;
-    if (order.scheduledFor && Date.parse(order.scheduledFor) - now2 > SCHEDULED_LOAD_WINDOW_MS) return false;
-    return true;
-  }).length;
-}
-var roundUp5 = (minutes4) => Math.ceil(minutes4 / 5) * 5;
-function liveEstimate(settings, activeOrders) {
-  const rush = settings.rush;
-  const extra = rush?.enabled && activeOrders > rush.kitchenCapacity ? roundUp5((activeOrders - rush.kitchenCapacity) * rush.minutesPerExtraOrder) : 0;
-  return {
-    delivery: settings.estimatedDeliveryMinutes + extra,
-    pickup: settings.estimatedPickupMinutes + extra,
-    extraMinutes: extra,
-    activeOrders
-  };
-}
-function shouldPauseForRush(settings, estimate) {
-  const rush = settings.rush;
-  return Boolean(rush?.enabled && rush.pauseAboveMinutes > 0 && estimate.delivery >= rush.pauseAboveMinutes);
-}
-var rushPaused = (settings, now2 = Date.now()) => Boolean(settings.rushPause && Date.parse(settings.rushPause.until) > now2);
-
-// server/services/prazo.ts
-init_repository();
-init_errorReports();
-
-// server/services/ifood/service.ts
-var import_node_crypto20 = require("node:crypto");
-init_repository();
-init_errorReports();
-
-// server/services/ifood/api.ts
-var DEFAULT_BASE_URL = "https://merchant-api.ifood.com.br";
-var REQUEST_TIMEOUT_MS = 15e3;
-var ifoodBaseUrl = () => (process.env.IFOOD_API_URL?.trim() || DEFAULT_BASE_URL).replace(/\/$/, "");
-var ifoodClientId = () => process.env.IFOOD_CLIENT_ID?.trim() ?? "";
-var clientSecret = () => process.env.IFOOD_CLIENT_SECRET?.trim() ?? "";
-var ifoodConfigured = () => Boolean(ifoodClientId() && clientSecret());
-var IfoodApiError = class extends Error {
-  constructor(message, status, body) {
-    super(message);
-    this.status = status;
-    this.body = body;
-    this.name = "IfoodApiError";
-  }
-  status;
-  body;
-};
-async function call(path7, init = {}) {
-  const { token: token3, headers, ...rest } = init;
-  try {
-    return await fetch(`${ifoodBaseUrl()}${path7}`, {
-      ...rest,
-      headers: {
-        Accept: "application/json",
-        ...token3 ? { Authorization: `Bearer ${token3}` } : {},
-        ...headers
-      },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
-  } catch (error) {
-    throw new IfoodApiError(
-      `Sem resposta do iFood (${error?.name === "TimeoutError" ? "tempo esgotado" : "falha de conex\xE3o"}).`,
-      0
-    );
-  }
-}
-async function readBody(response) {
-  const text11 = await response.text().catch(() => "");
-  if (!text11) return void 0;
-  try {
-    return JSON.parse(text11);
-  } catch {
-    return text11;
-  }
-}
-function errorMessage(status, body) {
-  const data = body && typeof body === "object" ? body : {};
-  const nested = data.error && typeof data.error === "object" ? data.error : {};
-  const detail = [nested.message, data.message, data.details, typeof body === "string" ? body : void 0].find(
-    (value) => typeof value === "string" && value.trim()
-  );
-  if (status === 401) return "O iFood recusou o acesso (token inv\xE1lido ou expirado).";
-  if (status === 403) return "O aplicativo n\xE3o tem permiss\xE3o para esta loja no iFood.";
-  if (status === 429) return "Muitas requisi\xE7\xF5es ao iFood; tentando de novo em instantes.";
-  return detail ? `iFood: ${detail.slice(0, 200)}` : `O iFood respondeu com erro ${status}.`;
-}
-async function json(response) {
-  const body = await readBody(response);
-  if (!response.ok) throw new IfoodApiError(errorMessage(response.status, body), response.status, body);
-  return body;
-}
-async function accepted(response) {
-  if (response.ok) return;
-  const body = await readBody(response);
-  throw new IfoodApiError(errorMessage(response.status, body), response.status, body);
-}
-var form = (values) => ({
-  method: "POST",
-  headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  body: new URLSearchParams(values).toString()
-});
-async function requestUserCode() {
-  return json(await call("/authentication/v1.0/oauth/userCode", form({ clientId: ifoodClientId() })));
-}
-async function exchangeAuthorizationCode(authorizationCode, authorizationCodeVerifier) {
-  return json(
-    await call(
-      "/authentication/v1.0/oauth/token",
-      form({
-        grantType: "authorization_code",
-        clientId: ifoodClientId(),
-        clientSecret: clientSecret(),
-        authorizationCode,
-        authorizationCodeVerifier
-      })
-    )
-  );
-}
-async function refreshAccessToken(refreshToken) {
-  return json(
-    await call(
-      "/authentication/v1.0/oauth/token",
-      form({
-        grantType: "refresh_token",
-        clientId: ifoodClientId(),
-        clientSecret: clientSecret(),
-        refreshToken
-      })
-    )
-  );
-}
-async function listMerchants(token3) {
-  return json(
-    await call("/merchant/v1.0/merchants", { token: token3 })
-  );
-}
-async function pollEvents(token3, merchantId) {
-  const response = await call("/events/v1.0/events:polling", { token: token3, headers: { "x-polling-merchants": merchantId } });
-  if (response.status === 204) return [];
-  const events = await json(response);
-  return Array.isArray(events) ? events : [];
-}
-async function acknowledgeEvents(token3, ids) {
-  for (let start = 0; start < ids.length; start += 1e3) {
-    const batch = ids.slice(start, start + 1e3).map((id) => ({ id }));
-    await accepted(
-      await call("/events/v1.0/events/acknowledgment", {
-        token: token3,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(batch)
-      })
-    );
-  }
-}
-async function orderDetails(token3, orderId) {
-  return json(await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}`, { token: token3 }));
-}
-async function orderAction(token3, orderId, action) {
-  await accepted(await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/${action}`, { token: token3, method: "POST" }));
-}
-async function cancellationReasons(token3, orderId) {
-  const response = await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/cancellationReasons`, { token: token3 });
-  if (response.status === 204) return [];
-  const reasons = await json(response);
-  return Array.isArray(reasons) ? reasons : [];
-}
-async function requestCancellation(token3, orderId, cancellationCode, reason) {
-  await accepted(
-    await call(`/order/v1.0/orders/${encodeURIComponent(orderId)}/requestCancellation`, {
-      token: token3,
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reason, cancellationCode })
-    })
-  );
-}
-async function answerDispute(token3, disputeId, accept, reason) {
-  await accepted(
-    await call(`/order/v1.0/disputes/${encodeURIComponent(disputeId)}/${accept ? "accept" : "reject"}`, {
-      token: token3,
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reason })
-    })
-  );
-}
-async function createInterruption(token3, merchantId, input) {
-  await accepted(
-    await call(`/merchant/v1.0/merchants/${encodeURIComponent(merchantId)}/interruptions`, {
-      token: token3,
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input)
-    })
-  );
-}
-async function deleteInterruption(token3, merchantId, interruptionId) {
-  await accepted(
-    await call(
-      `/merchant/v1.0/merchants/${encodeURIComponent(merchantId)}/interruptions/${encodeURIComponent(interruptionId)}`,
-      { token: token3, method: "DELETE" }
-    )
-  );
-}
-
-// server/services/ifood/mapping.ts
-var cents8 = (value) => Math.round((Number(value) || 0) * 100) / 100;
-var clip3 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var comparable = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim();
-var money2 = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-var METHOD_LABELS = {
-  CREDIT: "Cart\xE3o de cr\xE9dito",
-  DEBIT: "Cart\xE3o de d\xE9bito",
-  MEAL_VOUCHER: "Vale-refei\xE7\xE3o",
-  FOOD_VOUCHER: "Vale-alimenta\xE7\xE3o",
-  PIX: "Pix",
-  CASH: "Dinheiro",
-  DIGITAL_WALLET: "Carteira digital",
-  GIFT_CARD: "Cart\xE3o-presente",
-  BANK_PAY: "Pagamento banc\xE1rio",
-  OTHER: "Outra forma",
-  CREDIT_DEBIT: "Cart\xE3o"
-};
-function methodLabel(method) {
-  const base = METHOD_LABELS[method.method] ?? "Pagamento";
-  const brand = method.card?.brand?.trim();
-  const wallet = method.wallet?.name?.trim();
-  return [base, brand && !/^(unknown|outro)/i.test(brand) ? brand : "", wallet].filter(Boolean).join(" ");
-}
-var isOnline = (method) => method.type === "ONLINE" || method.prepaid === true;
-function ifoodPayment(details) {
-  const methods = details.payments?.methods ?? [];
-  const pending2 = cents8(
-    details.payments?.pending ?? methods.filter((method) => !isOnline(method)).reduce((sum, method) => sum + method.value, 0)
-  );
-  const offline = methods.filter((method) => !isOnline(method));
-  const online = methods.filter(isOnline);
-  const main = offline[0] ?? online[0];
-  const payment = main?.method === "CASH" ? "cash" : main?.method === "PIX" ? "pix" : "card";
-  const changeFor = offline.find((method) => method.method === "CASH")?.cash?.changeFor;
-  if (pending2 <= 0) {
-    const names = [...new Set(online.map(methodLabel))].join(" + ");
-    return {
-      payment,
-      paymentLabel: `Pago online no iFood${names ? ` (${names})` : ""}`,
-      prepaid: true,
-      paidAt: details.createdAt
-    };
-  }
-  const due = offline.map(
-    (method) => method.method === "CASH" && method.cash?.changeFor && method.cash.changeFor > method.value ? `Dinheiro \xB7 troco para ${money2(cents8(method.cash.changeFor))}` : methodLabel(method)
-  );
-  const partial = online.length ? ` (parte paga online: ${money2(cents8(details.payments?.prepaid ?? 0))})` : "";
-  return {
-    payment,
-    prepaid: false,
-    paymentLabel: `A receber na entrega: ${[...new Set(due)].join(" + ") || "confirmar com o cliente"}${partial}`,
-    ...changeFor && changeFor > 0 ? { changeFor: cents8(changeFor) } : {}
-  };
-}
-function ifoodAddress(address) {
-  if (!address) return { addressText: "Endere\xE7o n\xE3o informado pelo iFood" };
-  const complement = [clip3(address.complement, 60), address.reference ? `Ref.: ${clip3(address.reference, 60)}` : ""].filter(Boolean).join(" \xB7 ").slice(0, 120);
-  const structured = {
-    cep: clip3(address.postalCode, 12).replace(/\D/g, "").slice(0, 8),
-    street: clip3(address.streetName, 160),
-    number: clip3(address.streetNumber, 20) || "S/N",
-    complement,
-    neighborhood: clip3(address.neighborhood, 80),
-    city: clip3(address.city, 80),
-    state: clip3(address.state, 2).toUpperCase(),
-    ...Number.isFinite(address.coordinates?.latitude) && Number.isFinite(address.coordinates?.longitude) ? { latitude: address.coordinates.latitude, longitude: address.coordinates.longitude } : {}
-  };
-  if (structured.street && structured.city) return { address: structured };
-  return {
-    addressText: [clip3(address.formattedAddress, 200), complement].filter(Boolean).join(" \xB7 ") || "Endere\xE7o n\xE3o informado pelo iFood"
-  };
-}
-function ifoodItems(items, catalog) {
-  const byId = new Map(catalog.map((product) => [product.id, product]));
-  const byName = new Map(catalog.map((product) => [comparable(product.name), product]));
-  return items.slice(0, 60).map((item) => {
-    const quantity = Math.max(1, Math.round(Number(item.quantity) || 1));
-    const total = cents8(item.totalPrice ?? (item.unitPrice || 0) * quantity + (item.optionsPrice || 0));
-    const product = item.externalCode && byId.get(item.externalCode) || byName.get(comparable(item.name || ""));
-    const options = (item.options ?? []).slice(0, 40).map((option, index) => {
-      const perUnit = Math.max(1, Math.round((Number(option.quantity) || 1) / quantity));
-      const name = clip3(option.name, 70) || "Complemento";
-      return {
-        groupId: "ifood",
-        group: "Complementos",
-        optionId: clip3(option.id, 100) || `ifood-${index}`,
-        name: perUnit > 1 ? `${perUnit}x ${name}` : name,
-        price: cents8((option.price ?? option.unitPrice * option.quantity) / quantity)
-      };
-    });
-    const note = clip3(item.observations, 140);
-    return {
-      productId: product?.id ?? "",
-      name: clip3(item.name, 120) || "Item do iFood",
-      quantity,
-      unitPrice: cents8(total / quantity),
-      total,
-      ...options.length ? { options } : {},
-      ...note ? { note } : {}
-    };
-  });
-}
-var FULFILLMENT = {
-  DELIVERY: "delivery",
-  TAKEOUT: "pickup",
-  DINE_IN: "table",
-  INDOOR: "table"
-};
-function mapIfoodOrder(details, catalog) {
-  const tableNumber = Number.parseInt(details.indoor?.table ?? "", 10);
-  let fulfillment = FULFILLMENT[details.orderType] ?? "delivery";
-  if (fulfillment === "table" && !(tableNumber > 0)) fulfillment = "pickup";
-  const { prepaid, ...payment } = ifoodPayment(details);
-  const delivery = fulfillment === "delivery" ? ifoodAddress(details.delivery?.deliveryAddress) : {};
-  const additionalFees = cents8(
-    details.total.additionalFees ?? (details.additionalFees ?? []).reduce((sum, fee) => sum + (fee.value ?? 0), 0)
-  );
-  const discount = cents8(details.total.benefits ?? 0);
-  const scheduled = details.orderTiming === "SCHEDULED" ? details.schedule?.deliveryDateTimeStart || details.takeout?.takeoutDateTime || details.delivery?.deliveryDateTime : void 0;
-  const phone = clip3(details.customer?.phone?.number, 30);
-  const localizer = clip3(details.customer?.phone?.localizer, 20);
-  const notes = [clip3(details.delivery?.observations, 300), clip3(details.extraInfo, 300)].filter(Boolean).join(" \xB7 ");
-  return {
-    source: "ifood",
-    externalId: `ifood:${details.id}`,
-    customerName: clip3(details.customer?.name, 80) || "Cliente iFood",
-    // O telefone do iFood é um 0800 com localizador, igual para todos: não identifica o cliente no CRM.
-    customerPhone: "",
-    fulfillment,
-    ...fulfillment === "table" ? { tableNumber } : {},
-    ...delivery,
-    items: ifoodItems(details.items ?? [], catalog),
-    subtotal: cents8(details.total.subTotal),
-    deliveryFee: cents8(details.total.deliveryFee ?? 0),
-    total: cents8(details.total.orderAmount),
-    ...payment,
-    ...discount > 0 ? { discount } : {},
-    ...notes ? { note: notes.slice(0, 500) } : {},
-    ...scheduled ? { scheduledFor: new Date(scheduled).toISOString() } : {},
-    ifood: {
-      orderId: details.id,
-      merchantId: details.merchant?.id ?? "",
-      displayId: clip3(details.displayId, 20) || details.id.slice(0, 8),
-      orderType: details.orderType,
-      deliveredBy: details.delivery?.deliveredBy,
-      prepaid,
-      ...phone ? { phone } : {},
-      ...localizer ? { phoneLocalizer: localizer } : {},
-      ...details.delivery?.pickupCode ? { pickupCode: clip3(details.delivery.pickupCode, 20) } : {},
-      ...additionalFees > 0 ? { additionalFees } : {},
-      status: "PLACED"
-    }
-  };
-}
-
-// server/services/ifood/service.ts
-var CONNECTIONS = "ifood-connections";
-var ORDERS = "storefront-orders";
-var POLL_INTERVAL_MS = 3e4;
-var POLL_CONCURRENCY = 8;
-var TOKEN_MARGIN_MS = 5 * 6e4;
-var PERMISSION_RETRY_MS = 2 * 6e4;
-var MAX_BACKOFF_MS = 5 * 6e4;
-var secretKey2 = () => {
-  const fromEnv = process.env.IFOOD_TOKEN_ENCRYPTION_KEY?.trim();
-  return fromEnv ? (0, import_node_crypto20.createHash)("sha256").update(fromEnv).digest() : deriveSecretKey("ifood-token");
-};
-function encrypt(plain2) {
-  if (!plain2) return void 0;
-  const iv = (0, import_node_crypto20.randomBytes)(12);
-  const cipher = (0, import_node_crypto20.createCipheriv)("aes-256-gcm", secretKey2(), iv);
-  const encrypted = Buffer.concat([cipher.update(plain2, "utf8"), cipher.final()]);
-  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(
-    "."
-  );
-}
-function decrypt(value) {
-  if (!value) return "";
-  try {
-    const [iv, tag, encrypted] = value.split(".");
-    const decipher = (0, import_node_crypto20.createDecipheriv)("aes-256-gcm", secretKey2(), Buffer.from(iv, "base64url"));
-    decipher.setAuthTag(Buffer.from(tag, "base64url"));
-    return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8");
-  } catch {
-    return "";
-  }
-}
-var ifoodPollingEnabled = () => ifoodConfigured() && process.env.IFOOD_POLLING?.trim() !== "0";
-async function connectionFor(businessId) {
-  return (await readCollectionBy2(CONNECTIONS, "businessId", businessId))[0];
-}
-async function saveConnection(businessId, changes, replace = false) {
-  return mutateCollection2(CONNECTIONS, (items) => {
-    const current = items.find((item) => item.businessId === businessId);
-    const next = {
-      ...replace ? {} : current,
-      id: current?.id ?? (0, import_node_crypto20.randomUUID)(),
-      businessId,
-      status: current?.status ?? "disconnected",
-      ...changes,
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    return { items: [...items.filter((item) => item.businessId !== businessId), next], result: next };
-  });
-}
-var ifoodAsTicket = () => /^(1|true|sim)$/i.test(process.env.IFOOD_COMANDA?.trim() ?? "");
-var SALES = "platform-sales";
-async function recordIfoodSale(businessId, ifoodOrderId, code) {
-  const externalId = externalIdOf(ifoodOrderId);
-  const existing = (await readCollectionBy2(SALES, "businessId", businessId)).find(
-    (sale) => sale.externalId === externalId
-  );
-  if (code === "CANCELLED") {
-    if (existing && existing.status !== "cancelled")
-      await mutateCollection2(SALES, (items) => ({
-        items: items.map((item) => item.id === existing.id ? { ...item, status: "cancelled" } : item),
-        result: true
-      }));
-    return;
-  }
-  if (existing || code === "CONCLUDED") return;
-  const details = await withToken(businessId, (token3) => orderDetails(token3, ifoodOrderId));
-  const soldAt = Date.parse(details.createdAt ?? "");
-  const created = await mutateCollection2(SALES, (items) => {
-    if (items.some((item) => item.businessId === businessId && item.externalId === externalId))
-      return { items, result: false };
-    const sale = {
-      id: (0, import_node_crypto20.randomUUID)(),
-      businessId,
-      platform: "ifood",
-      externalId,
-      orders: 1,
-      total: cents8(details.total?.orderAmount ?? 0),
-      soldAt: Number.isFinite(soldAt) ? new Date(soldAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString(),
-      status: "ok",
-      from: "integration",
-      ...details.customer?.name ? { customerName: String(details.customer.name).slice(0, 80) } : {},
-      createdAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    return { items: [...items, sale], result: true };
-  });
-  if (created)
-    await mutateCollection2(CONNECTIONS, (items) => ({
-      items: items.map(
-        (item) => item.businessId === businessId ? { ...item, ordersImported: (item.ordersImported ?? 0) + 1 } : item
-      ),
-      result: true
-    }));
-}
-async function autoAcceptFor(businessId) {
-  const [settings] = await readCollectionBy2("storefront-settings", "businessId", businessId);
-  return settings?.autoAcceptOrders === true;
-}
-async function ifoodStatus(businessId) {
-  const connection2 = await connectionFor(businessId);
-  const codeValid = connection2?.userCodeExpiresAt && Date.parse(connection2.userCodeExpiresAt) > Date.now();
-  const status = connection2?.status === "pending_code" && !codeValid ? "disconnected" : connection2?.status ?? "disconnected";
-  return {
-    serverReady: ifoodConfigured(),
-    pollingEnabled: ifoodPollingEnabled(),
-    status,
-    merchantId: connection2?.merchantId,
-    merchantName: connection2?.merchantName,
-    merchants: status === "choose_merchant" ? connection2?.merchants : void 0,
-    ...status === "pending_code" ? {
-      userCode: connection2?.userCode,
-      verificationUrl: connection2?.verificationUrl,
-      verificationUrlComplete: connection2?.verificationUrlComplete,
-      userCodeExpiresAt: connection2?.userCodeExpiresAt
-    } : {},
-    linkedAt: connection2?.linkedAt,
-    lastPollAt: connection2?.lastPollAt,
-    lastPollOk: connection2?.lastPollOk,
-    lastEventAt: connection2?.lastEventAt,
-    lastError: connection2?.lastError,
-    ordersImported: connection2?.ordersImported ?? 0,
-    autoAccept: await autoAcceptFor(businessId),
-    ticketMode: ifoodAsTicket()
-  };
-}
-async function startIfoodLink(businessId) {
-  if (!ifoodConfigured())
-    return { error: "O servidor ainda n\xE3o tem as credenciais do aplicativo iFood. Fale com o suporte.", status: 503 };
-  const current = await connectionFor(businessId);
-  if (current?.status === "connected")
-    return { error: "Esta loja j\xE1 est\xE1 vinculada ao iFood. Desvincule antes de vincular outra.", status: 409 };
-  try {
-    const code = await requestUserCode();
-    await saveConnection(businessId, {
-      status: "pending_code",
-      userCode: code.userCode,
-      verificationUrl: code.verificationUrl,
-      verificationUrlComplete: code.verificationUrlComplete,
-      userCodeExpiresAt: new Date(Date.now() + (code.expiresIn || 600) * 1e3).toISOString(),
-      verifierEncrypted: encrypt(code.authorizationCodeVerifier),
-      lastError: void 0
-    });
-    return { ok: true };
-  } catch (error) {
-    return {
-      error: error instanceof IfoodApiError ? error.message : "N\xE3o foi poss\xEDvel falar com o iFood.",
-      status: 502
-    };
-  }
-}
-function tokenFields(token3, previousRefresh) {
-  return {
-    accessTokenEncrypted: encrypt(token3.accessToken),
-    // Se o iFood não mandar um refresh token novo, o anterior continua valendo.
-    refreshTokenEncrypted: token3.refreshToken ? encrypt(token3.refreshToken) : previousRefresh,
-    accessTokenExpiresAt: new Date(Date.now() + (token3.expiresIn || 3 * 3600) * 1e3).toISOString()
-  };
-}
-async function resolveMerchants(businessId, token3) {
-  const merchants = (await listMerchants(token3)).map((merchant) => ({
-    id: merchant.id,
-    name: merchant.name || merchant.corporateName || "Loja iFood"
-  }));
-  if (!merchants.length)
-    return { status: "waiting_permission", merchants: [], merchantId: void 0, merchantName: void 0 };
-  const takenElsewhere = new Set(
-    (await readCollection2(CONNECTIONS)).filter((item) => item.businessId !== businessId && item.merchantId).map((item) => item.merchantId)
-  );
-  const available = merchants.filter((merchant) => !takenElsewhere.has(merchant.id));
-  if (!available.length)
-    return { error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no Delivery das Quebradas." };
-  if (available.length === 1)
-    return { status: "connected", merchants: available, merchantId: available[0].id, merchantName: available[0].name };
-  return { status: "choose_merchant", merchants: available, merchantId: void 0, merchantName: void 0 };
-}
-async function finishIfoodLink(businessId, rawCode) {
-  const authorizationCode = typeof rawCode === "string" ? rawCode.trim().slice(0, 64) : "";
-  if (!authorizationCode)
-    return { error: "Cole o c\xF3digo de autoriza\xE7\xE3o que o Portal do Parceiro mostrou.", status: 400 };
-  const current = await connectionFor(businessId);
-  const verifier = decrypt(current?.verifierEncrypted);
-  if (current?.status !== "pending_code" || !verifier || !current.userCodeExpiresAt || Date.parse(current.userCodeExpiresAt) < Date.now() - 5 * 6e4) {
-    return {
-      error: "O c\xF3digo de v\xEDnculo expirou. Gere um novo e repita a autoriza\xE7\xE3o no Portal do Parceiro.",
-      status: 400
-    };
-  }
-  try {
-    const token3 = await exchangeAuthorizationCode(authorizationCode, verifier);
-    const merchants = await resolveMerchants(businessId, token3.accessToken);
-    if ("error" in merchants) return { error: merchants.error, status: 409 };
-    await saveConnection(businessId, {
-      ...tokenFields(token3),
-      ...merchants,
-      verifierEncrypted: void 0,
-      userCode: void 0,
-      verificationUrl: void 0,
-      verificationUrlComplete: void 0,
-      userCodeExpiresAt: void 0,
-      linkedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      failures: 0,
-      nextPollAt: void 0,
-      lastError: void 0,
-      lastPollOk: void 0
-    });
-    return { ok: true };
-  } catch (error) {
-    if (error instanceof IfoodApiError && (error.status === 400 || error.status === 401))
-      return {
-        error: "O iFood n\xE3o aceitou o c\xF3digo. Confira se copiou o c\xF3digo de autoriza\xE7\xE3o inteiro (ele vale 5 minutos).",
-        status: 400
-      };
-    return {
-      error: error instanceof IfoodApiError ? error.message : "N\xE3o foi poss\xEDvel concluir o v\xEDnculo com o iFood.",
-      status: 502
-    };
-  }
-}
-async function chooseIfoodMerchant(businessId, merchantId) {
-  const current = await connectionFor(businessId);
-  const merchant = current?.merchants?.find((item) => item.id === merchantId);
-  if (!current || current.status !== "choose_merchant" || !merchant)
-    return { error: "Escolha uma das lojas listadas.", status: 400 };
-  const taken = (await readCollection2(CONNECTIONS)).some(
-    (item) => item.businessId !== businessId && item.merchantId === merchant.id
-  );
-  if (taken)
-    return {
-      error: "Esta loja do iFood j\xE1 est\xE1 vinculada a outro estabelecimento no Delivery das Quebradas.",
-      status: 409
-    };
-  await saveConnection(businessId, { status: "connected", merchantId: merchant.id, merchantName: merchant.name });
-  return { ok: true };
-}
-async function unlinkIfood(businessId) {
-  await mutateCollection2(CONNECTIONS, (items) => ({
-    items: items.filter((item) => item.businessId !== businessId),
-    result: true
-  }));
-}
-var refreshing = /* @__PURE__ */ new Map();
-async function accessToken(businessId, force = false) {
-  const connection2 = await connectionFor(businessId);
-  if (!connection2) throw new IfoodApiError("A loja n\xE3o est\xE1 vinculada ao iFood.", 0);
-  const current = decrypt(connection2.accessTokenEncrypted);
-  const expiresAt = Date.parse(connection2.accessTokenExpiresAt ?? "");
-  if (!force && current && expiresAt - Date.now() > TOKEN_MARGIN_MS) return current;
-  const pending2 = refreshing.get(businessId);
-  if (pending2) return pending2;
-  const work = (async () => {
-    const refreshToken = decrypt(connection2.refreshTokenEncrypted);
-    if (!refreshToken) {
-      await saveConnection(businessId, {
-        status: "reauth",
-        lastError: "O v\xEDnculo com o iFood precisa ser refeito.",
-        lastErrorAt: (/* @__PURE__ */ new Date()).toISOString()
-      });
-      throw new IfoodApiError("O v\xEDnculo com o iFood precisa ser refeito.", 401);
-    }
-    try {
-      const token3 = await refreshAccessToken(refreshToken);
-      await saveConnection(businessId, tokenFields(token3, connection2.refreshTokenEncrypted));
-      return token3.accessToken;
-    } catch (error) {
-      if (error instanceof IfoodApiError && (error.status === 400 || error.status === 401 || error.status === 403)) {
-        await saveConnection(businessId, {
-          status: "reauth",
-          lastError: "A autoriza\xE7\xE3o do iFood expirou ou foi revogada. Vincule a loja de novo.",
-          lastErrorAt: (/* @__PURE__ */ new Date()).toISOString()
-        });
-      }
-      throw error;
-    }
-  })();
-  refreshing.set(businessId, work);
-  try {
-    return await work;
-  } finally {
-    refreshing.delete(businessId);
-  }
-}
-async function withToken(businessId, call3) {
-  try {
-    return await call3(await accessToken(businessId));
-  } catch (error) {
-    if (!(error instanceof IfoodApiError) || error.status !== 401) throw error;
-    return call3(await accessToken(businessId, true));
-  }
-}
-var externalIdOf = (ifoodOrderId) => `ifood:${ifoodOrderId}`;
-async function localOrder(businessId, ifoodOrderId) {
-  return (await readCollectionBy2(ORDERS, "businessId", businessId)).find(
-    (order) => order.externalId === externalIdOf(ifoodOrderId)
-  );
-}
-async function patchIfood(orderId, changes, extra = {}) {
-  const updated = await mutateCollection2(ORDERS, (orders) => {
-    const index = orders.findIndex((item) => item.id === orderId);
-    if (index < 0 || !orders[index].ifood) return null;
-    const next = [...orders];
-    next[index] = { ...orders[index], ...extra, ifood: { ...orders[index].ifood, ...changes } };
-    return { items: next, result: next[index] };
-  });
-  if (updated) publishLiveEvent(updated.businessId, "orders");
-  return updated;
-}
-var changingFromIfood = /* @__PURE__ */ new Set();
-async function applyStatusFromIfood(order, status, extra = () => ({})) {
-  const business = await findOne2("businesses", order.businessId);
-  if (!business) return null;
-  changingFromIfood.add(order.id);
-  try {
-    return await changeOrderStatus(business, order.id, status, extra);
-  } finally {
-    changingFromIfood.delete(order.id);
-  }
-}
-function placedAt(value) {
-  const time2 = Date.parse(value ?? "");
-  return Number.isFinite(time2) && time2 <= Date.now() + 6e4 && Date.now() - time2 < 48 * 36e5 ? new Date(time2).toISOString() : (/* @__PURE__ */ new Date()).toISOString();
-}
-async function importIfoodOrder(businessId, ifoodOrderId) {
-  const existing = await localOrder(businessId, ifoodOrderId);
-  if (existing) return existing;
-  const details = await withToken(businessId, (token3) => orderDetails(token3, ifoodOrderId));
-  const catalog = await readCollectionBy2("menu-products", "businessId", businessId);
-  const autoAccept = await autoAcceptFor(businessId);
-  const mapped = mapIfoodOrder(details, catalog);
-  const scheduledLater = Boolean(mapped.scheduledFor && Date.parse(mapped.scheduledFor) > Date.now() + 60 * 6e4);
-  const status = autoAccept && !scheduledLater ? "preparing" : "waiting";
-  const createdAt = placedAt(details.createdAt);
-  const now2 = (/* @__PURE__ */ new Date()).toISOString();
-  const ticketSince = await ticketPeriodFor(businessId);
-  const outcome = await mutateCollection2(
-    ORDERS,
-    (orders) => {
-      const already = orders.find((item) => item.businessId === businessId && item.externalId === mapped.externalId);
-      if (already) return { items: orders, result: { order: already, created: false } };
-      const order = {
-        ...mapped,
-        id: (0, import_node_crypto20.randomUUID)(),
-        publicToken: (0, import_node_crypto20.randomUUID)().replace(/-/g, ""),
-        businessId,
-        orderNumber: nextOrderNumber(orders, businessId),
-        ...(() => {
-          const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
-          return ticketNumber ? { ticketNumber } : {};
-        })(),
-        status,
-        acceptedAt: status === "preparing" ? now2 : void 0,
-        createdAt,
-        updatedAt: now2
-      };
-      return { items: [...orders, order], result: { order, created: true } };
-    }
-  );
-  if (!outcome) throw new Error("N\xE3o foi poss\xEDvel gravar o pedido do iFood.");
-  if (!outcome.created) return outcome.order;
-  await recordOrderEffects(outcome.order);
-  if (status === "preparing") {
-    const business = await findOne2("businesses", businessId);
-    if (business) await applyOrderEffects(business, outcome.order, { notify: false });
-  }
-  await mutateCollection2(CONNECTIONS, (items) => ({
-    items: items.map(
-      (item) => item.businessId === businessId ? { ...item, ordersImported: (item.ordersImported ?? 0) + 1 } : item
-    ),
-    result: true
-  }));
-  publishLiveEvent(businessId, "orders");
-  if (autoAccept)
-    return await pushStageToIfood(outcome.order, { confirmOnly: status === "waiting" }) ?? outcome.order;
-  return outcome.order;
-}
-var CANCEL_CODE_FOR = {
-  out_of_stock: "503",
-  out_of_area: "506",
-  store_busy: "509",
-  duplicate: "502",
-  payment_not_confirmed: "501"
-};
-var FALLBACK_CANCELLATION_REASONS = [
-  { cancelCodeId: "501", description: "Problemas de sistema" },
-  { cancelCodeId: "502", description: "Pedido em duplicidade" },
-  { cancelCodeId: "503", description: "Item indispon\xEDvel" },
-  { cancelCodeId: "504", description: "Restaurante sem motoboy" },
-  { cancelCodeId: "505", description: "Card\xE1pio desatualizado" },
-  { cancelCodeId: "506", description: "Pedido fora da \xE1rea de entrega" },
-  { cancelCodeId: "507", description: "Cliente golpista / trote" },
-  { cancelCodeId: "508", description: "Fora do hor\xE1rio do delivery" },
-  { cancelCodeId: "509", description: "Dificuldades internas do restaurante" },
-  { cancelCodeId: "511", description: "\xC1rea de risco" },
-  { cancelCodeId: "512", description: "Restaurante abrir\xE1 mais tarde" },
-  { cancelCodeId: "513", description: "Restaurante fechou mais cedo" }
-];
-async function ifoodCancellationReasons(businessId, orderId) {
-  const order = await findOne2(ORDERS, orderId);
-  if (!order || order.businessId !== businessId || !order.ifood)
-    return { error: "Pedido do iFood n\xE3o encontrado.", status: 404 };
-  try {
-    const reasons = await withToken(businessId, (token3) => cancellationReasons(token3, order.ifood.orderId));
-    if (reasons.length) return { reasons, fallback: false };
-  } catch {
-  }
-  return { reasons: FALLBACK_CANCELLATION_REASONS, fallback: true };
-}
-var failureText = (error) => error instanceof IfoodApiError ? error.message : "Falha inesperada ao falar com o iFood.";
-async function pushStageToIfood(order, options = {}) {
-  const info = order.ifood;
-  if (!info) return null;
-  const done = {};
-  const step = async (action, field2) => {
-    if (info[field2] || done[field2]) return;
-    await withToken(order.businessId, (token3) => orderAction(token3, info.orderId, action));
-    done[field2] = (/* @__PURE__ */ new Date()).toISOString();
-  };
-  try {
-    if (info.status === "CANCELLED" || info.status === "CONCLUDED") return order;
-    const ownDelivery = info.orderType === "DELIVERY" && info.deliveredBy === "MERCHANT";
-    if (order.status === "cancelled") {
-      if (info.cancelledByIfood || info.cancelRequestedAt) return order;
-      const available = await ifoodCancellationReasons(order.businessId, order.id);
-      const reasons = "reasons" in available ? available.reasons : FALLBACK_CANCELLATION_REASONS;
-      const wanted = options.cancellationCode || (order.cancelReason ? CANCEL_CODE_FOR[order.cancelReason] : void 0);
-      const reason = reasons.find((item) => item.cancelCodeId === wanted) ?? reasons.find((item) => item.cancelCodeId === "509") ?? reasons[0];
-      await withToken(
-        order.businessId,
-        (token3) => requestCancellation(token3, info.orderId, reason.cancelCodeId, reason.description)
-      );
-      Object.assign(done, { cancelRequestedAt: (/* @__PURE__ */ new Date()).toISOString(), cancellationCode: reason.cancelCodeId });
-    } else if (order.status !== "waiting" || options.confirmOnly) {
-      await step("confirm", "confirmedAt");
-      if (!options.confirmOnly && order.status !== "waiting") {
-        if (order.status === "preparing")
-          await step("startPreparation", "preparationStartedAt").catch((error) => {
-            done.notice = `O iFood n\xE3o registrou o in\xEDcio do preparo: ${failureText(error)}`;
-          });
-        if (order.status === "ready" && !ownDelivery) await step("readyToPickup", "readyAt");
-        if (order.status === "delivery" || order.status === "finished")
-          await (ownDelivery ? step("dispatch", "dispatchedAt") : step("readyToPickup", "readyAt"));
-      }
-    }
-    return await patchIfood(order.id, { ...done, syncError: void 0, syncErrorAt: void 0 });
-  } catch (error) {
-    if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:sincronizar-etapa");
-    console.warn(`[deliverydq] iFood: pedido #${order.orderNumber} n\xE3o sincronizou:`, failureText(error));
-    const what = order.status === "cancelled" ? "O cancelamento n\xE3o chegou ao iFood" : "A etapa n\xE3o chegou ao iFood";
-    return patchIfood(order.id, {
-      ...done,
-      syncError: `${what}: ${failureText(error)} Tente de novo ou use o Gestor de Pedidos do iFood.`,
-      syncErrorAt: (/* @__PURE__ */ new Date()).toISOString()
-    });
-  }
-}
-async function retryIfoodSync(businessId, orderId) {
-  const order = await findOne2(ORDERS, orderId);
-  if (!order || order.businessId !== businessId || !order.ifood) return null;
-  return pushStageToIfood(order, { cancellationCode: order.ifood.cancellationCode });
-}
-async function answerIfoodDispute(businessId, orderId, accept) {
-  const order = await findOne2(ORDERS, orderId);
-  const dispute = order?.ifood?.dispute;
-  if (!order || order.businessId !== businessId || !dispute)
-    return { error: "N\xE3o h\xE1 solicita\xE7\xE3o do cliente aberta para este pedido.", status: 404 };
-  try {
-    await withToken(
-      businessId,
-      (token3) => answerDispute(
-        token3,
-        dispute.id,
-        accept,
-        accept ? "Solicita\xE7\xE3o aceita pela loja" : "Pedido j\xE1 em preparo ou entregue"
-      )
-    );
-  } catch (error) {
-    return { error: `N\xE3o foi poss\xEDvel responder ao iFood: ${failureText(error)}`, status: 502 };
-  }
-  return await patchIfood(order.id, {
-    dispute: void 0,
-    notice: accept ? "Voc\xEA aceitou a solicita\xE7\xE3o do cliente. O iFood confirma o cancelamento em instantes." : "Voc\xEA recusou a solicita\xE7\xE3o do cliente no iFood."
-  }) ?? order;
-}
-var FULL_CODES = {
-  PLC: "PLACED",
-  CFM: "CONFIRMED",
-  RTP: "READY_TO_PICKUP",
-  DSP: "DISPATCHED",
-  CON: "CONCLUDED",
-  CAN: "CANCELLED",
-  CAR: "CANCELLATION_REQUESTED",
-  CARF: "CANCELLATION_REQUEST_FAILED",
-  HSD: "HANDSHAKE_DISPUTE",
-  HSS: "HANDSHAKE_SETTLEMENT"
-};
-var fullCode = (event) => event.fullCode?.toUpperCase() || FULL_CODES[event.code?.toUpperCase()] || event.code?.toUpperCase() || "";
-var meta = (event, ...keys2) => {
-  for (const key5 of keys2) {
-    const value = event.metadata?.[key5];
-    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
-  }
-  return void 0;
-};
-async function handleIfoodEvent(businessId, event) {
-  const code = fullCode(event);
-  if (!event.orderId || code === "KEEPALIVE") return;
-  if (!ifoodAsTicket() && !await localOrder(businessId, event.orderId))
-    return recordIfoodSale(businessId, event.orderId, code);
-  if ((code === "CANCELLED" || code === "CONCLUDED") && !await localOrder(businessId, event.orderId)) return;
-  const order = await importIfoodOrder(businessId, event.orderId);
-  const info = order.ifood;
-  const at = event.createdAt || (/* @__PURE__ */ new Date()).toISOString();
-  switch (code) {
-    case "PLACED":
-      return;
-    case "CONFIRMED":
-      await patchIfood(order.id, { status: code, confirmedAt: info.confirmedAt ?? at });
-      if (order.status === "waiting" && !order.scheduledFor) await applyStatusFromIfood(order, "preparing");
-      return;
-    case "READY_TO_PICKUP":
-      await patchIfood(order.id, { status: code, readyAt: info.readyAt ?? at });
-      if (order.status === "waiting" || order.status === "preparing") await applyStatusFromIfood(order, "ready");
-      return;
-    case "DISPATCHED":
-      await patchIfood(order.id, { status: code, dispatchedAt: info.dispatchedAt ?? at });
-      if (order.status === "waiting" || order.status === "preparing" || order.status === "ready")
-        await applyStatusFromIfood(order, "delivery");
-      return;
-    case "CONCLUDED":
-      await patchIfood(order.id, { status: code });
-      if (order.status !== "finished" && order.status !== "cancelled") await applyStatusFromIfood(order, "finished");
-      return;
-    case "CANCELLATION_REQUESTED":
-      return;
-    case "CANCELLED": {
-      const requestedHere = Boolean(info.cancelRequestedAt);
-      const reason = meta(event, "CANCEL_REASON", "reason", "cancelReason", "REASON", "description");
-      const origin = meta(event, "CANCEL_ORIGIN", "origin", "CANCELLATION_ORIGIN");
-      const notice = requestedHere ? "O iFood confirmou o cancelamento." : `Pedido cancelado ${origin === "CONSUMER" ? "pelo cliente no iFood" : "pelo iFood"}${reason ? `: ${reason}` : "."}`;
-      await patchIfood(order.id, {
-        status: code,
-        cancelledByIfood: !requestedHere,
-        notice,
-        dispute: void 0,
-        syncError: void 0
-      });
-      if (order.status !== "cancelled") {
-        await applyStatusFromIfood(order, "cancelled", () => ({
-          cancelReason: "other",
-          cancelMessage: notice,
-          cancelledAt: at
-        }));
-      }
-      return;
-    }
-    case "CANCELLATION_REQUEST_FAILED": {
-      const reason = meta(event, "CANCEL_REASON", "reason", "message", "description");
-      const back = info.cancelPreviousStatus ?? "preparing";
-      await patchIfood(order.id, {
-        status: code,
-        cancelRequestedAt: void 0,
-        notice: `O iFood recusou o cancelamento${reason ? `: ${reason}` : ""}. O pedido voltou para o quadro.`
-      });
-      if (order.status === "cancelled") await applyStatusFromIfood(order, back);
-      return;
-    }
-    case "HANDSHAKE_DISPUTE": {
-      const id = meta(event, "disputeId", "id") ?? event.id;
-      await patchIfood(order.id, {
-        dispute: {
-          id,
-          action: meta(event, "action", "handshakeType"),
-          message: meta(event, "message"),
-          expiresAt: meta(event, "expiresAt"),
-          timeoutAction: meta(event, "timeoutAction"),
-          createdAt: at
-        },
-        notice: "O cliente pediu o cancelamento pelo iFood. Responda antes do prazo."
-      });
-      return;
-    }
-    case "HANDSHAKE_SETTLEMENT":
-      await patchIfood(order.id, {
-        dispute: void 0,
-        notice: `Solicita\xE7\xE3o do cliente encerrada no iFood${meta(event, "status", "result") ? ` (${meta(event, "status", "result")})` : ""}.`
-      });
-      return;
-    default:
-      return;
-  }
-}
-var ordered = (events) => [...new Map(events.filter((event) => event?.id).map((event) => [event.id, event])).values()].sort(
-  (a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? "")
-);
-async function pollIfoodConnection(businessId) {
-  let connection2 = await connectionFor(businessId);
-  if (!connection2) return 0;
-  const now2 = /* @__PURE__ */ new Date();
-  if (connection2.status === "waiting_permission") {
-    if (connection2.lastPollAt && now2.getTime() - Date.parse(connection2.lastPollAt) < PERMISSION_RETRY_MS) return 0;
-    const token3 = await accessToken(businessId, true);
-    const merchants = await resolveMerchants(businessId, token3);
-    await saveConnection(
-      businessId,
-      "error" in merchants ? { lastPollAt: now2.toISOString(), lastError: merchants.error } : { ...merchants, lastPollAt: now2.toISOString() }
-    );
-    connection2 = await connectionFor(businessId);
-    if (connection2?.status !== "connected") return 0;
-  }
-  if (connection2.status !== "connected" || !connection2.merchantId) return 0;
-  const merchantId = connection2.merchantId;
-  const events = ordered(await withToken(businessId, (token3) => pollEvents(token3, merchantId)));
-  const handled = [];
-  let lastError;
-  for (const event of events) {
-    try {
-      if (!event.merchantId || event.merchantId === merchantId) await handleIfoodEvent(businessId, event);
-      handled.push(event.id);
-    } catch (error) {
-      lastError = `Pedido do iFood n\xE3o importado: ${failureText(error)}`;
-      if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:evento");
-    }
-  }
-  if (handled.length) await withToken(businessId, (token3) => acknowledgeEvents(token3, handled));
-  await saveConnection(businessId, {
-    lastPollAt: now2.toISOString(),
-    lastPollOk: !lastError,
-    lastError,
-    lastErrorAt: lastError ? now2.toISOString() : connection2.lastErrorAt,
-    failures: 0,
-    nextPollAt: void 0,
-    ...events.length ? { lastEventAt: now2.toISOString() } : {}
-  });
-  return handled.length;
-}
-async function runIfoodPollingCycle(now2 = Date.now()) {
-  const due = (await readCollection2(CONNECTIONS)).filter(
-    (item) => (item.status === "connected" || item.status === "waiting_permission") && (!item.nextPollAt || Date.parse(item.nextPollAt) <= now2)
-  );
-  let failed = 0;
-  const queue = [...due];
-  await Promise.all(
-    Array.from({ length: Math.min(POLL_CONCURRENCY, queue.length) }, async () => {
-      for (let next = queue.shift(); next; next = queue.shift()) {
-        const businessId = next.businessId;
-        try {
-          await pollIfoodConnection(businessId);
-        } catch (error) {
-          failed++;
-          const failures = (next.failures ?? 0) + 1;
-          const wait = Math.min(MAX_BACKOFF_MS, POLL_INTERVAL_MS * 2 ** (failures - 1));
-          const status = error instanceof IfoodApiError && error.status === 429 ? "Limite de requisi\xE7\xF5es do iFood" : failureText(error);
-          await saveConnection(businessId, {
-            lastPollAt: new Date(now2).toISOString(),
-            lastPollOk: false,
-            lastError: status,
-            lastErrorAt: new Date(now2).toISOString(),
-            failures,
-            nextPollAt: failures > 1 ? new Date(now2 + wait).toISOString() : void 0
-          }).catch(() => void 0);
-          if (!(error instanceof IfoodApiError)) void reportServerError(error, "ifood:polling");
-        }
-      }
-    })
-  );
-  return { polled: due.length, failed };
-}
-var pollTimer;
-function startIfoodWorker(intervalMs = POLL_INTERVAL_MS) {
-  if (!ifoodPollingEnabled() || pollTimer) return Boolean(pollTimer);
-  const tick = async () => {
-    const started = Date.now();
-    try {
-      await runIfoodPollingCycle(started);
-    } catch (error) {
-      console.warn("[deliverydq] iFood: rodada de polling falhou:", error?.message);
-    }
-    pollTimer = setTimeout(tick, Math.max(1e3, intervalMs - (Date.now() - started)));
-    pollTimer.unref();
-  };
-  pollTimer = setTimeout(tick, 5e3);
-  pollTimer.unref();
-  return true;
-}
-async function pauseIfoodUntil(businessId, until, description) {
-  const connection2 = await connectionFor(businessId);
-  if (!ifoodConfigured() || !connection2?.merchantId) return null;
-  const id = (0, import_node_crypto20.randomUUID)();
-  const merchantId = connection2.merchantId;
-  await withToken(
-    businessId,
-    (token3) => createInterruption(token3, merchantId, {
-      id,
-      description: description.slice(0, 100),
-      start: (/* @__PURE__ */ new Date()).toISOString(),
-      end: until.toISOString()
-    })
-  );
-  return id;
-}
-async function resumeIfood(businessId, interruptionId) {
-  const connection2 = await connectionFor(businessId);
-  if (!ifoodConfigured() || !connection2?.merchantId) return;
-  const merchantId = connection2.merchantId;
-  await withToken(businessId, (token3) => deleteInterruption(token3, merchantId, interruptionId));
-}
-onOrderChange(async ({ order, previousStatus, cancellationCode }) => {
-  if (order.source !== "ifood" || !order.ifood || changingFromIfood.has(order.id)) return;
-  let current = order;
-  if (order.status === "cancelled" && previousStatus !== "cancelled")
-    current = await patchIfood(order.id, { cancelPreviousStatus: previousStatus }) ?? order;
-  await pushStageToIfood(current, { cancellationCode });
-});
-
-// server/services/prazo.ts
-var SETTINGS3 = "storefront-settings";
-var ORDERS2 = "storefront-orders";
-async function estimateFor(businessId, settings, now2 = Date.now()) {
-  if (!settings.rush?.enabled) return liveEstimate(settings, 0);
-  const orders = await readCollectionBy2(ORDERS2, "businessId", businessId);
-  return liveEstimate(settings, kitchenLoad(orders, now2));
-}
-async function withLiveEstimate(businessId, settings) {
-  if (!settings.rush?.enabled) return settings;
-  const estimate = await estimateFor(businessId, settings);
-  return {
-    ...settings,
-    estimatedDeliveryMinutes: estimate.delivery,
-    estimatedPickupMinutes: estimate.pickup
-  };
-}
-var saveRushPause = (businessId, change) => mutateCollection2(SETTINGS3, (items) => {
-  const index = items.findIndex((item) => item.businessId === businessId);
-  if (index < 0) return null;
-  const next = change(items[index]);
-  if (!next) return null;
-  const list = [...items];
-  list[index] = { ...next, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-  return { items: list, result: list[index] };
-});
-async function checkRush(businessId, now2 = Date.now()) {
-  const [settings] = await readCollectionBy2(SETTINGS3, "businessId", businessId);
-  if (!settings?.rush?.enabled || !settings.rush.pauseAboveMinutes || rushPaused(settings, now2)) return false;
-  const estimate = await estimateFor(businessId, settings, now2);
-  if (!shouldPauseForRush(settings, estimate)) return false;
-  const until = new Date(now2 + settings.rush.pauseMinutes * 6e4);
-  const paused = await saveRushPause(
-    businessId,
-    (current) => rushPaused(current, now2) ? null : { ...current, rushPause: { until: until.toISOString(), startedAt: new Date(now2).toISOString() } }
-  );
-  if (!paused) return false;
-  publishLiveEvent(businessId, "orders");
-  try {
-    const interruptionId = await pauseIfoodUntil(
-      businessId,
-      until,
-      `Muitos pedidos agora: pausa autom\xE1tica de ${settings.rush.pauseMinutes} min`
-    );
-    if (interruptionId)
-      await saveRushPause(
-        businessId,
-        (current) => current.rushPause ? { ...current, rushPause: { ...current.rushPause, ifoodInterruptionId: interruptionId } } : null
-      );
-  } catch (error) {
-    await reportServerError(error, "ifood:pausa-automatica");
-  }
-  return true;
-}
-async function pausarLoja(businessId, minutos, now2 = Date.now()) {
-  const until = new Date(now2 + minutos * 6e4).toISOString();
-  const pausada = await saveRushPause(businessId, (current) => ({
-    ...current,
-    rushPause: { until, startedAt: new Date(now2).toISOString() }
-  }));
-  if (pausada) publishLiveEvent(businessId, "orders");
-  return pausada ? until : null;
-}
-async function endRushPause(businessId) {
-  let interruptionId;
-  const updated = await saveRushPause(businessId, (current) => {
-    if (!current.rushPause) return null;
-    interruptionId = current.rushPause.ifoodInterruptionId;
-    const { rushPause: _ended, ...rest } = current;
-    return rest;
-  });
-  if (interruptionId)
-    await resumeIfood(businessId, interruptionId).catch((error) => reportServerError(error, "ifood:retomar-pausa"));
-  if (updated) publishLiveEvent(businessId, "orders");
-  return Boolean(updated);
-}
-onOrderChange(({ order }) => checkRush(order.businessId).then(() => void 0));
-
-// src/utils/instagram.ts
-function instagramHandle(raw) {
-  if (typeof raw !== "string") return "";
-  let value = raw.trim();
-  const link = value.match(/instagram\.com\/([^/?#\s]+)/i);
-  if (link) value = link[1];
-  value = value.replace(/^@+/, "").replace(/\/+$/, "");
-  return /^[A-Za-z0-9._]{1,30}$/.test(value) ? value.toLowerCase() : "";
-}
-
-// server/services/payments/charges.ts
-var import_node_crypto22 = require("node:crypto");
-init_repository();
-init_errorReports();
-init_mercadoPago();
-
-// server/services/payments/settings.ts
-init_repository();
-var SETTINGS4 = "payment-gateway-settings";
-function fromStored(saved, businessId) {
-  return {
-    id: saved?.id ?? businessId,
-    businessId,
-    // Loja que tinha escolhido o Asaas (que saiu do sistema) volta para "sem Pix automático".
-    pixProvider: saved?.pixProvider === "mercadopago" ? "mercadopago" : "none",
-    webhookKey: saved?.webhookKey ?? "",
-    mercadoPago: {
-      accessToken: decryptSecret2(saved?.mercadoPago?.accessTokenEncrypted),
-      webhookSecret: decryptSecret2(saved?.mercadoPago?.webhookSecretEncrypted),
-      terminalId: saved?.mercadoPago?.terminalId ?? "",
-      terminalName: saved?.mercadoPago?.terminalName
-    },
-    updatedAt: saved?.updatedAt ?? ""
-  };
-}
-async function gatewaySettingsFor(businessId) {
-  const [saved] = await readCollectionBy2(SETTINGS4, "businessId", businessId);
-  return fromStored(saved, businessId);
-}
-var mercadoPagoConnected = (settings) => Boolean(settings.mercadoPago.accessToken);
-var pixOnlineAtivo = () => process.env.PIX_ONLINE_ATIVO?.trim() === "1";
-function activePixProvider(settings) {
-  if (!pixOnlineAtivo()) return null;
-  return settings.pixProvider === "mercadopago" && mercadoPagoConnected(settings) ? "mercadopago" : null;
-}
-
-// server/services/payments/charges.ts
-var CHARGES = "online-payments";
-var PIX_TTL_MS = 5 * 6e4;
-var POINT_TTL_MS = 10 * 6e4;
-var CREATING_STALE_MS = 2 * 6e4;
-var PIX_CHECK_INTERVAL_MS = 2e4;
-var POINT_CHECK_INTERVAL_MS = 3e3;
-var toCents = (value) => Math.round(value * 100);
-var nowIso = () => (/* @__PURE__ */ new Date()).toISOString();
-var errorMessage2 = (error) => error instanceof Error ? error.message : "Falha inesperada no provedor de pagamento.";
-function report(provider, what, error) {
-  const stack = error instanceof GatewayError ? void 0 : error?.stack;
-  void reportError({
-    source: "server",
-    message: `Pagamento online (${provider}) \xB7 ${what}: ${errorMessage2(error)}`,
-    stack,
-    url: "pagamentos"
-  });
-}
-function effectiveStatus2(charge, now2 = Date.now()) {
-  if ((charge.status === "pending" || charge.status === "creating") && charge.expiresAt && Date.parse(charge.expiresAt) <= now2)
-    return "expired";
-  return charge.status;
-}
-async function chargesForOrder(businessId, orderId, kind) {
-  return (await readCollectionBy2(CHARGES, "businessId", businessId)).filter((item) => item.orderId === orderId && (!kind || item.kind === kind)).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.attempt - b.attempt);
-}
-var latestOf = (charges) => charges[charges.length - 1];
-async function updateCharge(id, changes) {
-  return mutateCollection2(CHARGES, (items) => {
-    const index = items.findIndex((item) => item.id === id);
-    if (index < 0) return null;
-    const next = [...items];
-    next[index] = { ...items[index], ...changes, updatedAt: nowIso() };
-    return { items: next, result: next[index] };
-  });
-}
-var summaryOf = (charge) => ({
-  provider: charge.provider,
-  kind: charge.kind,
-  status: charge.status,
-  amount: charge.amountCents / 100,
-  expiresAt: charge.expiresAt,
-  paidAt: charge.paidAt,
-  refundedAt: charge.refundedAt,
-  method: charge.method,
-  message: charge.message
-});
-async function syncOrder(charge) {
-  const updated = await mutateCollection2("storefront-orders", (orders) => {
-    const index = orders.findIndex((item) => item.id === charge.orderId && item.businessId === charge.businessId);
-    if (index < 0) return null;
-    const order = orders[index];
-    const refundStatus = charge.status === "refunded" || charge.status === "refund_pending";
-    if (order.onlinePayment?.status === "paid" && charge.status !== "paid" && !refundStatus) return null;
-    const next = { ...order, onlinePayment: summaryOf(charge) };
-    if (charge.status === "paid" && (charge.paidCents ?? charge.amountCents) >= toCents(order.total))
-      next.paidAt = order.paidAt ?? charge.paidAt ?? nowIso();
-    else if (charge.status === "paid")
-      next.onlinePayment = {
-        ...next.onlinePayment,
-        message: `Pago ${((charge.paidCents ?? 0) / 100).toFixed(2).replace(".", ",")}, diferente do total do pedido: confira antes de confirmar.`
-      };
-    if (charge.status === "refunded") next.paidAt = void 0;
-    const list = [...orders];
-    list[index] = next;
-    return { items: list, result: next };
-  });
-  if (updated) publishLiveEvent(charge.businessId, "orders");
-  if (updated?.awaitingPayment && updated.paidAt) notifyOrderPaid(updated);
-  return updated;
-}
-async function applyStatus(charge, status, details = {}) {
-  const changed = status !== charge.status;
-  const changes = {
-    status,
-    providerStatus: details.providerStatus ?? charge.providerStatus,
-    lastCheckedAt: nowIso()
-  };
-  if (status === "paid")
-    Object.assign(changes, {
-      paidAt: charge.paidAt ?? details.paidAt ?? nowIso(),
-      paidCents: details.paidCents ?? charge.paidCents ?? charge.amountCents,
-      message: void 0
-    });
-  if (status === "refunded") changes.refundedAt = charge.refundedAt ?? nowIso();
-  if (details.message !== void 0) changes.message = details.message;
-  const saved = await updateCharge(charge.id, changes) ?? { ...charge, ...changes };
-  if (changed || details.message !== void 0) await syncOrder(saved);
-  return saved;
-}
-async function queryProvider(settings, charge) {
-  if (!charge.providerId) throw new GatewayError("Cobran\xE7a sem identificador no provedor.");
-  if (charge.kind === "pix") {
-    const payment = await mpGetPayment(settings.mercadoPago.accessToken, charge.providerId);
-    return {
-      status: mpPaymentStatus(payment.status),
-      providerStatus: payment.status,
-      paidCents: typeof payment.transaction_amount === "number" ? toCents(payment.transaction_amount) : void 0,
-      paidAt: payment.date_approved
-    };
-  }
-  const order = await mpGetOrder(settings.mercadoPago.accessToken, charge.providerId);
-  const paid = order.transactions?.payments?.[0]?.amount;
-  return {
-    status: mpOrderStatus(order.status),
-    providerStatus: order.status_detail ? `${order.status}/${order.status_detail}` : order.status,
-    paidCents: paid ? toCents(Number(paid)) : void 0
-  };
-}
-async function refreshCharge(charge, options = {}) {
-  if (!charge.providerId || ["refunded", "cancelled", "failed"].includes(charge.status)) return charge;
-  const interval = options.minIntervalMs ?? (charge.kind === "point" ? POINT_CHECK_INTERVAL_MS : PIX_CHECK_INTERVAL_MS);
-  const claimed = await mutateCollection2(CHARGES, (items) => {
-    const index = items.findIndex((item) => item.id === charge.id);
-    if (index < 0) return null;
-    const last = items[index].lastCheckedAt ? Date.parse(items[index].lastCheckedAt) : 0;
-    if (!options.force && Date.now() - last < interval) return null;
-    const next = [...items];
-    next[index] = { ...items[index], lastCheckedAt: nowIso() };
-    return { items: next, result: next[index] };
-  });
-  if (!claimed) return charge;
-  const settings = await gatewaySettingsFor(charge.businessId);
-  try {
-    const view = await queryProvider(settings, claimed);
-    if (view.status === "pending" && claimed.status !== "pending") return claimed;
-    return await applyStatus(claimed, view.status, view);
-  } catch (error) {
-    if (options.force) throw error;
-    return claimed;
-  }
-}
-var chargeable = (order) => order.payment === "pix" && !order.paidAt && order.status !== "cancelled" && !order.totalPending && order.total > 0;
-function payerEmail(order) {
-  let host = "deliverydq.ai";
-  try {
-    host = new URL(process.env.PUBLIC_APP_URL?.trim() || "https://deliverydq.ai").hostname.replace(/^www\./, "") || host;
-  } catch {
-  }
-  if (!host.includes(".") || /^[\d.]+$/.test(host)) host = "deliverydq.ai";
-  return `pedido${order.orderNumber}.${order.id.slice(0, 8)}@${host}`;
-}
-function notificationUrl(settings) {
-  const base = process.env.PUBLIC_APP_URL?.trim().replace(/\/$/, "");
-  return base?.startsWith("https://") && settings.webhookKey ? `${base}/api/payments/webhooks/mercadopago/${settings.webhookKey}?source_news=webhooks` : void 0;
-}
-async function retirePix(settings, charge) {
-  if (charge.providerId && charge.status === "pending") {
-    const checked = await refreshCharge(charge, { force: true }).catch(() => charge);
-    if (checked.status === "paid") return checked;
-    try {
-      await mpCancelPayment(settings.mercadoPago.accessToken, charge.providerId);
-    } catch {
-    }
-  }
-  if (charge.status === "pending" || charge.status === "creating") return applyStatus(charge, "expired");
-  return charge;
-}
-async function ensurePixCharge(given, options = {}) {
-  const order = await findOne2("storefront-orders", given.id);
-  if (!order || order.businessId !== given.businessId)
-    return { error: "Pedido n\xE3o encontrado.", code: "not_chargeable" };
-  const settings = await gatewaySettingsFor(order.businessId);
-  const provider = activePixProvider(settings);
-  if (!provider) return { error: "A loja n\xE3o conectou um gateway de Pix.", code: "not_configured" };
-  if (!chargeable(order)) return { error: "Este pedido n\xE3o tem Pix a pagar.", code: "not_chargeable" };
-  const amountCents = toCents(order.total);
-  const before = latestOf(await chargesForOrder(order.businessId, order.id, "pix"));
-  if (before && before.status === "paid") return { charge: before };
-  if (before && before.status === "pending" && (before.amountCents !== amountCents || before.provider !== provider || options.renew && effectiveStatus2(before) === "expired")) {
-    const retired = await retirePix(settings, before);
-    if (retired.status === "paid") return { charge: retired };
-  }
-  const now2 = Date.now();
-  const reservation = await mutateCollection2(
-    CHARGES,
-    (items) => {
-      const mine = items.filter((item) => item.orderId === order.id && item.kind === "pix").sort((a, b) => a.attempt - b.attempt);
-      const latest = latestOf(mine);
-      const sameTerms = latest && latest.amountCents === amountCents && latest.provider === provider;
-      if (latest && ["paid", "refund_pending", "refunded"].includes(latest.status))
-        return { items, result: { charge: latest, create: false } };
-      if (latest && sameTerms && latest.status === "pending" && effectiveStatus2(latest, now2) === "pending")
-        return { items, result: { charge: latest, create: false } };
-      if (latest && sameTerms && latest.status === "creating" && now2 - Date.parse(latest.updatedAt) < CREATING_STALE_MS)
-        return { items, result: { charge: latest, create: false } };
-      if (latest && sameTerms && (latest.status === "failed" || latest.status === "creating") && !latest.providerId) {
-        const retry = { ...latest, status: "creating", message: void 0, updatedAt: nowIso() };
-        return {
-          items: items.map((item) => item.id === retry.id ? retry : item),
-          result: { charge: retry, create: true }
-        };
-      }
-      if (latest && sameTerms && effectiveStatus2(latest, now2) === "expired" && !options.renew)
-        return { items, result: { charge: latest, create: false } };
-      const attempt = (latest?.attempt ?? 0) + 1;
-      const charge = {
-        id: (0, import_node_crypto22.randomUUID)(),
-        businessId: order.businessId,
-        orderId: order.id,
-        orderNumber: order.orderNumber,
-        provider,
-        kind: "pix",
-        attempt,
-        idempotencyKey: `${order.id}-pix-${attempt}`,
-        externalReference: `${order.id}:${attempt}`,
-        amountCents,
-        status: "creating",
-        createdAt: nowIso(),
-        updatedAt: nowIso()
-      };
-      return { items: [...items, charge], result: { charge, create: true } };
-    }
-  );
-  if (!reservation) return { error: "N\xE3o foi poss\xEDvel registrar a cobran\xE7a.", code: "provider_failed" };
-  if (!reservation.create) return { charge: reservation.charge };
-  const reserved = reservation.charge;
-  const description = `Pedido #${customerOrderNumber(order)}${options.storeName ? ` \xB7 ${options.storeName}` : ""}`;
-  const expiresAt = new Date(Date.now() + PIX_TTL_MS);
-  try {
-    const payment = await mpCreatePix(settings.mercadoPago.accessToken, {
-      amountCents,
-      description,
-      externalReference: reserved.externalReference,
-      expiresAt,
-      payerEmail: payerEmail(order),
-      payerName: order.customerName,
-      notificationUrl: notificationUrl(settings),
-      idempotencyKey: reserved.idempotencyKey
-    });
-    const code = payment.point_of_interaction?.transaction_data?.qr_code;
-    if (!code)
-      throw new GatewayError("O Mercado Pago n\xE3o devolveu o c\xF3digo Pix. Confira se a conta tem chave Pix cadastrada.");
-    const saved = await updateCharge(reserved.id, {
-      providerId: String(payment.id),
-      code,
-      expiresAt: expiresAt.toISOString(),
-      status: "pending",
-      providerStatus: payment.status,
-      lastCheckedAt: nowIso()
-    });
-    const charge = saved ?? reserved;
-    await syncOrder(charge);
-    return { charge };
-  } catch (error) {
-    report(provider, "criar Pix", error);
-    const failed = await updateCharge(reserved.id, { status: "failed", message: errorMessage2(error) });
-    if (failed) await syncOrder(failed);
-    return { error: errorMessage2(error), code: "provider_failed" };
-  }
-}
-async function retireOpenPix(businessId, orderId) {
-  let provider = "mercadopago";
-  try {
-    const latest = latestOf(await chargesForOrder(businessId, orderId, "pix"));
-    if (!latest || latest.status !== "pending") return;
-    provider = latest.provider;
-    await retirePix(await gatewaySettingsFor(businessId), latest);
-  } catch (error) {
-    report(provider, "cancelar Pix de pedido cancelado", error);
-  }
-}
-function publicPixCharge(charge) {
-  const status = effectiveStatus2(charge);
-  return {
-    provider: charge.provider,
-    status,
-    amount: charge.amountCents / 100,
-    code: status === "pending" ? charge.code : void 0,
-    expiresAt: charge.expiresAt,
-    message: status === "failed" ? "N\xE3o foi poss\xEDvel gerar o Pix agora." : void 0
-  };
-}
-async function pixChargeForOrder(order) {
-  const latest = latestOf(await chargesForOrder(order.businessId, order.id, "pix"));
-  if (!latest) return void 0;
-  const fresh = latest.status === "pending" ? await refreshCharge(latest) : latest;
-  return fresh;
-}
-async function refundOrderPayment(businessId, orderId, kind) {
-  const order = await findOne2("storefront-orders", orderId);
-  if (!order || order.businessId !== businessId) return { error: "Pedido n\xE3o encontrado.", status: 404 };
-  if (order.status !== "cancelled") return { error: "Cancele o pedido antes de estornar o pagamento.", status: 409 };
-  const reserved = await mutateCollection2(CHARGES, (items) => {
-    const paid = items.filter(
-      (item) => item.orderId === orderId && item.businessId === businessId && (!kind || item.kind === kind) && (item.status === "paid" || item.status === "refund_pending")
-    );
-    const target = paid.find((item) => item.status === "paid");
-    if (!target) return { items, result: paid.length ? "busy" : "none" };
-    const next = { ...target, status: "refund_pending", message: void 0, updatedAt: nowIso() };
-    return { items: items.map((item) => item.id === target.id ? next : item), result: next };
-  });
-  if (!reserved || reserved === "none")
-    return { error: "Este pedido n\xE3o tem pagamento online para estornar.", status: 404 };
-  if (reserved === "busy")
-    return { error: "O estorno deste pedido j\xE1 foi pedido. Aguarde a confirma\xE7\xE3o do provedor.", status: 409 };
-  const settings = await gatewaySettingsFor(businessId);
-  const key5 = `${reserved.id}-refund`;
-  try {
-    let status = "refund_pending";
-    let providerStatus;
-    if (reserved.kind === "pix") {
-      const refund = await mpRefundPayment(settings.mercadoPago.accessToken, reserved.providerId, key5);
-      providerStatus = `refund/${refund.status}`;
-      if (refund.status === "approved") status = "refunded";
-    } else {
-      const refunded = await mpRefundOrder(settings.mercadoPago.accessToken, reserved.providerId, key5);
-      providerStatus = refunded.status;
-      if (refunded.status === "refunded") status = "refunded";
-    }
-    const message = status === "refunded" ? "Estorno feito." : "Estorno pedido ao provedor; a confirma\xE7\xE3o chega em instantes.";
-    const saved = await updateCharge(reserved.id, {
-      status,
-      providerStatus,
-      message,
-      ...status === "refunded" ? { refundedAt: nowIso() } : {}
-    }) ?? reserved;
-    await syncOrder(saved);
-    return { charge: saved };
-  } catch (error) {
-    report(reserved.provider, "estorno", error);
-    const reverted = await updateCharge(reserved.id, {
-      status: "paid",
-      message: `Estorno n\xE3o feito: ${errorMessage2(error)}`
-    });
-    if (reverted) await syncOrder(reverted);
-    return { error: errorMessage2(error), status: 502 };
-  }
-}
-var AUTO_REFUND_WINDOW_MS = 24 * 60 * 6e4;
-var AUTO_REFUND_RETRY_MS = 10 * 6e4;
-async function settleCancelledOrderPayment(businessId, orderId) {
-  await retireOpenPix(businessId, orderId);
-  try {
-    const paid = (await chargesForOrder(businessId, orderId, "pix")).some((charge) => charge.status === "paid");
-    if (paid) await refundOrderPayment(businessId, orderId, "pix");
-  } catch (error) {
-    void reportError({
-      source: "server",
-      message: `Estorno autom\xE1tico do Pix: ${errorMessage2(error)}`,
-      url: "pagamentos"
-    });
-  }
-}
-
-// src/utils/formasPagamento.ts
-var DEFAULT_PAYMENT_METHODS = { pix: true, card: true, cash: true, note: "" };
-function acceptedPayments(settings) {
-  const saved = settings?.paymentMethods;
-  return saved ? { ...DEFAULT_PAYMENT_METHODS, ...saved } : DEFAULT_PAYMENT_METHODS;
-}
-var accepts = (settings, method) => acceptedPayments(settings)[method];
-function sanitizePaymentMethods(value, previous) {
-  const before = previous ?? DEFAULT_PAYMENT_METHODS;
-  if (!value || typeof value !== "object") return before;
-  const input = value;
-  const flag2 = (key5) => typeof input[key5] === "boolean" ? input[key5] : before[key5];
-  const next = {
-    pix: flag2("pix"),
-    card: flag2("card"),
-    cash: flag2("cash"),
-    note: typeof input.note === "string" ? input.note.replace(/\s+/g, " ").trim().slice(0, 160) : before.note
-  };
-  if (!next.pix && !next.card && !next.cash) return { ...next, pix: true, card: true, cash: true };
-  return next;
-}
-
-// src/utils/linhaDoTempo.ts
-var MAX_STEPS = 30;
-function appendStatusStep(history, status, at) {
-  const current = history ?? [];
-  if (current[current.length - 1]?.status === status) return current;
-  return [...current, { status, at }].slice(-MAX_STEPS);
-}
-
-// src/utils/historicoPedidos.ts
-var HISTORICO_LIMITE = 500;
-var DIA = /^\d{4}-\d{2}-\d{2}$/;
-var HISTORICO_MAX_DIAS = 92;
-var semAcento = (valor) => valor.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR");
-function periodoDoHistorico(de, ate) {
-  if (!DIA.test(de) || !DIA.test(ate) || de > ate) return { erro: "Escolha um per\xEDodo v\xE1lido." };
-  const inicio = Date.parse(`${de}T00:00:00-03:00`);
-  const fim = Date.parse(`${ate}T00:00:00-03:00`) + 864e5;
-  if (!Number.isFinite(inicio) || !Number.isFinite(fim)) return { erro: "Escolha um per\xEDodo v\xE1lido." };
-  if ((fim - inicio) / 864e5 > HISTORICO_MAX_DIAS)
-    return { erro: `Escolha um per\xEDodo de at\xE9 ${HISTORICO_MAX_DIAS} dias.` };
-  return { inicio, fim };
-}
-var naSituacao = (pedido, situacao) => situacao === "todos" || situacao === "concluidos" && pedido.status === "finished" || situacao === "cancelados" && pedido.status === "cancelled" || situacao === "andamento" && pedido.status !== "finished" && pedido.status !== "cancelled";
-function bate(pedido, busca) {
-  const termo = semAcento(busca.trim()).replace(/^#/, "");
-  if (!termo) return true;
-  const digitos = termo.replace(/\D/g, "");
-  return String(pedido.orderNumber).includes(termo) || pedido.ticketNumber !== void 0 && String(pedido.ticketNumber) === termo || semAcento(pedido.customerName).includes(termo) || digitos.length >= 4 && pedido.customerPhone.replace(/\D/g, "").includes(digitos) || Boolean(pedido.ifood && semAcento(pedido.ifood.displayId).includes(termo));
-}
-function historicoDePedidos(pedidos, filtro) {
-  const periodo = periodoDoHistorico(filtro.de, filtro.ate);
-  if ("erro" in periodo) return periodo;
-  const situacao = filtro.situacao ?? "todos";
-  const tipo = filtro.tipo ?? "todos";
-  const doPeriodo = pedidos.filter((pedido) => {
-    const quando = Date.parse(pedido.createdAt);
-    return quando >= periodo.inicio && quando < periodo.fim;
-  });
-  const filtrados = doPeriodo.filter((pedido) => naSituacao(pedido, situacao)).filter((pedido) => tipo === "todos" || pedido.fulfillment === tipo).filter((pedido) => bate(pedido, filtro.busca ?? "")).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.orderNumber - a.orderNumber);
-  const vendidos = filtrados.filter((pedido) => pedido.status !== "cancelled");
-  const vendas = Math.round(vendidos.reduce((soma, pedido) => soma + pedido.total, 0) * 100) / 100;
-  return {
-    pedidos: filtrados.slice(0, HISTORICO_LIMITE),
-    cortado: filtrados.length > HISTORICO_LIMITE,
-    total: {
-      pedidos: vendidos.length,
-      vendas,
-      cancelados: filtrados.length - vendidos.length,
-      ticketMedio: vendidos.length ? Math.round(vendas / vendidos.length * 100) / 100 : 0
-    }
-  };
-}
-
-// server/routes/storefront.ts
-var router3 = (0, import_express3.Router)();
-var CLOSED_ORDERS_ON_BOARD = 100;
-var LIVE_HEARTBEAT_MS = 15e3;
-var orderStatuses = ["waiting", "preparing", "ready", "delivery", "finished", "cancelled"];
-var requestWindows = /* @__PURE__ */ new Map();
-var MAX_PRODUCT_IMAGE_LENGTH = 7e5;
-var validImage = (value) => typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_PRODUCT_IMAGE_LENGTH ? value : void 0;
-var MAX_COVER_LENGTH = 9e5;
-function sanitizeAppearance(value, previous) {
-  if (value === void 0) return previous;
-  if (!value || typeof value !== "object") return void 0;
-  const input = value;
-  const image = (raw, max) => typeof raw === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(raw) && raw.length <= max ? raw : void 0;
-  const appearance = {};
-  const logo = image(input.logo, MAX_PRODUCT_IMAGE_LENGTH);
-  const cover = image(input.cover, MAX_COVER_LENGTH);
-  const headline = text6(input.headline, 60);
-  const tagline = text6(input.tagline, 160);
-  const instagram = instagramHandle(input.instagram);
-  if (logo) appearance.logo = logo;
-  if (cover) appearance.cover = cover;
-  if (headline) appearance.headline = headline;
-  if (tagline) appearance.tagline = tagline;
-  if (instagram) appearance.instagram = instagram;
-  return Object.keys(appearance).length ? appearance : void 0;
-}
-async function recentOrders(businessId, days) {
-  const since = Date.now() - days * 864e5;
-  return (await readCollectionBy2("storefront-orders", "businessId", businessId)).filter(
-    (order) => Date.parse(order.createdAt) >= since
-  );
-}
-var productIdList = (value, max) => Array.isArray(value) ? [...new Set(value.map((id) => text6(id, 100)).filter(Boolean))].slice(0, max) : [];
-function sanitizeHighlights(value, previous) {
-  if (value === void 0) return previous;
-  if (!value || typeof value !== "object") return void 0;
-  const input = value;
-  if (input.mode !== "auto" && input.mode !== "manual") return void 0;
-  const title = text6(input.title, 40);
-  return { mode: input.mode, productIds: productIdList(input.productIds, 12), ...title ? { title } : {} };
-}
-function sanitizeUpsell(value, previous) {
-  if (value === void 0) return previous;
-  const productIds = productIdList(value?.productIds, 8);
-  return productIds.length ? { productIds } : void 0;
-}
-async function ownerAvatar(businessId) {
-  const users = await readCollectionBy2("users", "businessId", businessId);
-  return users.find((user) => !user.teamRole && user.avatarUrl)?.avatarUrl;
-}
-var busyTime = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-var text6 = (value, max = 160) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var amount4 = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
-var slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "delivery";
-var isAutomaticSlug = (slug, business) => slug.endsWith(`-${business.id.slice(0, 6).toLowerCase()}`);
-var publicSlug = (business) => `${slugify(business.name)}-${business.id.slice(0, 6).toLowerCase()}`;
-function defaultSettings(business) {
-  return {
-    id: business.id,
-    businessId: business.id,
-    slug: publicSlug(business),
-    enabled: true,
-    acceptingOrders: true,
-    autoAcceptOrders: false,
-    deliveryEnabled: true,
-    pickupEnabled: true,
-    defaultDeliveryFee: 6,
-    minimumOrder: 0,
-    estimatedDeliveryMinutes: 50,
-    estimatedPickupMinutes: 25,
-    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-  };
-}
-function withPreviousSlug(settings, nextSlug) {
-  const list = [settings.slug, ...settings.previousSlugs ?? []].filter((item) => item && item !== nextSlug);
-  const unique = Array.from(new Set(list)).slice(0, 10);
-  return unique.length ? unique : void 0;
-}
-async function syncStoreSlug(before, after) {
-  const slug = publicSlug(after);
-  if (slug === publicSlug(before)) return;
-  await mutateCollection2("storefront-settings", (items) => {
-    const index = items.findIndex((item) => item.businessId === after.id);
-    const current = index >= 0 ? items[index] : defaultSettings(before);
-    if (current.slug === slug || !isAutomaticSlug(current.slug, after)) return null;
-    const updated = {
-      ...current,
-      slug,
-      previousSlugs: withPreviousSlug(current, slug),
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    return {
-      items: index >= 0 ? items.map((item, i) => i === index ? updated : item) : [...items, updated],
-      result: true
-    };
-  });
-  businessIdBySlug.clear();
-}
-async function settingsFor(business, persist = false) {
-  const existing = (await readCollection2("storefront-settings")).find(
-    (item) => item.businessId === business.id
-  );
-  if (existing) return existing;
-  const created = defaultSettings(business);
-  if (persist)
-    await mutateCollection2("storefront-settings", (items) => ({
-      items: [...items, created],
-      result: created
-    }));
-  return created;
-}
-async function liveCatalog(businessId) {
-  const [products, promotions] = await Promise.all([
-    readCollectionBy2("menu-products", "businessId", businessId),
-    readCollectionBy2("promotions", "businessId", businessId)
-  ]);
-  return applyPromotions(products, promotions);
-}
-var businessIdBySlug = /* @__PURE__ */ new Map();
-async function findStoreBySlug(slug) {
-  const knownId = businessIdBySlug.get(slug);
-  if (knownId) {
-    const [[saved2], business2] = await Promise.all([
-      readCollectionBy2("storefront-settings", "businessId", knownId),
-      findOne2("businesses", knownId)
-    ]);
-    if ((saved2?.slug === slug || saved2?.previousSlugs?.includes(slug)) && business2) return { business: business2, saved: saved2 };
-    businessIdBySlug.delete(slug);
-  }
-  const businesses = await readCollection2("businesses");
-  const allSettings = await readCollection2("storefront-settings");
-  const saved = allSettings.find((item) => item.slug === slug) ?? allSettings.find((item) => item.previousSlugs?.includes(slug));
-  const business = saved ? businesses.find((item) => item.id === saved.businessId) : businesses.find((item) => publicSlug(item) === slug);
-  if (saved && business) {
-    if (businessIdBySlug.size >= 1e4) businessIdBySlug.clear();
-    businessIdBySlug.set(slug, business.id);
-  }
-  return { business, saved };
-}
-async function resolvePublicStore(slug) {
-  const { business, saved } = await findStoreBySlug(slug);
-  if (!business) return null;
-  const features = await businessFeatures(business.id);
-  const base = saved ?? defaultSettings(business);
-  const opening = openingStatus(base.openingHours);
-  const [owner] = business.userId ? await readCollectionBy2("users", "id", business.userId) : [];
-  const published = !emailPending(owner);
-  const busy = rushPaused(base);
-  const settings = {
-    ...await withLiveEstimate(business.id, base),
-    enabled: base.enabled && published,
-    acceptingOrders: base.acceptingOrders && !busy && features.includes("operations") && opening.open && published,
-    cashbackEnabled: !CASHBACK_PAUSED && Boolean(base.cashbackEnabled) && features.includes("crm"),
-    // Pix online desligado no sistema: o cardápio não oferece o QR Code (só o Pix na entrega ou na retirada).
-    pix: base.pix && !pixOnlineAtivo() ? { ...base.pix, enabled: false } : base.pix
-  };
-  const orderable = base.acceptingOrders && !busy && features.includes("operations") && published;
-  return { business, settings, features, opening, orderable, busyUntil: busy ? base.rushPause.until : void 0 };
-}
-function validPoint2(value) {
-  return Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number" && Number.isFinite(part));
-}
-function publicDeliveryAddress(value) {
-  const input = value && typeof value === "object" ? value : {};
-  const address = {
-    cep: text6(input.cep, 9).replace(/\D/g, ""),
-    street: text6(input.street),
-    number: text6(input.number, 20),
-    complement: text6(input.complement, 80),
-    neighborhood: text6(input.neighborhood, 80),
-    city: text6(input.city, 80),
-    state: text6(input.state, 2).toUpperCase()
-  };
-  return address.cep.length === 8 && address.street && address.number && address.city && address.state.length === 2 ? address : void 0;
-}
-async function addressPoint(address) {
-  const result = await geocodeAddress(address);
-  return result ? [result.latitude, result.longitude] : void 0;
-}
-var coverageConfig = (settings, delivery) => ({
-  zonas: delivery?.zones ?? [],
-  loja: delivery?.address?.center,
-  raioKm: delivery?.maxRadiusKm ?? 0,
-  taxaPadrao: delivery?.radiusFee ?? settings.defaultDeliveryFee ?? 0,
-  minimoLoja: settings.minimumOrder ?? 0
-});
-function deliveryQuote(settings, delivery, fulfillment, subtotal, point) {
-  if (fulfillment === "pickup") {
-    if (!settings.pickupEnabled) return { error: "A retirada n\xE3o est\xE1 dispon\xEDvel no momento." };
-    return { fee: 0, minimumOrder: settings.minimumOrder, zoneId: void 0 };
-  }
-  if (!settings.deliveryEnabled) return { error: "A entrega n\xE3o est\xE1 dispon\xEDvel no momento." };
-  const cobertura = coberturaDoPonto(coverageConfig(settings, delivery), point);
-  if (!cobertura.atende) return { error: cobertura.motivo };
-  const falta = faltaParaMinimo(subtotal, cobertura.minimo);
-  if (falta) return { error: falta };
-  return { fee: cobertura.taxa, minimumOrder: cobertura.minimo, zoneId: cobertura.zona?.id };
-}
-function initialStorefrontOrderStatus(settings) {
-  return settings.autoAcceptOrders ? "preparing" : "waiting";
-}
-function customerOrderCountFor(orders, businessId, phone) {
-  const digits4 = digitsOf(phone ?? "");
-  if (digits4.length < 10) return void 0;
-  return orders.filter(
-    (item) => item.businessId === businessId && item.status !== "cancelled" && digitsOf(item.customerPhone) === digits4
-  ).length + 1;
-}
-function nextOrderNumber(orders, businessId) {
-  return Math.max(2e3, ...orders.filter((item) => item.businessId === businessId).map((item) => item.orderNumber)) + 1;
-}
-var ORDER_CHANNELS = {
-  site: "Card\xE1pio digital",
-  pdv: "PDV",
-  whatsapp: "WhatsApp",
-  ifood: "iFood"
-};
-var customerIdFor = (businessId, phoneDigits2) => `site-${businessId}-${phoneDigits2}`;
-var digitsOf = phoneKey;
-async function refreshCustomer(order) {
-  const phoneDigits2 = digitsOf(order.customerPhone);
-  if (phoneDigits2.length < 10) return "";
-  const customerId = customerIdFor(order.businessId, phoneDigits2);
-  const counted2 = (await readCollectionBy2("storefront-orders", "businessId", order.businessId)).filter((item) => digitsOf(item.customerPhone) === phoneDigits2 && item.status !== "cancelled" && !item.totalPending).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  await mutateCollection2("customers", (customers) => {
-    let index = customers.findIndex((item) => item.id === customerId);
-    if (index < 0)
-      index = customers.findIndex(
-        (item) => item.businessId === order.businessId && item.id.startsWith("site-") && digitsOf(item.phone) === phoneDigits2
-      );
-    if (index < 0 && !counted2.length) return null;
-    const before = index >= 0 ? customers[index] : void 0;
-    const totalSpent = Math.round(counted2.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
-    const latest = counted2[counted2.length - 1];
-    const customer = {
-      id: customerId,
-      businessId: order.businessId,
-      name: latest?.customerName ?? order.customerName,
-      phone: latest?.customerPhone ?? order.customerPhone,
-      totalOrders: counted2.length,
-      totalSpent,
-      averageTicket: counted2.length ? Math.round(totalSpent / counted2.length * 100) / 100 : 0,
-      lastOrderAt: latest?.createdAt ?? before?.lastOrderAt ?? "",
-      createdAt: before?.createdAt ?? counted2[0]?.createdAt ?? (/* @__PURE__ */ new Date()).toISOString(),
-      // Etiquetas e anotações são do CRM: o recálculo dos números não as apaga.
-      tags: before?.tags,
-      notes: before?.notes
-    };
-    const next = [...customers];
-    if (index >= 0) next[index] = customer;
-    else next.push(customer);
-    return { items: next, result: void 0 };
-  });
-  return customerId;
-}
-async function recordOrderEffects(order, previous) {
-  const customerId = await refreshCustomer(order);
-  if (previous && digitsOf(previous.customerPhone) !== digitsOf(order.customerPhone)) await refreshCustomer(previous);
-  const analytics = {
-    id: order.id,
-    businessId: order.businessId,
-    customerId,
-    total: order.total,
-    items: order.items.map((item) => `${item.quantity}x ${itemLabel(item)}`),
-    channel: ORDER_CHANNELS[order.source ?? "site"],
-    status: order.status,
-    createdAt: order.createdAt
-  };
-  await mutateCollection2("orders", (orders) => {
-    const rest = orders.filter((item) => item.id !== order.id);
-    return { items: order.totalPending ? rest : [...rest, analytics], result: void 0 };
-  });
-}
-function limitPublicRequest(key5) {
-  const now2 = Date.now();
-  const recent = (requestWindows.get(key5) ?? []).filter((time2) => now2 - time2 < 6e4);
-  if (recent.length >= 12) return false;
-  recent.push(now2);
-  requestWindows.set(key5, recent);
-  if (requestWindows.size > 1e4) requestWindows.delete(requestWindows.keys().next().value);
-  return true;
-}
-router3.get(
-  "/public/:slug",
-  wrap(async (req, res) => {
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const savedProducts = await liveCatalog(resolved.business.id);
-    const pixProvider = activePixProvider(await gatewaySettingsFor(resolved.business.id));
-    const storeDelivery = (await readCollectionBy2("storefront-delivery", "businessId", resolved.business.id))[0];
-    const deliveryEnabled = resolved.settings.deliveryEnabled && temCobertura(coverageConfig(resolved.settings, storeDelivery));
-    const liveCoupons = (await readCollectionBy2("coupons", "businessId", resolved.business.id)).filter(
-      (coupon) => coupon.active && (!coupon.expiresOn || coupon.expiresOn >= saoPauloDay(/* @__PURE__ */ new Date()))
-    );
-    const welcome = liveCoupons.find((coupon) => coupon.firstOrderOnly && coupon.maxUses === void 0);
-    const response = {
-      business: {
-        name: resolved.business.name,
-        description: resolved.business.description,
-        city: resolved.business.city,
-        state: resolved.business.state,
-        whatsapp: resolved.business.whatsapp,
-        instagram: resolved.business.instagram,
-        logo: resolved.settings.appearance?.logo || await ownerAvatar(resolved.business.id)
-      },
-      // O logo já vai em business.logo: não manda a mesma foto duas vezes.
-      settings: {
-        ...resolved.settings,
-        deliveryEnabled,
-        appearance: resolved.settings.appearance ? { ...resolved.settings.appearance, logo: void 0 } : void 0
-      },
-      opening: resolved.opening.text ? resolved.opening : void 0,
-      orderable: resolved.orderable,
-      busyUntil: resolved.busyUntil,
-      // Pausado, fora do horário ou de categoria escondida não vai; esgotado vai (o cliente vê, mas não pede).
-      products: menuFor(savedProducts, await menuCategories(resolved.business.id, savedProducts), "storefront"),
-      couponsAvailable: liveCoupons.length > 0,
-      welcomeCoupon: welcome ? { code: welcome.code, description: describeCoupon(welcome) } : void 0,
-      // Pix automático pelo gateway da loja.
-      pixAutomatic: pixProvider ? { provider: pixProvider } : void 0
-    };
-    const orderable = response.products.filter((product) => !product.soldOut).map((product) => product.id);
-    const highlightSettings = resolved.settings.highlights;
-    if (highlightSettings) {
-      const productIds = highlightSettings.mode === "manual" ? highlightSettings.productIds.filter((id) => orderable.includes(id)) : bestSellers(await recentOrders(resolved.business.id, 30), orderable);
-      if (productIds.length)
-        response.highlights = {
-          title: highlightSettings.title || (highlightSettings.mode === "auto" ? "Mais pedidos" : "Destaques"),
-          productIds
-        };
-    }
-    const upsellIds = resolved.settings.upsell?.productIds.filter((id) => orderable.includes(id)) ?? [];
-    if (upsellIds.length) response.upsellIds = upsellIds;
-    response.settings = { ...response.settings, highlights: void 0, upsell: void 0, previousSlugs: void 0 };
-    const slug = String(req.params.slug);
-    response.products = response.products.map(
-      (product) => product.image ? { ...product, image: publicImageUrl(slug, "produto", product.id, product.image) } : product
-    );
-    response.business.logo = publicImageUrl(slug, "logo", "loja", response.business.logo);
-    if (response.settings.appearance?.cover)
-      response.settings.appearance = {
-        ...response.settings.appearance,
-        cover: publicImageUrl(slug, "capa", "loja", response.settings.appearance.cover)
-      };
-    res.json(response);
-  })
-);
-router3.get(
-  "/public/:slug/imagem/:kind/:id",
-  wrap(async (req, res) => {
-    const kind = String(req.params.kind);
-    if (!["produto", "logo", "capa"].includes(kind)) return res.status(404).end();
-    const { business, saved } = await findStoreBySlug(String(req.params.slug));
-    const settings = business ? saved ?? defaultSettings(business) : null;
-    if (!business || !settings?.enabled) return res.status(404).end();
-    const pedida = typeof req.query.v === "string" ? req.query.v : "";
-    let foto = null;
-    if (kind === "produto") {
-      const id = String(req.params.id);
-      let fotos = fotosGuardadas(business.id);
-      if (!fotos || pedida && fotos.get(id)?.version !== pedida)
-        fotos = guardarFotosDaLoja(business.id, await liveCatalog(business.id));
-      foto = fotos.get(id) ?? null;
-    } else {
-      const data = kind === "logo" ? settings.appearance?.logo || await ownerAvatar(business.id) : settings.appearance?.cover;
-      const image = decodeDataImage(data);
-      if (image && data) foto = { ...image, version: imageVersion(data) };
-    }
-    if (!foto) return res.status(404).end();
-    res.setHeader("Content-Type", foto.type);
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader(
-      "Cache-Control",
-      pedida === foto.version ? "public, max-age=31536000, immutable" : "public, max-age=300"
-    );
-    res.send(foto.body);
-  })
-);
-async function findCoupon(businessId, rawCode) {
-  const code = normalizeCouponCode(text6(rawCode, 40));
-  if (!code) return null;
-  return (await readCollectionBy2("coupons", "businessId", businessId)).find((coupon) => coupon.code === code) ?? null;
-}
-router3.post(
-  "/public/:slug/coupon",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`cupom:${req.ip}:${req.params.slug}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const coupon = await findCoupon(resolved.business.id, req.body?.code);
-    if (!coupon) return res.status(404).json({ message: "Cupom n\xE3o encontrado." });
-    const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
-    const problem = couponProblem(coupon, {
-      subtotal: amount4(req.body?.subtotal),
-      fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
-      now: /* @__PURE__ */ new Date(),
-      ...couponUsage(orders, resolved.business.id, coupon.code, text6(req.body?.customerPhone, 24))
-    });
-    if (problem) return res.status(422).json({ message: problem });
-    res.json(publicCoupon(coupon));
-  })
-);
-router3.post(
-  "/public/:slug/quote",
-  wrap(async (req, res) => {
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const fulfillment = req.body?.fulfillment === "pickup" ? "pickup" : "delivery";
-    const subtotal = amount4(req.body?.subtotal);
-    const delivery = (await readCollectionBy2("storefront-delivery", "businessId", resolved.business.id))[0];
-    const address = fulfillment === "delivery" ? publicDeliveryAddress(req.body?.address) : void 0;
-    if (fulfillment === "delivery" && !address)
-      return res.status(400).json({ message: "Preencha o endere\xE7o completo para calcular a entrega." });
-    if (fulfillment === "delivery" && !temCobertura(coverageConfig(resolved.settings, delivery)))
-      return res.status(422).json({ message: SEM_COBERTURA });
-    if (address && !isGeocodeCached(address) && !limitPublicRequest(`mapa:${req.ip}`))
-      return res.status(429).json({ message: "Muitas consultas de endere\xE7o. Aguarde um minuto e tente novamente." });
-    let point;
-    try {
-      point = address ? await addressPoint(address) : void 0;
-    } catch {
-      return res.status(503).json({ message: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." });
-    }
-    const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-    if ("error" in quote) return res.status(422).json({ message: quote.error });
-    let discount = 0;
-    let couponError;
-    if (req.body?.couponCode) {
-      const coupon = await findCoupon(resolved.business.id, req.body.couponCode);
-      const orders = coupon ? await readCollectionBy2("storefront-orders", "businessId", resolved.business.id) : [];
-      couponError = !coupon ? "Cupom n\xE3o encontrado." : couponProblem(coupon, {
-        subtotal,
-        fulfillment,
-        now: /* @__PURE__ */ new Date(),
-        ...couponUsage(orders, resolved.business.id, coupon.code, text6(req.body?.customerPhone, 24))
-      }) ?? void 0;
-      if (coupon && !couponError) discount = couponDiscount(coupon, subtotal, quote.fee);
-    }
-    res.json({ ...quote, discount, couponError, total: Math.max(0, subtotal + quote.fee - discount) });
-  })
-);
-async function prepareNewOrder(resolved, input, knownPoint) {
-  const businessId = resolved.business.id;
-  if (!resolved.settings.enabled) return { status: 404, error: "Card\xE1pio n\xE3o encontrado." };
-  const schedule = input.scheduledFor ? validateSchedule(resolved.settings, input.scheduledFor) : null;
-  if (schedule && "error" in schedule) return { status: 400, error: schedule.error };
-  const scheduledFor = schedule?.scheduledFor;
-  if (scheduledFor ? !resolved.orderable : !resolved.settings.acceptingOrders)
-    return {
-      status: 409,
-      error: resolved.busyUntil ? `Estamos com muitos pedidos agora e voltamos a aceitar \xE0s ${busyTime(resolved.busyUntil)}.` : resolved.opening.open || !resolved.orderable ? "A loja n\xE3o est\xE1 aceitando pedidos agora." : `Estamos fechados agora. ${resolved.opening.text}. Voc\xEA pode agendar o pedido.`
-    };
-  const tableOrdering = resolved.settings.tableOrdering;
-  const tableNumber = input.fulfillment === "table" ? Math.floor(Number(input.tableNumber)) : void 0;
-  if (tableNumber !== void 0 && (!tableOrdering?.enabled || !(tableNumber >= 1 && tableNumber <= tableOrdering.tables)))
-    return { status: 400, error: "Esta mesa n\xE3o est\xE1 dispon\xEDvel para pedidos pelo QR Code. Chame o atendente." };
-  if (tableNumber !== void 0 && scheduledFor) return { status: 400, error: "Pedido na mesa n\xE3o pode ser agendado." };
-  const customerName = text6(input.customerName, 80);
-  const customerPhone = text6(input.customerPhone, 24);
-  const phoneDigits2 = customerPhone.replace(/\D/g, "");
-  const phoneOk = phoneDigits2.length >= 10 && phoneDigits2.length <= 15;
-  if (customerName.length < 2 || (tableNumber === void 0 ? !phoneOk : phoneDigits2.length > 0 && !phoneOk))
-    return {
-      status: 400,
-      error: tableNumber === void 0 ? "Informe nome e WhatsApp v\xE1lidos." : "Informe seu nome (e um WhatsApp v\xE1lido, se quiser informar)."
-    };
-  const requested = Array.isArray(input.items) ? input.items.slice(0, 60) : [];
-  const catalog = await liveCatalog(businessId);
-  const categories = await menuCategories(businessId, catalog);
-  const items = [];
-  for (const requestedItem of requested) {
-    const product = catalog.find((item) => item.id === requestedItem.productId);
-    const blocked = orderBlock(product, categories, "storefront") ?? (scheduledFor && orderBlock(product, categories, "storefront", new Date(scheduledFor)) ? "n\xE3o est\xE1 dispon\xEDvel no hor\xE1rio agendado" : null);
-    if (product && blocked)
-      return { status: 400, error: `${product.name} ${blocked}. Tire do carrinho para continuar.` };
-    const quantity = Math.floor(amount4(requestedItem.quantity));
-    if (!product || quantity < 1 || quantity > 50) return { status: 400, error: "Revise os itens do carrinho." };
-    const chosen = resolveSelection(product, requestedItem.options);
-    if ("error" in chosen) return { status: 400, error: chosen.error };
-    const note = text6(requestedItem.note, 140);
-    items.push({
-      productId: product.id,
-      name: product.name,
-      quantity,
-      unitPrice: chosen.unitPrice,
-      total: Math.round(chosen.unitPrice * quantity * 100) / 100,
-      ...chosen.options.length ? { options: chosen.options } : {},
-      ...note ? { note } : {}
-    });
-  }
-  if (!items.length) return { status: 400, error: "Revise os itens do carrinho." };
-  const subtotal = Math.round(items.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
-  const fulfillment = tableNumber !== void 0 ? "table" : input.fulfillment === "pickup" ? "pickup" : "delivery";
-  let address = fulfillment === "delivery" ? publicDeliveryAddress(input.address) : void 0;
-  if (fulfillment === "delivery" && !address)
-    return { status: 400, error: "Preencha o endere\xE7o completo para entrega." };
-  const delivery = (await readCollectionBy2("storefront-delivery", "businessId", businessId))[0];
-  if (fulfillment === "delivery" && !temCobertura(coverageConfig(resolved.settings, delivery)))
-    return { status: 422, error: SEM_COBERTURA };
-  let point;
-  try {
-    point = knownPoint ?? (address ? await addressPoint(address) : void 0);
-  } catch {
-    return { status: 503, error: "N\xE3o foi poss\xEDvel consultar o mapa agora. Tente novamente." };
-  }
-  if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
-  const quote = fulfillment === "table" ? { fee: 0, minimumOrder: 0, zoneId: void 0 } : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-  if ("error" in quote) return { status: 422, error: quote.error };
-  const payment = input.payment === "cash" || input.payment === "card" ? input.payment : "pix";
-  if (!accepts(resolved.settings, payment))
-    return { status: 400, error: "Esta forma de pagamento n\xE3o \xE9 aceita pela loja. Escolha outra." };
-  const pixProvider = payment === "pix" ? activePixProvider(await gatewaySettingsFor(businessId)) : null;
-  return {
-    scheduledFor,
-    tableNumber,
-    customerName,
-    customerPhone,
-    items,
-    subtotal,
-    fulfillment,
-    address,
-    quote,
-    payment,
-    pixProvider
-  };
-}
-async function socialOriginOf(businessId, raw) {
-  const input = raw && typeof raw === "object" ? raw : {};
-  if (!isSocialNetwork(input.network)) return void 0;
-  const features = await businessFeatures(businessId).catch(() => []);
-  if (!features.includes("pixel")) return void 0;
-  return { network: input.network, ad: input.ad === true };
-}
-async function createStorefrontOrder(resolved, input, { source = "site", externalId, point } = {}) {
-  const businessId = resolved.business.id;
-  const sameOperation = (order) => order.businessId === businessId && order.externalId === externalId;
-  if (externalId) {
-    const existing = (await readCollectionBy2("storefront-orders", "businessId", businessId)).find(
-      sameOperation
-    );
-    if (existing) return { order: existing, created: false };
-  }
-  const prepared = await prepareNewOrder(resolved, input, point);
-  if ("error" in prepared) return prepared;
-  const {
-    scheduledFor,
-    tableNumber,
-    customerName,
-    customerPhone,
-    items,
-    subtotal,
-    fulfillment,
-    address,
-    quote,
-    payment,
-    pixProvider
-  } = prepared;
-  const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
-  const social = source === "site" ? await socialOriginOf(businessId, input.origin) : void 0;
-  if (input.couponCode && !coupon)
-    return { status: 422, error: "Cupom n\xE3o encontrado. Remova o cupom para continuar." };
-  const now2 = /* @__PURE__ */ new Date();
-  const ticketSince = await ticketPeriodFor(businessId);
-  const outcome = await mutateCollection2("storefront-orders", (orders) => {
-    const existing = externalId ? orders.find(sameOperation) : void 0;
-    if (existing) return { items: orders, result: { order: existing, created: false } };
-    const problem = coupon ? couponProblem(coupon, {
-      subtotal,
-      fulfillment,
-      now: now2,
-      ...couponUsage(orders, businessId, coupon.code, customerPhone)
-    }) : null;
-    if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
-    const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
-    const ownsPhone = source !== "site" || cashbackPassValid(businessId, customerPhone, input.cashbackPass, now2.getTime());
-    const cashbackUsed = input.useCashback === true && cashbackConfig(resolved.settings).enabled && ownsPhone ? cashbackToUse(cashbackBalance(customerOrders(orders, businessId, customerPhone), now2).balance, {
-      subtotal,
-      discount,
-      discountKind: coupon?.kind
-    }) : 0;
-    const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
-    const changeFor = payment === "cash" ? amount4(input.changeFor) || void 0 : void 0;
-    if (changeFor !== void 0 && changeFor < total)
-      return {
-        items: orders,
-        result: {
-          error: `O troco precisa ser para um valor igual ou maior que o total (${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).`
-        }
-      };
-    const orderNumber = nextOrderNumber(orders, businessId);
-    const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
-    const customerOrderCount = customerOrderCountFor(orders, businessId, customerPhone);
-    const awaitingPayment = Boolean(pixProvider && payment === "pix" && fulfillment !== "table" && total > 0);
-    const status = scheduledFor || awaitingPayment ? "waiting" : initialStorefrontOrderStatus(resolved.settings);
-    const order = {
-      id: (0, import_node_crypto23.randomUUID)(),
-      publicToken: (0, import_node_crypto23.randomUUID)().replace(/-/g, ""),
-      businessId,
-      orderNumber,
-      ...ticketNumber ? { ticketNumber } : {},
-      ...customerOrderCount ? { customerOrderCount } : {},
-      source,
-      externalId,
-      ...source === "site" && input.via === "marketplace" ? { marketplace: true } : {},
-      customerName,
-      customerPhone,
-      fulfillment,
-      tableNumber,
-      address,
-      zoneId: quote.zoneId,
-      // Por enquanto toda entrega é da própria loja (a rede de entregadores entra na fase 3).
-      ...fulfillment === "delivery" ? { deliveryMode: "own", platformMargin: 0 } : {},
-      items,
-      subtotal,
-      deliveryFee: quote.fee,
-      total,
-      couponCode: coupon?.code,
-      discount: discount || void 0,
-      discountKind: coupon?.kind,
-      cashbackUsed: cashbackUsed || void 0,
-      checkoutId: text6(input.checkoutId, 64) || void 0,
-      scheduledFor,
-      payment,
-      pixOnline: payment === "pix" && (resolved.settings.pix?.enabled || pixProvider) ? true : void 0,
-      awaitingPayment: awaitingPayment || void 0,
-      changeFor,
-      note: text6(input.note, 500) || void 0,
-      // Consentimento para ofertas no WhatsApp (a caixinha do checkout, desmarcada por padrão).
-      marketingOptIn: input.marketingOptIn === true ? true : void 0,
-      ...social ? { socialOrigin: social.network, ...social.ad ? { socialAd: true } : {} } : {},
-      status,
-      acceptedAt: status === "preparing" ? now2.toISOString() : void 0,
-      createdAt: now2.toISOString(),
-      updatedAt: now2.toISOString(),
-      // Gravado junto com o pedido: se o servidor cair antes de terminar as etapas seguintes, a marca fica.
-      effectsPending: true
-    };
-    return { items: [...orders, order], result: { order, created: true } };
-  });
-  if (!outcome) return { status: 500, error: "N\xE3o foi poss\xEDvel criar o pedido." };
-  if ("error" in outcome) return { status: 422, error: outcome.error };
-  if (!outcome.created) return outcome;
-  const created = outcome.order;
-  rememberOrderToken(created);
-  try {
-    await completeOrderEffects(resolved.business, created);
-  } catch (error) {
-    void reportServerError(error, `etapas do pedido ${created.orderNumber}`);
-  }
-  publishLiveEvent(businessId, "orders");
-  void checkRush(businessId).catch((error) => reportServerError(error, "freio autom\xE1tico da cozinha"));
-  return { order: { ...created, effectsPending: void 0 }, created: true };
-}
-var clearOrderEffects = (orderId) => mutateCollection2("storefront-orders", (orders) => {
-  const index = orders.findIndex((item) => item.id === orderId);
-  if (index < 0 || !orders[index].effectsPending) return null;
-  const next = [...orders];
-  next[index] = { ...orders[index], effectsPending: void 0 };
-  return { items: next, result: true };
-});
-async function completeOrderEffects(business, order) {
-  if (order.checkoutId) await markCheckoutConverted(order);
-  await recordOrderEffects(order);
-  await applyOrderEffects(business, order);
-  if (order.payment === "pix" && activePixProvider(await gatewaySettingsFor(order.businessId)))
-    await ensurePixCharge(order, { storeName: business.name }).catch(() => void 0);
-  await clearOrderEffects(order.id);
-}
-var EFFECTS_RETRY_AFTER_MS = 2 * 6e4;
-var EFFECTS_GIVE_UP_AFTER_MS = 24 * 36e5;
-async function retryPendingOrderEffects(now2 = Date.now()) {
-  const pending2 = (await readCollection2("storefront-orders")).filter(
-    (order) => order.effectsPending && now2 - Date.parse(order.createdAt) >= EFFECTS_RETRY_AFTER_MS
-  );
-  if (!pending2.length) return;
-  const businesses = await readCollection2("businesses");
-  for (const order of pending2) {
-    const business = businesses.find((item) => item.id === order.businessId);
-    try {
-      if (!business || now2 - Date.parse(order.createdAt) >= EFFECTS_GIVE_UP_AFTER_MS) {
-        await clearOrderEffects(order.id);
-        void reportServerError(
-          new Error("As etapas seguintes do pedido n\xE3o terminaram em 24 horas."),
-          `etapas do pedido ${order.orderNumber}`
-        );
-        continue;
-      }
-      await completeOrderEffects(business, order);
-      publishLiveEvent(order.businessId, "orders");
-    } catch (error) {
-      void reportServerError(error, `etapas do pedido ${order.orderNumber}`);
-    }
-  }
-}
-var orderEffectsTimer;
-var orderEffectsRunning = false;
-function startOrderEffectsWorker() {
-  if (orderEffectsTimer) return;
-  orderEffectsTimer = setInterval(() => {
-    if (orderEffectsRunning) return;
-    orderEffectsRunning = true;
-    retryPendingOrderEffects().catch((error) => void reportServerError(error, "etapas pendentes dos pedidos")).finally(() => {
-      orderEffectsRunning = false;
-    });
-  }, 6e4);
-  orderEffectsTimer.unref();
-}
-router3.post(
-  "/public/:slug/orders",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`${req.ip}:${req.params.slug}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const result = await createStorefrontOrder(resolved, req.body ?? {});
-    if ("error" in result) return res.status(result.status).json({ message: result.error });
-    res.status(201).json(result.order);
-  })
-);
-function customerOrders(orders, businessId, phone) {
-  const key5 = phoneKey(phone);
-  if (key5.length < 10) return [];
-  return orders.filter((order) => order.businessId === businessId && phoneKey(order.customerPhone) === key5);
-}
-async function markCheckoutConverted(order) {
-  await mutateCollection2("abandoned-checkouts", (items) => {
-    const index = items.findIndex(
-      (item) => item.businessId === order.businessId && item.checkoutId === order.checkoutId
-    );
-    if (index < 0) return null;
-    const next = [...items];
-    next[index] = {
-      ...items[index],
-      status: "converted",
-      convertedOrderNumber: order.orderNumber,
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    return { items: next, result: void 0 };
-  });
-}
-router3.post(
-  "/public/:slug/cashback",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`cashback:${req.ip}:${req.params.slug}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const config = cashbackConfig(resolved.settings);
-    if (!config.enabled) return res.json({ enabled: false, balance: 0, nextExpiry: null });
-    const phone = text6(req.body?.customerPhone, 24);
-    if (!cashbackPassValid(resolved.business.id, phone, req.body?.pass))
-      return res.json({
-        enabled: true,
-        verified: false,
-        canVerify: await cashbackCodeAvailable(resolved.business.id),
-        balance: 0,
-        nextExpiry: null
-      });
-    const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
-    res.json({
-      enabled: true,
-      verified: true,
-      ...cashbackBalance(customerOrders(orders, resolved.business.id, phone))
-    });
-  })
-);
-router3.post(
-  "/public/:slug/cashback/code",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`cashback-codigo:${req.ip}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    if (!cashbackConfig(resolved.settings).enabled)
-      return res.status(409).json({ message: "Esta loja n\xE3o usa cashback." });
-    try {
-      res.json(await requestCashbackCode(resolved.business, text6(req.body?.customerPhone, 24)));
-    } catch (error) {
-      if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
-      throw error;
-    }
-  })
-);
-router3.post(
-  "/public/:slug/cashback/confirm",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`cashback-confirma:${req.ip}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const phone = text6(req.body?.customerPhone, 24);
-    try {
-      const { pass, expiresAt } = await confirmCashbackCode(resolved.business.id, phone, req.body?.code);
-      const orders = await readCollectionBy2("storefront-orders", "businessId", resolved.business.id);
-      res.json({
-        pass,
-        expiresAt,
-        enabled: true,
-        verified: true,
-        ...cashbackBalance(customerOrders(orders, resolved.business.id, phone))
-      });
-    } catch (error) {
-      if (error instanceof CashbackCodeError) return res.status(error.status).json({ message: error.message });
-      throw error;
-    }
-  })
-);
-router3.post(
-  "/public/:slug/checkouts",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`checkout:${req.ip}:${req.params.slug}`))
-      return res.status(429).json({ message: "Muitas tentativas." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved || !resolved.settings.enabled) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const checkoutId = text6(req.body?.checkoutId, 64);
-    const customerName = text6(req.body?.customerName, 80);
-    const customerPhone = text6(req.body?.customerPhone, 24);
-    if (!/^[A-Za-z0-9-]{8,64}$/.test(checkoutId) || customerName.length < 2 || phoneKey(customerPhone).length < 10)
-      return res.status(400).json({ message: "Checkout incompleto." });
-    if (!resolved.features.includes("crm")) return res.status(204).end();
-    const catalog = await liveCatalog(resolved.business.id);
-    const requested = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
-    const items = requested.flatMap((requestedItem) => {
-      const product = catalog.find((item) => item.id === requestedItem.productId);
-      const quantity = Math.floor(amount4(requestedItem.quantity));
-      if (!product || quantity < 1 || quantity > 50) return [];
-      const chosen = resolveSelection(product, requestedItem.options);
-      return [
-        {
-          productId: product.id,
-          name: product.name,
-          quantity,
-          unitPrice: "error" in chosen ? product.price : chosen.unitPrice
-        }
-      ];
-    });
-    if (!items.length) return res.status(400).json({ message: "Carrinho vazio." });
-    const subtotal = Math.round(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100) / 100;
-    const now2 = (/* @__PURE__ */ new Date()).toISOString();
-    await mutateCollection2("abandoned-checkouts", (all) => {
-      const index = all.findIndex((item) => item.businessId === resolved.business.id && item.checkoutId === checkoutId);
-      if (index >= 0 && all[index].status === "converted") return null;
-      const recent = all.filter((item) => Date.now() - Date.parse(item.updatedAt) < 30 * 864e5);
-      const before = index >= 0 ? all[index] : void 0;
-      const checkout = {
-        id: before?.id ?? (0, import_node_crypto23.randomUUID)(),
-        businessId: resolved.business.id,
-        checkoutId,
-        customerName,
-        customerPhone,
-        items,
-        subtotal,
-        fulfillment: req.body?.fulfillment === "pickup" ? "pickup" : "delivery",
-        status: before?.status ?? "open",
-        contactedAt: before?.contactedAt,
-        createdAt: before?.createdAt ?? now2,
-        updatedAt: now2
-      };
-      return { items: [...recent.filter((item) => item.id !== checkout.id), checkout], result: void 0 };
-    });
-    res.status(204).end();
-  })
-);
-var orderIdByToken = /* @__PURE__ */ new Map();
-var ORDER_TOKENS_KEPT = 5e4;
-function rememberOrderToken(order) {
-  if (!order.publicToken) return;
-  if (orderIdByToken.size >= ORDER_TOKENS_KEPT) orderIdByToken.clear();
-  orderIdByToken.set(order.publicToken, order.id);
-}
-var findByToken = async (token3) => {
-  const knownId = orderIdByToken.get(token3);
-  if (knownId) {
-    const order2 = await findOne2("storefront-orders", knownId);
-    if (order2?.publicToken === token3) return order2;
-    orderIdByToken.delete(token3);
-  }
-  const order = (await readCollection2("storefront-orders")).find((item) => item.publicToken === token3);
-  if (order) rememberOrderToken(order);
-  return order;
-};
-router3.get(
-  "/push/key",
-  wrap(async (_req, res) => {
-    res.setHeader("Cache-Control", "public, max-age=3600");
-    res.json({ publicKey: (await vapidKeys()).publicKey });
-  })
-);
-router3.post(
-  "/public/orders/:token/push",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`push:${req.ip}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const order = await findByToken(String(req.params.token));
-    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    if (order.status === "finished" || order.status === "cancelled")
-      return res.status(409).json({ message: "Este pedido j\xE1 terminou." });
-    const subscription = validSubscription(req.body?.subscription);
-    if (!subscription) return res.status(400).json({ message: "Este navegador n\xE3o aceitou o aviso." });
-    if (!await subscribeOrder(order, subscription))
-      return res.status(429).json({ message: "Aparelhos demais avisados neste pedido." });
-    res.status(201).json({ ok: true });
-  })
-);
-router3.delete(
-  "/public/orders/:token/push",
-  wrap(async (req, res) => {
-    const order = await findByToken(String(req.params.token));
-    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    if (typeof req.body?.endpoint === "string") await unsubscribeOrder(order, req.body.endpoint);
-    res.json({ ok: true });
-  })
-);
-router3.get(
-  "/public/orders/:token",
-  wrap(async (req, res) => {
-    let order = await findByToken(String(req.params.token));
-    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    const [settings] = await readCollectionBy2(
-      "storefront-settings",
-      "businessId",
-      order.businessId
-    );
-    const [business] = await readCollectionBy2("businesses", "id", order.businessId);
-    const storeSlug = settings?.slug || (business ? publicSlug(business) : void 0);
-    const digits4 = String(business?.whatsapp || "").replace(/\D/g, "");
-    const storeWhatsapp = digits4.length === 10 || digits4.length === 11 ? `55${digits4}` : digits4.length >= 12 ? digits4 : "";
-    const charge = order.payment === "pix" ? await pixChargeForOrder(order).catch(() => void 0) : void 0;
-    if (charge?.status === "paid" && !order.paidAt) order = await findByToken(String(req.params.token)) ?? order;
-    const pixCharge = charge && !order.paidAt && order.status !== "cancelled" ? publicPixCharge(charge) : void 0;
-    if (pixCharge && pixCharge.status === "pending" && toCents(pixCharge.amount) !== toCents(order.total))
-      Object.assign(pixCharge, { status: "expired", code: void 0 });
-    const pixAutomatic = order.payment === "pix" && !order.paidAt && order.status !== "cancelled" && !order.totalPending && order.total > 0 ? activePixProvider(await gatewaySettingsFor(order.businessId)) : null;
-    const staticPix = !pixCharge || pixCharge.status === "failed" ? pixFor(order, settings) : void 0;
-    res.json({
-      ...order,
-      pix: staticPix,
-      pixCharge,
-      storeSlug,
-      storeWhatsapp: storeWhatsapp || void 0,
-      // Entregador em rota com a página aberta: o cliente vê onde ele está.
-      courierLocation: await courierLocationFor(order),
-      pixAutomatic: pixAutomatic ? { provider: pixAutomatic } : void 0
-    });
-  })
-);
-router3.post(
-  "/public/orders/:token/pix-charge",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`pixcharge:${req.ip}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto." });
-    const order = await findByToken(String(req.params.token));
-    if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    const business = (await readCollection2("businesses")).find((item) => item.id === order.businessId);
-    const outcome = await ensurePixCharge(order, { renew: true, storeName: business?.name });
-    if ("error" in outcome)
-      return res.status(outcome.code === "provider_failed" ? 502 : 409).json({
-        message: outcome.code === "provider_failed" ? "N\xE3o foi poss\xEDvel gerar o Pix agora. Tente de novo em instantes ou fale com a loja." : outcome.error,
-        code: outcome.code
-      });
-    res.json(publicPixCharge(outcome.charge));
-  })
-);
-function pixFor(order, settings) {
-  const pix = settings?.pix;
-  if (!pixOnlineAtivo() || !pix?.enabled || !pix.key || order.payment !== "pix" || order.paidAt || order.status === "cancelled" || order.totalPending || order.total <= 0)
-    return void 0;
-  return {
-    code: pixPayload({
-      key: pix.key,
-      name: pix.receiverName,
-      city: pix.city,
-      amount: order.total,
-      txid: `PEDIDO${order.orderNumber}`
-    }),
-    receiver: pix.receiverName,
-    key: pix.key,
-    amount: order.total
-  };
-}
-router3.post(
-  "/public/orders/:token/pix-paid",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`pix:${req.ip}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto." });
-    const updated = await mutateCollection2("storefront-orders", (orders) => {
-      const index = orders.findIndex((item) => item.publicToken === req.params.token);
-      if (index < 0 || orders[index].payment !== "pix" || orders[index].paidAt || orders[index].status === "cancelled")
-        return null;
-      const next = [...orders];
-      next[index] = { ...orders[index], pixClaimedAt: orders[index].pixClaimedAt ?? (/* @__PURE__ */ new Date()).toISOString() };
-      return { items: next, result: next[index] };
-    });
-    if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado, j\xE1 pago ou cancelado." });
-    publishLiveEvent(updated.businessId, "orders");
-    res.json({ ok: true });
-  })
-);
-router3.post(
-  "/public/orders/:token/review",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`avaliacao:${req.ip}`))
-      return res.status(429).json({ message: "Muitas tentativas. Aguarde um minuto e tente novamente." });
-    const parsed = parseReview(req.body);
-    if ("error" in parsed) return res.status(400).json({ message: parsed.error });
-    const outcome = await mutateCollection2("storefront-orders", (orders) => {
-      const index = orders.findIndex((item) => item.publicToken === req.params.token);
-      if (index < 0) return { items: orders, result: { status: 404, message: "Pedido n\xE3o encontrado." } };
-      const order = orders[index];
-      if (order.review)
-        return { items: orders, result: { status: 409, message: "Este pedido j\xE1 foi avaliado. Obrigado!" } };
-      if (order.status !== "delivery" && order.status !== "finished")
-        return {
-          items: orders,
-          result: { status: 409, message: "Voc\xEA poder\xE1 avaliar assim que o pedido sair para entrega ou for conclu\xEDdo." }
-        };
-      const reviewed = { ...order, review: { ...parsed, createdAt: (/* @__PURE__ */ new Date()).toISOString() } };
-      const next = [...orders];
-      next[index] = reviewed;
-      return { items: next, result: { order: reviewed } };
-    });
-    if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel salvar a avalia\xE7\xE3o." });
-    if ("status" in outcome) return res.status(outcome.status).json({ message: outcome.message });
-    publishLiveEvent(outcome.order.businessId, "orders");
-    res.status(201).json(outcome.order);
-  })
-);
-router3.get(
-  "/public/:slug/checkouts/:checkoutId",
-  wrap(async (req, res) => {
-    if (!limitPublicRequest(`carrinho:${req.ip}`)) return res.status(429).json({ message: "Muitas tentativas." });
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved) return res.status(404).json({ message: "Card\xE1pio n\xE3o encontrado." });
-    const checkout = (await readCollectionBy2("abandoned-checkouts", "businessId", resolved.business.id)).find((item) => item.checkoutId === String(req.params.checkoutId) && item.status !== "converted");
-    if (!checkout) return res.status(404).json({ message: "Esse carrinho n\xE3o est\xE1 mais guardado." });
-    res.json({ items: checkout.items.map((item) => ({ productId: item.productId, quantity: item.quantity })) });
-  })
-);
-var menuEventsByIp = new AttemptLimiter(300, 15 * 6e4);
-var MENU_STATS_DAYS = 120;
-router3.post(
-  "/public/:slug/events",
-  wrap(async (req, res) => {
-    const ipKey = req.ip ?? "";
-    if (menuEventsByIp.blockedFor(ipKey)) return res.status(204).end();
-    menuEventsByIp.record(ipKey);
-    const resolved = await resolvePublicStore(String(req.params.slug));
-    if (!resolved) return res.status(204).end();
-    const catalog = new Set((await liveCatalog(resolved.business.id)).map((product) => product.id));
-    const rawEvents = Array.isArray(req.body?.events) ? req.body.events.slice(0, 50) : [];
-    const events = rawEvents.flatMap(
-      (raw) => {
-        const productId = text6(raw?.productId, 100);
-        const type = raw?.type === "add" ? "adds" : raw?.type === "view" ? "views" : null;
-        return type && catalog.has(productId) ? [{ productId, type }] : [];
-      }
-    );
-    if (!events.length) return res.status(204).end();
-    const businessId = resolved.business.id;
-    const day2 = saoPauloDay2(/* @__PURE__ */ new Date());
-    const oldest = saoPauloDay2(new Date(Date.now() - MENU_STATS_DAYS * 864e5));
-    await mutateCollection2("menu-stats", (items) => {
-      const id = `${businessId}:${day2}`;
-      const current = items.find((item) => item.id === id) ?? { id, businessId, day: day2, views: {}, adds: {} };
-      const next = { ...current, views: { ...current.views }, adds: { ...current.adds } };
-      for (const event of events) next[event.type][event.productId] = (next[event.type][event.productId] ?? 0) + 1;
-      return {
-        items: [
-          ...items.filter((item) => item.id !== id && !(item.businessId === businessId && item.day < oldest)),
-          next
-        ],
-        result: void 0
-      };
-    });
-    res.status(204).end();
-  })
-);
-router3.use(requireAuth);
-router3.get(
-  "/menu-report",
-  requirePermission("reports"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
-    const firstDay = saoPauloDay2(new Date(Date.now() - (days - 1) * 864e5));
-    const stats = (await readCollectionBy2("menu-stats", "businessId", business.id)).filter(
-      (item) => item.day >= firstDay
-    );
-    const products = await readCollectionBy2("menu-products", "businessId", business.id);
-    res.json({
-      days,
-      tracked: stats.length > 0,
-      rows: computeMenuReport(products, stats, await recentOrders(business.id, days))
-    });
-  })
-);
-router3.get(
-  "/",
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const settings = await settingsFor(business, true);
-    const products = await readCollectionBy2("menu-products", "businessId", business.id);
-    const delivery = (await readCollectionBy2("storefront-delivery", "businessId", business.id))[0] ?? null;
-    res.json({
-      settings,
-      products,
-      delivery,
-      categories: await menuCategories(business.id, products),
-      optionLibrary: await optionLibraryFor(business.id)
-    });
-  })
-);
-async function optionLibraryFor(businessId) {
-  return (await readCollectionBy2("option-library", "businessId", businessId)).map(
-    ({ businessId: _businessId, ...group }) => group
-  );
-}
-async function saveOptionLibrary(businessId, library2) {
-  await mutateCollection2("option-library", (items) => ({
-    items: [
-      ...items.filter((item) => item.businessId !== businessId),
-      ...library2.map((group) => ({ ...group, businessId }))
-    ],
-    result: void 0
-  }));
-}
-async function saveCatalog(req, business, library2) {
-  if (!Array.isArray(req.body?.products) || req.body.products.length > 250)
-    return { status: 400, message: "Cat\xE1logo inv\xE1lido." };
-  const parsed = req.body.products.map((item) => {
-    const schedule = sanitizeSchedule(item.schedule);
-    const pizza = sanitizeProductPizza(item.pizza, import_node_crypto23.randomUUID);
-    return {
-      id: text6(item.id, 100) || (0, import_node_crypto23.randomUUID)(),
-      businessId: business.id,
-      name: text6(item.name, 100),
-      description: text6(item.description, 500),
-      category: text6(item.category, 80),
-      price: amount4(item.price),
-      available: item.available !== false,
-      ...item.soldOut === true ? { soldOut: true } : {},
-      ...schedule ? { schedule } : {},
-      image: validImage(item.image),
-      optionGroups: sanitizeOptionGroups(item.optionGroups, import_node_crypto23.randomUUID),
-      ...pizza ? { pizza } : {}
-    };
-  });
-  const products = compilePizzaMenu(applyOptionLibrary(parsed, library2 ?? await optionLibraryFor(business.id)));
-  if (products.some((item) => !item.name || !item.category || item.price <= 0 && !hasRequiredChoice(item)))
-    return { status: 400, message: "Preencha nome, categoria e pre\xE7o de todos os produtos." };
-  if (req.body.products.some(
-    (item) => typeof item.image === "string" && item.image.length > MAX_PRODUCT_IMAGE_LENGTH
-  ))
-    return {
-      status: 413,
-      message: "Uma das fotos \xE9 grande demais. Envie a foto de novo pelo gestor de card\xE1pio para ela ser reduzida."
-    };
-  const previousProducts = await readCollectionBy2("menu-products", "businessId", business.id);
-  await mutateCollection2("menu-products", (items) => ({
-    items: [...items.filter((item) => item.businessId !== business.id), ...products],
-    result: void 0
-  }));
-  await recordMenuChange(req, previousProducts, products);
-  return { products };
-}
-router3.put(
-  "/catalog",
-  requirePermission("menu"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const saved = await saveCatalog(req, business);
-    if ("status" in saved) return res.status(saved.status).json({ message: saved.message });
-    res.json(saved.products);
-  })
-);
-function applyAvailability(products, businessId, ids, changes) {
-  const wanted = new Set(
-    Array.isArray(ids) ? ids.filter((id) => typeof id === "string").slice(0, 500) : []
-  );
-  if (!wanted.size) return { status: 400, message: "Escolha ao menos um produto." };
-  const body = changes && typeof changes === "object" ? changes : {};
-  const soldOut = typeof body.soldOut === "boolean" ? body.soldOut : void 0;
-  const available = typeof body.available === "boolean" ? body.available : void 0;
-  if (soldOut === void 0 && available === void 0) return { status: 400, message: "Nada para mudar." };
-  let changed = 0;
-  const next = products.map((product) => {
-    if (product.businessId !== businessId || !wanted.has(product.id)) return product;
-    changed++;
-    const updated = { ...product };
-    if (available !== void 0) updated.available = available;
-    if (soldOut === true) updated.soldOut = true;
-    if (soldOut === false) delete updated.soldOut;
-    return updated;
-  });
-  if (!changed) return { status: 404, message: "Produto n\xE3o encontrado." };
-  return { products: next, changed };
-}
-router3.patch(
-  "/products/availability",
-  requirePermission("menu", "orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const before = await readCollectionBy2("menu-products", "businessId", business.id);
-    const outcome = await mutateCollection2(
-      "menu-products",
-      (items) => {
-        const result = applyAvailability(items, business.id, req.body?.ids, req.body);
-        if ("status" in result) return { items, result };
-        return { items: result.products, result: { changed: result.changed } };
-      }
-    );
-    if (outcome && "status" in outcome) return res.status(outcome.status).json({ message: outcome.message });
-    const after = await readCollectionBy2("menu-products", "businessId", business.id);
-    await recordMenuChange(req, before, after);
-    res.json(after);
-  })
-);
-router3.put(
-  "/menu",
-  requirePermission("menu"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    if (!Array.isArray(req.body?.categories)) return res.status(400).json({ message: "Categorias inv\xE1lidas." });
-    const previousCategories = await menuCategories(
-      business.id,
-      await readCollectionBy2("menu-products", "businessId", business.id)
-    );
-    const library2 = Array.isArray(req.body?.optionLibrary) ? sanitizeOptionLibrary(req.body.optionLibrary, import_node_crypto23.randomUUID) : void 0;
-    const saved = await saveCatalog(req, business, library2);
-    if ("status" in saved) return res.status(saved.status).json({ message: saved.message });
-    if (library2) await saveOptionLibrary(business.id, library2);
-    const categories = await saveMenuCategories(business.id, req.body.categories, saved.products);
-    await recordCategoryChange(req, previousCategories, categories);
-    res.json({
-      products: saved.products,
-      categories,
-      optionLibrary: library2 ?? await optionLibraryFor(business.id)
-    });
-  })
-);
-router3.get(
-  "/delivery",
-  requirePermission("settings"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const [delivery] = await readCollectionBy2("storefront-delivery", "businessId", business.id);
-    res.json({ address: delivery?.address ?? null });
-  })
-);
-router3.put(
-  "/delivery",
-  requirePermission("settings"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const rawZones = Array.isArray(req.body?.zones) ? req.body.zones.slice(0, 50) : [];
-    const zones = rawZones.map((zone2, index) => ({
-      id: text6(zone2.id, 100) || (0, import_node_crypto23.randomUUID)(),
-      name: text6(zone2.name, 80) || `\xC1rea ${index + 1}`,
-      center: validPoint2(zone2.center) ? zone2.center : [0, 0],
-      radiusKm: amount4(zone2.radiusKm),
-      fee: amount4(zone2.fee),
-      minimumOrder: amount4(zone2.minimumOrder),
-      active: zone2.active !== false,
-      color: text6(zone2.color, 20) || "#b80c00",
-      points: Array.isArray(zone2.points) ? zone2.points.filter(validPoint2).slice(0, 200) : void 0,
-      priority: Math.min(99, Math.max(0, Math.round(Number(zone2.priority) || 0)))
-    }));
-    const address = req.body?.address && validPoint2(req.body.address.center) ? { ...req.body.address, center: req.body.address.center } : null;
-    const [previous] = await readCollectionBy2("storefront-delivery", "businessId", business.id);
-    const delivery = {
-      id: business.id,
-      businessId: business.id,
-      address,
-      zones,
-      // Raio geral: até 50 km; a taxa dele vale para quem está no raio e fora das regiões.
-      // Quem salva só as regiões não manda o raio: continua o que estava.
-      maxRadiusKm: Math.min(50, Math.round(amount4(req.body?.maxRadiusKm, previous?.maxRadiusKm ?? 0) * 10) / 10),
-      radiusFee: amount4(req.body?.radiusFee, previous?.radiusFee ?? 0),
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    await mutateCollection2("storefront-delivery", (items) => ({
-      items: [...items.filter((item) => item.businessId !== business.id), delivery],
-      result: void 0
-    }));
-    await recordActivity(
-      req,
-      "settings.delivery",
-      `${zones.filter((zone2) => zone2.active).length} de ${zones.length} \xE1reas de entrega ativas`
-    );
-    res.json(delivery);
-  })
-);
-function cashbackSettings(body, previous) {
-  const input = body ?? {};
-  const percent = typeof input.cashbackPercent === "number" && Number.isFinite(input.cashbackPercent) ? Math.min(50, Math.max(0.5, Math.round(input.cashbackPercent * 10) / 10)) : previous.cashbackPercent;
-  const days = typeof input.cashbackValidityDays === "number" && Number.isFinite(input.cashbackValidityDays) ? Math.min(365, Math.max(7, Math.round(input.cashbackValidityDays))) : previous.cashbackValidityDays;
-  return {
-    cashbackEnabled: typeof input.cashbackEnabled === "boolean" ? input.cashbackEnabled : previous.cashbackEnabled,
-    cashbackPercent: percent,
-    cashbackMinimumOrder: input.cashbackMinimumOrder === void 0 ? previous.cashbackMinimumOrder : amount4(input.cashbackMinimumOrder, previous.cashbackMinimumOrder ?? 0),
-    cashbackValidityDays: days
-  };
-}
-var flag = (value, previous) => typeof value === "boolean" ? value : previous;
-function parsePixSettings(value, previous) {
-  if (value === void 0) return { value: previous };
-  const input = value && typeof value === "object" ? value : {};
-  const enabled = input.enabled === true;
-  const key5 = normalizePixKey(text6(input.key, 120));
-  const receiverName = text6(input.receiverName, 25);
-  const city = text6(input.city, 15);
-  if (enabled && !key5) return { error: "Informe uma chave Pix v\xE1lida: CPF, CNPJ, e-mail, celular ou chave aleat\xF3ria." };
-  if (enabled && (receiverName.length < 2 || city.length < 2))
-    return { error: "Informe o nome de quem recebe e a cidade, como aparecem no app do banco." };
-  return { value: { enabled, key: key5?.key ?? "", keyType: key5?.type ?? "random", receiverName, city } };
-}
-router3.get(
-  "/settings/rush",
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const settings = await settingsFor(business);
-    const rush = settings.rush ?? DEFAULT_RUSH;
-    const estimate = await estimateFor(business.id, { ...settings, rush: { ...rush, enabled: true } });
-    res.json({
-      rush,
-      base: { delivery: settings.estimatedDeliveryMinutes, pickup: settings.estimatedPickupMinutes },
-      estimate,
-      pausedUntil: rushPaused(settings) ? settings.rushPause.until : void 0
-    });
-  })
-);
-router3.post(
-  "/settings/rush/resume",
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    if (!await hasPermission(req.userId, "orders", "settings"))
-      return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode reabrir a loja.", code: "permission_required" });
-    const ended = await endRushPause(business.id);
-    if (ended) await recordActivity(req, "settings.rushResume");
-    res.json({ ended });
-  })
-);
-function sanitizePrepTimes(value) {
-  const input = value && typeof value === "object" ? value : {};
-  const minutes4 = (key5, fallback) => {
-    const parsed = Math.round(Number(input[key5]));
-    return Number.isFinite(parsed) ? Math.min(180, Math.max(5, parsed)) : fallback;
-  };
-  const counterMin = minutes4("counterMin", 20);
-  const deliveryMin = minutes4("deliveryMin", 30);
-  return {
-    counterMin,
-    counterMax: Math.max(counterMin, minutes4("counterMax", 40)),
-    deliveryMin,
-    deliveryMax: Math.max(deliveryMin, minutes4("deliveryMax", 90))
-  };
-}
-router3.put(
-  "/settings",
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const keys2 = Object.keys(req.body ?? {});
-    const groups = [];
-    const operation = ["acceptingOrders", "autoAcceptOrders", "prepTimes"];
-    if (keys2.some((key5) => operation.includes(key5))) groups.push(["orders", "settings"]);
-    if (keys2.some((key5) => key5.startsWith("cashback"))) groups.push(["settings"]);
-    if (keys2.some((key5) => !operation.includes(key5) && !key5.startsWith("cashback"))) groups.push(["settings"]);
-    for (const needed of groups)
-      if (!await hasPermission(req.userId, ...needed))
-        return res.status(403).json({
-          message: "Seu usu\xE1rio n\xE3o tem acesso a esta configura\xE7\xE3o. Pe\xE7a ao dono do estabelecimento.",
-          code: "permission_required"
-        });
-    const previous = await settingsFor(business);
-    const requested = text6(req.body?.slug, 80) ? slugify(text6(req.body.slug, 80)) : previous.slug;
-    const slug = previous.previousSlugs?.includes(requested) && isAutomaticSlug(previous.slug, business) ? previous.slug : requested;
-    const pixSettings = parsePixSettings(req.body?.pix, previous.pix);
-    if ("error" in pixSettings) return res.status(400).json({ message: pixSettings.error });
-    const duplicate = (await readCollection2("storefront-settings")).some(
-      (item) => (item.slug === slug || item.previousSlugs?.includes(slug)) && item.businessId !== business.id
-    );
-    if (duplicate) return res.status(409).json({ message: "Este endere\xE7o p\xFAblico j\xE1 est\xE1 em uso." });
-    const settings = {
-      ...previous,
-      slug,
-      previousSlugs: slug === previous.slug ? previous.previousSlugs : withPreviousSlug(previous, slug),
-      enabled: flag(req.body?.enabled, previous.enabled),
-      acceptingOrders: flag(req.body?.acceptingOrders, previous.acceptingOrders),
-      autoAcceptOrders: typeof req.body?.autoAcceptOrders === "boolean" ? req.body.autoAcceptOrders : previous.autoAcceptOrders ?? false,
-      ticketNumbering: req.body?.ticketNumbering === "daily" || req.body?.ticketNumbering === "continuous" ? req.body.ticketNumbering : previous.ticketNumbering,
-      deliveryEnabled: flag(req.body?.deliveryEnabled, previous.deliveryEnabled),
-      pickupEnabled: flag(req.body?.pickupEnabled, previous.pickupEnabled),
-      defaultDeliveryFee: amount4(req.body?.defaultDeliveryFee, previous.defaultDeliveryFee),
-      minimumOrder: amount4(req.body?.minimumOrder, previous.minimumOrder),
-      estimatedDeliveryMinutes: amount4(req.body?.estimatedDeliveryMinutes, previous.estimatedDeliveryMinutes),
-      estimatedPickupMinutes: amount4(req.body?.estimatedPickupMinutes, previous.estimatedPickupMinutes),
-      rush: req.body?.rush === void 0 ? previous.rush : sanitizeRush(req.body.rush, previous.rush ?? DEFAULT_RUSH),
-      ...cashbackSettings(req.body, previous),
-      openingHours: sanitizeOpeningHours(req.body?.openingHours, previous.openingHours),
-      appearance: sanitizeAppearance(req.body?.appearance, previous.appearance),
-      highlights: sanitizeHighlights(req.body?.highlights, previous.highlights),
-      upsell: sanitizeUpsell(req.body?.upsell, previous.upsell),
-      pix: pixSettings.value,
-      paymentMethods: req.body?.paymentMethods === void 0 ? previous.paymentMethods : sanitizePaymentMethods(req.body.paymentMethods, previous.paymentMethods),
-      prepTimes: req.body?.prepTimes === void 0 ? previous.prepTimes : sanitizePrepTimes(req.body.prepTimes),
-      tableOrdering: req.body?.tableOrdering === void 0 ? previous.tableOrdering : {
-        enabled: req.body.tableOrdering?.enabled === true,
-        tables: Math.min(200, Math.max(1, Math.floor(Number(req.body.tableOrdering?.tables) || 10)))
-      },
-      scheduling: req.body?.scheduling === void 0 ? previous.scheduling : scheduleConfig({
-        scheduling: {
-          enabled: req.body.scheduling?.enabled === true,
-          minLeadMinutes: Number(req.body.scheduling?.minLeadMinutes) || 60,
-          maxDays: Number(req.body.scheduling?.maxDays) || 7
-        }
-      }),
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    await mutateCollection2("storefront-settings", (items) => ({
-      items: [...items.filter((item) => item.businessId !== business.id), settings],
-      result: void 0
-    }));
-    await recordSettingsChange(req, previous, settings);
-    res.json(settings);
-  })
-);
-router3.get(
-  "/events",
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    res.status(200).set({
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-      // Evita que um proxy (nginx) segure os avisos em buffer.
-      "X-Accel-Buffering": "no"
-    });
-    res.flushHeaders();
-    res.write("retry: 3000\n: conectado\n\n");
-    const unsubscribe = subscribeLiveEvents(business.id, (event) => res.write(`event: ${event}
-data: {}
-
-`));
-    const heartbeat = setInterval(() => res.write(": ping\n\n"), LIVE_HEARTBEAT_MS);
-    req.on("close", () => {
-      clearInterval(heartbeat);
-      unsubscribe();
-    });
-  })
-);
-router3.get(
-  "/customer-lookup",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const digits4 = String(req.query.phone ?? "").replace(/\D/g, "");
-    if (digits4.length < 10) return res.json({});
-    const tail = digits4.slice(-8);
-    const area = digits4.replace(/^55/, "").slice(0, 2);
-    const same2 = (other) => {
-      const value = String(other ?? "").replace(/\D/g, "");
-      return value.length >= 10 && value.slice(-8) === tail && value.replace(/^55/, "").slice(0, 2) === area;
-    };
-    const [messages, orders] = await Promise.all([
-      readCollectionBy2("whatsapp-messages", "businessId", business.id),
-      readCollectionBy2("storefront-orders", "businessId", business.id)
-    ]);
-    const fromWhatsApp = messages.filter((message) => message.direction === "incoming" && message.contactName && same2(message.from)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-    const lastOrder = orders.filter((order) => same2(order.customerPhone)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const history = customerHistory(lastOrder);
-    res.json({
-      name: fromWhatsApp?.contactName?.trim() || lastOrder[0]?.customerName || void 0,
-      source: fromWhatsApp?.contactName ? "whatsapp" : lastOrder[0] ? "order" : void 0,
-      orders: history.orders,
-      address: history.addresses[0],
-      history: history.orders ? history : void 0
-    });
-  })
-);
-router3.get(
-  "/orders",
-  requirePermission("orders", "kitchen"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const all = (await readCollectionBy2("storefront-orders", "businessId", business.id)).sort(
-      (a, b) => b.createdAt.localeCompare(a.createdAt)
-    );
-    let closed = 0;
-    res.json(
-      all.filter(
-        (order) => order.status === "finished" || order.status === "cancelled" ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
-      )
-    );
-  })
-);
-router3.get(
-  "/orders/history",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const situacoes = ["todos", "concluidos", "cancelados", "andamento"];
-    const tipos = ["todos", "delivery", "pickup", "table"];
-    const situacao = situacoes.find((item) => item === req.query.situacao) ?? "todos";
-    const tipo = tipos.find((item) => item === req.query.tipo) ?? "todos";
-    const resultado = historicoDePedidos(
-      await readCollectionBy2("storefront-orders", "businessId", business.id),
-      {
-        de: String(req.query.de ?? ""),
-        ate: String(req.query.ate ?? ""),
-        busca: String(req.query.busca ?? "").slice(0, 80),
-        situacao,
-        tipo
-      }
-    );
-    if ("erro" in resultado) return res.status(400).json({ message: resultado.erro });
-    res.json(resultado);
-  })
-);
-async function businessCatalog(businessId) {
-  const products = await readCollectionBy2("menu-products", "businessId", businessId);
-  return products;
-}
-router3.get(
-  "/milestone",
-  requirePermission("reports"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const orders = (await readCollectionBy2("storefront-orders", "businessId", business.id)).filter(
-      (order) => order.status !== "cancelled" && !order.totalPending
-    ).length;
-    res.json({ orders, milestone: reachedMilestone(orders) });
-  })
-);
-router3.post(
-  "/orders/clear-finished",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const now2 = (/* @__PURE__ */ new Date()).toISOString();
-    const cleared = await mutateCollection2("storefront-orders", (orders) => {
-      let count = 0;
-      const next = orders.map((order) => {
-        if (order.businessId !== business.id || order.boardClearedAt || order.status !== "finished" && order.status !== "cancelled")
-          return order;
-        count++;
-        return { ...order, boardClearedAt: now2 };
-      });
-      return count ? { items: next, result: count } : null;
-    });
-    if (cleared) publishLiveEvent(business.id, "orders");
-    res.json({ cleared: cleared ?? 0 });
-  })
-);
-router3.post(
-  "/orders",
-  requirePermission("orders"),
-  requireFeature("operations"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const source = req.body?.source === "whatsapp" ? "whatsapp" : "pdv";
-    const parsed = parseStaffOrder(req.body, await businessCatalog(business.id), {
-      allowPendingTotal: source === "whatsapp"
-    });
-    if ("error" in parsed) return res.status(400).json({ message: parsed.error });
-    const externalId = text6(req.body?.externalId, 120) || void 0;
-    const status = req.body?.status === "preparing" ? "preparing" : "waiting";
-    const now2 = (/* @__PURE__ */ new Date()).toISOString();
-    const offlineAt = source === "pdv" && externalId?.startsWith("offline:") ? Date.parse(String(req.body?.createdAt ?? "")) : NaN;
-    const createdAt = Number.isFinite(offlineAt) && offlineAt <= Date.now() + 6e4 && Date.now() - offlineAt < 48 * 36e5 ? new Date(offlineAt).toISOString() : now2;
-    const ticketSince = await ticketPeriodFor(business.id);
-    const outcome = await mutateCollection2(
-      "storefront-orders",
-      (orders) => {
-        const existing = externalId ? orders.find((item) => item.businessId === business.id && item.externalId === externalId) : void 0;
-        if (existing) return { items: orders, result: { order: existing, created: false } };
-        const order = {
-          ...parsed.value,
-          id: (0, import_node_crypto23.randomUUID)(),
-          publicToken: (0, import_node_crypto23.randomUUID)().replace(/-/g, ""),
-          businessId: business.id,
-          orderNumber: nextOrderNumber(orders, business.id),
-          ...(() => {
-            const ticketNumber = nextTicketNumber(orders, business.id, ticketSince);
-            return ticketNumber ? { ticketNumber } : {};
-          })(),
-          ...(() => {
-            const customerOrderCount = customerOrderCountFor(orders, business.id, parsed.value.customerPhone);
-            return customerOrderCount ? { customerOrderCount } : {};
-          })(),
-          source,
-          externalId,
-          status,
-          acceptedAt: status === "preparing" ? createdAt : void 0,
-          createdAt,
-          updatedAt: now2
-        };
-        return { items: [...orders, order], result: { order, created: true } };
-      }
-    );
-    if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel registrar o pedido." });
-    if (outcome.created) {
-      try {
-        await recordOrderEffects(outcome.order);
-        await applyOrderEffects(business, outcome.order);
-      } catch (error) {
-        void reportServerError(error, `etapas do pedido ${outcome.order.orderNumber}`);
-      }
-      publishLiveEvent(business.id, "orders");
-      void checkRush(business.id).catch((error) => reportServerError(error, "freio autom\xE1tico da cozinha"));
-    }
-    res.status(outcome.created ? 201 : 200).json(outcome.order);
-  })
-);
-router3.put(
-  "/orders/:id",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const parsed = parseStaffOrder(req.body, await businessCatalog(business.id));
-    if ("error" in parsed) return res.status(400).json({ message: parsed.error });
-    const outcome = await mutateCollection2(
-      "storefront-orders",
-      (orders) => {
-        const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-        if (index < 0) return null;
-        const previous = orders[index];
-        const order = {
-          ...previous,
-          address: void 0,
-          addressText: void 0,
-          tableNumber: void 0,
-          zoneId: void 0,
-          totalPending: void 0,
-          changeFor: void 0,
-          ...parsed.value,
-          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-        };
-        const alreadyPaid = (previous.discount ?? 0) + (previous.cashbackUsed ?? 0);
-        if (alreadyPaid) order.total = Math.max(0, Math.round((order.total - alreadyPaid) * 100) / 100);
-        const next = [...orders];
-        next[index] = order;
-        return { items: next, result: { order, previous } };
-      }
-    );
-    if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    await recordOrderEffects(outcome.order, outcome.previous);
-    await applyOrderEffects(business, outcome.order, { previousStatus: outcome.order.status, notify: false });
-    publishLiveEvent(business.id, "orders");
-    res.json(outcome.order);
-  })
-);
-router3.patch(
-  "/orders/:id",
-  requirePermission("orders", "kitchen"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    const status = req.body?.status;
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    if (!orderStatuses.includes(status)) return res.status(400).json({ message: "Situa\xE7\xE3o do pedido inv\xE1lida." });
-    const updated = await changeOrderStatus(business, String(req.params.id), status);
-    if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    res.json(updated);
-  })
-);
-async function releasePaidOrder(orderId) {
-  const released = await mutateCollection2("storefront-orders", (orders) => {
-    const index = orders.findIndex((item) => item.id === orderId);
-    if (index < 0 || !orders[index].awaitingPayment || !orders[index].paidAt) return null;
-    const next = [...orders];
-    next[index] = { ...orders[index], awaitingPayment: void 0, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-    return { items: next, result: next[index] };
-  });
-  if (!released) return null;
-  const business = (await readCollectionBy2("businesses", "id", released.businessId))[0];
-  if (!business) return released;
-  publishLiveEvent(business.id, "orders");
-  const settings = await settingsFor(business);
-  if (settings.autoAcceptOrders && released.status === "waiting" && !released.scheduledFor)
-    return await changeOrderStatus(business, released.id, "preparing") ?? released;
-  return released;
-}
-onOrderPaid((order) => releasePaidOrder(order.id).then(() => void 0));
-async function changeOrderStatus(business, orderId, status, extra = () => ({})) {
-  const features = await businessFeatures(business.id);
-  const cashback = cashbackConfig(!CASHBACK_PAUSED && features.includes("crm") ? await settingsFor(business) : null);
-  let previousStatus;
-  const updated = await mutateCollection2("storefront-orders", (orders) => {
-    const index = orders.findIndex((item) => item.id === orderId && item.businessId === business.id);
-    if (index < 0) return null;
-    previousStatus = orders[index].status;
-    const additions = extra(orders[index]);
-    if (!additions) return null;
-    const now2 = (/* @__PURE__ */ new Date()).toISOString();
-    const acceptedAt = orders[index].acceptedAt ?? (status === "preparing" ? now2 : void 0);
-    const order = {
-      ...orders[index],
-      ...additions,
-      status,
-      acceptedAt,
-      statusHistory: appendStatusStep(orders[index].statusHistory, status, now2),
-      updatedAt: now2
-    };
-    if (status !== "waiting") order.awaitingPayment = void 0;
-    if (status === "cancelled") order.cancelledAt ??= now2;
-    if (status !== "finished" && status !== "cancelled") order.boardClearedAt = void 0;
-    if (status !== "cancelled")
-      Object.assign(order, {
-        cancelReason: void 0,
-        cancelMessage: void 0,
-        cancelledAt: void 0,
-        cancelNotifiedAt: void 0
-      });
-    if (status === "finished" && !order.cashbackEarned && order.source !== "ifood") {
-      const earning = cashbackEarning(order, cashback);
-      if (earning)
-        Object.assign(order, {
-          cashbackEarned: earning.amount,
-          cashbackEarnedAt: earning.earnedAt,
-          cashbackExpiresAt: earning.expiresAt
-        });
-    } else if (status !== "finished" && order.cashbackEarned) {
-      Object.assign(order, { cashbackEarned: void 0, cashbackEarnedAt: void 0, cashbackExpiresAt: void 0 });
-    }
-    const next = [...orders];
-    next[index] = order;
-    return { items: next, result: order };
-  });
-  if (!updated) return null;
-  await mutateCollection2("orders", (orders) => ({
-    items: orders.map((item) => item.id === updated.id ? { ...item, status: updated.status } : item),
-    result: void 0
-  }));
-  await refreshCustomer(updated);
-  if (status === "cancelled" && previousStatus !== "cancelled")
-    void settleCancelledOrderPayment(business.id, updated.id);
-  publishLiveEvent(business.id, "orders");
-  if (status === "finished") void autoIssueOnFinish(updated);
-  await applyOrderEffects(business, updated, { previousStatus });
-  if (previousStatus && previousStatus !== status) notifyOrderChange({ order: updated, previousStatus });
-  return updated;
-}
-router3.post(
-  "/orders/:id/cancel",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const reason = req.body?.reason;
-    if (!isCancelReason(reason)) return res.status(400).json({ message: "Escolha o motivo do cancelamento." });
-    let previousStatus = "waiting";
-    const outcome = await mutateCollection2(
-      "storefront-orders",
-      (orders) => {
-        const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-        if (index < 0) return null;
-        if (orders[index].status === "cancelled")
-          return { items: orders, result: { message: "Este pedido j\xE1 est\xE1 cancelado." } };
-        previousStatus = orders[index].status;
-        const now2 = (/* @__PURE__ */ new Date()).toISOString();
-        const message = text6(req.body?.message, 1e3) || cancelMessage(reason, {
-          customer: orders[index].customerName,
-          orderNumber: orders[index].orderNumber,
-          store: business.name
-        });
-        const order2 = {
-          ...orders[index],
-          status: "cancelled",
-          awaitingPayment: void 0,
-          cancelReason: reason,
-          cancelMessage: message,
-          cancelledAt: now2,
-          statusHistory: appendStatusStep(orders[index].statusHistory, "cancelled", now2),
-          cancelNotifiedAt: void 0,
-          cashbackEarned: void 0,
-          cashbackEarnedAt: void 0,
-          cashbackExpiresAt: void 0,
-          updatedAt: now2
-        };
-        const next = [...orders];
-        next[index] = order2;
-        return { items: next, result: order2 };
-      }
-    );
-    if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    if ("message" in outcome) return res.status(409).json({ message: outcome.message });
-    let order = outcome;
-    await mutateCollection2("orders", (orders) => ({
-      items: orders.map((item) => item.id === order.id ? { ...item, status: "cancelled" } : item),
-      result: void 0
-    }));
-    await refreshCustomer(order);
-    void settleCancelledOrderPayment(business.id, order.id);
-    await applyOrderEffects(business, order, { notify: false });
-    await recordActivity(req, "order.cancel", `Pedido #${order.orderNumber} \xB7 ${cancelReasonLabel(reason)}`);
-    notifyOrderChange({
-      order,
-      previousStatus,
-      cancellationCode: text6(req.body?.ifoodCancellationCode, 10) || void 0
-    });
-    const notification = "skipped";
-    const notificationError = void 0;
-    publishLiveEvent(business.id, "orders");
-    res.json({ order, notification, notificationError });
-  })
-);
-router3.patch(
-  "/orders/:id/payment",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const paid = req.body?.paid === true;
-    const updated = await mutateCollection2("storefront-orders", (orders) => {
-      const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-      if (index < 0) return null;
-      const next = [...orders];
-      next[index] = { ...orders[index], paidAt: paid ? orders[index].paidAt ?? (/* @__PURE__ */ new Date()).toISOString() : void 0 };
-      return { items: next, result: next[index] };
-    });
-    if (!updated) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    publishLiveEvent(business.id, "orders");
-    res.json(paid && await releasePaidOrder(updated.id) || updated);
-  })
-);
-router3.patch(
-  "/orders/:id/courier",
-  requirePermission("orders"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const courierId = text6(req.body?.courierId, 100);
-    const courier = courierId ? (await readCollectionBy2("couriers", "businessId", business.id)).find((item) => item.id === courierId) : void 0;
-    if (courierId && !courier) return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
-    const outcome = await mutateCollection2(
-      "storefront-orders",
-      (orders) => {
-        const index = orders.findIndex((item) => item.id === req.params.id && item.businessId === business.id);
-        if (index < 0) return null;
-        if (orders[index].fulfillment !== "delivery")
-          return { items: orders, result: { message: "S\xF3 pedidos de entrega t\xEAm entregador." } };
-        const order = {
-          ...orders[index],
-          deliveryMode: orders[index].deliveryMode ?? "own",
-          courierPayout: courier ? orders[index].courierId === courier.id && orders[index].courierPayout !== void 0 ? orders[index].courierPayout : courier.paymentPerDelivery : void 0,
-          platformMargin: 0,
-          courierId: courier?.id,
-          courierName: courier?.name,
-          courierPhone: courier?.phone || void 0,
-          // Mesmo entregador ("mandar de novo"): a escolha continua a mesma, com o mesmo horário.
-          courierAssignedAt: courier ? orders[index].courierId === courier.id ? orders[index].courierAssignedAt ?? (/* @__PURE__ */ new Date()).toISOString() : (/* @__PURE__ */ new Date()).toISOString() : void 0,
-          updatedAt: orders[index].updatedAt
-        };
-        const next = [...orders];
-        next[index] = order;
-        return { items: next, result: order };
-      }
-    );
-    if (!outcome) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    if ("message" in outcome) return res.status(400).json({ message: outcome.message });
-    publishLiveEvent(business.id, "orders");
-    res.json(outcome);
-  })
-);
-router3.get(
-  "/reviews",
-  requirePermission("reports"),
-  wrap(async (req, res) => {
-    const business = await currentBusiness(req.userId);
-    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const days = Math.min(365, Math.max(1, Math.floor(Number(req.query.days)) || 30));
-    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1e3);
-    res.json(
-      summarizeReviews(await readCollectionBy2("storefront-orders", "businessId", business.id), since)
-    );
-  })
-);
-var storefront_default = router3;
-
-// server/routes/businesses.ts
+init_storefront();
 var router4 = (0, import_express4.Router)();
 async function businessFor(req) {
   const business = await currentBusiness(req.userId);
@@ -42696,15 +44407,19 @@ var demo_default = router5;
 
 // server/routes/access.ts
 var import_express6 = __toESM(require_express2(), 1);
-var import_node_crypto26 = require("node:crypto");
+var import_node_crypto28 = require("node:crypto");
 init_repository();
+init_requireAuth();
 init_access();
 
 // server/services/ai/custos.ts
 var usdToBrl = () => Number(process.env.DOLAR_REAL?.replace(",", ".")) || 5.5;
 
+// server/routes/access.ts
+init_currentBusiness();
+
 // server/services/offlineLicense.ts
-var import_node_crypto24 = require("node:crypto");
+var import_node_crypto26 = require("node:crypto");
 
 // src/utils/licencaOffline.ts
 var OFFLINE_LICENSE_HOURS = 72;
@@ -42726,17 +44441,18 @@ var LICENSE_MESSAGES = {
 };
 
 // server/services/offlineLicense.ts
+init_session();
 var cached2 = null;
 var ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
 function keys() {
   if (cached2) return cached2;
   const seed = deriveSecretKey("offline-license").subarray(0, 32);
-  const privateKey = (0, import_node_crypto24.createPrivateKey)({
+  const privateKey = (0, import_node_crypto26.createPrivateKey)({
     key: Buffer.concat([ED25519_PKCS8_PREFIX, seed]),
     format: "der",
     type: "pkcs8"
   });
-  const spki = (0, import_node_crypto24.createPublicKey)(privateKey).export({ format: "der", type: "spki" });
+  const spki = (0, import_node_crypto26.createPublicKey)(privateKey).export({ format: "der", type: "spki" });
   cached2 = { privateKey, publicKey: Buffer.from(spki.subarray(spki.length - 32)).toString("base64url") };
   return cached2;
 }
@@ -42757,16 +44473,18 @@ function issueOfflineLicense(input, now2 = Date.now()) {
     validUntil: blocked ? now2 : Math.min(now2 + OFFLINE_LICENSE_HOURS * 36e5, paidUntil(input.access))
   };
   const data = encodeLicensePayload(payload);
-  const signature = (0, import_node_crypto24.sign)(null, Buffer.from(data, "utf8"), keys().privateKey).toString("base64url");
+  const signature = (0, import_node_crypto26.sign)(null, Buffer.from(data, "utf8"), keys().privateKey).toString("base64url");
   return { license: `${data}.${signature}`, publicKey: keys().publicKey, payload };
 }
 
 // server/routes/access.ts
 init_planos();
+init_asyncHandler();
+init_passwordReset();
 init_team();
 
 // server/services/equipeInterna.ts
-var import_node_crypto25 = require("node:crypto");
+var import_node_crypto27 = require("node:crypto");
 
 // src/config/equipeInterna.ts
 var STAFF_ROLES = [
@@ -42774,6 +44492,11 @@ var STAFF_ROLES = [
     id: "attendant",
     label: "Atendente",
     description: "Cadastra lojas novas, reenvia o acesso das que cadastrou, responde os chamados das lojas e verifica os entregadores da rede."
+  },
+  {
+    id: "finance",
+    label: "Financeiro",
+    description: "V\xEA as vendas e a comiss\xE3o das lojas, ajusta a comiss\xE3o de cada loja e cuida do fechamento mensal e da cobran\xE7a."
   },
   {
     id: "frontend",
@@ -42789,6 +44512,7 @@ var STAFF_ROLES = [
 var staffRoleLabel = (role) => STAFF_ROLES.find((item) => item.id === role)?.label ?? "";
 var AREAS_BY_ROLE = {
   attendant: ["stores", "support", "couriers"],
+  finance: ["stores", "finance"],
   frontend: ["errors-front"],
   backend: ["errors-back", "database"]
 };
@@ -42797,12 +44521,14 @@ var ALL_AREAS = [
   "stores",
   "support",
   "couriers",
+  "finance",
   "errors-front",
   "errors-back",
   "database",
   "staff"
 ];
-var isStaffRole = (value) => value === "attendant" || value === "frontend" || value === "backend";
+var isStaffRole = (value) => value === "attendant" || value === "finance" || value === "frontend" || value === "backend";
+var veDinheiro = (areas) => areas.includes("plans") || areas.includes("finance");
 function staffAreas(user) {
   if (!user) return [];
   if (user.role === "admin") return ALL_AREAS;
@@ -42840,7 +44566,7 @@ var AUDIT = "admin-audit";
 var AUDIT_MAX = 2e3;
 async function audit(user, action, detail = "") {
   const entry = {
-    id: (0, import_node_crypto25.randomUUID)(),
+    id: (0, import_node_crypto27.randomUUID)(),
     userId: user?.id ?? "",
     email: user?.email ?? "",
     action,
@@ -42854,6 +44580,8 @@ async function audit(user, action, detail = "") {
 }
 
 // server/routes/access.ts
+init_session();
+init_activity();
 init_admins();
 
 // server/services/assinaturasAdmin.ts
@@ -43311,7 +45039,7 @@ router6.post(
     await mutateCollection2("plan-interests", (items) => ({
       items: [
         ...items.filter((item) => item.userId !== req.userId || item.planId !== planId),
-        { id: (0, import_node_crypto26.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }
+        { id: (0, import_node_crypto28.randomUUID)(), userId: req.userId, planId, createdAt: (/* @__PURE__ */ new Date()).toISOString() }
       ],
       result: void 0
     }));
@@ -43481,7 +45209,7 @@ router6.post(
     const { user: admin, areas } = await staffOf(req.userId);
     if (!admin || !areas.includes("plans"))
       return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
-    const coupon = parsePlanCoupon(req.body, import_node_crypto26.randomUUID);
+    const coupon = parsePlanCoupon(req.body, import_node_crypto28.randomUUID);
     if (!coupon)
       return res.status(400).json({
         message: "Confira o cupom: c\xF3digo com 3 letras ou mais, desconto de 1% a 90%, limite e validade (hoje ou depois)."
@@ -43522,7 +45250,7 @@ router6.post(
     const [user] = await readCollectionBy2("users", "id", req.userId);
     const business = await currentBusiness(req.userId);
     if (!user || !business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
-    const answer = parseNps(req.body, import_node_crypto26.randomUUID, user, business);
+    const answer = parseNps(req.body, import_node_crypto28.randomUUID, user, business);
     if (!answer) return res.status(400).json({ message: "Escolha uma nota de 0 a 10." });
     const recent = (item) => item.businessId === answer.businessId && Date.parse(answer.createdAt) - Date.parse(item.createdAt) < 30 * 864e5;
     await mutateCollection2(NPS_RESPONSES, (items) => ({
@@ -43548,7 +45276,7 @@ router6.post(
     const { user: admin, areas } = await staffOf(req.userId);
     if (!admin || !areas.includes("plans"))
       return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
-    const item = parseExternalIncome(req.body, import_node_crypto26.randomUUID);
+    const item = parseExternalIncome(req.body, import_node_crypto28.randomUUID);
     if (!item)
       return res.status(400).json({
         message: "Confira o recebimento: descri\xE7\xE3o, categoria, valor em reais e o dia (hoje ou antes)."
@@ -43588,7 +45316,7 @@ router6.put(
     const { user: admin, areas } = await staffOf(req.userId);
     if (!admin || !areas.includes("plans"))
       return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
-    const items = parseFixedCosts(req.body?.items, import_node_crypto26.randomUUID);
+    const items = parseFixedCosts(req.body?.items, import_node_crypto28.randomUUID);
     if (!items)
       return res.status(400).json({ message: "Confira os custos: cada um precisa de um nome e de um valor em reais." });
     await mutateCollection2(FIXED_COSTS, () => ({ items, result: true }));
@@ -43650,7 +45378,7 @@ router6.put(
       };
       if (index < 0) {
         const created = {
-          id: (0, import_node_crypto26.randomUUID)(),
+          id: (0, import_node_crypto28.randomUUID)(),
           ...base,
           createdAt: now2,
           startedAt: status === "active" ? now2 : void 0
@@ -43701,10 +45429,10 @@ router6.post(
     const { user: admin, areas } = await staffOf(req.userId);
     if (!admin || !areas.includes("stores"))
       return res.status(403).json({ message: "Acesso administrativo necess\xE1rio." });
-    const texto3 = (valor) => typeof valor === "string" ? valor.trim() : "";
-    const name = texto3(req.body?.name);
-    const email = texto3(req.body?.email).toLowerCase();
-    const businessName = texto3(req.body?.businessName);
+    const texto4 = (valor) => typeof valor === "string" ? valor.trim() : "";
+    const name = texto4(req.body?.name);
+    const email = texto4(req.body?.email).toLowerCase();
+    const businessName = texto4(req.body?.businessName);
     if (!name || !businessName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return res.status(400).json({ message: "Preencha o nome do cliente, um e-mail v\xE1lido e o nome do estabelecimento." });
     const password = gerarSenhaProvisoria();
@@ -43794,8 +45522,12 @@ var access_default = router6;
 
 // server/routes/printing.ts
 var import_express7 = __toESM(require_express2(), 1);
+init_requireAuth();
 init_access();
+init_currentBusiness();
+init_printQueue();
 init_team();
+init_asyncHandler();
 var router7 = (0, import_express7.Router)();
 router7.use(requireAuth, requireFeature("operations"));
 var stationOf = (value) => typeof value === "string" ? value.trim().slice(0, 64) : "";
@@ -43905,6 +45637,8 @@ var printing_default = router7;
 // server/routes/profile.ts
 var import_express8 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
+init_asyncHandler();
 var router8 = (0, import_express8.Router)();
 var avatarPattern = /^data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/=]+$/;
 router8.put(
@@ -43941,6 +45675,9 @@ var profile_default = router8;
 
 // server/routes/geocoding.ts
 var import_express9 = __toESM(require_express2(), 1);
+init_requireAuth();
+init_asyncHandler();
+init_geocoding();
 
 // src/utils/linkDoMapa.ts
 function pointFromMapLink(text11) {
@@ -44014,9 +45751,13 @@ router9.post(
 );
 var geocoding_default = router9;
 
+// server/app.ts
+init_storefront();
+
 // server/routes/runtime.ts
 var import_node_os2 = require("node:os");
 var import_express10 = __toESM(require_express2(), 1);
+init_requireAuth();
 var router10 = (0, import_express10.Router)();
 function interfacePriority(name) {
   return /wi-?fi|wireless|wlan/i.test(name) ? 0 : /ethernet/i.test(name) ? 1 : /virtual|vethernet|vmware|virtualbox|docker|wsl|loopback/i.test(name) ? 3 : 2;
@@ -44037,11 +45778,12 @@ router10.get("/local-network", requireAuth, (req, res) => {
 var runtime_default = router10;
 
 // server/routes/backup.ts
-var import_node_fs7 = require("node:fs");
+var import_node_fs8 = require("node:fs");
 var import_node_stream = require("node:stream");
-var import_promises2 = require("node:stream/promises");
+var import_promises3 = require("node:stream/promises");
 var import_express11 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
 
 // server/middleware/requireLocalMachine.ts
 var LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
@@ -44057,9 +45799,9 @@ function isLocalMachineRequest(req) {
 }
 
 // server/services/backups.ts
-var import_node_fs6 = require("node:fs");
-var import_node_crypto27 = require("node:crypto");
-var import_node_path4 = __toESM(require("node:path"), 1);
+var import_node_fs7 = require("node:fs");
+var import_node_crypto29 = require("node:crypto");
+var import_node_path5 = __toESM(require("node:path"), 1);
 init_repository();
 var KINDS = [
   { kind: "daily", pattern: /^deliverydq-\d{4}-\d{2}-\d{2}\.(db|json\.gz)$/, keep: 7 },
@@ -44070,15 +45812,15 @@ var SETTINGS_FILE = "backup-settings.local.json";
 var kindOf = (name) => KINDS.find((item) => item.pattern.test(name))?.kind;
 var stamp = (now2) => now2.toISOString().slice(0, 19).replace("T", "-").replace(/:/g, "");
 function prune(directory) {
-  const files = (0, import_node_fs6.readdirSync)(directory);
+  const files = (0, import_node_fs7.readdirSync)(directory);
   for (const { pattern, keep } of KINDS) {
-    files.filter((file) => pattern.test(file)).sort().reverse().slice(keep).forEach((file) => (0, import_node_fs6.rmSync)(import_node_path4.default.join(directory, file), { force: true }));
+    files.filter((file) => pattern.test(file)).sort().reverse().slice(keep).forEach((file) => (0, import_node_fs7.rmSync)(import_node_path5.default.join(directory, file), { force: true }));
   }
 }
-var settingsPath = () => import_node_path4.default.join(dataDirectoryPath(), SETTINGS_FILE);
+var settingsPath = () => import_node_path5.default.join(dataDirectoryPath(), SETTINGS_FILE);
 function readBackupSettings() {
   try {
-    const saved = JSON.parse((0, import_node_fs6.readFileSync)(settingsPath(), "utf8"));
+    const saved = JSON.parse((0, import_node_fs7.readFileSync)(settingsPath(), "utf8"));
     return {
       extraDirectory: typeof saved.extraDirectory === "string" ? saved.extraDirectory : "",
       lastExtraCopyAt: saved.lastExtraCopyAt,
@@ -44089,8 +45831,8 @@ function readBackupSettings() {
   }
 }
 function writeBackupSettings(settings) {
-  (0, import_node_fs6.mkdirSync)(dataDirectoryPath(), { recursive: true });
-  (0, import_node_fs6.writeFileSync)(settingsPath(), `${JSON.stringify(settings, null, 2)}
+  (0, import_node_fs7.mkdirSync)(dataDirectoryPath(), { recursive: true });
+  (0, import_node_fs7.writeFileSync)(settingsPath(), `${JSON.stringify(settings, null, 2)}
 `, "utf8");
 }
 function setExtraDirectory(value) {
@@ -44099,31 +45841,31 @@ function setExtraDirectory(value) {
     writeBackupSettings({ extraDirectory: "" });
     return readBackupSettings();
   }
-  if (!import_node_path4.default.isAbsolute(directory))
+  if (!import_node_path5.default.isAbsolute(directory))
     throw new InvalidBackupError(
       "Informe o caminho completo da pasta, por exemplo C:\\Users\\voce\\OneDrive\\Backups."
     );
-  if (!(0, import_node_fs6.existsSync)(directory) || !(0, import_node_fs6.statSync)(directory).isDirectory())
+  if (!(0, import_node_fs7.existsSync)(directory) || !(0, import_node_fs7.statSync)(directory).isDirectory())
     throw new InvalidBackupError("Pasta n\xE3o encontrada. Crie a pasta antes e confira o caminho.");
-  const probe = import_node_path4.default.join(directory, `.deliverydq-teste-${(0, import_node_crypto27.randomUUID)()}`);
+  const probe = import_node_path5.default.join(directory, `.deliverydq-teste-${(0, import_node_crypto29.randomUUID)()}`);
   try {
-    (0, import_node_fs6.writeFileSync)(probe, "ok");
-    (0, import_node_fs6.rmSync)(probe, { force: true });
+    (0, import_node_fs7.writeFileSync)(probe, "ok");
+    (0, import_node_fs7.rmSync)(probe, { force: true });
   } catch {
     throw new InvalidBackupError("O sistema n\xE3o tem permiss\xE3o para gravar nessa pasta.");
   }
-  if (import_node_path4.default.resolve(directory) === import_node_path4.default.resolve(backupDirectoryPath()))
+  if (import_node_path5.default.resolve(directory) === import_node_path5.default.resolve(backupDirectoryPath()))
     throw new InvalidBackupError("Escolha uma pasta diferente da pasta interna de c\xF3pias.");
   writeBackupSettings({ extraDirectory: directory });
   const newest2 = listBackups()[0];
-  if (newest2) copyToExtraDirectory(import_node_path4.default.join(backupDirectoryPath(), newest2.name));
+  if (newest2) copyToExtraDirectory(import_node_path5.default.join(backupDirectoryPath(), newest2.name));
   return readBackupSettings();
 }
 function copyToExtraDirectory(file) {
   const settings = readBackupSettings();
   if (!settings.extraDirectory) return;
   try {
-    (0, import_node_fs6.copyFileSync)(file, import_node_path4.default.join(settings.extraDirectory, import_node_path4.default.basename(file)));
+    (0, import_node_fs7.copyFileSync)(file, import_node_path5.default.join(settings.extraDirectory, import_node_path5.default.basename(file)));
     prune(settings.extraDirectory);
     writeBackupSettings({ extraDirectory: settings.extraDirectory, lastExtraCopyAt: (/* @__PURE__ */ new Date()).toISOString() });
   } catch (error) {
@@ -44135,11 +45877,11 @@ function copyToExtraDirectory(file) {
 }
 function listBackups() {
   const directory = backupDirectoryPath();
-  if (!(0, import_node_fs6.existsSync)(directory)) return [];
-  return (0, import_node_fs6.readdirSync)(directory).flatMap((name) => {
+  if (!(0, import_node_fs7.existsSync)(directory)) return [];
+  return (0, import_node_fs7.readdirSync)(directory).flatMap((name) => {
     const kind = kindOf(name);
     if (!kind) return [];
-    const info = (0, import_node_fs6.statSync)(import_node_path4.default.join(directory, name));
+    const info = (0, import_node_fs7.statSync)(import_node_path5.default.join(directory, name));
     return [{ name, kind, createdAt: info.mtime.toISOString(), size: info.size }];
   }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -44150,50 +45892,52 @@ async function runDailyBackup(now2 = /* @__PURE__ */ new Date()) {
 }
 async function snapshot(prefix, now2) {
   const directory = backupDirectoryPath();
-  (0, import_node_fs6.mkdirSync)(directory, { recursive: true });
+  (0, import_node_fs7.mkdirSync)(directory, { recursive: true });
   const name = `${prefix}-${stamp(now2)}${backupExtension()}`;
-  const file = import_node_path4.default.join(directory, name);
-  if (!(0, import_node_fs6.existsSync)(file)) await snapshotDatabase(file);
+  const file = import_node_path5.default.join(directory, name);
+  if (!(0, import_node_fs7.existsSync)(file)) await snapshotDatabase(file);
   prune(directory);
   return file;
 }
 async function createManualBackup(now2 = /* @__PURE__ */ new Date()) {
   const file = await snapshot("manual", now2);
   copyToExtraDirectory(file);
-  return listBackups().find((item) => item.name === import_node_path4.default.basename(file));
+  return listBackups().find((item) => item.name === import_node_path5.default.basename(file));
 }
 async function exportBackup() {
   const directory = backupDirectoryPath();
-  (0, import_node_fs6.mkdirSync)(directory, { recursive: true });
-  const file = import_node_path4.default.join(directory, `exportacao-${(0, import_node_crypto27.randomUUID)()}.tmp`);
+  (0, import_node_fs7.mkdirSync)(directory, { recursive: true });
+  const file = import_node_path5.default.join(directory, `exportacao-${(0, import_node_crypto29.randomUUID)()}.tmp`);
   await snapshotDatabase(file);
   return file;
 }
 function uploadPath() {
   const directory = backupDirectoryPath();
-  (0, import_node_fs6.mkdirSync)(directory, { recursive: true });
-  return import_node_path4.default.join(directory, `envio-${(0, import_node_crypto27.randomUUID)()}.tmp`);
+  (0, import_node_fs7.mkdirSync)(directory, { recursive: true });
+  return import_node_path5.default.join(directory, `envio-${(0, import_node_crypto29.randomUUID)()}.tmp`);
 }
 async function restoreFromFile2(file, now2 = /* @__PURE__ */ new Date()) {
   const summary = await inspectBackup(file);
   const safety = await snapshot("antes-de-restaurar", now2);
   await restoreDatabase(file);
-  return { ...summary, safetyBackup: import_node_path4.default.basename(safety) };
+  return { ...summary, safetyBackup: import_node_path5.default.basename(safety) };
 }
 async function restoreFromBackup(name, now2 = /* @__PURE__ */ new Date()) {
   if (!kindOf(name)) throw new InvalidBackupError("C\xF3pia de seguran\xE7a n\xE3o encontrada.");
-  const file = import_node_path4.default.join(backupDirectoryPath(), name);
-  if (!(0, import_node_fs6.existsSync)(file)) throw new InvalidBackupError("C\xF3pia de seguran\xE7a n\xE3o encontrada.");
+  const file = import_node_path5.default.join(backupDirectoryPath(), name);
+  if (!(0, import_node_fs7.existsSync)(file)) throw new InvalidBackupError("C\xF3pia de seguran\xE7a n\xE3o encontrada.");
   const temporary = uploadPath();
-  (0, import_node_fs6.copyFileSync)(file, temporary);
+  (0, import_node_fs7.copyFileSync)(file, temporary);
   try {
     return await restoreFromFile2(temporary, now2);
   } finally {
-    (0, import_node_fs6.rmSync)(temporary, { force: true });
+    (0, import_node_fs7.rmSync)(temporary, { force: true });
   }
 }
 
 // server/routes/backup.ts
+init_liveEvents();
+init_asyncHandler();
 init_team();
 init_orderStatus();
 var router11 = (0, import_express11.Router)();
@@ -44234,7 +45978,7 @@ router11.get(
     const file = await exportBackup();
     const name = `deliverydq-backup-${saoPauloDay(/* @__PURE__ */ new Date())}${backupExtension()}`;
     res.download(file, name, (error) => {
-      (0, import_node_fs7.rmSync)(file, { force: true });
+      (0, import_node_fs8.rmSync)(file, { force: true });
       if (error && !res.headersSent) next(error);
     });
   })
@@ -44268,13 +46012,13 @@ router11.post(
       }
     });
     try {
-      await (0, import_promises2.pipeline)(req, limit, (0, import_node_fs7.createWriteStream)(file));
+      await (0, import_promises3.pipeline)(req, limit, (0, import_node_fs8.createWriteStream)(file));
       if (received === 0) throw new InvalidBackupError("Escolha um arquivo de c\xF3pia de seguran\xE7a.");
       res.json(await announceRestore(await restoreFromFile2(file)));
     } catch (error) {
       if (!refuse(res, error)) throw error;
     } finally {
-      (0, import_node_fs7.rmSync)(file, { force: true });
+      (0, import_node_fs8.rmSync)(file, { force: true });
     }
   })
 );
@@ -44289,10 +46033,16 @@ router11.put("/settings", (req, res) => {
 var backup_default = router11;
 
 // server/routes/couriers.ts
-var import_node_crypto28 = require("node:crypto");
+var import_node_crypto30 = require("node:crypto");
 var import_express12 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
+init_couriers();
+init_currentBusiness();
+init_asyncHandler();
 init_team();
+init_storefront();
+init_rastreamento();
 init_orderStatus();
 var router12 = (0, import_express12.Router)();
 var hits = /* @__PURE__ */ new Map();
@@ -44422,7 +46172,7 @@ router12.post(
       const next = [...couriers];
       next[index] = {
         ...couriers[index],
-        accessToken: (0, import_node_crypto28.randomBytes)(24).toString("base64url"),
+        accessToken: (0, import_node_crypto30.randomBytes)(24).toString("base64url"),
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
       };
       return { items: next, result: next[index] };
@@ -44479,7 +46229,7 @@ router12.post(
     if ("error" in parsed) return res.status(400).json({ message: parsed.error });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const courier = {
-      id: (0, import_node_crypto28.randomUUID)(),
+      id: (0, import_node_crypto30.randomUUID)(),
       businessId: business.id,
       ...parsed.value,
       createdAt: now2,
@@ -44554,10 +46304,12 @@ router12.delete(
 var couriers_default = router12;
 
 // server/routes/lojas.ts
-var import_node_crypto29 = require("node:crypto");
+var import_node_crypto31 = require("node:crypto");
 var import_express13 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
 init_lojaAtiva();
+init_asyncHandler();
 var router13 = (0, import_express13.Router)();
 router13.use(requireAuth);
 var text8 = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -44596,7 +46348,7 @@ router13.post(
     if (name.length < 2) return res.status(400).json({ message: "Informe o nome da nova loja." });
     const now2 = (/* @__PURE__ */ new Date()).toISOString();
     const business = {
-      id: (0, import_node_crypto29.randomUUID)(),
+      id: (0, import_node_crypto31.randomUUID)(),
       userId: user.id,
       name,
       segment: text8(req.body?.segment, 60),
@@ -44680,11 +46432,15 @@ async function startSystemMonitor() {
 }
 
 // server/routes/team.ts
-var import_node_crypto31 = require("node:crypto");
+var import_node_crypto33 = require("node:crypto");
 var import_express14 = __toESM(require_express2(), 1);
 init_equipe();
+init_activity();
 init_repository();
+init_requireAuth();
 init_team();
+init_passwordReset();
+init_asyncHandler();
 var router14 = (0, import_express14.Router)();
 router14.use(requireAuth, requirePermission("team"));
 var INVITE_TTL_MS = 7 * 864e5;
@@ -44736,7 +46492,7 @@ router14.post(
         };
       if (users.filter((user) => user.businessId === business.id).length >= MAX_MEMBERS)
         return { items: users, result: { status: 409, message: `O limite \xE9 de ${MAX_MEMBERS} pessoas na equipe.` } };
-      const member = { id: (0, import_node_crypto31.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
+      const member = { id: (0, import_node_crypto33.randomUUID)(), name, email, businessId: business.id, createdAt: now2, teamRole: role };
       return { items: [...users, member], result: member };
     });
     if (!outcome) return res.status(500).json({ message: "N\xE3o foi poss\xEDvel cadastrar." });
@@ -44802,11 +46558,13 @@ var team_default = router14;
 var import_express15 = __toESM(require_express2(), 1);
 init_planos();
 init_repository();
+init_requireAuth();
 init_team();
 init_access();
 init_planosPix();
 init_mercadoPago();
 init_planosCartao();
+init_asyncHandler();
 init_cuponsPlano();
 var router15 = (0, import_express15.Router)();
 var isSoftwarePlan = (planId) => SOFTWARE_PLANS.includes(planId);
@@ -44967,9 +46725,12 @@ router15.post(
 var billing_default = router15;
 
 // server/routes/errors.ts
-var import_node_crypto34 = require("node:crypto");
+var import_node_crypto36 = require("node:crypto");
 var import_express16 = __toESM(require_express2(), 1);
+init_attempts();
+init_requireAuth();
 init_errorReports();
+init_asyncHandler();
 var router16 = (0, import_express16.Router)();
 var perIp = new AttemptLimiter(30, 10 * 6e4);
 var perInstallation = new AttemptLimiter(200, 10 * 6e4);
@@ -44988,7 +46749,7 @@ router16.post(
 var sameKey = (given, expected) => {
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
-  return a.length === b.length && (0, import_node_crypto34.timingSafeEqual)(a, b);
+  return a.length === b.length && (0, import_node_crypto36.timingSafeEqual)(a, b);
 };
 router16.post(
   "/ingest",
@@ -45042,10 +46803,11 @@ router16.delete(
 var errors_default = router16;
 
 // server/routes/previaLink.ts
-var import_node_fs8 = require("node:fs");
+var import_node_fs9 = require("node:fs");
+init_storefront();
 
 // server/services/previaLink.ts
-var import_node_crypto35 = require("node:crypto");
+var import_node_crypto37 = require("node:crypto");
 var escapeHtml2 = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 var oneLine = (value, max) => {
   const text11 = value.replace(/\s+/g, " ").trim();
@@ -45068,7 +46830,7 @@ function previewImageFrom(dataUrl) {
   return {
     mime: `image/${match[1]}`,
     bytes,
-    version: (0, import_node_crypto35.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
+    version: (0, import_node_crypto37.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
   };
 }
 function pickStoreImage(logo, avatar, products) {
@@ -45083,7 +46845,7 @@ function pickPreviewImage(products) {
     return {
       mime: `image/${match[1]}`,
       bytes,
-      version: (0, import_node_crypto35.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
+      version: (0, import_node_crypto37.createHash)("sha1").update(bytes).digest("hex").slice(0, 8)
     };
   }
   return null;
@@ -45121,11 +46883,12 @@ function withPreview(html, preview) {
 }
 
 // server/routes/previaLink.ts
-var cache4 = /* @__PURE__ */ new Map();
+init_asyncHandler();
+var cache5 = /* @__PURE__ */ new Map();
 var CACHE_MS2 = 6e4;
 var CACHE_LIMIT = 100;
 async function previewData(slug) {
-  const cached3 = cache4.get(slug);
+  const cached3 = cache5.get(slug);
   if (cached3 && Date.now() - cached3.at < CACHE_MS2) return cached3.data;
   const resolved = await resolvePublicStore(slug);
   let data = null;
@@ -45141,8 +46904,8 @@ async function previewData(slug) {
       )
     };
   }
-  if (cache4.size >= CACHE_LIMIT) cache4.delete(cache4.keys().next().value);
-  cache4.set(slug, { at: Date.now(), data });
+  if (cache5.size >= CACHE_LIMIT) cache5.delete(cache5.keys().next().value);
+  cache5.set(slug, { at: Date.now(), data });
   return data;
 }
 function requestOrigin(req) {
@@ -45153,9 +46916,9 @@ function requestOrigin(req) {
 }
 var indexCache = null;
 function indexHtml(file) {
-  const modified = (0, import_node_fs8.statSync)(file).mtimeMs;
+  const modified = (0, import_node_fs9.statSync)(file).mtimeMs;
   if (!indexCache || indexCache.file !== file || indexCache.modified !== modified)
-    indexCache = { file, modified, html: (0, import_node_fs8.readFileSync)(file, "utf8") };
+    indexCache = { file, modified, html: (0, import_node_fs9.readFileSync)(file, "utf8") };
   return indexCache.html;
 }
 function storefrontPage(webIndex) {
@@ -45189,12 +46952,12 @@ var storefrontPreviewImage = wrap(async (req, res) => {
 });
 
 // server/security/headers.ts
-var import_node_crypto36 = require("node:crypto");
-var import_node_fs9 = require("node:fs");
+var import_node_crypto38 = require("node:crypto");
+var import_node_fs10 = require("node:fs");
 function inlineScriptHashes(html) {
   const hashes = [];
   for (const match of html.replace(/\r\n?/g, "\n").matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
-    hashes.push(`'sha256-${(0, import_node_crypto36.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
+    hashes.push(`'sha256-${(0, import_node_crypto38.createHash)("sha256").update(match[1], "utf8").digest("base64")}'`);
   }
   return hashes;
 }
@@ -45221,7 +46984,7 @@ function securityHeaders(webIndex) {
   let csp = "";
   if (webIndex) {
     try {
-      csp = contentSecurityPolicy(inlineScriptHashes((0, import_node_fs9.readFileSync)(webIndex, "utf8")));
+      csp = contentSecurityPolicy(inlineScriptHashes((0, import_node_fs10.readFileSync)(webIndex, "utf8")));
     } catch {
       csp = "";
     }
@@ -45245,9 +47008,11 @@ function webCacheHeaders(res, file) {
 }
 
 // server/routes/equipeInterna.ts
-var import_node_crypto37 = require("node:crypto");
+var import_node_crypto39 = require("node:crypto");
 var import_express17 = __toESM(require_express2(), 1);
+init_password();
 init_repository();
+init_requireAuth();
 
 // server/services/bancoConsulta.ts
 var HIDDEN_COLLECTION = /session|password|reset|two-?factor|2fa|totp|token|secret|credential|license|codes$|verification|push/i;
@@ -45341,6 +47106,7 @@ function databasePage(collection, records, page, query) {
 init_admins();
 init_chamados2();
 init_chamados();
+init_asyncHandler();
 var router17 = (0, import_express17.Router)();
 router17.use(requireAuth);
 router17.get(
@@ -45395,7 +47161,7 @@ router17.post(
       return res.status(400).json({ message: "Preencha o nome, um e-mail v\xE1lido e a fun\xE7\xE3o." });
     const password = gerarSenhaProvisoria();
     const user = {
-      id: (0, import_node_crypto37.randomUUID)(),
+      id: (0, import_node_crypto39.randomUUID)(),
       name,
       email,
       password: hashPassword(password),
@@ -45562,7 +47328,10 @@ var equipeInterna_default = router17;
 var import_express18 = __toESM(require_express2(), 1);
 init_chamados();
 init_repository();
+init_requireAuth();
 init_chamados2();
+init_currentBusiness();
+init_asyncHandler();
 var router18 = (0, import_express18.Router)();
 router18.use(requireAuth);
 var handle = (error, res) => {
@@ -45622,7 +47391,13 @@ var chamados_default = router18;
 
 // server/routes/ifood.ts
 var import_express19 = __toESM(require_express2(), 1);
+init_attempts();
+init_requireAuth();
+init_currentBusiness();
+init_service();
 init_team();
+init_asyncHandler();
+init_activity();
 var router19 = (0, import_express19.Router)();
 router19.use(requireAuth);
 var linkAttempts = new AttemptLimiter(10, 15 * 6e4);
@@ -45727,93 +47502,22 @@ var ifood_default = router19;
 
 // server/routes/marketplace.ts
 var import_express20 = __toESM(require_express2(), 1);
-
-// src/utils/marketplace.ts
-var MARKETPLACE_CATEGORIES = [
-  { id: "lanches", label: "Lanches", emoji: "\u{1F354}" },
-  { id: "pizza", label: "Pizza", emoji: "\u{1F355}" },
-  { id: "acai", label: "A\xE7a\xED", emoji: "\u{1F347}" },
-  { id: "marmita", label: "Marmita", emoji: "\u{1F35B}" },
-  { id: "japonesa", label: "Japonesa", emoji: "\u{1F363}" },
-  { id: "hotdog", label: "Hot dog", emoji: "\u{1F32D}" },
-  { id: "pastel", label: "Pastel", emoji: "\u{1F95F}" },
-  { id: "doces", label: "Doces", emoji: "\u{1F370}" },
-  { id: "bebidas", label: "Bebidas", emoji: "\u{1F964}" },
-  { id: "saudavel", label: "Saud\xE1vel", emoji: "\u{1F957}" },
-  { id: "padaria", label: "Padaria", emoji: "\u{1F956}" },
-  { id: "outros", label: "Outros", emoji: "\u{1F6CD}\uFE0F" }
-];
-var isMarketplaceCategory = (value) => MARKETPLACE_CATEGORIES.some((category) => category.id === value);
-function categoryFromSegment(segment) {
-  const value = (segment ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  if (/hamburg|lanch|burg/.test(value)) return "lanches";
-  if (/pizz/.test(value)) return "pizza";
-  if (/acai/.test(value)) return "acai";
-  if (/hot ?dog|cachorro/.test(value)) return "hotdog";
-  if (/pastel/.test(value)) return "pastel";
-  if (/doce|confeit|sorvet|bolo/.test(value)) return "doces";
-  if (/sushi|japon|temaki/.test(value)) return "japonesa";
-  if (/marmit|restaurante|comida caseira|self/.test(value)) return "marmita";
-  if (/bebida|adega|distribuidora/.test(value)) return "bebidas";
-  if (/saudav|fit|salada|natural/.test(value)) return "saudavel";
-  if (/padar|cafe/.test(value)) return "padaria";
-  return "outros";
-}
-var DEFAULT_MARKETPLACE_CONFIG = {
-  id: "config",
-  commissionPercent: 12,
-  featured: [],
-  hidden: [],
-  banners: [],
-  updatedAt: ""
-};
-var cleanText = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-var slugList = (value) => Array.isArray(value) ? [
-  ...new Set(value.map((item) => cleanText(item, 80).toLowerCase()).filter((item) => /^[a-z0-9-]+$/.test(item)))
-].slice(0, 60) : [];
-function sanitizeMarketplaceConfig(input, now2 = /* @__PURE__ */ new Date()) {
-  const value = input && typeof input === "object" ? input : {};
-  const percent = Number(value.commissionPercent);
-  const banners = Array.isArray(value.banners) ? value.banners : [];
-  return {
-    id: "config",
-    commissionPercent: Number.isFinite(percent) ? Math.min(50, Math.max(0, Math.round(percent * 10) / 10)) : 12,
-    featured: slugList(value.featured),
-    hidden: slugList(value.hidden),
-    banners: banners.map((item, index) => {
-      const banner = item && typeof item === "object" ? item : {};
-      const title = cleanText(banner.title, 60);
-      if (!title) return null;
-      const slug = cleanText(banner.slug, 80).toLowerCase();
-      const tone = banner.tone === "vermelho" || banner.tone === "preto" ? banner.tone : "amarelo";
-      return {
-        id: cleanText(banner.id, 40) || `banner-${index + 1}`,
-        title,
-        text: cleanText(banner.text, 120),
-        .../^[a-z0-9-]+$/.test(slug) ? { slug } : {},
-        tone
-      };
-    }).filter((banner) => banner !== null).slice(0, 6),
-    updatedAt: now2.toISOString()
-  };
-}
-var semAcento2 = (value) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-function dishMatches(name, query) {
-  const words = semAcento2(query).split(/\s+/).filter(Boolean);
-  const haystack = semAcento2(name);
-  return words.length > 0 && words.every((word) => haystack.includes(word));
-}
-function commissionFor(subtotal, discount, percent) {
-  const base = Math.max(0, subtotal - (discount ?? 0));
-  return Math.round(base * percent) / 100;
-}
-
-// server/routes/marketplace.ts
+init_marketplace();
 init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_geocoding();
 
 // server/services/marketplace.ts
+init_marketplace();
 init_orderStatus();
+init_comissao();
+init_comissao2();
+init_coupons();
 init_repository();
+init_storefront();
+init_coberturaEntrega();
+init_imagensPublicas();
 var CONFIG_COLLECTION = "marketplace-config";
 var REVIEW_DAYS = 180;
 var CACHE_MS3 = 3e4;
@@ -45822,9 +47526,9 @@ async function marketplaceConfig() {
   return saved ? { ...DEFAULT_MARKETPLACE_CONFIG, ...saved } : DEFAULT_MARKETPLACE_CONFIG;
 }
 var MARKETPLACE_CONFIG_COLLECTION = CONFIG_COLLECTION;
-var cache5 = null;
+var cache6 = null;
 function clearMarketplaceCache() {
-  cache5 = null;
+  cache6 = null;
 }
 function ratingOf(orders, now2 = /* @__PURE__ */ new Date()) {
   const since = now2.getTime() - REVIEW_DAYS * 864e5;
@@ -45889,7 +47593,7 @@ async function storeBase(business, saved) {
   };
 }
 async function allBases() {
-  if (cache5 && Date.now() - cache5.at < CACHE_MS3) return cache5.bases;
+  if (cache6 && Date.now() - cache6.at < CACHE_MS3) return cache6.bases;
   const [businesses, settings] = await Promise.all([
     readCollection2("businesses"),
     readCollection2("storefront-settings")
@@ -45898,7 +47602,7 @@ async function allBases() {
   const bases = (await Promise.all(
     businesses.filter((business) => bySettings.has(business.id)).map((business) => storeBase(business, bySettings.get(business.id)).catch(() => null))
   )).filter((base) => base !== null);
-  cache5 = { at: Date.now(), bases };
+  cache6 = { at: Date.now(), bases };
   return bases;
 }
 async function marketplaceStores(point) {
@@ -45941,7 +47645,7 @@ async function marketplaceDishes(query) {
   return found;
 }
 async function marketplaceReport(days, now2 = /* @__PURE__ */ new Date()) {
-  const config = await marketplaceConfig();
+  const [config, regras] = await Promise.all([marketplaceConfig(), regrasDeComissao()]);
   const since = now2.getTime() - days * 864e5;
   const [orders, businesses] = await Promise.all([
     readCollection2("storefront-orders"),
@@ -45960,7 +47664,7 @@ async function marketplaceReport(days, now2 = /* @__PURE__ */ new Date()) {
     };
     row.orders += 1;
     row.sales += order.total;
-    row.commission += commissionFor(order.subtotal, order.discount, config.commissionPercent);
+    row.commission += comissaoDoPedido(order, config.commissionPercent, regras.get(order.businessId));
     rows.set(order.businessId, row);
   }
   const stores = [...rows.values()].map((row) => ({
@@ -45977,9 +47681,126 @@ async function marketplaceReport(days, now2 = /* @__PURE__ */ new Date()) {
     stores
   };
 }
+var DIA_MS = 864e5;
+var centavos2 = (valor) => Math.round(valor * 100) / 100;
+var somar = (lista, percentual, regras) => ({
+  pedidos: lista.length,
+  vendas: centavos2(lista.reduce((soma, pedido) => soma + pedido.total, 0)),
+  comissao: centavos2(
+    lista.reduce((soma, pedido) => soma + comissaoDoPedido(pedido, percentual, regras.get(pedido.businessId)), 0)
+  )
+});
+async function pedidosDoApp() {
+  return (await readCollection2("storefront-orders")).filter(
+    (pedido) => pedido.marketplace && pedido.status !== "cancelled"
+  );
+}
+async function lojasComAjustes() {
+  const [negocios, ajustes, usuarios] = await Promise.all([
+    readCollection2("businesses"),
+    readCollection2("storefront-settings"),
+    readCollection2("users")
+  ]);
+  const porLoja = new Map(ajustes.map((item) => [item.businessId, item]));
+  const porUsuario = new Map(usuarios.map((item) => [item.id, item]));
+  return negocios.map((negocio) => {
+    const ajuste = porLoja.get(negocio.id);
+    const dono = porUsuario.get(negocio.userId);
+    return {
+      negocio,
+      dono,
+      slug: ajuste?.slug,
+      noApp: Boolean(ajuste?.enabled) && ajuste?.marketplace?.listed !== false,
+      aberta: Boolean(ajuste?.enabled && ajuste.acceptingOrders)
+    };
+  });
+}
+async function visaoGeralDoMarketplace(entregadores, agora = /* @__PURE__ */ new Date()) {
+  const [config, pedidos, lojas, regras] = await Promise.all([
+    marketplaceConfig(),
+    pedidosDoApp(),
+    lojasComAjustes(),
+    regrasDeComissao()
+  ]);
+  const percentual = config.commissionPercent;
+  const hoje2 = saoPauloDay(agora);
+  const desde = (dias2) => pedidos.filter((pedido) => agora.getTime() - Date.parse(pedido.createdAt) < dias2 * DIA_MS);
+  const ultimos7 = desde(7);
+  const comPedidoNaSemana = new Set(ultimos7.map((pedido) => pedido.businessId));
+  const serie = Array.from({ length: 14 }, (_, indice) => {
+    const dia = saoPauloDay(new Date(agora.getTime() - (13 - indice) * DIA_MS));
+    const doDia = pedidos.filter((pedido) => saoPauloDay(pedido.createdAt) === dia);
+    return { dia, ...somar(doDia, percentual, regras) };
+  });
+  const noApp = lojas.filter((loja2) => loja2.noApp);
+  return {
+    comissaoPercentual: percentual,
+    hoje: somar(
+      pedidos.filter((pedido) => saoPauloDay(pedido.createdAt) === hoje2),
+      percentual,
+      regras
+    ),
+    semana: somar(ultimos7, percentual, regras),
+    mes: somar(desde(30), percentual, regras),
+    serie,
+    lojas: {
+      cadastradas: lojas.length,
+      noApp: noApp.length,
+      abertasAgora: noApp.filter((loja2) => loja2.aberta).length,
+      semPedidoNaSemana: noApp.filter((loja2) => !comPedidoNaSemana.has(loja2.negocio.id)).length
+    },
+    rede: {
+      emAnalise: entregadores.filter((item) => item.situacao === "em_analise").length,
+      aprovados: entregadores.filter((item) => item.situacao === "aprovado").length
+    }
+  };
+}
+async function lojasDaCentral(agora = /* @__PURE__ */ new Date()) {
+  const [config, pedidos, lojas, regras] = await Promise.all([
+    marketplaceConfig(),
+    pedidosDoApp(),
+    lojasComAjustes(),
+    regrasDeComissao()
+  ]);
+  const lista = lojas.map(({ negocio, dono, slug, noApp, aberta }) => {
+    const daLoja2 = pedidos.filter((pedido) => pedido.businessId === negocio.id);
+    const recentes = daLoja2.filter((pedido) => agora.getTime() - Date.parse(pedido.createdAt) < 30 * DIA_MS);
+    const ultimo = daLoja2.reduce(
+      (maior, pedido) => !maior || pedido.createdAt > maior ? pedido.createdAt : maior,
+      void 0
+    );
+    return {
+      id: negocio.id,
+      nome: negocio.name,
+      cidade: [negocio.city, negocio.state].filter(Boolean).join("/"),
+      ...slug ? { slug } : {},
+      ...dono ? {
+        donoId: dono.id,
+        donoNome: dono.name,
+        donoEmail: dono.email,
+        criadaEm: dono.createdAt,
+        donoCriadoPor: dono.createdBy
+      } : {},
+      noApp,
+      aberta,
+      ultimos30: somar(recentes, config.commissionPercent, regras),
+      percentualHoje: percentualDaLoja(config.commissionPercent, regras.get(negocio.id), saoPauloDay(agora)),
+      ...regras.get(negocio.id)?.percentual !== void 0 ? { percentualProprio: regras.get(negocio.id).percentual } : {},
+      ...regras.get(negocio.id)?.isentoAte ? { isentoAte: regras.get(negocio.id).isentoAte } : {},
+      ...ultimo ? { ultimoPedidoEm: ultimo } : {}
+    };
+  });
+  return {
+    comissaoPercentual: config.commissionPercent,
+    lojas: lista.sort((a, b) => b.ultimos30.vendas - a.ultimos30.vendas || a.nome.localeCompare(b.nome, "pt-BR"))
+  };
+}
 
 // server/routes/marketplace.ts
 init_team();
+init_redeEntregadores();
+init_comissao2();
+init_asyncHandler();
 var router20 = (0, import_express20.Router)();
 function pointFrom(query) {
   const lat = Number(query.lat);
@@ -46026,7 +47847,8 @@ router20.post(
       return res.status(400).json({ message: "Informe o CEP ou a cidade." });
     const exact = address.street && address.city ? await geocodeAddress(address).catch(() => null) : null;
     const point = exact ? [exact.latitude, exact.longitude] : address.cep.length === 8 ? await pointFromCep(address.cep).catch(() => null) : null;
-    if (!point) return res.status(404).json({ message: "N\xE3o achamos esse endere\xE7o no mapa. Confira o CEP e o n\xFAmero." });
+    if (!point)
+      return res.status(404).json({ message: "N\xE3o achamos esse endere\xE7o no mapa. Confira o CEP e o n\xFAmero." });
     res.json({ latitude: point[0], longitude: point[1] });
   })
 );
@@ -46087,7 +47909,11 @@ router20.put(
     const config = sanitizeMarketplaceConfig(req.body);
     await writeCollection2(MARKETPLACE_CONFIG_COLLECTION, [config]);
     clearMarketplaceCache();
-    await audit(res.locals.staff?.user, "marketplace.config", `comiss\xE3o ${config.commissionPercent}%, ${config.featured.length} destaque(s)`);
+    await audit(
+      res.locals.staff?.user,
+      "marketplace.config",
+      `comiss\xE3o ${config.commissionPercent}%, ${config.featured.length} destaque(s)`
+    );
     res.json(config);
   })
 );
@@ -46100,13 +47926,87 @@ router20.get(
     res.json(await marketplaceReport(days));
   })
 );
+router20.get(
+  "/admin/visao-geral",
+  requireAuth,
+  wrap(requireStaffArea("plans", "stores", "finance")),
+  wrap(async (_req, res) => {
+    const visao = await visaoGeralDoMarketplace(await todosEntregadores());
+    if (veDinheiro(res.locals.staff.areas)) return res.json(visao);
+    res.json({ ...visao, hoje: null, semana: null, mes: null, serie: [] });
+  })
+);
+router20.get(
+  "/admin/lojas",
+  requireAuth,
+  wrap(requireStaffArea("plans", "stores", "finance")),
+  wrap(async (_req, res) => {
+    const resultado = await lojasDaCentral();
+    if (veDinheiro(res.locals.staff.areas)) return res.json({ ...resultado, veDinheiro: true });
+    res.json({
+      veDinheiro: false,
+      lojas: resultado.lojas.map(
+        ({ ultimos30: _numeros, percentualHoje: _hoje, percentualProprio: _proprio, isentoAte: _isento, ...loja2 }) => ({
+          ...loja2,
+          ultimos30: { pedidos: _numeros.pedidos }
+        })
+      )
+    });
+  })
+);
+router20.put(
+  "/admin/lojas/:id/comissao",
+  requireAuth,
+  wrap(requireStaffArea("plans", "finance")),
+  wrap(async (req, res) => {
+    const usuario = res.locals.staff?.user;
+    const resultado = await salvarRegra(String(req.params.id), req.body ?? {}, usuario?.email ?? "");
+    if (resultado && "erro" in resultado) return res.status(400).json({ message: resultado.erro });
+    await audit(usuario, "comissao.loja", `${req.params.id} ${JSON.stringify(req.body ?? {}).slice(0, 120)}`);
+    res.json({ regra: resultado });
+  })
+);
+router20.get(
+  "/admin/fechamento",
+  requireAuth,
+  wrap(requireStaffArea("plans", "finance")),
+  wrap(async (req, res) => {
+    const config = await marketplaceConfig();
+    const resultado = await fechamento(String(req.query.mes ?? mesAtual()), config.commissionPercent);
+    if ("erro" in resultado) return res.status(400).json({ message: resultado.erro });
+    res.json(resultado);
+  })
+);
+router20.patch(
+  "/admin/fechamento/:businessId/:mes",
+  requireAuth,
+  wrap(requireStaffArea("plans", "finance")),
+  wrap(async (req, res) => {
+    const situacao = req.body?.situacao;
+    if (situacao !== "aberto" && situacao !== "a_cobrar" && situacao !== "pago")
+      return res.status(400).json({ message: "Situa\xE7\xE3o inv\xE1lida." });
+    const usuario = res.locals.staff?.user;
+    const resultado = await marcarFechamento(
+      String(req.params.businessId),
+      String(req.params.mes),
+      situacao,
+      usuario?.email ?? ""
+    );
+    if (resultado && "erro" in resultado) return res.status(400).json({ message: resultado.erro });
+    await audit(usuario, `comissao.${situacao}`, `${req.params.businessId} ${req.params.mes}`);
+    res.json(resultado);
+  })
+);
 var marketplace_default = router20;
 
 // server/routes/chat.ts
-var import_node_crypto38 = require("node:crypto");
+var import_node_crypto40 = require("node:crypto");
 var import_express21 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
+init_currentBusiness();
 init_team();
+init_asyncHandler();
 
 // src/utils/chatPedido.ts
 var MAXIMO = 600;
@@ -46156,7 +48056,7 @@ async function marcarLidas(businessId, orderId, de) {
 }
 async function gravar(order, from, text11) {
   const mensagem = {
-    id: (0, import_node_crypto38.randomUUID)(),
+    id: (0, import_node_crypto40.randomUUID)(),
     businessId: order.businessId,
     orderId: order.id,
     from,
@@ -46167,11 +48067,11 @@ async function gravar(order, from, text11) {
   return mensagem;
 }
 var limite = /* @__PURE__ */ new Map();
-function dentroDoLimite(chave) {
+function dentroDoLimite(chave2) {
   const agora = Date.now();
-  const recentes = (limite.get(chave) ?? []).filter((at) => agora - at < 6e4);
+  const recentes = (limite.get(chave2) ?? []).filter((at) => agora - at < 6e4);
   if (recentes.length >= 20) return false;
-  limite.set(chave, [...recentes, agora]);
+  limite.set(chave2, [...recentes, agora]);
   if (limite.size > 5e3) limite.clear();
   return true;
 }
@@ -46196,9 +48096,9 @@ router21.post(
     const order = await pedidoPeloToken(token3);
     if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
     if (order.status === "cancelled") return res.status(409).json({ message: "Este pedido foi cancelado." });
-    const texto3 = textoDaMensagem(req.body?.text);
-    if (!texto3) return res.status(400).json({ message: "Escreva a mensagem." });
-    res.status(201).json(await gravar(order, "cliente", texto3));
+    const texto4 = textoDaMensagem(req.body?.text);
+    if (!texto4) return res.status(400).json({ message: "Escreva a mensagem." });
+    res.status(201).json(await gravar(order, "cliente", texto4));
   })
 );
 router21.get(
@@ -46246,19 +48146,22 @@ router21.post(
       (item) => item.id === req.params.orderId
     );
     if (!order) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
-    const texto3 = textoDaMensagem(req.body?.text);
-    if (!texto3) return res.status(400).json({ message: "Escreva a mensagem." });
-    res.status(201).json(await gravar(order, "loja", texto3));
+    const texto4 = textoDaMensagem(req.body?.text);
+    if (!texto4) return res.status(400).json({ message: "Escreva a mensagem." });
+    res.status(201).json(await gravar(order, "loja", texto4));
   })
 );
 var chat_default = router21;
 
 // server/routes/gestor.ts
 var import_express22 = __toESM(require_express2(), 1);
+init_comissao();
+init_orderStatus();
+init_comissao2();
 
 // src/utils/painelOperacional.ts
-var DIA2 = 864e5;
-var centavos = (valor) => Math.round(valor * 100) / 100;
+var DIA3 = 864e5;
+var centavos3 = (valor) => Math.round(valor * 100) / 100;
 function numerosDoPeriodo(pedidos, inicio, fim) {
   const doPeriodo = pedidos.filter((pedido) => {
     const quando = Date.parse(pedido.createdAt);
@@ -46273,10 +48176,10 @@ function numerosDoPeriodo(pedidos, inicio, fim) {
     return quando >= inicio && quando < fim;
   }).map((review) => review.rating);
   return {
-    vendas: centavos(vendas),
+    vendas: centavos3(vendas),
     pedidos: validos.length,
-    ticketMedio: validos.length ? centavos(vendas / validos.length) : 0,
-    valorCancelado: centavos(cancelados.reduce((soma, pedido) => soma + pedido.total, 0)),
+    ticketMedio: validos.length ? centavos3(vendas / validos.length) : 0,
+    valorCancelado: centavos3(cancelados.reduce((soma, pedido) => soma + pedido.total, 0)),
     cancelados: cancelados.length,
     taxaCancelamento: doPeriodo.length ? Math.round(cancelados.length / doPeriodo.length * 1e3) / 10 : 0,
     nota: notas.length ? Math.round(notas.reduce((a, b) => a + b, 0) / notas.length * 10) / 10 : null,
@@ -46290,13 +48193,13 @@ function variacaoDe(atual, anterior) {
 }
 function painelOperacional(pedidos, dias2, agora = Date.now()) {
   const fim = agora;
-  const inicio = fim - dias2 * DIA2;
+  const inicio = fim - dias2 * DIA3;
   const atual = numerosDoPeriodo(pedidos, inicio, fim);
-  const anterior = numerosDoPeriodo(pedidos, inicio - dias2 * DIA2, inicio);
+  const anterior = numerosDoPeriodo(pedidos, inicio - dias2 * DIA3, inicio);
   const variacao = Object.fromEntries(
-    Object.keys(atual).map((chave) => [
-      chave,
-      variacaoDe(atual[chave], anterior[chave])
+    Object.keys(atual).map((chave2) => [
+      chave2,
+      variacaoDe(atual[chave2], anterior[chave2])
     ])
   );
   return { dias: dias2, atual, anterior, variacao };
@@ -46304,7 +48207,12 @@ function painelOperacional(pedidos, dias2, agora = Date.now()) {
 
 // server/routes/gestor.ts
 init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_prazo2();
 init_team();
+init_asyncHandler();
+init_storefront();
 var router22 = (0, import_express22.Router)();
 router22.use(requireAuth);
 var dias = (valor, padrao) => {
@@ -46332,7 +48240,8 @@ router22.post(
     if (!await hasPermission(req.userId, "orders"))
       return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o pode pausar a loja.", code: "permission_required" });
     const minutos = Math.floor(Number(req.body?.minutos));
-    if (![15, 30, 60, 120].includes(minutos)) return res.status(400).json({ message: "Escolha 15, 30, 60 ou 120 minutos." });
+    if (![15, 30, 60, 120].includes(minutos))
+      return res.status(400).json({ message: "Escolha 15, 30, 60 ou 120 minutos." });
     const ate = await pausarLoja(business.id, minutos);
     if (!ate) return res.status(409).json({ message: "Salve antes os ajustes do card\xE1pio digital." });
     res.json({ situacao: "pausada", ate });
@@ -46370,12 +48279,14 @@ router22.get(
       return res.status(403).json({ message: "Seu usu\xE1rio n\xE3o v\xEA os relat\xF3rios.", code: "permission_required" });
     const periodo = dias(req.query.dias, 30);
     const desde = Date.now() - periodo * 864e5;
-    const [pedidos, config] = await Promise.all([
+    const [pedidos, config, regras] = await Promise.all([
       readCollectionBy2("storefront-orders", "businessId", business.id),
-      marketplaceConfig()
+      marketplaceConfig(),
+      regrasDeComissao()
     ]);
+    const regra = regras.get(business.id);
     const doApp = pedidos.filter((pedido) => pedido.marketplace && pedido.status !== "cancelled" && Date.parse(pedido.createdAt) >= desde).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((pedido) => {
-      const comissao = commissionFor(pedido.subtotal, pedido.discount, config.commissionPercent);
+      const comissao = comissaoDoPedido(pedido, config.commissionPercent, regra);
       return {
         id: pedido.id,
         numero: pedido.orderNumber,
@@ -46389,7 +48300,8 @@ router22.get(
     const soma = (campo) => Math.round(doApp.reduce((total, pedido) => total + pedido[campo], 0) * 100) / 100;
     res.json({
       dias: periodo,
-      comissaoPercentual: config.commissionPercent,
+      // O percentual que vale hoje para a loja (com a regra própria dela, se houver).
+      comissaoPercentual: percentualDaLoja(config.commissionPercent, regra, saoPauloDay(/* @__PURE__ */ new Date())),
       pedidos: doApp.length,
       vendas: soma("total"),
       comissao: soma("comissao"),
@@ -46403,6 +48315,7 @@ var gestor_default = router22;
 // server/services/retencaoDados.ts
 init_repository();
 init_errorReports();
+init_nfce();
 var SETTINGS5 = "data-retention-settings";
 var DAY5 = 864e5;
 var CHECK_INTERVAL_MS = 36e5;
@@ -46584,10 +48497,19 @@ function startPlanReminderWorker() {
   return true;
 }
 
+// server/app.ts
+init_service();
+
 // server/routes/security.ts
 var import_express23 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
+init_password();
+init_attempts();
+init_currentBusiness();
 init_numerosConfirmados();
+init_asyncHandler();
+init_activity();
 var router23 = (0, import_express23.Router)();
 router23.use(requireAuth);
 var passwordByUser = new AttemptLimiter(8, 15 * 6e4);
@@ -46743,10 +48665,15 @@ var security_default = router23;
 // server/routes/privacy.ts
 var import_express24 = __toESM(require_express2(), 1);
 init_repository();
+init_requireAuth();
 init_team();
+init_currentBusiness();
+init_password();
+init_attempts();
 
 // server/services/privacy.ts
-var import_node_crypto39 = require("node:crypto");
+var import_node_crypto41 = require("node:crypto");
+init_cashback();
 init_crm();
 init_repository();
 var ANONYMOUS_NAME = "Cliente removido";
@@ -46867,7 +48794,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   const { records, matches } = found;
   const stamp2 = now2.toISOString();
   const customerIds = new Set(records.map((item) => item.id));
-  const anonymousId = `removido-${(0, import_node_crypto39.randomUUID)()}`;
+  const anonymousId = `removido-${(0, import_node_crypto41.randomUUID)()}`;
   const counts = {};
   const orders = await readCollectionBy2("storefront-orders", "businessId", businessId);
   const own = orders.filter((order) => matches(order.customerPhone));
@@ -46948,7 +48875,7 @@ async function anonymizeCustomer(businessId, customerId, now2 = /* @__PURE__ */ 
   return { counts, orderNumbers: own.map((order) => order.orderNumber).sort((a, b) => a - b) };
 }
 async function recordPrivacyRequest(request, now2 = /* @__PURE__ */ new Date()) {
-  const entry = { ...request, id: (0, import_node_crypto39.randomUUID)(), createdAt: now2.toISOString() };
+  const entry = { ...request, id: (0, import_node_crypto41.randomUUID)(), createdAt: now2.toISOString() };
   await mutateCollection2(PRIVACY_REQUESTS, (items) => ({
     items: [...items, entry],
     result: void 0
@@ -47022,6 +48949,8 @@ async function exportAccountData(user, business, isOwner, now2 = /* @__PURE__ */
 }
 
 // server/routes/privacy.ts
+init_asyncHandler();
+init_activity();
 init_orderStatus();
 var router24 = (0, import_express24.Router)();
 router24.use(requireAuth);
@@ -47149,7 +49078,7 @@ router24.get(
 var privacy_default = router24;
 
 // server/routes/rede.ts
-var import_node_crypto41 = require("node:crypto");
+var import_node_crypto43 = require("node:crypto");
 var import_express25 = __toESM(require_express2(), 1);
 
 // src/config/recursos.ts
@@ -47199,8 +49128,8 @@ function placaValida(valor) {
   const placa = valor.toUpperCase().replace(/[^A-Z0-9]/g, "");
   return /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placa) ? placa : null;
 }
-function chavePixValida(tipo, chave) {
-  const valor = chave.trim();
+function chavePixValida(tipo, chave2) {
+  const valor = chave2.trim();
   if (tipo === "cpf") return cpfValido(valor) ? soDigitos(valor) : null;
   if (tipo === "telefone") return telefoneValido(valor);
   if (tipo === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor) ? valor.toLowerCase() : null;
@@ -47217,9 +49146,9 @@ function normalizarBairros(lista) {
   const saida = [];
   for (const item of lista) {
     const nome = item.replace(/\s+/g, " ").trim().slice(0, 60);
-    const chave = chaveDoBairro(nome);
-    if (!nome || vistos.has(chave)) continue;
-    vistos.add(chave);
+    const chave2 = chaveDoBairro(nome);
+    if (!nome || vistos.has(chave2)) continue;
+    vistos.add(chave2);
     saida.push(nome);
   }
   return saida.slice(0, 20);
@@ -47293,157 +49222,178 @@ var NOME_ACAO = {
 };
 
 // server/routes/rede.ts
+init_attempts();
+init_password();
+init_session();
 init_repository();
+init_redeEntregadores();
+init_despachoRede2();
+init_despachoRede();
+init_pushEntregador();
+init_storefront();
 
-// server/services/redeEntregadores.ts
-var import_node_crypto40 = require("node:crypto");
-var import_node_fs10 = require("node:fs");
-var import_promises3 = require("node:fs/promises");
-var import_node_path5 = __toESM(require("node:path"), 1);
+// server/services/chatRede.ts
+var import_node_crypto42 = require("node:crypto");
 init_repository();
-init_email();
-var COLECAO_REDE = "rede-entregadores";
-var publico = ({ senha: _senha, ...resto }) => resto;
-async function todosEntregadores() {
-  return readCollection2(COLECAO_REDE);
+init_despachoRede2();
+var CANAIS = ["cliente", "loja", "suporte", "contestacao"];
+var COLECAO_MENSAGENS = "rede-mensagens";
+var COLECAO_CONVERSAS = "rede-conversas";
+var FECHA_DEPOIS_MS = 60 * 6e4;
+var TAMANHO_MAXIMO = 1e3;
+var PARTICIPANTES = {
+  cliente: ["entregador", "cliente"],
+  loja: ["entregador", "loja"],
+  suporte: ["entregador", "suporte"],
+  contestacao: ["cliente", "suporte"]
+};
+var idDaConversa = (pedido, canal) => `${pedido}:${canal}`;
+function canalAberto(canal, chamada, conversa, agora = Date.now()) {
+  if (canal === "suporte" || canal === "contestacao") return !conversa?.resolvidaEm;
+  if (!chamada?.entregadorId) return false;
+  if (chamada.situacao === "aceita") return true;
+  const fim = chamada.entregueEm ?? chamada.atualizadaEm;
+  return (chamada.situacao === "entregue" || chamada.situacao === "cancelada") && agora - Date.parse(fim) < FECHA_DEPOIS_MS;
 }
-async function entregadorPorId(id) {
-  return (await todosEntregadores()).find((item) => item.id === id);
+async function mensagensDa(conversa) {
+  return (await readCollection2(COLECAO_MENSAGENS)).filter((item) => item.conversa === conversa).sort((a, b) => a.em.localeCompare(b.em));
 }
-async function mudarEntregador(id, mudar) {
-  return mutateCollection2(COLECAO_REDE, (itens) => {
+var conversaPorId = (id) => findOne2(COLECAO_CONVERSAS, id);
+function naoLidas(conversa, mensagens, papel) {
+  const lida = conversa?.lidas[papel] ?? "";
+  return mensagens.filter((item) => item.autor !== papel && item.em > lida).length;
+}
+async function verConversa(pedido, canal, papel, marcarLida = true) {
+  const id = idDaConversa(pedido, canal);
+  const [conversa, mensagens, chamada] = await Promise.all([
+    conversaPorId(id),
+    mensagensDa(id),
+    chamadaDoPedido(pedido)
+  ]);
+  const pendentes2 = naoLidas(conversa, mensagens, papel);
+  if (marcarLida && conversa && pendentes2) await marcarComoLida(id, papel);
+  return {
+    canal,
+    aberta: canalAberto(canal, chamada, conversa),
+    naoLidas: marcarLida ? 0 : pendentes2,
+    resolvida: Boolean(conversa?.resolvidaEm),
+    mensagens: mensagens.map(({ autor, autorNome, texto: texto4, em, id: mensagemId }) => ({
+      id: mensagemId,
+      autor,
+      autorNome,
+      texto: texto4,
+      em
+    }))
+  };
+}
+async function marcarComoLida(id, papel, agora = (/* @__PURE__ */ new Date()).toISOString()) {
+  await mutateCollection2(COLECAO_CONVERSAS, (itens) => ({
+    items: itens.map((item) => item.id === id ? { ...item, lidas: { ...item.lidas, [papel]: agora } } : item),
+    result: true
+  }));
+}
+async function enviarMensagem(pedido, canal, autor, autorNome, texto4, agora = /* @__PURE__ */ new Date()) {
+  const limpo = texto4.replace(/\s+/g, " ").trim().slice(0, TAMANHO_MAXIMO);
+  if (!limpo) return { erro: "Escreva a mensagem.", status: 400 };
+  if (!PARTICIPANTES[canal].includes(autor)) return { erro: "Voc\xEA n\xE3o participa desta conversa.", status: 403 };
+  const chamada = await chamadaDoPedido(pedido);
+  if (!chamada) return { erro: "Entrega n\xE3o encontrada.", status: 404 };
+  const id = idDaConversa(pedido, canal);
+  const conversa = await conversaPorId(id);
+  if (!canalAberto(canal, chamada, conversa, agora.getTime()))
+    return { erro: "Esta conversa j\xE1 foi encerrada.", status: 409 };
+  const em = agora.toISOString();
+  await mutateCollection2(COLECAO_MENSAGENS, (itens) => ({
+    items: [...itens, { id: (0, import_node_crypto42.randomUUID)(), conversa: id, autor, autorNome, texto: limpo, em }],
+    result: true
+  }));
+  await mutateCollection2(COLECAO_CONVERSAS, (itens) => {
+    const atual = itens.find((item) => item.id === id);
+    const nova = {
+      id,
+      pedido,
+      canal,
+      businessId: chamada.businessId,
+      entregadorId: chamada.entregadorId,
+      criadaEm: atual?.criadaEm ?? em,
+      ultimaEm: em,
+      ultimaMensagem: limpo.slice(0, 140),
+      ultimoAutor: autor,
+      lidas: { ...atual?.lidas, [autor]: em },
+      // Mensagem nova reabre o caso no suporte.
+      resolvidaEm: autor === "suporte" ? atual?.resolvidaEm : void 0
+    };
+    return { items: [...itens.filter((item) => item.id !== id), nova], result: true };
+  });
+  return { ok: true };
+}
+async function conversasDoSuporte() {
+  const conversas = (await readCollection2(COLECAO_CONVERSAS)).filter(
+    (item) => item.canal === "suporte" || item.canal === "contestacao"
+  );
+  return conversas.sort(
+    (a, b) => Number(Boolean(a.resolvidaEm)) - Number(Boolean(b.resolvidaEm)) || b.ultimaEm.localeCompare(a.ultimaEm)
+  );
+}
+async function resolverConversa(id, agora = (/* @__PURE__ */ new Date()).toISOString()) {
+  return mutateCollection2(COLECAO_CONVERSAS, (itens) => {
     const indice = itens.findIndex((item) => item.id === id);
     if (indice < 0) return null;
-    const resultado = mudar(itens[indice]);
-    if ("erro" in resultado) return { items: itens, result: resultado };
-    const proximo = [...itens];
-    proximo[indice] = { ...resultado, atualizadoEm: (/* @__PURE__ */ new Date()).toISOString() };
-    return { items: proximo, result: proximo[indice] };
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], resolvidaEm: agora, lidas: { ...itens[indice].lidas, suporte: agora } };
+    return { items: copia, result: copia[indice] };
   });
 }
-var comEvento = (entregador, evento) => ({
-  ...entregador,
-  historico: [...entregador.historico, { em: (/* @__PURE__ */ new Date()).toISOString(), ...evento }].slice(-200)
-});
-var DIAS_DA_SESSAO = 30;
-var chaveSessao = () => deriveSecretKey("rede-entregador-sessao");
-var assinar = (texto3) => (0, import_node_crypto40.createHmac)("sha256", chaveSessao()).update(texto3).digest("base64url");
-function criarSessaoRede(entregadorId) {
-  const carga = Buffer.from(
-    JSON.stringify({ sub: entregadorId, exp: Math.floor(Date.now() / 1e3) + DIAS_DA_SESSAO * 86400 })
-  ).toString("base64url");
-  return `rede1.${carga}.${assinar(carga)}`;
+async function naoLidasDoPedido(pedido, papel) {
+  let total = 0;
+  for (const canal of CANAIS.filter((item) => PARTICIPANTES[item].includes(papel))) {
+    const id = idDaConversa(pedido, canal);
+    const conversa = await conversaPorId(id);
+    if (!conversa || conversa.ultimoAutor === papel) continue;
+    total += naoLidas(conversa, await mensagensDa(id), papel);
+  }
+  return total;
 }
-function entregadorDaSessao(token3) {
-  const partes = (token3 ?? "").split(".");
-  if (partes.length !== 3 || partes[0] !== "rede1") return null;
-  const esperado = Buffer.from(assinar(partes[1]));
-  const recebido = Buffer.from(partes[2]);
-  if (esperado.length !== recebido.length || !(0, import_node_crypto40.timingSafeEqual)(esperado, recebido)) return null;
+
+// src/utils/climaDoEntregador.ts
+function tipoDoCodigo(codigo) {
+  if (codigo <= 1) return "sol";
+  if (codigo <= 3) return "nublado";
+  if (codigo === 45 || codigo === 48) return "neblina";
+  if (codigo >= 95) return "tempestade";
+  if (codigo >= 51 && codigo <= 67 || codigo >= 80 && codigo <= 82) return "chuva";
+  return codigo >= 71 ? "chuva" : "nublado";
+}
+
+// server/services/clima.ts
+var VALIDADE_MS3 = 15 * 6e4;
+var cache7 = /* @__PURE__ */ new Map();
+async function climaAgora(latitude, longitude) {
+  const chave2 = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+  const guardado = cache7.get(chave2);
+  if (guardado && Date.now() - guardado.em < VALIDADE_MS3) return guardado.clima;
   try {
-    const dados = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
-    if (typeof dados.sub !== "string" || typeof dados.exp !== "number" || dados.exp * 1e3 < Date.now()) return null;
-    return dados.sub;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(3)}&longitude=${longitude.toFixed(3)}&current=temperature_2m,weather_code,is_day&timezone=America%2FSao_Paulo`;
+    const resposta2 = await fetch(url, { signal: AbortSignal.timeout(5e3) });
+    if (!resposta2.ok) return guardado?.clima ?? null;
+    const dados = await resposta2.json();
+    if (typeof dados.current?.weather_code !== "number") return guardado?.clima ?? null;
+    const clima = {
+      tipo: tipoDoCodigo(dados.current.weather_code),
+      temperatura: dados.current.temperature_2m,
+      eDia: dados.current.is_day === 1
+    };
+    if (cache7.size > 5e3) cache7.clear();
+    cache7.set(chave2, { clima, em: Date.now() });
+    return clima;
   } catch {
-    return null;
+    return guardado?.clima ?? null;
   }
-}
-var TAMANHO_MAXIMO_DOCUMENTO = 4 * 1024 * 1024;
-var pastaDocumentos = () => import_node_path5.default.join(dataDirectoryPath(), "privado", "rede-documentos");
-var arquivoValido = (nome) => /^[0-9a-f-]{36}$/.test(nome);
-var pastaDoEntregador = (entregadorId) => {
-  if (!arquivoValido(entregadorId)) throw new Error("Entregador inv\xE1lido.");
-  return import_node_path5.default.join(pastaDocumentos(), entregadorId);
-};
-var chaveDocumentos = () => {
-  const daVariavel = process.env.REDE_DOCUMENTOS_CHAVE?.trim();
-  return daVariavel && /^[0-9a-f]{64}$/i.test(daVariavel) ? Buffer.from(daVariavel, "hex") : deriveSecretKey("rede-documentos");
-};
-function jpegSemMetadados(entrada) {
-  if (entrada.length < 4 || entrada[0] !== 255 || entrada[1] !== 216) return null;
-  const partes = [entrada.subarray(0, 2)];
-  let posicao = 2;
-  while (posicao + 4 <= entrada.length) {
-    if (entrada[posicao] !== 255) return null;
-    const marcador = entrada[posicao + 1];
-    if (marcador === 218) {
-      partes.push(entrada.subarray(posicao));
-      return Buffer.concat(partes);
-    }
-    const tamanho = entrada.readUInt16BE(posicao + 2);
-    if (tamanho < 2 || posicao + 2 + tamanho > entrada.length) return null;
-    const segmento = entrada.subarray(posicao, posicao + 2 + tamanho);
-    const metadado = marcador >= 225 && marcador <= 239 || marcador === 254;
-    if (!metadado) partes.push(segmento);
-    posicao += 2 + tamanho;
-  }
-  return null;
-}
-function imagemDoEnvio(dataUrl) {
-  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/jpeg;base64,"))
-    return { erro: "Envie a foto em JPEG." };
-  const bruto = Buffer.from(dataUrl.slice("data:image/jpeg;base64,".length), "base64");
-  if (bruto.length > TAMANHO_MAXIMO_DOCUMENTO)
-    return { erro: "A foto ficou grande demais. Tire de novo, um pouco mais longe." };
-  if (bruto.length < 2e3) return { erro: "A foto ficou pequena demais para conferir. Tire de novo." };
-  const limpo = jpegSemMetadados(bruto);
-  return limpo ?? { erro: "N\xE3o foi poss\xEDvel ler a foto. Tire de novo." };
-}
-async function guardarDocumento(entregadorId, imagem) {
-  const arquivo = (0, import_node_crypto40.randomUUID)();
-  const pasta = pastaDoEntregador(entregadorId);
-  await (0, import_promises3.mkdir)(pasta, { recursive: true });
-  const iv = (0, import_node_crypto40.randomBytes)(12);
-  const cifra = (0, import_node_crypto40.createCipheriv)("aes-256-gcm", chaveDocumentos(), iv);
-  const conteudo = Buffer.concat([cifra.update(imagem), cifra.final()]);
-  await (0, import_promises3.writeFile)(import_node_path5.default.join(pasta, arquivo), Buffer.concat([iv, cifra.getAuthTag(), conteudo]), { mode: 384 });
-  return arquivo;
-}
-async function lerDocumento(entregadorId, arquivo) {
-  if (!arquivoValido(arquivo)) return null;
-  const caminho = import_node_path5.default.join(pastaDoEntregador(entregadorId), arquivo);
-  if (!(0, import_node_fs10.existsSync)(caminho)) return null;
-  const dados = await (0, import_promises3.readFile)(caminho);
-  const decifra = (0, import_node_crypto40.createDecipheriv)("aes-256-gcm", chaveDocumentos(), dados.subarray(0, 12));
-  decifra.setAuthTag(dados.subarray(12, 28));
-  return Buffer.concat([decifra.update(dados.subarray(28)), decifra.final()]);
-}
-async function apagarDocumento(entregadorId, arquivo) {
-  if (!arquivoValido(arquivo)) return;
-  await (0, import_promises3.rm)(import_node_path5.default.join(pastaDoEntregador(entregadorId), arquivo), { force: true });
-}
-async function apagarTodosDocumentos(entregadorId) {
-  await (0, import_promises3.rm)(pastaDoEntregador(entregadorId), { recursive: true, force: true });
-}
-var MINUTOS_DO_LINK = 5;
-var chaveLink = () => deriveSecretKey("rede-documentos-link");
-function linkDoDocumento(entregadorId, arquivo, quemViu, agora = Date.now()) {
-  const carga = Buffer.from(
-    JSON.stringify({ e: entregadorId, a: arquivo, q: quemViu, exp: agora + MINUTOS_DO_LINK * 6e4 })
-  ).toString("base64url");
-  const assinatura = (0, import_node_crypto40.createHmac)("sha256", chaveLink()).update(carga).digest("base64url");
-  return `${carga}.${assinatura}`;
-}
-function lerLinkDoDocumento(token3, agora = Date.now()) {
-  const [carga, assinatura] = token3.split(".");
-  if (!carga || !assinatura) return null;
-  const esperado = Buffer.from((0, import_node_crypto40.createHmac)("sha256", chaveLink()).update(carga).digest("base64url"));
-  const recebido = Buffer.from(assinatura);
-  if (esperado.length !== recebido.length || !(0, import_node_crypto40.timingSafeEqual)(esperado, recebido)) return null;
-  try {
-    const dados = JSON.parse(Buffer.from(carga, "base64url").toString("utf8"));
-    return dados.exp > agora ? { entregadorId: dados.e, arquivo: dados.a, quemViu: dados.q } : null;
-  } catch {
-    return null;
-  }
-}
-async function avisarEntregador(entregador, assunto, texto3) {
-  if (!entregador.email || !emailConfigured()) return;
-  const html = `<p>Ol\xE1, ${entregador.nome.split(" ")[0]}!</p><p>${texto3.replace(/</g, "&lt;")}</p><p>Delivery das Quebradas</p>`;
-  await sendEmail({ to: entregador.email, subject: assunto, text: texto3, html }).catch(() => void 0);
 }
 
 // server/routes/rede.ts
+init_rastreamento();
+init_asyncHandler();
 var router25 = (0, import_express25.Router)();
 var texto2 = (valor, max) => typeof valor === "string" ? valor.replace(/\s+/g, " ").trim().slice(0, max) : "";
 var hoje = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -47466,8 +49416,8 @@ var resposta = (entregador) => ({
 router25.post(
   "/cadastro",
   wrap(async (req, res) => {
-    const chave = `cadastro:${req.ip}`;
-    if (tentativasDeCadastro.blockedFor(chave))
+    const chave2 = `cadastro:${req.ip}`;
+    if (tentativasDeCadastro.blockedFor(chave2))
       return res.status(429).json({ message: "Muitos cadastros deste aparelho. Tente de novo mais tarde." });
     const nome = texto2(req.body?.nome, 80);
     const telefone = telefoneValido(texto2(req.body?.telefone, 24));
@@ -47481,10 +49431,10 @@ router25.post(
     if (Number.isNaN(anos)) return res.status(400).json({ message: "Informe a data de nascimento." });
     if (anos < IDADE_MINIMA) return res.status(400).json({ message: `\xC9 preciso ter ${IDADE_MINIMA} anos ou mais.` });
     if (senha.length < 8) return res.status(400).json({ message: "A senha precisa ter pelo menos 8 caracteres." });
-    tentativasDeCadastro.record(chave);
+    tentativasDeCadastro.record(chave2);
     const agora = (/* @__PURE__ */ new Date()).toISOString();
     const novo = {
-      id: (0, import_node_crypto41.randomUUID)(),
+      id: (0, import_node_crypto43.randomUUID)(),
       nome,
       telefone,
       cpf,
@@ -47518,15 +49468,15 @@ router25.post(
   "/entrar",
   wrap(async (req, res) => {
     const telefone = telefoneValido(texto2(req.body?.telefone, 24)) ?? "";
-    const chave = `entrar:${telefone}:${req.ip}`;
-    if (tentativasDeEntrada.blockedFor(chave))
+    const chave2 = `entrar:${telefone}:${req.ip}`;
+    if (tentativasDeEntrada.blockedFor(chave2))
       return res.status(429).json({ message: "Muitas tentativas. Espere alguns minutos e tente de novo." });
     const entregador = (await todosEntregadores()).find((item) => item.telefone === telefone && item.senha);
     if (!entregador || !verifyPassword(String(req.body?.senha ?? ""), entregador.senha)) {
-      tentativasDeEntrada.record(chave);
+      tentativasDeEntrada.record(chave2);
       return res.status(401).json({ message: "Celular ou senha n\xE3o conferem." });
     }
-    tentativasDeEntrada.reset(chave);
+    tentativasDeEntrada.reset(chave2);
     res.json({ token: criarSessaoRede(entregador.id), ...resposta(entregador) });
   })
 );
@@ -47544,9 +49494,27 @@ router25.post(
     const agora = (/* @__PURE__ */ new Date()).toISOString();
     const entregador = await mutateCollection2(COLECAO_REDE, (itens) => {
       const existente = itens.find((item) => item.contaGestor === usuario.id);
-      if (existente) return { items: itens, result: existente };
+      if (existente?.situacao === "aprovado" && existente.veiculo) return { items: itens, result: existente };
+      if (existente?.situacao === "aprovado") {
+        const comVeiculo = { ...existente, veiculo: "moto", atualizadoEm: agora };
+        return { items: itens.map((item) => item.id === existente.id ? comVeiculo : item), result: comVeiculo };
+      }
+      if (existente) {
+        const aprovado = {
+          ...existente,
+          veiculo: existente.veiculo ?? "moto",
+          situacao: "aprovado",
+          aprovadoEm: agora,
+          atualizadoEm: agora,
+          historico: [
+            ...existente.historico,
+            { em: agora, por: "entregador", acao: "Conta da equipe: entrou sem cadastro" }
+          ]
+        };
+        return { items: itens.map((item) => item.id === existente.id ? aprovado : item), result: aprovado };
+      }
       const novo = {
-        id: (0, import_node_crypto41.randomUUID)(),
+        id: (0, import_node_crypto43.randomUUID)(),
         nome: usuario.name,
         telefone: "",
         cpf: "",
@@ -47556,8 +49524,10 @@ router25.post(
         dias: [],
         turnos: [],
         documentos: [],
-        situacao: "rascunho",
-        historico: [{ em: agora, por: "entregador", acao: "Criou o cadastro de teste com a conta do gestor" }],
+        veiculo: "moto",
+        situacao: "aprovado",
+        aprovadoEm: agora,
+        historico: [{ em: agora, por: "entregador", acao: "Conta da equipe: entrou sem cadastro" }],
         criadoEm: agora,
         atualizadoEm: agora,
         senha: "",
@@ -47649,10 +49619,10 @@ function aplicarEtapa(atual, corpo, todos) {
     const pix = corpo.pix;
     const tipo = pix?.tipo;
     if (!TIPOS_PIX.includes(tipo)) return { erro: "Escolha o tipo da chave Pix." };
-    const chave = chavePixValida(tipo, texto2(pix?.chave, 120));
-    if (!chave) return { erro: "Chave Pix inv\xE1lida para o tipo escolhido." };
-    if (tipo === "cpf" && chave !== proximo.cpf) return { erro: "A chave CPF precisa ser o seu pr\xF3prio CPF." };
-    proximo.pix = { tipo, chave };
+    const chave2 = chavePixValida(tipo, texto2(pix?.chave, 120));
+    if (!chave2) return { erro: "Chave Pix inv\xE1lida para o tipo escolhido." };
+    if (tipo === "cpf" && chave2 !== proximo.cpf) return { erro: "A chave CPF precisa ser o seu pr\xF3prio CPF." };
+    proximo.pix = { tipo, chave: chave2 };
   }
   if ("termo" in corpo) {
     if (corpo.termo !== true) return { erro: "Aceite o termo para continuar." };
@@ -47751,18 +49721,529 @@ router25.delete(
     res.status(204).end();
   })
 );
+async function exigirAprovado(req, res, next) {
+  const entregador = await entregadorPorId(req.entregadorId);
+  if (!entregador) return res.status(401).json({ message: "Cadastro n\xE3o encontrado. Entre novamente." });
+  if (entregador.situacao !== "aprovado")
+    return res.status(403).json({ message: "Seu cadastro ainda n\xE3o foi aprovado." });
+  next();
+}
+var trabalho = (0, import_express25.Router)();
+trabalho.use(exigirEntregador, wrap(exigirAprovado));
+var enderecoDoPedido = (pedido) => pedido.address ? `${pedido.address.street}, ${pedido.address.number}${pedido.address.complement ? ` (${pedido.address.complement})` : ""} \xB7 ${pedido.address.neighborhood}` : pedido.addressText ?? "";
+function cobrancaNaPorta(pedido) {
+  if (pedido.pixOnline || pedido.onlinePayment || pedido.paidAt) return { pago: true };
+  return {
+    pago: false,
+    valor: pedido.total,
+    forma: pedido.paymentLabel ?? (pedido.payment === "cash" ? "Dinheiro" : pedido.payment === "card" ? "Cart\xE3o" : "Pix"),
+    trocoPara: pedido.changeFor
+  };
+}
+async function entregaParaTela(chamada) {
+  const [pedido, loja2, delivery] = await Promise.all([
+    findOne2("storefront-orders", chamada.id),
+    findOne2("businesses", chamada.businessId),
+    readCollectionBy2("storefront-delivery", "businessId", chamada.businessId)
+  ]);
+  const enderecoLoja = delivery[0]?.address;
+  return {
+    pedido: chamada.id,
+    numero: pedido?.ticketNumber ?? pedido?.orderNumber,
+    etapa: chamada.etapa,
+    repasseCentavos: chamada.repasseCentavos,
+    kmEntrega: chamada.kmEntrega,
+    exigeCodigo: chamada.exigeCodigo,
+    loja: {
+      nome: loja2?.name ?? "Loja",
+      telefone: loja2?.whatsapp ?? "",
+      endereco: enderecoLoja ? `${enderecoLoja.street}, ${enderecoLoja.number} \xB7 ${enderecoLoja.neighborhood}` : "",
+      ...chamada.loja
+    },
+    // O endereço completo do cliente só aparece depois do aceite (aqui a entrega já foi aceita).
+    cliente: pedido ? {
+      nome: pedido.customerName,
+      telefone: pedido.customerPhone,
+      endereco: enderecoDoPedido(pedido),
+      latitude: chamada.cliente?.latitude,
+      longitude: chamada.cliente?.longitude
+    } : void 0,
+    itens: pedido?.items.reduce((soma, item) => soma + item.quantity, 0) ?? 0,
+    observacao: pedido?.note,
+    // Cliente não atende: a espera de 10 min conta pela hora do servidor.
+    ausente: chamada.ausente ? { iniciadoEm: chamada.ausente.iniciadoEm } : void 0,
+    agora: (/* @__PURE__ */ new Date()).toISOString(),
+    cobranca: pedido ? cobrancaNaPorta(pedido) : { pago: true }
+  };
+}
+trabalho.get(
+  "/",
+  wrap(async (req, res) => {
+    const id = req.entregadorId;
+    await processarPrazos();
+    const [presenca, concluidas] = await Promise.all([presencaDe(id), entregasConcluidas(id)]);
+    let ativa = await entregaAtiva(id);
+    if (ativa && (await conferirCancelamento(ativa)).situacao === "cancelada") ativa = void 0;
+    const aviso = await avisoPara(id) ?? void 0;
+    const aberta = ativa ? void 0 : await ofertaPara(id);
+    let oferta;
+    if (aberta) {
+      const [pedido, loja2] = await Promise.all([
+        findOne2("storefront-orders", aberta.chamada.id),
+        findOne2("businesses", aberta.chamada.businessId)
+      ]);
+      oferta = {
+        pedido: aberta.chamada.id,
+        loja: loja2?.name ?? "Loja",
+        // Antes do aceite, só o bairro do cliente.
+        bairroCliente: pedido?.address?.neighborhood ?? "",
+        kmAteLoja: aberta.oferta.kmAteLoja,
+        kmEntrega: aberta.chamada.kmEntrega,
+        repasseCentavos: aberta.chamada.repasseCentavos,
+        expiraEm: aberta.oferta.expiraEm,
+        agora: (/* @__PURE__ */ new Date()).toISOString()
+      };
+    }
+    res.json({
+      online: Boolean(presenca?.online),
+      posicaoRecente: Boolean(presenca?.em && Date.now() - Date.parse(presenca.em) < POSICAO_VALIDA_MS),
+      oferta,
+      entrega: ativa ? await entregaParaTela(ativa) : void 0,
+      mensagensNaoLidas: ativa ? await naoLidasDoPedido(ativa.id, "entregador") : 0,
+      ganhos: resumoDeGanhos(
+        concluidas.map((item) => ({ entregueEm: item.entregueEm, repasseCentavos: item.repasseCentavos })),
+        /* @__PURE__ */ new Date()
+      ),
+      aviso
+    });
+  })
+);
+trabalho.post(
+  "/online",
+  wrap(async (req, res) => {
+    await mudarPresenca(req.entregadorId, req.body?.online === true);
+    res.json({ online: req.body?.online === true });
+  })
+);
+trabalho.post(
+  "/posicao",
+  wrap(async (req, res) => {
+    const ponto = { latitude: Number(req.body?.latitude), longitude: Number(req.body?.longitude) };
+    if (!validPoint(ponto)) return res.status(400).json({ message: "Posi\xE7\xE3o inv\xE1lida." });
+    const precisao = Number(req.body?.precisao);
+    const guardada = await guardarPosicao(
+      req.entregadorId,
+      ponto,
+      Number.isFinite(precisao) && precisao > 0 ? Math.round(precisao) : void 0
+    );
+    res.json({ guardada });
+  })
+);
+trabalho.post(
+  "/ofertas/:pedido/aceitar",
+  wrap(async (req, res) => {
+    const entregador = await entregadorPorId(req.entregadorId);
+    if (!entregador) return res.status(401).json({ message: "Cadastro n\xE3o encontrado." });
+    if (await entregaAtiva(entregador.id))
+      return res.status(409).json({ message: "Termine a entrega em andamento antes de aceitar outra." });
+    const resultado = await aceitarOferta(entregador, String(req.params.pedido));
+    if ("erro" in resultado) return res.status(409).json({ message: resultado.erro });
+    res.json({ entrega: await entregaParaTela(resultado.chamada) });
+  })
+);
+trabalho.post(
+  "/ofertas/:pedido/recusar",
+  wrap(async (req, res) => {
+    await recusarOferta(req.entregadorId, String(req.params.pedido));
+    res.status(204).end();
+  })
+);
+trabalho.post(
+  "/entrega/avancar",
+  wrap(async (req, res) => {
+    const codigo = typeof req.body?.codigo === "string" ? req.body.codigo.slice(0, 8) : void 0;
+    const resultado = await avancarEtapa(req.entregadorId, codigo);
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({
+      entrega: resultado.chamada.etapa === "entregue" ? void 0 : await entregaParaTela(resultado.chamada)
+    });
+  })
+);
+trabalho.get(
+  "/corridas",
+  wrap(async (req, res) => {
+    const concluidas = (await entregasConcluidas(req.entregadorId)).slice(0, 100);
+    const nomes = /* @__PURE__ */ new Map();
+    for (const item of concluidas)
+      if (!nomes.has(item.businessId))
+        nomes.set(item.businessId, (await findOne2("businesses", item.businessId))?.name ?? "Loja");
+    res.json({
+      corridas: concluidas.map((item) => ({
+        pedido: item.id,
+        loja: nomes.get(item.businessId),
+        entregueEm: item.entregueEm,
+        kmEntrega: item.kmEntrega,
+        repasseCentavos: item.repasseCentavos
+      }))
+    });
+  })
+);
+trabalho.get(
+  "/clima",
+  wrap(async (req, res) => {
+    const ponto = { latitude: Number(req.query.lat), longitude: Number(req.query.lng) };
+    if (!validPoint(ponto)) return res.status(400).json({ message: "Posi\xE7\xE3o inv\xE1lida." });
+    res.json({ clima: await climaAgora(ponto.latitude, ponto.longitude) });
+  })
+);
+trabalho.post(
+  "/entrega/ausente",
+  wrap(async (req, res) => {
+    const resultado = await comecarEsperaDoCliente(req.entregadorId);
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({ entrega: await entregaParaTela(resultado.chamada) });
+  })
+);
+trabalho.post(
+  "/entrega/ausente/foto",
+  wrap(async (req, res) => {
+    const foto = imagemDoEnvio(req.body?.imagem);
+    if ("erro" in foto) return res.status(400).json({ message: foto.erro });
+    const ponto = { latitude: Number(req.body?.latitude), longitude: Number(req.body?.longitude) };
+    const resultado = await encerrarClienteAusente(req.entregadorId, foto, validPoint(ponto) ? ponto : void 0);
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({ repasseCentavos: resultado.chamada.repasseCentavos });
+  })
+);
+trabalho.post(
+  "/push",
+  wrap(async (req, res) => {
+    const token3 = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    if (!token3 || token3.length > 4096) return res.status(400).json({ message: "Endere\xE7o de notifica\xE7\xE3o inv\xE1lido." });
+    await guardarTokenPush(req.entregadorId, token3);
+    res.json({ ligado: pushLigado() });
+  })
+);
+router25.use("/trabalho", trabalho);
+router25.get(
+  "/ausencia/:token/foto",
+  wrap(async (req, res) => {
+    const pedido = await findByToken(String(req.params.token));
+    if (!pedido?.clienteAusente) return res.status(404).json({ message: "Foto n\xE3o encontrada." });
+    const foto = await fotoDoClienteAusente(pedido.id);
+    if (!foto) return res.status(404).json({ message: "Foto n\xE3o encontrada." });
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Cache-Control", "private, max-age=300");
+    res.send(foto);
+  })
+);
 var rede_default = router25;
 
-// server/routes/redeAdmin.ts
+// server/routes/redeLoja.ts
 var import_express26 = __toESM(require_express2(), 1);
+init_despachoRede();
+init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_despachoRede2();
+init_team();
+init_asyncHandler();
 var router26 = (0, import_express26.Router)();
-router26.use(requireAuth);
-router26.use(wrap(requireStaffArea("couriers")));
+router26.use(requireAuth, requirePermission("orders"));
+function paraLoja(chamada, pedido) {
+  if (!chamada) return { situacao: "nenhuma" };
+  const ultima = chamada.ofertas[chamada.ofertas.length - 1];
+  return {
+    situacao: chamada.situacao,
+    tentativas: chamada.ofertas.length,
+    expiraEm: chamada.situacao === "procurando" ? ultima?.expiraEm : void 0,
+    entregador: chamada.entregadorId && (chamada.situacao === "aceita" || chamada.situacao === "entregue") ? { nome: pedido.courierName ?? "Entregador", etapa: chamada.etapa ? NOME_ETAPA[chamada.etapa] : "" } : void 0,
+    repasse: chamada.repasseCentavos / 100,
+    motivo: chamada.motivo
+  };
+}
+router26.get(
+  "/pedidos/:id",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const pedido = await findOne2("storefront-orders", String(req.params.id));
+    if (!pedido || pedido.businessId !== business.id)
+      return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    await processarPrazos();
+    const chamada = await chamadaDoPedido(pedido.id);
+    const resposta2 = paraLoja(chamada, pedido);
+    if (!chamada || chamada.situacao === "sem_entregador" || chamada.situacao === "cancelada") {
+      const delivery = (await readCollectionBy2("storefront-delivery", "businessId", business.id))[0];
+      const centro = delivery?.address?.center;
+      if (centro) {
+        const loja2 = { latitude: centro[0], longitude: centro[1] };
+        const cliente = pedido.address?.latitude !== void 0 && pedido.address?.longitude !== void 0 ? { latitude: pedido.address.latitude, longitude: pedido.address.longitude } : void 0;
+        resposta2.disponiveis = await quantosDisponiveis(loja2, cliente ? kmPelasRuas(loja2, cliente) : 3);
+      }
+    }
+    res.json(resposta2);
+  })
+);
+router26.get(
+  "/automatico",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    res.json({ automatico: await chamadaAutomaticaLigada(business.id) });
+  })
+);
+router26.put(
+  "/automatico",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const automatico = req.body?.automatico === true;
+    await mudarChamadaAutomatica(business.id, automatico);
+    if (automatico) void chamarSozinho(business.id).catch(() => void 0);
+    res.json({ automatico });
+  })
+);
+router26.post(
+  "/pedidos/:id/chamar",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const resultado = await chamarEntregador(business, String(req.params.id));
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    const pedido = await findOne2("storefront-orders", String(req.params.id));
+    res.json(paraLoja(resultado.chamada, pedido));
+  })
+);
+router26.delete(
+  "/pedidos/:id",
+  wrap(async (req, res) => {
+    const business = await currentBusiness(req.userId);
+    if (!business) return res.status(404).json({ message: "Estabelecimento n\xE3o encontrado." });
+    const resultado = await cancelarChamada(business.id, String(req.params.id));
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({ ok: true });
+  })
+);
+var redeLoja_default = router26;
+
+// server/app.ts
+init_despachoRede2();
+
+// server/routes/redeChat.ts
+var import_express27 = __toESM(require_express2(), 1);
+init_repository();
+init_requireAuth();
+init_currentBusiness();
+init_despachoRede2();
+init_redeEntregadores();
+init_team();
+init_asyncHandler();
+init_storefront();
+var router27 = (0, import_express27.Router)();
+var DIA4 = 864e5;
+var primeiroNome = (nome) => nome.trim().split(/\s+/)[0] || nome;
+var texto3 = (valor) => typeof valor === "string" ? valor : "";
+var canaisDe = (papel) => CANAIS.filter((canal) => PARTICIPANTES[canal].includes(papel));
+async function doEntregador(req, pedido) {
+  const id = entregadorDaSessao(req.header("x-rede-token"));
+  if (!id) return { erro: "Sua sess\xE3o expirou. Entre novamente.", status: 401 };
+  const chamada = await chamadaDoPedido(pedido);
+  if (!chamada || chamada.entregadorId !== id || Date.now() - Date.parse(chamada.atualizadaEm) > DIA4)
+    return { erro: "Conversa n\xE3o encontrada.", status: 404 };
+  const entregador = await entregadorPorId(id);
+  return { nome: primeiroNome(entregador?.nome ?? "Entregador") };
+}
+router27.get(
+  "/entregador/:pedido",
+  wrap(async (req, res) => {
+    const acesso2 = await doEntregador(req, String(req.params.pedido));
+    if ("erro" in acesso2) return res.status(acesso2.status).json({ message: acesso2.erro });
+    const canal = CANAIS.includes(req.query.canal) ? req.query.canal : "cliente";
+    const conversas = await Promise.all(
+      canaisDe("entregador").map((item) => verConversa(String(req.params.pedido), item, "entregador", item === canal))
+    );
+    res.json({ conversas });
+  })
+);
+router27.post(
+  "/entregador/:pedido/:canal",
+  wrap(async (req, res) => {
+    const acesso2 = await doEntregador(req, String(req.params.pedido));
+    if ("erro" in acesso2) return res.status(acesso2.status).json({ message: acesso2.erro });
+    const canal = String(req.params.canal);
+    if (!canaisDe("entregador").includes(canal)) return res.status(400).json({ message: "Conversa inv\xE1lida." });
+    const resultado = await enviarMensagem(
+      String(req.params.pedido),
+      canal,
+      "entregador",
+      acesso2.nome,
+      texto3(req.body?.texto)
+    );
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json(await verConversa(String(req.params.pedido), canal, "entregador"));
+  })
+);
+async function doCliente(token3) {
+  const pedido = await findByToken(token3);
+  if (!pedido) return null;
+  const chamada = await chamadaDoPedido(pedido.id);
+  return chamada?.entregadorId ? { pedido, chamada } : null;
+}
+router27.get(
+  "/cliente/:token",
+  wrap(async (req, res) => {
+    const acesso2 = await doCliente(String(req.params.token));
+    if (!acesso2) return res.json({ disponivel: false });
+    const entregador = await entregadorPorId(acesso2.chamada.entregadorId);
+    res.json({
+      disponivel: true,
+      entregadorNome: primeiroNome(entregador?.nome ?? "Entregador"),
+      entregador: await verConversa(acesso2.pedido.id, "cliente", "cliente", req.query.canal === "cliente"),
+      // Contestação: só quando o entregador registrou o cliente ausente.
+      contestacao: acesso2.pedido.clienteAusente ? await verConversa(acesso2.pedido.id, "contestacao", "cliente", req.query.canal === "contestacao") : void 0
+    });
+  })
+);
+router27.post(
+  "/cliente/:token/:canal",
+  wrap(async (req, res) => {
+    const acesso2 = await doCliente(String(req.params.token));
+    if (!acesso2) return res.status(404).json({ message: "Conversa n\xE3o encontrada." });
+    const canal = String(req.params.canal);
+    if (canal !== "cliente" && !(canal === "contestacao" && acesso2.pedido.clienteAusente))
+      return res.status(400).json({ message: "Conversa inv\xE1lida." });
+    const resultado = await enviarMensagem(
+      acesso2.pedido.id,
+      canal,
+      "cliente",
+      primeiroNome(acesso2.pedido.customerName || "Cliente"),
+      texto3(req.body?.texto)
+    );
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json(await verConversa(acesso2.pedido.id, canal, "cliente"));
+  })
+);
+var loja = (0, import_express27.Router)();
+loja.use(requireAuth, requirePermission("orders"));
+async function daLoja(req) {
+  const business = await currentBusiness(req.userId);
+  const pedido = await findOne2("storefront-orders", String(req.params.pedido));
+  if (!business || !pedido || pedido.businessId !== business.id) return null;
+  return { business, pedido };
+}
+loja.get(
+  "/:pedido",
+  wrap(async (req, res) => {
+    const acesso2 = await daLoja(req);
+    if (!acesso2) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    res.json(await verConversa(acesso2.pedido.id, "loja", "loja", req.query.ler === "1"));
+  })
+);
+loja.post(
+  "/:pedido",
+  wrap(async (req, res) => {
+    const acesso2 = await daLoja(req);
+    if (!acesso2) return res.status(404).json({ message: "Pedido n\xE3o encontrado." });
+    const resultado = await enviarMensagem(
+      acesso2.pedido.id,
+      "loja",
+      "loja",
+      acesso2.business.name,
+      texto3(req.body?.texto)
+    );
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json(await verConversa(acesso2.pedido.id, "loja", "loja"));
+  })
+);
+router27.use("/loja", loja);
+var suporte = (0, import_express27.Router)();
+suporte.use(requireAuth, wrap(requireStaffArea("support")));
+suporte.get(
+  "/",
+  wrap(async (_req, res) => {
+    const conversas = await conversasDoSuporte();
+    const nomes = /* @__PURE__ */ new Map();
+    const lista = [];
+    for (const conversa of conversas) {
+      const pedido = await findOne2("storefront-orders", conversa.pedido);
+      let entregadorNome = "";
+      if (conversa.entregadorId) {
+        if (!nomes.has(conversa.entregadorId))
+          nomes.set(conversa.entregadorId, (await entregadorPorId(conversa.entregadorId))?.nome ?? "Entregador");
+        entregadorNome = nomes.get(conversa.entregadorId);
+      }
+      lista.push({
+        id: conversa.id,
+        pedido: conversa.pedido,
+        numero: pedido?.ticketNumber ?? pedido?.orderNumber,
+        canal: conversa.canal,
+        quem: conversa.canal === "contestacao" ? `Cliente ${pedido?.customerName ?? ""}`.trim() : entregadorNome,
+        ultimaMensagem: conversa.ultimaMensagem,
+        ultimaEm: conversa.ultimaEm,
+        aguardando: conversa.ultimoAutor !== "suporte" && !conversa.resolvidaEm,
+        resolvida: Boolean(conversa.resolvidaEm),
+        clienteAusente: Boolean(pedido?.clienteAusente),
+        publicToken: conversa.canal === "contestacao" ? pedido?.publicToken : void 0
+      });
+    }
+    res.json({ conversas: lista });
+  })
+);
+var daConversa = (id) => {
+  const [pedido, canal] = id.split(":");
+  return pedido && (canal === "suporte" || canal === "contestacao") ? { pedido, canal } : null;
+};
+suporte.get(
+  "/:id",
+  wrap(async (req, res) => {
+    const alvo = daConversa(String(req.params.id));
+    if (!alvo) return res.status(404).json({ message: "Conversa n\xE3o encontrada." });
+    res.json(await verConversa(alvo.pedido, alvo.canal, "suporte"));
+  })
+);
+suporte.post(
+  "/:id",
+  wrap(async (req, res) => {
+    const alvo = daConversa(String(req.params.id));
+    if (!alvo) return res.status(404).json({ message: "Conversa n\xE3o encontrada." });
+    const resultado = await enviarMensagem(
+      alvo.pedido,
+      alvo.canal,
+      "suporte",
+      "Atendimento DDQ",
+      texto3(req.body?.texto)
+    );
+    if ("erro" in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json(await verConversa(alvo.pedido, alvo.canal, "suporte"));
+  })
+);
+suporte.post(
+  "/:id/resolver",
+  wrap(async (req, res) => {
+    if (!daConversa(String(req.params.id))) return res.status(404).json({ message: "Conversa n\xE3o encontrada." });
+    const resolvida = await resolverConversa(String(req.params.id));
+    if (!resolvida) return res.status(404).json({ message: "Conversa n\xE3o encontrada." });
+    res.json({ ok: true });
+  })
+);
+router27.use("/suporte", suporte);
+var redeChat_default = router27;
+
+// server/routes/redeAdmin.ts
+var import_express28 = __toESM(require_express2(), 1);
+init_requireAuth();
+init_redeEntregadores();
+init_asyncHandler();
+init_despachoRede2();
+var router28 = (0, import_express28.Router)();
+router28.use(requireAuth);
+router28.use(wrap(requireStaffArea("couriers")));
 var quem = (res) => res.locals.staff.user;
 var SITUACOES = ["em_analise", "pendente", "aprovado", "recusado", "suspenso", "rascunho"];
 var ACOES = ["aprovar", "pedir_correcao", "recusar", "suspender", "reativar"];
 var cpfMascarado = (cpf) => cpf.length === 11 ? `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**` : "";
-router26.get(
+router28.get(
   "/entregadores",
   wrap(async (req, res) => {
     const todos = await todosEntregadores();
@@ -47784,7 +50265,21 @@ router26.get(
     res.json({ contagem, lista });
   })
 );
-router26.get(
+router28.get(
+  "/ao-vivo",
+  wrap(async (_req, res) => {
+    res.json(await operacaoAoVivo());
+  })
+);
+router28.get(
+  "/entregadores/:id/ficha",
+  wrap(async (req, res) => {
+    if (!await entregadorPorId(String(req.params.id)))
+      return res.status(404).json({ message: "Entregador n\xE3o encontrado." });
+    res.json(await fichaDoEntregador(String(req.params.id)));
+  })
+);
+router28.get(
   "/entregadores/:id",
   wrap(async (req, res) => {
     const entregador = await entregadorPorId(String(req.params.id));
@@ -47798,7 +50293,7 @@ router26.get(
     });
   })
 );
-router26.post(
+router28.post(
   "/entregadores/:id/documentos/:arquivo/link",
   wrap(async (req, res) => {
     const entregador = await entregadorPorId(String(req.params.id));
@@ -47813,7 +50308,7 @@ router26.post(
     res.json({ url: `/api/rede-docs/${linkDoDocumento(entregador.id, documento.arquivo, usuario.id)}` });
   })
 );
-router26.patch(
+router28.patch(
   "/entregadores/:id/documentos/:arquivo",
   wrap(async (req, res) => {
     const situacao = req.body?.situacao;
@@ -47865,7 +50360,7 @@ var AVISOS = {
     texto: (motivo) => `Seu cadastro foi suspenso. Motivo: ${motivo} Fale com o suporte se tiver d\xFAvidas.`
   }
 };
-router26.post(
+router28.post(
   "/entregadores/:id/acao",
   wrap(async (req, res) => {
     const acao = req.body?.acao;
@@ -47894,7 +50389,7 @@ router26.post(
     res.json({ situacao: resultado.situacao });
   })
 );
-router26.get(
+router28.get(
   "/cobertura",
   wrap(async (_req, res) => {
     const todos = await todosEntregadores();
@@ -47903,11 +50398,11 @@ router26.get(
       if (!["aprovado", "em_analise", "pendente"].includes(entregador.situacao)) continue;
       for (const bairro of entregador.bairros) {
         const cidade = entregador.cidade ? `${entregador.cidade}${entregador.uf ? `/${entregador.uf}` : ""}` : "\u2014";
-        const chave = `${chaveDoBairro(cidade)}|${chaveDoBairro(bairro)}`;
-        const linha = mapa.get(chave) ?? { cidade, bairro, aprovados: 0, emAnalise: 0 };
+        const chave2 = `${chaveDoBairro(cidade)}|${chaveDoBairro(bairro)}`;
+        const linha = mapa.get(chave2) ?? { cidade, bairro, aprovados: 0, emAnalise: 0 };
         if (entregador.situacao === "aprovado") linha.aprovados += 1;
         else linha.emAnalise += 1;
-        mapa.set(chave, linha);
+        mapa.set(chave2, linha);
       }
     }
     res.json({
@@ -47917,8 +50412,8 @@ router26.get(
     });
   })
 );
-var redeAdmin_default = router26;
-var documentoPeloLink = (0, import_express26.Router)();
+var redeAdmin_default = router28;
+var documentoPeloLink = (0, import_express28.Router)();
 documentoPeloLink.get(
   "/:token",
   wrap(async (req, res) => {
@@ -47937,6 +50432,72 @@ documentoPeloLink.get(
 
 // server/app.ts
 init_errorReports();
+
+// server/services/multiRange.ts
+var import_node_fs11 = require("node:fs");
+var import_node_path6 = __toESM(require("node:path"), 1);
+var import_node_crypto44 = require("node:crypto");
+var import_range_parser = __toESM(require_range_parser(), 1);
+function multiRangeFiles(directory) {
+  const root = import_node_path6.default.resolve(directory);
+  return (req, res, next) => {
+    const header = req.headers.range;
+    if (req.method !== "GET" && req.method !== "HEAD" || !header || !header.includes(",")) return next();
+    let file;
+    try {
+      file = import_node_path6.default.resolve(root, `.${decodeURIComponent(req.path)}`);
+    } catch {
+      return next();
+    }
+    if (!file.startsWith(root + import_node_path6.default.sep)) return next();
+    let size;
+    try {
+      const info = (0, import_node_fs11.statSync)(file);
+      if (!info.isFile()) return next();
+      size = info.size;
+    } catch {
+      return next();
+    }
+    const ranges = (0, import_range_parser.default)(size, header);
+    if (ranges === -2 || !Array.isArray(ranges) || ranges.type !== "bytes" || ranges.length < 2) return next();
+    if (ranges.length > 2e3) return next();
+    const boundary = (0, import_node_crypto44.randomBytes)(12).toString("hex");
+    const partHeader = (start, end, first) => `${first ? "" : "\r\n"}--${boundary}\r
+Content-Type: application/octet-stream\r
+Content-Range: bytes ${start}-${end}/${size}\r
+\r
+`;
+    const closing = `\r
+--${boundary}--\r
+`;
+    const length = ranges.reduce(
+      (sum, range, index2) => sum + Buffer.byteLength(partHeader(range.start, range.end, index2 === 0)) + range.end - range.start + 1,
+      0
+    ) + Buffer.byteLength(closing);
+    res.status(206);
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Content-Type", `multipart/byteranges; boundary=${boundary}`);
+    res.setHeader("Content-Length", String(length));
+    if (req.method === "HEAD") return res.end();
+    let index = 0;
+    const sendNext = () => {
+      if (index >= ranges.length) return res.end(closing);
+      const range = ranges[index];
+      res.write(partHeader(range.start, range.end, index === 0));
+      index++;
+      const stream = (0, import_node_fs11.createReadStream)(file, { start: range.start, end: range.end });
+      stream.on("error", () => res.destroy());
+      stream.on("end", sendNext);
+      stream.pipe(res, { end: false });
+    };
+    res.on("close", () => {
+      index = ranges.length;
+    });
+    sendNext();
+  };
+}
+
+// server/app.ts
 var LINK_DO_MOTOBOY = /^\/entregador\/[A-Za-z0-9_-]{20,64}\/?$/;
 var DAILY_BACKUP_CHECK_MS = 60 * 60 * 1e3;
 var dailyBackupTimer;
@@ -47966,21 +50527,22 @@ async function initializeApplication() {
   );
 }
 function createApp() {
-  const app = (0, import_express27.default)();
+  const app = (0, import_express29.default)();
   app.disable("x-powered-by");
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy)
     app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "true" ? true : trustProxy);
   const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PUBLIC_APP_URL || "").split(",").map((origin) => origin.trim().replace(/\/$/, "")).filter(Boolean);
   app.use((0, import_cors.default)(allowedOrigins.length ? { origin: allowedOrigins } : void 0));
-  const webDirectory = process.env.DELIVERYDQ_WEB_DIR?.trim() ? import_node_path6.default.resolve(process.env.DELIVERYDQ_WEB_DIR.trim()) : "";
-  const webIndex = webDirectory ? import_node_path6.default.join(webDirectory, "index.html") : "";
-  const hasWeb = Boolean(webDirectory) && (0, import_node_fs11.existsSync)(webIndex);
+  const webDirectory = process.env.DELIVERYDQ_WEB_DIR?.trim() ? import_node_path7.default.resolve(process.env.DELIVERYDQ_WEB_DIR.trim()) : "";
+  const webIndex = webDirectory ? import_node_path7.default.join(webDirectory, "index.html") : "";
+  const hasWeb = Boolean(webDirectory) && (0, import_node_fs12.existsSync)(webIndex);
   app.use(securityHeaders(hasWeb ? webIndex : void 0));
-  app.use("/api/storefront/catalog", import_express27.default.json({ limit: "25mb" }));
-  app.use("/api/storefront/menu", import_express27.default.json({ limit: "25mb" }));
-  app.use("/api/rede/eu/documentos", import_express27.default.json({ limit: "8mb" }));
-  app.use(import_express27.default.json({ limit: "2mb" }));
+  app.use("/api/storefront/catalog", import_express29.default.json({ limit: "25mb" }));
+  app.use("/api/storefront/menu", import_express29.default.json({ limit: "25mb" }));
+  app.use("/api/rede/eu/documentos", import_express29.default.json({ limit: "8mb" }));
+  app.use("/api/rede/trabalho/entrega/ausente/foto", import_express29.default.json({ limit: "8mb" }));
+  app.use(import_express29.default.json({ limit: "2mb" }));
   app.get("/api/health", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json({
@@ -48006,6 +50568,9 @@ function createApp() {
   app.use("/api/billing", billing_default);
   app.use("/api/errors", errors_default);
   app.use("/api/rede", rede_default);
+  app.use("/api/rede-loja", redeLoja_default);
+  iniciarChamadaAutomatica();
+  app.use("/api/rede-chat", redeChat_default);
   app.use("/api/rede-docs", documentoPeloLink);
   app.use("/api/admin/rede", redeAdmin_default);
   app.use("/api/admin", equipeInterna_default);
@@ -48016,15 +50581,16 @@ function createApp() {
   app.use("/api/gestor", gestor_default);
   app.use("/api/security", security_default);
   app.use("/api/privacy", privacy_default);
-  const downloadsDirectory = import_node_path6.default.resolve(process.env.DELIVERYDQ_DOWNLOADS_DIR?.trim() || "downloads");
-  if ((0, import_node_fs11.existsSync)(downloadsDirectory)) {
+  const downloadsDirectory = import_node_path7.default.resolve(process.env.DELIVERYDQ_DOWNLOADS_DIR?.trim() || "downloads");
+  if ((0, import_node_fs12.existsSync)(downloadsDirectory)) {
+    app.use("/downloads", multiRangeFiles(downloadsDirectory));
     app.use(
       "/downloads",
-      import_express27.default.static(downloadsDirectory, {
+      import_express29.default.static(downloadsDirectory, {
         index: false,
         maxAge: "1h",
         setHeaders: (res, file) => {
-          if (file.endsWith(".yml")) res.setHeader("Cache-Control", "no-cache");
+          if (file.endsWith(".yml") || file.endsWith(".apk")) res.setHeader("Cache-Control", "no-cache");
         }
       })
     );
@@ -48032,15 +50598,15 @@ function createApp() {
   if (hasWeb) {
     app.get("/pedido/:slug/imagem", storefrontPreviewImage);
     app.get("/pedido/:slug", storefrontPage(webIndex));
-    app.use(import_express27.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
+    app.use(import_express29.default.static(webDirectory, { index: false, maxAge: "1d", setHeaders: webCacheHeaders }));
     const outroApp = (arquivo) => (_req, res) => {
       res.setHeader("Cache-Control", "no-cache");
-      res.sendFile(import_node_path6.default.join(webDirectory, arquivo));
+      res.sendFile(import_node_path7.default.join(webDirectory, arquivo));
     };
     app.get("/admin", (_req, res) => res.redirect(301, "/central"));
-    if ((0, import_node_fs11.existsSync)(import_node_path6.default.join(webDirectory, "central.html")))
+    if ((0, import_node_fs12.existsSync)(import_node_path7.default.join(webDirectory, "central.html")))
       app.get(["/central", "/central/*"], outroApp("central.html"));
-    if ((0, import_node_fs11.existsSync)(import_node_path6.default.join(webDirectory, "entregador.html")))
+    if ((0, import_node_fs12.existsSync)(import_node_path7.default.join(webDirectory, "entregador.html")))
       app.get(
         ["/entregador", "/entregador/*"],
         (req, res, next) => LINK_DO_MOTOBOY.test(req.path) ? next() : outroApp("entregador.html")(req, res)
