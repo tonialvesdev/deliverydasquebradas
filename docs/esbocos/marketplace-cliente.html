@@ -147,6 +147,39 @@
   .notas article { padding: 16px; border-radius: 12px; background: var(--branco); font-size: 13.5px; }
   .notas h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
   .notas ul { margin: 0; padding-left: 18px; color: var(--apoio); }
+
+  /* ---------- esboço 3: identidade própria do DDQ ---------- */
+  .faixa { padding: 0 0 14px; background: var(--marca); color: #fff; border-radius: 0 0 22px 22px; position: relative; }
+  .faixa .st, .faixa .end, .faixa .icones-topo { color: #fff; }
+  .faixa .ola { color: #bfb6aa; }
+  .faixa .busca { background: #fff; color: var(--leve); }
+  .filtros { display: flex; gap: 8px; padding: 12px 16px 0; }
+  .filtros span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(252,190,20,.14); color: var(--amarelo); font-size: 12px; font-weight: 500; }
+  .cats.foto-cat .cat i { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(150deg, #efe7dc, #d8c9b6); color: #6b5a45; }
+  .ofertas { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .oferta { position: relative; flex: none; width: 128px; font-size: 12px; }
+  .oferta .foto { height: 104px; }
+  .oferta .add { position: absolute; right: 6px; top: 70px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--amarelo); color: var(--marca); font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  .oferta .desc { position: absolute; left: 6px; top: 80px; }
+  .oferta p { margin: 6px 0 0; }
+  .oferta .de, .oferta .tempo { color: var(--apoio); font-size: 11px; }
+  .navf { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: var(--marca); box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .navf span { display: grid; justify-items: center; gap: 1px; width: 58px; padding: 6px 0; border-radius: 999px; color: #bfb6aa; font-size: 10px; }
+  .navf span.on { background: var(--amarelo); color: var(--marca); font-weight: 600; }
+  .info3 { display: grid; grid-template-columns: repeat(3,1fr); margin: 12px 12px 0; padding: 10px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+  .info3 div { padding: 0 10px; font-size: 11px; color: var(--apoio); }
+  .info3 div + div { border-left: 1px solid var(--linha); }
+  .info3 b { display: block; color: var(--texto); font-size: 13px; font-weight: 600; }
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 12px 0; padding: 4px; border-radius: 10px; background: var(--fundo); }
+  .seg2 span { padding: 8px; border-radius: 8px; text-align: center; font-size: 13px; color: var(--apoio); }
+  .seg2 .on { background: var(--branco); color: var(--texto); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .minimo { position: absolute; left: 0; right: 0; bottom: 64px; padding: 8px 12px; background: #eef7f1; color: var(--verde); font-size: 12px; text-align: center; }
+  .adicional { display: grid; grid-template-columns: 40px 1fr auto 26px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--linha); font-size: 13px; }
+  .adicional .foto { width: 40px; height: 40px; border-radius: 8px; }
+  .adicional small { display: block; color: var(--vermelho); font-size: 11px; }
+  .mais-c { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--texto); font-size: 14px; line-height: 1; }
+  .btn2 { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 10px; background: var(--amarelo); color: var(--marca); font-size: 13px; font-weight: 600; }
+  .btn2 small { display: block; text-align: right; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -172,18 +205,21 @@
 </svg>
 
 <header class="topo">
-  <h1>Marketplace do cliente · esboço 2</h1>
-  <p>Organização das telas e tipografia sóbria como no iFood e no 99 Food (textos menores, pesos 500–600, cinzas neutros, linhas finas, ícones de linha, espaço para foto real), com a marca do Delivery das Quebradas: preto e amarelo nos botões e o vermelho só em links. Sem logo, cor ou ilustração deles. Nada no sistema mudou.</p>
+  <h1>Marketplace do cliente · esboço 3</h1>
+  <p>Um app próprio do Delivery das Quebradas juntando o que o iFood e o 99 Food fazem melhor, sem copiar nenhum dos dois: tipografia sóbria (pesos 500–600, textos 12–14 px, cinzas neutros), faixa preta da marca no topo, filtros rápidos, ofertas com botão "+", loja com faixa de 3 informações e navegação flutuante preta com o item ativo em amarelo. Nada no sistema mudou.</p>
 </header>
 <main>
   <figure>
     <div class="cel"><div class="tela">
+      <div class="faixa">
       <div class="st"><span>19:30</span><span>5G ▮</span></div>
       <div class="ola">Boa noite, Antonio</div>
       <div class="end">Rua da Reverência, 15 <svg class="i"><use href="#baixo"/></svg></div>
       <div class="icones-topo"><svg class="i"><use href="#sino"/></svg></div>
       <div class="busca"><svg class="i"><use href="#lupa"/></svg>Buscar loja ou prato</div>
-      <div class="cats">
+      <div class="filtros"><span><svg class="i" style="width:14px;height:14px"><use href="#moto"/></svg>Frete grátis</span><span><svg class="i" style="width:14px;height:14px"><use href="#casa"/></svg>Abertas agora</span></div>
+      </div>
+      <div class="cats foto-cat">
         <span class="cat"><i><svg class="i"><use href="#hamb"/></svg></i>Lanches</span>
         <span class="cat"><i><svg class="i"><use href="#pizza"/></svg></i>Pizza</span>
         <span class="cat"><i><svg class="i"><use href="#copo"/></svg></i>Açaí</span>
@@ -192,6 +228,12 @@
       </div>
       <div class="banner"><small>Delivery das Quebradas</small><b>Frete grátis nas lojas do bairro</b><span>Hoje, em pedidos a partir de R$ 30</span></div>
       <div class="dots"><i class="on"></i><i></i><i></i></div>
+      <div class="sec"><h2>Ofertas da quebrada</h2><a href="#">Ver mais</a></div>
+      <div class="ofertas">
+        <div class="oferta"><div class="foto"></div><span class="add">+</span><p><span class="de">a partir de</span><br><span class="preco">R$ 27,90</span> <span class="antigo">R$ 34,90</span> <span class="desc">-20%</span><br>X-Tudo da Quebrada<br><span class="tempo">25 min · </span><span class="gratis">Grátis</span></p></div>
+        <div class="oferta"><div class="foto"></div><span class="add">+</span><p><span class="de">a partir de</span><br><span class="preco">R$ 18,70</span> <span class="antigo">R$ 22,00</span><br>Açaí 500 ml<br><span class="tempo">20 min · R$ 6,00</span></p></div>
+        <div class="oferta"><div class="foto"></div><span class="add">+</span><p><span class="de">a partir de</span><br><span class="preco">R$ 39,90</span><br>Pizza grande<br><span class="tempo">45 min · R$ 7,00</span></p></div>
+      </div>
       <div class="sec"><h2>Últimas lojas</h2><a href="#">Ver mais</a></div>
       <div class="carro">
         <div class="ult"><div class="logo">BZ</div>Burguer do Zé<small>Grátis</small></div>
@@ -204,16 +246,17 @@
       <div class="loja"><div class="logo c">AV</div><div><b>Açaí da Vila</b><span class="meta"><span class="estrela">★</span> 4,9 · Açaí · 0,8 km</span><br><span class="meta">20–30 min · R$ 6,00</span></div></div>
       <div class="loja"><div class="logo c">PQ</div><div><b>Pizzaria Quebrada</b><span class="meta"><span class="estrela">★</span> 4,6 · Pizza · 2,4 km</span><br><span class="meta">40–50 min · R$ 7,00</span></div></div>
     </div>
-    <nav class="nav"><span class="on"><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#lupa"/></svg>Busca</span><span><svg class="i"><use href="#recibo"/></svg>Pedidos</span><span><svg class="i"><use href="#user"/></svg>Perfil</span></nav></div>
-    <figcaption><b>1 · Início</b>Saudação e endereço no topo, busca discreta, categorias com ícone de linha, banner da campanha de frete, "Últimas lojas" e a lista com nota, distância, tempo e frete (verde quando grátis).</figcaption>
+    <nav class="navf"><span class="on"><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#lupa"/></svg>Busca</span><span><svg class="i"><use href="#recibo"/></svg>Pedidos</span><span><svg class="i"><use href="#user"/></svg>Perfil</span></nav></div>
+    <figcaption><b>1 · Início</b>Faixa preta da marca com endereço, busca e filtros rápidos; categorias em círculo para foto; banner da campanha; "Ofertas da quebrada" com "+" para adicionar direto; últimas lojas e a lista com nota, tempo e frete. Navegação flutuante preta com o ativo em amarelo.</figcaption>
   </figure>
 
   <figure>
     <div class="cel"><div class="tela">
       <div class="capa"><span class="voltar"><svg class="i"><use href="#seta"/></svg></span><span class="acoes"><span><svg class="i"><use href="#cor"/></svg></span><span><svg class="i"><use href="#lupa"/></svg></span></span></div>
       <div class="card-loja"><h3>Burguer do Zé</h3><div class="meta"><span class="estrela">★</span> 4,8 (126 avaliações) · Lanches · 1,2 km</div>
-        <div class="linha-info"><span>Padrão · 25–35 min · <span class="antigo">R$ 6,00</span> <span class="gratis">Grátis</span></span><svg class="i"><use href="#baixo"/></svg></div></div>
-      <div class="seg"><span class="on">Entrega</span><span>Retirada</span></div>
+      </div>
+      <div class="seg2"><span class="on">Entrega</span><span>Retirada</span></div>
+      <div class="info3"><div>Tempo<b>25–35 min</b></div><div>Taxa<b class="gratis">Grátis</b><span class="antigo">R$ 6,00</span></div><div>Entrega por<b>Rede DDQ</b></div></div>
       <div class="beneficios">
         <div class="ben"><svg class="i"><use href="#moto"/></svg><span>Entrega</span><b>Grátis</b></div>
         <div class="ben"><svg class="i"><use href="#tag"/></svg><span>Cupom</span><b>R$ 5</b></div>
@@ -229,8 +272,9 @@
       <div class="item"><div><b>X-Salada</b><p>Pão, carne 150 g, queijo, alface e tomate.</p><span class="preco">R$ 19,90</span></div><div class="foto"></div></div>
       <div class="item"><div><b>X-Bacon duplo</b><p>Duas carnes, bacon e cheddar.</p><span class="preco">R$ 29,90</span></div><div class="foto"></div></div>
     </div>
-    <div class="sacola"><span>Ver sacola</span><b>2 itens · R$ 47,80</b></div></div>
-    <figcaption><b>2 · Loja</b>Capa com foto, cartão com nome, nota e a linha de entrega (frete riscado na campanha), abas Entrega/Retirada, benefícios (frete, cupons), "Destaques" em grade de 3 e o cardápio em lista com foto à direita.</figcaption>
+    <div class="minimo">Faltam R$ 8,10 para o pedido mínimo da loja</div>
+    <div class="sacola"><span>Ver sacola</span><b>1 item · R$ 11,90</b></div></div>
+    <figcaption><b>2 · Loja</b>Capa com foto, cartão com nome e nota, Entrega/Retirada em botão segmentado, faixa com tempo, taxa (riscada na campanha) e quem entrega, benefícios, destaques e o cardápio em lista. Aviso de quanto falta para o pedido mínimo.</figcaption>
   </figure>
 
   <figure>
@@ -241,11 +285,12 @@
       <div class="op">Ao ponto<span class="radio on"></span></div>
       <div class="op">Bem passado<span class="radio"></span></div>
       <div class="grupo-cab"><div><b>Adicionais</b><small>Escolha até 3 opções</small></div><small>0/3</small></div>
-      <div class="op"><span>Bacon extra<small>+ R$ 4,00</small></span><span class="radio"></span></div>
-      <div class="op"><span>Cheddar<small>+ R$ 3,00</small></span><span class="radio"></span></div>
+      <div class="adicional"><div class="foto"></div><span>Bacon extra<small>Mais pedido</small></span><b>+ R$ 4,00</b><span class="mais-c">+</span></div>
+      <div class="adicional"><div class="foto"></div><span>Cheddar</span><b>+ R$ 3,00</b><span class="mais-c">+</span></div>
+      <div class="adicional"><div class="foto"></div><span>Ovo</span><b>+ R$ 2,00</b><span class="mais-c">+</span></div>
     </div>
-    <div class="barra-add"><div class="qtd"><span>−</span><span>1</span><span>+</span></div><div class="btn"><span>Adicionar</span><span>R$ 27,90</span></div></div></div>
-    <figcaption><b>3 · Produto</b>Foto grande, descrição em cinza, grupos de complementos com faixa cinza e "Obrigatório", opções em linhas, barra fixa com quantidade e "Adicionar · valor".</figcaption>
+    <div class="barra-add"><div class="qtd"><span>−</span><span>1</span><span>+</span></div><div class="btn2"><span>Adicionar</span><span>R$ 27,90<small class="antigo">R$ 34,90</small></span></div></div></div>
+    <figcaption><b>3 · Produto</b>Foto grande, descrição em cinza, grupos com faixa cinza e "Obrigatório"; adicionais com foto, preço e botão "+"; barra fixa com quantidade e o botão amarelo com o valor e o preço antigo.</figcaption>
   </figure>
 
   <figure>
@@ -286,12 +331,12 @@
         <footer><span>Ajuda</span><span class="pri">Pedir de novo</span></footer></div>
       <div class="ped"><header><div class="logo c">PQ</div><div><b style="font-weight:500">Pizzaria Quebrada</b><div class="status">Pedido cancelado · 12/11</div></div></header></div>
     </div>
-    <nav class="nav"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#lupa"/></svg>Busca</span><span class="on"><svg class="i"><use href="#recibo"/></svg>Pedidos</span><span><svg class="i"><use href="#user"/></svg>Perfil</span></nav></div>
+    <nav class="navf"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#lupa"/></svg>Busca</span><span class="on"><svg class="i"><use href="#recibo"/></svg>Pedidos</span><span><svg class="i"><use href="#user"/></svg>Perfil</span></nav></div>
     <figcaption><b>6 · Pedidos</b>Histórico em cartões com loja, situação, itens e as ações "Avaliar" e "Pedir de novo". No Perfil: endereços, favoritos e dados do cliente.</figcaption>
   </figure>
 </main>
 <section class="notas">
-  <article><h3>O que mudou do esboço 1</h3><ul><li>Títulos em 600 (antes 800), textos 12–14 px e cinzas neutros</li><li>Sem emojis: ícones de linha e espaço para foto real</li><li>Botões e chips retos (raio 8) e linhas finas no lugar de cartões grossos</li><li>Cor da marca só no botão principal e em detalhes</li></ul></article>
+  <article><h3>De onde veio cada ideia (sem copiar)</h3><ul><li>iFood: sobriedade, lista de lojas, grupos "Obrigatório", últimas lojas, "Pedir de novo"</li><li>99 Food: filtros rápidos, ofertas com "+", faixa de 3 informações na loja, aviso do pedido mínimo, navegação flutuante</li><li>Próprio do DDQ: faixa preta no topo, navegação preta com ativo amarelo, "Ofertas da quebrada", "Entrega por Rede DDQ", botão amarelo com texto preto</li></ul></article>
   <article><h3>O que já existe e só ganha esta cara</h3><ul><li>Vitrine, loja, cardápio, sacola e pagamento</li><li>Campanhas de frete, gorjeta, cupons</li><li>Acompanhamento com mapa, conversa e código</li><li>Avaliação do pedido e do entregador</li></ul></article>
   <article><h3>O que é novo</h3><ul><li>Conta do cliente pelo celular</li><li>Endereços salvos, favoritos e "Pedir de novo"</li><li>Previsão de horário na entrega pela rede</li><li>Filtros da lista de lojas</li></ul></article>
 </section>
