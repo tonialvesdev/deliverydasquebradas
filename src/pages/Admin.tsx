@@ -22,6 +22,7 @@ import { OperacaoAoVivoPanel } from '../components/admin/OperacaoAoVivoPanel';
 import { ConversasDaRedePanel } from '../components/admin/ConversasDaRedePanel';
 import { ContatosDoSitePanel } from '../components/admin/ContatosDoSitePanel';
 import { RepassesPanel } from '../components/admin/RepassesPanel';
+import { FreteRedePanel } from '../components/admin/FreteRedePanel';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -95,6 +96,7 @@ type View =
   | 'conversas'
   | 'contatos'
   | 'repasses'
+  | 'frete'
   | 'live'
   | 'closing'
   | 'stores'
@@ -113,6 +115,7 @@ const VIEW_TITLE: Record<View, string> = {
   conversas: 'Conversas da rede',
   contatos: 'Contatos do site',
   repasses: 'Repasses dos entregadores',
+  frete: 'Frete e repasse',
   live: 'Operação ao vivo',
   closing: 'Comissão do mês',
   stores: 'Lojas',
@@ -132,6 +135,7 @@ const VIEW_ICON: Record<View, IconName> = {
   conversas: 'chat',
   contatos: 'user',
   repasses: 'wallet',
+  frete: 'scooter',
   live: 'gauge',
   closing: 'wallet',
   stores: 'store',
@@ -151,7 +155,7 @@ const VIEW_ICON: Record<View, IconName> = {
 const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
   { titulo: 'Marketplace', views: ['stores', 'closing', 'marketplace', 'subscriptions'] },
-  { titulo: 'Rede de entregadores', views: ['live', 'couriers', 'coverage', 'repasses'] },
+  { titulo: 'Rede de entregadores', views: ['live', 'couriers', 'coverage', 'repasses', 'frete'] },
   { titulo: 'Atendimento', views: ['conversas', 'contatos', 'support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
 ];
@@ -188,7 +192,7 @@ function viewsFor(areas: StaffArea[]): View[] {
   return [
     ...(lojas ? (['overview', 'stores'] as const) : []),
     ...(areas.includes('plans') || areas.includes('finance') ? (['closing'] as const) : []),
-    ...(areas.includes('finance') ? (['repasses'] as const) : []),
+    ...(areas.includes('finance') ? (['repasses', 'frete'] as const) : []),
     ...(areas.includes('plans') ? (['marketplace'] as const) : []),
     // Volta quando os planos forem publicados (hoje o modelo é só comissão).
     ...(areas.includes('plans') && PLANOS_PUBLICADOS ? (['subscriptions'] as const) : []),
@@ -647,6 +651,8 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
           <LojasPanel busca={search} ehAdmin={me?.role === 'admin'} meuId={sessionUser?.id} />
         ) : view === 'conversas' ? (
           <ConversasDaRedePanel aoContar={setConversasAguardando} />
+        ) : view === 'frete' ? (
+          <FreteRedePanel />
         ) : view === 'repasses' ? (
           <RepassesPanel />
         ) : view === 'contatos' ? (

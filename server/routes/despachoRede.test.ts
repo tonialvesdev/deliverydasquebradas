@@ -464,4 +464,29 @@ describe('entregas da rede', () => {
     expect((await ana('GET', '/nota')).corpo).toMatchObject({ media: 4.5, total: 2, lojas: 1, clientes: 1 });
   });
 
+
+  it('repasse pela configuração da Central (base, km e adicional da noite)', async () => {
+    const { loja, como, repositorio } = await iniciar();
+    await repositorio.writeCollection('rede-config', [
+      {
+        id: 'geral',
+        repasseBaseCentavos: 900,
+        repasseKmIncluido: 0,
+        repassePorKmCentavos: 0,
+        noite: { ligado: true, aPartirDe: '00:00', ate: '23:59', centavos: 300 },
+        chuva: { ligado: false, centavos: 0 },
+        gorjeta: { ligada: true, opcoesCentavos: [200] }
+      }
+    ]);
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    await loja('POST', '/pedidos/p2/chamar');
+    const chamada = await repositorio.findOne<{ id: string; repasseCentavos: number; adicionais?: unknown[] }>(
+      'rede-chamadas',
+      'p2'
+    );
+    expect(chamada).toMatchObject({ repasseCentavos: 1200, adicionais: [{ tipo: 'noite', centavos: 300 }] });
+  });
+
 });

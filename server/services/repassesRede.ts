@@ -1,4 +1,5 @@
-import { mutateCollection, readCollection } from '../database/repository';
+import type { StorefrontOrder } from '../../src/types';
+import { findOne, mutateCollection, readCollection } from '../database/repository';
 import {
   calcularRepasse,
   pausadoPorDebito,
@@ -38,6 +39,8 @@ export type LinhaDoRepasse = {
   pix: string;
   quarta: string;
   entregas: number;
+  /** Gorjetas dos clientes (já dentro do bruto). */
+  gorjetasCentavos: number;
   brutoCentavos: number;
   acumuladoCentavos: number;
   debitoAbertoCentavos: number;
@@ -75,15 +78,22 @@ export async function fechamentoDaQuarta(quarta: string): Promise<LinhaDoRepasse
     todosEntregadores(),
     debitosAbertos()
   ]);
-  const porEntregador = new Map<string, { entregas: number; centavos: number }>();
+  const porEntregador = new Map<string, { entregas: number; centavos: number; gorjetas: number }>();
   for (const chamada of chamadas) {
     if (chamada.situacao !== 'entregue' || !chamada.entregadorId || !chamada.entregueEm) continue;
     const quando = Date.parse(chamada.entregueEm);
     if (quando < de || quando >= ate) continue;
-    const atual = porEntregador.get(chamada.entregadorId) ?? { entregas: 0, centavos: 0 };
+    // Gorjeta do cliente: 100% do entregador, soma no repasse (só pedido entregue de verdade).
+    const pedido =
+      !chamada.resultado || chamada.resultado === 'entregue'
+        ? await findOne<StorefrontOrder>('storefront-orders', chamada.id)
+        : null;
+    const gorjeta = Math.round((pedido?.gorjeta ?? 0) * 100);
+    const atual = porEntregador.get(chamada.entregadorId) ?? { entregas: 0, centavos: 0, gorjetas: 0 };
     porEntregador.set(chamada.entregadorId, {
       entregas: atual.entregas + 1,
-      centavos: atual.centavos + chamada.repasseCentavos
+      centavos: atual.centavos + chamada.repasseCentavos + gorjeta,
+      gorjetas: atual.gorjetas + gorjeta
     });
   }
   // Acumulados de quartas anteriores ainda não somados (ou somados nesta).
@@ -91,7 +101,8 @@ export async function fechamentoDaQuarta(quarta: string): Promise<LinhaDoRepasse
   for (const item of guardados)
     if (item.situacao === 'acumulado' && item.quarta < quarta && (!item.levadoPara || item.levadoPara === quarta)) {
       acumulados.set(item.entregadorId, (acumulados.get(item.entregadorId) ?? 0) + item.liquidoCentavos);
-      if (!porEntregador.has(item.entregadorId)) porEntregador.set(item.entregadorId, { entregas: 0, centavos: 0 });
+      if (!porEntregador.has(item.entregadorId))
+        porEntregador.set(item.entregadorId, { entregas: 0, centavos: 0, gorjetas: 0 });
     }
   const linhas: LinhaDoRepasse[] = [];
   for (const [entregadorId, semana] of porEntregador) {
@@ -107,6 +118,7 @@ export async function fechamentoDaQuarta(quarta: string): Promise<LinhaDoRepasse
       pix: entregador?.pix ? mascararPix(entregador.pix.chave) : 'sem chave',
       quarta,
       entregas: semana.entregas,
+      gorjetasCentavos: semana.gorjetas,
       brutoCentavos: calculo.brutoCentavos,
       acumuladoCentavos: calculo.acumuladoCentavos,
       debitoAbertoCentavos: debito,

@@ -9,7 +9,6 @@ import {
   OFERTA_SEGUNDOS,
   POSICAO_VALIDA_MS,
   PROXIMA_ETAPA,
-  repasseCentavos,
   type EtapaEntrega,
   type Ponto,
   type PresencaRede
@@ -18,6 +17,9 @@ import { distanciaKm } from '../../src/utils/coberturaEntrega';
 import { checkinValendo, codigoLido, type CheckinDaLoja } from '../../src/utils/checkinQr';
 import { temDocumentoVencido } from '../../src/utils/redeEntregadores';
 import { pausadoPorDebito } from '../../src/utils/repasses';
+import { repasseDaEntrega, type AdicionalDoRepasse } from '../../src/utils/freteRede';
+import { configDaRede } from './configRede';
+import { climaAgora } from './clima';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
@@ -72,6 +74,8 @@ export type Chamada = {
   ausente?: { iniciadoEm: string; fotoArquivo?: string; fotoEm?: string; distanciaM?: number };
   /** Como a entrega terminou (o entregador recebe nos dois casos). */
   resultado?: 'entregue' | 'cliente_ausente' | 'cliente_recusou';
+  /** Adicionais do repasse (noite, chuva) somados no valor, para o entregador e a Central verem. */
+  adicionais?: AdicionalDoRepasse[];
   /** Nota que a loja deu ao entregador depois da entrega (1 a 5). */
   notaDaLoja?: { nota: number; em: string };
   /** Contestação do cliente decidida pelo atendimento (manter, reembolso pelo DDQ ou reembolso com débito). */
@@ -184,6 +188,16 @@ export async function chamarEntregador(
       ? { latitude: pedido.address.latitude, longitude: pedido.address.longitude }
       : undefined;
   const kmEntrega = cliente ? await kmDaRota(loja, cliente) : KM_SEM_ENDERECO;
+  // Repasse pela configuração da Central (com adicional de noite e de chuva, se ligados).
+  const config = await configDaRede();
+  const chovendo = config.chuva.ligado
+    ? await climaAgora(loja.latitude, loja.longitude)
+        .then((clima) => clima?.tipo === 'chuva' || clima?.tipo === 'tempestade')
+        .catch(() => false)
+    : false;
+  const repasse = existente?.repasseCentavos
+    ? { centavos: existente.repasseCentavos, adicionais: existente.adicionais ?? [] }
+    : repasseDaEntrega(kmEntrega, config, agora, chovendo);
   const base = { loja, kmEntrega, ofertas: existente?.ofertas ?? [] };
   const fila = await proximoElegivel({ ...base, ofertas: [] }, agora);
   const quando = new Date(agora).toISOString();
@@ -194,7 +208,8 @@ export async function chamarEntregador(
     loja,
     cliente,
     kmEntrega,
-    repasseCentavos: repasseCentavos(kmEntrega),
+    repasseCentavos: repasse.centavos,
+    ...(repasse.adicionais.length ? { adicionais: repasse.adicionais } : {}),
     exigeCodigo: exigeCodigo(pedido),
     ofertas: fila.length ? [...base.ofertas, novaOferta(fila[0].id, fila[0].kmAteLoja, agora)] : base.ofertas,
     etapas: [],

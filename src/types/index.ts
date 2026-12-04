@@ -628,6 +628,10 @@ export interface StorefrontOrder {
   commissionPercent?: number;
   /** Quantos pedidos o cliente (pelo telefone) já fez na loja, contando este: 1 é o primeiro. Sai na comanda. */
   customerOrderCount?: number;
+  /** Campanha de frete aplicada: o desconto e quanto cabe ao DDQ e à loja (centavos). */
+  campanhaFrete?: { id: string; nome: string; descontoCentavos: number; ddqCentavos: number; lojaCentavos: number };
+  /** Gorjeta do cliente (R$), já somada no total: vai para o entregador da rede. */
+  gorjeta?: number;
   /** Data do pedido mais antigo do cliente na loja (pelo telefone), antes deste. Mostra "cliente desde". */
   customerSince?: string;
   id: string;
@@ -912,6 +916,10 @@ export interface PublicStorefront {
   busyUntil?: string;
   /** Pix automático (gateway da loja): o QR com o valor do pedido, que confirma o pagamento sozinho. */
   pixAutomatic?: { provider: OnlinePaymentProvider };
+  /** Gorjeta ligada na Central: valores sugeridos (centavos). Vai 100% para o entregador. */
+  gorjeta?: { opcoesCentavos: number[] };
+  /** Campanha de frete que vale agora para esta loja (o desconto já vem na cotação da entrega). */
+  campanhaFrete?: { nome: string; tipo: 'gratis' | 'desconto'; descontoCentavos?: number };
   /** Destaques do topo, já resolvidos (ids na ordem) e o título da faixa. */
   highlights?: { title: string; productIds: string[] };
   /** "Peça também" do carrinho (ids na ordem da loja). */

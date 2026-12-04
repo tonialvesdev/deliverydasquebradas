@@ -475,6 +475,17 @@ export type CheckinNoGestor = {
   situacao: 'desligado' | 'valendo' | 'vencendo' | 'vencido';
 };
 
+/** Margem das entregas da rede nos últimos 30 dias (server/routes/freteRede.ts). */
+export type MargemDaRede = {
+  entregas: number;
+  freteCentavos: number;
+  repasseCentavos: number;
+  margemCentavos: number;
+  negativas: number;
+  gorjetasCentavos: number;
+  campanhas: { id: string; nome: string; usos: number; ddqCentavos: number; lojaCentavos: number }[];
+};
+
 /** Linha do fechamento semanal dos repasses (server/services/repassesRede.ts). */
 export type LinhaDoRepasse = {
   entregadorId: string;
@@ -482,6 +493,7 @@ export type LinhaDoRepasse = {
   pix: string;
   quarta: string;
   entregas: number;
+  gorjetasCentavos: number;
   brutoCentavos: number;
   acumuladoCentavos: number;
   debitoAbertoCentavos: number;
@@ -1512,6 +1524,22 @@ export const api = {
     request<CheckinNoGestor>('/api/rede-loja/checkin', { method: 'PUT', body: JSON.stringify({ ligado, dias }) }),
   novoCheckin: (dias: 7 | 30) =>
     request<CheckinNoGestor>('/api/rede-loja/checkin/novo', { method: 'POST', body: JSON.stringify({ dias }) }),
+  freteDaRede: () =>
+    request<{
+      config: import('../../utils/freteRede').ConfigDaRede;
+      campanhas: import('../../utils/freteRede').CampanhaDeFrete[];
+    }>('/api/admin/frete-rede'),
+  salvarFreteDaRede: (config: import('../../utils/freteRede').ConfigDaRede) =>
+    request<{ config: import('../../utils/freteRede').ConfigDaRede }>('/api/admin/frete-rede/config', {
+      method: 'PUT',
+      body: JSON.stringify(config)
+    }),
+  salvarCampanhaDeFrete: (campanha: Record<string, unknown>) =>
+    request<{ campanha: import('../../utils/freteRede').CampanhaDeFrete }>('/api/admin/frete-rede/campanhas', {
+      method: 'POST',
+      body: JSON.stringify(campanha)
+    }),
+  margemDaRede: () => request<MargemDaRede>('/api/admin/frete-rede/margem'),
   repasses: (quarta?: string) =>
     request<{ quarta: string; proxima: string; linhas: LinhaDoRepasse[] }>(
       `/api/admin/repasses${quarta ? `?quarta=${quarta}` : ''}`

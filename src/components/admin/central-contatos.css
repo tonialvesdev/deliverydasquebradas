@@ -138,3 +138,111 @@
   font-size: 20px;
   font-weight: 800;
 }
+
+/* Frete e repasse da rede */
+.frt-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.frt-numeros article,
+.frt-bloco {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.frt-numeros span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.frt-numeros strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+.frt-numeros .is-negativa strong,
+.frt-numeros small {
+  color: #c81e1e;
+}
+.frt-bloco {
+  gap: 12px;
+}
+.frt-bloco h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.frt-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+.frt-campo {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.frt-campo input,
+.frt-campo select,
+.frt-dinheiro {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+.frt-dinheiro {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.frt-dinheiro input {
+  width: 72px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.frt-chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  font-weight: 700;
+}
+.frt-chave input {
+  width: 18px;
+  height: 18px;
+  accent-color: #1f8a4c;
+}
+.frt-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.frt-rodape small {
+  margin-right: auto;
+  color: var(--muted);
+}
+.frt-rodape button,
+.frt .ctt-lista footer button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #fcbe14;
+  color: #17130e;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}

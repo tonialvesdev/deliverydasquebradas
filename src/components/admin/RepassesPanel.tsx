@@ -98,6 +98,7 @@ export function RepassesPanel() {
                 <span>
                   {linha.entregas} {linha.entregas === 1 ? 'entrega' : 'entregas'} · {reais(linha.brutoCentavos)}
                 </span>
+                {linha.gorjetasCentavos > 0 && <span>inclui gorjetas {reais(linha.gorjetasCentavos)}</span>}
                 {linha.acumuladoCentavos > 0 && <span>+ acumulado {reais(linha.acumuladoCentavos)}</span>}
                 {linha.abatidoCentavos > 0 && <span>− débito {reais(linha.abatidoCentavos)}</span>}
                 {linha.debitoAbertoCentavos > 0 && <span>débito em aberto {reais(linha.debitoAbertoCentavos)}</span>}

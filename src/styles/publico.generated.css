@@ -3638,6 +3638,9 @@ svg.icon {
 :root[data-theme="dark"] .storefront-aviso-predio{background:#61501c;color:#d0c7ae}
 :root[data-theme="dark"] .storefront-portaria{background:#e5392d;color:#ffffff;box-shadow:0 6px 16px rgba(255,255,255,0.028)}
 :root[data-theme="dark"] .storefront-aviso-predio.is-forte{background:#200d0c;color:#f1706a}
+:root[data-theme="dark"] .storefront-campanha{background:#0d1611;color:#9bccaf}
+:root[data-theme="dark"] .storefront-gorjeta button{border:1.5px solid #49443c;background:#1b1b1b;color:#e6e3df}
+:root[data-theme="dark"] .storefront-gorjeta button.active{border-color:#17130e;background:#17130e;color:#ffffff}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9d9d9}
 :root[data-theme="dark"] .courier-header small{color:#fcbe14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

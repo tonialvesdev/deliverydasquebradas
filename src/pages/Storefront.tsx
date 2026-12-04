@@ -279,6 +279,7 @@ export function Storefront() {
   const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
   const [address, setAddress] = useState<AddressDraft>(emptyAddress);
   const [payment, setPayment] = useState<'pix' | 'cash' | 'card'>('pix');
+  const [gorjeta, setGorjeta] = useState(0);
   // Recusas ou ausências recentes deste telefone: aviso, ou entrega só com Pix antes (o servidor também confere).
   const [regraDaPorta, setRegraDaPorta] = useState<{ soPix: boolean; mensagem?: string } | null>(null);
   const digitosDoTelefone = customerPhone.replace(/\D/g, '');
@@ -599,7 +600,12 @@ export function Storefront() {
         cashbackConfig(store.settings)
       )
     : null;
-  const orderTotal = Math.max(0, Math.round((subtotal + fee - discount - cashbackApplied) * 100) / 100);
+  // Gorjeta para o entregador (só entrega, quando a Central liga): vai 100% para quem entrega.
+  const gorjetaValida = !tableMode && fulfillment === 'delivery' && store?.gorjeta ? gorjeta : 0;
+  const orderTotal = Math.max(
+    0,
+    Math.round((subtotal + fee - discount - cashbackApplied + gorjetaValida) * 100) / 100
+  );
   // "100", "100,00", "R$ 1.000,00": só com vírgula o ponto é de milhar.
   const changeRaw = changeFor.trim().replace(/^R\$\s*/, '');
   const changeValue = Number(changeRaw.includes(',') ? changeRaw.replace(/\./g, '').replace(',', '.') : changeRaw);
@@ -847,6 +853,7 @@ export function Storefront() {
         address: tableMode ? undefined : address,
         payment,
         changeFor: payment === 'cash' && changeFor.trim() ? changeValue : undefined,
+        gorjeta: gorjetaValida || undefined,
         note,
         couponCode: coupon && !couponIssue ? coupon.code : undefined,
         useCashback: cashbackApplied > 0,
@@ -1352,6 +1359,32 @@ export function Storefront() {
                   local.
                 </p>
               )}
+              {fulfillment === 'delivery' && store.campanhaFrete && (
+                <p className="storefront-campanha">
+                  {store.campanhaFrete.tipo === 'gratis'
+                    ? `Frete grátis hoje · ${store.campanhaFrete.nome}`
+                    : `Desconto no frete · ${store.campanhaFrete.nome}`}
+                </p>
+              )}
+              {fulfillment === 'delivery' && store.gorjeta && (
+                <div className="storefront-gorjeta" role="radiogroup" aria-label="Gorjeta para o entregador">
+                  <span>Gorjeta para o entregador (opcional, vai 100% para ele)</span>
+                  <div>
+                    {[0, ...store.gorjeta.opcoesCentavos].map((centavos) => (
+                      <button
+                        key={centavos}
+                        type="button"
+                        role="radio"
+                        aria-checked={Math.round(gorjeta * 100) === centavos}
+                        className={Math.round(gorjeta * 100) === centavos ? 'active' : ''}
+                        onClick={() => setGorjeta(centavos / 100)}
+                      >
+                        {centavos ? money(centavos / 100) : 'Sem gorjeta'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {fulfillment === 'delivery' && <p className="storefront-aviso-predio">{AVISO_DO_PREDIO}</p>}
               {fulfillment === 'delivery' && (
                 <div className="storefront-address">
@@ -1659,6 +1692,12 @@ export function Storefront() {
                         : 'A calcular'}
               </b>
             </div>
+            {gorjetaValida > 0 && (
+              <div>
+                <span>Gorjeta do entregador</span>
+                <b>{money(gorjetaValida)}</b>
+              </div>
+            )}
             {discount > 0 && (
               <div className="storefront-discount">
                 <span>Desconto ({coupon!.code})</span>

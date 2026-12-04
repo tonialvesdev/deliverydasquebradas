@@ -2355,3 +2355,43 @@
 .storefront-review-entregador {
   margin-top: 6px;
 }
+/* Campanha de frete e gorjeta para o entregador no checkout. */
+.storefront-campanha {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #def3e6;
+  color: #1a7a42;
+  font-size: 14px;
+  font-weight: 800;
+}
+.storefront-gorjeta {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.storefront-gorjeta > span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.storefront-gorjeta > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.storefront-gorjeta button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #e6e1da;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17130e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.storefront-gorjeta button.active {
+  border-color: #17130e;
+  background: #17130e;
+  color: #ffffff;
+}

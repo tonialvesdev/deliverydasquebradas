@@ -50,6 +50,7 @@ describe('fechamento semanal dos repasses', () => {
       // Fora da semana.
       entregue('p4', 'e1', '2026-12-09T15:00:00Z', 9_999)
     ]);
+    await repo.writeCollection('storefront-orders', [{ id: 'p2', businessId: 'b1', gorjeta: 5, createdAt: '' }]);
     await repo.writeCollection('rede-debitos', [
       { id: 'd1', entregadorId: 'e1', pedidoId: 'x', centavos: 2_000, motivo: '', situacao: 'aberto', criadoEm: '2026-11-01' },
       { id: 'd2', entregadorId: 'e1', pedidoId: 'y', centavos: 2_000, motivo: '', situacao: 'aberto', criadoEm: '2026-11-02' }
@@ -58,7 +59,7 @@ describe('fechamento semanal dos repasses', () => {
     const linhas = await fechamentoDaQuarta('2026-12-09');
     expect(linhas.map((linha) => [linha.nome, linha.entregas, linha.brutoCentavos, linha.abatidoCentavos, linha.liquidoCentavos, linha.acumula])).toEqual([
       ['Bia', 1, 800, 0, 800, true],
-      ['Caio', 2, 10_000, 3_000, 7_000, false]
+      ['Caio', 2, 10_500, 3_150, 7_350, false]
     ]);
     // Antes da quarta não paga.
     const antes = Date.parse('2026-12-08T12:00:00Z');
@@ -68,12 +69,12 @@ describe('fechamento semanal dos repasses', () => {
     expect(await marcarRepasse('e1', '2026-12-09', 'Fabi', quarta)).toMatchObject({ status: 409 });
     expect(await repo.readCollection('rede-debitos')).toEqual([
       expect.objectContaining({ id: 'd1', centavos: 0, situacao: 'quitado' }),
-      expect.objectContaining({ id: 'd2', centavos: 1_000, situacao: 'aberto' })
+      expect.objectContaining({ id: 'd2', centavos: 850, situacao: 'aberto' })
     ]);
     // Bia: abaixo de R$ 10, acumula e soma na quarta seguinte.
     expect(await marcarRepasse('e2', '2026-12-09', 'Fabi', quarta)).toMatchObject({ linha: { situacao: 'acumulado' } });
     const seguinte = await fechamentoDaQuarta('2026-12-16');
     expect(seguinte.find((linha) => linha.entregadorId === 'e2')).toMatchObject({ acumuladoCentavos: 800, liquidoCentavos: 800 });
-    expect((await repasseDoEntregador('e1', quarta)).debitoAbertoCentavos).toBe(1_000);
+    expect((await repasseDoEntregador('e1', quarta)).debitoAbertoCentavos).toBe(850);
   });
 });

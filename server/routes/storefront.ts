@@ -1,3 +1,6 @@
+import { campanhasDeFrete, freteComCampanha, configDaRede } from '../services/configRede';
+import { campanhaQueVale } from '../../src/utils/freteRede';
+import type { FreteComCampanha } from '../../src/utils/freteRede';
 import { MENSAGEM_DE_AVISO, MENSAGEM_SO_PIX, ocorrenciasNaPorta, regraDaPorta } from '../../src/utils/reincidencia';
 import { resumoDoInicio } from '../../src/utils/inicioDoDia';
 import { MIN_SAMPLES, suggestPrepTimes } from '../../src/utils/linhaDoTempo';
@@ -636,7 +639,22 @@ router.get(
       couponsAvailable: liveCoupons.length > 0,
       welcomeCoupon: welcome ? { code: welcome.code, description: describeCoupon(welcome) } : undefined,
       // Pix automático pelo gateway da loja.
-      pixAutomatic: pixProvider ? { provider: pixProvider } : undefined
+      pixAutomatic: pixProvider ? { provider: pixProvider } : undefined,
+      // Gorjeta (ligada na Central) e a campanha de frete que vale agora para esta loja.
+      ...(await (async () => {
+        const [config, campanhas] = await Promise.all([configDaRede(), campanhasDeFrete()]);
+        const campanha = campanhaQueVale(campanhas, resolved.business.id, Date.now());
+        return {
+          gorjeta: config.gorjeta.ligada ? { opcoesCentavos: config.gorjeta.opcoesCentavos } : undefined,
+          campanhaFrete: campanha
+            ? {
+                nome: campanha.nome,
+                tipo: campanha.tipo,
+                ...(campanha.tipo === 'desconto' ? { descontoCentavos: campanha.descontoCentavos } : {})
+              }
+            : undefined
+        };
+      })())
     };
     // Destaques e "Peça também": só produtos que o cliente consegue pedir agora (à venda e não esgotados).
     const orderable = response.products.filter((product) => !product.soldOut).map((product) => product.id);
@@ -763,8 +781,13 @@ router.post(
     } catch {
       return res.status(503).json({ message: 'Não foi possível consultar o mapa agora. Tente novamente.' });
     }
-    const quote = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-    if ('error' in quote) return res.status(422).json({ message: quote.error });
+    const cotada = deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
+    if ('error' in cotada) return res.status(422).json({ message: cotada.error });
+    // Campanha de frete da Central (frete grátis ou desconto) já entra na cotação.
+    const quote =
+      fulfillment === 'delivery'
+        ? { ...cotada, ...(await freteComCampanha(resolved.business.id, cotada.fee)) }
+        : cotada;
     // Cupom inválido não impede a cotação da entrega: volta sem desconto e com o motivo.
     let discount = 0;
     let couponError: string | undefined;
@@ -800,6 +823,8 @@ export type NewOrderInput = {
   address?: unknown;
   payment?: unknown;
   changeFor?: unknown;
+  /** Gorjeta em R$ (só vale com a gorjeta ligada na Central e na entrega). */
+  gorjeta?: unknown;
   couponCode?: unknown;
   useCashback?: unknown;
   /** Passe do cashback (o cliente confirmou o WhatsApp com o código): sem ele, o pedido do cardápio não usa saldo. */
@@ -837,7 +862,7 @@ type PreparedOrder = {
   subtotal: number;
   fulfillment: OrderFulfillment;
   address?: StorefrontCustomerAddress;
-  quote: { fee: number; zoneId?: string };
+  quote: { fee: number; zoneId?: string; campanha?: FreteComCampanha['campanha'] };
   payment: StorefrontOrder['payment'];
   pixProvider: ReturnType<typeof activePixProvider>;
 };
@@ -940,11 +965,14 @@ async function prepareNewOrder(
   }
   if (address && point) address = { ...address, latitude: point[0], longitude: point[1] };
   // Mesa: sem taxa e sem pedido mínimo de entrega.
-  const quote =
+  const cotada =
     fulfillment === 'table'
       ? { fee: 0, minimumOrder: 0, zoneId: undefined }
       : deliveryQuote(resolved.settings, delivery, fulfillment, subtotal, point);
-  if ('error' in quote) return { status: 422, error: quote.error as string };
+  if ('error' in cotada) return { status: 422, error: cotada.error as string };
+  // Campanha de frete da Central: o desconto e quem paga ficam gravados no pedido.
+  const quote: { fee: number; minimumOrder?: number; zoneId?: string; campanha?: FreteComCampanha['campanha'] } =
+    fulfillment === 'delivery' ? { ...cotada, ...(await freteComCampanha(businessId, cotada.fee)) } : cotada;
   const payment = input.payment === 'cash' || input.payment === 'card' ? input.payment : 'pix';
   if (!accepts(resolved.settings, payment))
     return { status: 400, error: 'Esta forma de pagamento não é aceita pela loja. Escolha outra.' };
@@ -1025,6 +1053,12 @@ export async function createStorefrontOrder(
     payment,
     pixProvider
   } = prepared;
+  // Gorjeta (ligada na Central, só entrega): soma no total e vai 100% para o entregador da rede.
+  const gorjetaPedida = amount(input.gorjeta);
+  const gorjeta =
+    fulfillment === 'delivery' && gorjetaPedida && gorjetaPedida > 0 && (await configDaRede()).gorjeta.ligada
+      ? Math.min(100, Math.round(gorjetaPedida * 100) / 100)
+      : undefined;
   const coupon = input.couponCode ? await findCoupon(businessId, input.couponCode) : null;
   const social = source === 'site' ? await socialOriginOf(businessId, input.origin) : undefined;
   if (input.couponCode && !coupon)
@@ -1077,7 +1111,10 @@ export async function createStorefrontOrder(
             discountKind: coupon?.kind
           })
         : 0;
-    const total = Math.max(0, Math.round((subtotal + quote.fee - discount - cashbackUsed) * 100) / 100);
+    const total = Math.max(
+      0,
+      Math.round((subtotal + quote.fee - discount - cashbackUsed + (gorjeta ?? 0)) * 100) / 100
+    );
     // Troco para menos que o total não faz sentido (o entregador sairia sem saber quanto levar).
     const changeFor = payment === 'cash' ? amount(input.changeFor) || undefined : undefined;
     if (changeFor !== undefined && changeFor < total)
@@ -1117,6 +1154,8 @@ export async function createStorefrontOrder(
       items,
       subtotal,
       deliveryFee: quote.fee,
+      ...(quote.campanha ? { campanhaFrete: quote.campanha } : {}),
+      ...(gorjeta ? { gorjeta } : {}),
       total,
       couponCode: coupon?.code,
       discount: discount || undefined,
