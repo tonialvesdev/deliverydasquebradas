@@ -235,6 +235,74 @@ function Icone({ nome }: { nome: 'inicio' | 'ganhos' | 'corridas' | 'conta' }) {
   );
 }
 
+const iniciais = (nome: string) =>
+  nome
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0]!.toUpperCase())
+    .join('');
+
+/**
+ * Topo no padrão do gestor: quem é, se está online ou em entrega e, em pílulas, o que pede atenção agora
+ * (localização, mensagens novas). Só dados que o app já recebe.
+ */
+function Farol({
+  nome,
+  equipe,
+  trabalho,
+  posicao
+}: {
+  nome: string;
+  equipe?: boolean;
+  trabalho: Trabalho | null;
+  posicao: EstadoDaPosicao;
+}) {
+  const online = Boolean(trabalho?.online);
+  const entrega = trabalho?.entrega;
+  const status = entrega
+    ? `Em entrega${entrega.numero ? ` · pedido #${entrega.numero}` : ''}`
+    : online
+      ? 'Online · procurando entregas'
+      : 'Offline';
+  const ativo = online || Boolean(entrega);
+  const naoLidas = trabalho?.mensagensNaoLidas ?? 0;
+  const sinais: { texto: string; tom: 'verde' | 'amarelo' | 'vermelho' | 'neutro' }[] = [];
+  if (ativo && posicao === 'ok') sinais.push({ texto: 'Localização ativa', tom: 'verde' });
+  if (ativo && posicao === 'buscando') sinais.push({ texto: 'Procurando o GPS…', tom: 'amarelo' });
+  if (ativo && (posicao === 'negada' || posicao === 'indisponivel'))
+    sinais.push({ texto: 'Sem localização', tom: 'vermelho' });
+  if (naoLidas > 0)
+    sinais.push({ texto: naoLidas === 1 ? '1 mensagem nova' : `${naoLidas} mensagens novas`, tom: 'amarelo' });
+  if (equipe) sinais.push({ texto: 'Conta da equipe', tom: 'neutro' });
+  return (
+    <header className="trb-farol">
+      <div className="trb-farol-linha">
+        <span className="trb-farol-avatar" aria-hidden="true">
+          {iniciais(nome)}
+        </span>
+        <div className="trb-farol-quem">
+          <b>{nome}</b>
+          <small className={ativo ? 'is-ativo' : ''}>
+            <i aria-hidden="true" />
+            {status}
+          </small>
+        </div>
+        <img className="trb-farol-marca" src="/entregador-96.png" alt="Entregador DDQ" width={40} height={40} />
+      </div>
+      {sinais.length > 0 && (
+        <div className="trb-farol-sinais" role="status" aria-live="polite">
+          {sinais.map((sinal) => (
+            <span key={sinal.texto} className={`trb-sinal is-${sinal.tom}`}>
+              {sinal.texto}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+}
+
 function Abas() {
   const abas = [
     { para: '/', nome: 'Início', icone: 'inicio' },
@@ -749,8 +817,8 @@ function Inicio({
                   : 'Procurando entregas perto de você. Deixe esta página aberta para receber a oferta.'
                 : 'Fique online para receber entregas das lojas perto de você.'}
             </p>
-            {online && posicao !== 'desligada' && (
-              <small className={posicao === 'ok' ? '' : 'is-alerta'}>{TEXTO_POSICAO[posicao]}</small>
+            {online && (posicao === 'negada' || posicao === 'indisponivel') && (
+              <small className="is-alerta">{TEXTO_POSICAO[posicao]}</small>
             )}
           </div>
         </div>
@@ -1055,15 +1123,7 @@ function PreferenciasDeSom({
 
 /* ---------- app do aprovado ---------- */
 
-export function AppDeTrabalho({
-  situacao,
-  topo,
-  conta
-}: {
-  situacao: Situacao;
-  topo: (titulo: ReactNode) => ReactNode;
-  conta: ReactNode;
-}) {
+export function AppDeTrabalho({ situacao, conta }: { situacao: Situacao; conta: ReactNode }) {
   const [trabalho, setTrabalho] = useState<Trabalho | null>(null);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
@@ -1126,10 +1186,14 @@ export function AppDeTrabalho({
     await atualizar();
   };
   const primeiroNome = situacao.entregador.nome.split(' ')[0];
-  const titulo = trabalho?.entrega ? 'Entrega em andamento' : undefined;
   return (
     <main className="ent-tela trb-tela">
-      {topo(titulo)}
+      <Farol
+        nome={situacao.entregador.nome}
+        equipe={Boolean(situacao.entregador.contaGestor)}
+        trabalho={trabalho}
+        posicao={posicao}
+      />
       {erro && <p className="ent-erro is-faixa">{erro}</p>}
       {aviso && (
         <div className="trb-aviso" role="status">

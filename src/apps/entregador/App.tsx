@@ -1002,12 +1002,6 @@ export function App() {
     return (
       <AppDeTrabalho
         situacao={situacao}
-        topo={(titulo) => (
-          <Topo>
-            {titulo && <h1>{titulo}</h1>}
-            {situacao.entregador.contaGestor && <small className="ent-teste">Conta da equipe (sem cadastro)</small>}
-          </Topo>
-        )}
         conta={<MinhaConta situacao={situacao} aoSair={aoSair} nasAbas />}
       />
     );

@@ -1111,3 +1111,498 @@
     animation: none;
   }
 }
+
+/* =====================================================================
+   Padrão visual do gestor no app do entregador (2026-12): topo claro com
+   avatar e pílulas, cartões brancos com borda suave, números em 800,
+   selos coloridos, abas em pílula com a ativa em destaque e a oferta e a
+   entrega no mesmo acabamento. As cores vêm dos tokens (dia e noite).
+   ===================================================================== */
+
+.trb-tela {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* ---------- topo (farol) ---------- */
+.trb-farol {
+  display: grid;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--branco);
+}
+.trb-farol-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trb-farol-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--asfalto);
+  color: var(--amarelo);
+  font-size: 16px;
+  font-weight: 800;
+}
+:root[data-tema='noite'] .trb-farol-avatar {
+  background: var(--amarelo);
+  color: var(--asfalto);
+}
+.trb-farol-quem {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.trb-farol-quem b {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trb-farol-quem small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--apoio);
+  font-size: 13px;
+  font-weight: 700;
+}
+.trb-farol-quem small i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b9b0a4;
+}
+.trb-farol-quem small.is-ativo {
+  color: var(--pilula-verde-texto);
+}
+.trb-farol-quem small.is-ativo i {
+  background: #1fbf63;
+}
+.trb-farol-marca {
+  flex: none;
+  border-radius: 12px;
+}
+.trb-farol-sinais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trb-sinal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.trb-sinal.is-verde {
+  background: var(--pilula-verde);
+  color: var(--pilula-verde-texto);
+}
+.trb-sinal.is-verde::before {
+  content: '✓';
+  margin-right: 6px;
+}
+.trb-sinal.is-amarelo {
+  background: var(--pilula-amarela);
+  color: var(--pilula-amarela-texto);
+}
+.trb-sinal.is-vermelho {
+  background: #e5392d;
+  color: #ffffff;
+}
+.trb-sinal.is-neutro {
+  background: var(--pilula-neutra);
+  color: var(--texto);
+}
+
+/* ---------- abas em pílula (como as abas do gestor) ---------- */
+.trb-abas {
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 12px;
+  max-width: 496px;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--borda);
+  border-radius: 24px;
+  background: var(--branco);
+  box-shadow:
+    0 1px 2px rgba(23, 19, 14, 0.06),
+    0 12px 30px rgba(23, 19, 14, 0.14);
+}
+.trb-abas a {
+  gap: 3px;
+  padding: 8px 0 7px;
+  border-radius: 18px;
+  color: var(--texto);
+  font-size: 12px;
+  font-weight: 700;
+}
+.trb-abas a svg {
+  width: 22px;
+  height: 22px;
+}
+.trb-abas a.is-ativa {
+  background: var(--ativo);
+  color: var(--ativo-texto);
+}
+.trb-abas a.is-ativa svg {
+  padding: 0;
+  background: transparent;
+}
+
+/* ---------- início ---------- */
+.trb-folha {
+  gap: 14px;
+  padding: 10px 16px 18px;
+}
+.trb-folha-status h2 {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.trb-folha .trb-hoje,
+.trb-hoje {
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--branco);
+  box-shadow: var(--sombra);
+}
+.trb-hoje small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.trb-hoje strong {
+  font-size: 28px;
+  font-weight: 800;
+}
+.trb-hoje span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--pilula-verde);
+  color: var(--pilula-verde-texto);
+  font-size: 13px;
+  font-weight: 700;
+}
+.trb-hoje span b {
+  display: inline;
+  color: inherit;
+  font-size: 13px;
+}
+.trb-online,
+.trb-folha .trb-online {
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(252, 190, 20, 0.35);
+}
+.trb-folha .trb-online.is-online {
+  border: 1.5px solid var(--borda);
+  background: var(--branco);
+  color: var(--pilula-vermelha-texto);
+  box-shadow: none;
+}
+.trb-selo-offline {
+  padding: 8px 16px;
+  font-weight: 800;
+}
+
+/* ---------- oferta: cartão claro, valor em destaque ---------- */
+.trb-oferta {
+  background: var(--papel);
+  color: var(--texto);
+}
+.trb-oferta-topo p {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #e5392d;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(229, 57, 45, 0.28);
+}
+.trb-oferta-topo strong {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.trb-anel-fundo {
+  stroke: var(--borda);
+}
+.trb-oferta-valor {
+  margin-top: 26px;
+  color: var(--texto);
+}
+:root[data-tema='noite'] .trb-oferta-valor {
+  color: var(--amarelo);
+}
+.trb-oferta-sub {
+  color: var(--apoio);
+  font-weight: 600;
+}
+.trb-percurso {
+  margin-top: 22px;
+  padding: 16px 16px 0;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--branco);
+  box-shadow: var(--sombra);
+}
+.trb-percurso li {
+  align-items: center;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.trb-percurso li::before {
+  top: 50%;
+  margin-top: -16px;
+  border-color: var(--amarelo);
+}
+.trb-percurso li:first-child::after {
+  background: var(--borda);
+}
+.trb-percurso li:last-child::before {
+  border-color: var(--asfalto);
+  background: var(--asfalto);
+}
+:root[data-tema='noite'] .trb-percurso li:last-child::before {
+  border-color: #ffffff;
+  background: #ffffff;
+}
+.trb-percurso b {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pilula-neutra);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.trb-oferta-nota {
+  margin-top: 12px;
+  color: var(--apoio);
+}
+.trb-recusar {
+  border: 1.5px solid #f0a89f;
+  background: var(--branco);
+  color: var(--pilula-vermelha-texto);
+}
+.trb-aceitar {
+  box-shadow: 0 8px 20px rgba(252, 190, 20, 0.4);
+}
+
+/* ---------- entrega em andamento ---------- */
+.trb-entrega {
+  gap: 14px;
+}
+.trb-entrega-cabeca {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.trb-entrega-cabeca span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--rosado);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 800;
+}
+.trb-entrega-cabeca h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+.trb-etapas {
+  gap: 6px;
+}
+.trb-etapas li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pilula-neutra);
+  color: var(--apoio);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.trb-etapas li.is-feito {
+  background: var(--pilula-verde);
+  color: var(--pilula-verde-texto);
+}
+.trb-etapas li.is-feito::before {
+  content: '✓';
+  margin-right: 4px;
+}
+.trb-etapas li.is-agora {
+  background: var(--ativo);
+  color: var(--ativo-texto);
+  font-weight: 800;
+}
+:root:not([data-tema='noite']) .trb-etapas li.is-agora {
+  color: var(--amarelo);
+}
+.trb-destino {
+  padding: 16px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--branco);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+.trb-destino small {
+  color: var(--apoio);
+  font-size: 13px;
+  font-weight: 700;
+}
+.trb-destino strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.trb-destino p {
+  color: var(--texto);
+}
+.trb-destino .trb-destino-acoes .ent-botao {
+  min-height: 44px;
+  border: 1.5px solid var(--borda);
+  border-radius: 12px;
+  background: var(--branco);
+  color: var(--texto);
+  font-weight: 800;
+}
+.trb-detalhes {
+  border-color: var(--borda);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+.trb-detalhes div {
+  padding: 14px 16px;
+}
+.trb-detalhes div + div {
+  border-top-color: var(--borda);
+}
+.trb-detalhes dt {
+  font-size: 13px;
+  font-weight: 700;
+}
+.trb-detalhes dd {
+  margin-top: 3px;
+  font-size: 15.5px;
+}
+.trb-detalhes dd b {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pilula-amarela);
+  color: var(--pilula-amarela-texto);
+  font-size: 14px;
+}
+.trb-pe .ent-botao {
+  border-radius: 16px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(252, 190, 20, 0.35);
+}
+
+/* ---------- ganhos e corridas ---------- */
+.trb-placar div {
+  padding: 16px;
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+.trb-placar div + div {
+  border-color: var(--borda);
+}
+.trb-placar small {
+  font-weight: 600;
+}
+.trb-placar strong {
+  font-size: 26px;
+  font-weight: 800;
+}
+.trb-placar span {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 600;
+}
+.trb-lista {
+  display: grid;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+}
+.trb-lista li {
+  padding: 14px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--branco);
+  box-shadow: var(--sombra);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.trb-lista li + li {
+  border-top: 1px solid var(--borda);
+}
+.trb-lista small {
+  margin-top: 2px;
+  font-size: 13px;
+}
+.trb-lista b {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- conta: aparência em segmentos, preferências em cartões ---------- */
+.trb-tema button.is-ativo {
+  border-color: var(--ativo);
+  background: var(--ativo);
+  color: var(--ativo-texto);
+}
+.trb-preferencias label {
+  border-color: var(--borda);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+.trb-preferencias input {
+  accent-color: #1f8a4c;
+}
+
+/* ---------- aviso no topo ---------- */
+.trb-aviso {
+  margin: 12px 16px 0;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--pilula-amarela);
+  color: var(--texto);
+  font-weight: 600;
+}
+.trb-aviso button {
+  border-radius: 999px;
+  background: var(--ativo);
+  color: var(--ativo-texto);
+  font-weight: 800;
+}
