@@ -224,3 +224,45 @@
   background: #3a2f12;
   color: #f2c14e;
 }
+/* Central no escuro: o item ativo do menu e o avatar viram amarelos (o preto some no fundo). */
+:root[data-theme='dark'] .adm-menu button[aria-pressed='true'],
+:root[data-theme='dark'] .adm-farol-avatar {
+  background: #fcbe14;
+  color: #17130e;
+  box-shadow: none;
+}
+:root[data-theme='dark'] .adm-menu button[aria-pressed='true'] .icon {
+  color: #17130e;
+}
+:root[data-theme='dark'] .adm-farol-quem small {
+  color: #7fe0a8;
+}
+:root[data-theme='dark'] .ctt-lista li {
+  border-color: #3a342d;
+  background: #1e1a16;
+  color: #f1ece6;
+}
+:root[data-theme='dark'] .ctt-lista li.is-novo {
+  border-color: #7a2a22;
+}
+:root[data-theme='dark'] .ctt-mensagem,
+:root[data-theme='dark'] .ctt-dados a,
+:root[data-theme='dark'] .ctt-lista header strong {
+  color: #f1ece6;
+}
+:root[data-theme='dark'] .ctt-selo.is-neutro {
+  background: #2a241d;
+  color: #f1ece6;
+}
+:root[data-theme='dark'] .adm-sinal.is-amarelo {
+  background: rgba(252, 190, 20, 0.16);
+  color: #fcd34d;
+}
+:root[data-theme='dark'] .adm-sinal.is-verde {
+  background: rgba(61, 220, 132, 0.14);
+  color: #7fe0a8;
+}
+:root[data-theme='dark'] .adm-sinal.is-vermelho-claro {
+  background: rgba(229, 57, 45, 0.2);
+  color: #ffaa9f;
+}

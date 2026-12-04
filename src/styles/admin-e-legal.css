@@ -1915,3 +1915,131 @@
 .adm-fora-lista li.is-pausado {
   opacity: 0.6;
 }
+
+/* =====================================================================
+   Central no padrão do gestor (2026-12): topo como farol (avatar, quem
+   está e pílulas do que espera resposta), menu com o item ativo em preto
+   e selos vermelhos. Ver docs/DESIGN_SYSTEM.md.
+   ===================================================================== */
+.adm-topo {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--paper);
+}
+.adm-farol {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.adm-farol-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #17130e;
+  color: #fcbe14;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 800;
+}
+.adm-farol-quem {
+  display: grid;
+  line-height: 1.15;
+}
+.adm-farol-quem strong {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.adm-farol-quem small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #1a8f4c;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.adm-farol-quem small i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a8f4c;
+}
+.adm-sinais {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.adm-sinal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+button.adm-sinal {
+  cursor: pointer;
+}
+.adm-sinal.is-vermelho {
+  background: #e5392d;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(229, 57, 45, 0.28);
+}
+.adm-sinal.is-vermelho-claro {
+  background: #fde9e7;
+  color: #b91c1c;
+}
+.adm-sinal.is-amarelo {
+  background: #fff1c7;
+  color: #7a4e00;
+}
+.adm-sinal.is-verde {
+  background: #e7f5ec;
+  color: #1a7a42;
+}
+.adm-sinal:focus-visible {
+  outline: 3px solid #17130e;
+  outline-offset: 2px;
+}
+.adm-topo .adm-busca {
+  flex: 0 1 300px;
+  min-height: 44px;
+  background: var(--paper);
+}
+.adm-menu button[aria-pressed='true'] {
+  background: #17130e;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(23, 19, 14, 0.22);
+}
+.adm-menu button[aria-pressed='true'] .icon {
+  color: #fcbe14;
+}
+.adm-menu button b {
+  background: #e5392d;
+  color: #ffffff;
+  font-weight: 800;
+}
+.adm-titulo h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 720px) {
+  .adm-topo .adm-busca {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

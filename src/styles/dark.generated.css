@@ -1843,6 +1843,20 @@
 :root[data-theme="dark"] .adm-etapas i.is-feita{background:#1a160a;color:#fcbe14}
 :root[data-theme="dark"] .adm-cupom-planos{border:0}
 :root[data-theme="dark"] .adm-cupom-planos legend{color:#b3b3b3}
+:root[data-theme="dark"] .adm-topo{background:#1b1b1b}
+:root[data-theme="dark"] .adm-farol-avatar{background:#17130e;color:#fcbe14}
+:root[data-theme="dark"] .adm-farol-quem small{color:#75e6a5}
+:root[data-theme="dark"] .adm-farol-quem small i{background:#1a8f4c}
+:root[data-theme="dark"] .adm-sinal{border:0}
+:root[data-theme="dark"] .adm-sinal.is-vermelho{background:#e5392d;color:#ffffff;box-shadow:0 4px 12px rgba(255,255,255,0.028)}
+:root[data-theme="dark"] .adm-sinal.is-vermelho-claro{background:#200d0c;color:#ea7171}
+:root[data-theme="dark"] .adm-sinal.is-amarelo{background:#61501c;color:#dfc79e}
+:root[data-theme="dark"] .adm-sinal.is-verde{background:#101913;color:#9bccaf}
+:root[data-theme="dark"] .adm-sinal:focus-visible{outline:3px solid #17130e}
+:root[data-theme="dark"] .adm-topo .adm-busca{background:#1b1b1b}
+:root[data-theme="dark"] .adm-menu button[aria-pressed='true']{background:#17130e;color:#ffffff;box-shadow:0 6px 16px rgba(23,19,14,0.374)}
+:root[data-theme="dark"] .adm-menu button[aria-pressed='true'] .icon{color:#fcbe14}
+:root[data-theme="dark"] .adm-menu button b{background:#e5392d;color:#ffffff}
 :root[data-theme="dark"] .whatsapp-header > div > span{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-state{color:#b3b3b3}
 :root[data-theme="dark"] .whatsapp-setup{border:1px solid #494949;background:#1b1b1b;box-shadow:0 16px 38px rgba(76,76,76,0.119)}

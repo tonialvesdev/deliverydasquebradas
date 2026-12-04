@@ -403,3 +403,102 @@
   border-radius: 18px;
   font-size: 0;
 }
+
+/* =====================================================================
+   Página inicial no padrão do gestor e da Central (2026-12): fundo papel,
+   cartões brancos com borda suave, títulos em Inter 800 de largura
+   normal, rótulos em pílula e botões amarelos arredondados.
+   ===================================================================== */
+.la {
+  --paper: #f7f5f2;
+  --line: #efe9e1;
+  --la-sombra: 0 1px 2px rgba(23, 19, 14, 0.05), 0 12px 30px rgba(23, 19, 14, 0.07);
+}
+:root[data-theme='dark'] .la {
+  --paper: #16130f;
+  --line: #3a3027;
+  --la-sombra: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.la h1,
+.la-secao > h2,
+.la-escuro h2,
+.la-final h2 {
+  font-variation-settings: normal;
+  letter-spacing: -0.03em;
+}
+.la-kicker,
+.la-k {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff1c7;
+  color: #7a4e00;
+  font-size: 13.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-theme='dark'] .la-kicker,
+:root[data-theme='dark'] .la-k {
+  background: rgba(252, 190, 20, 0.16);
+  color: #fcd34d;
+}
+.la-escuro .la-k {
+  background: rgba(252, 190, 20, 0.16);
+  color: #fcbe14;
+}
+.la .lp-btn {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(252, 190, 20, 0.35);
+}
+.la .lp-btn.ghost {
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+}
+.la-categorias a {
+  min-height: 40px;
+  padding: 0 16px;
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.05);
+}
+.la-passos li,
+.la-vantagens article,
+.la-faq details {
+  border-color: var(--line);
+  border-radius: 16px;
+  box-shadow: var(--la-sombra);
+}
+.la-num {
+  border-radius: 50%;
+  background: #17130e;
+  color: #fcbe14;
+  font-weight: 800;
+}
+:root[data-theme='dark'] .la-num {
+  background: #fcbe14;
+  color: #17130e;
+}
+.la-passos h3,
+.la-vantagens h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.la-cartao {
+  border-radius: 20px;
+}
+.la-logo {
+  border-radius: 24px;
+}
+/* Celular estreito: a marca fica só no símbolo para o "Pedir" e o tema caberem no topo. */
+@media (max-width: 430px) {
+  .lp-top .lp-logo > span {
+    display: none;
+  }
+}
+.la h1 {
+  line-height: 1.06;
+}

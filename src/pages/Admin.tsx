@@ -313,8 +313,18 @@ export function Admin() {
         )
         .catch(() => undefined);
   }, [me]);
+  // Contatos novos do "Fale com a gente" do site (número no menu e pílula no topo).
+  const [contatosNovos, setContatosNovos] = useState<number | null>(null);
+  useEffect(() => {
+    if (!me?.areas.includes('support') || me.needsTwoFactor) return;
+    api
+      .contatosDoSite()
+      .then(({ contatos }) => setContatosNovos(contatos.filter((item) => item.situacao === 'novo').length))
+      .catch(() => undefined);
+  }, [me, view]);
   const contagem: Partial<Record<View, number | null>> = {
     conversas: conversasAguardando,
+    contatos: contatosNovos,
     support: chamadosAbertos,
     errors: errosRecentes,
     couriers: redeEmAnalise
@@ -505,6 +515,43 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
 
       <div className="adm-conteudo">
         <header className="adm-topo">
+          {/* Farol (padrão do gestor): quem está na Central e, em pílulas, o que espera alguém agora. */}
+          {me && (
+            <div className="adm-farol">
+              <i className="adm-farol-avatar" aria-hidden="true">
+                {iniciais(me.name)}
+              </i>
+              <span className="adm-farol-quem">
+                <strong>{me.name}</strong>
+                <small>
+                  <i aria-hidden="true" />
+                  Central DDQ · {papel}
+                </small>
+              </span>
+            </div>
+          )}
+          {me && !me.needsTwoFactor && (
+            <div className="adm-sinais" role="status" aria-live="polite">
+              {(
+                [
+                  ['support', chamadosAbertos, 'chamado aberto', 'chamados abertos', 'is-vermelho'],
+                  ['conversas', conversasAguardando, 'conversa esperando', 'conversas esperando', 'is-amarelo'],
+                  ['contatos', contatosNovos, 'contato do site', 'contatos do site', 'is-amarelo'],
+                  ['couriers', redeEmAnalise, 'cadastro para verificar', 'cadastros para verificar', 'is-amarelo'],
+                  ['errors', errosRecentes, 'erro nas últimas 24h', 'erros nas últimas 24h', 'is-vermelho-claro']
+                ] as const
+              )
+                .filter(([item, total]) => views.includes(item) && Boolean(total))
+                .map(([item, total, um, varios, tom]) => (
+                  <button key={item} type="button" className={`adm-sinal ${tom}`} onClick={() => setView(item)}>
+                    {total} {total === 1 ? um : varios}
+                  </button>
+                ))}
+              {![chamadosAbertos, conversasAguardando, contatosNovos, redeEmAnalise, errosRecentes].some(Boolean) && (
+                <span className="adm-sinal is-verde">✓ Nada esperando resposta</span>
+              )}
+            </div>
+          )}
           {views.includes('stores') ? (
             <label className="adm-busca">
               <Icon name="search" />
@@ -523,15 +570,6 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
           )}
           <span className="adm-topo-direita">
             <ThemeToggle />
-            {me && (
-              <span className="adm-quem">
-                <i aria-hidden="true">{iniciais(me.name)}</i>
-                <span>
-                  <strong>{me.name}</strong>
-                  <small>{papel}</small>
-                </span>
-              </span>
-            )}
           </span>
         </header>
 
