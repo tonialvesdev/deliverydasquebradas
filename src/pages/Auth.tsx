@@ -209,10 +209,10 @@ export function Auth({ mode, variante = 'gestor' }: { mode: 'login' | 'register'
             <p className="eyebrow">Acesso ao Delivery das Quebradas</p>
             <h1>Sua conta é criada pelo nosso consultor.</h1>
             <p className="auth-closed-text">
-              Fale com ele pelo WhatsApp: ele cria seu acesso, te passa uma senha provisória e você troca pela sua
+              Deixe seu contato: a equipe cria seu acesso, te passa uma senha provisória e você troca pela sua
               depois de entrar.
             </p>
-            <a className="button" href={linkConsultor()} target="_blank" rel="noopener noreferrer">
+            <a className="button" href={linkConsultor('entrar')}>
               Falar com um consultor
             </a>
             <p className="auth-switch">
@@ -308,7 +308,7 @@ export function Auth({ mode, variante = 'gestor' }: { mode: 'login' | 'register'
               ) : cadastroFechado ? (
                 <p className="auth-switch">
                   Ainda não é cliente?{' '}
-                  <a href={linkConsultor()} target="_blank" rel="noopener noreferrer">
+                  <a href={linkConsultor('entrar')}>
                     Fale com um consultor
                   </a>
                 </p>

@@ -20,6 +20,7 @@ import { CoberturaRedePanel, RedeEntregadoresPanel } from '../components/admin/R
 import { FechamentoPanel, LojasPanel, VisaoGeralPanel } from '../components/admin/MarketplacePaineis';
 import { OperacaoAoVivoPanel } from '../components/admin/OperacaoAoVivoPanel';
 import { ConversasDaRedePanel } from '../components/admin/ConversasDaRedePanel';
+import { ContatosDoSitePanel } from '../components/admin/ContatosDoSitePanel';
 import { api, ApiError, type AdminUser } from '../services/api/client';
 import { enterSupportSession } from '../services/session/store';
 import type { Subscription, SubscriptionPlanId, SubscriptionStatus } from '../types';
@@ -91,6 +92,7 @@ function in30Days() {
 
 type View =
   | 'conversas'
+  | 'contatos'
   | 'live'
   | 'closing'
   | 'stores'
@@ -107,6 +109,7 @@ type View =
   | 'staff';
 const VIEW_TITLE: Record<View, string> = {
   conversas: 'Conversas da rede',
+  contatos: 'Contatos do site',
   live: 'Operação ao vivo',
   closing: 'Comissão do mês',
   stores: 'Lojas',
@@ -124,6 +127,7 @@ const VIEW_TITLE: Record<View, string> = {
 };
 const VIEW_ICON: Record<View, IconName> = {
   conversas: 'chat',
+  contatos: 'user',
   live: 'gauge',
   closing: 'wallet',
   stores: 'store',
@@ -144,7 +148,7 @@ const GRUPOS: { titulo: string; views: View[] }[] = [
   { titulo: 'Visão geral', views: ['overview'] },
   { titulo: 'Marketplace', views: ['stores', 'closing', 'marketplace', 'subscriptions'] },
   { titulo: 'Rede de entregadores', views: ['live', 'couriers', 'coverage'] },
-  { titulo: 'Atendimento', views: ['conversas', 'support'] },
+  { titulo: 'Atendimento', views: ['conversas', 'contatos', 'support'] },
   { titulo: 'Sistema', views: ['errors', 'database', 'staff'] }
 ];
 const DIA = 86_400_000;
@@ -184,7 +188,7 @@ function viewsFor(areas: StaffArea[]): View[] {
     // Volta quando os planos forem publicados (hoje o modelo é só comissão).
     ...(areas.includes('plans') && PLANOS_PUBLICADOS ? (['subscriptions'] as const) : []),
     ...(areas.includes('couriers') ? (['live', 'couriers', 'coverage'] as const) : []),
-    ...(areas.includes('support') ? (['conversas', 'support'] as const) : []),
+    ...(areas.includes('support') ? (['conversas', 'contatos', 'support'] as const) : []),
     ...(areas.includes('errors-front') || areas.includes('errors-back') ? (['errors'] as const) : []),
     ...(areas.includes('database') ? (['database'] as const) : []),
     ...(areas.includes('staff') ? (['staff'] as const) : [])
@@ -600,6 +604,8 @@ O que você salvar vale na loja na hora. O acesso dura 2 horas e fica registrado
           <LojasPanel busca={search} ehAdmin={me?.role === 'admin'} meuId={sessionUser?.id} />
         ) : view === 'conversas' ? (
           <ConversasDaRedePanel aoContar={setConversasAguardando} />
+        ) : view === 'contatos' ? (
+          <ContatosDoSitePanel />
         ) : view === 'live' ? (
           <OperacaoAoVivoPanel />
         ) : view === 'couriers' ? (

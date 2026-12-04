@@ -1,0 +1,138 @@
+/* Fale com a gente: cartão branco no padrão do gestor (docs/DESIGN_SYSTEM.md). */
+.contato {
+  display: grid;
+  justify-items: center;
+  min-height: calc(100dvh - 80px);
+  padding: calc(96px + env(safe-area-inset-top)) 16px 96px;
+  background: #f7f5f2;
+}
+.contato-cartao {
+  width: min(100%, 520px);
+  padding: 28px 24px;
+  border: 1px solid #efe9e1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 14, 0.05),
+    0 12px 30px rgba(23, 19, 14, 0.08);
+  color: #17130e;
+}
+.contato-cartao form {
+  display: grid;
+  gap: 14px;
+}
+.contato-selo {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff1c7;
+  color: #7a4e00;
+  font-size: 13px;
+  font-weight: 800;
+}
+.contato-cartao h1 {
+  margin: 0;
+  font-size: clamp(24px, 5vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.contato-sub {
+  margin: -6px 0 4px;
+  color: #6e665c;
+  font-size: 15px;
+}
+.contato-cartao label {
+  display: grid;
+  gap: 6px;
+}
+.contato-cartao label > span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.contato-cartao label small {
+  color: #6e665c;
+  font-weight: 500;
+}
+.contato-cartao input,
+.contato-cartao textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1.5px solid #e6e1da;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #17130e;
+  font: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+.contato-cartao textarea {
+  resize: vertical;
+}
+.contato-cartao input:focus-visible,
+.contato-cartao textarea:focus-visible {
+  outline: 3px solid #fcbe14;
+  outline-offset: 1px;
+  border-color: #17130e;
+}
+.contato-site {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0;
+}
+.contato-erro {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fde9e7;
+  color: #c81e1e;
+  font-weight: 600;
+}
+.contato-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: #fcbe14;
+  color: #17130e;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(252, 190, 20, 0.35);
+}
+.contato-botao:disabled {
+  opacity: 0.6;
+}
+.contato-botao:focus-visible {
+  outline: 3px solid #17130e;
+  outline-offset: 2px;
+}
+.contato-enviado {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.contato-check {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #def3e6;
+  color: #1a7a42;
+  font-size: 30px;
+  font-weight: 800;
+}
+.contato-enviado p {
+  margin: 0 0 8px;
+  color: #6e665c;
+}

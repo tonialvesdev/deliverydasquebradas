@@ -139,7 +139,7 @@ export const twoFactorRecord = (userId: string) => findOne<TwoFactorRecord>(COLL
 export const isTwoFactorActive = (record: TwoFactorRecord | undefined): record is TwoFactorRecord =>
   Boolean(record?.secretEncrypted || record?.whatsappPhone);
 
-/** "5521970316482" → "(21) •••••-6482": o suficiente para a pessoa reconhecer o número. */
+/** "5521999990000" → "(21) •••••-0000": o suficiente para a pessoa reconhecer o número. */
 export function maskPhone(digits?: string) {
   if (!digits) return '';
   const last = digits.slice(-4);

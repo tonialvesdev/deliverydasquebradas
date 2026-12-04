@@ -62,6 +62,7 @@ const ConfirmEmail = lazyNamed(
   doSistema(() => import('../pages/PasswordRecovery')),
   'ConfirmEmail'
 );
+const Contato = lazyNamed(() => import('../pages/Contato'), 'Contato');
 const TermsOfUse = lazyNamed(() => import('../pages/Legal'), 'TermsOfUse');
 const PrivacyPolicy = lazyNamed(() => import('../pages/Legal'), 'PrivacyPolicy');
 
@@ -87,6 +88,7 @@ export function AppRouter() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/download" element={<Download />} />
+          <Route path="/contato" element={<Contato />} />
           <Route path="/pedir" element={<Marketplace />} />
           <Route path="/pedido/status/:token" element={<StorefrontOrderTracking />} />
           <Route path="/pedido/:slug" element={<Storefront />} />

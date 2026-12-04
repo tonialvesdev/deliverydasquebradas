@@ -13,8 +13,6 @@ export const EMPRESA = {
   cidade: value('VITE_EMPRESA_CIDADE'),
   emailSuporte: value('VITE_SUPORTE_EMAIL'),
   whatsappSuporte: value('VITE_SUPORTE_WHATSAPP'),
-  /** WhatsApp do consultor comercial: para onde vão os botões de compra da página inicial. */
-  whatsappVendas: value('VITE_VENDAS_WHATSAPP') || '5521970316482',
   /** Data da versão atual dos termos e da política (AAAA-MM-DD). */
   versaoDocumentos: value('VITE_DOCUMENTOS_VERSAO') || '2026-11-05'
 };
@@ -28,10 +26,13 @@ export function contatoSuporte() {
   return partes.length ? partes.join(' ou ') : 'o canal de suporte informado na contratação';
 }
 
-/** Link do WhatsApp do consultor, com a mensagem já escrita. Aceita o número com ou sem pontuação. */
-export function linkConsultor(mensagem = 'Olá! Vim pelo site e quero conhecer o Delivery das Quebradas.') {
-  const numero = EMPRESA.whatsappVendas.replace(/\D/g, '');
-  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+/**
+ * Para onde vão os botões "falar com um consultor": o formulário do próprio site (/contato), que chega na Central.
+ * Nenhum WhatsApp pessoal no código.
+ */
+export type OrigemDoContato = 'inicio' | 'planos' | 'baixar' | 'entrar' | 'outro';
+export function linkConsultor(origem: OrigemDoContato = 'outro') {
+  return `/contato?origem=${origem}`;
 }
 
 /** Identificação legal da empresa, ou o nome da marca enquanto os dados não forem preenchidos. */

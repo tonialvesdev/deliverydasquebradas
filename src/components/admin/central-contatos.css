@@ -1,0 +1,103 @@
+/* Central · Contatos do site (padrão do gestor: cartões claros, selos coloridos). */
+.ctt {
+  display: grid;
+  gap: 14px;
+}
+.ctt-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ctt-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ctt-selo.is-novo {
+  background: #e5392d;
+  color: #ffffff;
+}
+.ctt-selo.is-ok {
+  background: #def3e6;
+  color: #1a7a42;
+}
+.ctt-selo.is-neutro {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.ctt-lista {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ctt-lista li {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.05);
+}
+.ctt-lista li.is-novo {
+  border-color: #f3a59d;
+  box-shadow: inset 4px 0 0 #e5392d;
+}
+.ctt-lista header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.ctt-lista header strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+.ctt-lista header time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ctt-mensagem {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+.ctt-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ctt-dados a {
+  color: var(--ink);
+}
+.ctt-dados span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.ctt-lista footer button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #fcbe14;
+  color: #17130e;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}

@@ -63,9 +63,7 @@ export function Plans() {
       <p className="pricing-rodape">
         <a
           className="pricing-contato"
-          href={linkConsultor('Olá! Quero saber dos planos do Delivery das Quebradas para a minha loja.')}
-          target="_blank"
-          rel="noreferrer"
+          href={linkConsultor('planos')}
         >
           Falar com a equipe
         </a>

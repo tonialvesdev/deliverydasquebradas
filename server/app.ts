@@ -37,6 +37,7 @@ import { startPlanReminderWorker } from './services/lembretesPlano';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
+import contatoRoutes from './routes/contato';
 import redeRoutes from './routes/rede';
 import redeLojaRoutes from './routes/redeLoja';
 import { iniciarChamadaAutomatica } from './services/despachoRede';
@@ -159,6 +160,7 @@ export function createApp() {
   app.use('/api/gestor', gestorRoutes);
   app.use('/api/security', securityRoutes);
   app.use('/api/privacy', privacyRoutes);
+  app.use('/api/contato', contatoRoutes);
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.

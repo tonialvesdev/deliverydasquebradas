@@ -237,9 +237,7 @@ export function Landing() {
               <div className="la-acoes lp-reveal">
                 <a
                   className="lp-btn la-btn-grande"
-                  href={linkConsultor('Olá! Tenho uma loja e quero vender no Delivery das Quebradas.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={linkConsultor('inicio')}
                 >
                   Quero vender no app
                 </a>

@@ -467,6 +467,20 @@ export type RedeAoVivo = {
   }[];
 };
 /** Conversa do suporte da rede na Central. */
+export type ContatoDoSite = {
+  id: string;
+  nome: string;
+  telefone: string;
+  email?: string;
+  loja?: string;
+  mensagem: string;
+  origem: string;
+  situacao: 'novo' | 'respondido';
+  criadoEm: string;
+  respondidoEm?: string;
+  respondidoPor?: string;
+};
+
 export type ConversaDoSuporte = {
   id: string;
   pedido: string;
@@ -887,6 +901,19 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ situacao })
     }),
+  /* ---------- Fale com a gente (site) ---------- */
+  enviarContato: (dados: {
+    nome: string;
+    telefone: string;
+    email?: string;
+    loja?: string;
+    mensagem: string;
+    origem: string;
+    site?: string;
+  }) => request<{ ok: true }>('/api/contato', { method: 'POST', body: JSON.stringify(dados) }, false),
+  contatosDoSite: () => request<{ contatos: ContatoDoSite[] }>('/api/contato/central'),
+  marcarContatoRespondido: (id: string) =>
+    request<unknown>(`/api/contato/central/${encodeURIComponent(id)}/respondido`, { method: 'POST' }),
   /* ---------- Central: rede de entregadores ---------- */
   conversasDoSuporte: () => request<{ conversas: ConversaDoSuporte[] }>('/api/rede-chat/suporte'),
   conversaDoSuporte: (id: string) =>

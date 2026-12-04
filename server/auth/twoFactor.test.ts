@@ -389,8 +389,8 @@ describe('código pelo WhatsApp', () => {
     zap: ReturnType<typeof whatsapp>,
     agora: Date
   ) {
-    const enviado = await modulo.sendWhatsappCode('u1', 'setup', zap.enviar, '5521970316482', agora);
-    expect(enviado).toMatchObject({ ok: true, phone: '(21) •••••-6482' });
+    const enviado = await modulo.sendWhatsappCode('u1', 'setup', zap.enviar, '5521999990000', agora);
+    expect(enviado).toMatchObject({ ok: true, phone: '(21) •••••-0000' });
     return modulo.confirmWhatsappSetup('u1', zap.ultimoCodigo(), agora);
   }
 
@@ -400,9 +400,9 @@ describe('código pelo WhatsApp', () => {
     const agora = new Date('2026-11-21T12:00:00Z');
     const ligado = await ligarWhatsapp(modulo, zap, agora);
     expect('recoveryCodes' in ligado && ligado.recoveryCodes).toHaveLength(10);
-    expect(zap.mensagens[0].para).toBe('5521970316482');
+    expect(zap.mensagens[0].para).toBe('5521999990000');
     const situacao = await modulo.twoFactorStatus('u1');
-    expect(situacao).toMatchObject({ enabled: true, whatsapp: true, totp: false, whatsappPhone: '(21) •••••-6482' });
+    expect(situacao).toMatchObject({ enabled: true, whatsapp: true, totp: false, whatsappPhone: '(21) •••••-0000' });
     // Só o hash do código fica no banco.
     const registro = await modulo.twoFactorRecord('u1');
     expect(JSON.stringify(registro)).not.toContain(zap.ultimoCodigo());

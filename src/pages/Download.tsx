@@ -94,9 +94,7 @@ export function Download() {
                 <p className="download-status">O instalador está sendo atualizado. Peça o link ao consultor.</p>
                 <a
                   className="button download-botao"
-                  href={linkConsultor('Olá! Quero o link para baixar o Delivery das Quebradas.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={linkConsultor('baixar')}
                 >
                   Falar com um consultor
                 </a>
@@ -129,9 +127,7 @@ export function Download() {
           </div>
           <p className="download-ajuda">
             Ainda não é cliente ou precisa de ajuda?{' '}
-            <a href={linkConsultor()} target="_blank" rel="noopener noreferrer">
-              Fale com um consultor no WhatsApp
-            </a>
+            <a href={linkConsultor('baixar')}>Fale com a gente</a>
             .
           </p>
         </section>
