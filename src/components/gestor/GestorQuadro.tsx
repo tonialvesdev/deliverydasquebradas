@@ -1,15 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
 import { scheduleLabel } from '../../utils/agendamento';
 import { SPRING, useFlip } from '../../utils/transicoes';
-import { Icon } from '../Icon';
+import { Icon, type IconName } from '../Icon';
 import { useChatNaoLidas } from '../chat/useChatNaoLidas';
 import { ACCEPT_LIMIT_MIN, isFrequentCustomer, lateMinutes, sortBoardOrders, type BoardSort } from '../pdv/operacao';
-import { ifoodAttention, orderFulfillment, STAGES, stageActionLabel } from '../pdv/orders';
+import { ifoodAttention, orderFulfillment, preparationMinutes, STAGES, stageActionLabel } from '../pdv/orders';
 import { PreparationTimer } from '../pdv/PreparationTimer';
 import { OnlinePaymentBadge } from '../pdv/OnlinePayment';
 import type { OrderStage, PdvOrder, PrepTimes } from '../pdv/types';
 
 const SERVICE = { delivery: 'Entrega', pickup: 'Retirada', table: 'Mesa' } as const;
+
+/** Ícone de cada coluna do quadro. */
+const STAGE_ICON: Record<OrderStage, IconName> = {
+  waiting: 'bell',
+  preparing: 'flame',
+  ready: 'check',
+  delivery: 'scooter',
+  finished: 'receipt'
+};
+
+/**
+ * Prazo da etapa, só quando ele existe de verdade: aceite (limite de aceite) e preparo (prazo do preparo). Devolve a
+ * fração já usada (0 a 1) para a barra do cartão; nas outras etapas não há prazo, então não há barra.
+ */
+function stageProgress(order: PdvOrder, prepTimes: PrepTimes, now: number) {
+  if (order.cancelled || order.offline) return null;
+  if (order.stage === 'waiting') {
+    if (order.scheduledFor && Date.parse(order.scheduledFor) > now) return null;
+    const created = Date.parse(order.createdAt ?? '');
+    if (!Number.isFinite(created)) return null;
+    return Math.min(1, (now - created) / (ACCEPT_LIMIT_MIN * 60_000));
+  }
+  if (order.stage === 'preparing') {
+    const total = preparationMinutes(order, prepTimes) * 60_000;
+    const deadline = order.prepDeadlineAt ?? (order.preparingStartedAt ?? now) + total;
+    const start = order.preparingStartedAt ?? deadline - total;
+    if (deadline <= start) return null;
+    return Math.min(1, Math.max(0, (now - start) / (deadline - start)));
+  }
+  return null;
+}
+
+/** Itens do pedido numa linha só (sem as observações). */
+const itemsLine = (order: PdvOrder) => order.items.filter((item) => !/^Obs\.:/i.test(item)).join(' · ');
 
 /** Minutos desde um momento (ISO), para "pronto há 4 min". */
 const since = (iso: string | undefined, now: number) => {
@@ -149,6 +183,9 @@ export function GestorQuadro({
           >
             <header>
               <button type="button" onClick={() => toggle(stage.id)} aria-expanded={!closed}>
+                <span className="gestor-coluna-icone" aria-hidden="true">
+                  <Icon name={STAGE_ICON[stage.id]} />
+                </span>
                 <strong>{stage.label}</strong>
                 <b>{list.length}</b>
                 <Icon name="chevronDown" />
@@ -196,10 +233,14 @@ export function GestorQuadro({
                     const action = stageActionLabel(order);
                     const unread = order.storefrontOrderId ? naoLidas.get(order.storefrontOrderId) : 0;
                     const fulfillment = orderFulfillment(order);
+                    const late = lateMinutes(order, now) > 0;
+                    const progress = stageProgress(order, prepTimes, now);
+                    const elapsed = since(order.createdAt, now);
+                    const items = itemsLine(order);
                     return (
                       <article
                         key={order.id}
-                        className={`gestor-card${selectedId === order.id ? ' is-aberto' : ''}${order.cancelled ? ' is-cancelado' : ''}${lateMinutes(order, now) > 0 ? ' is-atrasado' : ''}`}
+                        className={`gestor-card${selectedId === order.id ? ' is-aberto' : ''}${order.cancelled ? ' is-cancelado' : ''}${late ? ' is-atrasado' : ''}`}
                         data-pdv-order={order.id}
                         data-flip={`${stage.id}:${order.id}`}
                         role="button"
@@ -217,28 +258,35 @@ export function GestorQuadro({
                           <strong className={order.cancelled ? 'is-riscado' : ''}>
                             #{order.ticketNumber ?? order.id}
                           </strong>
-                          <span className="gestor-card-selos">
-                            {order.ifood && <em className="selo-ifood">iFood</em>}
-                            {unread ? <em className="selo-chat">{unread} msg</em> : null}
-                            {order.onlinePayment ? (
-                              <OnlinePaymentBadge payment={order.onlinePayment} />
-                            ) : order.pixStatus && order.pixStatus !== 'paid' ? (
-                              <em className="selo-pix">
-                                {order.pixStatus === 'claimed' ? 'Pix a confirmar' : 'Pix pendente'}
-                              </em>
-                            ) : null}
-                          </span>
-                          <time>{order.time}</time>
+                          <time
+                            className={`gestor-card-tempo${late ? ' is-atrasado' : progress !== null && progress >= 0.7 ? ' is-atencao' : ''}`}
+                            title={`Feito às ${order.time}`}
+                          >
+                            <Icon name="clock" />
+                            {stage.id === 'finished' || elapsed === null ? order.time : `${elapsed} min`}
+                          </time>
                         </header>
                         <p className="gestor-card-cliente">
+                          <Icon name="user" />
                           <span>{order.customer}</span>
                           {isFrequentCustomer(order) && (
-                            <em className="selo-frequente" title={`${order.customerOrders} pedidos na loja`}>
-                              Frequente
+                            <em
+                              className="selo-frequente is-icone"
+                              title={`Cliente frequente · ${order.customerOrders} pedidos na loja`}
+                              aria-label={`Cliente frequente, ${order.customerOrders} pedidos na loja`}
+                            >
+                              <Icon name="star" />
                             </em>
                           )}
                         </p>
+                        {items && (
+                          <p className="gestor-card-itens" title={items}>
+                            <Icon name="list" />
+                            <span>{items}</span>
+                          </p>
+                        )}
                         <p className="gestor-card-servico">
+                          <Icon name={fulfillment === 'delivery' ? 'pin' : fulfillment === 'table' ? 'table' : 'bag'} />
                           <small>
                             <b>
                               {fulfillment === 'table' && order.tableNumber
@@ -249,8 +297,35 @@ export function GestorQuadro({
                               ? ` · ${order.deliveryAddress.neighborhood}`
                               : ''}
                           </small>
-                          <span>{order.total}</span>
                         </p>
+                        {progress !== null && (
+                          <span
+                            className={`gestor-card-barra${late ? ' is-atrasado' : progress >= 0.7 ? ' is-atencao' : ''}`}
+                            aria-hidden="true"
+                          >
+                            <i style={{ width: `${Math.round(progress * 100)}%` }} />
+                          </span>
+                        )}
+                        <div className="gestor-card-rodape">
+                          <span className="gestor-card-total">{order.total}</span>
+                          <span className="gestor-card-selos">
+                            {late ? <em className="selo-atrasado">Atrasado</em> : null}
+                            {order.ifood && <em className="selo-ifood">iFood</em>}
+                            {unread ? (
+                              <em className="selo-chat">
+                                <Icon name="chat" />
+                                {unread}
+                              </em>
+                            ) : null}
+                            {order.onlinePayment ? (
+                              <OnlinePaymentBadge payment={order.onlinePayment} />
+                            ) : order.pixStatus && order.pixStatus !== 'paid' ? (
+                              <em className="selo-pix">
+                                {order.pixStatus === 'claimed' ? 'Pix a confirmar' : 'Pix pendente'}
+                              </em>
+                            ) : null}
+                          </span>
+                        </div>
                         {ifoodAttention(order) && (
                           <p className="gestor-card-linha is-atrasado" role="status">
                             {order.ifood?.dispute

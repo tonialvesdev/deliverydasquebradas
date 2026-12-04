@@ -1125,3 +1125,448 @@
   min-width: 0;
   overflow-x: clip;
 }
+
+/* =====================================================================
+   Novo visual do quadro (redesign 2026-12): colunas sem caixa, ícone e
+   contador colorido por etapa, cartões brancos com sombra leve, número do
+   pedido em destaque, tempo com relógio e barra do prazo (só onde há prazo).
+   As regras de etapa e de atraso continuam as mesmas (operacao.ts).
+   ===================================================================== */
+.gestor-quadro {
+  gap: 16px;
+}
+.gestor-coluna {
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  overflow: visible;
+}
+.gestor-coluna > header {
+  padding: 4px 4px 10px;
+}
+.gestor-coluna > header > button {
+  gap: 9px;
+}
+.gestor-coluna > header strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.gestor-coluna-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #fde9e7;
+  color: var(--gestor-novo);
+}
+.gestor-coluna-icone svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: inherit !important;
+  transform: none !important;
+}
+.gestor-coluna.is-preparing .gestor-coluna-icone {
+  background: #fff1e8;
+  color: #e8571c;
+}
+.gestor-coluna.is-ready .gestor-coluna-icone {
+  background: #fff6d6;
+  color: #b88a00;
+}
+.gestor-coluna.is-delivery .gestor-coluna-icone {
+  background: #e6f5ec;
+  color: #1a8f4c;
+}
+.gestor-coluna.is-finished .gestor-coluna-icone {
+  background: #efece7;
+  color: #6e665c;
+}
+.gestor-coluna > header b {
+  min-width: 26px;
+  height: 26px;
+  background: #d4281e;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.gestor-coluna.is-preparing > header b {
+  background: #e8571c;
+}
+.gestor-coluna.is-ready > header b {
+  background: #fcbe14;
+  color: #17130e;
+}
+.gestor-coluna.is-delivery > header b {
+  background: #1a8f4c;
+}
+.gestor-coluna.is-finished > header b {
+  background: #17130e;
+  color: #fcbe14;
+}
+.gestor-lista {
+  gap: 12px;
+  padding: 2px 4px 14px;
+}
+.gestor-vazio {
+  padding: 28px 14px;
+  border: 1.5px dashed #e3ddd3;
+  border-radius: 16px;
+}
+
+/* cartão */
+.gestor-card {
+  gap: 8px;
+  padding: 14px 15px 13px;
+  border: 1px solid #efe9e1;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 14, 0.05),
+    0 6px 16px rgba(23, 19, 14, 0.05);
+}
+.gestor-card:hover {
+  border-color: #e3dbcf;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 14, 0.06),
+    0 10px 24px rgba(23, 19, 14, 0.08);
+}
+.gestor-card.is-aberto {
+  border-color: #17130e;
+  box-shadow:
+    0 0 0 1.5px #17130e,
+    0 10px 24px rgba(23, 19, 14, 0.1);
+}
+.gestor-card.is-atrasado {
+  border: 1.5px solid #f0b7b1;
+  border-left-width: 1.5px;
+  background: #fff6f5;
+}
+.gestor-card.is-atrasado.is-aberto {
+  border-color: #d4281e;
+  box-shadow: 0 0 0 1.5px #d4281e;
+}
+.gestor-card > header {
+  gap: 8px;
+}
+.gestor-card > header strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.gestor-card-tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--ink) !important;
+  font-size: 15px !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.gestor-card-tempo svg {
+  width: 16px;
+  height: 16px;
+}
+.gestor-card-tempo.is-atencao {
+  color: #e8571c !important;
+}
+.gestor-card-tempo.is-atrasado {
+  color: #d4281e !important;
+}
+.gestor-card-cliente,
+.gestor-card-itens,
+.gestor-card-servico {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+}
+.gestor-card-cliente svg,
+.gestor-card-itens svg,
+.gestor-card-servico svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+.gestor-card-cliente {
+  font-size: 14px;
+}
+.gestor-card-itens {
+  color: var(--text);
+  font-size: 13px;
+}
+.gestor-card-itens span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gestor-card-servico {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.gestor-card-barra {
+  display: block;
+  height: 6px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: #eee8df;
+  overflow: hidden;
+}
+.gestor-card-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #1a8f4c;
+  transition: width 0.6s ease;
+}
+.gestor-card-barra.is-atencao i {
+  background: #e8571c;
+}
+.gestor-card-barra.is-atrasado i {
+  background: #d4281e;
+}
+.gestor-card-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+.gestor-card-total {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gestor-card-rodape .gestor-card-selos {
+  justify-content: flex-end;
+}
+.gestor-card-selos em,
+.selo-frequente {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+.gestor-card-selos em svg,
+.selo-frequente svg {
+  width: 12px;
+  height: 12px;
+}
+.selo-atrasado {
+  background: #fde9e7;
+  color: #d4281e;
+}
+.selo-atrasado::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.selo-frequente svg {
+  color: #fcbe14;
+}
+.gestor-card-linha {
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.gestor-card-acao {
+  min-height: 40px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+/* Com o pedido aberto ao lado: colunas com largura mínima confortável (o quadro rola para o lado) e títulos numa
+   linha só. */
+.gestor.tem-detalhe .gestor-quadro {
+  grid-template-columns: repeat(5, minmax(232px, 1fr));
+}
+.gestor-coluna > header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gestor-coluna > header > button {
+  min-width: 0;
+}
+
+/* =====================================================================
+   Detalhe do pedido aberto ao lado do quadro (só no gestor: .is-panel).
+   Blocos em cartões leves, número do pedido em destaque, ações com a
+   mesma altura. O PDV em tela cheia continua com o visual dele.
+   ===================================================================== */
+.gestor-detalhe {
+  border: 1px solid #efe9e1;
+  border-radius: 20px;
+  background: #f8f5f1;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 14, 0.05),
+    0 12px 30px rgba(23, 19, 14, 0.08);
+}
+.pdv-order-detail.is-panel .pdv-detail-topbar {
+  gap: 12px;
+  padding: 16px 16px 14px;
+  background: #ffffff;
+}
+.pdv-order-detail.is-panel .pdv-detail-identity {
+  gap: 12px;
+}
+.pdv-order-detail.is-panel .pdv-detail-identity > div {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.pdv-order-detail.is-panel .pdv-detail-identity > div span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.pdv-order-detail.is-panel .pdv-detail-identity > div strong {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pdv-order-detail.is-panel .pdv-detail-identity > b {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-topbar .pdv-back {
+  order: 2;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f3efe9;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions {
+  gap: 8px;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions time {
+  margin-right: auto;
+  font-weight: 700;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions button.danger {
+  border-color: #f2c2bd;
+  color: #d4281e;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions button.primary {
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+}
+.pdv-order-detail.is-panel .pdv-detail-deadline {
+  justify-content: flex-start;
+  min-height: 42px;
+  margin: 12px 14px 4px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: inset 4px 0 0 currentColor;
+  font-size: 14px;
+}
+.pdv-order-detail.is-panel .pdv-detail-workspace {
+  background: transparent;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar {
+  gap: 10px;
+  padding: 10px 14px 4px;
+  background: transparent;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar > article,
+.pdv-order-detail.is-panel .pdv-detail-sidebar details,
+.pdv-order-detail.is-panel .pdv-courier-picker {
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #efe9e1;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.04);
+}
+.pdv-order-detail.is-panel .pdv-detail-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #fff6d6;
+  color: #17130e;
+}
+.pdv-order-detail.is-panel .pdv-detail-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar h2 {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar article strong,
+.pdv-order-detail.is-panel .pdv-detail-sidebar article a {
+  font-size: 15.5px;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar article p {
+  color: var(--ink);
+  font-size: 14px;
+}
+.pdv-order-detail.is-panel .pdv-detail-content {
+  margin: 10px 14px 14px;
+  padding: 14px;
+  border: 1px solid #efe9e1;
+  border-radius: 16px;
+  background: #ffffff;
+}
+.pdv-order-detail.is-panel .pdv-detail-content > header h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-content > header strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-items article > span {
+  border-radius: 10px;
+  background: #fff6d6;
+  color: #17130e;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-totals strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Cliente frequente no cartão: só a estrela (o total de pedidos aparece ao passar o mouse e no detalhe). */
+.selo-frequente.is-icone {
+  flex: none;
+  padding: 0;
+  background: transparent;
+}
+.selo-frequente.is-icone svg {
+  width: 16px;
+  height: 16px;
+  color: #f5a400;
+  fill: #fcbe14;
+}
