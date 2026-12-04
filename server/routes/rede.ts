@@ -1,3 +1,4 @@
+import { repasseDoEntregador } from '../services/repassesRede';
 import { checkinValendo } from '../../src/utils/checkinQr';
 import { randomUUID } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
@@ -563,6 +564,14 @@ trabalho.get(
       ),
       aviso
     });
+  })
+);
+
+/** Repasse: a próxima quarta (estimativa), o débito em aberto e os últimos repasses (aba Ganhos). */
+trabalho.get(
+  '/repasse',
+  wrap(async (req: ComEntregador, res) => {
+    res.json(await repasseDoEntregador(req.entregadorId!));
   })
 );
 

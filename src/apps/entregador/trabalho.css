@@ -1706,3 +1706,39 @@
   font-size: 18px;
   font-weight: 800;
 }
+.trb-repasse {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--branco);
+  box-shadow: var(--sombra);
+}
+.trb-repasse small {
+  color: var(--apoio);
+  font-size: 13px;
+  font-weight: 700;
+}
+.trb-repasse strong {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.trb-repasse span {
+  color: var(--apoio);
+  font-size: 13.5px;
+}
+.trb-repasse .trb-repasse-debito {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pilula-amarela);
+  color: var(--pilula-amarela-texto);
+  font-weight: 700;
+}
+.trb-repasse.is-pausado .trb-repasse-debito {
+  background: #e5392d;
+  color: #ffffff;
+}

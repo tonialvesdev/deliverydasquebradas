@@ -939,12 +939,17 @@ function useCorridas() {
 
 function Ganhos({ trabalho }: { trabalho: Trabalho | null }) {
   const { corridas, erro } = useCorridas();
-  // Nota das lojas e dos clientes: consulta uma vez ao abrir a aba.
+  // Nota das lojas e dos clientes e o repasse da próxima quarta: consulta uma vez ao abrir a aba.
   const [nota, setNota] = useState<{ media: number | null; total: number } | null>(null);
+  const [repasse, setRepasse] = useState<Awaited<ReturnType<typeof api.repasse>> | null>(null);
   useEffect(() => {
     void api
       .nota()
       .then(setNota)
+      .catch(() => undefined);
+    void api
+      .repasse()
+      .then(setRepasse)
       .catch(() => undefined);
   }, []);
   const porDia = new Map<string, { entregas: number; centavos: number }>();
@@ -967,6 +972,27 @@ function Ganhos({ trabalho }: { trabalho: Trabalho | null }) {
           <span>{plural(trabalho?.ganhos.semana.entregas ?? 0)}</span>
         </div>
       </div>
+      {repasse && (
+        <div className={`trb-repasse${repasse.pausado ? ' is-pausado' : ''}`}>
+          <small>Repasse de quarta, {repasse.quarta.split('-').reverse().slice(0, 2).join('/')}</small>
+          <strong>{emReais(repasse.proxima?.liquidoCentavos ?? 0)}</strong>
+          <span>
+            {repasse.proxima?.acumula
+              ? 'Abaixo de R$ 10: soma na quarta seguinte.'
+              : 'Cai na chave Pix do seu CPF.'}
+            {repasse.proxima && repasse.proxima.abatidoCentavos > 0
+              ? ` Débito abatido: ${emReais(repasse.proxima.abatidoCentavos)}.`
+              : ''}
+          </span>
+          {repasse.debitoAbertoCentavos > 0 && (
+            <span className="trb-repasse-debito">
+              {repasse.pausado
+                ? `Débito de ${emReais(repasse.debitoAbertoCentavos)}: entregas pausadas. Fale com o suporte.`
+                : `Débito em aberto: ${emReais(repasse.debitoAbertoCentavos)} (até 30% de cada repasse).`}
+            </span>
+          )}
+        </div>
+      )}
       {nota && nota.media !== null && (
         <p className="trb-sua-nota">
           <b>★ {nota.media.toLocaleString('pt-BR')}</b> sua nota · {nota.total}{' '}

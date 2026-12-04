@@ -39,6 +39,7 @@ import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
 import contatoRoutes from './routes/contato';
+import repassesRoutes from './routes/repasses';
 import redeRoutes from './routes/rede';
 import redeLojaRoutes from './routes/redeLoja';
 import { iniciarChamadaAutomatica } from './services/despachoRede';
@@ -154,6 +155,7 @@ export function createApp() {
   app.use('/api/rede-chat', redeChatRoutes);
   app.use('/api/rede-docs', documentoPeloLink);
   app.use('/api/admin/rede', redeAdminRoutes);
+  app.use('/api/admin/repasses', repassesRoutes);
   app.use('/api/admin', staffRoutes);
   app.use('/api/support', supportRoutes);
   app.use('/api/ifood', ifoodRoutes);

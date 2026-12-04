@@ -475,6 +475,24 @@ export type CheckinNoGestor = {
   situacao: 'desligado' | 'valendo' | 'vencendo' | 'vencido';
 };
 
+/** Linha do fechamento semanal dos repasses (server/services/repassesRede.ts). */
+export type LinhaDoRepasse = {
+  entregadorId: string;
+  nome: string;
+  pix: string;
+  quarta: string;
+  entregas: number;
+  brutoCentavos: number;
+  acumuladoCentavos: number;
+  debitoAbertoCentavos: number;
+  abatidoCentavos: number;
+  liquidoCentavos: number;
+  acumula: boolean;
+  situacao: 'aberto' | 'pago' | 'acumulado';
+  pausado: boolean;
+  pagoEm?: string;
+};
+
 /** Monitor de entregadores do gestor (server/routes/redeLoja.ts). */
 export type EntregadorNoMonitor = {
   pedidoId: string;
@@ -782,6 +800,15 @@ async function requestNoContent(url: string): Promise<void> {
 export type BackupFile = { name: string; kind: 'daily' | 'manual' | 'before-restore'; createdAt: string; size: number };
 export type BackupSettings = { extraDirectory: string; lastExtraCopyAt?: string; lastExtraError?: string };
 export type BackupRestoreResult = { records: number; collections: number; safetyBackup: string };
+
+/** Planilha do fechamento de uma quarta (CSV), com a sessão da Central. */
+async function planilhaDeRepasses(quarta?: string): Promise<Blob> {
+  const response = await fetch(`/api/admin/repasses/planilha${quarta ? `?quarta=${quarta}` : ''}`, {
+    headers: authHeaders(getStoredToken())
+  }).catch(() => null);
+  if (!response?.ok) throw new ApiError('Não foi possível baixar a planilha.', response?.status ?? 0);
+  return response.blob();
+}
 
 /** Baixa o banco inteiro como arquivo (a resposta é binária, não JSON). */
 async function downloadBackup(): Promise<{ blob: Blob; fileName: string }> {
@@ -1485,6 +1512,16 @@ export const api = {
     request<CheckinNoGestor>('/api/rede-loja/checkin', { method: 'PUT', body: JSON.stringify({ ligado, dias }) }),
   novoCheckin: (dias: 7 | 30) =>
     request<CheckinNoGestor>('/api/rede-loja/checkin/novo', { method: 'POST', body: JSON.stringify({ dias }) }),
+  repasses: (quarta?: string) =>
+    request<{ quarta: string; proxima: string; linhas: LinhaDoRepasse[] }>(
+      `/api/admin/repasses${quarta ? `?quarta=${quarta}` : ''}`
+    ),
+  marcarRepasse: (entregadorId: string, quarta: string) =>
+    request<{ linha: LinhaDoRepasse }>(
+      `/api/admin/repasses/${encodeURIComponent(entregadorId)}/${encodeURIComponent(quarta)}/pagar`,
+      { method: 'POST' }
+    ),
+  planilhaDeRepasses,
   monitorDeEntregadores: () => request<{ entregadores: EntregadorNoMonitor[] }>('/api/rede-loja/monitor'),
   avaliarEntregador: (orderId: string, nota: number) =>
     request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}/avaliar`, {

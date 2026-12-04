@@ -183,6 +183,14 @@ export const api = {
     chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo, checkin }),
   corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas'),
   nota: () => chamar<{ media: number | null; total: number }>('GET', '/trabalho/nota'),
+  repasse: () =>
+    chamar<{
+      quarta: string;
+      proxima: { liquidoCentavos: number; abatidoCentavos: number; acumula: boolean; entregas: number } | null;
+      debitoAbertoCentavos: number;
+      pausado: boolean;
+      ultimos: { quarta: string; liquidoCentavos: number; abatidoCentavos: number; situacao: 'pago' | 'acumulado' }[];
+    }>('GET', '/trabalho/repasse'),
   clienteNaoAtende: () => chamar<{ entrega: EntregaNaTela }>('POST', '/trabalho/entrega/ausente'),
   fotoDoClienteRecusou: (imagem: string, latitude?: number, longitude?: number) =>
     chamar<{ repasseCentavos: number }>('POST', '/trabalho/entrega/recusou/foto', { imagem, latitude, longitude }),

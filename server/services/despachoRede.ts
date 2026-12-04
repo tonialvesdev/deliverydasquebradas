@@ -17,6 +17,7 @@ import {
 import { distanciaKm } from '../../src/utils/coberturaEntrega';
 import { checkinValendo, codigoLido, type CheckinDaLoja } from '../../src/utils/checkinQr';
 import { temDocumentoVencido } from '../../src/utils/redeEntregadores';
+import { pausadoPorDebito } from '../../src/utils/repasses';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
@@ -113,9 +114,19 @@ async function proximoElegivel(
     if (aberta) ocupados.add(aberta.entregadorId);
   }
   // Documento vencido (CNH, documento do veículo, antecedentes): sem ofertas até a Central aprovar o novo.
+  // Débito em aberto acima de R$ 150: pausado até falar com o suporte.
   const hoje = new Date(agora).toISOString().slice(0, 10);
+  const debitos = new Map<string, number>();
+  for (const debito of await readCollection<DebitoRede>(COLECAO_DEBITOS))
+    if (debito.situacao === 'aberto')
+      debitos.set(debito.entregadorId, (debitos.get(debito.entregadorId) ?? 0) + debito.centavos);
   const lista = elegiveis(
-    entregadores.filter((entregador) => !entregador.excluidoEm && !temDocumentoVencido(entregador, hoje)),
+    entregadores.filter(
+      (entregador) =>
+        !entregador.excluidoEm &&
+        !temDocumentoVencido(entregador, hoje) &&
+        !pausadoPorDebito(debitos.get(entregador.id) ?? 0)
+    ),
     presencas,
     ocupados,
     chamada.loja,
