@@ -4,8 +4,14 @@ import { SPRING, useFlip } from '../../utils/transicoes';
 import { Icon, type IconName } from '../Icon';
 import { useChatNaoLidas } from '../chat/useChatNaoLidas';
 import { ACCEPT_LIMIT_MIN, isFrequentCustomer, lateMinutes, sortBoardOrders, type BoardSort } from '../pdv/operacao';
-import { ifoodAttention, orderFulfillment, preparationMinutes, STAGES, stageActionLabel } from '../pdv/orders';
-import { PreparationTimer } from '../pdv/PreparationTimer';
+import {
+  countdownText,
+  ifoodAttention,
+  orderFulfillment,
+  preparationMinutes,
+  STAGES,
+  stageActionLabel
+} from '../pdv/orders';
 import { OnlinePaymentBadge } from '../pdv/OnlinePayment';
 import type { OrderStage, PdvOrder, PrepTimes } from '../pdv/types';
 
@@ -70,45 +76,55 @@ function announceArrival(card: HTMLElement) {
   }, 2600);
 }
 
-/** Uma linha de informação do cartão conforme a etapa: prazo, espera, pronto há, em rota há. */
-function StageLine({ order, prepTimes, now }: { order: PdvOrder; prepTimes: PrepTimes; now: number }) {
-  if (order.cancelled) return <p className="gestor-card-linha is-cancelado">Cancelado</p>;
+/**
+ * Selo da etapa no rodapé do cartão (como na referência): agendado, aguardando o entregador ou o cliente, quem está
+ * levando, cancelado. O prazo do preparo aparece no tempo do topo e na barra; o atraso, no selo "Atrasado".
+ */
+function StageSelo({ order, now }: { order: PdvOrder; now: number }) {
+  if (order.cancelled) return <em className="selo-etapa is-vermelho">Cancelado</em>;
   if (order.stage === 'waiting') {
     if (order.scheduledFor)
-      return <p className="gestor-card-linha is-agendado">Agendado · {scheduleLabel(order.scheduledFor)}</p>;
-    const late = lateMinutes(order, now);
-    const waited = since(order.createdAt, now) ?? 0;
+      return <em className="selo-etapa is-amarelo">Agendado · {scheduleLabel(order.scheduledFor)}</em>;
+    return null;
+  }
+  const minutes = since(stageSince(order), now);
+  const ha = minutes !== null ? ` · ${minutes} min` : '';
+  const primeiro = order.courierName?.split(' ')[0];
+  if (order.stage === 'ready') {
+    const fulfillment = orderFulfillment(order);
+    if (fulfillment === 'pickup') return <em className="selo-etapa is-amarelo">Aguardando o cliente{ha}</em>;
+    if (fulfillment === 'table') return <em className="selo-etapa is-amarelo">Levar à mesa{ha}</em>;
+    if (primeiro)
+      return (
+        <em className="selo-etapa is-escuro">
+          <Icon name="scooter" />
+          {primeiro} vem buscar
+        </em>
+      );
     return (
-      <p className={`gestor-card-linha${late > 0 ? ' is-atrasado' : ''}`}>
-        {late > 0
-          ? `Esperando aceite há ${late + ACCEPT_LIMIT_MIN} min`
-          : waited
-            ? `Chegou há ${waited} min`
-            : 'Acabou de chegar'}
-      </p>
+      <em className="selo-etapa is-amarelo">
+        <Icon name="scooter" />
+        Sem entregador{ha}
+      </em>
     );
   }
-  if (order.stage === 'preparing') return <PreparationTimer order={order} prepTimes={prepTimes} now={now} />;
-  const minutes = since(stageSince(order), now);
-  if (order.stage === 'ready')
-    return (
-      <p className="gestor-card-linha is-pronto">
-        {orderFulfillment(order) === 'pickup'
-          ? 'Aguardando o cliente'
-          : orderFulfillment(order) === 'table'
-            ? 'Levar à mesa'
-            : 'Aguardando o entregador'}
-        {minutes !== null ? ` · há ${minutes} min` : ''}
-      </p>
-    );
   if (order.stage === 'delivery')
     return (
-      <p className="gestor-card-linha is-rota">
-        {order.courierName ? `Com ${order.courierName.split(' ')[0]}` : 'Em rota'}
-        {minutes !== null ? ` · há ${minutes} min` : ''}
-      </p>
+      <em className="selo-etapa is-verde">
+        <Icon name="scooter" />
+        {primeiro ? `Com ${primeiro}` : 'Em rota'}
+        {ha}
+      </em>
     );
+  if (order.stage === 'finished') return <em className="selo-etapa is-verde">Concluído</em>;
   return null;
+}
+
+/** Texto do prazo do preparo para a barra ("faltam 12:30" ou "atrasado 03:10"). */
+function prazoDoPreparo(order: PdvOrder, prepTimes: PrepTimes, now: number) {
+  if (order.stage !== 'preparing') return undefined;
+  const deadline = order.prepDeadlineAt ?? now + preparationMinutes(order, prepTimes) * 60_000;
+  return deadline <= now ? `Atrasado ${countdownText(deadline, now)}` : `Faltam ${countdownText(deadline, now)}`;
 }
 
 /**
@@ -281,7 +297,7 @@ export function GestorQuadro({
                         </p>
                         {items && (
                           <p className="gestor-card-itens" title={items}>
-                            <Icon name="list" />
+                            <Icon name="utensils" />
                             <span>{items}</span>
                           </p>
                         )}
@@ -301,6 +317,7 @@ export function GestorQuadro({
                         {progress !== null && (
                           <span
                             className={`gestor-card-barra${late ? ' is-atrasado' : progress >= 0.7 ? ' is-atencao' : ''}`}
+                            title={prazoDoPreparo(order, prepTimes, now)}
                             aria-hidden="true"
                           >
                             <i style={{ width: `${Math.round(progress * 100)}%` }} />
@@ -309,7 +326,7 @@ export function GestorQuadro({
                         <div className="gestor-card-rodape">
                           <span className="gestor-card-total">{order.total}</span>
                           <span className="gestor-card-selos">
-                            {late ? <em className="selo-atrasado">Atrasado</em> : null}
+                            {late ? <em className="selo-atrasado">Atrasado</em> : <StageSelo order={order} now={now} />}
                             {order.ifood && <em className="selo-ifood">iFood</em>}
                             {unread ? (
                               <em className="selo-chat">
@@ -333,7 +350,6 @@ export function GestorQuadro({
                               : 'Não sincronizou com o iFood'}
                           </p>
                         )}
-                        <StageLine order={order} prepTimes={prepTimes} now={now} />
                         {action && !order.offline && (
                           <button
                             type="button"

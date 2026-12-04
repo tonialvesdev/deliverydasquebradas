@@ -26,3 +26,13 @@
   border-color: #4a3d16;
   background: #241d0c;
 }
+/* Gestor: a aba ativa e o avatar da loja são pretos no claro; no escuro viram amarelos para não sumirem no fundo. */
+:root[data-theme='dark'] .gestor-ferramentas .gestor-abas button[aria-pressed='true'],
+:root[data-theme='dark'] .gestor-farol-avatar {
+  background: #fcbe14;
+  color: #17130e;
+}
+:root[data-theme='dark'] .gestor-ferramentas .gestor-abas button[aria-pressed='true'] b {
+  background: #17130e;
+  color: #fcbe14;
+}

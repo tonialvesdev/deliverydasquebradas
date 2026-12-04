@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api/client';
-import { Icon } from '../Icon';
+import { Icon, type IconName } from '../Icon';
 import { ChatPanel } from '../chat/ChatPanel';
 import { useChatNaoLidas } from '../chat/useChatNaoLidas';
 import { BoardFiltersMenu } from '../pdv/BoardFiltersMenu';
@@ -11,6 +11,7 @@ import { OperationPulseChip } from '../pdv/OperationPulseChip';
 import {
   activeFilterCount,
   isBoardSort,
+  lateMinutes,
   matchesBoardFilters,
   NO_FILTERS,
   type BoardFilters,
@@ -31,6 +32,13 @@ import { GestorQuadro } from './GestorQuadro';
 type View = 'pedidos' | 'rota' | 'cardapio';
 
 const SORT_KEY = 'gestor-ordem';
+const iniciais = (nome: string) =>
+  nome
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0]!.toUpperCase())
+    .join('');
 
 /**
  * Gestor de pedidos: a tela de operação da loja. Recebe os pedidos que os clientes fazem pela vitrine, pelo cardápio
@@ -178,26 +186,83 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
     setSelectedId(id);
   };
 
-  const tabs: { id: View; label: string; count?: number }[] = [
-    { id: 'pedidos', label: 'Pedidos', count: active },
-    { id: 'rota', label: 'Em rota', count: inRoute },
-    { id: 'cardapio', label: 'Cardápio', count: menuOff }
+  const tabs: { id: View; label: string; icon: IconName; count?: number }[] = [
+    { id: 'pedidos', label: 'Quadro', icon: 'panel', count: active },
+    { id: 'rota', label: 'Em rota', icon: 'scooter', count: inRoute },
+    { id: 'cardapio', label: 'Cardápio', icon: 'utensils', count: menuOff }
   ];
+
+  // Farol: contas sobre os pedidos já carregados (nada novo no servidor).
+  const atrasados = pdv.orders.filter((order) => lateMinutes(order, now) > 0).length;
+  const semEntregador = pdv.orders.filter(
+    (order) => !order.cancelled && order.stage === 'ready' && orderFulfillment(order) === 'delivery' && !order.courierId
+  ).length;
+  const cancelados2h = pdv.orders.filter(
+    (order) => order.cancelled && order.cancelledAt && now - Date.parse(order.cancelledAt) <= 2 * 3_600_000
+  ).length;
+
+  // Entregador da rede chamado sozinho: a mesma chave do pedido, aqui sempre à vista.
+  const [redeAutomatica, setRedeAutomatica] = useState<boolean | null>(null);
+  useEffect(() => {
+    api
+      .redeAutomatica()
+      .then((resposta) => setRedeAutomatica(resposta.automatico))
+      .catch(() => undefined);
+  }, []);
+  const mudarRede = (ligado: boolean) => {
+    setRedeAutomatica(ligado);
+    void api.mudarRedeAutomatica(ligado).catch(() => {
+      setRedeAutomatica(!ligado);
+      pdv.setSyncNotice('Não foi possível mudar a chamada da rede. Confira a internet e tente de novo.');
+    });
+  };
 
   return (
     <section className={`gestor${selected && view === 'pedidos' ? ' tem-detalhe' : ''}`}>
       <h1 className="sr-only">Gestor de pedidos</h1>
       <ConfirmarBobina businessId={businessId} />
-      <header className="gestor-topo">
-        <nav className="gestor-abas" aria-label="Telas do gestor de pedidos">
-          {tabs.map((tab) => (
-            <button key={tab.id} type="button" aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
-              {tab.label}
-              {tab.count ? <b>{tab.count}</b> : null}
-            </button>
-          ))}
-        </nav>
-        <div className="gestor-topo-acoes">
+      {/* Farol: o que pede atenção agora, sempre visível (contas sobre os pedidos que o quadro já recebe). */}
+      <div className="gestor-farol">
+        <div className="gestor-farol-loja">
+          <span className="gestor-farol-avatar" aria-hidden="true">
+            {iniciais(businessName)}
+          </span>
+          <div>
+            <b>{businessName}</b>
+            <small>
+              <i aria-hidden="true" />
+              {active === 1 ? '1 pedido em andamento' : `${active} pedidos em andamento`}
+            </small>
+          </div>
+        </div>
+        <div className="gestor-farol-sinais" role="status" aria-live="polite">
+          <button
+            type="button"
+            className={`gestor-sinal ${atrasados ? 'is-vermelho' : 'is-ok'}`}
+            onClick={() => {
+              setView('pedidos');
+              setFilters({ ...NO_FILTERS, situation: atrasados ? 'late' : 'all' });
+            }}
+          >
+            <Icon name="clock" />
+            {atrasados === 0 ? 'Nenhum atrasado' : atrasados === 1 ? '1 atrasado' : `${atrasados} atrasados`}
+          </button>
+          {semEntregador > 0 && (
+            <span className="gestor-sinal is-amarelo">
+              <Icon name="scooter" />
+              {semEntregador === 1 ? '1 pronto sem entregador' : `${semEntregador} prontos sem entregador`}
+            </span>
+          )}
+          <span className={`gestor-sinal ${cancelados2h ? 'is-vermelho-claro' : 'is-verde'}`}>
+            <Icon name={cancelados2h ? 'alert' : 'check'} />
+            {cancelados2h === 1 ? '1 cancelado nas últimas 2h' : `${cancelados2h} cancelados nas últimas 2h`}
+          </span>
+          <span className="gestor-sinal is-neutro" title="Tempo de preparo: mude em Ajustes">
+            <Icon name="clock" />
+            Preparo: {settings.prepTimes.deliveryMin}–{settings.prepTimes.deliveryMax} min
+          </span>
+        </div>
+        <div className="gestor-farol-acoes">
           <OperationPulseChip
             orders={pdv.orders}
             now={now}
@@ -218,14 +283,18 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
           />
           <button
             type="button"
-            className={`gestor-topo-botao${chatOpen ? ' is-on' : ''}`}
+            className={`gestor-circulo${chatOpen ? ' is-on' : ''}`}
             aria-pressed={chatOpen}
+            aria-label="Conversas"
+            title="Conversas"
             onClick={() => setChatOpen((current) => !current)}
           >
             <Icon name="chat" />
-            Conversas
             {unread ? <b>{unread}</b> : null}
           </button>
+          <a className="gestor-circulo" href="/dashboard?tela=suporte" aria-label="Suporte" title="Suporte">
+            <Icon name="headset" />
+          </a>
           <GestorAjustes
             orders={pdv.orders}
             autoAccept={settings.autoAccept}
@@ -234,11 +303,46 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
             onPrepTimesChange={changePrepTimes}
           />
         </div>
-      </header>
+      </div>
 
-      {view === 'pedidos' && (
-        <>
-          <div className="gestor-barra">
+      <div className="gestor-ferramentas">
+        <nav className="gestor-abas" aria-label="Telas do gestor de pedidos">
+          {tabs.map((tab) => (
+            <button key={tab.id} type="button" aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
+              <Icon name={tab.icon} />
+              {tab.label}
+              {tab.count ? <b>{tab.count}</b> : null}
+            </button>
+          ))}
+        </nav>
+        {view === 'pedidos' && (
+          <>
+            <label className="gestor-chave">
+              <span>
+                Aceite automático: <b>{settings.autoAccept ? 'ligado' : 'desligado'}</b>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settings.autoAccept}
+                onChange={(event) => changeAutoAccept(event.target.checked)}
+              />
+              <i aria-hidden="true" />
+            </label>
+            {redeAutomatica !== null && (
+              <label className="gestor-chave">
+                <span>
+                  Rede: <b>{redeAutomatica ? 'chama sozinho' : 'manual'}</b>
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={redeAutomatica}
+                  onChange={(event) => mudarRede(event.target.checked)}
+                />
+                <i aria-hidden="true" />
+              </label>
+            )}
             <div className="gestor-busca">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="6.5" />
@@ -248,7 +352,7 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar por cliente, número do pedido ou telefone"
+                placeholder="Buscar pedido, cliente ou telefone…"
                 aria-label="Buscar pedido"
               />
               {search && (
@@ -258,22 +362,25 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
               )}
             </div>
             <BoardFiltersMenu filters={filters} onFiltersChange={setFilters} sort={sort} onSortChange={setSort} />
-            {(search.trim() || activeFilterCount(filters) > 0) && (
-              <span className="gestor-contagem" role="status">
-                {boardOrders.length} {boardOrders.length === 1 ? 'pedido' : 'pedidos'}
+          </>
+        )}
+      </div>
+
+      {view === 'pedidos' && (
+        <>
+          {(search.trim() || activeFilterCount(filters) > 0 || pdv.syncNotice) && (
+            <div className="gestor-barra">
+              {(search.trim() || activeFilterCount(filters) > 0) && (
+                <span className="gestor-contagem" role="status">
+                  {boardOrders.length} {boardOrders.length === 1 ? 'pedido' : 'pedidos'}
+                </span>
+              )}
+              <span className="gestor-sincronia" role="status" aria-live="polite">
+                <i aria-hidden="true" />
+                {pdv.syncNotice}
               </span>
-            )}
-            <span className="gestor-sincronia" role="status" aria-live="polite">
-              <i aria-hidden="true" />
-              {pdv.syncNotice}
-            </span>
-            <span className="gestor-preparo-resumo" title="Tempo de preparo: mude em Ajustes">
-              <Icon name="clock" />
-              {settings.prepTimes.counterMin}–{settings.prepTimes.counterMax} min · {settings.prepTimes.deliveryMin}–
-              {settings.prepTimes.deliveryMax} min
-              {settings.autoAccept ? ' · aceite automático' : ''}
-            </span>
-          </div>
+            </div>
+          )}
           <div className="gestor-corpo">
             <GestorQuadro
               orders={boardOrders}

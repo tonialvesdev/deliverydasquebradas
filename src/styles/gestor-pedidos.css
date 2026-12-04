@@ -1401,163 +1401,6 @@
   min-width: 0;
 }
 
-/* =====================================================================
-   Detalhe do pedido aberto ao lado do quadro (só no gestor: .is-panel).
-   Blocos em cartões leves, número do pedido em destaque, ações com a
-   mesma altura. O PDV em tela cheia continua com o visual dele.
-   ===================================================================== */
-.gestor-detalhe {
-  border: 1px solid #efe9e1;
-  border-radius: 20px;
-  background: #f8f5f1;
-  box-shadow:
-    0 1px 2px rgba(23, 19, 14, 0.05),
-    0 12px 30px rgba(23, 19, 14, 0.08);
-}
-.pdv-order-detail.is-panel .pdv-detail-topbar {
-  gap: 12px;
-  padding: 16px 16px 14px;
-  background: #ffffff;
-}
-.pdv-order-detail.is-panel .pdv-detail-identity {
-  gap: 12px;
-}
-.pdv-order-detail.is-panel .pdv-detail-identity > div {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-.pdv-order-detail.is-panel .pdv-detail-identity > div span {
-  font-size: 12px;
-  font-weight: 700;
-}
-.pdv-order-detail.is-panel .pdv-detail-identity > div strong {
-  color: var(--ink);
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.pdv-order-detail.is-panel .pdv-detail-identity > b {
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-}
-.pdv-order-detail.is-panel .pdv-detail-topbar .pdv-back {
-  order: 2;
-  margin-left: auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #f3efe9;
-}
-.pdv-order-detail.is-panel .pdv-detail-actions {
-  gap: 8px;
-}
-.pdv-order-detail.is-panel .pdv-detail-actions time {
-  margin-right: auto;
-  font-weight: 700;
-}
-.pdv-order-detail.is-panel .pdv-detail-actions button {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
-  color: var(--ink);
-  font-weight: 800;
-}
-.pdv-order-detail.is-panel .pdv-detail-actions button.danger {
-  border-color: #f2c2bd;
-  color: #d4281e;
-}
-.pdv-order-detail.is-panel .pdv-detail-actions button.primary {
-  border-color: #fcbe14;
-  background: #fcbe14;
-  color: #17130e;
-}
-.pdv-order-detail.is-panel .pdv-detail-deadline {
-  justify-content: flex-start;
-  min-height: 42px;
-  margin: 12px 14px 4px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: inset 4px 0 0 currentColor;
-  font-size: 14px;
-}
-.pdv-order-detail.is-panel .pdv-detail-workspace {
-  background: transparent;
-}
-.pdv-order-detail.is-panel .pdv-detail-sidebar {
-  gap: 10px;
-  padding: 10px 14px 4px;
-  background: transparent;
-}
-.pdv-order-detail.is-panel .pdv-detail-sidebar > article,
-.pdv-order-detail.is-panel .pdv-detail-sidebar details,
-.pdv-order-detail.is-panel .pdv-courier-picker {
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #efe9e1;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.04);
-}
-.pdv-order-detail.is-panel .pdv-detail-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: #fff6d6;
-  color: #17130e;
-}
-.pdv-order-detail.is-panel .pdv-detail-icon svg {
-  width: 18px;
-  height: 18px;
-}
-.pdv-order-detail.is-panel .pdv-detail-sidebar h2 {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.pdv-order-detail.is-panel .pdv-detail-sidebar article strong,
-.pdv-order-detail.is-panel .pdv-detail-sidebar article a {
-  font-size: 15.5px;
-  font-weight: 800;
-}
-.pdv-order-detail.is-panel .pdv-detail-sidebar article p {
-  color: var(--ink);
-  font-size: 14px;
-}
-.pdv-order-detail.is-panel .pdv-detail-content {
-  margin: 10px 14px 14px;
-  padding: 14px;
-  border: 1px solid #efe9e1;
-  border-radius: 16px;
-  background: #ffffff;
-}
-.pdv-order-detail.is-panel .pdv-detail-content > header h2 {
-  font-size: 17px;
-  font-weight: 800;
-}
-.pdv-order-detail.is-panel .pdv-detail-content > header strong {
-  font-size: 20px;
-  font-weight: 800;
-}
-.pdv-order-detail.is-panel .pdv-detail-items article > span {
-  border-radius: 10px;
-  background: #fff6d6;
-  color: #17130e;
-  font-weight: 800;
-}
-.pdv-order-detail.is-panel .pdv-detail-totals strong {
-  font-size: 17px;
-  font-weight: 800;
-}
-
 /* Cliente frequente no cartão: só a estrela (o total de pedidos aparece ao passar o mouse e no detalhe). */
 .selo-frequente.is-icone {
   flex: none;
@@ -1569,4 +1412,754 @@
   height: 16px;
   color: #f5a400;
   fill: #fcbe14;
+}
+
+/* =====================================================================
+   Gestor fiel à referência visual (2026-12): farol no topo, barra de
+   ferramentas em pílulas, colunas com ícone e contador à direita, cartões
+   limpos (a ação aparece ao passar o mouse) e o pedido aberto ao lado com
+   cabeçalho, seções em linhas e ações no rodapé.
+   ===================================================================== */
+
+/* ---------- farol ---------- */
+.gestor-farol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1px solid #efe9e1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.04);
+}
+.gestor-farol-loja {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.gestor-farol-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #17130e;
+  color: #fcbe14;
+  font-size: 17px;
+  font-weight: 800;
+}
+.gestor-farol-loja b {
+  display: block;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.gestor-farol-loja small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #1a8f4c;
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.gestor-farol-loja small i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a8f4c;
+}
+.gestor-farol-sinais {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.gestor-sinal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gestor-sinal svg {
+  width: 16px;
+  height: 16px;
+}
+button.gestor-sinal {
+  cursor: pointer;
+}
+.gestor-sinal.is-vermelho {
+  background: #e5392d;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(229, 57, 45, 0.28);
+}
+.gestor-sinal.is-ok,
+.gestor-sinal.is-verde {
+  background: #e7f5ec;
+  color: #17130e;
+}
+.gestor-sinal.is-ok svg,
+.gestor-sinal.is-verde svg {
+  color: #1a8f4c;
+}
+.gestor-sinal.is-amarelo {
+  background: #fff1c7;
+  color: #c2410c;
+}
+.gestor-sinal.is-vermelho-claro {
+  background: #fde9e7;
+  color: #b91c1c;
+}
+.gestor-sinal.is-neutro {
+  background: #f2efea;
+  color: #17130e;
+}
+.gestor-farol-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.gestor-circulo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #ebe5dc;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.05);
+}
+.gestor-circulo svg {
+  width: 22px;
+  height: 22px;
+}
+.gestor-circulo.is-on {
+  border-color: #17130e;
+  background: #17130e;
+  color: #fcbe14;
+}
+.gestor-circulo b {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #e5392d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ---------- barra de ferramentas ---------- */
+.gestor-ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 14px;
+}
+.gestor-ferramentas .gestor-abas {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #efe9e1;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.04);
+}
+.gestor-ferramentas .gestor-abas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gestor-ferramentas .gestor-abas button svg {
+  width: 18px;
+  height: 18px;
+}
+.gestor-ferramentas .gestor-abas button[aria-pressed='true'] {
+  background: #17130e;
+  color: #ffffff;
+}
+.gestor-ferramentas .gestor-abas button b {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fcbe14;
+  color: #17130e;
+  font-size: 11.5px;
+  line-height: 20px;
+}
+.gestor-chave {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px 0 14px;
+  border: 1px solid #efe9e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.04);
+}
+.gestor-chave b {
+  color: #1a8f4c;
+}
+.gestor-chave input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.gestor-chave i {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d8d1c6;
+  transition: background 0.2s ease;
+}
+.gestor-chave i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+.gestor-chave input:checked + i {
+  background: #1a8f4c;
+}
+.gestor-chave input:checked + i::after {
+  transform: translateX(16px);
+}
+.gestor-chave input:focus-visible + i {
+  outline: 3px solid #e8571c;
+  outline-offset: 2px;
+}
+.gestor-ferramentas .gestor-busca {
+  flex: 1 1 170px;
+  min-height: 48px;
+  margin-left: auto;
+  border: 1px solid #efe9e1;
+  border-radius: 999px;
+  background: #ffffff;
+}
+.gestor-barra {
+  margin-top: 10px;
+}
+.gestor-corpo {
+  margin-top: 16px;
+}
+
+/* ---------- colunas ---------- */
+.gestor-coluna > header > button {
+  flex: 1;
+  width: 100%;
+}
+.gestor-coluna > header b {
+  order: 3;
+  margin-left: auto;
+  min-width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.gestor-coluna > header > button > svg {
+  order: 4;
+}
+.gestor-coluna > header strong {
+  font-size: 18.5px;
+}
+.gestor-coluna-icone {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.gestor-coluna-icone svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2.4;
+}
+
+/* ---------- cartão (fiel à referência) ---------- */
+.gestor-card {
+  position: relative;
+  gap: 10px;
+  padding: 16px 18px 15px;
+  border-radius: 14px;
+}
+.gestor-card > header strong {
+  font-size: 25px;
+}
+.gestor-card-tempo {
+  font-size: 17px !important;
+  font-weight: 700;
+}
+.gestor-card-tempo svg {
+  width: 19px;
+  height: 19px;
+}
+.gestor-card-cliente {
+  font-size: 15.5px;
+}
+.gestor-card-cliente svg,
+.gestor-card-itens svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ink);
+}
+.gestor-card-servico svg {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+.gestor-card-itens {
+  font-size: 14.5px;
+}
+.gestor-card-barra {
+  height: 6px;
+  margin-top: 4px;
+}
+.gestor-card-total {
+  font-size: 19px;
+}
+.gestor-card.is-atrasado {
+  border-color: #f3a59d;
+  background: #fff1ef;
+}
+.selo-atrasado,
+.selo-etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px !important;
+  border-radius: 999px;
+  font-size: 12.5px !important;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.selo-atrasado {
+  background: #fdd9d4;
+  color: #c81e1e;
+}
+.selo-etapa svg {
+  width: 15px;
+  height: 15px;
+}
+.selo-etapa.is-amarelo {
+  background: #fff1c7;
+  color: #7a4e00;
+}
+.selo-etapa.is-verde {
+  background: #def3e6;
+  color: #1a7a42;
+}
+.selo-etapa.is-escuro {
+  background: #17130e;
+  color: #fcbe14;
+}
+.selo-etapa.is-vermelho {
+  background: #fde9e7;
+  color: #c81e1e;
+}
+/* Ação da etapa: aparece ao passar o mouse ou com o foco (no toque, fica sempre à vista). */
+.gestor-card .gestor-card-acao {
+  max-height: 0;
+  min-height: 0;
+  margin-top: -10px;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.2s ease,
+    opacity 0.15s ease,
+    margin 0.2s ease;
+}
+.gestor-card:hover .gestor-card-acao,
+.gestor-card:focus-within .gestor-card-acao,
+.gestor-card.is-aberto .gestor-card-acao {
+  max-height: 44px;
+  min-height: 40px;
+  margin-top: 0;
+  border-width: 1px;
+  opacity: 1;
+}
+@media (hover: none) {
+  .gestor-card .gestor-card-acao {
+    max-height: 44px;
+    min-height: 40px;
+    margin-top: 0;
+    border-width: 1px;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gestor-card .gestor-card-acao {
+    transition: none;
+  }
+}
+
+/* ---------- pedido aberto ao lado ---------- */
+.gestor-detalhe {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #efe9e1;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 14, 0.05),
+    0 12px 30px rgba(23, 19, 14, 0.08);
+}
+.pdv-order-detail.is-panel {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+.pdv-heroi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid #f0ebe4;
+}
+.pdv-heroi-numero {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #fde7e4;
+  color: #17130e;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pdv-heroi-numero.is-cancelado {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.pdv-heroi-cliente {
+  display: grid;
+  min-width: 0;
+}
+.pdv-heroi-cliente strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdv-heroi-cliente small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.pdv-heroi-fiel {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #17130e;
+  color: #fcbe14;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pdv-heroi-fiel svg {
+  width: 14px;
+  height: 14px;
+}
+.pdv-heroi-fechar {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pdv-heroi-fechar:hover {
+  background: #f2efea;
+}
+.pdv-heroi-fechar svg {
+  width: 22px;
+  height: 22px;
+}
+.pdv-heroi-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 14px;
+}
+.pdv-heroi-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pdv-heroi-meta svg {
+  width: 16px;
+  height: 16px;
+}
+.pdv-heroi-meta b {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.pdv-heroi-meta b.stage-waiting,
+.pdv-heroi-meta b.stage-cancelled {
+  background: #fde9e7;
+  color: #c81e1e;
+}
+.pdv-heroi-meta b.stage-preparing {
+  background: #fff1e8;
+  color: #c2410c;
+}
+.pdv-heroi-meta b.stage-ready {
+  background: #fff1c7;
+  color: #7a4e00;
+}
+.pdv-heroi-meta b.stage-delivery,
+.pdv-heroi-meta b.stage-finished {
+  background: #def3e6;
+  color: #1a7a42;
+}
+/* As ações vão para o rodapé fixo do painel; a identidade já está no cabeçalho. */
+.pdv-order-detail.is-panel .pdv-detail-topbar {
+  position: sticky;
+  top: auto;
+  bottom: 0;
+  z-index: 2;
+  order: 10;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid #f0ebe4;
+  border-bottom: 0;
+  background: #ffffff;
+}
+.pdv-order-detail.is-panel .pdv-detail-identity {
+  display: none;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions time {
+  display: none;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions button.danger {
+  border-color: #f3b8b0;
+  color: #c81e1e;
+}
+.pdv-order-detail.is-panel .pdv-detail-actions button.primary {
+  flex: 1;
+  justify-content: center;
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-deadline {
+  justify-content: flex-start;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 20px;
+  border: 0;
+  border-bottom: 1px solid #f0ebe4;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+}
+.pdv-order-detail.is-panel .pdv-detail-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar > article,
+.pdv-order-detail.is-panel .pdv-detail-sidebar > details,
+.pdv-order-detail.is-panel .pdv-courier-picker {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 16px 20px;
+  border: 0;
+  border-bottom: 1px solid #f0ebe4;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.pdv-order-detail.is-panel .pdv-detail-icon {
+  display: none;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar h2,
+.pdv-order-detail.is-panel .pdv-detail-content > header h2,
+.pdv-order-detail.is-panel .pdv-courier-picker h2 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar article strong,
+.pdv-order-detail.is-panel .pdv-detail-sidebar article a {
+  font-size: 16px;
+  font-weight: 700;
+}
+.pdv-order-detail.is-panel .pdv-detail-sidebar article p {
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.pdv-order-detail.is-panel .pdv-detail-content {
+  margin: 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pdv-order-detail.is-panel .pdv-detail-content > header strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-items article > span {
+  border-radius: 10px;
+  background: #fde7e4;
+  color: #17130e;
+  font-weight: 800;
+}
+.pdv-order-detail.is-panel .pdv-detail-totals strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+.pdv-heroi-suporte {
+  order: 9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  border-top: 1px solid #f0ebe4;
+  color: var(--text);
+  font-size: 14px;
+}
+.pdv-heroi-suporte a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1.5px solid #f0a89f;
+  border-radius: 12px;
+  color: #d4281e;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pdv-heroi-suporte a:hover {
+  background: #fff1ef;
+}
+.pdv-heroi-suporte a svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 720px) {
+  .gestor-farol-sinais {
+    flex-basis: 100%;
+  }
+  .gestor-farol-acoes {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+  .gestor-ferramentas .gestor-abas {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gestor-ferramentas .gestor-abas button {
+    flex: none;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .gestor-ferramentas .gestor-busca {
+    flex-basis: 100%;
+  }
+}
+/* Telas médias: o tempo de preparo (só informativo, fica em Ajustes) sai do farol para os alertas caberem numa linha. */
+@media (max-width: 1560px) {
+  .gestor-sinal.is-neutro {
+    display: none;
+  }
 }

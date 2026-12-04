@@ -15,7 +15,7 @@ import { onlinePaymentText } from './OnlinePayment';
 import { api } from '../../services/api/client';
 import { phoneDisplay } from '../../utils/avisos';
 import { orderTimeline, preparationTook } from '../../utils/linhaDoTempo';
-import { pdvStatus } from './operacao';
+import { isFrequentCustomer, pdvStatus } from './operacao';
 
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -116,6 +116,41 @@ export function PdvOrderDetail({
               : 'Pedido concluído';
   return (
     <section className={`pdv-panel pdv-order-detail${layout === 'panel' ? ' is-panel' : ''}`}>
+      {layout === 'panel' && (
+        // Gestor: cabeçalho do pedido aberto ao lado do quadro (número, cliente, fidelidade e quando foi feito).
+        <header className="pdv-heroi">
+          <span className={`pdv-heroi-numero${cancelled ? ' is-cancelado' : ''}`}>
+            #{selectedOrder.ticketNumber ?? selectedOrder.id}
+          </span>
+          <div className="pdv-heroi-cliente">
+            <strong>{selectedOrder.customer}</strong>
+            <small>
+              {selectedOrder.customerOrders > 1
+                ? `Já pediu ${selectedOrder.customerOrders} vezes na loja`
+                : 'Primeiro pedido na loja'}
+            </small>
+          </div>
+          {isFrequentCustomer(selectedOrder) && (
+            <em className="pdv-heroi-fiel">
+              <Icon name="star" />
+              Cliente fiel · {selectedOrder.customerOrders} pedidos
+            </em>
+          )}
+          <button type="button" className="pdv-heroi-fechar" onClick={() => onBack()} aria-label="Fechar o pedido">
+            <Icon name="close" />
+          </button>
+          <p className="pdv-heroi-meta">
+            <span>
+              <Icon name="clock" />
+              Feito às {selectedOrder.time} · pelo {selectedOrder.source || 'Site'}
+            </span>
+            <b className={cancelled ? 'stage-cancelled' : `stage-${selectedOrder.stage}`}>
+              {cancelled ? 'Cancelado' : stage.shortLabel}
+            </b>
+            {ifood && <em className="pdv-order-ifood">iFood · {ifood.displayId}</em>}
+          </p>
+        </header>
+      )}
       <header className="pdv-detail-topbar">
         <div className="pdv-detail-identity">
           <button
@@ -501,6 +536,15 @@ export function PdvOrderDetail({
           </div>
         </main>
       </div>
+      {layout === 'panel' && (
+        <p className="pdv-heroi-suporte">
+          <span>Problemas com este pedido?</span>
+          <a href="/dashboard?tela=suporte">
+            <Icon name="alert" />
+            Falar com o suporte
+          </a>
+        </p>
+      )}
       {cancelOpen && (
         <CancelOrderDialog
           order={selectedOrder}

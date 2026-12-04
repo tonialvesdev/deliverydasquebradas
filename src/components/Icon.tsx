@@ -281,6 +281,15 @@ const PATHS = {
   // navegação
   close: <path d="M6 6l12 12M18 6 6 18" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  // gestor de pedidos
+  utensils: <path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2 1.5-3 4-3 7v4h3" />,
+  headset: (
+    <>
+      <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+      <path d="M4 15a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2v-2ZM20 15a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2v-2Z" />
+    </>
+  ),
+  alert: <path d="M12 4 2.5 20h19L12 4ZM12 10v4.5M12 17.5h.01" />,
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
 };
 
