@@ -3019,6 +3019,8 @@
 :root[data-theme="dark"] .gestor-checkin-acoes button{border:1.5px solid #484035;background:#1b1b1b;color:#d9d9d9}
 :root[data-theme="dark"] .gestor-checkin-acoes button.primary{border-color:#fcbe14;background:#fcbe14;color:#17130e}
 :root[data-theme="dark"] .gestor-checkin-aviso{color:#b3b3b3}
+:root[data-theme="dark"] .pdv-rede-nota button{border:0;background:transparent;color:#d8d1c6}
+:root[data-theme="dark"] .pdv-rede-nota button.is-on{color:#f7cb64}
 :root[data-theme="dark"] .system-desktop{--p-asfalto:#17130e;--p-asfalto-2:#241e17;--p-papel:#1a1714;--p-branco:#1b1b1b;--p-linha:#474139;--p-texto:#dddddd;--p-apoio:#6b645b;--p-amarelo:#fcbe14;--p-amarelo-escuro:#d9a00a;--p-laranja:#e8571c;--p-vermelho:#c8201a;--p-verde:#23845a;--body:'Inter', 'Manrope', system-ui, sans-serif;--display:'Inter', 'Manrope', system-ui, sans-serif}
 :root[data-theme="dark"] .painel-casca{background:var(--p-papel)}
 :root[data-theme="dark"] .painel-topo{border-bottom:1px solid var(--p-linha);background:var(--p-branco);color:var(--p-texto)}

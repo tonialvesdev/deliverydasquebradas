@@ -2384,6 +2384,7 @@ function OrderReviewForm({
   onReviewed: (order: StorefrontOrder) => void;
 }) {
   const [rating, setRating] = useState(0);
+  const [notaDoEntregador, setNotaDoEntregador] = useState(0);
   const [comment, setComment] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -2407,7 +2408,7 @@ function OrderReviewForm({
     setSending(true);
     setError('');
     try {
-      onReviewed(await api.reviewStorefrontOrder(token, rating, comment));
+      onReviewed(await api.reviewStorefrontOrder(token, rating, comment, notaDoEntregador || undefined));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível enviar a avaliação.');
     } finally {
@@ -2437,6 +2438,26 @@ function OrderReviewForm({
         ))}
       </div>
       {rating > 0 && <small>{RATING_LABELS[rating - 1]}</small>}
+      {order.deliveryMode === 'network' && (
+        <>
+          <strong className="storefront-review-entregador">E o entregador?</strong>
+          <div className="storefront-star-picker" role="radiogroup" aria-label="Nota do entregador">
+            {RATING_LABELS.map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                role="radio"
+                aria-checked={notaDoEntregador === index + 1}
+                aria-label={`Entregador: ${index + 1} — ${label}`}
+                className={index < notaDoEntregador ? 'active' : ''}
+                onClick={() => setNotaDoEntregador(index + 1)}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <textarea
         value={comment}
         maxLength={500}

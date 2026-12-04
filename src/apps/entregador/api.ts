@@ -182,6 +182,7 @@ export const api = {
   avancar: (codigo?: string, checkin?: string) =>
     chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo, checkin }),
   corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas'),
+  nota: () => chamar<{ media: number | null; total: number }>('GET', '/trabalho/nota'),
   clienteNaoAtende: () => chamar<{ entrega: EntregaNaTela }>('POST', '/trabalho/entrega/ausente'),
   fotoDoClienteRecusou: (imagem: string, latitude?: number, longitude?: number) =>
     chamar<{ repasseCentavos: number }>('POST', '/trabalho/entrega/recusou/foto', { imagem, latitude, longitude }),

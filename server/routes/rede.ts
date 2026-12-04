@@ -54,6 +54,7 @@ import {
   entregasConcluidas,
   guardarPosicao,
   mudarPresenca,
+  notaDoEntregador,
   ofertaPara,
   presencaDe,
   processarPrazos,
@@ -562,6 +563,14 @@ trabalho.get(
       ),
       aviso
     });
+  })
+);
+
+/** Nota do entregador (lojas e clientes): na aba Ganhos, sem pesar a consulta de 3 em 3 segundos. */
+trabalho.get(
+  '/nota',
+  wrap(async (req: ComEntregador, res) => {
+    res.json(await notaDoEntregador(req.entregadorId!));
   })
 );
 

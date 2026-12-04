@@ -86,12 +86,16 @@ export function repasseCentavos(kmDaEntrega: number) {
   return Math.ceil(bruto / 50) * 50;
 }
 
+/** Pedido a partir deste valor (R$) sempre pede o código na porta: é a prova contra o "não recebi". */
+export const CODIGO_A_PARTIR_DE_REAIS = 100;
+
 /**
  * Código de 4 dígitos que o cliente diz ao entregador: obrigatório quando o pedido já foi pago pelo app (Pix ou
- * cartão online), porque é a prova de que chegou. Pago na entrega, o próprio pagamento é a prova.
+ * cartão online), porque é a prova de que chegou, e em todo pedido de R$ 100 ou mais. Fora isso, pago na entrega, o
+ * próprio pagamento é a prova.
  */
-export const exigeCodigo = (pedido: { pixOnline?: boolean; onlinePayment?: unknown }) =>
-  Boolean(pedido.pixOnline || pedido.onlinePayment);
+export const exigeCodigo = (pedido: { pixOnline?: boolean; onlinePayment?: unknown; total?: number }) =>
+  Boolean(pedido.pixOnline || pedido.onlinePayment || (pedido.total ?? 0) >= CODIGO_A_PARTIR_DE_REAIS);
 
 export const gerarCodigo = (aleatorio: () => number = Math.random) =>
   String(Math.floor(aleatorio() * 10_000)).padStart(4, '0');

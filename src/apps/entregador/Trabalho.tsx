@@ -939,6 +939,14 @@ function useCorridas() {
 
 function Ganhos({ trabalho }: { trabalho: Trabalho | null }) {
   const { corridas, erro } = useCorridas();
+  // Nota das lojas e dos clientes: consulta uma vez ao abrir a aba.
+  const [nota, setNota] = useState<{ media: number | null; total: number } | null>(null);
+  useEffect(() => {
+    void api
+      .nota()
+      .then(setNota)
+      .catch(() => undefined);
+  }, []);
   const porDia = new Map<string, { entregas: number; centavos: number }>();
   for (const corrida of corridas ?? []) {
     const dia = diaEmSaoPaulo(corrida.entregueEm);
@@ -959,7 +967,13 @@ function Ganhos({ trabalho }: { trabalho: Trabalho | null }) {
           <span>{plural(trabalho?.ganhos.semana.entregas ?? 0)}</span>
         </div>
       </div>
-      <p className="trb-nota">O repasse vai para a chave Pix do seu cadastro. As datas de pagamento aparecem aqui.</p>
+      {nota && nota.media !== null && (
+        <p className="trb-sua-nota">
+          <b>★ {nota.media.toLocaleString('pt-BR')}</b> sua nota · {nota.total}{' '}
+          {nota.total === 1 ? 'avaliação' : 'avaliações'} de lojas e clientes
+        </p>
+      )}
+      <p className="trb-nota">O repasse vai toda quarta-feira para a chave Pix do seu CPF.</p>
       {erro && <p className="ent-erro">{erro}</p>}
       {corridas && !corridas.length && <p className="trb-vazio">Suas entregas concluídas aparecem aqui.</p>}
       {porDia.size > 0 && (

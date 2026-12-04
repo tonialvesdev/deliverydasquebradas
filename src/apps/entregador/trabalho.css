@@ -1691,3 +1691,18 @@
 .trb-checkin .trb-codigo input {
   letter-spacing: 0.3em;
 }
+.trb-sua-nota {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--branco);
+  font-size: 14px;
+  color: var(--apoio);
+}
+.trb-sua-nota b {
+  margin-right: 6px;
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 800;
+}

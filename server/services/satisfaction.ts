@@ -34,11 +34,21 @@ export function summarizeReviews(orders: StorefrontOrder[], since: Date, recentL
 }
 
 /** Avaliação enviada pelo cliente: nota inteira de 1 a 5 e comentário opcional (até 500 caracteres). */
-export function parseReview(body: unknown): { rating: number; comment?: string } | { error: string } {
+export function parseReview(
+  body: unknown
+): { rating: number; comment?: string; entregador?: number } | { error: string } {
   const input = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   const rating = input.rating;
   if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5)
     return { error: 'Escolha de 1 a 5 estrelas.' };
   const comment = typeof input.comment === 'string' ? input.comment.trim().slice(0, 500) : '';
-  return { rating, comment: comment || undefined };
+  // Nota do entregador da rede: opcional, de 1 a 5.
+  const entregador =
+    typeof input.entregador === 'number' &&
+    Number.isInteger(input.entregador) &&
+    input.entregador >= 1 &&
+    input.entregador <= 5
+      ? input.entregador
+      : undefined;
+  return { rating, comment: comment || undefined, ...(entregador ? { entregador } : {}) };
 }

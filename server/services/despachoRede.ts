@@ -71,6 +71,8 @@ export type Chamada = {
   ausente?: { iniciadoEm: string; fotoArquivo?: string; fotoEm?: string; distanciaM?: number };
   /** Como a entrega terminou (o entregador recebe nos dois casos). */
   resultado?: 'entregue' | 'cliente_ausente' | 'cliente_recusou';
+  /** Nota que a loja deu ao entregador depois da entrega (1 a 5). */
+  notaDaLoja?: { nota: number; em: string };
   /** Contestação do cliente decidida pelo atendimento (manter, reembolso pelo DDQ ou reembolso com débito). */
   contestacao?: { decisao: DecisaoDaContestacao; por: string; em: string };
   /** Entrega tirada do entregador (loja cancelou ou trocou): ele vê o motivo uma vez no app. */
@@ -645,6 +647,57 @@ export async function operacaoAoVivo(agora = Date.now()) {
   };
 }
 
+/**
+ * Nota do entregador: média das notas das lojas (depois da entrega) e dos clientes (na avaliação do pedido), em todas
+ * as entregas dele. Sem nenhuma nota, a média fica nula.
+ */
+export async function notaDoEntregador(entregadorId: string, chamadas?: Chamada[]) {
+  const dele = (chamadas ?? (await readCollection<Chamada>(COLECAO_CHAMADAS))).filter(
+    (item) => item.entregadorId === entregadorId && item.situacao === 'entregue'
+  );
+  const daLoja = dele.flatMap((item) => (item.notaDaLoja ? [item.notaDaLoja.nota] : []));
+  const doCliente: number[] = [];
+  for (const item of dele) {
+    const pedido = await findOne<StorefrontOrder>('storefront-orders', item.id);
+    if (pedido?.review?.entregador) doCliente.push(pedido.review.entregador);
+  }
+  const todas = [...daLoja, ...doCliente];
+  return {
+    media: todas.length ? Math.round((todas.reduce((soma, nota) => soma + nota, 0) / todas.length) * 10) / 10 : null,
+    total: todas.length,
+    lojas: daLoja.length,
+    clientes: doCliente.length
+  };
+}
+
+/** A loja avalia o entregador da rede depois da entrega, uma vez por pedido. */
+export async function avaliarPelaLoja(
+  businessId: string,
+  pedidoId: string,
+  nota: number,
+  agora = Date.now()
+): Promise<{ chamada: Chamada } | { erro: string; status: number }> {
+  if (!Number.isInteger(nota) || nota < 1 || nota > 5) return { erro: 'Escolha de 1 a 5 estrelas.', status: 400 };
+  let problema: { erro: string; status: number } | undefined;
+  const atualizada = await mutateCollection<Chamada, Chamada>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === pedidoId && item.businessId === businessId);
+    if (indice < 0) return null;
+    if (itens[indice].situacao !== 'entregue') {
+      problema = { erro: 'Avalie depois que a entrega terminar.', status: 409 };
+      return null;
+    }
+    if (itens[indice].notaDaLoja) {
+      problema = { erro: 'Este entregador já foi avaliado neste pedido.', status: 409 };
+      return null;
+    }
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], notaDaLoja: { nota, em: new Date(agora).toISOString() } };
+    return { items: copia, result: copia[indice] };
+  });
+  if (problema) return problema;
+  return atualizada ? { chamada: atualizada } : { erro: 'Entrega não encontrada.', status: 404 };
+}
+
 /** Números do entregador para a Central: entregas, ganhos, aceite das ofertas e última vez online. */
 export async function fichaDoEntregador(entregadorId: string, agora = Date.now()) {
   const [chamadas, presenca] = await Promise.all([
@@ -679,6 +732,7 @@ export async function fichaDoEntregador(entregadorId: string, agora = Date.now()
         : null
     },
     totalDeEntregas: entregas.length,
+    nota: await notaDoEntregador(entregadorId, chamadas),
     ultimas: entregas.slice(0, 10).map((item) => ({
       pedido: item.id,
       loja: lojas.get(item.businessId) ?? 'Loja',

@@ -129,6 +129,8 @@ export type ChamadaDaRede = {
   repasse?: number;
   motivo?: string;
   disponiveis?: number;
+  /** Nota que a loja deu ao entregador (depois da entrega). */
+  notaDaLoja?: number;
 };
 
 async function request<T>(url: string, options?: RequestInit, handlesSessionExpiration = true): Promise<T> {
@@ -546,6 +548,7 @@ export type FichaDoEntregador = {
     taxaDeAceite: number | null;
   };
   totalDeEntregas: number;
+  nota: { media: number | null; total: number; lojas: number; clientes: number };
   ultimas: { pedido: string; loja: string; entregueEm?: string; kmEntrega: number; repasseCentavos: number }[];
 };
 export type CentralFechamento = {
@@ -1428,10 +1431,10 @@ export const api = {
       { method: 'POST', body: JSON.stringify(payload) },
       false
     ),
-  reviewStorefrontOrder: (token: string, rating: number, comment: string) =>
+  reviewStorefrontOrder: (token: string, rating: number, comment: string, entregador?: number) =>
     request<StorefrontOrder>(
       `/api/storefront/public/orders/${encodeURIComponent(token)}/review`,
-      { method: 'POST', body: JSON.stringify({ rating, comment }) },
+      { method: 'POST', body: JSON.stringify({ rating, comment, entregador }) },
       false
     ),
   reviews: (days: number) => request<ReviewSummary>(`/api/storefront/reviews?days=${days}`),
@@ -1483,6 +1486,11 @@ export const api = {
   novoCheckin: (dias: 7 | 30) =>
     request<CheckinNoGestor>('/api/rede-loja/checkin/novo', { method: 'POST', body: JSON.stringify({ dias }) }),
   monitorDeEntregadores: () => request<{ entregadores: EntregadorNoMonitor[] }>('/api/rede-loja/monitor'),
+  avaliarEntregador: (orderId: string, nota: number) =>
+    request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}/avaliar`, {
+      method: 'POST',
+      body: JSON.stringify({ nota })
+    }),
   redeAutomatica: () => request<{ automatico: boolean }>('/api/rede-loja/automatico'),
   mudarRedeAutomatica: (automatico: boolean) =>
     request<{ automatico: boolean }>('/api/rede-loja/automatico', {

@@ -441,4 +441,27 @@ describe('entregas da rede', () => {
     ]);
   });
 
+
+  it('avaliação do entregador: loja depois da entrega (uma vez) e cliente junto com a nota do pedido', async () => {
+    const { loja, como, base } = await iniciar();
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    await loja('POST', '/pedidos/p2/chamar');
+    await ana('POST', '/ofertas/p2/aceitar');
+    expect((await loja('POST', '/pedidos/p2/avaliar', { nota: 5 })).status).toBe(409);
+    for (let i = 0; i < 4; i++) await ana('POST', '/entrega/avancar');
+    expect((await loja('POST', '/pedidos/p2/avaliar', { nota: 9 })).status).toBe(400);
+    const avaliada = await loja('POST', '/pedidos/p2/avaliar', { nota: 5 });
+    expect(avaliada.corpo).toMatchObject({ situacao: 'entregue', notaDaLoja: 5 });
+    expect((await loja('POST', '/pedidos/p2/avaliar', { nota: 1 })).status).toBe(409);
+    const review = await fetch(`${base}/api/storefront/public/orders/t-p2/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating: 5, entregador: 4 })
+    });
+    expect(review.status).toBe(201);
+    expect((await ana('GET', '/nota')).corpo).toMatchObject({ media: 4.5, total: 2, lojas: 1, clientes: 1 });
+  });
+
 });

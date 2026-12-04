@@ -405,6 +405,12 @@ function FichaDeTrabalho({ id }: { id: string }) {
           </span>
         </div>
         <div>
+          <strong>{ficha.nota.media === null ? '—' : `★ ${ficha.nota.media.toLocaleString('pt-BR')}`}</strong>
+          <span>
+            nota · {ficha.nota.lojas} de lojas, {ficha.nota.clientes} de clientes
+          </span>
+        </div>
+        <div>
           <strong className={ficha.online ? 'is-online' : ''}>{ficha.online ? 'Online' : 'Offline'}</strong>
           <span>{ficha.vistoEm ? `localização ${dataHora(ficha.vistoEm)}` : 'sem localização ainda'}</span>
         </div>

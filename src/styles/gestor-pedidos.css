@@ -2530,3 +2530,28 @@ button.gestor-sinal {
   color: var(--muted);
   font-size: 13px;
 }
+/* Nota da loja para o entregador da rede, no pedido entregue. */
+.pdv-rede-nota {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.pdv-rede-nota span {
+  display: flex;
+  gap: 2px;
+}
+.pdv-rede-nota button {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #d8d1c6;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pdv-rede-nota button.is-on {
+  color: #f2a900;
+}
+.pdv-rede-nota button:disabled {
+  cursor: default;
+}

@@ -145,6 +145,33 @@ export function ChamarDaRede({ order }: { order: PdvOrder }) {
     <div className="pdv-rede" aria-live="polite">
       <strong>Entregador da rede</strong>
       {situacao === 'entregue' && <p>Entregue por {chamada.entregador?.nome}.</p>}
+      {situacao === 'entregue' && (
+        <div className="pdv-rede-nota" role="group" aria-label="Avaliar o entregador">
+          <small>{chamada.notaDaLoja ? 'Sua nota para o entregador' : 'Como foi o entregador?'}</small>
+          <span>
+            {[1, 2, 3, 4, 5].map((nota) => (
+              <button
+                key={nota}
+                type="button"
+                className={nota <= (chamada.notaDaLoja ?? 0) ? 'is-on' : ''}
+                aria-label={`${nota} de 5 estrelas`}
+                disabled={Boolean(chamada.notaDaLoja) || indo}
+                onClick={() => {
+                  setIndo(true);
+                  setErro('');
+                  void api
+                    .avaliarEntregador(id, nota)
+                    .then(setChamada)
+                    .catch((falha) => setErro(falha instanceof Error ? falha.message : 'Não foi possível avaliar.'))
+                    .finally(() => setIndo(false));
+                }}
+              >
+                ★
+              </button>
+            ))}
+          </span>
+        </div>
+      )}
       {(situacao === 'aceita' || situacao === 'entregue') && (
         <ConversaComEntregador pedido={id} nome={chamada.entregador?.nome ?? 'o entregador'} />
       )}

@@ -13,6 +13,7 @@ import { todosEntregadores } from '../services/redeEntregadores';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { currentBusiness } from '../services/currentBusiness';
 import {
+  avaliarPelaLoja,
   cancelarChamada,
   COLECAO_CHAMADAS,
   COLECAO_CHECKIN,
@@ -46,7 +47,8 @@ function paraLoja(chamada: Chamada | undefined, pedido: StorefrontOrder) {
         ? { nome: pedido.courierName ?? 'Entregador', etapa: chamada.etapa ? NOME_ETAPA[chamada.etapa] : '' }
         : undefined,
     repasse: chamada.repasseCentavos / 100,
-    motivo: chamada.motivo
+    motivo: chamada.motivo,
+    notaDaLoja: chamada.notaDaLoja?.nota
   };
 }
 
@@ -223,6 +225,19 @@ router.post(
     const business = await currentBusiness(req.userId!);
     if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
     const resultado = await chamarEntregador(business, String(req.params.id));
+    if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    const pedido = await findOne<StorefrontOrder>('storefront-orders', String(req.params.id));
+    res.json(paraLoja(resultado.chamada, pedido!));
+  })
+);
+
+/** A loja avalia o entregador da rede depois da entrega (1 a 5 estrelas). */
+router.post(
+  '/pedidos/:id/avaliar',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const resultado = await avaliarPelaLoja(business.id, String(req.params.id), Number(req.body?.nota));
     if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
     const pedido = await findOne<StorefrontOrder>('storefront-orders', String(req.params.id));
     res.json(paraLoja(resultado.chamada, pedido!));

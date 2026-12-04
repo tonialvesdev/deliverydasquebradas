@@ -816,6 +816,8 @@ export interface IfoodIntegrationStatus {
 export interface OrderReview {
   rating: number;
   comment?: string;
+  /** Nota do cliente ao entregador da rede (1 a 5), quando a entrega foi pela rede. */
+  entregador?: number;
   createdAt: string;
 }
 

@@ -59,6 +59,9 @@ describe('repasse, código e ganhos', () => {
     expect(exigeCodigo({ pixOnline: true })).toBe(true);
     expect(exigeCodigo({ onlinePayment: { status: 'paid' } })).toBe(true);
     expect(exigeCodigo({})).toBe(false);
+    // Pago na entrega, mas de R$ 100 ou mais: pede o código também.
+    expect(exigeCodigo({ total: 99.9 })).toBe(false);
+    expect(exigeCodigo({ total: 100 })).toBe(true);
     expect(gerarCodigo(() => 0.0042)).toBe('0042');
   });
 
