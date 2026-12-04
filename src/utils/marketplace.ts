@@ -251,6 +251,10 @@ export function arrangeStores(
   const byKey: Record<MarketplaceSort, (a: MarketplaceStore, b: MarketplaceStore) => number> = {
     relevancia: (a, b) =>
       Number(b.featured) - Number(a.featured) ||
+      // Com o endereço do cliente, as mais perto primeiro (em faixas de 1 km, para a nota ainda contar).
+      (a.distanceKm !== undefined && b.distanceKm !== undefined
+        ? Math.floor(a.distanceKm) - Math.floor(b.distanceKm)
+        : 0) ||
       ratingScore(b) * Math.log10(10 + b.ratingCount) - ratingScore(a) * Math.log10(10 + a.ratingCount) ||
       a.etaMinutes - b.etaMinutes,
     rapidos: (a, b) => a.etaMinutes - b.etaMinutes,

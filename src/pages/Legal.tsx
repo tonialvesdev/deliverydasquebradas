@@ -124,8 +124,8 @@ export function TermsOfUse() {
           o valor vira débito do entregador.
         </li>
         <li>
-          <strong>Recusas repetidas:</strong> na segunda recusa ou ausência em 60 dias, o cliente recebe um aviso; a partir
-          da terceira, a entrega só sai com o pagamento antecipado.
+          <strong>Recusas repetidas:</strong> na segunda recusa ou ausência em 60 dias, o cliente recebe um aviso; a
+          partir da terceira, a entrega só sai com o pagamento antecipado.
         </li>
         <li>
           <strong>Código de entrega:</strong> pedidos pagos pelo app e pedidos de R$ 100 ou mais pedem um código de 4
@@ -194,6 +194,13 @@ export function PrivacyPolicy() {
           forma de pagamento escolhida, cupom usado e avaliação do pedido — para receber, preparar, entregar e
           acompanhar os pedidos. Quando o pagamento em Pix exige, também o CPF, informado no cardápio ou na conversa do
           WhatsApp.
+        </li>
+        <li>
+          <strong>Conta de quem pede pelo app:</strong> nome, e-mail, celular e senha (criptografada) ou a confirmação
+          do e-mail pelo Google — para entrar no app, preencher os pedidos e a loja e o entregador falarem com você. A
+          localização do aparelho só é lida quando você toca em &quot;Usar minha localização&quot;, para achar o
+          endereço e as lojas que entregam nele. Você pode excluir a conta a qualquer momento em &quot;Minha
+          conta&quot;.
         </li>
         <li>
           <strong>Entregadores:</strong> nome, telefone e veículo, cadastrados pelo estabelecimento — para organizar as
@@ -281,11 +288,12 @@ export function PrivacyPolicy() {
         </li>
       </ul>
       <p>
-        <strong>Entregadores da rede:</strong> o cadastro e as fotos dos documentos ficam guardados enquanto o entregador
-        estiver ativo; cadastro recusado ou não terminado é apagado em 90 dias. Quando o entregador exclui a conta, as
-        fotos dos documentos ficam por 6 meses e o nome, o CPF e a chave Pix por 5 anos (pagamentos e obrigações
-        fiscais), e depois são apagados. Só a equipe de verificação vê os documentos, com registro de quem abriu. Fotos
-        de prova de entrega (cliente ausente ou recusa) ficam junto da entrega, para uma eventual contestação.
+        <strong>Entregadores da rede:</strong> o cadastro e as fotos dos documentos ficam guardados enquanto o
+        entregador estiver ativo; cadastro recusado ou não terminado é apagado em 90 dias. Quando o entregador exclui a
+        conta, as fotos dos documentos ficam por 6 meses e o nome, o CPF e a chave Pix por 5 anos (pagamentos e
+        obrigações fiscais), e depois são apagados. Só a equipe de verificação vê os documentos, com registro de quem
+        abriu. Fotos de prova de entrega (cliente ausente ou recusa) ficam junto da entrega, para uma eventual
+        contestação.
       </p>
       <p>
         Pedidos, cobranças e notas fiscais são registros financeiros e fiscais: ficam guardados enquanto a conta do

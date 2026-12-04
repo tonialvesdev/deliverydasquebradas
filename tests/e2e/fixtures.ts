@@ -12,7 +12,36 @@ export type ErrosDoNavegador = {
   lista: () => string[];
 };
 
-export const test = base.extend<{ errosDoNavegador: ErrosDoNavegador }>({
+/** Conta de cliente do app criada uma vez por processo: para pedir pelo app é preciso estar logado. */
+let sessaoDoCliente: Promise<unknown> | undefined;
+
+export const test = base.extend<{ errosDoNavegador: ErrosDoNavegador; clienteLogado: void }>({
+  clienteLogado: [
+    async ({ page, request }, use) => {
+      sessaoDoCliente ??= (async () => {
+        const resposta = await request.post('/api/cliente/cadastro', {
+          data: {
+            nome: 'Cliente dos Testes',
+            email: `cliente-e2e-${process.pid}-${Date.now()}@teste.test`,
+            celular: `119${String(Date.now()).slice(-8)}`,
+            senha: 'senha-dos-testes-123'
+          }
+        });
+        if (!resposta.ok()) throw new Error(`conta de cliente do teste: ${resposta.status()}`);
+        return resposta.json();
+      })();
+      const sessao = await sessaoDoCliente;
+      await page.addInitScript((valor) => {
+        try {
+          window.localStorage.setItem('ddq-cliente-sessao', valor);
+        } catch {
+          /* página sem armazenamento */
+        }
+      }, JSON.stringify(sessao));
+      await use();
+    },
+    { auto: true }
+  ],
   errosDoNavegador: [
     async ({ page }, use) => {
       const registrados: string[] = [];

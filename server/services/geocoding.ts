@@ -31,16 +31,16 @@ const normalizeNumber = (value: string) => value.toLocaleLowerCase('pt-BR').repl
 const NOMINATIM_INTERVAL_MS = process.env.VITEST ? 0 : 1_100;
 let nominatimQueue: Promise<unknown> = Promise.resolve();
 
-function searchNominatim(parameters: URLSearchParams) {
-  const turn = nominatimQueue.then(() => requestNominatim(parameters));
+function searchNominatim(parameters: URLSearchParams, endpoint: 'search' | 'reverse' = 'search') {
+  const turn = nominatimQueue.then(() => requestNominatim(parameters, endpoint));
   nominatimQueue = turn
     .catch(() => undefined)
     .then(() => new Promise((done) => setTimeout(done, NOMINATIM_INTERVAL_MS)));
   return turn;
 }
 
-async function requestNominatim(parameters: URLSearchParams) {
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?${parameters}`, {
+async function requestNominatim(parameters: URLSearchParams, endpoint: 'search' | 'reverse' = 'search') {
+  const response = await fetch(`https://nominatim.openstreetmap.org/${endpoint}?${parameters}`, {
     headers: {
       'User-Agent': 'DeliveryDasQuebradas/0.1 (delivery-address-geocoding)',
       'Accept-Language': 'pt-BR,pt;q=0.9'
@@ -49,6 +49,46 @@ async function requestNominatim(parameters: URLSearchParams) {
   });
   if (!response.ok) throw new Error(`Nominatim respondeu ${response.status}`);
   return (await response.json()) as NominatimResult[];
+}
+
+type NominatimReverse = {
+  address?: {
+    road?: string;
+    house_number?: string;
+    suburb?: string;
+    neighbourhood?: string;
+    quarter?: string;
+    city_district?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+    municipality?: string;
+    'ISO3166-2-lvl4'?: string;
+    postcode?: string;
+  };
+};
+
+/** Ponto do GPS → endereço aproximado (rua, bairro, cidade, UF e CEP), para o "usar minha localização". */
+export async function reverseGeocode(latitude: number, longitude: number): Promise<GeocodingAddress | null> {
+  const parameters = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+    format: 'jsonv2',
+    addressdetails: '1',
+    zoom: '18'
+  });
+  const resultado = (await searchNominatim(parameters, 'reverse')) as unknown as NominatimReverse;
+  const a = resultado?.address;
+  if (!a) return null;
+  const uf = a['ISO3166-2-lvl4']?.match(/^BR-([A-Z]{2})$/)?.[1] ?? '';
+  return {
+    cep: (a.postcode ?? '').replace(/\D/g, '').slice(0, 8),
+    street: a.road ?? '',
+    number: a.house_number ?? '',
+    neighborhood: a.suburb ?? a.neighbourhood ?? a.quarter ?? a.city_district ?? '',
+    city: a.city ?? a.town ?? a.village ?? a.municipality ?? '',
+    state: uf
+  };
 }
 
 /**

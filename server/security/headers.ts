@@ -59,9 +59,9 @@ export function securityHeaders(webIndex?: string) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    // Localização só na página do entregador (o cliente acompanha a entrega no mapa); bloqueada no resto do site.
-    const courierPage = req.path.startsWith('/entregador/');
-    res.setHeader('Permissions-Policy', `camera=(), microphone=(), geolocation=${courierPage ? '(self)' : '()'}`);
+    // Localização só para o próprio site (o cliente usa "minha localização" no app, o entregador no trabalho); o
+    // site é uma página só (SPA), então a regra vale para todas as rotas. Sites de fora nunca pedem.
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
     if (csp) res.setHeader('Content-Security-Policy', csp);
     // HSTS só em HTTPS (com TRUST_PROXY, req.secure considera o X-Forwarded-Proto do proxy).
     if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

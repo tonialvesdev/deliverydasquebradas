@@ -1318,6 +1318,22 @@ export const api = {
       { method: 'POST', body: JSON.stringify(address) },
       false
     ),
+  /** Ponto do GPS → rua, bairro, cidade e CEP (null se o mapa não achar). */
+  marketplaceReverse: (point: [number, number]) =>
+    request<{
+      address: {
+        cep: string;
+        street: string;
+        number: string;
+        neighborhood: string;
+        city: string;
+        state: string;
+      } | null;
+    }>(
+      '/api/marketplace/locate/reverse',
+      { method: 'POST', body: JSON.stringify({ lat: point[0], lng: point[1] }) },
+      false
+    ).then((resposta) => resposta.address),
   marketplaceMyStore: () =>
     request<{ listed: boolean; category: MarketplaceCategoryId | null; segment: string; hasSettings: boolean }>(
       '/api/marketplace/minha-loja'

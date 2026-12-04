@@ -39,6 +39,7 @@ import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
 import privacyRoutes from './routes/privacy';
 import contatoRoutes from './routes/contato';
+import contaClienteRoutes from './routes/contaCliente';
 import repassesRoutes from './routes/repasses';
 import freteRedeRoutes from './routes/freteRede';
 import redeRoutes from './routes/rede';
@@ -167,6 +168,7 @@ export function createApp() {
   app.use('/api/security', securityRoutes);
   app.use('/api/privacy', privacyRoutes);
   app.use('/api/contato', contatoRoutes);
+  app.use('/api/cliente', contaClienteRoutes);
 
   // Instalador e atualizações do app desktop (o electron-updater busca /downloads/desktop/latest.yml).
   // O latest.yml não pode ficar em cache: é ele que diz qual é a versão mais nova.

@@ -28,6 +28,8 @@ import {
 } from '../utils/marketplace';
 import { Icone, IconeCategoria } from '../components/marketplace/IconesMk';
 import { useIconeDoCliente } from '../hooks/useIconeDoCliente';
+import { EntradaCliente } from '../components/marketplace/EntradaCliente';
+import { contaCliente, useClienteConta, type ClienteConta } from '../services/contaCliente';
 import './marketplace.css';
 
 const formatCurrency = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -142,6 +144,8 @@ function JanelaEndereco({
   const [uf, setUf] = useState(atual?.state ?? '');
   const [aviso, setAviso] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  /** Ponto do GPS: com ele, o endereço preenchido não precisa ir ao mapa de novo. */
+  const [gps, setGps] = useState<[number, number] | null>(null);
   const caixa = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -166,7 +170,7 @@ function JanelaEndereco({
 
   const salvar = async (event: FormEvent) => {
     event.preventDefault();
-    if (!cidade.trim() && cep.replace(/\D/g, '').length !== 8) return setAviso('Informe o CEP.');
+    if (!gps && !cidade.trim() && cep.replace(/\D/g, '').length !== 8) return setAviso('Informe o CEP.');
     setOcupado(true);
     setAviso('');
     const endereco: SavedAddress = {
@@ -178,6 +182,15 @@ function JanelaEndereco({
       city: cidade.trim(),
       state: uf.trim()
     };
+    if (gps) {
+      setOcupado(false);
+      return onSalvar({
+        ...endereco,
+        label: endereco.label || 'Minha localização',
+        latitude: gps[0],
+        longitude: gps[1]
+      });
+    }
     try {
       const ponto = await api.marketplaceLocate({
         cep: endereco.cep,
@@ -196,28 +209,46 @@ function JanelaEndereco({
   };
 
   const usarLocalizacao = () => {
-    if (!navigator.geolocation) return setAviso('Este aparelho não informa a localização.');
+    if (!navigator.geolocation) return setAviso('Este aparelho não informa a localização. Digite o CEP.');
     setOcupado(true);
+    setAviso('');
     navigator.geolocation.getCurrentPosition(
-      (posicao) => {
+      async (posicao) => {
+        const ponto: [number, number] = [posicao.coords.latitude, posicao.coords.longitude];
+        const achado = await api.marketplaceReverse(ponto).catch(() => null);
         setOcupado(false);
-        onSalvar({
-          label: 'Minha localização',
-          cep: '',
-          street: '',
-          number: '',
-          neighborhood: '',
-          city: '',
-          state: '',
-          latitude: posicao.coords.latitude,
-          longitude: posicao.coords.longitude
-        });
+        setGps(ponto);
+        if (!achado?.street && !achado?.city) {
+          // Sem o nome da rua: guarda só o ponto (já dá para ver quem entrega aqui).
+          return onSalvar({
+            label: 'Minha localização',
+            cep: '',
+            street: '',
+            number: '',
+            neighborhood: '',
+            city: '',
+            state: '',
+            latitude: ponto[0],
+            longitude: ponto[1]
+          });
+        }
+        setCep(achado.cep ? achado.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2') : '');
+        setRua(achado.street);
+        setNumero(achado.number);
+        setBairro(achado.neighborhood);
+        setCidade(achado.city);
+        setUf(achado.state);
+        setAviso('Achamos você aqui. Confira o número e toque em Salvar endereço.');
       },
-      () => {
+      (falha) => {
         setOcupado(false);
-        setAviso('Não deu para pegar a localização. Libere o acesso ou digite o CEP.');
+        setAviso(
+          falha.code === falha.PERMISSION_DENIED
+            ? 'A localização está bloqueada para este site. Libere nas permissões do navegador ou digite o CEP.'
+            : 'Não deu para pegar a localização agora. Tente de novo ou digite o CEP.'
+        );
       },
-      { enableHighAccuracy: true, timeout: 12_000 }
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 }
     );
   };
 
@@ -227,10 +258,11 @@ function JanelaEndereco({
         <h2 id="mk-end-titulo">Onde você está?</h2>
         <p className="mk-dialog-lead">Assim mostramos quem entrega no seu endereço e quanto custa a entrega.</p>
         <button type="button" className="mk-btn ghost" onClick={usarLocalizacao} disabled={ocupado}>
-          📍 Usar minha localização
+          <Icone nome="local" tamanho={18} />
+          {ocupado ? 'Buscando sua localização…' : 'Usar minha localização'}
         </button>
         <div className="mk-campos">
-          <label>
+          <label className="mk-c3">
             CEP
             <input
               inputMode="numeric"
@@ -244,23 +276,23 @@ function JanelaEndereco({
               placeholder="00000-000"
             />
           </label>
-          <label className="mk-span2">
+          <label className="mk-c6">
             Rua
             <input value={rua} onChange={(event) => setRua(event.target.value)} autoComplete="address-line1" />
           </label>
-          <label>
+          <label className="mk-c2">
             Número
             <input value={numero} onChange={(event) => setNumero(event.target.value)} inputMode="numeric" />
           </label>
-          <label className="mk-span2">
+          <label className="mk-c4">
             Bairro
             <input value={bairro} onChange={(event) => setBairro(event.target.value)} />
           </label>
-          <label className="mk-span2">
+          <label className="mk-c4">
             Cidade
             <input value={cidade} onChange={(event) => setCidade(event.target.value)} autoComplete="address-level2" />
           </label>
-          <label>
+          <label className="mk-c2">
             UF
             <input value={uf} maxLength={2} onChange={(event) => setUf(event.target.value.toUpperCase())} />
           </label>
@@ -290,6 +322,90 @@ type Aba = 'inicio' | 'pedidos' | 'favoritos';
  * (com ?via=app, para voltar e para o pedido contar como do app).
  */
 export function Marketplace() {
+  const cliente = useClienteConta();
+  useIconeDoCliente();
+  useEffect(() => {
+    document.title = cliente ? 'Delivery das Quebradas · Peça agora' : 'Entrar · Delivery das Quebradas';
+  }, [cliente]);
+  // Para pedir é preciso ter conta: sem sessão, a entrada (entrar ou criar conta) vem antes das lojas.
+  if (!cliente) return <EntradaCliente />;
+  return <MarketplaceApp cliente={cliente} />;
+}
+
+function iniciais(nome: string) {
+  const partes = nome.trim().split(/\s+/);
+  return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase() || '?';
+}
+
+/** Minha conta: dados, sair e excluir a conta. */
+function ContaDialog({ cliente, onFechar }: { cliente: ClienteConta; onFechar: () => void }) {
+  const caixa = useRef<HTMLDialogElement | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
+  const [aviso, setAviso] = useState('');
+  useEffect(() => {
+    const dialog = caixa.current;
+    if (dialog && !dialog.open) dialog.showModal?.();
+  }, []);
+  const celular = cliente.celular.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+  return (
+    <dialog ref={caixa} className="mk-dialog mk-conta-dialog" onClose={onFechar} aria-labelledby="mk-conta-titulo">
+      <div className="mk-conta-topo">
+        <span className="mk-conta-avatar" aria-hidden="true">
+          {iniciais(cliente.nome)}
+        </span>
+        <div>
+          <h2 id="mk-conta-titulo">{cliente.nome}</h2>
+          <p>{cliente.email}</p>
+          <p>{celular}</p>
+        </div>
+      </div>
+      {aviso && (
+        <p className="mk-aviso" role="alert">
+          {aviso}
+        </p>
+      )}
+      {excluindo ? (
+        <div className="mk-conta-excluir">
+          <p>
+            Excluir a conta apaga seu nome, e-mail e celular do app. Os pedidos já feitos continuam com as lojas. Não dá
+            para desfazer.
+          </p>
+          <div className="mk-dialog-acoes">
+            <button type="button" className="mk-btn ghost" onClick={() => setExcluindo(false)}>
+              Manter conta
+            </button>
+            <button
+              type="button"
+              className="mk-btn perigo"
+              onClick={() =>
+                void contaCliente
+                  .excluir()
+                  .catch((erro: Error) => setAviso(erro.message || 'Não foi possível excluir.'))
+              }
+            >
+              Excluir de vez
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mk-dialog-acoes">
+          <button type="button" className="mk-btn ghost" onClick={() => setExcluindo(true)}>
+            Excluir conta
+          </button>
+          <button type="button" className="mk-btn ghost" onClick={() => contaCliente.sair()}>
+            Sair
+          </button>
+          <button type="button" className="mk-btn" onClick={() => caixa.current?.close()}>
+            Fechar
+          </button>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+function MarketplaceApp({ cliente }: { cliente: ClienteConta }) {
+  const [contaAberta, setContaAberta] = useState(false);
   const [params, setParams] = useSearchParams();
   const [lojas, setLojas] = useState<MarketplaceStore[] | null>(null);
   const [banners, setBanners] = useState<MarketplaceBanner[]>([]);
@@ -332,11 +448,6 @@ export function Marketplace() {
     const timer = window.setInterval(() => void carregar(), 60_000);
     return () => window.clearInterval(timer);
   }, [carregar]);
-
-  useEffect(() => {
-    document.title = 'Delivery das Quebradas · Peça agora';
-  }, []);
-  useIconeDoCliente();
 
   // Pratos de todas as lojas, enquanto digita (espera parar de digitar).
   useEffect(() => {
@@ -430,8 +541,18 @@ export function Marketplace() {
             Meus pedidos{pedidos.length ? ` (${pedidos.length})` : ''}
           </button>
           <ThemeToggle />
+          <button
+            type="button"
+            className="mk-conta"
+            onClick={() => setContaAberta(true)}
+            aria-label={`Minha conta (${cliente.nome})`}
+            title={cliente.nome}
+          >
+            {iniciais(cliente.nome)}
+          </button>
         </div>
       </header>
+      {contaAberta && <ContaDialog cliente={cliente} onFechar={() => setContaAberta(false)} />}
 
       <main className="mk-main">
         {erro && (
@@ -626,7 +747,13 @@ export function Marketplace() {
 
             <section className="mk-secao" aria-labelledby="mk-lojas-titulo">
               <h2 id="mk-lojas-titulo">
-                {buscando ? `Lojas para "${busca.trim()}"` : categoria ? categoryLabel(categoria) : 'Lojas'}
+                {buscando
+                  ? `Lojas para "${busca.trim()}"`
+                  : categoria
+                    ? categoryLabel(categoria)
+                    : ponto
+                      ? 'Lojas perto de você'
+                      : 'Lojas'}
                 {lojas && !buscando && !categoria && <small> · {abertas} aberta(s) agora</small>}
               </h2>
               {lojas === null && !erro ? (

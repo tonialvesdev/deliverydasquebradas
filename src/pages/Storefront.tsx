@@ -61,6 +61,8 @@ import {
 import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
 import { rememberOrder } from '../utils/marketplace';
 import { ChatPedido } from '../components/chat/ChatPedido';
+import { EntradaCliente } from '../components/marketplace/EntradaCliente';
+import { mascaraCelular, useClienteConta } from '../services/contaCliente';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cartKey = (slug: string) => `deliverydq:public-cart:${slug}`;
@@ -414,6 +416,23 @@ export function Storefront() {
       ? tableParam
       : undefined;
   const tableMode = tableNumber !== undefined;
+  // Para pedir pelo app é preciso ter conta (na mesa do salão, não). Sem conta, "Continuar" abre a entrada.
+  const cliente = useClienteConta();
+  const [pedirConta, setPedirConta] = useState(false);
+  const precisaConta = !tableMode && !cliente;
+  useEffect(() => {
+    if (!cliente) return;
+    // Nome e celular da conta já vêm preenchidos (o cliente ainda pode trocar só neste pedido).
+    setCustomerName((atual) => atual || cliente.nome);
+    setCustomerPhone((atual) => atual || mascaraCelular(cliente.celular));
+  }, [cliente]);
+  // Entrou pela janela ao continuar o pedido: segue direto para a finalização.
+  useEffect(() => {
+    if (!cliente || !pedirConta) return;
+    setPedirConta(false);
+    setCheckout(true);
+    window.scrollTo({ top: 0 });
+  }, [cliente, pedirConta]);
   const categories = useMemo(
     () => ['Todos', ...Array.from(new Set(products.map((product) => product.category)))],
     [products]
@@ -821,6 +840,7 @@ export function Storefront() {
   const finishOrder = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!cartItems.length) return setError('Seu carrinho está vazio.');
+    if (precisaConta) return setPedirConta(true);
     // As mesmas regras do servidor, conferidas antes de enviar (na mesa o WhatsApp é opcional).
     const phoneDigits = customerPhone.replace(/\D/g, '');
     const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
@@ -1810,6 +1830,7 @@ export function Storefront() {
             />
           );
         })()}
+      {pedirConta && precisaConta && <EntradaCliente emJanela onFechar={() => setPedirConta(false)} />}
       {cartOpen && (
         <div className="storefront-cart-backdrop" role="presentation" onMouseDown={() => setCartOpen(false)}>
           <aside
@@ -1898,6 +1919,7 @@ export function Storefront() {
                 type="button"
                 onClick={() => {
                   setCartOpen(false);
+                  if (precisaConta) return setPedirConta(true);
                   setCheckout(true);
                   trackMetaEvent('InitiateCheckout', {
                     value: Math.round(subtotal * 100) / 100,

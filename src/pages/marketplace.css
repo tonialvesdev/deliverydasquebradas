@@ -18,7 +18,12 @@
   min-height: 100vh;
   background: var(--mk-bg);
   color: var(--mk-ink);
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   font-size: 14px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -702,8 +707,20 @@
 }
 .mk-campos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
+}
+.mk-campos .mk-c2 {
+  grid-column: span 2;
+}
+.mk-campos .mk-c3 {
+  grid-column: span 3;
+}
+.mk-campos .mk-c4 {
+  grid-column: span 4;
+}
+.mk-campos .mk-c6 {
+  grid-column: span 6;
 }
 .mk-campos label {
   display: grid;
@@ -716,6 +733,9 @@
   grid-column: span 2;
 }
 .mk-campos input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: 42px;
   padding: 0 12px;
   border: 1px solid var(--mk-line);
@@ -728,6 +748,74 @@
 .mk-campos input:focus {
   border-color: var(--mk-ink);
   outline: none;
+}
+.mk-dialog > .mk-btn.ghost:first-of-type,
+.mk-dialog form > .mk-btn.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+/* Minha conta (no topo): iniciais em círculo amarelo e a janela com os dados, sair e excluir. */
+.mk-conta {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mk-yellow);
+  color: #17130e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk-conta:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.mk-conta-dialog {
+  padding: 20px;
+}
+.mk-conta-dialog[open] {
+  display: grid;
+  gap: 16px;
+}
+.mk-conta-topo {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.mk-conta-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--mk-black);
+  color: var(--mk-yellow);
+  font-size: 18px;
+  font-weight: 600;
+}
+.mk-conta-topo p {
+  margin: 2px 0 0;
+  color: var(--mk-muted);
+  font-size: 13.5px;
+}
+.mk-conta-excluir {
+  display: grid;
+  gap: 12px;
+}
+.mk-conta-excluir p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mk-btn.perigo {
+  background: var(--mk-red);
+  color: #ffffff;
 }
 .mk-dialog-acoes {
   display: flex;

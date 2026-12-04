@@ -5,7 +5,7 @@ import { mutateCollection, readCollectionBy, writeCollection } from '../database
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { currentBusiness } from '../services/currentBusiness';
 import { audit, requireStaffArea } from '../services/equipeInterna';
-import { geocodeAddress, pointFromCep } from '../services/geocoding';
+import { geocodeAddress, pointFromCep, reverseGeocode } from '../services/geocoding';
 import {
   clearMarketplaceCache,
   MARKETPLACE_CONFIG_COLLECTION,
@@ -85,6 +85,21 @@ router.post(
     if (!point)
       return res.status(404).json({ message: 'Não achamos esse endereço no mapa. Confira o CEP e o número.' });
     res.json({ latitude: point[0], longitude: point[1] });
+  })
+);
+
+/** Ponto do "usar minha localização" → rua, bairro e cidade (para mostrar no topo e preencher a entrega). */
+router.post(
+  '/locate/reverse',
+  wrap(async (req, res) => {
+    const now = Date.now();
+    const recent = (limited.get(req.ip ?? '') ?? []).filter((at) => now - at < 60_000);
+    if (recent.length >= 20) return res.status(429).json({ message: 'Muitas consultas. Aguarde um minuto.' });
+    limited.set(req.ip ?? '', [...recent, now]);
+    const point = pointFrom((req.body ?? {}) as Record<string, unknown>);
+    if (!point) return res.status(400).json({ message: 'Localização inválida.' });
+    const address = await reverseGeocode(point[0], point[1]).catch(() => null);
+    res.json({ address });
   })
 );
 

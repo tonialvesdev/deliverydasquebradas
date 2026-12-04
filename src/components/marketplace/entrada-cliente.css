@@ -1,0 +1,343 @@
+/*
+ * Entrada do app do cliente (entrar ou criar conta). Mesmos tokens do marketplace: branco, Inter 500–600, preto da
+ * marca no topo (celular) ou na coluna da esquerda (PC), botão amarelo com texto preto.
+ */
+.ec {
+  --ec-bg: #ffffff;
+  --ec-soft: #f6f5f3;
+  --ec-ink: #1f1f1f;
+  --ec-muted: #6f6f6f;
+  --ec-line: #e6e4e1;
+  --ec-yellow: #fcbe14;
+  --ec-black: #17130e;
+  --ec-red: #c8201a;
+  color: var(--ec-ink);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+:root[data-theme='dark'] .ec {
+  --ec-bg: #141210;
+  --ec-soft: #1e1b18;
+  --ec-ink: #ece7e1;
+  --ec-muted: #a8a097;
+  --ec-line: #2e2a26;
+  --ec-red: #ff6a52;
+}
+
+/* ---------- página inteira ---------- */
+.ec-pagina {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  background: var(--ec-black);
+}
+.ec-marca {
+  display: grid;
+  gap: 18px;
+  padding: max(18px, env(safe-area-inset-top)) 20px 30px;
+  color: #f3ede4;
+  background: radial-gradient(110% 120% at 100% 0%, rgba(232, 87, 28, 0.42), transparent 55%),
+    radial-gradient(80% 120% at 0% 100%, rgba(252, 190, 20, 0.16), transparent 60%), var(--ec-black);
+}
+.ec-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.ec-logo img {
+  border-radius: 11px;
+}
+.ec-logo b {
+  font-weight: 600;
+}
+.ec-marca-titulo {
+  max-width: 22ch;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.ec-marca ul {
+  display: none;
+}
+
+.ec-painel {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 26px 20px max(28px, env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: var(--ec-bg);
+}
+.ec-painel h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ec-lead {
+  margin: -6px 0 0;
+  color: var(--ec-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ec-lead b {
+  color: var(--ec-ink);
+  font-weight: 500;
+}
+
+.ec-abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--ec-line);
+}
+.ec-abas button {
+  padding: 11px 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ec-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ec-abas button.on {
+  color: var(--ec-ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--ec-ink);
+}
+.ec-abas button:focus-visible {
+  outline: 2px solid var(--ec-yellow);
+  outline-offset: -2px;
+}
+
+/* O botão do Google vem com o próprio "ou" em cima: aqui o "ou" fica embaixo dele. */
+.ec-google .google-login-divisor {
+  display: none;
+}
+.ec-google .google-login {
+  margin: 0;
+}
+.ec-ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--ec-muted);
+  font-size: 13px;
+}
+.ec-ou::before,
+.ec-ou::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ec-line);
+}
+
+.ec-form {
+  display: grid;
+  gap: 12px;
+}
+.ec-form label {
+  display: grid;
+  gap: 6px;
+}
+.ec-form label > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+.ec-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--ec-line);
+  border-radius: 10px;
+  background: var(--ec-soft);
+  color: var(--ec-ink);
+  font: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+.ec-form input:focus {
+  border-color: var(--ec-ink);
+  background: var(--ec-bg);
+  outline: none;
+}
+.ec-senha {
+  position: relative;
+}
+.ec-senha input {
+  padding-right: 88px;
+}
+.ec-senha button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ec-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.ec-erro {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ec-red) 10%, var(--ec-bg));
+  color: var(--ec-red);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ec-principal {
+  min-height: 50px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ec-yellow);
+  color: #17130e;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ec-principal:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.ec-principal:focus-visible,
+.ec-texto:focus-visible,
+.ec-senha button:focus-visible {
+  outline: 2px solid var(--ec-ink);
+  outline-offset: 2px;
+}
+.ec-texto {
+  justify-self: center;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ec-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ec-legal {
+  margin: 0;
+  color: var(--ec-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ec-legal a {
+  color: var(--ec-ink);
+}
+
+/* ---------- por cima da loja (ao continuar o pedido) ---------- */
+.ec-janela {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(23, 19, 14, 0.55);
+  backdrop-filter: blur(3px);
+}
+.ec-janela .ec-painel {
+  width: min(460px, 100%);
+  max-height: 94dvh;
+  overflow: auto;
+  box-sizing: border-box;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+}
+.ec-fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ec-soft);
+  color: var(--ec-ink);
+  cursor: pointer;
+}
+
+/* ---------- PC: marca à esquerda, formulário à direita ---------- */
+@media (min-width: 900px) {
+  .ec-pagina {
+    grid-template-columns: minmax(380px, 1fr) minmax(440px, 560px);
+    grid-template-rows: none;
+  }
+  .ec-marca {
+    align-content: space-between;
+    padding: 40px 56px;
+  }
+  .ec-marca-texto {
+    display: grid;
+    gap: 22px;
+    padding-bottom: 40px;
+  }
+  .ec-marca-titulo {
+    font-size: 36px;
+    line-height: 1.15;
+  }
+  .ec-marca ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: rgba(243, 237, 228, 0.78);
+    font-size: 15px;
+  }
+  .ec-marca li {
+    display: flex;
+    gap: 10px;
+  }
+  .ec-marca li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: var(--ec-yellow);
+  }
+  .ec-pagina .ec-painel {
+    align-content: center;
+    padding: 48px 64px;
+    border-radius: 0;
+  }
+  .ec-pagina .ec-painel > * {
+    width: 100%;
+    max-width: 400px;
+    justify-self: center;
+  }
+  .ec-pagina .ec-painel h1 {
+    font-size: 26px;
+  }
+  .ec-janela {
+    align-items: center;
+  }
+  .ec-janela .ec-painel {
+    padding: 30px 32px;
+    border-radius: 16px;
+  }
+}
