@@ -722,3 +722,156 @@ select {
   color: #ffffff;
   font-weight: 700;
 }
+
+/* =====================================================================
+   Cadastro e conta no padrão do gestor (2026-12): topo claro com a marca,
+   passos em pílulas, campos e cartões com borda suave, opções marcadas
+   no "ativo" (preto de dia, amarelo à noite) e botões com sombra.
+   ===================================================================== */
+.ent-topo {
+  padding: calc(16px + env(safe-area-inset-top)) 18px 18px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--branco);
+  color: var(--texto);
+}
+.ent-marca img {
+  border-radius: 10px;
+}
+.ent-marca em {
+  color: var(--laranja);
+}
+.ent-topo h1 {
+  font-weight: 800;
+}
+.ent-topo p,
+.ent-topo small {
+  color: var(--apoio);
+}
+.ent-teste {
+  background: var(--pilula-amarela) !important;
+  color: var(--pilula-amarela-texto) !important;
+  font-weight: 700;
+}
+.ent-passos span {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pilula-neutra);
+}
+.ent-passos .is-feito {
+  background: #1fbf63;
+}
+.ent-passos .is-agora {
+  background: var(--amarelo);
+}
+.ent-boas-vindas .ent-topo {
+  background: radial-gradient(120% 80% at 100% 0%, rgba(252, 190, 20, 0.28), transparent 60%), var(--branco);
+}
+.ent-boas-vindas .ent-topo h1 {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+.ent-botao {
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(252, 190, 20, 0.3);
+}
+.ent-botao.is-secundario {
+  border: 1.5px solid var(--borda);
+  background: var(--branco);
+  box-shadow: none;
+}
+.ent-botao.is-perigo {
+  box-shadow: none;
+}
+.ent-pe {
+  border-top-color: var(--borda);
+  background: var(--branco);
+}
+.ent-campo > span {
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ent-campo input,
+.ent-campo select,
+.ent-bairro-novo input {
+  border: 1.5px solid var(--borda);
+}
+.ent-opcoes button {
+  border: 1.5px solid var(--borda);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.ent-opcoes button.is-marcado {
+  border-color: var(--ativo);
+  background: var(--ativo);
+  color: var(--ativo-texto);
+}
+.ent-marcar input {
+  accent-color: #1f8a4c;
+}
+.ent-como li::before {
+  background: var(--asfalto);
+  color: var(--amarelo);
+}
+:root[data-tema='noite'] .ent-como li::before {
+  background: var(--amarelo);
+  color: var(--asfalto);
+}
+.ent-como li {
+  border-bottom-color: var(--borda);
+}
+.ent-como strong {
+  font-weight: 800;
+}
+.ent-doc,
+.ent-resumo,
+.ent-perigo,
+.ent-correcao,
+.ent-termo,
+.ent-chips li {
+  border-color: var(--borda);
+  box-shadow: var(--sombra);
+}
+.ent-doc,
+.ent-resumo,
+.ent-perigo,
+.ent-correcao {
+  border-radius: 16px;
+}
+.ent-perigo,
+.ent-correcao {
+  border-color: #f0a89f;
+}
+.ent-situacao {
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(23, 19, 14, 0.18);
+}
+.ent-situacao h2 {
+  font-weight: 800;
+}
+.ent-estado {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(252, 190, 20, 0.16);
+}
+.ent-situacao.is-aprovado .ent-estado {
+  background: rgba(61, 220, 132, 0.16);
+}
+.ent-situacao.is-recusado .ent-estado,
+.ent-situacao.is-suspenso .ent-estado {
+  background: rgba(229, 57, 45, 0.2);
+}
+.ent-trilha li.is-feito::before {
+  background: #1fbf63;
+  box-shadow: 0 0 0 1px #1fbf63;
+}
+.ent-dica.is-destaque {
+  border-color: var(--borda);
+  background: var(--pilula-amarela);
+  color: var(--texto);
+}
+.ent-erro {
+  background: var(--pilula-vermelha);
+  color: var(--pilula-vermelha-texto);
+  font-weight: 600;
+}
