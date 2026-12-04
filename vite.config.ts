@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react';
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 const MAP_PACKAGES = /[\\/]node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/;
+// Mapa vetorial (só o app do entregador): pacote próprio para não pesar nos outros mapas.
+const MAPLIBRE_PACKAGES = /[\\/]node_modules[\\/](maplibre-gl|@maplibre)[\\/]/;
 const QRCODE_PACKAGES = /[\\/]node_modules[\\/](qrcode|pngjs|dijkstrajs)[\\/]/;
 
 /**
@@ -77,9 +79,14 @@ export default defineConfig({
           groups: [
             {
               name: 'vendor-react',
-              test: (id) => id.includes('node_modules') && !MAP_PACKAGES.test(id) && !QRCODE_PACKAGES.test(id),
+              test: (id) =>
+                id.includes('node_modules') &&
+                !MAP_PACKAGES.test(id) &&
+                !MAPLIBRE_PACKAGES.test(id) &&
+                !QRCODE_PACKAGES.test(id),
               priority: 30
             },
+            { name: 'vendor-maplibre', test: MAPLIBRE_PACKAGES, priority: 19 },
             { name: 'vendor-mapa', test: MAP_PACKAGES, priority: 20 },
             { name: 'vendor-qrcode', test: QRCODE_PACKAGES, priority: 20 }
           ]
