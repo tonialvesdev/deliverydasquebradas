@@ -49,3 +49,8 @@
   border-color: #3a342d;
   background: #0e0b08;
 }
+:root[data-theme='dark'] .gestor-checkin-validade button[aria-checked='true'] {
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+}

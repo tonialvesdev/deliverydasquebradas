@@ -27,6 +27,8 @@ export type EntregaNaTela = {
   repasseCentavos: number;
   kmEntrega: number;
   exigeCodigo: boolean;
+  /** A loja usa o check-in por QR: "cheguei na loja" pede o QR (ou os 6 números). */
+  pedeCheckin?: boolean;
   loja: { nome: string; telefone: string; endereco: string; latitude: number; longitude: number };
   cliente?: { nome: string; telefone: string; endereco: string; latitude?: number; longitude?: number };
   itens: number;
@@ -177,7 +179,8 @@ export const api = {
   aceitar: (pedido: string) =>
     chamar<{ entrega: EntregaNaTela }>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/aceitar`),
   recusar: (pedido: string) => chamar<void>('POST', `/trabalho/ofertas/${encodeURIComponent(pedido)}/recusar`),
-  avancar: (codigo?: string) => chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo }),
+  avancar: (codigo?: string, checkin?: string) =>
+    chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo, checkin }),
   corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas'),
   clienteNaoAtende: () => chamar<{ entrega: EntregaNaTela }>('POST', '/trabalho/entrega/ausente'),
   fotoDoClienteAusente: (imagem: string, latitude?: number, longitude?: number) =>

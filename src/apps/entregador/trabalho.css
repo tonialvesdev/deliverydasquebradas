@@ -1636,3 +1636,58 @@
   color: var(--ativo-texto);
   font-weight: 800;
 }
+
+/* ---------- check-in por QR na loja ---------- */
+.trb-checkin {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(23, 19, 14, 0.6);
+}
+.trb-checkin > div {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--branco);
+}
+.trb-checkin h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+}
+.trb-checkin p {
+  margin: 0;
+  color: var(--apoio);
+  font-size: 15px;
+}
+.trb-checkin .trb-local-botoes {
+  margin-top: 2px;
+}
+.trb-checkin-camera {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: #000;
+}
+.trb-checkin-camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trb-checkin-camera span {
+  position: absolute;
+  inset: 18%;
+  border: 4px solid var(--amarelo);
+  border-radius: 18px;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+}
+.trb-checkin .trb-codigo input {
+  letter-spacing: 0.3em;
+}

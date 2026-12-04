@@ -1,3 +1,4 @@
+import { checkinValendo } from '../../src/utils/checkinQr';
 import { randomUUID } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import type { Business, StorefrontDelivery, StorefrontOrder, User } from '../../src/types';
@@ -43,6 +44,7 @@ import {
 import {
   aceitarOferta,
   avancarEtapa,
+  checkinDaLoja,
   comecarEsperaDoCliente,
   encerrarClienteAusente,
   fotoDoClienteAusente,
@@ -456,10 +458,11 @@ function cobrancaNaPorta(pedido: StorefrontOrder) {
 }
 
 async function entregaParaTela(chamada: Chamada) {
-  const [pedido, loja, delivery] = await Promise.all([
+  const [pedido, loja, delivery, checkin] = await Promise.all([
     findOne<StorefrontOrder>('storefront-orders', chamada.id),
     findOne<Business>('businesses', chamada.businessId),
-    readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', chamada.businessId)
+    readCollectionBy<StorefrontDelivery>('storefront-delivery', 'businessId', chamada.businessId),
+    checkinDaLoja(chamada.businessId)
   ]);
   const enderecoLoja = delivery[0]?.address;
   return {
@@ -469,6 +472,8 @@ async function entregaParaTela(chamada: Chamada) {
     repasseCentavos: chamada.repasseCentavos,
     kmEntrega: chamada.kmEntrega,
     exigeCodigo: chamada.exigeCodigo,
+    // Indo à loja com o QR de check-in valendo: "cheguei na loja" pede o QR.
+    pedeCheckin: chamada.etapa === 'indo_loja' && checkinValendo(checkin ?? undefined, Date.now()),
     loja: {
       nome: loja?.name ?? 'Loja',
       telefone: loja?.whatsapp ?? '',
@@ -585,7 +590,8 @@ trabalho.post(
   '/entrega/avancar',
   wrap(async (req: ComEntregador, res) => {
     const codigo = typeof req.body?.codigo === 'string' ? req.body.codigo.slice(0, 8) : undefined;
-    const resultado = await avancarEtapa(req.entregadorId!, codigo);
+    const checkin = typeof req.body?.checkin === 'string' ? req.body.checkin.slice(0, 40) : undefined;
+    const resultado = await avancarEtapa(req.entregadorId!, codigo, Date.now(), checkin);
     if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
     res.json({
       entrega: resultado.chamada.etapa === 'entregue' ? undefined : await entregaParaTela(resultado.chamada)

@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import type { StorefrontDelivery, StorefrontOrder } from '../../src/types';
 import { kmPelasRuas, NOME_ETAPA } from '../../src/utils/despachoRede';
-import { findOne, readCollection, readCollectionBy } from '../database/repository';
+import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
+import {
+  novoCheckin,
+  situacaoDoCheckin,
+  validadeValida,
+  type CheckinDaLoja
+} from '../../src/utils/checkinQr';
 import type { PresencaRede } from '../../src/utils/despachoRede';
 import { todosEntregadores } from '../services/redeEntregadores';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
@@ -9,6 +15,8 @@ import { currentBusiness } from '../services/currentBusiness';
 import {
   cancelarChamada,
   COLECAO_CHAMADAS,
+  COLECAO_CHECKIN,
+  checkinDaLoja,
   COLECAO_PRESENCA,
   chamadaAutomaticaLigada,
   chamadaDoPedido,
@@ -130,6 +138,61 @@ router.get(
       })
     );
     res.json({ entregadores: lista });
+  })
+);
+
+/* ---------- check-in por QR ---------- */
+
+const respostaDoCheckin = (checkin: CheckinDaLoja | undefined) => ({
+  checkin: checkin ?? null,
+  situacao: situacaoDoCheckin(checkin, Date.now())
+});
+
+async function gravarCheckin(checkin: CheckinDaLoja) {
+  await mutateCollection<CheckinDaLoja, true>(COLECAO_CHECKIN, (lista) => ({
+    items: [...lista.filter((item) => item.id !== checkin.id), checkin],
+    result: true
+  }));
+  return checkin;
+}
+
+router.get(
+  '/checkin',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    res.json(respostaDoCheckin((await checkinDaLoja(business.id)) ?? undefined));
+  })
+);
+
+/** Liga ou desliga. Ligar sem QR ou com o QR vencido gera um novo (para imprimir). */
+router.put(
+  '/checkin',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const ligado = req.body?.ligado === true;
+    const dias = validadeValida(req.body?.dias);
+    const atual = (await checkinDaLoja(business.id)) ?? undefined;
+    const agora = Date.now();
+    const precisaDeNovo = ligado && (!atual || Date.parse(atual.expiraEm) <= agora);
+    const checkin = precisaDeNovo
+      ? novoCheckin(business.id, dias, true, agora)
+      : atual
+        ? { ...atual, ligado, dias }
+        : novoCheckin(business.id, dias, false, agora);
+    res.json(respostaDoCheckin(await gravarCheckin(checkin)));
+  })
+);
+
+/** QR novo (o anterior para de valer na hora): validade de 7 dias ou 1 mês. */
+router.post(
+  '/checkin/novo',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const checkin = novoCheckin(business.id, validadeValida(req.body?.dias), true, Date.now());
+    res.json(respostaDoCheckin(await gravarCheckin(checkin)));
   })
 );
 

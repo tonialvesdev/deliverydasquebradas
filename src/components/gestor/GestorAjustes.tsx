@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { suggestPrepTimes, type PrepSuggestion } from '../../utils/linhaDoTempo';
 import { Icon } from '../Icon';
 import { pdvStatus } from '../pdv/operacao';
@@ -28,7 +28,8 @@ export function GestorAjustes({
   onAutoAcceptChange,
   prepTimes,
   onPrepTimesChange,
-  sugestao
+  sugestao,
+  checkin
 }: {
   orders: PdvOrder[];
   autoAccept: boolean;
@@ -37,6 +38,8 @@ export function GestorAjustes({
   onPrepTimesChange: (value: PrepTimes) => void;
   /** Sugestão do servidor (todos os pedidos dos 14 dias); sem ela, a conta usa só os pedidos do quadro. */
   sugestao?: PrepSuggestion | null;
+  /** Bloco do check-in por QR (GestorCheckin), montado por quem tem a loja. */
+  checkin?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -197,6 +200,7 @@ export function GestorAjustes({
               </>
             )}
           </div>
+          {checkin}
         </section>
       )}
     </div>

@@ -22,6 +22,7 @@ import './trabalho.css';
 import { fotoParaEnvio } from './foto';
 import { eNoite, type Clima, type PreferenciaDeTema } from '../../utils/climaDoEntregador';
 import { ConversasDaEntrega } from './Conversas';
+import { LerCheckin } from './LerCheckin';
 import { falar, lerPreferencias, ofertaEmRepeticao, salvarPreferencias, tocar } from './sons';
 
 const MapaDoEntregador = lazy(() => import('./MapaDoEntregador'));
@@ -436,6 +437,7 @@ function TelaDaEntrega({
 }) {
   const [codigo, setCodigo] = useState('');
   const [conversas, setConversas] = useState(false);
+  const [checkinAberto, setCheckinAberto] = useState(false);
   const [erro, setErro] = useState('');
   const [indo, setIndo] = useState(false);
   const naLoja = entrega.etapa === 'indo_loja' || entrega.etapa === 'na_loja';
@@ -449,11 +451,18 @@ function TelaDaEntrega({
         latitude: entrega.cliente?.latitude,
         longitude: entrega.cliente?.longitude
       };
-  const avancar = async () => {
+  const avancar = async (checkin?: string) => {
+    // Loja com check-in por QR: "cheguei na loja" abre a leitura do QR antes de enviar.
+    if (entrega.pedeCheckin && entrega.etapa === 'indo_loja' && !checkin) {
+      setErro('');
+      setCheckinAberto(true);
+      return;
+    }
     setErro('');
     setIndo(true);
     try {
-      const resposta = await api.avancar(pedeCodigo ? codigo : undefined);
+      const resposta = await api.avancar(pedeCodigo ? codigo : undefined, checkin);
+      setCheckinAberto(false);
       setCodigo('');
       if (!resposta.entrega) await aoConcluir(entrega.repasseCentavos);
       else await aoMudar();
@@ -596,6 +605,18 @@ function TelaDaEntrega({
           {indo ? 'Enviando…' : BOTAO_DA_ETAPA[entrega.etapa as Exclude<EtapaEntrega, 'entregue'>]}
         </button>
       </footer>
+      {checkinAberto && (
+        <LerCheckin
+          nomeDaLoja={entrega.loja.nome}
+          enviando={indo}
+          erro={erro}
+          aoConfirmar={(lido) => void avancar(lido)}
+          aoFechar={() => {
+            setCheckinAberto(false);
+            setErro('');
+          }}
+        />
+      )}
     </>
   );
 }

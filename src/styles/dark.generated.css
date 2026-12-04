@@ -3010,6 +3010,15 @@
 :root[data-theme="dark"] .gestor-hoje-grafico li.is-hoje .gestor-hoje-barra i{background:#fcbe14}
 :root[data-theme="dark"] .gestor-hoje-grafico li small{color:#b3b3b3}
 :root[data-theme="dark"] .gestor-hoje-cardapio button{border:0;background:#fcbe14;color:#17130e}
+:root[data-theme="dark"] .gestor-checkin{border-top:1px solid #484035}
+:root[data-theme="dark"] .gestor-checkin-validade button{border:1.5px solid #484035;background:#1b1b1b;color:#d9d9d9}
+:root[data-theme="dark"] .gestor-checkin-validade button[aria-checked='true']{border-color:#17130e;background:#17130e;color:#ffffff}
+:root[data-theme="dark"] .gestor-checkin-situacao{background:#0d1611;color:#9bccaf}
+:root[data-theme="dark"] .gestor-checkin-situacao.is-vencendo{background:#61501c;color:#dfc79e}
+:root[data-theme="dark"] .gestor-checkin-situacao.is-vencido{background:#200d0c;color:#ea7171}
+:root[data-theme="dark"] .gestor-checkin-acoes button{border:1.5px solid #484035;background:#1b1b1b;color:#d9d9d9}
+:root[data-theme="dark"] .gestor-checkin-acoes button.primary{border-color:#fcbe14;background:#fcbe14;color:#17130e}
+:root[data-theme="dark"] .gestor-checkin-aviso{color:#b3b3b3}
 :root[data-theme="dark"] .system-desktop{--p-asfalto:#17130e;--p-asfalto-2:#241e17;--p-papel:#1a1714;--p-branco:#1b1b1b;--p-linha:#474139;--p-texto:#dddddd;--p-apoio:#6b645b;--p-amarelo:#fcbe14;--p-amarelo-escuro:#d9a00a;--p-laranja:#e8571c;--p-vermelho:#c8201a;--p-verde:#23845a;--body:'Inter', 'Manrope', system-ui, sans-serif;--display:'Inter', 'Manrope', system-ui, sans-serif}
 :root[data-theme="dark"] .painel-casca{background:var(--p-papel)}
 :root[data-theme="dark"] .painel-topo{border-bottom:1px solid var(--p-linha);background:var(--p-branco);color:var(--p-texto)}

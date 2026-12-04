@@ -467,6 +467,12 @@ export type RedeAoVivo = {
   }[];
 };
 /** Conversa do suporte da rede na Central. */
+/** Check-in por QR da loja e a situação dele (server/routes/redeLoja.ts). */
+export type CheckinNoGestor = {
+  checkin: import('../../utils/checkinQr').CheckinDaLoja | null;
+  situacao: 'desligado' | 'valendo' | 'vencendo' | 'vencido';
+};
+
 /** Monitor de entregadores do gestor (server/routes/redeLoja.ts). */
 export type EntregadorNoMonitor = {
   pedidoId: string;
@@ -1438,6 +1444,11 @@ export const api = {
     }),
   /** Entregador da rede para um pedido: situação da chamada, chamar e desistir. */
   redeDoPedido: (orderId: string) => request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}`),
+  checkinDaLoja: () => request<CheckinNoGestor>('/api/rede-loja/checkin'),
+  mudarCheckin: (ligado: boolean, dias: 7 | 30) =>
+    request<CheckinNoGestor>('/api/rede-loja/checkin', { method: 'PUT', body: JSON.stringify({ ligado, dias }) }),
+  novoCheckin: (dias: 7 | 30) =>
+    request<CheckinNoGestor>('/api/rede-loja/checkin/novo', { method: 'POST', body: JSON.stringify({ dias }) }),
   monitorDeEntregadores: () => request<{ entregadores: EntregadorNoMonitor[] }>('/api/rede-loja/monitor'),
   redeAutomatica: () => request<{ automatico: boolean }>('/api/rede-loja/automatico'),
   mudarRedeAutomatica: (automatico: boolean) =>

@@ -27,7 +27,9 @@ import { menuCounts } from './gestor';
 import { GestorAjustes } from './GestorAjustes';
 import { GestorCardapio } from './GestorCardapio';
 import { GestorEmRota } from './GestorEmRota';
+import { GestorCheckin } from './GestorCheckin';
 import { GestorHoje } from './GestorHoje';
+import type { CheckinNoGestor } from '../../services/api/client';
 import { GestorMonitor } from './GestorMonitor';
 import { GestorQuadro } from './GestorQuadro';
 import { mergePrepSuggestion, prepSuggestionDiffers, type PrepSuggestion } from '../../utils/linhaDoTempo';
@@ -143,6 +145,19 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
     ? mergePrepSuggestion(sugestaoBruta.suggestion, settings.prepTimes, sugestaoBruta.minSamples)
     : null;
   const preparoDesalinhado = Boolean(sugestaoPreparo && prepSuggestionDiffers(sugestaoPreparo, settings.prepTimes));
+
+  // Check-in por QR: situação para o aviso do topo e o bloco dos Ajustes (confere a cada hora).
+  const [checkin, setCheckin] = useState<CheckinNoGestor | null>(null);
+  useEffect(() => {
+    const carregar = () =>
+      api
+        .checkinDaLoja()
+        .then(setCheckin)
+        .catch(() => undefined);
+    void carregar();
+    const id = window.setInterval(carregar, 60 * 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Itens esgotados ou pausados: contador da aba Cardápio.
   const [menuOff, setMenuOff] = useState(0);
@@ -286,6 +301,15 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
             <Icon name={cancelados2h ? 'alert' : 'check'} />
             {cancelados2h === 1 ? '1 cancelado nas últimas 2h' : `${cancelados2h} cancelados nas últimas 2h`}
           </span>
+          {(checkin?.situacao === 'vencido' || checkin?.situacao === 'vencendo') && (
+            <span
+              className={`gestor-sinal ${checkin.situacao === 'vencido' ? 'is-vermelho' : 'is-amarelo'}`}
+              title="Imprima outro em Ajustes → Check-in por QR"
+            >
+              <Icon name="printer" />
+              {checkin.situacao === 'vencido' ? 'QR do check-in venceu · imprima outro' : 'QR do check-in vence logo'}
+            </span>
+          )}
           {preparoDesalinhado && sugestaoPreparo ? (
             <button
               type="button"
@@ -349,6 +373,14 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
             prepTimes={settings.prepTimes}
             onPrepTimesChange={changePrepTimes}
             sugestao={sugestaoPreparo}
+            checkin={
+              <GestorCheckin
+                estado={checkin}
+                onChange={setCheckin}
+                businessId={businessId}
+                businessName={businessName}
+              />
+            }
           />
         </div>
       </div>

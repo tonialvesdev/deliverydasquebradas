@@ -2458,3 +2458,75 @@ button.gestor-sinal {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Ajustes · check-in por QR ---------- */
+.gestor-checkin {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #efe9e1;
+}
+.gestor-checkin-validade {
+  display: flex;
+  gap: 6px;
+}
+.gestor-checkin-validade button {
+  flex: 1;
+  min-height: 38px;
+  border: 1.5px solid #efe9e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gestor-checkin-validade button[aria-checked='true'] {
+  border-color: #17130e;
+  background: #17130e;
+  color: #ffffff;
+}
+.gestor-checkin-situacao {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #def3e6;
+  color: #1a7a42;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gestor-checkin-situacao.is-vencendo {
+  background: #fff1c7;
+  color: #7a4e00;
+}
+.gestor-checkin-situacao.is-vencido {
+  background: #fde9e7;
+  color: #c81e1e;
+}
+.gestor-checkin-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gestor-checkin-acoes button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #efe9e1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gestor-checkin-acoes button.primary {
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+  font-weight: 800;
+}
+.gestor-checkin-aviso {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}

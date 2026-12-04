@@ -375,4 +375,35 @@ describe('entregas da rede', () => {
     expect((await beto('GET', '/')).corpo.oferta?.pedido).toBe('p1');
     expect((await ana('GET', '/')).corpo.oferta).toBeUndefined();
   });
+
+  it('check-in por QR: com o QR valendo, "cheguei na loja" só passa com o código; vencido, para de valer', async () => {
+    const { loja, como, repositorio } = await iniciar();
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0] + 0.002, longitude: LOJA[1] });
+
+    const ligado = await loja('PUT', '/checkin', { ligado: true, dias: 7 });
+    expect(ligado.corpo).toMatchObject({ situacao: 'valendo', checkin: { ligado: true, dias: 7 } });
+    const codigo: string = ligado.corpo.checkin.codigo;
+    expect(codigo).toMatch(/^\d{6}$/);
+
+    await loja('POST', '/pedidos/p2/chamar');
+    const aceite = await ana('POST', '/ofertas/p2/aceitar');
+    expect(aceite.corpo.entrega).toMatchObject({ etapa: 'indo_loja', pedeCheckin: true });
+
+    expect((await ana('POST', '/entrega/avancar', {})).status).toBe(400);
+    expect((await ana('POST', '/entrega/avancar', { checkin: '000000' === codigo ? '111111' : '000000' })).status).toBe(400);
+    const chegou = await ana('POST', '/entrega/avancar', { checkin: `DDQ-CHECKIN:${codigo}` });
+    expect(chegou.status).toBe(200);
+    expect(chegou.corpo.entrega).toMatchObject({ etapa: 'na_loja', pedeCheckin: false });
+
+    // QR vencido: o gestor vê "vencido" e o check-in deixa de ser exigido.
+    await repositorio.writeCollection('rede-checkin', [
+      { ...ligado.corpo.checkin, expiraEm: '2026-01-01T00:00:00Z' }
+    ]);
+    expect((await loja('GET', '/checkin')).corpo.situacao).toBe('vencido');
+    const novo = await loja('POST', '/checkin/novo', { dias: 30 });
+    expect(novo.corpo).toMatchObject({ situacao: 'valendo', checkin: { dias: 30 } });
+  });
+
 });

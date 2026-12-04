@@ -15,6 +15,7 @@ import {
   type PresencaRede
 } from '../../src/utils/despachoRede';
 import { distanciaKm } from '../../src/utils/coberturaEntrega';
+import { checkinValendo, codigoLido, type CheckinDaLoja } from '../../src/utils/checkinQr';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
@@ -30,6 +31,9 @@ import { avisarOfertaPorPush, pushLigado } from './pushEntregador';
 
 export const COLECAO_PRESENCA = 'rede-presenca';
 export const COLECAO_CHAMADAS = 'rede-chamadas';
+/** Check-in por QR de cada loja (src/utils/checkinQr). */
+export const COLECAO_CHECKIN = 'rede-checkin';
+export const checkinDaLoja = (lojaId: string) => findOne<CheckinDaLoja>(COLECAO_CHECKIN, lojaId);
 /** Sem as coordenadas do cliente, a entrega é estimada nesta distância (só para veículo e repasse). */
 const KM_SEM_ENDERECO = 3;
 const TENTATIVAS_DE_CODIGO = 5;
@@ -358,13 +362,24 @@ export async function ofertaPara(entregadorId: string) {
 export async function avancarEtapa(
   entregadorId: string,
   codigo: string | undefined,
-  agora = Date.now()
+  agora = Date.now(),
+  /** QR (ou os 6 números) do check-in da loja, quando a loja usa o check-in. */
+  checkin?: string
 ): Promise<{ chamada: Chamada } | { erro: string; status: number }> {
   const chamada = await entregaAtiva(entregadorId);
   if (!chamada?.etapa || chamada.etapa === 'entregue') return { erro: 'Nenhuma entrega em andamento.', status: 404 };
   const proxima = PROXIMA_ETAPA[chamada.etapa];
   const business = await findOne<Business>('businesses', chamada.businessId);
   if (!business) return { erro: 'Loja não encontrada.', status: 404 };
+  // Check-in: com o QR da loja valendo, "cheguei na loja" só passa com o código dele (vencido, para de valer).
+  if (proxima === 'na_loja') {
+    const qr = await checkinDaLoja(chamada.businessId);
+    if (qr && checkinValendo(qr, agora) && codigoLido(checkin ?? '') !== qr.codigo)
+      return {
+        erro: 'Leia o QR da loja ou digite os 6 números impressos embaixo dele.',
+        status: 400
+      };
+  }
   if (proxima === 'entregue' && chamada.exigeCodigo) {
     if ((chamada.errosDeCodigo ?? 0) >= TENTATIVAS_DE_CODIGO)
       return { erro: 'Muitos códigos errados. Fale com a Central pelo botão de ajuda.', status: 429 };
